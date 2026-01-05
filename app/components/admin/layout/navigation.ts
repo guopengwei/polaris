@@ -1,9 +1,9 @@
 import {
+  DatabaseIcon,
   GaugeIcon,
-  SettingsIcon,
-  ShieldIcon,
+  HeartHandshakeIcon,
+  ScrollTextIcon,
   StethoscopeIcon,
-  UserCogIcon,
   UsersIcon,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -42,10 +42,9 @@ export type AdminNavLabels = {
   dashboard: string;
   users: string;
   patients: string;
+  caregivers: string;
+  auditLog: string;
   systemSettings: string;
-  roles: string;
-  permissions: string;
-  settings: string;
   cache: string;
 };
 
@@ -69,6 +68,11 @@ export function buildNavigationGroups(labels: AdminNavLabels): NavGroupData[] {
           title: labels.patients,
           url: href("/admin/patients"),
         },
+        {
+          icon: HeartHandshakeIcon,
+          title: labels.caregivers,
+          url: "/admin/caregivers",
+        },
       ],
     },
     {
@@ -76,24 +80,14 @@ export function buildNavigationGroups(labels: AdminNavLabels): NavGroupData[] {
       title: labels.systemSettings,
       items: [
         {
-          icon: UserCogIcon,
-          title: labels.roles,
-          url: "/admin/roles",
+          icon: ScrollTextIcon,
+          title: labels.auditLog,
+          url: "/admin/audit-log",
         },
         {
-          icon: ShieldIcon,
-          title: labels.permissions,
-          url: "/admin/permissions",
-        },
-        {
-          title: labels.settings,
-          icon: SettingsIcon,
-          items: [
-            {
-              title: labels.cache,
-              url: "/admin/cache",
-            },
-          ],
+          icon: DatabaseIcon,
+          title: labels.cache,
+          url: "/admin/cache",
         },
       ],
     },

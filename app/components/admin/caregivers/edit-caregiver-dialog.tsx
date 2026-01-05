@@ -1,0 +1,177 @@
+import { getFormProps, getInputProps, useForm } from "@conform-to/react";
+import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useEffect, useMemo, useState } from "react";
+import { useFetcher } from "react-router";
+import { toast } from "sonner";
+import { ErrorList } from "~/components/forms";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { DEFAULT_CAREGIVER_USER_ROLE } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
+import type { AdminCaregiverDetail } from "~/lib/services/admin-caregivers.server";
+import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
+import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
+
+type EditCaregiverDialogProps = {
+  caregiver: AdminCaregiverDetail;
+  onSuccess?: () => void;
+};
+
+const ROLE_OPTIONS = [
+  "caregiver_support",
+  "caregiver_family_doctor",
+  "caregiver_oncologist",
+] as const;
+
+export function EditCaregiverDialog({
+  caregiver,
+  onSuccess,
+}: EditCaregiverDialogProps) {
+  const [open, setOpen] = useState(false);
+  const translations = useTranslations();
+  const t = translations.admin.caregivers;
+  const schema = useMemo(() => {
+    return createAdminCaregiverSchemas(translations).adminCaregiverUpdateSchema;
+  }, [translations]);
+  const fetcher = useFetcher<AdminCaregiverActionResponse>({
+    key: `edit-caregiver-${caregiver.id}`,
+  });
+  const isSubmitting = fetcher.state !== "idle";
+
+  const [form, fields] = useForm({
+    id: `admin-caregiver-update-${caregiver.id}`,
+    constraint: getZodConstraint(schema),
+    shouldRevalidate: "onBlur",
+    lastResult: fetcher.data?.submission,
+    defaultValue: {
+      intent: "admin:caregiver:update",
+      caregiverId: caregiver.id,
+      name: caregiver.name,
+      email: caregiver.email,
+      role: caregiver.role,
+    },
+    onValidate({ formData }) {
+      return parseWithZod(formData, { schema });
+    },
+  });
+
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !fetcher.data) {
+      return;
+    }
+
+    if (fetcher.data.status === "success") {
+      toast.success(fetcher.data.message ?? t.edit.toasts.updated);
+      setOpen(false);
+      onSuccess?.();
+    } else if (fetcher.data.status === "error") {
+      toast.error(fetcher.data.message ?? t.edit.toasts.updateFailed);
+    }
+  }, [
+    fetcher.state,
+    fetcher.data,
+    onSuccess,
+    t.edit.toasts.updated,
+    t.edit.toasts.updateFailed,
+  ]);
+
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!isSubmitting) setOpen(next);
+      }}
+    >
+      <ResponsiveDialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          {t.edit.trigger}
+        </Button>
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent className="sm:max-w-lg">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>{t.edit.title}</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
+            {t.edit.description}
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
+        <fetcher.Form
+          method="post"
+          className="space-y-4"
+          {...getFormProps(form)}
+        >
+          <input
+            {...getInputProps(fields.intent, { type: "hidden" })}
+            value="admin:caregiver:update"
+          />
+          <input
+            {...getInputProps(fields.caregiverId, { type: "hidden" })}
+            value={caregiver.id}
+          />
+          <div className="space-y-2">
+            <Label htmlFor={fields.name.id}>{t.create.fullName}</Label>
+            <Input
+              {...getInputProps(fields.name, { type: "text" })}
+              placeholder={t.create.placeholders.name}
+              autoComplete="name"
+            />
+            <ErrorList errors={fields.name.errors} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={fields.email.id}>{t.create.email}</Label>
+            <Input
+              {...getInputProps(fields.email, { type: "email" })}
+              placeholder={t.create.placeholders.email}
+              autoComplete="email"
+            />
+            <ErrorList errors={fields.email.errors} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={fields.role.id}>{t.create.role}</Label>
+            <Select
+              name={fields.role.name}
+              defaultValue={
+                typeof fields.role.initialValue === "string"
+                  ? fields.role.initialValue
+                  : DEFAULT_CAREGIVER_USER_ROLE
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder={t.create.placeholders.role} />
+              </SelectTrigger>
+              <SelectContent>
+                {ROLE_OPTIONS.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {translations.common.roles[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <ErrorList errors={fields.role.errors} />
+          </div>
+          <ResponsiveDialogFooter>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? t.edit.saving : t.edit.save}
+            </Button>
+          </ResponsiveDialogFooter>
+        </fetcher.Form>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}

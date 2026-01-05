@@ -2,12 +2,29 @@
  * The users page is currently just a sample and will be improved in the future.
  */
 
-import { data, href } from "react-router";
+import { parseWithZod } from "@conform-to/zod";
+import { desc, eq } from "drizzle-orm";
+import { useEffect, useMemo, useState } from "react";
+import { data, href, useFetcher, useRevalidator } from "react-router";
+import { toast } from "sonner";
+import { AdjustUserCreditsDialog } from "~/components/admin/users/adjust-user-credits-dialog";
 import { UsersTable } from "~/components/admin/users/users-table";
 import { PageHeader } from "~/components/layout/page-header";
 import { db } from "~/lib/database/db.server";
+import { creditBalances, user as users } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_RESOURCE_TYPES,
+  createAuditEntry,
+} from "~/lib/services/audit-log.server";
+import { adjustCredits, getCreditBalance } from "~/lib/services/credits.server";
+import { createAdminUserSchemas } from "~/lib/validations/admin-users";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { AdminUserCreditsActionResponse } from "~/types/admin-users";
 import type { Route } from "./+types/index";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -22,17 +39,189 @@ export const handle = {
   }),
 };
 
-export async function loader(_: Route.LoaderArgs) {
-  const users = await db.query.user.findMany();
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  if (user.role !== "admin") {
+    throw data({ error: "forbidden" }, { status: 403 });
+  }
+
+  const rows = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      emailVerified: users.emailVerified,
+      image: users.image,
+      role: users.role,
+      banned: users.banned,
+      createdAt: users.createdAt,
+      updatedAt: users.updatedAt,
+      creditBalance: creditBalances.balance,
+      creditReservedBalance: creditBalances.reservedBalance,
+    })
+    .from(users)
+    .leftJoin(creditBalances, eq(creditBalances.userId, users.id))
+    .orderBy(desc(users.createdAt));
+
+  const usersResult = rows.map((row) => ({
+    ...row,
+    creditBalance: row.creditBalance ?? 0,
+    creditReservedBalance: row.creditReservedBalance ?? 0,
+  }));
+
   return data({
-    users,
+    users: usersResult,
   });
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const session = await requireUser(request);
+  const { user } = session;
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorT = uiCopy.admin.users.credits.apiErrors;
+
+  if (user.role !== "admin") {
+    return data<AdminUserCreditsActionResponse>(
+      { status: "error", message: errorT.forbidden },
+      { status: 403 },
+    );
+  }
+
+  const schema = createAdminUserSchemas(uiCopy).adminUserCreditAdjustmentSchema;
+
+  const formData = await request.formData();
+  const submission = parseWithZod(formData, { schema });
+
+  if (submission.status !== "success") {
+    return data<AdminUserCreditsActionResponse>(
+      {
+        status: "error",
+        submission: submission.reply(),
+      },
+      { status: 400 },
+    );
+  }
+
+  const payload = submission.value;
+
+  const targetUser = await db.query.user.findFirst({
+    where: eq(users.id, payload.userId),
+  });
+
+  if (!targetUser) {
+    return data<AdminUserCreditsActionResponse>(
+      {
+        status: "error",
+        message: errorT.userNotFound,
+        submission: submission.reply(),
+      },
+      { status: 404 },
+    );
+  }
+
+  try {
+    await adjustCredits(
+      payload.userId,
+      payload.amount,
+      payload.reason,
+      user.id,
+    );
+    const updatedBalance = await getCreditBalance(payload.userId);
+
+    try {
+      await createAuditEntry({
+        actorId: user.id,
+        patientId: payload.userId,
+        action: AUDIT_ACTIONS.ADJUSTED_CREDITS,
+        resourceType: AUDIT_RESOURCE_TYPES.CREDITS,
+        resourceId: null,
+        metadata: {
+          amount: payload.amount,
+          balanceAfter: updatedBalance.balance,
+        },
+      });
+    } catch (error) {
+      console.error("Failed to record credit adjustment audit entry", error);
+    }
+
+    return data<AdminUserCreditsActionResponse>(
+      {
+        status: "success",
+        message: uiCopy.admin.users.credits.toasts.updated,
+        userId: payload.userId,
+        balance: updatedBalance.balance,
+        submission: submission.reply({ resetForm: true }),
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    if (error instanceof Error && error.message === "insufficient_balance") {
+      return data<AdminUserCreditsActionResponse>(
+        {
+          status: "error",
+          message: errorT.insufficientBalance,
+          submission: submission.reply(),
+        },
+        { status: 400 },
+      );
+    }
+
+    console.error("Admin user credit adjustment failed", error);
+    return data<AdminUserCreditsActionResponse>(
+      {
+        status: "error",
+        message: errorT.unknown,
+        submission: submission.reply(),
+      },
+      { status: 500 },
+    );
+  }
 }
 
 export default function UsersPage({
   loaderData: { users },
 }: Route.ComponentProps) {
-  const t = useTranslations().admin;
+  const t = useTranslations();
+  const adminT = t.admin;
+  const usersT = adminT.users;
+  const dialogT = usersT.credits.dialog;
+  const revalidator = useRevalidator();
+  const creditFetcher = useFetcher<AdminUserCreditsActionResponse>({
+    key: "admin-user-credit-adjustment",
+  });
+  const isSubmitting = creditFetcher.state !== "idle";
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const selectedUser = useMemo(
+    () => users.find((entry) => entry.id === selectedUserId) ?? null,
+    [users, selectedUserId],
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  useEffect(() => {
+    if (creditFetcher.state !== "idle" || !creditFetcher.data) {
+      return;
+    }
+
+    if (creditFetcher.data.status === "success") {
+      toast.success(
+        creditFetcher.data.message ?? usersT.credits.toasts.updated,
+      );
+      setDialogOpen(false);
+      revalidator.revalidate();
+      return;
+    }
+
+    toast.error(
+      creditFetcher.data.message ?? usersT.credits.toasts.updateFailed,
+    );
+  }, [
+    creditFetcher.state,
+    creditFetcher.data,
+    usersT.credits.toasts.updated,
+    usersT.credits.toasts.updateFailed,
+    revalidator,
+  ]);
 
   return (
     <>
@@ -40,12 +229,28 @@ export default function UsersPage({
         size="lg"
         title={
           <>
-            {t.nav.users}
+            {adminT.nav.users}
             <span className="ml-2 text-muted-foreground">({users.length})</span>
           </>
         }
       />
-      <UsersTable data={users} />
+      <UsersTable
+        data={users}
+        onAdjustCredits={(target) => {
+          setSelectedUserId(target.id);
+          setDialogOpen(true);
+        }}
+      />
+      <AdjustUserCreditsDialog
+        open={dialogOpen}
+        onOpenChange={(next) => {
+          if (isSubmitting) return;
+          setDialogOpen(next);
+        }}
+        fetcher={creditFetcher}
+        user={selectedUser}
+        titleTemplate={dialogT.titleTemplate}
+      />
     </>
   );
 }

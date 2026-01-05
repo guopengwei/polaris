@@ -4,11 +4,14 @@ import {
   BadgeCheckIcon,
   CalendarIcon,
   CheckIcon,
+  CoinsIcon,
   MailCheckIcon,
+  PencilIcon,
   ShieldUserIcon,
   UserIcon,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { getAvatarUrl } from "~/lib/utils";
@@ -40,6 +43,9 @@ export type UsersTableTranslations =
 
 export const getUsersTableColumns = (
   t: UsersTableTranslations,
+  options?: {
+    onAdjustCredits?: (user: UserItem) => void;
+  },
 ): ColumnDef<UserItem>[] => [
   {
     id: "select",
@@ -174,6 +180,29 @@ export const getUsersTableColumns = (
     size: 90,
   },
   {
+    header: t.columns.credits,
+    accessorKey: "creditBalance",
+    cell: ({ row }) => {
+      const balance = row.original.creditBalance;
+      const reserved = row.original.creditReservedBalance;
+
+      return (
+        <div className="flex flex-col items-end gap-0.5">
+          <div className="flex items-center gap-1 font-medium">
+            <CoinsIcon className="size-3 text-amber-600" aria-hidden="true" />
+            <span>{balance.toLocaleString()}</span>
+          </div>
+          {reserved > 0 ? (
+            <div className="text-muted-foreground text-xs">
+              +{reserved.toLocaleString()} reserved
+            </div>
+          ) : null}
+        </div>
+      );
+    },
+    size: 110,
+  },
+  {
     header: t.columns.createdAt,
     accessorKey: "createdAt",
     cell: ({ row }) => (
@@ -183,5 +212,22 @@ export const getUsersTableColumns = (
       </div>
     ),
     size: 100,
+  },
+  {
+    id: "rowActions",
+    header: t.columns.rowActions,
+    cell: ({ row }) => (
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => options?.onAdjustCredits?.(row.original)}
+        disabled={!options?.onAdjustCredits}
+      >
+        <PencilIcon className="size-4" aria-hidden="true" />
+        {t.actions.adjustCredits}
+      </Button>
+    ),
+    enableSorting: false,
+    size: 170,
   },
 ];

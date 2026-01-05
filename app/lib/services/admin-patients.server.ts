@@ -398,25 +398,20 @@ export async function addSupportConnection(
     where: and(
       eq(patientCaregivers.patientId, input.patientId),
       eq(patientCaregivers.caregiverId, caregiver.id),
-      isNull(patientCaregivers.deletedAt),
     ),
   });
 
-  if (existingRelationship) {
+  if (existingRelationship && existingRelationship.deletedAt === null) {
     throw new Error("support-connection-already-exists");
   }
 
   const now = new Date();
   const status = input.status ?? "pending";
-  await db.insert(patientCaregivers).values({
-    id: crypto.randomUUID(),
-    patientId: input.patientId,
-    caregiverId: caregiver.id,
+  const updates = {
     status,
     relationship: normalizeNullable(input.relationship),
     accessLevel: input.accessLevel,
     role: mapAccessLevelToRole(input.accessLevel),
-    featureFlags: null,
     invitationExpiresAt:
       status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
     invitedBy: input.actorId,
@@ -424,12 +419,29 @@ export async function addSupportConnection(
     acceptedAt: status === "accepted" ? now : null,
     revokedAt: status === "revoked" ? now : null,
     deletedAt: null,
-    createdAt: now,
     updatedAt: now,
-  });
+  } satisfies Partial<typeof patientCaregivers.$inferInsert>;
+
+  const relationshipId = existingRelationship?.id ?? crypto.randomUUID();
+
+  if (existingRelationship) {
+    await db
+      .update(patientCaregivers)
+      .set(updates)
+      .where(eq(patientCaregivers.id, existingRelationship.id));
+  } else {
+    await db.insert(patientCaregivers).values({
+      id: relationshipId,
+      patientId: input.patientId,
+      caregiverId: caregiver.id,
+      featureFlags: null,
+      createdAt: now,
+      ...updates,
+    });
+  }
 
   const connection = await listSupportConnections(input.patientId);
-  const latest = connection.find((item) => item.caregiverId === caregiver?.id);
+  const latest = connection.find((item) => item.id === relationshipId);
   if (!latest) {
     throw new Error("support-connection-load-failed");
   }

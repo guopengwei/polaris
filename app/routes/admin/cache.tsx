@@ -1,0 +1,530 @@
+import {
+  ClockIcon,
+  DatabaseIcon,
+  FileTextIcon,
+  HardDriveIcon,
+  LayersIcon,
+  RefreshCwIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { type ComponentType, useEffect } from "react";
+import type {
+  ActionFunctionArgs,
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
+import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
+import { toast } from "sonner";
+import { PageHeader } from "~/components/layout/page-header";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import { formatBytes } from "~/hooks/use-file-upload";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  getLlmCacheStats,
+  purgeAllLlmCacheEntries,
+  purgeExpiredLlmCacheEntries,
+  purgeLlmCacheNamespace,
+} from "~/lib/services/admin-cache.server";
+import { requireUser } from "~/middlewares/auth-guard";
+
+type CacheNamespace = {
+  namespace: string;
+  entryCount: number;
+  expiredCount: number;
+  totalBytes: number;
+  lastUpdatedAt: string | null;
+  nextExpiryAt: string | null;
+};
+
+type LoaderData = {
+  namespaces: CacheNamespace[];
+  totals: {
+    entryCount: number;
+    expiredCount: number;
+    totalBytes: number;
+    namespaceCount: number;
+  };
+};
+
+type CacheActionIntent = "purge-namespace" | "purge-expired" | "purge-all";
+
+type CacheActionResponse =
+  | {
+      status: "success";
+      intent: CacheActionIntent;
+      removed: number;
+    }
+  | {
+      status: "error";
+      intent: CacheActionIntent | "unknown";
+      message: string;
+    };
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("admin.nav.cache"),
+    to: "/admin/cache",
+  }),
+};
+
+export const meta: MetaFunction = ({ matches }) => {
+  const t = getMetaDictionary(matches);
+  return [{ title: t.admin.nav.cache }];
+};
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request);
+  if (user.role !== "admin") {
+    throw data({ error: "forbidden" }, { status: 403 });
+  }
+
+  const { namespaces, totals } = await getLlmCacheStats();
+
+  return data<LoaderData>({
+    totals,
+    namespaces: namespaces.map((entry) => ({
+      namespace: entry.namespace,
+      entryCount: entry.entryCount,
+      expiredCount: entry.expiredCount,
+      totalBytes: entry.totalBytes,
+      lastUpdatedAt: entry.lastUpdatedAt?.toISOString() ?? null,
+      nextExpiryAt: entry.nextExpiryAt?.toISOString() ?? null,
+    })),
+  });
+}
+
+export async function action({ request }: ActionFunctionArgs) {
+  const { user } = await requireUser(request);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorT = uiCopy.common.messages;
+
+  if (user.role !== "admin") {
+    return data<CacheActionResponse>(
+      {
+        status: "error",
+        intent: "unknown",
+        message: errorT.forbidden,
+      },
+      { status: 403 },
+    );
+  }
+
+  if (request.method !== "POST") {
+    return data<CacheActionResponse>(
+      {
+        status: "error",
+        intent: "unknown",
+        message: errorT.methodNotAllowed,
+      },
+      { status: 405 },
+    );
+  }
+
+  const formData = await request.formData();
+  const intentValue = formData.get("intent");
+  if (typeof intentValue !== "string") {
+    return data<CacheActionResponse>(
+      {
+        status: "error",
+        intent: "unknown",
+        message: errorT.invalidIntent,
+      },
+      { status: 400 },
+    );
+  }
+
+  const now = new Date();
+
+  try {
+    switch (intentValue) {
+      case "purge-namespace": {
+        const namespace = formData.get("namespace");
+        if (typeof namespace !== "string" || namespace.length === 0) {
+          return data<CacheActionResponse>(
+            {
+              status: "error",
+              intent: "purge-namespace",
+              message: errorT.invalidRequest,
+            },
+            { status: 400 },
+          );
+        }
+
+        const removed = await purgeLlmCacheNamespace(namespace);
+        return data<CacheActionResponse>(
+          {
+            status: "success",
+            intent: "purge-namespace",
+            removed,
+          },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      case "purge-expired": {
+        const removed = await purgeExpiredLlmCacheEntries(now);
+        return data<CacheActionResponse>(
+          {
+            status: "success",
+            intent: "purge-expired",
+            removed,
+          },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      case "purge-all": {
+        const removed = await purgeAllLlmCacheEntries();
+        return data<CacheActionResponse>(
+          {
+            status: "success",
+            intent: "purge-all",
+            removed,
+          },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      default:
+        return data<CacheActionResponse>(
+          {
+            status: "error",
+            intent: "unknown",
+            message: errorT.invalidIntent,
+          },
+          { status: 400 },
+        );
+    }
+  } catch (error) {
+    console.error("Admin cache management action failed", error);
+    return data<CacheActionResponse>(
+      {
+        status: "error",
+        intent: "unknown",
+        message: errorT.internalServerError,
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export default function AdminCacheRoute() {
+  const { totals, namespaces } = useLoaderData<typeof loader>();
+  const { language } = useI18n();
+  const translations = useTranslations();
+  const commonT = translations.common;
+  const adminNavT = translations.admin.nav;
+  const revalidator = useRevalidator();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  const fetcher = useFetcher<CacheActionResponse>();
+  const isBusy = fetcher.state !== "idle" || revalidator.state !== "idle";
+  const localeTag = getIntlLocaleTag(language);
+  const formattedTotalBytes = formatBytes(totals.totalBytes, {
+    locale: localeTag,
+  });
+
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !fetcher.data) {
+      return;
+    }
+
+    if (fetcher.data.status === "success") {
+      toast.success(commonT.status.cleared);
+      revalidator.revalidate();
+      return;
+    }
+
+    toast.error(fetcher.data.message || commonT.messages.pleaseTryAgain);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    revalidator,
+    commonT.messages.pleaseTryAgain,
+    commonT.status.cleared,
+  ]);
+
+  const submitIntent = (intent: CacheActionIntent, extra?: FormData) => {
+    const formData = extra ?? new FormData();
+    formData.set("intent", intent);
+    fetcher.submit(formData, { method: "post" });
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        size="lg"
+        title={adminNavT.cache}
+        description="Manage and monitor LLM cache performance and storage"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => revalidator.revalidate()}
+              disabled={isBusy}
+            >
+              <RefreshCwIcon
+                className={`mr-2 size-4 ${revalidator.state !== "idle" ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" disabled={isBusy}>
+                  Clear expired
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Clear expired entries?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Deletes cache rows that are past their expiry time.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>
+                    {commonT.actions.cancel}
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => submitIntent("purge-expired")}
+                  >
+                    {commonT.actions.clear}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm" disabled={isBusy}>
+                  <Trash2Icon className="mr-2 size-4" />
+                  Clear all
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Clear all cache entries?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Removes every LLM cache entry. This can increase latency and
+                    cost until the cache warms back up.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>
+                    {commonT.actions.cancel}
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className={buttonVariants({ variant: "destructive" })}
+                    onClick={() => submitIntent("purge-all")}
+                  >
+                    {commonT.actions.clear}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        }
+      />
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          title="Namespaces"
+          value={totals.namespaceCount.toLocaleString(language)}
+          icon={LayersIcon}
+        />
+        <MetricCard
+          title="Total Entries"
+          value={totals.entryCount.toLocaleString(language)}
+          icon={FileTextIcon}
+        />
+        <MetricCard
+          title="Expired Entries"
+          value={totals.expiredCount.toLocaleString(language)}
+          icon={ClockIcon}
+          trend={totals.expiredCount > 0 ? "destructive" : "neutral"}
+        />
+        <MetricCard
+          title="Total Size"
+          value={formattedTotalBytes}
+          icon={HardDriveIcon}
+        />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DatabaseIcon className="size-4 text-muted-foreground" />
+            Cache Namespaces
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Namespace</TableHead>
+                  <TableHead className="text-right">Entries</TableHead>
+                  <TableHead className="text-right">Expired</TableHead>
+                  <TableHead className="text-right">Size</TableHead>
+                  <TableHead>Last Updated</TableHead>
+                  <TableHead>Next Expiry</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {namespaces.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center">
+                      <p className="text-muted-foreground text-sm">
+                        No cache entries found.
+                      </p>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  namespaces.map((entry) => {
+                    const lastUpdatedValue = entry.lastUpdatedAt
+                      ? formatRelativeTime(entry.lastUpdatedAt)
+                      : "";
+                    const lastUpdated = lastUpdatedValue || "—";
+                    const nextExpiryValue = entry.nextExpiryAt
+                      ? formatRelativeTime(entry.nextExpiryAt)
+                      : "";
+                    const nextExpiry = nextExpiryValue || "—";
+                    const size = formatBytes(entry.totalBytes, {
+                      locale: localeTag,
+                    });
+
+                    return (
+                      <TableRow key={entry.namespace}>
+                        <TableCell className="font-mono text-xs">
+                          {entry.namespace}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {entry.entryCount.toLocaleString(language)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {entry.expiredCount > 0 ? (
+                            <Badge variant="destructive">
+                              {entry.expiredCount.toLocaleString(language)}
+                            </Badge>
+                          ) : (
+                            <span className="text-muted-foreground">
+                              {entry.expiredCount.toLocaleString(language)}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-muted-foreground">
+                          {size}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {lastUpdated}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {nextExpiry}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={isBusy}
+                              >
+                                {commonT.actions.clear}
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Clear namespace?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This deletes all cache entries in{" "}
+                                  <span className="font-mono">
+                                    {entry.namespace}
+                                  </span>
+                                  .
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>
+                                  {commonT.actions.cancel}
+                                </AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => {
+                                    const formData = new FormData();
+                                    formData.set("namespace", entry.namespace);
+                                    submitIntent("purge-namespace", formData);
+                                  }}
+                                >
+                                  {commonT.actions.clear}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function MetricCard({
+  title,
+  value,
+  icon: Icon,
+  trend = "neutral",
+}: {
+  title: string;
+  value: string;
+  icon: ComponentType<{ className?: string }>;
+  trend?: "neutral" | "destructive" | "success";
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="font-medium text-sm">{title}</CardTitle>
+        <Icon className="h-4 w-4 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <div
+          className={`font-bold text-2xl ${trend === "destructive" ? "text-destructive" : ""}`}
+        >
+          {value}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

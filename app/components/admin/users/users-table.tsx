@@ -11,7 +11,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "~/components/admin/data-table";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
 import { useTranslations } from "~/lib/i18n/context";
@@ -21,7 +21,13 @@ import { UsersTableToolbar } from "./users-table-toolbar";
 export type UsersData = Route.ComponentProps["loaderData"]["users"];
 export type UserItem = UsersData[number];
 
-export function UsersTable({ data }: { data: UsersData }) {
+export function UsersTable({
+  data,
+  onAdjustCredits,
+}: {
+  data: UsersData;
+  onAdjustCredits?: (user: UserItem) => void;
+}) {
   const t = useTranslations().admin.users.table;
   const [tableData, setTableData] = useState<UsersData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -38,7 +44,14 @@ export function UsersTable({ data }: { data: UsersData }) {
     },
   ]);
 
-  const columns = useMemo(() => getUsersTableColumns(t), [t]);
+  useEffect(() => {
+    setTableData(data);
+  }, [data]);
+
+  const columns = useMemo(
+    () => getUsersTableColumns(t, { onAdjustCredits }),
+    [t, onAdjustCredits],
+  );
 
   const handleDeleteRows = () => {
     const selectedRows = table.getSelectedRowModel().rows;

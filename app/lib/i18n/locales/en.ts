@@ -193,6 +193,8 @@ export const en = {
         requestedManageAccess: "Requested manage access",
         approvedManageAccessRequest: "Approved manage access request",
         deniedManageAccessRequest: "Denied manage access request",
+        adjustedCredits: "Adjusted credits",
+        adjustedCreditsWithAmount: "Adjusted credits by {amount}",
       },
       csvHeaders: {
         id: "ID",
@@ -957,6 +959,25 @@ export const en = {
       permissionLevelRequired: "Choose a permission level.",
       relationshipTooLong: "Relationship must be under 120 characters.",
     },
+    adminCaregivers: {
+      caregiverNameRequired: "Caregiver name is required.",
+      caregiverRequired: "Caregiver is required.",
+      caregiverIdRequired: "Caregiver ID is required.",
+      connectionRequired: "Connection is required.",
+      relationshipIdRequired: "Connection ID is required.",
+      roleRequired: "Choose a role.",
+      permissionLevelRequired: "Choose a permission level.",
+      relationshipTooLong: "Relationship must be under 120 characters.",
+    },
+    adminUsers: {
+      userIdRequired: "User ID is required.",
+      amountRequired: "Amount is required.",
+      amountInvalid: "Enter a whole number.",
+      amountCannotBeZero: "Amount cannot be zero.",
+      amountTooLarge: "Amount is too large.",
+      reasonRequired: "Reason is required.",
+      reasonTooLong: "Keep the reason under 190 characters.",
+    },
     file: {
       required: "File is required.",
     },
@@ -1040,8 +1061,10 @@ export const en = {
   admin: {
     nav: {
       dashboard: "Home",
+      auditLog: "Audit Log",
       users: "Users",
       patients: "Patients",
+      caregivers: "Caregivers",
       systemSettings: "System Settings",
       roles: "Roles",
       permissions: "Permissions",
@@ -1243,6 +1266,187 @@ export const en = {
         },
       },
     },
+    caregivers: {
+      pageTitle: "Caregivers",
+      activeRecordsTemplate: {
+        singular: "1 caregiver.",
+        pluralTemplate: "{count} caregivers.",
+      },
+      toasts: {
+        deleted: "Caregiver removed.",
+        deleteFailed: "Unable to delete caregiver.",
+      },
+      apiErrors: {
+        "email-already-exists": "A user with that email already exists.",
+        "email-already-in-use": "Another user already uses that email.",
+        "invalid-role": "Choose a valid caregiver role.",
+        "caregiver-load-failed":
+          "Unable to load caregiver details. Please try again.",
+        "caregiver-not-found": "Caregiver not found.",
+        "patient-email-required": "Patient email is required.",
+        "patient-not-found": "Patient not found.",
+        "patient-email-not-patient":
+          "That email belongs to a non-patient account.",
+        "connection-already-exists":
+          "This caregiver is already connected to that patient.",
+        "connection-load-failed": "Unable to load the patient connection.",
+        "connection-not-found": "Patient connection not found.",
+      },
+      detail: {
+        joinedTemplate: "Joined {relative}",
+        lastUpdatedTemplate: "Last updated {relative}",
+        roleLabel: "Role",
+        statusLabel: "Status",
+        statusActive: "Active",
+        statusBanned: "Banned",
+        patientsDescription: "Manage which patients this caregiver can access.",
+        patientsEmpty: "No connected patients yet.",
+      },
+      create: {
+        title: "New caregiver",
+        description: "Create a new support team account",
+        addCaregiver: "Add caregiver",
+        fullName: "Full name",
+        email: "Email",
+        role: "Role",
+        create: "Create caregiver",
+        creating: "Creating caregiver...",
+        placeholders: {
+          name: "Alex Chen",
+          email: "caregiver@example.com",
+          role: "Select role",
+        },
+        toasts: {
+          added: "Caregiver added.",
+          saveFailed: "Unable to save caregiver.",
+        },
+      },
+      edit: {
+        trigger: "Edit profile",
+        title: "Edit caregiver",
+        description:
+          "Update caregiver details. Changes apply to all connected patients.",
+        save: "Save changes",
+        saving: "Saving...",
+        toasts: {
+          updated: "Caregiver updated.",
+          updateFailed: "Unable to update caregiver.",
+        },
+      },
+      table: {
+        emptyMessage: "No caregivers yet.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Search by name or email",
+          ariaLabel: "Search caregivers",
+          clearFilterAriaLabel: "Clear filter",
+        },
+        columns: {
+          caregiver: "Caregiver",
+          patients: "Patients",
+          createdAt: "Created",
+        },
+        patients: {
+          activeTemplate: "Active: {count}",
+          pendingTemplate: "Pending: {count}",
+        },
+        actions: {
+          open: "Open",
+          remove: "Remove",
+        },
+        deleteDialog: {
+          title: "Delete caregiver account?",
+          description:
+            "This removes the caregiver and their patient connections. This action cannot be undone.",
+          cancel: "Cancel",
+          confirm: "Delete",
+        },
+      },
+      patients: {
+        table: {
+          headers: {
+            patient: "Patient",
+            relationship: "Relationship",
+            permissions: "Permissions",
+            status: "Status",
+            invited: "Invited",
+            actions: "Actions",
+          },
+        },
+        removeDialog: {
+          title: "Remove patient connection?",
+          description: "They will immediately lose access to this patient.",
+        },
+        toasts: {
+          removed: "Patient connection removed.",
+          removeFailed: "Unable to remove connection.",
+        },
+        add: {
+          trigger: "Add patient",
+          title: "Connect patient",
+          description: "Give this caregiver access to a patient's workspace.",
+          fields: {
+            relationship: "Relationship (optional)",
+            permissions: "Permissions",
+            status: "Status",
+          },
+          placeholders: {
+            email: "patient@example.com",
+            relationship: "e.g. Primary caregiver",
+            accessLevel: "Select level",
+            status: "Select status",
+          },
+          accessLevels: {
+            view: "View only",
+            edit: "Can manage",
+          },
+          statuses: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          actions: {
+            connect: "Connect patient",
+            connecting: "Connecting...",
+          },
+          toasts: {
+            added: "Patient connected.",
+            addFailed: "Unable to connect patient.",
+          },
+        },
+        edit: {
+          title: "Edit access",
+          descriptionTemplate: "Adjust permissions or status for {name}.",
+          fields: {
+            relationship: "Relationship (optional)",
+            permissions: "Permissions",
+            status: "Status",
+          },
+          placeholders: {
+            relationship: "e.g. Primary caregiver",
+            accessLevel: "Select level",
+            status: "Select status",
+          },
+          accessLevels: {
+            view: "View only",
+            edit: "Can manage",
+          },
+          statuses: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          actions: {
+            save: "Save",
+            saving: "Saving...",
+          },
+          toasts: {
+            updated: "Connection updated.",
+            updateFailed: "Unable to update connection.",
+          },
+        },
+      },
+    },
     users: {
       table: {
         emptyMessage: "No users found.",
@@ -1255,6 +1459,9 @@ export const en = {
           ariaLabel: "Search by name",
           clearFilterAriaLabel: "Clear filter",
         },
+        actions: {
+          adjustCredits: "Adjust credits",
+        },
         columns: {
           user: "User",
           id: "ID",
@@ -1262,6 +1469,8 @@ export const en = {
           status: "Status",
           emailVerified: "Email Verified",
           createdAt: "Created At",
+          credits: "Credits",
+          rowActions: "Actions",
         },
         roles: {
           admin: "Admin",
@@ -1280,6 +1489,31 @@ export const en = {
           descriptionTemplate:
             "This action cannot be undone. This will permanently delete {count} selected user{suffix}.",
           suffixPlural: "s",
+        },
+      },
+      credits: {
+        dialog: {
+          titleTemplate: "Adjust credits for {name}",
+          description:
+            "Add or deduct purchased credits. This does not change free trial credits.",
+          currentBalance: "Current balance",
+          amountLabel: "Adjustment amount",
+          amountHelper:
+            "Use a positive number to add credits, or a negative number to deduct.",
+          reasonLabel: "Reason",
+          reasonPlaceholder: "e.g., goodwill credit for downtime",
+          submit: "Apply adjustment",
+          submitting: "Applying…",
+        },
+        toasts: {
+          updated: "Credits updated.",
+          updateFailed: "Unable to update credits.",
+        },
+        apiErrors: {
+          forbidden: "Forbidden",
+          userNotFound: "User not found.",
+          insufficientBalance: "Not enough credits to deduct.",
+          unknown: "Something went wrong.",
         },
       },
     },
@@ -1448,6 +1682,7 @@ export const en = {
         resourceType: "Resource Type",
         patientId: "Patient ID",
         patientIdPlaceholder: "Enter patient ID",
+        clear: "Clear filters",
       },
       entries: {
         titleTemplate: "Audit Entries ({total} total)",
@@ -1455,6 +1690,13 @@ export const en = {
         actorSystem: "System",
         patientTemplate: "Patient: {name} ({email})",
         resourceTemplate: "Resource: {resourceId}",
+        headers: {
+          action: "Action",
+          actor: "Actor",
+          patient: "Patient",
+          resource: "Resource",
+          date: "Date",
+        },
       },
       relativeFallback: "recently",
     },
