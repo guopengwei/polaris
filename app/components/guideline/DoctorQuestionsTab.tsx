@@ -3,6 +3,7 @@ import { ClipboardCopyIcon, MessageCircleQuestionIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
+import { Markdown } from "~/components/ui/markdown";
 import { Separator } from "~/components/ui/separator";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/types";
@@ -194,9 +195,9 @@ function QuestionCard({
           </p>
           <div className="rounded-md bg-muted/50 p-3">
             <p className="break-words font-medium text-sm">{t.whyMatters}</p>
-            <p className="mt-1 break-words text-muted-foreground text-sm">
+            <Markdown className="[&>*]:overflow-wrap-anywhere mt-1 space-y-2 text-muted-foreground">
               {question.context}
-            </p>
+            </Markdown>
           </div>
         </div>
         <Button onClick={onCopy} variant="ghost" size="sm" className="shrink-0">

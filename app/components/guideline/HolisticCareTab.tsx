@@ -7,6 +7,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import { Markdown } from "~/components/ui/markdown";
 import {
   Table,
   TableBody,
@@ -61,9 +62,9 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
               <h4 className="mb-2 break-words font-semibold text-sm">
                 {t.nutritional.dietaryApproach}
               </h4>
-              <p className="break-words text-sm">
+              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
                 {holistic.nutritionalStrategy.dietaryApproach}
-              </p>
+              </Markdown>
             </div>
 
             {holistic.nutritionalStrategy.specificRecommendations.length >
@@ -72,19 +73,12 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
                 <h4 className="break-words font-semibold text-sm">
                   {t.nutritional.specificRecommendations}
                 </h4>
-                <ul className="space-y-2">
-                  {holistic.nutritionalStrategy.specificRecommendations.map(
-                    (rec, idx) => (
-                      <li
-                        key={`${rec.slice(0, 30)}-${idx}`}
-                        className="flex gap-2 text-sm"
-                      >
-                        <span className="text-primary">•</span>
-                        <span className="break-words">{rec}</span>
-                      </li>
-                    ),
-                  )}
-                </ul>
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
+                  {holistic.nutritionalStrategy.specificRecommendations
+                    .map((rec) => rec.trim().replace(/^[•*-]\s+/, ""))
+                    .map((rec) => `- ${rec}`)
+                    .join("\n")}
+                </Markdown>
               </div>
             )}
 
@@ -123,7 +117,9 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
                               {interaction.supplement}
                             </TableCell>
                             <TableCell className="break-words text-sm">
-                              {interaction.interaction}
+                              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
+                                {interaction.interaction}
+                              </Markdown>
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
@@ -184,9 +180,9 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
             </div>
 
             <div className="rounded-lg border bg-card p-4">
-              <p className="overflow-wrap-anywhere break-words text-sm">
+              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
                 {holistic.psychosocial.heritableRiskAnalysis}
-              </p>
+              </Markdown>
             </div>
 
             {holistic.psychosocial.familialPattern !== "likely_sporadic" && (
@@ -208,9 +204,9 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
             <h4 className="mb-2 break-words font-semibold text-sm">
               {t.psychosocial.caregiver}
             </h4>
-            <p className="break-words text-sm">
+            <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
               {holistic.psychosocial.caregiverGuidance}
-            </p>
+            </Markdown>
           </div>
         )}
       </SectionCard>
