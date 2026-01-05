@@ -157,11 +157,19 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
-**Clinical Decision Support & Localization (Dec 2025)**:
+**Clinical Decision Support & Localization (Dec 2025 - Jan 2026)**:
+- **Molecular Tumor Board - Pathway Analysis**: Enhanced the report generation to include a dedicated "Pathway Analysis" section. This maps reported alterations to key oncogenic pathways (e.g., RTK/RAS/MAPK, PI3K/AKT/mTOR) with narrative explanations and functional effect tables to guide therapeutic decisions.
 - Launched the **Molecular Tumor Board** feature and worker to synthesize paired pathology and genomics documents into board-style reports.
 - Added a credit-based paywall for molecular pathology runs (`MOLECULAR_TUMOR_BOARD_CREDITS` = 9) with PaymentRequired prompts and billing integration.
 - Hardened document type inference (inline `Document Type:` parsing plus pathology/genomics/radiology heuristics) to improve pairing and ingestion accuracy.
 - Rebranded Gemini-facing UI copy to a generic "AI" label and refreshed clinical terminology (roles, recommendations, statuses, priorities) across all locales.
+
+**Admin & Support Suite Overhaul (Jan 2026)**:
+- **Caregiver Management**: Full admin capabilities to list, create, and delete caregiver accounts (`/admin/caregivers`), including managing patient connections.
+- **User Credit Adjustments**: Admins can now manually adjust user credit balances (e.g., for refunds or bonuses) directly from the Users table, with full audit logging.
+- **Admin UI Refinement**: Switched Audit Log to a cleaner Table/Dialog layout with improved filtering; added "Refresh" and clear iconography to the Cache management page.
+- **Support Dashboard**: Redesigned the support team dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
+- **Queue UX**: Refactored the support queue controls into a compact toolbar to maximize screen real estate for tickets.
 
 **Privacy & Safety (Dec 2025)**:
 - **Immediate PHI Scrubbing**: OCR outputs in the document worker are now anonymized before storage or downstream processing to prevent patient identifiers from persisting in markdown, summaries, or logs.

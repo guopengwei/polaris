@@ -42,10 +42,17 @@ admin console at `/admin`.
 - `/admin/patients`: list patients, create new patients, and delete records.
   - `/admin/patients/:patientId`: edit patient profile fields and manage
     support team connections (add, update permissions/relationship, remove).
-- `/admin/users`: read-only list of user accounts (sample view; no mutations
-  yet).
-- `/admin/audit-log`: filter audit events by action, resource type, actor,
-  patient, or date window. Export matching events to CSV or JSON.
+- `/admin/caregivers`: **(New)** Comprehensive management of support team members.
+  - List all caregivers, create new caregiver accounts, and delete records.
+  - Manage patient connections for specific caregivers via their detail view.
+- `/admin/users`: List of user accounts with credit management.
+  - **Credit Adjustments**: Click the "Adjust Credits" action on a user row to manually grant or deduct credits (e.g., for refunds or support). All adjustments are audit-logged.
+- `/admin/audit-log`: View system-wide events in a filterable table.
+  - Click any row to open a detailed Dialog view of the event metadata.
+  - Filter by action, resource type, actor, patient, or date window. Export matching events to CSV or JSON.
+- `/admin/cache`: Manage system caches (KV/Memory).
+  - Inspect cache keys and TTLs.
+  - Use the "Refresh" action to reload the view or specific keys.
 
 ## Security notes
 
