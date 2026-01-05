@@ -5,6 +5,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import {
   Sheet,
   SheetContent,
@@ -292,9 +293,9 @@ function DocumentPreviewSheet({
                         </Badge>
                       ) : null}
                     </div>
-                    <p className="mt-2 text-sm">
+                    <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-sm">
                       {insight.summary ?? t.summary.pending}
-                    </p>
+                    </Markdown>
                     {insight.highlights.length > 0 ? (
                       <ul className="mt-3 list-disc space-y-1 pl-4 text-sm">
                         {insight.highlights.map((highlight) => (

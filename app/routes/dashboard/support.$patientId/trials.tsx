@@ -15,6 +15,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
+import { Markdown } from "~/components/ui/markdown";
 import { Progress } from "~/components/ui/progress";
 import {
   Select,
@@ -512,7 +513,11 @@ function TrialCard({ trial }: { trial: TrialMatch }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-2">
-        {trial.rationale && <p className="text-sm">{trial.rationale}</p>}
+        {trial.rationale && (
+          <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+            {trial.rationale}
+          </Markdown>
+        )}
         {trial.location && (
           <div className="text-muted-foreground text-xs">
             <CompassIcon className="mr-1 inline size-3" />

@@ -5,6 +5,7 @@ import { data, Link, useLoaderData } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -321,9 +322,9 @@ function InsightCard({
         <CardTitle className="text-lg">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p className="line-clamp-8 whitespace-pre-line break-words text-muted-foreground leading-relaxed">
+        <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-8 text-muted-foreground leading-relaxed">
           {description}
-        </p>
+        </Markdown>
         <div className="flex items-center justify-between text-muted-foreground text-xs">
           <span>
             {timestamp
