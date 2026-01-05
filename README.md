@@ -159,8 +159,9 @@ Polaris employs a microservices architecture with specialized workers:
 
 **Clinical Decision Support & Localization (Dec 2025 - Jan 2026)**:
 - **Molecular Tumor Board - Pathway Analysis**: Enhanced the report generation to include a dedicated "Pathway Analysis" section. This maps reported alterations to key oncogenic pathways (e.g., RTK/RAS/MAPK, PI3K/AKT/mTOR) with narrative explanations and functional effect tables to guide therapeutic decisions.
+- **Molecular Tumor Board Upgrade**: Switched the underlying engine to **Gemini 3 Pro** (`gemini-3-pro-preview`) with Google Search grounding for faster, higher-quality reasoning. Reduced credit cost from 18 to **9 credits** per run.
+- **Visual Branding Refresh**: Updated the `PolarisIcon` and `PolarisWordmark` assets, including a new white wordmark for dark mode/sidebar headers, and refined the sidebar collapsing behavior in admin/patient layouts.
 - Launched the **Molecular Tumor Board** feature and worker to synthesize paired pathology and genomics documents into board-style reports.
-- Added a credit-based paywall for molecular pathology runs (`MOLECULAR_TUMOR_BOARD_CREDITS` = 9) with PaymentRequired prompts and billing integration.
 - Hardened document type inference (inline `Document Type:` parsing plus pathology/genomics/radiology heuristics) to improve pairing and ingestion accuracy.
 - Rebranded Gemini-facing UI copy to a generic "AI" label and refreshed clinical terminology (roles, recommendations, statuses, priorities) across all locales.
 
