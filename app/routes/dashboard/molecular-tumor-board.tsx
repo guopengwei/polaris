@@ -8,11 +8,12 @@ import {
   RefreshCwIcon,
   SparklesIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
   MetaFunction,
+  ShouldRevalidateFunctionArgs,
 } from "react-router";
 import {
   data,
@@ -37,6 +38,8 @@ import {
 } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { StatusBadge } from "~/components/ui/status-badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
@@ -69,14 +72,16 @@ type ActionResult =
   | {
       success: true;
       taskId: string;
-      status?: LoaderData["tasks"][number]["status"];
+      status: LoaderData["tasks"][number]["status"];
       cached?: boolean;
     }
   | {
       success: true;
       refreshed: true;
       taskId: string;
-      status?: LoaderData["tasks"][number]["status"];
+      status: LoaderData["tasks"][number]["status"];
+      reportMarkdown?: string | null;
+      lastError?: string | null;
     }
   | {
       success: false;
@@ -96,6 +101,17 @@ export const handle = {
     to: MOLECULAR_TUMOR_BOARD_ROUTE,
   }),
 };
+
+export function shouldRevalidate({
+  formData,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  const intent = formData?.get("intent");
+  if (intent === "refresh") {
+    return false;
+  }
+  return defaultShouldRevalidate;
+}
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
@@ -190,6 +206,8 @@ export async function action({
         refreshed: true,
         taskId: taskId.trim(),
         status: refreshResult.status,
+        reportMarkdown: refreshResult.reportMarkdown,
+        lastError: refreshResult.lastError,
       });
     }
 
@@ -210,30 +228,77 @@ export async function action({
 }
 
 export default function MolecularTumorBoardRoute() {
-  const { sources, tasks } = useLoaderData<typeof loader>();
-  const fetcher = useFetcher<ActionResult>();
-  const previousFetcherState = useRef(fetcher.state);
+  const { sources, tasks: loaderTasks } = useLoaderData<typeof loader>();
+  const startFetcher = useFetcher<ActionResult>();
+  const refreshFetcher = useFetcher<ActionResult>();
+  const previousStartFetcherState = useRef(startFetcher.state);
+  const previousRefreshFetcherState = useRef(refreshFetcher.state);
   const revalidator = useRevalidator();
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
   const lastHandledError = useRef<string | null>(null);
   const lastHandledInfo = useRef<string | null>(null);
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
+  const [taskOverridesById, setTaskOverridesById] = useState<
+    Record<string, Partial<LoaderData["tasks"][number]>>
+  >({});
+  const [activeReportTab, setActiveReportTab] = useState("report");
+
+  const tasks = useMemo(() => {
+    const nextTasks = loaderTasks.map((task) => {
+      const override = taskOverridesById[task.taskId];
+      return override ? { ...task, ...override } : task;
+    });
+
+    if (startFetcher.data?.success !== true) return nextTasks;
+    if ("refreshed" in startFetcher.data) return nextTasks;
+
+    const taskId = startFetcher.data.taskId;
+    if (nextTasks.some((task) => task.taskId === taskId)) return nextTasks;
+
+    const nowIso = new Date().toISOString();
+    nextTasks.unshift({
+      taskId,
+      status: startFetcher.data.status,
+      agent: null,
+      interactionId: null,
+      pathologyDocumentId: sources.pathologyReport?.documentId ?? null,
+      genomicsDocumentId: sources.genomicsReport?.documentId ?? null,
+      lastError: null,
+      queuedAt: nowIso,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: nowIso,
+      reportMarkdown: null,
+    });
+
+    return nextTasks;
+  }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
 
   const selectedTask = tasks[0] ?? null;
   const displayLastError =
     selectedTask?.status === "failed" && selectedTask.lastError
       ? resolveMolecularTumorBoardLastError(selectedTask.lastError, boardT)
       : null;
+  const reportTabs = useMemo(() => {
+    if (!selectedTask?.reportMarkdown) return [];
+    return buildMolecularTumorBoardReportTabs({
+      reportMarkdown: selectedTask.reportMarkdown,
+      reportLabel: boardT.viewer.title,
+    });
+  }, [boardT.viewer.title, selectedTask?.reportMarkdown]);
 
   useEffect(() => {
-    if (fetcher.state === "submitting") {
+    if (startFetcher.state === "submitting") {
       lastHandledInfo.current = null;
     }
-    if (fetcher.state === "idle" || !fetcher.formData) return;
-    const intent = fetcher.formData.get("intent");
+  }, [startFetcher.state]);
+
+  useEffect(() => {
+    if (refreshFetcher.state === "idle" || !refreshFetcher.formData) return;
+    const intent = refreshFetcher.formData.get("intent");
     if (intent === "refresh") {
-      const source = fetcher.formData.get("source");
+      const source = refreshFetcher.formData.get("source");
       lastRefreshSource.current =
         source === "manual"
           ? "manual"
@@ -243,72 +308,122 @@ export default function MolecularTumorBoardRoute() {
     } else {
       lastRefreshSource.current = null;
     }
-  }, [fetcher.formData, fetcher.state]);
+  }, [refreshFetcher.formData, refreshFetcher.state]);
 
   useEffect(() => {
-    const previousState = previousFetcherState.current;
+    const previousState = previousStartFetcherState.current;
 
-    if (fetcher.state !== "idle") {
-      previousFetcherState.current = fetcher.state;
+    if (startFetcher.state !== "idle") {
+      previousStartFetcherState.current = startFetcher.state;
       return;
     }
 
-    if (!fetcher.data) return;
+    if (!startFetcher.data) return;
     if (previousState === "idle") return;
-    previousFetcherState.current = fetcher.state;
-    if (
-      fetcher.data.success === false &&
-      fetcher.data.error === "payment_required"
-    ) {
-      const message = formatTranslation(boardT.toasts.paymentRequired, {
-        credits: MOLECULAR_TUMOR_BOARD_CREDITS,
-      });
+    previousStartFetcherState.current = startFetcher.state;
+
+    const result = startFetcher.data;
+
+    if (result.success === false) {
+      if (result.error === "payment_required") {
+        const message = formatTranslation(boardT.toasts.paymentRequired, {
+          credits: MOLECULAR_TUMOR_BOARD_CREDITS,
+        });
+        if (message !== lastHandledError.current) {
+          toast.error(message);
+          lastHandledError.current = message;
+        }
+        return;
+      }
+
+      const message =
+        result.error in boardT.errors
+          ? boardT.errors[result.error as keyof typeof boardT.errors]
+          : (boardT.errors.unknown_error ?? boardT.toasts.failed);
       if (message !== lastHandledError.current) {
         toast.error(message);
         lastHandledError.current = message;
       }
       return;
     }
-    if (fetcher.data.success) {
-      if ("refreshed" in fetcher.data) {
-        if (lastRefreshSource.current === "manual") {
-          toast.success(boardT.toasts.refreshed);
-        }
-        revalidator.revalidate();
-        lastHandledError.current = null;
-        lastHandledInfo.current = null;
-        lastRefreshSource.current = null;
-        return;
-      }
-      const wasCached =
-        "cached" in fetcher.data ? Boolean(fetcher.data.cached) : false;
-      const status = "status" in fetcher.data ? fetcher.data.status : null;
-      if (wasCached || status === "completed") {
+
+    if ("refreshed" in result) return;
+
+    {
+      setTaskOverridesById((previous) => ({
+        ...previous,
+        [result.taskId]: {
+          ...(previous[result.taskId] ?? {}),
+          status: result.status,
+        },
+      }));
+
+      const wasCached = Boolean(result.cached);
+      if (wasCached || result.status === "completed") {
         const alreadyLatestMessage = boardT.toasts.alreadyLatest;
         if (alreadyLatestMessage !== lastHandledInfo.current) {
           toast.info(alreadyLatestMessage);
           lastHandledInfo.current = alreadyLatestMessage;
         }
-        revalidator.revalidate();
         lastHandledError.current = null;
         return;
       }
       toast.success(boardT.toasts.started);
-      revalidator.revalidate();
       lastHandledError.current = null;
       lastHandledInfo.current = null;
       return;
     }
+  }, [boardT, startFetcher.data, startFetcher.state]);
 
-    const message =
-      fetcher.data.error in boardT.errors
-        ? boardT.errors[fetcher.data.error as keyof typeof boardT.errors]
-        : (boardT.errors.unknown_error ?? boardT.toasts.failed);
-    if (message !== lastHandledError.current) {
-      toast.error(message);
-      lastHandledError.current = message;
+  useEffect(() => {
+    const previousState = previousRefreshFetcherState.current;
+
+    if (refreshFetcher.state !== "idle") {
+      previousRefreshFetcherState.current = refreshFetcher.state;
+      return;
     }
-  }, [fetcher.data, fetcher.state, revalidator, boardT]);
+
+    if (!refreshFetcher.data) return;
+    if (previousState === "idle") return;
+    previousRefreshFetcherState.current = refreshFetcher.state;
+
+    const result = refreshFetcher.data;
+
+    if (result.success === false) {
+      const message =
+        result.error in boardT.errors
+          ? boardT.errors[result.error as keyof typeof boardT.errors]
+          : (boardT.errors.unknown_error ?? boardT.toasts.failed);
+      if (message !== lastHandledError.current) {
+        toast.error(message);
+        lastHandledError.current = message;
+      }
+      return;
+    }
+
+    if (!("refreshed" in result)) return;
+
+    setTaskOverridesById((previous) => ({
+      ...previous,
+      [result.taskId]: {
+        ...(previous[result.taskId] ?? {}),
+        status: result.status,
+        reportMarkdown: result.reportMarkdown ?? null,
+        lastError: result.lastError ?? null,
+      },
+    }));
+
+    if (lastRefreshSource.current === "manual") {
+      toast.success(boardT.toasts.refreshed);
+    }
+    lastHandledError.current = null;
+    lastHandledInfo.current = null;
+    lastRefreshSource.current = null;
+  }, [boardT, refreshFetcher.data, refreshFetcher.state]);
+
+  useEffect(() => {
+    if (selectedTask?.taskId) setActiveReportTab("report");
+  }, [selectedTask?.taskId]);
 
   const handleCopyReport = async () => {
     if (!selectedTask?.reportMarkdown) return;
@@ -325,17 +440,24 @@ export default function MolecularTumorBoardRoute() {
   };
 
   const isRevalidating = revalidator.state !== "idle";
-  const hasActiveTask = tasks.some(
+  const activeTasks = tasks.filter(
     (task) => task.status === "queued" || task.status === "processing",
   );
+  const pollingTasks = tasks.filter(
+    (task) =>
+      task.status === "queued" ||
+      task.status === "processing" ||
+      (task.status === "completed" && !task.reportMarkdown),
+  );
+  const hasActiveTask = activeTasks.length > 0;
   const paymentRequired =
-    fetcher.data?.success === false &&
-    fetcher.data.error === "payment_required";
+    startFetcher.data?.success === false &&
+    startFetcher.data.error === "payment_required";
   const paymentData =
-    paymentRequired && fetcher.data && "creditBalance" in fetcher.data
+    paymentRequired && startFetcher.data && "creditBalance" in startFetcher.data
       ? {
-          creditBalance: fetcher.data.creditBalance,
-          freeTrialRemaining: fetcher.data.freeTrialRemaining,
+          creditBalance: startFetcher.data.creditBalance,
+          freeTrialRemaining: startFetcher.data.freeTrialRemaining,
         }
       : null;
   const requirementsMet = Boolean(
@@ -343,26 +465,22 @@ export default function MolecularTumorBoardRoute() {
   );
   const startDisabled =
     !requirementsMet ||
-    fetcher.state !== "idle" ||
+    startFetcher.state !== "idle" ||
     isRevalidating ||
     hasActiveTask;
-  const pendingTasks = tasks.filter(
-    (task) => task.status === "queued" || task.status === "processing",
-  );
-  const activePendingTaskId = pendingTasks[0]?.taskId ?? null;
-  const isProcessing = Boolean(activePendingTaskId);
+  const activePendingTaskId = pollingTasks[0]?.taskId ?? null;
 
   const handleAutoPoll = useCallback(() => {
     if (!activePendingTaskId) return;
-    if (fetcher.state !== "idle") return;
-    fetcher.submit(
+    if (refreshFetcher.state !== "idle") return;
+    refreshFetcher.submit(
       { intent: "refresh", taskId: activePendingTaskId, source: "auto" },
       { method: "post" },
     );
-  }, [activePendingTaskId, fetcher]);
+  }, [activePendingTaskId, refreshFetcher]);
 
   useAdaptivePolling({
-    pendingItems: pendingTasks,
+    pendingItems: pollingTasks,
     poll: handleAutoPoll,
     isEnabled: Boolean(activePendingTaskId),
   });
@@ -372,12 +490,6 @@ export default function MolecularTumorBoardRoute() {
       <div className="print:hidden">
         <MolecularTumorBoardHero t={boardT} />
       </div>
-
-      {isProcessing && selectedTask && (
-        <div className="print:hidden">
-          <MolecularTumorBoardProgressCard task={selectedTask} t={boardT} />
-        </div>
-      )}
 
       <div className="grid gap-6 lg:grid-cols-[340px,1fr]">
         <div className="space-y-6 print:hidden">
@@ -433,17 +545,20 @@ export default function MolecularTumorBoardRoute() {
                 </div>
               )}
 
-              <fetcher.Form method="post">
+              <startFetcher.Form method="post">
                 <input type="hidden" name="intent" value="start" />
                 <Button
                   type="submit"
                   disabled={startDisabled}
                   className="w-full"
                 >
-                  <SparklesIcon className="mr-2 size-4" aria-hidden />
+                  <SparklesIcon
+                    className={`mr-2 size-4 ${startFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
+                    aria-hidden
+                  />
                   {boardT.actions.generate}
                 </Button>
-              </fetcher.Form>
+              </startFetcher.Form>
 
               <p className="text-center text-muted-foreground text-xs">
                 {formatTranslation(boardT.actions.creditCost, {
@@ -487,22 +602,32 @@ export default function MolecularTumorBoardRoute() {
                     </CardTitle>
                     <div className="flex items-center gap-2 text-muted-foreground text-sm">
                       <span>
+                        {boardT.viewer.runCreated}{" "}
                         {new Date(selectedTask.queuedAt).toLocaleString()}
                       </span>
-                      {selectedTask.status === "completed" && (
-                        <>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1">
-                            <SparklesIcon className="size-3" />
-                            {selectedTask.agent ||
-                              boardT.viewer.deepResearchAgent}
-                          </span>
-                        </>
-                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {selectedTask.status === "completed" && (
+                    <StatusBadge
+                      status={selectedTask.status}
+                      pulse={
+                        selectedTask.status === "queued" ||
+                        selectedTask.status === "processing"
+                      }
+                    >
+                      {selectedTask.status === "queued"
+                        ? boardT.status.queued
+                        : selectedTask.status === "processing"
+                          ? boardT.status.processing
+                          : selectedTask.status === "failed"
+                            ? boardT.status.failed
+                            : boardT.status.completed}
+                    </StatusBadge>
+                    <Badge variant="outline">
+                      <SparklesIcon className="mr-1 size-3.5" aria-hidden />
+                      {selectedTask.agent || boardT.viewer.deepResearchAgent}
+                    </Badge>
+                    {selectedTask.reportMarkdown && (
                       <>
                         <Button
                           variant="outline"
@@ -522,8 +647,8 @@ export default function MolecularTumorBoardRoute() {
                         </Button>
                       </>
                     )}
-                    {selectedTask.status !== "completed" && (
-                      <fetcher.Form method="post">
+                    {!selectedTask.reportMarkdown && (
+                      <refreshFetcher.Form method="post">
                         <input type="hidden" name="intent" value="refresh" />
                         <input
                           type="hidden"
@@ -535,15 +660,15 @@ export default function MolecularTumorBoardRoute() {
                           type="submit"
                           variant="outline"
                           size="sm"
-                          disabled={fetcher.state !== "idle"}
+                          disabled={refreshFetcher.state !== "idle"}
                         >
                           <RefreshCwIcon
-                            className={`mr-2 size-3.5 ${fetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
+                            className={`mr-2 size-3.5 ${refreshFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
                             aria-hidden
                           />
                           {boardT.actions.refresh}
                         </Button>
-                      </fetcher.Form>
+                      </refreshFetcher.Form>
                     )}
                   </div>
                 </div>
@@ -558,13 +683,63 @@ export default function MolecularTumorBoardRoute() {
 
               <CardContent className="flex min-h-0 flex-1 flex-col p-0">
                 {selectedTask.reportMarkdown ? (
-                  <ScrollArea className="min-h-0 flex-1 print:h-auto">
-                    <div className="p-6 md:p-8 print:p-0">
-                      <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
-                        {selectedTask.reportMarkdown}
-                      </Markdown>
+                  <>
+                    <div className="hidden print:block">
+                      <div className="p-6 md:p-8 print:p-0">
+                        <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                          {selectedTask.reportMarkdown}
+                        </Markdown>
+                      </div>
                     </div>
-                  </ScrollArea>
+                    {reportTabs.length > 1 ? (
+                      <Tabs
+                        value={activeReportTab}
+                        onValueChange={(value) => setActiveReportTab(value)}
+                        className="flex min-h-0 flex-1 flex-col print:hidden"
+                      >
+                        <div className="border-b bg-muted/5 px-4 py-3">
+                          <TabsList className="h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto">
+                            {reportTabs.map((tab) => (
+                              <TabsTrigger
+                                key={tab.value}
+                                value={tab.value}
+                                className="min-w-[140px] max-w-[220px] shrink-0"
+                                title={tab.label}
+                              >
+                                <span className="block truncate">
+                                  {tab.label}
+                                </span>
+                              </TabsTrigger>
+                            ))}
+                          </TabsList>
+                        </div>
+
+                        {reportTabs.map((tab) => (
+                          <TabsContent
+                            key={tab.value}
+                            value={tab.value}
+                            className="mt-0 min-h-0 flex-1"
+                          >
+                            <ScrollArea className="h-full">
+                              <div className="p-6 md:p-8">
+                                <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                                  {tab.markdown}
+                                </Markdown>
+                              </div>
+                            </ScrollArea>
+                          </TabsContent>
+                        ))}
+                      </Tabs>
+                    ) : (
+                      <ScrollArea className="min-h-0 flex-1 print:hidden">
+                        <div className="p-6 md:p-8">
+                          <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                            {selectedTask.reportMarkdown}
+                          </Markdown>
+                        </div>
+                      </ScrollArea>
+                    )}
+                  </>
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center p-12 text-center text-muted-foreground print:hidden">
                     {selectedTask.status === "processing" ? (
@@ -582,19 +757,19 @@ export default function MolecularTumorBoardRoute() {
                     ) : selectedTask.status === "failed" ? (
                       <div className="flex flex-col items-center gap-4">
                         <p>{boardT.viewer.failedHint}</p>
-                        <fetcher.Form method="post">
+                        <startFetcher.Form method="post">
                           <input type="hidden" name="intent" value="start" />
                           <Button
                             type="submit"
                             variant="secondary"
-                            disabled={fetcher.state !== "idle"}
+                            disabled={startFetcher.state !== "idle"}
                           >
                             <RefreshCwIcon
-                              className={`mr-2 size-4 ${fetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
+                              className={`mr-2 size-4 ${startFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
                             />
                             {boardT.actions.retry}
                           </Button>
-                        </fetcher.Form>
+                        </startFetcher.Form>
                       </div>
                     ) : (
                       <p>{boardT.viewer.emptyReportHint}</p>
@@ -652,42 +827,6 @@ function MolecularTumorBoardHero({
   );
 }
 
-function MolecularTumorBoardProgressCard({
-  task,
-  t,
-}: {
-  task: LoaderData["tasks"][number];
-  t: ReturnType<typeof useTranslations>["dashboard"]["molecularTumorBoard"];
-}) {
-  return (
-    <Card className="border-sky-200 bg-sky-50/50 dark:border-sky-900 dark:bg-sky-950/20">
-      <CardContent className="flex items-center justify-between p-6">
-        <div className="flex items-center gap-4">
-          <div className="relative flex size-10 items-center justify-center">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75 motion-reduce:hidden" />
-            <span className="relative inline-flex size-10 items-center justify-center rounded-full bg-sky-500 text-white shadow-sm">
-              <SparklesIcon className="size-5" />
-            </span>
-          </div>
-          <div className="space-y-1">
-            <p className="font-semibold text-sky-900 dark:text-sky-100">
-              {task.status === "queued" ? t.status.queued : t.status.processing}
-            </p>
-            <p className="text-sky-700 text-sm dark:text-sky-300">
-              {task.status === "queued"
-                ? t.viewer.queuedHint
-                : t.viewer.processingHint}
-            </p>
-          </div>
-        </div>
-        <Badge variant="outline" className="bg-white/50 dark:bg-black/20">
-          {task.agent || t.viewer.deepResearchAgent}
-        </Badge>
-      </CardContent>
-    </Card>
-  );
-}
-
 function SourceStatus({
   title,
   source,
@@ -729,4 +868,225 @@ function SourceStatus({
       </div>
     </div>
   );
+}
+
+type MolecularTumorBoardReportTab = {
+  value: string;
+  label: string;
+  markdown: string;
+};
+
+type MolecularTumorBoardReportTabInput = {
+  reportMarkdown: string;
+  reportLabel: string;
+};
+
+type MarkdownSection = {
+  title: string;
+  markdown: string;
+};
+
+function buildMolecularTumorBoardReportTabs({
+  reportMarkdown,
+  reportLabel,
+}: MolecularTumorBoardReportTabInput): MolecularTumorBoardReportTab[] {
+  const sections = parseMarkdownSections(reportMarkdown);
+  const orderedSections = mapMolecularTumorBoardPromptSections(sections);
+
+  return [
+    { value: "report", label: reportLabel, markdown: reportMarkdown },
+    ...orderedSections.map((section) => ({
+      value: section.value,
+      label: section.label,
+      markdown: section.markdown,
+    })),
+  ];
+}
+
+function parseMarkdownSections(markdown: string): MarkdownSection[] {
+  const headingLevel = resolveMarkdownHeadingLevel(markdown);
+  if (!headingLevel) return [];
+
+  const headingPrefix = "#".repeat(headingLevel);
+  const headingRegex = new RegExp(`^\\s*${headingPrefix}(?!#)\\s+(.*)$`);
+  const lines = markdown.split(/\r?\n/);
+
+  const sections: { title: string; lines: string[] }[] = [];
+  let current: { title: string; lines: string[] } | null = null;
+
+  for (const line of lines) {
+    const match = headingRegex.exec(line);
+    if (match) {
+      if (current) sections.push(current);
+      current = { title: match[1]?.trim() ?? "", lines: [line] };
+      continue;
+    }
+    if (current) current.lines.push(line);
+  }
+
+  if (current) sections.push(current);
+
+  return sections
+    .map((section) => ({
+      title: section.title,
+      markdown: section.lines.join("\n").trim(),
+    }))
+    .filter((section) => section.title && section.markdown.trim().length > 0);
+}
+
+function resolveMarkdownHeadingLevel(markdown: string): number | null {
+  if (/^\s*##(?!#)\s+/m.test(markdown)) return 2;
+  if (/^\s*###(?!#)\s+/m.test(markdown)) return 3;
+  return null;
+}
+
+type PromptSectionTab = MolecularTumorBoardReportTab & { value: string };
+
+function normalizeMarkdownHeading(title: string) {
+  return title
+    .toLowerCase()
+    .replaceAll(/[\\*_`~]/g, "")
+    .replaceAll(/^\s*\d+\s*[.)-]\s*/g, "")
+    .replaceAll(/\\s+/g, " ")
+    .trim();
+}
+
+function mapMolecularTumorBoardPromptSections(
+  sections: MarkdownSection[],
+): PromptSectionTab[] {
+  const normalizedTitles = sections.map((section) =>
+    normalizeMarkdownHeading(section.title),
+  );
+  const sectionNumbers = sections.map((section) =>
+    parseSectionNumber(section.title),
+  );
+
+  const promptSections: Array<{
+    value: PromptSectionTab["value"];
+    fallbackLabel: string;
+    patterns: string[];
+    sectionNumber: number;
+  }> = [
+    {
+      value: "executive",
+      fallbackLabel: "Executive Clinical Summary",
+      patterns: [
+        "executive clinical summary",
+        "executive summary",
+        "clinical summary",
+      ],
+      sectionNumber: 1,
+    },
+    {
+      value: "variants",
+      fallbackLabel: "Variant Analysis & Biological Significance",
+      patterns: [
+        "variant analysis",
+        "biological significance",
+        "variant",
+        "mutation",
+      ],
+      sectionNumber: 2,
+    },
+    {
+      value: "therapeutic",
+      fallbackLabel: "Therapeutic Implications",
+      patterns: [
+        "therapeutic implications",
+        "therapeutic",
+        "therapy",
+        "treatment",
+      ],
+      sectionNumber: 3,
+    },
+    {
+      value: "immunotherapy",
+      fallbackLabel: "Immunotherapy Assessment",
+      patterns: [
+        "immunotherapy assessment",
+        "immunotherapy",
+        "immune checkpoint",
+        "ici",
+      ],
+      sectionNumber: 4,
+    },
+    {
+      value: "cell-therapy",
+      fallbackLabel: "Cell therapy Assessment",
+      patterns: [
+        "cell therapy assessment",
+        "cell therapy",
+        "car-t",
+        "car-nk",
+        "tcr-t",
+      ],
+      sectionNumber: 5,
+    },
+    {
+      value: "hereditary",
+      fallbackLabel: "Hereditary Cancer Risk",
+      patterns: [
+        "hereditary cancer risk",
+        "hereditary",
+        "germline",
+        "genetic counseling",
+      ],
+      sectionNumber: 6,
+    },
+    {
+      value: "references",
+      fallbackLabel: "References",
+      patterns: ["references", "reference", "citations", "sources"],
+      sectionNumber: 7,
+    },
+  ];
+
+  const chosenIndexes = new Set<number>();
+  const ordered: PromptSectionTab[] = [];
+
+  for (const sectionDef of promptSections) {
+    const numberMatchIndex = sectionNumbers.findIndex(
+      (sectionNumber, index) =>
+        !chosenIndexes.has(index) && sectionNumber === sectionDef.sectionNumber,
+    );
+    const matchIndex =
+      numberMatchIndex !== -1
+        ? numberMatchIndex
+        : normalizedTitles.findIndex(
+            (title, index) =>
+              !chosenIndexes.has(index) &&
+              sectionDef.patterns.some((pattern) => title.includes(pattern)),
+          );
+    if (matchIndex === -1) continue;
+
+    chosenIndexes.add(matchIndex);
+    const matched = sections[matchIndex] as MarkdownSection;
+    const label =
+      stripSectionNumber(matched.title).trim() || sectionDef.fallbackLabel;
+
+    ordered.push({
+      value: sectionDef.value,
+      label,
+      markdown: matched.markdown,
+    });
+  }
+
+  if (ordered.length > 0) return ordered;
+
+  return sections.slice(0, 6).map((section, index) => ({
+    value: `section-${index + 1}`,
+    label: section.title,
+    markdown: section.markdown,
+  }));
+}
+
+function stripSectionNumber(title: string) {
+  return title.replace(/^\s*\d+\s*[.)-]\s*/g, "");
+}
+
+function parseSectionNumber(title: string): number | null {
+  const match = title.match(/^\s*(\d+)\s*[.)-]\s*/);
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1] ?? "", 10);
+  return Number.isFinite(parsed) ? parsed : null;
 }

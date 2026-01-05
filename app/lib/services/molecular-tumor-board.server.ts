@@ -602,7 +602,11 @@ export async function startMolecularTumorBoardTask(
 export async function refreshMolecularTumorBoardTask(
   env: Env,
   input: { patientId: string; taskId: string },
-): Promise<{ status: AiTaskStatus; reportMarkdown: string | null }> {
+): Promise<{
+  status: AiTaskStatus;
+  reportMarkdown: string | null;
+  lastError: string | null;
+}> {
   if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
     throw new Error(
       "Service configuration error: MOLECULAR_TUMOR_BOARD_QUEUE is not bound",
@@ -657,5 +661,9 @@ export async function refreshMolecularTumorBoardTask(
     }
   }
 
-  return { status: task.status, reportMarkdown };
+  if (reportMarkdown) {
+    reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
+  }
+
+  return { status: task.status, reportMarkdown, lastError: task.lastError };
 }
