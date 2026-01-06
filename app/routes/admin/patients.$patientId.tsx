@@ -1,11 +1,11 @@
 import { parseWithZod } from "@conform-to/zod";
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
+import { and, eq } from "drizzle-orm";
 import {
-  ActivityIcon,
   CalendarIcon,
   GlobeIcon,
-  LayersIcon,
   MailIcon,
-  MapPinIcon,
   StethoscopeIcon,
   Trash2Icon,
   UserIcon,
@@ -38,6 +38,8 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
+import { Skeleton } from "~/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -47,6 +49,8 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { db } from "~/lib/database/db.server";
+import { aiTasks } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -64,10 +68,78 @@ import {
   updateAdminPatient,
   updateSupportConnection,
 } from "~/lib/services/admin-patients.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients.\$patientId";
+
+const ADMIN_CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary";
+const CLINICAL_SUMMARY_PROMPT_VERSION = 1;
+const CLINICAL_SUMMARY_POLL_INTERVAL_MS = 2_000;
+
+type ClinicalSummaryStatus = "queued" | "processing" | "completed" | "failed";
+
+type ClinicalSummaryMetadata = {
+  text: string;
+  contextHash: string;
+  promptVersion: number;
+  generatedAt: string;
+  model?: string;
+};
+
+function safeJsonObject(input: string | null): Record<string, unknown> | null {
+  if (!input) return null;
+  try {
+    const parsed = JSON.parse(input) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function parseClinicalSummaryMetadata(
+  value: unknown,
+): ClinicalSummaryMetadata | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const text = typeof record.text === "string" ? record.text : null;
+  const contextHash =
+    typeof record.contextHash === "string" ? record.contextHash : null;
+  const promptVersion =
+    typeof record.promptVersion === "number" ? record.promptVersion : null;
+  const generatedAt =
+    typeof record.generatedAt === "string" ? record.generatedAt : null;
+  const model = typeof record.model === "string" ? record.model : null;
+
+  if (!text || !contextHash || !promptVersion || !generatedAt) {
+    return null;
+  }
+
+  return {
+    text,
+    contextHash,
+    promptVersion,
+    generatedAt,
+    ...(model ? { model } : {}),
+  };
+}
+
+function extractClinicalSummary(input: {
+  snapshotMetadata: string | null;
+  snapshotHash: string;
+  promptVersion: number;
+}): ClinicalSummaryMetadata | null {
+  const metadata = safeJsonObject(input.snapshotMetadata);
+  const summary = parseClinicalSummaryMetadata(metadata?.clinicalSummary);
+  if (!summary) return null;
+  if (summary.contextHash !== input.snapshotHash) return null;
+  if (summary.promptVersion !== input.promptVersion) return null;
+  return summary;
+}
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
   const patient = data?.patient;
@@ -107,7 +179,177 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw data({ error: "patient-not-found" }, { status: 404 });
   }
 
-  return data({ patient });
+  const env = getRuntimeEnv();
+  const queue = env.AI_QUEUE;
+  const { language } = await resolveRequestLanguage(request);
+
+  const snapshot = await ensureLatestSnapshot(db, patientId);
+  const clinicalSummary =
+    snapshot?.inputHash && snapshot?.metadata
+      ? extractClinicalSummary({
+          snapshotMetadata: snapshot.metadata,
+          snapshotHash: snapshot.inputHash,
+          promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+        })
+      : null;
+
+  let clinicalSummaryTask: {
+    taskId: string;
+    status: ClinicalSummaryStatus;
+  } | null = null;
+
+  if (snapshot?.id && snapshot.summary && !clinicalSummary && queue) {
+    const idempotencyKey = [
+      ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+      patientId,
+      snapshot.inputHash,
+      `v${CLINICAL_SUMMARY_PROMPT_VERSION}`,
+    ].join(":");
+
+    const [existing] = await db
+      .select({
+        id: aiTasks.id,
+        status: aiTasks.status,
+      })
+      .from(aiTasks)
+      .where(
+        and(
+          eq(aiTasks.patientId, patientId),
+          eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+          eq(aiTasks.idempotencyKey, idempotencyKey),
+        ),
+      )
+      .limit(1);
+
+    const enqueueTask = async (taskId: string, traceId: string) => {
+      const message = createAiQueueMessage({
+        taskId,
+        patientId,
+        taskType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+        priority: "interactive",
+        traceId,
+        documentIds: [],
+        language,
+        payload: {
+          snapshotId: snapshot.id,
+          snapshotHash: snapshot.inputHash,
+          promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+        },
+      });
+      await enqueueAiMessage(queue, message);
+    };
+
+    if (existing) {
+      if (existing.status === "queued" || existing.status === "processing") {
+        clinicalSummaryTask = {
+          taskId: existing.id,
+          status: existing.status as ClinicalSummaryStatus,
+        };
+      } else {
+        const now = new Date();
+        const traceId = crypto.randomUUID();
+        await db
+          .update(aiTasks)
+          .set({
+            status: "queued",
+            lastError: null,
+            attempts: 0,
+            traceId,
+            queuedAt: now,
+            startedAt: null,
+            completedAt: null,
+            updatedAt: now,
+          })
+          .where(eq(aiTasks.id, existing.id));
+
+        try {
+          await enqueueTask(existing.id, traceId);
+          clinicalSummaryTask = { taskId: existing.id, status: "queued" };
+        } catch (error) {
+          const failure =
+            error instanceof Error ? error : new Error(String(error));
+          await db
+            .update(aiTasks)
+            .set({
+              status: "failed",
+              lastError: failure.message,
+              updatedAt: new Date(),
+            })
+            .where(eq(aiTasks.id, existing.id));
+          clinicalSummaryTask = { taskId: existing.id, status: "failed" };
+        }
+      }
+    } else {
+      const now = new Date();
+      const taskId = crypto.randomUUID();
+      const traceId = crypto.randomUUID();
+      await db
+        .insert(aiTasks)
+        .values({
+          id: taskId,
+          patientId,
+          taskType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+          status: "queued",
+          priority: "interactive",
+          attempts: 0,
+          lastError: null,
+          idempotencyKey,
+          payload: JSON.stringify({
+            snapshotId: snapshot.id,
+            snapshotHash: snapshot.inputHash,
+            promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+          }),
+          traceId,
+          queuedAt: now,
+          startedAt: null,
+          completedAt: null,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+
+      const [created] = await db
+        .select({ id: aiTasks.id, status: aiTasks.status })
+        .from(aiTasks)
+        .where(
+          and(
+            eq(aiTasks.patientId, patientId),
+            eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+            eq(aiTasks.idempotencyKey, idempotencyKey),
+          ),
+        )
+        .limit(1);
+
+      if (created) {
+        clinicalSummaryTask = {
+          taskId: created.id,
+          status: created.status as ClinicalSummaryStatus,
+        };
+        if (created.id === taskId) {
+          try {
+            await enqueueTask(taskId, traceId);
+          } catch (error) {
+            const failure =
+              error instanceof Error ? error : new Error(String(error));
+            await db
+              .update(aiTasks)
+              .set({
+                status: "failed",
+                lastError: failure.message,
+                updatedAt: new Date(),
+              })
+              .where(eq(aiTasks.id, taskId));
+            clinicalSummaryTask = { taskId, status: "failed" };
+          }
+        }
+      }
+    }
+  }
+
+  return data({
+    patient,
+    clinicalSummary: clinicalSummary?.text ?? null,
+    clinicalSummaryTask,
+  });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -213,7 +455,7 @@ export default function AdminPatientDetailRoute({
 }: Route.ComponentProps) {
   const t = useTranslations();
   const patientsT = t.admin.patients;
-  const { patient } = loaderData;
+  const { patient, clinicalSummary, clinicalSummaryTask } = loaderData;
   const revalidator = useRevalidator();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const deleteFetcher = useFetcher<AdminPatientActionResponse>({
@@ -241,6 +483,24 @@ export default function AdminPatientDetailRoute({
     patientsT.toasts.deleted,
     patientsT.toasts.deleteFailed,
   ]);
+
+  useEffect(() => {
+    if (clinicalSummary || !clinicalSummaryTask) {
+      return;
+    }
+    if (
+      clinicalSummaryTask.status !== "queued" &&
+      clinicalSummaryTask.status !== "processing"
+    ) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      revalidator.revalidate();
+    }, CLINICAL_SUMMARY_POLL_INTERVAL_MS);
+
+    return () => window.clearInterval(interval);
+  }, [clinicalSummary, clinicalSummaryTask, revalidator]);
 
   return (
     <div className="space-y-6">
@@ -341,30 +601,30 @@ export default function AdminPatientDetailRoute({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <StethoscopeIcon className="h-5 w-5 text-muted-foreground" />
-                Clinical Information
+                Clinical Summary
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-6 md:grid-cols-2">
-              <ProfileField
-                label={patientsT.create.primaryDiagnosis}
-                value={patient.profile.primaryDiagnosis}
-                icon={ActivityIcon}
-              />
-              <ProfileField
-                label={patientsT.create.diagnosisStage}
-                value={patient.profile.diagnosisStage}
-                icon={LayersIcon}
-              />
-              <ProfileField
-                label={patientsT.create.careFacility}
-                value={patient.profile.careFacility}
-                icon={MapPinIcon}
-              />
-              <ProfileField
-                label={patientsT.create.oncologyLead}
-                value={patient.profile.oncologyLead}
-                icon={UserIcon}
-              />
+            <CardContent>
+              {clinicalSummary ? (
+                <Markdown className="prose prose-sm dark:prose-invert max-w-none">
+                  {clinicalSummary}
+                </Markdown>
+              ) : clinicalSummaryTask?.status === "failed" ? (
+                <p className="text-muted-foreground text-sm">
+                  Unable to generate clinical summary.
+                </p>
+              ) : clinicalSummaryTask ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <p className="text-muted-foreground text-xs">Generating…</p>
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  No patient snapshot context available.
+                </p>
+              )}
             </CardContent>
           </Card>
 
