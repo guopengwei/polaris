@@ -10,14 +10,13 @@ import {
   logDocumentView,
   logExtractionApproval,
 } from "~/lib/services/audit-log.server";
-import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import {
   addSupportDocumentAnnotation,
   approveSupportDocumentExtraction,
   getSupportPatientDocumentDetail,
   updateSupportDocumentStatus,
 } from "~/lib/services/support-patient-documents.server";
-import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 
 type LoaderData = {
   detail: Awaited<ReturnType<typeof getSupportPatientDocumentDetail>>;
@@ -43,20 +42,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const [detail, canManage] = await Promise.all([
-    getSupportPatientDocumentDetail(patientId, documentId),
-    canManageSupportPatient({
-      patientId,
-      userId: user.id,
-      userRole: user.role as
-        | "admin"
-        | "patient"
-        | "caregiver_support"
-        | "caregiver_family_doctor"
-        | "caregiver_oncologist",
-    }),
-  ]);
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "documents",
+    requireManage: false,
+  });
+  const detail = await getSupportPatientDocumentDetail(patientId, documentId);
+  const canManage = context.canManage;
 
   if (!detail) {
     const { language } = await resolveRequestLanguage(request);
@@ -70,7 +63,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   // Log document view
   await logDocumentView({
-    actorId: user.id,
+    actorId: context.user.id,
     patientId,
     documentId,
     documentTitle: detail.document.title ?? undefined,
@@ -90,17 +83,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   const { language } = await resolveRequestLanguage(request);
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const canManage = await canManageSupportPatient({
+  const context = await ensureFeatureAccess({
+    request,
     patientId,
-    userId: user.id,
-    userRole: user.role as
-      | "admin"
-      | "patient"
-      | "caregiver_support"
-      | "caregiver_family_doctor"
-      | "caregiver_oncologist",
+    feature: "documents",
+    requireManage: false,
   });
+  const user = context.user;
+  const canManage = context.canManage;
   const formData = await request.formData();
   const intent = formData.get("_intent");
 

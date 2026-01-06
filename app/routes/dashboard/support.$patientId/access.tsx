@@ -26,7 +26,6 @@ import type {
 } from "~/lib/services/caregiver-access.server";
 import {
   getSupportPatientAccessSummary,
-  requestSupportAccessElevation,
   type SupportPatientAccessSummary,
 } from "~/lib/services/support-patient-access.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
@@ -66,38 +65,18 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data<LoaderData>(summary);
 }
 
-export async function action({ request, params, context }: ActionFunctionArgs) {
+export async function action({ request, params }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
     return data({ error: "patient-id-required" }, { status: 400 });
   }
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const env = context.cloudflare?.env;
+  await requireSupportWorkspaceUser(request, patientId);
   const formData = await request.formData();
   const intent = formData.get("_intent");
 
   if (intent === "request-manage-access") {
-    if (!isCaregiverRole(user.role)) {
-      return data({ error: "only-caregiver" }, { status: 403 });
-    }
-    try {
-      await requestSupportAccessElevation({
-        patientId,
-        caregiverId: user.id,
-        env,
-      });
-    } catch (error) {
-      const code = error instanceof Error ? error.message : null;
-      const errorKey =
-        code === "relationship-not-found" ||
-        code === "caregiver-not-active" ||
-        code === "already-has-manage-access"
-          ? code
-          : "request-failed";
-      return data({ error: errorKey }, { status: 400 });
-    }
-    return data({ status: "success" });
+    return data({ error: "read-only" }, { status: 403 });
   }
 
   return data({ error: "unsupported-action" }, { status: 400 });
@@ -156,6 +135,8 @@ function PermissionCard({
   }>();
   const accessLevel = viewer.caregiverAccess?.accessLevel;
   const hasManageAccess = accessLevel === "edit";
+  const canRequestElevation =
+    viewer.canRequestElevation && !isCaregiverRole(viewer.role);
   const isRequesting = requestFetcher.state !== "idle";
   const requestSucceeded = requestFetcher.data?.status === "success";
   const errorMessageKey = requestFetcher.data?.error;
@@ -202,7 +183,7 @@ function PermissionCard({
             )}
           </p>
         ) : null}
-        {viewer.canRequestElevation ? (
+        {canRequestElevation ? (
           <>
             <Separator />
             <div className="flex flex-wrap items-center justify-between gap-3">

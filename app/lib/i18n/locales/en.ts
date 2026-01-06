@@ -1879,7 +1879,25 @@ export const en = {
         "self-reports": "Self Reports",
         "deep-search": "Deep Search",
         "second-opinion": "Second Opinion",
+        "molecular-tumor-board": "Molecular Pathology Interpretations",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Molecular Pathology Interpretations",
+      cardDescription:
+        "Review the patient's molecular pathology interpretation history and reports.",
+      viewOnlyTitle: "View Only Access",
+      viewOnlyDescription:
+        "You have read-only access to this patient's molecular pathology interpretations. You cannot generate or refresh reports.",
+      sourcesTitle: "Required reports",
+      sourcesDescription:
+        "These reports must be available (and extracted) before an interpretation can be generated.",
+      historyTitle: "History",
+      historyDescription: "Previous molecular pathology interpretations.",
+      empty: "No molecular pathology interpretations yet.",
+      reportTitle: "Report",
+      reportDescription:
+        "Select a run to view its status and generated interpretation.",
     },
     assistant: {
       bannerTitle: "Patient AI Assistant Conversations (Read-Only)",

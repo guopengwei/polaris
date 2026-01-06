@@ -198,7 +198,8 @@ export async function logWorkspaceView(params: {
     | "assistant"
     | "self-reports"
     | "deep-search"
-    | "second-opinion";
+    | "second-opinion"
+    | "molecular-tumor-board";
   metadata?: AuditMetadata;
 }): Promise<void> {
   const actionMap: Record<typeof params.tab, AuditAction> = {
@@ -216,6 +217,7 @@ export async function logWorkspaceView(params: {
     "self-reports": AUDIT_ACTIONS.VIEWED_WORKSPACE,
     "deep-search": AUDIT_ACTIONS.VIEWED_WORKSPACE,
     "second-opinion": AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    "molecular-tumor-board": AUDIT_ACTIONS.VIEWED_WORKSPACE,
   };
 
   await createAuditEntry({

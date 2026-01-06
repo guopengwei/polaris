@@ -66,15 +66,10 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   "self-reports": "self-reports",
   "deep-search": "deep-search",
   "second-opinion": "second-opinion",
+  "molecular-tumor-board": "molecular-tumor-board",
 };
 
-const PRIMARY_TABS: PatientWorkspaceTab[] = [
-  "summary",
-  "timeline",
-  "documents",
-  "messages",
-  "tasks",
-];
+const PRIMARY_TAB_COUNT = 5;
 
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   const t = getMetaDictionary(matches).supportWorkspace.layout;
@@ -125,19 +120,19 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     },
     tabs: [
       "summary",
+      "documents",
+      "self-reports",
       "timeline",
       "biomarkers",
-      "documents",
-      "messages",
-      "tasks",
       "guidelines",
-      "trials",
       "second-opinion",
       "deep-search",
+      "molecular-tumor-board",
+      "trials",
       "assistant",
-      "self-reports",
-      "marketplace",
+      "tasks",
       "access",
+      "marketplace",
     ],
   });
 }
@@ -153,8 +148,8 @@ export default function SupportPatientWorkspaceLayout() {
 
   const currentTab = resolveTabFromPath(location.pathname);
   const displayName = patient.preferredName ?? patient.name;
-  const primaryTabs = PRIMARY_TABS.filter((tab) => tabs.includes(tab));
-  const overflowTabs = tabs.filter((tab) => !primaryTabs.includes(tab));
+  const primaryTabs = tabs.slice(0, PRIMARY_TAB_COUNT);
+  const overflowTabs = tabs.slice(PRIMARY_TAB_COUNT);
   const overflowActive = overflowTabs.includes(currentTab);
   const moreLabel = translations.common.actions.more;
   const overflowTriggerLabel = overflowActive
@@ -236,7 +231,7 @@ export default function SupportPatientWorkspaceLayout() {
             <CardContent className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-foreground">{t.contextPrompt}</span>
               <Link
-                to="/dashboard/caregivers"
+                to={buildTabPath(patient.id, "access")}
                 className="text-primary underline underline-offset-4"
               >
                 {t.manageSupportTeam}
@@ -264,18 +259,18 @@ export default function SupportPatientWorkspaceLayout() {
               </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={buildTabPath(patient.id, "messages")}>
-                {tabLabels.messages}
+              <Link to={buildTabPath(patient.id, "self-reports")}>
+                {tabLabels["self-reports"]}
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to={buildTabPath(patient.id, "timeline")}>
+                {tabLabels.timeline}
               </Link>
             </Button>
             <Button asChild size="sm" variant="outline">
               <Link to={buildTabPath(patient.id, "tasks")}>
                 {tabLabels.tasks}
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to={buildTabPath(patient.id, "guidelines")}>
-                {tabLabels.guidelines}
               </Link>
             </Button>
           </CardContent>
@@ -368,14 +363,15 @@ export function usePatientWorkspaceContext() {
 
 function resolveTabFromPath(pathname: string): PatientWorkspaceTab {
   const segments = pathname.split("/").filter(Boolean);
-  const lastSegment = segments.at(-1);
-  if (!lastSegment) {
-    return "summary";
-  }
+  const supportIndex = segments.indexOf("support");
+  const patientIndex = supportIndex >= 0 ? supportIndex + 1 : -1;
+  const tabIndex = patientIndex >= 0 ? patientIndex + 1 : -1;
+  const tabSegment =
+    tabIndex >= 0 && tabIndex < segments.length ? segments[tabIndex] : null;
 
   const match = (
     Object.entries(TAB_SEGMENTS) as Array<[PatientWorkspaceTab, string | null]>
-  ).find(([, segment]) => segment && segment === lastSegment);
+  ).find(([, segment]) => segment && segment === tabSegment);
 
   return match?.[0] ?? "summary";
 }
