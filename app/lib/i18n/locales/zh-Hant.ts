@@ -2079,6 +2079,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         recheckSources: "重新檢查報告",
         creditCost: "每份報告需 {credits} 點數。",
         copy: "複製報告",
+        retry: "重試生成",
         print: "列印報告",
       },
       requirements: {
@@ -2091,6 +2092,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
         missingGenomics:
           "上傳基因/突變報告（或將文件類型標記為「genomic」、「mutation」或「NGS」）。",
         hint: "提示：若已上傳但未偵測到，請在文件中心開啟文件詳情（操作 → 檢視詳情），將標題或「文件類型」更新為包含「pathology」與「genomic」。",
+      },
+      sections: {
+        executive: "執行臨床摘要",
+        variants: "變異分析與生物學意義",
+        pathway: "通路分析",
+        therapeutic: "治療意義",
+        immunotherapy: "免疫治療評估",
+        cellTherapy: "細胞治療評估",
+        hereditary: "遺傳性癌症風險",
+        references: "參考文獻",
       },
       history: {
         title: "歷程",

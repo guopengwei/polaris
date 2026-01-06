@@ -2273,8 +2273,9 @@ export const id: TranslationDictionaryOverride = {
         openDocuments: "Buka dokumen",
         recheckSources: "Periksa ulang laporan",
         creditCost: "Menggunakan {credits} kredit per laporan.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "Salin laporan",
+        retry: "Coba lagi pembuatan",
+        print: "Cetak laporan",
       },
       requirements: {
         pathology: "Laporan patologi",
@@ -2287,6 +2288,16 @@ export const id: TranslationDictionaryOverride = {
         missingGenomics:
           "Unggah laporan genomik/mutasi (atau beri label jenis dokumen dengan “genomic”, “mutation”, atau “NGS”).",
         hint: "Tips: jika laporan sudah diunggah tetapi tidak terdeteksi, edit jenis dokumen di Document Hub untuk menyertakan “pathology” dan “genomic”.",
+      },
+      sections: {
+        executive: "Ringkasan Klinis Eksekutif",
+        variants: "Analisis Varian & Signifikansi Biologis",
+        pathway: "Analisis Jalur",
+        therapeutic: "Implikasi Terapeutik",
+        immunotherapy: "Penilaian Imunoterapi",
+        cellTherapy: "Penilaian Terapi Sel",
+        hereditary: "Risiko Kanker Turunan",
+        references: "Referensi",
       },
       history: {
         title: "Riwayat",
@@ -2330,11 +2341,11 @@ export const id: TranslationDictionaryOverride = {
       toasts: {
         started: "Tumor Board Molekuler dimulai.",
         refreshed: "Status diperbarui.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "Laporan terbaru sudah sesuai dengan input saat ini.",
         failed: "Terjadi kesalahan. Silakan coba lagi.",
         paymentRequired:
           "Tambahkan kredit untuk membuat laporan. Analisis ini memakai {credits} kredit.",
-        copied: "Report copied to clipboard.",
+        copied: "Laporan disalin ke papan klip.",
       },
     },
     title: "Beranda",

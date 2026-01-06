@@ -309,8 +309,9 @@ export default function MolecularTumorBoardRoute() {
     if (!selectedTask?.reportMarkdown) return [];
     return buildMolecularTumorBoardReportTabs({
       reportMarkdown: selectedTask.reportMarkdown,
+      sectionsT: boardT.sections,
     });
-  }, [selectedTask?.reportMarkdown]);
+  }, [selectedTask?.reportMarkdown, boardT.sections]);
 
   useEffect(() => {
     if (startFetcher.state === "submitting") {
@@ -918,6 +919,9 @@ type MolecularTumorBoardReportTab = {
 
 type MolecularTumorBoardReportTabInput = {
   reportMarkdown: string;
+  sectionsT: ReturnType<
+    typeof useTranslations
+  >["dashboard"]["molecularTumorBoard"]["sections"];
 };
 
 type MarkdownSection = {
@@ -927,9 +931,10 @@ type MarkdownSection = {
 
 function buildMolecularTumorBoardReportTabs({
   reportMarkdown,
+  sectionsT,
 }: MolecularTumorBoardReportTabInput): MolecularTumorBoardReportTab[] {
   const sections = parseMarkdownSections(reportMarkdown);
-  return mapMolecularTumorBoardPromptSections(sections);
+  return mapMolecularTumorBoardPromptSections(sections, sectionsT);
 }
 
 function parseMarkdownSections(markdown: string): MarkdownSection[] {
@@ -982,6 +987,9 @@ function normalizeMarkdownHeading(title: string) {
 
 function mapMolecularTumorBoardPromptSections(
   sections: MarkdownSection[],
+  sectionsT: ReturnType<
+    typeof useTranslations
+  >["dashboard"]["molecularTumorBoard"]["sections"],
 ): PromptSectionTab[] {
   const normalizedTitles = sections.map((section) =>
     normalizeMarkdownHeading(section.title),
@@ -1005,7 +1013,7 @@ function mapMolecularTumorBoardPromptSections(
     ? [
         {
           value: "executive",
-          fallbackLabel: "Executive Clinical Summary",
+          fallbackLabel: sectionsT.executive,
           patterns: [
             "executive clinical summary",
             "executive summary",
@@ -1015,7 +1023,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "variants",
-          fallbackLabel: "Variant Analysis & Biological Significance",
+          fallbackLabel: sectionsT.variants,
           patterns: [
             "variant analysis",
             "biological significance",
@@ -1026,13 +1034,13 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "pathway-analysis",
-          fallbackLabel: "Pathway Analysis",
+          fallbackLabel: sectionsT.pathway,
           patterns: ["pathway analysis", "pathway", "oncogenic pathway"],
           sectionNumber: 3,
         },
         {
           value: "therapeutic",
-          fallbackLabel: "Therapeutic Implications",
+          fallbackLabel: sectionsT.therapeutic,
           patterns: [
             "therapeutic implications",
             "therapeutic",
@@ -1043,7 +1051,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "immunotherapy",
-          fallbackLabel: "Immunotherapy Assessment",
+          fallbackLabel: sectionsT.immunotherapy,
           patterns: [
             "immunotherapy assessment",
             "immunotherapy",
@@ -1054,7 +1062,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "cell-therapy",
-          fallbackLabel: "Cell therapy Assessment",
+          fallbackLabel: sectionsT.cellTherapy,
           patterns: [
             "cell therapy assessment",
             "cell therapy",
@@ -1066,7 +1074,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "hereditary",
-          fallbackLabel: "Hereditary Cancer Risk",
+          fallbackLabel: sectionsT.hereditary,
           patterns: [
             "hereditary cancer risk",
             "hereditary",
@@ -1077,7 +1085,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "references",
-          fallbackLabel: "References",
+          fallbackLabel: sectionsT.references,
           patterns: ["references", "reference", "citations", "sources"],
           sectionNumber: 8,
         },
@@ -1085,7 +1093,7 @@ function mapMolecularTumorBoardPromptSections(
     : [
         {
           value: "executive",
-          fallbackLabel: "Executive Clinical Summary",
+          fallbackLabel: sectionsT.executive,
           patterns: [
             "executive clinical summary",
             "executive summary",
@@ -1095,7 +1103,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "variants",
-          fallbackLabel: "Variant Analysis & Biological Significance",
+          fallbackLabel: sectionsT.variants,
           patterns: [
             "variant analysis",
             "biological significance",
@@ -1106,13 +1114,13 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "pathway-analysis",
-          fallbackLabel: "Pathway Analysis",
+          fallbackLabel: sectionsT.pathway,
           patterns: ["pathway analysis", "pathway", "oncogenic pathway"],
           sectionNumber: 0,
         },
         {
           value: "therapeutic",
-          fallbackLabel: "Therapeutic Implications",
+          fallbackLabel: sectionsT.therapeutic,
           patterns: [
             "therapeutic implications",
             "therapeutic",
@@ -1123,7 +1131,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "immunotherapy",
-          fallbackLabel: "Immunotherapy Assessment",
+          fallbackLabel: sectionsT.immunotherapy,
           patterns: [
             "immunotherapy assessment",
             "immunotherapy",
@@ -1134,7 +1142,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "cell-therapy",
-          fallbackLabel: "Cell therapy Assessment",
+          fallbackLabel: sectionsT.cellTherapy,
           patterns: [
             "cell therapy assessment",
             "cell therapy",
@@ -1146,7 +1154,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "hereditary",
-          fallbackLabel: "Hereditary Cancer Risk",
+          fallbackLabel: sectionsT.hereditary,
           patterns: [
             "hereditary cancer risk",
             "hereditary",
@@ -1157,7 +1165,7 @@ function mapMolecularTumorBoardPromptSections(
         },
         {
           value: "references",
-          fallbackLabel: "References",
+          fallbackLabel: sectionsT.references,
           patterns: ["references", "reference", "citations", "sources"],
           sectionNumber: 7,
         },

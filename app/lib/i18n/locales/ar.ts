@@ -2310,6 +2310,7 @@ export const ar: TranslationDictionaryOverride = {
         recheckSources: "إعادة التحقق من التقارير",
         creditCost: "يستهلك {credits} رصيدًا لكل تقرير.",
         copy: "نسخ التقرير",
+        retry: "إعادة محاولة الإنشاء",
         print: "طباعة التقرير",
       },
       requirements: {
@@ -2323,6 +2324,16 @@ export const ar: TranslationDictionaryOverride = {
         missingGenomics:
           'حمّل تقرير الجينات/الطفرات (أو سمِّ نوع المستند بـ "genomic" أو "mutation" أو "NGS").',
         hint: 'نصيحة: إذا كانت التقارير مرفوعة لكن غير مكتشفة، عدّل نوع المستند في مركز المستندات لإضافة "pathology" و"genomic".',
+      },
+      sections: {
+        executive: "الملخص السريري التنفيذي",
+        variants: "تحليل المتغيرات والأهمية البيولوجية",
+        pathway: "تحليل المسارات",
+        therapeutic: "الآثار العلاجية",
+        immunotherapy: "تقييم العلاج المناعي",
+        cellTherapy: "تقييم العلاج الخلوي",
+        hereditary: "مخاطر السرطان الوراثي",
+        references: "المراجع",
       },
       history: {
         title: "السجل",

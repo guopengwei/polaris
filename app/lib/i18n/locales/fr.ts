@@ -2289,6 +2289,7 @@ export const fr: TranslationDictionaryOverride = {
         recheckSources: "Revérifier les rapports",
         creditCost: "Utilise {credits} crédits par rapport.",
         copy: "Copier le rapport",
+        retry: "Réessayer la génération",
         print: "Imprimer le rapport",
       },
       requirements: {
@@ -2302,6 +2303,16 @@ export const fr: TranslationDictionaryOverride = {
         missingGenomics:
           "Téléversez un compte rendu génétique/de mutation (ou marquez un type de document comme « genomic », « mutation » ou « NGS »).",
         hint: "Astuce : si les rapports sont téléversés mais non détectés, modifiez le type de document dans le Document Hub pour inclure « pathology » et « genomic ».",
+      },
+      sections: {
+        executive: "Résumé Clinique Exécutif",
+        variants: "Analyse des Variantes et Signification Biologique",
+        pathway: "Analyse des Voies",
+        therapeutic: "Implications Thérapeutiques",
+        immunotherapy: "Évaluation de l'Immunothérapie",
+        cellTherapy: "Évaluation de la Thérapie Cellulaire",
+        hereditary: "Risque de Cancer Héréditaire",
+        references: "Références",
       },
       history: {
         title: "Historique",

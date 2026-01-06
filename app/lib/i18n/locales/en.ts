@@ -4498,6 +4498,16 @@ export const en = {
           "Upload a genomic/mutation report (or label a document type with “genomic”, “mutation”, or “NGS”).",
         hint: "Tip: If the reports are uploaded but not detected, open the document details (Documents → Actions → View details) and update the title or document type to include “pathology” and “genomic”.",
       },
+      sections: {
+        executive: "Executive Clinical Summary",
+        variants: "Variant Analysis & Biological Significance",
+        pathway: "Pathway Analysis",
+        therapeutic: "Therapeutic Implications",
+        immunotherapy: "Immunotherapy Assessment",
+        cellTherapy: "Cell Therapy Assessment",
+        hereditary: "Hereditary Cancer Risk",
+        references: "References",
+      },
       history: {
         title: "History",
         description: "Reopen previous molecular pathology interpretations.",

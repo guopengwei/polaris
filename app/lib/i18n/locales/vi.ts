@@ -2346,6 +2346,7 @@ export const vi: TranslationDictionaryOverride = {
         recheckSources: "Kiểm tra lại báo cáo",
         creditCost: "Sử dụng {credits} tín dụng cho mỗi báo cáo.",
         copy: "Sao chép báo cáo",
+        retry: "Thử lại việc tạo",
         print: "In báo cáo",
       },
       requirements: {
@@ -2359,6 +2360,16 @@ export const vi: TranslationDictionaryOverride = {
         missingGenomics:
           "Tải lên báo cáo gen/đột biến (hoặc gắn nhãn loại tài liệu là “genomic”, “mutation” hoặc “NGS”).",
         hint: "Mẹo: nếu báo cáo đã tải lên nhưng không được nhận diện, hãy chỉnh sửa loại tài liệu trong Document Hub để bao gồm “pathology” và “genomic”.",
+      },
+      sections: {
+        executive: "Tóm tắt lâm sàng điều hành",
+        variants: "Phân tích biến thể & Ý nghĩa sinh học",
+        pathway: "Phân tích con đường",
+        therapeutic: "Tác động điều trị",
+        immunotherapy: "Đánh giá liệu pháp miễn dịch",
+        cellTherapy: "Đánh giá liệu pháp tế bào",
+        hereditary: "Nguy cơ ung thư di truyền",
+        references: "Tài liệu tham khảo",
       },
       history: {
         title: "Lịch sử",

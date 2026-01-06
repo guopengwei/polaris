@@ -2255,6 +2255,7 @@ export const ja: TranslationDictionaryOverride = {
         recheckSources: "レポートを再確認",
         creditCost: "1 レポートにつき {credits} クレジットを使用します。",
         copy: "レポートをコピー",
+        retry: "生成を再試行",
         print: "レポートを印刷",
       },
       requirements: {
@@ -2268,6 +2269,16 @@ export const ja: TranslationDictionaryOverride = {
         missingGenomics:
           "ゲノム/変異レポートをアップロードする（または文書タイプに「genomic」「mutation」「NGS」とラベルを付ける）。",
         hint: "ヒント: レポートをアップロードしているのに検出されない場合は、Document Hub で文書タイプに「pathology」と「genomic」を追加してください。",
+      },
+      sections: {
+        executive: "エグゼクティブ臨床サマリー",
+        variants: "バリアント解析と生物学的意義",
+        pathway: "パスウェイ解析",
+        therapeutic: "治療への影響",
+        immunotherapy: "免疫療法のアセスメント",
+        cellTherapy: "細胞療法のアセスメント",
+        hereditary: "遺伝性癌リスク",
+        references: "参考文献",
       },
       history: {
         title: "履歴",
