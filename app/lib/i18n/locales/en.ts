@@ -2466,6 +2466,13 @@ export const en = {
           messages: "Messages",
         },
       },
+      clinicalSummary: {
+        title: "Clinical Summary",
+        generating: "Generating…",
+        failed: "Unable to generate clinical summary.",
+        empty: "Clinical summary not available yet.",
+        noSnapshot: "No patient snapshot context available.",
+      },
       insights: {
         guideline: {
           title: "Guideline interpretation insights",
