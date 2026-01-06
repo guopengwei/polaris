@@ -9,7 +9,6 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
-import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import {
   createSupportTask,
   getSupportPatientTasks,
@@ -17,7 +16,7 @@ import {
   type SupportTaskItemsByColumn,
   updateSupportTaskMetadata,
 } from "~/lib/services/support-patient-tasks.server";
-import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import {
   SUPPORT_TASK_COLUMNS,
   SUPPORT_TASK_PRIORITIES,
@@ -43,16 +42,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const canManage = await canManageSupportPatient({
+  const context = await ensureFeatureAccess({
+    request,
     patientId,
-    userId: user.id,
-    userRole: user.role as
-      | "admin"
-      | "patient"
-      | "caregiver_support"
-      | "caregiver_family_doctor"
-      | "caregiver_oncologist",
+    feature: "tasks",
+    requireManage: false,
   });
   const taskBoardT = getMergedDictionary(language).dashboard.support.taskBoard;
   const tasksByColumn = await getSupportPatientTasks(patientId);
@@ -60,14 +54,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   // Log workspace view
   await logWorkspaceView({
-    actorId: user.id,
+    actorId: context.user.id,
     patientId,
     tab: "tasks",
   });
 
   return data<LoaderData>({
     board,
-    canManage,
+    canManage: context.canManage,
   });
 }
 
@@ -116,17 +110,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data({ error: "patient-id-required" }, { status: 400 });
   }
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const canManage = await canManageSupportPatient({
+  const context = await ensureFeatureAccess({
+    request,
     patientId,
-    userId: user.id,
-    userRole: user.role as
-      | "admin"
-      | "patient"
-      | "caregiver_support"
-      | "caregiver_family_doctor"
-      | "caregiver_oncologist",
+    feature: "tasks",
+    requireManage: false,
   });
+  const user = context.user;
+  const canManage = context.canManage;
   const formData = await request.formData();
   const intent = formData.get("_intent");
 

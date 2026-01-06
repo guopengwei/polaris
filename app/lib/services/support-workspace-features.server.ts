@@ -1,4 +1,4 @@
-import type { UserRole } from "~/lib/constants/roles";
+import { isCaregiverRole, type UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -40,11 +40,17 @@ export async function ensureFeatureAccess({
   const user = await requireSupportWorkspaceUser(request, patientId);
 
   // Check if user has manage permissions
-  const canManage = await canManageSupportPatient({
+  const rawCanManage = await canManageSupportPatient({
     patientId,
     userId: user.id,
     userRole: user.role as UserRole,
   });
+
+  // Caregivers are read-only in the support workspace, even if an "edit"
+  // relationship exists.
+  const canManage = isCaregiverRole(user.role as UserRole)
+    ? false
+    : rawCanManage;
 
   // If manage permission is required but user only has view access, deny
   if (requireManage && !canManage) {

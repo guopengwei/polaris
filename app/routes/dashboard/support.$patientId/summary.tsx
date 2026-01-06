@@ -80,6 +80,10 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
     recentMessages,
   } = summary;
   const supportBase = `/dashboard/support/${patient.id}`;
+  const defaultThreadId = recentMessages[0]?.threadId ?? null;
+  const messagesHref = defaultThreadId
+    ? `/dashboard/messages?threadId=${defaultThreadId}`
+    : "/dashboard/messages";
   const secondOpinionFallbackCopy =
     translations.dashboard.secondOpinionPage.report.fallback;
   const secondOpinionDescription = secondOpinionSummary?.report
@@ -123,9 +127,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
               </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/messages`}>
-                {t.overview.buttons.messages}
-              </Link>
+              <Link to={messagesHref}>{t.overview.buttons.messages}</Link>
             </Button>
           </div>
         }
@@ -246,7 +248,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
           </CardContent>
           <div className="border-border/60 border-t p-4">
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/messages`}>{t.tasks.openMessages}</Link>
+              <Link to={messagesHref}>{t.tasks.openMessages}</Link>
             </Button>
           </div>
         </Card>

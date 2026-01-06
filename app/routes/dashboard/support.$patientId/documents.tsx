@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
-import { data, Link, useFetcher, useLoaderData, useParams } from "react-router";
+import { data, useFetcher, useLoaderData, useParams } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -20,12 +20,11 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
-import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import {
   getSupportPatientDocuments,
   type SupportDocumentDetail,
 } from "~/lib/services/support-patient-documents.server";
-import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 
 type LoaderData = {
   documents: PatientDocumentSummary[];
@@ -44,28 +43,23 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const canManage = await canManageSupportPatient({
+  const context = await ensureFeatureAccess({
+    request,
     patientId,
-    userId: user.id,
-    userRole: user.role as
-      | "admin"
-      | "patient"
-      | "caregiver_support"
-      | "caregiver_family_doctor"
-      | "caregiver_oncologist",
+    feature: "documents",
+    requireManage: false,
   });
 
   const documents = await getSupportPatientDocuments(patientId, { limit: 20 });
 
   // Log workspace view
   await logWorkspaceView({
-    actorId: user.id,
+    actorId: context.user.id,
     patientId,
     tab: "documents",
   });
 
-  return data<LoaderData>({ documents, canManage });
+  return data<LoaderData>({ documents, canManage: context.canManage });
 }
 
 export default function SupportPatientDocumentsRoute() {
@@ -143,12 +137,6 @@ function DocumentsTab({
                 </button>
               ))
             )}
-            <Link
-              to="/dashboard/documents"
-              className="text-primary text-sm underline underline-offset-4"
-            >
-              {t.goToWorkspace}
-            </Link>
           </CardContent>
         </Card>
       </div>
@@ -466,11 +454,6 @@ function DocumentPreviewSheet({
                   </p>
                 ) : null}
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild>
-                    <Link to={`/dashboard/documents/${document.id}`}>
-                      {t.footer.openDetails}
-                    </Link>
-                  </Button>
                   {canManage && resourcePath ? (
                     <>
                       <actionFetcher.Form method="post" action={resourcePath}>
