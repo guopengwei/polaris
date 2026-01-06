@@ -2362,6 +2362,16 @@ export const de: TranslationDictionaryOverride = {
           "Laden Sie einen Genom-/Mutationsbericht hoch (oder kennzeichnen Sie den Dokumenttyp mit „genomic“, „mutation“ oder „NGS“).",
         hint: "Tipp: Wenn die Berichte hochgeladen sind, aber nicht erkannt werden, bearbeiten Sie den Dokumenttyp im Document Hub und fügen Sie „pathology“ und „genomic“ hinzu.",
       },
+      sections: {
+        executive: "Zusammenfassung der klinischen Ergebnisse",
+        variants: "Variantenanalyse und biologische Bedeutung",
+        pathway: "Signalweg-Analyse",
+        therapeutic: "Therapeutische Implikationen",
+        immunotherapy: "Immuntherapie-Beurteilung",
+        cellTherapy: "Zelltherapie-Beurteilung",
+        hereditary: "Erbliches Krebsrisiko",
+        references: "Referenzen",
+      },
       history: {
         title: "Verlauf",
         description:

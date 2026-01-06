@@ -2218,6 +2218,7 @@ export const ko: TranslationDictionaryOverride = {
         recheckSources: "보고서 다시 확인",
         creditCost: "보고서당 {credits} 크레딧 사용.",
         copy: "보고서 복사",
+        retry: "생성 재시도",
         print: "보고서 인쇄",
       },
       requirements: {
@@ -2231,6 +2232,16 @@ export const ko: TranslationDictionaryOverride = {
         missingGenomics:
           "유전체/돌연변이 보고서를 업로드하세요(또는 문서 유형에 “genomic”, “mutation”, “NGS”라고 표시).",
         hint: "팁: 보고서를 업로드했는데 감지되지 않으면 Document Hub에서 문서 유형에 “pathology”와 “genomic”을 추가하세요.",
+      },
+      sections: {
+        executive: "핵심 임상 요약",
+        variants: "변이 분석 및 생물학적 의의",
+        pathway: "경로 분석",
+        therapeutic: "치료적 함의",
+        immunotherapy: "면역요법 평가",
+        cellTherapy: "세포 치료 평가",
+        hereditary: "유전성 암 위험",
+        references: "참고 문헌",
       },
       history: {
         title: "기록",

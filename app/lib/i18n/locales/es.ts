@@ -2340,8 +2340,9 @@ export const es: TranslationDictionaryOverride = {
         openDocuments: "Abrir documentos",
         recheckSources: "Volver a comprobar informes",
         creditCost: "Usa {credits} créditos por informe.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "Copiar informe",
+        retry: "Reintentar generación",
+        print: "Imprimir informe",
       },
       requirements: {
         pathology: "Informe de patología",
@@ -2354,6 +2355,16 @@ export const es: TranslationDictionaryOverride = {
         missingGenomics:
           "Sube un informe genómico/de mutaciones (o marca un tipo de documento como “genomic”, “mutation” o “NGS”).",
         hint: "Consejo: si los informes están subidos pero no se detectan, edita el tipo de documento en Document Hub para incluir “pathology” y “genomic”.",
+      },
+      sections: {
+        executive: "Resumen Clínico Ejecutivo",
+        variants: "Análisis de Variantes y Significado Biológico",
+        pathway: "Análisis de Vías",
+        therapeutic: "Implicaciones Terapéuticas",
+        immunotherapy: "Evaluación de Inmunoterapia",
+        cellTherapy: "Evaluación de Terapia Celular",
+        hereditary: "Riesgo de Cáncer Hereditario",
+        references: "Referencias",
       },
       history: {
         title: "Historial",

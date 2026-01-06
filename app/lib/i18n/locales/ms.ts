@@ -2133,6 +2133,7 @@ export const ms: TranslationDictionaryOverride = {
         recheckSources: "Periksa semula laporan",
         creditCost: "Menggunakan {credits} kredit setiap laporan.",
         copy: "Salin laporan",
+        retry: "Cuba lagi penjanaan",
         print: "Cetak laporan",
       },
       requirements: {
@@ -2146,6 +2147,16 @@ export const ms: TranslationDictionaryOverride = {
         missingGenomics:
           "Muat naik laporan genomik/mutasi (atau label jenis dokumen sebagai “genomic”, “mutation” atau “NGS”).",
         hint: "Petua: Jika laporan sudah dimuat naik tetapi tidak dikesan, edit jenis dokumen dalam Document Hub untuk memasukkan “pathology” dan “genomic”.",
+      },
+      sections: {
+        executive: "Ringkasan Klinikal Eksekutif",
+        variants: "Analisis Varian & Kepentingan Biologi",
+        pathway: "Analisis Laluan",
+        therapeutic: "Implikasi Terapeutik",
+        immunotherapy: "Penilaian Imunoterapi",
+        cellTherapy: "Penilaian Terapi Sel",
+        hereditary: "Risiko Kanser Keturunan",
+        references: "Rujukan",
       },
       history: {
         title: "Sejarah",

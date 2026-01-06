@@ -2047,6 +2047,7 @@ export const th: TranslationDictionaryOverride = {
         recheckSources: "ตรวจสอบรายงานอีกครั้ง",
         creditCost: "ใช้เครดิต {credits} ต่อรายงาน",
         copy: "คัดลอกรายงาน",
+        retry: "ลองสร้างใหม่อีกครั้ง",
         print: "พิมพ์รายงาน",
       },
       requirements: {
@@ -2060,6 +2061,16 @@ export const th: TranslationDictionaryOverride = {
         missingGenomics:
           "อัปโหลดรายงานจีโนม/การกลายพันธุ์ (หรือระบุประเภทเอกสารว่า “genomic”, “mutation” หรือ “NGS”).",
         hint: "เคล็ดลับ: หากอัปโหลดรายงานแล้วแต่ไม่ถูกตรวจพบ ให้แก้ไขประเภทเอกสารใน Document Hub เพื่อใส่คำว่า “pathology” และ “genomic”.",
+      },
+      sections: {
+        executive: "บทสรุปทางคลินิกสำหรับผู้บริหาร",
+        variants: "การวิเคราะห์ตัวแปรและความสำคัญทางชีวภาพ",
+        pathway: "การวิเคราะห์เส้นทางสัญญาณ",
+        therapeutic: "ผลกระทบต่อการรักษา",
+        immunotherapy: "การประเมินภูมิคุ้มกันบำบัด",
+        cellTherapy: "การประเมินเซลล์บำบัด",
+        hereditary: "ความเสี่ยงมะเร็งทางพันธุกรรม",
+        references: "เอกสารอ้างอิง",
       },
       history: {
         title: "ประวัติ",

@@ -2161,6 +2161,7 @@ export const zh: TranslationDictionaryOverride = {
         recheckSources: "重新检查报告",
         creditCost: "每份报告需 {credits} 个积分。",
         copy: "复制报告",
+        retry: "重试生成",
         print: "打印报告",
       },
       requirements: {
@@ -2173,6 +2174,16 @@ export const zh: TranslationDictionaryOverride = {
         missingGenomics:
           "上传基因/突变报告（或将文档类型标记为“genomic”、“mutation”或“NGS”）。",
         hint: "提示：如果已上传但未检测到，请在文档中心打开文档详情（操作 → 查看详情），将标题或“文档类型”更新为包含“pathology”和“genomic”。",
+      },
+      sections: {
+        executive: "执行临床摘要",
+        variants: "变异分析与生物学意义",
+        pathway: "通路分析",
+        therapeutic: "治疗意义",
+        immunotherapy: "免疫治疗评估",
+        cellTherapy: "细胞治疗评估",
+        hereditary: "遗传性癌症风险",
+        references: "参考文献",
       },
       history: {
         title: "历史记录",
