@@ -4,7 +4,7 @@
 
 import { parseWithZod } from "@conform-to/zod";
 import { desc, eq } from "drizzle-orm";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { AdjustUserCreditsDialog } from "~/components/admin/users/adjust-user-credits-dialog";
@@ -191,6 +191,7 @@ export default function UsersPage({
     key: "admin-user-credit-adjustment",
   });
   const isSubmitting = creditFetcher.state !== "idle";
+  const creditFetcherStateRef = useRef(creditFetcher.state);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const selectedUser = useMemo(
     () => users.find((entry) => entry.id === selectedUserId) ?? null,
@@ -199,7 +200,12 @@ export default function UsersPage({
   const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (creditFetcher.state !== "idle" || !creditFetcher.data) {
+    const previousState = creditFetcherStateRef.current;
+    const hasJustFinished =
+      previousState !== "idle" && creditFetcher.state === "idle";
+    creditFetcherStateRef.current = creditFetcher.state;
+
+    if (!hasJustFinished || !creditFetcher.data) {
       return;
     }
 
@@ -220,7 +226,7 @@ export default function UsersPage({
     creditFetcher.data,
     usersT.credits.toasts.updated,
     usersT.credits.toasts.updateFailed,
-    revalidator,
+    revalidator.revalidate,
   ]);
 
   return (
