@@ -6,6 +6,7 @@ import {
   biomarkerResults,
   documentEntities,
   documentProcessingJobs,
+  patientProfiles,
   timelineEvents,
 } from "~/lib/database/schema";
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
@@ -171,7 +172,9 @@ export async function persistStructuredData({
     updatedAt: now,
   }));
 
-  const persistRows = async (client: Pick<PolarisDb, "delete" | "insert">) => {
+  const persistRows = async (
+    client: Pick<PolarisDb, "delete" | "insert" | "select" | "update">,
+  ) => {
     await client
       .delete(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
@@ -257,6 +260,13 @@ export async function persistStructuredData({
         }
       }
     }
+
+    await syncPatientProfileFromStructuredData({
+      db: client,
+      patientId,
+      diagnoses: structured.entities.diagnoses,
+      now,
+    });
   };
 
   const runWithTransaction = async () => {
@@ -329,6 +339,115 @@ export async function persistStructuredData({
     biomarkers: structured.biomarkers.length,
     entities: entityRows.length,
   });
+}
+
+async function syncPatientProfileFromStructuredData({
+  db,
+  patientId,
+  diagnoses,
+  now,
+}: {
+  db: Pick<PolarisDb, "insert" | "select" | "update">;
+  patientId: string;
+  diagnoses: string[];
+  now: Date;
+}) {
+  const primaryDiagnosis = selectFirstNonEmpty(diagnoses);
+  if (!primaryDiagnosis) {
+    return;
+  }
+
+  const [existing] = await db
+    .select({
+      primaryDiagnosis: patientProfiles.primaryDiagnosis,
+      diagnosisStage: patientProfiles.diagnosisStage,
+    })
+    .from(patientProfiles)
+    .where(eq(patientProfiles.patientId, patientId))
+    .limit(1);
+
+  if (!existing) {
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis,
+      diagnosisStage: extractDiagnosisStage(primaryDiagnosis),
+      createdAt: now,
+      updatedAt: now,
+    });
+    return;
+  }
+
+  const updates: Partial<typeof patientProfiles.$inferInsert> = {};
+
+  if (!existing.primaryDiagnosis) {
+    updates.primaryDiagnosis = primaryDiagnosis;
+  }
+
+  if (!existing.diagnosisStage) {
+    const stageFromExisting = existing.primaryDiagnosis
+      ? extractDiagnosisStage(existing.primaryDiagnosis)
+      : null;
+    updates.diagnosisStage =
+      stageFromExisting ?? extractDiagnosisStage(primaryDiagnosis);
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return;
+  }
+
+  await db
+    .update(patientProfiles)
+    .set({
+      ...updates,
+      updatedAt: now,
+    })
+    .where(eq(patientProfiles.patientId, patientId));
+}
+
+function selectFirstNonEmpty(values: string[]) {
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    const trimmed = value.trim();
+    if (!trimmed) continue;
+    return trimmed.slice(0, 190);
+  }
+  return null;
+}
+
+function extractDiagnosisStage(value: string) {
+  const normalized = value.trim();
+  if (!normalized) return null;
+
+  const match = normalized.match(
+    /\b(?:stage|stg\.?)\s*([0-4]|iv|iii|ii|i)\s*([a-c])?\b/i,
+  );
+  if (!match) return null;
+
+  const rawStage = (match[1] ?? "").toUpperCase();
+  const suffix = (match[2] ?? "").toUpperCase();
+  const stage = rawStage.match(/^[0-4]$/)
+    ? mapStageNumberToRoman(rawStage)
+    : rawStage;
+
+  if (!stage) return null;
+  return `${stage}${suffix}`.slice(0, 190);
+}
+
+function mapStageNumberToRoman(value: string) {
+  switch (value) {
+    case "0":
+      return "0";
+    case "1":
+      return "I";
+    case "2":
+      return "II";
+    case "3":
+      return "III";
+    case "4":
+      return "IV";
+    default:
+      return "";
+  }
 }
 
 function isTransactionUnsupportedError(error: unknown): boolean {

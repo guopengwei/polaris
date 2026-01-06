@@ -9,6 +9,7 @@ import {
   SparklesIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Components } from "react-markdown";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -55,9 +56,33 @@ import {
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
+
+const reportMarkdownClassName = "[&>*]:overflow-wrap-anywhere text-sm";
+
+const reportMarkdownComponents = {
+  th: ({ className, ...props }) => (
+    <th
+      className={cn(
+        "whitespace-normal break-words px-4 py-2 text-left align-top font-semibold",
+        className,
+      )}
+      {...props}
+    />
+  ),
+  td: ({ className, ...props }) => (
+    <td
+      className={cn(
+        "whitespace-normal break-words px-4 py-2 align-top",
+        className,
+      )}
+      {...props}
+    />
+  ),
+} satisfies Components;
 
 type RouteContext = {
   cloudflare: { env: Env };
@@ -686,7 +711,10 @@ export default function MolecularTumorBoardRoute() {
                   <>
                     <div className="hidden print:block">
                       <div className="p-6 md:p-8 print:p-0">
-                        <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                        <Markdown
+                          className={reportMarkdownClassName}
+                          components={reportMarkdownComponents}
+                        >
                           {selectedTask.reportMarkdown}
                         </Markdown>
                       </div>
@@ -722,7 +750,10 @@ export default function MolecularTumorBoardRoute() {
                           >
                             <ScrollArea className="h-full">
                               <div className="p-6 md:p-8">
-                                <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                                <Markdown
+                                  className={reportMarkdownClassName}
+                                  components={reportMarkdownComponents}
+                                >
                                   {tab.markdown}
                                 </Markdown>
                               </div>
@@ -733,7 +764,10 @@ export default function MolecularTumorBoardRoute() {
                     ) : (
                       <ScrollArea className="min-h-0 flex-1 print:hidden">
                         <div className="p-6 md:p-8">
-                          <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                          <Markdown
+                            className={reportMarkdownClassName}
+                            components={reportMarkdownComponents}
+                          >
                             {selectedTask.reportMarkdown}
                           </Markdown>
                         </div>

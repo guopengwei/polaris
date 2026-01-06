@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { user } from "~/lib/database/schema";
+import {
+  documentEntities,
+  documentProcessingJobs,
+  documents,
+  user,
+} from "~/lib/database/schema";
 import {
   addSupportConnection,
   createAdminPatient,
@@ -101,6 +106,93 @@ describe("admin patient service", () => {
     expect(connection?.relationship).toBe("Sister");
     expect(connection?.accessLevel).toBe("edit");
     expect(connection?.status).toBe("accepted");
+  });
+
+  it("falls back to structured diagnoses when profile is empty", async () => {
+    const now = new Date();
+    const patientId = randomUUID();
+    const email = uniqueEmail("patient-derived");
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+
+    await context?.db.insert(user).values({
+      id: patientId,
+      name: "Derived Patient",
+      email,
+      emailVerified: true,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      image: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context?.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Pathology report",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey: `docs/${documentId}.pdf`,
+      checksum: randomUUID().replace(/-/g, ""),
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      language: "en",
+      status: "ready",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context?.db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      priority: "standard",
+      attempts: 1,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: null,
+      result: null,
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      updatedAt: now,
+    });
+
+    await context?.db.insert(documentEntities).values({
+      id: randomUUID(),
+      documentId,
+      patientId,
+      jobId,
+      entityType: "diagnosis",
+      value: "Stage III colorectal cancer",
+      confidence: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const summaries = await listAdminPatients();
+    const found = summaries.find((entry) => entry.email === email);
+    expect(found?.profile.primaryDiagnosis).toBe("Stage III colorectal cancer");
+    expect(found?.profile.diagnosisStage).toBe("III");
+
+    const detail = await getAdminPatient(patientId);
+    expect(detail?.profile.primaryDiagnosis).toBe(
+      "Stage III colorectal cancer",
+    );
+    expect(detail?.profile.diagnosisStage).toBe("III");
   });
 });
 

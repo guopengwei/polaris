@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
+  documentEntities,
   patientCaregivers,
   patientProfiles,
   user,
@@ -179,9 +180,13 @@ export async function listAdminPatients(): Promise<AdminPatientSummary[]> {
     .where(eq(user.role, "patient"))
     .orderBy(desc(user.createdAt));
 
-  const counts = await fetchSupportCounts(rows.map((row) => row.id));
+  const patientIds = rows.map((row) => row.id);
+  const [counts, diagnoses] = await Promise.all([
+    fetchSupportCounts(patientIds),
+    fetchLatestDiagnoses(patientIds),
+  ]);
 
-  return rows.map((row) => mapPatientRowToSummary(row, counts));
+  return rows.map((row) => mapPatientRowToSummary(row, counts, diagnoses));
 }
 
 export async function getAdminPatient(
@@ -192,9 +197,12 @@ export async function getAdminPatient(
     return null;
   }
 
-  const counts = await fetchSupportCounts([patientId]);
-  const summary = mapPatientRowToSummary(row, counts);
-  const connections = await listSupportConnections(patientId);
+  const [counts, diagnoses, connections] = await Promise.all([
+    fetchSupportCounts([patientId]),
+    fetchLatestDiagnoses([patientId]),
+    listSupportConnections(patientId),
+  ]);
+  const summary = mapPatientRowToSummary(row, counts, diagnoses);
 
   return {
     ...summary,
@@ -628,7 +636,15 @@ async function listSupportConnections(
 function mapPatientRowToSummary(
   row: PatientRow,
   counts: Map<string, SupportTeamStats>,
+  diagnoses: Map<string, string>,
 ): AdminPatientSummary {
+  const derivedDiagnosis = diagnoses.get(row.id) ?? null;
+  const primaryDiagnosis = row.primaryDiagnosis ?? derivedDiagnosis ?? null;
+  const diagnosisStage =
+    row.diagnosisStage ??
+    (primaryDiagnosis ? extractDiagnosisStage(primaryDiagnosis) : null) ??
+    null;
+
   return {
     id: row.id,
     name: row.name,
@@ -640,8 +656,8 @@ function mapPatientRowToSummary(
       preferredName: row.preferredName ?? null,
       preferredLanguage: row.preferredLanguage ?? null,
       dateOfBirth: row.dateOfBirth ?? null,
-      primaryDiagnosis: row.primaryDiagnosis ?? null,
-      diagnosisStage: row.diagnosisStage ?? null,
+      primaryDiagnosis,
+      diagnosisStage,
       careFacility: row.careFacility ?? null,
       oncologyLead: row.oncologyLead ?? null,
     },
@@ -681,6 +697,77 @@ function addDays(date: Date, days: number) {
   const result = new Date(date);
   result.setDate(result.getDate() + days);
   return result;
+}
+
+async function fetchLatestDiagnoses(patientIds: string[]) {
+  if (patientIds.length === 0) {
+    return new Map<string, string>();
+  }
+
+  const uniquePatientIds = Array.from(new Set(patientIds));
+
+  const rows = await db
+    .select({
+      patientId: documentEntities.patientId,
+      value: documentEntities.value,
+      createdAt: documentEntities.createdAt,
+    })
+    .from(documentEntities)
+    .where(
+      and(
+        inArray(documentEntities.patientId, uniquePatientIds),
+        eq(documentEntities.entityType, "diagnosis"),
+      ),
+    )
+    .orderBy(desc(documentEntities.createdAt));
+
+  return rows.reduce<Map<string, string>>((map, row) => {
+    if (map.has(row.patientId)) {
+      return map;
+    }
+    const value = row.value.trim();
+    if (!value) {
+      return map;
+    }
+    map.set(row.patientId, value.slice(0, 190));
+    return map;
+  }, new Map());
+}
+
+function extractDiagnosisStage(value: string) {
+  const normalized = value.trim();
+  if (!normalized) return null;
+
+  const match = normalized.match(
+    /\b(?:stage|stg\.?)\s*([0-4]|iv|iii|ii|i)\s*([a-c])?\b/i,
+  );
+  if (!match) return null;
+
+  const rawStage = (match[1] ?? "").toUpperCase();
+  const suffix = (match[2] ?? "").toUpperCase();
+  const stage = rawStage.match(/^[0-4]$/)
+    ? mapStageNumberToRoman(rawStage)
+    : rawStage;
+
+  if (!stage) return null;
+  return `${stage}${suffix}`.slice(0, 190);
+}
+
+function mapStageNumberToRoman(value: string) {
+  switch (value) {
+    case "0":
+      return "0";
+    case "1":
+      return "I";
+    case "2":
+      return "II";
+    case "3":
+      return "III";
+    case "4":
+      return "IV";
+    default:
+      return "";
+  }
 }
 
 function mapAccessLevelToRole(
