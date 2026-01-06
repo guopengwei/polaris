@@ -18,11 +18,13 @@ import {
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { z } from "zod";
 import {
   aiTaskOutputs,
   aiTasks,
   documentInsights,
   documents,
+  patientContextSnapshots,
 } from "~/lib/database/schema";
 
 import { GeminiAdapter } from "./adapters/gemini";
@@ -47,6 +49,17 @@ const SYSTEM_CONTEXT = [
   "Create concise, clinically responsible summaries that surface key findings, abnormal results, and next steps.",
   "Avoid speculation, do not diagnose, and recommend consulting the care team for decisions.",
   "Reference document titles when possible and keep the response under 300 words.",
+].join(" ");
+
+const ADMIN_CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary";
+const CLINICAL_SUMMARY_PROMPT_VERSION = 1;
+
+const ADMIN_CLINICAL_SUMMARY_CONTEXT = [
+  "You are the Polaris oncology assistant.",
+  "Write a short clinical summary for an internal admin view.",
+  "Base the summary strictly on the provided patient snapshot context.",
+  "Be concise (4–8 bullets), avoid speculation, do not diagnose, and clearly note unknowns.",
+  "Do not include the patient ID. Return Markdown only.",
 ].join(" ");
 
 const cacheRegistry = new WeakMap<Env, Promise<EncryptedLlmCache>>();
@@ -214,7 +227,7 @@ function parseMetadataRecord(value: unknown): Record<string, unknown> | null {
       return parsed as Record<string, unknown>;
     }
   } catch (error) {
-    console.warn("Failed to parse insight metadata", error);
+    console.warn("Failed to parse metadata JSON", error);
   }
   return null;
 }
@@ -272,6 +285,76 @@ function buildSummaryPrompt(
   };
 }
 
+const clinicalSummaryPayloadSchema = z.object({
+  snapshotId: z.string().min(8),
+  snapshotHash: z.string().min(8),
+  promptVersion: z.number().int().positive().optional(),
+});
+
+function parseClinicalSummaryPayload(message: AiQueueMessage) {
+  const raw = message.payload;
+  const result = clinicalSummaryPayloadSchema.safeParse(raw);
+  if (!result.success) {
+    throw new HttpError(400, "Invalid clinical summary payload", {
+      code: "clinical_summary_payload_invalid",
+      expose: false,
+    });
+  }
+  return {
+    snapshotId: result.data.snapshotId,
+    snapshotHash: result.data.snapshotHash,
+    promptVersion: result.data.promptVersion ?? CLINICAL_SUMMARY_PROMPT_VERSION,
+  };
+}
+
+function buildAdminClinicalSummaryPrompt(input: {
+  snapshotSummary: string;
+  promptVersion: number;
+}): { prompt: string; metadata: Record<string, unknown> } {
+  const prompt = [
+    "Task: Create a short clinical summary from the patient snapshot context.",
+    "",
+    "Output requirements:",
+    "- Markdown only",
+    "- 4–8 bullet points",
+    "- Include key diagnosis/stage if present, key biomarkers, recent events, active symptoms, and next steps/todos",
+    '- If important details are missing, explicitly say "Unknown" rather than guessing',
+    "",
+    "Patient snapshot context:",
+    input.snapshotSummary.trim(),
+  ].join("\n");
+
+  return {
+    prompt,
+    metadata: {
+      promptVersion: input.promptVersion,
+    },
+  };
+}
+
+function extractClinicalSummaryFromSnapshotMetadata(input: {
+  snapshotMetadata: string | null;
+  snapshotHash: string;
+  promptVersion: number;
+}): { text: string } | null {
+  const metadata = parseMetadataRecord(input.snapshotMetadata);
+  const raw = metadata?.clinicalSummary;
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  const text = typeof record.text === "string" ? record.text : null;
+  const contextHash =
+    typeof record.contextHash === "string" ? record.contextHash : null;
+  const promptVersion =
+    typeof record.promptVersion === "number" ? record.promptVersion : null;
+
+  if (!text || !contextHash || !promptVersion) {
+    return null;
+  }
+  if (contextHash !== input.snapshotHash) return null;
+  if (promptVersion !== input.promptVersion) return null;
+  return { text };
+}
+
 function resolveCacheTtl(priority: "background" | "interactive"): number {
   if (priority === "interactive") {
     return 60 * 60 * 6; // 6 hours
@@ -319,64 +402,222 @@ async function processAiMessage(
 
   try {
     const adapter = await createGeminiAdapter(env, logger);
-    const documentIds = message.documentIds ?? [];
-    const context = await loadDocumentContext(
-      env,
-      message.patientId,
-      documentIds,
-    );
-    const prompt = buildSummaryPrompt(message.patientId, context, message);
     const language = normalizeQueueLanguage(message.language);
+    let outputCached: boolean | null = null;
+    let outputModel: string | null = null;
 
-    const result = await adapter.generateText({
-      namespace: `document_summary/${message.patientId}`,
-      prompt: prompt.prompt,
-      context: SYSTEM_CONTEXT,
-      language,
-      maxOutputTokens: 16000,
-      metadata: {
-        ...prompt.metadata,
-        patientId: message.patientId,
-        taskId: message.taskId,
-        priority: message.priority,
-        traceId: message.traceId,
-      },
-      ttlSeconds: resolveCacheTtl(message.priority),
-    });
+    if (message.taskType === ADMIN_CLINICAL_SUMMARY_TASK_TYPE) {
+      const payload = parseClinicalSummaryPayload(message);
 
-    const artifact: InsertAiTaskOutput = {
-      taskId: message.taskId,
-      artifactType: "summary",
-      artifactKey: message.documentIds?.join(",") ?? "ad-hoc",
-      result: JSON.stringify({
-        summary: result.text,
-        cached: result.cached,
-        model: result.model,
-        documents: context,
-      }),
-      metadata: JSON.stringify({
-        documentCount: message.documentIds?.length ?? 0,
-        cacheKey: result.cacheKey,
-        cached: result.cached,
-        model: result.model,
-        promptMetadata: result.metadata,
-        generatedAt: now.toISOString(),
-      }),
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    await db
-      .insert(aiTaskOutputs)
-      .values(artifact)
-      .onConflictDoUpdate({
-        target: [aiTaskOutputs.taskId],
-        set: {
-          result: artifact.result,
-          metadata: artifact.metadata,
-          updatedAt: now,
-        },
+      const snapshot = await db.query.patientContextSnapshots.findFirst({
+        where: and(
+          eq(patientContextSnapshots.id, payload.snapshotId),
+          eq(patientContextSnapshots.patientId, message.patientId),
+        ),
       });
+
+      if (!snapshot) {
+        throw new HttpError(404, "Patient snapshot not found", {
+          code: "clinical_summary_snapshot_missing",
+          expose: false,
+        });
+      }
+
+      if (snapshot.inputHash !== payload.snapshotHash) {
+        throw new HttpError(409, "Snapshot hash mismatch", {
+          code: "clinical_summary_snapshot_hash_mismatch",
+          expose: false,
+        });
+      }
+
+      if (!snapshot.summary || snapshot.summary.trim().length === 0) {
+        throw new HttpError(400, "Snapshot summary is empty", {
+          code: "clinical_summary_snapshot_empty",
+          expose: false,
+        });
+      }
+
+      const existingSummary = extractClinicalSummaryFromSnapshotMetadata({
+        snapshotMetadata: snapshot.metadata ?? null,
+        snapshotHash: snapshot.inputHash,
+        promptVersion: payload.promptVersion,
+      });
+
+      if (existingSummary) {
+        outputCached = true;
+        outputModel = "snapshot_metadata";
+        const artifact: InsertAiTaskOutput = {
+          taskId: message.taskId,
+          artifactType: "clinical_summary",
+          artifactKey: snapshot.id,
+          result: JSON.stringify({
+            summary: existingSummary.text,
+            cached: true,
+            model: "snapshot_metadata",
+            snapshotId: snapshot.id,
+            snapshotHash: snapshot.inputHash,
+            promptVersion: payload.promptVersion,
+          }),
+          metadata: JSON.stringify({
+            cached: true,
+            model: "snapshot_metadata",
+            generatedAt: now.toISOString(),
+          }),
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        await db
+          .insert(aiTaskOutputs)
+          .values(artifact)
+          .onConflictDoUpdate({
+            target: [aiTaskOutputs.taskId],
+            set: {
+              result: artifact.result,
+              metadata: artifact.metadata,
+              updatedAt: now,
+            },
+          });
+      } else {
+        const prompt = buildAdminClinicalSummaryPrompt({
+          snapshotSummary: snapshot.summary,
+          promptVersion: payload.promptVersion,
+        });
+
+        const result = await adapter.generateText({
+          namespace: `clinical_summary/${message.patientId}`,
+          prompt: prompt.prompt,
+          context: ADMIN_CLINICAL_SUMMARY_CONTEXT,
+          language,
+          maxOutputTokens: 600,
+          metadata: {
+            ...prompt.metadata,
+            patientId: message.patientId,
+            taskId: message.taskId,
+            snapshotId: snapshot.id,
+            snapshotHash: snapshot.inputHash,
+            priority: message.priority,
+            traceId: message.traceId,
+          },
+          ttlSeconds: resolveCacheTtl(message.priority),
+        });
+        outputCached = result.cached;
+        outputModel = result.model;
+
+        const priorMetadata =
+          parseMetadataRecord(snapshot.metadata ?? null) ?? {};
+        const nextMetadata = {
+          ...priorMetadata,
+          clinicalSummary: {
+            text: result.text,
+            model: result.model,
+            promptVersion: payload.promptVersion,
+            contextHash: snapshot.inputHash,
+            generatedAt: now.toISOString(),
+          },
+        };
+
+        await db
+          .update(patientContextSnapshots)
+          .set({ metadata: JSON.stringify(nextMetadata) })
+          .where(eq(patientContextSnapshots.id, snapshot.id));
+
+        const artifact: InsertAiTaskOutput = {
+          taskId: message.taskId,
+          artifactType: "clinical_summary",
+          artifactKey: snapshot.id,
+          result: JSON.stringify({
+            summary: result.text,
+            cached: result.cached,
+            model: result.model,
+            snapshotId: snapshot.id,
+            snapshotHash: snapshot.inputHash,
+            promptVersion: payload.promptVersion,
+          }),
+          metadata: JSON.stringify({
+            cacheKey: result.cacheKey,
+            cached: result.cached,
+            model: result.model,
+            promptMetadata: result.metadata,
+            generatedAt: now.toISOString(),
+          }),
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        await db
+          .insert(aiTaskOutputs)
+          .values(artifact)
+          .onConflictDoUpdate({
+            target: [aiTaskOutputs.taskId],
+            set: {
+              result: artifact.result,
+              metadata: artifact.metadata,
+              updatedAt: now,
+            },
+          });
+      }
+    } else {
+      const documentIds = message.documentIds ?? [];
+      const context = await loadDocumentContext(
+        env,
+        message.patientId,
+        documentIds,
+      );
+      const prompt = buildSummaryPrompt(message.patientId, context, message);
+
+      const result = await adapter.generateText({
+        namespace: `document_summary/${message.patientId}`,
+        prompt: prompt.prompt,
+        context: SYSTEM_CONTEXT,
+        language,
+        maxOutputTokens: 16000,
+        metadata: {
+          ...prompt.metadata,
+          patientId: message.patientId,
+          taskId: message.taskId,
+          priority: message.priority,
+          traceId: message.traceId,
+        },
+        ttlSeconds: resolveCacheTtl(message.priority),
+      });
+      outputCached = result.cached;
+      outputModel = result.model;
+
+      const artifact: InsertAiTaskOutput = {
+        taskId: message.taskId,
+        artifactType: "summary",
+        artifactKey: message.documentIds?.join(",") ?? "ad-hoc",
+        result: JSON.stringify({
+          summary: result.text,
+          cached: result.cached,
+          model: result.model,
+          documents: context,
+        }),
+        metadata: JSON.stringify({
+          documentCount: message.documentIds?.length ?? 0,
+          cacheKey: result.cacheKey,
+          cached: result.cached,
+          model: result.model,
+          promptMetadata: result.metadata,
+          generatedAt: now.toISOString(),
+        }),
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      await db
+        .insert(aiTaskOutputs)
+        .values(artifact)
+        .onConflictDoUpdate({
+          target: [aiTaskOutputs.taskId],
+          set: {
+            result: artifact.result,
+            metadata: artifact.metadata,
+            updatedAt: now,
+          },
+        });
+    }
 
     await db
       .update(aiTasks)
@@ -390,8 +631,8 @@ async function processAiMessage(
 
     logger.info("AI task completed", {
       taskId: message.taskId,
-      cached: result.cached,
-      model: result.model,
+      cached: outputCached,
+      model: outputModel,
       processingDurationMs: Date.now() - processingStartedAt,
     });
   } catch (error) {
