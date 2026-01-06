@@ -342,7 +342,7 @@ export class GeminiAdapter {
             },
           }),
           config: {
-            maxOutputTokens: config.maxOutputTokens ?? 768,
+            maxOutputTokens: config.maxOutputTokens ?? 65536,
             thinkingConfig: {
               thinkingLevel: ThinkingLevel.HIGH,
             },
@@ -479,7 +479,7 @@ export class GeminiAdapter {
             content: prompt.enhancedPrompt,
           },
         ],
-        max_tokens: config.maxOutputTokens ?? 768,
+        max_tokens: config.maxOutputTokens ?? 65536,
       });
 
       const text = extractChatCompletionText(response);
