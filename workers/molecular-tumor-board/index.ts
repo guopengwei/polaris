@@ -794,15 +794,6 @@ Write the report in ${getLanguageName(input.language)}. Keep gene symbols, varia
 `
       : "";
 
-  const pathologyLabel =
-    input.pathologyReport.title ??
-    input.pathologyReport.documentType ??
-    "Pathology report";
-  const genomicsLabel =
-    input.genomicsReport.title ??
-    input.genomicsReport.documentType ??
-    "Genomic report";
-
   return `${languageInstruction}# ROLE
 You are a **Molecular Tumor Board** assistant specializing in precision oncology. You synthesize pathology + genomics, align findings to clinical evidence, and provide a clinically responsible, source-cited report.
 
@@ -814,21 +805,11 @@ You are a **Molecular Tumor Board** assistant specializing in precision oncology
 # INPUT (RAW OCR)
 Below are the raw OCR extractions for the patient’s key reports. Use them as primary ground truth, and use external sources only to interpret evidence, guidelines, therapies, and clinical trials.
 
-<PATHOLOGY_REPORT
-  id="${input.pathologyReport.documentId}"
-  label="${escapeAttribute(pathologyLabel)}"
-  uploaded_at="${input.pathologyReport.uploadedAt ?? ""}"
-  updated_at="${input.pathologyReport.updatedAt ?? ""}"
->
+<PATHOLOGY_REPORT>
 ${input.pathologyReport.extractedText}
 </PATHOLOGY_REPORT>
 
-<GENOMICS_REPORT
-  id="${input.genomicsReport.documentId}"
-  label="${escapeAttribute(genomicsLabel)}"
-  uploaded_at="${input.genomicsReport.uploadedAt ?? ""}"
-  updated_at="${input.genomicsReport.updatedAt ?? ""}"
->
+<GENOMICS_REPORT>
 ${input.genomicsReport.extractedText}
 </GENOMICS_REPORT>
 
@@ -883,10 +864,6 @@ Cite the key guidelines or landmark trials (e.g., KEYNOTE, AURA3) used to make t
 # QUALITY BAR
 Be explicit about uncertainty. Never invent results not present in the OCR. If a key element is missing, say so.
 `;
-}
-
-function escapeAttribute(value: string): string {
-  return value.replaceAll('"', "&quot;").replaceAll("\n", " ").trim();
 }
 
 async function upsertTumorBoardOutput(
