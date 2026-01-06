@@ -502,7 +502,7 @@ async function processAiMessage(
           prompt: prompt.prompt,
           context: ADMIN_CLINICAL_SUMMARY_CONTEXT,
           language,
-          maxOutputTokens: 600,
+          maxOutputTokens: 65536,
           metadata: {
             ...prompt.metadata,
             patientId: message.patientId,
@@ -584,7 +584,7 @@ async function processAiMessage(
         prompt: prompt.prompt,
         context: SYSTEM_CONTEXT,
         language,
-        maxOutputTokens: 16000,
+        maxOutputTokens: 1655360,
         metadata: {
           ...prompt.metadata,
           patientId: message.patientId,
