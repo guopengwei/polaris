@@ -16,6 +16,11 @@ import { InputField, LoadingButton, PasswordField } from "~/components/forms";
 import { Button } from "~/components/ui/button";
 import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
+import {
+  buildPostSignInRedirectUrl,
+  DEFAULT_SIGN_IN_REDIRECT,
+  sanitizeRedirectPath,
+} from "~/lib/auth/redirects";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -34,9 +39,9 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const provider = formData.get("provider")?.toString();
   const redirectCandidate = formData.get("redirectTo")?.toString();
-  const redirectTo = redirectCandidate?.startsWith("/")
-    ? redirectCandidate
-    : "/dashboard";
+  const redirectTo =
+    sanitizeRedirectPath(redirectCandidate) ?? DEFAULT_SIGN_IN_REDIRECT;
+  const postSignInUrl = buildPostSignInRedirectUrl(redirectTo);
 
   if (provider === "google") {
     const onboardingUrl = `${href(
@@ -46,7 +51,7 @@ export async function action({ request }: Route.ActionArgs) {
     const result = await serverAuth.api.signInSocial({
       body: {
         provider: "google",
-        callbackURL: redirectTo,
+        callbackURL: postSignInUrl,
         newUserCallbackURL: onboardingUrl,
       },
     });
@@ -75,9 +80,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 
   const redirectCandidate = submission.value.redirectTo;
-  const redirectTo = redirectCandidate?.startsWith("/")
-    ? redirectCandidate
-    : "/dashboard";
+  const redirectTo =
+    sanitizeRedirectPath(redirectCandidate) ?? DEFAULT_SIGN_IN_REDIRECT;
+  const postSignInUrl = buildPostSignInRedirectUrl(redirectTo);
 
   let shouldRedirectAfterAuth = false;
 
@@ -115,7 +120,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       )}`;
       const { error } = await authClient.signIn.social({
         provider,
-        callbackURL: redirectTo,
+        callbackURL: postSignInUrl,
         newUserCallbackURL: onboardingUrl,
       });
       if (error) {
@@ -129,7 +134,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 
   if (shouldRedirectAfterAuth) {
-    return redirect(redirectTo);
+    return redirect(postSignInUrl);
   }
 
   // For social logins Better Auth triggers a browser redirect itself.
@@ -154,7 +159,9 @@ export default function SignInRoute() {
   });
 
   const [searchParams] = useSearchParams();
-  const redirectTarget = searchParams.get("redirectTo") || "/dashboard";
+  const redirectTarget =
+    sanitizeRedirectPath(searchParams.get("redirectTo")) ??
+    DEFAULT_SIGN_IN_REDIRECT;
   const requiresReauth = searchParams.get("reason") === "reauth";
 
   const navigation = useNavigation();
