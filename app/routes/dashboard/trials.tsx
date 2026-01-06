@@ -918,7 +918,7 @@ function TrialsHero({
   language: string;
   matchFetcher: ReturnType<typeof useFetcher>;
 }) {
-  const [therapyFocusValue, setTherapyFocusValue] = useState<string>("");
+  const [therapyFocusValue, setTherapyFocusValue] = useState<string>("auto");
   const [strictLocation, setStrictLocation] = useState<boolean>(false);
   const advancedT = t.matching.advancedSearch;
   return (
@@ -1119,7 +1119,7 @@ function TrialsHero({
                           />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">
+                          <SelectItem value="auto">
                             {advancedT.therapyFocus.autoRecommended}
                           </SelectItem>
                           <SelectItem value="targeted">

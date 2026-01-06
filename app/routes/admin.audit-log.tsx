@@ -53,6 +53,15 @@ import {
 } from "~/lib/services/admin-audit.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
+const ALL_SELECT_VALUE = "__all__" as const;
+
+function normalizeSelectValue(value: string | null) {
+  if (!value || value === ALL_SELECT_VALUE) {
+    return undefined;
+  }
+  return value;
+}
+
 type LoaderData = {
   result: AdminAuditResult;
   stats: Awaited<ReturnType<typeof getAuditStats>>;
@@ -86,9 +95,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const limit = Number(url.searchParams.get("limit")) || 50;
   const offset = Number(url.searchParams.get("offset")) || 0;
-  const action = url.searchParams.get("action") || undefined;
-  const resourceType = url.searchParams.get("resourceType") || undefined;
-  const actorId = url.searchParams.get("actorId") || undefined;
+  const action = normalizeSelectValue(url.searchParams.get("action"));
+  const resourceType = normalizeSelectValue(
+    url.searchParams.get("resourceType"),
+  );
+  const actorId = normalizeSelectValue(url.searchParams.get("actorId"));
   const patientId = url.searchParams.get("patientId") || undefined;
   const startDate = url.searchParams.get("startDate");
   const endDate = url.searchParams.get("endDate");
@@ -137,9 +148,15 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (intent === "export") {
     // Get filters from form
-    const action = formData.get("action") as string | null;
-    const resourceType = formData.get("resourceType") as string | null;
-    const actorId = formData.get("actorId") as string | null;
+    const action = normalizeSelectValue(
+      formData.get("action") as string | null,
+    );
+    const resourceType = normalizeSelectValue(
+      formData.get("resourceType") as string | null,
+    );
+    const actorId = normalizeSelectValue(
+      formData.get("actorId") as string | null,
+    );
     const patientId = formData.get("patientId") as string | null;
     const startDate = formData.get("startDate") as string | null;
     const endDate = formData.get("endDate") as string | null;
@@ -147,9 +164,9 @@ export async function action({ request }: ActionFunctionArgs) {
     // Fetch all matching entries (no limit for export)
     const result = await getAdminAuditEntries(
       {
-        action: action || undefined,
-        resourceType: resourceType || undefined,
-        actorId: actorId || undefined,
+        action,
+        resourceType,
+        actorId,
         patientId: patientId || undefined,
         startDate: startDate ? new Date(startDate) : undefined,
         endDate: endDate ? new Date(endDate) : undefined,
@@ -200,6 +217,11 @@ export default function AdminAuditLogRoute() {
 
   const currentPage = Math.floor(result.offset / result.limit) + 1;
   const totalPages = Math.ceil(result.total / result.limit);
+
+  const actorIdValue = searchParams.get("actorId") ?? ALL_SELECT_VALUE;
+  const actionValue = searchParams.get("action") ?? ALL_SELECT_VALUE;
+  const resourceTypeValue =
+    searchParams.get("resourceType") ?? ALL_SELECT_VALUE;
 
   const hasActiveFilters =
     searchParams.has("action") ||
@@ -325,12 +347,14 @@ export default function AdminAuditLogRoute() {
 
               <div>
                 <Label htmlFor="export-actor">{t.export.fields.actor}</Label>
-                <Select name="actorId" defaultValue="">
+                <Select name="actorId" defaultValue={ALL_SELECT_VALUE}>
                   <SelectTrigger id="export-actor">
                     <SelectValue placeholder={t.common.allActors} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">{t.common.allActors}</SelectItem>
+                    <SelectItem value={ALL_SELECT_VALUE}>
+                      {t.common.allActors}
+                    </SelectItem>
                     {actors.map((actor) => (
                       <SelectItem key={actor.id} value={actor.id}>
                         {actor.name ?? actor.email ?? actor.id}
@@ -342,12 +366,14 @@ export default function AdminAuditLogRoute() {
 
               <div>
                 <Label htmlFor="export-action">{t.export.fields.action}</Label>
-                <Select name="action" defaultValue="">
+                <Select name="action" defaultValue={ALL_SELECT_VALUE}>
                   <SelectTrigger id="export-action">
                     <SelectValue placeholder={t.common.allActions} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">{t.common.allActions}</SelectItem>
+                    <SelectItem value={ALL_SELECT_VALUE}>
+                      {t.common.allActions}
+                    </SelectItem>
                     {actions.map((action) => (
                       <SelectItem key={action} value={action}>
                         {action}
@@ -361,12 +387,12 @@ export default function AdminAuditLogRoute() {
                 <Label htmlFor="export-resource">
                   {t.export.fields.resourceType}
                 </Label>
-                <Select name="resourceType" defaultValue="">
+                <Select name="resourceType" defaultValue={ALL_SELECT_VALUE}>
                   <SelectTrigger id="export-resource">
                     <SelectValue placeholder={t.common.allResourceTypes} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">
+                    <SelectItem value={ALL_SELECT_VALUE}>
                       {t.common.allResourceTypes}
                     </SelectItem>
                     {resourceTypes.map((type) => (
@@ -438,14 +464,21 @@ export default function AdminAuditLogRoute() {
                 {t.filters.actor}
               </Label>
               <Select
-                value={searchParams.get("actorId") || ""}
-                onValueChange={(value) => handleFilterChange("actorId", value)}
+                value={actorIdValue}
+                onValueChange={(value) =>
+                  handleFilterChange(
+                    "actorId",
+                    value === ALL_SELECT_VALUE ? "" : value,
+                  )
+                }
               >
                 <SelectTrigger id="filter-actor" className="h-9">
                   <SelectValue placeholder={t.common.allActors} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">{t.common.allActors}</SelectItem>
+                  <SelectItem value={ALL_SELECT_VALUE}>
+                    {t.common.allActors}
+                  </SelectItem>
                   {actors.map((actor) => (
                     <SelectItem key={actor.id} value={actor.id}>
                       {actor.name ?? actor.email ?? actor.id}
@@ -460,14 +493,21 @@ export default function AdminAuditLogRoute() {
                 {t.filters.action}
               </Label>
               <Select
-                value={searchParams.get("action") || ""}
-                onValueChange={(value) => handleFilterChange("action", value)}
+                value={actionValue}
+                onValueChange={(value) =>
+                  handleFilterChange(
+                    "action",
+                    value === ALL_SELECT_VALUE ? "" : value,
+                  )
+                }
               >
                 <SelectTrigger id="filter-action" className="h-9">
                   <SelectValue placeholder={t.common.allActions} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">{t.common.allActions}</SelectItem>
+                  <SelectItem value={ALL_SELECT_VALUE}>
+                    {t.common.allActions}
+                  </SelectItem>
                   {actions.map((action) => (
                     <SelectItem key={action} value={action}>
                       {action}
@@ -482,16 +522,21 @@ export default function AdminAuditLogRoute() {
                 {t.filters.resourceType}
               </Label>
               <Select
-                value={searchParams.get("resourceType") || ""}
+                value={resourceTypeValue}
                 onValueChange={(value) =>
-                  handleFilterChange("resourceType", value)
+                  handleFilterChange(
+                    "resourceType",
+                    value === ALL_SELECT_VALUE ? "" : value,
+                  )
                 }
               >
                 <SelectTrigger id="filter-resource" className="h-9">
                   <SelectValue placeholder={t.common.allResourceTypes} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">{t.common.allResourceTypes}</SelectItem>
+                  <SelectItem value={ALL_SELECT_VALUE}>
+                    {t.common.allResourceTypes}
+                  </SelectItem>
                   {resourceTypes.map((type) => (
                     <SelectItem key={type} value={type}>
                       {type}
