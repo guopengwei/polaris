@@ -315,7 +315,7 @@ export default function AdminPatientDetailRoute({
                       className={buttonVariants({ variant: "destructive" })}
                       onClick={() => {
                         const formData = new FormData();
-                        formData.append("intent", "admin:patient.delete");
+                        formData.append("intent", "admin:patient:delete");
                         formData.append("patientId", patient.id);
                         deleteFetcher.submit(formData, { method: "post" });
                       }}

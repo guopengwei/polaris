@@ -17,6 +17,7 @@ import {
   documentProcessingJobs,
   documents,
   patientContextSnapshots,
+  patientProfiles,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
@@ -134,6 +135,11 @@ describe("document insights service", () => {
 
     // Ensure underlying record was updated (primary key is jobId)
     expect(updated?.jobId).toBe(jobId);
+
+    const profile = await context.db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, patientId),
+    });
+    expect(profile?.primaryDiagnosis).toBe("Manual diagnosis");
   });
 
   it("completes manual review workflow and refreshes context", async () => {
