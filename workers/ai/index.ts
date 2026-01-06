@@ -52,13 +52,13 @@ const SYSTEM_CONTEXT = [
 ].join(" ");
 
 const ADMIN_CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary";
-const CLINICAL_SUMMARY_PROMPT_VERSION = 1;
+const CLINICAL_SUMMARY_PROMPT_VERSION = 2;
 
 const ADMIN_CLINICAL_SUMMARY_CONTEXT = [
   "You are the Polaris oncology assistant.",
-  "Write a short clinical summary for an internal admin view.",
+  "Write a comprehensive clinical summary for an internal admin view.",
   "Base the summary strictly on the provided patient snapshot context.",
-  "Be concise (4–8 bullets), avoid speculation, do not diagnose, and clearly note unknowns.",
+  "Follow the output template, avoid speculation, do not diagnose, and clearly note unknowns.",
   "Do not include the patient ID. Return Markdown only.",
 ].join(" ");
 
@@ -312,13 +312,26 @@ function buildAdminClinicalSummaryPrompt(input: {
   promptVersion: number;
 }): { prompt: string; metadata: Record<string, unknown> } {
   const prompt = [
-    "Task: Create a short clinical summary from the patient snapshot context.",
+    "Task: Create a comprehensive clinical summary from the patient snapshot context.",
     "",
     "Output requirements:",
     "- Markdown only",
-    "- 4–8 bullet points",
-    "- Include key diagnosis/stage if present, key biomarkers, recent events, active symptoms, and next steps/todos",
-    '- If important details are missing, explicitly say "Unknown" rather than guessing',
+    "- Output exactly 8 bullets (no headings) in the exact order below",
+    "- No sub-bullets, no tables",
+    "- Each bullet should be 1–2 short sentences (max ~35 words)",
+    "- Prefer concrete details (dates, document titles, values) when present",
+    '- If a detail is missing, write "Unknown" rather than guessing',
+    "- Do not include patient ID",
+    "",
+    "Bullet template (use this exact structure):",
+    "- **Patient overview:** Age/sex (if present) and primary problem/cancer type (if known).",
+    "- **Cancer diagnosis & stage:** Diagnosis, stage, and disease sites (if present).",
+    "- **Histology / pathology:** Key pathology/histology details (if present).",
+    "- **Key biomarkers / genomics:** Important biomarkers/mutations and dates/values (if present).",
+    "- **Treatments to date:** Systemic therapy/surgery/radiation and relevant dates (if present).",
+    "- **Response / imaging:** Latest imaging/response assessment with dates (if present).",
+    "- **Symptoms / toxicities:** Active symptoms, complications, and severity (if present).",
+    "- **Next steps / open questions:** Upcoming actions, pending workup, and clarifications needed.",
     "",
     "Patient snapshot context:",
     input.snapshotSummary.trim(),

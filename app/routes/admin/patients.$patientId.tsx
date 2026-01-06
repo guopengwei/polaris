@@ -6,6 +6,7 @@ import {
   CalendarIcon,
   GlobeIcon,
   MailIcon,
+  RefreshCwIcon,
   StethoscopeIcon,
   Trash2Icon,
   UserIcon,
@@ -50,7 +51,7 @@ import {
 } from "~/components/ui/table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
-import { aiTasks } from "~/lib/database/schema";
+import { aiTasks, patientContextSnapshots } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -75,10 +76,14 @@ import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients.\$patientId";
 
 const ADMIN_CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary";
-const CLINICAL_SUMMARY_PROMPT_VERSION = 1;
+const CLINICAL_SUMMARY_PROMPT_VERSION = 2;
 const CLINICAL_SUMMARY_POLL_INTERVAL_MS = 2_000;
 
 type ClinicalSummaryStatus = "queued" | "processing" | "completed" | "failed";
+
+type ClinicalSummaryRegenerateResponse =
+  | { status: "success"; taskId: string }
+  | { status: "error"; message: string };
 
 type ClinicalSummaryMetadata = {
   text: string;
@@ -139,6 +144,20 @@ function extractClinicalSummary(input: {
   if (summary.contextHash !== input.snapshotHash) return null;
   if (summary.promptVersion !== input.promptVersion) return null;
   return summary;
+}
+
+function removeClinicalSummaryFromMetadata(
+  snapshotMetadata: string | null,
+): string | null {
+  if (!snapshotMetadata) return null;
+  const metadata = safeJsonObject(snapshotMetadata);
+  if (!metadata) return null;
+  if (!("clinicalSummary" in metadata)) return snapshotMetadata;
+  const nextMetadata = { ...metadata };
+  delete nextMetadata.clinicalSummary;
+  return Object.keys(nextMetadata).length > 0
+    ? JSON.stringify(nextMetadata)
+    : null;
 }
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
@@ -360,10 +379,245 @@ export async function action({ request }: Route.ActionArgs) {
 
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+
+  if (intent === "admin:patient:clinical-summary:regenerate") {
+    const patientIdValue = formData.get("patientId");
+    if (
+      typeof patientIdValue !== "string" ||
+      patientIdValue.trim().length === 0
+    ) {
+      return data<ClinicalSummaryRegenerateResponse>(
+        { status: "error", message: "Missing patient id." },
+        { status: 400 },
+      );
+    }
+    const patientId = patientIdValue;
+
+    const env = getRuntimeEnv();
+    const queue = env.AI_QUEUE;
+    if (!queue) {
+      return data<ClinicalSummaryRegenerateResponse>(
+        { status: "error", message: "AI queue is not configured." },
+        { status: 500 },
+      );
+    }
+
+    const snapshot = await ensureLatestSnapshot(db, patientId);
+    if (!snapshot?.id || !snapshot.inputHash || !snapshot.summary) {
+      return data<ClinicalSummaryRegenerateResponse>(
+        { status: "error", message: "No patient snapshot context available." },
+        { status: 400 },
+      );
+    }
+
+    const priorMetadata = snapshot.metadata ?? null;
+    const nextMetadata = removeClinicalSummaryFromMetadata(priorMetadata);
+    const shouldRestore = nextMetadata !== priorMetadata;
+
+    const restoreMetadata = async () => {
+      if (!shouldRestore) return;
+      await db
+        .update(patientContextSnapshots)
+        .set({ metadata: priorMetadata })
+        .where(eq(patientContextSnapshots.id, snapshot.id));
+    };
+
+    if (shouldRestore) {
+      await db
+        .update(patientContextSnapshots)
+        .set({ metadata: nextMetadata })
+        .where(eq(patientContextSnapshots.id, snapshot.id));
+    }
+
+    try {
+      const idempotencyKey = [
+        ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+        patientId,
+        snapshot.inputHash,
+        `v${CLINICAL_SUMMARY_PROMPT_VERSION}`,
+      ].join(":");
+
+      const [existing] = await db
+        .select({
+          id: aiTasks.id,
+          status: aiTasks.status,
+        })
+        .from(aiTasks)
+        .where(
+          and(
+            eq(aiTasks.patientId, patientId),
+            eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+            eq(aiTasks.idempotencyKey, idempotencyKey),
+          ),
+        )
+        .limit(1);
+
+      const enqueueTask = async (taskId: string, traceId: string) => {
+        const message = createAiQueueMessage({
+          taskId,
+          patientId,
+          taskType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+          priority: "interactive",
+          traceId,
+          documentIds: [],
+          language,
+          payload: {
+            snapshotId: snapshot.id,
+            snapshotHash: snapshot.inputHash,
+            promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+          },
+        });
+        await enqueueAiMessage(queue, message);
+      };
+
+      if (existing) {
+        if (existing.status === "queued" || existing.status === "processing") {
+          return data<ClinicalSummaryRegenerateResponse>({
+            status: "success",
+            taskId: existing.id,
+          });
+        }
+
+        const now = new Date();
+        const traceId = crypto.randomUUID();
+        await db
+          .update(aiTasks)
+          .set({
+            status: "queued",
+            lastError: null,
+            attempts: 0,
+            traceId,
+            queuedAt: now,
+            startedAt: null,
+            completedAt: null,
+            updatedAt: now,
+          })
+          .where(eq(aiTasks.id, existing.id));
+
+        try {
+          await enqueueTask(existing.id, traceId);
+          return data<ClinicalSummaryRegenerateResponse>({
+            status: "success",
+            taskId: existing.id,
+          });
+        } catch (error) {
+          const failure =
+            error instanceof Error ? error : new Error(String(error));
+          await db
+            .update(aiTasks)
+            .set({
+              status: "failed",
+              lastError: failure.message,
+              updatedAt: new Date(),
+            })
+            .where(eq(aiTasks.id, existing.id));
+
+          await restoreMetadata();
+          return data<ClinicalSummaryRegenerateResponse>(
+            {
+              status: "error",
+              message: "Unable to queue clinical summary task.",
+            },
+            { status: 500 },
+          );
+        }
+      }
+
+      const now = new Date();
+      const taskId = crypto.randomUUID();
+      const traceId = crypto.randomUUID();
+      await db
+        .insert(aiTasks)
+        .values({
+          id: taskId,
+          patientId,
+          taskType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+          status: "queued",
+          priority: "interactive",
+          attempts: 0,
+          lastError: null,
+          idempotencyKey,
+          payload: JSON.stringify({
+            snapshotId: snapshot.id,
+            snapshotHash: snapshot.inputHash,
+            promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+          }),
+          traceId,
+          queuedAt: now,
+          startedAt: null,
+          completedAt: null,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+
+      const [created] = await db
+        .select({ id: aiTasks.id, status: aiTasks.status })
+        .from(aiTasks)
+        .where(
+          and(
+            eq(aiTasks.patientId, patientId),
+            eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+            eq(aiTasks.idempotencyKey, idempotencyKey),
+          ),
+        )
+        .limit(1);
+
+      if (!created) {
+        await restoreMetadata();
+        return data<ClinicalSummaryRegenerateResponse>(
+          {
+            status: "error",
+            message: "Unable to queue clinical summary task.",
+          },
+          { status: 500 },
+        );
+      }
+
+      if (created.id === taskId) {
+        try {
+          await enqueueTask(taskId, traceId);
+        } catch (error) {
+          const failure =
+            error instanceof Error ? error : new Error(String(error));
+          await db
+            .update(aiTasks)
+            .set({
+              status: "failed",
+              lastError: failure.message,
+              updatedAt: new Date(),
+            })
+            .where(eq(aiTasks.id, taskId));
+
+          await restoreMetadata();
+          return data<ClinicalSummaryRegenerateResponse>(
+            {
+              status: "error",
+              message: "Unable to queue clinical summary task.",
+            },
+            { status: 500 },
+          );
+        }
+      }
+
+      return data<ClinicalSummaryRegenerateResponse>({
+        status: "success",
+        taskId: created.id,
+      });
+    } catch (error) {
+      await restoreMetadata();
+      console.error("Admin clinical summary regenerate error", error);
+      return data<ClinicalSummaryRegenerateResponse>(
+        { status: "error", message: "Unable to regenerate clinical summary." },
+        { status: 500 },
+      );
+    }
+  }
+
   const adminPatientMutationSchema =
     createAdminPatientSchemas(uiCopy).adminPatientMutationSchema;
 
-  const formData = await request.formData();
   const submission = parseWithZod(formData, {
     schema: adminPatientMutationSchema,
   });
@@ -461,6 +715,9 @@ export default function AdminPatientDetailRoute({
   const deleteFetcher = useFetcher<AdminPatientActionResponse>({
     key: `patient-delete-${patient.id}`,
   });
+  const clinicalSummaryFetcher = useFetcher<ClinicalSummaryRegenerateResponse>({
+    key: `clinical-summary-regenerate-${patient.id}`,
+  });
 
   const joinedRelative =
     formatRelativeTime(patient.createdAt) || patientsT.table.notAvailable;
@@ -483,6 +740,21 @@ export default function AdminPatientDetailRoute({
     patientsT.toasts.deleted,
     patientsT.toasts.deleteFailed,
   ]);
+
+  useEffect(() => {
+    if (
+      clinicalSummaryFetcher.state !== "idle" ||
+      !clinicalSummaryFetcher.data
+    ) {
+      return;
+    }
+    if (clinicalSummaryFetcher.data.status === "success") {
+      toast.success("Regenerating clinical summary…");
+      revalidator.revalidate();
+    } else {
+      toast.error(clinicalSummaryFetcher.data.message);
+    }
+  }, [clinicalSummaryFetcher.state, clinicalSummaryFetcher.data, revalidator]);
 
   useEffect(() => {
     if (clinicalSummary || !clinicalSummaryTask) {
@@ -598,11 +870,32 @@ export default function AdminPatientDetailRoute({
 
         <div className="flex-1 space-y-6">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
               <CardTitle className="flex items-center gap-2">
                 <StethoscopeIcon className="h-5 w-5 text-muted-foreground" />
                 Clinical Summary
               </CardTitle>
+              <clinicalSummaryFetcher.Form method="post">
+                <input
+                  type="hidden"
+                  name="intent"
+                  value="admin:patient:clinical-summary:regenerate"
+                />
+                <input type="hidden" name="patientId" value={patient.id} />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    clinicalSummaryFetcher.state !== "idle" ||
+                    clinicalSummaryTask?.status === "queued" ||
+                    clinicalSummaryTask?.status === "processing"
+                  }
+                >
+                  <RefreshCwIcon className="mr-2 h-4 w-4" />
+                  Regenerate
+                </Button>
+              </clinicalSummaryFetcher.Form>
             </CardHeader>
             <CardContent>
               {clinicalSummary ? (
