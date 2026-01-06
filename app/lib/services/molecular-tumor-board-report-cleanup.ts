@@ -15,6 +15,14 @@ function normalizeNewlines(markdown: string): string {
   return markdown.replaceAll("\r\n", "\n");
 }
 
+function stripSectionNumbersFromHeadings(markdown: string): string {
+  return markdown.replaceAll(
+    /^(#{2,6})\s*\d{1,2}\s*[.)-]\s+(.*)$/gm,
+    (_match, headingPrefix: string, title: string) =>
+      `${headingPrefix} ${title}`.trimEnd(),
+  );
+}
+
 function removeTrailingSourcesBlock(markdown: string): string {
   const lines = markdown.split("\n");
   let startIndex = -1;
@@ -195,7 +203,9 @@ function cleanCitationsAndReferences(markdown: string): CleanResult | null {
 export function cleanMolecularTumorBoardReportMarkdown(
   markdown: string,
 ): string {
-  const normalized = normalizeNewlines(markdown).trim();
+  const normalized = stripSectionNumbersFromHeadings(
+    normalizeNewlines(markdown).trim(),
+  );
   if (normalized.length === 0) return normalized;
 
   const hasCiteBlocks = CITE_BLOCK_REGEX.test(normalized);

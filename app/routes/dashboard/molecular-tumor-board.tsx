@@ -267,7 +267,7 @@ export default function MolecularTumorBoardRoute() {
   const [taskOverridesById, setTaskOverridesById] = useState<
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
-  const [activeReportTab, setActiveReportTab] = useState("report");
+  const [activeReportTab, setActiveReportTab] = useState("executive");
 
   const tasks = useMemo(() => {
     const nextTasks = loaderTasks.map((task) => {
@@ -309,9 +309,8 @@ export default function MolecularTumorBoardRoute() {
     if (!selectedTask?.reportMarkdown) return [];
     return buildMolecularTumorBoardReportTabs({
       reportMarkdown: selectedTask.reportMarkdown,
-      reportLabel: boardT.viewer.title,
     });
-  }, [boardT.viewer.title, selectedTask?.reportMarkdown]);
+  }, [selectedTask?.reportMarkdown]);
 
   useEffect(() => {
     if (startFetcher.state === "submitting") {
@@ -447,7 +446,7 @@ export default function MolecularTumorBoardRoute() {
   }, [boardT, refreshFetcher.data, refreshFetcher.state]);
 
   useEffect(() => {
-    if (selectedTask?.taskId) setActiveReportTab("report");
+    if (selectedTask?.taskId) setActiveReportTab("executive");
   }, [selectedTask?.taskId]);
 
   const handleCopyReport = async () => {
@@ -463,6 +462,12 @@ export default function MolecularTumorBoardRoute() {
   const handlePrintReport = () => {
     window.print();
   };
+
+  const resolvedActiveReportTab = reportTabs.some(
+    (tab) => tab.value === activeReportTab,
+  )
+    ? activeReportTab
+    : (reportTabs[0]?.value ?? activeReportTab);
 
   const isRevalidating = revalidator.state !== "idle";
   const activeTasks = tasks.filter(
@@ -719,24 +724,22 @@ export default function MolecularTumorBoardRoute() {
                         </Markdown>
                       </div>
                     </div>
-                    {reportTabs.length > 1 ? (
+                    {reportTabs.length > 0 ? (
                       <Tabs
-                        value={activeReportTab}
+                        value={resolvedActiveReportTab}
                         onValueChange={(value) => setActiveReportTab(value)}
                         className="flex min-h-0 flex-1 flex-col print:hidden"
                       >
                         <div className="border-b bg-muted/5 px-4 py-3">
-                          <TabsList className="h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto">
+                          <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
                             {reportTabs.map((tab) => (
                               <TabsTrigger
                                 key={tab.value}
                                 value={tab.value}
-                                className="min-w-[140px] max-w-[220px] shrink-0"
+                                className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                                 title={tab.label}
                               >
-                                <span className="block truncate">
-                                  {tab.label}
-                                </span>
+                                {tab.label}
                               </TabsTrigger>
                             ))}
                           </TabsList>
@@ -749,7 +752,10 @@ export default function MolecularTumorBoardRoute() {
                             className="mt-0 min-h-0 flex-1"
                           >
                             <ScrollArea className="h-full">
-                              <div className="p-6 md:p-8">
+                              <div className="space-y-4 p-6 md:p-8">
+                                <h3 className="font-semibold text-base">
+                                  {tab.label}
+                                </h3>
                                 <Markdown
                                   className={reportMarkdownClassName}
                                   components={reportMarkdownComponents}
@@ -912,7 +918,6 @@ type MolecularTumorBoardReportTab = {
 
 type MolecularTumorBoardReportTabInput = {
   reportMarkdown: string;
-  reportLabel: string;
 };
 
 type MarkdownSection = {
@@ -922,19 +927,9 @@ type MarkdownSection = {
 
 function buildMolecularTumorBoardReportTabs({
   reportMarkdown,
-  reportLabel,
 }: MolecularTumorBoardReportTabInput): MolecularTumorBoardReportTab[] {
   const sections = parseMarkdownSections(reportMarkdown);
-  const orderedSections = mapMolecularTumorBoardPromptSections(sections);
-
-  return [
-    { value: "report", label: reportLabel, markdown: reportMarkdown },
-    ...orderedSections.map((section) => ({
-      value: section.value,
-      label: section.label,
-      markdown: section.markdown,
-    })),
-  ];
+  return mapMolecularTumorBoardPromptSections(sections);
 }
 
 function parseMarkdownSections(markdown: string): MarkdownSection[] {
@@ -952,7 +947,7 @@ function parseMarkdownSections(markdown: string): MarkdownSection[] {
     const match = headingRegex.exec(line);
     if (match) {
       if (current) sections.push(current);
-      current = { title: match[1]?.trim() ?? "", lines: [line] };
+      current = { title: match[1]?.trim() ?? "", lines: [] };
       continue;
     }
     if (current) current.lines.push(line);
@@ -1202,7 +1197,7 @@ function mapMolecularTumorBoardPromptSections(
 
   return sections.slice(0, 6).map((section, index) => ({
     value: `section-${index + 1}`,
-    label: section.title,
+    label: stripSectionNumber(section.title).trim() || section.title,
     markdown: section.markdown,
   }));
 }
