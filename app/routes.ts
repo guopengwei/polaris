@@ -111,6 +111,7 @@ const authRoutes = prefix("auth", [
     route("sign-out", "routes/auth/sign-out.tsx"),
     route("resend-verification", "routes/auth/resend-verification.tsx"),
     route("complete-profile", "routes/auth/complete-profile.tsx"),
+    route("post-sign-in", "routes/auth/post-sign-in.tsx"),
   ]),
   route("forget-password", "routes/auth/forget-password.tsx"),
   route("reset-password", "routes/auth/reset-password.tsx"),
