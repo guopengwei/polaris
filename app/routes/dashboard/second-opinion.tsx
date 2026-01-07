@@ -901,41 +901,41 @@ function SecondOpinionDisplay({
           onValueChange={(value) => setActiveTab(value)}
           className="w-full"
         >
-          <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
+          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0 pb-1">
             <TabsTrigger
               value="overview"
-              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
             >
               {t.tabs.overview}
             </TabsTrigger>
             <TabsTrigger
               value="diagnosis"
-              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
             >
               {t.tabs.diagnosis}
             </TabsTrigger>
             <TabsTrigger
               value="treatment"
-              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
             >
               {t.tabs.treatment}
             </TabsTrigger>
             <TabsTrigger
               value="critical"
-              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
             >
               {t.tabs.critical}
             </TabsTrigger>
             <TabsTrigger
               value="actions"
-              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
             >
               {t.tabs.actions}
             </TabsTrigger>
             {canViewCandid ? (
               <TabsTrigger
                 value="candid"
-                className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
               >
                 {t.tabs.candid}
               </TabsTrigger>
