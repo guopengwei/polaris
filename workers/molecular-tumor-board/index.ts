@@ -822,7 +822,7 @@ Use Google Search grounding to find reputable, up-to-date evidence for key clini
 - Prefer sources published within the last 36 months when possible.
 
 # OUTPUT REQUIREMENTS (MARKDOWN)
-Use clear markdown headings. Include tables where helpful.
+Use clear markdown headings. DO NOT use tables.
 **CRITICAL:** This must be an extensive, deep-dive clinical analysis. Do not summarize for brevity.
 - Provide comprehensive, detailed explanations for every finding.
 - Explore biological mechanisms and resistance pathways in depth.
@@ -840,7 +840,7 @@ For each pathogenic variant, provide a concise paragraph explaining its biologic
 ## 3. Pathway Analysis
 Map reported alterations to key oncogenic pathways (e.g., RTK/RAS/MAPK, PI3K/AKT/mTOR, DNA damage response, cell cycle, WNT/β-catenin, p53, epigenetic modifiers). Include:
 - A short narrative explaining which pathways appear activated/inactivated and how they relate to the tumor phenotype.
-- A table linking genes/variants → pathway(s) → functional effect (activation/loss) → therapeutic opportunities and resistance implications.
+- A detailed breakdown linking genes/variants to their respective pathways, functional effects (activation/loss), therapeutic opportunities, and resistance implications.
 
 ## 4. Therapeutic Implications
 - **FDA-Approved Therapies (On-Label):** Drugs approved for this specific tumor type with this specific mutation.
