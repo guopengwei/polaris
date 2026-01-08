@@ -9,6 +9,34 @@ export const fr: TranslationDictionaryOverride = {
       patient: "Patient",
       you: "Vous",
     },
+    reports: {
+      tagline: "Confidentiel • Généré par l’IA • Pas un avis médical",
+      anonymousPatient: "Anonyme",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "Patient",
+        generated: "Généré",
+        reference: "Référence",
+        guideline: "Guide",
+        language: "Langue",
+        model: "Modèle",
+        citations: "Citations",
+        trials: "Essais cliniques",
+        status: "Statut",
+        agent: "Agent",
+        assessment: "Évaluation",
+        complianceScore: "Score de conformité",
+        overallConfidence: "Confiance globale",
+      },
+      markdown: {
+        disclaimer:
+          "**AVERTISSEMENT :** Ce rapport a été généré par Polaris AI. Il est fourni à titre informatif uniquement et ne constitue pas un avis médical, un diagnostic ou un traitement. Consultez toujours un professionnel de santé qualifié.",
+      },
+      medicalDisclaimer: {
+        label: "AVERTISSEMENT MÉDICAL :",
+        text: "Ce rapport est généré par un système d’intelligence artificielle (Polaris) et est destiné uniquement à des fins d’information et d’éducation. Il ne constitue pas un avis médical, un diagnostic ou un traitement. Le contenu fourni ici ne doit pas être utilisé comme substitut à un avis, un diagnostic ou un traitement médical professionnel. Demandez toujours l’avis de votre médecin ou d’un autre professionnel de santé qualifié pour toute question concernant un état médical. Ne négligez jamais un avis médical professionnel et ne retardez pas la consultation d’un professionnel de santé en raison de quelque chose que vous avez lu dans ce rapport.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3692,6 +3720,9 @@ export const fr: TranslationDictionaryOverride = {
         country: "Pays",
         decision: "Décision",
         phase: "Phase",
+        exportSelected: "Exporter ({count})",
+        exportCsv: "Exporter CSV",
+        exportPdf: "Exporter PDF",
         copySelected: "Copier la sélection ({count})",
         showingTemplate: "{count} essais",
         all: "Tous",
@@ -3964,6 +3995,14 @@ export const fr: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Cette recherche automatisée est fournie à titre informatif et ne remplace pas un avis médical professionnel.",
+        actions: {
+          copy: "Copier",
+          print: "Imprimer",
+        },
+        toasts: {
+          copied: "Rapport copié dans le presse-papiers.",
+          copyFailed: "Impossible de copier le rapport.",
+        },
         helpers: {
           queued:
             "Votre recherche avancée est en file d’attente et va démarrer sous peu...",
@@ -4450,6 +4489,14 @@ export const fr: TranslationDictionaryOverride = {
           "Traitement de l'analyse de conformité...",
         reportTitle: "Rapport Stratégique 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "Copier le rapport complet",
+          printReport: "Imprimer le rapport",
+        },
+        toasts: {
+          copied: "Rapport copié dans le presse-papiers.",
+          copyFailed: "Impossible de copier le rapport.",
+        },
         rerunButton: "🔄 Relancer",
         tabs: {
           overview: "Synthèse",
@@ -4505,6 +4552,10 @@ export const fr: TranslationDictionaryOverride = {
       title: "Second Avis Indépendant",
       description:
         "Obtenez un éclairage objectif basé sur les standards NCCN : évaluation du diagnostic, analyse du traitement, identification des écarts et recommandations pour la suite.",
+      reportActions: {
+        copyFullReport: "Copier le rapport complet",
+        printReport: "Imprimer le rapport",
+      },
       emptyTitle: "Aucune analyse disponible",
       emptyDescription:
         "Veuillez d'abord lancer une analyse des recommandations pour activer cette fonctionnalité.",
@@ -4908,6 +4959,8 @@ export const fr: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "Mise à jour pour {guideline} en cours.",
         errorTitle: "Erreur",
         paymentRequired: "Crédits insuffisants pour cette demande.",
+        copied: "Rapport copié dans le presse-papiers.",
+        copyFailed: "Impossible de copier le rapport.",
       },
       statuses: {
         queued: "En file d'attente",

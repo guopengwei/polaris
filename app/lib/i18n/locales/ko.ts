@@ -9,6 +9,34 @@ export const ko: TranslationDictionaryOverride = {
       patient: "환자",
       you: "귀하",
     },
+    reports: {
+      tagline: "기밀 • AI 생성 • 의료 조언 아님",
+      anonymousPatient: "익명",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "환자",
+        generated: "생성",
+        reference: "참조",
+        guideline: "가이드라인",
+        language: "언어",
+        model: "모델",
+        citations: "인용",
+        trials: "임상시험",
+        status: "상태",
+        agent: "에이전트",
+        assessment: "평가",
+        complianceScore: "준수 점수",
+        overallConfidence: "전체 신뢰도",
+      },
+      markdown: {
+        disclaimer:
+          "**면책 조항:** 이 보고서는 Polaris AI가 생성했습니다. 정보 제공 목적이며 의료 조언, 진단 또는 치료가 아닙니다. 항상 자격을 갖춘 의료 제공자와 상담하십시오.",
+      },
+      medicalDisclaimer: {
+        label: "의료 면책 조항:",
+        text: "이 보고서는 인공지능 시스템(Polaris)이 생성했으며 정보 제공 및 교육 목적에 한합니다. 이는 의료 조언, 진단 또는 치료가 아닙니다. 여기에 제공된 내용은 전문적인 의료 조언, 진단 또는 치료를 대체해서는 안 됩니다. 의료 상태와 관련하여 궁금한 점이 있으면 반드시 담당 의사 또는 자격을 갖춘 의료 제공자에게 상담하십시오. 이 보고서에 적힌 내용을 이유로 전문적인 의료 조언을 무시하거나 진료를 미루지 마십시오.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3583,6 +3611,9 @@ export const ko: TranslationDictionaryOverride = {
         country: "국가",
         decision: "결정",
         phase: "단계",
+        exportSelected: "내보내기 ({count})",
+        exportCsv: "CSV 내보내기",
+        exportPdf: "PDF 내보내기",
         copySelected: "선택 항목 복사 ({count})",
         showingTemplate: "{count}건의 임상시험",
         all: "전체",
@@ -4182,6 +4213,14 @@ export const ko: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "가이드라인 분석을 처리하는 중입니다...",
         reportTitle: "360도 전략 보고서",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "전체 보고서 복사",
+          printReport: "보고서 인쇄",
+        },
+        toasts: {
+          copied: "보고서가 클립보드에 복사되었습니다.",
+          copyFailed: "보고서를 복사하지 못했습니다.",
+        },
         rerunButton: "🔄 분석 다시 실행",
         tabs: {
           overview: "요약",
@@ -4238,6 +4277,10 @@ export const ko: TranslationDictionaryOverride = {
       title: "독립적인 2차 소견",
       description:
         "NCCN 가이드라인을 기반으로 진단의 확실성을 검토하고, 치료의 빈틈을 찾아내며, 사례에 맞는 다음 단계까지 제시하는 솔직한 2차 소견을 요청할 수 있습니다.",
+      reportActions: {
+        copyFullReport: "전체 보고서 복사",
+        printReport: "보고서 인쇄",
+      },
       emptyTitle: "아직 생성된 2차 소견이 없습니다",
       emptyDescription:
         "최신 의료 기록을 바탕으로 독립적인 2차 소견 보고서를 생성해 보세요.",
@@ -4625,6 +4668,8 @@ export const ko: TranslationDictionaryOverride = {
           "{guideline} 결과가 수 분 내에 업데이트됩니다.",
         errorTitle: "2차 소견을 대기열에 추가하지 못했습니다",
         paymentRequired: "2차 소견을 요청하려면 크레딧을 추가하세요.",
+        copied: "보고서가 클립보드에 복사되었습니다.",
+        copyFailed: "보고서를 복사하지 못했습니다.",
       },
       statuses: {
         queued: "대기 중",
@@ -4765,6 +4810,14 @@ export const ko: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "심층 검색은 3단계 자동화 프로세스로 진행됩니다. 결과는 전문적인 의학적 조언을 대체할 수 없습니다.",
+        actions: {
+          copy: "복사",
+          print: "인쇄",
+        },
+        toasts: {
+          copied: "보고서가 클립보드에 복사되었습니다.",
+          copyFailed: "보고서를 복사하지 못했습니다.",
+        },
         helpers: {
           queued: "딥 서치가 대기열에 있으며 곧 시작됩니다...",
           processing:

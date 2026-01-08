@@ -3,8 +3,11 @@ import {
   AlertCircleIcon,
   BeakerIcon,
   Check,
+  ChevronDownIcon,
   ClipboardIcon,
   Dna,
+  DownloadIcon,
+  FileTextIcon,
   Loader2Icon,
   MapPin,
   Search,
@@ -28,11 +31,19 @@ import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
@@ -92,6 +103,7 @@ type LoaderData = {
   trials: TrialMatch[];
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
+  patientName: string | null;
 };
 
 type PaymentGateErrorResponse = {
@@ -163,6 +175,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     trials,
     filters: { countries, decisions, phases },
     job,
+    patientName: user.name,
   });
 }
 
@@ -397,8 +410,9 @@ export default function TrialsRoute({
 }: {
   loaderData: LoaderData;
 }) {
-  const { trials, filters, job } = loaderData;
+  const { trials, filters, job, patientName } = loaderData;
   const t = useTrialsTranslations();
+  const reportCopy = useTranslations().common.reports;
   const { language } = useI18n();
   const matchingCopy = t.matching;
   const statusLabels = matchingCopy.statusLabels;
@@ -415,6 +429,9 @@ export default function TrialsRoute({
     const top = trials.at(0);
     return new Set(top ? [top.id] : []);
   });
+  const [pdfExportTrialIds, setPdfExportTrialIds] = useState<string[] | null>(
+    null,
+  );
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
@@ -448,6 +465,38 @@ export default function TrialsRoute({
   const wasMatchSubmitting = useRef(false);
   const [assessingTrialId, setAssessingTrialId] = useState<string | null>(null);
   const wasAssessing = useRef(false);
+  const pdfExportTrials = useMemo(() => {
+    if (!pdfExportTrialIds) return [];
+    const selectedSet = new Set(pdfExportTrialIds);
+    return trials.filter((trial) => selectedSet.has(trial.id));
+  }, [pdfExportTrialIds, trials]);
+
+  useEffect(() => {
+    if (!pdfExportTrialIds) return;
+    if (typeof window === "undefined") return;
+
+    document.body.classList.add("is-print-report");
+
+    const previousTitle = document.title;
+    const dateLabel = new Date().toISOString().slice(0, 10);
+    document.title = `clinical-trials-export-${dateLabel}`;
+
+    const handleAfterPrint = () => {
+      setPdfExportTrialIds(null);
+    };
+
+    window.addEventListener("afterprint", handleAfterPrint);
+    window.addEventListener("focus", handleAfterPrint);
+    const timeout = window.setTimeout(() => window.print(), 0);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("afterprint", handleAfterPrint);
+      window.removeEventListener("focus", handleAfterPrint);
+      document.body.classList.remove("is-print-report");
+      document.title = previousTitle;
+    };
+  }, [pdfExportTrialIds]);
 
   const filteredTrials = useMemo(() => {
     return trials
@@ -550,6 +599,54 @@ export default function TrialsRoute({
       action: TRIALS_ROUTE,
     });
   }, [selectedTrialIds, shareFetcher, t]);
+
+  const handleExportCsv = useCallback(() => {
+    if (selectedTrialIds.size === 0) {
+      toast.error(t.share.toasts.selectAtLeastOne);
+      return;
+    }
+
+    const selectedTrials = trials.filter((trial) =>
+      selectedTrialIds.has(trial.id),
+    );
+    if (selectedTrials.length === 0) {
+      toast.error(t.share.toasts.selectAtLeastOne);
+      return;
+    }
+    const csvContent = generateTrialsCSV(selectedTrials);
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `clinical_trials_export_${new Date().toISOString().split("T")[0]}.csv`,
+    );
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [selectedTrialIds, t.share.toasts.selectAtLeastOne, trials]);
+
+  const handleExportPdf = useCallback(() => {
+    if (selectedTrialIds.size === 0) {
+      toast.error(t.share.toasts.selectAtLeastOne);
+      return;
+    }
+
+    const availableIds = new Set(trials.map((trial) => trial.id));
+    const selectedIds = Array.from(selectedTrialIds).filter((id) =>
+      availableIds.has(id),
+    );
+
+    if (selectedIds.length === 0) {
+      toast.error(t.share.toasts.selectAtLeastOne);
+      return;
+    }
+
+    setPdfExportTrialIds(selectedIds);
+  }, [selectedTrialIds, t.share.toasts.selectAtLeastOne, trials]);
 
   const handleViewTrialDetails = useCallback(
     (trial: TrialMatch) => {
@@ -818,6 +915,121 @@ export default function TrialsRoute({
 
   return (
     <>
+      {pdfExportTrialIds ? (
+        <div className="print-report-root hidden print:block print:p-8 print:pt-0">
+          <PrintReportHeader
+            title={t.printHeader.title}
+            subtitle={t.printHeader.subtitle}
+            tagline={reportCopy.tagline}
+            rows={[
+              {
+                label: reportCopy.fields.patient,
+                value: patientName ?? reportCopy.anonymousPatient,
+              },
+              {
+                label: reportCopy.fields.generated,
+                value: new Date().toISOString().slice(0, 10),
+              },
+              {
+                label: reportCopy.fields.trials,
+                value: String(pdfExportTrials.length),
+              },
+            ]}
+          />
+
+          <section className="space-y-4 pt-6">
+            <h2 className="font-semibold text-gray-900 text-lg">
+              {t.share.selectedTrials}
+            </h2>
+            <div className="space-y-4">
+              {pdfExportTrials.map((trial) => (
+                <article
+                  key={trial.id}
+                  className="print-avoid-break rounded-lg border border-gray-200 p-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="break-words font-semibold text-base text-gray-900">
+                        {trial.title}
+                      </h3>
+                      <p className="mt-1 text-gray-500 text-xs">
+                        {t.detailModal.labels.nctId}:{" "}
+                        <span className="font-mono">{trial.nctId}</span>
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-gray-500 text-xs">
+                        {t.detailModal.labels.score}
+                      </p>
+                      <p className="font-semibold text-base text-gray-900">
+                        {trial.rankingScore ?? "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <dl className="mt-3 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-xs">
+                    {trial.phase ? (
+                      <>
+                        <dt className="text-gray-500">
+                          {t.detailModal.labels.phase}
+                        </dt>
+                        <dd className="text-gray-900">{trial.phase}</dd>
+                      </>
+                    ) : null}
+                    {trial.location ? (
+                      <>
+                        <dt className="text-gray-500">
+                          {t.detailModal.labels.location}
+                        </dt>
+                        <dd className="text-gray-900">{trial.location}</dd>
+                      </>
+                    ) : null}
+                    {trial.status ? (
+                      <>
+                        <dt className="text-gray-500">
+                          {t.detailModal.labels.status}
+                        </dt>
+                        <dd className="text-gray-900">{trial.status}</dd>
+                      </>
+                    ) : null}
+                    {trial.decision ? (
+                      <>
+                        <dt className="text-gray-500">
+                          {t.detailModal.labels.decision}
+                        </dt>
+                        <dd className="text-gray-900">{trial.decision}</dd>
+                      </>
+                    ) : null}
+                  </dl>
+
+                  {trial.rationale ? (
+                    <div className="mt-3 space-y-1">
+                      <p className="font-semibold text-gray-900 text-sm">
+                        {t.detailModal.labels.rationale}
+                      </p>
+                      <p className="whitespace-pre-wrap text-gray-700 text-sm">
+                        {trial.rationale}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  <p className="mt-3 text-xs">
+                    <a
+                      href={`https://clinicaltrials.gov/study/${trial.nctId}`}
+                      className="text-blue-600 underline"
+                    >
+                      {t.detailModal.viewOnCtGov}
+                    </a>
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <PrintMedicalDisclaimer className="print:mt-12" />
+          </section>
+        </div>
+      ) : null}
+
       <div className="flex flex-col gap-8">
         <TrialsHero
           t={t}
@@ -853,6 +1065,8 @@ export default function TrialsRoute({
             selectedCount={selectedTrialIds.size}
             filteredCount={filteredTrials.length}
             onCopySelected={handleCopySelected}
+            onExportCsv={handleExportCsv}
+            onExportPdf={handleExportPdf}
             isCopying={shareFetcher.state !== "idle"}
             t={t}
           />
@@ -879,6 +1093,45 @@ export default function TrialsRoute({
       />
     </>
   );
+}
+
+function generateTrialsCSV(trials: TrialMatch[]): string {
+  const csvFormulaPrefix = /^[=+@-]/;
+
+  function sanitizeCsvValue(value: string) {
+    const trimmedStart = value.trimStart();
+    if (!trimmedStart) return value;
+    return csvFormulaPrefix.test(trimmedStart) ? `'${value}` : value;
+  }
+
+  function csvEscape(value: unknown) {
+    const normalized = sanitizeCsvValue(String(value ?? ""));
+    const escaped = normalized.replaceAll('"', '""');
+    return `"${escaped}"`;
+  }
+
+  const headers = [
+    "NCT ID",
+    "Title",
+    "Phase",
+    "Location",
+    "Decision",
+    "Rationale",
+    "Score",
+  ];
+  const rows = trials.map((trial) =>
+    [
+      trial.nctId,
+      trial.title,
+      trial.phase ?? "",
+      trial.location ?? "",
+      trial.decision ?? "",
+      trial.rationale ?? "",
+      trial.rankingScore ?? "",
+    ].map(csvEscape),
+  );
+
+  return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
 }
 
 function TrialsHero({
@@ -1192,6 +1445,8 @@ function TrialsFilterBar({
   selectedCount,
   filteredCount,
   onCopySelected,
+  onExportCsv,
+  onExportPdf,
   isCopying,
   t,
 }: {
@@ -1207,10 +1462,16 @@ function TrialsFilterBar({
   selectedCount: number;
   filteredCount: number;
   onCopySelected: () => void;
+  onExportCsv: () => void;
+  onExportPdf: () => void;
   isCopying: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
   const allLabel = t.filterBar.all;
+  const exportLabel = t.filterBar.exportSelected.replace(
+    "{count}",
+    String(selectedCount),
+  );
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-border/60 bg-muted/20 p-4 sm:flex-row sm:items-center">
       {/* Trial count indicator */}
@@ -1293,19 +1554,61 @@ function TrialsFilterBar({
 
       <div className="flex-1" />
 
-      {/* Copy Selected Button */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={onCopySelected}
-        disabled={selectedCount === 0 || isCopying}
-        className="w-full gap-2 sm:w-auto"
-      >
-        <ClipboardIcon className="size-4" aria-hidden />
-        {isCopying
-          ? t.share.actions.preparing
-          : t.filterBar.copySelected.replace("{count}", String(selectedCount))}
-      </Button>
+      <div className="flex w-full items-center gap-2 sm:w-auto">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={selectedCount === 0}
+              className="flex-1 gap-2 sm:flex-none"
+              aria-label={exportLabel}
+            >
+              <DownloadIcon className="size-4" aria-hidden />
+              <span className="sm:hidden lg:inline">{exportLabel}</span>
+              <ChevronDownIcon className="size-4" aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[12rem]">
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                onExportCsv();
+              }}
+            >
+              <DownloadIcon className="size-4" aria-hidden />
+              {t.filterBar.exportCsv}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                onExportPdf();
+              }}
+            >
+              <FileTextIcon className="size-4" aria-hidden />
+              {t.filterBar.exportPdf}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Copy Selected Button */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onCopySelected}
+          disabled={selectedCount === 0 || isCopying}
+          className="flex-1 gap-2 sm:flex-none"
+        >
+          <ClipboardIcon className="size-4" aria-hidden />
+          {isCopying
+            ? t.share.actions.preparing
+            : t.filterBar.copySelected.replace(
+                "{count}",
+                String(selectedCount),
+              )}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -9,6 +9,34 @@ export const zh: TranslationDictionaryOverride = {
       patient: "患者",
       you: "您",
     },
+    reports: {
+      tagline: "机密 • AI 生成 • 非医疗建议",
+      anonymousPatient: "匿名",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "患者",
+        generated: "生成时间",
+        reference: "参考",
+        guideline: "指南",
+        language: "语言",
+        model: "模型",
+        citations: "引用",
+        trials: "临床试验",
+        status: "状态",
+        agent: "智能体",
+        assessment: "评估",
+        complianceScore: "合规评分",
+        overallConfidence: "总体置信度",
+      },
+      markdown: {
+        disclaimer:
+          "**免责声明：** 本报告由 Polaris AI 生成，仅供信息参考，不构成医疗建议、诊断或治疗。请务必咨询合格的医疗专业人士。",
+      },
+      medicalDisclaimer: {
+        label: "医疗免责声明：",
+        text: "本报告由人工智能系统（Polaris）生成，仅供信息与教育目的使用。不构成医疗建议、诊断或治疗。此处提供的内容不应作为专业医疗建议、诊断或治疗的替代。若您对任何医疗状况有疑问，请务必咨询您的医生或其他合格的医疗服务提供者。切勿因为阅读了本报告中的内容而忽视专业医疗建议或延迟就医。",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3508,6 +3536,9 @@ export const zh: TranslationDictionaryOverride = {
         country: "国家",
         decision: "决定",
         phase: "阶段",
+        exportSelected: "导出（{count}）",
+        exportCsv: "导出 CSV",
+        exportPdf: "导出 PDF",
         copySelected: "复制所选 ({count})",
         showingTemplate: "{count} 项临床试验",
         all: "全部",
@@ -3763,6 +3794,14 @@ export const zh: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "深度搜索目前运行三轮自动化研究。结果不能替代专业医疗建议。",
+        actions: {
+          copy: "复制",
+          print: "打印",
+        },
+        toasts: {
+          copied: "报告已复制到剪贴板。",
+          copyFailed: "无法复制报告。",
+        },
         helpers: {
           queued: "深度搜索已排队，稍后将开始...",
           processing: "正在检索并分析来源，可能需要几分钟...",
@@ -4202,6 +4241,14 @@ export const zh: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "正在处理您的指南分析结果...",
         reportTitle: "360 度策略报告",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "复制完整报告",
+          printReport: "打印报告",
+        },
+        toasts: {
+          copied: "报告已复制到剪贴板。",
+          copyFailed: "无法复制报告。",
+        },
         rerunButton: "🔄 重新运行分析",
         tabs: {
           overview: "总览",
@@ -4257,6 +4304,10 @@ export const zh: TranslationDictionaryOverride = {
       title: "独立第二诊疗意见",
       description:
         "申请一份以 NCCN 指南为依据、坦诚客观的第二诊疗意见，帮助评估诊断的确定性、找出治疗中的缺口，并梳理最适合您情况的下一步计划。",
+      reportActions: {
+        copyFullReport: "复制完整报告",
+        printReport: "打印报告",
+      },
       emptyTitle: "尚未产生指南分析",
       emptyDescription: "请先运行一次指南分析以解锁第二诊疗意见功能。",
       section: {
@@ -4630,6 +4681,8 @@ export const zh: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "{guideline} 结果将在几分钟内刷新。",
         errorTitle: "无法提交第二诊疗意见请求",
         paymentRequired: "请充值点数以申请第二诊疗意见。",
+        copied: "报告已复制到剪贴板。",
+        copyFailed: "无法复制报告。",
       },
       statuses: {
         queued: "已排队",

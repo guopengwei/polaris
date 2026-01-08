@@ -28,6 +28,8 @@ import { toast } from "sonner";
 
 import { PaymentRequiredPrompt } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
+import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -49,6 +51,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
@@ -56,7 +59,7 @@ import {
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
-import { cn } from "~/lib/utils";
+import { cn, formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
@@ -149,7 +152,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     listMolecularTumorBoardTasks(user.id),
   ]);
 
-  return data({ sources, tasks });
+  return data({ sources, tasks, patientName: user.name });
 }
 
 export async function action({
@@ -253,7 +256,11 @@ export async function action({
 }
 
 export default function MolecularTumorBoardRoute() {
-  const { sources, tasks: loaderTasks } = useLoaderData<typeof loader>();
+  const {
+    sources,
+    tasks: loaderTasks,
+    patientName,
+  } = useLoaderData<typeof loader>();
   const startFetcher = useFetcher<ActionResult>();
   const refreshFetcher = useFetcher<ActionResult>();
   const previousStartFetcherState = useRef(startFetcher.state);
@@ -261,6 +268,7 @@ export default function MolecularTumorBoardRoute() {
   const revalidator = useRevalidator();
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
+  const reportCopy = t.common.reports;
   const lastHandledError = useRef<string | null>(null);
   const lastHandledInfo = useRef<string | null>(null);
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
@@ -301,6 +309,12 @@ export default function MolecularTumorBoardRoute() {
   }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
 
   const selectedTask = tasks[0] ?? null;
+  const printDateLabel = selectedTask
+    ? formatDate(
+        selectedTask.completedAt ?? selectedTask.queuedAt,
+        "yyyy-MM-dd",
+      )
+    : "";
   const displayLastError =
     selectedTask?.status === "failed" && selectedTask.lastError
       ? resolveMolecularTumorBoardLastError(selectedTask.lastError, boardT)
@@ -452,8 +466,18 @@ export default function MolecularTumorBoardRoute() {
 
   const handleCopyReport = async () => {
     if (!selectedTask?.reportMarkdown) return;
+    const formatted = formatMolecularTumorBoardMarkdown({
+      reportMarkdown: selectedTask.reportMarkdown,
+      taskId: selectedTask.taskId,
+      patientName,
+      generatedAt: printDateLabel,
+      status: selectedTask.status,
+      agentLabel: selectedTask.agent || boardT.viewer.deepResearchAgent,
+      reportTitle: boardT.printHeader.title,
+      reportCopy,
+    });
     try {
-      await navigator.clipboard.writeText(selectedTask.reportMarkdown);
+      await navigator.clipboard.writeText(formatted);
       toast.success(boardT.toasts.copied);
     } catch (_err) {
       toast.error(t.errors.unexpected);
@@ -625,6 +649,39 @@ export default function MolecularTumorBoardRoute() {
             </div>
           ) : (
             <Card className="flex min-h-0 flex-col lg:h-[70svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
+              <div className="hidden print:block print:p-8 print:pb-0">
+                <PrintReportHeader
+                  title={boardT.printHeader.title}
+                  subtitle={boardT.printHeader.subtitle}
+                  tagline={reportCopy.tagline}
+                  rows={[
+                    {
+                      label: reportCopy.fields.patient,
+                      value: patientName ?? reportCopy.anonymousPatient,
+                    },
+                    {
+                      label: reportCopy.fields.generated,
+                      value: printDateLabel,
+                    },
+                    {
+                      label: reportCopy.fields.reference,
+                      value: (
+                        <span className="font-mono">{selectedTask.taskId}</span>
+                      ),
+                    },
+                    {
+                      label: reportCopy.fields.status,
+                      value: selectedTask.status,
+                    },
+                    {
+                      label: reportCopy.fields.agent,
+                      value:
+                        selectedTask.agent || boardT.viewer.deepResearchAgent,
+                    },
+                  ]}
+                />
+              </div>
+
               <CardHeader className="border-b bg-muted/5 print:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1">
@@ -716,13 +773,14 @@ export default function MolecularTumorBoardRoute() {
                 {selectedTask.reportMarkdown ? (
                   <>
                     <div className="hidden print:block">
-                      <div className="p-6 md:p-8 print:p-0">
+                      <div className="p-6 md:p-8 print:p-8 print:pt-0">
                         <Markdown
                           className={reportMarkdownClassName}
                           components={reportMarkdownComponents}
                         >
                           {selectedTask.reportMarkdown}
                         </Markdown>
+                        <PrintMedicalDisclaimer className="print:mt-12" />
                       </div>
                     </div>
                     {reportTabs.length > 0 ? (
@@ -1219,4 +1277,38 @@ function parseSectionNumber(title: string): number | null {
   if (!match) return null;
   const parsed = Number.parseInt(match[1] ?? "", 10);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatMolecularTumorBoardMarkdown(input: {
+  reportMarkdown: string;
+  taskId: string;
+  patientName: string | null;
+  generatedAt: string;
+  status: string;
+  agentLabel: string;
+  reportTitle: string;
+  reportCopy: TranslationDictionary["common"]["reports"];
+}): string {
+  const lines = [
+    `# ${input.reportTitle}`,
+    "",
+    input.reportCopy.tagline,
+    "",
+    `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
+    `- ${input.reportCopy.fields.generated}: ${input.generatedAt}`,
+    `- ${input.reportCopy.fields.reference}: \`${input.taskId}\``,
+    `- ${input.reportCopy.fields.status}: ${input.status}`,
+    `- ${input.reportCopy.fields.agent}: ${input.agentLabel}`,
+    "",
+    "## Report",
+    input.reportMarkdown.trim(),
+    "",
+    "---",
+    "",
+    input.reportCopy.markdown.disclaimer,
+    "",
+    input.reportCopy.url,
+  ];
+
+  return lines.join("\n").trim();
 }

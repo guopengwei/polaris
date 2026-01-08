@@ -74,6 +74,14 @@ const _deepSearchAr = {
   reportViewer: {
     disclaimer:
       "يعمل البحث المتعمّق حاليًا عبر ثلاث جولات آلية. هذه النتائج للاسترشاد فقط وليست بديلًا عن المشورة الطبية المتخصصة.",
+    actions: {
+      copy: "نسخ",
+      print: "طباعة",
+    },
+    toasts: {
+      copied: "تم نسخ التقرير إلى الحافظة.",
+      copyFailed: "تعذر نسخ التقرير.",
+    },
     helpers: {
       queued: "تمت إضافة البحث العميق إلى قائمة الانتظار وسيبدأ قريبًا...",
       processing: "جارٍ البحث وتحليل المصادر. قد يستغرق ذلك بضع دقائق...",
@@ -151,6 +159,34 @@ export const ar: TranslationDictionaryOverride = {
     labels: {
       patient: "المريض",
       you: "أنت",
+    },
+    reports: {
+      tagline: "سري • مُولَّد بالذكاء الاصطناعي • ليس نصيحة طبية",
+      anonymousPatient: "مجهول",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "المريض",
+        generated: "تم الإنشاء",
+        reference: "المرجع",
+        guideline: "الإرشادات",
+        language: "اللغة",
+        model: "النموذج",
+        citations: "الاستشهادات",
+        trials: "التجارب السريرية",
+        status: "الحالة",
+        agent: "الوكيل",
+        assessment: "التقييم",
+        complianceScore: "درجة الامتثال",
+        overallConfidence: "الثقة الإجمالية",
+      },
+      markdown: {
+        disclaimer:
+          "**إخلاء المسؤولية:** تم إنشاء هذا التقرير بواسطة Polaris AI. وهو لأغراض معلوماتية فقط ولا يشكل نصيحة طبية أو تشخيصًا أو علاجًا. استشر دائمًا مقدم رعاية صحية مؤهلاً.",
+      },
+      medicalDisclaimer: {
+        label: "إخلاء المسؤولية الطبية:",
+        text: "تم إنشاء هذا التقرير بواسطة نظام ذكاء اصطناعي (Polaris) وهو مخصص لأغراض معلوماتية وتعليمية فقط. لا يُعد نصيحة طبية أو تشخيصًا أو علاجًا. لا ينبغي استخدام المحتوى الوارد هنا كبديل عن المشورة الطبية أو التشخيص أو العلاج المهني. اطلب دائمًا مشورة طبيبك أو أي مقدم رعاية صحية مؤهل آخر بشأن أي أسئلة قد تكون لديك حول حالة طبية. لا تتجاهل أبدًا المشورة الطبية المهنية ولا تؤخر طلب الرعاية بسبب شيء قرأته في هذا التقرير.",
+      },
     },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
@@ -3678,6 +3714,9 @@ export const ar: TranslationDictionaryOverride = {
         country: "البلد",
         decision: "حالة القبول",
         phase: "المرحلة",
+        exportSelected: "تصدير ({count})",
+        exportCsv: "تصدير CSV",
+        exportPdf: "تصدير PDF",
         copySelected: "نسخ ({count})",
         showingTemplate: "{count} تجربة",
         all: "الكل",
@@ -4209,6 +4248,14 @@ export const ar: TranslationDictionaryOverride = {
           "يقوم النظام الآن بمقارنة بياناتك مع الإرشادات الطبية...",
         reportTitle: "تقرير استراتيجي شامل",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "نسخ التقرير بالكامل",
+          printReport: "طباعة التقرير",
+        },
+        toasts: {
+          copied: "تم نسخ التقرير إلى الحافظة.",
+          copyFailed: "تعذر نسخ التقرير.",
+        },
         rerunButton: "🔄 تحديث التحليل",
         tabs: {
           overview: "نظرة عامة",
@@ -4265,6 +4312,10 @@ export const ar: TranslationDictionaryOverride = {
       title: "رأي ثانٍ مستقل",
       description:
         "احصل على مراجعة شاملة ومستقلة لحالتك بناءً على معايير NCCN العالمية. نساعدك في التأكد من التشخيص، اكتشاف أي نقص في الخطة العلاجية، وتحديد أفضل الخطوات القادمة.",
+      reportActions: {
+        copyFullReport: "نسخ التقرير بالكامل",
+        printReport: "طباعة التقرير",
+      },
       emptyTitle: "يجب إجراء تحليل الإرشادات أولاً",
       emptyDescription:
         "نحتاج لتحليل خطتك العلاجية الحالية قبل أن نتمكن من تقديم رأي ثانٍ.",
@@ -4653,6 +4704,8 @@ export const ar: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "سيتم تحديث تقرير {guideline} قريبًا.",
         errorTitle: "تعذر إرسال الطلب",
         paymentRequired: "يرجى شحن الرصيد لطلب رأي ثانٍ.",
+        copied: "تم نسخ التقرير إلى الحافظة.",
+        copyFailed: "تعذر نسخ التقرير.",
       },
       statuses: {
         queued: "في الانتظار",
