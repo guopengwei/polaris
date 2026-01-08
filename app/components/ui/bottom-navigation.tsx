@@ -73,7 +73,7 @@ export function BottomNavigation() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-app-bottom-nav border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-app-bottom-nav border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 print:hidden md:hidden"
       aria-label={t.ariaLabel}
     >
       <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">

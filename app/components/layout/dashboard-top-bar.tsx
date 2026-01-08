@@ -29,7 +29,7 @@ export function DashboardTopBar({
     <>
       <header
         className={cn(
-          "sticky top-0 z-app-header border-border/60 border-b bg-background/60 px-4 pt-safe backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6 lg:px-8",
+          "sticky top-0 z-app-header border-border/60 border-b bg-background/60 px-4 pt-safe backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6 lg:px-8 print:hidden",
           className,
         )}
       >
@@ -64,7 +64,7 @@ export function DashboardTopBar({
         </Container>
       </header>
       {children ? (
-        <div className="border-border/60 border-b bg-background/40 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="border-border/60 border-b bg-background/40 px-4 py-3 sm:px-6 lg:px-8 print:hidden">
           <Container maxWidth="120rem" align="start" padding="none">
             <div className="flex flex-col gap-3">{children}</div>
           </Container>

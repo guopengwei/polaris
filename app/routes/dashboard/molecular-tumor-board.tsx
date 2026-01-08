@@ -485,6 +485,10 @@ export default function MolecularTumorBoardRoute() {
   };
 
   const handlePrintReport = () => {
+    if (typeof window === "undefined") return;
+    const cleanup = () => document.body.classList.remove("is-print-report");
+    document.body.classList.add("is-print-report");
+    window.addEventListener("afterprint", cleanup, { once: true });
     window.print();
   };
 
@@ -648,7 +652,7 @@ export default function MolecularTumorBoardRoute() {
               </p>
             </div>
           ) : (
-            <Card className="flex min-h-0 flex-col lg:h-[70svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
+            <Card className="print-report-root flex min-h-0 flex-col lg:h-[70svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
               <div className="hidden print:block print:p-8 print:pb-0">
                 <PrintReportHeader
                   title={boardT.printHeader.title}

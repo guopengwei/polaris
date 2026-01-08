@@ -318,7 +318,9 @@
 
     body:has(.print-report-root) .print-report-root,
     body.is-print-report .print-report-root {
-      inset: 0;
+      left: 0;
+      right: 0;
+      top: 0;
       max-width: none !important;
       position: absolute !important;
       transform: none !important;
