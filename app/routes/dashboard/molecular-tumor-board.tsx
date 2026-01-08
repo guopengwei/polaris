@@ -67,6 +67,14 @@ const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
 const reportMarkdownClassName = "[&>*]:overflow-wrap-anywhere text-sm";
 
 const reportMarkdownComponents = {
+  table: ({ className, ...props }) => (
+    <div className="my-4 w-full overflow-x-auto">
+      <table
+        className={cn("w-full table-fixed border border-border", className)}
+        {...props}
+      />
+    </div>
+  ),
   th: ({ className, ...props }) => (
     <th
       className={cn(
