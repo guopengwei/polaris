@@ -827,7 +827,7 @@ function SecondOpinionSection({
   const printLanguageLabel = latestOpinion?.language ?? uiLanguage;
 
   return (
-    <div className="space-y-6">
+    <div className="print-report-root space-y-6 print:p-8 print:pt-0">
       <div className="hidden print:mb-8 print:block">
         <PrintReportHeader
           title={t.printHeader.title}
@@ -962,6 +962,10 @@ function SecondOpinionDisplay({
   };
 
   const handlePrintReport = () => {
+    if (typeof window === "undefined") return;
+    const cleanup = () => document.body.classList.remove("is-print-report");
+    document.body.classList.add("is-print-report");
+    window.addEventListener("afterprint", cleanup, { once: true });
     window.print();
   };
 
