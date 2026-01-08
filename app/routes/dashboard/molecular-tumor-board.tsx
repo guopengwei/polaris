@@ -667,21 +667,6 @@ export default function MolecularTumorBoardRoute() {
                       label: reportCopy.fields.generated,
                       value: printDateLabel,
                     },
-                    {
-                      label: reportCopy.fields.reference,
-                      value: (
-                        <span className="font-mono">{selectedTask.taskId}</span>
-                      ),
-                    },
-                    {
-                      label: reportCopy.fields.status,
-                      value: selectedTask.status,
-                    },
-                    {
-                      label: reportCopy.fields.agent,
-                      value:
-                        selectedTask.agent || boardT.viewer.deepResearchAgent,
-                    },
                   ]}
                 />
               </div>
@@ -1300,9 +1285,6 @@ function formatMolecularTumorBoardMarkdown(input: {
     "",
     `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
     `- ${input.reportCopy.fields.generated}: ${input.generatedAt}`,
-    `- ${input.reportCopy.fields.reference}: \`${input.taskId}\``,
-    `- ${input.reportCopy.fields.status}: ${input.status}`,
-    `- ${input.reportCopy.fields.agent}: ${input.agentLabel}`,
     "",
     "## Report",
     input.reportMarkdown.trim(),

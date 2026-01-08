@@ -823,7 +823,6 @@ function SecondOpinionSection({
   const printDateLabel = latestAnalysisTimestamp
     ? formatDate(latestAnalysisTimestamp, "yyyy-MM-dd")
     : "";
-  const printReferenceLabel = latestOpinion?.id ?? "—";
   const printLanguageLabel = latestOpinion?.language ?? uiLanguage;
 
   return (
@@ -841,10 +840,6 @@ function SecondOpinionSection({
             {
               label: reportCopy.fields.generated,
               value: printDateLabel,
-            },
-            {
-              label: reportCopy.fields.reference,
-              value: <span className="font-mono">{printReferenceLabel}</span>,
             },
             {
               label: reportCopy.fields.guideline,
@@ -1160,7 +1155,6 @@ function formatSecondOpinionReportMarkdown(input: {
     "",
     `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
     `- ${input.reportCopy.fields.generated}: ${generatedAt}`,
-    `- ${input.reportCopy.fields.reference}: \`${input.referenceId}\``,
     `- ${input.reportCopy.fields.language}: ${input.language}`,
     `- ${input.reportCopy.fields.overallConfidence}: ${formatLabel(input.report.overallConfidence)}`,
     "",
