@@ -853,55 +853,57 @@ function SecondOpinionSection({
         />
       </div>
 
-      <Card className="print:border-none print:shadow-none">
-        <CardHeader className="print:hidden">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <CardTitle className="font-semibold text-xl">
-                {t.section.cardTitle}
-              </CardTitle>
-              <CardDescription>
-                {latestAnalysisTimestamp
-                  ? t.section.latestAnalysisTemplate.replace(
-                      "{time}",
-                      formatRelative(
-                        latestAnalysisTimestamp,
-                        t.section.unknownTime,
-                        formatRelativeTime,
-                      ),
-                    )
-                  : t.section.latestRecordsTitle}
-              </CardDescription>
+      {shouldShowOpinion && latestOpinion ? (
+        <SecondOpinionDisplay
+          opinion={latestOpinion}
+          patientName={patientName}
+        />
+      ) : (
+        <Card className="print:border-none print:shadow-none">
+          <CardHeader className="print:hidden">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <CardTitle className="font-semibold text-xl">
+                  {t.section.cardTitle}
+                </CardTitle>
+                <CardDescription>
+                  {latestAnalysisTimestamp
+                    ? t.section.latestAnalysisTemplate.replace(
+                        "{time}",
+                        formatRelative(
+                          latestAnalysisTimestamp,
+                          t.section.unknownTime,
+                          formatRelativeTime,
+                        ),
+                      )
+                    : t.section.latestRecordsTitle}
+                </CardDescription>
+              </div>
+              {pendingJob && (
+                <Badge variant="outline" className="text-xs">
+                  {formatGuidelineJobStatus(pendingJob, t.statuses)}
+                </Badge>
+              )}
             </div>
-            {pendingJob && (
-              <Badge variant="outline" className="text-xs">
-                {formatGuidelineJobStatus(pendingJob, t.statuses)}
-              </Badge>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {shouldShowOpinion && latestOpinion ? (
-            <SecondOpinionDisplay
-              opinion={latestOpinion}
-              patientName={patientName}
-            />
-          ) : isRefreshingOpinion ? (
-            <div className="rounded-lg border border-dashed bg-muted/30 p-4">
-              <p className="font-semibold text-sm">
-                {t.section.inProgressTitle}
-              </p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {isRefreshingOpinion ? (
+              <div className="rounded-lg border border-dashed bg-muted/30 p-4">
+                <p className="font-semibold text-sm">
+                  {t.section.inProgressTitle}
+                </p>
+                <p className="text-muted-foreground text-sm">
+                  {t.section.inProgressDescriptionFallback}
+                </p>
+              </div>
+            ) : (
               <p className="text-muted-foreground text-sm">
-                {t.section.inProgressDescriptionFallback}
+                {t.list.noOpinionYet}
               </p>
-            </div>
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              {t.list.noOpinionYet}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <PrintMedicalDisclaimer className="print:mt-12" />
     </div>
@@ -926,7 +928,9 @@ function SecondOpinionDisplay({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t.breadcrumb}</CardTitle>
+          <CardTitle className="font-semibold text-xl">
+            {t.breadcrumb}
+          </CardTitle>
           <CardDescription>{t.section.noReportData}</CardDescription>
         </CardHeader>
       </Card>
@@ -969,7 +973,9 @@ function SecondOpinionDisplay({
       <CardHeader className="print:hidden">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <CardTitle>{t.section.cardTitle}</CardTitle>
+            <CardTitle className="font-semibold text-xl">
+              {t.section.cardTitle}
+            </CardTitle>
             <CardDescription>
               {t.section.generatedTemplate.replace(
                 "{time}",
