@@ -1016,46 +1016,48 @@ function SecondOpinionDisplay({
             onValueChange={(value) => setActiveTab(value)}
             className="w-full"
           >
-            <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0 pb-1">
-              <TabsTrigger
-                value="overview"
-                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {t.tabs.overview}
-              </TabsTrigger>
-              <TabsTrigger
-                value="diagnosis"
-                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {t.tabs.diagnosis}
-              </TabsTrigger>
-              <TabsTrigger
-                value="treatment"
-                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {t.tabs.treatment}
-              </TabsTrigger>
-              <TabsTrigger
-                value="critical"
-                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {t.tabs.critical}
-              </TabsTrigger>
-              <TabsTrigger
-                value="actions"
-                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {t.tabs.actions}
-              </TabsTrigger>
-              {canViewCandid ? (
+            <div className="border-b bg-muted/5 px-4 py-3">
+              <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
                 <TabsTrigger
-                  value="candid"
-                  className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
+                  value="overview"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
                 >
-                  {t.tabs.candid}
+                  {t.tabs.overview}
                 </TabsTrigger>
-              ) : null}
-            </TabsList>
+                <TabsTrigger
+                  value="diagnosis"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.diagnosis}
+                </TabsTrigger>
+                <TabsTrigger
+                  value="treatment"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.treatment}
+                </TabsTrigger>
+                <TabsTrigger
+                  value="critical"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.critical}
+                </TabsTrigger>
+                <TabsTrigger
+                  value="actions"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.actions}
+                </TabsTrigger>
+                {canViewCandid ? (
+                  <TabsTrigger
+                    value="candid"
+                    className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                  >
+                    {t.tabs.candid}
+                  </TabsTrigger>
+                ) : null}
+              </TabsList>
+            </div>
 
             <TabsContent value="overview">
               <ExecutiveSummaryTab report={report} />

@@ -779,12 +779,12 @@ export default function MolecularTumorBoardRoute() {
                         className="flex min-h-0 flex-1 flex-col print:hidden"
                       >
                         <div className="border-b bg-muted/5 px-4 py-3">
-                          <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
+                          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
                             {reportTabs.map((tab) => (
                               <TabsTrigger
                                 key={tab.value}
                                 value={tab.value}
-                                className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
                                 title={tab.label}
                               >
                                 {tab.label}
