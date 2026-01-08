@@ -1035,44 +1035,46 @@ function GuidelineAnalysisCard({
                 onValueChange={(value) => setActiveTab(value)}
                 className="w-full"
               >
-                <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
-                  <TabsTrigger
-                    value="overview"
-                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                  >
-                    {analysisCopy.tabs.overview}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="diagnosis"
-                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                  >
-                    {analysisCopy.tabs.diagnosis}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="treatment"
-                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                  >
-                    {analysisCopy.tabs.treatment}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="toxicity"
-                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                  >
-                    {analysisCopy.tabs.toxicity}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="holistic"
-                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                  >
-                    {analysisCopy.tabs.holistic}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="questions"
-                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                  >
-                    {analysisCopy.tabs.questions}
-                  </TabsTrigger>
-                </TabsList>
+                <div className="border-b bg-muted/5 px-4 py-3">
+                  <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
+                    <TabsTrigger
+                      value="overview"
+                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    >
+                      {analysisCopy.tabs.overview}
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="diagnosis"
+                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    >
+                      {analysisCopy.tabs.diagnosis}
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="treatment"
+                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    >
+                      {analysisCopy.tabs.treatment}
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="toxicity"
+                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    >
+                      {analysisCopy.tabs.toxicity}
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="holistic"
+                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    >
+                      {analysisCopy.tabs.holistic}
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="questions"
+                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    >
+                      {analysisCopy.tabs.questions}
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
 
                 <TabsContent value="overview">
                   <ExecutiveSummaryTab report={analysis.comprehensiveReport} />
