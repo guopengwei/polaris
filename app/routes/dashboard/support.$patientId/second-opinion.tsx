@@ -510,14 +510,46 @@ function SecondOpinionReport({
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="overview">{tabs.overview}</TabsTrigger>
-          <TabsTrigger value="critical">{tabs.critical}</TabsTrigger>
-          <TabsTrigger value="diagnosis">{tabs.diagnosis}</TabsTrigger>
-          <TabsTrigger value="treatment">{tabs.treatment}</TabsTrigger>
-          <TabsTrigger value="candid">{tabs.candid}</TabsTrigger>
-          <TabsTrigger value="actions">{tabs.actions}</TabsTrigger>
-        </TabsList>
+        <div className="border-b bg-muted/5 px-4 py-3">
+          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
+            <TabsTrigger
+              value="overview"
+              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+            >
+              {tabs.overview}
+            </TabsTrigger>
+            <TabsTrigger
+              value="critical"
+              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+            >
+              {tabs.critical}
+            </TabsTrigger>
+            <TabsTrigger
+              value="diagnosis"
+              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+            >
+              {tabs.diagnosis}
+            </TabsTrigger>
+            <TabsTrigger
+              value="treatment"
+              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+            >
+              {tabs.treatment}
+            </TabsTrigger>
+            <TabsTrigger
+              value="candid"
+              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+            >
+              {tabs.candid}
+            </TabsTrigger>
+            <TabsTrigger
+              value="actions"
+              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+            >
+              {tabs.actions}
+            </TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="overview" className="mt-4">
           <ExecutiveSummaryTab report={report} />
         </TabsContent>

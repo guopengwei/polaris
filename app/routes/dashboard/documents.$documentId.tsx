@@ -850,24 +850,38 @@ function DocumentPreviewPanel({
       </CardHeader>
       <CardContent className="space-y-4">
         <Tabs value={tabValue} onValueChange={setTabValue}>
-          <TabsList className="flex flex-wrap gap-2">
-            <TabsTrigger value="quick-take" className="min-w-[120px] flex-1">
-              {t.tabs.quickTake}
-            </TabsTrigger>
-            <TabsTrigger value="full-text" className="min-w-[120px] flex-1">
-              {t.tabs.fullText}
-            </TabsTrigger>
-            {documentUrl ? (
-              <TabsTrigger value="original" className="min-w-[120px] flex-1">
-                {t.tabs.original}
+          <div className="border-b bg-muted/5 px-4 py-3">
+            <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
+              <TabsTrigger
+                value="quick-take"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {t.tabs.quickTake}
               </TabsTrigger>
-            ) : null}
-            {isGeminiExtraction ? (
-              <TabsTrigger value="review" className="min-w-[120px] flex-1">
-                {t.tabs.review}
+              <TabsTrigger
+                value="full-text"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {t.tabs.fullText}
               </TabsTrigger>
-            ) : null}
-          </TabsList>
+              {documentUrl ? (
+                <TabsTrigger
+                  value="original"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.original}
+                </TabsTrigger>
+              ) : null}
+              {isGeminiExtraction ? (
+                <TabsTrigger
+                  value="review"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.review}
+                </TabsTrigger>
+              ) : null}
+            </TabsList>
+          </div>
           <TabsContent value="quick-take" className="space-y-4">
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-primary text-sm">
               <div className="flex items-center gap-2 font-medium">
