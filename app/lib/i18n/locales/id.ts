@@ -9,6 +9,34 @@ export const id: TranslationDictionaryOverride = {
       patient: "Pasien",
       you: "Anda",
     },
+    reports: {
+      tagline: "Rahasia • Dihasilkan oleh AI • Bukan saran medis",
+      anonymousPatient: "Anonim",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "Pasien",
+        generated: "Dihasilkan",
+        reference: "Referensi",
+        guideline: "Panduan",
+        language: "Bahasa",
+        model: "Model",
+        citations: "Sitasi",
+        trials: "Uji klinis",
+        status: "Status",
+        agent: "Agen",
+        assessment: "Penilaian",
+        complianceScore: "Skor kepatuhan",
+        overallConfidence: "Keyakinan keseluruhan",
+      },
+      markdown: {
+        disclaimer:
+          "**PENAFIAN:** Laporan ini dihasilkan oleh Polaris AI. Hanya untuk tujuan informasi dan tidak merupakan nasihat medis, diagnosis, atau pengobatan. Selalu konsultasikan dengan tenaga kesehatan yang berkualifikasi.",
+      },
+      medicalDisclaimer: {
+        label: "PENAFIAN MEDIS:",
+        text: "Laporan ini dihasilkan oleh sistem kecerdasan buatan (Polaris) dan ditujukan hanya untuk tujuan informasi dan edukasi. Laporan ini tidak merupakan nasihat medis, diagnosis, atau pengobatan. Konten yang disediakan di sini tidak boleh digunakan sebagai pengganti nasihat, diagnosis, atau pengobatan medis profesional. Selalu mintalah saran dari dokter Anda atau penyedia layanan kesehatan lain yang berkualifikasi untuk setiap pertanyaan terkait kondisi medis. Jangan pernah mengabaikan nasihat medis profesional atau menunda mencari pertolongan karena sesuatu yang Anda baca dalam laporan ini.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3678,6 +3706,9 @@ export const id: TranslationDictionaryOverride = {
         country: "Negara",
         decision: "Keputusan",
         phase: "Fase",
+        exportSelected: "Ekspor ({count})",
+        exportCsv: "Ekspor CSV",
+        exportPdf: "Ekspor PDF",
         copySelected: "Salin Pilihan ({count})",
         showingTemplate: "{count} uji klinis",
         all: "Semua",
@@ -4283,6 +4314,14 @@ export const id: TranslationDictionaryOverride = {
           "Analisis pedoman Anda sedang diproses...",
         reportTitle: "Laporan Strategi 360 Derajat",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "Salin laporan lengkap",
+          printReport: "Cetak laporan",
+        },
+        toasts: {
+          copied: "Laporan disalin ke papan klip.",
+          copyFailed: "Gagal menyalin laporan.",
+        },
         rerunButton: "🔄 Jalankan Ulang Analisis",
         tabs: {
           overview: "Ringkasan",
@@ -4341,6 +4380,10 @@ export const id: TranslationDictionaryOverride = {
       title: "Pendapat Kedua Independen",
       description:
         "Minta pendapat kedua yang jujur dan sesuai pedoman NCCN untuk meninjau kepastian diagnosis, menemukan celah pengobatan, dan merangkum langkah terbaik berikutnya untuk kasus Anda.",
+      reportActions: {
+        copyFullReport: "Salin laporan lengkap",
+        printReport: "Cetak laporan",
+      },
       emptyTitle: "Belum Ada Analisis Pedoman",
       emptyDescription:
         "Jalankan analisis pedoman terlebih dahulu untuk membuka fitur pendapat kedua.",
@@ -4741,6 +4784,8 @@ export const id: TranslationDictionaryOverride = {
           "{guideline} akan diperbarui dalam beberapa menit.",
         errorTitle: "Gagal Mengantrikan",
         paymentRequired: "Tambahkan kredit untuk meminta pendapat kedua.",
+        copied: "Laporan disalin ke papan klip.",
+        copyFailed: "Gagal menyalin laporan.",
       },
       statuses: {
         queued: "Dalam Antrean",
@@ -4887,6 +4932,14 @@ export const id: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Pencarian mendalam berjalan otomatis dalam 3 putaran. Hasil ini bukan saran medis.",
+        actions: {
+          copy: "Salin",
+          print: "Cetak",
+        },
+        toasts: {
+          copied: "Laporan disalin ke papan klip.",
+          copyFailed: "Gagal menyalin laporan.",
+        },
         helpers: {
           queued:
             "Pencarian mendalam Anda sedang dalam antrean dan akan segera dimulai...",

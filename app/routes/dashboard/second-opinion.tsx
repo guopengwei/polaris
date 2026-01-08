@@ -1,6 +1,11 @@
 import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { AlertCircleIcon, SparklesIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  CopyIcon,
+  PrinterIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -18,6 +23,8 @@ import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
+import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -49,6 +56,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -58,6 +66,7 @@ import {
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+import { formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
@@ -304,7 +313,7 @@ export async function action({
 }
 
 export default function SecondOpinionPage() {
-  const { analyses, jobs } = useLoaderData<typeof loader>();
+  const { analyses, jobs, patient } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.secondOpinionPage;
   const latestAnalyses = useMemo(() => {
@@ -388,6 +397,7 @@ export default function SecondOpinionPage() {
           key={analysis.id}
           analysis={analysis}
           jobs={secondOpinionJobs}
+          patientName={patient.name}
         />
       ))}
     </div>
@@ -504,7 +514,7 @@ function SecondOpinionHero({
     latestOpinion?.generatedAt ?? analysis.generatedAt;
 
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 print:hidden">
       <CardHeader className="pb-4">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-sky-800 text-xs shadow-sm ring-1 ring-sky-100 dark:bg-slate-800/70 dark:text-sky-100 dark:ring-slate-700">
@@ -766,11 +776,15 @@ function QuestionListItem({
 function SecondOpinionSection({
   analysis,
   jobs,
+  patientName,
 }: {
   analysis: GuidelineAnalysisView;
   jobs: GuidelineJobView[];
+  patientName: string | null;
 }) {
-  const t = useTranslations().dashboard.secondOpinionPage;
+  const dictionary = useTranslations();
+  const t = dictionary.dashboard.secondOpinionPage;
+  const reportCopy = dictionary.common.reports;
   const { language: uiLanguage } = useI18n();
   const formatRelativeTime = useRelativeTimeFormatter();
   const latestOpinion = useMemo(
@@ -806,61 +820,110 @@ function SecondOpinionSection({
   const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
   const latestAnalysisTimestamp =
     latestOpinion?.generatedAt ?? analysis.generatedAt;
+  const printDateLabel = latestAnalysisTimestamp
+    ? formatDate(latestAnalysisTimestamp, "yyyy-MM-dd")
+    : "";
+  const printReferenceLabel = latestOpinion?.id ?? "—";
+  const printLanguageLabel = latestOpinion?.language ?? uiLanguage;
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <CardTitle className="font-semibold text-xl">
-              {t.section.cardTitle}
-            </CardTitle>
-            <CardDescription>
-              {latestAnalysisTimestamp
-                ? t.section.latestAnalysisTemplate.replace(
-                    "{time}",
-                    formatRelative(
-                      latestAnalysisTimestamp,
-                      t.section.unknownTime,
-                      formatRelativeTime,
-                    ),
-                  )
-                : t.section.latestRecordsTitle}
-            </CardDescription>
+    <div className="space-y-6">
+      <div className="hidden print:mb-8 print:block">
+        <PrintReportHeader
+          title={t.printHeader.title}
+          subtitle={t.printHeader.subtitle}
+          tagline={reportCopy.tagline}
+          rows={[
+            {
+              label: reportCopy.fields.patient,
+              value: patientName ?? reportCopy.anonymousPatient,
+            },
+            {
+              label: reportCopy.fields.generated,
+              value: printDateLabel,
+            },
+            {
+              label: reportCopy.fields.reference,
+              value: <span className="font-mono">{printReferenceLabel}</span>,
+            },
+            {
+              label: reportCopy.fields.guideline,
+              value: analysis.guidelineId,
+            },
+            {
+              label: reportCopy.fields.language,
+              value: printLanguageLabel,
+            },
+          ]}
+        />
+      </div>
+
+      <Card className="print:border-none print:shadow-none">
+        <CardHeader className="print:hidden">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <CardTitle className="font-semibold text-xl">
+                {t.section.cardTitle}
+              </CardTitle>
+              <CardDescription>
+                {latestAnalysisTimestamp
+                  ? t.section.latestAnalysisTemplate.replace(
+                      "{time}",
+                      formatRelative(
+                        latestAnalysisTimestamp,
+                        t.section.unknownTime,
+                        formatRelativeTime,
+                      ),
+                    )
+                  : t.section.latestRecordsTitle}
+              </CardDescription>
+            </div>
+            {pendingJob && (
+              <Badge variant="outline" className="text-xs">
+                {formatGuidelineJobStatus(pendingJob, t.statuses)}
+              </Badge>
+            )}
           </div>
-          {pendingJob && (
-            <Badge variant="outline" className="text-xs">
-              {formatGuidelineJobStatus(pendingJob, t.statuses)}
-            </Badge>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {shouldShowOpinion && latestOpinion ? (
-          <SecondOpinionDisplay opinion={latestOpinion} />
-        ) : isRefreshingOpinion ? (
-          <div className="rounded-lg border border-dashed bg-muted/30 p-4">
-            <p className="font-semibold text-sm">{t.section.inProgressTitle}</p>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {shouldShowOpinion && latestOpinion ? (
+            <SecondOpinionDisplay
+              opinion={latestOpinion}
+              patientName={patientName}
+            />
+          ) : isRefreshingOpinion ? (
+            <div className="rounded-lg border border-dashed bg-muted/30 p-4">
+              <p className="font-semibold text-sm">
+                {t.section.inProgressTitle}
+              </p>
+              <p className="text-muted-foreground text-sm">
+                {t.section.inProgressDescriptionFallback}
+              </p>
+            </div>
+          ) : (
             <p className="text-muted-foreground text-sm">
-              {t.section.inProgressDescriptionFallback}
+              {t.list.noOpinionYet}
             </p>
-          </div>
-        ) : (
-          <p className="text-muted-foreground text-sm">{t.list.noOpinionYet}</p>
-        )}
-      </CardContent>
-    </Card>
+          )}
+        </CardContent>
+      </Card>
+
+      <PrintMedicalDisclaimer className="print:mt-12" />
+    </div>
   );
 }
 
 function SecondOpinionDisplay({
   opinion,
+  patientName,
 }: {
   opinion: GuidelineAnalysisView["secondOpinions"][number];
+  patientName: string | null;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const { user } = useAuthUser();
-  const t = useTranslations().dashboard.secondOpinionPage;
+  const dictionary = useTranslations();
+  const t = dictionary.dashboard.secondOpinionPage;
   const formatRelativeTime = useRelativeTimeFormatter();
   const canViewCandid = isCaregiverRole(user.role) || user.role === "admin";
 
@@ -880,97 +943,432 @@ function SecondOpinionDisplay({
     t.report.fallback,
   );
 
+  const handleCopyReport = async () => {
+    const markdown = formatSecondOpinionReportMarkdown({
+      report,
+      referenceId: opinion.id,
+      patientName,
+      generatedAt: opinion.generatedAt,
+      language: opinion.language,
+      reportTitle: t.printHeader.title,
+      reportCopy: dictionary.common.reports,
+    });
+    try {
+      await navigator.clipboard.writeText(markdown);
+      toast.success(t.toasts.copied);
+    } catch {
+      toast.error(t.toasts.copyFailed);
+    }
+  };
+
+  const handlePrintReport = () => {
+    window.print();
+  };
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.section.cardTitle}</CardTitle>
-        <CardDescription>
-          {t.section.generatedTemplate.replace(
-            "{time}",
-            formatRelative(
-              opinion.generatedAt,
-              t.section.unknownTime,
-              formatRelativeTime,
-            ),
-          )}
-        </CardDescription>
+    <Card className="print:border-none print:shadow-none">
+      <CardHeader className="print:hidden">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <CardTitle>{t.section.cardTitle}</CardTitle>
+            <CardDescription>
+              {t.section.generatedTemplate.replace(
+                "{time}",
+                formatRelative(
+                  opinion.generatedAt,
+                  t.section.unknownTime,
+                  formatRelativeTime,
+                ),
+              )}
+            </CardDescription>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCopyReport}
+              title={t.reportActions.copyFullReport}
+              aria-label={t.reportActions.copyFullReport}
+            >
+              <CopyIcon className="size-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePrintReport}
+              title={t.reportActions.printReport}
+              aria-label={t.reportActions.printReport}
+            >
+              <PrinterIcon className="size-4" />
+            </Button>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => setActiveTab(value)}
-          className="w-full"
-        >
-          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0 pb-1">
-            <TabsTrigger
-              value="overview"
-              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {t.tabs.overview}
-            </TabsTrigger>
-            <TabsTrigger
-              value="diagnosis"
-              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {t.tabs.diagnosis}
-            </TabsTrigger>
-            <TabsTrigger
-              value="treatment"
-              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {t.tabs.treatment}
-            </TabsTrigger>
-            <TabsTrigger
-              value="critical"
-              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {t.tabs.critical}
-            </TabsTrigger>
-            <TabsTrigger
-              value="actions"
-              className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {t.tabs.actions}
-            </TabsTrigger>
-            {canViewCandid ? (
+        <div className="print:hidden">
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value)}
+            className="w-full"
+          >
+            <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0 pb-1">
               <TabsTrigger
-                value="candid"
+                value="overview"
                 className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
               >
-                {t.tabs.candid}
+                {t.tabs.overview}
               </TabsTrigger>
+              <TabsTrigger
+                value="diagnosis"
+                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {t.tabs.diagnosis}
+              </TabsTrigger>
+              <TabsTrigger
+                value="treatment"
+                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {t.tabs.treatment}
+              </TabsTrigger>
+              <TabsTrigger
+                value="critical"
+                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {t.tabs.critical}
+              </TabsTrigger>
+              <TabsTrigger
+                value="actions"
+                className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {t.tabs.actions}
+              </TabsTrigger>
+              {canViewCandid ? (
+                <TabsTrigger
+                  value="candid"
+                  className="flex-shrink-0 whitespace-nowrap px-4 text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.candid}
+                </TabsTrigger>
+              ) : null}
+            </TabsList>
+
+            <TabsContent value="overview">
+              <ExecutiveSummaryTab report={report} />
+            </TabsContent>
+
+            <TabsContent value="diagnosis">
+              <DiagnosticReviewTab report={report} />
+            </TabsContent>
+
+            <TabsContent value="treatment">
+              <TreatmentOptionsTab report={report} />
+            </TabsContent>
+
+            <TabsContent value="critical">
+              <CriticalIssuesTab report={report} />
+            </TabsContent>
+
+            <TabsContent value="actions">
+              <ActionPlanTab report={report} />
+            </TabsContent>
+
+            {canViewCandid ? (
+              <TabsContent value="candid">
+                <CandidAssessmentTab report={report} />
+              </TabsContent>
             ) : null}
-          </TabsList>
+          </Tabs>
+        </div>
 
-          <TabsContent value="overview">
+        <div className="hidden space-y-10 print:block">
+          <section className="space-y-3">
+            <h2 className="font-semibold text-gray-900 text-lg">
+              {t.tabs.overview}
+            </h2>
             <ExecutiveSummaryTab report={report} />
-          </TabsContent>
+          </section>
 
-          <TabsContent value="diagnosis">
+          <section className="print-break-before-page space-y-3">
+            <h2 className="font-semibold text-gray-900 text-lg">
+              {t.tabs.diagnosis}
+            </h2>
             <DiagnosticReviewTab report={report} />
-          </TabsContent>
+          </section>
 
-          <TabsContent value="treatment">
+          <section className="print-break-before-page space-y-3">
+            <h2 className="font-semibold text-gray-900 text-lg">
+              {t.tabs.treatment}
+            </h2>
             <TreatmentOptionsTab report={report} />
-          </TabsContent>
+          </section>
 
-          <TabsContent value="critical">
+          <section className="print-break-before-page space-y-3">
+            <h2 className="font-semibold text-gray-900 text-lg">
+              {t.tabs.critical}
+            </h2>
             <CriticalIssuesTab report={report} />
-          </TabsContent>
+          </section>
 
-          <TabsContent value="actions">
+          <section className="print-break-before-page space-y-3">
+            <h2 className="font-semibold text-gray-900 text-lg">
+              {t.tabs.actions}
+            </h2>
             <ActionPlanTab report={report} />
-          </TabsContent>
+          </section>
 
           {canViewCandid ? (
-            <TabsContent value="candid">
+            <section className="print-break-before-page space-y-3">
+              <h2 className="font-semibold text-gray-900 text-lg">
+                {t.tabs.candid}
+              </h2>
               <CandidAssessmentTab report={report} />
-            </TabsContent>
+            </section>
           ) : null}
-        </Tabs>
+        </div>
       </CardContent>
     </Card>
   );
+}
+
+function formatSecondOpinionReportMarkdown(input: {
+  report: ReturnType<typeof normalizeSecondOpinionReport>;
+  referenceId: string;
+  patientName: string | null;
+  generatedAt: string | null;
+  language: string;
+  reportTitle: string;
+  reportCopy: TranslationDictionary["common"]["reports"];
+}): string {
+  const formatLabel = (value: string) =>
+    value
+      .trim()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (match) => match.toUpperCase());
+
+  const generatedAt = input.generatedAt
+    ? formatDate(input.generatedAt, "yyyy-MM-dd", input.language)
+    : formatDate(new Date(), "yyyy-MM-dd", input.language);
+
+  const lines: string[] = [
+    `# ${input.reportTitle}`,
+    "",
+    input.reportCopy.tagline,
+    "",
+    `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
+    `- ${input.reportCopy.fields.generated}: ${generatedAt}`,
+    `- ${input.reportCopy.fields.reference}: \`${input.referenceId}\``,
+    `- ${input.reportCopy.fields.language}: ${input.language}`,
+    `- ${input.reportCopy.fields.overallConfidence}: ${formatLabel(input.report.overallConfidence)}`,
+    "",
+    "## Executive summary",
+    input.report.executiveSummary.trim(),
+  ];
+
+  if (input.report.keyTakeaways.length > 0) {
+    lines.push("", "## Key takeaways");
+    for (const takeaway of input.report.keyTakeaways) {
+      lines.push(`- ${takeaway.trim()}`);
+    }
+  }
+
+  lines.push("", "## Diagnostic certainty");
+  lines.push(
+    `- Assessment: ${formatLabel(input.report.diagnosticCertainty.assessment)}`,
+  );
+  lines.push(
+    `- Confidence: ${formatLabel(input.report.diagnosticCertainty.confidence)}`,
+  );
+  if (input.report.diagnosticCertainty.diagnosticQuality.trim()) {
+    lines.push(
+      `- Diagnostic quality: ${input.report.diagnosticCertainty.diagnosticQuality.trim()}`,
+    );
+  }
+  if (input.report.diagnosticCertainty.explanation.trim()) {
+    lines.push("", "### Explanation");
+    lines.push(input.report.diagnosticCertainty.explanation.trim());
+  }
+
+  if (input.report.diagnosticCertainty.differentialDiagnoses.length > 0) {
+    lines.push("", "### Differential diagnoses");
+    for (const differential of input.report.diagnosticCertainty
+      .differentialDiagnoses) {
+      const headerParts = [
+        differential.condition.trim(),
+        differential.likelihood.trim(),
+      ].filter(Boolean);
+      lines.push(`- **${headerParts.join(" — ")}**`);
+      if (differential.rationale.trim()) {
+        lines.push(`  - Rationale: ${differential.rationale.trim()}`);
+      }
+    }
+  }
+
+  if (input.report.diagnosticCertainty.recommendedTests.length > 0) {
+    lines.push("", "### Recommended tests");
+    for (const test of input.report.diagnosticCertainty.recommendedTests) {
+      lines.push(
+        `- **${test.test.trim()}** (Urgency: ${formatLabel(test.urgency)}): ${test.rationale.trim()}`,
+      );
+    }
+  }
+
+  lines.push("", "## Treatment review");
+  if (input.report.treatmentReview.currentApproachAssessment.trim()) {
+    lines.push("### Current approach assessment");
+    lines.push(input.report.treatmentReview.currentApproachAssessment.trim());
+  }
+  if (input.report.treatmentReview.alignmentWithStandards.trim()) {
+    lines.push("", "### Alignment with standards");
+    lines.push(input.report.treatmentReview.alignmentWithStandards.trim());
+  }
+
+  if (input.report.treatmentReview.alternativeOptions.length > 0) {
+    lines.push("", "### Alternative options");
+    for (const [
+      index,
+      option,
+    ] of input.report.treatmentReview.alternativeOptions.entries()) {
+      const tags = [
+        option.evidenceLevel.trim()
+          ? `Evidence: ${option.evidenceLevel.trim()}`
+          : "",
+        option.nccnCategory ? `NCCN: ${option.nccnCategory}` : "",
+        option.confidence
+          ? `Confidence: ${formatLabel(option.confidence)}`
+          : "",
+      ].filter(Boolean);
+      lines.push(
+        `${index + 1}. **${option.name.trim()}**${tags.length > 0 ? ` (${tags.join(", ")})` : ""}`,
+      );
+      if (option.rationale.trim()) {
+        lines.push(`   - Rationale: ${option.rationale.trim()}`);
+      }
+      if (option.tradeoffs.trim()) {
+        lines.push(`   - Tradeoffs: ${option.tradeoffs.trim()}`);
+      }
+    }
+  }
+
+  if (input.report.treatmentReview.clinicalTrialMatching.length > 0) {
+    lines.push("", "### Clinical trial matching");
+    for (const trial of input.report.treatmentReview.clinicalTrialMatching) {
+      lines.push(`- **${trial.indication.trim()}**`);
+      if (trial.biomarkers.length > 0) {
+        lines.push(`  - Biomarkers: ${trial.biomarkers.join(", ")}`);
+      }
+      if (trial.keywords.length > 0) {
+        lines.push(`  - Keywords: ${trial.keywords.join(", ")}`);
+      }
+    }
+  }
+
+  if (input.report.treatmentReview.emergingTherapies.length > 0) {
+    lines.push("", "### Emerging therapies");
+    for (const therapy of input.report.treatmentReview.emergingTherapies) {
+      lines.push(`- **${therapy.therapy.trim()}**`);
+      if (therapy.status.trim()) {
+        lines.push(`  - Status: ${therapy.status.trim()}`);
+      }
+      if (therapy.relevance.trim()) {
+        lines.push(`  - Relevance: ${therapy.relevance.trim()}`);
+      }
+    }
+  }
+
+  if (
+    input.report.gapsIdentified.length > 0 ||
+    input.report.redFlags.length > 0
+  ) {
+    lines.push("", "## Gaps and red flags");
+
+    if (input.report.gapsIdentified.length > 0) {
+      lines.push("### Gaps identified");
+      for (const gap of input.report.gapsIdentified) {
+        lines.push(
+          `- **${gap.gap.trim()}** (Urgency: ${formatLabel(gap.urgency)}): ${gap.impact.trim()}`,
+        );
+      }
+      lines.push("");
+    }
+
+    if (input.report.redFlags.length > 0) {
+      lines.push("### Red flags");
+      for (const flag of input.report.redFlags) {
+        lines.push(
+          `- **${flag.flag.trim()}** (Severity: ${formatLabel(flag.severity)}): ${flag.reasoning.trim()}`,
+        );
+      }
+    }
+  }
+
+  if (input.report.questionsForOncologist.length > 0) {
+    lines.push("", "## Questions for oncologist");
+    const byPriority = new Map<
+      string,
+      typeof input.report.questionsForOncologist
+    >();
+    for (const question of input.report.questionsForOncologist) {
+      const key = question.priority;
+      const current = byPriority.get(key) ?? [];
+      current.push(question);
+      byPriority.set(key, current);
+    }
+
+    const priorityOrder = ["critical", "important", "helpful"] as const;
+    for (const priority of priorityOrder) {
+      const questions = byPriority.get(priority);
+      if (!questions || questions.length === 0) continue;
+      lines.push(`### ${formatLabel(priority)}`);
+      for (const question of questions) {
+        lines.push(`- ${question.question.trim()}`);
+        if (question.context.trim()) {
+          lines.push(`  - Context: ${question.context.trim()}`);
+        }
+      }
+      lines.push("");
+    }
+  }
+
+  if (input.report.patientActions.length > 0) {
+    lines.push("", "## Patient actions");
+    const byUrgency = new Map<string, typeof input.report.patientActions>();
+    for (const action of input.report.patientActions) {
+      const key = action.urgency;
+      const current = byUrgency.get(key) ?? [];
+      current.push(action);
+      byUrgency.set(key, current);
+    }
+
+    const urgencyOrder = ["immediate", "high", "moderate", "routine"] as const;
+    for (const urgency of urgencyOrder) {
+      const actions = byUrgency.get(urgency);
+      if (!actions || actions.length === 0) continue;
+      lines.push(`### ${formatLabel(urgency)}`);
+      for (const action of actions) {
+        lines.push(`- ${action.action.trim()}`);
+        if (action.rationale.trim()) {
+          lines.push(`  - Rationale: ${action.rationale.trim()}`);
+        }
+      }
+      lines.push("");
+    }
+  }
+
+  if (input.report.candidAssessment.trim()) {
+    lines.push("", "## Candid assessment");
+    lines.push(input.report.candidAssessment.trim());
+  }
+
+  lines.push(
+    "",
+    "---",
+    "",
+    input.reportCopy.markdown.disclaimer,
+    "",
+    input.reportCopy.url,
+  );
+
+  return lines.join("\n").trim();
 }
 
 function parseString(value: FormDataEntryValue | null): string | null {

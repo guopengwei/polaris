@@ -9,6 +9,34 @@ export const th: TranslationDictionaryOverride = {
       patient: "ผู้ป่วย",
       you: "คุณ",
     },
+    reports: {
+      tagline: "เป็นความลับ • สร้างโดย AI • ไม่ใช่คำแนะนำทางการแพทย์",
+      anonymousPatient: "ไม่ระบุตัวตน",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "ผู้ป่วย",
+        generated: "สร้างเมื่อ",
+        reference: "อ้างอิง",
+        guideline: "แนวทาง",
+        language: "ภาษา",
+        model: "โมเดล",
+        citations: "การอ้างอิง",
+        trials: "การทดลองทางคลินิก",
+        status: "สถานะ",
+        agent: "เอเจนต์",
+        assessment: "การประเมิน",
+        complianceScore: "คะแนนการปฏิบัติตาม",
+        overallConfidence: "ความเชื่อมั่นโดยรวม",
+      },
+      markdown: {
+        disclaimer:
+          "**ข้อสงวนสิทธิ์:** รายงานนี้สร้างโดย Polaris AI เพื่อวัตถุประสงค์ด้านข้อมูลเท่านั้น และไม่ถือเป็นคำแนะนำทางการแพทย์ การวินิจฉัย หรือการรักษา โปรดปรึกษาผู้ให้บริการด้านสุขภาพที่มีคุณสมบัติเสมอ",
+      },
+      medicalDisclaimer: {
+        label: "ข้อสงวนสิทธิ์ทางการแพทย์:",
+        text: "รายงานนี้สร้างโดยระบบปัญญาประดิษฐ์ (Polaris) และมีวัตถุประสงค์เพื่อให้ข้อมูลและการศึกษาเท่านั้น ไม่ถือเป็นคำแนะนำทางการแพทย์ การวินิจฉัย หรือการรักษา เนื้อหาที่ให้ไว้ที่นี่ไม่ควรใช้แทนคำแนะนำ การวินิจฉัย หรือการรักษาจากผู้เชี่ยวชาญทางการแพทย์ โปรดขอคำแนะนำจากแพทย์ของคุณหรือผู้ให้บริการด้านสุขภาพที่มีคุณสมบัติสำหรับคำถามใด ๆ เกี่ยวกับภาวะทางการแพทย์ อย่าละเลยคำแนะนำทางการแพทย์จากผู้เชี่ยวชาญหรือชะลอการรับการรักษาเพราะสิ่งที่คุณอ่านในรายงานนี้",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3397,6 +3425,9 @@ export const th: TranslationDictionaryOverride = {
         country: "ประเทศ",
         decision: "การตัดสินใจ",
         phase: "ระยะ",
+        exportSelected: "ส่งออก ({count})",
+        exportCsv: "ส่งออก CSV",
+        exportPdf: "ส่งออก PDF",
         copySelected: "คัดลอกรายการที่เลือก ({count})",
         showingTemplate: "{count} การทดลอง",
         all: "ทั้งหมด",
@@ -3950,6 +3981,14 @@ export const th: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "กำลังประมวลผลการวิเคราะห์แนวทางของคุณ...",
         reportTitle: "รายงานกลยุทธ์ 360 องศา",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "คัดลอกรายงานทั้งหมด",
+          printReport: "พิมพ์รายงาน",
+        },
+        toasts: {
+          copied: "คัดลอกรายงานไปยังคลิปบอร์ดแล้ว",
+          copyFailed: "คัดลอกรายงานไม่สำเร็จ",
+        },
         rerunButton: "🔄 วิเคราะห์อีกครั้ง",
         tabs: {
           overview: "ภาพรวม",
@@ -4006,6 +4045,10 @@ export const th: TranslationDictionaryOverride = {
       title: "ความเห็นที่สองอย่างเป็นกลาง",
       description:
         "ขอรับความเห็นที่สองที่ตรงไปตรงมาโดยอิงจากแนวทาง NCCN เพื่อประเมินความแม่นยำของการวินิจฉัย ค้นหา 'ช่องว่าง' ของการรักษา และสรุปขั้นตอนถัดไปที่เหมาะสมที่สุดสำหรับคุณ",
+      reportActions: {
+        copyFullReport: "คัดลอกรายงานทั้งหมด",
+        printReport: "พิมพ์รายงาน",
+      },
       emptyTitle: "ยังไม่มีผลการวิเคราะห์แนวทาง",
       emptyDescription: "กรุณารันการวิเคราะห์แนวทางก่อน เพื่อใช้งานฟีเจอร์ความเห็นที่สอง",
       section: {
@@ -4385,6 +4428,8 @@ export const th: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "ข้อมูลสำหรับ {guideline} จะได้รับการอัปเดตในไม่ช้า",
         errorTitle: "ไม่สามารถส่งคำขอความเห็นที่สองได้",
         paymentRequired: "กรุณาเติมเครดิตเพื่อขอความเห็นที่สอง",
+        copied: "คัดลอกรายงานไปยังคลิปบอร์ดแล้ว",
+        copyFailed: "คัดลอกรายงานไม่สำเร็จ",
       },
       statuses: {
         queued: "รอคิว",
@@ -4521,6 +4566,14 @@ export const th: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Deep Search ทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ที่ได้ไม่ใช่คำแนะนำทางการแพทย์",
+        actions: {
+          copy: "คัดลอก",
+          print: "พิมพ์",
+        },
+        toasts: {
+          copied: "คัดลอกรายงานไปยังคลิปบอร์ดแล้ว",
+          copyFailed: "คัดลอกรายงานไม่สำเร็จ",
+        },
         helpers: {
           queued: "Deep Search ของคุณอยู่ในคิวและจะเริ่มในไม่ช้า...",
           processing: "กำลังค้นคว้าและวิเคราะห์แหล่งข้อมูล อาจใช้เวลาสักครู่...",

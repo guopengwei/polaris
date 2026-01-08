@@ -9,6 +9,34 @@ export const vi: TranslationDictionaryOverride = {
       patient: "Bệnh nhân",
       you: "Bạn",
     },
+    reports: {
+      tagline: "Bảo mật • Tạo bởi AI • Không phải lời khuyên y khoa",
+      anonymousPatient: "Ẩn danh",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "Bệnh nhân",
+        generated: "Tạo",
+        reference: "Tham chiếu",
+        guideline: "Hướng dẫn",
+        language: "Ngôn ngữ",
+        model: "Mô hình",
+        citations: "Trích dẫn",
+        trials: "Thử nghiệm lâm sàng",
+        status: "Trạng thái",
+        agent: "Tác nhân",
+        assessment: "Đánh giá",
+        complianceScore: "Điểm tuân thủ",
+        overallConfidence: "Độ tin cậy tổng thể",
+      },
+      markdown: {
+        disclaimer:
+          "**TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM:** Báo cáo này được tạo bởi Polaris AI. Chỉ nhằm mục đích cung cấp thông tin và không cấu thành lời khuyên y khoa, chẩn đoán hoặc điều trị. Luôn tham khảo ý kiến chuyên gia y tế có chuyên môn.",
+      },
+      medicalDisclaimer: {
+        label: "TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM Y KHOA:",
+        text: "Báo cáo này được tạo bởi hệ thống trí tuệ nhân tạo (Polaris) và chỉ nhằm mục đích cung cấp thông tin và giáo dục. Báo cáo không cấu thành lời khuyên y khoa, chẩn đoán hoặc điều trị. Nội dung ở đây không nên được sử dụng thay thế cho lời khuyên, chẩn đoán hoặc điều trị y khoa chuyên nghiệp. Luôn hỏi ý kiến bác sĩ của bạn hoặc chuyên gia chăm sóc sức khỏe có chuyên môn khi có bất kỳ câu hỏi nào về một tình trạng y tế. Không bao giờ bỏ qua lời khuyên y khoa chuyên nghiệp hoặc trì hoãn việc tìm kiếm chăm sóc y tế chỉ vì những gì bạn đọc trong báo cáo này.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3817,6 +3845,9 @@ export const vi: TranslationDictionaryOverride = {
         country: "Quốc gia",
         decision: "Quyết định",
         phase: "Giai đoạn",
+        exportSelected: "Xuất ({count})",
+        exportCsv: "Xuất CSV",
+        exportPdf: "Xuất PDF",
         copySelected: "Sao chép ({count} mục)",
         showingTemplate: "{count} thử nghiệm lâm sàng",
         all: "Tất cả",
@@ -4392,6 +4423,14 @@ export const vi: TranslationDictionaryOverride = {
           "Đang xử lý phân tích phác đồ của bạn...",
         reportTitle: "Báo cáo chiến lược 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "Sao chép toàn bộ báo cáo",
+          printReport: "In báo cáo",
+        },
+        toasts: {
+          copied: "Đã sao chép báo cáo vào bảng tạm.",
+          copyFailed: "Không thể sao chép báo cáo.",
+        },
         rerunButton: "🔄 Chạy lại phân tích",
         tabs: {
           overview: "Tổng quan",
@@ -4450,6 +4489,10 @@ export const vi: TranslationDictionaryOverride = {
       title: "Ý kiến thứ hai độc lập",
       description:
         "Yêu cầu một bản đánh giá độc lập dựa trên chuẩn NCCN để xác nhận độ chính xác của chẩn đoán, phát hiện những điểm chưa hợp lý trong điều trị và đề xuất các bước đi tiếp theo.",
+      reportActions: {
+        copyFullReport: "Sao chép toàn bộ báo cáo",
+        printReport: "In báo cáo",
+      },
       emptyTitle: "Chưa có phân tích phác đồ",
       emptyDescription:
         "Vui lòng chạy phân tích phác đồ điều trị trước để sử dụng tính năng này.",
@@ -4848,6 +4891,8 @@ export const vi: TranslationDictionaryOverride = {
           "Kết quả đánh giá cho {guideline} sẽ có trong vài phút.",
         errorTitle: "Không thể gửi yêu cầu",
         paymentRequired: "Vui lòng nạp thêm tín dụng để sử dụng tính năng này.",
+        copied: "Đã sao chép báo cáo vào bảng tạm.",
+        copyFailed: "Không thể sao chép báo cáo.",
       },
       statuses: {
         queued: "Trong hàng đợi",
@@ -5254,6 +5299,14 @@ export const vi: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Tìm kiếm chuyên sâu hiện chạy ba vòng nghiên cứu tự động. Kết quả không thay thế cho lời khuyên y tế.",
+        actions: {
+          copy: "Sao chép",
+          print: "In",
+        },
+        toasts: {
+          copied: "Đã sao chép báo cáo vào bảng tạm.",
+          copyFailed: "Không thể sao chép báo cáo.",
+        },
         helpers: {
           queued: "Tìm kiếm chuyên sâu của bạn đang chờ và sẽ bắt đầu ngay...",
           processing:

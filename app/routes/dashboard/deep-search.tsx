@@ -76,6 +76,7 @@ type LoaderData = {
   reports: DeepSearchReportSummary[];
   activeReport: DeepSearchReportView | null;
   startNewSearch: boolean;
+  patientName: string | null;
 };
 
 type ActionResult =
@@ -146,6 +147,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     reports,
     activeReport,
     startNewSearch,
+    patientName: user.name,
   });
 }
 
@@ -229,7 +231,7 @@ export async function action({
 }
 
 export default function DeepSearchDashboardPage() {
-  const { reports, activeReport, startNewSearch } =
+  const { reports, activeReport, startNewSearch, patientName } =
     useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const location = useLocation();
@@ -613,6 +615,7 @@ export default function DeepSearchDashboardPage() {
         }}
         report={viewerProps.report}
         citations={viewerProps.citations}
+        patientName={patientName}
       />
 
       <PurchaseCreditsDialog

@@ -2,11 +2,12 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { DeepSearchCitationDetails } from "~/lib/services/deep-search-worker.server";
-import { cn } from "~/lib/utils";
+import { cn, formatDate } from "~/lib/utils";
 
 type CitationListProps = {
   citations: DeepSearchCitationDetails[];
   className?: string;
+  dateFormat?: "iso" | "localized";
 };
 
 function parseCitationIndex(citationKey: string) {
@@ -17,6 +18,7 @@ function parseCitationIndex(citationKey: string) {
 export function DeepSearchCitationList({
   citations,
   className,
+  dateFormat = "localized",
 }: CitationListProps) {
   const t = useTranslations().dashboard.deepSearch;
   const { language } = useI18n();
@@ -64,9 +66,13 @@ export function DeepSearchCitationList({
                   `${t.citations.publishedPrefix}${citation.publicationDate}`}
                 {citation.publicationDate && citation.accessedAt && " · "}
                 {citation.accessedAt &&
-                  `${t.citations.accessedPrefix}${new Date(
-                    citation.accessedAt,
-                  ).toLocaleDateString(getIntlLocaleTag(language))}`}
+                  `${t.citations.accessedPrefix}${
+                    dateFormat === "iso"
+                      ? formatDate(citation.accessedAt, "yyyy-MM-dd")
+                      : new Date(citation.accessedAt).toLocaleDateString(
+                          getIntlLocaleTag(language),
+                        )
+                  }`}
               </p>
             )}
           </div>

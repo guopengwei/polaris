@@ -9,6 +9,34 @@ export const es: TranslationDictionaryOverride = {
       patient: "Paciente",
       you: "Tú",
     },
+    reports: {
+      tagline: "Confidencial • Generado por IA • No es asesoramiento médico",
+      anonymousPatient: "Anónimo",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "Paciente",
+        generated: "Generado",
+        reference: "Referencia",
+        guideline: "Guía",
+        language: "Idioma",
+        model: "Modelo",
+        citations: "Citas",
+        trials: "Ensayos clínicos",
+        status: "Estado",
+        agent: "Agente",
+        assessment: "Evaluación",
+        complianceScore: "Puntuación de cumplimiento",
+        overallConfidence: "Confianza general",
+      },
+      markdown: {
+        disclaimer:
+          "**DESCARGO DE RESPONSABILIDAD:** Este informe fue generado por Polaris AI. Es solo para fines informativos y no constituye asesoramiento médico, diagnóstico ni tratamiento. Consulte siempre a un profesional de la salud calificado.",
+      },
+      medicalDisclaimer: {
+        label: "DESCARGO DE RESPONSABILIDAD MÉDICA:",
+        text: "Este informe ha sido generado por un sistema de inteligencia artificial (Polaris) y está destinado únicamente a fines informativos y educativos. No constituye asesoramiento médico, diagnóstico ni tratamiento. El contenido aquí proporcionado no debe utilizarse como sustituto del asesoramiento, diagnóstico o tratamiento médico profesional. Consulte siempre a su médico u otro profesional de la salud calificado ante cualquier pregunta que tenga sobre una condición médica. Nunca ignore el asesoramiento médico profesional ni retrase la búsqueda de atención médica por algo que haya leído en este informe.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3779,6 +3807,9 @@ export const es: TranslationDictionaryOverride = {
         country: "País",
         decision: "Decisión",
         phase: "Fase",
+        exportSelected: "Exportar ({count})",
+        exportCsv: "Exportar CSV",
+        exportPdf: "Exportar PDF",
         copySelected: "Copiar seleccionados ({count})",
         showingTemplate: "{count} ensayos clínicos",
         all: "Todos",
@@ -4062,6 +4093,14 @@ export const es: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Esta investigación se genera automáticamente en tres fases. Recuerda que los resultados son informativos y no sustituyen el consejo de tu médico.",
+        actions: {
+          copy: "Copiar",
+          print: "Imprimir",
+        },
+        toasts: {
+          copied: "Informe copiado al portapapeles.",
+          copyFailed: "No se pudo copiar el informe.",
+        },
         helpers: {
           queued: "Tu Búsqueda Profunda está en cola y comenzará pronto...",
           processing:
@@ -4548,6 +4587,14 @@ export const es: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "Procesando su análisis de guía...",
         reportTitle: "Informe Estratégico 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "Copiar informe completo",
+          printReport: "Imprimir informe",
+        },
+        toasts: {
+          copied: "Informe copiado al portapapeles.",
+          copyFailed: "No se pudo copiar el informe.",
+        },
         rerunButton: "🔄 Volver a Ejecutar Análisis",
         tabs: {
           overview: "Resumen",
@@ -4608,6 +4655,10 @@ export const es: TranslationDictionaryOverride = {
       title: "Segunda Opinión Independiente",
       description:
         "Solicita una revisión objetiva basada en NCCN. Analizaremos la certeza de tu diagnóstico, identificaremos posibles brechas en el tratamiento y te propondremos los siguientes pasos específicos para tu caso.",
+      reportActions: {
+        copyFullReport: "Copiar informe completo",
+        printReport: "Imprimir informe",
+      },
       emptyTitle: "Primero necesitamos un análisis de guías",
       emptyDescription:
         "Para poder generar una segunda opinión, primero debes ejecutar un análisis de guías clínicas.",
@@ -5011,6 +5062,8 @@ export const es: TranslationDictionaryOverride = {
         errorTitle: "Error al solicitar",
         paymentRequired:
           "Necesitas créditos para solicitar una segunda opinión.",
+        copied: "Informe copiado al portapapeles.",
+        copyFailed: "No se pudo copiar el informe.",
       },
       statuses: {
         queued: "En cola",

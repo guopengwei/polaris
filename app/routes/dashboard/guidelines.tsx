@@ -1,6 +1,12 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
-import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  BookOpenCheckIcon,
+  CopyIcon,
+  PrinterIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -24,6 +30,8 @@ import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
+import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -53,6 +61,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -64,6 +73,7 @@ import {
   scheduleGuidelineRecommendationJob,
 } from "~/lib/services/guideline-worker.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import { formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
@@ -386,6 +396,7 @@ export default function GuidelinesPage() {
     allAnalyses,
     jobs,
     guidelineIds,
+    patient,
   } = loaderData;
   const t = useTranslations().dashboard.guidelines;
   const selection = t.selection;
@@ -661,6 +672,7 @@ export default function GuidelinesPage() {
               analysis={currentAnalysis}
               analysisFetcher={analysisFetcher}
               jobs={jobs}
+              patientName={patient.name}
             />
           ) : (
             <Card>
@@ -857,14 +869,21 @@ function GuidelineAnalysisCard({
   analysis,
   analysisFetcher,
   jobs,
+  patientName,
 }: {
   analysis: GuidelineAnalysisView;
   analysisFetcher: ReturnType<typeof useFetcher<ActionData>>;
   jobs: GuidelineJobView[];
+  patientName: string | null;
 }) {
-  const t = useTranslations().dashboard.guidelines;
+  const dictionary = useTranslations();
+  const t = dictionary.dashboard.guidelines;
+  const reportCopy = dictionary.common.reports;
   const analysisCopy = t.analysis;
   const formatRelative = useRelativeTimeLabel(t.common.unknown);
+  const printDateLabel = analysis.generatedAt
+    ? formatDate(analysis.generatedAt, "yyyy-MM-dd")
+    : "";
   const [activeTab, setActiveTab] = useState("overview");
   const analysisJob = useMemo(
     () =>
@@ -881,6 +900,31 @@ function GuidelineAnalysisCard({
     analysis.comprehensiveReport?.diagnosis &&
     analysis.comprehensiveReport.executiveSummary;
 
+  const handleCopyReport = async () => {
+    if (!analysis.comprehensiveReport) return;
+    const markdown = formatGuidelineReportMarkdown({
+      report: analysis.comprehensiveReport,
+      guidelineId: analysis.guidelineId,
+      patientName,
+      generatedAt: analysis.generatedAt,
+      referenceId: analysis.id,
+      language: analysis.language,
+      reportTitle: t.printHeader.title,
+      reportCopy,
+      assessmentCopy: t.components.executiveSummary.assessment,
+    });
+    try {
+      await navigator.clipboard.writeText(markdown);
+      toast.success(analysisCopy.toasts.copied);
+    } catch {
+      toast.error(analysisCopy.toasts.copyFailed);
+    }
+  };
+
+  const handlePrintReport = () => {
+    window.print();
+  };
+
   return (
     <div className="space-y-6">
       {pendingAnalysisJob && analysisJob && (
@@ -890,9 +934,39 @@ function GuidelineAnalysisCard({
         />
       )}
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between">
+      <div className="hidden print:mb-8 print:block">
+        <PrintReportHeader
+          title={t.printHeader.title}
+          subtitle={t.printHeader.subtitle}
+          tagline={reportCopy.tagline}
+          rows={[
+            {
+              label: reportCopy.fields.patient,
+              value: patientName ?? reportCopy.anonymousPatient,
+            },
+            {
+              label: reportCopy.fields.generated,
+              value: printDateLabel,
+            },
+            {
+              label: reportCopy.fields.guideline,
+              value: analysis.guidelineId,
+            },
+            {
+              label: reportCopy.fields.reference,
+              value: <span className="font-mono">{analysis.id}</span>,
+            },
+            {
+              label: reportCopy.fields.language,
+              value: analysis.language,
+            },
+          ]}
+        />
+      </div>
+
+      <Card className="print:border-none print:shadow-none">
+        <CardHeader className="print:hidden">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <CardTitle>{analysisCopy.reportTitle}</CardTitle>
               <CardDescription>
@@ -905,108 +979,188 @@ function GuidelineAnalysisCard({
                 })()}
               </CardDescription>
             </div>
-            <analysisFetcher.Form method="post">
-              <input type="hidden" name="intent" value="run-analysis" />
-              <input
-                type="hidden"
-                name="guidelineId"
-                value={analysis.guidelineId}
-              />
-              <input type="hidden" name="force" value="1" />
-              <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                disabled={
-                  analysisFetcher.state !== "idle" || pendingAnalysisJob
-                }
-              >
-                {analysisCopy.rerunButton}
-              </Button>
-            </analysisFetcher.Form>
+            <div className="flex items-center gap-2">
+              <analysisFetcher.Form method="post">
+                <input type="hidden" name="intent" value="run-analysis" />
+                <input
+                  type="hidden"
+                  name="guidelineId"
+                  value={analysis.guidelineId}
+                />
+                <input type="hidden" name="force" value="1" />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    analysisFetcher.state !== "idle" || pendingAnalysisJob
+                  }
+                >
+                  {analysisCopy.rerunButton}
+                </Button>
+              </analysisFetcher.Form>
+              {hasComprehensiveReport && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCopyReport}
+                    title={analysisCopy.actions.copyFullReport}
+                    aria-label={analysisCopy.actions.copyFullReport}
+                  >
+                    <CopyIcon className="size-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handlePrintReport}
+                    title={analysisCopy.actions.printReport}
+                    aria-label={analysisCopy.actions.printReport}
+                  >
+                    <PrinterIcon className="size-4" />
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </CardHeader>
 
         {hasComprehensiveReport && analysis.comprehensiveReport ? (
           <CardContent>
-            <Tabs
-              value={activeTab}
-              onValueChange={(value) => setActiveTab(value)}
-              className="w-full"
-            >
-              <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
-                <TabsTrigger
-                  value="overview"
-                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                >
+            <div className="print:hidden">
+              <Tabs
+                value={activeTab}
+                onValueChange={(value) => setActiveTab(value)}
+                className="w-full"
+              >
+                <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
+                  <TabsTrigger
+                    value="overview"
+                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                  >
+                    {analysisCopy.tabs.overview}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="diagnosis"
+                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                  >
+                    {analysisCopy.tabs.diagnosis}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="treatment"
+                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                  >
+                    {analysisCopy.tabs.treatment}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="toxicity"
+                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                  >
+                    {analysisCopy.tabs.toxicity}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="holistic"
+                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                  >
+                    {analysisCopy.tabs.holistic}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="questions"
+                    className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                  >
+                    {analysisCopy.tabs.questions}
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="overview">
+                  <ExecutiveSummaryTab report={analysis.comprehensiveReport} />
+                </TabsContent>
+
+                <TabsContent value="diagnosis">
+                  <DiagnosisTab
+                    diagnosis={analysis.comprehensiveReport.diagnosis}
+                  />
+                </TabsContent>
+
+                <TabsContent value="treatment">
+                  <TreatmentStrategyTab
+                    strategy={analysis.comprehensiveReport.treatmentStrategy}
+                  />
+                </TabsContent>
+
+                <TabsContent value="toxicity">
+                  <ToxicityTab
+                    toxicity={analysis.comprehensiveReport.toxicityManagement}
+                  />
+                </TabsContent>
+
+                <TabsContent value="holistic">
+                  <HolisticCareTab
+                    holistic={analysis.comprehensiveReport.holisticCare}
+                  />
+                </TabsContent>
+
+                <TabsContent value="questions">
+                  <DoctorQuestionsTab
+                    questions={analysis.comprehensiveReport.questionsForDoctor}
+                  />
+                </TabsContent>
+              </Tabs>
+            </div>
+
+            <div className="hidden space-y-10 print:block">
+              <section className="space-y-3">
+                <h2 className="font-semibold text-gray-900 text-lg">
                   {analysisCopy.tabs.overview}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="diagnosis"
-                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                >
-                  {analysisCopy.tabs.diagnosis}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="treatment"
-                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                >
-                  {analysisCopy.tabs.treatment}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="toxicity"
-                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                >
-                  {analysisCopy.tabs.toxicity}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="holistic"
-                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                >
-                  {analysisCopy.tabs.holistic}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="questions"
-                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-                >
-                  {analysisCopy.tabs.questions}
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="overview">
+                </h2>
                 <ExecutiveSummaryTab report={analysis.comprehensiveReport} />
-              </TabsContent>
+              </section>
 
-              <TabsContent value="diagnosis">
+              <section className="print-break-before-page space-y-3">
+                <h2 className="font-semibold text-gray-900 text-lg">
+                  {analysisCopy.tabs.diagnosis}
+                </h2>
                 <DiagnosisTab
                   diagnosis={analysis.comprehensiveReport.diagnosis}
                 />
-              </TabsContent>
+              </section>
 
-              <TabsContent value="treatment">
+              <section className="print-break-before-page space-y-3">
+                <h2 className="font-semibold text-gray-900 text-lg">
+                  {analysisCopy.tabs.treatment}
+                </h2>
                 <TreatmentStrategyTab
                   strategy={analysis.comprehensiveReport.treatmentStrategy}
                 />
-              </TabsContent>
+              </section>
 
-              <TabsContent value="toxicity">
+              <section className="print-break-before-page space-y-3">
+                <h2 className="font-semibold text-gray-900 text-lg">
+                  {analysisCopy.tabs.toxicity}
+                </h2>
                 <ToxicityTab
                   toxicity={analysis.comprehensiveReport.toxicityManagement}
                 />
-              </TabsContent>
+              </section>
 
-              <TabsContent value="holistic">
+              <section className="print-break-before-page space-y-3">
+                <h2 className="font-semibold text-gray-900 text-lg">
+                  {analysisCopy.tabs.holistic}
+                </h2>
                 <HolisticCareTab
                   holistic={analysis.comprehensiveReport.holisticCare}
                 />
-              </TabsContent>
+              </section>
 
-              <TabsContent value="questions">
+              <section className="print-break-before-page space-y-3">
+                <h2 className="font-semibold text-gray-900 text-lg">
+                  {analysisCopy.tabs.questions}
+                </h2>
                 <DoctorQuestionsTab
                   questions={analysis.comprehensiveReport.questionsForDoctor}
                 />
-              </TabsContent>
-            </Tabs>
+              </section>
+            </div>
           </CardContent>
         ) : (
           <CardContent>
@@ -1038,6 +1192,8 @@ function GuidelineAnalysisCard({
           </CardContent>
         )}
       </Card>
+
+      <PrintMedicalDisclaimer className="print:mt-12" />
     </div>
   );
 }
@@ -1091,7 +1247,7 @@ function GuidelinesHero({
   t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"];
 }) {
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 print:hidden">
       <CardHeader className="pb-4">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-emerald-800 text-xs shadow-sm ring-1 ring-emerald-100 dark:bg-slate-800/70 dark:text-emerald-100 dark:ring-slate-700">
@@ -1109,4 +1265,253 @@ function GuidelinesHero({
       </CardHeader>
     </Card>
   );
+}
+
+function formatGuidelineReportMarkdown(input: {
+  report: GuidelineAnalysisView["comprehensiveReport"];
+  guidelineId: string;
+  patientName: string | null;
+  generatedAt: string | null;
+  referenceId: string;
+  language: string;
+  reportTitle: string;
+  reportCopy: TranslationDictionary["common"]["reports"];
+  assessmentCopy: TranslationDictionary["dashboard"]["guidelines"]["components"]["executiveSummary"]["assessment"];
+}): string {
+  if (!input.report) return "";
+
+  const escapeTableCell = (value: string) =>
+    value.replaceAll("|", "\\|").replace(/\s+/g, " ").trim();
+
+  const formatLabel = (value: string) =>
+    value
+      .trim()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (match) => match.toUpperCase());
+
+  const assessmentLabel = (() => {
+    switch (input.report.overallAssessment) {
+      case "compliant":
+        return input.assessmentCopy.compliant;
+      case "partially_compliant":
+        return input.assessmentCopy.partiallyCompliant;
+      case "needs_optimization":
+        return input.assessmentCopy.needsOptimization;
+      case "critical_gaps":
+        return input.assessmentCopy.criticalGaps;
+      default:
+        return formatLabel(String(input.report.overallAssessment));
+    }
+  })();
+
+  const generatedAt = input.generatedAt
+    ? formatDate(input.generatedAt, "yyyy-MM-dd", input.language)
+    : formatDate(new Date(), "yyyy-MM-dd", input.language);
+
+  const lines: string[] = [
+    `# ${input.reportTitle}`,
+    "",
+    input.reportCopy.tagline,
+    "",
+    `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
+    `- ${input.reportCopy.fields.generated}: ${generatedAt}`,
+    `- ${input.reportCopy.fields.reference}: \`${input.referenceId}\``,
+    `- ${input.reportCopy.fields.guideline}: ${input.guidelineId}`,
+    `- ${input.reportCopy.fields.language}: ${input.language}`,
+    `- ${input.reportCopy.fields.assessment}: ${assessmentLabel}`,
+    `- ${input.reportCopy.fields.complianceScore}: ${input.report.complianceScore}%`,
+    "",
+    "## Executive summary",
+    input.report.executiveSummary.trim(),
+  ];
+
+  lines.push("", "## Diagnosis", "### One-line summary");
+  lines.push(input.report.diagnosis.oneLineSummary.trim());
+
+  if (input.report.diagnosis.tnmStaging) {
+    const tnm = input.report.diagnosis.tnmStaging;
+    lines.push("", "### TNM staging");
+    lines.push(`- Tumor: ${tnm.tumor.description.trim()}`);
+    lines.push(`  - Visual implication: ${tnm.tumor.visualImplication.trim()}`);
+    lines.push(`- Nodes: ${tnm.nodes.description.trim()}`);
+    lines.push(
+      `  - Prognostic implication: ${tnm.nodes.prognosticImplication.trim()}`,
+    );
+    lines.push(`- Metastasis: ${tnm.metastasis.description.trim()}`);
+    lines.push(`- Clinical stage: ${tnm.clinicalStage.trim()}`);
+    lines.push(`- Stage explanation: ${tnm.stageExplanation.trim()}`);
+  }
+
+  if (input.report.diagnosis.molecularProfile.length > 0) {
+    lines.push("", "### Molecular profile");
+    lines.push("| Biomarker | Result | Type | Significance |");
+    lines.push("| --- | --- | --- | --- |");
+    for (const marker of input.report.diagnosis.molecularProfile) {
+      lines.push(
+        `| ${escapeTableCell(marker.biomarker)} | ${escapeTableCell(marker.result)} | ${escapeTableCell(formatLabel(marker.markerType))} | ${escapeTableCell(marker.significance)} |`,
+      );
+    }
+  }
+
+  if (input.report.diagnosis.criticalDataGaps.length > 0) {
+    lines.push("", "### Critical data gaps");
+    for (const gap of input.report.diagnosis.criticalDataGaps) {
+      lines.push(
+        `- **${gap.missingTest.trim()}** (Urgency: ${formatLabel(gap.urgency)}): ${gap.rationale.trim()}`,
+      );
+    }
+  }
+
+  lines.push("", "## Treatment strategy");
+  if (input.report.treatmentStrategy.decisionTree.length > 0) {
+    lines.push("### Treatment paths");
+    for (const [
+      index,
+      path,
+    ] of input.report.treatmentStrategy.decisionTree.entries()) {
+      lines.push(
+        `${index + 1}. **${path.pathName.trim()}** (Evidence: ${path.evidenceLevel.trim()}, NCCN: ${path.nccnCategory.trim()})`,
+      );
+      if (path.mechanism.trim()) {
+        lines.push(`   - Mechanism: ${path.mechanism.trim()}`);
+      }
+      if (path.protocol.length > 0) {
+        lines.push("   - Protocol:");
+        for (const step of path.protocol) {
+          lines.push(`     - ${step.trim()}`);
+        }
+      }
+      if (path.contraindicationWarnings.length > 0) {
+        lines.push("   - Contraindication warnings:");
+        for (const warning of path.contraindicationWarnings) {
+          lines.push(`     - ${warning.trim()}`);
+        }
+      }
+    }
+  }
+
+  if (input.report.treatmentStrategy.visualTimeline.length > 0) {
+    lines.push("", "### Suggested timeline");
+    lines.push("| Phase | Estimated duration | Description |");
+    lines.push("| --- | --- | --- |");
+    const sortedTimeline = [
+      ...input.report.treatmentStrategy.visualTimeline,
+    ].sort((left, right) => left.sequence - right.sequence);
+    for (const phase of sortedTimeline) {
+      lines.push(
+        `| ${escapeTableCell(phase.phase)} | ${escapeTableCell(phase.estimatedDuration)} | ${escapeTableCell(phase.description)} |`,
+      );
+    }
+  }
+
+  if (input.report.treatmentStrategy.clinicalTrialKeywords.length > 0) {
+    lines.push("", "### Clinical trial keywords");
+    for (const match of input.report.treatmentStrategy.clinicalTrialKeywords) {
+      lines.push(
+        `- **${match.mutation.trim()}** (Phase: ${match.phase.trim()}): ${match.keywords.join(", ")}`,
+      );
+    }
+  }
+
+  lines.push("", "## Toxicity & safety management");
+  if (input.report.toxicityManagement.sideEffectMatrix.length > 0) {
+    lines.push("### Side effect matrix");
+    for (const profile of input.report.toxicityManagement.sideEffectMatrix) {
+      lines.push(`- **${profile.drug.trim()}**`);
+      if (profile.acute.length > 0) {
+        lines.push(`  - Acute: ${profile.acute.join("; ")}`);
+      }
+      if (profile.cumulative.length > 0) {
+        lines.push(`  - Cumulative: ${profile.cumulative.join("; ")}`);
+      }
+      if (profile.longTerm.length > 0) {
+        lines.push(`  - Long-term: ${profile.longTerm.join("; ")}`);
+      }
+    }
+  }
+
+  if (input.report.toxicityManagement.prehabilitationPlan.length > 0) {
+    lines.push("", "### Prehabilitation plan");
+    for (const action of input.report.toxicityManagement.prehabilitationPlan) {
+      lines.push(
+        `- **${action.action.trim()}** (Timing: ${action.timing.trim()}): ${action.rationale.trim()}`,
+      );
+    }
+  }
+
+  lines.push("", "## Holistic care");
+  const nutrition = input.report.holisticCare.nutritionalStrategy;
+  lines.push("### Nutrition strategy");
+  lines.push(`- Dietary approach: ${nutrition.dietaryApproach.trim()}`);
+  if (nutrition.specificRecommendations.length > 0) {
+    lines.push("- Recommendations:");
+    for (const recommendation of nutrition.specificRecommendations) {
+      lines.push(`  - ${recommendation.trim()}`);
+    }
+  }
+  if (nutrition.supplementInteractions.length > 0) {
+    lines.push("", "### Supplement interactions");
+    lines.push("| Supplement | Interaction | Recommendation |");
+    lines.push("| --- | --- | --- |");
+    for (const interaction of nutrition.supplementInteractions) {
+      lines.push(
+        `| ${escapeTableCell(interaction.supplement)} | ${escapeTableCell(interaction.interaction)} | ${escapeTableCell(interaction.recommendation)} |`,
+      );
+    }
+  }
+
+  const psychosocial = input.report.holisticCare.psychosocial;
+  lines.push("", "### Psychosocial");
+  if (psychosocial.heritableRiskAnalysis.trim()) {
+    lines.push(
+      `- Heritable risk analysis: ${psychosocial.heritableRiskAnalysis.trim()}`,
+    );
+  }
+  lines.push(
+    `- Familial pattern: ${formatLabel(psychosocial.familialPattern)}`,
+  );
+  if (psychosocial.caregiverGuidance.trim()) {
+    lines.push(
+      `- Caregiver guidance: ${psychosocial.caregiverGuidance.trim()}`,
+    );
+  }
+
+  if (input.report.questionsForDoctor.length > 0) {
+    lines.push("", "## Doctor discussion guide");
+
+    const byPriority = new Map<
+      string,
+      typeof input.report.questionsForDoctor
+    >();
+    for (const question of input.report.questionsForDoctor) {
+      const key = question.priority;
+      const current = byPriority.get(key) ?? [];
+      current.push(question);
+      byPriority.set(key, current);
+    }
+
+    const priorityOrder = ["critical", "important", "helpful"] as const;
+    for (const priority of priorityOrder) {
+      const questions = byPriority.get(priority);
+      if (!questions || questions.length === 0) continue;
+      lines.push(`### ${formatLabel(priority)}`);
+      for (const question of questions) {
+        lines.push(`- ${question.question.trim()}`);
+        if (question.context.trim()) {
+          lines.push(`  - Context: ${question.context.trim()}`);
+        }
+      }
+      lines.push("");
+    }
+  }
+
+  lines.push(
+    "---",
+    "",
+    input.reportCopy.markdown.disclaimer,
+    "",
+    input.reportCopy.url,
+  );
+
+  return lines.join("\n").trim();
 }

@@ -277,6 +277,54 @@
   .scroll-momentum {
     -webkit-overflow-scrolling: touch;
   }
+
+  /* Print helpers */
+  @media print {
+    .print-break-before-page {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    .print-break-after-page {
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .print-avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    [data-slot="dialog-overlay"],
+    [data-slot="sheet-overlay"] {
+      display: none !important;
+    }
+
+    [data-slot="card"] {
+      box-shadow: none !important;
+    }
+
+    body:has(.print-report-root) *,
+    body.is-print-report * {
+      visibility: hidden;
+    }
+
+    body:has(.print-report-root) .print-report-root,
+    body:has(.print-report-root) .print-report-root *,
+    body.is-print-report .print-report-root,
+    body.is-print-report .print-report-root * {
+      visibility: visible;
+    }
+
+    body:has(.print-report-root) .print-report-root,
+    body.is-print-report .print-report-root {
+      inset: 0;
+      max-width: none !important;
+      position: absolute !important;
+      transform: none !important;
+      width: 100% !important;
+    }
+  }
 }
 
 @layer components {

@@ -1,3 +1,10 @@
+import { CopyIcon, PrinterIcon } from "lucide-react";
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { Button } from "~/components/ui/button";
+import { Markdown } from "~/components/ui/markdown";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -10,6 +17,8 @@ import type {
   DeepSearchReportView,
   DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
+import { formatDate } from "~/lib/utils";
+import { DeepSearchCitationList } from "./CitationList";
 import { DeepSearchReportViewer } from "./ReportViewer";
 
 type DeepSearchReportModalProps = {
@@ -18,6 +27,7 @@ type DeepSearchReportModalProps = {
   report: DeepSearchReportView["report"] | null;
   citations: DeepSearchCitationDetails[];
   rounds?: DeepSearchRoundDetails[];
+  patientName?: string | null;
 };
 
 export function DeepSearchReportModal({
@@ -25,23 +35,234 @@ export function DeepSearchReportModal({
   onOpenChange,
   report,
   citations,
+  patientName,
 }: DeepSearchReportModalProps) {
-  const t = useTranslations().dashboard.deepSearch;
+  const dictionary = useTranslations();
+  const t = dictionary.dashboard.deepSearch;
+  const reportCopy = dictionary.common.reports;
+
+  useEffect(() => {
+    if (!open) return;
+    document.body.classList.add("is-print-report");
+    return () => {
+      document.body.classList.remove("is-print-report");
+    };
+  }, [open]);
+
+  const reportDate = report?.completedAt ?? report?.createdAt;
+  const reportDateLabel = reportDate
+    ? formatDate(reportDate, "yyyy-MM-dd")
+    : "";
+  const reportIdLabel = report?.id ?? "—";
+  const reportModelLabel = report?.model ?? "—";
+
+  function parseCitationIndex(citationKey: string) {
+    const match = citationKey.match(/\d+/);
+    return match ? Number.parseInt(match[0], 10) : null;
+  }
+
+  function buildCitationsMarkdown() {
+    if (citations.length === 0) return "";
+
+    const sortedCitations = [...citations].sort((left, right) => {
+      const leftIndex = parseCitationIndex(left.citationKey);
+      const rightIndex = parseCitationIndex(right.citationKey);
+      if (leftIndex !== null && rightIndex !== null) {
+        return leftIndex - rightIndex;
+      }
+      if (leftIndex !== null) {
+        return -1;
+      }
+      if (rightIndex !== null) {
+        return 1;
+      }
+      return left.citationKey.localeCompare(right.citationKey);
+    });
+
+    const lines: string[] = [];
+    for (const [index, citation] of sortedCitations.entries()) {
+      lines.push(`${index + 1}. ${citation.title}`);
+      if (citation.authors.length > 0) {
+        lines.push(`   - Authors: ${citation.authors.join(", ")}`);
+      }
+      if (citation.publicationDate) {
+        lines.push(`   - Published: ${citation.publicationDate}`);
+      }
+      if (citation.accessedAt) {
+        lines.push(
+          `   - Accessed: ${formatDate(citation.accessedAt, "yyyy-MM-dd")}`,
+        );
+      }
+      if (citation.url) {
+        lines.push(`   - URL: ${citation.url}`);
+      }
+      lines.push("");
+    }
+
+    return lines.join("\n").trim();
+  }
+
+  const handleCopyReport = async () => {
+    if (!report?.fullReport) return;
+
+    const generatedAt = reportDateLabel || formatDate(new Date(), "yyyy-MM-dd");
+    const clinicalQuestion = report.userQuery?.trim();
+    const contentLines = [
+      `# ${t.reportModal.reportTitle}`,
+      "",
+      reportCopy.tagline,
+      "",
+      `- ${reportCopy.fields.patient}: ${patientName || reportCopy.anonymousPatient}`,
+      `- ${reportCopy.fields.generated}: ${generatedAt}`,
+      `- ${reportCopy.fields.reference}: \`${reportIdLabel}\``,
+      `- ${reportCopy.fields.model}: ${reportModelLabel}`,
+      `- ${reportCopy.fields.citations}: ${citations.length}`,
+      "",
+    ];
+
+    if (clinicalQuestion) {
+      contentLines.push(
+        `## ${t.reportModal.clinicalQuestionTitle}`,
+        clinicalQuestion,
+        "",
+      );
+    }
+
+    contentLines.push(
+      `## ${t.reportViewer.mainReport.title}`,
+      report.fullReport.trim(),
+    );
+
+    const citationsMarkdown = buildCitationsMarkdown();
+    if (citationsMarkdown) {
+      contentLines.push(
+        "",
+        `## ${t.reportViewer.references.title}`,
+        citationsMarkdown,
+      );
+    }
+
+    contentLines.push(
+      "",
+      "---",
+      "",
+      reportCopy.markdown.disclaimer,
+      "",
+      reportCopy.url,
+    );
+
+    const content = contentLines.join("\n").trim();
+
+    try {
+      await navigator.clipboard.writeText(content);
+      toast.success(t.reportViewer.toasts.copied);
+    } catch {
+      toast.error(t.reportViewer.toasts.copyFailed);
+    }
+  };
+
+  const handlePrintReport = () => {
+    window.print();
+  };
+
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent className="flex max-h-[90svh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px]">
-        <ResponsiveDialogHeader className="shrink-0 border-b px-6 py-4">
-          <div className="space-y-1">
-            <p className="text-muted-foreground text-xs uppercase tracking-wide">
-              {t.reportModal.userQuestionLabel}
-            </p>
-            <ResponsiveDialogTitle className="text-left text-xl leading-snug">
-              {report?.userQuery ?? t.reportViewer.emptyTitle}
-            </ResponsiveDialogTitle>
+      <ResponsiveDialogContent className="print-report-root flex max-h-[90svh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px] print:max-h-none print:w-full print:max-w-none print:overflow-visible print:p-0">
+        <div className="hidden print:block print:p-8 print:pb-0">
+          <PrintReportHeader
+            title={t.reportModal.reportTitle}
+            subtitle={t.reportModal.reportSubtitle}
+            tagline={reportCopy.tagline}
+            rows={[
+              {
+                label: reportCopy.fields.patient,
+                value: patientName ?? reportCopy.anonymousPatient,
+              },
+              {
+                label: reportCopy.fields.generated,
+                value: reportDateLabel,
+              },
+              {
+                label: reportCopy.fields.reference,
+                value: <span className="font-mono">{reportIdLabel}</span>,
+              },
+              {
+                label: reportCopy.fields.model,
+                value: reportModelLabel,
+              },
+              {
+                label: reportCopy.fields.citations,
+                value: String(citations.length),
+              },
+            ]}
+          />
+          {report?.userQuery ? (
+            <div className="mt-4 space-y-1 rounded-lg border p-4">
+              <p className="font-semibold text-gray-900 text-sm">
+                {t.reportModal.clinicalQuestionTitle}
+              </p>
+              <p className="text-gray-700 text-sm">{report.userQuery}</p>
+            </div>
+          ) : null}
+        </div>
+
+        <ResponsiveDialogHeader className="shrink-0 border-b px-6 py-4 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-muted-foreground text-xs uppercase tracking-wide">
+                {t.reportModal.userQuestionLabel}
+              </p>
+              <ResponsiveDialogTitle className="text-left text-xl leading-snug">
+                {report?.userQuery ?? t.reportViewer.emptyTitle}
+              </ResponsiveDialogTitle>
+            </div>
+            {report?.fullReport && (
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={handleCopyReport}>
+                  <CopyIcon className="mr-2 size-3.5" aria-hidden />
+                  {t.reportViewer.actions.copy}
+                </Button>
+                <Button variant="outline" size="sm" onClick={handlePrintReport}>
+                  <PrinterIcon className="mr-2 size-3.5" aria-hidden />
+                  {t.reportViewer.actions.print}
+                </Button>
+              </div>
+            )}
           </div>
         </ResponsiveDialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-          <DeepSearchReportViewer report={report} citations={citations} />
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 print:overflow-visible print:px-8 print:pt-6 print:pb-8">
+          <div className="print:hidden">
+            <DeepSearchReportViewer report={report} citations={citations} />
+          </div>
+
+          <div className="hidden space-y-10 print:block">
+            <section className="space-y-3">
+              <h2 className="font-semibold text-gray-900 text-lg">
+                {t.reportViewer.mainReport.title}
+              </h2>
+              {report?.fullReport ? (
+                <Markdown className="[&>*]:overflow-wrap-anywhere">
+                  {report.fullReport}
+                </Markdown>
+              ) : (
+                <p className="text-gray-500 text-sm">
+                  {t.reportViewer.mainReport.pending}
+                </p>
+              )}
+            </section>
+
+            <section className="print-break-before-page space-y-3">
+              <h2 className="font-semibold text-gray-900 text-lg">
+                {t.reportViewer.references.title}
+              </h2>
+              <p className="text-gray-500 text-sm">
+                {t.reportViewer.references.description}
+              </p>
+              <DeepSearchCitationList citations={citations} dateFormat="iso" />
+            </section>
+
+            <PrintMedicalDisclaimer />
+          </div>
         </div>
       </ResponsiveDialogContent>
     </ResponsiveDialog>

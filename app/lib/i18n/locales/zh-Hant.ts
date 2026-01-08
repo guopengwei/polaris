@@ -9,6 +9,34 @@ export const zh_Hant: TranslationDictionaryOverride = {
       patient: "患者",
       you: "您",
     },
+    reports: {
+      tagline: "機密 • AI 生成 • 非醫療建議",
+      anonymousPatient: "匿名",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "患者",
+        generated: "生成時間",
+        reference: "參考",
+        guideline: "指南",
+        language: "語言",
+        model: "模型",
+        citations: "引用",
+        trials: "臨床試驗",
+        status: "狀態",
+        agent: "智能體",
+        assessment: "評估",
+        complianceScore: "合規評分",
+        overallConfidence: "整體置信度",
+      },
+      markdown: {
+        disclaimer:
+          "**免責聲明：** 本報告由 Polaris AI 生成，僅供資訊參考，不構成醫療建議、診斷或治療。請務必諮詢合格的醫療專業人員。",
+      },
+      medicalDisclaimer: {
+        label: "醫療免責聲明：",
+        text: "本報告由人工智慧系統（Polaris）生成，僅供資訊與教育目的使用。不構成醫療建議、診斷或治療。此處提供的內容不應作為專業醫療建議、診斷或治療的替代。若您對任何醫療狀況有疑問，請務必諮詢您的醫師或其他合格的醫療服務提供者。切勿因為閱讀了本報告中的內容而忽視專業醫療建議或延遲就醫。",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3409,6 +3437,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
         country: "國家",
         decision: "決策",
         phase: "階段",
+        exportSelected: "匯出（{count}）",
+        exportCsv: "匯出 CSV",
+        exportPdf: "匯出 PDF",
         copySelected: "複製所選項目 ({count})",
         showingTemplate: "{count} 項試驗",
         all: "全部",
@@ -3986,6 +4017,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "正在處理您的指南分析結果…",
         reportTitle: "360 度策略報告",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "複製完整報告",
+          printReport: "列印報告",
+        },
+        toasts: {
+          copied: "報告已複製到剪貼簿。",
+          copyFailed: "無法複製報告。",
+        },
         rerunButton: "🔄 重新執行分析",
         tabs: {
           overview: "總覽",
@@ -4041,6 +4080,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       title: "獨立第二診療意見",
       description:
         "申請一份以 NCCN 指南為依據、坦誠客觀的第二診療意見，協助評估診斷的確定性、找出治療中的缺口，並整理出最適合您情況的下一步計畫。",
+      reportActions: {
+        copyFullReport: "複製完整報告",
+        printReport: "列印報告",
+      },
       emptyTitle: "尚未產生指南分析",
       emptyDescription: "請先執行一次指南分析以解鎖第二診療意見功能。",
       section: {
@@ -4415,6 +4458,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "{guideline} 將在幾分鐘內更新結果。",
         errorTitle: "無法將第二診療意見請求加入佇列",
         paymentRequired: "請加值點數以申請第二診療意見。",
+        copied: "報告已複製到剪貼簿。",
+        copyFailed: "無法複製報告。",
       },
       statuses: {
         queued: "已加入佇列",
@@ -4547,6 +4592,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "深度搜尋包含 3 個自動研究輪次。結果僅供參考，不構成醫療建議。",
+        actions: {
+          copy: "複製",
+          print: "列印",
+        },
+        toasts: {
+          copied: "報告已複製到剪貼簿。",
+          copyFailed: "無法複製報告。",
+        },
         helpers: {
           queued: "深度搜尋已排入佇列，將很快開始…",
           processing: "正在檢索並分析來源，可能需要幾分鐘…",

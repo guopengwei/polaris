@@ -9,6 +9,34 @@ export const de: TranslationDictionaryOverride = {
       patient: "Patient",
       you: "Sie",
     },
+    reports: {
+      tagline: "Vertraulich • KI-generiert • Keine medizinische Beratung",
+      anonymousPatient: "Anonym",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "Patient",
+        generated: "Generiert",
+        reference: "Referenz",
+        guideline: "Leitlinie",
+        language: "Sprache",
+        model: "Modell",
+        citations: "Zitate",
+        trials: "Klinische Studien",
+        status: "Status",
+        agent: "Agent",
+        assessment: "Bewertung",
+        complianceScore: "Compliance-Score",
+        overallConfidence: "Gesamtvertrauen",
+      },
+      markdown: {
+        disclaimer:
+          "**HAFTUNGSAUSSCHLUSS:** Dieser Bericht wurde von Polaris AI erstellt. Er dient nur zu Informationszwecken und stellt keine medizinische Beratung, Diagnose oder Behandlung dar. Konsultieren Sie immer eine qualifizierte medizinische Fachkraft.",
+      },
+      medicalDisclaimer: {
+        label: "MEDIZINISCHER HAFTUNGSAUSSCHLUSS:",
+        text: "Dieser Bericht wurde von einem System künstlicher Intelligenz (Polaris) erstellt und dient ausschließlich Informations- und Bildungszwecken. Er stellt keine medizinische Beratung, Diagnose oder Behandlung dar. Die hier bereitgestellten Inhalte sollten nicht als Ersatz für professionelle medizinische Beratung, Diagnose oder Behandlung verwendet werden. Wenden Sie sich bei Fragen zu einem medizinischen Zustand stets an Ihren Arzt oder einen anderen qualifizierten Gesundheitsdienstleister. Ignorieren Sie niemals professionelle medizinische Beratung und zögern Sie nicht, medizinische Hilfe in Anspruch zu nehmen, weil Sie etwas in diesem Bericht gelesen haben.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3765,6 +3793,9 @@ export const de: TranslationDictionaryOverride = {
         country: "Land",
         decision: "Status",
         phase: "Phase",
+        exportSelected: "Exportieren ({count})",
+        exportCsv: "CSV exportieren",
+        exportPdf: "PDF exportieren",
         copySelected: "Auswahl kopieren ({count})",
         showingTemplate: "{count} Studien",
         all: "Alle",
@@ -4371,6 +4402,14 @@ export const de: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "Wir gleichen Ihre Daten gerade ab...",
         reportTitle: "360° Strategie-Report",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "Gesamten Bericht kopieren",
+          printReport: "Bericht drucken",
+        },
+        toasts: {
+          copied: "Bericht in die Zwischenablage kopiert.",
+          copyFailed: "Bericht konnte nicht kopiert werden.",
+        },
         rerunButton: "🔄 Aktualisieren",
         tabs: {
           overview: "Überblick",
@@ -4429,6 +4468,10 @@ export const de: TranslationDictionaryOverride = {
       title: "Unabhängige Zweitmeinung",
       description:
         "Erhalten Sie eine neutrale, leitlinienbasierte Einschätzung: Ist die Diagnose sicher? Gibt es Behandlungslücken? Welche Optionen sollten Sie prüfen?",
+      reportActions: {
+        copyFullReport: "Gesamten Bericht kopieren",
+        printReport: "Bericht drucken",
+      },
       emptyTitle: "Zuerst Leitlinien-Check",
       emptyDescription:
         "Bitte führen Sie zuerst eine Leitlinienanalyse durch, bevor Sie eine Zweitmeinung anfordern.",
@@ -4822,6 +4865,8 @@ export const de: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "Aktualisierung für {guideline} läuft.",
         errorTitle: "Fehler",
         paymentRequired: "Bitte Guthaben aufladen.",
+        copied: "Bericht in die Zwischenablage kopiert.",
+        copyFailed: "Bericht konnte nicht kopiert werden.",
       },
       statuses: {
         queued: "Eingereiht",
@@ -4965,6 +5010,14 @@ export const de: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Die Recherche erfolgt automatisch. Die Ergebnisse ersetzen keine ärztliche Beratung.",
+        actions: {
+          copy: "Kopieren",
+          print: "Drucken",
+        },
+        toasts: {
+          copied: "Bericht in die Zwischenablage kopiert.",
+          copyFailed: "Bericht konnte nicht kopiert werden.",
+        },
         helpers: {
           queued:
             "Ihre Tiefenrecherche ist in der Warteschlange und startet in Kürze...",

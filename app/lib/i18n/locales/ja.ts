@@ -9,6 +9,34 @@ export const ja: TranslationDictionaryOverride = {
       patient: "患者",
       you: "あなた",
     },
+    reports: {
+      tagline: "機密 • AI生成 • 医療助言ではありません",
+      anonymousPatient: "匿名",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "患者",
+        generated: "生成",
+        reference: "参照",
+        guideline: "ガイドライン",
+        language: "言語",
+        model: "モデル",
+        citations: "引用",
+        trials: "臨床試験",
+        status: "ステータス",
+        agent: "エージェント",
+        assessment: "評価",
+        complianceScore: "コンプライアンススコア",
+        overallConfidence: "総合信頼度",
+      },
+      markdown: {
+        disclaimer:
+          "**免責事項:** このレポートはPolaris AIにより生成されました。情報提供のみを目的としており、医療上の助言、診断、治療を構成するものではありません。必ず資格を有する医療提供者に相談してください。",
+      },
+      medicalDisclaimer: {
+        label: "医療免責事項:",
+        text: "本レポートは人工知能システム（Polaris）によって生成され、情報提供および教育目的のみを意図しています。医療上の助言、診断、治療を構成するものではありません。ここで提供される内容は、専門的な医療上の助言、診断、治療の代替として使用しないでください。医学的な状態に関するご質問がある場合は、必ず主治医または資格を有する医療提供者に相談してください。本レポートに記載された内容を理由に、専門家の医療上の助言を無視したり受診を遅らせたりしないでください。",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3642,6 +3670,9 @@ export const ja: TranslationDictionaryOverride = {
         country: "国",
         decision: "判断",
         phase: "フェーズ",
+        exportSelected: "エクスポート（{count}）",
+        exportCsv: "CSVをエクスポート",
+        exportPdf: "PDFをエクスポート",
         copySelected: "選択をコピー（{count}）",
         showingTemplate: "{count}件の治験",
         all: "すべて",
@@ -4245,6 +4276,14 @@ export const ja: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "ガイドライン分析を処理しています...",
         reportTitle: "360度戦略レポート",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "レポート全文をコピー",
+          printReport: "レポートを印刷",
+        },
+        toasts: {
+          copied: "レポートをクリップボードにコピーしました。",
+          copyFailed: "レポートをコピーできませんでした。",
+        },
         rerunButton: "🔄 分析を再実行",
         tabs: {
           overview: "概要",
@@ -4301,6 +4340,10 @@ export const ja: TranslationDictionaryOverride = {
       title: "独立したセカンドオピニオン",
       description:
         "診断の確かさを確認し、治療の抜け漏れがないか整理し、あなたの状況に合った次の一手を示すNCCNガイドラインに基づく率直なセカンドオピニオンを依頼できます。",
+      reportActions: {
+        copyFullReport: "レポート全文をコピー",
+        printReport: "レポートを印刷",
+      },
       emptyTitle: "ガイドライン分析がまだありません",
       emptyDescription:
         "まずガイドライン分析を実行すると、セカンドオピニオン機能が利用できます。",
@@ -4690,6 +4733,8 @@ export const ja: TranslationDictionaryOverride = {
         errorTitle: "セカンドオピニオンをキューに追加できませんでした",
         paymentRequired:
           "セカンドオピニオンをリクエストするには、クレジットを追加してください。",
+        copied: "レポートをクリップボードにコピーしました。",
+        copyFailed: "レポートをコピーできませんでした。",
       },
       statuses: {
         queued: "キュー待機",
@@ -4832,6 +4877,14 @@ export const ja: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "ディープサーチは自動で3つのリサーチラウンドを実行します。結果は医療上の助言に代わるものではありません。参考情報としてご利用ください。",
+        actions: {
+          copy: "コピー",
+          print: "印刷",
+        },
+        toasts: {
+          copied: "レポートをクリップボードにコピーしました。",
+          copyFailed: "レポートをコピーできませんでした。",
+        },
         helpers: {
           queued: "ディープサーチはキューに入り、まもなく開始します...",
           processing:

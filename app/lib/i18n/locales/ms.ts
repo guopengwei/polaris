@@ -9,6 +9,34 @@ export const ms: TranslationDictionaryOverride = {
       patient: "Pesakit",
       you: "Anda",
     },
+    reports: {
+      tagline: "Sulit • Dijana oleh AI • Bukan nasihat perubatan",
+      anonymousPatient: "Tanpa nama",
+      url: "https://polaris.dpath.ai",
+      fields: {
+        patient: "Pesakit",
+        generated: "Dijana",
+        reference: "Rujukan",
+        guideline: "Garis panduan",
+        language: "Bahasa",
+        model: "Model",
+        citations: "Petikan",
+        trials: "Ujian klinikal",
+        status: "Status",
+        agent: "Ejen",
+        assessment: "Penilaian",
+        complianceScore: "Skor pematuhan",
+        overallConfidence: "Keyakinan keseluruhan",
+      },
+      markdown: {
+        disclaimer:
+          "**PENAFIAN:** Laporan ini dijana oleh Polaris AI. Untuk tujuan maklumat sahaja dan bukan nasihat perubatan, diagnosis atau rawatan. Sentiasa berunding dengan penyedia penjagaan kesihatan yang berkelayakan.",
+      },
+      medicalDisclaimer: {
+        label: "PENAFIAN PERUBATAN:",
+        text: "Laporan ini dijana oleh sistem kecerdasan buatan (Polaris) dan bertujuan untuk tujuan maklumat serta pendidikan sahaja. Ia bukan nasihat perubatan, diagnosis atau rawatan. Kandungan yang diberikan di sini tidak boleh digunakan sebagai pengganti nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa dapatkan nasihat doktor anda atau penyedia penjagaan kesihatan lain yang berkelayakan untuk sebarang pertanyaan berkaitan keadaan perubatan. Jangan sekali-kali mengabaikan nasihat perubatan profesional atau menangguhkan mendapatkan rawatan kerana sesuatu yang anda baca dalam laporan ini.",
+      },
+    },
     sources: {
       clinicalTrialsGov: "ClinicalTrials.gov",
       nccn: "NCCN",
@@ -3536,6 +3564,9 @@ export const ms: TranslationDictionaryOverride = {
         country: "Negara",
         decision: "Keputusan",
         phase: "Fasa",
+        exportSelected: "Eksport ({count})",
+        exportCsv: "Eksport CSV",
+        exportPdf: "Eksport PDF",
         copySelected: "Salin yang dipilih ({count})",
         showingTemplate: "{count} ujian klinikal",
         all: "Semua",
@@ -4143,6 +4174,14 @@ export const ms: TranslationDictionaryOverride = {
           "Analisis garis panduan anda sedang dijalankan...",
         reportTitle: "Laporan strategi 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
+        actions: {
+          copyFullReport: "Salin laporan penuh",
+          printReport: "Cetak laporan",
+        },
+        toasts: {
+          copied: "Laporan disalin ke papan klip.",
+          copyFailed: "Gagal menyalin laporan.",
+        },
         rerunButton: "🔄 Jalankan semula analisis",
         tabs: {
           overview: "Gambaran keseluruhan",
@@ -4202,6 +4241,10 @@ export const ms: TranslationDictionaryOverride = {
       title: "Pendapat kedua yang bebas",
       description:
         "Minta pendapat kedua yang telus berasaskan garis panduan NCCN untuk menilai kepastian diagnosis, mengenal pasti jurang rawatan, dan menggariskan langkah seterusnya yang paling sesuai untuk kes anda.",
+      reportActions: {
+        copyFullReport: "Salin laporan penuh",
+        printReport: "Cetak laporan",
+      },
       emptyTitle: "Belum ada analisis garis panduan",
       emptyDescription:
         "Jalankan analisis garis panduan terlebih dahulu untuk membuka ciri pendapat kedua.",
@@ -4603,6 +4646,8 @@ export const ms: TranslationDictionaryOverride = {
           "{guideline} akan dikemas kini dalam beberapa minit.",
         errorTitle: "Tidak dapat memproses permintaan pendapat kedua",
         paymentRequired: "Tambah kredit untuk meminta pendapat kedua.",
+        copied: "Laporan disalin ke papan klip.",
+        copyFailed: "Gagal menyalin laporan.",
       },
       statuses: {
         queued: "Dalam barisan",
@@ -4750,6 +4795,14 @@ export const ms: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Carian mendalam berjalan secara automatik dalam 3 pusingan. Keputusan ini bukan pengganti nasihat perubatan.",
+        actions: {
+          copy: "Salin",
+          print: "Cetak",
+        },
+        toasts: {
+          copied: "Laporan disalin ke papan klip.",
+          copyFailed: "Gagal menyalin laporan.",
+        },
         helpers: {
           queued:
             "Deep Search anda sedang berbaris dan akan bermula sebentar lagi...",
