@@ -559,14 +559,46 @@ function GuidelineAnalysisViewComponent({
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab}>
-      <TabsList className="w-full justify-start overflow-x-auto">
-        <TabsTrigger value="overview">{tabsT.overview}</TabsTrigger>
-        <TabsTrigger value="diagnosis">{tabsT.diagnosis}</TabsTrigger>
-        <TabsTrigger value="treatment">{tabsT.treatment}</TabsTrigger>
-        <TabsTrigger value="toxicity">{tabsT.toxicity}</TabsTrigger>
-        <TabsTrigger value="holistic">{tabsT.holistic}</TabsTrigger>
-        <TabsTrigger value="questions">{tabsT.questions}</TabsTrigger>
-      </TabsList>
+      <div className="border-b bg-muted/5 px-4 py-3">
+        <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
+          <TabsTrigger
+            value="overview"
+            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+          >
+            {tabsT.overview}
+          </TabsTrigger>
+          <TabsTrigger
+            value="diagnosis"
+            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+          >
+            {tabsT.diagnosis}
+          </TabsTrigger>
+          <TabsTrigger
+            value="treatment"
+            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+          >
+            {tabsT.treatment}
+          </TabsTrigger>
+          <TabsTrigger
+            value="toxicity"
+            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+          >
+            {tabsT.toxicity}
+          </TabsTrigger>
+          <TabsTrigger
+            value="holistic"
+            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+          >
+            {tabsT.holistic}
+          </TabsTrigger>
+          <TabsTrigger
+            value="questions"
+            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+          >
+            {tabsT.questions}
+          </TabsTrigger>
+        </TabsList>
+      </div>
       <TabsContent value="overview" className="mt-4">
         <ExecutiveSummaryTab report={report} />
       </TabsContent>
