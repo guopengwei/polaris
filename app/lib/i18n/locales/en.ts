@@ -2818,7 +2818,7 @@ export const en = {
         documents: "Documents",
         todos: "To Do",
         timeline: "Timeline",
-        health: "Health",
+        biomarkers: "Biomarkers",
       },
     },
     sidebarCaregiver: {

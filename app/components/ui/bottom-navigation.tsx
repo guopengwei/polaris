@@ -11,7 +11,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type NavItem = {
-  id: "home" | "assistant" | "documents" | "todos" | "timeline" | "health";
+  id: "home" | "assistant" | "documents" | "todos" | "timeline" | "biomarkers";
   icon: typeof HomeIcon;
   href: string;
   match: string | string[];
@@ -49,7 +49,7 @@ const NAV_ITEMS: NavItem[] = [
     match: "/dashboard/timeline",
   },
   {
-    id: "health",
+    id: "biomarkers",
     icon: ActivityIcon,
     href: "/dashboard/biomarkers",
     match: "/dashboard/biomarkers",
