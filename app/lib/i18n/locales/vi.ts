@@ -2496,7 +2496,7 @@ export const vi: TranslationDictionaryOverride = {
         documents: "Tài liệu",
         todos: "Việc cần làm",
         timeline: "Dòng thời gian",
-        health: "Sức khỏe",
+        biomarkers: "Chỉ số sinh học",
       },
     },
     sidebarCaregiver: {
