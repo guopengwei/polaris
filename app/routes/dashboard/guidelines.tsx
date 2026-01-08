@@ -959,10 +959,6 @@ function GuidelineAnalysisCard({
               value: analysis.guidelineId,
             },
             {
-              label: reportCopy.fields.reference,
-              value: <span className="font-mono">{analysis.id}</span>,
-            },
-            {
               label: reportCopy.fields.language,
               value: analysis.language,
             },
@@ -1321,7 +1317,6 @@ function formatGuidelineReportMarkdown(input: {
     "",
     `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
     `- ${input.reportCopy.fields.generated}: ${generatedAt}`,
-    `- ${input.reportCopy.fields.reference}: \`${input.referenceId}\``,
     `- ${input.reportCopy.fields.guideline}: ${input.guidelineId}`,
     `- ${input.reportCopy.fields.language}: ${input.language}`,
     `- ${input.reportCopy.fields.assessment}: ${assessmentLabel}`,
