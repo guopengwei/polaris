@@ -42,6 +42,14 @@ import {
 import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { StatusBadge } from "~/components/ui/status-badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -68,26 +76,24 @@ const reportMarkdownClassName = "[&>*]:overflow-wrap-anywhere text-sm";
 
 const reportMarkdownComponents = {
   table: ({ className, ...props }) => (
-    <div className="my-4 w-full overflow-x-auto">
-      <table
-        className={cn("w-full table-fixed border border-border", className)}
-        {...props}
-      />
-    </div>
+    <Table className={cn("my-4 border border-border", className)} {...props} />
   ),
+  thead: TableHeader,
+  tbody: TableBody,
+  tr: TableRow,
   th: ({ className, ...props }) => (
-    <th
+    <TableHead
       className={cn(
-        "whitespace-normal break-words px-4 py-2 text-left align-top font-semibold",
+        "!whitespace-normal break-words px-4 py-2 align-top",
         className,
       )}
       {...props}
     />
   ),
   td: ({ className, ...props }) => (
-    <td
+    <TableCell
       className={cn(
-        "whitespace-normal break-words px-4 py-2 align-top",
+        "!whitespace-normal break-words px-4 py-2 align-top",
         className,
       )}
       {...props}
