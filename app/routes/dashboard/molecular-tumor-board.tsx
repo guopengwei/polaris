@@ -656,7 +656,7 @@ export default function MolecularTumorBoardRoute() {
           </Card>
         </div>
 
-        <div className="space-y-4 print:space-y-0">
+        <div className="min-w-0 space-y-4 print:space-y-0">
           {!selectedTask ? (
             <div className="flex min-h-[min(60svh,25rem)] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center print:hidden">
               <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />

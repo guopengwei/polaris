@@ -8,14 +8,6 @@ import {
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Markdown } from "~/components/ui/markdown";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 import { useTranslations } from "~/lib/i18n/context";
 
 import { InfoCallout, SectionCard } from "./utils";
@@ -96,54 +88,39 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
                   </p>
                 </InfoCallout>
 
-                <div className="overflow-x-auto rounded-lg border">
-                  <Table className="[&_th]:!whitespace-normal [&_td]:!whitespace-normal [&_td]:break-words [&_td]:align-top [&_th]:align-top">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>{t.nutritional.table.supplement}</TableHead>
-                        <TableHead>{t.nutritional.table.interaction}</TableHead>
-                        <TableHead className="w-[150px]">
-                          {t.nutritional.table.recommendation}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {holistic.nutritionalStrategy.supplementInteractions.map(
-                        (interaction, idx) => (
-                          <TableRow
-                            key={`${interaction.supplement}-${interaction.recommendation}-${idx}`}
-                          >
-                            <TableCell className="break-words font-medium">
-                              {interaction.supplement}
-                            </TableCell>
-                            <TableCell className="break-words text-sm">
-                              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
-                                {interaction.interaction}
-                              </Markdown>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2">
-                                {
-                                  supplementRecommendationIcons[
-                                    interaction.recommendation as keyof typeof supplementRecommendationIcons
-                                  ]
-                                }
-                                <span className="break-words text-sm capitalize">
-                                  {supplementRecommendationLabels[
-                                    interaction.recommendation
-                                  ] ??
-                                    interaction.recommendation.replace(
-                                      /_/g,
-                                      " ",
-                                    )}
-                                </span>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ),
-                      )}
-                    </TableBody>
-                  </Table>
+                <div className="space-y-3">
+                  {holistic.nutritionalStrategy.supplementInteractions.map(
+                    (interaction, idx) => (
+                      <div
+                        key={`${interaction.supplement}-${interaction.recommendation}-${idx}`}
+                        className="rounded-lg border bg-card p-4"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <p className="break-words font-medium">
+                            {interaction.supplement}
+                          </p>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {
+                              supplementRecommendationIcons[
+                                interaction.recommendation as keyof typeof supplementRecommendationIcons
+                              ]
+                            }
+                            <span className="break-words text-sm capitalize">
+                              {supplementRecommendationLabels[
+                                interaction.recommendation
+                              ] ??
+                                interaction.recommendation.replace(/_/g, " ")}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="mt-2 text-muted-foreground text-sm">
+                          <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
+                            {interaction.interaction}
+                          </Markdown>
+                        </div>
+                      </div>
+                    ),
+                  )}
                 </div>
               </div>
             )}

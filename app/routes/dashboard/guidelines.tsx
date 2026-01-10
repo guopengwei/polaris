@@ -550,7 +550,7 @@ export default function GuidelinesPage() {
   }, [suggestionError]);
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <GuidelinesHero t={t} />
 
       {/* Step 1: Guideline Selection */}
@@ -930,7 +930,7 @@ function GuidelineAnalysisCard({
   };
 
   return (
-    <div className="print-report-root space-y-6 print:p-8 print:pt-0">
+    <div className="print-report-root min-w-0 space-y-6 print:p-8 print:pt-0">
       {pendingAnalysisJob && analysisJob && (
         <div className="print:hidden">
           <GuidelineAnalysisProgressCard

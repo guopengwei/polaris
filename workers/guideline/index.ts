@@ -1115,6 +1115,7 @@ Output requirements:
 4. The \`rationale\` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
 5. \`confidence\` must be a number (not a string) between 0 and 1, rounded to at most two decimal places, and monotonically non-increasing through the list.
 6. Do not include any additional keys beyond \`guidelineId\`, \`rationale\`, and \`confidence\`.
+7. Do NOT use tables in the rationale field.
 
 Important:
 - Use exact guideline names from the list

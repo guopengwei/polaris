@@ -543,7 +543,7 @@ function SecondOpinionHero({
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
           <div>
             <p className="text-muted-foreground text-xs">
               {t.section.defaultQuestionsIntro}
@@ -618,7 +618,7 @@ function SecondOpinionHero({
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
           <div className="space-y-1">
             <p className="font-semibold text-foreground text-sm">
               {latestAnalysisTimestamp
