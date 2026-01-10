@@ -217,6 +217,7 @@ async function translateMarkdownReport(
     "Rules:",
     "- Preserve Markdown structure and formatting.",
     "- Do NOT translate headings (lines starting with #). Keep them exactly as-is.",
+    "- Do NOT use tables.",
     "- Keep medical terminology (drug names, gene symbols, variants, biomarkers, trial identifiers) in English.",
     "- Output ONLY the translated Markdown. Do not add commentary.",
     "",

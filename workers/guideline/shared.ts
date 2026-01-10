@@ -199,7 +199,7 @@ Before generating the output, perform the following logic checks:
 
 # OUTPUT FORMAT & STRUCTURE
 
-**IMPORTANT**: All text fields (executiveSummary, description, explanation, significance, rationale, etc.) should use **markdown formatting** where appropriate. Use **bold** for emphasis, lists for multiple items, and clear paragraph breaks. Do NOT use triple backticks or code blocks - just inline markdown.
+**IMPORTANT**: All text fields (executiveSummary, description, explanation, significance, rationale, etc.) should use **markdown formatting** where appropriate. Use **bold** for emphasis, lists for multiple items, and clear paragraph breaks. Do NOT use tables. Do NOT use triple backticks or code blocks - just inline markdown.
 
 Return a comprehensive JSON object with the following structure:
 

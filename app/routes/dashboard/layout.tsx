@@ -177,7 +177,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
             <Container
               maxWidth="120rem"
               align="start"
-              className="flex flex-1 flex-col gap-8 py-8"
+              className="flex min-w-0 flex-1 flex-col gap-8 py-8"
             >
               <Outlet />
             </Container>
@@ -222,7 +222,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           <Container
             maxWidth="120rem"
             align="start"
-            className="flex flex-1 flex-col gap-8 py-8 pb-20 md:pb-8"
+            className="flex min-w-0 flex-1 flex-col gap-8 py-8 pb-20 md:pb-8"
           >
             <Outlet />
           </Container>

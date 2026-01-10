@@ -10,14 +10,6 @@ import { AlertCircle, CheckCircle2, InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Markdown } from "~/components/ui/markdown";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 import { useTranslations } from "~/lib/i18n/context";
 
 type BadgeVariantName = "default" | "secondary" | "destructive" | "outline";
@@ -367,51 +359,54 @@ export function SideEffectMatrix({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <Table className="[&_th]:!whitespace-normal [&_td]:!whitespace-normal [&_td]:break-words [&_td]:align-top [&_th]:align-top">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-[150px]">{t.drug}</TableHead>
-            <TableHead>{t.acute}</TableHead>
-            <TableHead>{t.cumulative}</TableHead>
-            <TableHead>{t.longTerm}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {profiles.map((profile, idx) => (
-            <TableRow key={`${profile.drug}-${idx}`}>
-              <TableCell className="font-medium">{profile.drug}</TableCell>
-              <TableCell>
-                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
-                  {profile.acute
-                    .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
-                    .filter(Boolean)
-                    .map((effect) => `- ${effect}`)
-                    .join("\n")}
-                </Markdown>
-              </TableCell>
-              <TableCell>
-                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
-                  {profile.cumulative
-                    .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
-                    .filter(Boolean)
-                    .map((effect) => `- ${effect}`)
-                    .join("\n")}
-                </Markdown>
-              </TableCell>
-              <TableCell>
-                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
-                  {profile.longTerm
-                    .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
-                    .filter(Boolean)
-                    .map((effect) => `- ${effect}`)
-                    .join("\n")}
-                </Markdown>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="space-y-4">
+      {profiles.map((profile, idx) => (
+        <div
+          key={`${profile.drug}-${idx}`}
+          className="space-y-3 rounded-lg border bg-card p-4"
+        >
+          <div className="break-words font-semibold">{profile.drug}</div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <p className="mb-1 font-medium text-muted-foreground text-xs uppercase">
+                {t.acute}
+              </p>
+              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-1 text-sm [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc">
+                {profile.acute
+                  .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
+                  .filter(Boolean)
+                  .map((effect) => `- ${effect}`)
+                  .join("\n")}
+              </Markdown>
+            </div>
+            <div>
+              <p className="mb-1 font-medium text-muted-foreground text-xs uppercase">
+                {t.cumulative}
+              </p>
+              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-1 text-sm [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc">
+                {profile.cumulative
+                  .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
+                  .filter(Boolean)
+                  .map((effect) => `- ${effect}`)
+                  .join("\n")}
+              </Markdown>
+            </div>
+            <div>
+              <p className="mb-1 font-medium text-muted-foreground text-xs uppercase">
+                {t.longTerm}
+              </p>
+              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-1 text-sm [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc">
+                {profile.longTerm
+                  .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
+                  .filter(Boolean)
+                  .map((effect) => `- ${effect}`)
+                  .join("\n")}
+              </Markdown>
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

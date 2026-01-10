@@ -513,7 +513,7 @@ Before generating your output, systematically work through these 5 analytical st
 
 Respond ONLY in valid JSON format with this EXACT structure:
 
-**IMPORTANT**: All text fields (executiveSummary, explanation, candidAssessment, rationale, reasoning, context, impact, etc.) should use **markdown formatting** where appropriate. Use **bold** for emphasis, lists for multiple items, and clear paragraph breaks. Do NOT use triple backticks or code blocks - just inline markdown.
+**IMPORTANT**: All text fields (executiveSummary, explanation, candidAssessment, rationale, reasoning, context, impact, etc.) should use **markdown formatting** where appropriate. Use **bold** for emphasis, lists for multiple items, and clear paragraph breaks. Do NOT use tables. Do NOT use triple backticks or code blocks - just inline markdown.
 
 {
   "executiveSummary": "2-3 paragraph candid summary using markdown formatting. Be direct about strengths and concerns in current approach, written in plain, empathetic language for the patient.",
