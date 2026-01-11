@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  campaignExportJobs,
   consentEvents,
   dataCampaigns,
   patientConsents,
@@ -176,6 +177,54 @@ describe("data marketplace service", () => {
       );
       expect(revokeAudit).toBeTruthy();
       expect(revokeAudit?.resourceId).toBe(campaignId);
+    });
+
+    it("cancels queued exports when consent is revoked", async () => {
+      const { patientId, actorId, campaignId } = await seedCampaign();
+      const now = new Date();
+      const jobId = randomUUID();
+
+      await toggleCampaignConsent({
+        patientId,
+        actorId,
+        campaignId,
+        consentGiven: true,
+      });
+
+      await context.db.insert(campaignExportJobs).values({
+        id: jobId,
+        campaignId,
+        patientId,
+        status: "queued",
+        requestedBy: actorId,
+        priority: "standard",
+        recordCount: null,
+        estimatedSizeBytes: null,
+        exportUrl: null,
+        validationReportKey: null,
+        encryptionKeyId: null,
+        errorCode: null,
+        errorMessage: null,
+        createdAt: now,
+        startedAt: null,
+        completedAt: null,
+      });
+
+      await toggleCampaignConsent({
+        patientId,
+        actorId,
+        campaignId,
+        consentGiven: false,
+        revokeReason: "patient_request",
+      });
+
+      const updatedJob = await context.db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, jobId),
+      });
+
+      expect(updatedJob?.status).toBe("canceled");
+      expect(updatedJob?.errorCode).toBe("CONSENT_REVOKED");
+      expect(updatedJob?.completedAt).not.toBeNull();
     });
   });
 });

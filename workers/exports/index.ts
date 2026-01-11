@@ -11,7 +11,7 @@ import {
   assertCampaignExportMessage,
   type CampaignExportQueueMessage,
 } from "@workers/shared/queues";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import {
   campaignExportJobs,
@@ -155,8 +155,39 @@ async function processCampaignExportMessage(
     return;
   }
 
+  if (job.status === "canceled") {
+    logger.info("Campaign export job canceled");
+    return;
+  }
+
+  if (job.status === "processing") {
+    logger.info("Campaign export job already processing");
+    return;
+  }
+
+  if (job.patientId && job.patientId !== message.patientId) {
+    logger.error("Campaign export job patient mismatch");
+
+    await db
+      .update(campaignExportJobs)
+      .set({
+        status: "failed",
+        errorCode: "PATIENT_MISMATCH",
+        errorMessage: null,
+        completedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(campaignExportJobs.id, message.jobId),
+          eq(campaignExportJobs.status, job.status),
+        ),
+      );
+
+    return;
+  }
+
   const now = new Date();
-  await db
+  const claimResult = await db
     .update(campaignExportJobs)
     .set({
       status: "processing",
@@ -164,7 +195,30 @@ async function processCampaignExportMessage(
       errorCode: null,
       errorMessage: null,
     })
-    .where(eq(campaignExportJobs.id, message.jobId));
+    .where(
+      and(
+        eq(campaignExportJobs.id, message.jobId),
+        eq(campaignExportJobs.status, "queued"),
+      ),
+    );
+
+  const claimChanges = resolveD1Changes(claimResult);
+  if (claimChanges === 0) {
+    logger.info("Campaign export job already claimed");
+    return;
+  }
+
+  const refreshed = await db
+    .select({ status: campaignExportJobs.status })
+    .from(campaignExportJobs)
+    .where(eq(campaignExportJobs.id, message.jobId))
+    .limit(1)
+    .then((rows) => rows[0]?.status ?? null);
+
+  if (refreshed === "canceled") {
+    logger.info("Campaign export job canceled before processing started");
+    return;
+  }
 
   try {
     const result = await generatePatientDataExport(
@@ -175,7 +229,10 @@ async function processCampaignExportMessage(
         includeDocuments: message.includeDocuments,
         includeBiomarkers: message.includeBiomarkers,
         includeTimeline: message.includeTimeline,
-        metadata: message.metadata ?? undefined,
+        metadata: {
+          ...(message.metadata ?? {}),
+          jobId: message.jobId,
+        },
       },
       db,
     );
@@ -187,7 +244,12 @@ async function processCampaignExportMessage(
         recordCount: result.recordCount,
         completedAt: new Date(),
       })
-      .where(eq(campaignExportJobs.id, message.jobId));
+      .where(
+        and(
+          eq(campaignExportJobs.id, message.jobId),
+          eq(campaignExportJobs.status, "processing"),
+        ),
+      );
 
     metrics.record("campaign_export.completed", {
       dims: {
@@ -206,16 +268,54 @@ async function processCampaignExportMessage(
     await db
       .update(campaignExportJobs)
       .set({
-        status: "failed",
-        errorCode: exportError.code,
+        status: exportError.code === "consent_required" ? "canceled" : "failed",
+        errorCode:
+          exportError.code === "consent_required"
+            ? "CONSENT_REVOKED"
+            : exportError.code,
         errorMessage: null,
         completedAt: new Date(),
       })
-      .where(eq(campaignExportJobs.id, message.jobId));
+      .where(
+        and(
+          eq(campaignExportJobs.id, message.jobId),
+          eq(campaignExportJobs.status, "processing"),
+        ),
+      );
+
+    if (exportError.code === "consent_required") {
+      logger.info("Campaign export canceled (consent revoked)");
+      metrics.record("campaign_export.canceled", {
+        dims: { campaignId: message.campaignId },
+        values: { count: 1 },
+      });
+      return;
+    }
 
     const retryable = !(error instanceof DataExportError);
     throw new CampaignExportWorkerError(exportError.code, retryable);
   }
+}
+
+function resolveD1Changes(result: unknown): number | null {
+  if (!result || typeof result !== "object") {
+    return null;
+  }
+
+  const meta = (result as { meta?: unknown }).meta;
+  if (meta && typeof meta === "object") {
+    const changes = (meta as { changes?: unknown }).changes;
+    if (typeof changes === "number" && Number.isFinite(changes)) {
+      return changes;
+    }
+  }
+
+  const directChanges = (result as { changes?: unknown }).changes;
+  if (typeof directChanges === "number" && Number.isFinite(directChanges)) {
+    return directChanges;
+  }
+
+  return null;
 }
 
 async function handleFetch(

@@ -440,14 +440,15 @@ export const ko: TranslationDictionaryOverride = {
       trustBadges: [
         "무료 시작",
         "가입 시 무료 크레딧",
-        "신뢰할 수 있는 개인정보 보호",
+        "신뢰할 수 있는 개인정보 보호 (HIPAA/GDPR/PDPA)",
+        "선택형 R&D 기여 (보상 가능)",
       ],
     },
     patients: {
       badge: "환자 및 가족",
       heading: "더 나은 치료의 길, 함께 찾습니다.",
       description:
-        "첨단 AI 분석과 전문적인 지원을 통해, 진단을 이해하는 순간부터 새로운 희망이 될 임상시험을 찾는 과정까지 Polaris가 함께합니다.",
+        "첨단 AI 분석과 전문적인 지원을 통해, 진단을 이해하는 순간부터 새로운 희망이 될 임상시험을 찾는 과정까지 Polaris가 함께합니다. 선택형 R&D 기여 프로그램을 통해 원하는 방식으로 비식별화된 데이터를 공유하고 보상을 추적할 수 있습니다.",
       cta: "환자 여정 시작하기",
       features: {
         aiCompanion: {
@@ -1103,12 +1104,11 @@ export const ko: TranslationDictionaryOverride = {
       metaTitle: "홈",
       breadcrumb: "홈",
       greetingTemplate: "👋 안녕하세요, {name}",
-      description:
-        "마켓플레이스 운영, 캠페인, 내보내기, 지급을 모니터링합니다.",
+      description: "R&D 기여 운영, 캠페인, 내보내기, 지급을 모니터링합니다.",
       metrics: {
         totalCampaigns: {
           title: "전체 캠페인",
-          helper: "추적 중인 마켓플레이스 프로그램",
+          helper: "추적 중인 R&D 기여 프로그램",
         },
         activeConsents: {
           title: "활성 동의",
@@ -1168,7 +1168,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       audit: {
         title: "감사 활동",
-        description: "최신 마켓플레이스 이벤트",
+        description: "최신 R&D 기여 이벤트",
         realtime: "실시간",
         empty: "아직 감사 기록이 없습니다.",
         actorSystem: "시스템",
@@ -1218,7 +1218,7 @@ export const ko: TranslationDictionaryOverride = {
         patientConsentRequired: "이 캠페인에 대해 환자의 활성 동의가 없습니다.",
         noPendingRewards:
           "이 캠페인에 사용할 수 있는 대기 중인 보상이 없습니다.",
-        unsupportedIntent: "지원되지 않는 관리자 마켓플레이스 intent입니다.",
+        unsupportedIntent: "지원되지 않는 관리자 intent입니다.",
         internalServerError: "내부 서버 오류입니다.",
       },
     },
@@ -1429,7 +1429,7 @@ export const ko: TranslationDictionaryOverride = {
         messages: "메시지",
         tasks: "작업",
         access: "접근 권한",
-        marketplace: "마켓플레이스",
+        marketplace: "R&D 기여",
         guidelines: "가이드라인 해석",
         trials: "임상시험",
         biomarkers: "바이오마커",
@@ -4891,10 +4891,10 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "데이터 마켓플레이스",
-      pageTitle: "데이터 기여 마켓플레이스",
+      breadcrumb: "R&D 기여",
+      pageTitle: "R&D 기여",
       pageDescriptionTemplate:
-        "{name}님, Polaris에서는 귀하가 원할 때 연구에 참여할 수 있습니다. 한곳에서 캠페인을 검토하고, 동의를 관리하고, 보상을 확인하세요.",
+        "{name}님, 승인된 R&D에 원하는 방식으로 참여하세요. 귀하의 데이터는 더 나은 약물과 치료법을 위한 연구에만 사용되며 마케팅에는 사용되지 않습니다. 캠페인별로 동의하고 언제든지 철회하며 보상을 한곳에서 추적할 수 있습니다.",
       nameFallback: "환자",
       empty: {
         title: "참여 가능한 기여 캠페인 없음",
@@ -4914,7 +4914,7 @@ export const ko: TranslationDictionaryOverride = {
       protection: {
         title: "데이터 보호 방식",
         description:
-          "모든 캠페인은 주최 기관, 보상, 요청 데이터 유형, 처리 일정을 공개합니다. 언제든지 즉시 동의를 철회할 수 있으며, 데이터가 처리되면 지급 대기열에 업데이트됩니다.",
+          "모든 캠페인은 주최 기관과 보상 조건을 사전에 공개합니다. 언제든지 즉시 동의를 철회할 수 있으며, 캠페인별 내보내기 기록과 지급 상태를 항상 확인할 수 있습니다.",
         badges: {
           consentLogged: "동의 기록됨",
           payoutTracked: "지급 추적됨",
@@ -4984,7 +4984,7 @@ export const ko: TranslationDictionaryOverride = {
         batches: {
           title: "지급 배치",
           empty: "아직 결제 배치가 기록되지 않았습니다.",
-          caption: "마켓플레이스 지급을 위해 제출된 최근 지급 배치",
+          caption: "R&D 기여 지급을 위해 제출된 최근 지급 배치",
           table: {
             batch: "배치",
             processor: "처리자",
@@ -5021,7 +5021,7 @@ export const ko: TranslationDictionaryOverride = {
         consentChangeNotConfirmed: "동의 변경을 확인할 수 없습니다.",
       },
       tips: {
-        title: "마켓플레이스 팁",
+        title: "기여 팁",
         description: "다음 사항을 기억하여 주도권을 유지하세요.",
         entries: {
           reviewConsent: {
@@ -5037,7 +5037,7 @@ export const ko: TranslationDictionaryOverride = {
           controlExports: {
             title: "내보내기 제어",
             description:
-              "언제든지 자신의 내보내기 기록을 다운로드하거나 공유를 철회할 수 있습니다. Polaris는 모든 파트너에게 자동으로 업데이트를 알립니다.",
+              "언제든지 자신의 내보내기 기록을 다운로드하거나 공유를 철회할 수 있습니다. 철회하면 향후 내보내기가 자동으로 중지됩니다.",
           },
         },
       },

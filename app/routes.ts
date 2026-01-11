@@ -14,6 +14,11 @@ const dashboardRoutes = prefix("dashboard", [
     route("trials/:nctId", "routes/dashboard/trials.$nctId.tsx"),
     route("guidelines", "routes/dashboard/guidelines.tsx"),
     route("second-opinion", "routes/dashboard/second-opinion.tsx"),
+    route("rnd-contribution", "routes/dashboard/rnd-contribution.tsx"),
+    route(
+      "rnd-contribution/receipt/:consentId",
+      "routes/dashboard/rnd-contribution.receipt.$consentId.tsx",
+    ),
     route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
     route("deep-search", "routes/dashboard/deep-search.tsx"),
     route(
@@ -63,6 +68,18 @@ const dashboardRoutes = prefix("dashboard", [
           "routes/dashboard/support.$patientId/self-reports.tsx",
         ),
         route("access", "routes/dashboard/support.$patientId/access.tsx"),
+        route(
+          "rnd-contribution/receipt/:consentId",
+          "routes/dashboard/support.$patientId/rnd-contribution.receipt.$consentId.tsx",
+        ),
+        route(
+          "rnd-contribution",
+          "routes/dashboard/support.$patientId/rnd-contribution.tsx",
+        ),
+        route(
+          "marketplace/receipt/:consentId",
+          "routes/dashboard/support.$patientId/marketplace.receipt.$consentId.tsx",
+        ),
         route(
           "marketplace",
           "routes/dashboard/support.$patientId/marketplace.tsx",
@@ -121,6 +138,10 @@ const adminRoutes = prefix("admin", [
   layout("routes/admin/layout.tsx", [
     index("routes/admin/dashboard.tsx"),
     route("audit-log", "routes/admin.audit-log.tsx"),
+    route(
+      "consents/:consentId/receipt",
+      "routes/admin/consents.receipt.$consentId.tsx",
+    ),
     route("users", "routes/admin/users/index.tsx"),
     route("cache", "routes/admin/cache.tsx"),
     route("patients", "routes/admin/patients.tsx"),
@@ -180,6 +201,8 @@ const apiRoutes = prefix("api", [
   ),
   route("stripe/checkout", "routes/api/stripe.checkout.ts"),
   route("stripe/webhook", "routes/api/stripe.webhook.ts"),
+  route("admin/rnd-contribution", "routes/api/admin.rnd-contribution.ts"),
+  route("admin/marketplace", "routes/api/admin.marketplace.ts"),
 ]);
 
 export default [

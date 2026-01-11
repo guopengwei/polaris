@@ -54,7 +54,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { getAdminMarketplaceDashboard } from "~/lib/services/admin-marketplace.server";
+import { getAdminMarketplaceDashboard } from "~/lib/services/admin-rnd-contribution.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/dashboard";
 
@@ -91,14 +91,16 @@ type IntentResponse = {
   data?: Record<string, unknown>;
 };
 
-const ADMIN_API_ROUTE = "/api/admin/marketplace" as const;
+const ADMIN_API_ROUTE = "/api/admin/rnd-contribution" as const;
 
 export default function AdminIndexRoute({
   loaderData: { dashboard },
 }: Route.ComponentProps) {
   const { user } = useAuthAdmin();
   const { language } = useI18n();
-  const t = useTranslations().admin.dashboard;
+  const translations = useTranslations();
+  const t = translations.admin.dashboard;
+  const commonActions = translations.common.actions;
   const metricsCopy = t.metrics;
   const numberLocale = language === "en" ? "en-US" : language;
   const revalidator = useRevalidator();
@@ -415,29 +417,36 @@ export default function AdminIndexRoute({
                         {formatRelative(consent.lastUpdatedAt)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          disabled={!consent.consentGiven || exportPending}
-                          onClick={() => {
-                            setPendingExportKey(exportKey);
-                            const formData = new FormData();
-                            formData.append("intent", "request-export");
-                            formData.append("campaignId", consent.campaignId);
-                            formData.append("patientId", consent.patientId);
-                            formData.append("includeDocuments", "true");
-                            formData.append("includeBiomarkers", "true");
-                            formData.append("includeTimeline", "true");
-                            exportFetcher.submit(formData, {
-                              method: "post",
-                              action: ADMIN_API_ROUTE,
-                            });
-                          }}
-                        >
-                          {exportPending
-                            ? recentConsentsCopy.exportButtons.pending
-                            : recentConsentsCopy.exportButtons.idle}
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={`/admin/consents/${consent.id}/receipt`}>
+                              {commonActions.view}
+                            </Link>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={!consent.consentGiven || exportPending}
+                            onClick={() => {
+                              setPendingExportKey(exportKey);
+                              const formData = new FormData();
+                              formData.append("intent", "request-export");
+                              formData.append("campaignId", consent.campaignId);
+                              formData.append("patientId", consent.patientId);
+                              formData.append("includeDocuments", "true");
+                              formData.append("includeBiomarkers", "true");
+                              formData.append("includeTimeline", "true");
+                              exportFetcher.submit(formData, {
+                                method: "post",
+                                action: ADMIN_API_ROUTE,
+                              });
+                            }}
+                          >
+                            {exportPending
+                              ? recentConsentsCopy.exportButtons.pending
+                              : recentConsentsCopy.exportButtons.idle}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

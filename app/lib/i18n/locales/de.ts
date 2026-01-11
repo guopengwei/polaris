@@ -492,14 +492,15 @@ export const de: TranslationDictionaryOverride = {
       trustBadges: [
         "Kostenlos starten",
         "Gratis-Credits bei Anmeldung",
-        "Datenschutz, dem Sie vertrauen können",
+        "Datenschutz, dem Sie vertrauen können (HIPAA/GDPR/PDPA)",
+        "Optionale Daten-Spende für F&E (Vergütung möglich)",
       ],
     },
     patients: {
       badge: "Für Patienten & Angehörige",
       heading: "Gemeinsam die besten Wege finden.",
       description:
-        "Polaris verbindet moderne KI-Analyse mit professioneller Unterstützung – vom Verstehen der Diagnose bis hin zur Suche nach klinischen Studien, die neue Hoffnung geben.",
+        "Polaris verbindet moderne KI-Analyse mit professioneller Unterstützung – vom Verstehen der Diagnose bis hin zur Suche nach klinischen Studien, die neue Hoffnung geben. Optionale F&E-Spendenprogramme ermöglichen es Ihnen, de-identifizierte Daten nach Ihren Bedingungen zu teilen und die Vergütung zu verfolgen.",
       cta: "Starten Sie Ihre Reise",
       features: {
         aiCompanion: {
@@ -1196,11 +1197,11 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Startseite",
       greetingTemplate: "👋 Hallo, {name}",
       description:
-        "Verwaltung von Marketplace-Operationen, Kampagnen, Exporten und Auszahlungen.",
+        "Verwaltung von F&E-Spendenprogrammen, Kampagnen, Exporten und Auszahlungen.",
       metrics: {
         totalCampaigns: {
           title: "Kampagnen gesamt",
-          helper: "Aktive Marketplace-Programme",
+          helper: "Aktive F&E-Spendenprogramme",
         },
         activeConsents: {
           title: "Aktive Einwilligungen",
@@ -1313,7 +1314,7 @@ export const de: TranslationDictionaryOverride = {
           "Für diese Kampagne liegt keine aktive Einwilligung des Patienten vor.",
         noPendingRewards:
           "Für diese Kampagne sind keine ausstehenden Prämien verfügbar.",
-        unsupportedIntent: "Nicht unterstützter Admin-Marketplace-Intent.",
+        unsupportedIntent: "Nicht unterstützter Admin-Intent für Daten-Spende.",
         internalServerError: "Interner Serverfehler.",
       },
     },
@@ -1532,7 +1533,7 @@ export const de: TranslationDictionaryOverride = {
         messages: "Nachrichten",
         tasks: "Aufgaben",
         access: "Zugriff",
-        marketplace: "Marketplace",
+        marketplace: "Daten-Spende",
         guidelines: "Leitlinien-Interpretationen",
         trials: "Klinische Studien",
         biomarkers: "Biomarker",
@@ -5095,9 +5096,9 @@ export const de: TranslationDictionaryOverride = {
     },
     marketplace: {
       breadcrumb: "Daten-Spende",
-      pageTitle: "Forschungs-Marktplatz",
+      pageTitle: "Daten-Spende",
       pageDescriptionTemplate:
-        "{name}, hier können Sie die Forschung unterstützen – zu Ihren Bedingungen. Prüfen Sie Anfragen, steuern Sie Ihre Einwilligungen und verfolgen Sie Vergütungen.",
+        "{name}, unterstützen Sie zugelassene F&E nach Ihren Bedingungen. Ihre Daten werden nur für Forschung genutzt—niemals für Marketing. Pro Kampagne einwilligen, jederzeit widerrufen und Vergütung pro Export nachverfolgen.",
       nameFallback: "Patient",
       empty: {
         title: "Keine passenden Kampagnen",

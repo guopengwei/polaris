@@ -57,7 +57,7 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   messages: "messages",
   tasks: "tasks",
   access: "access",
-  marketplace: "marketplace",
+  marketplace: "rnd-contribution",
   guidelines: "guidelines",
   trials: "trials",
   biomarkers: "biomarkers",

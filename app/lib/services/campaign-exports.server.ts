@@ -65,6 +65,7 @@ export async function scheduleCampaignExport(
   await db.insert(campaignExportJobs).values({
     id: jobId,
     campaignId: options.campaignId,
+    patientId: options.patientId,
     status: "queued",
     requestedBy: options.requestedBy,
     priority: options.priority ?? "standard",

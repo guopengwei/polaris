@@ -442,13 +442,18 @@ export const ja: TranslationDictionaryOverride = {
         "Polarisは、あなたとご家族のそばで支えるパートナーです。厳格に訓練されたAIが、明確で個別最適な洞察を届け、治療のあらゆる段階で納得のいく意思決定を支えます。",
       primaryCta: "無料で始める",
       secondaryCta: "Polarisについて知る",
-      trustBadges: ["無料で開始", "登録で無料クレジット", "安心のプライバシー"],
+      trustBadges: [
+        "無料で開始",
+        "登録で無料クレジット",
+        "安心のプライバシー (HIPAA/GDPR/PDPA)",
+        "任意の研究協力（謝礼あり）",
+      ],
     },
     patients: {
       badge: "患者様・ご家族の皆様へ",
       heading: "よりよい治療の道を、一緒に探していきましょう。",
       description:
-        "高度なAI分析と専門的なサポートを組み合わせ、診断の理解から希望につながる臨床試験（治験）の探索まで、Polarisがあなたを支えます。",
+        "高度なAI分析と専門的なサポートを組み合わせ、診断の理解から希望につながる臨床試験（治験）の探索まで、Polarisがあなたを支えます。任意の研究協力プログラムでは、非特定化データをあなたの条件で共有し、謝礼を追跡できます。",
       cta: "今すぐ始める",
       features: {
         aiCompanion: {
@@ -1116,7 +1121,7 @@ export const ja: TranslationDictionaryOverride = {
       breadcrumb: "ホーム",
       greetingTemplate: "👋 こんにちは、{name}さん",
       description:
-        "マーケットプレイスの稼働状況、キャンペーン、エクスポート、支払い状況を監視します。",
+        "研究協力プログラムの稼働状況、キャンペーン、エクスポート、支払い状況を監視します。",
       metrics: {
         totalCampaigns: {
           title: "総キャンペーン数",
@@ -1181,7 +1186,7 @@ export const ja: TranslationDictionaryOverride = {
       },
       audit: {
         title: "監査ログ",
-        description: "最新のマーケットプレイスイベント",
+        description: "最新の研究協力イベント",
         realtime: "リアルタイム",
         empty: "ログはまだありません。",
         actorSystem: "システム",
@@ -1233,7 +1238,7 @@ export const ja: TranslationDictionaryOverride = {
           "このキャンペーンに対する患者の有効な同意がありません。",
         noPendingRewards:
           "このキャンペーンに利用可能な保留中の報酬はありません。",
-        unsupportedIntent: "サポートされていない管理者Marketplace Intentです。",
+        unsupportedIntent: "サポートされていない管理者Intentです。",
         internalServerError: "サーバー内部エラー。",
       },
     },
@@ -1456,7 +1461,7 @@ export const ja: TranslationDictionaryOverride = {
         messages: "メッセージ",
         tasks: "タスク",
         access: "アクセス",
-        marketplace: "マーケットプレイス",
+        marketplace: "研究協力",
         guidelines: "ガイドライン解釈",
         trials: "臨床試験",
         biomarkers: "バイオマーカー",
@@ -4959,10 +4964,10 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "データマーケットプレイス",
-      pageTitle: "データ提供マーケット",
+      breadcrumb: "研究協力",
+      pageTitle: "研究協力",
       pageDescriptionTemplate:
-        "{name}さん、ご自身のペースで研究へのデータ提供を選択できます。キャンペーン内容を確認し、同意を管理し、報酬の状況を一か所で追跡できます。",
+        "{name}さん、承認された研究開発にあなたの条件で協力できます。データは治療や薬の研究にのみ使用され、マーケティングには使われません。キャンペーンごとに同意し、いつでも取り消し、謝礼も一か所で追跡できます。",
       nameFallback: "患者",
       empty: {
         title: "利用可能なキャンペーンはまだありません",
@@ -5052,7 +5057,7 @@ export const ja: TranslationDictionaryOverride = {
         batches: {
           title: "支払いバッチ",
           empty: "支払いバッチはまだ記録されていません。",
-          caption: "マーケットプレイス報酬として最近送信された支払いバッチ",
+          caption: "研究協力の謝礼として最近送信された支払いバッチ",
           table: {
             batch: "バッチ",
             processor: "決済サービス",
@@ -5091,7 +5096,7 @@ export const ja: TranslationDictionaryOverride = {
         consentChangeNotConfirmed: "同意の変更を確認できませんでした。",
       },
       tips: {
-        title: "マーケットプレイスのヒント",
+        title: "研究協力のヒント",
         description: "次のポイントを押さえて、安心して管理しましょう。",
         entries: {
           reviewConsent: {

@@ -445,14 +445,15 @@ export const id: TranslationDictionaryOverride = {
       trustBadges: [
         "Mulai gratis",
         "Kredit gratis saat daftar",
-        "Privasi yang bisa Anda percaya",
+        "Privasi yang bisa Anda percaya (HIPAA/GDPR/PDPA)",
+        "Kontribusi R&D opsional (kompensasi tersedia)",
       ],
     },
     patients: {
       badge: "Untuk Pasien & Keluarga",
       heading: "Menemukan pilihan pengobatan yang lebih baik, bersama-sama.",
       description:
-        "Polaris memadukan analisis AI canggih dengan dukungan ahli—mulai dari memahami diagnosis hingga menelusuri uji klinis yang membawa harapan baru.",
+        "Polaris memadukan analisis AI canggih dengan dukungan ahli—mulai dari memahami diagnosis hingga menelusuri uji klinis yang membawa harapan baru. Program kontribusi R&D opsional memungkinkan Anda membagikan data tanpa identitas sesuai kendali Anda dan melacak kompensasi.",
       cta: "Mulai Perjalanan Anda",
       features: {
         aiCompanion: {
@@ -1124,11 +1125,11 @@ export const id: TranslationDictionaryOverride = {
       breadcrumb: "Beranda",
       greetingTemplate: "👋 Hai, {name}",
       description:
-        "Pantau operasi marketplace, kampanye, ekspor, dan pembayaran.",
+        "Pantau operasi kontribusi R&D, kampanye, ekspor, dan pembayaran.",
       metrics: {
         totalCampaigns: {
           title: "Total kampanye",
-          helper: "Program marketplace terpantau",
+          helper: "Program kontribusi R&D terpantau",
         },
         activeConsents: {
           title: "Persetujuan aktif",
@@ -1189,7 +1190,7 @@ export const id: TranslationDictionaryOverride = {
       },
       audit: {
         title: "Aktivitas audit",
-        description: "Peristiwa marketplace terbaru",
+        description: "Peristiwa kontribusi R&D terbaru",
         realtime: "Real-time",
         empty: "Belum ada entri audit.",
         actorSystem: "Sistem",
@@ -1239,7 +1240,7 @@ export const id: TranslationDictionaryOverride = {
         patientConsentRequired:
           "Pasien tidak memiliki persetujuan aktif untuk kampanye ini.",
         noPendingRewards: "Tidak ada hadiah yang tertunda untuk kampanye ini.",
-        unsupportedIntent: "Intent marketplace admin tidak didukung.",
+        unsupportedIntent: "Intent admin tidak didukung.",
         internalServerError: "Kesalahan server internal.",
       },
     },
@@ -1464,7 +1465,7 @@ export const id: TranslationDictionaryOverride = {
         messages: "Pesan",
         tasks: "Tugas",
         access: "Akses",
-        marketplace: "Marketplace",
+        marketplace: "Kontribusi R&D",
         guidelines: "Interpretasi Pedoman",
         trials: "Uji Klinis",
         biomarkers: "Biomarker",
@@ -5016,34 +5017,34 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "Marketplace Data",
-      pageTitle: "Marketplace Kontribusi Data",
+      breadcrumb: "Kontribusi R&D",
+      pageTitle: "Kontribusi R&D",
       pageDescriptionTemplate:
-        "{name}, Polaris membantu Anda berkontribusi pada riset dengan cara yang Anda kendalikan. Tinjau kampanye, atur persetujuan, dan pantau pembayaran di satu tempat.",
+        "{name}, berkontribusilah pada R&D yang disetujui sesuai kendali Anda. Data Anda hanya digunakan untuk mendukung riset yang meningkatkan obat dan terapi—bukan untuk pemasaran. Pilih kampanye, cabut kapan saja, dan pantau kompensasi di satu tempat.",
       nameFallback: "Pasien",
       summaryCards: {
         earnings: {
           title: "Pendapatan seumur hidup",
           helper:
-            "Total imbalan dari pembayaran yang direkonsiliasi di semua kampanye.",
+            "Total kompensasi dari pembayaran yang direkonsiliasi (didukung mitra) di semua kampanye.",
         },
         consents: {
           title: "Persetujuan aktif",
           valueTemplate: "{active} / {total}",
           helper:
-            "Lacak berapa banyak kampanye yang saat ini menerima data anonim Anda.",
+            "Lacak berapa banyak kampanye yang dapat menerima data tanpa identitas Anda.",
           activeLabel: "Aktif",
         },
         privacy: {
           title: "Jaminan privasi",
           helper:
-            "Kami mewarisi jaminan yang sama dari marketplace Polaris sebelumnya.",
+            "Anda tetap memegang kendali dengan persetujuan opt-in, ekspor terenkripsi, dan jejak audit permanen (HIPAA/GDPR/PDPA).",
           bullets: {
             encrypt:
               "Ekspor dienkripsi dengan tautan unduhan yang kedaluwarsa.",
             audit:
               "Riwayat persetujuan, pembayaran, dan ekspor dicatat per kampanye.",
-            revoke: "Pencabutan segera disebarkan ke peneliti dan mitra.",
+            revoke: "Pencabutan menghentikan pembagian berikutnya segera.",
           },
         },
       },
@@ -5057,15 +5058,15 @@ export const id: TranslationDictionaryOverride = {
       safety: {
         title: "Keamanan Tiga Langkah",
         bullets: {
-          consent: "Kokpit persetujuan mengontrol setiap pembagian data.",
-          payout: "Status pembayaran yang transparan.",
+          consent: "Persetujuan opt-in mengontrol setiap pembagian data.",
+          payout: "Kompensasi yang didukung mitra dan transparan.",
           exports: "Riwayat ekspor lengkap & jejak audit.",
         },
       },
       protection: {
         title: "Cara Kami Melindungi Data Anda",
         description:
-          "Setiap kampanye mempublikasikan organisasi, imbalan, jenis data yang diminta, dan jadwal pemrosesan. Anda dapat mencabut persetujuan seketika, dan kami memperbarui status pembayaran ke antrean pembayaran setelah batch direkonsiliasi.",
+          "Setiap kampanye mencantumkan organisasi sponsor dan ketentuan kompensasi di awal. Anda dapat mencabut persetujuan seketika, dan Anda selalu dapat meninjau riwayat ekspor serta status pembayaran per kampanye.",
         badges: {
           consentLogged: "Persetujuan Dicatat",
           payoutTracked: "Pembayaran Dilacak",
@@ -5136,7 +5137,7 @@ export const id: TranslationDictionaryOverride = {
           title: "Batch Pembayaran",
           empty: "Belum ada batch pembayaran yang tercatat.",
           caption:
-            "Batch pembayaran terbaru yang diajukan untuk pembayaran marketplace",
+            "Batch pembayaran terbaru yang diajukan untuk pembayaran kontribusi",
           table: {
             batch: "Batch",
             processor: "Pemroses",
@@ -5185,7 +5186,7 @@ export const id: TranslationDictionaryOverride = {
           "Tidak dapat mengonfirmasi perubahan persetujuan.",
       },
       tips: {
-        title: "Tips Marketplace",
+        title: "Tips Kontribusi",
         description: "Tetap pegang kendali dengan pengingat cepat ini.",
         entries: {
           reviewConsent: {
@@ -5201,7 +5202,7 @@ export const id: TranslationDictionaryOverride = {
           controlExports: {
             title: "Kendali Ekspor",
             description:
-              "Anda dapat mengunduh riwayat ekspor sendiri atau mencabut pembagian kapan saja. Polaris memperbarui semua mitra secara otomatis.",
+              "Anda dapat mengunduh riwayat ekspor sendiri atau mencabut pembagian kapan saja. Pencabutan menghentikan ekspor berikutnya secara otomatis.",
           },
         },
       },

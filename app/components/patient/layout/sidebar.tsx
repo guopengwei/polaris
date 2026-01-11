@@ -111,7 +111,7 @@ function useNavItems(): NavItem[] {
     },
     {
       label: t.marketplace,
-      to: "/dashboard/data-marketplace",
+      to: "/dashboard/rnd-contribution",
       icon: SparklesIcon,
     },
   ];

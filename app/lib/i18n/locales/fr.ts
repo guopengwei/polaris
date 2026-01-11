@@ -450,14 +450,15 @@ export const fr: TranslationDictionaryOverride = {
       trustBadges: [
         "Commencer gratuitement",
         "Crédits offerts à l’inscription",
-        "Une confidentialité fiable",
+        "Une confidentialité fiable (HIPAA/GDPR/PDPA)",
+        "Contribution R&D optionnelle (compensation possible)",
       ],
     },
     patients: {
       badge: "Pour les patients et leurs familles",
       heading: "Ensemble, découvrons de meilleures options de traitement.",
       description:
-        "Polaris allie une analyse IA avancée à un soutien expert — de la compréhension d’un diagnostic à l’exploration d’essais cliniques porteurs d’espoir.",
+        "Polaris allie une analyse IA avancée à un soutien expert — de la compréhension d’un diagnostic à l’exploration d’essais cliniques porteurs d’espoir. Des programmes optionnels de contribution R&D vous permettent de partager des données désidentifiées selon vos conditions et de suivre la compensation.",
       cta: "Commencer mon parcours patient",
       features: {
         aiCompanion: {
@@ -1136,7 +1137,7 @@ export const fr: TranslationDictionaryOverride = {
       breadcrumb: "Accueil",
       greetingTemplate: "👋 Bonjour, {name}",
       description:
-        "Supervisez l'activité du marketplace, les campagnes, les exports et les paiements.",
+        "Supervisez les opérations de contribution R&D, les campagnes, les exports et les paiements.",
       metrics: {
         totalCampaigns: {
           title: "Campagnes",
@@ -1201,7 +1202,7 @@ export const fr: TranslationDictionaryOverride = {
       },
       audit: {
         title: "Journal d'audit",
-        description: "Activité récente du marketplace",
+        description: "Activité récente de contribution R&D",
         realtime: "Temps réel",
         empty: "Aucune entrée.",
         actorSystem: "Système",
@@ -1253,7 +1254,7 @@ export const fr: TranslationDictionaryOverride = {
           "Le patient n'a pas de consentement actif pour cette campagne.",
         noPendingRewards:
           "Aucune récompense en attente n'est disponible pour cette campagne.",
-        unsupportedIntent: "Intent admin marketplace non pris en charge.",
+        unsupportedIntent: "Intent admin contribution R&D non pris en charge.",
         internalServerError: "Erreur interne du serveur.",
       },
     },
@@ -1471,7 +1472,7 @@ export const fr: TranslationDictionaryOverride = {
         messages: "Messages",
         tasks: "Tâches",
         access: "Accès",
-        marketplace: "Marketplace",
+        marketplace: "Contribution R&D",
         guidelines: "Interprétations des recommandations",
         trials: "Essais cliniques",
         biomarkers: "Biomarqueurs",
@@ -5030,7 +5031,7 @@ export const fr: TranslationDictionaryOverride = {
       breadcrumb: "Contribution Recherche",
       pageTitle: "Contribution à la recherche",
       pageDescriptionTemplate:
-        "{name}, participez à la recherche médicale selon vos conditions. Découvrez les programmes, gérez vos consentements et suivez vos récompenses en toute transparence.",
+        "{name}, contribuez à la R&D approuvée selon vos conditions. Vos données ne servent qu’à la recherche qui améliore les traitements—jamais au marketing. Optez par campagne, révoquez à tout moment et suivez la compensation.",
       nameFallback: "Patient",
       empty: {
         title: "Aucun programme disponible",

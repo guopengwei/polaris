@@ -491,14 +491,15 @@ export const vi: TranslationDictionaryOverride = {
       trustBadges: [
         "Bắt đầu miễn phí",
         "Tặng điểm khi đăng ký",
-        "Bảo mật tin cậy",
+        "Bảo mật tin cậy (HIPAA/GDPR/PDPA)",
+        "Đóng góp R&D tự nguyện (có thể nhận thù lao)",
       ],
     },
     patients: {
       badge: "Dành cho Bệnh nhân & Gia đình",
       heading: "Cùng nhau tìm kiếm các lựa chọn điều trị tốt hơn.",
       description:
-        "Polaris kết hợp phân tích AI tiên tiến với sự hỗ trợ của chuyên gia—từ việc hiểu rõ chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới.",
+        "Polaris kết hợp phân tích AI tiên tiến với sự hỗ trợ của chuyên gia—từ việc hiểu rõ chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới. Các chương trình đóng góp R&D tự nguyện cho phép bạn chia sẻ dữ liệu đã được ẩn danh theo điều kiện của bạn và theo dõi thù lao.",
       cta: "Bắt đầu hành trình của bạn",
       features: {
         aiCompanion: {
@@ -1208,11 +1209,11 @@ export const vi: TranslationDictionaryOverride = {
       breadcrumb: "Trang chủ",
       greetingTemplate: "👋 Xin chào, {name}",
       description:
-        "Theo dõi hoạt động marketplace, chiến dịch, xuất dữ liệu và thanh toán.",
+        "Theo dõi hoạt động đóng góp R&D, chiến dịch, xuất dữ liệu và thanh toán.",
       metrics: {
         totalCampaigns: {
           title: "Tổng số chiến dịch",
-          helper: "Các chương trình marketplace đang theo dõi",
+          helper: "Các chương trình đóng góp R&D đang theo dõi",
         },
         activeConsents: {
           title: "Đồng ý đang hoạt động",
@@ -1274,7 +1275,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       audit: {
         title: "Hoạt động kiểm toán",
-        description: "Sự kiện marketplace mới nhất",
+        description: "Sự kiện đóng góp R&D mới nhất",
         realtime: "Thời gian thực",
         empty: "Chưa có mục kiểm toán.",
         actorSystem: "Hệ thống",
@@ -1325,7 +1326,7 @@ export const vi: TranslationDictionaryOverride = {
           "Bệnh nhân không có sự đồng ý đang hoạt động cho chiến dịch này.",
         noPendingRewards:
           "Không có phần thưởng đang chờ xử lý cho chiến dịch này.",
-        unsupportedIntent: "Intent marketplace quản trị không được hỗ trợ.",
+        unsupportedIntent: "Intent quản trị không được hỗ trợ.",
         internalServerError: "Lỗi máy chủ nội bộ.",
       },
     },
@@ -1537,7 +1538,7 @@ export const vi: TranslationDictionaryOverride = {
         messages: "Tin nhắn",
         tasks: "Công việc",
         access: "Quyền truy cập",
-        marketplace: "Marketplace",
+        marketplace: "Đóng góp R&D",
         guidelines: "Diễn giải hướng dẫn",
         trials: "Thử nghiệm lâm sàng",
         biomarkers: "Chỉ số sinh học",
@@ -4960,10 +4961,10 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "Chợ dữ liệu",
-      pageTitle: "Cộng đồng chia sẻ dữ liệu",
+      breadcrumb: "Đóng góp R&D",
+      pageTitle: "Đóng góp R&D",
       pageDescriptionTemplate:
-        "{name}, tại Polaris, chúng tôi giúp bạn đóng góp vào các nghiên cứu y học một cách minh bạch và tự chủ. Bạn có thể xem các chiến dịch, quản lý quyền chia sẻ và theo dõi các khoản hỗ trợ nhận được.",
+        "{name}, hãy đóng góp cho R&D đã được phê duyệt theo điều kiện của bạn. Dữ liệu của bạn chỉ được dùng để hỗ trợ nghiên cứu nhằm cải thiện thuốc và liệu pháp—không dùng cho mục đích tiếp thị. Chọn chiến dịch, rút lại bất cứ lúc nào và theo dõi thù lao tại một nơi.",
       nameFallback: "Bệnh nhân",
       empty: {
         title: "Chưa có chiến dịch phù hợp",

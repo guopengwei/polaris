@@ -434,13 +434,18 @@ export const zh: TranslationDictionaryOverride = {
         "Polaris 始终陪伴在您和家人身边。我们经过严格训练的 AI 将为您提供清晰、个性化的洞察，助您在治疗路上的每一步，都能做出明智而自信的决定。",
       primaryCta: "开启您的旅程",
       secondaryCta: "了解我们如何协助",
-      trustBadges: ["免费开始使用", "注册免费积分", "隐私安全无忧"],
+      trustBadges: [
+        "免费开始使用",
+        "注册免费积分",
+        "隐私安全无忧 (HIPAA/GDPR/PDPA)",
+        "可选研发贡献（可获补偿）",
+      ],
     },
     patients: {
       badge: "患者与家庭",
       heading: "携手探索更优的治疗方案。",
       description:
-        "Polaris 将先进的 AI 分析与团队的专业支持相融合，从解读诊断报告到探索带来新希望的临床试验，我们始终是您的贴心伙伴。",
+        "Polaris 将先进的 AI 分析与团队的专业支持相融合，从解读诊断报告到探索带来新希望的临床试验，我们始终是您的贴心伙伴。可选的研发贡献计划让您按自己的条件分享去标识化数据，并跟踪补偿。",
       cta: "开启您的康复之旅",
       features: {
         aiCompanion: {
@@ -1076,11 +1081,11 @@ export const zh: TranslationDictionaryOverride = {
       metaTitle: "主页",
       breadcrumb: "主页",
       greetingTemplate: "👋 你好，{name}",
-      description: "监控市场运营、活动、导出与付款。",
+      description: "监控研发贡献项目、活动、导出与付款。",
       metrics: {
         totalCampaigns: {
           title: "活动总数",
-          helper: "已追踪的市场项目",
+          helper: "已追踪的研发贡献项目",
         },
         activeConsents: {
           title: "有效同意",
@@ -1140,7 +1145,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       audit: {
         title: "审计活动",
-        description: "最新的市场事件",
+        description: "最新的研发贡献事件",
         realtime: "实时",
         empty: "暂无审计记录。",
         actorSystem: "系统",
@@ -1188,7 +1193,7 @@ export const zh: TranslationDictionaryOverride = {
         patientReferenceMissing: "缺少患者引用。",
         patientConsentRequired: "该活动没有患者的有效同意。",
         noPendingRewards: "该活动没有待处理的奖励。",
-        unsupportedIntent: "不支持的管理端 Marketplace 意图。",
+        unsupportedIntent: "不支持的管理端意图。",
         internalServerError: "服务器内部错误。",
       },
     },
@@ -1393,7 +1398,7 @@ export const zh: TranslationDictionaryOverride = {
         messages: "消息",
         tasks: "任务",
         access: "访问",
-        marketplace: "数据市场",
+        marketplace: "研发贡献",
         guidelines: "指南解读",
         trials: "临床试验",
         biomarkers: "生物标志物",
@@ -4746,10 +4751,10 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "数据市场",
-      pageTitle: "数据贡献市场",
+      breadcrumb: "研发贡献",
+      pageTitle: "研发贡献",
       pageDescriptionTemplate:
-        "{name}，Polaris 让您能够按自己的意愿参与研究。您可以在此一站式审查活动、管理授权并追踪收益。",
+        "{name}，在您的同意下参与研发贡献。数据仅用于改进药物与疗法的研发，绝不用于营销。按活动选择同意，随时撤回，并按每次导出跟踪补偿。",
       nameFallback: "患者",
       summaryCards: {
         earnings: {
@@ -4764,7 +4769,8 @@ export const zh: TranslationDictionaryOverride = {
         },
         privacy: {
           title: "隐私承诺",
-          helper: "我们继承了 Polaris 传统市场的隐私保障标准。",
+          helper:
+            "通过自愿同意、加密导出与永久审计追踪，您始终掌控数据（HIPAA/GDPR/PDPA）。",
           bullets: {
             encrypt: "导出数据通过过期下载链接加密传输。",
             audit: "授权、支付和导出记录按活动完整存档。",
@@ -4833,7 +4839,7 @@ export const zh: TranslationDictionaryOverride = {
         description: "授予、审查或撤销所选活动的访问权限。更改将立即生效。",
         toggleLabel: "允许 Polaris 为此活动分享脱敏数据。",
         toggleHelper:
-          "您可以随时撤销授权。撤销后将停止未来的数据导出并取消待处理的支付。",
+          "您可以随时撤销授权。撤销后将停止未来的数据导出并取消排队中的导出。",
         emptyState: "请选择一个活动来管理授权及查看支付详情。",
         status: {
           pending: "待审查",
@@ -4890,7 +4896,7 @@ export const zh: TranslationDictionaryOverride = {
           description:
             "支付通过 Polaris 支付队列进行流转。您可以在下方审查最近的批次。",
           empty: "尚未记录任何付款批次。",
-          caption: "为市场支付提交的最近批次",
+          caption: "最近提交的研发贡献付款批次",
           table: {
             batch: "批次号",
             processor: "处理器",
@@ -4932,7 +4938,7 @@ export const zh: TranslationDictionaryOverride = {
         consentChangeNotConfirmed: "无法确认同意变更。",
       },
       tips: {
-        title: "市场小贴士",
+        title: "研发贡献小贴士",
         description: "通过这些快速提醒，轻松掌控一切。",
         entries: {
           reviewConsent: {

@@ -1,8 +1,10 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
+  campaignExportJobs,
   campaignMatches,
   consentEvents,
   dataCampaigns,
@@ -51,6 +53,7 @@ export type CampaignConsent = {
   consentDate: string | null;
   revokedAt: string | null;
   revokeReason: string | null;
+  receiptHash: string | null;
 };
 
 export type RewardLedgerEntry = {
@@ -208,7 +211,6 @@ export async function toggleCampaignConsent({
   userAgent,
 }: ToggleConsentInput): Promise<CampaignConsent> {
   const now = new Date();
-  const metadataJson = metadata ? JSON.stringify(metadata) : null;
 
   return db.transaction(async (tx) => {
     const campaign = await tx.query.dataCampaigns.findFirst({
@@ -232,8 +234,23 @@ export async function toggleCampaignConsent({
     });
 
     const consentId = existing?.id ?? nanoid();
-    const serializedMetadata = metadataJson ?? existing?.metadata ?? null;
-    const updatedPayloadHash = payloadHash ?? existing?.payloadHash ?? null;
+
+    const receipt = buildConsentReceipt({
+      consentId,
+      consentGiven,
+      campaign,
+      effectiveAt: now.toISOString(),
+    });
+    const receiptHash = await sha256Hex(canonicalJsonStringify(receipt));
+
+    const updatedPayloadHash =
+      payloadHash === undefined ? (existing?.payloadHash ?? null) : payloadHash;
+    const serializedMetadata = mergeConsentMetadata({
+      existingMetadataRaw: existing?.metadata ?? null,
+      providedMetadata: metadata ?? null,
+      receipt,
+      receiptHash,
+    });
 
     if (existing) {
       await tx
@@ -241,6 +258,8 @@ export async function toggleCampaignConsent({
         .set({
           consentGiven,
           consentDate: now,
+          consentFormVersion:
+            campaign.dataSnapshotVersion ?? existing.consentFormVersion ?? "v1",
           revokedAt: consentGiven ? null : now,
           revokeReason: consentGiven ? null : (revokeReason ?? null),
           metadata: serializedMetadata,
@@ -269,6 +288,34 @@ export async function toggleCampaignConsent({
       });
     }
 
+    const canceledJobIds: string[] = [];
+    if (!consentGiven) {
+      const pendingJobs = await tx
+        .select({ id: campaignExportJobs.id })
+        .from(campaignExportJobs)
+        .where(
+          and(
+            eq(campaignExportJobs.campaignId, campaignId),
+            eq(campaignExportJobs.patientId, patientId),
+            inArray(campaignExportJobs.status, ["queued", "processing"]),
+          ),
+        );
+
+      const jobIds = pendingJobs.map((job) => job.id);
+      if (jobIds.length > 0) {
+        await tx
+          .update(campaignExportJobs)
+          .set({
+            status: "canceled",
+            errorCode: "CONSENT_REVOKED",
+            errorMessage: null,
+            completedAt: now,
+          })
+          .where(inArray(campaignExportJobs.id, jobIds));
+        canceledJobIds.push(...jobIds);
+      }
+    }
+
     await tx.insert(consentEvents).values({
       id: nanoid(),
       consentId,
@@ -278,6 +325,8 @@ export async function toggleCampaignConsent({
         consentGiven,
         previousConsent: existing?.consentGiven ?? null,
         revokeReason,
+        receiptHash,
+        canceledExportJobs: canceledJobIds.length,
         metadata,
         ipAddress,
         userAgent,
@@ -307,6 +356,9 @@ export async function toggleCampaignConsent({
         consentGiven,
         campaignId,
         revokeReason,
+        receiptHash,
+        canceledExportJobs: canceledJobIds.length,
+        canceledExportJobIds: canceledJobIds.slice(0, 10),
         ipAddress: ipAddress ?? undefined,
         userAgent: userAgent ?? undefined,
       },
@@ -351,6 +403,9 @@ function normalizeCampaign(
 }
 
 function normalizeConsent(consent: ConsentRecord): CampaignConsent {
+  const { metadataHash } = extractConsentReceiptFromMetadata(
+    consent.metadata ?? null,
+  );
   return {
     id: consent.id,
     campaignId: consent.campaignId,
@@ -358,6 +413,7 @@ function normalizeConsent(consent: ConsentRecord): CampaignConsent {
     consentDate: toIsoString(consent.consentDate),
     revokedAt: toIsoString(consent.revokedAt),
     revokeReason: consent.revokeReason ?? null,
+    receiptHash: metadataHash,
   };
 }
 
@@ -433,6 +489,260 @@ function toIsoString(value: number | Date | null | undefined) {
 function ensureIsoString(value: number | Date | null | undefined): string {
   return toIsoString(value) ?? new Date().toISOString();
 }
+
+export type ConsentReceipt = {
+  version: 1;
+  consentId: string;
+  campaign: {
+    id: string;
+    title: string;
+    organizationName: string;
+    requestorType: string;
+    usageType: string;
+    purpose: string | null;
+  };
+  consentGiven: boolean;
+  effectiveAt: string;
+  termsVersion: string;
+  compensation: {
+    model: "per_export";
+    amountCents: number;
+    currency: string;
+    rewardType: string;
+  };
+  dataUse: {
+    sponsorUse: string[];
+    polarisInternalUse: string[];
+    prohibited: string[];
+  };
+  deidentification: {
+    policyVersion: string;
+    techniques: string[];
+  };
+  revocation: {
+    effect: "immediate";
+    cancelsQueuedExports: boolean;
+  };
+  retention: "indefinite";
+};
+
+export type ConsentReceiptIntegrity = {
+  storedHash: string | null;
+  metadataHash: string | null;
+  computedHash: string | null;
+  verified: boolean;
+};
+
+export type ConsentReceiptDetails = {
+  consentId: string;
+  patientId: string;
+  campaignId: string;
+  consentGiven: boolean;
+  consentDate: string;
+  revokedAt: string | null;
+  revokeReason: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  receipt: ConsentReceipt | null;
+  integrity: ConsentReceiptIntegrity;
+};
+
+export async function getConsentReceiptDetailsForPatient(
+  patientId: string,
+  consentId: string,
+): Promise<ConsentReceiptDetails | null> {
+  const consent = await db.query.patientConsents.findFirst({
+    where: and(
+      eq(patientConsents.id, consentId),
+      eq(patientConsents.patientId, patientId),
+    ),
+  });
+
+  if (!consent) {
+    return null;
+  }
+
+  return buildConsentReceiptDetails(consent);
+}
+
+export async function getConsentReceiptDetailsById(
+  consentId: string,
+): Promise<ConsentReceiptDetails | null> {
+  const consent = await db.query.patientConsents.findFirst({
+    where: eq(patientConsents.id, consentId),
+  });
+
+  if (!consent) {
+    return null;
+  }
+
+  return buildConsentReceiptDetails(consent);
+}
+
+async function buildConsentReceiptDetails(
+  consent: typeof patientConsents.$inferSelect,
+): Promise<ConsentReceiptDetails> {
+  const { receipt, metadataHash } = extractConsentReceiptFromMetadata(
+    consent.metadata ?? null,
+  );
+  const computedHash = receipt
+    ? await sha256Hex(canonicalJsonStringify(receipt))
+    : null;
+  const storedHash = metadataHash ?? null;
+
+  return {
+    consentId: consent.id,
+    patientId: consent.patientId,
+    campaignId: consent.campaignId,
+    consentGiven: Boolean(consent.consentGiven),
+    consentDate: ensureIsoString(consent.consentDate),
+    revokedAt: toIsoString(consent.revokedAt),
+    revokeReason: consent.revokeReason ?? null,
+    ipAddress: consent.ipAddress ?? null,
+    userAgent: consent.userAgent ?? null,
+    receipt,
+    integrity: {
+      storedHash,
+      metadataHash,
+      computedHash,
+      verified: Boolean(
+        storedHash && computedHash && storedHash === computedHash,
+      ),
+    },
+  };
+}
+
+function extractConsentReceiptFromMetadata(metadataRaw: string | null): {
+  receipt: ConsentReceipt | null;
+  metadataHash: string | null;
+} {
+  const parsed = safeParseJson<Record<string, unknown>>(metadataRaw) ?? null;
+  const receiptCandidate = parsed?.polarisConsentReceipt ?? null;
+  const receipt = isConsentReceipt(receiptCandidate) ? receiptCandidate : null;
+  const metadataHash =
+    typeof parsed?.polarisConsentReceiptHash === "string"
+      ? parsed.polarisConsentReceiptHash
+      : null;
+  return { receipt, metadataHash };
+}
+
+function isConsentReceipt(value: unknown): value is ConsentReceipt {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const record = value as Record<string, unknown>;
+  if (record.version !== 1) {
+    return false;
+  }
+  if (typeof record.consentId !== "string") {
+    return false;
+  }
+
+  const campaign = record.campaign;
+  if (!campaign || typeof campaign !== "object") {
+    return false;
+  }
+  const campaignRecord = campaign as Record<string, unknown>;
+  if (typeof campaignRecord.id !== "string") {
+    return false;
+  }
+
+  return true;
+}
+
+function buildConsentReceipt(input: {
+  consentId: string;
+  consentGiven: boolean;
+  campaign: CampaignRecord;
+  effectiveAt: string;
+}): ConsentReceipt {
+  return {
+    version: 1,
+    consentId: input.consentId,
+    campaign: {
+      id: input.campaign.id,
+      title: input.campaign.title,
+      organizationName: input.campaign.organizationName,
+      requestorType: input.campaign.requestorType ?? "academic",
+      usageType: input.campaign.usageType ?? "research",
+      purpose: input.campaign.purpose ?? null,
+    },
+    consentGiven: input.consentGiven,
+    effectiveAt: input.effectiveAt,
+    termsVersion: input.campaign.dataSnapshotVersion ?? "v1",
+    compensation: {
+      model: "per_export",
+      amountCents: input.campaign.rewardAmountCents ?? 0,
+      currency: input.campaign.rewardCurrency ?? "USD",
+      rewardType: input.campaign.rewardType ?? "unknown",
+    },
+    dataUse: {
+      sponsorUse: ["approved_rnd"],
+      polarisInternalUse: ["platform_operation", "internal_model_training"],
+      prohibited: ["marketing", "third_party_ai_training"],
+    },
+    deidentification: {
+      policyVersion: "phi_anonymization_v1",
+      techniques: ["phi_anonymization", "date_shift"],
+    },
+    revocation: {
+      effect: "immediate",
+      cancelsQueuedExports: true,
+    },
+    retention: "indefinite",
+  };
+}
+
+function mergeConsentMetadata(input: {
+  existingMetadataRaw: string | null;
+  providedMetadata: Record<string, unknown> | null;
+  receipt: ConsentReceipt;
+  receiptHash: string;
+}): string {
+  const existingParsed =
+    safeParseJson<Record<string, unknown>>(input.existingMetadataRaw) ?? null;
+
+  const output: Record<string, unknown> = {
+    ...(existingParsed ?? {}),
+    ...(input.providedMetadata ?? {}),
+    polarisConsentReceipt: input.receipt,
+    polarisConsentReceiptHash: input.receiptHash,
+  };
+
+  if (
+    input.existingMetadataRaw &&
+    existingParsed == null &&
+    output.polarisLegacyMetadataRaw == null
+  ) {
+    output.polarisLegacyMetadataRaw = input.existingMetadataRaw;
+  }
+
+  return JSON.stringify(output);
+}
+
+function canonicalJsonStringify(value: unknown): string {
+  return JSON.stringify(canonicalizeJson(value));
+}
+
+function canonicalizeJson(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeJson);
+  }
+
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+
+  const record = value as Record<string, unknown>;
+  const sortedKeys = Object.keys(record).sort((a, b) => a.localeCompare(b));
+  const normalized: Record<string, unknown> = {};
+  for (const key of sortedKeys) {
+    normalized[key] = canonicalizeJson(record[key]);
+  }
+  return normalized;
+}
+
 export type CampaignMatchRecord = {
   id: string;
   campaignId: string;

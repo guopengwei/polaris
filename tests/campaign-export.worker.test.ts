@@ -184,6 +184,7 @@ describe("campaign export worker", () => {
         patientId,
         campaignId,
         requestedBy: requesterId,
+        metadata: expect.objectContaining({ jobId }),
       }),
       expect.anything(),
     );
@@ -232,6 +233,41 @@ describe("campaign export worker", () => {
     expect(deadLetters).toHaveLength(1);
     expect(deadLetters[0]?.queueName).toBe("polaris-campaign-exports");
     expect(deadLetters[0]?.payload).toContain(jobId);
+
+    const [queuedMessage] = batch.messages;
+    expect(queuedMessage?.ack).toHaveBeenCalledTimes(1);
+    expect(queuedMessage?.retry).not.toHaveBeenCalled();
+  });
+
+  it("cancels an export job when consent is revoked", async () => {
+    const { jobId, campaignId, patientId, requesterId } = await seedJob();
+    vi.mocked(generatePatientDataExport).mockRejectedValue(
+      new DataExportError("consent_required", 409),
+    );
+
+    const message = createCampaignExportQueueMessage({
+      jobId,
+      campaignId,
+      patientId,
+      requestedBy: requesterId,
+      includeDocuments: true,
+      includeBiomarkers: true,
+      includeTimeline: true,
+    });
+    const batch = createMessageBatch([message]);
+    const execution = createExecutionContext();
+
+    await worker.queue(batch, env, execution);
+    await execution.flush();
+
+    const updatedJob = await context.db.query.campaignExportJobs.findFirst({
+      where: eq(campaignExportJobs.id, jobId),
+    });
+    expect(updatedJob?.status).toBe("canceled");
+    expect(updatedJob?.errorCode).toBe("CONSENT_REVOKED");
+
+    const deadLetters = await context.db.select().from(integrationDeadLetters);
+    expect(deadLetters).toHaveLength(0);
 
     const [queuedMessage] = batch.messages;
     expect(queuedMessage?.ack).toHaveBeenCalledTimes(1);

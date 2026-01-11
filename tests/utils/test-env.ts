@@ -27,8 +27,17 @@ const sqlJsPromise = initSqlJs({
 type D1Result<T = Record<string, unknown>> = {
   results: T[];
   success: boolean;
-  meta: { duration: number };
+  meta: { duration: number; changes: number };
 };
+
+function resolveRowsModified(db: SqlJsDatabase): number {
+  const candidate = (db as unknown as { getRowsModified?: () => number })
+    .getRowsModified;
+  if (typeof candidate === "function") {
+    return candidate.call(db);
+  }
+  return 0;
+}
 
 class SqlJsD1PreparedStatement {
   readonly sql: string;
@@ -57,7 +66,7 @@ class SqlJsD1PreparedStatement {
 
   async all<T = Record<string, unknown>>(): Promise<D1Result<T>> {
     const rows = (await this.#getRows()) as T[];
-    return { results: rows, success: true, meta: { duration: 0 } };
+    return { results: rows, success: true, meta: { duration: 0, changes: 0 } };
   }
 
   async raw<T = unknown[]>(options?: {
@@ -81,7 +90,11 @@ class SqlJsD1PreparedStatement {
         // exhaust to mimic D1 run semantics
       }
     });
-    return { results: [], success: true, meta: { duration: 0 } };
+    return {
+      results: [],
+      success: true,
+      meta: { duration: 0, changes: resolveRowsModified(this.db) },
+    };
   }
 
   async #getRows(): Promise<Record<string, unknown>[]> {
@@ -136,7 +149,11 @@ class SqlJsD1Database {
       if (typeof statement.all === "function") {
         results.push(await statement.all());
       } else {
-        results.push({ results: [], success: true, meta: { duration: 0 } });
+        results.push({
+          results: [],
+          success: true,
+          meta: { duration: 0, changes: 0 },
+        });
       }
     }
     return results;
@@ -144,9 +161,13 @@ class SqlJsD1Database {
 
   async exec(query: string) {
     if (!query.trim())
-      return { results: [], success: true, meta: { duration: 0 } };
+      return { results: [], success: true, meta: { duration: 0, changes: 0 } };
     this.db.exec(query);
-    return { results: [], success: true, meta: { duration: 0 } };
+    return {
+      results: [],
+      success: true,
+      meta: { duration: 0, changes: resolveRowsModified(this.db) },
+    };
   }
 
   withSession() {
