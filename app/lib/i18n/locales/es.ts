@@ -489,14 +489,15 @@ export const es: TranslationDictionaryOverride = {
       trustBadges: [
         "Empieza gratis",
         "Créditos gratis al registrarte",
-        "Privacidad en la que puedes confiar",
+        "Privacidad en la que puedes confiar (HIPAA/GDPR/PDPA)",
+        "Contribución a I+D opcional (compensación disponible)",
       ],
     },
     patients: {
       badge: "Para pacientes y familias",
       heading: "Juntos, descubramos mejores opciones de tratamiento.",
       description:
-        "Polaris combina análisis avanzado de IA con apoyo experto: desde entender un diagnóstico hasta explorar ensayos clínicos que traen nueva esperanza.",
+        "Polaris combina análisis avanzado de IA con apoyo experto: desde entender un diagnóstico hasta explorar ensayos clínicos que traen nueva esperanza. Los programas opcionales de contribución a I+D te permiten compartir datos desidentificados en tus términos y seguir la compensación.",
       cta: "Comienza tu camino como paciente",
       features: {
         aiCompanion: {
@@ -1182,7 +1183,7 @@ export const es: TranslationDictionaryOverride = {
       metrics: {
         totalCampaigns: {
           title: "Total de campañas",
-          helper: "Programas del marketplace rastreados",
+          helper: "Programas de contribución a I+D rastreados",
         },
         activeConsents: {
           title: "Consentimientos activos",
@@ -1244,7 +1245,7 @@ export const es: TranslationDictionaryOverride = {
       },
       audit: {
         title: "Actividad de auditoría",
-        description: "Últimos eventos del marketplace",
+        description: "Últimos eventos de contribución a I+D",
         realtime: "En tiempo real",
         empty: "Aún no hay entradas de auditoría.",
         actorSystem: "Sistema",
@@ -1297,7 +1298,7 @@ export const es: TranslationDictionaryOverride = {
         noPendingRewards:
           "No hay recompensas pendientes disponibles para esta campaña.",
         unsupportedIntent:
-          "Intent de marketplace de administrador no compatible.",
+          "Intent de contribución a I+D de administrador no compatible.",
         internalServerError: "Error interno del servidor.",
       },
     },
@@ -1516,7 +1517,7 @@ export const es: TranslationDictionaryOverride = {
         messages: "Mensajes",
         tasks: "Tareas",
         access: "Acceso",
-        marketplace: "Marketplace",
+        marketplace: "Contribución a I+D",
         guidelines: "Interpretaciones de guías",
         trials: "Ensayos clínicos",
         biomarkers: "Biomarcadores",
@@ -5134,10 +5135,10 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "Mercado de Datos",
-      pageTitle: "Mercado de Contribución de Datos",
+      breadcrumb: "Contribución a I+D",
+      pageTitle: "Contribución a I+D",
       pageDescriptionTemplate:
-        "{name}, con Polaris puedes participar en investigación médica bajo tus propios términos. Explora campañas, decide qué compartir y gestiona tus recompensas en un solo lugar.",
+        "{name}, contribuye a I+D aprobada en tus términos. Tus datos se usan solo para investigación que mejora medicamentos y terapias—nunca para marketing. Participa por campaña, revoca cuando quieras y sigue la compensación en un solo lugar.",
       nameFallback: "Paciente",
       summaryCards: {
         earnings: {
@@ -5155,13 +5156,13 @@ export const es: TranslationDictionaryOverride = {
         privacy: {
           title: "Tu privacidad es lo primero",
           helper:
-            "Mantenemos los más altos estándares de seguridad y privacidad.",
+            "Mantenemos los más altos estándares de seguridad y privacidad (HIPAA/GDPR/PDPA).",
           bullets: {
             encrypt: "Datos encriptados y enlaces de descarga seguros.",
             audit:
               "Registro detallado de cada consentimiento, pago y exportación.",
             revoke:
-              "Si cambias de opinión, la revocación es instantánea para todos los socios.",
+              "Revocar detiene futuras exportaciones y cancela las que estén en cola.",
           },
         },
       },
@@ -5231,7 +5232,7 @@ export const es: TranslationDictionaryOverride = {
         toggleLabel:
           "Autorizar a Polaris a compartir datos anonimizados para este estudio.",
         toggleHelper:
-          "Puedes cancelar tu participación en cualquier momento. Esto detendrá futuras exportaciones y pagos pendientes.",
+          "Puedes revocar tu participación en cualquier momento. Esto detendrá futuras exportaciones y cancelará exportaciones en cola.",
         emptyState:
           "Selecciona una campaña para ver los detalles y gestionar tu participación.",
         status: {

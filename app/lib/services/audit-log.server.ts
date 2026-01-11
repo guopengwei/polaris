@@ -53,6 +53,7 @@ export const AUDIT_ACTIONS = {
   GRANTED_CAMPAIGN_CONSENT: "granted_campaign_consent",
   REVOKED_CAMPAIGN_CONSENT: "revoked_campaign_consent",
   REQUESTED_CAMPAIGN_EXPORT: "requested_campaign_export",
+  VIEWED_CONSENT_RECEIPT: "viewed_consent_receipt",
   UPDATED_CAMPAIGN_STATUS: "updated_campaign_status",
   QUEUED_PAYMENT_BATCH: "queued_payment_batch",
   ADJUSTED_CREDITS: "adjusted_credits",

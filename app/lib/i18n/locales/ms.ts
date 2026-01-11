@@ -396,14 +396,15 @@ export const ms: TranslationDictionaryOverride = {
       trustBadges: [
         "Mulakan percuma",
         "Kredit percuma semasa pendaftaran",
-        "Privasi yang boleh dipercayai",
+        "Privasi yang boleh dipercayai (HIPAA/GDPR/PDPA)",
+        "Sumbangan R&D pilihan (pampasan tersedia)",
       ],
     },
     patients: {
       badge: "Untuk Pesakit & Keluarga",
       heading: "Temui pilihan rawatan yang lebih baik, bersama-sama.",
       description:
-        "Polaris menggabungkan analisis AI yang canggih dengan sokongan pakar—daripada memahami diagnosis hingga meneroka ujian klinikal yang mungkin membuka harapan baharu.",
+        "Polaris menggabungkan analisis AI yang canggih dengan sokongan pakar—daripada memahami diagnosis hingga meneroka ujian klinikal yang mungkin membuka harapan baharu. Program sumbangan R&D pilihan membolehkan anda berkongsi data tanpa pengenalan mengikut terma anda dan menjejak pampasan.",
       cta: "Mulakan perjalanan pesakit anda",
       features: {
         aiCompanion: {
@@ -1078,11 +1079,12 @@ export const ms: TranslationDictionaryOverride = {
       metaTitle: "Laman Utama",
       breadcrumb: "Laman Utama",
       greetingTemplate: "👋 Hai, {name}",
-      description: "Pantau operasi pasaran, kempen, eksport dan pembayaran.",
+      description:
+        "Pantau operasi sumbangan R&D, kempen, eksport dan pembayaran.",
       metrics: {
         totalCampaigns: {
           title: "Jumlah kempen",
-          helper: "Program marketplace yang dipantau",
+          helper: "Program sumbangan R&D yang dipantau",
         },
         activeConsents: {
           title: "Persetujuan aktif",
@@ -1195,7 +1197,7 @@ export const ms: TranslationDictionaryOverride = {
         patientConsentRequired:
           "Pesakit tidak mempunyai persetujuan aktif untuk kempen ini.",
         noPendingRewards: "Tiada ganjaran tertunda tersedia untuk kempen ini.",
-        unsupportedIntent: "Intent marketplace admin tidak disokong.",
+        unsupportedIntent: "Intent admin tidak disokong.",
         internalServerError: "Ralat pelayan dalaman.",
       },
     },
@@ -1411,7 +1413,7 @@ export const ms: TranslationDictionaryOverride = {
         messages: "Mesej",
         tasks: "Tugasan",
         access: "Akses",
-        marketplace: "Marketplace",
+        marketplace: "Sumbangan R&D",
         guidelines: "Tafsiran Garis Panduan",
         trials: "Ujian Klinikal",
         biomarkers: "Biomarker",
@@ -4879,10 +4881,10 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "Pasaran data",
-      pageTitle: "Pasaran sumbangan data",
+      breadcrumb: "Sumbangan R&D",
+      pageTitle: "Sumbangan R&D",
       pageDescriptionTemplate:
-        "{name}, Polaris membolehkan anda menyertai penyelidikan mengikut terma anda. Semak kempen, kawal kebenaran, dan jejak pembayaran—semuanya di satu tempat.",
+        "{name}, sertai R&D yang diluluskan mengikut terma anda. Data anda hanya digunakan untuk membantu penyelidikan memperbaiki ubat dan terapi—bukan untuk pemasaran. Pilih kempen, kawal kebenaran, batalkan bila-bila masa, dan jejak pampasan di satu tempat.",
       nameFallback: "Pesakit",
       empty: {
         title: "Tiada kempen sumbangan tersedia",

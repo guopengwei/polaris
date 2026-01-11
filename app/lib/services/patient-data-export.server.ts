@@ -5,15 +5,20 @@ import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import { db } from "~/lib/database/db.server";
 import {
   biomarkerResults,
+  dataCampaigns,
   dataExports,
   documentInsights,
   documents as documentsTable,
   patientConsents,
+  rewardLedgerEntries,
+  supportAuditEntries,
   timelineEvents,
 } from "~/lib/database/schema";
 import { DataExportError } from "~/lib/services/errors";
 
 type ExportSection = "documents" | "biomarkers" | "timeline";
+
+const DEIDENTIFICATION_POLICY_VERSION = "phi_anonymization_v1" as const;
 
 export type PatientDataExportRequest = {
   patientId: string;
@@ -88,6 +93,10 @@ export async function generatePatientDataExport(
   if (!consent || !consent.consentGiven) {
     throw new DataExportError("consent_required", 409);
   }
+
+  const campaign = await database.query.dataCampaigns.findFirst({
+    where: eq(dataCampaigns.id, campaignId),
+  });
 
   const dateShiftOffset = deriveDateShiftOffset(consent.id);
   const anonymizer = new PhiAnonymizer({ dateShiftDays: dateShiftOffset });
@@ -169,34 +178,109 @@ export async function generatePatientDataExport(
     (payload.biomarkers?.length ?? 0) +
     (payload.timeline?.length ?? 0);
 
+  const latestConsent = await database.query.patientConsents.findFirst({
+    where: eq(patientConsents.id, consent.id),
+  });
+
+  if (
+    !latestConsent ||
+    !latestConsent.consentGiven ||
+    latestConsent.revokedAt
+  ) {
+    throw new DataExportError("consent_required", 409);
+  }
+
   const exportId = nanoid();
   const now = new Date();
 
-  await database.insert(dataExports).values({
-    id: exportId,
-    patientId,
-    campaignId,
-    exportDate: now,
-    dataTypes: JSON.stringify(activeSections),
-    anonymizedData: JSON.stringify(payload),
-    exportFormat: "json",
-    storageKey: null,
-    downloadUrl: null,
-    urlExpiresAt: null,
-    exportedBy: requestedBy,
-    downloadedAt: null,
-    metadata: JSON.stringify({
-      ...metadata,
-      sections: activeSections,
+  const jobId =
+    metadata && typeof metadata.jobId === "string" ? metadata.jobId : null;
+  const initiatedBy =
+    metadata && typeof metadata.initiatedBy === "string"
+      ? metadata.initiatedBy
+      : null;
+  const consentReceiptHash = extractConsentReceiptHash(
+    latestConsent.metadata ?? null,
+  );
+
+  const rewardAmountCents = campaign?.rewardAmountCents ?? 0;
+  const rewardCurrency = campaign?.rewardCurrency ?? "USD";
+  const shouldCreateRewardLedgerEntry = rewardAmountCents > 0;
+  const rewardLedgerEntryId = shouldCreateRewardLedgerEntry ? nanoid() : null;
+
+  await database.transaction(async (tx) => {
+    await tx.insert(dataExports).values({
+      id: exportId,
+      patientId,
+      campaignId,
+      exportDate: now,
+      dataTypes: JSON.stringify(activeSections),
+      anonymizedData: JSON.stringify(payload),
+      exportFormat: "json",
+      storageKey: null,
+      downloadUrl: null,
+      urlExpiresAt: null,
+      exportedBy: requestedBy,
+      downloadedAt: null,
+      metadata: JSON.stringify({
+        ...metadata,
+        jobId,
+        initiatedBy,
+        sections: activeSections,
+        recordCount,
+        consentId: consent.id,
+        consentReceiptHash,
+        dateShiftOffset,
+        deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+      }),
+      validationReportKey: null,
       recordCount,
-      consentId: consent.id,
-      dateShiftOffset,
-    }),
-    validationReportKey: null,
-    recordCount,
-    paymentStatus: "pending",
-    paymentReference: null,
-    createdAt: now,
+      paymentStatus: "pending",
+      paymentReference: rewardLedgerEntryId,
+      createdAt: now,
+    });
+
+    await tx.insert(supportAuditEntries).values({
+      id: crypto.randomUUID(),
+      actorId: requestedBy,
+      patientId,
+      action: "exported_data",
+      resourceType: "data_campaign",
+      resourceId: campaignId,
+      metadata: JSON.stringify({
+        exportId,
+        campaignId,
+        jobId,
+        initiatedBy,
+        sections: activeSections,
+        recordCount,
+        consentId: consent.id,
+        consentReceiptHash,
+        deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+      }),
+      createdAt: now,
+    });
+
+    if (shouldCreateRewardLedgerEntry && rewardLedgerEntryId) {
+      await tx
+        .insert(rewardLedgerEntries)
+        .values({
+          id: rewardLedgerEntryId,
+          patientId,
+          campaignId,
+          consentId: consent.id,
+          exportId,
+          entryType: "export",
+          status: "pending",
+          amountCents: rewardAmountCents,
+          currency: rewardCurrency,
+          reference: null,
+          notes: "Pending sponsor-funded compensation for this export.",
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+    }
   });
 
   return {
@@ -239,4 +323,22 @@ function deriveDateShiftOffset(consentId: string): number {
   }
   const bounded = Math.abs(hash % 20);
   return bounded + 1; // 1-20 day shift for determinism
+}
+
+function extractConsentReceiptHash(
+  metadataRaw: string | null | undefined,
+): string | null {
+  if (!metadataRaw) return null;
+
+  try {
+    const parsed = JSON.parse(metadataRaw) as unknown;
+    if (!parsed || typeof parsed !== "object") {
+      return null;
+    }
+
+    const value = (parsed as Record<string, unknown>).polarisConsentReceiptHash;
+    return typeof value === "string" ? value : null;
+  } catch {
+    return null;
+  }
 }

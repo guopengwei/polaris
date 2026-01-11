@@ -1553,6 +1553,7 @@ export const rewardLedgerEntries = sqliteTable(
     consentId: text("consent_id")
       .notNull()
       .references(() => patientConsents.id, { onDelete: "cascade" }),
+    exportId: text("export_id"),
     entryType: text("entry_type").notNull(),
     status: text("status").notNull().default("pending"),
     amountCents: integer("amount_cents").notNull(),
@@ -1566,6 +1567,7 @@ export const rewardLedgerEntries = sqliteTable(
     index("reward_ledger_patient_idx").on(table.patientId),
     index("reward_ledger_campaign_idx").on(table.campaignId),
     index("reward_ledger_status_idx").on(table.status),
+    uniqueIndex("reward_ledger_export_unique").on(table.exportId),
   ],
 );
 
@@ -1768,6 +1770,9 @@ export const campaignExportJobs = sqliteTable(
     campaignId: text("campaign_id")
       .notNull()
       .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    patientId: text("patient_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
     status: text("status").notNull(),
     requestedBy: text("requested_by").references(() => user.id, {
       onDelete: "set null",
@@ -1786,6 +1791,7 @@ export const campaignExportJobs = sqliteTable(
   },
   (table) => [
     index("campaign_export_jobs_campaign_idx").on(table.campaignId),
+    index("campaign_export_jobs_patient_idx").on(table.patientId),
     index("campaign_export_jobs_status_idx").on(table.status),
   ],
 );

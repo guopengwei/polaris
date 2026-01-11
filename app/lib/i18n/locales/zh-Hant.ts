@@ -434,13 +434,18 @@ export const zh_Hant: TranslationDictionaryOverride = {
         "Polaris 始終陪伴在您和家人身邊。我們經過嚴格訓練的 AI 將為您提供清晰、個人化的洞見，助您在治療路上的每一步，都能做出明智而自信的決定。",
       primaryCta: "開啟您的旅程",
       secondaryCta: "了解我們如何協助您",
-      trustBadges: ["免費開始使用", "註冊免費積分", "隱私安全無憂"],
+      trustBadges: [
+        "免費開始使用",
+        "註冊免費積分",
+        "隱私安全無憂 (HIPAA/GDPR/PDPA)",
+        "可選研發貢獻（可獲補償）",
+      ],
     },
     patients: {
       badge: "患者與家屬專區",
       heading: "攜手探索更佳治療方案",
       description:
-        "Polaris 將先進的 AI 分析與團隊的專業支援相融合，從解讀診斷結果到探索帶來新希望的臨床試驗，我們始終是您的貼心夥伴。",
+        "Polaris 將先進的 AI 分析與團隊的專業支援相融合，從解讀診斷結果到探索帶來新希望的臨床試驗，我們始終是您的貼心夥伴。可選的研發貢獻計畫讓您按自己的條件分享去識別化資料，並追蹤補償。",
       cta: "開啟您的康復之旅",
       features: {
         aiCompanion: {
@@ -1077,11 +1082,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
       metaTitle: "主頁",
       breadcrumb: "主頁",
       greetingTemplate: "👋 你好，{name}",
-      description: "監控市集營運、活動、匯出與付款。",
+      description: "監控研發貢獻方案、活動、匯出與付款。",
       metrics: {
         totalCampaigns: {
           title: "活動總數",
-          helper: "已追蹤的市集方案",
+          helper: "已追蹤的研發貢獻方案",
         },
         activeConsents: {
           title: "有效同意",
@@ -1141,7 +1146,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       audit: {
         title: "稽核活動",
-        description: "最新市集事件",
+        description: "最新研發貢獻事件",
         realtime: "即時",
         empty: "尚無稽核紀錄。",
         actorSystem: "系統",
@@ -1189,7 +1194,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         patientReferenceMissing: "缺少患者參考。",
         patientConsentRequired: "此活動沒有病患的有效同意。",
         noPendingRewards: "此活動沒有待處理的獎勵。",
-        unsupportedIntent: "不支援的管理端 Marketplace 意圖。",
+        unsupportedIntent: "不支援的管理端意圖。",
         internalServerError: "伺服器內部錯誤。",
       },
     },
@@ -1394,7 +1399,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         messages: "訊息",
         tasks: "任務",
         access: "權限",
-        marketplace: "資料市集",
+        marketplace: "研發貢獻",
         guidelines: "指南解讀",
         trials: "臨床試驗",
         biomarkers: "生物標記",
@@ -4670,10 +4675,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
-      breadcrumb: "資料市集",
-      pageTitle: "資料貢獻市集",
+      breadcrumb: "研發貢獻",
+      pageTitle: "研發貢獻",
       pageDescriptionTemplate:
-        "{name}，Polaris 讓您能夠按照自己的意願參與研究。您可以在此審閱專案、控制同意書並追蹤報酬。",
+        "{name}，在您的同意下參與研發貢獻。資料僅用於改進藥物與療法的研發，絕不作為行銷用途。按專案選擇同意，隨時撤銷，並按每次匯出追蹤補償。",
       nameFallback: "病患",
       summaryCards: {
         earnings: { title: "總收益", helper: "來自所有已完成的專案" },
@@ -4685,7 +4690,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         privacy: {
           title: "隱私保護",
-          helper: "企業級安全標準",
+          helper: "企業級安全標準（HIPAA/GDPR/PDPA）",
           bullets: {
             encrypt: "靜態加密",
             audit: "完整審計",
@@ -4750,7 +4755,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "同意書控制台",
         description: "授權、審閱或撤銷對選定專案的存取權限。更改將立即生效。",
         toggleLabel: "授權資料存取",
-        toggleHelper: "開啟以參與此研究專案。",
+        toggleHelper:
+          "可隨時撤銷。撤銷後將立即停止未來匯出並取消佇列中的匯出。",
         emptyState: "請從左側選擇一個專案以管理同意書。",
         status: {
           pending: "待審閱",
@@ -4805,7 +4811,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           title: "付款批次",
           description: "檢視與此專案相關的付款批次。",
           empty: "尚未記錄任何付款批次。",
-          caption: "近期提交至市集報酬的付款批次",
+          caption: "近期提交的研發貢獻付款批次",
           table: {
             batch: "批次",
             processor: "處理方",
@@ -4848,7 +4854,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         consentChangeNotConfirmed: "無法確認同意變更。",
       },
       tips: {
-        title: "市集小撇步",
+        title: "研發貢獻小撇步",
         description: "透過這些快速提醒保持掌控。",
         entries: {
           reviewConsent: {

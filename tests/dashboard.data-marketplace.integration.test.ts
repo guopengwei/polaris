@@ -14,9 +14,9 @@ import {
 import { createTestContext } from "./utils/test-env";
 
 /**
- * Integration coverage for the data marketplace dashboard loader.
+ * Integration coverage for the R&D contribution dashboard loader.
  */
-describe("dashboard data marketplace loader", () => {
+describe("dashboard R&D contribution loader", () => {
   const contextPromise = createTestContext();
   let dispose: () => void;
 
@@ -187,12 +187,12 @@ describe("dashboard data marketplace loader", () => {
       requireUser,
     }));
 
-    const { loader: dataMarketplaceLoader } = await import(
-      "~/routes/dashboard/data-marketplace"
+    const { loader: rndContributionLoader } = await import(
+      "~/routes/dashboard/rnd-contribution"
     );
 
-    const request = new Request("http://localhost/dashboard/data-marketplace");
-    const response = await dataMarketplaceLoader({ request } as never);
+    const request = new Request("http://localhost/dashboard/rnd-contribution");
+    const response = await rndContributionLoader({ request } as never);
 
     expect(response.data.matches).toHaveLength(1);
     expect(response.data.campaigns[0]).toMatchObject({

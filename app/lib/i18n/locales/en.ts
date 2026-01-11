@@ -489,14 +489,15 @@ export const en = {
       trustBadges: [
         "Start free",
         "Free credits on signup",
-        "Privacy you can trust",
+        "Privacy you can trust (HIPAA/GDPR/PDPA)",
+        "Opt-in R&D contribution (compensation available)",
       ],
     },
     patients: {
       badge: "For Patients and Families",
       heading: "Discovering better treatment options, together.",
       description:
-        "Polaris combines advanced AI analysis with expert support—from understanding a diagnosis to exploring clinical trials that bring new hope.",
+        "Polaris combines advanced AI analysis with expert support—from understanding a diagnosis to exploring clinical trials that bring new hope. Optional R&D contribution programs let you share de-identified data on your terms and track compensation.",
       cta: "Start Your Patient Journey",
       features: {
         aiCompanion: {
@@ -1550,11 +1551,11 @@ export const en = {
       breadcrumb: "Home",
       greetingTemplate: "👋 Hi, {name}",
       description:
-        "Monitor marketplace operations, campaigns, exports, and payouts.",
+        "Monitor R&D contribution operations, campaigns, exports, and payouts.",
       metrics: {
         totalCampaigns: {
           title: "Total campaigns",
-          helper: "Tracked marketplace programs",
+          helper: "Tracked R&D contribution programs",
         },
         activeConsents: {
           title: "Active consents",
@@ -1615,7 +1616,7 @@ export const en = {
       },
       audit: {
         title: "Audit activity",
-        description: "Latest recorded marketplace events",
+        description: "Latest recorded R&D contribution events",
         realtime: "Real-time",
         empty: "No audit entries yet.",
         actorSystem: "System",
@@ -1666,7 +1667,7 @@ export const en = {
         patientConsentRequired:
           "Patient does not have an active consent for this campaign.",
         noPendingRewards: "No pending rewards available for this campaign.",
-        unsupportedIntent: "Unsupported admin marketplace intent.",
+        unsupportedIntent: "Unsupported admin intent.",
         internalServerError: "Internal server error.",
       },
     },
@@ -1898,7 +1899,7 @@ export const en = {
         messages: "Messages",
         tasks: "Tasks",
         access: "Access",
-        marketplace: "Marketplace",
+        marketplace: "R&D Contribution",
         guidelines: "Guideline Interpretations",
         trials: "Clinical Trials",
         biomarkers: "Biomarkers",
@@ -2187,7 +2188,7 @@ export const en = {
     },
     marketplace: {
       overview: {
-        title: "Data contribution oversight",
+        title: "R&D contribution oversight",
         descriptionTemplate:
           "Review campaign invitations, consent status, and export history for {name}.",
         stats: {
@@ -5556,33 +5557,33 @@ export const en = {
       },
     },
     marketplace: {
-      breadcrumb: "Data marketplace",
-      pageTitle: "Data contribution marketplace",
+      breadcrumb: "R&D Contribution",
+      pageTitle: "R&D Contribution",
       pageDescriptionTemplate:
-        "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        "{name}, contribute to approved R&D on your terms. Your data is used only to support research that improves drugs and therapies—never for marketing. Opt in per campaign, revoke anytime, and track compensation in one place.",
       nameFallback: "Patient",
       summaryCards: {
         earnings: {
           title: "Lifetime earnings",
-          helper: "Total rewards from reconciled payouts across all campaigns.",
+          helper:
+            "Total compensation from reconciled, partner-funded payouts across all campaigns.",
         },
         consents: {
           title: "Active consents",
           valueTemplate: "{active} / {total}",
           helper:
-            "Track how many campaigns currently receive your anonymized data.",
+            "Track how many campaigns can receive your de-identified data.",
           activeLabel: "Active",
         },
         privacy: {
           title: "Privacy assurances",
           helper:
-            "We inherited the same guarantees from the legacy Polaris marketplace.",
+            "You stay in control with opt-in consent, encrypted exports, and a permanent audit trail (HIPAA/GDPR/PDPA).",
           bullets: {
             encrypt: "Exports are encrypted with expiring download links.",
             audit:
               "Consent, payout, and export history is logged per campaign.",
-            revoke:
-              "Revocations propagate instantly to researchers and partners.",
+            revoke: "Revoking consent stops future sharing immediately.",
           },
         },
       },
@@ -5596,15 +5597,27 @@ export const en = {
       safety: {
         title: "Three-step safety",
         bullets: {
-          consent: "Consent cockpit controls every share.",
-          payout: "Transparent payout statuses.",
+          consent: "Opt-in consent controls every share.",
+          payout: "Transparent partner-funded compensation per export.",
           exports: "Full export history & audit trail.",
         },
       },
       protection: {
         title: "How we protect your data",
         description:
-          "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          "Every campaign publishes the sponsoring organization and compensation terms up front. You can revoke consent instantly, and you’ll always be able to review export history and payout status per campaign.",
+        rules: {
+          title: "Program rules",
+          items: {
+            rndOnly: "Approved R&D only—never marketing.",
+            internalTraining:
+              "No third-party AI training. Internal Polaris model training is allowed.",
+            compensation:
+              "Compensation is sponsor-funded per export, tracked with references.",
+            revocation:
+              "Revoke anytime; revocation cancels queued exports immediately.",
+          },
+        },
         badges: {
           consentLogged: "Consent logged",
           payoutTracked: "Payout tracked",
@@ -5645,9 +5658,19 @@ export const en = {
         description:
           "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
         toggleLabel:
-          "Allow Polaris to share anonymized data for this campaign.",
+          "Allow Polaris to share de-identified data for this campaign.",
         toggleHelper:
-          "You can revoke consent instantly. Revoking stops future exports and cancels pending payouts.",
+          "You can revoke consent instantly. Revoking stops future exports and cancels queued export jobs.",
+        receipt: {
+          title: "Consent receipt",
+          description:
+            "For auditability, Polaris stores a cryptographic receipt hash for each consent update (retained indefinitely).",
+          hashLabel: "Receipt hash",
+          copy: "Copy hash",
+          copied: "Copied",
+          copyError: "We couldn't copy that hash. Try again.",
+          unavailable: "Not available yet",
+        },
         emptyState: "Select a campaign to manage consent and review payouts.",
         status: {
           pending: "Pending review",
@@ -5706,7 +5729,7 @@ export const en = {
           description:
             "Payments flow through the Polaris payments queue. You can review the latest batches below.",
           empty: "No payment batches recorded yet.",
-          caption: "Recent payment batches submitted for marketplace payouts",
+          caption: "Recent payment batches submitted for contribution payouts",
           table: {
             batch: "Batch",
             processor: "Processor",
@@ -5753,7 +5776,7 @@ export const en = {
         consentChangeNotConfirmed: "Unable to confirm consent change.",
       },
       tips: {
-        title: "Marketplace tips",
+        title: "Contribution tips",
         description: "Stay in control with these quick reminders.",
         entries: {
           reviewConsent: {
