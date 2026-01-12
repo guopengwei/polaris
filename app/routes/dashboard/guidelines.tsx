@@ -1036,44 +1036,52 @@ function GuidelineAnalysisCard({
                 className="w-full"
               >
                 <div className="border-b bg-muted/5 px-4 py-3">
-                  <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
-                    <TabsTrigger
-                      value="overview"
-                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                    >
-                      {analysisCopy.tabs.overview}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="diagnosis"
-                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                    >
-                      {analysisCopy.tabs.diagnosis}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="treatment"
-                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                    >
-                      {analysisCopy.tabs.treatment}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="toxicity"
-                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                    >
-                      {analysisCopy.tabs.toxicity}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="holistic"
-                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                    >
-                      {analysisCopy.tabs.holistic}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="questions"
-                      className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                    >
-                      {analysisCopy.tabs.questions}
-                    </TabsTrigger>
-                  </TabsList>
+                  <div className="rounded-lg bg-muted p-1">
+                    <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
+                      <TabsTrigger
+                        value="overview"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={analysisCopy.tabs.overview}
+                      >
+                        {analysisCopy.tabs.overview}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="diagnosis"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={analysisCopy.tabs.diagnosis}
+                      >
+                        {analysisCopy.tabs.diagnosis}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="treatment"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={analysisCopy.tabs.treatment}
+                      >
+                        {analysisCopy.tabs.treatment}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="toxicity"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={analysisCopy.tabs.toxicity}
+                      >
+                        {analysisCopy.tabs.toxicity}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="holistic"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={analysisCopy.tabs.holistic}
+                      >
+                        {analysisCopy.tabs.holistic}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="questions"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={analysisCopy.tabs.questions}
+                      >
+                        {analysisCopy.tabs.questions}
+                      </TabsTrigger>
+                    </TabsList>
+                  </div>
                 </div>
 
                 <TabsContent value="overview">
