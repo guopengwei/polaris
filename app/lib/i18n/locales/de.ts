@@ -2401,6 +2401,16 @@ export const de: TranslationDictionaryOverride = {
         hereditary: "Erbliches Krebsrisiko",
         references: "Referenzen",
       },
+      sectionsShort: {
+        executive: "Überblick",
+        variants: "Varianten",
+        pathway: "Signalwege",
+        therapeutic: "Therapie",
+        immunotherapy: "Immuntherapie",
+        cellTherapy: "Zelltherapie",
+        hereditary: "Erblich",
+        references: "Quellen",
+      },
       history: {
         title: "Verlauf",
         description:

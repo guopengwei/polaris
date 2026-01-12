@@ -2395,6 +2395,16 @@ export const es: TranslationDictionaryOverride = {
         hereditary: "Riesgo de Cáncer Hereditario",
         references: "Referencias",
       },
+      sectionsShort: {
+        executive: "Resumen",
+        variants: "Variantes",
+        pathway: "Vías",
+        therapeutic: "Terapia",
+        immunotherapy: "Inmunoterapia",
+        cellTherapy: "Terapia celular",
+        hereditary: "Hereditario",
+        references: "Refs",
+      },
       history: {
         title: "Historial",
         description: "Reabre interpretaciones previas de patología molecular.",

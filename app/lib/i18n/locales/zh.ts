@@ -2218,6 +2218,16 @@ export const zh: TranslationDictionaryOverride = {
         hereditary: "遗传性癌症风险",
         references: "参考文献",
       },
+      sectionsShort: {
+        executive: "摘要",
+        variants: "变异",
+        pathway: "通路",
+        therapeutic: "治疗",
+        immunotherapy: "免疫",
+        cellTherapy: "细胞",
+        hereditary: "遗传",
+        references: "参考",
+      },
       history: {
         title: "历史记录",
         description: "重新打开之前的肿瘤委员会报告。",

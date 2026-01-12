@@ -2328,6 +2328,16 @@ export const id: TranslationDictionaryOverride = {
         hereditary: "Risiko Kanker Turunan",
         references: "Referensi",
       },
+      sectionsShort: {
+        executive: "Ringkasan",
+        variants: "Varian",
+        pathway: "Jalur",
+        therapeutic: "Terapi",
+        immunotherapy: "Imunoterapi",
+        cellTherapy: "Terapi Sel",
+        hereditary: "Turunan",
+        references: "Referensi",
+      },
       history: {
         title: "Riwayat",
         description: "Buka kembali laporan tumor board sebelumnya.",

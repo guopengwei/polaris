@@ -2400,6 +2400,16 @@ export const vi: TranslationDictionaryOverride = {
         hereditary: "Nguy cơ ung thư di truyền",
         references: "Tài liệu tham khảo",
       },
+      sectionsShort: {
+        executive: "Tóm tắt",
+        variants: "Biến thể",
+        pathway: "Con đường",
+        therapeutic: "Điều trị",
+        immunotherapy: "Miễn dịch",
+        cellTherapy: "Tế bào",
+        hereditary: "Di truyền",
+        references: "Tham khảo",
+      },
       history: {
         title: "Lịch sử",
         description: "Mở lại các diễn giải bệnh lý phân tử trước đây.",

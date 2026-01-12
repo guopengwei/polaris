@@ -2372,6 +2372,16 @@ export const ar: TranslationDictionaryOverride = {
         hereditary: "مخاطر السرطان الوراثي",
         references: "المراجع",
       },
+      sectionsShort: {
+        executive: "ملخص",
+        variants: "متغيرات",
+        pathway: "مسارات",
+        therapeutic: "علاج",
+        immunotherapy: "مناعي",
+        cellTherapy: "خلوي",
+        hereditary: "وراثي",
+        references: "مراجع",
+      },
       history: {
         title: "السجل",
         description: "أعد فتح تفسيرات علم الأمراض الجزيئي السابقة.",
