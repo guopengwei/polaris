@@ -1017,46 +1017,54 @@ function SecondOpinionDisplay({
             className="w-full"
           >
             <div className="border-b bg-muted/5 px-4 py-3">
-              <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
-                <TabsTrigger
-                  value="overview"
-                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                >
-                  {t.tabs.overview}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="diagnosis"
-                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                >
-                  {t.tabs.diagnosis}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="treatment"
-                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                >
-                  {t.tabs.treatment}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="critical"
-                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                >
-                  {t.tabs.critical}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="actions"
-                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                >
-                  {t.tabs.actions}
-                </TabsTrigger>
-                {canViewCandid ? (
+              <div className="rounded-lg bg-muted p-1">
+                <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
                   <TabsTrigger
-                    value="candid"
-                    className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                    value="overview"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                    title={t.tabs.overview}
                   >
-                    {t.tabs.candid}
+                    {t.tabs.overview}
                   </TabsTrigger>
-                ) : null}
-              </TabsList>
+                  <TabsTrigger
+                    value="diagnosis"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                    title={t.tabs.diagnosis}
+                  >
+                    {t.tabs.diagnosis}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="treatment"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                    title={t.tabs.treatment}
+                  >
+                    {t.tabs.treatment}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="critical"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                    title={t.tabs.critical}
+                  >
+                    {t.tabs.critical}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="actions"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                    title={t.tabs.actions}
+                  >
+                    {t.tabs.actions}
+                  </TabsTrigger>
+                  {canViewCandid ? (
+                    <TabsTrigger
+                      value="candid"
+                      className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                      title={t.tabs.candid}
+                    >
+                      {t.tabs.candid}
+                    </TabsTrigger>
+                  ) : null}
+                </TabsList>
+              </div>
             </div>
 
             <TabsContent value="overview">
