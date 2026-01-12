@@ -110,6 +110,17 @@ type LoaderData = {
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
 };
 
+type MolecularTumorBoardReportTab = {
+  value: string;
+  label: string;
+  markdown: string;
+};
+
+type MolecularTumorBoardReportTabWithShortLabel =
+  MolecularTumorBoardReportTab & {
+    shortLabel: string;
+  };
+
 type ActionResult =
   | {
       success: true;
@@ -333,13 +344,24 @@ export default function MolecularTumorBoardRoute() {
     selectedTask?.status === "failed" && selectedTask.lastError
       ? resolveMolecularTumorBoardLastError(selectedTask.lastError, boardT)
       : null;
-  const reportTabs = useMemo(() => {
+  const reportTabs = useMemo<
+    MolecularTumorBoardReportTabWithShortLabel[]
+  >(() => {
     if (!selectedTask?.reportMarkdown) return [];
-    return buildMolecularTumorBoardReportTabs({
+    const tabs = buildMolecularTumorBoardReportTabs({
       reportMarkdown: selectedTask.reportMarkdown,
       sectionsT: boardT.sections,
     });
-  }, [selectedTask?.reportMarkdown, boardT.sections]);
+
+    return tabs.map((tab) => ({
+      ...tab,
+      shortLabel: resolveMolecularTumorBoardTabShortLabel({
+        fallbackLabel: tab.label,
+        sectionsShortT: boardT.sectionsShort,
+        value: tab.value,
+      }),
+    }));
+  }, [selectedTask?.reportMarkdown, boardT.sections, boardT.sectionsShort]);
 
   useEffect(() => {
     if (startFetcher.state === "submitting") {
@@ -793,18 +815,20 @@ export default function MolecularTumorBoardRoute() {
                         className="flex min-h-0 flex-1 flex-col print:hidden"
                       >
                         <div className="border-b bg-muted/5 px-4 py-3">
-                          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
-                            {reportTabs.map((tab) => (
-                              <TabsTrigger
-                                key={tab.value}
-                                value={tab.value}
-                                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-                                title={tab.label}
-                              >
-                                {tab.label}
-                              </TabsTrigger>
-                            ))}
-                          </TabsList>
+                          <div className="rounded-lg bg-muted p-1">
+                            <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
+                              {reportTabs.map((tab) => (
+                                <TabsTrigger
+                                  key={tab.value}
+                                  value={tab.value}
+                                  className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                  title={tab.label}
+                                >
+                                  {tab.shortLabel}
+                                </TabsTrigger>
+                              ))}
+                            </TabsList>
+                          </div>
                         </div>
 
                         {reportTabs.map((tab) => (
@@ -971,12 +995,6 @@ function SourceStatus({
     </div>
   );
 }
-
-type MolecularTumorBoardReportTab = {
-  value: string;
-  label: string;
-  markdown: string;
-};
 
 type MolecularTumorBoardReportTabInput = {
   reportMarkdown: string;
@@ -1280,6 +1298,25 @@ function parseSectionNumber(title: string): number | null {
   if (!match) return null;
   const parsed = Number.parseInt(match[1] ?? "", 10);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+function resolveMolecularTumorBoardTabShortLabel(input: {
+  value: string;
+  fallbackLabel: string;
+  sectionsShortT: ReturnType<
+    typeof useTranslations
+  >["dashboard"]["molecularTumorBoard"]["sectionsShort"];
+}): string {
+  if (input.value === "executive") return input.sectionsShortT.executive;
+  if (input.value === "variants") return input.sectionsShortT.variants;
+  if (input.value === "pathway-analysis") return input.sectionsShortT.pathway;
+  if (input.value === "therapeutic") return input.sectionsShortT.therapeutic;
+  if (input.value === "immunotherapy")
+    return input.sectionsShortT.immunotherapy;
+  if (input.value === "cell-therapy") return input.sectionsShortT.cellTherapy;
+  if (input.value === "hereditary") return input.sectionsShortT.hereditary;
+  if (input.value === "references") return input.sectionsShortT.references;
+  return input.fallbackLabel;
 }
 
 function formatMolecularTumorBoardMarkdown(input: {

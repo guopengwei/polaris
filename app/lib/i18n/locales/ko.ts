@@ -2271,6 +2271,16 @@ export const ko: TranslationDictionaryOverride = {
         hereditary: "유전성 암 위험",
         references: "참고 문헌",
       },
+      sectionsShort: {
+        executive: "요약",
+        variants: "변이",
+        pathway: "경로",
+        therapeutic: "치료",
+        immunotherapy: "면역요법",
+        cellTherapy: "세포치료",
+        hereditary: "유전",
+        references: "참고",
+      },
       history: {
         title: "기록",
         description: "이전 종양 보드 보고서를 다시 엽니다.",

@@ -2188,6 +2188,16 @@ export const ms: TranslationDictionaryOverride = {
         hereditary: "Risiko Kanser Keturunan",
         references: "Rujukan",
       },
+      sectionsShort: {
+        executive: "Ringkasan",
+        variants: "Varian",
+        pathway: "Laluan",
+        therapeutic: "Terapi",
+        immunotherapy: "Imunoterapi",
+        cellTherapy: "Terapi Sel",
+        hereditary: "Keturunan",
+        references: "Rujukan",
+      },
       history: {
         title: "Sejarah",
         description: "Buka semula laporan lembaga tumor terdahulu.",

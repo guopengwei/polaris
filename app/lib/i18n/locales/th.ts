@@ -2105,6 +2105,16 @@ export const th: TranslationDictionaryOverride = {
         hereditary: "ความเสี่ยงมะเร็งทางพันธุกรรม",
         references: "เอกสารอ้างอิง",
       },
+      sectionsShort: {
+        executive: "สรุป",
+        variants: "ตัวแปร",
+        pathway: "เส้นทาง",
+        therapeutic: "การรักษา",
+        immunotherapy: "ภูมิคุ้มกัน",
+        cellTherapy: "เซลล์บำบัด",
+        hereditary: "พันธุกรรม",
+        references: "อ้างอิง",
+      },
       history: {
         title: "ประวัติ",
         description: "เปิดรายงานการตีความพยาธิวิทยาระดับโมเลกุลก่อนหน้าอีกครั้ง.",

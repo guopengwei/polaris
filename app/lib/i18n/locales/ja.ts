@@ -2313,6 +2313,16 @@ export const ja: TranslationDictionaryOverride = {
         hereditary: "遺伝性癌リスク",
         references: "参考文献",
       },
+      sectionsShort: {
+        executive: "サマリー",
+        variants: "バリアント",
+        pathway: "パスウェイ",
+        therapeutic: "治療",
+        immunotherapy: "免疫療法",
+        cellTherapy: "細胞療法",
+        hereditary: "遺伝",
+        references: "参考",
+      },
       history: {
         title: "履歴",
         description: "これまでの腫瘍ボードレポートを再度開く。",

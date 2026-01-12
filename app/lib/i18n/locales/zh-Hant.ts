@@ -2136,6 +2136,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
         hereditary: "遺傳性癌症風險",
         references: "參考文獻",
       },
+      sectionsShort: {
+        executive: "摘要",
+        variants: "變異",
+        pathway: "通路",
+        therapeutic: "治療",
+        immunotherapy: "免疫",
+        cellTherapy: "細胞",
+        hereditary: "遺傳",
+        references: "參考",
+      },
       history: {
         title: "歷程",
         description: "重新開啟先前的腫瘤委員會報告。",

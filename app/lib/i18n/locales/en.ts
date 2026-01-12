@@ -4559,6 +4559,16 @@ export const en = {
         hereditary: "Hereditary Cancer Risk",
         references: "References",
       },
+      sectionsShort: {
+        executive: "Summary",
+        variants: "Variants",
+        pathway: "Pathways",
+        therapeutic: "Therapy",
+        immunotherapy: "Immunotherapy",
+        cellTherapy: "Cell Therapy",
+        hereditary: "Hereditary",
+        references: "Refs",
+      },
       history: {
         title: "History",
         description: "Reopen previous molecular pathology interpretations.",
