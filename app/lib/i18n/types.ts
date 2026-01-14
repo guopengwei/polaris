@@ -13,7 +13,8 @@ export type LanguageCode =
   | "ms"
   | "th"
   | "vi"
-  | "ar";
+  | "ar"
+  | "sw";
 
 export type LanguageDirection = "ltr" | "rtl";
 

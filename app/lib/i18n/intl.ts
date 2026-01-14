@@ -15,6 +15,7 @@ const INTL_LOCALE_TAG_MAP: Record<LanguageCode, string> = {
   th: "th-TH",
   vi: "vi-VN",
   ar: "ar-SA",
+  sw: "sw-KE",
 };
 
 export function getIntlLocaleTag(language: LanguageCode | undefined): string {

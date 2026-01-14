@@ -42,13 +42,13 @@ describe("i18n effective AI language", () => {
       expect(result.source).toBe("cookie");
     });
 
-    it("uses Accept-Language when supported", async () => {
+    it("uses Accept-Language for Swahili when supported", async () => {
       const request = new Request("https://polaris.test/", {
-        headers: { "accept-language": "es-ES,es;q=0.9,en;q=0.8" },
+        headers: { "accept-language": "sw-KE,sw;q=0.9,en;q=0.8" },
       });
       const result = await resolveRequestLanguage(request);
 
-      expect(result.language).toBe("es");
+      expect(result.language).toBe("sw");
       expect(result.source).toBe("header");
     });
 
