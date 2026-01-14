@@ -34,6 +34,7 @@ export const SUPPORTED_LANGUAGES = [
     direction: "ltr",
   },
   { code: "ar", label: "Arabic", nativeName: "العربية", direction: "rtl" },
+  { code: "sw", label: "Swahili", nativeName: "Kiswahili", direction: "ltr" },
 ] as const satisfies Array<{
   code: LanguageCode;
   label: string;
