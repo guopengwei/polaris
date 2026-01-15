@@ -471,6 +471,8 @@ function SecondOpinionHero({
     latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
       ? latestRelevantJob
       : null;
+  const failedJob =
+    latestRelevantJob?.status === "failed" ? latestRelevantJob : null;
 
   const lastProcessedJobRef = useRef<string | null>(null);
 
@@ -679,6 +681,14 @@ function SecondOpinionHero({
             </div>
           </opinionFetcher.Form>
 
+          {failedJob && (
+            <Alert variant="destructive">
+              <AlertCircleIcon className="h-4 w-4" />
+              <AlertTitle>{t.progress.stages.failed.title}</AlertTitle>
+              <AlertDescription>{t.progress.errors.generic}</AlertDescription>
+            </Alert>
+          )}
+
           {shouldPromptForPayment && (
             <Alert
               variant="destructive"
@@ -814,6 +824,8 @@ function SecondOpinionSection({
     latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
       ? latestRelevantJob
       : null;
+  const failedJob =
+    latestRelevantJob?.status === "failed" ? latestRelevantJob : null;
 
   const hasPendingJob = Boolean(pendingJob);
   const isRefreshingOpinion = hasPendingJob;
@@ -896,6 +908,12 @@ function SecondOpinionSection({
                   {t.section.inProgressDescriptionFallback}
                 </p>
               </div>
+            ) : failedJob ? (
+              <Alert variant="destructive">
+                <AlertCircleIcon className="h-4 w-4" />
+                <AlertTitle>{t.progress.stages.failed.title}</AlertTitle>
+                <AlertDescription>{t.progress.errors.generic}</AlertDescription>
+              </Alert>
             ) : (
               <p className="text-muted-foreground text-sm">
                 {t.list.noOpinionYet}

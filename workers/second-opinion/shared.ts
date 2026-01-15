@@ -128,6 +128,7 @@ export async function loadSecondOpinionByContextOnly(
   context: SecondOpinionRouteContext,
   input: {
     patientId: string;
+    guidelineId: string;
     contextHash: string;
     questionHash: string;
     language: string;
@@ -143,6 +144,7 @@ export async function loadSecondOpinionByContextOnly(
     .where(
       and(
         eq(secondOpinionReports.patientId, input.patientId),
+        eq(secondOpinionReports.guidelineId, input.guidelineId),
         eq(secondOpinionReports.contextHash, input.contextHash),
         eq(secondOpinionReports.questionHash, input.questionHash),
         inArray(secondOpinionReports.language, languageCandidates),
@@ -151,6 +153,45 @@ export async function loadSecondOpinionByContextOnly(
     .orderBy(desc(secondOpinionReports.generatedAt))
     .limit(1);
   return records[0] ?? null;
+}
+
+async function loadLatestInFlightSecondOpinionJob(
+  context: SecondOpinionRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    questionHash: string;
+    language: string;
+  },
+): Promise<SecondOpinionJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const language = normaliseSecondOpinionLanguage(input.language);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.type, "second-opinion"),
+        eq(guidelineJobs.patientId, input.patientId),
+        eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.contextHash, input.contextHash),
+        eq(guidelineJobs.questionHash, input.questionHash),
+        eq(guidelineJobs.language, language),
+        inArray(guidelineJobs.status, ["queued", "processing"]),
+      ),
+    )
+    .orderBy(desc(guidelineJobs.queuedAt))
+    .limit(1);
+
+  const job = records[0] ?? null;
+  if (!job) return null;
+
+  if (Date.now() - job.queuedAt.getTime() > MAX_JOB_LATENCY_MS) {
+    return null;
+  }
+
+  return job;
 }
 
 export async function ensureSecondOpinionAnalysis(
@@ -806,7 +847,12 @@ export async function createSecondOpinionJobImpl(
     force?: boolean;
     language?: string;
   },
-): Promise<{ id: string | null; contextHash: string; cached: boolean }> {
+): Promise<{
+  id: string | null;
+  contextHash: string;
+  cached: boolean;
+  queued: boolean;
+}> {
   const db = getWorkerDb(context.env);
   const queue = (context.env as Env & { SECOND_OPINION_QUEUE?: Queue })
     .SECOND_OPINION_QUEUE;
@@ -833,15 +879,39 @@ export async function createSecondOpinionJobImpl(
   }
 
   const language = normaliseSecondOpinionLanguage(input.language);
+
+  const inFlight = await loadLatestInFlightSecondOpinionJob(context, {
+    patientId: input.patientId,
+    guidelineId: input.guidelineId,
+    contextHash: snapshot.inputHash,
+    questionHash: input.questionHash,
+    language,
+  });
+
+  if (inFlight) {
+    return {
+      id: inFlight.id,
+      contextHash: snapshot.inputHash,
+      cached: false,
+      queued: false,
+    };
+  }
+
   if (!input.force) {
     const existingOpinion = await loadSecondOpinionByContextOnly(context, {
       patientId: input.patientId,
+      guidelineId: input.guidelineId,
       contextHash: snapshot.inputHash,
       questionHash: input.questionHash,
       language,
     });
-    if (existingOpinion) {
-      return { id: null, contextHash: snapshot.inputHash, cached: true };
+    if (existingOpinion?.status === "completed") {
+      return {
+        id: null,
+        contextHash: snapshot.inputHash,
+        cached: true,
+        queued: false,
+      };
     }
   }
 
@@ -880,7 +950,12 @@ export async function createSecondOpinionJobImpl(
   });
 
   await queue.send(message);
-  return { id: jobId, contextHash: snapshot.inputHash, cached: false };
+  return {
+    id: jobId,
+    contextHash: snapshot.inputHash,
+    cached: false,
+    queued: true,
+  };
 }
 
 export async function loadJob(
@@ -934,10 +1009,13 @@ export async function updateSecondOpinionStage(
 
   if (existing[0]) {
     // Update existing record
+    const nextStatus =
+      existing[0].status === "failed" ? ("pending" as const) : undefined;
     await db
       .update(secondOpinionReports)
       .set({
         currentStage: input.currentStage,
+        ...(nextStatus ? { status: nextStatus } : {}),
         updatedAt: now,
       })
       .where(eq(secondOpinionReports.id, existing[0].id));

@@ -55,7 +55,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
@@ -72,12 +72,14 @@ import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
 } from "~/lib/services/guideline-worker.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   patient: { name: string | null };
+  snapshotHash: string | null;
   selectedGuidelineId: string | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
@@ -91,6 +93,8 @@ type ActionData =
       intent: "get-suggestions";
       recommendations: GuidelineRecommendation[];
       jobId?: string;
+      queued?: boolean;
+      cached?: boolean;
     }
   | {
       success: true;
@@ -102,6 +106,8 @@ type ActionData =
       intent: "run-analysis";
       guidelineId: string;
       jobId?: string;
+      queued?: boolean;
+      cached?: boolean;
     }
   | {
       success: false;
@@ -113,12 +119,14 @@ type ActionData =
   | {
       success: false;
       intent?: string;
+      guidelineId?: string;
       error: string;
     }
   | {
       success: false;
       intent: "run-analysis";
       error: "payment_required";
+      guidelineId?: string;
       creditBalance: number;
       freeTrialRemaining: number;
     };
@@ -166,9 +174,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const selectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
 
-  // Get all analyses
-  const allAnalyses = await fetchGuidelineAnalyses(user.id);
-  const jobs = await fetchGuidelineJobs(user.id);
+  // Compute the latest snapshot hash used for guideline jobs so the UI can
+  // associate pending jobs with the correct context.
+  const [allAnalyses, jobs, snapshot] = await Promise.all([
+    fetchGuidelineAnalyses(user.id),
+    fetchGuidelineJobs(user.id),
+    ensureLatestSnapshot(db, user.id),
+  ]);
+  const snapshotHash = snapshot?.inputHash ?? null;
 
   // Get current analysis for selected guideline
   const currentAnalysis = selectedGuidelineId
@@ -177,6 +190,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data<LoaderData>({
     patient: { name: user.name ?? null },
+    snapshotHash,
     selectedGuidelineId,
     currentAnalysis,
     allAnalyses,
@@ -198,24 +212,28 @@ export async function action({
       throw redirect("/dashboard/caregiver");
     }
 
-    // Defensive check for context
-    if (!context?.cloudflare?.env) {
-      console.error("Guidelines action: context.cloudflare.env is missing", {
-        hasContext: !!context,
-        hasCloudflare: !!context?.cloudflare,
-        url: request.url,
-        method: request.method,
-      });
-      return data<ActionData>(
-        {
-          success: false,
-          error: uiCopy.errors.serverConfiguration,
-        },
-        { status: 500 },
-      );
+    let env = context.cloudflare?.env as Env | undefined;
+    if (!env) {
+      try {
+        env = getRuntimeEnv();
+      } catch (runtimeError) {
+        console.error("Guidelines action missing env context", {
+          hasContext: !!context,
+          hasCloudflare: !!context?.cloudflare,
+          url: request.url,
+          method: request.method,
+          error: runtimeError instanceof Error ? runtimeError.message : null,
+        });
+        return data<ActionData>(
+          {
+            success: false,
+            error: uiCopy.errors.serverConfiguration,
+          },
+          { status: 500 },
+        );
+      }
     }
 
-    const env = getRuntimeEnv();
     const formData = await request.formData();
     const intent = formData.get("intent");
 
@@ -248,6 +266,8 @@ export async function action({
             intent,
             recommendations: cachedRecommendations,
             jobId: scheduled.jobId,
+            queued: false,
+            cached: true,
           });
         }
 
@@ -256,6 +276,8 @@ export async function action({
           intent,
           recommendations: [],
           jobId: scheduled.jobId,
+          queued: scheduled.queued,
+          cached: scheduled.cached,
         });
       } catch (_error) {
         if (_error instanceof PaymentRequiredError) {
@@ -351,6 +373,8 @@ export async function action({
           intent,
           guidelineId,
           jobId: job.jobId,
+          queued: job.queued,
+          cached: job.cached,
         });
       } catch (analysisError) {
         if (analysisError instanceof PaymentRequiredError) {
@@ -358,11 +382,27 @@ export async function action({
             success: false,
             intent: "run-analysis",
             error: "payment_required",
+            guidelineId,
             creditBalance: analysisError.creditBalance,
             freeTrialRemaining: analysisError.freeTrialRemaining,
           });
         }
-        throw analysisError;
+        const message =
+          analysisError instanceof Error
+            ? analysisError.message
+            : "unknown_error";
+        const isSnapshotError =
+          message.includes("snapshot_missing") ||
+          message.includes("context snapshot");
+        return data<ActionData>(
+          {
+            success: false,
+            intent,
+            guidelineId,
+            error: isSnapshotError ? "snapshot_missing" : "analysis_failed",
+          },
+          { status: 500 },
+        );
       }
     }
 
@@ -391,6 +431,7 @@ export async function action({
 export default function GuidelinesPage() {
   const loaderData = useLoaderData<typeof loader>();
   const {
+    snapshotHash,
     selectedGuidelineId,
     currentAnalysis,
     allAnalyses,
@@ -398,6 +439,7 @@ export default function GuidelinesPage() {
     guidelineIds,
     patient,
   } = loaderData;
+  const { language: uiLanguage } = useI18n();
   const t = useTranslations().dashboard.guidelines;
   const selection = t.selection;
   const formatRelative = useRelativeTimeLabel(t.common.unknown);
@@ -419,6 +461,10 @@ export default function GuidelinesPage() {
   const [showSuggestionsDialog, setShowSuggestionsDialog] = useState(false);
   const [showAllGuidelines, setShowAllGuidelines] = useState(false);
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+  const [optimisticSuggestionsPending, setOptimisticSuggestionsPending] =
+    useState(false);
+  const [optimisticAnalysisPending, setOptimisticAnalysisPending] =
+    useState(false);
 
   const completedAnalysis =
     currentAnalysis?.status === "completed" ? currentAnalysis : null;
@@ -426,7 +472,11 @@ export default function GuidelinesPage() {
   // Check if payment is required from analysis fetcher
   const analysisPaymentRequired =
     analysisFetcher.data?.success === false &&
-    analysisFetcher.data?.error === "payment_required";
+    analysisFetcher.data.intent === "run-analysis" &&
+    analysisFetcher.data.error === "payment_required" &&
+    (analysisFetcher.data.guidelineId
+      ? analysisFetcher.data.guidelineId === selectedGuidelineId
+      : true);
   const pendingJobs = useMemo(
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
@@ -434,18 +484,37 @@ export default function GuidelinesPage() {
   const selectedAnalysisJob = useMemo(
     () =>
       selectedGuidelineId
-        ? (jobs.find(
-            (job) =>
-              job.type === "analysis" &&
-              job.guidelineId === selectedGuidelineId,
-          ) ?? null)
+        ? (jobs.find((job) => {
+            if (job.type !== "analysis") return false;
+            if (job.guidelineId !== selectedGuidelineId) return false;
+            if (snapshotHash && job.contextHash !== snapshotHash) return false;
+            return (job.language ?? "en") === uiLanguage;
+          }) ??
+          jobs.find((job) => {
+            if (job.type !== "analysis") return false;
+            if (job.guidelineId !== selectedGuidelineId) return false;
+            if (snapshotHash && job.contextHash !== snapshotHash) return false;
+            return true;
+          }) ??
+          null)
         : null,
-    [jobs, selectedGuidelineId],
+    [jobs, selectedGuidelineId, snapshotHash, uiLanguage],
   );
   const pendingSelectedAnalysisJob = isGuidelineJobPending(selectedAnalysisJob);
   const latestRecommendationJob = useMemo(
-    () => jobs.find((job) => job.type === "recommendation"),
-    [jobs],
+    () =>
+      jobs.find((job) => {
+        if (job.type !== "recommendation") return false;
+        if (snapshotHash && job.contextHash !== snapshotHash) return false;
+        return (job.language ?? "en") === uiLanguage;
+      }) ??
+      jobs.find((job) => {
+        if (job.type !== "recommendation") return false;
+        if (snapshotHash && job.contextHash !== snapshotHash) return false;
+        return true;
+      }) ??
+      null,
+    [jobs, snapshotHash, uiLanguage],
   );
   const pendingRecommendationJob = isGuidelineJobPending(
     latestRecommendationJob,
@@ -565,12 +634,41 @@ export default function GuidelinesPage() {
     return null;
   })();
 
-  const isLoadingSuggestions = suggestionsFetcher.state !== "idle";
+  const analysisError = (() => {
+    const payload = analysisFetcher.data;
+    if (
+      payload?.success === false &&
+      payload.intent === "run-analysis" &&
+      payload.error !== "payment_required"
+    ) {
+      if (
+        payload.guidelineId &&
+        selectedGuidelineId &&
+        payload.guidelineId !== selectedGuidelineId
+      ) {
+        return null;
+      }
+      if (payload.error === "snapshot_missing") {
+        return selection.dialog.snapshotMissingError;
+      }
+      if (payload.error === "analysis_failed") {
+        return selection.dialog.genericError;
+      }
+      return payload.error;
+    }
+    return null;
+  })();
+
+  const isLoadingSuggestions =
+    suggestionsFetcher.state !== "idle" || optimisticSuggestionsPending;
   const isSelectingGuideline = selectionFetcher.state !== "idle";
   const isRunningAnalysis =
-    analysisFetcher.state !== "idle" || pendingSelectedAnalysisJob;
+    analysisFetcher.state !== "idle" ||
+    pendingSelectedAnalysisJob ||
+    optimisticAnalysisPending;
 
   const handleGetSuggestions = () => {
+    setOptimisticSuggestionsPending(true);
     suggestionsFetcher.submit(
       { intent: "get-suggestions" },
       { method: "post" },
@@ -583,6 +681,8 @@ export default function GuidelinesPage() {
       { intent: "select-guideline", guidelineId },
       { method: "post" },
     );
+    setOptimisticAnalysisPending(false);
+    setOptimisticSuggestionsPending(false);
     setShowSuggestionsDialog(false);
     setShowAllGuidelines(false);
   };
@@ -595,6 +695,70 @@ export default function GuidelinesPage() {
       toast.error(suggestionError);
     }
   }, [suggestionError, suggestionsPaymentRequired]);
+
+  useEffect(() => {
+    if (!optimisticSuggestionsPending) return;
+    if (!showSuggestionsDialog) {
+      setOptimisticSuggestionsPending(false);
+      return;
+    }
+    if (pendingRecommendationJob) {
+      setOptimisticSuggestionsPending(false);
+      return;
+    }
+    if (directRecommendations.length > 0 || jobRecommendations.length > 0) {
+      setOptimisticSuggestionsPending(false);
+      return;
+    }
+    if (latestRecommendationJob?.status === "completed") {
+      setOptimisticSuggestionsPending(false);
+      return;
+    }
+    if (suggestionError) {
+      setOptimisticSuggestionsPending(false);
+    }
+  }, [
+    directRecommendations.length,
+    jobRecommendations.length,
+    latestRecommendationJob?.status,
+    optimisticSuggestionsPending,
+    pendingRecommendationJob,
+    showSuggestionsDialog,
+    suggestionError,
+  ]);
+
+  useEffect(() => {
+    if (!optimisticAnalysisPending) return;
+
+    const payload = analysisFetcher.data;
+    if (
+      payload?.success === true &&
+      payload.intent === "run-analysis" &&
+      payload.cached
+    ) {
+      setOptimisticAnalysisPending(false);
+      return;
+    }
+
+    if (pendingSelectedAnalysisJob) {
+      setOptimisticAnalysisPending(false);
+      return;
+    }
+
+    if (
+      payload?.success === false ||
+      selectedAnalysisJob?.status === "failed" ||
+      currentAnalysis?.status === "failed"
+    ) {
+      setOptimisticAnalysisPending(false);
+    }
+  }, [
+    analysisFetcher.data,
+    currentAnalysis?.status,
+    optimisticAnalysisPending,
+    pendingSelectedAnalysisJob,
+    selectedAnalysisJob?.status,
+  ]);
 
   return (
     <div className="min-w-0 space-y-8">
@@ -720,6 +884,10 @@ export default function GuidelinesPage() {
               analysisFetcher={analysisFetcher}
               jobs={jobs}
               patientName={patient.name}
+              snapshotHash={snapshotHash}
+              uiLanguage={uiLanguage}
+              onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
+              optimisticAnalysisPending={optimisticAnalysisPending}
             />
           ) : (
             <Card>
@@ -741,6 +909,14 @@ export default function GuidelinesPage() {
                     <AlertDescription>
                       {t.progress.errors.generic}
                     </AlertDescription>
+                  </Alert>
+                )}
+
+                {analysisError && (
+                  <Alert variant="destructive">
+                    <AlertCircleIcon className="h-4 w-4" />
+                    <AlertTitle>{t.progress.stages.failed.title}</AlertTitle>
+                    <AlertDescription>{analysisError}</AlertDescription>
                   </Alert>
                 )}
 
@@ -771,7 +947,10 @@ export default function GuidelinesPage() {
                     </AlertDescription>
                   </Alert>
                 )}
-                <analysisFetcher.Form method="post">
+                <analysisFetcher.Form
+                  method="post"
+                  onSubmit={() => setOptimisticAnalysisPending(true)}
+                >
                   <input type="hidden" name="intent" value="run-analysis" />
                   <input
                     type="hidden"
@@ -928,11 +1107,19 @@ function GuidelineAnalysisCard({
   analysisFetcher,
   jobs,
   patientName,
+  snapshotHash,
+  uiLanguage,
+  onSubmitAnalysis,
+  optimisticAnalysisPending,
 }: {
   analysis: GuidelineAnalysisView;
   analysisFetcher: ReturnType<typeof useFetcher<ActionData>>;
   jobs: GuidelineJobView[];
   patientName: string | null;
+  snapshotHash: string | null;
+  uiLanguage: string;
+  onSubmitAnalysis: () => void;
+  optimisticAnalysisPending: boolean;
 }) {
   const dictionary = useTranslations();
   const t = dictionary.dashboard.guidelines;
@@ -945,14 +1132,27 @@ function GuidelineAnalysisCard({
   const [activeTab, setActiveTab] = useState("overview");
   const analysisJob = useMemo(
     () =>
-      jobs.find(
-        (job) =>
-          job.type === "analysis" && job.guidelineId === analysis.guidelineId,
-      ),
-    [jobs, analysis.guidelineId],
+      jobs.find((job) => {
+        if (job.type !== "analysis") return false;
+        if (job.guidelineId !== analysis.guidelineId) return false;
+        if (snapshotHash && job.contextHash !== snapshotHash) return false;
+        return (job.language ?? "en") === uiLanguage;
+      }) ??
+      jobs.find((job) => {
+        if (job.type !== "analysis") return false;
+        if (job.guidelineId !== analysis.guidelineId) return false;
+        if (snapshotHash && job.contextHash !== snapshotHash) return false;
+        return true;
+      }) ??
+      null,
+    [analysis.guidelineId, jobs, snapshotHash, uiLanguage],
   );
   const pendingAnalysisJob = isGuidelineJobPending(analysisJob);
   const failedAnalysisJob = analysisJob?.status === "failed";
+  const isSubmittingAnalysis =
+    analysisFetcher.state !== "idle" ||
+    pendingAnalysisJob ||
+    optimisticAnalysisPending;
 
   // Check if we have comprehensive report
   const hasComprehensiveReport =
@@ -1050,7 +1250,7 @@ function GuidelineAnalysisCard({
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-              <analysisFetcher.Form method="post">
+              <analysisFetcher.Form method="post" onSubmit={onSubmitAnalysis}>
                 <input type="hidden" name="intent" value="run-analysis" />
                 <input
                   type="hidden"
@@ -1062,9 +1262,7 @@ function GuidelineAnalysisCard({
                   type="submit"
                   variant="outline"
                   size="sm"
-                  disabled={
-                    analysisFetcher.state !== "idle" || pendingAnalysisJob
-                  }
+                  disabled={isSubmittingAnalysis}
                 >
                   {analysisCopy.rerunButton}
                 </Button>
@@ -1251,7 +1449,11 @@ function GuidelineAnalysisCard({
               <p className="mt-2 text-muted-foreground text-sm">
                 {analysisCopy.legacyBannerDescription}
               </p>
-              <analysisFetcher.Form method="post" className="mt-4">
+              <analysisFetcher.Form
+                method="post"
+                className="mt-4"
+                onSubmit={onSubmitAnalysis}
+              >
                 <input type="hidden" name="intent" value="run-analysis" />
                 <input
                   type="hidden"
@@ -1259,12 +1461,7 @@ function GuidelineAnalysisCard({
                   value={analysis.guidelineId}
                 />
                 <input type="hidden" name="force" value="1" />
-                <Button
-                  type="submit"
-                  disabled={
-                    analysisFetcher.state !== "idle" || pendingAnalysisJob
-                  }
-                >
+                <Button type="submit" disabled={isSubmittingAnalysis}>
                   {analysisCopy.legacyBannerUpgradeButton}
                 </Button>
               </analysisFetcher.Form>

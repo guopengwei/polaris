@@ -122,7 +122,10 @@ export async function scheduleSecondOpinionJob(
     );
 
     if (paymentRecordId && (!result.queued || result.cached)) {
-      await refundPaymentRecord(paymentRecordId, "second_opinion_cached");
+      await refundPaymentRecord(
+        paymentRecordId,
+        result.cached ? "second_opinion_cached" : "second_opinion_reused",
+      );
       return { ...result, paymentRecordId: null };
     }
 

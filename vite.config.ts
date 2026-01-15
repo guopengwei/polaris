@@ -18,6 +18,15 @@ export default defineConfig(({ command }) => ({
   // assertions (no WS is available in build).
   optimizeDeps:
     command === "build" ? { noDiscovery: true, include: [] } : undefined,
+  environments:
+    command === "build"
+      ? {
+          // Vite env-specific settings: ensure the SSR environment also has dep
+          // discovery disabled, otherwise Vite may attempt a deps-optimizer reload
+          // and trip the Cloudflare hot-channel assertions (no WS in build).
+          ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
+        }
+      : undefined,
   server: {
     open: true,
   },
