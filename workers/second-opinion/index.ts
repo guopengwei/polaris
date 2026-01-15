@@ -20,9 +20,13 @@ import {
   type SecondOpinionQueueMessage,
 } from "@workers/shared/queues";
 import { Router } from "@workers/shared/router";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
-import { guidelineJobs, integrationDeadLetters } from "~/lib/database/schema";
+import {
+  guidelineJobs,
+  integrationDeadLetters,
+  secondOpinionReports,
+} from "~/lib/database/schema";
 import {
   loadLatestSnapshot,
   loadSnapshotByHash,
@@ -121,7 +125,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     questionHash,
     resolvedLanguage,
   );
-  if (existing && !force) {
+  if (existing?.status === "completed" && !force) {
     return jsonResponse({
       cached: true as const,
       report: serializeSecondOpinion(existing),
@@ -213,6 +217,20 @@ async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
 
+  if (record.status === "pending") {
+    throw new HttpError(409, "Second opinion is still processing", {
+      code: "second_opinion_pending",
+      expose: true,
+    });
+  }
+
+  if (record.status === "failed") {
+    throw new HttpError(500, "Second opinion failed", {
+      code: "second_opinion_failed",
+      expose: true,
+    });
+  }
+
   return jsonResponse({
     cached: true as const,
     report: serializeSecondOpinion(record),
@@ -260,6 +278,15 @@ async function handleScheduleSecondOpinionJob(
       jobId: null,
       queued: false as const,
       cached: true as const,
+      contextHash: job.contextHash,
+    });
+  }
+
+  if (job.id && !job.queued) {
+    return jsonResponse({
+      jobId: job.id,
+      queued: false as const,
+      cached: false as const,
       contextHash: job.contextHash,
     });
   }
@@ -332,6 +359,7 @@ async function handleQueue(
         payload,
         jobLogger,
         metrics,
+        message.attempts,
       );
       message.ack();
       metrics.queueJob({
@@ -363,6 +391,21 @@ async function handleQueue(
 
       const retryPlan = determineRetryPlan(job, failure);
       await markSecondOpinionJobFailure(routeContext, job, failure, retryPlan);
+
+      if (
+        !retryPlan.retry &&
+        job.guidelineId &&
+        job.contextHash &&
+        job.questionHash
+      ) {
+        await markSecondOpinionReportFailure(routeContext, {
+          patientId: job.patientId,
+          guidelineId: job.guidelineId,
+          contextHash: job.contextHash,
+          questionHash: job.questionHash,
+          language: job.language,
+        });
+      }
 
       metrics.queueJob({
         queue: SECOND_OPINION_QUEUE_NAME,
@@ -418,7 +461,37 @@ async function processSecondOpinionJob(
   payload: SecondOpinionQueueMessage,
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
   metrics: MetricsDispatcher,
+  messageAttempts: number,
 ): Promise<SecondOpinionJobRow> {
+  const existingJob = await loadJob(context, payload.jobId);
+  if (!existingJob) {
+    throw new Error(`Second opinion job ${payload.jobId} not found`);
+  }
+
+  // Idempotency guard: queue messages can be delivered more than once. Avoid
+  // regressing status or re-running work for already-finalized jobs.
+  if (existingJob.status === "completed" || existingJob.status === "failed") {
+    logger.info("Skipping duplicate queue message for finalized job", {
+      status: existingJob.status,
+      messageAttempts,
+      recordedAttempts: existingJob.attempts ?? 0,
+    });
+    return existingJob;
+  }
+
+  // If the job is already marked as processing and this delivery attempt is not
+  // newer than what we've recorded, treat it as a concurrent duplicate.
+  if (
+    existingJob.status === "processing" &&
+    messageAttempts <= (existingJob.attempts ?? 0)
+  ) {
+    logger.info("Skipping duplicate queue message for in-flight job", {
+      messageAttempts,
+      recordedAttempts: existingJob.attempts ?? 0,
+    });
+    return existingJob;
+  }
+
   const job = await markSecondOpinionJobProcessing(context, payload.jobId);
   if (!job) {
     throw new Error(`Second opinion job ${payload.jobId} not found`);
@@ -445,6 +518,33 @@ async function processSecondOpinionJob(
     resultId: result.id,
     result: serializeSecondOpinion(result),
   });
+}
+
+async function markSecondOpinionReportFailure(
+  context: SecondOpinionRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    questionHash: string;
+    language: string;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .update(secondOpinionReports)
+    .set({ status: "failed", updatedAt: now })
+    .where(
+      and(
+        eq(secondOpinionReports.patientId, input.patientId),
+        eq(secondOpinionReports.guidelineId, input.guidelineId),
+        eq(secondOpinionReports.contextHash, input.contextHash),
+        eq(secondOpinionReports.questionHash, input.questionHash),
+        eq(secondOpinionReports.language, input.language),
+        inArray(secondOpinionReports.status, ["pending", "failed"]),
+      ),
+    );
 }
 
 async function runSecondOpinionJob(
