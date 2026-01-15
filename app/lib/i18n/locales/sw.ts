@@ -19,22 +19,22 @@ export const sw: TranslationDictionaryOverride = {
         reference: "Rejea",
         guideline: "Mwongozo",
         language: "Lugha",
-        model: "Mfano",
+        model: "Muundo",
         citations: "Nukuu",
         trials: "Majaribio ya kliniki",
         status: "Hali",
         agent: "Wakala",
         assessment: "Tathmini",
-        complianceScore: "Alama ya kufuata",
-        overallConfidence: "Ujasiri wa jumla",
+        complianceScore: "Alama ya ufuataji",
+        overallConfidence: "Uhakika wa jumla",
       },
       markdown: {
         disclaimer:
-          "**KANUSHO:** Ripoti hii ilitolewa na Polaris AI. Ni kwa madhumuni ya habari tu na haijumuishi ushauri wa matibabu, utambuzi, au matibabu. Kila mara shauriana na mtoa huduma wa afya aliyeidhinishwa.",
+          "**KANUSHO:** Ripoti hii ilitolewa na Polaris AI. Ni kwa madhumuni ya taarifa tu na haichukui nafasi ya ushauri wa matibabu, utambuzi, au matibabu. Daima shauriana na mtaalamu wa afya aliyehitimu.",
       },
       medicalDisclaimer: {
         label: "KANUSHO LA MATIBABU:",
-        text: "Ripoti hii imetolewa na mfumo wa akili bandia (Polaris) na imekusudiwa kwa madhumuni ya habari na elimu tu. Haijumuishi ushauri wa matibabu, utambuzi, au matibabu. Maudhui yaliyotolewa hapa hayapaswi kutumiwa kama mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Kila mara tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyeidhinishwa kwa maswali yoyote uliyo nayo kuhusu hali ya matibabu. Usidharau kamwe ushauri wa kitaalamu wa matibabu au kuchelewa kuutafuta kwa sababu ya kitu ulichosoma kwenye ripoti hii.",
+        text: "Ripoti hii imetolewa na mfumo wa akili bandia (Polaris) na imekusudiwa kwa madhumuni ya taarifa na elimu pekee. Haitoi ushauri wa matibabu, utambuzi, au matibabu. Maudhui yaliyo hapa hayapaswi kutumiwa kama mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Daima tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyehitimu kwa maswali yoyote uliyo nayo kuhusu hali ya matibabu. Usidharau kamwe ushauri wa kitaalamu wa matibabu au kuchelewa kuutafuta kwa sababu ya kitu ulichosoma kwenye ripoti hii.",
       },
     },
     sources: {
@@ -45,7 +45,7 @@ export const sw: TranslationDictionaryOverride = {
       patient: "Mgonjwa au Mwanafamilia",
       caregiver_support: "Timu ya Usaidizi",
       caregiver_family_doctor: "Daktari wa Familia",
-      caregiver_oncologist: "Daktari wa Saratani",
+      caregiver_oncologist: "Daktari Bingwa wa Saratani",
       admin: "Msimamizi",
     },
     recommendations: {
@@ -56,20 +56,20 @@ export const sw: TranslationDictionaryOverride = {
     actions: {
       signIn: "Ingia",
       signUp: "Jisajili",
-      getStarted: "Anza Bure",
-      startFreeToday: "Anza Bure Leo",
-      seeHowItWorks: "Ona Jinsi Inavyofanya Kazi",
+      getStarted: "Anza bila malipo",
+      startFreeToday: "Anza bila malipo leo",
+      seeHowItWorks: "Angalia jinsi inavyofanya kazi",
       signOut: "Ondoka",
       save: "Hifadhi",
       cancel: "Ghairi",
       delete: "Futa",
       edit: "Hariri",
-      view: "Angalia",
+      view: "Tazama",
       download: "Pakua",
       upload: "Pakia",
       search: "Tafuta",
       filter: "Chuja",
-      addFilter: "Ongeza Kichujio",
+      addFilter: "Ongeza kichujio",
       export: "Hamisha",
       remove: "Ondoa",
       clear: "Futa",
@@ -79,14 +79,14 @@ export const sw: TranslationDictionaryOverride = {
       submit: "Wasilisha",
       continue: "Endelea",
       back: "Nyuma",
-      backToHome: "Rudi Nyumbani",
-      goHome: "Nenda Nyumbani",
-      reloadPage: "Pakia upya Ukurasa",
-      scrollToTop: "Sogeza Juu",
-      scrollToBottom: "Sogeza Chini",
+      backToHome: "Rudi nyumbani",
+      goHome: "Nenda nyumbani",
+      reloadPage: "Pakia upya ukurasa",
+      scrollToTop: "Sogeza juu",
+      scrollToBottom: "Sogeza chini",
     },
     a11y: {
-      breadcrumb: "Njia ya mkato",
+      breadcrumb: "Mwendo wa kurasa",
       analysisProgress: "Maendeleo ya uchambuzi",
       secondOpinionAnalysisProgress: "Maendeleo ya uchambuzi wa maoni ya pili",
     },
@@ -99,44 +99,42 @@ export const sw: TranslationDictionaryOverride = {
       hide: "Ficha nenosiri",
     },
     colorSchemeToggle: {
-      toggleLabel: "Badilisha muonekano",
-      lightTheme: "Nuru",
+      toggleLabel: "Badilisha mpangilio wa rangi",
+      lightTheme: "Mwanga",
       darkTheme: "Giza",
       systemTheme: "Mfumo",
     },
     appLogo: {
-      tagline: "Kuwezesha Wagonjwa",
+      tagline: "Kuwawezesha Wagonjwa",
     },
     avatarCropper: {
       changeImage: "Badilisha picha",
       uploadImage: "Pakia picha",
-      userAvatar: "Picha ya mtumiaji",
-      defaultAvatar: "Picha ya kawaida",
+      userAvatar: "Avata ya mtumiaji",
+      defaultAvatar: "Avata chaguo-msingi",
       removeImage: "Ondoa picha",
       uploadImageFile: "Pakia faili la picha",
-      avatarCropperTitle: "Kihariri cha picha",
-      avatarCropperDescription: "Sanduku la kihariri cha picha",
-      zoomSlider: "Sogeza kukuza",
+      avatarCropperTitle: "Kikataji cha avata",
+      avatarCropperDescription: "Dirisha la kikataji cha avata",
+      zoomSlider: "Kitelezaji cha kukuza",
       cancel: "Ghairi",
-      setAvatar: "Weka picha",
+      setAvatar: "Weka avata",
     },
     avatarSelector: {
-      currentAvatarAlt: "Picha ya sasa",
+      currentAvatarAlt: "Avata ya sasa",
       fileSizeError: "Ukubwa wa faili lazima uwe chini ya {maxSize}.",
-      fileTypeError:
-        "Aina za faili za .jpg, .jpeg, .png na .webp pekee ndizo zinazokubaliwa.",
-      changeAvatar: "Badilisha picha",
-      deleteAvatar: "Futa picha",
-      addAvatar: "Ongeza picha",
+      fileTypeError: "Ni .jpg, .jpeg, .png na .webp pekee ndizo zinazotumika.",
+      changeAvatar: "Badilisha avata",
+      deleteAvatar: "Futa avata",
+      addAvatar: "Ongeza avata",
     },
     fileUpload: {
       errors: {
-        invalidTypeTemplate: 'Faili "{file}" si aina inayokubaliwa.',
+        invalidTypeTemplate: 'Faili "{file}" si aina ya faili inayokubalika.',
         maxFilesTemplate: "Unaweza kupakia upeo wa faili {maxFiles} pekee.",
         someFilesTooLargeTemplate:
-          "Baadhi ya faili zinazidi ukubwa wa upeo wa {maxSize}.",
-        fileTooLargeTemplateSingle:
-          "Faili inazidi ukubwa wa upeo wa {maxSize}.",
+          "Baadhi ya faili zimezidi ukubwa wa juu wa {maxSize}.",
+        fileTooLargeTemplateSingle: "Faili imezidi ukubwa wa juu wa {maxSize}.",
       },
     },
     aiTipBadge: {
@@ -147,31 +145,31 @@ export const sw: TranslationDictionaryOverride = {
       loadingIndicator: "Inapakia...",
       saving: "Inahifadhi…",
       deleting: "Inafuta…",
-      signingOut: "Inatoka…",
-      processing: "Inasindika…",
-      reprocessing: "Inasindika tena…",
+      signingOut: "Inaondoka…",
+      processing: "Inachakata…",
+      reprocessing: "Inachakata upya…",
       updating: "Inasasisha…",
       creating: "Inaunda…",
       success: "Mafanikio",
       error: "Hitilafu",
       warning: "Onyo",
-      info: "Habari",
+      info: "Taarifa",
       pending: "Inasubiri",
       ready: "Tayari",
       failed: "Imeshindwa",
       archived: "Imehifadhiwa",
       open: "Wazi",
       snoozed: "Imeahirishwa",
-      cleared: "Imefutwa",
+      cleared: "Imeondolewa",
     },
     priorities: {
       low: "Chini",
       normal: "Kawaida",
       standard: "Kawaida",
-      medium: "Kati",
+      medium: "Wastani",
       high: "Juu",
       urgent: "Haraka",
-      critical: "Muhimu",
+      critical: "Muhimu sana",
     },
     messages: {
       pleaseTryAgain: "Tafadhali jaribu tena",
@@ -179,86 +177,116 @@ export const sw: TranslationDictionaryOverride = {
       invalidRequest: "Ombi batili",
       failedToLoadImage: "Imeshindwa kupakia picha",
       unknown: "Haijulikani",
-      unauthorized: "Haujaidhinishwa",
+      unauthorized: "Huna ruhusa",
       forbidden: "Imezuiwa",
       profileIncomplete: "Wasifu haujakamilika",
-      tooManyRequests: "Maombi mengi mno",
+      tooManyRequests: "Maombi ni mengi sana",
       internalServerError: "Hitilafu ya seva ya ndani",
       methodNotAllowed: "Njia hairuhusiwi",
       invalidJsonPayload: "Mzigo wa JSON batili",
       invalidJsonBody: "Mwili wa JSON batili",
       templateRequired: "Kiolezo kinahitajika",
-      patientIdRequired: "ID ya mgonjwa inahitajika.",
+      patientIdRequired: "Kitambulisho cha mgonjwa kinahitajika.",
       validationFailed: "Uthibitishaji umeshindwa",
-      invalidIntent: "Nia batili",
+      invalidIntent: "Nia si sahihi",
       invalidAction: "Kitendo batili.",
-      invalidColorScheme: "Muonekano batili",
+      invalidColorScheme: "Mpangilio wa rangi si sahihi",
     },
     auditLog: {
       descriptions: {
-        viewedWorkspace: "Aliangalia eneo la kazi la mgonjwa",
-        viewedSummary: "Aliangalia muhtasari wa mgonjwa",
-        viewedDocumentsTab: "Aliangalia kichupo cha hati",
-        viewedMessagesTab: "Aliangalia kichupo cha ujumbe",
-        viewedTasksTab: "Aliangalia kichupo cha kazi",
-        viewedAccessTab: "Aliangalia kichupo cha ufikiaji",
-        viewedDocument: "Aliangalia hati",
-        viewedDocumentWithTitle: "Aliangalia hati: {title}",
-        uploadedDocument: "Alipakia hati",
-        uploadedDocumentWithTitle: "Alipakia hati: {title}",
-        approvedExtraction: "Alithibitisha uchimbaji wa AI",
+        viewedWorkspace: "Ametazama eneo la kazi la mgonjwa",
+        viewedSummary: "Ametazama muhtasari wa mgonjwa",
+        viewedDocumentsTab: "Ametazama kichupo cha hati",
+        viewedMessagesTab: "Ametazama kichupo cha ujumbe",
+        viewedTasksTab: "Ametazama kichupo cha kazi",
+        viewedAccessTab: "Ametazama kichupo cha ufikiaji",
+        viewedDocument: "Ametazama hati",
+        viewedDocumentWithTitle: "Ametazama hati: {title}",
+        uploadedDocument: "Ameweka hati",
+        uploadedDocumentWithTitle: "Ameweka hati: {title}",
+        approvedExtraction: "Ameidhinisha uchimbaji wa AI",
         approvedExtractionWithTitle:
-          "Alithibitisha uchimbaji wa AI kwa: {title}",
-        sentMessage: "Alituma ujumbe",
-        markedMessagesRead: "Aliweka alama ujumbe umesomwa",
-        markedMessagesReadWithCount: "Aliweka alama ujumbe {count} umesomwa",
-        createdTask: "Aliunda kazi",
-        createdTaskWithTitle: "Aliunda kazi: {title}",
-        updatedTask: "Alisasisha kazi",
-        updatedTaskWithTitle: "Alisasisha kazi: {title}",
-        updatedTaskFieldWithTitle: "Alisasisha {field} kwa kazi: {title}",
-        movedTask: "Alihamisha kazi",
+          "Ameidhinisha uchimbaji wa AI kwa: {title}",
+        sentMessage: "Ametuma ujumbe",
+        markedMessagesRead: "Ameweka ujumbe kuwa umesomwa",
+        markedMessagesReadWithCount: "Ameweka ujumbe {count} kuwa umesomwa",
+        createdTask: "Ameunda kazi",
+        createdTaskWithTitle: "Ameunda kazi: {title}",
+        updatedTask: "Amesasisha kazi",
+        updatedTaskWithTitle: "Amesasisha kazi: {title}",
+        updatedTaskFieldWithTitle: "Amesasisha {field} kwa kazi: {title}",
+        movedTask: "Amehamisha kazi",
         movedTaskWithDetails:
-          'Alihamisha kazi "{title}" kutoka {from} kwenda {to}',
+          'Amehamisha kazi "{title}" kutoka {from} hadi {to}',
         changedAccessWithLevels:
-          "Alibadilisha ufikiaji kutoka {prev} kwenda {newLevel}",
-        updatedPermissions: "Alisasisha ruhusa",
-        requestedManageAccess: "Aliomba ufikiaji wa usimamizi",
+          "Amebadilisha ufikiaji kutoka {prev} hadi {newLevel}",
+        updatedPermissions: "Amesasisha ruhusa",
+        requestedManageAccess: "Ameomba ufikiaji wa kusimamia",
         approvedManageAccessRequest:
-          "Alithibitisha ombi la ufikiaji wa usimamizi",
-        deniedManageAccessRequest: "Alikataa ombi la ufikiaji wa usimamizi",
-        adjustedCredits: "Alirekebisha salio",
-        adjustedCreditsWithAmount: "Alirekebisha salio kwa {amount}",
+          "Ameidhinisha ombi la ufikiaji wa kusimamia",
+        deniedManageAccessRequest: "Amekataa ombi la ufikiaji wa kusimamia",
+        adjustedCredits: "Amebadilisha krediti",
+        adjustedCreditsWithAmount: "Amebadilisha krediti kwa {amount}",
       },
       csvHeaders: {
-        id: "ID",
-        timestamp: "Muda",
-        actorName: "Jina la Mhusika",
-        actorEmail: "Barua pepe ya Mhusika",
-        actorRole: "Jukumu la Mhusika",
-        patientName: "Jina la Mgonjwa",
-        patientEmail: "Barua pepe ya Mgonjwa",
+        id: "Kitambulisho",
+        timestamp: "Muhuri wa wakati",
+        actorName: "Jina la mtekelezaji",
+        actorEmail: "Barua pepe ya mtekelezaji",
+        actorRole: "Jukumu la mtekelezaji",
+        patientName: "Jina la mgonjwa",
+        patientEmail: "Barua pepe ya mgonjwa",
         action: "Kitendo",
-        resourceType: "Aina ya Rasilimali",
-        resourceId: "ID ya Rasilimali",
+        resourceType: "Aina ya rasilimali",
+        resourceId: "Kitambulisho cha rasilimali",
         description: "Maelezo",
       },
     },
+    pagination: {
+      ariaLabel: "Urambazaji wa kurasa",
+      pageOfTemplate: "Ukurasa {page} kati ya {total}",
+      previous: "Uliopita",
+      next: "Ufuatao",
+      goToPrevious: "Nenda ukurasa uliopita",
+      goToNext: "Nenda ukurasa unaofuata",
+      morePages: "Kurasa zaidi",
+    },
+    brand: {
+      polarisIconAlt: "Ikoni ya Polaris",
+      polarisWordmarkAlt: "Nembo ya Polaris",
+      google: "Google",
+      github: "GitHub",
+    },
+    form: {
+      name: "Jina",
+      email: "Barua pepe",
+      password: "Nenosiri",
+      confirmPassword: "Thibitisha nenosiri",
+      description: "Maelezo",
+    },
+    commandPalette: {
+      title: "Paleti ya Amri",
+      description: "Tafuta amri ya kuendesha...",
+    },
+    search: {
+      quickPlaceholder: "Tafuta haraka...",
+      recent: "Za hivi karibuni",
+    },
     patientContextSnapshot: {
       headings: {
-        snapshot: "# Muhtasari wa Muktadha wa Mgonjwa",
-        documentSummaries: "## Muhtasari wa Hati",
-        selfReports: "## Ripoti za Kibinafsi",
-        biomarkers: "## Alama za Kibaolojia",
+        snapshot: "# Muhtasari wa muktadha wa mgonjwa",
+        documentSummaries: "## Muhtasari wa hati",
+        selfReports: "## Ripoti binafsi",
+        biomarkers: "## Vihashiria vya kibiolojia",
         timeline: "## Ratiba",
-        careTasks: "## Kazi za Matunzo",
-        patientQuestions: "## Maswali ya Mgonjwa",
+        careTasks: "## Kazi za utunzaji",
+        patientQuestions: "## Maswali ya mgonjwa",
       },
       tables: {
         selfReports: {
           headers: {
             date: "Tarehe",
-            category: "Kundi",
+            category: "Kategoria",
             symptom: "Dalili",
             severity: "Ukali",
             notes: "Maelezo",
@@ -266,10 +294,10 @@ export const sw: TranslationDictionaryOverride = {
         },
         biomarkers: {
           headers: {
-            biomarker: "Alama ya Kibaolojia",
+            biomarker: "Kihashiria cha kibiolojia",
             value: "Thamani",
-            flagged: "Iliwekwa alama",
-            observed: "Iliyoonekana",
+            flagged: "Imewekewa alama",
+            observed: "Imeonekana",
           },
         },
         timeline: {
@@ -283,10 +311,10 @@ export const sw: TranslationDictionaryOverride = {
         careTasks: {
           headers: {
             status: "Hali",
-            category: "Kundi",
+            category: "Kategoria",
             priority: "Umuhimu",
             title: "Kichwa",
-            due: "Muda",
+            due: "Mwisho",
           },
         },
       },
@@ -295,23 +323,23 @@ export const sw: TranslationDictionaryOverride = {
         unknown: "haijulikani",
         unknownDate: "tarehe isiyojulikana",
         symptomCategory: "dalili",
-        unknownBiomarker: "Alama ya kibaolojia isiyojulikana",
+        unknownBiomarker: "Kihashiria cha kibiolojia kisichojulikana",
         yes: "ndiyo",
         no: "hapana",
         eventType: "tukio",
         untitledEvent: "Tukio lisilo na kichwa",
-        done: "tayari",
+        done: "imekamilika",
         open: "wazi",
         other: "nyingine",
         normalPriority: "kawaida",
         untitledTask: "Kazi isiyo na kichwa",
         dash: "—",
         recent: "hivi karibuni",
-        sourceChat: "mazungumzo ya msaidizi",
-        sourceDeepSearch: "utafutaji wa kina",
+        sourceChat: "assistant-chat",
+        sourceDeepSearch: "deep-search",
       },
       documentSummaryUnavailableTemplate:
-        "Muhtasari haujapatikana kwa hati {id}",
+        "Muhtasari bado haujapatikana kwa hati {id}",
       updatedTemplate: " _(imesasishwa {date})_",
     },
     tables: {
@@ -321,145 +349,115 @@ export const sw: TranslationDictionaryOverride = {
       },
       biomarkers: {
         headers: {
-          observed: "Iliyoonekana",
+          observed: "Imeonekana",
         },
       },
     },
     shortcuts: {
-      heading: "Njia za Mkato za Kibodi",
+      heading: "Njia za mkato za kibodi",
       descriptions: {
         goToDashboard: "Nenda Nyumbani",
-        goToDocuments: "Nenda kwenye Hati",
-        goToMessages: "Nenda kwenye Ujumbe",
-        goToSettings: "Nenda kwenye Mipangilio",
+        goToDocuments: "Nenda Hati",
+        goToMessages: "Nenda Ujumbe",
+        goToSettings: "Nenda Mipangilio",
         search: "Tafuta",
-        newDocument: "Hati Mpya",
-        toggleTheme: "Badilisha Muonekano",
-        showHelp: "Onyesha Msaada",
+        newDocument: "Hati mpya",
+        toggleTheme: "Badilisha mandhari",
+        showHelp: "Onyesha msaada",
         formSubmit: "Wasilisha fomu",
         formCancel: "Ghairi",
-        formReset: "Anza upya fomu",
+        formReset: "Weka upya fomu",
         table: {
-          next: "Mstari unaofuata",
-          previous: "Mstari uliopita",
-          first: "Mstari wa kwanza",
-          last: "Mstari wa mwisho",
-          select: "Chagua mstari",
-          open: "Fungua mstari",
+          next: "Safu inayofuata",
+          previous: "Safu iliyopita",
+          first: "Safu ya kwanza",
+          last: "Safu ya mwisho",
+          select: "Chagua safu",
+          open: "Fungua safu",
         },
       },
     },
-    pagination: {
-      ariaLabel: "Ukurasa",
-      pageOfTemplate: "Ukurasa wa {page} kati ya {total}",
-      previous: "Iliyopita",
-      next: "Inayofuata",
-      goToPrevious: "Nenda kwenye ukurasa uliopita",
-      goToNext: "Nenda kwenye ukurasa unaofuata",
-      morePages: "Kurasa zaidi",
-    },
     sidebar: {
-      title: "Upau wa kando",
-      mobileDescription: "Inaonyesha upau wa kando wa rununu.",
-      toggleLabel: "Badilisha Upau wa Kando",
+      title: "Upau wa pembeni",
+      mobileDescription: "Huonyesha upau wa pembeni wa simu.",
+      toggleLabel: "Washa/zima upau wa pembeni",
     },
     workspace: {
-      viewModeLegend: "Hali ya kuona eneo la kazi",
-    },
-    brand: {
-      polarisIconAlt: "Ikoni ya Polaris",
-      polarisWordmarkAlt: "Alama ya Polaris",
-      google: "Google",
-      github: "GitHub",
-    },
-    form: {
-      name: "Jina",
-      email: "Barua pepe",
-      password: "Nenosiri",
-      confirmPassword: "Thibitisha Nenosiri",
-      description: "Maelezo",
-    },
-    search: {
-      quickPlaceholder: "Utafutaji wa haraka...",
-      recent: "Hivi karibuni",
-    },
-    commandPalette: {
-      title: "Palette ya Amri",
-      description: "Tafuta amri ya kuendesha...",
+      viewModeLegend: "Hali ya mwonekano wa eneo la kazi",
     },
     assistant: {
       breadcrumb: "Msaidizi",
       heroTitle: "Eneo la Kazi la Msaidizi wa AI",
       heroDescription:
-        "Endelea na mazungumzo, gusa vidokezo vya haraka, na upate majibu ya AI ya wakati halisi na ufahamu wa muktadha wenye akili.",
+        "Endelea na mazungumzo, tumia vidokezo vya haraka, na upokee majibu ya AI ya muda halisi kwa uelewa wa muktadha.",
       sidebar: {
         title: "Mazungumzo",
-        description: "Rudi kwenye mazungumzo yaliyopita au anza mapya.",
+        description: "Rudi kwenye mjadala uliopita au anza upya.",
         newChatAria: "Anza gumzo jipya",
         empty:
-          "Hakuna mazungumzo bado. Anza gumzo jipya ili kuanza safari yako inayowezeshwa na AI.",
+          "Bado hakuna mazungumzo. Anza gumzo jipya ili kuanza safari yako inayoendeshwa na AI.",
       },
       header: {
-        newConversation: "Mazungumzo Mapya",
+        newConversation: "Mazungumzo mapya",
         updatedAgo: "Imesasishwa {distance}",
         readyFirstMessage: "Tayari kwa ujumbe wako wa kwanza",
-        messagesCount: "Ujumbe {count}",
+        messagesCount: "{count} ujumbe",
       },
       conversation: {
         emptyState: {
-          title: "Hakuna ujumbe bado",
+          title: "Bado hakuna ujumbe",
           description: "Anza mazungumzo ili kuona ujumbe hapa",
         },
       },
       input: {
         placeholder:
-          "Muulize msaidizi kwa muhtasari, hatua zinazofuata, au ufuatiliaji…",
+          "Muulize msaidizi muhtasari, hatua zinazofuata, au ufuatiliaji…",
         placeholderGeneric: "Ungependa kujua nini?",
       },
       toasts: {
         sendFailed: "Imeshindwa kutuma ujumbe. Tafadhali jaribu tena.",
         selectConversation: "Chagua mazungumzo kabla ya kutuma ujumbe.",
-        waitStreaming: "Tafadhali subiri jibu la sasa limalizike.",
+        waitStreaming: "Tafadhali subiri jibu la sasa likamilike.",
       },
       stats: {
-        online: "Yuko Mtandaoni & Tayari",
-        idle: "Hatumiki",
-        prompts: "Vidokezo",
+        online: "Mtandaoni na tayari",
+        idle: "Haina shughuli",
+        prompts: "Maombi",
         responses: "Majibu",
         thisWeek: "wiki hii",
-        flagged: "Iliwekwa alama",
-        biomarkers: "alama za kibaolojia",
+        flagged: "Imewekewa alama",
+        biomarkers: "vihashiria vya kibiolojia",
         latestDoc: "Hati ya hivi karibuni:",
         untitled: "Bila kichwa",
-        nextEvent: "Tukio linalofuata:",
-        onDate: "mwenye",
+        nextEvent: "Tukio lijalo:",
+        onDate: "tarehe",
       },
       empty: {
-        title: "Anza Mazungumzo Yako",
+        title: "Anza mazungumzo yako",
         description:
-          "Uliza kuhusu hati zako, jiandae kwa ziara zijazo, au uombe muhtasari wa timu ya usaidizi. Msaidizi wako wa AI yuko hapa kukusaidia kila hatua.",
+          "Uliza kuhusu hati zako, jiandae kwa miadi ijayo, au omba muhtasari unaofaa kushirikiwa na timu ya usaidizi. Msaidizi wako wa AI yuko hapa kukusaidia kila hatua.",
         features: {
-          documentAnalysis: "Uchambuzi wa Hati",
-          visitPreparation: "Maandalizi ya Ziara",
-          healthSummaries: "Muhtasari wa Afya",
-          biomarkerInsights: "Maarifa ya Alama za Kibaolojia",
+          documentAnalysis: "Uchanganuzi wa hati",
+          visitPreparation: "Maandalizi ya miadi",
+          healthSummaries: "Muhtasari wa afya",
+          biomarkerInsights: "Maarifa ya vihashiria vya kibiolojia",
         },
       },
       summaryCard: {
         title: "Muhtasari wa msaidizi",
         online: "Mtandaoni",
-        idle: "Hatumiki",
+        idle: "Haina shughuli",
         updated: "Imesasishwa {relative}",
         updatedFallback: "Imesasishwa muda mfupi uliopita",
       },
       ui: {
-        quickPrompts: "Vidokezo vya Haraka",
-        thinking: "Inafikiria...",
-        thoughtShort: "Ilifikiria kwa sekunde chache",
-        thoughtDuration: "Ilifikiria kwa sekunde {seconds}",
+        quickPrompts: "Vidokezo vya haraka",
+        thinking: "Inafikiri...",
+        thoughtShort: "Ilifikiri kwa sekunde chache",
+        thoughtDuration: "Ilifikiri kwa sekunde {seconds}",
         usedSourcesTemplate: "Imetumia vyanzo {count}",
         send: "Tuma ujumbe",
-        previousBranch: "Tawi lililopita",
+        previousBranch: "Tawi la awali",
         nextBranch: "Tawi linalofuata",
         branchPageTemplate: "{current} kati ya {total}",
       },
@@ -472,54 +470,194 @@ export const sw: TranslationDictionaryOverride = {
         removeAttachmentAria: "Ondoa kiambatisho",
         errors: {
           accept: "Hakuna faili zinazolingana na aina zinazokubalika.",
-          maxFileSize: "Faili zote zinazidi ukubwa wa upeo.",
-          maxFiles: "Faili nyingi mno. Baadhi hazikuongezwa.",
+          maxFileSize: "Faili zote zimezidi ukubwa wa juu unaoruhusiwa.",
+          maxFiles: "Faili ni nyingi sana. Baadhi hazikuongezwa.",
         },
       },
     },
   },
+  auth: {
+    common: {
+      emailLabel: "Barua pepe",
+      passwordLabel: "Nenosiri",
+      nameLabel: "Jina kamili",
+      newPasswordLabel: "Nenosiri jipya",
+      confirmPasswordLabel: "Thibitisha nenosiri jipya",
+      emailPlaceholder: "your.email@example.com",
+      passwordPlaceholder: "Weka nenosiri lako",
+      namePlaceholder: "Weka jina lako kamili",
+      forgotPasswordLink: "Umesahau nenosiri?",
+      backToSignIn: "Rudi kuingia",
+      orContinue: "Au endelea na",
+      socialLoginWith: "Endelea na {provider}",
+      sessionExpired:
+        "Kwa usalama wako, kikao chako kimeisha. Tafadhali ingia tena ili kuendelea.",
+    },
+    signIn: {
+      title: "Karibu tena",
+      description: "Ingia kwenye akaunti yako ili kuendelea na safari yako.",
+      button: "Ingia",
+      buttonLoading: "Inaingia...",
+      noAccount: "Huna akaunti?",
+      noAccountCta: "Fungua sasa",
+    },
+    signUp: {
+      title: "Fungua akaunti",
+      description:
+        "Jiunge na jamii yetu upate taarifa binafsi na usaidizi. Ni bure kuanza.",
+      roleLegend: "Unaungana nasi kama nani leo?",
+      roleHelper:
+        "Hii hutusaidia kubinafsisha uzoefu wako. 'Timu ya Usaidizi' inajumuisha familia, marafiki, na yeyote anayesaidia katika matunzo.",
+      roles: {
+        patient: {
+          label: "Mimi ni Mgonjwa au Mwanafamilia",
+          description: "Ninafuatilia safari ya afya yangu au ya mpendwa wangu.",
+        },
+        caregiver_support: {
+          label: "Mimi ni Mwanachama wa Timu ya Usaidizi",
+          description: "Ninamsaidia mtu kwa kutoa huduma na usaidizi.",
+        },
+      },
+      button: "Fungua akaunti",
+      buttonLoading: "Inaunda akaunti...",
+      terms: {
+        template: "Kwa kuendelea, unakubali {terms} na {privacy}.",
+        agreement:
+          "Nimesoma na ninakubali {terms} na {privacy}, na ninakiri {medicalDisclaimer}.",
+        termsLabel: "Masharti ya Huduma",
+        privacyLabel: "Sera ya Faragha",
+        medicalDisclaimerLabel: "Kanusho la Matibabu",
+      },
+      hasAccount: "Tayari una akaunti?",
+      hasAccountCta: "Ingia hapa",
+    },
+    forgotPassword: {
+      title: "Umesahau nenosiri?",
+      description:
+        "Hakuna tatizo. Weka barua pepe yako hapa chini na tutakutumia kiungo cha kulibadilisha.",
+      placeholder: "Weka barua pepe yako",
+      button: "Tuma kiungo cha kurejesha",
+      buttonLoading: "Inatuma...",
+      successToast:
+        "Kiungo cha kurejesha nenosiri kimetumwa kwenye barua pepe!",
+    },
+    resetPassword: {
+      title: "Weka nenosiri jipya",
+      description:
+        "Tengeneza nenosiri jipya, imara. Lazima liwe na angalau herufi 8.",
+      emailLabel: "Anuani ya barua pepe",
+      button: "Badilisha nenosiri",
+      buttonLoading: "Inabadilisha...",
+      successToast: "Nenosiri limebadilishwa! Tafadhali ingia tena.",
+    },
+    betterError: {
+      metaTitle: "Hitilafu ya uthibitishaji",
+      title: "Hitilafu ya uthibitishaji",
+      descriptionFallback:
+        "Tumekutana na tatizo wakati wa kuchakata ombi lako. Tafadhali jaribu tena au wasiliana na mmiliki wa programu ikiwa tatizo linaendelea.",
+      actions: {
+        signIn: "Nenda kuingia",
+        goHome: "Nipeleke nyumbani",
+      },
+      errorCodeTemplate: "Msimbo wa hitilafu: {code}",
+    },
+    completeProfile: {
+      titleTemplate: "Karibu, {name}! Hebu tukamilishe wasifu wako.",
+      title: "Karibu! Hebu tukamilishe wasifu wako.",
+      description:
+        "Maelezo machache zaidi yatatusaidia kubinafsisha uzoefu wako na kukuunganisha na rasilimali sahihi.",
+      roleLegend: "Jukumu lako kuu ni lipi?",
+      roleHelper:
+        "Hii hutusaidia kuelewa jinsi utakavyotumia Polaris. Unaweza kubadilisha hili baadaye.",
+      button: "Kamilisha wasifu",
+      buttonLoading: "Inahifadhi...",
+      errors: {
+        agreementRequired: "Lazima ukubali masharti na vigezo.",
+        saveFailed:
+          "Hatujaweza kuhifadhi jukumu lako kwa sasa. Tafadhali jaribu tena.",
+      },
+    },
+    errors: {
+      invalidFormData: "Taarifa za fomu si sahihi.",
+      verifyEmailBeforeSignIn:
+        "Tafadhali thibitisha barua pepe yako kabla ya kuingia.",
+      resendEmail: "Tuma tena barua pepe",
+      signInFailed: "Kuingia kumeshindwa.",
+      invalidLoginMethod: "Njia ya kuingia si sahihi.",
+      unexpectedError: "Hitilafu isiyotarajiwa imetokea.",
+      signUpSuccessful:
+        "Usajili umefanikiwa! Tafadhali angalia barua pepe yako kwa kiungo cha uthibitishaji.",
+      didntReceiveIt: "Hujaipokea?",
+    },
+    pageTitles: {
+      signIn: "Ingia",
+      signUp: "Jisajili",
+    },
+    resendVerification: {
+      title: "Tuma tena barua pepe ya uthibitishaji",
+      description:
+        "Weka barua pepe yako ili upokee kiungo kipya cha uthibitisho",
+      emailLabel: "Anuani ya barua pepe",
+      emailPlaceholder: "email@example.com",
+      submit: "Tuma barua pepe ya uthibitishaji",
+      submitting: "Inatuma...",
+      tipsTitle: "Hujaipokea barua pepe?",
+      tips: [
+        "Angalia folda ya spam au junk",
+        "Hakikisha umeweka barua pepe sahihi",
+        "Subiri dakika chache barua pepe ifike",
+      ],
+      alreadyVerified: "Tayari umethibitisha?",
+      signInCta: "Ingia",
+      success:
+        "Barua pepe ya uthibitishaji imetumwa! Tafadhali angalia kikasha na folda ya spam.",
+      invalidEmail: "Tafadhali weka anuani sahihi ya barua pepe",
+      failedToSend:
+        "Imeshindwa kutuma barua pepe ya uthibitishaji. Tafadhali jaribu tena.",
+    },
+  },
   landing: {
     meta: {
-      titleTemplate: "{app} | Kuwezesha Wagonjwa",
+      titleTemplate: "{app} | Kuwawezesha Wagonjwa",
       description:
-        "{app} husaidia wagonjwa na timu za usaidizi kupanga rekodi za matibabu, kufuatilia alama za kibaolojia, kutafsiri miongozo, kupata maarifa ya ziada kupitia utafutaji wa kina, na kuchunguza chaguzi za majaribio ya kliniki.",
+        "{app} husaidia wagonjwa na timu za usaidizi kupanga rekodi za matibabu, kufuatilia biomarkers, kutafsiri miongozo, kupata maarifa ya ziada kupitia utafutaji wa kina na utafiti, na kuchunguza chaguo za majaribio ya kliniki.",
     },
     hero: {
       badge: "Pata kila kitu unachohitaji kujua",
-      title: "Uchambuzi wa kliniki uliowekwa kibinafsi unaoendeshwa na AI",
-      highlight: "Maamuzi yako, yamewezeshwa na msaada wetu.",
+      title: "Uchambuzi wa kliniki wa mtu binafsi unaoendeshwa na AI",
+      highlight: "Maamuzi yako, yamewezeshwa na usaidizi wetu.",
       description:
-        "Polaris iko hapa kila wakati kwa ajili yako na familia yako. AI yetu iliyofunzwa vizuri hutoa maarifa wazi na ya kibinafsi ili uweze kufanya maamuzi yenye ujasiri katika kila hatua ya matibabu.",
+        "Polaris iko hapa kila wakati kwa ajili yako na familia yako. AI yetu iliyofunzwa kwa ukali hutoa maarifa wazi, binafsi, ili uweze kufanya maamuzi yenye taarifa na ujasiri katika kila hatua ya matibabu.",
       primaryCta: "Anza Safari Yako",
       secondaryCta: "Jifunze Jinsi Tunavyosaidia",
       trustBadges: [
-        "Anza bure",
-        "Salio la bure unajisajili",
-        "Faragha unayoweza kuamini (HIPAA/GDPR/PDPA)",
+        "Anza bila malipo",
+        "Krediti za bure ukijisajili",
+        "Faragha unayoweza kuiamini (HIPAA/GDPR/PDPA)",
         "Mchango wa hiari wa R&D (fidia inapatikana)",
       ],
     },
     patients: {
       badge: "Kwa Wagonjwa na Familia",
-      heading: "Gundua chaguzi bora za matibabu, pamoja.",
+      heading: "Kugundua chaguo bora za matibabu, pamoja.",
       description:
-        "Polaris inachanganya uchambuzi wa hali ya juu wa AI na msaada wa kitaalamu—kutoka kuelewa utambuzi hadi kuchunguza majaribio ya kliniki yanayoleta tumaini jipya. Programu za mchango wa hiari wa R&D hukuruhusu kushiriki data isiyotambulika kwa masharti yako na kufuatilia fidia.",
+        "Polaris inachanganya uchambuzi wa juu wa AI na usaidizi wa wataalamu—kuanzia kuelewa utambuzi hadi kuchunguza majaribio ya kliniki yanayoleta matumaini mapya. Programu za hiari za mchango wa R&D hukuruhusu kushiriki data isiyotambulika kwa masharti yako na kufuatilia fidia.",
       cta: "Anza Safari Yako ya Mgonjwa",
       features: {
         aiCompanion: {
-          title: "Rafiki Yako wa Kibinafsi wa Afya wa AI",
+          title: "Msaidizi wako binafsi wa afya wa AI",
           description:
-            "Rafiki yako wa AI yuko hapa kusikiliza na kuelewa historia yako kamili ya afya. Inasaidia kufafanua utafiti, kuelezea matokeo ya vipimo, kukuandaa kwa miadi, na kukuongoza kwa upole kuelekea chaguzi za matibabu ya kibinafsi na majaribio ya kliniki.",
+            "Msaidizi wako wa AI yupo kusikiliza na kuelewa historia yako yote ya afya. Husaidia kufafanua utafiti, kueleza matokeo ya vipimo, kukutayarisha kwa miadi, na kukuongoza kwa upole kuelekea chaguo za matibabu na majaribio ya kliniki yaliyo binafsi.",
         },
         supportTeam: {
-          title: "Mzunguko Wako wa Usaidizi, Karibu Daima",
+          title: "Mzunguko wako wa usaidizi, karibu kila wakati",
           description:
-            "Hauko peke yako kwenye safari hii. Alika familia na marafiki kwa urahisi kusaidia kusimamia miadi, kufuatilia maendeleo yako, na kufanya maamuzi muhimu na wewe, pamoja.",
+            "Huko peke yako kwenye safari hii. Alika kwa urahisi familia na marafiki kusaidia kusimamia miadi, kufuatilia maendeleo yako, na kufanya maamuzi muhimu pamoja nawe.",
         },
         documentHub: {
-          title: "Kitovu Chako Salama cha Hati",
+          title: "Kituo chako salama cha hati",
           description:
-            "Sehemu salama na rahisi ya kupakia, kupanga, na kushiriki hati zako za matibabu. Kutoka matokeo ya maabara hadi ripoti za picha, kila kitu kimepangwa na kinapatikana unapohitaji.",
+            "Mahali salama na rahisi kupakia, kupanga, na kushiriki hati zako za matibabu. Kuanzia matokeo ya maabara hadi ripoti za picha, kila kitu kimepangwa na kinapatikana unapokihitaji.",
         },
       },
     },
@@ -527,87 +665,88 @@ export const sw: TranslationDictionaryOverride = {
       badge: "Kwa Timu Yako ya Usaidizi",
       heading: "Saidia wapendwa wako kwa uwazi na ujasiri.",
       description:
-        "Iwe wewe ni familia, rafiki, au mwanachama wa timu ya usaidizi wa kitaalamu, Polaris inakupa zana na habari unazohitaji kutoa msaada bora zaidi.",
+        "Iwe wewe ni mwanafamilia, rafiki, au mwanachama wa timu ya usaidizi ya kitaalamu, Polaris hukupa zana na taarifa unazohitaji ili kutoa usaidizi bora iwezekanavyo.",
       cta: "Jiunge na Timu ya Usaidizi",
       features: {
         monitor: {
-          title: "Mtazamo Wazi wa Safari Yao",
+          title: "Mwonekano wazi wa safari yao",
           description:
-            "Ukurasa mmoja wa nyumbani ulioshirikiwa unakuonyesha hali ya kila mgonjwa aliyekualika, ili uweze kupata habari kwa muhtasari bila kuhitaji kupiga simu au kutuma ujumbe.",
+            "Ukurasa mmoja wa nyumbani unaoshirikiwa unaonyesha hali ya kila mgonjwa aliyekualika, ili ubaki na taarifa kwa muhtasari bila kuhitaji kupiga simu au kutuma ujumbe.",
         },
         coordinate: {
-          title: "Uratibu wa Utunzaji Usio na Mfumo",
+          title: "Uratibu wa huduma usio na vikwazo",
           description:
-            "Wasiliana moja kwa moja na kwa usalama na wagonjwa. Pokea sasisho za wakati halisi juu ya dalili, dawa, na miadi, yote katika sehemu moja.",
+            "Wasiliana moja kwa moja na kwa usalama na wagonjwa. Pokea masasisho ya muda halisi kuhusu dalili, dawa, na miadi—yote mahali pamoja.",
         },
         assistant: {
-          title: "Msaidizi wa AI kwa Timu Yako",
+          title: "Msaidizi wa AI kwa timu yako",
           description:
-            "Pokea maarifa yanayotokana na data na uchambuzi wa mwenendo ili kujiandaa kwa ziara za daktari. Jihisi ukiwa na ujasiri ukijua maswali ya kuuliza na jinsi ya kuwasaidia bora.",
+            "Pata maarifa yanayoendeshwa na data na uchambuzi wa mienendo ili kujiandaa kwa miadi za daktari. Jisikie na ujasiri ukijua maswali ya kuuliza na jinsi ya kuwasaidia vyema.",
         },
       },
     },
     howItWorks: {
       heading: "Kuanza ni rahisi",
       description:
-        "No complicated setup or training needed. Just a few simple steps to start coordinating care.",
+        "Hakuna usanidi mgumu au mafunzo yanayohitajika. Hatua chache rahisi tu kuanza kuratibu utunzaji.",
       steps: {
         create: {
           step: "1",
-          title: "Unda Akaunti Yako",
+          title: "Unda akaunti yako",
           description:
-            "Kujisajili kama mgonjwa au mwanachama wa timu ya usaidizi ni haraka na rahisi—inachukua chini ya dakika mbili.",
+            "Kujisajili kama mgonjwa au mwanachama wa timu ya usaidizi ni haraka na rahisi—huchukua chini ya dakika mbili.",
         },
         connect: {
           step: "2",
-          title: "Unganisha Mzunguko Wako wa Utunzaji",
+          title: "Unganisha mzunguko wako wa utunzaji",
           description:
-            "Wagonjwa wanaweza kualika familia, marafiki, au washiriki wa timu ya usaidizi kujiunga na mzunguko wao. Washiriki wa timu ya usaidizi wanakubali tu mwaliko ili kuunganishwa.",
+            "Wagonjwa wanaweza kuwaalika familia, marafiki, au wanachama wa timu ya usaidizi kujiunga nao. Wanachama wa timu ya usaidizi hukubali tu mwaliko ili kuunganishwa.",
         },
         manage: {
           step: "3",
-          title: "Simamieni Safari Yenu ya Afya, Pamoja",
+          title: "Simamia safari yako ya afya, pamoja",
           description:
-            "Anza kupakia hati, kufuatilia dalili, kutuma ujumbe kwa usalama, na kupokea maarifa yenye msaada yanayotokana na AI.",
+            "Anza kupakia hati, kufuatilia dalili, kutuma ujumbe kwa usalama, na kupokea maarifa ya kusaidia yanayoendeshwa na AI.",
         },
       },
     },
     testimonials: {
-      heading: "Hadithi halisi za tumaini na uwezeshaji",
+      heading: "Hadithi halisi za matumaini na kuwezeshwa",
       description:
-        "Sikia kutoka kwa wagonjwa na familia ambao wamepata njia mpya na Polaris.",
+        "Sikia kutoka kwa wagonjwa na familia waliopata njia mpya kupitia Polaris.",
       list: {
         sarah: {
           quote:
-            "Polaris ilipata jaribio la kliniki ambalo nisingeweza kuligundua peke yangu. AI ilinisaidia kuelewa jinsi lingeweza kusaidia hali yangu maalum, na familia yangu ilikuwa hapo kusaidia uamuzi wangu. Ilituletea tumaini kubwa.",
+            "Polaris ilipata jaribio la kliniki ambalo nisingeweza kugundua peke yangu. AI ilinisaidia kuelewa jinsi lingeweza kusaidia hali yangu maalum, na familia yangu ilikuwa hapo kuunga mkono uamuzi wangu. Ilituletea matumaini makubwa.",
           author: "Sarah M.",
           role: "Mgonjwa",
         },
         david: {
           quote:
-            "Uchambuzi wa AI ulifunua mbinu mpya ya matibabu ambayo daktari wa mama yangu hakuwa ameifikiria. Tulileta habari hiyo kwenye miadi yake iliyofuata, na ilisababisha mabadiliko chanya katika mpango wake wa matibabu.",
+            "Uchambuzi wa AI uligundua mbinu mpya ya matibabu ambayo daktari wa mama yangu hakuwa ameifikiria. Tulileta taarifa hiyo kwenye miadi yake iliyofuata, na ilisababisha mabadiliko chanya kwenye mpango wake wa matibabu.",
           author: "David L.",
-          role: "Msaidizi",
+          role: "Mwana na Msaidizi",
         },
         jennifer: {
           quote:
-            "Kila wiki, Polaris hutoa utafiti wa hivi karibuni unaohusiana na hali ya baba yangu. Tunajihisi kuwa na uwezo zaidi tukijua hatukosi chaguzi zinazoweza kubadilisha maisha. Ukurasa wa nyumbani unaweka familia yetu nzima kwenye ukurasa mmoja.",
+            "Kila wiki, Polaris hutoa utafiti wa hivi karibuni unaohusiana na hali ya baba yangu. Tunajisikia tumewezeshwa zaidi tukijua hatukosi chaguo zinazoweza kubadilisha maisha. Ukurasa wa nyumbani huweka familia yetu yote katika ukurasa mmoja.",
           author: "Jennifer K.",
           role: "Binti na Mratibu wa Utunzaji",
         },
       },
     },
     cta: {
-      heading: "Anza safari yako kuelekea chaguzi bora za matibabu leo.",
+      heading: "Anza safari yako kuelekea chaguo bora za matibabu leo.",
       description:
-        "Join a community of patients finding new hope through AI-powered research and clinical trial discovery, all while surrounded by the love and support of family and friends.",
-      primaryCta: "Start Your Journey Free",
-      secondaryCta: "Sign In to Your Account",
-      footnote: "Free to start • No credit card required • You're in control",
+        "Jiunge na jamii ya wagonjwa wanaopata matumaini mapya kupitia utafiti unaoendeshwa na AI na ugunduzi wa majaribio ya kliniki, ukiwa umezungukwa na upendo na usaidizi wa familia na marafiki.",
+      primaryCta: "Anza safari yako bila malipo",
+      secondaryCta: "Ingia kwenye akaunti yako",
+      footnote:
+        "Bure kuanza • Hakuna kadi ya mkopo inayohitajika • Wewe ndiye unaedhibiti",
     },
     footer: {
       description:
-        "Helping you and your loved ones navigate the path to better health with compassionate AI and community support.",
+        "Tunakusaidia wewe na wapendwa wako kuelekea afya bora kwa AI yenye huruma na usaidizi wa jamii.",
       product: {
         title: "Bidhaa",
         links: {
@@ -620,781 +759,3946 @@ export const sw: TranslationDictionaryOverride = {
       company: {
         title: "Kampuni",
         links: {
-          about: "Kuhusu Sisi",
+          about: "Kuhusu sisi",
           privacy: "Sera ya Faragha",
           terms: "Masharti ya Huduma",
           security: "Usalama",
         },
       },
       support: {
-        title: "Usaidizi",
+        title: "Msaada",
         links: {
           docs: "Nyaraka",
           help: "Kituo cha Msaada",
-          contact: "Wasiliana Nasi",
+          contact: "Wasiliana nasi",
         },
       },
       legal:
-        "© {year} {app}. Haki zote zimehifadhiwa. Huduma hii ni kwa madhumuni ya habari tu na si mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Kila mara tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyeidhinishwa kwa maswali yoyote uliyo nayo kuhusu hali ya matibabu.",
+        "© {year} {app}. Haki zote zimehifadhiwa. Huduma hii ni kwa madhumuni ya taarifa tu na si mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Daima tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyehitimu kwa maswali yoyote kuhusu hali ya matibabu.",
     },
   },
-  legal: {
-    documents: legalDocuments.sw,
-  },
-  emails: {
-    footerCopyright: "© 2025 Polaris Health. Haki zote zimehifadhiwa.",
-    verification: {
-      subject: "Thibitisha akaunti yako ya Polaris Health",
-      heroTitle: "Karibu kwenye Polaris Health",
-      heroSubtitle: "Safari yako ya afya inaanzia hapa",
-      heading: "Thibitisha Anuani Yako ya Barua Pepe",
-      greeting: "Habari {name},,",
-      intro:
-        "Asante kwa kujiunga na Polaris Health! Ili kukamilisha usajili wako na kuanza kusimamia habari zako za afya, tafadhali thibitisha anuani yako ya barua pepe kwa kubofya kitufe hapa chini.",
-      action: "Thibitisha Anuani ya Barua Pepe",
-      copyInstruction: "Or copy and paste this link into your browser:",
-      expiryLabel: "Important:",
-      expiryDetail:
-        "Kiungo hiki cha uthibitishaji kitaisha muda wake baada ya saa 24 kwa ajili ya usalama wako.",
-      ignore:
-        "Ikiwa hukuunda akaunti na Polaris Health, tafadhali puuza barua pepe hii.",
+  dashboard: {
+    title: "Nyumbani",
+    uploadDocument: "Pakia hati",
+    reviewTimeline: "Kagua ratiba ya matukio",
+    inviteSupportTeam: "Alika mwanachama wa timu ya usaidizi",
+    getSecondOpinion: "Maoni ya pili",
+    greeting: "Habari, {preferredName}!",
+    greetingFallback: "Habari!",
+    header: {
+      assistant: {
+        ready: "Msaidizi wa AI yuko tayari",
+        inactive: "Msaidizi wa AI hayuko tayari",
+        lastSessionTemplate: "Kikao cha mwisho {timestamp}",
+        promptsTemplate: "Maelekezo {count}",
+        promptsThisWeekLabel: "Maelekezo wiki hii",
+        repliesTemplate: "Majibu {count}",
+      },
+      careCircle: {
+        label: "Mzunguko wa huduma",
+        membersSingular: "Mwanachama {count} wa timu ya usaidizi",
+        membersPlural: "Wanachama {count} wa timu ya usaidizi",
+      },
+      quickActions: "Vitendo vya haraka",
     },
-    passwordReset: {
-      subject: "Weka upya nenosiri lako la Polaris Health",
-      heroTitle: "Kuweka Upya Nenosiri",
-      heroSubtitle: "Linda akaunti yako",
-      heading: "Weka Upya Nenosiri Lako",
-      greeting: "Habari {name},,",
-      intro:
-        "Tumepokea ombi la kuweka upya nenosiri la akaunti yako ya Polaris Health. Ikiwa ulifanya ombi hili, tafadhali bofya kitufe hapa chini ili kuunda nenosiri jipya.",
-      action: "Weka Upya Nenosiri",
-      copyInstruction: "Or copy and paste this link into your browser:",
-      expiryLabel: "Notisi ya Usalama:",
-      expiryDetail:
-        "Kiungo hiki cha kuweka upya nenosiri kitaisha muda wake baada ya saa 1 kwa ajili ya ulinzi wako.",
-      ignore:
-        "Ikiwa hukuomba kuwekwa upya kwa nenosiri, tafadhali puuza barua pepe hii. Akaunti yako inabaki salama.",
-      supportNote:
-        "Ikiwa unahitaji msaada zaidi, tafadhali wasiliana na timu yetu ya usaidizi.",
+    sidebar: {
+      patientHub: "Kituo cha Mgonjwa",
+      carePlanVersionTemplate: "Mpango wa utunzaji v{version}",
+      items: {
+        overview: "Muhtasari",
+        supportTeam: "Timu ya Usaidizi",
+        documents: "Kituo cha Hati",
+        selfReports: "Ripoti Binafsi",
+        todos: "Orodha ya Kazi",
+        timeline: "Ratiba ya Matukio",
+        biomarkers: "Biomarkers",
+        guidelines: "Tafsiri za Miongozo",
+        deepSearch: "Utafutaji wa Kina",
+        molecularTumorBoard: "Tafsiri za Patholojia ya Molekuli",
+        trials: "Majaribio ya Kliniki",
+        assistant: "Msaidizi wa AI",
+        marketplace: "Mchango wa R&D",
+      },
     },
-    taskReminder: {
-      common: {
-        greeting: "Habari {name},,",
-        labels: {
-          task: "Kazi",
-          due: "Muda",
+    bottomNav: {
+      ariaLabel: "Uabiri wa chini (simu)",
+      items: {
+        home: "Nyumbani",
+        assistant: "Msaidizi",
+        documents: "Hati",
+        todos: "Kazi",
+        timeline: "Ratiba",
+        biomarkers: "Biomarkers",
+      },
+    },
+    sidebarCaregiver: {
+      supportHub: "Kituo cha Timu ya Usaidizi",
+      patientsCountTemplate: "Wagonjwa ({count})",
+      items: {
+        overview: "Muhtasari",
+        myPatients: "Wagonjwa wangu",
+        todos: "Orodha ya Kazi",
+        messages: "Ujumbe",
+      },
+      roleCard: {
+        title: "Jukumu la Timu ya Usaidizi",
+        description:
+          "Una ufikiaji wa data ya afya ya mgonjwa na unaweza kuwasiliana kwa usalama kupitia ujumbe.",
+      },
+    },
+    access: {
+      audit: {
+        title: "Shughuli za hivi karibuni",
+        timeframeLabel: "Muda",
+        timeframePlaceholder: "Muda",
+        filterLabel: "Kichujio",
+        filterPlaceholder: "Shughuli zote",
+        timeframes: {
+          all: "Muda wote",
+          "24h": "Saa 24 zilizopita",
+          "7d": "Siku 7 zilizopita",
+          "30d": "Siku 30 zilizopita",
+        },
+        filters: {
+          all: "Shughuli zote",
+        },
+        empty: {
+          none: "Bado hakuna shughuli za eneo la kazi zilizorekodiwa.",
+          filtered: "Hakuna shughuli inayolingana na kichujio chako.",
+        },
+        actorFallback: "Mfumo",
+        actions: {
+          showMore: "Onyesha zaidi",
+          showLess: "Onyesha chache",
+        },
+        roles: {
+          admin: "Msimamizi",
+          patient: "Mgonjwa",
+          supportTeam: "Timu ya Usaidizi",
+          unknown: "Haijulikani",
+        },
+      },
+      relativeFallback: "hivi karibuni",
+    },
+    billing: {
+      breadcrumb: "Malipo",
+      pageTitle: "Malipo na Krediti",
+      pageDescription: "Simamia krediti zako na tazama historia ya miamala",
+      stripeProduct: {
+        name: "Krediti za Uchambuzi",
+        descriptionTemplate:
+          "Krediti kwa huduma za uchambuzi zinazoendeshwa na AI. {creditsPerAnalysis} krediti = uchambuzi 1.",
+      },
+      apiErrors: {
+        paymentNotConfigured: "Uchakataji wa malipo haujawekwa",
+        invalidJsonBody: "Mwili wa JSON batili",
+        invalidCreditsTemplate:
+          "Krediti lazima iwe namba kamili iliyo kubwa au sawa na {minCredits}",
+        checkoutFailed: "Imeshindwa kuunda malipo",
+      },
+      balance: {
+        title: "Salio la krediti",
+        subtitle: "Tumia krediti kuendesha uchambuzi unaoendeshwa na AI",
+        availableLabel: "krediti zinazopatikana",
+        readyToUseTemplate: {
+          singular: "Krediti 1 iko tayari kutumika",
+          pluralTemplate: "Krediti {count} ziko tayari kutumika",
+        },
+        reservedSuffixTemplate:
+          ", pamoja na {count} zilizohifadhiwa kwa kazi zinazoendelea",
+        freeTrialRunsTemplate: {
+          singular: "Krediti 1 ya bure imebaki",
+          pluralTemplate: "Krediti {count} za bure zimebaki",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "Krediti 1 ya bure inapatikana",
+          pluralTemplate: "Krediti {count} za bure zinapatikana",
+        },
+        lifetimePurchased: "Jumla iliyonunuliwa",
+        lifetimeUsed: "Jumla iliyotumika",
+        purchaseCta: "Nunua krediti",
+        compactLabel: {
+          singular: "Krediti 1",
+          pluralTemplate: "Krediti {count}",
+        },
+        freeTrialBadge: {
+          singular: "Krediti 1 ya bure",
+          pluralTemplate: "Krediti {count} za bure",
+        },
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Jaribio la bure limeisha",
+          insufficient: "Krediti zinahitajika",
+        },
+        descriptions: {
+          expired:
+            "Umetumia krediti zako zote za jaribio la bure. Nunua krediti ili kuendelea kutumia {serviceName}.",
+          insufficient:
+            "Huna krediti za kutosha kuendesha {serviceName}. Kila uchambuzi hugharimu krediti {credits}.",
+        },
+        serviceNameFallback: "huduma hii",
+        balanceLabel: {
+          singular: "Krediti 1 inapatikana",
+          pluralTemplate: "Krediti {count} zinapatikana",
+        },
+        freeTrialRunsLabel: {
+          singular: "Jaribio 1 la bure limebaki",
+          pluralTemplate: "Majaribio {count} ya bure yamebaki",
+        },
+        freeTrialCreditsLabel: {
+          singular: "Krediti 1 ya jaribio la bure",
+          pluralTemplate: "Krediti {count} za jaribio la bure",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
+        actions: {
+          purchase: "Nunua krediti",
+          viewBilling: "Tazama malipo",
+        },
+        banner: {
+          title: "Krediti zinahitajika ili kuendesha uchambuzi",
+          purchase: "Nunua",
+        },
+      },
+      purchaseDialog: {
+        title: "Nunua krediti",
+        descriptionTemplate:
+          "{creditsPerAnalysis} krediti = uchambuzi 1. $ {pricePerCredit} kwa kila krediti ($ {pricePerAnalysis} kwa kila uchambuzi).",
+        quickSelectLabel: "Chagua haraka",
+        popularBadge: "Maarufu",
+        analysisCount: {
+          singular: "uchambuzi 1",
+          pluralTemplate: "uchambuzi {count}",
+        },
+        customAmountLabel: "Au ingiza kiasi maalum",
+        customAmountPlaceholder: "Upeo wa chini {minCredits} krediti",
+        customAmountError:
+          "Ununuzi wa chini ni {minCredits} krediti (uchambuzi 1)",
+        summaryLabel: "krediti {count}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
+        submit: {
+          defaultTemplate: "Nunua krediti {credits} kwa $ {price}",
+          processing: "Inachakata...",
+        },
+        stripeNote: "Malipo salama yanayoendeshwa na Stripe",
+      },
+      pricing: {
+        title: "Bei",
+        description: "Bei rahisi na wazi kwa huduma za AI",
+        perCredit: "Kwa kila krediti",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} krediti = uchambuzi 1 ($ {pricePerAnalysis} kwa kila uchambuzi)",
+        bullets: {
+          cached: "Kutazama matokeo yaliyohifadhiwa ni bure kila wakati",
+          refund: "Rejesho kamili ikiwa uchambuzi umeshindwa",
+          neverExpire: "Krediti hazimaliziki",
+        },
+        purchaseCta: "Nunua krediti",
+      },
+      transactions: {
+        title: "Historia ya miamala",
+        description: "Miamala yako ya hivi karibuni ya krediti",
+        empty: "Bado hakuna miamala",
+        headers: {
+          date: "Tarehe",
+          type: "Aina",
+          service: "Huduma",
+          description: "Maelezo",
+          amount: "Kiasi",
+        },
+        badgeLabels: {
+          purchase: "Ununuzi",
+          usage: "Imetumika",
+          freeTrial: "Jaribio la bure",
+          refund: "Rejesho",
+          reservation: "Imehifadhiwa",
+          release: "Imeachiliwa",
+        },
+        serviceLabels: {
+          document_ingestion: "Upakiaji wa hati na uchakataji",
+          guideline_analysis: "Uchanganuzi wa tafsiri ya mwongozo",
+          guideline_recommendation: "Mapendekezo ya tafsiri ya mwongozo",
+          second_opinion: "Maoni ya pili",
+          deep_search: "Deep Search",
+          trial_matcher: "Ulinganishaji wa majaribio ya kliniki",
+          molecular_tumor_board: "Tafsiri za patholojia ya molekuli",
+          fallback: "{service}",
+        },
+      },
+    },
+    overview: {
+      title: "Nyumbani kwako",
+      breadcrumb: "Muhtasari",
+      welcomeBack: "Karibu tena",
+      healthSummary: "Huu ndio muhtasari wako wa afya kwa sasa.",
+      pendingReviews: "Kazi zijazo",
+      document: "hati",
+      documents: "hati",
+      upcomingEvents: "Matukio yajayo",
+      none: "Hakuna",
+      assistantStatus: "Hali ya uchambuzi wa tafsiri ya mwongozo",
+      ready: "Tayari",
+      wakingUp: "Inaamka",
+      totalDocuments: "Jumla ya hati",
+      timelineEventsTracked: "Matukio yaliyofuatiliwa",
+      biomarkersTracked: "Biomarkers zilizofuatiliwa",
+      selfReportsThisWeek: "Ripoti Binafsi Wiki Hii",
+      latestDocuments: "Hati za hivi karibuni",
+      latestDocumentsDescription:
+        "Hati zako zilizoongezwa hivi karibuni na hali yake.",
+      buildYourHealthRecord: "Jenga rekodi yako ya afya",
+      buildYourHealthRecordDescription:
+        "Anza kwa kupakia rekodi yako ya kwanza ya matibabu. Polaris itaipanga kiotomatiki na kuzalisha muhtasari na maingizo ya ratiba kwa ajili yako.",
+      uploadDocumentAction: "Pakia hati",
+      autoExtractTip:
+        "Polaris huchimbua kiotomatiki utambuzi, dawa, na biomarkers ili zionekane kwenye kituo ndani ya sekunde chache.",
+      untitledDocument: "Hati isiyo na jina",
+      uploaded: "Imepakiwa",
+      recentTimelineEvents: "Matukio ya ratiba ya hivi karibuni",
+      recentTimelineEventsDescription:
+        "Hatua muhimu na shughuli kutoka katika safari yako ya afya.",
+      timelineStartsHere: "Ratiba yako ya afya inaanzia hapa",
+      timelineStartsHereDescription:
+        "Unapoongeza hati, hatua muhimu zitaonekana kiotomatiki. Unaweza pia kuongeza matukio yako mwenyewe, kama miadi au matibabu.",
+      openTimeline: "Fungua ratiba",
+      visitBrief: "Unahitaji muhtasari wa miadi?",
+      visitBriefDescription:
+        "Anza kuunda tukio la ratiba ili kuzalisha muhtasari unaoweza kuchapishwa kwa miadi yako ijayo.",
+      createTimelineEntry: "Unda tukio la ratiba",
+      biomarkerHighlights: "Vihashiria muhimu vya biomarker",
+      biomarkerHighlightsDescription:
+        "Matokeo yako ya hivi karibuni ya maabara na maarifa yanayoendeshwa na AI.",
+      trackedBiomarker: "biomarker iliyofuatiliwa",
+      trackedBiomarkers: "biomarkers zilizofuatiliwa",
+      flaggedValue: "thamani iliyo na alama",
+      flaggedValues: "thamani zilizo na alama",
+      trackFirstBiomarker: "Fuatilia biomarker yako ya kwanza",
+      trackFirstBiomarkerDescription:
+        "Hati utakazoongeza sasa zitaweka maabara hapa kiotomatiki. Rekodi kipimo kwa mkono ikiwa unataka kuhifadhi kitu ambacho hakipo kwenye rekodi zako bado.",
+      logBiomarker: "Rekodi biomarker",
+      baselineLabsTip:
+        "Leta maabara za msingi za siku 90 zilizopita—Polaris itaangazia thamani zilizo nje ya masafa mara moja.",
+      observed: "Imeonekana",
+      range: "Masafa",
+      selfReportedNotes: "Maelezo ya kujiripoti",
+      selfReportedNotesDescription:
+        "Maingizo yako ya hivi karibuni ya dalili na madokezo.",
+      entryLogged: "ingizo limeandikwa",
+      entriesLogged: "maingizo yameandikwa",
+      categoryTracked: "kategoria imefuatiliwa",
+      categoriesTracked: "kategoria zimefuatiliwa",
+      highSeverityNote: "dokezo la ukali wa juu",
+      highSeverityNotes: "madokezo ya ukali wa juu",
+      captureHowYouFeel: "Rekodi unavyojisikia",
+      captureHowYouFeelDescription:
+        "Madokezo mafupi ya kila siku husaidia timu yako ya utunzaji kuona kinachofanya kazi. Anza na dalili, hisia, au athari za dawa.",
+      addSelfReport: "Ongeza ripoti binafsi",
+      sharingPatternTip:
+        "Unashiriki mwelekeo na timu yako ya usaidizi? Weka lebo kwenye dokezo lako ili wapokee sasisho kwenye muhtasari wao.",
+      symptom: "Dalili:",
+      unableToLoadDashboard: "Imeshindwa kupakia ukurasa wa nyumbani",
+      unableToLoadDashboardDescription:
+        "Tafadhali pakia upya ukurasa au jaribu tena baada ya muda mfupi.",
+      workflowIllustrations: {
+        title: "Safari yako ya Polaris",
+        description:
+          "Badilisha rekodi ghafi za matibabu kuwa ratiba iliyopangwa, kituo cha biomarkers, na mwongozo wa kliniki ulio wazi kwa hatua tatu.",
+        cta: "Anza",
+        steps: {
+          uploadRecords: {
+            title: "Pakia rekodi zako",
+            description:
+              "Weka picha, madokezo, na ripoti za maabara. Polaris hupanga kila ukurasa na huchimbua kiotomatiki biomarkers, dawa, na muktadha wa miadi.",
+            badge: "Hati",
+          },
+          seeTimeline: {
+            title: "Ona ratiba yako",
+            description:
+              "Kila hati hujaza ratiba ya Polaris, huonyesha hatua muhimu, na kuangazia biomarkers ili ufuatilie mwelekeo bila lahajedwali.",
+            badge: "Ratiba",
+          },
+          reviewGuidelines: {
+            title: "Kagua miongozo",
+            description:
+              "Mwongozo wa mtindo wa NCCN/ESMO huchuja kinachokuhusu, huonyesha mapengo ya uchunguzi, na hukutayarisha kwa majadiliano yenye taarifa.",
+            badge: "Miongozo",
+          },
+        },
+        advanced: {
+          title: "Zana za hali ya juu",
+          badge: "Vipengele vya pro",
+          description: "Wasaidizi kwa utafiti wa kina na kupanga utunzaji.",
+          tools: {
+            secondOpinion: {
+              title: "Muhtasari wa maoni ya pili",
+              description:
+                "Panga rekodi yako ya Polaris kuwa muhtasari unaofaa kwa daktari unaoonyesha biomarkers muhimu, maswali, na hatua zinazopendekezwa.",
+              tag: "Ukaguzi wa utunzaji",
+              highlights: ["Muhtasari wa miadi", "Maswali ya mtaalamu"],
+            },
+            deepSearch: {
+              title: "Eneo la kazi la Utafutaji wa Kina",
+              description:
+                "Uliza maswali magumu kuhusu hati zako, utafiti wa hivi karibuni, na seti za data za marejeo—Polaris hunukuu kila jibu.",
+              tag: "Utafiti",
+              highlights: ["Majibu ya hati nyingi", "Maarifa yaliyohifadhiwa"],
+            },
+            trialMatching: {
+              title: "Ulinganishaji wa majaribio",
+              description:
+                "Changanua mara moja majaribio ya precision-medicine yanayolingana na biomarkers, utambuzi, jiografia, na hatua ya matibabu.",
+              tag: "Chaguo jipya",
+              highlights: [
+                "Vichujio vya uhalali",
+                "Ufuatiliaji kwa mbofyo mmoja",
+              ],
+            },
+          },
+        },
+      },
+    },
+    caregiver: {
+      title: "Nyumbani kwa Timu ya Usaidizi",
+      metaTitle: "Nyumbani kwa Timu ya Usaidizi",
+      nameFallback: "Mwanachama wa Timu ya Usaidizi",
+      breadcrumb: "Muhtasari",
+      goToQueue: "Nenda kwenye foleni",
+      welcomeBack: "Karibu tena, {name}!",
+      supportingPatient: "Unamsaidia mgonjwa {count}.",
+      supportingPatients: "Unawasaidia wagonjwa {count}.",
+      description:
+        "Hapa ndipo pa kusimamia mialiko, kukagua masasisho, na kuwasiliana kwa usalama.",
+      activePatients: "Wagonjwa wanaoendelea",
+      secureAccess: "Una ufikiaji salama",
+      pendingInvitations: "Mialiko inayosubiri",
+      waitingResponse: "Inasubiri jibu lako",
+      unreadThreads: "Mijadala isiyosomwa",
+      newMessages: "Ujumbe mpya wa kukagua",
+      activePatientsCount: "Wagonjwa wanaoendelea ({count})",
+      secureAccessDescription: "Una ufikiaji salama kwa wagonjwa wafuatao.",
+      readyToSupport: "Tayari kusaidia",
+      readyToSupportDescription:
+        "Mara mgonjwa atakapokubali mwaliko wako wa kujiunga na timu yake ya utunzaji, ataonekana hapa.",
+      pendingInvitationsCount: "Mialiko inayosubiri ({count})",
+      acceptInvitations:
+        "Kubali mialiko hii ili kuanza kushirikiana katika safari yao ya afya.",
+      allCaughtUp: "Hakuna kilichosalia",
+      noPendingInvitations: "Huna mialiko inayosubiri kwa sasa.",
+      relationship: "Uhusiano:",
+      unreadMessages: "Ujumbe haujasomwa",
+      upToDate: "Imesasishwa",
+      joined: "Alijiunga",
+      invited: "Amealikwa",
+      viewMessages: "Tazama ujumbe",
+      manageAccess: "Simamia ufikiaji",
+      invitationPending: "Mwaliko unasubiri",
+      reviewInvitation: "Kagua mwaliko",
+      justNow: "hivi sasa",
+    },
+    documents: {
+      title: "Kituo cha Hati",
+      breadcrumb: "Hati",
+      pageTitle: "Kituo chako cha Hati",
+      pageDescription:
+        "Hapa ndipo mahali pa kati kwa rekodi zako zote za afya. Fuata hali yake na uone maarifa yanayoendeshwa na AI yanapozalishwa.",
+      untitledDocument: "Hati isiyo na jina",
+      upload: {
+        dragDrop: "Buruta na udondoshe hati hapa, au ",
+        browse: "vinjari faili",
+        acceptsTemplate: "Inakubali PDF, JPEG, PNG · hadi {size}MB kila moja",
+        features: {
+          triage: {
+            title: "Uchunguzi wa haraka",
+            description:
+              "Hati huwekwa kwenye foleni ya uchimbaji wa AI mara baada ya kupakiwa.",
+          },
+          storage: {
+            title: "Hifadhi salama",
+            description:
+              "Faili husimbwa kwa usimbaji zikiwa zimehifadhiwa na haziondoki kwenye eneo lako la Cloudflare.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file} si aina ya faili inayokubaliwa.",
+          tooLargeTemplate: "{file} inazidi kikomo cha {size}MB.",
+          successTemplate: "{file} imepakiwa kwa mafanikio.",
+          unexpectedResponse: "Jibu lisilotarajiwa kutoka kwa seva.",
+          unsupportedFileSignature: "Saini ya faili haiauniwi.",
+          signatureNotRecognised:
+            "Saini ya faili haitambuliki. Pakia faili la PDF, JPEG, au PNG.",
+          mimeMismatchWarningTemplate:
+            "Imetambuliwa maudhui ya {detectedMime} ingawa faili lilitangazwa kama {declaredMime}.",
+          uploadFailed: "Kupakia kumeshindwa. Tafadhali jaribu tena.",
+          paymentRequiredToast: "Ongeza mikopo ili kupakia na kuchakata hati.",
+          onlyPatientsCanUploadDocuments:
+            "Wagonjwa pekee ndio wanaoweza kupakia hati.",
+          documentFileRequired: "Faili la hati linahitajika.",
+          processingStarted: "Hati imepakiwa. Uchakataji umeanza.",
+          unreachable: "Haikuweza kufikia seva.",
+          duplicate: {
+            alreadyUploadedToast: "Faili hili tayari limepakiwa.",
+            alreadyUploadedInline: "Tayari imepakiwa.",
+            viewDocument: "Tazama hati",
+          },
+        },
+      },
+      detail: {
+        metaTitle: "Hati",
+        metaTitleDocument: "Hati",
+        breadcrumb: "Hati",
+        breadcrumbDocument: "Maelezo ya hati",
+        backToDocuments: "Rudi kwenye hati",
+        document: "Hati",
+        documentDetail: "Maelezo ya hati",
+        uploaded: "Imepakiwa",
+        updatedTemplate: "Imesasishwa {relative}",
+        source: "Chanzo",
+        assistantQuickTake: "Muhtasari wa haraka wa msaidizi wa AI",
+        notSummarized:
+          "Hati hii bado haijapatiwa muhtasari. Jaribu kuchakata tena ili kuzalisha mwonekano wa simulizi.",
+        tokensProcessed: "{count} tokeni zimechakatwa",
+        highlightedFindings: "Mambo muhimu yaliyoangaziwa",
+        fullText: "Maandishi kamili",
+        clinicalNotes: "Maelezo ya kliniki",
+        original: "Asili",
+        inlineViewer: "Kisomaji cha ndani",
+        structuredTextNotAvailable:
+          "Maandishi yaliyopangwa bado hayapatikani kwa hati hii. Jaribu kuchakata tena baada ya OCR kukamilika.",
+        reviewTab: "Kagua",
+        reviewInstructions:
+          "Hariri muhtasari wa markdown hapa chini. Mabadiliko yatachukua nafasi ya matokeo ya AI yanayoonekana kwenye kichupo cha Maandishi kamili.",
+        reviewPlaceholder:
+          "Ongeza markdown iliyosafishwa unayotaka wagonjwa na wasaidizi wasome.",
+        tabs: {
+          quickTake: "Muhtasari mfupi",
+          fullText: "Maandishi kamili",
+          original: "Asili",
+          review: "Kagua",
+        },
+        validation: {
+          addMarkdownBeforeSave:
+            "Ongeza maudhui ya markdown kabla ya kuhifadhi.",
+          addMarkdownBeforeReview:
+            "Ongeza maudhui ya markdown kabla ya kuweka kuwa imekaguliwa.",
+        },
+        actionMessages: {
+          missingDocumentReference: "Rejea ya hati haipo.",
+          retryQueued: "Jaribio limewekwa kwenye foleni.",
+          invalidPriority: "Umuhimu si sahihi.",
+          priorityUpdatedTemplate: "Umuhimu umesasishwa kuwa {priority}.",
+          priorityAlreadySetTemplate:
+            "Hati tayari imewekwa kuwa muhimu {priority}.",
+          noteRequired: "Dokezo linahitajika.",
+          annotationAdded: "Dokezo limeongezwa.",
+          invalidAnnotationPayload: "Mzigo wa dokezo si sahihi.",
+          unsupportedAction: "Kitendo kisichotumika.",
+          requestFailed: "Ombi limeshindwa. Tafadhali jaribu tena.",
+          onlyPatientsCanManageDocuments:
+            "Wagonjwa pekee ndio wanaoweza kusimamia hati.",
+          documentDetailsUpdated: "Maelezo ya hati yamesasishwa.",
+          documentRemoved: "Hati imeondolewa.",
+          onlyPatientsCanEditDocuments:
+            "Wagonjwa pekee ndio wanaoweza kuhariri hati.",
+          markdownContentRequired: "Maudhui ya markdown yanahitajika.",
+          documentMarkdownUpdated: "Markdown ya hati imesasishwa.",
+          onlyPatientsCanReprocessDocuments:
+            "Wagonjwa pekee ndio wanaoweza kuchakata tena hati.",
+          documentReprocessingRequested:
+            "Ombi la kuchakata tena hati limetumwa.",
+          documentNotFound: "Hati haikupatikana.",
+          documentDataUnavailable: "Data ya hati haipatikani.",
+          documentQueueNotConfigured:
+            "Foleni ya hati haijawekwa. Tafadhali wasiliana na msaada.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "Aina hii ya hati haiwezi kuchakatwa tena kiotomatiki.",
+          noMetadataChangesDetected:
+            "Hakuna mabadiliko ya metadata yaliyogunduliwa.",
+          documentNotProcessedYet:
+            "Hati bado haijachakatwa. Tafadhali jaribu tena baadaye.",
+          structuredDataUpdateFailed:
+            "Markdown imehifadhiwa, lakini hatukuweza kusasisha data iliyopangwa. Tafadhali jaribu tena.",
+          unsupportedExportFormat: "Umbizo la uhamisho haliauniwi.",
+        },
+        status: {
+          saving: "Inahifadhi…",
+          notReviewed: "Haijakaguliwa",
+          reviewedByCareTeam: " · Imekaguliwa na timu ya usaidizi",
+          reviewedTemplate: "Imekaguliwa {relative}{reviewer}",
+        },
+        processing: {
+          completed: "Imekamilika",
+          failed: "Imeshindwa",
+          canceled: "Imeghairiwa",
+          manualReview: "Ukaguzi wa mkono",
+          queued: "Imepangwa kwenye foleni",
+          steps: {
+            contentIngestion: "Inachukua maudhui...",
+            geminiExtraction: "Uchimbaji wa AI...",
+            structuredExtraction: "Uchimbaji uliopangwa...",
+            entityPersistence: "Inahifadhi miundo...",
+            processing: "Inachakata...",
+          },
+        },
+        markAsReviewed: "Weka kuwa imekaguliwa",
+        saveChanges: "Hifadhi mabadiliko",
+        reviewOptionalLabel: "Hatua ya hiari",
+        notReviewedYet: "Bado haijakaguliwa.",
+        reviewStatusNotReviewed: "Haijakaguliwa",
+        reviewedByCareTeam: "Imekaguliwa na timu ya usaidizi",
+        reprocessWithGemini: "Chakata tena kwa AI",
+        reprocessing: "Inachakata tena…",
+        extractionDetails: "Maelezo ya uchimbaji",
+        extractionModelLabel: "Muundo",
+        extractionLatencyLabel: "Muda wa kusubiri",
+        extractionFileSizeLabel: "Ukubwa wa faili",
+        extractionStrategyLabel: "Mkakati",
+        extractionReviewedLabel: "Imekaguliwa",
+        manualReviewLabel: "Ukaguzi wa mkono",
+        geminiPdfLabel: "AI PDF",
+        geminiImageLabel: "AI Picha",
+        downloadOriginal: "Pakua asili",
+        addNotePlaceholder: "Ongeza dokezo au uchunguzi…",
+        contextOptional: "Muktadha (si lazima)",
+        useSelectedText: "Tumia maandishi yaliyochaguliwa",
+        pasteExcerptPlaceholder:
+          "Bandika dondoo husika au acha Polaris ishike nukuu iliyoangaziwa.",
+        maxCharacters:
+          "Upeo herufi 500. Uchaguzi huwekwa pamoja na dokezo lako.",
+        saving: "Inahifadhi…",
+        saveNote: "Hifadhi dokezo",
+        notesAndHighlights: "Madokezo na maangazio",
+        noAnnotations:
+          "Bado hakuna maangazio. Weka mambo muhimu au maswali ya kujadili na timu yako ya utunzaji.",
+        added: "Imeongezwa",
+        documentMetadata: "Metadata ya hati",
+        operationalDetails: "Maelezo ya uendeshaji na ufuatiliaji.",
+        priority: "umuhimu",
+        version: "v{version}",
+        uploadedLabel: "Imepakiwa",
+        checksum: "Checksum",
+        lastUpdate: "Sasisho la mwisho",
+        archived: "Imehifadhiwa",
+        downloadOriginalButton: "Pakua asili",
+        openInNewTab: "Fungua kwenye kichupo kipya",
+        documentDetails: "Maelezo ya hati",
+        titleLabel: "Kichwa",
+        titlePlaceholder: "mf. ripoti ya MRI",
+        documentTypeLabel: "Aina ya hati",
+        documentTypePlaceholder: "Matokeo ya maabara, picha, rufaa…",
+        retryIngestion: "Jaribu kuchakata tena",
+        jobStatus: {
+          completed: "Imekamilika",
+          failed: "Imeshindwa",
+          canceled: "Imeghairiwa",
+          needsManualReview: "Ukaguzi wa mkono",
+          queued: "Imepangwa kwenye foleni",
+          processing: "Inachakata...",
+          contentIngestion: "Inachukua maudhui...",
+          geminiExtraction: "Uchimbaji wa AI...",
+          structuredExtraction: "Uchimbaji uliopangwa...",
+          entityPersistence: "Inahifadhi miundo...",
+        },
+        requeuing: "Inaweka kwenye foleni tena…",
+        retryIngestionDescription:
+          "Inatuma hati hii tena kwenye foleni ya uchakataji. Tumia ikiwa imekwama au imeshindwa hivi karibuni.",
+        returnToStandardPriority: "Rudi kwenye umuhimu wa kawaida",
+        escalateToHighPriority: "Pandisha hadi umuhimu wa juu",
+        standardPriorityDescription:
+          "Umuhimu wa kawaida hupitisha hati kwenye foleni ya kawaida ya batch.",
+        highPriorityDescription:
+          "Umuhimu wa juu hupeleka hati kwenye foleni ya haraka.",
+        updating: "Inasasisha…",
+        dangerZone: "Eneo hatari",
+        dangerZoneDescription:
+          "Kufuta huondoa hati hii na maarifa yote yanayohusiana nayo.",
+        deleteDocument: "Futa hati",
+        deleteDocumentTitle: "Ufute hati hii?",
+        deleteDocumentDescription:
+          "Kitendo hiki hakiwezi kutenduliwa. Faili asili, maangazio, na maarifa ya AI yataondolewa.",
+        cancel: "Ghairi",
+        delete: "Futa",
+        deleting: "Inafuta…",
+        aiInsight: "Maarifa ya AI",
+        summariesGenerated:
+          "Muhtasari uliotolewa kutoka kwa maudhui yaliyoboreshwa ya hati.",
+        notProcessed: "Hati hii bado haijachakatwa na msaidizi wa AI.",
+        tokensProcessedLabel: "Tokeni zilizochakatwa: {count}",
+        processingHistory: "Historia ya uchakataji",
+        queueAttempts: "Majaribio ya foleni, kurudia, na taarifa za hitilafu.",
+        noJobs: "Bado hakuna kazi zilizorekodiwa kwa hati hii.",
+        queued: "Imepangwa kwenye foleni",
+        statusLabel: "Hali",
+        attempts: "Majaribio",
+        completed: "Imekamilika",
+        error: "Hitilafu",
+        extractedEntities: "Vipengele vilivyochimbwa",
+        structuredValues:
+          "Thamani zilizopangwa zilizorekodiwa wakati wa uchambuzi.",
+        noEntities: "Hakuna vipengele vilivyopangwa vilivyochimbwa.",
+        type: "Aina",
+        value: "Thamani",
+        confidence: "Uhakika",
+        revisionHistory: "Historia ya marekebisho",
+        loggedActions:
+          "Vitendo vilivyorekodiwa na matukio ya toleo la hati hii.",
+        exportAudit: "Hamisha ukaguzi (CSV)",
+        noRevisions: "Bado hakuna matukio ya marekebisho yaliyorekodiwa.",
+      },
+      list: {
+        error: {
+          title: "Kulikuwa na tatizo kupakia hati zako.",
+          retryLabel: "Jaribu tena",
+        },
+        filters: {
+          all: "Zote",
+          pending: "Inasubiri",
+          processing: "Inachakata",
+          manual_review: "Ukaguzi wa mkono",
+          ready: "Tayari",
+          failed: "Imeshindwa",
+          archived: "Imehifadhiwa",
+        },
+        table: {
+          document: "Hati",
+          status: "Hali",
           priority: "Umuhimu",
-          category: "Kundi",
-          notes: "Maelezo",
-          createdBy: "Iliundwa na",
+          uploaded: "Imepakiwa",
+          queueStatus: "Hali ya foleni",
+          summary: "Muhtasari",
+          viewSummaryAriaTemplate: "Tazama muhtasari wa {title}",
+          aiStatus: "Hali ya AI",
+          queueStatusNoJobs: "Hakuna kazi zinazosubiri",
+          queueStatusWaitingTemplate: "Inasubiri uchambuzi {time}",
+          queueStatusNotAvailable: "haipatikani",
+          summaryAwaiting: "Inasubiri maarifa ya AI",
+          aiInsight: "Maarifa ya AI",
+          documentUntitled: "Hati isiyo na jina",
+          documentUnknownType: "Aina haijulikani",
+          mobileViewDetails: "Tazama maelezo",
+          mobileDownload: "Pakua",
+          mobileShowingTemplate: "Inaonyesha hati {count}",
         },
-        cta: "Angalia Kazi",
-        signature: "Kila la heri,\nTimu ya Polaris Health",
-      },
-      created: {
-        subject: "Kazi Mpya: {title}",
-        heading: "Kazi Mpya Imeongezwa",
-        intro: "Kazi mpya imeongezwa:",
-        introWithCreator: "Kazi mpya imeongezwa na {creator}:",
-        closing: "Unaweza kuangalia na kusimamia kazi hii wakati wowote.",
-      },
-      dueSoon: {
-        subject: "Kumbusho: {title} inatakiwa ndani ya saa 24",
-        heading: "Kazi Inatakiwa Karibuni",
-        intro:
-          "Hili ni kumbusho kwamba kazi ifuatayo inatakiwa ndani ya saa 24:",
-        closing: "Usisahau kukamilisha kazi hii kabla ya muda kuisha!",
-      },
-      dueUrgent: {
-        subject: "Haraka: {title} inatakiwa ndani ya saa 1",
-        heading: "Kumbusho la Kazi ya Haraka",
-        intro: "Kazi hii inatakiwa ndani ya saa 1:",
-        closing: "Tafadhali kamilisha kazi hii haraka iwezekanavyo!",
-      },
-    },
-    templates: {
-      message_received: {
-        subject: "Ujumbe Mpya kutoka kwa {{senderName}}",
-        html: '<div><p>Habari {{firstName}},</p><p>Una ujumbe mpya kutoka kwa {{senderName}}.</p><p><strong>Imetumwa:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Angalia ujumbe</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{firstName}},\nUna ujumbe mpya kutoka kwa {{senderName}} (imetumwa {{sentTime}}):\n{{message}}\nAngalia: {{messageUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_invitation_sent: {
-        subject: "{{patientName}} amekualika kujiunge na timu yao ya usaidizi",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekualika kujiunge na timu yao ya usaidizi kwenye Polaris Health.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha muda: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amekualika kujiunge na timu yao ya usaidizi.\nJukumu: {{relationship}}\nMwaliko unaisha muda: {{expirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_invitation_accepted: {
-        subject: "{{caregiverName}} amekubali mwaliko wako",
-        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} amekubali mwaliko wako.</p><p>Barua pepe: {{caregiverEmail}}</p><p>Uhusiano: {{relationship}}</p><p><a href="{{caregiversUrl}}">Simamia timu ya usaidizi</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{patientName}},\n{{caregiverName}} amekubali mwaliko wako.\nBarua pepe: {{caregiverEmail}}\nUhusiano: {{relationship}}\nSimamia: {{caregiversUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_invitation_cancelled: {
-        subject: "{{patientName}} amefuta mwaliko wako",
-        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amefuta mwaliko wao kwako kujiunga na timu yao ya usaidizi.</p><p>Ikiwa hii haijatarajiwa, tafadhali wasiliana nao moja kwa moja.</p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>",
-        text: "Habari {{caregiverName}},\n{{patientName}} amefuta mwaliko wao kwako kujiunga na timu yao ya usaidizi.\nIkiwa hii haijatarajiwa, tafadhali wasiliana nao moja kwa moja.\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_invitation_resent: {
-        subject:
-          "Kumbusho: {{patientName}} amekualika kwenye timu yao ya usaidizi",
-        html: '<div><p>Habari {{caregiverName}},</p><p>Hili ni kumbusho kwamba {{patientName}} amekualika kwenye timu yao ya usaidizi.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha muda: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\nKumbusho: {{patientName}} amekualika kwenye timu yao ya usaidizi.\nJukumu: {{relationship}}\nMwaliko unaisha muda: {{newExpirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_permission_updated: {
-        subject: "Ruhusa zako kwa {{patientName}} zimesasishwa",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amesasisha ruhusa zako.</p><p>Iliyopita: {{previousPermission}}</p><p>Mpya: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amesasisha ruhusa zako.\nIliyopita: {{previousPermission}}\nMpya: {{newPermission}}\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_access_revoked: {
-        subject: "Ufikiaji wako kwa {{patientName}} umeondolewa",
-        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameondoa ufikiaji wako kwa habari zake za afya.</p><p>Ikiwa hii haijatarajiwa, tafadhali wasiliana nao moja kwa moja.</p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>",
-        text: "Habari {{caregiverName}},\n{{patientName}} ameondoa ufikiaji wako kwa habari zake za afya.\nIkiwa hii haijatarajiwa, tafadhali wasiliana nao moja kwa moja.\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_manage_access_approved: {
-        subject:
-          "{{patientName}} amethibitisha ombi lako la ufikiaji wa usimamizi",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amethibitisha ombi lako la ufikiaji wa usimamizi. Sasa unaweza kusimamia hati, ujumbe, na kazi.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amethibitisha ombi lako la ufikiaji wa usimamizi. Sasa unaweza kusimamia hati, ujumbe, na kazi.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      caregiver_manage_access_denied: {
-        subject: "{{patientName}} amekataa ombi lako la ufikiaji wa usimamizi",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekataa ombi lako la ufikiaji wa usimamizi. Bado una ufikiaji wa kuangalia tu.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amekataa ombi lako la ufikiaji wa usimamizi. Bado una ufikiaji wa kuangalia tu.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      manage_access_request_patient: {
-        subject: "{{caregiverName}} ameomba ufikiaji wa usimamizi",
-        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa ngazi ya usimamizi ili kusaidia kupanga hati na kazi.</p><p><a href="{{dashboardUrl}}">Kagua ombi</a></p><p>Ikiwa tayari umeshajibu, unaweza kupuuza barua pepe hii.</p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa ngazi ya usimamizi ili kusaidia kupanga hati na kazi.\nKagua ombi: {{dashboardUrl}}\nIkiwa tayari umeshajibu, unaweza kupuuza barua pepe hii.\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-      manage_access_request_decision: {
-        subject: "Ombi lako la ufikiaji wa usimamizi lilikuwa {{decision}}",
-        html: '<div><p>Habari {{caregiverName}},</p><p>Ombi lako la ufikiaji wa usimamizi kwa {{patientName}} lilikuwa {{decision}}.</p><p><a href="{{dashboardUrl}}">Fungua eneo la kazi</a></p><p>Kila la heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\nOmbi lako la ufikiaji wa usimamizi kwa {{patientName}} lilikuwa {{decision}}.\nFungua eneo la kazi: {{dashboardUrl}}\n\nKila la heri,\nTimu ya Polaris Health",
-      },
-    },
-  },
-  auth: {
-    common: {
-      emailLabel: "Barua pepe",
-      passwordLabel: "Nenosiri",
-      nameLabel: "Jina Kamili",
-      newPasswordLabel: "Nenosiri Jipya",
-      confirmPasswordLabel: "Thibitisha Nenosiri Jipya",
-      emailPlaceholder: "baruapepe.yako@mfano.com",
-      passwordPlaceholder: "Ingiza nenosiri lako",
-      namePlaceholder: "Ingiza jina lako kamili",
-      forgotPasswordLink: "Umesahau nenosiri lako?",
-      backToSignIn: "Rudi kwenye Kuingia",
-      orContinue: "Au endelea na",
-      socialLoginWith: "Endelea na {provider}",
-      sessionExpired:
-        "Kwa ajili ya usalama wako, muda wako wa kuingia umeisha. Tafadhali ingia tena ili kuendelea.",
-    },
-    signIn: {
-      title: "Karibu Tena",
-      description: "Ingia kwenye akaunti yako ili kuendelea na safari yako.",
-      button: "Ingia",
-      buttonLoading: "Inaingia...",
-      noAccount: "Hauna akaunti?",
-      noAccountCta: "Unda moja sasa",
-    },
-    signUp: {
-      title: "Unda Akaunti Yako",
-      description:
-        "Jiunge na jamii yetu ili kupata maarifa ya afya ya kibinafsi na msaada. Ni bure kuanza.",
-      roleLegend: "Unajiunga nasi vipi leo?",
-      roleHelper:
-        "Hii inatusaidia kubinafsisha uzoefu wako. 'Timu ya Usaidizi' inajumuisha familia, marafiki, na yeyote anayesaidia katika utunzaji.",
-      roles: {
-        patient: {
-          label: "Mimi ni Mgonjwa au Mwanafamilia",
-          description:
-            "Ninaendesha safari ya afya kwa ajili yangu au mpendwa wangu.",
+        empty: {
+          message:
+            "Hakuna hati zinazolingana na kichujio chako. Jaribu kuchagua hali nyingine.",
         },
-        caregiver_support: {
-          label: "Mimi ni Mwanachama wa Timu ya Usaidizi",
-          description: "Namsaidia mtu kwa kutoa utunzaji na msaada.",
+        rowActions: {
+          ariaLabel: "Fungua vitendo vya hati",
+          viewDetails: "Tazama maelezo",
+          downloadOriginal: "Pakua asili",
+          delete: "Futa",
+          confirmTitle: "Futa hati?",
+          confirmDescription:
+            "Hii itafuta hati na data yote inayohusiana nayo, ikijumuisha matukio ya ratiba, biomarkers, maarifa ya AI, maelezo, na muhtasari uliowekwa akiba. Kitendo hiki hakiwezi kutenduliwa.",
+          confirmCancel: "Ghairi",
+          confirmDelete: "Futa",
+          confirmDeleting: "Inafuta…",
+          toastDeleted: "Hati imefutwa.",
+        },
+        actions: {
+          loadMore: "Pakia hati zaidi",
+          loadingMore: "Inapakia…",
         },
       },
-      button: "Unda Akaunti",
-      buttonLoading: "Inaunda Akaunti...",
-      terms: {
-        template: "Kwa kuendelea, unakubali {terms} zetu na {privacy}.",
-        agreement:
-          "Nimesoma na kukubaliana na {terms} na {privacy}, na kutambua {medicalDisclaimer}.",
-        termsLabel: "Masharti ya Huduma",
-        privacyLabel: "Sera ya Faragha",
-        medicalDisclaimerLabel: "Kanusho la Matibabu",
-      },
-      hasAccount: "Tayari una akaunti?",
-      hasAccountCta: "Ingia hapa",
     },
-    forgotPassword: {
-      title: "Umesahau Nenosiri Lako?",
-      description:
-        "Hakuna shida. Ingiza anuani yako ya barua pepe hapa chini na tutakutumia kiungo cha kuliweka upya.",
-      placeholder: "Ingiza anuani yako ya barua pepe",
-      button: "Tuma Kiungo cha Kuweka Upya",
-      buttonLoading: "Inatuma...",
-      successToast:
-        "Kiungo cha kuweka upya nenosiri kimetumwa kwenye barua pepe yako!",
-    },
-    resetPassword: {
-      title: "Weka Nenosiri Jipya",
-      description:
-        "Unda nenosiri jipya na thabiti kwa ajili ya akaunti yako. Lazima liwe na angalau herufi 8.",
-      emailLabel: "Anuani ya barua pepe",
-      button: "Weka Upya Nenosiri",
-      buttonLoading: "Inaweka upya...",
-      successToast:
-        "Nenosiri limewekwa upya kwa mafanikio! Tafadhali ingia tena.",
-    },
-    betterError: {
-      metaTitle: "Hitilafu ya Uthibitishaji",
-      title: "Hitilafu ya Uthibitishaji",
-      descriptionFallback:
-        "Tumekumbana na tatizo wakati wa kushughulikia ombi lako. Tafadhali jaribu tena au wasiliana na mmiliki wa programu ikiwa tatizo litaendelea.",
+    assistant: {
+      metaTitle: "Eneo la Kazi la Msaidizi",
+      threadFallbackTitle: "Mazungumzo yasiyo na jina",
+      sessionFromTemplate: "Kikao cha {started}",
       actions: {
-        signIn: "Nenda kwenye kuingia",
-        goHome: "Nipeleke nyumbani",
+        missingSessionId: "Kitambulisho cha kikao hakipo",
+        unsupportedAction: "Kitendo kisichotumika",
       },
-      errorCodeTemplate: "Nambari ya hitilafu: {code}",
+      apiErrors: {
+        invalidRequestBody: "Mwili wa ombi si sahihi",
+        missingMessages: "Ujumbe haupo",
+        missingSessionId: "Kitambulisho cha kikao hakipo",
+        sessionNotFoundOrArchived: "Kikao hakikupatikana au kimehifadhiwa",
+        emptyPrompt: "Maelekezo ni tupu",
+        failedToProcessRequest: "Imeshindwa kuchakata ombi la mazungumzo",
+      },
+      breadcrumb: "Msaidizi",
+      heroTitle: "Eneo la Kazi la Msaidizi wa AI",
+      heroDescription:
+        "Endelea na mazungumzo, tumia maelekezo ya haraka, na upokee majibu ya AI kwa wakati halisi kwa muktadha wenye akili.",
+      sidebar: {
+        title: "Mazungumzo",
+        description: "Rudi kwenye mjadala uliopita au anza upya.",
+        newChatAria: "Anza mazungumzo mapya",
+        empty:
+          "Bado hakuna mazungumzo. Anza mazungumzo mapya kuanza safari yako inayoendeshwa na AI.",
+      },
+      header: {
+        newConversation: "Mazungumzo mapya",
+        updatedAgo: "Imesasishwa {distance}",
+        readyFirstMessage: "Tayari kwa ujumbe wako wa kwanza",
+        messagesCount: "Ujumbe {count}",
+      },
+      input: {
+        placeholder:
+          "Muulize msaidizi muhtasari, hatua zinazofuata, au ufuatiliaji…",
+      },
+      toasts: {
+        sendFailed: "Imeshindwa kutuma ujumbe. Tafadhali jaribu tena.",
+        selectConversation: "Chagua mazungumzo kabla ya kutuma ujumbe.",
+        waitStreaming: "Tafadhali subiri jibu la sasa likamilike.",
+      },
+      stats: {
+        online: "Mtandaoni na tayari",
+        idle: "Imetulia",
+        prompts: "Maelekezo",
+        responses: "Majibu",
+        thisWeek: "wiki hii",
+        flagged: "Imebainishwa",
+        biomarkers: "biomarkers",
+        latestDoc: "Hati ya hivi karibuni:",
+        untitled: "Isiyo na jina",
+        nextEvent: "Tukio lijalo:",
+        onDate: "tarehe",
+      },
+      empty: {
+        title: "Anza mazungumzo yako",
+        description:
+          "Uliza kuhusu hati zako, jiandae kwa miadi ijayo, au omba muhtasari unaoweza kushirikiwa na timu ya usaidizi. Msaidizi wako wa AI yupo kukusaidia kila hatua.",
+        features: {
+          documentAnalysis: "Uchambuzi wa hati",
+          visitPreparation: "Maandalizi ya miadi",
+          healthSummaries: "Muhtasari wa afya",
+          biomarkerInsights: "Maarifa ya biomarker",
+        },
+      },
     },
-    completeProfile: {
-      titleTemplate: "Karibu, {name}! Hebu tuandae wasifu wako.",
-      title: "Karibu! Hebu tuandae wasifu wako.",
+    messages: {
+      breadcrumb: "Ujumbe",
+      pageTitle: "Ujumbe salama",
+      pageDescriptionPatient: "Wasiliana kwa usalama na timu yako ya usaidizi.",
+      pageDescriptionCaregiver: "Wasiliana kwa usalama na wagonjwa wako.",
+      threadsTitle: "Mazungumzo",
+      typingIndicator: {
+        anonymous: "Anaandika...",
+        namedTemplate: "{name} anaandika...",
+      },
+      emptyThreads: {
+        title: "Bado hakuna mazungumzo",
+        descriptionPatient:
+          "Anza kwa kumwalika mwanachama wa timu ya usaidizi kwenye mzunguko wako wa huduma.",
+        descriptionCaregiver:
+          "Subiri mgonjwa akualike kwenye timu yake ya usaidizi.",
+      },
+      selectThread: {
+        title: "Chagua mazungumzo",
+        description: "Chagua mazungumzo kutoka kwenye orodha ili kuona ujumbe.",
+      },
+      threadItem: {
+        noMessages: "Bado hakuna ujumbe",
+      },
+      threadEmptyState: {
+        title: "Anza mazungumzo",
+        description: "Tuma ujumbe wa kwanza kuanza.",
+      },
+      statusLabels: {
+        sending: "Inatuma",
+        sent: "Imetumwa",
+        delivered: "Imefika",
+        read: "Imesomwa",
+      },
+      statusAriaTemplate: "Ujumbe {status}",
+      input: {
+        label: "Andika ujumbe wako",
+        placeholder: "Andika ujumbe wako... (Cmd/Ctrl + Enter kutuma)",
+        shortcutHint: "Bonyeza Cmd/Ctrl + Enter kutuma",
+        sendAria: "Tuma ujumbe",
+      },
+      toasts: {
+        sent: "Ujumbe umetumwa",
+        sentLive: "Ujumbe umetumwa kwa mafanikio",
+        sendFailed: "Imeshindwa kutuma ujumbe",
+      },
+      apiErrors: {
+        failedToGetThread: "Imeshindwa kupata mjadala.",
+        failedToGetMessages: "Imeshindwa kupata ujumbe.",
+        failedToGetThreads: "Imeshindwa kupata mijadala.",
+        threadIdAndContentRequired:
+          "Kitambulisho cha mjadala na maudhui yanahitajika.",
+        contentRequired: "Ujumbe hauwezi kuwa mtupu.",
+        contentTooLong: "Ujumbe ni mrefu sana (upeo herufi 10,000).",
+        threadIdRequired: "Kitambulisho cha mjadala kinahitajika.",
+        messageIdRequired: "Kitambulisho cha ujumbe kinahitajika.",
+        invalidAction: "Kitendo batili.",
+        failedToSendMessage: "Imeshindwa kutuma ujumbe.",
+        failedToMarkRead: "Imeshindwa kuweka ujumbe kuwa umesomwa.",
+        failedToArchiveThread: "Imeshindwa kuhifadhi mjadala.",
+        failedToDeleteMessage: "Imeshindwa kufuta ujumbe.",
+      },
+    },
+    caregivers: {
+      metaTitle: "Timu yangu ya Usaidizi",
+      breadcrumb: "Timu ya Usaidizi",
+      patientNameFallback: "Mgonjwa",
+      actions: {
+        inviteErrorRole:
+          "Wagonjwa pekee ndio wanaoweza kualika timu ya usaidizi.",
+        emailRequired: "Barua pepe inahitajika.",
+        maxInvitesError:
+          "Umefikia upeo wa mialiko inayosubiri (10). Tafadhali subiri mialiko iliyopo ikubaliwe au ighairi kabla ya kutuma zaidi.",
+        inviteErrorGeneric: "Imeshindwa kutuma mwaliko.",
+        invalidRequest: "Ombi batili.",
+        updateError: "Imeshindwa kusasisha ruhusa za timu ya usaidizi.",
+        revokeError: "Imeshindwa kuondoa ufikiaji.",
+        respondErrorRole:
+          "Wagonjwa pekee ndio wanaoweza kushughulikia maombi ya ufikiaji wa kusimamia.",
+        respondErrorGeneric: "Imeshindwa kusasisha ombi hili la ufikiaji.",
+        resendErrorRole: "Wagonjwa pekee ndio wanaoweza kutuma tena mialiko.",
+        resendErrorGeneric: "Imeshindwa kutuma tena mwaliko.",
+        unsupportedAction: "Kitendo kisichotumika.",
+        successInvite: "Mwaliko umetumwa",
+        successAccessRevoked: "Ufikiaji umeondolewa",
+        successPermissionsUpdated: "Ruhusa za timu ya usaidizi zimesasishwa",
+        successRequestUpdated: "Ombi la ufikiaji limesasishwa.",
+        successResend: "Mwaliko umetumwa tena kwa mafanikio",
+        newRequestToast: "Ombi la ufikiaji wa kusimamia limepokelewa",
+        newRequestDesc: "Kagua na ujibu hapa chini.",
+      },
+      apiErrors: {
+        acceptRoleRequired:
+          "Wanachama wa timu ya usaidizi pekee ndio wanaoweza kukubali mialiko.",
+        relationshipIdRequired: "Kitambulisho cha uhusiano kinahitajika.",
+        acceptFailed: "Imeshindwa kukubali mwaliko.",
+        revokeFailed: "Imeshindwa kuondoa ufikiaji.",
+      },
+      pageTitle: "Timu yangu ya Usaidizi",
+      pageDescriptionTemplate:
+        "{name}, alika familia au marafiki kupata data yako ya afya kwa usalama. Wewe ndiye unayeamua nani anaona nini, na unaweza kuondoa ufikiaji wakati wowote.",
+      invite: {
+        title: "Alika mwanachama wa timu ya usaidizi",
+        description:
+          "Tuma barua pepe ya mwaliko. Atahitaji kufungua akaunti au kuingia ili kukubali.",
+        form: {
+          emailLabel: "Barua pepe",
+          emailPlaceholder: "support@example.com",
+          relationshipLabel: "Uhusiano (si lazima)",
+          relationshipPlaceholder: "Mama, mwenzi, rafiki…",
+          sendButton: "Tuma mwaliko",
+        },
+        validation: {
+          alreadyInvited: "Mtu huyu tayari ana mwaliko unaosubiri.",
+          alreadyMember: "Mtu huyu tayari ni sehemu ya timu yako ya usaidizi.",
+        },
+      },
+      empty: {
+        title: "Bado hakuna wanachama wa timu ya usaidizi",
+        description:
+          "Mwalike mtu akusaidie kwa kushiriki data yako ya afya kwa usalama.",
+      },
+      active: {
+        title: "Timu ya Usaidizi (inafanya kazi) ({count})",
+        description:
+          "Wanachama hawa wa timu ya usaidizi wamekubali na wanaweza kufikia data yako.",
+      },
+      pending: {
+        title: "Mialiko inayosubiri ({count})",
+        description:
+          "Inasubiri wanachama wa timu ya usaidizi wakubali mialiko.",
+      },
+      revoked: {
+        title: "Ufikiaji ulioondolewa ({count})",
+        description: "Wanachama hawa hawana ufikiaji tena.",
+      },
+      activity: {
+        title: "Shughuli za timu ya usaidizi",
+        emptyMessage:
+          "Timu yako ya usaidizi bado haijaingia kwenye eneo lako la kazi.",
+      },
+      manageRequests: {
+        title: "Maombi ya ufikiaji wa kusimamia",
+        description:
+          "Wanachama wa timu ya usaidizi wanaweza kuomba ruhusa ya kusimamia kutoka kwenye Eneo la Usaidizi. Kubali au kataa maombi hayo hapa chini.",
+        caregiverNameFallback: "Mwanachama wa Timu ya Usaidizi",
+        emailPending: "Barua pepe inasubiri",
+        requestedTemplate: "Imeombwa {time}",
+        pendingReview: "Inasubiri mapitio",
+        actions: {
+          grant: "Toa ufikiaji wa kusimamia",
+          deny: "Kataa ombi",
+        },
+      },
+      card: {
+        access: {
+          canEditTitle: "Anaweza kuhariri data",
+          canEditDescription:
+            "Mwanachama huyu anaweza kuongeza au kubadilisha data yako.",
+          viewOnlyTitle: "Ufikiaji wa kutazama tu",
+          viewOnlyDescription:
+            "Mwanachama huyu anaweza kuona masasisho lakini hawezi kuyahariri.",
+          editToggleLabel: "Haki za kuhariri",
+          editToggleAriaEnable: "Washa haki za kuhariri kwa {name}",
+          editToggleAriaDisable: "Zima haki za kuhariri kwa {name}",
+        },
+        meta: {
+          invited: "Amealikwa {time}",
+          accepted: "Amekubali {time}",
+          revoked: "Ufikiaji umeondolewa {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "Mwaliko umeisha {time}",
+          expiresTemplate: "Mwaliko unaisha {time}",
+        },
+        actions: {
+          resendInvitation: "Tuma tena mwaliko",
+          cancelInvitation: "Ghairi mwaliko",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "Ghairi mwaliko?",
+            descriptionTemplate:
+              "Una uhakika unataka kughairi mwaliko wa {name}? Hataweza kukubali mwaliko huu tena.",
+            cancel: "Weka mwaliko",
+            confirm: "Ndiyo, ghairi mwaliko",
+          },
+          revokeAccess: {
+            title: "Ondoa ufikiaji?",
+            descriptionTemplate:
+              "Una uhakika unataka kuondoa ufikiaji wa {name}? Atapoteza ufikiaji wa taarifa zako za afya mara moja.",
+            cancel: "Weka ufikiaji",
+            confirm: "Ndiyo, ondoa ufikiaji",
+          },
+        },
+        permissionsSheet: {
+          title: "Ruhusa",
+          viewDetailsAria: "Tazama maelezo ya ruhusa",
+          descriptionTemplate: "Kiwango cha ufikiaji: {level}",
+          whatTheyCanDo: "Wanachoweza kufanya",
+          levels: {
+            manage: "Simamia",
+            view: "Tazama tu",
+          },
+          items: {
+            viewDocuments: {
+              label: "Tazama hati",
+              description: "Anaweza kuona hati zilizopakiwa",
+            },
+            uploadDocuments: {
+              label: "Pakia hati",
+              description: "Anaweza kupakia hati mpya",
+            },
+            readMessages: {
+              label: "Soma ujumbe",
+              description: "Anaweza kuona mijadala ya ujumbe",
+            },
+            sendMessages: {
+              label: "Tuma ujumbe",
+              description: "Anaweza kukutumia ujumbe wewe na timu yako",
+            },
+            viewTasks: {
+              label: "Tazama kazi",
+              description: "Anaweza kuona orodha yako ya kazi na majukumu",
+            },
+            manageTasks: {
+              label: "Simamia kazi",
+              description: "Anaweza kuunda, kuhariri, na kukamilisha kazi",
+            },
+          },
+        },
+        revokeButton: "Ondoa ufikiaji",
+        sendingInvitation: "Inatuma mwaliko...",
+        pending: "inasubiri",
+        status: {
+          pending: "Inasubiri",
+          accepted: "Imekubaliwa",
+          revoked: "Imeondolewa",
+        },
+      },
+      toasts: {
+        inviteSent: "Mwaliko umetumwa",
+        accessRevoked: "Ufikiaji umeondolewa",
+        permissionsUpdated: "Ruhusa za timu ya usaidizi zimesasishwa",
+      },
+    },
+    patients: {
+      breadcrumb: "Wagonjwa wangu",
+      pageTitle: "Wagonjwa wangu",
+      pageDescriptionTemplate:
+        "{name}, una ufikiaji salama wa data ya afya ya wagonjwa waliokualika. Unaweza kuona rekodi zao za afya na kuwasiliana kupitia ujumbe salama.",
+      empty: {
+        title: "Bado hakuna wagonjwa",
+        description:
+          "Subiri mgonjwa akualike kwenye timu yake ya usaidizi. Akishakubali, atawaonekana hapa.",
+      },
+      active: {
+        title: "Wagonjwa wanaoendelea ({count})",
+        description: "Una ufikiaji wa data ya afya ya wagonjwa hawa na ujumbe.",
+      },
+      pending: {
+        title: "Mialiko inayosubiri ({count})",
+        description: "Wagonjwa hawa wamekualika lakini bado hujakubali.",
+      },
+      card: {
+        relationshipPrefix: "Uhusiano: {relationship}",
+        status: {
+          pending: "Inasubiri",
+          accepted: "Imekubaliwa",
+          revoked: "Imeondolewa",
+        },
+        meta: { invited: "Umealikwa {time}", accepted: "Umekubali {time}" },
+        actions: {
+          viewWorkspace: "Tazama eneo la kazi",
+          message: "Ujumbe",
+          acceptInvitation: "Kubali mwaliko",
+        },
+        pending: "inasubiri",
+      },
+      toasts: {
+        invitationAccepted: "Mwaliko umekubaliwa",
+      },
+    },
+    timeline: {
+      breadcrumb: "Ratiba",
+      pageTitle: "Ratiba ya Afya Yako",
+      pageDescription:
+        "Kila hati iliyochakatwa huwa hatua yenye tarehe kiotomatiki. Chuja, hamisha, au ongeza matukio yako mwenyewe unapohitaji maelezo zaidi.",
+      dateRange: {
+        all: "Muda wote",
+        last3m: "Miezi 3 iliyopita",
+        last6m: "Miezi 6 iliyopita",
+        last1y: "Mwaka uliopita",
+      },
+      dateAgo: {
+        today: "Leo",
+        daysAgoTemplate: "Siku {count} zilizopita",
+      },
+      moreEventsTemplate: "+{count} matukio zaidi",
+      eventTypes: {
+        milestone: "Hatua",
+        document: "Hati",
+        biomarker: "Biomarker",
+        appointment: "Miadi",
+        treatment: "Matibabu",
+        alert: "Tahadhari",
+        medication: "Dawa",
+        diagnosis: "Utambuzi",
+        test: "Kipimo",
+        scan: "Uchunguzi",
+        consultation: "Ushauri",
+        surgery: "Upasuaji",
+      },
+      status: {
+        completed: "Imekamilika",
+        pending: "Inasubiri",
+        cancelled: "Imeghairiwa",
+        upcoming: "Inayokuja",
+      },
+      severity: {
+        low: "Chini",
+        medium: "Kati",
+        high: "Juu",
+      },
+      filters: {
+        label: "Chuja matukio ya ratiba",
+        placeholder: "Chuja kwa aina ya tukio",
+        allEvents: "Matukio yote",
+      },
+      views: {
+        enhanced: "Mwonekano ulioboreshwa",
+        classic: "Mwonekano wa kawaida",
+      },
+      showingCount: "Inaonyesha matukio {filtered} kati ya {total}.",
+      actions: { print: "Chapisha ratiba", exportCsv: "Hamisha CSV" },
+      empty:
+        "Hakuna matukio yanayolingana na kichujio hiki. Polaris huongeza maingizo mara tu hati mpya zinapomaliza kuchakatwa.",
+      group: { unscheduled: "Bila ratiba" },
+      event: { sourceLinked: "Chanzo: Hati iliyounganishwa" },
+      mockEvents: {
+        initialConsultation: {
+          title: "Ushauri wa awali",
+          description:
+            "Mkutano wa kwanza kujadili dalili na historia ya matibabu",
+        },
+        bloodWorkResults: {
+          title: "Matokeo ya vipimo vya damu",
+          description: "Hesabu kamili ya damu na metabolic panel zimekamilika",
+        },
+        mriScan: {
+          title: "Uchunguzi wa MRI",
+          description: "MRI imefanywa kutathmini uharibifu wa viungo",
+        },
+        treatmentPlanStarted: {
+          title: "Mpango wa matibabu umeanza",
+          description: "Tiba ya mazoezi na mpangilio wa dawa umeanzishwa",
+        },
+        progressReview: {
+          title: "Mapitio ya maendeleo",
+          description: "Ukaguzi wa kila mwezi kufuatilia maendeleo ya matibabu",
+        },
+        biomarkerUpdate: {
+          title: "Sasisho la biomarker",
+          description: "Viashiria vya uvimbe vinaonyesha kuboreka",
+        },
+        medicalDocumentUpload: {
+          title: "Upakiaji wa hati ya matibabu",
+          description: "Ripoti ya rufaa ya daktari bingwa imepakiwa",
+        },
+        medicationInteractionAlert: {
+          title: "Tahadhari: mwingiliano wa dawa",
+          description:
+            "Mwingiliano unaowezekana umegunduliwa kati ya dawa za sasa",
+        },
+        followUpAppointment: {
+          title: "Miadi ya ufuatiliaji",
+          description: "Mapitio ya robo mwaka na daktari wa huduma ya msingi",
+        },
+        newPrescription: {
+          title: "Dawa mpya",
+          description: "Maelekezo ya dawa yamesasishwa",
+        },
+      },
+      csv: {
+        headers: {
+          date: "Tarehe",
+          type: "Aina",
+          title: "Kichwa",
+          description: "Maelezo",
+          documentId: "Kitambulisho cha hati",
+          status: "Hali",
+        },
+      },
+    },
+    selfReports: {
+      page: {
+        cardTitle: "Ripoti binafsi za mgonjwa",
+        cardDescription:
+          "Tazama dalili, hisia, na uzoefu ulioripotiwa na mgonjwa.",
+        viewOnlyTitle: "Ufikiaji wa kutazama tu",
+        viewOnlyDescription:
+          "Una ufikiaji wa kutazama tu wa ripoti binafsi za mgonjwa huyu. Huwezi kuongeza maingizo mapya.",
+        filterLabel: "Kategoria:",
+        filterPlaceholder: "Chuja kwa kategoria",
+        filterAll: "Kategoria zote",
+        countTemplate: "{count} ripoti{s} zimepatikana",
+        fallbackTitle: "Ripoti binafsi",
+        severityLabel: "Ukali: {value}",
+      },
+      breadcrumb: "Ripoti binafsi",
+      pageTitle: "Maandishi yaliyoripotiwa binafsi",
+      pageDescription: "Dalili za kila siku, ustawi, na madokezo ya mgonjwa.",
+      assistantSummary: {
+        empty:
+          "Bado hakuna ripoti binafsi. Shiriki dokezo fupi ili msaidizi atambue mwelekeo kwa timu yako ya utunzaji.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " kuhusu {symptom}",
+        dateLabelTemplate: " ilirekodiwa {date}",
+        summaryOneTemplate:
+          "Ya hivi karibuni: {category}{severityLabel}{symptomLabel}{dateLabel}. Dokezo 1 limeandikwa kwa jumla.",
+        summaryManyTemplate:
+          "Ya hivi karibuni: {category}{severityLabel}{symptomLabel}{dateLabel}. Madokezo {count} yameandikwa kwa jumla.",
+      },
+      filter: {
+        label: "Chuja ripoti binafsi",
+        placeholder: "Chuja kwa kategoria",
+        all: "Kategoria zote",
+      },
+      empty:
+        "Hakuna ripoti binafsi kwa kichujio hiki. Ongeza dokezo jipya ili msaidizi aendelee kufuatilia.",
+      list: { symptom: "Dalili: {value}", severity: "Ukali: {value}" },
+      dialog: {
+        trigger: "Ongeza dokezo",
+        title: "Ongeza ripoti binafsi",
+        description:
+          "Andika masasisho mafupi ili msaidizi na timu yako ya utunzaji waweze kufuatilia mwelekeo kati ya miadi.",
+        form: {
+          categoryLabel: "Kategoria",
+          categoryPlaceholder: "mf. dalili, hisia",
+          categorySuggestionsLabel: "Mapendekezo ya kategoria",
+          categorySuggestions: {
+            symptom: "Dalili",
+            mood: "Hisia",
+            medication: "Dawa",
+            treatment: "Matibabu",
+            sleep: "Usingizi",
+            energy: "Nishati",
+          },
+          recordedLabel: "Imerekodiwa tarehe",
+          symptomLabel: "Dalili (si lazima)",
+          symptomPlaceholder: "Nini kimebadilika?",
+          severityLabel: "Ukali",
+          severityPlaceholder: "Chagua ukali",
+          notesLabel: "Madokezo",
+          notesPlaceholder:
+            "Shiriki ulichogundua, unavyojisikia, au jambo lolote muhimu kuashiria.",
+          saveButton: "Hifadhi dokezo",
+          saving: "Inahifadhi...",
+          cancel: "Ghairi",
+        },
+      },
+      toasts: {
+        saved: "Ripoti binafsi imehifadhiwa.",
+        saveError: "Hatujaweza kuhifadhi dokezo hilo. Tafadhali jaribu tena.",
+        invalid: "Kagua sehemu zilizoangaziwa kisha jaribu tena.",
+      },
+    },
+    biomarkers: {
+      metaTitle: "Ufuatiliaji wa Biomarker",
+      breadcrumb: "Biomarkers",
+      pageTitle: "Ufuatiliaji wa Biomarker",
+      pageDescription:
+        "Vipimo vya maabara vinavyochukuliwa kutoka kwenye hati zako zilizochakatwa huonekana hapa kiotomatiki ili ufuatilie mwelekeo, ulinganishe na viwango rejea, na upokee tahadhari. Ongeza usomaji wa mkono wakati wowote.",
+      header: {
+        showingTemplate:
+          "Inaonyesha biomarker {biomarkers} · jumla ya usomaji {readings} · {flagged} nje ya kiwango",
+        toggleAll: "Onyesha zote",
+        toggleFlaggedOnly: "Nje ya kiwango tu",
+      },
+      empty:
+        "Hakuna matokeo kwa kichujio hiki. Hati za hivi karibuni zitajaza jedwali hili kiotomatiki—weka usomaji kwa mkono ikiwa unahitaji mapema.",
+      table: {
+        biomarker: "Biomarker",
+        trend: "Mwelekeo",
+        latestValue: "Thamani ya hivi karibuni",
+        referenceRange: "Kiwango rejea",
+        date: "Tarehe",
+        status: "Hali",
+      },
+      card: {
+        readingsCount: "Usomaji {count}",
+        trendAria: "Mwelekeo wa biomarker kwa {biomarker}",
+        latestValue: "Thamani ya hivi karibuni",
+        referenceRange: "Kiwango rejea",
+        date: "Tarehe",
+        status: "Hali",
+      },
+      assistantSummary: {
+        emptyNoNumeric:
+          "Hakuna mwelekeo wa biomarker wa nambari wa kuonyesha. Ongeza thamani ya maabara yenye nambari ili kuona mwelekeo.",
+        emptyNoReadings:
+          "Bado hakuna usomaji wa biomarker. Ongeza thamani yako ya kwanza ili msaidizi aonyeshe mwelekeo na tahadhari.",
+        dateLabelTemplate: " tarehe {date}",
+        flaggedOneTemplate:
+          "Polaris imebaini biomarker 1 nje ya kiwango. {biomarker} ilikuwa {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris imebaini biomarkers {count} nje ya kiwango. {biomarker} ilikuwa {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "Biomarker hii ina mwelekeo ndani ya kiwango. Ya hivi karibuni {biomarker} ilirekodiwa {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Biomarkers zote {count} za nambari zina mwelekeo ndani ya kiwango. Ya hivi karibuni {biomarker} ilirekodiwa {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Hali inalinganisha thamani ya hivi karibuni na kiwango rejea. Nyekundu inaonyesha nje ya kiwango.",
+      status: {
+        noRange: "Hakuna kiwango kilichowekwa",
+        noRangeHelper: "Kiwango rejea hakijatolewa",
+        above: "Juu ya kiwango",
+        aboveHelper: "Lengo ≤ {max}",
+        below: "Chini ya kiwango",
+        belowHelper: "Lengo ≥ {min}",
+        within: "Ndani ya kiwango",
+        withinHelper: "Kwenye lengo",
+        qualitative: "Kimaelezo",
+        qualitativeHelper: "Matokeo yasiyo ya nambari",
+      },
+      dialog: {
+        trigger: "Ongeza usomaji",
+        title: "Ongeza usomaji wa biomarker",
+        description:
+          "Rekodi matokeo mapya ya maabara ili kusasisha mwelekeo wako na kupata mrejesho wa haraka ukilinganisha na viwango rejea.",
+        form: {
+          biomarkerLabel: "Biomarker",
+          biomarkerPlaceholder: "mf. CA-125",
+          valueLabel: "Thamani",
+          unitLabel: "Kipimo",
+          unitPlaceholder: "mg/dL",
+          refMinLabel: "Kiwango Rejea (Chini)",
+          refMaxLabel: "Kiwango Rejea (Juu)",
+          optionalPlaceholder: "Si lazima",
+          observedLabel: "Imechukuliwa tarehe",
+          saveButton: "Hifadhi usomaji",
+          saving: "Inahifadhi...",
+          cancel: "Ghairi",
+        },
+      },
+      toasts: {
+        saved: "Usomaji wa biomarker umehifadhiwa.",
+        saveError: "Hatujaweza kuhifadhi usomaji huo. Jaribu tena.",
+        invalid: "Tafadhali kagua sehemu zilizoangaziwa.",
+      },
+      categories: {
+        trendable: {
+          title: "Alama za uvimbe na vipimo vya maabara",
+          description:
+            "Thamani za nambari tunazoweza kufuatilia kwa muda dhidi ya kiwango rejea.",
+        },
+        molecular: {
+          title: "Matokeo ya molekuli na jenomu",
+          description:
+            "Matokeo ya kimaelezo kama mabadiliko, muunganiko, au alama za IHC.",
+        },
+        other: {
+          title: "Biomarkers nyingine",
+          description: "Usomaji usioingia kwenye kategoria zilizo juu.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "Historia ya {biomarker}",
+        descriptionTemplate: "Inaonyesha usomaji {count} kwa muda",
+        empty: "Hakuna data inayopatikana",
+        close: "Funga",
+      },
+    },
+    secondOpinionPage: {
+      breadcrumb: "Maoni ya pili",
+      metaTitle: "Maoni ya pili huru",
+      title: "Maoni ya pili huru",
       description:
-        "Maelezo machache zaidi yatatusaidia kubinafsisha uzoefu wako na kukuunganisha na rasilimali sahihi.",
-      roleLegend: "Jukumu lako kuu ni gani?",
-      roleHelper:
-        "Hii inatusaidia kuelewa jinsi utavyokuwa ukitumia Polaris. Unaweza kubadilisha hili baadaye kila wakati.",
-      button: "Kamilisha Wasifu",
-      buttonLoading: "Inahifadhi...",
+        "Omba maoni ya pili ya wazi yanayoongozwa na NCCN ambayo hukagua uhakika wa utambuzi, hubaini mapengo ya matibabu, na kuweka hatua zinazofuata zinazolingana na hali yako.",
+      printHeader: {
+        title: "Ripoti ya Maoni ya Pili ya Polaris",
+        subtitle: "Uhakiki huru wa AI wa utambuzi na mpango wa matibabu",
+      },
+      reportActions: {
+        copyFullReport: "Nakili ripoti yote",
+        printReport: "Chapisha ripoti",
+      },
+      emptyTitle: "Bado hakuna uchambuzi wa tafsiri ya mwongozo",
+      emptyDescription:
+        "Endesha uchambuzi wa tafsiri ya mwongozo kwanza ili kufungua maoni ya pili.",
+      section: {
+        latestAnalysisTemplate: "Uchambuzi wa hivi karibuni {time}",
+        generatedTemplate: "Imetolewa {time}",
+        unknownTime: "haijulikani",
+        carePlanLabel: "Mpango wako wa utunzaji",
+        currentPlanDescription:
+          "Tunatumia kiotomatiki muktadha wako wa hivi karibuni wa utunzaji—hakuna uteuzi wa mwongozo unaohitajika.",
+        latestRecordsTitle:
+          "Inatumia rekodi zako za hivi karibuni—hakuna uchambuzi wa awali unaohitajika.",
+        latestRecordsSubtitle:
+          "Imefungamanishwa na rekodi zako za hivi karibuni kiotomatiki.",
+        viewDefaultQuestions: "Tazama maswali chaguo-msingi",
+        cardTitle: "Maoni ya pili huru",
+        noReportData: "Data ya ripoti haipatikani.",
+        inProgressTitle: "Maoni ya pili yanaendelea",
+        inProgressDescriptionFallback: "Inachakata maoni yako ya pili...",
+        summaryHeading: "Muhtasari wa mwongozo",
+        defaultQuestionsHeading: "Maswali ya kliniki chaguo-msingi",
+        defaultQuestionsIntro:
+          "Maoni yetu ya pili ya kina hushughulikia kiotomatiki:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Uhakika wa utambuzi:",
+            description:
+              "Je, kuna mapengo katika uchunguzi wa utambuzi au vipimo vya ziada vinavyopaswa kuzingatiwa?",
+          },
+          treatment: {
+            title: "Ulinganifu wa matibabu:",
+            description:
+              "Je, mpango wa sasa wa matibabu unaendana na miongozo ya hivi karibuni ya NCCN na ushahidi wa kliniki?",
+          },
+          alternatives: {
+            title: "Chaguo mbadala:",
+            description:
+              "Je, kuna tiba nyingine zinazopendekezwa na mwongozo au majaribio ya kliniki yanayopaswa kuchunguzwa?",
+          },
+          biomarkers: {
+            title: "Fursa zinazoongozwa na biomarker:",
+            description:
+              "Kwa kuzingatia biomarkers zinazopatikana, je, kuna targeted therapies au mbinu za precision medicine za kuzingatia?",
+          },
+          gaps: {
+            title: "Mapengo muhimu:",
+            description:
+              "Ni hatua zipi muhimu zaidi zinazofuata au mapengo ya taarifa yanayopaswa kushughulikiwa?",
+          },
+        },
+      },
+      tabs: {
+        overview: "Muhtasari",
+        diagnosis: "Utambuzi",
+        treatment: "Matibabu",
+        critical: "Muhimu",
+        actions: "Hatua",
+        candid: "Kwa uwazi",
+      },
+      report: {
+        fallback: {
+          executiveSummary:
+            "Maoni haya ya pili hayakuweza kupakia maelezo kamili. Endesha uchambuzi tena ikiwa unahitaji maarifa yaliyosasishwa.",
+          diagnosticCertaintyExplanation:
+            "Maelezo ya uhakika wa utambuzi hayakupatikana kwenye ripoti hii.",
+          diagnosticQuality:
+            "Hakuna madokezo ya ubora wa utambuzi yaliyotolewa.",
+          treatmentAssessment:
+            "Maelezo ya tathmini ya matibabu hayakupatikana kwenye ripoti hii.",
+          alignmentWithStandards: "Ulinganifu na viwango haukutolewa.",
+          candidAssessment: "Tathmini ya wazi haipatikani.",
+        },
+        badges: {
+          severity: {
+            critical: "Muhimu sana",
+            high: "Juu",
+            moderate: "Wastani",
+          },
+          priority: {
+            critical: "Muhimu sana",
+            important: "Muhimu",
+            helpful: "Inasaidia",
+          },
+          urgency: {
+            immediate: "Mara moja",
+            high: "Juu",
+            moderate: "Wastani",
+            routine: "Kawaida",
+          },
+          confidence: {
+            high: "Uhakika wa juu",
+            moderate: "Uhakika wa wastani",
+            low: "Uhakika wa chini",
+          },
+        },
+        likelihood: {
+          unknown: "Haijulikani",
+        },
+        executiveSummary: {
+          headerTitle: "Maoni ya pili huru",
+          labels: {
+            overallConfidence: "Uhakika wa jumla:",
+            diagnosticCertainty: "Uhakika wa utambuzi:",
+          },
+          sections: {
+            executiveSummaryTitle: "Muhtasari wa utendaji",
+            keyTakeawaysTitle: "Mambo muhimu ya kukumbuka",
+            reportContainsTitle: "Yaliyomo kwenye ripoti hii",
+            diagnosticReviewTitle: "Ukaguzi wa utambuzi",
+            treatmentOptionsTitle: "Chaguo za matibabu",
+            criticalIssuesTitle: "Masuala muhimu",
+            actionableGuidanceTitle: "Mwongozo wa kuchukua hatua",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} differential diagnoses, vipimo {tests} vinavyopendekezwa",
+            treatmentTemplate:
+              "matibabu mbadala {alternatives}, mechi {trials} za majaribio ya kliniki",
+            criticalTemplate:
+              "alama nyekundu {redFlags} zimetambuliwa, mapengo {gaps} ya utunzaji yamebainishwa",
+            actionableTemplate:
+              "maswali {questions} kwa daktari wa saratani, hatua {actions} za mgonjwa",
+          },
+          disclaimer: {
+            title: "📋 Haya ni maoni ya pili huru",
+            description:
+              "Uchanganuzi huu unatoa mtazamo mpya na huru wa kliniki kuhusu kesi yako. Umeundwa kukusaidia kuuliza maswali bora na kufanya maamuzi yenye taarifa zaidi pamoja na timu yako ya oncology. Daima jadili yaliyomo kwenye ripoti hii na madaktari wako kabla ya kubadilisha matibabu.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Uhakika wa juu",
+            moderate: "Uhakika wa wastani",
+            needsVerification: "Inahitaji kuthibitishwa",
+            unavailable: "Tathmini haipatikani",
+          },
+          titles: {
+            certaintyAssessment: "Tathmini ya uhakika wa utambuzi",
+            differentialDiagnoses: "Differential diagnoses",
+            recommendedTests: "Vipimo vya ziada vinavyopendekezwa",
+            summary: "Muhtasari wa tathmini ya utambuzi",
+          },
+          labels: {
+            assessment: "Tathmini:",
+            confidence: "Kiwango cha uhakika:",
+            explanation: "Ufafanuzi:",
+            diagnosticDataQuality: "Ubora wa data ya utambuzi:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Kuelewa differential diagnoses:",
+            calloutDescription:
+              "Hizi ni hali mbadala zinazoweza kuelezea dalili au matokeo yako. Uwezekano unaonyesha ni kwa kiasi gani kila mbadala inawezekana kulingana na data iliyopo. Jadili haya na daktari wako wa saratani ikiwa una wasiwasi.",
+            empty: "Hakuna utambuzi mbadala uliotambuliwa",
+            columns: {
+              condition: "Hali",
+              clinicalReasoning: "Hoja za kliniki",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Kwa nini vipimo vya ziada ni muhimu:",
+            calloutDescription:
+              "Vipimo hivi vinaweza kuongeza uhakika wa utambuzi, kuongoza uteuzi wa matibabu, au kuondoa differential diagnoses. Vipimo vimepangwa kwa uharaka. Jadili na daktari wako wa saratani ni vipimo vipi vinafaa kwa hali yako.",
+            empty: "Hakuna vipimo vya ziada vinavyopendekezwa kwa sasa",
+            columns: {
+              test: "Kipimo",
+              whyItHelps: "Kwa nini husaidia",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Msingi thabiti wa utambuzi",
+            goodDescription:
+              "Utambuzi unaonekana kuwa umejengeka vizuri kwa uhakika wa juu kulingana na data iliyopo. Hakuna differential diagnoses kubwa au mapengo ya vipimo vya ziada yaliyotambuliwa.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "Tathmini ya mbinu ya sasa ya matibabu",
+            alternativeOptions: "Chaguo mbadala za matibabu",
+            clinicalTrials: "Fursa za majaribio ya kliniki",
+            emergingTherapies: "Tiba zinazoibuka",
+            summary: "Muhtasari wa tathmini ya matibabu",
+          },
+          labels: {
+            assessment: "Tathmini:",
+            alignmentWithStandards: "Ulinganifu na viwango:",
+            evidence: "Ushahidi:",
+            rationale: "Hoja:",
+            tradeoffs: "Mabadilishano:",
+            relevantBiomarkers: "Biomarkers husika:",
+            searchKeywords: "Maneno ya kutafuta ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Kuelewa mbadala za matibabu:",
+            calloutDescription:
+              "Hizi ni chaguo za matibabu zinazotegemea ushahidi zinazofaa kuzingatiwa kulingana na hali yako. Kila moja ina kiwango cha ushahidi (nguvu ya data inayounga mkono) na kategoria ya NCCN inapofaa. Jadili mbadala hizi na daktari wako wa saratani ili kuelewa ni zipi zinaweza kukufaa.",
+          },
+          clinicalTrials: {
+            calloutTitle: "Jinsi ya kupata majaribio yanayofaa:",
+            calloutBeforeLink: "Tumia maneno yaliyotolewa kutafuta",
+            calloutAfterLink:
+              "au jadili na daktari wako wa saratani kuhusu majaribio yanayolingana na wasifu wako wa biomarker. Majaribio ya kliniki yanaweza kutoa ufikiaji wa matibabu mapya ambayo bado hayajapatikana kwa upana.",
+          },
+          emergingTherapies: {
+            calloutTitle: "Kuhusu tiba zinazoibuka:",
+            calloutDescription:
+              "Hizi ni tiba mpya zinazotengenezwa kwa sasa ambazo zinaonyesha matumaini kwa hali yako. Ingawa bado si kiwango cha kawaida cha utunzaji, zinaweza kupatikana kupitia majaribio ya kliniki au programu za compassionate use. Jadili na daktari wako wa saratani ikiwa zinaweza kuwa muhimu kwa hali yako.",
+          },
+          summary: {
+            goodTitle: "✓ Mbinu ya sasa inaonekana kuwa bora",
+            goodDescription:
+              "Kulingana na ushahidi wa sasa na hali yako mahususi, hakuna mbadala muhimu za matibabu au fursa za majaribio ya kliniki zilizotambuliwa ambazo zingeboresha kwa uwazi mbinu ya sasa. Hii inaashiria mpango wa matibabu unalingana vizuri na mbinu bora.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Imenakiliwa kwenye ubao wa kunakili",
+            questionCopiedDescription: "Swali limenakiliwa",
+            allCopiedDescription: "Maswali yote yamenakiliwa",
+          },
+          clipboard: {
+            headerTitle:
+              "Maswali kwa Daktari Wangu wa Saratani (kutoka Ripoti ya Maoni ya Pili)",
+            contextLabel: "Muktadha:",
+            priorityLabels: {
+              critical: "MUHIMU SANA",
+              important: "MUHIMU",
+              helpful: "INASAIDIA",
+            },
+          },
+          questions: {
+            title: "Maswali kwa Daktari Wako wa Saratani",
+            calloutTitle: "Jinsi ya kutumia maswali haya:",
+            calloutDescription:
+              "Maswali haya yameboreshwa kwa hali yako na yamepangwa kwa kipaumbele cha kitabibu. Maswali ya muhimu sana yanaweza kuathiri maamuzi ya matibabu mara moja, maswali muhimu hufafanua mkakati, na maswali ya kusaidia huongeza uelewa. Nakili swali moja moja au orodha yote ili uibebe kwenye miadi yako ijayo.",
+            copyAll: "Nakili maswali yote",
+            whyThisMatters: "Kwa nini hili ni muhimu:",
+            copyQuestion: "Nakili swali",
+          },
+          patientActions: {
+            title: "Hatua zinazopendekezwa kwa mgonjwa",
+            calloutTitle: "Chukua hatua:",
+            calloutDescription:
+              "Hizi ni hatua za vitendo unazoweza kuchukua kuboresha utunzaji wako. Hatua zimepangwa kwa uharaka (Mara moja = ndani ya siku chache, Juu = ndani ya wiki 1–2, Wastani = miadi ijayo, Kawaida = muda mrefu). Weka alama unapokamilisha kila hatua.",
+          },
+          prep: {
+            title: "Kujiandaa kwa miadi yako ijayo",
+            tipsTitle: "Vidokezo kwa majadiliano yenye tija:",
+            items: {
+              shareTitle: "Shiriki ripoti hii:",
+              shareDescription:
+                "Beba nakala ya maoni haya ya pili (au shiriki kidijitali) na daktari wako wa saratani kabla au wakati wa miadi.",
+              startTitle: "Anza na maswali muhimu sana:",
+              startDescription:
+                "Shughulikia maswali ya kipaumbele cha juu kwanza endapo muda utapungua.",
+              notesTitle: "Andika madokezo:",
+              notesDescription:
+                "Andika (au rekodi kwa ruhusa) majibu ya daktari wako ili uyakague baadaye.",
+              clarifyTitle: "Omba ufafanuzi:",
+              clarifyDescription:
+                "Ikiwa majibu si wazi, omba daktari wako aeleze kwa maneno rahisi au akupe rasilimali za ziada.",
+              timeTitle: "Omba muda wa kuamua:",
+              timeDescription:
+                "Ikiwa mabadiliko makubwa ya matibabu yanajadiliwa, ni sawa kuomba muda wa kufikiria au kupata maoni ya ziada.",
+            },
+          },
+          whyLabel: "Kwa nini: ",
+        },
+        candidAssessment: {
+          title: "Tathmini ya wazi",
+          calloutTitle: "Kipengele hiki kinatoa nini:",
+          calloutDescription:
+            "Huu ni mtazamo wa moja kwa moja na wa ukweli kuhusu hali yako kana kwamba wewe ni mwanafamilia wa daktari wa saratani anayetoa maoni haya ya pili. Huunganisha matokeo yote kuwa mwongozo wa vitendo na ulio wazi kuhusu nguvu za mpango wako wa sasa na maeneo ya wasiwasi.",
+          quickReference: {
+            title: "Rejea ya haraka: wapi pa kuzingatia",
+            items: {
+              onlyOne: {
+                title: "Ikiwa una muda wa kukagua sehemu moja tu:",
+                prefix: "Anza na kichupo cha",
+                suffix:
+                  "ili kutambua alama nyekundu au mapengo yanayohitaji uangalizi wa haraka.",
+              },
+              doctorVisit: {
+                title: "Ikiwa unajiandaa kwa miadi na daktari:",
+                prefix: "Zingatia kichupo cha",
+                suffix:
+                  "ambacho kina maswali yaliyopangwa kwa kipaumbele na njia ya kunakili kwa urahisi.",
+              },
+              treatmentOptions: {
+                title: "Ikiwa unataka kuchunguza chaguo za matibabu:",
+                prefix: "Kagua kichupo cha",
+                suffix:
+                  "kwa mbadala zinazotegemea ushahidi, majaribio ya kliniki, na tiba zinazoibuka zinazohusiana na hali yako.",
+              },
+              diagnosisConcerns: {
+                title: "Ikiwa una wasiwasi kuhusu utambuzi:",
+                prefix: "Angalia kichupo cha",
+                suffix:
+                  "kwa tathmini ya uhakika wa utambuzi, differential diagnoses, na vipimo vya ziada vinavyopendekezwa.",
+              },
+            },
+          },
+          reminders: {
+            title: "Vikumbusho muhimu",
+            disclaimerTitle:
+              "Haya ni maoni ya pili, si mbadala wa timu yako ya utunzaji",
+            disclaimerDescription:
+              "Uchanganuzi huu unategemea nyaraka zinazopatikana na miongozo ya kawaida ya kliniki. Daktari wako wa saratani ana muktadha wa ziada kuhusu kesi yako (hali ya utendaji, magonjwa yanayoambatana, mapendeleo binafsi, na mambo ya kivitendo) unaoathiri maamuzi ya matibabu. Tumia ripoti hii kama zana ya majadiliano, si kama ushauri wa mwisho wa matibabu.",
+            nextSteps: "Hatua zinazofuata:",
+            items: {
+              share:
+                "Shiriki ripoti hii na daktari wako wa saratani na timu ya utunzaji",
+              discuss:
+                "Jadili tofauti zozote kati ya tathmini hii na mpango wako wa sasa",
+              ask: "Muulize daktari wako ashughulikie wasiwasi au mapengo yaliyotambuliwa",
+              consider:
+                "Ikiwa bado huna uhakika, zingatia maoni ya pili ya ana kwa ana na daktari mwingine wa saratani",
+              remember:
+                "Kumbuka: Ni haki yako kuelewa matibabu yako na kuuliza maswali",
+            },
+          },
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Tathmini ya utunzaji",
+            goodTitle: "✓ Hakuna masuala muhimu yaliyotambuliwa",
+            goodDescription:
+              "Hakuna alama nyekundu kubwa au mapengo muhimu yaliyotambuliwa katika mbinu ya sasa ya utunzaji. Hii inaashiria kuwa utunzaji unasimamiwa ipasavyo kulingana na taarifa zilizopo.",
+          },
+          redFlags: {
+            title: "Alama nyekundu",
+            calloutTitle: "Kuelewa alama nyekundu:",
+            calloutDescription:
+              "Hizi ni mwenendo au masuala yanayotia wasiwasi yanayohitaji uangalizi wa haraka. Alama nyekundu zimepangwa kwa ukali (Muhimu sana → Juu → Wastani). Jadili matokeo haya na daktari wako wa saratani haraka iwezekanavyo.",
+          },
+          gaps: {
+            title: "Mapengo katika utunzaji",
+            calloutTitle: "Kuhusu mapengo ya utunzaji:",
+            calloutDescription:
+              "Hivi ni vipengele vya utunzaji wa kawaida vinavyoonekana kukosekana au kutokamilika kulingana na taarifa zilizopo. Mapengo yamepangwa kwa uharaka (Mara moja → Juu → Wastani → Kawaida). Kushughulikia mapengo haya kunaweza kuboresha matokeo au ubora wa utunzaji.",
+            potentialImpactLabel: "Athari inayowezekana:",
+          },
+          guidance: {
+            title: "Jinsi ya kushughulikia masuala haya",
+            recommendedNextSteps: "Hatua zinazopendekezwa:",
+            steps: {
+              reviewTitle: "Kagua na daktari wako wa saratani:",
+              reviewDescription:
+                "Shiriki ripoti hii ya maoni ya pili na timu yako ya utunzaji. Waombe washughulikie kila alama nyekundu na pengo lililotambuliwa.",
+              prioritizeTitle: "Panga kwa ukali/uharaka:",
+              prioritizeDescription:
+                "Anza na masuala ya muhimu sana/mara moja, kisha endelea na vipengele vya kipaumbele cha juu.",
+              documentTitle: "Andika majibu:",
+              documentDescription:
+                "Hifadhi madokezo kuhusu jinsi daktari wako wa saratani anavyoshughulikia kila wasiwasi. Ikiwa maelezo si wazi, omba ufafanuzi.",
+              considerTitle: "Zingatia maoni ya pili ya kitabibu:",
+              considerDescription:
+                "Ikiwa una wasiwasi kuhusu jinsi masuala yanavyoshughulikiwa, unaweza kutaka kushauriana na daktari mwingine wa saratani ana kwa ana.",
+            },
+          },
+        },
+      },
+      credits: {
+        reserveError:
+          "Ongeza mikopo ili kuendelea. Hatukuweza kuhifadhi mikopo kwa ombi hili.",
+        creditsRequiredTitle: "Mikopo inahitajika",
+        notEnoughCredits:
+          "Mikopo haitoshi. Kila uchambuzi hugharimu mikopo {credits}.",
+        couldNotReserve:
+          "Hatukuweza kuhifadhi mikopo kwa ombi hili. Ongeza mikopo kisha jaribu tena.",
+        availableBalance: "{balance} mkopo{s} unapatikana",
+        freeTrialRemaining:
+          "{remaining} mkopo{s_runs} wa bure umebaki ({total} mkopo{s_credits} wa bure)",
+        purchaseButton: "Nunua mikopo",
+      },
+      form: {
+        summaryToggleLabel: "Ongeza swali maalum la kuzingatia (si lazima)",
+        questionLabel: "Swali lako maalum",
+        counterTemplate: "{count} / herufi 500",
+        placeholder:
+          "mf. Je, tunapaswa kuzingatia kubadilisha kwenda combination therapy kutokana na matokeo ya hivi karibuni ya uchunguzi?",
+        helper:
+          "Hili litashughulikiwa pamoja na maswali chaguo-msingi ya kliniki hapo juu.",
+        refreshingHelper:
+          "Inasasisha maoni yako ya pili—kwa kawaida dakika 2–5.",
+        submitLabel: "Omba maoni ya pili",
+        submitQueuedLabel: "Imepangwa kwenye foleni",
+        queuedHelper:
+          "Tutakutumia arifa ripoti ikikamilika (kwa kawaida dakika 2-5).",
+      },
+      list: {
+        noOpinionYet:
+          "Bado hakuna maoni ya pili yaliyotolewa kwa mwongozo huu.",
+      },
+      toasts: {
+        queuedTitle: "Maoni ya pili yameombwa",
+        queuedDescriptionTemplate:
+          "{guideline} itasasishwa baada ya dakika chache.",
+        errorTitle: "Imeshindwa kuweka maoni ya pili kwenye foleni",
+        paymentRequired: "Ongeza mikopo ili kuomba maoni ya pili.",
+        copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
+        copyFailed: "Imeshindwa kunakili ripoti.",
+      },
+      statuses: {
+        queued: "Imepangwa kwenye foleni",
+        processing: "Inachakata",
+        completed: "Imekamilika",
+        failed: "Imeshindwa",
+        unknown: "Haijulikani",
+      },
       errors: {
-        agreementRequired: "Lazima ukubaliane na masharti na vigezo.",
-        saveFailed:
-          "Hatukuweza kuhifadhi jukumu lako bado. Tafadhali jaribu tena.",
+        unknownIntent: "Ombi si sahihi.",
+        missingGuideline: "Uteuzi wa mwongozo haupo.",
+        serverConfiguration:
+          "Hitilafu ya usanidi wa seva. Tafadhali jaribu tena.",
+        unexpected: "Kuna kitu kimeenda vibaya. Tafadhali jaribu tena.",
+      },
+      jobs: {
+        title: "Kazi za hivi karibuni za maoni ya pili",
+        description: "Historia ya uchakataji kwa maombi 10 ya mwisho",
+        columns: {
+          guideline: "Mwongozo",
+          status: "Hali",
+          attempts: "Majaribio",
+          queued: "Imepangwa kwenye foleni",
+          completed: "Imekamilika",
+          error: "Hitilafu",
+        },
+      },
+      progress: {
+        title: "Uchambuzi wa maoni ya pili",
+        stageLabel: "Maendeleo ya hatua",
+        stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "Maendeleo ya uchambuzi wa maoni ya pili",
+        estimatedTime: "Hii kwa kawaida huchukua dakika 1–2.",
+        takingLonger:
+          "Inachukua muda mrefu kuliko kawaida. Tafadhali subiri...",
+        canLeave: "Bado inachakata. Unaweza kuondoka ukurasa huu salama.",
+        retryAttemptTemplate: "Jaribio la kurudia {current} kati ya {max}",
+        unknownGuideline: "Uchambuzi wa tafsiri ya mwongozo",
+        stages: {
+          queued: {
+            title: "Imepangwa kwenye foleni",
+            description:
+              "Uchambuzi wako wa maoni ya pili utaanza hivi karibuni...",
+          },
+          loadingAnalysis: {
+            title: "Inapakia uchambuzi",
+            description:
+              "Inapakia uchambuzi wa tafsiri ya mwongozo na muktadha wa mgonjwa...",
+          },
+          generatingOpinion: {
+            title: "Inazalisha maoni",
+            description:
+              "Inachambua mpango wa utunzaji na kuzalisha tathmini huru ya kliniki...",
+          },
+          completed: {
+            title: "Imekamilika",
+            description: "Ripoti yako ya maoni ya pili iko tayari.",
+          },
+          failed: {
+            title: "Imeshindwa",
+            description:
+              "Imeshindwa kukamilisha uchambuzi. Tafadhali jaribu tena.",
+          },
+        },
+        errors: {
+          generic:
+            "Uchambuzi umeshindwa. Tafadhali jaribu tena au wasiliana na msaada ikiwa itaendelea.",
+        },
       },
     },
-    errors: {
-      invalidFormData: "Data ya fomu batili.",
-      verifyEmailBeforeSignIn:
-        "Tafadhali thibitisha anuani yako ya barua pepe kabla ya kuingia.",
-      resendEmail: "Tuma tena Barua Pepe",
-      signInFailed: "Kuingia kumeshindwa.",
-      invalidLoginMethod: "Njia ya kuingia batili.",
-      unexpectedError: "Hitilafu isiyotarajiwa imetokea.",
-      signUpSuccessful:
-        "Usajili umefanikiwa! Tafadhali kagua barua pepe yako kwa ajili ya kiungo cha uthibitishaji.",
-      didntReceiveIt: "Hukuipata?",
-    },
-    pageTitles: {
-      signIn: "Ingia",
-      signUp: "Jisajili",
-    },
-    resendVerification: {
-      title: "Tuma tena Barua Pepe ya Uthibitishaji",
+    molecularTumorBoard: {
+      breadcrumb: "Tafsiri za Patholojia ya Molekuli",
+      pageTitle: "Tafsiri za Patholojia ya Molekuli",
+      title: "Tafsiri za Patholojia ya Molekuli",
       description:
-        "Ingia anuani yako ya barua pepe ili kupokea kiungo kipya cha uthibitishaji",
-      emailLabel: "Anuani ya barua pepe",
-      emailPlaceholder: "baruapepe@mfano.com",
-      submit: "Tuma Barua Pepe ya Uthibitishaji",
-      submitting: "Inatuma...",
-      tipsTitle: "Hukuipata barua pepe?",
-      tips: [
-        "Kagua folda yako ya spam au junk",
-        "Hakikisha umeingiza anuani sahihi ya barua pepe",
-        "Subiri dakika chache barua pepe ifike",
-      ],
-      alreadyVerified: "Tayari imethibitishwa?",
-      signInCta: "Ingia",
-      success:
-        "Barua pepe ya uthibitishaji imetumwa! Tafadhali kagua sanduku lako la barua na folda ya spam.",
-      invalidEmail: "Tafadhali ingiza anuani halali ya barua pepe",
-      failedToSend:
-        "Imeshindwa kutuma barua pepe ya uthibitishaji. Tafadhali jaribu tena.",
+        "Zalisha ripoti ya precision oncology iliyopangwa inayotafsiri ripoti za pathology + genomic, ikiegemea ushahidi wa sasa na majaribio ya kliniki.",
+      printHeader: {
+        title: "Ripoti ya Polaris Molecular Tumor Board",
+        subtitle: "Tafsiri ya precision oncology ya pathology na genomics",
+      },
+      actions: {
+        generate: "Zalisha ripoti",
+        refresh: "Sasisha hali",
+        openDocuments: "Fungua hati",
+        recheckSources: "Kagua tena ripoti",
+        creditCost: "Hutumia mikopo {credits} kwa kila ripoti.",
+        copy: "Nakili ripoti",
+        retry: "Jaribu tena",
+        print: "Chapisha ripoti",
+      },
+      requirements: {
+        pathology: "Ripoti ya pathology",
+        genomics: "Ripoti ya genomic/mutation",
+        found: "Imepatikana",
+        missing: "Haipo",
+        updatedLabel: "Imesasishwa",
+        missingPathology:
+          "Pakia ripoti ya pathology (au weka aina ya hati ijumuishe “pathology”).",
+        missingGenomics:
+          "Pakia ripoti ya genomic/mutation (au weka aina ya hati ijumuishe “genomic”, “mutation”, au “NGS”).",
+        hint: "Kidokezo: Ikiwa ripoti zimepakiwa lakini hazitambuliki, fungua maelezo ya hati (Hati → Vitendo → Tazama maelezo) kisha sasisha kichwa au aina ya hati ijumuishe “pathology” na “genomic”.",
+      },
+      sections: {
+        executive: "Muhtasari wa Kliniki",
+        variants: "Uchambuzi wa Variants na Umuhimu wa Kibiolojia",
+        pathway: "Uchambuzi wa Pathway",
+        therapeutic: "Maana ya Matibabu",
+        immunotherapy: "Tathmini ya Immunotherapy",
+        cellTherapy: "Tathmini ya Cell Therapy",
+        hereditary: "Hatari ya Saratani ya Kurithi",
+        references: "Marejeo",
+      },
+      sectionsShort: {
+        executive: "Muhtasari",
+        variants: "Variants",
+        pathway: "Pathways",
+        therapeutic: "Tiba",
+        immunotherapy: "Immunotherapy",
+        cellTherapy: "Cell Therapy",
+        hereditary: "Kurithi",
+        references: "Marejeo",
+      },
+      history: {
+        title: "Historia",
+        description: "Fungua tena tafsiri za molekuli za awali.",
+        empty: "Bado hakuna tafsiri za patholojia ya molekuli.",
+        runLabel: "Mzunguko",
+        reportReadyLabel: "Ripoti iko tayari",
+        runNumberTemplate: "Mzunguko #{id}",
+      },
+      viewer: {
+        title: "Ripoti",
+        description:
+          "Sasisha ili kupata hali ya hivi karibuni ya Deep Research.",
+        empty: "Chagua mzunguko ili kuona hali na matokeo.",
+        emptyDescription:
+          "Chagua mzunguko kutoka kwenye historia au anza uchambuzi mpya ili kuona matokeo hapa.",
+        runCreated: "Imeundwa",
+        deepResearchAgent: "AI Deep Research",
+        processingHint:
+          "Deep Research inaendelea. Sasisha baada ya muda mfupi kupata ripoti.",
+        queuedHint:
+          "Imepangwa kwenye foleni. Sasisha hivi karibuni kuangalia maendeleo.",
+        failedHint:
+          "Kazi ya utafiti imeshindwa. Unaweza kuendesha tena baada ya kuthibitisha ripoti zako.",
+        emptyReportHint:
+          "Bado hakuna ripoti. Sasisha ili kuangalia kama imekamilika.",
+      },
+      status: {
+        queued: "Imepangwa kwenye foleni",
+        processing: "Inatafiti",
+        completed: "Imekamilika",
+        failed: "Imeshindwa",
+      },
+      errors: {
+        unknown_intent: "Kitendo kisichojulikana.",
+        missing_sources:
+          "Tafadhali pakia ripoti ya pathology na ripoti ya genomic/mutation.",
+        task_id_required: "Kitambulisho cha kazi kinahitajika.",
+        payment_required: "Ongeza mikopo ili kuzalisha ripoti.",
+        unknown_error: "Hitilafu isiyojulikana imetokea.",
+      },
+      toasts: {
+        started: "Tafsiri ya Patholojia ya Molekuli imeanza.",
+        refreshed: "Hali imesasishwa.",
+        alreadyLatest:
+          "Ripoti ya hivi karibuni tayari inalingana na pembejeo za sasa.",
+        failed: "Kitu kimekosea. Tafadhali jaribu tena.",
+        paymentRequired:
+          "Ongeza mikopo ili kuzalisha ripoti. Uchambuzi huu hutumia mikopo {credits}.",
+        copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
+      },
     },
-  },
-  notFound: {
-    title: "Haijapatikana",
-    message: "Ohoo! Hatuwezi kupata ukurasa huo.",
-    content: "Haijapatikana",
-    detail:
-      "Inaonekana ukurasa unaotafuta haupo au unaweza kuwa umehamishwa. Hebu tukurudishe kwenye njia.",
-    pageNotFoundDetail: "Ukurasa ulioombwa haukuweza kupatikana.",
-  },
-  errors: {
-    unexpected: "Hitilafu isiyotarajiwa imetokea.",
-    notFound404: "404 Haijapatikana",
-    error: "Hitilafu",
-    generic: "Hitilafu imetokea",
-    operationFailed: "Operesheni imeshindwa",
-    serverConfiguration: "Hitilafu ya usanidi wa seva. Tafadhali jaribu tena.",
-    boundary: {
-      title: "Ohoo! Kitu kimeenda vibaya",
-      notFoundTitle: "Ukurasa haujapatikana.",
-      unexpectedDetail:
-        "Hitilafu isiyotarajiwa imetokea. Tafadhali jaribu tena.",
-      stackTrace: "Ufuatiliaji wa mrundikano",
+    deepSearch: {
+      breadcrumb: "Utafutaji wa Kina",
+      pageTitle: "Utafiti wa Utafutaji wa Kina",
+      pageDescription:
+        "Endesha mchakato wa hatua kwa hatua wa AI + Google Search ili kupata chaguo jipya za matibabu, ushahidi wa kliniki, na nukuu zinazolingana na wasifu wako.",
+      reportModal: {
+        userQuestionLabel: "Swali la mtumiaji",
+        reportTitle: "Ripoti ya Utafutaji wa Kina ya Polaris",
+        reportSubtitle: "Utafutaji wa fasihi kwa nukuu",
+        clinicalQuestionTitle: "Swali la kliniki",
+      },
+      newSearch: {
+        label: "Tuchunguze nini?",
+        title: "Anza utafutaji mpya",
+        description: "Eleza swali au uamuzi wa kliniki unaochunguza.",
+        placeholder:
+          "Mfano: Chunguza targeted therapies na mikakati ya mchanganyiko kwa metastatic ER+/HER2- breast cancer baada ya CDK4/6 progression.",
+        button: "Anza Utafutaji wa Kina",
+        buttonLoading: "Inaaanzisha Utafutaji wa Kina…",
+        helper:
+          "Tutaendesha utafutaji wa kina wa mizunguko 3 kwa AI tukitumia Google Search grounding: anza kwa upana, chunguza kwa kina, kisha thibitisha kwa masomo ya visa na majaribio.",
+        suggestionsLabel: "Unahitaji wazo?",
+        suggestions: [
+          "Ni chaguo gani za hivi karibuni za matibabu kwa aina na hatua ya saratani yangu?",
+          "Linganisha madhara na ufanisi wa mbadala wa matibabu yangu ya sasa.",
+          "Matokeo ya biomarker yangu yanamaanisha nini kwa chaguo zangu za matibabu?",
+          "Chunguza chaguo za immunotherapy zinazopatikana kwa hali yangu.",
+        ],
+        placeholderTitle: "Anzisha Utafutaji wako wa Kina wa kwanza",
+        placeholderDescription:
+          "Tuambie tutafiti nini na tutaendesha mtiririko wa mizunguko 3 wa AI + Google Search kwa ajili yako.",
+        badges: {
+          geminiWithSearch: "AI + Google Search",
+          rounds: "Mizunguko: 3",
+          references:
+            "Marejeo: nukuu ndani ya maandishi + vyanzo vilivyochaguliwa",
+        },
+        toastSuccess:
+          "Utafutaji wa Kina umewekwa kwenye foleni. Tutakutaarifu ukikamilika.",
+        toastError:
+          "Imeshindwa kuanza utafutaji wa kina. Tafadhali jaribu tena.",
+        paymentRequiredToast: "Ongeza mikopo ili kuanza utafutaji wa kina.",
+      },
+      previousSearches: {
+        title: "Utafutaji uliopita",
+        description: "Chagua ripoti kuona matokeo, mizunguko, na marejeo.",
+        empty: "Bado hakuna utafutaji. Anza Utafutaji wa Kina hapo juu.",
+        filterPlaceholder: "Chuja kwa utambuzi, biomarker, au matibabu",
+        clearFilter: "Futa",
+        noMatches: "Hakuna utafutaji unaolingana na kichujio chako.",
+        placeholderTitle: "Chagua ripoti ili kuona matokeo",
+        placeholderDescription:
+          "Tumia paneli ya kushoto kufungua ripoti tena au kuunda swali jipya.",
+        viewLatest: "Tazama ripoti ya hivi karibuni",
+      },
+      errors: {
+        queryTooShort: "Tuambie tutafiti nini (angalau herufi 8).",
+        insufficientData:
+          "Tunahitaji angalau hati moja au ripoti binafsi ili kuendesha utafutaji wa kina.",
+        unknownAction: "Kitendo kisichojulikana",
+        roundSummaryFallback: "Imeshindwa kuzalisha muhtasari wa mzunguko huu.",
+      },
+      apiErrors: {
+        reportIdRequired: "Kitambulisho cha ripoti kinahitajika",
+        patientIdRequired: "Kitambulisho cha mgonjwa kinahitajika",
+        reportNotFound: "Ripoti haikupatikana",
+      },
+      credits: {
+        title: "Mikopo inahitajika",
+        description:
+          "Huna mikopo ya kutosha kuendesha utafutaji wa kina. Kila uchambuzi hugharimu mikopo {credits}.",
+        available: "{count} mkopo{s} unapatikana",
+        freeTrial:
+          "{runs} mkopo{s_runs} wa bure umebaki (mikopo {credits} ya bure{s_credits})",
+        purchase: "Nunua mikopo",
+      },
+      reportViewer: {
+        disclaimer:
+          "Utafutaji wa Kina kwa sasa huendesha mizunguko mitatu ya utafiti kiotomatiki. Matokeo si mbadala wa ushauri wa matibabu.",
+        actions: {
+          copy: "Nakili",
+          print: "Chapisha",
+        },
+        toasts: {
+          copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
+          copyFailed: "Imeshindwa kunakili ripoti.",
+        },
+        helpers: {
+          queued:
+            "Utafutaji wako wa kina uko kwenye foleni na utaanza hivi karibuni...",
+          processing:
+            "Inatafiti na kuchambua vyanzo. Huenda ikachukua dakika chache...",
+          failed: "Kitu kimekosea wakati wa utafutaji. Tafadhali jaribu tena.",
+        },
+        emptyTitle: "Ripoti ya Utafutaji wa Kina",
+        emptyDescription: "Chagua utafutaji uliopita ili kukagua matokeo.",
+        emptyHelper:
+          "Anza utafutaji mpya ili kuzalisha ripoti ya utafiti yenye nukuu ndani ya maandishi.",
+        headerTitle: "AI Deep Search",
+        status: {
+          completed: "Imekamilika",
+          failed: "Imeshindwa",
+          researching: "Inatafiti",
+          queued: "Imepangwa kwenye foleni",
+          round1: "Mzunguko 1: Upekuzi wa mazingira (mpana)",
+          round2: "Mzunguko 2: Uchunguzi wa kina",
+          round3: "Mzunguko 3: Uthibitishaji",
+          generating: "Inazalisha ripoti ya mwisho...",
+        },
+        progressLabel: "Maendeleo ya mizunguko",
+        patientContext: {
+          title: "Muktadha wa mgonjwa",
+          description:
+            "Muhtasari + biomarkers zilizoshirikiwa na mfanyakazi wa utafiti.",
+          contextTitle: "Muhtasari wa muktadha",
+          contextEmpty: "Hakuna muhtasari wa muktadha unaopatikana.",
+          biomarkerTitle: "Muhtasari wa biomarker",
+          biomarkerEmpty: "Hakuna data ya biomarker iliyotolewa.",
+        },
+        rounds: {
+          title: "Mizunguko ya utafiti",
+          description:
+            "Kila mzunguko hujenga juu ya uliotangulia ili kuleta ushahidi wa ubora zaidi.",
+          awaitingFirst: "Inasubiri matokeo ya mzunguko wa kwanza…",
+          queuedTemplate: "Mizunguko {count} bado iko kwenye foleni.",
+          badgeTemplate: "Mzunguko {n}",
+          inProgress: "Inaendelea",
+          toggleDetails: "Onyesha/ficha maelezo ya mzunguko",
+          queryPrefix: "Swali:",
+          keyFindings: "Matokeo muhimu",
+          recommendationsTitle: "Hatua zinazopendekezwa",
+        },
+        mainReport: {
+          title: "Ripoti kuu",
+          description: "",
+          pending:
+            "Ripoti ya mwisho itaonekana mara mizunguko yote itakapokamilika.",
+        },
+        references: {
+          title: "Marejeo",
+          description:
+            "Nukuu ndani ya maandishi huonyesha orodha ya vyanzo hapa chini.",
+        },
+      },
+      reportCard: {
+        status: {
+          queued: "Imepangwa kwenye foleni",
+          processing: "Inachakata",
+          completed: "Imekamilika",
+          failed: "Imeshindwa",
+        },
+        inProgress: "Inaendelea",
+        citationsLabel: "nukuu",
+        readyLabel: "Ripoti iko tayari",
+        roundProgressTemplate: "Maendeleo ya mzunguko {done} / {total}",
+      },
+      citations: {
+        empty:
+          "Nukuu zitaonekana hapa mara angalau mzunguko mmoja utakapokamilika.",
+        viewSource: "Tazama chanzo",
+        publishedPrefix: "Imechapishwa ",
+        accessedPrefix: "Imefikiwa ",
+      },
     },
-  },
-  validation: {
-    password: {
-      required: "Nenosiri linahitajika.",
-      minLength: "Nenosiri lazima liwe na angalau herufi 8.",
-      maxLength: "Nenosiri lazima liwe na herufi chini ya 32.",
+    marketplace: {
+      breadcrumb: "Mchango wa R&D",
+      pageTitle: "Mchango wa R&D",
+      pageDescriptionTemplate:
+        "{name}, changia R&D iliyoidhinishwa kwa masharti yako. Data yako hutumika tu kusaidia utafiti unaoboresha dawa na tiba—kamwe si kwa uuzaji. Chagua kampeni unazotaka (opt-in), unaweza kuondoa idhini wakati wowote, na ufuatilie fidia sehemu moja.",
+      nameFallback: "Mgonjwa",
+      summaryCards: {
+        earnings: {
+          title: "Mapato ya maisha yote",
+          helper:
+            "Jumla ya fidia kutoka kwa malipo yaliyokamilishwa na kufadhiliwa na washirika katika kampeni zote.",
+        },
+        consents: {
+          title: "Idhini zilizo hai",
+          valueTemplate: "{active} / {total}",
+          helper:
+            "Fuata kampeni ngapi zinaweza kupokea data yako isiyotambulika.",
+          activeLabel: "Hai",
+        },
+        privacy: {
+          title: "Uhakikisho wa faragha",
+          helper:
+            "Unabaki na udhibiti kwa idhini ya opt-in, uhamishaji uliosimbwa, na kumbukumbu ya ukaguzi ya kudumu (HIPAA/GDPR/PDPA).",
+          bullets: {
+            encrypt:
+              "Uhamishaji husimbwa kwa viungo vya kupakua vinavyoisha muda.",
+            audit:
+              "Idhini, malipo, na historia ya uhamishaji huhifadhiwa kwa kila kampeni.",
+            revoke:
+              "Kuondoa idhini kunasimamisha ushiriki wa baadaye mara moja.",
+          },
+        },
+      },
+      empty: {
+        title: "Hakuna kampeni za mchango zinazopatikana",
+        description:
+          "Utaona kampeni za utafiti zinazokufaa mara Polaris itakapokuwa na data ya kutosha iliyopangwa kukulinganisha.",
+        cta: "Kagua hati",
+      },
+      header: { matches: "{count} mechi zilizo hai" },
+      safety: {
+        title: "Usalama wa hatua tatu",
+        bullets: {
+          consent: "Idhini ya opt-in hudhibiti kila ushiriki.",
+          payout: "Fidia wazi inayofadhiliwa na mshirika kwa kila uhamishaji.",
+          exports: "Historia kamili ya uhamishaji na kumbukumbu ya ukaguzi.",
+        },
+      },
+      protection: {
+        title: "Jinsi tunavyolinda data yako",
+        description:
+          "Kila kampeni huonyesha shirika linalodhamini na masharti ya fidia mapema. Unaweza kuondoa idhini mara moja, na utaweza kukagua historia ya uhamishaji na hali ya malipo kwa kila kampeni.",
+        rules: {
+          title: "Sheria za programu",
+          items: {
+            rndOnly: "R&D iliyoidhinishwa tu—kamwe si uuzaji.",
+            internalTraining:
+              "Hakuna mafunzo ya AI ya watu wengine. Mafunzo ya ndani ya mifano ya Polaris yanaruhusiwa.",
+            compensation:
+              "Fidia hufadhiliwa na mdhamini kwa kila uhamishaji, ikifuatiliwa kwa marejeo.",
+            revocation:
+              "Ondoa idhini wakati wowote; kuondoa kunaghairi uhamishaji uliopangwa mara moja.",
+          },
+        },
+        badges: {
+          consentLogged: "Idhini imehifadhiwa",
+          payoutTracked: "Malipo yamefuatiliwa",
+          exportAudited: "Uhamishaji umekaguliwa",
+        },
+        assistant: {
+          button: "Muulize msaidizi wa Polaris akague maandishi ya idhini",
+          toastTitle: "Unahitaji msaada?",
+          toastDescription:
+            "Msaidizi anaweza kuandaa maswali ya kumuuliza mratibu wa utafiti.",
+        },
+      },
+      cohortMatches: {
+        title: "Mechi za kundi (cohort)",
+        description:
+          "Uendeshaji wa usiku hulinganisha vichujio vya kundi dhidi ya rekodi zako za hivi karibuni. Kagua mechi zilizo hapa chini kabla ya kutoa idhini.",
+        empty:
+          "Bado hakuna mechi za kundi. Pakia rekodi mpya au angalia tena baada ya masasisho yajayo.",
+        table: {
+          campaign: "Kampeni",
+          reason: "Sababu",
+          matchedAt: "Imefanana",
+        },
+        unknownCampaign: "Kampeni isiyojulikana",
+        reasonFallback: "Inakidhi vigezo vya kundi",
+      },
+      campaigns: {
+        title: "Kampeni",
+        description:
+          "Vinjari programu zinazokufaa, kisha washa/zima idhini unapotaka.",
+        organizationFallback: "Utafiti huru",
+        badge: { consented: "Imeidhinishwa", review: "Kagua" },
+        rewardLabel: "Zawadi {amount}",
+        descriptionFallback: "Hakuna maelezo yanayopatikana.",
+      },
+      consent: {
+        title: "Ubao wa idhini",
+        description:
+          "Toa, kagua, au ondoa ufikiaji kwa kampeni uliyochagua. Mabadiliko huanza kutumika mara moja.",
+        toggleLabel:
+          "Ruhusu Polaris kushiriki data isiyotambulika kwa kampeni hii.",
+        toggleHelper:
+          "Unaweza kuondoa idhini mara moja. Kuondoa kunasimamisha uhamishaji wa baadaye na kunaghairi kazi za uhamishaji zilizo kwenye foleni.",
+        receipt: {
+          title: "Risiti ya idhini",
+          description:
+            "Kwa ukaguzi, Polaris huhifadhi hash ya risiti ya kriptografia kwa kila sasisho la idhini (huhifadhiwa milele).",
+          hashLabel: "Hash ya risiti",
+          copy: "Nakili hash",
+          copied: "Imenakiliwa",
+          copyError: "Hatujaweza kunakili hash hiyo. Jaribu tena.",
+          unavailable: "Bado haipatikani",
+        },
+        emptyState: "Chagua kampeni ili kusimamia idhini na kukagua malipo.",
+        status: {
+          pending: "Inasubiri ukaguzi",
+          active: "Idhini hai",
+          revoked: "Imeondolewa",
+        },
+        revocationDialog: {
+          title: "Ondoa idhini",
+          description:
+            "Tuambie kwa nini unaondoa idhini. Tunarekodi hili pamoja na historia ya malipo na uhamishaji kwa ufuasi.",
+          reasonLabel: "Sababu (si lazima)",
+          reasonPlaceholder: "Shiriki sababu ya kuondoa idhini…",
+          recentReferences: "Marejeo ya malipo ya hivi karibuni",
+          noReferences:
+            "Bado hakuna marejeo ya malipo. Bado unaweza kuondoa mara moja—mabadiliko hutumika papo hapo.",
+          cancel: "Ghairi",
+          submit: "Ondoa idhini",
+          submitting: "Inaondoa…",
+        },
+        rewardLedger: {
+          title: "Daftari la zawadi",
+          empty:
+            "Bado hakuna malipo yaliyorekodiwa. Kadri makundi yanavyopatanishwa, maingizo yataonekana hapa.",
+          table: {
+            amount: "Kiasi",
+            type: "Aina",
+            status: "Hali",
+            notes: "Madokezo",
+          },
+        },
+        exports: {
+          title: "Ratiba ya uwazi",
+          empty:
+            "Bado hakuna uhamishaji uliofanywa. Data ikishashirikiwa, utaona rekodi zenye marejeo ya malipo.",
+          caption: "Historia ya uhamishaji kwa kampeni uliyochagua",
+          table: {
+            exported: "Imesafirishwa",
+            dataTypes: "Aina za data",
+            records: "Rekodi",
+            paymentStatus: "Hali ya malipo",
+            reference: "Rejea",
+            download: "Pakua",
+          },
+          actions: {
+            generate: "Tengeneza uhamishaji",
+            generating: "Inatengeneza…",
+            download: "Pakua",
+            downloadAria: "Pakua uhamishaji wa {format}",
+            expired: "Kiungo kimeisha muda",
+            unavailable: "Bado haipatikani",
+            expiresLabel: "Kiungo kinaisha {date}",
+          },
+        },
+        batches: {
+          title: "Makundi ya malipo",
+          description:
+            "Malipo hupitia foleni ya malipo ya Polaris. Unaweza kukagua makundi ya hivi karibuni hapa chini.",
+          empty: "Bado hakuna makundi ya malipo yaliyorekodiwa.",
+          caption:
+            "Makundi ya hivi karibuni yaliyowasilishwa kwa malipo ya mchango",
+          table: {
+            batch: "Kundi",
+            processor: "Mchakataji",
+            items: "Vipengee",
+            submitted: "Imewasilishwa",
+            status: "Hali",
+          },
+        },
+        payoutReferences: {
+          title: "Marejeo ya malipo ya hivi karibuni",
+          description:
+            "Risiti za uhamishaji zenye marejeo zitaonekana hapa baada ya makundi kupatanishwa.",
+          copied: "Rejea imenakiliwa kwenye ubao wa kunakili.",
+          copiedBadge: "Imenakiliwa",
+          copyLabel: "Nakili rejea ya malipo {reference}",
+          copyError: "Hatujaweza kunakili rejea hiyo. Jaribu tena.",
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "Idhini imetolewa",
+          grantedDescription:
+            "Polaris itaongeza data yako isiyotambulika kwenye uhamishaji unaofuata.",
+          revokedTitle: "Idhini imeondolewa",
+          revokedDescription: "Uhamishaji wa baadaye utasimama mara moja.",
+          updateFailedTitle: "Imeshindwa kusasisha idhini",
+        },
+        exports: {
+          queuedTitle: "Uhamishaji umewekwa kwenye foleni",
+          queuedDescriptionTemplate: "Imeweka rekodi {count} kwa uhamishaji.",
+          queuedDescriptionFallback:
+            "Kazi ya uhamishaji imewekwa kwenye foleni. Fuata hapa chini hadi ikamilike.",
+          failedTitle: "Imeshindwa kuhamisha data",
+          queueNotConfigured: "Foleni ya uhamishaji haijasanidiwa.",
+          sectionRequired: "Chagua angalau sehemu moja ya uhamishaji.",
+          startFailed:
+            "Hatujaweza kuanzisha uhamishaji huo. Jaribu tena muda mfupi.",
+        },
+      },
+      apiErrors: {
+        campaignNotFound: "Kampeni haikupatikana.",
+        campaignNotAcceptingResponses: "Kampeni hii kwa sasa haipokei majibu.",
+        consentChangeNotConfirmed:
+          "Imeshindwa kuthibitisha mabadiliko ya idhini.",
+      },
+      tips: {
+        title: "Vidokezo vya mchango",
+        description: "Baki na udhibiti kwa vikumbusho hivi vifupi.",
+        entries: {
+          reviewConsent: {
+            title: "Kagua PDF za idhini",
+            description:
+              "Kila kampeni inaunganisha maandishi ya idhini ya kisheria. Polaris huhifadhi kila toleo kwa utayari wa ukaguzi.",
+          },
+          trackPayouts: {
+            title: "Fuata malipo",
+            description:
+              "Malipo yanayosubiri hubadilika kuwa yamewasilishwa baada ya mfanyakazi wa malipo kuweka kundi kwenye foleni. Tutakutaarifu kwenye nyumbani ya msaidizi.",
+          },
+          controlExports: {
+            title: "Dhibiti uhamishaji",
+            description:
+              "Unaweza kupakua historia yako ya uhamishaji au kuondoa ushiriki wakati wowote. Polaris husasisha washirika wote kiotomatiki.",
+          },
+        },
+      },
     },
-    name: {
-      required: "Jina linahitajika.",
-      minLength: "Jina lazima liwe na angalau herufi 3.",
+    trials: {
+      breadcrumb: "Majaribio ya Kliniki",
+      pageTitle: "Ugunduzi wa Majaribio ya Kliniki",
+      pageDescriptionTemplate:
+        "{name}, mapendekezo haya yanachanganya mapendekezo ya Polaris na utafiti wa kina. Kagua vigezo, tumia vichujio, na unda muhtasari wa kushiriki kwa ujasiri.",
+      printHeader: {
+        title: "Polaris Export ya Majaribio ya Kliniki",
+        subtitle: "Orodha fupi ya majaribio yaliyochaguliwa",
+      },
+      matching: {
+        title: "Injini ya Ulinganishaji wa Majaribio ya Kliniki",
+        statusLabels: {
+          pending: "Inasubiri",
+          queued: "Imepangwa kwenye foleni",
+          processing: "Inachakata",
+          completed: "Imekamilika",
+          failed: "Imeshindwa",
+          idle: "Ulinganishaji haujaanza",
+        },
+        descriptions: {
+          recently: "hivi karibuni",
+          completed: "Ilimalizika {time}.",
+          failed: "Jaribio la mwisho {time} lilishindwa.",
+          failedWithError: "Jaribio la mwisho {time} lilishindwa: {error}",
+          processing:
+            "Ulinganishaji unaendelea—huenda ukachukua dakika chache.",
+          queued:
+            "Inasubiri foleni kutekeleza ombi la hivi karibuni la ulinganishaji.",
+          idle: "Endesha ulinganishaji wa majaribio ya kliniki ili kuzalisha mapendekezo.",
+        },
+        matches: {
+          singular:
+            "{count} jaribio la kliniki limehifadhiwa kutoka uendeshaji wa mwisho.",
+          plural:
+            "{count} majaribio ya kliniki yamehifadhiwa kutoka uendeshaji wa mwisho.",
+          none: "Bado hakuna majaribio ya kliniki yaliyohifadhiwa.",
+        },
+        updatedLabel: "Imesasishwa {time}",
+        assessment: {
+          label: "Kiwango cha tathmini",
+          descriptionTemplate:
+            "Tutakagua kwa kina majaribio ya kliniki {limit} ya kwanza (hadi {max}). {hint}",
+          selectAria: "Kiteuzi cha kiwango cha tathmini",
+          placeholder: "Chagua kiwango",
+          optionTemplate: "Majaribio ya kliniki {count} ya juu",
+          hints: {
+            fastest: "Haraka zaidi (~15s).",
+            balanced: "Uwiano mzuri (~30-45s).",
+            deeper: "Ukaguzi wa kina zaidi (~1 min).",
+            thorough: "Ukaguzi wa kina sana (~2+ min).",
+          },
+        },
+        buttons: {
+          running: "Ulinganishaji unaendelea...",
+          rerun: "Endesha tena ulinganishaji",
+          start: "Anza ulinganishaji",
+        },
+        advancedSearch: {
+          toggleSimple: "Rahisi",
+          toggleAdvanced: "Ya kina",
+          title: "Utafutaji wa Kina",
+          fields: {
+            conditionLabel: "Hali",
+            conditionPlaceholder: "mf. Metastatic melanoma",
+            locationLabel: "Eneo",
+            locationPlaceholder: "Jiji/Jimbo/Nchi",
+            biomarkersLabel: "Biomarkers",
+            biomarkersPlaceholder: "mf. PD-L1 positive, TMB-high, MSI-H",
+            mutationsLabel: "Mabadiliko ya kijeni",
+            mutationsPlaceholder: "mf. KRAS G12C, BRAF V600E",
+            keywordsLabel: "Maneno ya utafutaji",
+            keywordsPlaceholder: "Maneno ya ziada, visawe, maelezo ya hatua...",
+            commaSeparatedHint: "Thamani zilizotenganishwa kwa koma",
+          },
+          therapyFocus: {
+            label: "Mkazo wa tiba",
+            placeholder: "Otomatiki",
+            autoRecommended: "Otomatiki (Inapendekezwa)",
+            targeted: "Tiba lengwa",
+            immunotherapy: "Tiba ya kinga mwilini",
+            cell: "Tiba ya seli",
+          },
+          strictLocation: {
+            ariaLabel: "Ulinganishaji wa eneo kwa ukali",
+            label: "Ulinganishaji wa eneo kwa ukali",
+          },
+        },
+        progressLabel: "Maendeleo ya ulinganishaji",
+        paymentRequiredToast:
+          "Ongeza mikopo ili kuendesha ulinganishaji wa majaribio ya kliniki au tathmini.",
+      },
+      eligibility: {
+        headerTitle: "Mechi zako bora",
+        headerDescriptionTemplate:
+          "Polaris ilichambua majaribio ya kliniki {total} na kuangazia mechi hizi zenye nguvu kulingana na wasifu wako wa kipekee wa afya.",
+        continueToFilters: "Endelea kwenye vichujio",
+        labels: {
+          location: "Eneo",
+          score: "Alama",
+          matchedCriteria: "Vigezo vilivyolingana",
+          noCriteria: "Hakuna vigezo vilivyoorodheshwa",
+          nextSteps: "Hatua zinazofuata / Taarifa zinazokosekana",
+          nothingOutstanding: "Hakuna kinachohitajika kwa sasa",
+          matchedOn: "Ililingana {time}",
+        },
+        infoTitle: "Jinsi Polaris inavyopanga alama za mechi",
+        infoDescription:
+          "Alama zetu huzingatia biomarkers zako, hatua ya hali, matibabu ya awali, na eneo. Majaribio yenye alama ya juu mara nyingi yanafaa na yanaweza kuhitaji maelezo machache zaidi kuthibitisha uhalali.",
+        badge: {
+          recommendation: "Pendekezo la Polaris",
+          research: "Utafiti wa kina",
+        },
+        statusUnknown: "Hali haijulikani",
+      },
+      filterBar: {
+        country: "Nchi",
+        decision: "Uamuzi",
+        phase: "Hatua",
+        exportSelected: "Hamisha ({count})",
+        exportCsv: "Hamisha CSV",
+        exportPdf: "Hamisha PDF",
+        copySelected: "Nakili yaliyochaguliwa ({count})",
+        preparing: "Inaandaa...",
+        showingTemplate: "Majaribio ya kliniki {count}",
+        all: "Zote",
+      },
+      grouping: {
+        targeted: "Tiba lengwa",
+        immunotherapy: "Tiba ya kinga mwilini",
+        cell: "Tiba ya seli",
+        other: "Majaribio mengine ya kliniki",
+        trialCount: "{count} jaribio la kliniki{s}",
+      },
+      filters: {
+        headerTitle: "Chuja na chagua orodha fupi",
+        subtextTemplate:
+          "Inaonyesha {shown} kati ya {total} mechi. Chagua majaribio ya kliniki unayotaka kujumuisha kwenye muhtasari wako wa kushiriki.",
+        recruitingFocus:
+          "Tunazingatia majaribio ya kliniki {count} yanayopokea washiriki kwa sasa.",
+        recruitingDisabled:
+          "Inaonyesha hali zote, ikijumuisha majaribio ya kliniki yaliyofungwa.",
+        actions: {
+          selectAllFiltered: "Chagua yote yaliyochujwa",
+          clearSelection: "Futa uteuzi",
+          continueToShare: "Endelea kwenye kushiriki",
+        },
+        groups: {
+          location: "Eneo",
+          decision: "Uamuzi",
+          status: "Hali",
+          all: "Zote",
+          recruiting: "Inapokea washiriki sasa",
+          statusHint:
+            "Kichujio cha inapokea washiriki huonyesha kwanza majaribio ya kliniki yanayoandikisha washiriki wapya.",
+        },
+        card: {
+          sourceRecommendation: "Pendekezo",
+          sourceResearch: "Utafiti wa kina",
+          statusUnknown: "Hali haijulikani",
+          phasePrefix: "Hatua {phase}",
+          remote: "Remote",
+          scoreLabel: "Alama {score}",
+          lastAssessed: "Ilitathminiwa mwisho {time}",
+          origin: "Chanzo: {origin}",
+          includeInSummary: "Jumuisha kwenye muhtasari",
+          selected: "Imechaguliwa",
+          addToSummary: "Ongeza kwenye muhtasari",
+        },
+        empty:
+          "Hakuna majaribio ya kliniki yanayolingana na vichujio vya sasa. Jaribu kupanua vigezo.",
+      },
+      hero: {
+        title: "Mwongozo wa Ugunduzi wa Majaribio ya Kliniki",
+        descriptionTemplate:
+          "{name}, mapendekezo haya yanachanganya mapendekezo ya Polaris na utafiti wa kina. Kagua vigezo, tumia vichujio, na unda muhtasari wa kushiriki kwa ujasiri.",
+      },
+      actions: {
+        shareSummaryError:
+          "Chagua angalau jaribio moja la kliniki ili kuunda muhtasari wa kushiriki.",
+        shareSummaryMismatch:
+          "Majaribio ya kliniki uliyochagua hayapatikani tena. Sasisha kisha jaribu tena.",
+        shareSummaryBuildError:
+          "Hatujaweza kuunda muhtasari. Tafadhali jaribu tena.",
+        insufficientData:
+          "Tunahitaji angalau hati moja au ripoti binafsi ili kuendesha ulinganishaji wa majaribio.",
+        cloudflareError: "Mazingira ya Cloudflare hayapatikani.",
+        startMatchingError:
+          "Imeshindwa kuanza ulinganishaji wa majaribio ya kliniki. Tafadhali jaribu tena.",
+        trialIdRequired: "Kitambulisho cha jaribio la kliniki kinahitajika",
+        nctIdRequired: "NCT ID inahitajika",
+        trialNotFound: "Jaribio la kliniki halikupatikana",
+        assessError:
+          "Imeshindwa kutathmini jaribio la kliniki. Tafadhali jaribu tena.",
+        unsupportedAction: "Kitendo kisichotumika.",
+      },
+      shareSummary: {
+        titleTemplate: "Orodha fupi ya majaribio ya kliniki kwa {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "Alama {score}/100",
+        statusTemplate: "Hali: {status}.",
+        locationTemplate: "Eneo: {location}.",
+        sponsorTemplate: "Mdhamini: {sponsor}.",
+        matchedTemplate: "Vimeolingana: {criteria}.",
+        missingTemplate: "Vinakosekana: {items}.",
+        footer:
+          "Imeandaliwa kupitia mwongozo wa majaribio wa Polaris. Wasiliana nasi ukihitaji maelezo ya uhalali yaliyoenea au hatua zinazofuata.",
+      },
+      payment: {
+        creditsRequiredTitle: "Mikopo inahitajika",
+        creditsRequiredDesc:
+          "Huna mikopo ya kutosha kuendesha ulinganishaji wa majaribio ya kliniki. Kila uchambuzi hugharimu mikopo {credits}.",
+        availableCredits: "{count} mkopo{s} inapatikana",
+        freeRunsLeft:
+          "{runs} mkopo{s_runs} ya bure imebaki ({credits} mkopo{s} ya bure)",
+        purchaseButton: "Nunua mikopo",
+      },
+      wizard: {
+        eligibility: {
+          title: "Tathmini uhalali",
+          description:
+            "Kagua mechi zako bora na uone wasifu wako unavyolingana.",
+        },
+        filters: {
+          title: "Chuja na chagua orodha fupi",
+          description:
+            "Tumia vichujio kama eneo na hatua ya jaribio la kliniki ili kupunguza orodha.",
+        },
+        share: {
+          title: "Shiriki muhtasari",
+          description:
+            "Zalisha muhtasari wa kushiriki kwa daktari wako au timu ya usaidizi.",
+        },
+      },
+      share: {
+        headerTitle: "Muhtasari wa kushiriki",
+        headerDescription:
+          "Chagua majaribio ya kliniki ya kuangazia na uzalishe muhtasari wa kunakili kwa timu ya usaidizi au watoa huduma.",
+        actions: {
+          back: "Rudi",
+          preparing: "Inaandaa…",
+          copySummary: "Nakili muhtasari ({count})",
+        },
+        info: {
+          title: "Kwa nini kushiriki muhtasari huu?",
+          description:
+            "Muhtasari huu hukusanya mambo muhimu ya jaribio la kliniki, alama za uhalali, na maelezo muhimu ili timu yako ya utunzaji ichukue hatua haraka. Unaweza pia kumpa muhtasari huu Msaidizi wa AI wa Polaris ili kupata msaada wa hatua zinazofuata.",
+          openAssistant: "Fungua eneo la kazi la msaidizi wa AI",
+        },
+        selectedTrials: "Majaribio ya kliniki yaliyochaguliwa",
+        adjustFilters:
+          "Rekebisha vichujio ili kuona majaribio ya kliniki unayoweza kujumuisha kwenye muhtasari.",
+        summaryPreview: "Hakiki ya muhtasari",
+        readyBadge: "Tayari kushirikiwa",
+        placeholder:
+          'Chagua majaribio ya kliniki kisha uchague "Nakili muhtasari" ili kuzalisha muhtasari wa kushiriki.',
+        toasts: {
+          copied: "Muhtasari umenakiliwa kwenye ubao wa kunakili.",
+          readyTitle: "Muhtasari uko tayari",
+          readyDescription:
+            "Nakili mwenyewe kutoka kwenye hakiki iliyo hapa chini.",
+          selectAtLeastOne:
+            "Chagua angalau jaribio moja la kliniki ili kujumuisha.",
+        },
+      },
+      card: {
+        selectAria: "Chagua {title}",
+        nctPrefix: "NCT",
+        score: "Alama {score}",
+        recruiting: "Inapokea washiriki",
+        analysis: "Uchambuzi",
+        assessNow: "Tathmini sasa",
+        assessing: "Inatathmini...",
+        matchedCriteria: "Vigezo vilivyolingana",
+        missingInfo: "Taarifa zinazokosekana",
+        moreTemplate: "+{count} zaidi",
+      },
+      detailModal: {
+        title: "Maelezo ya jaribio la kliniki",
+        viewOnCtGov: "Tazama kwenye ClinicalTrials.gov",
+        close: "Funga",
+        sections: {
+          overview: "Muhtasari",
+          eligibility: "Tathmini ya uhalali",
+          criteria: "Vigezo vilivyolingana",
+          missingInfo: "Taarifa zinazokosekana",
+          whyFit: "Kwa nini linaweza kukufaa",
+          doubleCheck: "Nini cha kuthibitisha",
+          participation: "Mambo ya msingi ya ushiriki",
+          nextSteps: "Hatua zinazofuata",
+        },
+        labels: {
+          nctId: "NCT ID",
+          title: "Kichwa",
+          status: "Hali",
+          phase: "Hatua",
+          location: "Eneo",
+          sponsor: "Mdhamini",
+          decision: "Uamuzi",
+          rationale: "Hoja",
+          matchLevel: "Kiwango cha ulinganifu",
+          score: "Alama",
+          scoreValueTemplate: "{score}/100",
+          matchedOn: "Ililingana tarehe",
+          source: "Chanzo",
+          origin: "Ililingana kupitia",
+          none: "Hakuna",
+          notSpecified: "Haijaainishwa",
+          matchedCriteria: "Vigezo vilivyolingana",
+          therapyFocus: "Mwelekeo wa tiba",
+          therapyFocusUnknown: "Mwelekeo wa tiba haujatambuliwa",
+          needsClarification: "Inahitaji ufafanuzi",
+          matchStrength: "Nguvu ya ulinganifu",
+          matchedUnknown: "Muda wa ulinganifu haupatikani",
+        },
+        summary: {
+          title: "Muhtasari",
+          description:
+            "Mambo muhimu ya kushiriki na timu yako ya usaidizi au madaktari.",
+        },
+        buttons: {
+          rerun: "Tathmini tena",
+          assessing: "Inatathmini...",
+        },
+        notes: {
+          safety:
+            "Maelezo haya ni ya taarifa. Thibitisha uhalali na mambo ya uendeshaji na timu yako ya utunzaji na mratibu wa jaribio la kliniki.",
+          focus:
+            "Tunazingatia majaribio ya targeted therapy, immunotherapy, na cell therapy kwanza. Endesha ulinganishaji tena ikiwa rekodi au biomarkers mpya zinapatikana.",
+        },
+        fallbacks: {
+          rationale: "Muhtasari wa uhalali utaonekana hapa baada ya tathmini.",
+          noMissing:
+            "Hakuna mapengo yaliyowekwa alama. Timu yako ya utunzaji inaweza kuthibitisha uhalali wa mwisho.",
+        },
+        therapyFocus: {
+          targeted: "Mwelekeo wa targeted therapy",
+          immunotherapy: "Mwelekeo wa immunotherapy",
+          cell: "Mwelekeo wa cell therapy",
+        },
+      },
+      toasts: {
+        assessmentStarted:
+          "Tathmini imeanza. Matokeo yataonekana hivi karibuni.",
+        matchingStarted:
+          "Ulinganishaji wa majaribio ya kliniki umeanza. Tutasasisha matokeo yakishakuwa tayari.",
+      },
+      empty: {
+        title: "Tunatafuta majaribio yanayolingana",
+        description:
+          "Polaris inapochambua rekodi zako za afya, majaribio ya kliniki yanayolingana na wasifu wako yataonekana hapa.",
+        ctaLabel: "Rudi kwenye hati",
+      },
     },
-    adminName: {
-      minLength: "Jina lazima liwe na angalau herufi 2.",
-      maxLength: "Jina lazima liwe chini ya herufi 120.",
+    guidelines: {
+      breadcrumb: "Tafsiri za Miongozo",
+      common: {
+        unknown: "Haijulikani",
+      },
+      printHeader: {
+        title: "Ripoti ya Uchambuzi wa Miongozo ya Polaris",
+        subtitle:
+          "Uchambuzi wa ufuasi wa mwongozo wa matibabu unaolingana na NCCN",
+      },
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Muhtasari wa utambuzi",
+          },
+          tnm: {
+            title: "Uchambuzi wa kina wa TNM staging",
+            tumor: "T - Uvimbe",
+            visualImplication: "Maana ya mwonekano:",
+            nodes: "N - Tezi za limfu",
+            prognosticImplication: "Maana ya utabiri:",
+            metastasis: "M - Uenezaji (metastasis)",
+            clinicalStage: "Kundi la hatua ya kliniki",
+            notAvailable: "Taarifa za TNM staging hazipatikani",
+            notAvailableDesc:
+              "Maelezo ya hatua hayakupatikana kwenye rekodi zako za matibabu. Tafadhali jadili na daktari wako wa saratani ili kupata taarifa kamili za hatua.",
+          },
+          molecular: {
+            title: "Wasifu wa molekuli na kibaiolojia (alama ya 'vidole')",
+            understanding: "Kuelewa biomarkers:",
+            prognosticLabel: "Alama za utabiri:",
+            prognosticDesc: "Huonyesha ugonjwa ni mkali kwa kiasi gani",
+            predictiveLabel: "Alama za utabiri wa mwitikio:",
+            predictiveDesc: "Huonyesha dawa zipi zitafanya kazi vizuri",
+            bothLabel: "Zote mbili:",
+            bothDesc:
+              "Alama zenye thamani ya utabiri na utabiri wa mwitikio kwa pamoja",
+          },
+          gaps: {
+            title: "Mapengo muhimu ya data (hatua inahitajika)",
+            nextSteps: "Hatua zinazofuata:",
+            requestTests:
+              "Omba vipimo hivi mara moja kutoka kwa daktari wako wa saratani. Vipimo hivi vinahitajika na miongozo ya NCCN kwa upangaji bora wa matibabu.",
+          },
+        },
+        doctorQuestions: {
+          title: "Mwongozo wa Majadiliano na Daktari",
+          howToUse: {
+            title: "Jinsi ya kutumia mwongozo huu:",
+            description:
+              "Maswali haya yameboreshwa kwa hali yako ya matibabu na yamekusudiwa kukusaidia kuwa na mazungumzo yenye tija na daktari wako wa saratani. Unaweza kuyakili kwenye dokezo zako au kuchapisha ukurasa huu na kuubeba kwenye miadi.",
+          },
+          copyAll: "Nakili maswali yote",
+          critical: {
+            title: "Maswali ya muhimu sana",
+            description:
+              "Maswali haya yanahusu vipengele vya haraka au muhimu vinavyopaswa kujadiliwa haraka iwezekanavyo.",
+          },
+          important: {
+            title: "Maswali muhimu",
+            description:
+              "Maswali haya yatasaidia kufafanua maamuzi muhimu ya matibabu na kuboresha mpango wako wa utunzaji.",
+          },
+          helpful: {
+            title: "Maswali ya kusaidia",
+            description:
+              "Maswali haya yanaweza kutoa maarifa ya ziada na kukusaidia kuelewa hali yako na matibabu vizuri zaidi.",
+          },
+          noQuestions:
+            "Hakuna maswali maalum yaliyotambuliwa. Tafadhali jadili mpango wako wa matibabu na wasiwasi wowote na daktari wako wa saratani.",
+          whyMatters: "Kwa nini hili ni muhimu:",
+          copied: "Imenakiliwa!",
+          copy: "Nakili",
+          toasts: {
+            questionCopied: "Swali limenakiliwa kwenye ubao wa kunakili",
+            allCopied: "Maswali yote yamenakiliwa kwenye ubao wa kunakili",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Inalingana",
+            partiallyCompliant: "Inalingana kwa sehemu",
+            needsOptimization: "Inahitaji kuboreshwa",
+            criticalGaps: "Mapengo muhimu",
+          },
+          overallAssessment: {
+            title: "Tathmini ya jumla",
+            statusLabel: "Hali ya ufuasi wa NCCN:",
+            scoreLabel: "Alama ya ufuasi:",
+            scoreVisualization: "Uwasilishaji wa alama:",
+          },
+          summary: {
+            title: "Muhtasari wa utendaji",
+          },
+          disclaimer: {
+            title: "📋 Ripoti hii imeundwa kwa kukuwezesha",
+            description:
+              "Uchanganuzi huu wa kina umekusudiwa kukusaidia kuelewa utambuzi wako na chaguo za matibabu kwa undani. Si mbadala wa ushauri wa kitaalamu wa matibabu. Daima jadili yaliyomo kwenye ripoti hii na timu yako ya oncology kabla ya kufanya maamuzi yoyote ya matibabu.",
+          },
+          insights: {
+            title: "Yaliyomo kwenye ripoti hii",
+            diagnosis: {
+              title: "Utambuzi sahihi",
+              description:
+                "TNM staging, wasifu wa molekuli, na mapengo ya data yaliyotambuliwa",
+            },
+            treatment: {
+              title: "Mkakati wa matibabu",
+              description:
+                "Chaguo za matibabu zinazotegemea ushahidi, ratiba, na majaribio ya kliniki",
+            },
+            toxicity: {
+              title: "Usimamizi wa madhara",
+              description:
+                "Wasifu wa madhara na hatua za maandalizi kabla ya matibabu",
+            },
+            holistic: {
+              title: "Huduma ya jumla",
+              description:
+                "Mikakati ya lishe, mwingiliano wa virutubisho, na masuala ya familia",
+            },
+            questions: {
+              title: "Maswali kwa daktari",
+              description:
+                "Maswali yaliyopangwa kwa kipaumbele kulingana na hali yako",
+            },
+            trials: {
+              title: "Majaribio ya kliniki",
+              keyword: "neno la ulinganishaji wa majaribio",
+              keywordSingular: "neno la ulinganishaji wa majaribio",
+              keywordPlural: "maneno ya ulinganishaji wa majaribio",
+              identified: "imetambuliwa",
+            },
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Ina uwezekano wa kurithiwa (kifamilia)",
+            possiblyFamilial: "Inaweza kuwa ya kifamilia",
+            likelySporadic: "Ina uwezekano wa kutokea bila kurithiwa",
+          },
+          nutritional: {
+            title: "Usahihi wa lishe",
+            dietaryApproach: "Mkakati wa lishe:",
+            specificRecommendations: "Mapendekezo mahususi:",
+            supplementInteractions: "Mwingiliano wa virutubisho:",
+            important: "Muhimu:",
+            supplementWarning:
+              "Baadhi ya virutubisho vinaweza kuingiliana na matibabu yako. Kagua orodha hii na daktari wako wa saratani kabla ya kutumia virutubisho, mimea, au vitamini.",
+            notAvailable: "Taarifa za mkakati wa lishe hazipatikani",
+            table: {
+              supplement: "Kirutubisho",
+              interaction: "Mwingiliano",
+              recommendation: "Pendekezo",
+            },
+          },
+          psychosocial: {
+            title: "Masuala ya kisaikolojia na familia",
+            heritableRisk: "Uchanganuzi wa hatari ya kurithiwa:",
+            geneticCounseling: "Ushauri wa kijeni unapendekezwa:",
+            geneticCounselingDesc:
+              "Kulingana na uchambuzi, unaweza kufaidika na ushauri wa kijeni na vipimo. Hii inaweza kusaidia kutambua sindromu za saratani za kurithi (kama Lynch syndrome au BRCA mutations) ambazo zinaweza kuathiri maamuzi ya matibabu na mapendekezo ya uchunguzi kwa wanafamilia.",
+            caregiver: "Kwa timu yako ya usaidizi:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Jedwali binafsi la madhara",
+            understanding: "Kuelewa madhara:",
+            acuteLabel: "Ya haraka/mara moja:",
+            acuteDesc:
+              "Madhara yanayotokea wakati wa matibabu au muda mfupi baada yake (mf. kichefuchefu, athari za infusion)",
+            cumulativeLabel: "Yanayokusanyika:",
+            cumulativeDesc:
+              "Madhara yanayoongezeka au kukusanyika kwa muda kwa dozi za kurudia (mf. neuropathy, uchovu, upungufu wa damu)",
+            longTermLabel: "Ya muda mrefu/ya kuchelewa:",
+            longTermDesc:
+              "Madhara yanayoweza kuonekana miezi au miaka baada ya matibabu (mf. sumu ya moyo, saratani ya pili)",
+            importantNote: "Dokezo muhimu:",
+            importantNoteDesc:
+              "Madhara haya yamehusishwa na dawa maalum kwenye mpango wako wa matibabu uliopendekezwa. Sio wagonjwa wote hupata madhara yote. Timu yako ya matibabu itakufuatilia kwa karibu na kutoa usaidizi wa kudhibiti madhara yatakayotokea.",
+          },
+          prehab: {
+            title: "Mpango wa maandalizi kabla ya matibabu",
+            preparing: "Kujiandaa kwa matibabu:",
+            preparingDesc:
+              "Hatua hizi zinapaswa kuchukuliwa kabla ya matibabu kuanza ili kupunguza hatari na kuboresha utayari wa mwili wako kwa tiba. Jadili kila kipengee na timu yako ya utunzaji.",
+            notAvailable:
+              "Hakuna mapendekezo mahususi ya maandalizi yaliyotambuliwa kwa sasa.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Mti wa maamuzi ya matibabu",
+            understanding: "Kuelewa njia za matibabu:",
+            understandingDesc:
+              "Miongozo ya NCCN hutoa mbinu kadhaa za matibabu. Kila njia hapa chini ni mkakati halali wa matibabu wenye vizingatio tofauti. Jadili na daktari wako wa saratani ni njia ipi bora kwa hali yako.",
+            notAvailable:
+              "Mti wa maamuzi ya matibabu haupatikani. Tafadhali jadili chaguo za matibabu na daktari wako wa saratani.",
+          },
+          timeline: {
+            title: "Ratiba ya matibabu",
+            phases: "Awamu za matibabu:",
+            phasesDesc:
+              "Ratiba hii inaonyesha mpangilio unaotarajiwa wa utunzaji na muda unaokadiriwa kwa kila awamu. Ratiba halisi inaweza kutofautiana kulingana na mwitikio wako wa matibabu na madhara.",
+            notAvailable: "Ratiba ya matibabu haipatikani",
+          },
+          trials: {
+            title: "Ulinganishaji wa majaribio ya kliniki",
+            howToFind: "Jinsi ya kupata majaribio yanayofaa:",
+            howToFindDescPrefix: "Tumia maneno haya kutafuta ",
+            howToFindDescSuffix:
+              "au muulize daktari wako wa saratani kuhusu majaribio yanayolingana na mabadiliko yako maalum ya kijeni.",
+            keywords: "Maneno ya utafutaji:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Muhimu sana",
+            important: "Muhimu",
+            helpful: "Inasaidia",
+            unknown: "Umuhimu haujulikani",
+          },
+          urgency: {
+            immediate: "Mara moja",
+            high: "Juu",
+            moderate: "Wastani",
+            unknown: "Uharaka haujulikani",
+          },
+          markerType: {
+            prognostic: "Ya utabiri",
+            predictive: "Ya mwitikio",
+            both: "Zote mbili",
+            unknown: "Alama haijulikani",
+          },
+          biomarkerTable: {
+            empty: "Hakuna alama za molekuli zilizotambuliwa",
+            biomarker: "Biomarker",
+            result: "Matokeo",
+            significance: "Umuhimu wa kliniki",
+          },
+          timeline: {
+            notAvailable: "Ratiba ya matibabu haipatikani",
+          },
+          treatmentPath: {
+            protocol: "Protokali:",
+            mechanism: "Utaratibu:",
+            evidence: "Kiwango cha ushahidi:",
+            contraindications: "Maonyo ya vikwazo",
+          },
+          sideEffectMatrix: {
+            empty: "Hakuna taarifa za madhara zinazopatikana",
+            drug: "Dawa",
+            acute: "Ya haraka (mara moja)",
+            cumulative: "Yanayokusanyika (kwa muda)",
+            longTerm: "Ya muda mrefu/ya kuchelewa",
+          },
+          prehab: {
+            empty: "Hakuna mapendekezo ya maandalizi yanayopatikana",
+            timing: "Muda:",
+          },
+        },
+      },
+      pageTitle: "Uchambuzi wa tafsiri ya mwongozo",
+      pageDescription:
+        "Polaris hutafsiri tafsiri za miongozo ya kliniki (kama NCCN) kuwa kadi za alama zinazoweza kuchukuliwa hatua. Hii hukusaidia kuona jinsi mpango wako wa utunzaji unavyolingana na mahali unapoweza kuhitaji kufuatilia na daktari wako.",
+      empty: {
+        title: "Uchambuzi wa tafsiri ya mwongozo unaendelea",
+        description:
+          "Tunalinganisha tiba zilizorekodiwa dhidi ya njia za NCCN mara hati mpya zinapomaliza kuchakatwa. Kupakia rekodi zaidi huboresha kadi za alama.",
+        cta: "Fungua hati",
+      },
+      secondOpinion: {
+        title: "Maoni ya pili ya AI",
+        form: {
+          placeholder: "Swali au wasiwasi maalum?",
+          generate: "Zalisha ripoti",
+          generating: "Inazalisha ripoti…",
+        },
+        toasts: {
+          draftedTitle: "Ripoti imeandaliwa",
+          draftedDescription: "Mtazamo wa kliniki umeongezwa.",
+          errorTitle: "Hitilafu",
+          errorDescription: "Tafadhali jaribu tena.",
+        },
+        display: {
+          draftedAtTemplate: "Imeandaliwa {time}",
+          recently: "hivi sasa",
+          clinicianOverview: "Muhtasari wa daktari",
+          keyFindings: "Matokeo muhimu",
+          concerns: "Wasiwasi",
+          recommendedActions: "Hatua zinazopendekezwa",
+          questionsForOncologist: "Maswali kwa daktari wako wa saratani",
+          promptedWithPrefix: "Swali lako:",
+        },
+      },
+      header: {
+        badgePending: "maarifa yanasubiri",
+        updated: "Imesasishwa {time}",
+        ringAverageLabel: "Wastani wa ulinganifu",
+        ringAverageCaption: "Wastani kwa yote: {avg}/100",
+        aligned: "inalingana",
+        partial: "maendeleo kwa sehemu",
+        needsAttention: "inahitaji uangalizi",
+      },
+      howItWorks: {
+        title: "Jinsi uchambuzi huu unavyofanya kazi",
+        description:
+          "Tunalilinganisha matibabu, biomarkers, na mipango ya ufuatiliaji iliyorekodiwa dhidi ya njia ya kliniki iliyoanzishwa kwa hali yako. Kadi za alama huonyesha kilicho sawa, kilichokamilika kwa sehemu, na maeneo ya mwongozo yanayoweza kuhitaji majadiliano na daktari wako.",
+        badges: {
+          nccn: "Imerejelewa NCCN",
+          sourced: "Chanzo cha hati",
+          readyToShare: "Tayari kushirikiwa",
+        },
+        actions: {
+          askAssistant: "Muulize msaidizi wa AI",
+          askAssistantToastTitle: "Msaidizi wa AI yuko tayari",
+          askAssistantToastDesc:
+            "Mwambie msaidizi wa AI achunguze kwa kina tafsiri ya mwongozo na ataandaa hoja za kujadili.",
+          reviewDocuments: "Kagua hati za chanzo",
+          restart: "Anzisha upya uchambuzi wa tafsiri ya mwongozo",
+          restartPending: "Inaaanzisha upya...",
+          restartToastTitle: "Ombi la kuanzisha upya limewasilishwa",
+          restartToastDescription:
+            "Tunajenga upya kadi za alama za NCCN. Sasisha ukurasa huu baada ya muda mfupi ili kuona matokeo yaliyoboreshwa.",
+          restartToastErrorTitle: "Kuanzisha upya kumeshindwa",
+          restartToastErrorDescription:
+            "Hatujaweza kuanzisha upya uchambuzi wa tafsiri ya mwongozo. Jaribu tena baada ya dakika moja au wasiliana na msaada.",
+          analyzeToastTitle: "Uchambuzi wa tafsiri ya mwongozo umeanza",
+          analyzeToastDescription:
+            "Tunajenga upya ulinganifu wa NCCN sasa. Sasisha baada ya muda mfupi kwa matokeo.",
+          analyzeToastErrorTitle: "Imeshindwa kuanza uchambuzi",
+          analyzeToastErrorDescription:
+            "Tafadhali jaribu tena au wasiliana na msaada.",
+        },
+      },
+      selection: {
+        step1Title: "Hatua ya 1: Chagua tafsiri ya mwongozo",
+        step1Description:
+          "Chagua tafsiri ya mwongozo wa kliniki wa NCCN ili kuchambua mpango wako wa utunzaji dhidi yake.",
+        getSuggestions: "Pata mapendekezo ya AI",
+        getSuggestionsLoading: "Inapata mapendekezo ya AI...",
+        dividerLabel: "au",
+        browseAllLabelTemplate: "Vinjari tafsiri zote za miongozo ({count})",
+        previousAnalysesTitle: "Uchambuzi uliopita",
+        previousAnalysesAnalyzedTemplate: "Imechambuliwa {time}",
+        selectedGuidelineTitle: "Tafsiri ya mwongozo iliyochaguliwa",
+        changeButtonLabel: "Badilisha",
+        step2Title: "Hatua ya 2: Endesha uchambuzi",
+        step2DescriptionTemplate:
+          "Chambua mpango wako wa utunzaji dhidi ya tafsiri ya mwongozo wa NCCN {guideline}.",
+        runAnalysis: "▶ Endesha uchambuzi",
+        runAnalysisLoading: "Inaaanza uchambuzi...",
+        dialog: {
+          title: "Mapendekezo ya AI ya tafsiri za miongozo",
+          description: "Kulingana na hati zako za matibabu na wasifu wa afya",
+          analyzing: "Inachambua data yako ya afya...",
+          errorHint:
+            "Pakia hati ya matibabu au subiri uchakataji ukamilike, kisha jaribu tena.",
+          confidenceLabel: "Uhakika:",
+          select: "Chagua",
+          cancel: "Ghairi",
+          browseAll: "Vinjari tafsiri zote za miongozo",
+          emptyLoading: "Inazalisha mapendekezo ya AI...",
+          emptyNoSuggestions:
+            "Hakuna mapendekezo yanayopatikana. Tafadhali pakia hati za matibabu kwanza.",
+          paymentRequiredToast:
+            "Ongeza mikopo ili kuendelea kutumia mapendekezo ya AI.",
+          paymentRequiredMessage:
+            "Unahitaji mikopo ili kupata mapendekezo ya AI.",
+          snapshotMissingError:
+            "Hatukuweza kupata hati zozote zilizochakatwa bado. Tafadhali pakia rekodi ya matibabu na subiri ikamilike kuchakatwa.",
+          genericError:
+            "Imeshindwa kupata mapendekezo ya AI. Tafadhali jaribu tena.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Imechaguliwa: {guideline}",
+        },
+        creditsRequired: {
+          title: "Mikopo inahitajika",
+          descriptionTemplate:
+            "Huna mikopo ya kutosha kuendesha uchambuzi huu. Kila uchambuzi hugharimu mikopo {credits}.",
+          button: "Nunua mikopo",
+        },
+        allGuidelines: {
+          title: "Tafsiri zote za miongozo ya NCCN",
+          description:
+            "Chagua tafsiri ya mwongozo inayolingana zaidi na hali yako",
+        },
+      },
+      progress: {
+        title: "Uchambuzi wa mwongozo",
+        stageLabel: "Maendeleo ya hatua",
+        stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "Maendeleo ya uchambuzi",
+        estimatedTime: "Hii kwa kawaida huchukua sekunde 30–60.",
+        takingLonger:
+          "Inachukua muda mrefu kuliko kawaida. Tafadhali subiri...",
+        canLeave: "Bado inachakata. Unaweza kuondoka ukurasa huu salama.",
+        retryAttemptTemplate: "Jaribio la kurudia {current} kati ya {max}",
+        stages: {
+          queued: {
+            title: "Imepangwa kwenye foleni",
+            description: "Uchambuzi wako utaanza hivi karibuni...",
+          },
+          preparing: {
+            title: "Inaandaa",
+            description:
+              "Inapakia muktadha wa mgonjwa na rekodi za matibabu...",
+          },
+          analyzing: {
+            title: "Inachambua",
+            description:
+              "Inalinganisha mpango wa utunzaji dhidi ya miongozo ya NCCN...",
+          },
+          completed: {
+            title: "Imekamilika",
+            description: "Ripoti yako ya mkakati wa pande 360 iko tayari.",
+          },
+          failed: {
+            title: "Imeshindwa",
+            description:
+              "Imeshindwa kukamilisha uchambuzi. Tafadhali jaribu tena.",
+          },
+        },
+        errors: {
+          generic:
+            "Uchambuzi umeshindwa. Tafadhali jaribu tena au wasiliana na msaada ikiwa itaendelea.",
+        },
+      },
+      card: {
+        alignmentLabel: "Ulinganifu wa tafsiri ya mwongozo",
+        updated: "Imesasishwa {time}",
+        noSummary: "Hakuna muhtasari unaopatikana.",
+        sections: {
+          summary: "Muhtasari",
+          recommendations: "Mapendekezo",
+          gaps: "Mapengo ya kushughulikia",
+          education: "Elimu",
+        },
+        statusPending: "hali inasubiri",
+        status: {
+          analysisFailed: "Uchambuzi umeshindwa",
+          initializing: "Inaandaa...",
+          loadingContext: "Inapakia muktadha wa mgonjwa...",
+          analyzingCompliance: "Inachambua ufuasi...",
+          pending: "Inasubiri...",
+        },
+        alignmentScore: "Alama ya ulinganifu: {score} / 100",
+      },
+      analysis: {
+        inProgressTitle: "Uchambuzi unaendelea",
+        inProgressDescriptionFallback:
+          "Inachakata uchambuzi wako wa tafsiri ya mwongozo...",
+        reportTitle: "Ripoti ya mkakati wa pande 360",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        toasts: {
+          copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
+          copyFailed: "Imeshindwa kunakili ripoti.",
+        },
+        actions: {
+          copyFullReport: "Nakili ripoti nzima",
+          printReport: "Chapisha ripoti",
+        },
+        rerunButton: "🔄 Endesha uchambuzi tena",
+        tabs: {
+          overview: "Muhtasari",
+          diagnosis: "Utambuzi",
+          treatment: "Matibabu",
+          toxicity: "Usalama",
+          holistic: "Mtindo wa maisha",
+          questions: "Maswali",
+        },
+        legacyBannerTitle: "Umbizo la uchambuzi la zamani limetambuliwa",
+        legacyBannerDescription:
+          'Uchambuzi huu uliundwa kwa umbizo la zamani. Bofya "Endesha uchambuzi tena" hapo juu ili kuzalisha ripoti kamili ya mkakati wa pande 360 yenye sehemu za utambuzi, matibabu, usalama, na zaidi.',
+        legacyBannerUpgradeButton: "Boresha hadi ripoti kamili",
+      },
     },
-    email: {
-      required: "Barua pepe inahitajika.",
-      tooLong: "Barua pepe lazima iwe chini ya herufi 190.",
-      invalid: "Anuani ya barua pepe batili.",
+    settings: {
+      menu: {
+        account: "Akaunti",
+        credits: "Mikopo",
+        appearance: "Mwonekano",
+        language: "Lugha",
+        connections: "Miunganisho",
+        notifications: "Arifa",
+        email: "Barua pepe",
+        sessions: "Vikao",
+        password: "Nenosiri",
+      },
+      pages: {
+        account: {
+          title: "Akaunti",
+          avatar: "Picha",
+          clickToChange: "Bofya picha ili kubadilisha picha ya wasifu.",
+          nameEmail: "Jina na barua pepe",
+          currentSignIn: "Kuingia kwa sasa",
+          signedInAs: "Umeingia kama {email}",
+          deleteAccount: "Futa akaunti",
+          deleteDescription: "Futa akaunti yako kabisa.",
+          deleteDialog: {
+            title: "Uthibitisho wa mwisho",
+            descriptionTemplate:
+              "Kitendo hiki hakiwezi kutenduliwa. Ili kuthibitisha, tafadhali weka anuani ya barua pepe {email}.",
+            placeholderTemplate: "Andika {email} kuthibitisha",
+          },
+          errors: {
+            invalidFormData: "Taarifa za fomu si sahihi.",
+            adminAccountCannotDelete: "Akaunti ya msimamizi haiwezi kufutwa.",
+            accountDeleted: "Akaunti imefutwa.",
+            noAvatarToDelete: "Hakuna picha ya kufuta.",
+            avatarDeleted: "Picha imefutwa.",
+            avatarUpdated: "Picha imesasishwa.",
+            invalidIntent: "Nia batili.",
+            unexpectedError: "Hitilafu isiyotarajiwa imetokea.",
+          },
+        },
+        credits: {
+          title: "Mikopo",
+          description:
+            "Tazama salio lako, ongeza mikopo, na angalia matumizi ya hivi karibuni.",
+          addCredits: {
+            title: "Ongeza mikopo",
+            description: "Malipo huchakatwa kwa usalama kupitia {provider}.",
+            helper:
+              "Mikopo haiishi muda na inaweza kutumika kwa uchambuzi unaoendeshwa na AI.",
+            cta: "Ongeza mikopo kwa Stripe",
+          },
+          history: {
+            title: "Miamala ya hivi karibuni",
+            description: "Masasisho yako 10 ya mwisho ya mikopo.",
+            empty: "Bado hakuna miamala iliyorekodiwa.",
+            headers: {
+              date: "Tarehe",
+              type: "Aina",
+              description: "Maelezo",
+              amount: "Kiasi",
+            },
+          },
+        },
+        appearance: {
+          title: "Mwonekano",
+          description:
+            "Binafsisha mwonekano wa programu. Badilisha kiotomatiki kati ya mandhari ya mchana na usiku.",
+        },
+        language: {
+          title: "Lugha",
+          description:
+            "Weka lugha unayopendelea kwa maudhui na muhtasari unaozalishwa na AI.",
+          hint: "Mpangilio huu huamua lugha ya maudhui na muhtasari unaozalishwa na AI.",
+          save: "Hifadhi upendeleo",
+          saving: "Inahifadhi...",
+          toasts: {
+            invalidSelection: "Uteuzi wa lugha si sahihi.",
+            updated: "Upendeleo wa lugha umesasishwa.",
+          },
+        },
+        connections: {
+          title: "Miunganisho",
+          description:
+            "Unaweza kuunganisha akaunti yako na huduma za watu wengine hapa chini.",
+          status: {
+            connectedOnTemplate: "Imeunganishwa tarehe {date}",
+            notConnected: "Haijaunganishwa",
+          },
+          actions: {
+            connect: "Unganisha",
+            disconnect: "Tenganisha",
+            connecting: "Inaunganisha...",
+            disconnecting: "Inatenganisha...",
+          },
+          toasts: {
+            connectFailed: "Imeshindwa kuunganisha.",
+            disconnectFailed: "Imeshindwa kutenganisha.",
+          },
+        },
+        notifications: {
+          title: "Arifa",
+          description:
+            "Chagua jinsi Polaris inavyopaswa kukukumbusha masasisho ya utunzaji.",
+          toasts: {
+            unsupportedAction: "Kitendo kisichotumika",
+            channelsRequired: "Chagua angalau njia moja ya kutuma.",
+            updateFailed: "Imeshindwa kusasisha mapendeleo ya vikumbusho.",
+            updated: "Mapendeleo ya vikumbusho yamesasishwa.",
+          },
+          form: {
+            cardTitle: "Mapendeleo ya vikumbusho",
+            cardDescription:
+              "Sanidi marudio, njia za kutuma, na muda wa vikumbusho.",
+            enableLabel: "Washa vikumbusho",
+            enableDescription:
+              "Vikumbusho vinajumuisha muhtasari wa kila siku wa hati, muhtasari wa AI, na ulinganishaji wa majaribio.",
+            cadenceLabel: "Marudio",
+            sendTimeLabel: "Muda wa vikumbusho (UTC)",
+            timezoneLabel: "Ukanda wa saa",
+            timezoneFootnote:
+              "Uteuzi wa ukanda wa saa huhifadhiwa kwa ujanibishaji wa baadaye.",
+            channelsLabel: "Njia za kutuma",
+            cadenceOptions: {
+              daily: "Kila siku",
+              weekly: "Kila wiki",
+              monthly: "Kila mwezi",
+            },
+            channelNames: { email: "Barua pepe", sms: "SMS", push: "Push" },
+            save: "Hifadhi mapendeleo",
+            saving: "Inahifadhi...",
+          },
+          upcoming: {
+            title: "Ratiba ijayo",
+            description:
+              "Fuata utumaji unaofuata uliopangwa na utumaji wa hivi karibuni.",
+            nextReminder: "Kikumbusho kijacho",
+            disabled: "Vikumbusho vimezimwa kwa sasa.",
+            recentTitle: "Uwasilishaji wa hivi karibuni",
+            recentEmpty: "Bado hakuna uwasilishaji wa vikumbusho uliorekodiwa.",
+            table: {
+              headers: {
+                scheduled: "Imepangwa",
+                channel: "Njia",
+                status: "Hali",
+                sent: "Imetumwa",
+              },
+              statuses: {
+                sent: "Imetumwa",
+                failed: "Imeshindwa",
+                pending: "Inasubiri",
+              },
+              notAvailable: "—",
+            },
+          },
+          components: {
+            stats: {
+              errorTitle: "Hitilafu",
+              errorDescription: "Imeshindwa kupakia takwimu za arifa.",
+              cards: {
+                totalTitle: "Jumla iliyotumwa",
+                totalSubtitle: "Arifa za barua pepe za muda wote",
+                deliveredTitle: "Imefika",
+                deliveredSubtitle: "{rate}% kiwango cha mafanikio",
+                failedTitle: "Imeshindwa",
+                failedSubtitle: "{rate}% kiwango cha kushindwa",
+                pendingTitle: "Inasubiri",
+                pendingSubtitle: "Inasubiri uwasilishaji",
+              },
+              activity: {
+                title: "Shughuli za hivi karibuni",
+                description:
+                  "Shughuli za arifa za barua pepe kwa siku 7 zilizopita",
+                legendDaily: "Shughuli ya kila siku",
+                legendSent: "Imetumwa",
+                legendFailed: "Imeshindwa",
+                emptyTitle: "Hakuna shughuli za hivi karibuni",
+                emptySubtitle: "Shughuli zako za arifa zitaonekana hapa",
+              },
+              quick: {
+                title: "Vipimo vya utendaji",
+                description:
+                  "Viashiria vya utendaji wa uwasilishaji wa barua pepe",
+                successRate: "Kiwango cha mafanikio ya uwasilishaji",
+                avgDaily: "Wastani wa barua pepe kwa siku",
+                perDaySuffix: "/siku",
+                systemHealth: "Afya ya mfumo",
+                healthGood: "Nzuri",
+                healthNeedsAttention: "Inahitaji uangalizi",
+              },
+            },
+            history: {
+              errorTitle: "Hitilafu",
+              errorDescription: "Imeshindwa kupakia historia ya arifa.",
+              headerTitle: "Historia ya barua pepe",
+              headerDescription:
+                "Tazama historia ya arifa zako za barua pepe na hali ya uwasilishaji",
+              totalTemplate: "Jumla ya arifa {count}",
+              searchPlaceholder: "Tafuta arifa...",
+              statusPlaceholder: "Chuja kwa hali",
+              filterAll: "Hali zote",
+              filterSent: "Imetumwa",
+              filterFailed: "Imeshindwa",
+              filterPending: "Inasubiri",
+              filterCancelled: "Imeghairiwa",
+              emptyTitle: "Hakuna arifa zilizopatikana",
+              emptyAdjustFilters: "Jaribu kurekebisha vichujio vyako",
+              emptyWillAppear:
+                "Utaona arifa zako za barua pepe hapa mara zinapotumwa",
+              loadMore: "Pakia zaidi (inakuja hivi karibuni)",
+              item: {
+                toPrefix: "Kwa: ",
+                sentTemplate: "Imetumwa {date}",
+                createdTemplate: "Imeundwa {date}",
+                showMore: "Onyesha zaidi",
+                showLess: "Onyesha chache",
+                idLabel: "Kitambulisho cha arifa:",
+                errorLabel: "Hitilafu:",
+                templateLabel: "Kiolezo:",
+              },
+            },
+          },
+        },
+        email: {
+          title: "Arifa za barua pepe",
+          description:
+            "Dhibiti mapendeleo yako ya arifa za barua pepe na usajili.",
+          cardTitle: "Mipangilio ya barua pepe",
+          cardDescription:
+            "Sanidi jinsi na lini unavyopokea arifa za barua pepe.",
+          save: "Hifadhi mapendeleo",
+          saving: "Inahifadhi...",
+          unsavedChanges: "Una mabadiliko ambayo hayajahifadhiwa",
+          toasts: {
+            saveSuccess: "Mapendeleo ya arifa yamesasishwa kwa mafanikio.",
+            saveError: "Imeshindwa kusasisha mapendeleo.",
+          },
+          enableLabel: "Washa arifa za barua pepe",
+          enableDescription: "Pokea arifa za barua pepe kutoka Polaris",
+          enableDescriptionTemplate: "Pokea arifa za barua pepe kwenye {email}",
+          frequencyLabel: "Marudio ya arifa",
+          frequencyHelp: "Chagua ni mara ngapi unataka kupokea arifa",
+          digestTimeLabel: "Muda wa muhtasari",
+          digestTimeHelp: "Ungependa kupokea muhtasari wako saa ngapi?",
+          categoriesLabel: "Kategoria za arifa",
+          categoriesDescription: "Chagua aina za arifa unazotaka kupokea.",
+          testEmail: {
+            button: "Jaribu barua pepe",
+            sendingLabel: "Inatuma...",
+            firstNameFallback: "Mtumiaji wa majaribio",
+            successToast: "Barua pepe ya majaribio imetumwa kwa mafanikio.",
+            errorToast: "Imeshindwa kutuma barua pepe ya majaribio.",
+          },
+          frequencyOptions: {
+            instant: "Mara moja",
+            daily: "Kila siku",
+            weekly: "Kila wiki",
+            never: "Kamwe",
+          },
+          categories: {
+            appointments: {
+              name: "Miadi",
+              description: "Pokea arifa kuhusu miadi inayokuja",
+            },
+            documents: {
+              name: "Hati",
+              description: "Pata taarifa hati mpya zinapopakiwa",
+            },
+            messages: {
+              name: "Ujumbe",
+              description:
+                "Tahadhari za ujumbe mpya kutoka kwa timu yako ya utunzaji",
+            },
+            biomarkers: {
+              name: "Biomarkers",
+              description: "Arifa za matokeo na tahadhari za biomarker",
+            },
+            tasks: {
+              name: "Kazi na vikumbusho",
+              description: "Vikumbusho vya kazi na tarehe za mwisho",
+            },
+            system: {
+              name: "Arifa za mfumo",
+              description: "Masasisho muhimu ya mfumo na arifa za akaunti",
+            },
+            marketing: {
+              name: "Masasisho na vidokezo",
+              description: "Masasisho ya bidhaa, vidokezo, na jarida",
+            },
+          },
+        },
+        password: {
+          title: "Nenosiri",
+          changeTitle: "Badilisha nenosiri lako",
+          changeDescription:
+            "Ikiwa tayari umeweka nenosiri, unaweza kulisasisha hapa. Ikiwa umesahau nenosiri, tafadhali liweke upya hapa chini.",
+          resetTitle: "Weka upya nenosiri lako",
+          resetDescription:
+            "Ikiwa umesahau nenosiri, unaweza kuliweka upya hapa. Vinginevyo, ikiwa ulisajili kupitia Github / Google na zaidi, unaweza pia kuweka nenosiri hapa.",
+          resetCta: "Weka upya nenosiri ↗",
+          dialog: {
+            trigger: "Badilisha nenosiri",
+            title: "Badilisha nenosiri",
+            description:
+              "Fanya mabadiliko ya nenosiri hapa. Unaweza kubadilisha nenosiri na kuweka nenosiri jipya.",
+            fields: {
+              currentPassword: "Nenosiri la sasa",
+              newPassword: "Nenosiri jipya",
+              confirmNewPassword: "Thibitisha nenosiri jipya",
+            },
+            actions: {
+              save: "Hifadhi mabadiliko",
+              saving: "Inahifadhi...",
+            },
+            toasts: {
+              success: "Nenosiri limebadilishwa! Vikao vingine vimeondolewa.",
+              error: "Hitilafu isiyotarajiwa imetokea.",
+            },
+          },
+        },
+        sessions: {
+          title: "Vikao",
+          description:
+            "Ikiwa ni lazima, unaweza kutoka kwenye vikao vingine vyote vya kivinjari. Baadhi ya vikao vya hivi karibuni vinaonyeshwa hapa chini, lakini orodha hii huenda isiwe kamili. Ikiwa unadhani akaunti yako imeathiriwa, unapaswa pia kusasisha nenosiri lako.",
+          errorLoading: "Hitilafu kupakia vikao.",
+          refresh: "Sasisha",
+          empty: "Hakuna vikao vilivyopatikana.",
+          toastSuccess: "Umetoka kwenye vikao vingine kwa mafanikio.",
+          toastError: "Hitilafu isiyotarajiwa imetokea.",
+          revoke: {
+            trigger: "Toka kwenye vikao vingine",
+            title: "Una uhakika?",
+            description:
+              "Una uhakika unataka kutoka kwenye vikao vingine? Hii itakutoa kwenye vikao vyote isipokuwa hiki cha sasa.",
+            cancel: "Ghairi",
+            confirm: "Toka",
+            confirming: "Inatoka...",
+          },
+          labels: {
+            currentDevice: "Kifaa cha sasa",
+            ipAddress: "Anuani ya IP: {address}",
+            unknownIp: "haijulikani",
+            lastActive: "Mara ya mwisho kutumika: {timestamp}",
+          },
+        },
+      },
     },
-    token: {
-      required: "Tokeni inahitajika.",
+    support: {
+      taskBoard: {
+        addTask: "Ongeza kazi",
+        addTaskDisabled: "Wasimamizi pekee ndio wanaoweza kuongeza kazi mpya.",
+        adding: "Inaongeza...",
+        add: "Ongeza kazi",
+        addPlaceholder: "Ongeza kwenye {column}",
+        viewDetails: "Tazama maelezo",
+        moveUp: "Sogeza juu",
+        moveDown: "Sogeza chini",
+        toPreviousColumn: "Kwenye safu iliyopita",
+        toNextColumn: "Kwenye safu inayofuata",
+        dragHandleDescription: "Kishikio cha kuburuta",
+        caregiver: "Mwanachama wa Timu ya Usaidizi",
+        unassigned: "Haijapangiwa mtu",
+        noDueDate: "Haina tarehe ya mwisho",
+        due: "Mwisho {date}",
+        empty: {
+          manage: "Bado hakuna kazi. Ongeza moja ili kazi ionekane.",
+          view: "Hakuna kazi katika safu hii.",
+        },
+        reorderAriaLabel: "Panga upya kazi {title}",
+        normal: "Kawaida",
+        priority: {
+          low: "Chini",
+          normal: "Kawaida",
+          high: "Juu",
+          urgent: "Haraka",
+        },
+        keyboardInstructions: {
+          grab: "Lenga kishikio cha kuburuta kisha bonyeza Enter au Space ili kushika kazi hii, halafu tumia vitufe vya mshale kuisogeza. Bonyeza Escape kughairi.",
+          grabbed:
+            "Kazi imeshikiliwa. Tumia vitufe vya mshale kusogea ndani ya safu au kati ya safu. Bonyeza Enter ili kuachia au Escape kughairi.",
+        },
+        form: {
+          title: "Maelezo ya kazi",
+          currentlyIn: "Kwa sasa iko kwenye {column}",
+          titleLabel: "Kichwa",
+          priorityLabel: "Umuhimu",
+          dueDateLabel: "Tarehe ya mwisho",
+          descriptionLabel: "Maelezo",
+          selectPriorityPlaceholder: "Chagua umuhimu",
+          saveChanges: "Hifadhi mabadiliko",
+          saving: "Inahifadhi…",
+          saveDueDate: "Hifadhi tarehe ya mwisho",
+          savingDueDate: "Inahifadhi…",
+          clearDueDate: "Futa tarehe",
+          descriptionPlaceholder: "Ongeza muktadha zaidi au hatua zinazofuata.",
+        },
+        lanes: {
+          tasks: "Kazi",
+          todo: "Zinazopaswa kufanywa",
+          inProgress: "Zinaendelea",
+          review: "Kukagua",
+          done: "Zimekamilika",
+          notSet: "Haijawekwa",
+        },
+        laneDescriptions: {
+          todo: "Kazi mpya za usaidizi au ambazo hazijapangiwa mtu.",
+          inProgress:
+            "Washiriki wa timu ya utunzaji wanafanyia kazi kazi hizi.",
+          done: "Juhudi zilizokamilika hivi karibuni na ufuatiliaji.",
+        },
+        summary: {
+          lane: "Safu",
+          assignee: "Mhusika",
+          dueDate: "Tarehe ya mwisho",
+          priority: "Umuhimu",
+          notSet: "Haijawekwa",
+        },
+        activity: {
+          title: "Historia ya shughuli",
+          loading: "Inapakia shughuli...",
+          empty: "Bado hakuna shughuli iliyorekodiwa.",
+        },
+        assignSelf: "Jipangie",
+        clearAssignee: "Ondoa mhusika",
+        readOnly: {
+          titleLabel: "Kichwa",
+          descriptionLabel: "Maelezo",
+          noDetails: "Bado hakuna maelezo ya ziada.",
+          notice:
+            "Unaweza kuona kazi hii lakini ni wanachama wa timu ya usaidizi wenye ufikiaji wa kusimamia pekee ndio wanaoweza kuihariri.",
+        },
+        errors: {
+          "patient-id-required": "Kitambulisho cha mgonjwa kinahitajika.",
+          "permission-denied": "Huna ruhusa ya kusimamia kazi.",
+          "title-required": "Kichwa cha kazi kinahitajika.",
+          "invalid-column": "Safu si sahihi.",
+          "invalid-due-date": "Tarehe ya mwisho si sahihi.",
+          "invalid-assignment": "Mabadiliko ya upanguaji si sahihi.",
+          "task-id-required": "Kitambulisho cha kazi kinahitajika.",
+          "invalid-description": "Maelezo si sahihi.",
+          "invalid-priority": "Umuhimu si sahihi.",
+          "no-changes": "Hakuna mabadiliko yaliyowasilishwa.",
+          "unsupported-action": "Kitendo kisichotumika.",
+        },
+        relativeFallback: "hivi karibuni",
+      },
     },
-    agreement: {
-      required: "Lazima ukubaliane na masharti na vigezo.",
-    },
-    auth: {
-      invalidProvider: "Mtoa huduma wa kuingia aliyeainishwa ni batili.",
-      passwordConfirmationMismatch:
-        "Nenosiri jipya na thibitisha nenosiri hailingani.",
-    },
-    todos: {
-      titleRequired: "Kichwa cha kazi kinahitajika.",
-      titleMinLength: "Kichwa cha kazi lazima liwe na angalau herufi 10.",
-      titleMaxLength: "Kichwa cha kazi lazima liwe chini ya herufi 255.",
-      patientIdRequired: "ID halali ya mgonjwa inahitajika.",
-      dueDateFuture: "Tarehe ya muda lazima iwe ya baadaye.",
-    },
-    patientInsights: {
-      numberInvalid: "Ingiza nambari halali.",
-      valueRequired: "Thamani inahitajika.",
-      observationDateRequired: "Tarehe ya uchunguzi inahitajika.",
-      dateInvalid: "Ingiza tarehe halali.",
-      biomarkerNameRequired: "Ingiza jina la alama ya kibaolojia.",
-      biomarkerNameTooLong: "Jina la alama ya kibaolojia ni refu mno.",
-      unitTooLong: "Kitengo lazima kiwe herufi 24 au chini.",
-      minCannotExceedMax: "Kiwango cha chini hakiwezi kuzidi kiwango cha juu.",
-      categoryRequired: "Chagua kundi.",
-      categoryTooLong: "Kundi ni refu mno.",
-      symptomTooLong: "Weka jina la dalili fupi.",
-      severityInvalid: "Chagua kiwango cha ukali.",
-      noteTooLong: "Weka maelezo chini ya herufi 2000.",
-      noteOrSymptomRequired:
-        "Tafadhali jumuisha maelezo au dalili ya kurekodi.",
-    },
-    adminPatients: {
-      patientNameRequired: "Jina la mgonjwa linahitajika.",
-      patientRequired: "Mgonjwa anahitajika.",
-      patientIdRequired: "ID ya mgonjwa inahitajika.",
-      supportConnectionRequired: "Uunganishaji wa usaidizi unahitajika.",
-      relationshipIdRequired: "ID ya uhusiano inahitajika.",
-      keepUnder190: "Weka hii chini ya herufi 190.",
-      languageTooLong: "Lugha lazima iwe chini ya herufi 80.",
-      dateFormatYyyyMmDd: "Tumia muundo wa YYYY-MM-DD.",
-      permissionLevelRequired: "Chagua kiwango cha ruhusa.",
-      relationshipTooLong: "Uhusiano lazima uwe chini ya herufi 120.",
-    },
-    adminCaregivers: {
-      caregiverNameRequired: "Jina la mlezi linahitajika.",
-      caregiverRequired: "Mlezi anahitajika.",
-      caregiverIdRequired: "ID ya mlezi inahitajika.",
-      connectionRequired: "Uunganishaji unahitajika.",
-      relationshipIdRequired: "ID ya uunganishaji inahitajika.",
-      roleRequired: "Chagua jukumu.",
-      permissionLevelRequired: "Chagua kiwango cha ruhusa.",
-      relationshipTooLong: "Uhusiano lazima uwe chini ya herufi 120.",
-    },
-    adminUsers: {
-      userIdRequired: "ID ya mtumiaji inahitajika.",
-      amountRequired: "Kiasi kinahitajika.",
-      amountInvalid: "Ingiza nambari nzima.",
-      amountCannotBeZero: "Kiasi hakiwezi kuwa sifuri.",
-      amountTooLarge: "Kiasi ni kikubwa mno.",
-      reasonRequired: "Sababu inahitajika.",
-      reasonTooLong: "Weka sababu chini ya herufi 190.",
-    },
-    file: {
-      required: "Faili linahitajika.",
-    },
-  },
-  todos: {
-    title: "Kazi",
-    addTask: "Ongeza Kazi",
-    viewAllTasks: "Angalia kazi zote",
-    createTaskTitle: "Unda Kazi Mpya",
-    createTaskDescription:
-      "Ongeza kazi mpya yenye maelezo, umuhimu, na tarehe ya muda.",
-    assignedPatientRequired: "Unahitaji mgonjwa uliyepangiwa ili kuunda kazi.",
-    summary: {
-      caughtUp: "Umekamilisha kazi zote.",
-      pendingTemplate: "Kazi zilizo wazi: {pending}",
-      pendingOverdueTemplate:
-        "Wazi: {pending} · Zilizopitwa na wakati: {overdue}",
-    },
-    emptyState: {
-      title: "Hakuna kazi bado",
-      description: "Ongeza kazi ili kuanza kufuatilia mpango wako wa utunzaji.",
-    },
-    noTasksFound: "Hakuna kazi zilizopatikana",
-    noTasksFoundDetail: "Jaribu kurekebisha vichujio vyako au unda kazi mpya.",
-    filters: {
-      allTasks: "Kazi Zote",
-      overdue: "Zilizopitwa na wakati",
-      dueToday: "Zinatakiwa Leo",
-      thisWeek: "Wiki Hii",
-      completed: "Zilizokamilika",
-      allPriorities: "Viwango Vyote vya Umuhimu",
-      urgent: "Haraka",
-      high: "Juu",
-      normal: "Kawaida",
-      low: "Chini",
-      allCategories: "Makundi Yote",
-      medication: "Dawa",
-      appointment: "Miadi",
-      exercise: "Mazoezi",
-      diet: "Chakula",
-      labWork: "Kazi ya Maabara",
-      other: "Nyingine",
-    },
-    form: {
-      patient: "Mgonjwa",
-      selectPatient: "Chagua mgonjwa",
-      taskTitle: "Kichwa cha Kazi",
-      taskTitlePlaceholder: "Ingiza maelezo ya kazi",
-      priority: "Umuhimu",
-      selectPriority: "Chagua umuhimu",
-      category: "Kundi",
-      selectCategory: "Chagua kundi",
-      dueDate: "Tarehe ya Muda (Hiari)",
-      notes: "Maelezo (Hiari)",
-      notesPlaceholder: "Ongeza maelezo ya ziada au maelekezo",
-      addTask: "Ongeza Kazi",
-      addingTask: "Inaongeza...",
-    },
-    item: {
-      overdueBy: "Imepitwa na wakati kwa",
-      due: "Muda",
-      overdueByTemplate: "Imepitwa na wakati kwa {distance}",
-      dueToday: "Inatakiwa leo",
-      dueTemplate: "Inatakiwa {distance}",
-    },
-    errors: {
-      patientRequired: "Mgonjwa anahitajika.",
-      todoNotFound: "Kazi haijapatikana.",
-      accessDenied: "Ufikiaji umekataliwa.",
-    },
-    apiErrors: {
-      todoIdRequired: "ID ya kazi inahitajika.",
-    },
-  },
-  userNav: {
-    homePage: "Ukurasa wa Nyumbani",
-    accountSettings: "Mipangilio ya Akaunti",
-    adminPanel: "Paneli ya Usimamizi",
-    logout: "Ondoka",
-    avatarAlt: "Picha ya mtumiaji",
   },
   admin: {
     nav: {
       dashboard: "Nyumbani",
-      auditLog: "Logi ya Ukaguzi",
+      auditLog: "Kumbukumbu ya Ukaguzi",
       users: "Watumiaji",
       patients: "Wagonjwa",
-      caregivers: "Walezi",
+      caregivers: "Timu ya Usaidizi",
       systemSettings: "Mipangilio ya Mfumo",
       roles: "Majukumu",
       permissions: "Ruhusa",
       settings: "Mipangilio",
-      cache: "Usimamizi wa Akiba",
+      cache: "Usimamizi wa Kache",
     },
     userMenu: {
       accountSettings: "Mipangilio ya Akaunti",
       logout: "Ondoka",
-      avatarAlt: "Picha ya mtumiaji",
+      avatarAlt: "Avata ya mtumiaji",
     },
-    patients: {
-      pageTitle: "Wagonjwa",
-      activeRecordsTemplate: {
-        singular: "Rekodi 1 iliyo hai.",
-        pluralTemplate: "Rekodi {count} zilizo hai.",
+    dashboard: {
+      metaTitle: "Nyumbani",
+      breadcrumb: "Nyumbani",
+      greetingTemplate: "👋 Habari, {name}",
+      description:
+        "Fuatilia shughuli za michango ya R&D, kampeni, uhamisho, na malipo.",
+      metrics: {
+        totalCampaigns: {
+          title: "Jumla ya kampeni",
+          helper: "Programu za michango ya R&D zinazofuatiliwa",
+        },
+        activeConsents: {
+          title: "Idhini zinazotumika",
+          helper: "Idhini za wagonjwa katika kampeni",
+        },
+        pendingExports: {
+          title: "Uhamisho unaosubiri",
+          helper: "Kazi zilizo kwenye foleni au zinazoendelea",
+        },
+        pendingPayouts: {
+          title: "Malipo yanayosubiri",
+          helper: "Maingizo ya leja yanayosubiri vifurushi",
+        },
+      },
+      campaignManagement: {
+        title: "Usimamizi wa kampeni",
+        description:
+          "Kagua hali, afya ya idhini, na anza malipo kwa kila kampeni.",
+        headers: {
+          campaign: "Kampeni",
+          reward: "Zawadi",
+          consents: "Idhini",
+          pending: "Inasubiri",
+          lastExport: "Uhamisho wa mwisho",
+          status: "Hali",
+          actions: "Vitendo",
+        },
+        rewardTypeFallback: "kadi ya zawadi",
+        consentsActive: "hai",
+        consentsRevoked: "imefutwa",
+        pendingExportsLabel: "Uhamisho",
+        pendingRewardsLabel: "Zawadi",
+        lastExportEmpty: "Hakuna uhamisho",
+        statusSelectLabel: "Chagua hali ya kampeni",
+        queuePayouts: {
+          idle: "Weka malipo kwenye foleni",
+          pending: "Inaweka kwenye foleni…",
+        },
+      },
+      recentConsents: {
+        title: "Idhini za hivi karibuni",
+        description: "Kagua idhini za wagonjwa na anzisha uhamisho wa mkono.",
+        headers: {
+          patient: "Mgonjwa",
+          campaign: "Kampeni",
+          status: "Hali",
+          updated: "Imesasishwa",
+          export: "Hamisha",
+        },
+        statusActive: "Inatumika",
+        statusRevoked: "Imeondolewa",
+        patientUnknown: "Haijulikani",
+        emailUnknown: "Hakuna barua pepe",
+        exportButtons: {
+          idle: "Omba uhamisho",
+          pending: "Inaomba…",
+        },
+      },
+      audit: {
+        title: "Shughuli za ukaguzi",
+        description:
+          "Matukio ya hivi karibuni ya michango ya R&D yaliyorekodiwa",
+        realtime: "Muda halisi",
+        empty: "Bado hakuna ingizo la ukaguzi.",
+        actorSystem: "Mfumo",
+        viewFullLog: "Tazama kumbukumbu kamili ya ukaguzi",
+      },
+      exportJobs: {
+        title: "Kazi za uhamisho",
+        description:
+          "Kazi za uhamisho wa kampeni zilizo kwenye foleni/zinazoendelea",
+        empty: "Hakuna kazi za uhamisho zilizopatikana.",
+        requestedByTemplate: "Imeombwa na {name}",
+        created: "Imeundwa",
+        completed: "Imekamilika",
+        notAvailable: "—",
+        errors: {
+          export_section_required:
+            "Angalau sehemu moja ya uhamisho lazima ichaguliwe.",
+          consent_required:
+            "Idhini ya mgonjwa inahitajika kabla ya kuhamisha data ya kampeni.",
+          unexpected_error: "Hitilafu isiyotarajiwa.",
+        },
+      },
+      paymentBatches: {
+        title: "Vifurushi vya malipo",
+        description: "Uwasilishaji wa malipo ya hivi karibuni",
+        empty: "Bado hakuna vifurushi vya malipo vilivyoundwa.",
+        batchLabelTemplate: "Kifurushi {id}",
+        itemCountTemplate: "vipengee {count}",
+        submitted: "Imewasilishwa",
+        notes: "Maelezo",
+        noNotes: "—",
       },
       toasts: {
-        deleted: "Mgonjwa ameondolewa.",
-        deleteFailed: "Haiwezi kufuta mgonjwa.",
+        statusUpdated: "Hali ya kampeni imesasishwa",
+        statusUpdateFailed: "Imeshindwa kusasisha hali",
+        payoutQueued: "Kifurushi cha malipo kimewekwa kwenye foleni",
+        payoutQueueFailed: "Imeshindwa kuweka malipo kwenye foleni",
+        exportRequested: "Ombi la uhamisho limewasilishwa",
+        exportRequestFailed: "Imeshindwa kuomba uhamisho",
       },
       apiErrors: {
-        "email-already-exists": "Mtumiaji mwenye barua pepe hiyo tayari yupo.",
-        "email-already-in-use":
-          "Mtumiaji mwingine tayari anatumia barua pepe hiyo.",
-        "patient-load-failed":
-          "Haiwezi kupakia maelezo ya mgonjwa. Tafadhali jaribu tena.",
-        "patient-not-found": "Mgonjwa hajapatikana.",
-        "support-email-required": "Barua pepe ya timu ya usaidizi inahitajika.",
-        "support-email-not-caregiver":
-          "Barua pepe hiyo ni ya akaunti ambayo si ya timu ya usaidizi.",
-        "support-member-create-failed":
-          "Haiwezi kuunda mwanachama wa timu ya usaidizi.",
-        "support-connection-already-exists":
-          "Mwanachama huyu wa timu ya usaidizi tayari ana uunganishaji.",
-        "support-connection-load-failed":
-          "Haiwezi kupakia uunganishaji wa usaidizi.",
-        "support-connection-not-found":
-          "Uunganishaji wa usaidizi haujapatikana.",
+        forbidden: "Imezuiwa",
+        missingIntent: "Nia haipo.",
+        campaignReferenceMissing: "Rejea ya kampeni haipo.",
+        invalidCampaignStatus: "Hali ya kampeni si sahihi.",
+        campaignNotFound: "Kampeni haikupatikana.",
+        statusRequired: "Hali inahitajika.",
+        patientReferenceMissing: "Rejea ya mgonjwa haipo.",
+        patientConsentRequired:
+          "Mgonjwa hana idhini inayotumika kwa kampeni hii.",
+        noPendingRewards: "Hakuna zawadi zinazongoja kwa kampeni hii.",
+        unsupportedIntent: "Nia ya msimamizi haitumiki.",
+        internalServerError: "Hitilafu ya seva ya ndani.",
       },
-      detail: {
-        joinedTemplate: "Alijiunga {relative}",
-        lastUpdatedTemplate: "Ilisasishwa mara ya mwisho {relative}",
-        supportTeamDescription:
-          "Simamia ufikiaji na mialiko ya timu ya usaidizi.",
-        supportTeamEmpty: "Hakuna washiriki wa usaidizi bado.",
+    },
+    auditLog: {
+      metaTitle: "Kumbukumbu ya Ukaguzi",
+      breadcrumb: "Kumbukumbu ya Ukaguzi",
+      title: "Kumbukumbu ya Ukaguzi",
+      description: "Rekodi kamili ya ukaguzi kwa ufuatiliaji wa usalama",
+      stats: {
+        totalEntries: "Jumla ya ingizo",
+        last24Hours: "Saa 24 zilizopita",
+        uniqueActors: "Watekelezaji wa kipekee",
+        uniquePatients: "Wagonjwa wa kipekee",
       },
-      create: {
-        title: "Mgonjwa mpya",
-        description: "Unda rekodi mpya ya mgonjwa",
-        addPatient: "Ongeza mgonjwa",
-        fullName: "Jina kamili",
-        email: "Barua pepe",
-        preferredName: "Jina linalopendwa",
-        preferredLanguage: "Lugha inayopendwa",
-        primaryDiagnosis: "Utambuzi wa msingi",
-        diagnosisStage: "Hatua ya utambuzi",
-        careFacility: "Kituo cha utunzaji",
-        oncologyLead: "Kiongozi wa onkolojia",
-        dateOfBirth: "Tarehe ya kuzaliwa",
-        cancel: "Ghairi",
-        create: "Unda mgonjwa",
-        creating: "Inaunda mgonjwa...",
-        placeholders: {
-          name: "Jordan Matthews",
-          email: "mgonjwa@mfano.com",
-          optional: "Hiari",
+      export: {
+        title: "Hamisha",
+        fields: {
+          format: "Umbizo",
+          actor: "Mtekelezaji",
+          action: "Kitendo",
+          resourceType: "Aina ya rasilimali",
+          startDate: "Tarehe ya kuanza",
+          endDate: "Tarehe ya mwisho",
         },
-        toasts: {
-          added: "Mgonjwa ameongezwa.",
-          saveFailed: "Haiwezi kuhifadhi mgonjwa.",
+        formats: {
+          csv: "CSV",
+          json: "JSON",
         },
+        download: "Pakua hamisho",
       },
-      edit: {
-        trigger: "Hariri wasifu",
-        title: "Hariri mgonjwa",
-        description:
-          "Sasisha maelezo ya mgonjwa. Mabadiliko yataonekana kwa timu yao ya usaidizi mara moja.",
-        save: "Hifadhi mabadiliko",
-        saving: "Inahifadhi...",
-        toasts: {
-          updated: "Mgonjwa amesasishwa.",
-          updateFailed: "Haiwezi kusasisha mgonjwa.",
-        },
+      common: {
+        allActors: "Watekelezaji wote",
+        allActions: "Vitendo vyote",
+        allResourceTypes: "Aina zote",
       },
-      table: {
-        emptyMessage: "Hakuna wagonjwa bado.",
-        notAvailable: "—",
-        search: {
-          placeholder: "Tafuta kwa jina au barua pepe",
-          ariaLabel: "Tafuta wagonjwa",
-          clearFilterAriaLabel: "Futa kichujio",
-        },
-        columns: {
+      filters: {
+        title: "Vichujio",
+        actor: "Mtekelezaji",
+        action: "Kitendo",
+        resourceType: "Aina ya rasilimali",
+        patientId: "Kitambulisho cha mgonjwa",
+        patientIdPlaceholder: "Ingiza kitambulisho cha mgonjwa",
+        clear: "Futa vichujio",
+      },
+      entries: {
+        titleTemplate: "Ingizo za ukaguzi (jumla {total})",
+        empty: "Hakuna ingizo la ukaguzi linalolingana na vichujio vyako.",
+        actorSystem: "Mfumo",
+        patientTemplate: "Mgonjwa: {name} ({email})",
+        resourceTemplate: "Rasilimali: {resourceId}",
+        headers: {
+          action: "Kitendo",
+          actor: "Mtekelezaji",
           patient: "Mgonjwa",
-          diagnosis: "Utambuzi",
-          supportTeam: "Timu ya usaidizi",
-          createdAt: "Iliundwa",
-          preferredTemplate: "Inapendwa: {name}",
-        },
-        supportTeam: {
-          activeTemplate: "Hai: {count}",
-          pendingTemplate: "Inasubiri: {count}",
-        },
-        actions: {
-          open: "Fungua",
-          remove: "Ondoa",
-        },
-        deleteDialog: {
-          title: "Futa rekodi ya mgonjwa?",
-          description:
-            "Hii inaondoa mgonjwa, hati zao, na uunganishaji wa usaidizi. Kitendo hiki hakiwezi kubatilishwa.",
-          cancel: "Ghairi",
-          confirm: "Futa",
+          resource: "Rasilimali",
+          date: "Tarehe",
         },
       },
-      support: {
-        table: {
-          headers: {
-            supportMember: "Mwanachama wa usaidizi",
-            relationship: "Uhusiano",
-            permissions: "Ruhusa",
-            status: "Hali",
-            invited: "Aliyalikwa",
-            actions: "Vitendo",
-          },
-          fallbackSupportMember: "Mwanachama wa usaidizi",
-        },
-        removeDialog: {
-          title: "Ondoa mwanachama wa usaidizi?",
-          description: "Watapoteza ufikiaji wa mgonjwa huyu mara moja.",
-        },
-        toasts: {
-          removed: "Mwanachama wa usaidizi ameondolewa.",
-          removeFailed: "Haiwezi kuondoa mwanachama.",
-        },
-        add: {
-          trigger: "Ongeza mwanachama wa usaidizi",
-          title: "Alika mwanachama wa timu ya usaidizi",
-          description:
-            "Unganisha washiriki wa timu ya usaidizi, wanafamilia, au wataalamu wa kliniki kwa mgonjwa huyu.",
-          fields: {
-            relationship: "Uhusiano (hiari)",
-            permissions: "Ruhusa",
-            status: "Hali",
-          },
-          placeholders: {
-            email: "usaidizi@mfano.com",
-            relationship: "kwa mfano Dada, Daktari wa Saratani",
-            accessLevel: "Chagua ngazi",
-            status: "Chagua hali",
-          },
-          accessLevels: {
-            view: "Kuangalia tu",
-            edit: "Anaweza kusimamia",
-          },
-          statuses: {
-            pending: "Inasubiri",
-            accepted: "Imekubaliwa",
-            revoked: "Imeondolewa",
-          },
-          actions: {
-            invite: "Alika usaidizi",
-            inviting: "Inaalika...",
-          },
-          toasts: {
-            added: "Mwanachama wa usaidizi ameongezwa.",
-            addFailed: "Haiwezi kuongeza mwanachama wa usaidizi.",
-          },
-        },
-        edit: {
-          title: "Hariri ufikiaji",
-          descriptionTemplate: "Rekebisha ruhusa au hali kwa ajili ya {name}.",
-          supportMemberFallback: "mwanachama wa usaidizi",
-          fields: {
-            relationship: "Uhusiano (hiari)",
-            permissions: "Ruhusa",
-            status: "Hali",
-          },
-          placeholders: {
-            relationship: "kwa mfano Dada",
-            accessLevel: "Chagua ngazi",
-            status: "Chagua hali",
-          },
-          accessLevels: {
-            view: "Kuangalia tu",
-            edit: "Anaweza kusimamia",
-          },
-          statuses: {
-            pending: "Inasubiri",
-            accepted: "Imekubaliwa",
-            revoked: "Imeondolewa",
-          },
-          actions: {
-            save: "Hifadhi",
-            saving: "Inahifadhi...",
-          },
-          toasts: {
-            updated: "Mwanachama wa usaidizi amesasishwa.",
-            updateFailed: "Haiwezi kusasisha mwanachama wa usaidizi.",
-          },
-        },
-      },
+      relativeFallback: "hivi karibuni",
     },
     caregivers: {
-      pageTitle: "Walezi",
+      pageTitle: "Wanachama wa Timu ya Usaidizi",
       activeRecordsTemplate: {
-        singular: "Mlezi 1.",
-        pluralTemplate: "Walezi {count}.",
+        singular: "Mwanachama 1 wa timu ya usaidizi.",
+        pluralTemplate: "Wanachama {count} wa timu ya usaidizi.",
       },
       toasts: {
-        deleted: "Mlezi ameondolewa.",
-        deleteFailed: "Haiwezi kufuta mlezi.",
+        deleted: "Mwanachama wa timu ya usaidizi ameondolewa.",
+        deleteFailed: "Imeshindwa kufuta mwanachama wa timu ya usaidizi.",
       },
       apiErrors: {
         "email-already-exists": "Mtumiaji mwenye barua pepe hiyo tayari yupo.",
         "email-already-in-use":
           "Mtumiaji mwingine tayari anatumia barua pepe hiyo.",
-        "invalid-role": "Chagua jukumu halali la mlezi.",
+        "invalid-role": "Chagua jukumu sahihi la timu ya usaidizi.",
         "caregiver-load-failed":
-          "Haiwezi kupakia maelezo ya mlezi. Tafadhali jaribu tena.",
-        "caregiver-not-found": "Mlezi hajapatikana.",
+          "Imeshindwa kupakia maelezo ya mwanachama wa timu ya usaidizi. Tafadhali jaribu tena.",
+        "caregiver-not-found": "Mwanachama wa timu ya usaidizi hakupatikana.",
         "patient-email-required": "Barua pepe ya mgonjwa inahitajika.",
-        "patient-not-found": "Mgonjwa hajapatikana.",
+        "patient-not-found": "Mgonjwa hakupatikana.",
         "patient-email-not-patient":
-          "Barua pepe hiyo ni ya akaunti ambayo si ya mgonjwa.",
+          "Barua pepe hiyo ni ya akaunti isiyo ya mgonjwa.",
         "connection-already-exists":
-          "Mlezi huyu tayari ameunganishwa na mgonjwa huyo.",
-        "connection-load-failed": "Haiwezi kupakia uunganishaji wa mgonjwa.",
-        "connection-not-found": "Uunganishaji wa mgonjwa haujapatikana.",
+          "Mwanachama huyu tayari ameunganishwa na mgonjwa huyo.",
+        "connection-load-failed": "Imeshindwa kupakia muunganisho wa mgonjwa.",
+        "connection-not-found": "Muunganisho wa mgonjwa haukupatikana.",
       },
       detail: {
         joinedTemplate: "Alijiunga {relative}",
-        lastUpdatedTemplate: "Ilisasishwa mara ya mwisho {relative}",
+        lastUpdatedTemplate: "Ilisasishwa mwisho {relative}",
         roleLabel: "Jukumu",
         statusLabel: "Hali",
-        statusActive: "Hai",
-        statusBanned: "Amepigwa marufuku",
+        statusActive: "Inatumika",
+        statusBanned: "Imefungiwa",
         patientsDescription:
-          "Simamia wagonjwa ambao mlezi huyu anaweza kuwafikia.",
-        patientsEmpty: "Hakuna wagonjwa waliounganishwa bado.",
+          "Simamia ni wagonjwa gani mwanachama huyu anaweza kufikia.",
+        patientsEmpty: "Bado hakuna wagonjwa waliounganishwa.",
       },
       create: {
-        title: "Mlezi mpya",
+        title: "Mwanachama mpya wa timu ya usaidizi",
         description: "Unda akaunti mpya ya timu ya usaidizi",
-        addCaregiver: "Ongeza mlezi",
+        addCaregiver: "Ongeza mwanachama",
         fullName: "Jina kamili",
         email: "Barua pepe",
         role: "Jukumu",
-        create: "Unda mlezi",
-        creating: "Inaunda mlezi...",
+        create: "Unda mwanachama",
+        creating: "Inaunda mwanachama...",
         placeholders: {
           name: "Alex Chen",
-          email: "mlezi@mfano.com",
+          email: "caregiver@example.com",
           role: "Chagua jukumu",
         },
         toasts: {
-          added: "Mlezi ameongezwa.",
-          saveFailed: "Haiwezi kuhifadhi mlezi.",
+          added: "Mwanachama ameongezwa.",
+          saveFailed: "Imeshindwa kuhifadhi mwanachama.",
         },
       },
       edit: {
         trigger: "Hariri wasifu",
-        title: "Hariri mlezi",
+        title: "Hariri mwanachama wa timu ya usaidizi",
         description:
-          "Sasisha maelezo ya mlezi. Mabadiliko yanahusu wagonjwa wote waliounganishwa.",
+          "Sasisha maelezo ya mwanachama. Mabadiliko yatatumika kwa wagonjwa wote waliounganishwa.",
         save: "Hifadhi mabadiliko",
         saving: "Inahifadhi...",
         toasts: {
-          updated: "Mlezi amesasishwa.",
-          updateFailed: "Haiwezi kusasisha mlezi.",
+          updated: "Mwanachama amesasishwa.",
+          updateFailed: "Imeshindwa kusasisha mwanachama.",
         },
       },
       table: {
-        emptyMessage: "Hakuna walezi bado.",
+        emptyMessage: "Bado hakuna wanachama wa timu ya usaidizi.",
         notAvailable: "—",
         search: {
           placeholder: "Tafuta kwa jina au barua pepe",
-          ariaLabel: "Tafuta walezi",
+          ariaLabel: "Tafuta wanachama wa timu ya usaidizi",
           clearFilterAriaLabel: "Futa kichujio",
         },
         columns: {
-          caregiver: "Mlezi",
+          caregiver: "Mwanachama",
           patients: "Wagonjwa",
-          createdAt: "Iliundwa",
+          createdAt: "Imeundwa",
         },
         patients: {
           activeTemplate: "Hai: {count}",
@@ -1405,9 +4709,9 @@ export const sw: TranslationDictionaryOverride = {
           remove: "Ondoa",
         },
         deleteDialog: {
-          title: "Futa akaunti ya mlezi?",
+          title: "Ufute akaunti ya mwanachama?",
           description:
-            "Hii inaondoa mlezi na uunganishaji wao wa mgonjwa. Kitendo hiki hakiwezi kubatilishwa.",
+            "Hii itaondoa mwanachama na miunganisho yake ya wagonjwa. Kitendo hiki hakiwezi kutenduliwa.",
           cancel: "Ghairi",
           confirm: "Futa",
         },
@@ -1419,35 +4723,36 @@ export const sw: TranslationDictionaryOverride = {
             relationship: "Uhusiano",
             permissions: "Ruhusa",
             status: "Hali",
-            invited: "Aliyalikwa",
+            invited: "Amealikwa",
             actions: "Vitendo",
           },
         },
         removeDialog: {
-          title: "Ondoa uunganishaji wa mgonjwa?",
-          description: "Watapoteza ufikiaji wa mgonjwa huyu mara moja.",
+          title: "Uondoe muunganisho wa mgonjwa?",
+          description: "Atapoteza ufikiaji wa mgonjwa huyu mara moja.",
         },
         toasts: {
-          removed: "Uunganishaji wa mgonjwa umeondolewa.",
-          removeFailed: "Haiwezi kuondoa uunganishaji.",
+          removed: "Muunganisho wa mgonjwa umeondolewa.",
+          removeFailed: "Imeshindwa kuondoa muunganisho.",
         },
         add: {
           trigger: "Ongeza mgonjwa",
           title: "Unganisha mgonjwa",
-          description: "Mpe mlezi huyu ufikiaji wa eneo la kazi la mgonjwa.",
+          description:
+            "Mpe mwanachama huyu ufikiaji wa eneo la kazi la mgonjwa.",
           fields: {
-            relationship: "Uhusiano (hiari)",
+            relationship: "Uhusiano (si lazima)",
             permissions: "Ruhusa",
             status: "Hali",
           },
           placeholders: {
-            email: "mgonjwa@mfano.com",
-            relationship: "kwa mfano Mlezi mkuu",
-            accessLevel: "Chagua ngazi",
+            email: "patient@example.com",
+            relationship: "mf. mlezi mkuu",
+            accessLevel: "Chagua kiwango",
             status: "Chagua hali",
           },
           accessLevels: {
-            view: "Kuangalia tu",
+            view: "Tazama tu",
             edit: "Anaweza kusimamia",
           },
           statuses: {
@@ -1461,24 +4766,24 @@ export const sw: TranslationDictionaryOverride = {
           },
           toasts: {
             added: "Mgonjwa ameunganishwa.",
-            addFailed: "Haiwezi kuunganisha mgonjwa.",
+            addFailed: "Imeshindwa kuunganisha mgonjwa.",
           },
         },
         edit: {
           title: "Hariri ufikiaji",
-          descriptionTemplate: "Rekebisha ruhusa au hali kwa ajili ya {name}.",
+          descriptionTemplate: "Rekebisha ruhusa au hali kwa {name}.",
           fields: {
-            relationship: "Uhusiano (hiari)",
+            relationship: "Uhusiano (si lazima)",
             permissions: "Ruhusa",
             status: "Hali",
           },
           placeholders: {
-            relationship: "kwa mfano Mlezi mkuu",
-            accessLevel: "Chagua ngazi",
+            relationship: "mf. mlezi mkuu",
+            accessLevel: "Chagua kiwango",
             status: "Chagua hali",
           },
           accessLevels: {
-            view: "Kuangalia tu",
+            view: "Tazama tu",
             edit: "Anaweza kusimamia",
           },
           statuses: {
@@ -1491,9 +4796,202 @@ export const sw: TranslationDictionaryOverride = {
             saving: "Inahifadhi...",
           },
           toasts: {
-            updated: "Uunganishaji umesasishwa.",
-            updateFailed: "Haiwezi kusasisha uunganishaji.",
+            updated: "Muunganisho umesasishwa.",
+            updateFailed: "Imeshindwa kusasisha muunganisho.",
           },
+        },
+      },
+    },
+    patients: {
+      pageTitle: "Wagonjwa",
+      activeRecordsTemplate: {
+        singular: "Rekodi 1 hai.",
+        pluralTemplate: "Rekodi {count} hai.",
+      },
+      toasts: {
+        deleted: "Mgonjwa ameondolewa.",
+        deleteFailed: "Imeshindwa kufuta mgonjwa.",
+      },
+      apiErrors: {
+        "email-already-exists": "Mtumiaji mwenye barua pepe hiyo tayari yupo.",
+        "email-already-in-use":
+          "Mtumiaji mwingine tayari anatumia barua pepe hiyo.",
+        "patient-load-failed":
+          "Imeshindwa kupakia maelezo ya mgonjwa. Tafadhali jaribu tena.",
+        "patient-not-found": "Mgonjwa hakupatikana.",
+        "support-email-required": "Barua pepe ya timu ya usaidizi inahitajika.",
+        "support-email-not-caregiver":
+          "Barua pepe hiyo ni ya akaunti isiyo ya timu ya usaidizi.",
+        "support-member-create-failed":
+          "Imeshindwa kuunda mwanachama wa timu ya usaidizi.",
+        "support-connection-already-exists":
+          "Mwanachama huyu wa timu ya usaidizi tayari ana muunganisho.",
+        "support-connection-load-failed":
+          "Imeshindwa kupakia muunganisho wa usaidizi.",
+        "support-connection-not-found":
+          "Muunganisho wa usaidizi haukupatikana.",
+      },
+      detail: {
+        joinedTemplate: "Alijiunga {relative}",
+        lastUpdatedTemplate: "Ilisasishwa mwisho {relative}",
+        supportTeamDescription:
+          "Simamia ufikiaji na mialiko ya timu ya usaidizi.",
+        supportTeamEmpty: "Bado hakuna wanachama wa timu ya usaidizi.",
+      },
+      create: {
+        title: "Mgonjwa mpya",
+        description: "Unda rekodi mpya ya mgonjwa",
+        addPatient: "Ongeza mgonjwa",
+        fullName: "Jina kamili",
+        email: "Barua pepe",
+        preferredName: "Jina unalopendelea",
+        preferredLanguage: "Lugha unayopendelea",
+        primaryDiagnosis: "Utambuzi wa msingi",
+        diagnosisStage: "Hatua ya utambuzi",
+        careFacility: "Kituo cha matibabu",
+        oncologyLead: "Kiongozi wa oncology",
+        dateOfBirth: "Tarehe ya kuzaliwa",
+        cancel: "Ghairi",
+        create: "Unda mgonjwa",
+        creating: "Inaunda mgonjwa...",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "Si lazima",
+        },
+        toasts: {
+          added: "Mgonjwa ameongezwa.",
+          saveFailed: "Imeshindwa kuhifadhi mgonjwa.",
+        },
+      },
+      edit: {
+        trigger: "Hariri wasifu",
+        title: "Hariri mgonjwa",
+        description:
+          "Sasisha maelezo ya mgonjwa. Mabadiliko yataonekana kwa timu yake ya usaidizi mara moja.",
+        save: "Hifadhi mabadiliko",
+        saving: "Inahifadhi...",
+        toasts: {
+          updated: "Mgonjwa amesasishwa.",
+          updateFailed: "Imeshindwa kusasisha mgonjwa.",
+        },
+      },
+      table: {
+        emptyMessage: "Bado hakuna wagonjwa.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Tafuta kwa jina au barua pepe",
+          ariaLabel: "Tafuta wagonjwa",
+          clearFilterAriaLabel: "Futa kichujio",
+        },
+        columns: {
+          patient: "Mgonjwa",
+          diagnosis: "Utambuzi",
+          supportTeam: "Timu ya usaidizi",
+          createdAt: "Imeundwa",
+          preferredTemplate: "Anapendelea: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "Hai: {count}",
+          pendingTemplate: "Inasubiri: {count}",
+        },
+        actions: {
+          open: "Fungua",
+          remove: "Ondoa",
+        },
+        deleteDialog: {
+          title: "Ufute rekodi ya mgonjwa?",
+          description:
+            "Hii itaondoa mgonjwa, hati zake, na miunganisho ya usaidizi. Kitendo hiki hakiwezi kutenduliwa.",
+          cancel: "Ghairi",
+          confirm: "Futa",
+        },
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "Mwanachama wa timu ya usaidizi",
+            relationship: "Uhusiano",
+            permissions: "Ruhusa",
+            status: "Hali",
+            invited: "Amealikwa",
+            actions: "Vitendo",
+          },
+          fallbackSupportMember: "Mwanachama wa timu ya usaidizi",
+        },
+        removeDialog: {
+          title: "Uondoe mwanachama wa timu ya usaidizi?",
+          description: "Atapoteza ufikiaji wa mgonjwa huyu mara moja.",
+        },
+        toasts: {
+          removed: "Mwanachama wa timu ya usaidizi ameondolewa.",
+          removeFailed: "Imeshindwa kuondoa mwanachama.",
+        },
+        add: {
+          trigger: "Ongeza mwanachama",
+          title: "Alika mwanachama wa timu ya usaidizi",
+          description: "Mpe ufikiaji wa eneo la kazi la mgonjwa huyu.",
+          fields: {
+            relationship: "Uhusiano (si lazima)",
+            permissions: "Ruhusa",
+            status: "Hali",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "mf. dada",
+            accessLevel: "Chagua kiwango",
+            status: "Chagua hali",
+          },
+          accessLevels: {
+            view: "Tazama tu",
+            edit: "Anaweza kusimamia",
+          },
+          statuses: {
+            pending: "Inasubiri",
+            accepted: "Imekubaliwa",
+            revoked: "Imeondolewa",
+          },
+          actions: {
+            invite: "Tuma mwaliko",
+            inviting: "Inatuma...",
+          },
+          toasts: {
+            added: "Mwanachama ameongezwa.",
+            addFailed: "Imeshindwa kuongeza mwanachama.",
+          },
+        },
+        edit: {
+          title: "Hariri ufikiaji",
+          descriptionTemplate: "Rekebisha ruhusa au hali kwa {name}.",
+          fields: {
+            relationship: "Uhusiano (si lazima)",
+            permissions: "Ruhusa",
+            status: "Hali",
+          },
+          placeholders: {
+            relationship: "mf. mlezi mkuu",
+            accessLevel: "Chagua kiwango",
+            status: "Chagua hali",
+          },
+          accessLevels: {
+            view: "Tazama tu",
+            edit: "Anaweza kusimamia",
+          },
+          statuses: {
+            pending: "Inasubiri",
+            accepted: "Imekubaliwa",
+            revoked: "Imeondolewa",
+          },
+          actions: {
+            save: "Hifadhi",
+            saving: "Inahifadhi...",
+          },
+          toasts: {
+            updated: "Mwanachama wa timu ya usaidizi amesasishwa.",
+            updateFailed:
+              "Imeshindwa kusasisha mwanachama wa timu ya usaidizi.",
+          },
+          supportMemberFallback: "Mwanachama wa timu ya usaidizi",
         },
       },
     },
@@ -1501,8 +4999,8 @@ export const sw: TranslationDictionaryOverride = {
       table: {
         emptyMessage: "Hakuna watumiaji waliopatikana.",
         selection: {
-          selectAllAria: "Chagua wote",
-          selectRowAria: "Chagua mstari",
+          selectAllAria: "Chagua zote",
+          selectRowAria: "Chagua safu",
         },
         search: {
           placeholder: "Tafuta kwa jina",
@@ -1510,16 +5008,16 @@ export const sw: TranslationDictionaryOverride = {
           clearFilterAriaLabel: "Futa kichujio",
         },
         actions: {
-          adjustCredits: "Rekebisha salio",
+          adjustCredits: "Rekebisha krediti",
         },
         columns: {
           user: "Mtumiaji",
-          id: "ID",
+          id: "Kitambulisho",
           role: "Jukumu",
           status: "Hali",
-          emailVerified: "Barua pepe Imethibitishwa",
-          createdAt: "Iliundwa Mnamo",
-          credits: "Salio",
+          emailVerified: "Barua pepe imethibitishwa",
+          createdAt: "Imeundwa",
+          credits: "Krediti",
           rowActions: "Vitendo",
         },
         roles: {
@@ -1527,238 +5025,53 @@ export const sw: TranslationDictionaryOverride = {
           user: "Mtumiaji",
         },
         status: {
-          active: "Hai",
-          banned: "Amepigwa marufuku",
+          active: "Inatumika",
+          banned: "Imefungiwa",
         },
         emailVerified: {
           verified: "Imethibitishwa",
           notVerified: "Haijathibitishwa",
         },
         deleteDialog: {
-          title: "Je, una uhakika kabisa?",
+          title: "Una uhakika kabisa?",
           descriptionTemplate:
-            "Kitendo hiki hakiwezi kubatilishwa. Hii itafuta kabisa {count} waliochaguliwa watumiaji.",
+            "Kitendo hiki hakiwezi kutenduliwa. Hii itafuta kabisa mtumiaji {count} uliyochagua{suffix}.",
           suffixPlural: "s",
         },
       },
       credits: {
         dialog: {
-          titleTemplate: "Rekebisha salio kwa ajili ya {name}",
+          titleTemplate: "Rekebisha krediti za {name}",
           description:
-            "Ongeza au punguza salio lililonunuliwa. Hii haibadilishi salio la majaribio ya bure.",
+            "Ongeza au punguza krediti zilizonunuliwa. Hii haibadilishi krediti za majaribio ya bila malipo.",
           currentBalance: "Salio la sasa",
           amountLabel: "Kiasi cha marekebisho",
           amountHelper:
-            "Tumia nambari chanya kuongeza salio, au nambari hasi kupunguza.",
+            "Tumia namba chanya kuongeza krediti, au namba hasi kupunguza.",
           reasonLabel: "Sababu",
-          reasonPlaceholder:
-            "kwa mfano, salio la ukarimu kwa muda wa kupumzika",
-          submit: "Tumia marekebisho",
-          submitting: "Inatumia…",
+          reasonPlaceholder: "mf. krediti ya goodwill kwa kukatika kwa huduma",
+          submit: "Tekeleza marekebisho",
+          submitting: "Inatekeleza…",
         },
         toasts: {
-          updated: "Salio limesasishwa.",
-          updateFailed: "Haiwezi kusasisha salio.",
+          updated: "Krediti zimesasishwa.",
+          updateFailed: "Imeshindwa kusasisha krediti.",
         },
         apiErrors: {
           forbidden: "Imezuiwa",
-          userNotFound: "Mtumiaji hajapatikana.",
-          insufficientBalance: "Salio halitoshi kupunguza.",
-          unknown: "Kitu kimeenda vibaya.",
+          userNotFound: "Mtumiaji hakupatikana.",
+          insufficientBalance: "Hakuna krediti za kutosha kupunguza.",
+          unknown: "Kuna kitu kimeenda vibaya.",
         },
       },
-    },
-    dashboard: {
-      metaTitle: "Nyumbani",
-      breadcrumb: "Nyumbani",
-      greetingTemplate: "👋 Habari, {name}",
-      description:
-        "Fuatilia operesheni za mchango wa R&D, kampeni, usafirishaji, na malipo.",
-      metrics: {
-        totalCampaigns: {
-          title: "Jumla ya kampeni",
-          helper: "Programu za mchango wa R&D zinazofuatiliwa",
-        },
-        activeConsents: {
-          title: "Idhini hai",
-          helper: "Uthibitisho wa wagonjwa kwenye kampeni zote",
-        },
-        pendingExports: {
-          title: "Usafirishaji unaosubiri",
-          helper: "Kazi zilizopangwa au zinazosindika",
-        },
-        pendingPayouts: {
-          title: "Malipo yanayosubiri",
-          helper: "Viingilio vya leja vinavyosubiri makundi",
-        },
-      },
-      campaignManagement: {
-        title: "Usimamizi wa kampeni",
-        description:
-          "Kagua hali, afya ya idhini, na anzisha malipo kwa kila kampeni.",
-        headers: {
-          campaign: "Kampeni",
-          reward: "Tuzo",
-          consents: "Idhini",
-          pending: "Inasubiri",
-          lastExport: "Usafirishaji wa mwisho",
-          status: "Hali",
-          actions: "Vitendo",
-        },
-        rewardTypeFallback: "kadi ya zawadi",
-        consentsActive: "hai",
-        consentsRevoked: "imeondolewa",
-        pendingExportsLabel: "Usafirishaji",
-        pendingRewardsLabel: "Tuzo",
-        lastExportEmpty: "Hakuna usafirishaji",
-        statusSelectLabel: "Chagua hali ya kampeni",
-        queuePayouts: {
-          idle: "Panga malipo",
-          pending: "Inapanga…",
-        },
-      },
-      recentConsents: {
-        title: "Idhini za hivi karibuni",
-        description:
-          "Kagua uthibitisho wa wagonjwa na anzisha usafirishaji wa mwongozo.",
-        headers: {
-          patient: "Mgonjwa",
-          campaign: "Kampeni",
-          status: "Hali",
-          updated: "Imesasishwa",
-          export: "Hamisha",
-        },
-        statusActive: "Hai",
-        statusRevoked: "Imeondolewa",
-        patientUnknown: "Haijulikani",
-        emailUnknown: "Hakuna barua pepe",
-        exportButtons: {
-          idle: "Omba usafirishaji",
-          pending: "Inaomba…",
-        },
-      },
-      audit: {
-        title: "Shughuli ya ukaguzi",
-        description:
-          "Matukio ya hivi karibuni ya mchango wa R&D yaliyorekodiwa",
-        realtime: "Wakati halisi",
-        empty: "Hakuna viingilio vya ukaguzi bado.",
-        actorSystem: "Mfumo",
-        viewFullLog: "Angalia logi kamili ya ukaguzi",
-      },
-      exportJobs: {
-        title: "Kazi za usafirishaji",
-        description: "Usafirishaji wa kampeni uliopangwa na unaosindika",
-        empty: "Hakuna kazi za usafirishaji zilizopatikana.",
-        requestedByTemplate: "Iliombwa na {name}",
-        created: "Iliundwa",
-        completed: "Imekamilika",
-        notAvailable: "—",
-        errors: {
-          export_section_required:
-            "Angalau sehemu moja ya usafirishaji lazima ichaguliwe.",
-          consent_required:
-            "Idhini ya mgonjwa inahitajika kabla ya kusafirisha data ya kampeni.",
-          unexpected_error: "Hitilafu isiyotarajiwa.",
-        },
-      },
-      paymentBatches: {
-        title: "Makundi ya malipo",
-        description: "Wasilisho za hivi karibuni za malipo",
-        empty: "Hakuna makundi ya malipo yaliyoundwa.",
-        batchLabelTemplate: "Kundi {id}",
-        itemCountTemplate: "vitu {count}",
-        submitted: "Iliwasilishwa",
-        notes: "Maelezo",
-        noNotes: "—",
-      },
-      toasts: {
-        statusUpdated: "Hali ya kampeni imesasishwa",
-        statusUpdateFailed: "Haiwezi kusasisha hali",
-        payoutQueued: "Kundi la malipo limepangwa",
-        payoutQueueFailed: "Haiwezi kupanga malipo",
-        exportRequested: "Ombi la usafirishaji limewasilishwa",
-        exportRequestFailed: "Haiwezi kuomba usafirishaji",
-      },
-      apiErrors: {
-        forbidden: "Imezuiwa",
-        missingIntent: "Nia inakosekana.",
-        campaignReferenceMissing: "Rejea ya kampeni inakosekana.",
-        invalidCampaignStatus: "Hali ya kampeni batili.",
-        campaignNotFound: "Kampeni haijapatikana.",
-        statusRequired: "Hali inahitajika.",
-        patientReferenceMissing: "Rejea ya mgonjwa inakosekana.",
-        patientConsentRequired: "Mgonjwa hana idhini hai kwa kampeni hii.",
-        noPendingRewards: "Hakuna tuzo zinazosubiri kwa kampeni hii.",
-        unsupportedIntent: "Nia ya usimamizi haitumiki.",
-        internalServerError: "Hitilafu ya seva ya ndani.",
-      },
-    },
-    auditLog: {
-      metaTitle: "Logi ya Ukaguzi",
-      breadcrumb: "Logi ya Ukaguzi",
-      title: "Logi ya Ukaguzi",
-      description:
-        "Njia kamili ya ukaguzi kwa ajili ya uzingatiaji na ufuatiliaji wa usalama",
-      stats: {
-        totalEntries: "Jumla ya Viingilio",
-        last24Hours: "Saa 24 Zilizopita",
-        uniqueActors: "Wahusika wa Kipekee",
-        uniquePatients: "Wagonjwa wa Kipekee",
-      },
-      export: {
-        title: "Hamisha",
-        fields: {
-          format: "Muundo",
-          actor: "Mhusika",
-          action: "Kitendo",
-          resourceType: "Aina ya Rasilimali",
-          startDate: "Tarehe ya Kuanza",
-          endDate: "Tarehe ya Kuisha",
-        },
-        formats: {
-          csv: "CSV",
-          json: "JSON",
-        },
-        download: "Pakua Hamisho",
-      },
-      common: {
-        allActors: "Wahusika wote",
-        allActions: "Vitendo vyote",
-        allResourceTypes: "Aina zote",
-      },
-      filters: {
-        title: "Vichujio",
-        actor: "Mhusika",
-        action: "Kitendo",
-        resourceType: "Aina ya Rasilimali",
-        patientId: "ID ya Mgonjwa",
-        patientIdPlaceholder: "Ingiza ID ya mgonjwa",
-        clear: "Futa vichujio",
-      },
-      entries: {
-        titleTemplate: "Viingilio vya Ukaguzi (jumla ya {total})",
-        empty: "Hakuna viingilio vya ukaguzi vinavyolingana na vichujio vyako.",
-        actorSystem: "Mfumo",
-        patientTemplate: "Mgonjwa: {name} ({email})",
-        resourceTemplate: "Rasilimali: {resourceId}",
-        headers: {
-          action: "Kitendo",
-          actor: "Mhusika",
-          patient: "Mgonjwa",
-          resource: "Rasilimali",
-          date: "Tarehe",
-        },
-      },
-      relativeFallback: "hivi karibuni",
     },
   },
   supportWorkspace: {
     queue: {
       metaTitle: "Eneo la Kazi la Usaidizi",
       subtitle: {
-        caughtUp: "Umekamilisha kila kitu.",
-        trackingTemplate: "Inafuatilia wagonjwa {count} wanaohitaji uangalizi.",
+        caughtUp: "Umemaliza zote.",
+        trackingTemplate: "Unafuatilia wagonjwa {count} wanaohitaji uangalizi.",
       },
       welcomeTemplate: "Karibu tena, {name}",
       welcomeFallbackName: "Timu ya Usaidizi",
@@ -1769,88 +5082,88 @@ export const sw: TranslationDictionaryOverride = {
         },
         highPriority: {
           label: "Umuhimu wa juu",
-          help: "Arifa muhimu au za dharura",
+          help: "Tahadhari za juu au muhimu",
         },
         unreadMessages: {
-          label: "Ujumbe usiosomwa",
-          help: "Mazungumzo yanayokungoja",
+          label: "Ujumbe haujasomwa",
+          help: "Mijadala inayokungoja",
         },
         pendingInvites: {
           label: "Mialiko inayosubiri",
-          help: "Mabadiliko ya ufikiaji ya kufuata",
+          help: "Mabadiliko ya ufikiaji ya kufuatilia",
         },
       },
       controls: {
-        title: "Udhibiti wa foleni",
+        title: "Vidhibiti vya foleni",
         description:
-          "Rekebisha vichujio, tafuta wagonjwa, na pakia upya mwonekano wako.",
+          "Rekebisha vichujio, tafuta wagonjwa, na sasisha mwonekano wako.",
         searchPlaceholder: "Tafuta wagonjwa",
         searchAriaLabel: "Tafuta wagonjwa",
         searchButton: "Tafuta",
         sortAriaLabel: "Panga foleni",
         sortPlaceholder: "Panga foleni",
         sortOptions: {
-          attention: "Mpangilio wa kawaida",
+          attention: "Mpangilio chaguo-msingi",
           severity: "Ukali wa juu zaidi",
-          unread: "Vitu vingi visivyosomwa",
+          unread: "Vipengee vingi visivyosomwa",
           name: "Jina A–Z",
         },
-        refresh: "Pakia upya foleni",
-        refreshing: "Inapakia upya...",
-        configureAlerts: "Sanidi arifa",
+        refresh: "Sasisha foleni",
+        refreshing: "Inasasisha...",
+        configureAlerts: "Sanidi tahadhari",
       },
       filters: {
         labels: {
-          all: "Wote",
-          unread: "Bila Kusomwa",
-          high: "Umuhimu wa Juu",
+          all: "Zote",
+          unread: "Haijasomwa",
+          high: "Umuhimu wa juu",
           "pending-invite": "Mialiko inayosubiri",
         },
         descriptions: {
-          all: "Kila mgonjwa ambaye kwa sasa ana ishara ya uangalizi iliyo wazi.",
-          unread: "Wagonjwa wenye ujumbe wa usaidizi usiosomwa.",
-          high: "Onyesha tu arifa za ukali wa juu/muhimu.",
+          all: "Kila mgonjwa ambaye kwa sasa ana ishara ya uangalizi.",
+          unread: "Wagonjwa walio na ujumbe wa usaidizi ambao haujasomwa.",
+          high: "Onyesha tu tahadhari za ukali wa juu/muhimu.",
           "pending-invite":
-            "Mialiko isiyokubaliwa au mabadiliko ya ufikiaji ya kufuata.",
+            "Mialiko isiyokubaliwa au mabadiliko ya ufikiaji ya kufuatilia.",
         },
       },
       empty: {
-        title: "Hakuna wagonjwa wanaohitaji uangalizi",
+        title: "Hakuna mgonjwa anayehitaji uangalizi",
         description:
-          "Ujumbe mpya, kazi, au hati zitakapofika, zitaonekana hapa moja kwa moja.",
+          "Ujumbe, kazi, au hati mpya zinapowasili, zitaonekana hapa kiotomatiki.",
       },
       pagination: {
         template: "Ukurasa {page} kati ya {totalPages} · {total} {unit}",
         unitSingular: "mgonjwa",
         unitPlural: "wagonjwa",
-        previous: "Iliyopita",
-        next: "Inayofuata",
+        previous: "Uliopita",
+        next: "Ufuatao",
       },
       patientCard: {
-        needsAttention: "Inahitaji uangalizi",
+        needsAttention: "Anahitaji uangalizi",
         counts: {
           messages: "Ujumbe",
           tasks: "Kazi",
           documents: "Hati",
         },
         openWorkspace: "Fungua eneo la kazi",
-        openWorkspaceAria: "Fungua eneo la kazi kwa ajili ya {name}",
+        openWorkspaceAria: "Fungua eneo la kazi la {name}",
       },
       attentionSummary: {
         unread_message: {
-          label: "Ujumbe usiosomwa",
-          singular: "Ujumbe 1 usiosomwa",
-          pluralTemplate: "Ujumbe {count} usiosomwa",
+          label: "Ujumbe haujasomwa",
+          singular: "Ujumbe 1 haujasomwa",
+          pluralTemplate: "Ujumbe {count} haujasomwa",
         },
         overdue_todo: {
-          label: "Kazi iliyopitwa na wakati",
-          singular: "Kazi 1 iliyopitwa na wakati",
-          pluralTemplate: "Kazi {count} zilizopitwa na wakati",
+          label: "Kazi iliyochelewa",
+          singular: "Kazi 1 iliyochelewa",
+          pluralTemplate: "Kazi {count} zilizochelewa",
         },
         due_soon_todo: {
-          label: "Kazi inayotakiwa karibuni",
-          singular: "Kazi 1 inayotakiwa karibuni",
-          pluralTemplate: "Kazi {count} zinazotakiwa karibuni",
+          label: "Kazi inakaribia",
+          singular: "Kazi 1 inakaribia",
+          pluralTemplate: "Kazi {count} zinakaribia",
         },
         new_document: {
           label: "Hati mpya",
@@ -1858,44 +5171,43 @@ export const sw: TranslationDictionaryOverride = {
           pluralTemplate: "Hati {count} mpya",
         },
         manual_review: {
-          label: "Ukaguzi wa mwongozo",
+          label: "Ukaguzi wa mkono",
         },
         pending_invite: {
           label: "Mwaliko unaosubiri",
         },
         guideline_alert: {
-          label: "Arifa ya tafsiri ya mwongozo",
+          label: "Tahadhari ya tafsiri ya mwongozo",
         },
         compliance_audit: {
-          label: "Ukaguzi wa uzingatiaji",
+          label: "Ukaguzi wa ufuasi",
         },
       },
       attentionReasons: {
-        unread_message: "Ujumbe usiosomwa",
-        overdue_todo: "Kazi iliyopitwa na wakati",
-        due_soon_todo: "Kazi inayotakiwa karibuni",
+        unread_message: "Ujumbe haujasomwa",
+        overdue_todo: "Kazi iliyochelewa",
+        due_soon_todo: "Kazi inakaribia",
         new_document: "Hati mpya",
-        manual_review: "Ukaguzi wa mwongozo",
+        manual_review: "Ukaguzi wa mkono",
         pending_invite: "Mwaliko unaosubiri",
-        guideline_alert: "Arifa ya tafsiri ya mwongozo",
-        compliance_audit: "Ukaguzi wa uzingatiaji",
+        guideline_alert: "Tahadhari ya tafsiri ya mwongozo",
+        compliance_audit: "Ukaguzi wa ufuasi",
       },
       attentionReasonDescriptions: {
         unread_message:
-          "A patient or support team member sent a new message that has not been acknowledged.",
+          "Mgonjwa au mwanachama wa timu ya usaidizi ametuma ujumbe mpya ambao haujatambuliwa.",
         overdue_todo:
-          "A support task assigned to this patient is past its due date.",
-        due_soon_todo: "A task is approaching its due date within 48 hours.",
+          "Kazi ya usaidizi iliyopangiwa mgonjwa huyu imepita tarehe ya mwisho.",
+        due_soon_todo: "Kazi inakaribia tarehe ya mwisho ndani ya saa 48.",
         new_document:
-          "A recently uploaded document requires review or extraction approval.",
+          "Hati iliyopakiwa hivi karibuni inahitaji ukaguzi au idhini ya uchimbaji.",
         manual_review:
-          "An administrator or automated process flagged this patient for manual review.",
-        pending_invite:
-          "An invitation has not been accepted and is approaching expiration.",
+          "Msimamizi au mchakato wa kiotomatiki amemtambua mgonjwa huyu kwa ukaguzi wa mkono.",
+        pending_invite: "Mwaliko haujakubaliwa na unakaribia kuisha muda wake.",
         guideline_alert:
-          "Mwongozo au matokeo ya maoni ya pili yanahitaji uangalizi.",
+          "Matokeo ya mwongozo au maoni ya pili yanahitaji uangalizi.",
         compliance_audit:
-          "Compliance or security flagged unusual activity that must be investigated.",
+          "Ufuasi au usalama umebaini shughuli isiyo ya kawaida inayopaswa kuchunguzwa.",
       },
     },
     layout: {
@@ -1905,18 +5217,17 @@ export const sw: TranslationDictionaryOverride = {
         "Muhtasari wa eneo la kazi na kitovu cha ushirikiano kwa mgonjwa huyu.",
       fallbackPatientName: "Mgonjwa",
       idLabelTemplate: "ID · {id}",
-      preferredNameLabel: "Jina linalopendwa",
+      preferredNameLabel: "Jina linalopendelewa",
       preferredNameFallback: "Haijawekwa",
       signedInAsLabel: "Umeingia kama",
       signedInAsFallback: "Timu ya Usaidizi",
-      primaryDiagnosisLabel: "Utambuzi wa msingi",
-      primaryDiagnosisFallback: "Haijakanaswa",
+      primaryDiagnosisLabel: "Utambuzi mkuu",
+      primaryDiagnosisFallback: "Haijarekodiwa",
       contextPrompt: "Unahitaji muktadha zaidi?",
       manageSupportTeam: "Simamia Timu ya Usaidizi",
       shortcuts: {
-        title: "Njia za mkato za eneo la kazi",
-        description:
-          "Ruka moja kwa moja kwenye vichupo na zana za mara kwa mara.",
+        title: "Njia za mkato",
+        description: "Ruka moja kwa moja kwenye vichupo na zana zinazotumika.",
       },
       tabs: {
         summary: "Muhtasari",
@@ -1925,56 +5236,56 @@ export const sw: TranslationDictionaryOverride = {
         tasks: "Kazi",
         access: "Ufikiaji",
         marketplace: "Mchango wa R&D",
-        guidelines: "Tafsiri za Mwongozo",
+        guidelines: "Tafsiri za Miongozo",
         trials: "Majaribio ya Kliniki",
-        biomarkers: "Alama za Kibaolojia",
+        biomarkers: "Biomarkers",
         timeline: "Ratiba",
         assistant: "Msaidizi wa AI",
-        "self-reports": "Ripoti za Kibinafsi",
+        "self-reports": "Ripoti Binafsi",
         "deep-search": "Utafutaji wa Kina",
-        "second-opinion": "Maoni ya Pili",
+        "second-opinion": "Maoni ya pili",
         "molecular-tumor-board": "Tafsiri za Patholojia ya Molekuli",
       },
     },
     molecularTumorBoard: {
       cardTitle: "Tafsiri za Patholojia ya Molekuli",
       cardDescription:
-        "Kagua historia ya tafsiri ya patholojia ya molekuli ya mgonjwa na ripoti.",
-      viewOnlyTitle: "Ufikiaji wa Kuangalia Tu",
+        "Kagua historia na ripoti za tafsiri za patholojia ya molekuli za mgonjwa.",
+      viewOnlyTitle: "Ufikiaji wa kutazama tu",
       viewOnlyDescription:
-        "Una ufikiaji wa kusoma tu kwa tafsiri za patholojia ya molekuli za mgonjwa huyu. Huwezi kutoa au kupakia tena ripoti.",
+        "Una ufikiaji wa kutazama tu tafsiri za patholojia ya molekuli za mgonjwa huyu. Huwezi kuzalisha au kusasisha ripoti.",
       sourcesTitle: "Ripoti zinazohitajika",
       sourcesDescription:
-        "Ripoti hizi lazima zipatikane (na zichimbwe) kabla ya tafsiri kuweza kutolewa.",
+        "Ripoti hizi lazima zipatikane (na zichimbwe) kabla ya tafsiri kuzalishwa.",
       historyTitle: "Historia",
-      historyDescription: "Tafsiri za patholojia ya molekuli zilizopita.",
-      empty: "Hakuna tafsiri za patholojia ya molekuli bado.",
+      historyDescription: "Tafsiri za awali za patholojia ya molekuli.",
+      empty: "Bado hakuna tafsiri za patholojia ya molekuli.",
       reportTitle: "Ripoti",
       reportDescription:
-        "Chagua mkondo ili kuona hali yake na tafsiri iliyotolewa.",
+        "Chagua mzunguko ili kuona hali na tafsiri iliyozalishwa.",
     },
     assistant: {
-      bannerTitle: "Mazungumzo ya Msaidizi wa AI wa Mgonjwa (Kusoma Tu)",
+      bannerTitle: "Mazungumzo ya Msaidizi wa AI (kusoma tu)",
       bannerDescription:
-        "Unaangalia historia ya mazungumzo ya msaidizi wa AI ya mgonjwa. Washiriki wa timu ya usaidizi hawawezi kutuma ujumbe kwa niaba ya mgonjwa.",
+        "Unaangalia historia ya mazungumzo ya mgonjwa na msaidizi wa AI. Timu ya usaidizi haiwezi kutuma ujumbe kwa niaba ya mgonjwa.",
       cardTitle: "Msaidizi wa AI",
-      cardDescription: "Angalia mazungumzo ya mgonjwa na msaidizi wa AI.",
-      empty: "Mgonjwa bado hajaanza mazungumzo yoyote ya msaidizi wa AI.",
+      cardDescription: "Tazama mazungumzo ya mgonjwa na msaidizi wa AI.",
+      empty: "Mgonjwa bado hajaanza mazungumzo yoyote na msaidizi wa AI.",
       sidebarTitle: "Mazungumzo",
-      threadFallbackTitle: "Mazungumzo bila kichwa",
+      threadFallbackTitle: "Mazungumzo yasiyo na jina",
       startedTemplate: "Ilianza {distance}",
       selectThread: "Chagua mazungumzo ili kuona ujumbe",
-      noMessages: "Hakuna ujumbe katika mazungumzo haya.",
+      noMessages: "Hakuna ujumbe kwenye mazungumzo haya.",
       readOnlyNote:
-        "Huu ni mwonekano wa kusoma tu wa mazungumzo ya mgonjwa. Timu ya usaidizi haiwezi kutuma ujumbe kwenye uzi huu.",
+        "Huu ni mwonekano wa kusoma tu wa mazungumzo ya mgonjwa. Timu ya usaidizi haiwezi kutuma ujumbe kwenye mjadala huu.",
     },
     messages: {
-      noThreadTitle: "Uzi wa ujumbe",
+      noThreadTitle: "Mtiririko wa ujumbe",
       noThreadDescription:
-        "Hakuna uzi wa ujumbe uliopo na mgonjwa huyu bado. Uzi utaundwa utakapotuma ujumbe wako wa kwanza.",
+        "Bado hakuna mtiririko wa ujumbe na mgonjwa huyu. Mtiririko utaanzishwa unapotuma ujumbe wako wa kwanza.",
       conversationTitleTemplate: "Mazungumzo na {name}",
-      unreadBadgeTemplate: "{count} hazijasomwa",
-      emptyState: "Hakuna ujumbe bado. Anza mazungumzo hapa chini.",
+      unreadBadgeTemplate: "{count} haijasomwa",
+      emptyState: "Bado hakuna ujumbe. Anza mazungumzo hapa chini.",
       senderLabels: {
         patient: "Mgonjwa",
         you: "Wewe",
@@ -1983,17 +5294,17 @@ export const sw: TranslationDictionaryOverride = {
         sending: "Inatuma",
         read: "Imesomwa",
         sent: "Imetumwa",
-        delivered: "Imewasilishwa",
+        delivered: "Imefika",
       },
       statusAriaTemplate: "Ujumbe {status}",
       errors: {
-        "patient-id-required": "ID ya mgonjwa inahitajika.",
+        "patient-id-required": "Kitambulisho cha mgonjwa kinahitajika.",
         "invalid-request": "Ombi batili",
-        "content-required": "Ujumbe hauwezi kuwa tupu",
+        "content-required": "Ujumbe hauwezi kuwa mtupu",
         "send-failed": "Imeshindwa kutuma ujumbe",
         "invalid-action": "Kitendo batili",
         "manage-required":
-          "Ruhusa hazitoshi. Ufikiaji wa usimamizi unahitajika.",
+          "Ruhusa haitoshi. Ufikiaji wa kusimamia unahitajika.",
       },
       selectThreadPrompt: "Chagua mazungumzo ili kuona ujumbe",
       quickRepliesLabel: "Majibu ya haraka:",
@@ -2005,24 +5316,1118 @@ export const sw: TranslationDictionaryOverride = {
         followUp: {
           label: "Ufuatiliaji unahitajika",
           content:
-            "Habari, niligundua hili linahitaji ufuatiliaji. Je, unaweza kutoa maelezo zaidi?",
+            "Habari, nimeona hili linahitaji ufuatiliaji. Tafadhali unaweza kutoa maelezo zaidi?",
         },
         documentsReviewed: {
-          label: "Hati zimekagua",
+          label: "Hati zimekaguliwa",
           content:
-            "Nimekagua hati zako na kila kitu kinaonekana vizuri. Nijulishe ikiwa una maswali yoyote.",
+            "Nimekagua hati zako na kila kitu kinaonekana sawa. Nijulishe ikiwa una maswali yoyote.",
         },
         appointmentReminder: {
-          label: "Kumbusho la miadi",
+          label: "Kikumbusho cha miadi",
           content:
-            "Hili ni kumbusho kuhusu miadi yako ijayo. Tafadhali thibitisha ikiwa unaweza kufika.",
+            "Hiki ni kikumbusho kuhusu miadi yako ijayo. Tafadhali thibitisha ikiwa utaweza kuhudhuria.",
         },
         thankYou: {
           label: "Asante",
           content:
-            "Asante kwa kushiriki habari hii. Nitazikagua na kukujibu hivi karibuni.",
+            "Asante kwa kushiriki taarifa hii. Nitaikagua na nitakurudia hivi karibuni.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "haijulikani",
+        recently: "hivi karibuni",
+      },
+      threadStartedTemplate: "Ilianza {distance}",
+      noConversationSelected: "Chagua mazungumzo ili kuona ujumbe",
+    },
+    guidelines: {
+      viewOnlyTitle: "Ufikiaji wa kutazama tu",
+      viewOnlyDescription:
+        "Una ufikiaji wa kutazama tu tafsiri za miongozo ya mgonjwa huyu. Huwezi kuanzisha uchambuzi mpya au kuchagua tafsiri za miongozo.",
+      cardTitle: "Uchambuzi wa Tafsiri ya Mwongozo wa NCCN",
+      cardDescription:
+        "Tazama uchambuzi wa tafsiri ya mwongozo wa mgonjwa kulingana na miongozo ya kliniki ya NCCN.",
+      noReport: "Hakuna data ya ripoti ya kina inayopatikana.",
+      toasts: {
+        analysisStarted: "Uchambuzi wa tafsiri ya mwongozo umeanza.",
+      },
+      emptyState: {
+        noGuidelineSelected: "Bado hakuna tafsiri ya mwongozo iliyochaguliwa.",
+        selectGuidelineButton: "Chagua tafsiri ya mwongozo",
+        noAnalysisYet:
+          "Bado hakuna uchambuzi unaopatikana kwa tafsiri hii ya mwongozo.",
+        runAnalysisButton: "Endesha uchambuzi",
+      },
+      selectorDialog: {
+        title: "Chagua tafsiri ya mwongozo",
+        description: "Chagua tafsiri ya mwongozo ili kuendesha uchambuzi.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Uangalizi wa mchango wa R&D",
+        descriptionTemplate:
+          "Kagua mialiko ya kampeni, hali ya idhini, na historia ya uhamishaji kwa {name}.",
+        stats: {
+          eligibleCampaigns: "Kampeni zinazostahiki",
+          eligibleHint: "Kulingana na vichujio vya kundi",
+          activeConsents: "Idhini zinazoendelea",
+          activeHint: "Zilizorevoked au zinazosubiri hazijajumuishwa",
+          exportsRecorded: "Uhamishaji uliorekodiwa",
+          exportsHint:
+            "Inajumuisha zilizopangwa kwenye foleni na zilizokamilika",
+        },
+      },
+      matches: {
+        title: "Mechi za kundi",
+        description:
+          "Uendeshaji wa Polaris husasisha mechi kila usiku. Tumia orodha hii kuongoza mazungumzo ya timu ya usaidizi kabla ya kuanzisha uhamishaji.",
+        empty: "Bado hakuna mechi za kundi.",
+        headers: {
+          campaign: "Kampeni",
+          reason: "Sababu",
+          matched: "Imefanana",
+        },
+        reasonFallback: "Inakidhi vichujio vya kundi",
+      },
+      campaigns: {
+        title: "Mialiko ya kampeni",
+        description:
+          "Washa/zima idhini kutoka nyumbani ya mgonjwa. Msaada unaweza kuanzisha uhamishaji uliosasishwa hapa chini idhini ikiwa hai.",
+        empty: "Bado hakuna kampeni zilizotolewa kwa mgonjwa huyu.",
+        headers: {
+          campaign: "Kampeni",
+          organization: "Shirika",
+          consent: "Idhini",
+          reward: "Zawadi",
+          updated: "Imesasishwa",
+          actions: "Vitendo",
+        },
+        invitePending: "Mwaliko unaendelea",
+        independent: "Huru",
+      },
+      consentStatus: {
+        pending: "Inasubiri",
+        active: "Hai",
+        revoked: "Imeondolewa",
+      },
+      exports: {
+        title: "Kumbukumbu ya uhamishaji",
+        description:
+          "Fuatilia uhamishaji uliotenganishwa na utambulisho na hali za malipo kwa kila kampeni.",
+        empty: "Bado hakuna uhamishaji uliozalishwa.",
+        headers: {
+          campaign: "Kampeni",
+          exported: "Imehamishwa",
+          sections: "Sehemu",
+          records: "Rekodi",
+          payment: "Malipo",
+          reference: "Rejea",
+          download: "Pakua",
+        },
+        paymentStatus: {
+          pending: "Inasubiri",
+          processing: "Inachakata",
+          paid: "Imelipwa",
+          failed: "Imeshindwa",
+        },
+        copyReference: "Nakili rejea ya malipo",
+        copied: "Imenakiliwa",
+        download: "Pakua",
+        expiresLabel: "Inaisha {datetime}",
+        linkExpired: "Kiungo kimeisha muda",
+      },
+      actions: {
+        export: "Zalisha uhamishaji",
+        exporting: "Inahamisha…",
+      },
+      toasts: {
+        exportCreated: "Uhamishaji umeundwa",
+        exportQueued:
+          "Kazi ya uhamishaji imewekwa kwenye foleni. Fuata hapa chini hadi ikamilike.",
+        exportQueuedWithCount:
+          "Imeweka rekodi {count} kwa uwasilishaji. Fuata hapa chini hadi ikamilike.",
+        exportFailed: "Imeshindwa kuhamisha data",
+        referenceCopied: "Rejea imenakiliwa",
+        referenceCopyFailed: "Hatujaweza kunakili rejea",
+        clipboardUnavailable: "Ufikiaji wa ubao wa kunakili haupatikani",
+      },
+      common: {
+        na: "N/A",
+        notAvailable: "Haipatikani",
+      },
+    },
+    access: {
+      permission: {
+        title: "Kiwango chako cha ruhusa",
+        labels: {
+          admin: "Msimamizi",
+          edit: "Anaweza kusimamia",
+          view: "Tazama tu",
+          none: "Hakuna ufikiaji wa moja kwa moja",
+        },
+        status: {
+          fullAccess: "Ufikiaji kamili",
+          waiting: "Inasubiri kukubaliwa kwa mwaliko",
+        },
+        request: {
+          title: "Unahitaji kusimamia hati au kazi?",
+          description:
+            "Omba ufikiaji wa juu zaidi ili mgonjwa aweze kuidhinisha.",
+          buttons: {
+            default: "Omba ufikiaji wa kusimamia",
+            requesting: "Inaomba...",
+            sent: "Ombi limetumwa",
+          },
+          success: "Ombi limewasilishwa. Mgonjwa ataarifiwa kuliangalia.",
+          errorFallback: "Hatujaweza kuwasilisha ombi.",
+          errors: {
+            "patient-id-required": "Kitambulisho cha mgonjwa kinahitajika.",
+            "only-caregiver":
+              "Ni wanachama wa timu ya usaidizi pekee wanaoweza kuomba ufikiaji wa kusimamia.",
+            "relationship-not-found": "Uhusiano wa usaidizi haukupatikana.",
+            "caregiver-not-active":
+              "Ni wanachama wanaotumika pekee wanaoweza kuomba ufikiaji wa kusimamia.",
+            "already-has-manage-access": "Tayari una ufikiaji wa kusimamia.",
+            "request-failed": "Hatujaweza kuwasilisha ombi.",
+            "unsupported-action": "Kitendo kisichotumika.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Ufikiaji wa timu ya usaidizi",
+        empty:
+          "Hakuna wanachama wa timu ya usaidizi waliounganishwa na mgonjwa huyu kwa sasa.",
+        pendingName: "Mwanachama wa usaidizi anayesubiri",
+        pendingEmail: "Inasubiri kukubaliwa kwa mwaliko",
+        acceptedAtTemplate: "Imekubaliwa {relative}",
+        invitedAtTemplate: "Imealikwa {relative}",
+      },
+      audit: {
+        title: "Shughuli za hivi karibuni",
+        timeframeLabel: "Muda",
+        timeframePlaceholder: "Muda",
+        filterLabel: "Kichujio",
+        filterPlaceholder: "Shughuli zote",
+        timeframes: {
+          all: "Muda wote",
+          "24h": "Saa 24 zilizopita",
+          "7d": "Siku 7 zilizopita",
+          "30d": "Siku 30 zilizopita",
+        },
+        filters: {
+          all: "Shughuli zote",
+        },
+        empty: {
+          none: "Bado hakuna shughuli za eneo la kazi zilizorekodiwa.",
+          filtered: "Hakuna shughuli inayolingana na kichujio chako.",
+        },
+        actorFallback: "Mfumo",
+        resourceIdLabel: "Kitambulisho cha rasilimali: {id}",
+        actions: {
+          showMore: "Onyesha zaidi",
+          showLess: "Onyesha chache",
+        },
+        roles: {
+          admin: "Msimamizi",
+          patient: "Mgonjwa",
+          supportTeam: "Timu ya Usaidizi",
+          unknown: "Haijulikani",
+        },
+        resourceTypes: {
+          data_campaign: "Kampeni ya data",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Inatumika",
+        pending: "Inasubiri",
+        revoked: "Imeondolewa",
+        unknown: "Haijulikani",
+      },
+      relativeFallback: "hivi karibuni",
+    },
+    biomarkers: {
+      cardTitle: "Biomarkers za mgonjwa",
+      cardDescription:
+        "Fuatilia na angalia matokeo ya maabara na biomarkers za mgonjwa kwa muda.",
+      viewOnlyTitle: "Ufikiaji wa kutazama tu",
+      viewOnlyDescription:
+        "Una ufikiaji wa kutazama tu biomarkers za mgonjwa huyu. Huwezi kuongeza vipimo vipya.",
+      empty: "Hakuna vipimo vya biomarker vilivyopatikana kwa mgonjwa huyu.",
+      recentReadings: "Vipimo vya hivi karibuni",
+      trends: "Mienendo",
+      trendsPanel: {
+        empty: "Bado hakuna mienendo ya biomarker inayopatikana.",
+        descriptionFallback: "Hakuna maelezo yanayopatikana.",
+      },
+      metrics: {
+        trackedSingular: "Biomarker inayofuatiliwa",
+        trackedPlural: "Biomarkers zinazofuatiliwa",
+        flaggedSingular: "Thamani iliyotiliwa alama",
+        flaggedPlural: "Thamani zilizotiliwa alama",
+      },
+      table: {
+        empty: "Hakuna vipimo vinavyopatikana.",
+        headers: {
+          biomarker: "Biomarker",
+          value: "Thamani",
+          referenceRange: "Kiwango rejea",
+          date: "Tarehe",
+          status: "Hali",
+        },
+        status: {
+          outOfRange: "Nje ya kiwango",
+          normal: "Ya kawaida",
+        },
+        referenceRangeNa: "N/A",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "Ufikiaji wa kutazama tu",
+        description:
+          "Una ufikiaji wa kutazama tu utafutaji wa kina wa mgonjwa huyu. Huwezi kuendesha utafutaji mpya.",
+      },
+      cardTitle: "Utafutaji wa kina wa fasihi",
+      cardDescription:
+        "Tafuta fasihi ya matibabu kwa maarifa yanayohusiana na mgonjwa.",
+      actions: {
+        newSearch: "Utafutaji mpya",
+      },
+      history: {
+        title: "Historia ya utafutaji",
+      },
+      newSearch: {
+        heading: "Anza utafutaji mpya",
+      },
+      messages: {
+        manageRequired:
+          "Unahitaji ruhusa ya kusimamia ili kuendesha utafutaji mpya.",
+        empty: "Hakuna utafutaji uliopatikana. Anza utafutaji mpya ili kuanza.",
+        selectFromHistory:
+          "Chagua utafutaji kutoka historia ili kuona matokeo.",
+      },
+      toasts: {
+        started: "Utafutaji wa kina umeanza kwa mafanikio",
+        failed: "Imeshindwa kuanza utafutaji",
+        permission: "Unahitaji ruhusa ya kusimamia ili kuendesha utafutaji",
+      },
+      errors: {
+        "query-required": "Swali linahitajika.",
+        "start-failed": "Imeshindwa kuanza utafutaji.",
+      },
+      failed: {
+        title: "Utafutaji umeshindwa",
+        description: "Utafutaji ulikumbana na hitilafu. Tafadhali jaribu tena.",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Muktadha wa hati unakosekana.",
+        permission: "Wahariri pekee wanaweza kutekeleza kitendo hiki.",
+        "note-required": "Dokezo haliwezi kuwa tupu.",
+        "note-failed": "Hatujaweza kuongeza dokezo.",
+        "invalid-action": "Kitendo cha haraka si halali.",
+        "status-failed": "Hatujaweza kusasisha hali ya hati.",
+        "job-required": "Kitambulisho cha kazi kinahitajika.",
+        "extraction-failed": "Hatujaweza kuidhinisha uchimbaji.",
+        "unsupported-action": "Kitendo kisichotumika.",
+      },
+      success: {
+        "note-added": "Dokezo limeongezwa.",
+        "status-ready": "Hati imewekwa kama tayari.",
+        "status-flagged": "Hati imetiwa alama kwa ufuatiliaji.",
+        "extraction-approved": "Uchimbaji wa AI umeidhinishwa.",
+      },
+    },
+    documents: {
+      title: "Maktaba ya hati",
+      empty: "Hakuna hati zinazopatikana. Himiza mgonjwa kupakia rekodi.",
+      goToWorkspace: "Nenda kwenye eneo kamili la kazi la hati",
+      untitled: "Hati isiyo na jina",
+      header: {
+        uploadedTemplate: "Imepakiwa {relative} · {type}",
+      },
+      metadata: {
+        title: "Metadata",
+        type: "Aina",
+        source: "Chanzo",
+        priority: "Kipaumbele",
+        uploaded: "Imepakiwa",
+        uncategorized: "Haijapangiliwa",
+      },
+      loading: "Inapakia maarifa ya hati…",
+      summary: {
+        title: "Muhtasari wa AI",
+        pending: "Muhtasari unasubiri.",
+        approve: "Idhinisha uchimbaji wa AI",
+        approving: "Inaidhinisha...",
+        helper:
+          "Kagua na uidhinishe muhtasari na mambo muhimu yanayotolewa na AI kabla hayajakamilishwa.",
+        approved: "Imeidhinishwa",
+        reviewedTemplate: "Imekaguliwa {relative} na {team}",
+        reviewedByTeam: "timu ya usaidizi",
+      },
+      processing: {
+        title: "Hali ya uchakataji",
+        jobStatus: "Hali ya kazi",
+        stage: "Hatua",
+        queuedAt: "Imewekwa kwenye foleni",
+        completedAt: "Imekamilika",
+        queued: "imewekwa kwenye foleni",
+        inProgress: "Inachakata",
+        lastError: "Hitilafu ya mwisho: {error}",
+      },
+      notes: {
+        title: "Madokezo ya ndani",
+        placeholder: "Ongeza dokezo la ndani…",
+        save: "Hifadhi dokezo",
+        empty: "Bado hakuna madokezo.",
+        authorTemplate: "Mwandishi: {author}",
+        supportAuthor: "Timu ya usaidizi",
+      },
+      footer: {
+        openDetails: "Fungua maelezo kamili",
+        markReady: "Weka kama tayari",
+        flagFollowUp: "Tia alama kwa ufuatiliaji",
+        readOnly:
+          "Unaweza kukagua hati hii, lakini ni wahariri pekee wanaoweza kuidhinisha uchimbaji wa AI au kusasisha metadata.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "Ufikiaji wa kutazama tu",
+        description:
+          "Una ufikiaji wa kutazama tu maoni ya pili ya mgonjwa huyu. Huwezi kuzalisha ripoti mpya.",
+      },
+      cardTitle: "Maoni ya pili ya AI",
+      cardDescription:
+        "Tazama ripoti za maoni ya pili zinazoendeshwa na AI kulingana na uchambuzi wa tafsiri ya mwongozo wa mgonjwa.",
+      toasts: {
+        started: "Uzalishaji wa ripoti ya maoni ya pili umeanza",
+        failed: "Imeshindwa kuzalisha ripoti",
+      },
+      errors: {
+        server_config: "Hitilafu ya usanidi wa seva. Tafadhali jaribu tena.",
+        unexpected_error: "Hitilafu isiyotarajiwa imetokea.",
+        unknown_intent: "Ombi lisilojulikana.",
+        missing_guideline: "Uchambuzi wa tafsiri ya mwongozo unahitajika.",
+        missing_analysis_context: "Muktadha wa uchambuzi unakosekana.",
+      },
+      messages: {
+        noAnalyses:
+          "Hakuna uchambuzi wa tafsiri ya mwongozo uliopatikana. Tafadhali endesha uchambuzi wa tafsiri ya mwongozo kwanza kabla ya kuomba maoni ya pili.",
+        manageRequired:
+          "Unahitaji ruhusa ya kusimamia ili kuzalisha ripoti mpya za maoni ya pili.",
+      },
+      form: {
+        analysisLabel: "Chagua uchambuzi wa tafsiri ya mwongozo",
+        notAvailable: "N/A",
+        questionLabel: "Swali (si lazima)",
+        questionPlaceholder: "Uliza swali maalum kwa maoni ya pili...",
+      },
+      actions: {
+        generate: "Zalisha maoni ya pili",
+      },
+      report: {
+        title: "Ripoti ya maoni ya pili",
+        subtitleTemplate: "Kulingana na uchambuzi wa {guideline}",
+        badge: "Imezalishwa",
+      },
+    },
+    summary: {
+      overview: {
+        label: "Muhtasari wa mgonjwa",
+        diagnosisLabel: "Utambuzi mkuu: {diagnosis}",
+        buttons: {
+          documents: "Hati",
+          tasks: "Kazi",
+          messages: "Ujumbe",
+        },
+      },
+      clinicalSummary: {
+        title: "Muhtasari wa kliniki",
+        generating: "Inazalisha…",
+        failed: "Hatujaweza kuzalisha muhtasari wa kliniki.",
+        empty: "Muhtasari wa kliniki bado haupatikani.",
+        noSnapshot: "Hakuna muktadha wa snapshot ya mgonjwa unaopatikana.",
+      },
+      insights: {
+        guideline: {
+          title: "Maarifa ya tafsiri ya mwongozo",
+          empty:
+            "Bado hakuna uchambuzi wa tafsiri ya mwongozo uliotengenezwa kwa mgonjwa huyu.",
+          cta: "Tazama tafsiri za miongozo",
+        },
+        secondOpinion: {
+          title: "Maoni ya pili",
+          empty:
+            "Bado hakuna ripoti ya maoni ya pili iliyozalishwa kwa mgonjwa huyu.",
+          cta: "Kagua ripoti",
+        },
+      },
+      documents: {
+        title: "Hati za hivi karibuni",
+        empty: "Bado hakuna hati zilizopakiwa.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "Tazama hati zote",
+      },
+      tasks: {
+        title: "Kazi zilizo wazi",
+        empty: "Hakuna kazi za usaidizi zilizo wazi.",
+        dueTemplate: "Inapaswa {relative}",
+        noDueDate: "Hakuna tarehe ya mwisho",
+        viewAll: "Kagua kazi zote",
+        openMessages: "Fungua ujumbe",
+      },
+      messages: {
+        title: "Ujumbe",
+        unreadTemplate: "{count} ujumbe haujasomwa{suffix} unakusubiri ujibu.",
+        unreadSuffixPlural: "",
+        caughtUp: "Umemaliza zote—hakuna ujumbe haujasomwa.",
+        recentEmpty:
+          "Bado hakuna mazungumzo. Anza mjadala kutoka kwenye kichupo cha Ujumbe.",
+      },
+      insightCard: {
+        updatedTemplate: "Imesasishwa {relative}",
+        noActivity: "Hakuna shughuli",
+      },
+      relativeFallbacks: {
+        unknown: "haijulikani",
+        recently: "hivi karibuni",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "Ufikiaji wa kutazama tu",
+      viewOnlyDescription:
+        "Una ufikiaji wa kutazama tu majaribio ya kliniki ya mgonjwa huyu. Huwezi kuendesha ulinganishaji mpya.",
+      cardTitle: "Ulinganishaji wa Majaribio ya Kliniki",
+      toasts: {
+        started: "Ulinganishaji wa majaribio umeanza",
+        failed: "Imeshindwa kuanza ulinganishaji",
+      },
+      status: {
+        running: "Ulinganishaji unaendelea",
+        lastRun: "Uendeshaji wa mwisho wa ulinganishaji",
+        completedTemplate: "Imekamilika {distance}",
+        failed: "Jaribio la mwisho lilishindwa",
+        processing: "Inachakata majaribio...",
+      },
+      matches: {
+        none: "Bado hakuna majaribio yaliyopatikana.",
+        singular: "Jaribio 1 limehifadhiwa kutoka uendeshaji wa mwisho.",
+        plural: "Majaribio {count} yamehifadhiwa kutoka uendeshaji wa mwisho.",
+      },
+      assessment: {
+        label: "Kiwango cha tathmini",
+        optionTemplate: "Majaribio {count} ya juu{s}",
+        description: "Tutakagua kwa kina majaribio {limit} ya kwanza.",
+      },
+    },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "Mshirika mtulivu kwa kila safari ya saratani.",
+          subtitle:
+            "Polaris hukusanya rekodi zako, huangazia kinachohitaji uangalizi, na huweka timu yako ya usaidizi katika mwelekeo mmoja ili maamuzi yawe thabiti—si ya haraka.",
+          primaryCta: {
+            label: "Ingia",
+            to: "/auth/sign-in",
+          },
+          secondaryCta: {
+            label: "Chunguza safari",
+            to: "#journey",
+          },
+          reassurance:
+            "Data inamilikiwa na mgonjwa • Inalingana na HIPAA • Imejengwa kwa mwongozo wa daktari wa saratani",
+        },
+        promises: [
+          {
+            title: "Elewa kila hati",
+            body: "Maarifa ya lugha rahisi na muktadha wa kliniki hubadilisha discharge notes, ripoti za pathology, na karatasi za maabara kuwa hatua zinazofuata unazoweza kuchukua.",
+          },
+          {
+            title: "Bakini mbele pamoja",
+            body: "Ona miadi ijayo, kazi, na mabadiliko ya biomarker kwa muhtasari—kisha shiriki briefing na watu wanaokusaidia.",
+          },
+          {
+            title: "Uliza kwa ujasiri",
+            body: "Msaidizi wa Polaris hueleza matokeo, huandaa hoja za kuzungumza, na hukumbuka ulichokubaliana na timu yako ili usianze upya kila mara.",
+          },
+        ],
+        journey: {
+          heading: "Jinsi Polaris inavyotembea kando yako",
+          lead: "Kuanzia upakiaji wa kwanza hadi kila ufuatiliaji, tunapunguza kelele ili uweze kupumua.",
+          steps: [
+            {
+              stage: "01",
+              title: "Kusanya na kupanga",
+              description:
+                "Pakia PDF, skani, au picha kutoka barua pepe. Polaris huhifadhi asili salama na hujenga rekodi iliyopangwa kiotomatiki.",
+              helper:
+                "Leta kila kitu ulicho nacho tayari—hakuna uingizaji data wa mkono unaohitajika.",
+            },
+            {
+              stage: "02",
+              title: "Ona kinachojali",
+              description:
+                "Thamani muhimu za maabara, hatua za matibabu, na muhtasari wa AI hukaa bega kwa bega ili ujue kila wakati kilicho kipya zaidi.",
+              helper:
+                "Ratiba, mienendo ya biomarker, na hati husawazishwa kwa ajili yako na timu yako ya utunzaji.",
+            },
+            {
+              stage: "03",
+              title: "Jitayarishe kwa miadi",
+              description:
+                "Zalisha briefing za miadi zenye maswali ya kuuliza, mabadiliko ya kutaja, na mwongozo unaolingana na NCCN wa kukagua.",
+              helper:
+                "Pakua au shiriki briefing kwa usalama na yeyote anayehudhuria miadi.",
+            },
+            {
+              stage: "04",
+              title: "Shiriki na amueni pamoja",
+              description:
+                "Alika wanachama wa timu ya usaidizi kwenye eneo la kazi linalodhibitiwa, au changia data isiyotambulika kwenye utafiti kwa masharti yako.",
+              helper:
+                "Wewe ndiye unayeamua nani anaona nini—idhini ni ya kina, inaweza kuondolewa, na huandikwa.",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "Msaada kwa timu yako pia",
+          lead: "Saratani haitokei kwa mtu mmoja. Polaris huwaweka wote katika mwelekeo mmoja bila kukuongezea kazi.",
+          points: [
+            {
+              title: "Briefing za pamoja",
+              body: "Tuma muhtasari ulioboreshwa kwa familia au marafiki ili wafike wakiwa wameelewa na tayari kusaidia.",
+            },
+            {
+              title: "Madokezo binafsi",
+              body: "Nasa jinsi unavyojisikia, ongeza maswali, au rekodi ushauri wa daktari—wanachama wa timu ya usaidizi huona tu unachoshiriki.",
+            },
+            {
+              title: "Uwazi wa dharura",
+              body: "Chapisha au hamisha muhtasari wa ukurasa mmoja wa matibabu kwa ziara za dharura au wataalamu wapya.",
+            },
+          ],
+          note: "Badilisha kati ya hali ya mgonjwa na ya timu ya usaidizi wakati wowote. Polaris hubadilisha lugha, mapendekezo, na tahadhari ili kuendana na jukumu ulilonalo.",
+        },
+        metrics: [
+          { label: "Dakika zilizookolewa kabla ya miadi", value: "36" },
+          { label: "Hati zilizotafsiriwa kwa lugha rahisi", value: "1,200+" },
+          {
+            label:
+              "Wanachama wa timu ya usaidizi walioalikwa kwenye maeneo ya kazi ya Polaris",
+            value: "900+",
+          },
+        ],
+        trust: {
+          heading: "Imejengwa ili kupata imani yako",
+          lead: "Tunachanganya AI ya kisasa na ulinzi wa kliniki ili ujue kila wakati maarifa yametoka wapi.",
+          badges: [
+            {
+              label: "Data inabaki yako",
+              body: "Uhifadhi unaomilikiwa na mgonjwa wenye udhibiti wa idhini ulio wazi, uliofichwa wakati wa kuhifadhi na wakati wa kusafirisha.",
+            },
+            {
+              label: "AI inayoelezeka",
+              body: "Kila pendekezo hutaja hati ya chanzo, mwongozo wa NCCN, au vigezo vya jaribio vilivyoliongoza.",
+            },
+            {
+              label: "Inalingana na wataalamu",
+              body: "Imeendelezwa na wataalamu wa oncology na kulingana na viwango vya NCCN ili mazungumzo yabaki ya ushahidi.",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "Data yako, chini ya udhibiti wako",
+          description:
+            "Tulibuni Polaris ili uweze kuona kwa uwazi jinsi taarifa zako zinavyotumika na kubadilisha uamuzi wako wakati wowote.",
+          points: [
+            {
+              title: "Kituo kimoja cha idhini",
+              body: "Kagua kila ombi la utafiti, ondoa ufikiaji mara moja, na uone hali ya malipo kwa muda halisi.",
+            },
+            {
+              title: "Historia iliyo tayari kwa ukaguzi",
+              body: "Kila upakuaji wa hati, uendeshaji wa AI, na kushiriki na timu ya usaidizi huandikwa ili uweze kurejea au kuhamisha baadaye.",
+            },
+            {
+              title: "Gharama za AI zilizo wazi",
+              body: "Tunaonyesha matumizi ya tokeni na maelezo ya uchakataji ili uelewe automation inasaidia wapi na inagharimu kiasi gani.",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris ilibadilisha folda iliyojaa faili kuwa hadithi iliyo wazi ya utunzaji wangu. Mimi na dada yangu hatimaye tunajisikia tumejiandaa tunapoingia kwenye kila miadi.",
+          attribution:
+            "Maya & Lina, wakipitia saratani ya matiti Hatua ya II pamoja",
+        },
+        outro: {
+          heading: "Uko tayari kujisikia mtulivu kuhusu kinachofuata?",
+          body: "Unda eneo lako salama la kazi, alika watu wanaokusaidia, na acha Polaris ishughulikie upangaji.",
+          primaryCta: { label: "Unda akaunti", to: "/auth/sign-up" },
+          secondaryCta: { label: "Ingia", to: "/auth/sign-in" },
+          note: "Hakuna malipo yanayohitajika. Leta rekodi ulizo nazo tayari—tutakutana nawe hapo.",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "Muhtasari wa Polaris wa leo",
+        todaysBriefLead:
+          "Haya ndiyo ya hivi karibuni kuhusu hati zako, miadi, na ishara za afya. Chukua unachohitaji na urudi wakati wowote.",
+        assistantTagline:
+          "Msaidizi wa Polaris anaweza kufupisha hati, kueleza mabadiliko ya maabara, na kuandaa hoja za kuzungumza kwa miadi yako ijayo.",
+        metricLabels: {
+          pendingDocuments: "Vipengee vinavyosubiri ukaguzi",
+          upcomingEvents: "Miadi iliyopangwa",
+          assistantStatus: "Hali ya uchambuzi wa mwongozo",
+          totalDocuments: "Hati zilizopangwa",
+          careTeam: "Watu kwenye mzunguko wako wa utunzaji",
+          biomarkers: "Ishara za afya zinazofuatiliwa",
+          assistantResponses: "Majibu ya AI wiki hii",
+        },
+        aiSummaryCallToActions: [
+          "Kagua hati za hivi karibuni",
+          "Kagua ishara zako za afya",
+          "Rekodi jinsi unavyojisikia",
+        ],
+        encouragement:
+          "Maendeleo si mstari wa moja kwa moja. Polaris huweka mambo yakiwa yamepangwa ili uweze kuzingatia kupumzika unapohitaji.",
+      },
+      reminderContent: {
+        title: "Baki katika mstari kwa upole",
+        description:
+          "Weka mpangilio na njia zinazohisi zinaunga mkono—muhtasari wa barua pepe, vikumbusho vya SMS, au ukaguzi ndani ya programu.",
+        cadenceLabels: {
+          daily: "Ukaguzi wa kila siku",
+          weekly: "Muhtasari wa kila wiki",
+          monthly: "Muhtasari wa kila mwezi",
+        },
+        channelDescriptions: {
+          email:
+            "Vikumbusho vya barua pepe hukusanya hati mpya, miadi ijayo, na mambo muhimu ya maabara.",
+          sms: "Vikumbusho vya SMS hufika kwa upole unapokuwa mbali na kompyuta.",
+          push: "Arifa za push huonekana unapokuwa umeingia kwenye programu ya wavuti.",
+        },
+        previewHeading: "Mfano wa kikumbusho",
+        previewBody:
+          "Habari za asubuhi! Matokeo 1 mapya ya maabara yako tayari kukaguliwa. Kesho saa 2:30 PM: Ufuatiliaji wa oncology katika North Clinic. Gusa kufungua hati zako kwenye Polaris.",
+      },
+    },
+    timeline: {
+      cardTitle: "Ratiba ya afya ya mgonjwa",
+      cardDescription:
+        "Tazama matukio ya afya na hatua muhimu za mgonjwa kwa muda.",
+      viewOnly: {
+        title: "Ufikiaji wa kutazama tu",
+        description:
+          "Una ufikiaji wa kutazama tu ratiba ya mgonjwa huyu. Huwezi kuongeza au kubadilisha matukio ya ratiba.",
+      },
+      filters: {
+        eventTypeLabel: "Aina ya tukio",
+        viewLabel: "Mwonekano",
+      },
+      empty: "Hakuna matukio ya ratiba yaliyopatikana kwa mgonjwa huyu.",
+      mockEvents: {
+        initialConsultation: {
+          title: "Ushauri wa awali",
+          description:
+            "Mkutano wa kwanza kujadili dalili na historia ya matibabu",
+        },
+        bloodWorkResults: {
+          title: "Matokeo ya vipimo vya damu",
+          description: "Complete blood count na metabolic panel zimekamilika",
+        },
+        mriScan: {
+          title: "MRI",
+          description: "MRI imefanywa kutathmini uharibifu wa viungo",
+        },
+        treatmentPlanStarted: {
+          title: "Mpango wa matibabu umeanza",
+          description: "Tiba ya mwili na mpango wa dawa umeanzishwa",
+        },
+        progressReview: {
+          title: "Ukaguzi wa maendeleo",
+          description:
+            "Uchunguzi wa kila mwezi kufuatilia maendeleo ya matibabu",
+        },
+        biomarkerUpdate: {
+          title: "Sasisho la biomarker",
+          description: "Alama za uchochezi zinaonyesha kuimarika",
+        },
+        medicalDocumentUpload: {
+          title: "Upakiaji wa hati ya matibabu",
+          description: "Ripoti ya rufaa ya mtaalamu imepakiwa",
+        },
+        medicationInteractionAlert: {
+          title: "Tahadhari: mwingiliano wa dawa",
+          description:
+            "Mwingiliano unaowezekana umegunduliwa kati ya dawa za sasa",
+        },
+        followUpAppointment: {
+          title: "Miadi ya ufuatiliaji",
+          description:
+            "Ukaguzi wa kila robo mwaka na daktari wa huduma ya msingi",
+        },
+        newPrescription: {
+          title: "Dawa mpya",
+          description: "Maelekezo mapya ya dawa yamesasishwa",
         },
       },
     },
+    selfReports: {
+      addReport: {
+        trigger: "Ongeza ripoti",
+        title: "Ongeza ingizo la ripoti binafsi",
+        description: "Rekodi ingizo jipya la ripoti binafsi kwa mgonjwa huyu.",
+        fieldLabels: {
+          category: "Kategoria",
+          categoryPlaceholder: "Chagua kategoria",
+          symptom: "Dalili",
+          symptomPlaceholder: "mf., maumivu ya kichwa madogo",
+          notes: "Madokezo (si lazima)",
+          notesPlaceholder: "Maelezo ya ziada",
+          severity: "Ukali",
+          severityPlaceholder: "Chagua ukali",
+          recordedAt: "Tarehe iliyorekodiwa",
+        },
+        actions: {
+          cancel: "Ghairi",
+          submit: "Ongeza ripoti",
+          submitting: "Inaongeza...",
+        },
+      },
+      toasts: {
+        success: "Ingizo la ripoti binafsi limeongezwa kwa mafanikio",
+        error: "Imeshindwa kuongeza ripoti binafsi",
+      },
+    },
+  },
+  notFound: {
+    title: "Haipatikani",
+    message: "Samahani! Hatuwezi kupata ukurasa huo.",
+    content: "Haipatikani",
+    detail:
+      "Inaonekana ukurasa unaoutafuta haupo au umehamishwa. Hebu tukurudishe.",
+    pageNotFoundDetail: "Ukurasa ulioombwa haukupatikana.",
+  },
+  errors: {
+    unexpected: "Hitilafu isiyotarajiwa imetokea.",
+    notFound404: "404 Haipatikani",
+    error: "Hitilafu",
+    generic: "Hitilafu imetokea",
+    operationFailed: "Utekelezaji umeshindwa",
+    serverConfiguration: "Hitilafu ya usanidi wa seva. Tafadhali jaribu tena.",
+    boundary: {
+      title: "Samahani! Kitu kimekosea",
+      notFoundTitle: "Ukurasa haukupatikana.",
+      unexpectedDetail:
+        "Hitilafu isiyotarajiwa imetokea. Tafadhali jaribu tena.",
+      stackTrace: "Stack trace",
+    },
+  },
+  validation: {
+    password: {
+      required: "Nenosiri linahitajika.",
+      minLength: "Nenosiri lazima liwe na angalau herufi 8.",
+      maxLength: "Nenosiri lazima liwe chini ya herufi 32.",
+    },
+    name: {
+      required: "Jina linahitajika.",
+      minLength: "Jina lazima liwe na angalau herufi 3.",
+    },
+    adminName: {
+      minLength: "Jina lazima liwe na angalau herufi 2.",
+      maxLength: "Jina lazima liwe chini ya herufi 120.",
+    },
+    email: {
+      required: "Barua pepe inahitajika.",
+      tooLong: "Barua pepe lazima iwe chini ya herufi 190.",
+      invalid: "Anuani ya barua pepe si sahihi.",
+    },
+    token: {
+      required: "Token inahitajika.",
+    },
+    agreement: {
+      required: "Lazima ukubali masharti na vigezo.",
+    },
+    auth: {
+      invalidProvider: "Mtoa huduma wa kuingia uliobainishwa si sahihi.",
+      passwordConfirmationMismatch:
+        "Nenosiri jipya na uthibitisho wa nenosiri havilingani.",
+    },
+    todos: {
+      titleRequired: "Kichwa cha kazi kinahitajika.",
+      titleMinLength: "Kichwa cha kazi lazima kiwe na angalau herufi 10.",
+      titleMaxLength: "Kichwa cha kazi lazima kiwe chini ya herufi 255.",
+      patientIdRequired: "Kitambulisho halali cha mgonjwa kinahitajika.",
+      dueDateFuture: "Tarehe ya mwisho lazima iwe siku zijazo.",
+    },
+    patientInsights: {
+      numberInvalid: "Weka nambari sahihi.",
+      valueRequired: "Thamani inahitajika.",
+      observationDateRequired: "Tarehe ya uchunguzi inahitajika.",
+      dateInvalid: "Weka tarehe sahihi.",
+      biomarkerNameRequired: "Weka jina la biomarker.",
+      biomarkerNameTooLong: "Jina la biomarker ni refu sana.",
+      unitTooLong: "Kipimo lazima kiwe herufi 24 au chini.",
+      minCannotExceedMax: "Kiwango cha chini hakiwezi kuzidi cha juu.",
+      categoryRequired: "Chagua kategoria.",
+      categoryTooLong: "Kategoria ni ndefu sana.",
+      symptomTooLong: "Weka jina la dalili liwe fupi.",
+      severityInvalid: "Chagua kiwango cha ukali.",
+      noteTooLong: "Weka dokezo liwe chini ya herufi 2000.",
+      noteOrSymptomRequired: "Tafadhali weka dokezo au dalili ili kurekodi.",
+    },
+    adminPatients: {
+      patientNameRequired: "Jina la mgonjwa linahitajika.",
+      patientRequired: "Mgonjwa anahitajika.",
+      patientIdRequired: "Kitambulisho cha mgonjwa kinahitajika.",
+      supportConnectionRequired: "Muunganisho wa usaidizi unahitajika.",
+      relationshipIdRequired: "Kitambulisho cha uhusiano kinahitajika.",
+      keepUnder190: "Weka hili liwe chini ya herufi 190.",
+      languageTooLong: "Lugha lazima iwe chini ya herufi 80.",
+      dateFormatYyyyMmDd: "Tumia muundo wa YYYY-MM-DD.",
+      permissionLevelRequired: "Chagua kiwango cha ruhusa.",
+      relationshipTooLong: "Uhusiano lazima uwe chini ya herufi 120.",
+    },
+    adminCaregivers: {
+      caregiverNameRequired: "Jina la mlezi linahitajika.",
+      caregiverRequired: "Mlezi anahitajika.",
+      caregiverIdRequired: "Kitambulisho cha mlezi kinahitajika.",
+      connectionRequired: "Muunganisho unahitajika.",
+      relationshipIdRequired: "Kitambulisho cha muunganisho kinahitajika.",
+      roleRequired: "Chagua jukumu.",
+      permissionLevelRequired: "Chagua kiwango cha ruhusa.",
+      relationshipTooLong: "Uhusiano lazima uwe chini ya herufi 120.",
+    },
+    adminUsers: {
+      userIdRequired: "Kitambulisho cha mtumiaji kinahitajika.",
+      amountRequired: "Kiasi kinahitajika.",
+      amountInvalid: "Weka nambari kamili.",
+      amountCannotBeZero: "Kiasi hakiwezi kuwa sifuri.",
+      amountTooLarge: "Kiasi ni kikubwa sana.",
+      reasonRequired: "Sababu inahitajika.",
+      reasonTooLong: "Weka sababu iwe chini ya herufi 190.",
+    },
+    file: {
+      required: "Faili inahitajika.",
+    },
+  },
+  todos: {
+    title: "Kazi",
+    addTask: "Ongeza kazi",
+    viewAllTasks: "Tazama kazi zote",
+    createTaskTitle: "Unda kazi mpya",
+    createTaskDescription:
+      "Ongeza kazi mpya yenye maelezo, umuhimu, na tarehe ya mwisho.",
+    assignedPatientRequired: "Unahitaji mgonjwa aliyepewa ili kuunda kazi.",
+    summary: {
+      caughtUp: "Umemaliza zote.",
+      pendingTemplate: "Kazi zilizo wazi: {pending}",
+      pendingOverdueTemplate: "Wazi: {pending} · Zilizochelewa: {overdue}",
+    },
+    emptyState: {
+      title: "Bado hakuna kazi",
+      description: "Ongeza kazi ili kuanza kufuatilia mpango wa utunzaji.",
+    },
+    noTasksFound: "Hakuna kazi zilizopatikana",
+    noTasksFoundDetail: "Jaribu kubadilisha vichujio au unda kazi mpya.",
+    filters: {
+      allTasks: "Kazi zote",
+      overdue: "Zilizochelewa",
+      dueToday: "Zinazostahili leo",
+      thisWeek: "Wiki hii",
+      completed: "Zilizokamilika",
+      allPriorities: "Vipaumbele vyote",
+      urgent: "Haraka",
+      high: "Juu",
+      normal: "Wastani",
+      low: "Chini",
+      allCategories: "Kategoria zote",
+      medication: "Dawa",
+      appointment: "Miadi",
+      exercise: "Mazoezi",
+      diet: "Lishe",
+      labWork: "Vipimo vya maabara",
+      other: "Nyingine",
+    },
+    form: {
+      patient: "Mgonjwa",
+      selectPatient: "Chagua mgonjwa",
+      taskTitle: "Kichwa cha kazi",
+      taskTitlePlaceholder: "Weka maelezo ya kazi",
+      priority: "Umuhimu",
+      selectPriority: "Chagua umuhimu",
+      category: "Kategoria",
+      selectCategory: "Chagua kategoria",
+      dueDate: "Tarehe ya mwisho (si lazima)",
+      notes: "Madokezo (si lazima)",
+      notesPlaceholder: "Ongeza maelezo ya ziada au maelekezo",
+      addTask: "Ongeza kazi",
+      addingTask: "Inaongeza...",
+    },
+    item: {
+      overdueBy: "Imechelewa kwa",
+      due: "Mwisho",
+      overdueByTemplate: "Imechelewa kwa {distance}",
+      dueToday: "Mwisho leo",
+      dueTemplate: "Mwisho {distance}",
+    },
+    errors: {
+      patientRequired: "Mgonjwa anahitajika.",
+      todoNotFound: "Kazi haikupatikana.",
+      accessDenied: "Ufikiaji umekataliwa.",
+    },
+    apiErrors: {
+      todoIdRequired: "Kitambulisho cha kazi kinahitajika.",
+    },
+  },
+  userNav: {
+    homePage: "Ukurasa wa nyumbani",
+    accountSettings: "Mipangilio ya akaunti",
+    adminPanel: "Paneli ya msimamizi",
+    logout: "Toka",
+    avatarAlt: "Picha ya mtumiaji",
+  },
+  emails: {
+    footerCopyright: "© 2025 Polaris Health. Haki zote zimehifadhiwa.",
+    verification: {
+      subject: "Thibitisha akaunti yako ya Polaris Health",
+      heroTitle: "Karibu Polaris Health",
+      heroSubtitle: "Safari yako ya huduma ya afya inaanza hapa",
+      heading: "Thibitisha anuani yako ya barua pepe",
+      greeting: "Habari {name},",
+      intro:
+        "Asante kwa kujisajili Polaris Health! Ili kukamilisha usajili wako na kuanza kusimamia taarifa zako za afya, tafadhali thibitisha anuani yako ya barua pepe kwa kubofya kitufe hapa chini.",
+      action: "Thibitisha barua pepe",
+      copyInstruction:
+        "Au nakili na ubandike kiungo hiki kwenye kivinjari chako:",
+      expiryLabel: "Muhimu:",
+      expiryDetail:
+        "Kiungo hiki cha uthibitishaji kitaisha baada ya saa 24 kwa usalama wako.",
+      ignore:
+        "Ikiwa hukuunda akaunti ya Polaris Health, tafadhali puuza barua pepe hii.",
+    },
+    passwordReset: {
+      subject: "Weka upya nenosiri lako la Polaris Health",
+      heroTitle: "Kuweka upya nenosiri",
+      heroSubtitle: "Linda akaunti yako",
+      heading: "Weka upya nenosiri lako",
+      greeting: "Habari {name},",
+      intro:
+        "Tumepokea ombi la kuweka upya nenosiri la akaunti yako ya Polaris Health. Ikiwa uliomba hili, tafadhali bofya kitufe hapa chini ili kuunda nenosiri jipya.",
+      action: "Weka upya nenosiri",
+      copyInstruction:
+        "Au nakili na ubandike kiungo hiki kwenye kivinjari chako:",
+      expiryLabel: "Taarifa ya usalama:",
+      expiryDetail:
+        "Kiungo hiki cha kuweka upya nenosiri kitaisha baada ya saa 1 kwa ulinzi wako.",
+      ignore:
+        "Ikiwa hukuomba kuweka upya nenosiri, tafadhali puuza barua pepe hii. Akaunti yako bado iko salama.",
+      supportNote:
+        "Ikiwa unahitaji msaada zaidi, tafadhali wasiliana na timu yetu ya usaidizi.",
+    },
+    taskReminder: {
+      common: {
+        greeting: "Habari {name},",
+        labels: {
+          task: "Kazi",
+          due: "Mwisho",
+          priority: "Umuhimu",
+          category: "Kategoria",
+          notes: "Madokezo",
+          createdBy: "Imeundwa na",
+        },
+        cta: "Tazama kazi",
+        signature: "Kwa heri,\nTimu ya Polaris Health",
+      },
+      created: {
+        subject: "Kazi mpya: {title}",
+        heading: "Kazi mpya imeongezwa",
+        intro: "Kazi mpya imeongezwa:",
+        introWithCreator: "Kazi mpya imeongezwa na {creator}:",
+        closing: "Unaweza kuona na kusimamia kazi hii wakati wowote.",
+      },
+      dueSoon: {
+        subject: "Kikumbusho: {title} ina mwisho baada ya saa 24",
+        heading: "Kazi inakaribia tarehe ya mwisho",
+        intro:
+          "Hiki ni kikumbusho kwamba kazi ifuatayo ina mwisho baada ya saa 24:",
+        closing: "Usisahau kukamilisha kazi hii kabla ya muda kuisha!",
+      },
+      dueUrgent: {
+        subject: "Haraka: {title} ina mwisho baada ya saa 1",
+        heading: "Kikumbusho cha kazi ya haraka",
+        intro: "Kazi hii ina mwisho baada ya saa 1:",
+        closing: "Tafadhali kamilisha kazi hii haraka iwezekanavyo!",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "Ujumbe mpya kutoka {{senderName}}",
+        html: '<div><p>Habari {{firstName}},</p><p>Una ujumbe mpya kutoka {{senderName}}.</p><p><strong>Umetumwa:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Tazama ujumbe</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{firstName}},\nUna ujumbe mpya kutoka {{senderName}} (umetumwa {{sentTime}}):\n{{message}}\nTazama: {{messageUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_invitation_sent: {
+        subject: "{{patientName}} amekualika ujiunge na timu yake ya usaidizi",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekualika ujiunge na timu yake ya usaidizi kwenye Polaris Health.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amekualika ujiunge na timu yake ya usaidizi.\nJukumu: {{relationship}}\nMwaliko unaisha: {{expirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} amekubali mwaliko wako",
+        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} amekubali mwaliko wako.</p><p>Barua pepe: {{caregiverEmail}}</p><p>Uhusiano: {{relationship}}</p><p><a href="{{caregiversUrl}}">Simamia timu ya usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{patientName}},\n{{caregiverName}} amekubali mwaliko wako.\nBarua pepe: {{caregiverEmail}}\nUhusiano: {{relationship}}\nSimamia: {{caregiversUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} amegairi mwaliko wako",
+        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya usaidizi.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>",
+        text: "Habari {{caregiverName}},\n{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya usaidizi.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_invitation_resent: {
+        subject:
+          "Kikumbusho: {{patientName}} amekualika ujiunge na timu yake ya usaidizi",
+        html: '<div><p>Habari {{caregiverName}},</p><p>Hiki ni kikumbusho kwamba {{patientName}} amekualika ujiunge na timu yake ya usaidizi.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\nKikumbusho: {{patientName}} amekualika ujiunge na timu yake ya usaidizi.\nJukumu: {{relationship}}\nMwaliko unaisha: {{newExpirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_permission_updated: {
+        subject: "Ruhusa zako kwa {{patientName}} zimesasishwa",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amesasisha ruhusa zako.</p><p>Zamani: {{previousPermission}}</p><p>Sasa: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amesasisha ruhusa zako.\nZamani: {{previousPermission}}\nSasa: {{newPermission}}\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_access_revoked: {
+        subject: "Ufikiaji wako kwa {{patientName}} umeondolewa",
+        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameondoa ufikiaji wako wa taarifa zake za afya.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>",
+        text: "Habari {{caregiverName}},\n{{patientName}} ameondoa ufikiaji wako wa taarifa zake za afya.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_manage_access_approved: {
+        subject: "{{patientName}} ameidhinisha ombi lako la kusimamia",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameidhinisha ombi lako la ufikiaji wa kusimamia. Sasa unaweza kusimamia hati, ujumbe, na kazi.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} ameidhinisha ombi lako la ufikiaji wa kusimamia. Sasa unaweza kusimamia hati, ujumbe, na kazi.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      caregiver_manage_access_denied: {
+        subject: "{{patientName}} amekataa ombi lako la kusimamia",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekataa ombi lako la ufikiaji wa kusimamia. Bado una ufikiaji wa kutazama tu.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amekataa ombi lako la ufikiaji wa kusimamia. Bado una ufikiaji wa kutazama tu.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} ameomba ufikiaji wa kusimamia",
+        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa kiwango cha kusimamia ili kusaidia kuchuja hati na kazi.</p><p><a href="{{dashboardUrl}}">Kagua ombi</a></p><p>Ikiwa tayari umejibu, unaweza kupuuza barua pepe hii.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa kiwango cha kusimamia ili kusaidia kuchuja hati na kazi.\nKagua ombi: {{dashboardUrl}}\nIkiwa tayari umejibu, unaweza kupuuza barua pepe hii.\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+      manage_access_request_decision: {
+        subject: "Ombi lako la kusimamia {{decision}}",
+        html: '<div><p>Habari {{caregiverName}},</p><p>Ombi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.</p><p><a href="{{dashboardUrl}}">Fungua eneo la kazi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\nOmbi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.\nFungua eneo la kazi: {{dashboardUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+      },
+    },
+  },
+  legal: {
+    documents: legalDocuments.sw,
   },
 };
