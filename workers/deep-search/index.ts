@@ -1,9 +1,10 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   createWorkerContext,
   type WorkerContext,
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
+import { isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import {
@@ -16,7 +17,7 @@ import {
   type DeepSearchQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -42,6 +43,8 @@ import {
 
 const FALLBACK_ROUND_SUMMARY = "Unable to generate summary for this round.";
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
+const MAX_QUEUE_ATTEMPTS = 5;
+const RETRY_DELAY_SECONDS = 120;
 
 export type DeepSearchWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -79,7 +82,7 @@ export default {
       const payload = assertDeepSearchMessage(msg.body);
       const startedAt = Date.now();
       try {
-        await processDeepSearchTask(context, payload, metrics);
+        await processDeepSearchTask(context, payload, metrics, msg);
         msg.ack();
         metrics.queueJob({
           queue: DEEP_SEARCH_QUEUE_NAME,
@@ -93,6 +96,10 @@ export default {
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
+        const retryable =
+          error instanceof DeepSearchWorkerError
+            ? error.retryable
+            : isRetryableDeepSearchError(failure);
         context.logger.error("Deep search task failed", {
           reportId: payload.reportId,
           patientId: payload.patientId,
@@ -109,20 +116,49 @@ export default {
           requestId: context.requestId,
           error: failure.message,
         });
-        msg.retry({ delaySeconds: 120 });
+        if (retryable && msg.attempts < MAX_QUEUE_ATTEMPTS) {
+          msg.retry({ delaySeconds: RETRY_DELAY_SECONDS });
+          context.logger.warn("Retrying deep search task after failure", {
+            reportId: payload.reportId,
+            patientId: payload.patientId,
+            attempts: msg.attempts,
+            retryDelaySeconds: RETRY_DELAY_SECONDS,
+            error: failure.message,
+          });
+          continue;
+        }
+
+        msg.ack();
       }
     }
   },
 };
 
+class DeepSearchWorkerError extends Error {
+  retryable: boolean;
+
+  constructor(
+    message: string,
+    retryable: boolean,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options);
+    this.name = "DeepSearchWorkerError";
+    this.retryable = retryable;
+  }
+}
+
 async function processDeepSearchTask(
   context: WorkerContext<DeepSearchWorkerEnv>,
   message: DeepSearchQueueMessage,
   metrics: MetricsDispatcher,
+  queueMessage: Message<DeepSearchQueueMessage>,
 ) {
+  const messageAttempts = queueMessage.attempts;
   const logger = context.logger.child({
     reportId: message.reportId,
     patientId: message.patientId,
+    attempts: messageAttempts,
   });
   const taskStartedAt = context.now();
   const db = getWorkerDb(context.env);
@@ -152,9 +188,16 @@ async function processDeepSearchTask(
       id: deepSearchReports.id,
       status: deepSearchReports.status,
       metadata: deepSearchReports.metadata,
+      startedAt: deepSearchReports.startedAt,
+      updatedAt: deepSearchReports.updatedAt,
     })
     .from(deepSearchReports)
-    .where(eq(deepSearchReports.id, message.reportId))
+    .where(
+      and(
+        eq(deepSearchReports.id, message.reportId),
+        eq(deepSearchReports.patientId, message.patientId),
+      ),
+    )
     .limit(1);
 
   if (!existing) {
@@ -179,6 +222,56 @@ async function processDeepSearchTask(
     return;
   }
 
+  const existingAttempts =
+    typeof existingMetadata?.attempts === "number" &&
+    Number.isFinite(existingMetadata.attempts)
+      ? existingMetadata.attempts
+      : 0;
+
+  // Backfill legacy tasks: older code paths didn't record attempts in metadata.
+  // If we see the first delivery attempt for an already-processing report, treat
+  // it as an in-flight duplicate and avoid restarting work.
+  if (
+    existing.status === "processing" &&
+    existing.startedAt &&
+    existingAttempts === 0 &&
+    messageAttempts === 1
+  ) {
+    const patchedMetadata: Record<string, unknown> = {
+      ...(existingMetadata ?? {}),
+      attempts: 1,
+    };
+    await db
+      .update(deepSearchReports)
+      .set({ metadata: JSON.stringify(patchedMetadata) })
+      .where(
+        and(
+          eq(deepSearchReports.id, message.reportId),
+          eq(deepSearchReports.patientId, message.patientId),
+          eq(deepSearchReports.status, "processing"),
+        ),
+      );
+
+    logger.info(
+      "Skipping duplicate queue message for in-flight legacy report",
+      {
+        previousStatus: existing.status,
+        recordedAttempts: existingAttempts,
+        messageAttempts,
+      },
+    );
+    return;
+  }
+
+  if (messageAttempts <= existingAttempts) {
+    logger.info("Skipping duplicate queue message for in-flight report", {
+      previousStatus: existing.status,
+      recordedAttempts: existingAttempts,
+      messageAttempts,
+    });
+    return;
+  }
+
   const jobLanguage = normalizeQueueLanguage(message.language);
   const sanitizedMetadata = sanitizeReportMetadata(existingMetadata);
   const totalRounds = clampDeepSearchRounds(message.totalRounds);
@@ -191,6 +284,7 @@ async function processDeepSearchTask(
     ...sanitizedMetadata,
     queueTraceId: message.traceId,
     language: jobLanguage,
+    attempts: messageAttempts,
     contextChars: patientContext.length,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
     updatedAt: nowIso,
@@ -201,30 +295,48 @@ async function processDeepSearchTask(
     lastAttemptAt: nowIso,
   };
 
-  await db
+  const claimResult = await db
     .update(deepSearchReports)
     .set({
       status: "processing",
       totalRounds,
-      startedAt: now,
+      startedAt: existing.startedAt ?? now,
       updatedAt: now,
+      completedAt: null,
       metadata: JSON.stringify(processingMetadata),
       model: DEEP_SEARCH_FINAL_REPORT_MODEL,
     })
-    .where(eq(deepSearchReports.id, message.reportId));
+    .where(
+      and(
+        eq(deepSearchReports.id, message.reportId),
+        eq(deepSearchReports.patientId, message.patientId),
+        eq(deepSearchReports.updatedAt, existing.updatedAt),
+        inArray(deepSearchReports.status, ["queued", "processing"]),
+      ),
+    );
+
+  const claimChanges = resolveD1Changes(claimResult);
+  if (claimChanges === 0) {
+    logger.info("Skipping deep search task because report already claimed", {
+      previousStatus: existing.status,
+      recordedAttempts: existingAttempts,
+      messageAttempts,
+    });
+    return;
+  }
 
   logger.debug("Report marked as processing", {
     totalRounds,
-    startedAt: now.toISOString(),
+    startedAt: (existing.startedAt ?? now).toISOString(),
   });
 
-  const client = createGeminiClient(context.env);
   const roundResults: DeepSearchRoundResult[] = [];
   let latestCitationDirectory: ReturnType<
     typeof buildCitationDirectory
   > | null = null;
 
   try {
+    const client = createGeminiClient(context.env);
     for (let index = 0; index < totalRounds; index += 1) {
       const roundNumber = index + 1;
       const intent = resolveRoundIntent(roundNumber);
@@ -238,7 +350,12 @@ async function processDeepSearchTask(
           currentRound: roundNumber,
           updatedAt: new Date(),
         })
-        .where(eq(deepSearchReports.id, message.reportId));
+        .where(
+          and(
+            eq(deepSearchReports.id, message.reportId),
+            eq(deepSearchReports.patientId, message.patientId),
+          ),
+        );
 
       logger.info("Running deep search round", {
         roundNumber,
@@ -326,7 +443,12 @@ async function processDeepSearchTask(
           citationCount: latestCitationDirectory.citations.length,
           updatedAt: new Date(),
         })
-        .where(eq(deepSearchReports.id, message.reportId));
+        .where(
+          and(
+            eq(deepSearchReports.id, message.reportId),
+            eq(deepSearchReports.patientId, message.patientId),
+          ),
+        );
       logger.info("Persisted partial deep search rounds", {
         roundCount: roundResults.length,
         citationCount: latestCitationDirectory.citations.length,
@@ -343,7 +465,12 @@ async function processDeepSearchTask(
         currentRound: totalRounds + 1,
         updatedAt: new Date(),
       })
-      .where(eq(deepSearchReports.id, message.reportId));
+      .where(
+        and(
+          eq(deepSearchReports.id, message.reportId),
+          eq(deepSearchReports.patientId, message.patientId),
+        ),
+      );
 
     logger.info("Generating final deep search report", {
       roundCount: roundResults.length,
@@ -413,7 +540,12 @@ async function processDeepSearchTask(
           lastCompletedTraceId: message.traceId,
         }),
       })
-      .where(eq(deepSearchReports.id, message.reportId));
+      .where(
+        and(
+          eq(deepSearchReports.id, message.reportId),
+          eq(deepSearchReports.patientId, message.patientId),
+        ),
+      );
 
     // Finalize payment - confirm credit usage on success
     await finalizeJobPayment(db, message.reportId, "deep_search", true);
@@ -425,10 +557,14 @@ async function processDeepSearchTask(
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
+    const retryable =
+      isRetryableDeepSearchError(failure) &&
+      messageAttempts < MAX_QUEUE_ATTEMPTS;
     logger.error("Deep search report failed", {
       error: failure.message,
       stack: failure.stack,
       roundCount: roundResults.length,
+      retryable,
     });
     const failureTime = new Date();
     const failedCitationDirectory =
@@ -438,9 +574,10 @@ async function processDeepSearchTask(
     await db
       .update(deepSearchReports)
       .set({
-        status: "failed",
+        status: retryable ? "queued" : "failed",
         currentRound: roundResults.length,
         citationCount: failedCitationCount,
+        completedAt: retryable ? null : failureTime,
         updatedAt: failureTime,
         metadata: JSON.stringify({
           ...metadataBase,
@@ -450,12 +587,21 @@ async function processDeepSearchTask(
           lastRoundCount: roundResults.length,
         }),
       })
-      .where(eq(deepSearchReports.id, message.reportId));
+      .where(
+        and(
+          eq(deepSearchReports.id, message.reportId),
+          eq(deepSearchReports.patientId, message.patientId),
+        ),
+      );
 
-    // Finalize payment - refund credit on failure
-    await finalizeJobPayment(db, message.reportId, "deep_search", false);
+    if (!retryable) {
+      // Finalize payment - refund credit on terminal failure.
+      await finalizeJobPayment(db, message.reportId, "deep_search", false);
+    }
 
-    throw failure;
+    throw new DeepSearchWorkerError(failure.message, retryable, {
+      cause: failure,
+    });
   }
 }
 
@@ -809,6 +955,59 @@ function parseDate(input: string | undefined | null): Date | null {
     return null;
   }
   return new Date(parsed);
+}
+
+function parseStatusCodeFromError(message: string): number | null {
+  const match = message.match(/(?:\(|\s)([1-5]\d{2})(?:\)|\s)/);
+  const statusSegment = match?.[1];
+  if (!statusSegment) return null;
+  const status = Number.parseInt(statusSegment, 10);
+  return Number.isNaN(status) ? null : status;
+}
+
+function isRetryableDeepSearchError(error: Error): boolean {
+  const isRetryableStatus = (status: number) =>
+    status >= 500 || status === 429 || status === 408 || status === 499;
+
+  if (isHttpError(error)) {
+    return isRetryableStatus(error.status);
+  }
+
+  if (error instanceof ApiError) {
+    return isRetryableStatus(error.status);
+  }
+
+  if (error instanceof TypeError) {
+    return true;
+  }
+
+  const status = parseStatusCodeFromError(error.message);
+  if (typeof status === "number") {
+    return isRetryableStatus(status);
+  }
+
+  return false;
+}
+
+function resolveD1Changes(result: unknown): number | null {
+  if (!result || typeof result !== "object") {
+    return null;
+  }
+
+  const meta = (result as { meta?: unknown }).meta;
+  if (meta && typeof meta === "object") {
+    const changes = (meta as { changes?: unknown }).changes;
+    if (typeof changes === "number" && Number.isFinite(changes)) {
+      return changes;
+    }
+  }
+
+  const directChanges = (result as { changes?: unknown }).changes;
+  if (typeof directChanges === "number" && Number.isFinite(directChanges)) {
+    return directChanges;
+  }
+
+  return null;
 }
 
 function safeJson(value: string | null | undefined) {
