@@ -483,6 +483,7 @@ async function runAnalysisJob(
     guidelineContent,
     logger,
     jobLanguage,
+    { executiveSummaryLength: "expanded" },
   );
   const guardrailText = [
     analysis.executiveSummary ?? "",
@@ -520,7 +521,7 @@ async function runAnalysisJob(
       guidelineContent,
       logger,
       jobLanguage,
-      { strictLanguage: true },
+      { strictLanguage: true, executiveSummaryLength: "expanded" },
     );
 
     const retriedText = [
@@ -1011,6 +1012,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     guidelineContent,
     logger,
     resolvedLanguage,
+    { executiveSummaryLength: "expanded" },
   );
   const latencyMs = Date.now() - startedAt;
 
