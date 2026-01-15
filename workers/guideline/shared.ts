@@ -164,8 +164,16 @@ export async function performGuidelineAnalysis(
   guidelineContent: string,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
   language?: string,
-  options?: { strictLanguage?: boolean },
+  options?: {
+    strictLanguage?: boolean;
+    executiveSummaryLength?: "standard" | "expanded";
+  },
 ): Promise<GuidelineAnalysisPayload> {
+  const executiveSummaryDescription =
+    options?.executiveSummaryLength === "expanded"
+      ? "6-10 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations. Aim for ~120-180 words. Write this directly to the patient in an encouraging but realistic tone."
+      : "3-5 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations. Write this directly to the patient in an encouraging but realistic tone.";
+
   const languageInstruction =
     language && language !== "en"
       ? `\n# LANGUAGE REQUIREMENT\nProvide ALL text content in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms, NCCN categories) in English for clinical accuracy and safety.\n`
@@ -313,7 +321,7 @@ Return a comprehensive JSON object with the following structure:
 
   "overallAssessment": "compliant|partially_compliant|needs_optimization|critical_gaps",
   "complianceScore": 0-100,
-  "executiveSummary": "3-5 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations. Write this directly to the patient in an encouraging but realistic tone."
+  "executiveSummary": "${executiveSummaryDescription}"
 }
 
 # STRICT OUTPUT REQUIREMENTS
@@ -566,6 +574,7 @@ export async function runFreshAnalysis(
     input.guidelineContent,
     context.logger,
     language,
+    { executiveSummaryLength: "expanded" },
   );
   const latencyMs = Date.now() - startedAt;
   return upsertAnalysisRun(

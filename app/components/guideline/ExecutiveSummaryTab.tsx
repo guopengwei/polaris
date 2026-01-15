@@ -16,8 +16,10 @@ import { useTranslations } from "~/lib/i18n/context";
 
 export function ExecutiveSummaryTab({
   report,
+  showReportContainsCard = true,
 }: {
   report: GuidelineAnalysisPayload;
+  showReportContainsCard?: boolean;
 }) {
   const translations = useTranslations();
   const t = translations.dashboard.guidelines.components.executiveSummary;
@@ -103,93 +105,94 @@ export function ExecutiveSummaryTab({
         </CardContent>
       </Card>
 
-      {/* Key Insights Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t.insights.title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <ActivityIcon className="size-4 text-primary" />
-                <h4 className="break-words font-semibold text-sm">
-                  {t.insights.diagnosis.title}
-                </h4>
-              </div>
-              <p className="break-words text-muted-foreground text-sm">
-                {t.insights.diagnosis.description}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <PillIcon className="size-4 text-primary" />
-                <h4 className="break-words font-semibold text-sm">
-                  {t.insights.treatment.title}
-                </h4>
-              </div>
-              <p className="break-words text-muted-foreground text-sm">
-                {t.insights.treatment.description}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangleIcon className="size-4 text-amber-600" />
-                <h4 className="break-words font-semibold text-sm">
-                  {t.insights.toxicity.title}
-                </h4>
-              </div>
-              <p className="break-words text-muted-foreground text-sm">
-                {t.insights.toxicity.description}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <AppleIcon className="size-4 text-emerald-600" />
-                <h4 className="break-words font-semibold text-sm">
-                  {t.insights.holistic.title}
-                </h4>
-              </div>
-              <p className="break-words text-muted-foreground text-sm">
-                {t.insights.holistic.description}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <MessageCircleQuestionIcon className="size-4 text-primary" />
-                <h4 className="break-words font-semibold text-sm">
-                  {t.insights.questions.title}
-                </h4>
-              </div>
-              <p className="break-words text-muted-foreground text-sm">
-                {t.insights.questions.description}
-              </p>
-            </div>
-
-            {report.treatmentStrategy.clinicalTrialKeywords.length > 0 && (
+      {showReportContainsCard && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t.insights.title}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <FlaskConicalIcon className="size-4 text-primary" />
+                  <ActivityIcon className="size-4 text-primary" />
                   <h4 className="break-words font-semibold text-sm">
-                    {t.insights.trials.title}
+                    {t.insights.diagnosis.title}
                   </h4>
                 </div>
                 <p className="break-words text-muted-foreground text-sm">
-                  {report.treatmentStrategy.clinicalTrialKeywords.length}{" "}
-                  {report.treatmentStrategy.clinicalTrialKeywords.length === 1
-                    ? t.insights.trials.keywordSingular
-                    : t.insights.trials.keywordPlural}{" "}
-                  {t.insights.trials.identified}
+                  {t.insights.diagnosis.description}
                 </p>
               </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <PillIcon className="size-4 text-primary" />
+                  <h4 className="break-words font-semibold text-sm">
+                    {t.insights.treatment.title}
+                  </h4>
+                </div>
+                <p className="break-words text-muted-foreground text-sm">
+                  {t.insights.treatment.description}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <AlertTriangleIcon className="size-4 text-amber-600" />
+                  <h4 className="break-words font-semibold text-sm">
+                    {t.insights.toxicity.title}
+                  </h4>
+                </div>
+                <p className="break-words text-muted-foreground text-sm">
+                  {t.insights.toxicity.description}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <AppleIcon className="size-4 text-emerald-600" />
+                  <h4 className="break-words font-semibold text-sm">
+                    {t.insights.holistic.title}
+                  </h4>
+                </div>
+                <p className="break-words text-muted-foreground text-sm">
+                  {t.insights.holistic.description}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <MessageCircleQuestionIcon className="size-4 text-primary" />
+                  <h4 className="break-words font-semibold text-sm">
+                    {t.insights.questions.title}
+                  </h4>
+                </div>
+                <p className="break-words text-muted-foreground text-sm">
+                  {t.insights.questions.description}
+                </p>
+              </div>
+
+              {report.treatmentStrategy.clinicalTrialKeywords.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <FlaskConicalIcon className="size-4 text-primary" />
+                    <h4 className="break-words font-semibold text-sm">
+                      {t.insights.trials.title}
+                    </h4>
+                  </div>
+                  <p className="break-words text-muted-foreground text-sm">
+                    {report.treatmentStrategy.clinicalTrialKeywords.length}{" "}
+                    {report.treatmentStrategy.clinicalTrialKeywords.length === 1
+                      ? t.insights.trials.keywordSingular
+                      : t.insights.trials.keywordPlural}{" "}
+                    {t.insights.trials.identified}
+                  </p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Important Note */}
       <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">

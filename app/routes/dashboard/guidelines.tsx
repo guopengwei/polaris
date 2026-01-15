@@ -1351,7 +1351,10 @@ function GuidelineAnalysisCard({
                 </div>
 
                 <TabsContent value="overview">
-                  <ExecutiveSummaryTab report={analysis.comprehensiveReport} />
+                  <ExecutiveSummaryTab
+                    report={analysis.comprehensiveReport}
+                    showReportContainsCard={false}
+                  />
                 </TabsContent>
 
                 <TabsContent value="diagnosis">
@@ -1391,7 +1394,10 @@ function GuidelineAnalysisCard({
                 <h2 className="font-semibold text-gray-900 text-lg">
                   {analysisCopy.tabs.overview}
                 </h2>
-                <ExecutiveSummaryTab report={analysis.comprehensiveReport} />
+                <ExecutiveSummaryTab
+                  report={analysis.comprehensiveReport}
+                  showReportContainsCard={false}
+                />
               </section>
 
               <section className="print-break-before-page space-y-3">
