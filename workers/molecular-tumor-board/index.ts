@@ -19,7 +19,7 @@ import {
 } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, lt } from "drizzle-orm";
 
 import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import {
@@ -391,12 +391,14 @@ async function processTask(
   context: WorkerContext<MolecularTumorBoardWorkerEnv>,
   message: MolecularTumorBoardQueueMessage,
   metrics: MetricsDispatcher,
-  _queueMessage: Message<MolecularTumorBoardQueueMessage>,
+  queueMessage: Message<MolecularTumorBoardQueueMessage>,
 ) {
   const db = getWorkerDb(context.env);
+  const messageAttempts = queueMessage.attempts;
   const logger = context.logger.child({
     taskId: message.taskId,
     patientId: message.patientId,
+    attempts: messageAttempts,
   });
 
   const [task] = await db
@@ -508,6 +510,97 @@ async function processTask(
       ? task.traceId
       : crypto.randomUUID();
 
+  // Normalize payload upfront so any retries have consistent agent/language.
+  payload = {
+    ...payload,
+    agent: model,
+    language: jobLanguage,
+  };
+
+  // Backfill legacy tasks: older code paths didn't record attempts on ai_tasks.
+  // If we see a first-attempt delivery for an already-processing task, treat it
+  // as an in-flight duplicate and avoid restarting work.
+  if (
+    task.status === "processing" &&
+    task.startedAt &&
+    task.attempts === 0 &&
+    messageAttempts === 1
+  ) {
+    await db
+      .update(aiTasks)
+      .set({ attempts: 1 })
+      .where(
+        and(
+          eq(aiTasks.id, message.taskId),
+          eq(aiTasks.patientId, message.patientId),
+          eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+          eq(aiTasks.status, "processing"),
+          eq(aiTasks.attempts, 0),
+        ),
+      );
+
+    logger.info("Skipping duplicate queue message for in-flight legacy task", {
+      taskStatus: task.status,
+      recordedAttempts: task.attempts,
+      messageAttempts,
+    });
+    return;
+  }
+
+  // Idempotency guard: queue messages can be delivered more than once. Claim
+  // the next attempt once, and skip concurrent duplicate deliveries.
+  const claimResult = await db
+    .update(aiTasks)
+    .set({
+      status: "processing",
+      attempts: messageAttempts,
+      lastError: null,
+      traceId,
+      payload: JSON.stringify(payload),
+      startedAt: now,
+      completedAt: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(aiTasks.id, message.taskId),
+        eq(aiTasks.patientId, message.patientId),
+        eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+        inArray(aiTasks.status, ["queued", "processing"]),
+        lt(aiTasks.attempts, messageAttempts),
+      ),
+    );
+
+  const claimChanges = resolveD1Changes(claimResult);
+  if (claimChanges === 0) {
+    logger.info("Skipping duplicate queue message for in-flight task", {
+      taskStatus: task.status,
+      recordedAttempts: task.attempts,
+      messageAttempts,
+    });
+    return;
+  }
+
+  await db
+    .update(molecularTumorBoardReports)
+    .set({
+      status: "processing",
+      lastError: null,
+      agent: model,
+      language: jobLanguage,
+      promptVersion: PROMPT_VERSION,
+      startedAt: now,
+      completedAt: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(molecularTumorBoardReports.id, message.taskId),
+        eq(molecularTumorBoardReports.patientId, message.patientId),
+        inArray(molecularTumorBoardReports.status, ["queued", "processing"]),
+      ),
+    );
+
   logger.info("Generating Molecular Tumor Board report", {
     language: jobLanguage,
     model,
@@ -552,8 +645,6 @@ async function processTask(
 
   payload = {
     ...payload,
-    agent: model,
-    language: jobLanguage,
     inputMetrics: {
       pathologyChars: anonymizedPathology.extractedText.length,
       genomicsChars: anonymizedGenomics.extractedText.length,
@@ -564,29 +655,10 @@ async function processTask(
   await db
     .update(aiTasks)
     .set({
-      status: "processing",
-      lastError: null,
-      traceId,
       payload: JSON.stringify(payload),
-      startedAt: now,
-      completedAt: null,
-      updatedAt: now,
+      updatedAt: new Date(),
     })
     .where(eq(aiTasks.id, message.taskId));
-
-  await db
-    .update(molecularTumorBoardReports)
-    .set({
-      status: "processing",
-      lastError: null,
-      agent: model,
-      language: jobLanguage,
-      promptVersion: PROMPT_VERSION,
-      startedAt: now,
-      completedAt: null,
-      updatedAt: now,
-    })
-    .where(eq(molecularTumorBoardReports.id, message.taskId));
 
   let reportMarkdown = await generateMolecularTumorBoardReport(client, {
     prompt,
@@ -965,6 +1037,27 @@ function parseStatusCodeFromError(message: string): number | null {
   if (!statusSegment) return null;
   const status = Number.parseInt(statusSegment, 10);
   return Number.isNaN(status) ? null : status;
+}
+
+function resolveD1Changes(result: unknown): number | null {
+  if (!result || typeof result !== "object") {
+    return null;
+  }
+
+  const meta = (result as { meta?: unknown }).meta;
+  if (meta && typeof meta === "object") {
+    const changes = (meta as { changes?: unknown }).changes;
+    if (typeof changes === "number" && Number.isFinite(changes)) {
+      return changes;
+    }
+  }
+
+  const directChanges = (result as { changes?: unknown }).changes;
+  if (typeof directChanges === "number" && Number.isFinite(directChanges)) {
+    return directChanges;
+  }
+
+  return null;
 }
 
 function safeParseJson<T>(value: string | null | undefined): T | null {

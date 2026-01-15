@@ -1,3 +1,4 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
@@ -55,10 +56,12 @@ import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import {
   getTumorBoardSources,
@@ -184,27 +187,48 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs & { context: RouteContext }) {
-  const { user } = await requireUser(request);
-  if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
-  }
-
-  const env = context.cloudflare.env;
-  const formData = await request.formData();
-  const intent = formData.get("intent");
-
-  const languageResolution = await resolveEffectiveAiLanguageResolution({
-    request,
-    user,
-  });
-  recordAiLanguageResolution({
-    env,
-    feature: "molecular-tumor-board",
-    userRole: user.role,
-    resolution: languageResolution,
-  });
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
 
   try {
+    const { user } = await requireUser(request);
+    if (!isPatientRole(user.role)) {
+      throw redirect("/dashboard/caregiver");
+    }
+
+    let env = context.cloudflare?.env as Env | undefined;
+    if (!env) {
+      try {
+        env = getRuntimeEnv();
+      } catch (runtimeError) {
+        console.error("Molecular Tumor Board action missing env context", {
+          hasContext: !!context,
+          hasCloudflare: !!context?.cloudflare,
+          url: request.url,
+          method: request.method,
+          error: runtimeError instanceof Error ? runtimeError.message : null,
+        });
+        return data<ActionResult>(
+          { success: false, error: uiCopy.errors.serverConfiguration },
+          { status: 500 },
+        );
+      }
+    }
+
+    const formData = await request.formData();
+    const intent = formData.get("intent");
+
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "molecular-tumor-board",
+      userRole: user.role,
+      resolution: languageResolution,
+    });
+
     if (intent === "start") {
       const sources = await getTumorBoardSources(user.id);
       if (!sources.pathologyReport || !sources.genomicsReport) {
@@ -269,11 +293,16 @@ export async function action({
       { status: 400 },
     );
   } catch (error) {
+    // Re-throw redirect responses
+    if (error instanceof Response) {
+      throw error;
+    }
     console.error("Molecular Tumor Board Action Error:", error);
     return data<ActionResult>(
       {
         success: false,
-        error: error instanceof Error ? error.message : "unknown_error",
+        error:
+          error instanceof Error ? error.message : uiCopy.errors.unexpected,
       },
       { status: 500 },
     );
@@ -414,7 +443,7 @@ export default function MolecularTumorBoardRoute() {
       const message =
         result.error in boardT.errors
           ? boardT.errors[result.error as keyof typeof boardT.errors]
-          : (boardT.errors.unknown_error ?? boardT.toasts.failed);
+          : result.error || boardT.errors.unknown_error || boardT.toasts.failed;
       if (message !== lastHandledError.current) {
         toast.error(message);
         lastHandledError.current = message;
@@ -468,7 +497,7 @@ export default function MolecularTumorBoardRoute() {
       const message =
         result.error in boardT.errors
           ? boardT.errors[result.error as keyof typeof boardT.errors]
-          : (boardT.errors.unknown_error ?? boardT.toasts.failed);
+          : result.error || boardT.errors.unknown_error || boardT.toasts.failed;
       if (message !== lastHandledError.current) {
         toast.error(message);
         lastHandledError.current = message;
