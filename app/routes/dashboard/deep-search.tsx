@@ -1,3 +1,4 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   AlertCircleIcon,
   HistoryIcon,
@@ -49,6 +50,7 @@ import {
 } from "~/lib/constants/deep-search";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -155,79 +157,114 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs & { context: RouteContext }) {
-  const { user } = await requireUser(request);
-  if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
-  }
-  const env = context.cloudflare.env;
-  const formData = await request.formData();
-  const intent = formData.get("intent");
-  const languageResolution = await resolveEffectiveAiLanguageResolution({
-    request,
-    user,
-  });
-  recordAiLanguageResolution({
-    env,
-    feature: "deep-search",
-    userRole: user.role,
-    resolution: languageResolution,
-  });
-  const resolvedLanguage = languageResolution.language;
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
 
-  if (intent === "start-deep-search") {
-    const userQuery = formData.get("userQuery");
-    if (typeof userQuery !== "string" || userQuery.trim().length < 8) {
-      return data<ActionResult>(
-        {
-          success: false,
-          error: "query_too_short",
-        },
-        { status: 400 },
-      );
+  try {
+    const { user } = await requireUser(request);
+    if (!isPatientRole(user.role)) {
+      throw redirect("/dashboard/caregiver");
     }
-    const trimmedQuery = userQuery.trim();
-    try {
-      const { reportId } = await triggerDeepSearch(env, {
-        patientId: user.id,
-        requestedBy: user.id,
-        userRole: user.role,
-        userQuery: trimmedQuery,
-        language: resolvedLanguage,
-      });
-      return data<ActionResult>({ success: true, reportId });
-    } catch (error) {
-      if (error instanceof PaymentRequiredError) {
-        return data<ActionResult>({
-          success: false,
-          error: "payment_required",
-          creditBalance: error.creditBalance,
-          freeTrialRemaining: error.freeTrialRemaining,
+
+    let env = context.cloudflare?.env as Env | undefined;
+    if (!env) {
+      try {
+        env = getRuntimeEnv();
+      } catch (runtimeError) {
+        console.error("Deep search action missing env context", {
+          hasContext: !!context,
+          hasCloudflare: !!context?.cloudflare,
+          url: request.url,
+          method: request.method,
+          error: runtimeError instanceof Error ? runtimeError.message : null,
         });
+        return data<ActionResult>(
+          { success: false, error: uiCopy.errors.serverConfiguration },
+          { status: 500 },
+        );
       }
-      if (error instanceof DeepSearchTriggerError) {
+    }
+
+    const formData = await request.formData();
+    const intent = formData.get("intent");
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "deep-search",
+      userRole: user.role,
+      resolution: languageResolution,
+    });
+    const resolvedLanguage = languageResolution.language;
+
+    if (intent === "start-deep-search") {
+      const userQuery = formData.get("userQuery");
+      if (typeof userQuery !== "string" || userQuery.trim().length < 8) {
         return data<ActionResult>(
           {
             success: false,
-            error: error.code,
+            error: "query_too_short",
           },
-          { status: error.statusCode },
+          { status: 400 },
         );
       }
-      console.error("Failed to queue deep search job", error);
-      return data<ActionResult>(
-        {
-          success: false,
-          error: "start_failed",
-        },
-        { status: 500 },
-      );
+      const trimmedQuery = userQuery.trim();
+      try {
+        const { reportId } = await triggerDeepSearch(env, {
+          patientId: user.id,
+          requestedBy: user.id,
+          userRole: user.role,
+          userQuery: trimmedQuery,
+          language: resolvedLanguage,
+        });
+        return data<ActionResult>({ success: true, reportId });
+      } catch (error) {
+        if (error instanceof PaymentRequiredError) {
+          return data<ActionResult>({
+            success: false,
+            error: "payment_required",
+            creditBalance: error.creditBalance,
+            freeTrialRemaining: error.freeTrialRemaining,
+          });
+        }
+        if (error instanceof DeepSearchTriggerError) {
+          return data<ActionResult>(
+            {
+              success: false,
+              error: error.code,
+            },
+            { status: error.statusCode },
+          );
+        }
+        console.error("Failed to queue deep search job", error);
+        return data<ActionResult>(
+          {
+            success: false,
+            error: "start_failed",
+          },
+          { status: 500 },
+        );
+      }
     }
-  }
 
-  return data<ActionResult>(
-    { success: false, error: "unknown_action" },
-    { status: 400 },
-  );
+    return data<ActionResult>(
+      { success: false, error: "unknown_action" },
+      { status: 400 },
+    );
+  } catch (error) {
+    // Re-throw redirect responses
+    if (error instanceof Response) {
+      throw error;
+    }
+
+    console.error("Deep search action error:", error);
+    return data<ActionResult>(
+      { success: false, error: uiCopy.errors.unexpected },
+      { status: 500 },
+    );
+  }
 }
 
 export default function DeepSearchDashboardPage() {
@@ -353,10 +390,15 @@ export default function DeepSearchDashboardPage() {
         let message = fetcher.data.error;
         if (message === "query_too_short") {
           message = t.errors.queryTooShort;
+        } else if (message === "insufficient_data") {
+          message = t.errors.insufficientData;
         } else if (message === "unknown_action") {
           message = t.errors.unknownAction;
-        } else {
+        } else if (message === "start_failed") {
           message = t.newSearch.toastError;
+        } else {
+          // If the server returns a safe UI string, show it directly.
+          message = message || t.newSearch.toastError;
         }
         toast.error(message);
       }
