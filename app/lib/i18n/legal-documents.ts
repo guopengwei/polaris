@@ -94,9 +94,9 @@ export const legalDocuments = {
           ],
         },
         {
-          heading: "Contact Us",
+          heading: "Wasiliana Nasi",
           content: [
-            "If you have questions regarding these Terms of Service, please contact us at support@polaris.health.",
+            "Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi kupitia support@polaris.health.",
           ],
         },
       ],
@@ -2912,7 +2912,6 @@ export const legalDocuments = {
         {
           heading: "Kukubaliana na Masharti",
           content: [
-            "By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and support teams. If you do not agree to these terms, you are strictly prohibited from using the Service.",
             "Kwa kufikia au kutumia Polaris, unakubali kufuata Masharti haya ya Huduma na Sera yetu ya Faragha. Polaris ni jukwaa la uratibu wa huduma za afya na usimamizi wa kumbukumbu za afya inayokusudiwa kusaidia wagonjwa na walezi wao walioidhinishwa kupanga habari na kushirikiana na timu za kliniki na usaidizi. Ikiwa hukubaliani na masharti haya, umepigwa marufuku kabisa kutumia Huduma.",
           ],
         },

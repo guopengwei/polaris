@@ -1964,8 +1964,8 @@ export const zh: TranslationDictionaryOverride = {
       },
       messages: {
         title: "消息",
-        unreadTemplate: "有 {count} 条未读消息等待您回复。",
-        unreadSuffixPlural: "s",
+        unreadTemplate: "有 {count} 条未读消息{suffix}等待您回复。",
+        unreadSuffixPlural: "",
         caughtUp: "已全部处理—没有未读消息。",
         recentEmpty: "暂无对话。请在“消息”标签页开启会话。",
       },
