@@ -23,8 +23,12 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { Router } from "@workers/shared/router";
-import { and, desc, eq } from "drizzle-orm";
-import { guidelineJobs, integrationDeadLetters } from "~/lib/database/schema";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
+  integrationDeadLetters,
+} from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -37,6 +41,7 @@ import {
   loadAnalysisRun,
   loadLatestSnapshot,
   loadSnapshotByHash,
+  MODEL_NAME,
   performGuidelineAnalysis,
   resolveGuidelineContent,
   type SnapshotRecord,
@@ -144,6 +149,7 @@ async function handleQueue(
         payload,
         jobLogger,
         metrics,
+        message.attempts,
       );
       message.ack();
       metrics.queueJob({
@@ -181,6 +187,30 @@ async function handleQueue(
         retryPlan,
         payload.type,
       );
+
+      // Only mark the analysis run as failed once the job is permanently failed.
+      // Transient errors should keep the run pending so the UI reflects retries.
+      if (
+        payload.type === "analysis" &&
+        !retryPlan.retry &&
+        job.guidelineId &&
+        job.contextHash
+      ) {
+        const previousRun = await loadAnalysisRun(
+          routeContext,
+          job.patientId,
+          job.guidelineId,
+          job.contextHash,
+          job.language,
+        );
+        await markGuidelineAnalysisRunFailure(routeContext, {
+          patientId: job.patientId,
+          guidelineId: job.guidelineId,
+          contextHash: job.contextHash,
+          language: job.language,
+          previous: previousRun,
+        });
+      }
 
       metrics.queueJob({
         queue: GUIDELINE_QUEUE_NAME,
@@ -254,7 +284,37 @@ async function processGuidelineJob(
   payload: GuidelineQueueMessage,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
   metrics: MetricsDispatcher,
+  messageAttempts: number,
 ): Promise<GuidelineJobRow> {
+  const existingJob = await loadGuidelineJob(context, payload.jobId);
+  if (!existingJob) {
+    throw new Error(`Guideline job ${payload.jobId} not found`);
+  }
+
+  // Idempotency guard: queue messages can be delivered more than once. Avoid
+  // regressing status or re-running work for already-finalized jobs.
+  if (existingJob.status === "completed" || existingJob.status === "failed") {
+    logger.info("Skipping duplicate queue message for finalized job", {
+      status: existingJob.status,
+      messageAttempts,
+      recordedAttempts: existingJob.attempts ?? 0,
+    });
+    return existingJob;
+  }
+
+  // If the job is already marked as processing and this delivery attempt is not
+  // newer than what we've recorded, treat it as a concurrent duplicate.
+  if (
+    existingJob.status === "processing" &&
+    messageAttempts <= (existingJob.attempts ?? 0)
+  ) {
+    logger.info("Skipping duplicate queue message for in-flight job", {
+      messageAttempts,
+      recordedAttempts: existingJob.attempts ?? 0,
+    });
+    return existingJob;
+  }
+
   const job = await markGuidelineJobProcessing(context, payload.jobId);
   if (!job) {
     throw new Error(`Guideline job ${payload.jobId} not found`);
@@ -370,15 +430,52 @@ async function runAnalysisJob(
     snapshot.inputHash,
     jobLanguage,
   );
-  if (existing && !payload.force) {
+  if (existing?.status === "completed" && !payload.force) {
     logger.info("Returning cached guideline analysis", {
       analysisId: existing.id,
     });
     return existing;
   }
 
+  // Ensure an analysis record exists so the UI can show stage progress during
+  // queue processing (e.g. before a completed analysis is available).
+  await ensureGuidelineAnalysisRunSeed(context, {
+    patientId: job.patientId,
+    guidelineId,
+    snapshot,
+    language: jobLanguage,
+  });
+
+  // If the last attempt failed permanently, reset to pending so the UI reflects
+  // the new attempt instead of showing a stale failure state while queued.
+  if (existing?.status === "failed") {
+    await resetFailedGuidelineAnalysisRun(context, {
+      patientId: job.patientId,
+      guidelineId,
+      contextHash: snapshot.inputHash,
+      language: jobLanguage,
+    });
+  }
+
   const startedAt = Date.now();
   const client = createGeminiClient(context);
+
+  await updateGuidelineAnalysisStage(context, {
+    patientId: job.patientId,
+    guidelineId,
+    contextHash: snapshot.inputHash,
+    language: jobLanguage,
+    stage: "loading_context",
+  });
+
+  await updateGuidelineAnalysisStage(context, {
+    patientId: job.patientId,
+    guidelineId,
+    contextHash: snapshot.inputHash,
+    language: jobLanguage,
+    stage: "analyzing_compliance",
+  });
+
   let analysis = await performGuidelineAnalysis(
     client,
     snapshot.summary,
@@ -485,6 +582,136 @@ async function runAnalysisJob(
     logger,
   );
   return stored;
+}
+
+async function ensureGuidelineAnalysisRunSeed(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    snapshot: SnapshotRecord;
+    language: string;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .insert(guidelineAnalysisRuns)
+    .values({
+      id: crypto.randomUUID(),
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      snapshotId: input.snapshot.id,
+      contextHash: input.snapshot.inputHash,
+      language: normalizeQueueLanguage(input.language),
+      summary: null,
+      sections: null,
+      analysis: "{}",
+      model: MODEL_NAME,
+      status: "pending",
+      currentStage: "initializing",
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+}
+
+async function updateGuidelineAnalysisStage(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    language: string;
+    stage: "loading_context" | "analyzing_compliance";
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({ currentStage: input.stage, updatedAt: new Date() })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.language),
+      ),
+    );
+}
+
+async function resetFailedGuidelineAnalysisRun(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    language: string;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({
+      status: "pending",
+      currentStage: "initializing",
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.language),
+        eq(guidelineAnalysisRuns.status, "failed"),
+      ),
+    );
+}
+
+async function markGuidelineAnalysisRunFailure(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    language: string;
+    previous: GuidelineAnalysisRow | null;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+
+  if (input.previous?.status === "completed") {
+    // Preserve the last completed analysis if a forced refresh fails.
+    await db
+      .update(guidelineAnalysisRuns)
+      .set({ currentStage: "completed", updatedAt: now })
+      .where(
+        and(
+          eq(guidelineAnalysisRuns.patientId, input.patientId),
+          eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+          eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+          eq(guidelineAnalysisRuns.language, input.language),
+        ),
+      );
+    return;
+  }
+
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({ status: "failed", updatedAt: now })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.language),
+      ),
+    );
 }
 
 function determineRetryPlan(job: GuidelineJobRow): {
@@ -763,7 +990,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     snapshot.inputHash,
     resolvedLanguage,
   );
-  if (existing && !force) {
+  if (existing?.status === "completed" && !force) {
     return jsonResponse({
       cached: true as const,
       run: serializeAnalysis(existing),
@@ -830,6 +1057,20 @@ async function handleGetGuidelineAnalysis(context: GuidelineRouteContext) {
   if (!run) {
     throw new HttpError(404, "Guideline analysis not found", {
       code: "analysis_missing",
+      expose: true,
+    });
+  }
+
+  if (run.status === "pending") {
+    throw new HttpError(409, "Guideline analysis is still processing", {
+      code: "analysis_pending",
+      expose: true,
+    });
+  }
+
+  if (run.status === "failed") {
+    throw new HttpError(500, "Guideline analysis failed", {
+      code: "analysis_failed",
       expose: true,
     });
   }
@@ -952,10 +1193,15 @@ async function loadLatestRecommendationJob(
   context: GuidelineRouteContext,
   patientId: string,
   contextHash: string,
+  limit: number,
   language?: string,
 ): Promise<(GuidelineJobRow & { result: unknown | null }) | null> {
   const db = getWorkerDb(context.env);
   const resolvedLanguage = normalizeQueueLanguage(language);
+  const boundedLimit = Math.max(
+    1,
+    Math.min(limit, DEFAULT_RECOMMENDATION_LIMIT),
+  );
   const records = await db
     .select()
     .from(guidelineJobs)
@@ -969,8 +1215,20 @@ async function loadLatestRecommendationJob(
       ),
     )
     .orderBy(desc(guidelineJobs.completedAt))
-    .limit(1);
-  const job = records[0];
+    .limit(10);
+
+  const job = records.find((record) => {
+    const payload = safeParseJson<{ limit?: number }>(record.payload);
+    const jobLimit = Math.max(
+      1,
+      Math.min(
+        payload?.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
+        DEFAULT_RECOMMENDATION_LIMIT,
+      ),
+    );
+    return jobLimit === boundedLimit;
+  });
+
   if (!job) return null;
   let parsed: unknown | null = null;
   if (job.result) {
@@ -980,6 +1238,134 @@ async function loadLatestRecommendationJob(
       parsed = null;
     }
   }
+  return { ...job, result: parsed } as GuidelineJobRow & {
+    result: unknown | null;
+  };
+}
+
+async function loadLatestInFlightRecommendationJob(
+  context: GuidelineRouteContext,
+  patientId: string,
+  contextHash: string,
+  limit: number,
+  language?: string,
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const resolvedLanguage = normalizeQueueLanguage(language);
+  const boundedLimit = Math.max(
+    1,
+    Math.min(limit, DEFAULT_RECOMMENDATION_LIMIT),
+  );
+
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.contextHash, contextHash),
+        eq(guidelineJobs.type, "recommendation"),
+        eq(guidelineJobs.language, resolvedLanguage),
+        inArray(guidelineJobs.status, ["queued", "processing"]),
+      ),
+    )
+    .orderBy(desc(guidelineJobs.queuedAt))
+    .limit(10);
+
+  const job = records.find((record) => {
+    const payload = safeParseJson<{ limit?: number }>(record.payload);
+    const jobLimit = Math.max(
+      1,
+      Math.min(
+        payload?.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
+        DEFAULT_RECOMMENDATION_LIMIT,
+      ),
+    );
+
+    if (jobLimit !== boundedLimit) return false;
+    return Date.now() - record.queuedAt.getTime() <= MAX_JOB_LATENCY_MS;
+  });
+
+  return job ?? null;
+}
+
+async function loadLatestInFlightAnalysisJob(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    language?: string;
+    force: boolean;
+  },
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const resolvedLanguage = normalizeQueueLanguage(input.language);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, input.patientId),
+        eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.contextHash, input.contextHash),
+        eq(guidelineJobs.type, "analysis"),
+        eq(guidelineJobs.language, resolvedLanguage),
+        inArray(guidelineJobs.status, ["queued", "processing"]),
+      ),
+    )
+    .orderBy(desc(guidelineJobs.queuedAt))
+    .limit(10);
+
+  const job = records.find((record) => {
+    const payload = safeParseJson<{ force?: boolean }>(record.payload);
+    const jobForce = Boolean(payload?.force);
+    if (jobForce !== input.force) return false;
+    return Date.now() - record.queuedAt.getTime() <= MAX_JOB_LATENCY_MS;
+  });
+
+  return job ?? null;
+}
+
+async function loadLatestCompletedAnalysisJob(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    language?: string;
+  },
+): Promise<(GuidelineJobRow & { result: unknown | null }) | null> {
+  const db = getWorkerDb(context.env);
+  const resolvedLanguage = normalizeQueueLanguage(input.language);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, input.patientId),
+        eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.contextHash, input.contextHash),
+        eq(guidelineJobs.type, "analysis"),
+        eq(guidelineJobs.language, resolvedLanguage),
+        eq(guidelineJobs.status, "completed"),
+      ),
+    )
+    .orderBy(desc(guidelineJobs.completedAt))
+    .limit(1);
+
+  const job = records[0];
+  if (!job) return null;
+
+  let parsed: unknown | null = null;
+  if (job.result) {
+    try {
+      parsed = JSON.parse(job.result);
+    } catch {
+      parsed = null;
+    }
+  }
+
   return { ...job, result: parsed } as GuidelineJobRow & {
     result: unknown | null;
   };
@@ -1000,6 +1386,7 @@ async function createGuidelineJob(
         type: "analysis";
         patientId: string;
         guidelineId: string;
+        snapshot?: SnapshotRecord;
         force?: boolean;
         language?: string;
         languageContext?: LanguageContext;
@@ -1289,10 +1676,34 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
       expose: true,
     });
   }
+
+  const requestedLimit = limit ?? DEFAULT_RECOMMENDATION_LIMIT;
+  const boundedLimit = Math.max(
+    1,
+    Math.min(requestedLimit, DEFAULT_RECOMMENDATION_LIMIT),
+  );
+
+  const inFlight = await loadLatestInFlightRecommendationJob(
+    context,
+    patientId,
+    snapshot.inputHash,
+    boundedLimit,
+    language,
+  );
+  if (inFlight) {
+    return jsonResponse({
+      jobId: inFlight.id,
+      queued: false as const,
+      cached: false as const,
+      contextHash: snapshot.inputHash,
+    });
+  }
+
   const existing = await loadLatestRecommendationJob(
     context,
     patientId,
     snapshot.inputHash,
+    boundedLimit,
     language,
   );
   if (existing?.result) {
@@ -1307,7 +1718,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   const job = await createGuidelineJob(context, {
     type: "recommendation",
     patientId,
-    limit: limit ?? DEFAULT_RECOMMENDATION_LIMIT,
+    limit: boundedLimit,
     snapshot,
     language,
     languageContext,
@@ -1368,11 +1779,74 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
       expose: true,
     });
   }
+
+  const snapshot = await loadLatestSnapshot(context, patientId);
+  if (!snapshot) {
+    throw new HttpError(400, "No context snapshot available for patient", {
+      code: "snapshot_missing",
+      expose: true,
+    });
+  }
+
+  const forceFlag = Boolean(force);
+
+  if (!forceFlag) {
+    const completedJob = await loadLatestCompletedAnalysisJob(context, {
+      patientId,
+      guidelineId,
+      contextHash: snapshot.inputHash,
+      language,
+    });
+    if (completedJob?.result) {
+      return jsonResponse({
+        jobId: completedJob.id,
+        queued: false as const,
+        cached: true as const,
+        contextHash: snapshot.inputHash,
+        result: completedJob.result,
+      });
+    }
+
+    const existingRun = await loadAnalysisRun(
+      context,
+      patientId,
+      guidelineId,
+      snapshot.inputHash,
+      language,
+    );
+    if (existingRun?.status === "completed") {
+      return jsonResponse({
+        jobId: existingRun.id,
+        queued: false as const,
+        cached: true as const,
+        contextHash: snapshot.inputHash,
+        result: serializeAnalysis(existingRun),
+      });
+    }
+  }
+
+  const inFlight = await loadLatestInFlightAnalysisJob(context, {
+    patientId,
+    guidelineId,
+    contextHash: snapshot.inputHash,
+    language,
+    force: forceFlag,
+  });
+  if (inFlight) {
+    return jsonResponse({
+      jobId: inFlight.id,
+      queued: false as const,
+      cached: false as const,
+      contextHash: snapshot.inputHash,
+    });
+  }
+
   const job = await createGuidelineJob(context, {
     type: "analysis",
     patientId,
     guidelineId,
-    force: !!force,
+    snapshot,
+    force: forceFlag,
     language,
     languageContext,
   });
