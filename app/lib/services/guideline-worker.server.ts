@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
-import { guidelineJobs } from "~/lib/database/schema";
+import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import {
   PaymentRequiredError,
@@ -60,7 +60,7 @@ type EnvWithGuidelineService = Env & {
   API_AUTH_TOKEN?: string;
 };
 
-type RecommendationJobRow = typeof guidelineJobs.$inferSelect;
+type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
 
 type GuidelineJobResponse = {
   jobId: string;
@@ -79,6 +79,7 @@ type GuidelineRequestInit = {
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
 const RECOMMENDATION_JOB_REUSE_WINDOW_MS = 2 * 60 * 1000; // Align with worker retry window
+const ANALYSIS_JOB_REUSE_WINDOW_MS = 2 * 60 * 1000; // Align with worker retry window
 
 export async function requestGuidelineRecommendations(
   env: EnvWithGuidelineService,
@@ -261,6 +262,74 @@ export async function scheduleGuidelineAnalysisJob(
     languageEffectiveSource?: string;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
+  // Ensure we have an up-to-date snapshot before charging credits.
+  const snapshot = await ensureLatestSnapshot(db, input.patientId);
+  if (!snapshot) {
+    throw new Error(
+      "snapshot_missing: we couldn't find any processed documents for this patient",
+    );
+  }
+
+  const requestedLanguage = input.language ?? "en";
+  const forceFlag = Boolean(input.force);
+
+  if (!forceFlag) {
+    const completedRun = await findCompletedAnalysisRun({
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      contextHash: snapshot.inputHash,
+      requestedLanguage,
+    });
+    if (completedRun) {
+      return {
+        jobId: completedRun.id,
+        queued: false,
+        cached: true,
+        contextHash: snapshot.inputHash,
+        paymentRecordId: null,
+      };
+    }
+  }
+
+  const existingJob = await findReusableAnalysisJob({
+    patientId: input.patientId,
+    guidelineId: input.guidelineId,
+    contextHash: snapshot.inputHash,
+    requestedLanguage,
+    requestedForce: forceFlag,
+  });
+
+  if (existingJob) {
+    const isPending =
+      existingJob.status === "queued" || existingJob.status === "processing";
+    const isFresh =
+      Date.now() - existingJob.queuedAt.getTime() <
+      ANALYSIS_JOB_REUSE_WINDOW_MS;
+
+    if (existingJob.status === "completed" && existingJob.result) {
+      if (!forceFlag || isFresh) {
+        return {
+          jobId: existingJob.id,
+          queued: false,
+          cached: true,
+          contextHash: snapshot.inputHash,
+          result: existingJob.result,
+          paymentRecordId: null,
+        };
+      }
+    }
+
+    if (isPending && isFresh) {
+      return {
+        jobId: existingJob.id,
+        queued: false,
+        cached: false,
+        contextHash: snapshot.inputHash,
+        paymentRecordId: null,
+      };
+    }
+  }
+
   let paymentRecordId: string | null = null;
   try {
     const paymentResult = await processJobPayment(
@@ -288,8 +357,8 @@ export async function scheduleGuidelineAnalysisJob(
         body: {
           patientId: input.patientId,
           guidelineId: input.guidelineId,
-          force: input.force,
-          language: input.language,
+          force: forceFlag,
+          language: requestedLanguage,
           languageRequest: input.languageRequest,
           languageRequestSource: input.languageRequestSource,
           languageStoredPreference: input.languageStoredPreference,
@@ -297,6 +366,16 @@ export async function scheduleGuidelineAnalysisJob(
         },
       },
     );
+
+    if (paymentRecordId && (!result.queued || result.cached)) {
+      await refundPaymentRecord(
+        paymentRecordId,
+        result.cached
+          ? "guideline_analysis_cached"
+          : "guideline_analysis_reused",
+      );
+      return { ...result, paymentRecordId: null };
+    }
 
     if (paymentRecordId && result.jobId) {
       await updateJobPaymentRecord(paymentRecordId, {
@@ -402,7 +481,7 @@ async function findReusableRecommendationJob(input: {
   contextHash: string;
   requestedLimit: number;
   requestedLanguage: string;
-}): Promise<(RecommendationJobRow & { result?: unknown }) | null> {
+}): Promise<(GuidelineJobRow & { result?: unknown }) | null> {
   const [job] = await db
     .select()
     .from(guidelineJobs)
@@ -431,6 +510,69 @@ async function findReusableRecommendationJob(input: {
   // Only reuse if the payload matches the current request
   if (
     jobLimit !== input.requestedLimit ||
+    jobLanguage !== input.requestedLanguage
+  ) {
+    return null;
+  }
+
+  return {
+    ...job,
+    result: safeParseJson(job.result),
+  };
+}
+
+async function findCompletedAnalysisRun(input: {
+  patientId: string;
+  guidelineId: string;
+  contextHash: string;
+  requestedLanguage: string;
+}): Promise<{ id: string } | null> {
+  const [run] = await db
+    .select({ id: guidelineAnalysisRuns.id })
+    .from(guidelineAnalysisRuns)
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.requestedLanguage),
+        eq(guidelineAnalysisRuns.status, "completed"),
+      ),
+    )
+    .limit(1);
+
+  return run ?? null;
+}
+
+async function findReusableAnalysisJob(input: {
+  patientId: string;
+  guidelineId: string;
+  contextHash: string;
+  requestedLanguage: string;
+  requestedForce: boolean;
+}): Promise<(GuidelineJobRow & { result?: unknown }) | null> {
+  const [job] = await db
+    .select()
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, input.patientId),
+        eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.contextHash, input.contextHash),
+        eq(guidelineJobs.type, "analysis"),
+      ),
+    )
+    .orderBy(desc(guidelineJobs.queuedAt))
+    .limit(1);
+
+  if (!job) return null;
+
+  const payload = safeParseJson<{ force?: boolean }>(job.payload);
+  const jobForce = Boolean(payload?.force);
+  const jobLanguage = job.language ?? "en";
+
+  if (
+    jobForce !== input.requestedForce ||
     jobLanguage !== input.requestedLanguage
   ) {
     return null;

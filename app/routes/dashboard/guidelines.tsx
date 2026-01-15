@@ -420,8 +420,11 @@ export default function GuidelinesPage() {
   const [showAllGuidelines, setShowAllGuidelines] = useState(false);
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
 
+  const completedAnalysis =
+    currentAnalysis?.status === "completed" ? currentAnalysis : null;
+
   // Check if payment is required from analysis fetcher
-  const paymentRequired =
+  const analysisPaymentRequired =
     analysisFetcher.data?.success === false &&
     analysisFetcher.data?.error === "payment_required";
   const pendingJobs = useMemo(
@@ -482,6 +485,44 @@ export default function GuidelinesPage() {
     suggestionsPaymentRequired,
   ]);
 
+  useEffect(() => {
+    const selectionData = selectionFetcher.data;
+    if (
+      selectionData?.success === true &&
+      selectionData.intent === "select-guideline"
+    ) {
+      const template = selection.toasts.guidelineSelectedTemplate;
+      toast.success(template.replace("{guideline}", selectionData.guidelineId));
+      revalidator.revalidate();
+      return;
+    }
+
+    if (
+      selectionData?.success === false &&
+      selectionData.intent === "select-guideline"
+    ) {
+      toast.error(selection.dialog.genericError);
+    }
+  }, [
+    revalidator,
+    selection.dialog.genericError,
+    selection.toasts.guidelineSelectedTemplate,
+    selectionFetcher.data,
+  ]);
+
+  useEffect(() => {
+    if (!analysisPaymentRequired) return;
+    // Auto-open purchase flow when a re-run hits the paywall (no inline alert).
+    if (completedAnalysis) {
+      setShowPurchaseDialog(true);
+      toast.error(selection.creditsRequired.title);
+    }
+  }, [
+    analysisPaymentRequired,
+    completedAnalysis,
+    selection.creditsRequired.title,
+  ]);
+
   useAdaptivePolling({
     pendingItems: pendingJobs,
     poll: () => revalidator.revalidate(),
@@ -518,11 +559,16 @@ export default function GuidelinesPage() {
       }
       return error;
     }
+    if (latestRecommendationJob?.status === "failed") {
+      return selection.dialog.genericError;
+    }
     return null;
   })();
 
   const isLoadingSuggestions = suggestionsFetcher.state !== "idle";
   const isSelectingGuideline = selectionFetcher.state !== "idle";
+  const isRunningAnalysis =
+    analysisFetcher.state !== "idle" || pendingSelectedAnalysisJob;
 
   const handleGetSuggestions = () => {
     suggestionsFetcher.submit(
@@ -539,15 +585,16 @@ export default function GuidelinesPage() {
     );
     setShowSuggestionsDialog(false);
     setShowAllGuidelines(false);
-    const template = selection.toasts.guidelineSelectedTemplate;
-    toast.success(template.replace("{guideline}", guidelineId));
   };
 
   useEffect(() => {
+    if (!suggestionError || suggestionsPaymentRequired) {
+      return;
+    }
     if (suggestionError) {
       toast.error(suggestionError);
     }
-  }, [suggestionError]);
+  }, [suggestionError, suggestionsPaymentRequired]);
 
   return (
     <div className="min-w-0 space-y-8">
@@ -659,7 +706,7 @@ export default function GuidelinesPage() {
 
           {pendingSelectedAnalysisJob &&
             selectedAnalysisJob &&
-            !currentAnalysis && (
+            !completedAnalysis && (
               <GuidelineAnalysisProgressCard
                 job={selectedAnalysisJob}
                 guidelineId={selectedGuidelineId}
@@ -667,9 +714,9 @@ export default function GuidelinesPage() {
             )}
 
           {/* Step 2: Analysis */}
-          {currentAnalysis ? (
+          {completedAnalysis ? (
             <GuidelineAnalysisCard
-              analysis={currentAnalysis}
+              analysis={completedAnalysis}
               analysisFetcher={analysisFetcher}
               jobs={jobs}
               patientName={patient.name}
@@ -686,7 +733,18 @@ export default function GuidelinesPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {paymentRequired && (
+                {(selectedAnalysisJob?.status === "failed" ||
+                  currentAnalysis?.status === "failed") && (
+                  <Alert variant="destructive">
+                    <AlertCircleIcon className="h-4 w-4" />
+                    <AlertTitle>{t.progress.stages.failed.title}</AlertTitle>
+                    <AlertDescription>
+                      {t.progress.errors.generic}
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {analysisPaymentRequired && (
                   <Alert
                     variant="destructive"
                     className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
@@ -722,11 +780,11 @@ export default function GuidelinesPage() {
                   />
                   <Button
                     type="submit"
-                    disabled={analysisFetcher.state !== "idle"}
+                    disabled={isRunningAnalysis}
                     size="lg"
                     className="w-full"
                   >
-                    {analysisFetcher.state !== "idle"
+                    {isRunningAnalysis
                       ? selection.runAnalysisLoading
                       : selection.runAnalysis}
                   </Button>
@@ -894,6 +952,7 @@ function GuidelineAnalysisCard({
     [jobs, analysis.guidelineId],
   );
   const pendingAnalysisJob = isGuidelineJobPending(analysisJob);
+  const failedAnalysisJob = analysisJob?.status === "failed";
 
   // Check if we have comprehensive report
   const hasComprehensiveReport =
@@ -931,6 +990,15 @@ function GuidelineAnalysisCard({
 
   return (
     <div className="print-report-root min-w-0 space-y-6 print:p-8 print:pt-0">
+      {failedAnalysisJob && (
+        <div className="print:hidden">
+          <Alert variant="destructive">
+            <AlertCircleIcon className="h-4 w-4" />
+            <AlertTitle>{t.progress.stages.failed.title}</AlertTitle>
+            <AlertDescription>{t.progress.errors.generic}</AlertDescription>
+          </Alert>
+        </div>
+      )}
       {pendingAnalysisJob && analysisJob && (
         <div className="print:hidden">
           <GuidelineAnalysisProgressCard
