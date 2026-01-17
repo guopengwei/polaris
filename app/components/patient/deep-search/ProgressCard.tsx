@@ -34,10 +34,16 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
   const completedRounds = rounds.length;
   const totalRounds = report.totalRounds || DEFAULT_DEEP_SEARCH_ROUNDS;
   const currentRound = report.currentRound || 0;
+  const phase =
+    typeof report.metadata?.phase === "string" ? report.metadata.phase : null;
 
   // Use currentRound for live progress during processing, completedRounds when done
   const progressRounds =
-    report.status === "processing" ? currentRound : completedRounds;
+    report.status === "processing"
+      ? phase === "finalizing"
+        ? totalRounds
+        : currentRound
+      : completedRounds;
   const progressValue =
     totalRounds > 0 ? Math.min((progressRounds / totalRounds) * 100, 100) : 0;
 
@@ -59,6 +65,9 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
       return t.reportViewer.status.queued;
     }
     if (report.status === "processing") {
+      if (phase === "finalizing") {
+        return t.reportViewer.status.generating;
+      }
       if (currentRound === 1) {
         return t.reportViewer.status.round1;
       }

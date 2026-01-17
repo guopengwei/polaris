@@ -43,7 +43,9 @@ export function DeepSearchReportCard({
     report.status === "completed"
       ? totalRoundTarget
       : report.status === "processing"
-        ? Math.max(currentRound - 1, 0)
+        ? report.phase === "finalizing"
+          ? totalRoundTarget
+          : Math.max(currentRound - 1, 0)
         : currentRound,
     totalRoundTarget,
   );

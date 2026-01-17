@@ -17,6 +17,8 @@ const ROUND_MODEL = DEEP_SEARCH_MODEL;
 const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 const MAX_PRIOR_INSIGHTS = 5;
+const FALLBACK_QUERY_USED = "Query unavailable";
+const MAX_QUERY_USED_CHARS = 70;
 
 const ROUND_OBJECTIVES = {
   broad: {
@@ -145,6 +147,7 @@ type GeminiRoundPayload = {
 export async function runDeepSearchRound(
   client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
+  options?: { model?: string },
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
   const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
@@ -152,6 +155,7 @@ export async function runDeepSearchRound(
     google: client.google,
     maxTokens: 65536,
     tools,
+    model: options?.model ?? ROUND_MODEL,
   });
 
   const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
@@ -168,11 +172,13 @@ export async function runDeepSearchRound(
     parsed.recommendations,
     normalisedSources,
   );
+  const queryUsed = normaliseQueryUsed(parsed.queryUsed);
 
   return {
     roundNumber: input.roundNumber,
     intent: input.intent,
-    queryUsed: parsed.queryUsed?.trim() || input.userQuery,
+    // Never fall back to the raw user question (may contain PHI).
+    queryUsed: queryUsed ?? FALLBACK_QUERY_USED,
     summary:
       parsed.roundSummary?.trim() ??
       "Unable to generate summary for this round.",
@@ -186,12 +192,13 @@ export async function runDeepSearchRound(
 export async function generateDeepSearchReport(
   client: { google: GoogleGenAI },
   input: DeepSearchReportInput,
+  options?: { model?: string },
 ): Promise<string> {
   const prompt = buildReportPrompt(input);
   let response: GenerateContentResponse;
   try {
     response = await client.google.models.generateContent({
-      model: FINAL_REPORT_MODEL,
+      model: options?.model ?? FINAL_REPORT_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         topP: 0.95,
@@ -329,6 +336,7 @@ async function callGeminiGroundedRound(
     google: GoogleGenAI;
     maxTokens: number;
     tools: ToolListUnion;
+    model: string;
   },
 ): Promise<string> {
   const toolsConfigured = hasToolsConfigured(options.tools);
@@ -341,7 +349,7 @@ async function callGeminiGroundedRound(
   let response: GenerateContentResponse;
   try {
     response = await options.google.models.generateContent({
-      model: ROUND_MODEL,
+      model: options.model,
       contents: prompt as never,
       config: {
         topP: 0.9,
@@ -414,6 +422,17 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
 
 export function getRoundObjective(intent: RoundIntent) {
   return ROUND_OBJECTIVES[intent] ?? ROUND_OBJECTIVES.broad;
+}
+
+function normaliseQueryUsed(value: string | undefined | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const singleLine = trimmed.replace(/\s+/g, " ");
+  if (singleLine.length <= MAX_QUERY_USED_CHARS) {
+    return singleLine;
+  }
+  return singleLine.slice(0, MAX_QUERY_USED_CHARS);
 }
 
 function normaliseSources(
