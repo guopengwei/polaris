@@ -35,6 +35,7 @@ export type DeepSearchReportSummary = {
   id: string;
   userQuery: string;
   status: string;
+  phase: "researching" | "finalizing" | null;
   totalRounds: number;
   currentRound: number;
   citationCount: number;
@@ -114,19 +115,27 @@ export async function listDeepSearchReports(
     limit,
   });
 
-  return rows.map((row) => ({
-    id: row.id,
-    userQuery: row.userQuery,
-    status: row.status,
-    totalRounds: row.totalRounds,
-    currentRound: row.currentRound,
-    citationCount: row.citationCount,
-    model: row.model,
-    startedAt: toIsoString(row.startedAt),
-    completedAt: toIsoString(row.completedAt),
-    createdAt: toIsoString(row.createdAt) ?? new Date().toISOString(),
-    updatedAt: toIsoString(row.updatedAt) ?? new Date().toISOString(),
-  }));
+  return rows.map((row) => {
+    const metadata = safeJson(row.metadata);
+    const phase =
+      metadata?.phase === "researching" || metadata?.phase === "finalizing"
+        ? metadata.phase
+        : null;
+    return {
+      id: row.id,
+      userQuery: row.userQuery,
+      status: row.status,
+      phase,
+      totalRounds: row.totalRounds,
+      currentRound: row.currentRound,
+      citationCount: row.citationCount,
+      model: row.model,
+      startedAt: toIsoString(row.startedAt),
+      completedAt: toIsoString(row.completedAt),
+      createdAt: toIsoString(row.createdAt) ?? new Date().toISOString(),
+      updatedAt: toIsoString(row.updatedAt) ?? new Date().toISOString(),
+    };
+  });
 }
 
 export async function getDeepSearchReport(
@@ -146,6 +155,12 @@ export async function getDeepSearchReport(
     return null;
   }
 
+  const metadata = safeJson(report.metadata);
+  const phase =
+    metadata?.phase === "researching" || metadata?.phase === "finalizing"
+      ? metadata.phase
+      : null;
+
   const [roundRows, citationRows, snapshot] = await Promise.all([
     db
       .select()
@@ -159,7 +174,10 @@ export async function getDeepSearchReport(
       .orderBy(asc(deepSearchCitations.citationKey)),
     report.patientSnapshotId
       ? db.query.patientContextSnapshots.findFirst({
-          where: eq(patientContextSnapshots.id, report.patientSnapshotId),
+          where: and(
+            eq(patientContextSnapshots.id, report.patientSnapshotId),
+            eq(patientContextSnapshots.patientId, patientId),
+          ),
         })
       : Promise.resolve(null),
   ]);
@@ -169,6 +187,7 @@ export async function getDeepSearchReport(
       id: report.id,
       userQuery: report.userQuery,
       status: report.status,
+      phase,
       totalRounds: report.totalRounds,
       currentRound: report.currentRound,
       citationCount: report.citationCount,
@@ -181,7 +200,7 @@ export async function getDeepSearchReport(
       patientSnapshotId: report.patientSnapshotId,
       contextSummary: snapshot?.summary ?? null,
       fullReport: report.fullReport,
-      metadata: safeJson(report.metadata),
+      metadata,
     },
     rounds: roundRows.map((round) => {
       const artifacts = parseRoundArtifacts(round.searchResults);
@@ -248,6 +267,8 @@ export async function triggerDeepSearch(
 
   const reportId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
+  let reportInserted = false;
+  let enqueued = false;
   const context =
     input.context ??
     (await buildDeepSearchContext(input.patientId, {
@@ -293,6 +314,7 @@ export async function triggerDeepSearch(
       createdAt: now,
       updatedAt: now,
     });
+    reportInserted = true;
 
     const message = createDeepSearchQueueMessage({
       reportId,
@@ -306,17 +328,45 @@ export async function triggerDeepSearch(
     });
 
     await enqueueDeepSearchMessage(queue, message);
+    enqueued = true;
 
     // Update payment record with the actual job ID
     if (paymentRecordId) {
-      await updateJobPaymentRecord(paymentRecordId, {
-        jobId: reportId,
-      });
+      try {
+        await updateJobPaymentRecord(paymentRecordId, {
+          jobId: reportId,
+        });
+      } catch {
+        // Best-effort only: the payment record already uses the reportId as the
+        // jobId when processJobPayment receives a non-null jobId.
+      }
     }
 
     return { reportId, paymentRecordId };
   } catch (error) {
-    if (paymentRecordId) {
+    if (reportInserted && !enqueued) {
+      const failureTime = new Date();
+      await db
+        .update(deepSearchReports)
+        .set({
+          status: "failed",
+          completedAt: failureTime,
+          updatedAt: failureTime,
+          metadata: JSON.stringify({
+            requestedBy: input.requestedBy,
+            language: resolvedLanguage,
+            failedAt: failureTime.toISOString(),
+            reason: "enqueue_failed",
+          }),
+        })
+        .where(
+          and(
+            eq(deepSearchReports.id, reportId),
+            eq(deepSearchReports.patientId, input.patientId),
+          ),
+        );
+    }
+    if (paymentRecordId && !enqueued) {
       await refundPaymentRecord(paymentRecordId, "deep_search_error");
     }
     throw error;

@@ -17,11 +17,14 @@ import {
   type DeepSearchQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
+  DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
+  DEEP_SEARCH_MODEL,
 } from "~/lib/constants/deep-search";
+import { sha256Hex } from "~/lib/crypto/hash";
 import {
   deepSearchCitations,
   deepSearchReports,
@@ -41,16 +44,44 @@ import {
   runDeepSearchRound,
 } from "./gemini-grounding";
 
-const FALLBACK_ROUND_SUMMARY = "Unable to generate summary for this round.";
+const FALLBACK_QUERY_USED = "Query unavailable";
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 120;
 
 export type DeepSearchWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
+  DEEP_SEARCH_MODEL?: string;
+  DEEP_SEARCH_FINAL_REPORT_MODEL?: string;
 };
 
 const ROUND_SEQUENCE: RoundIntent[] = ["broad", "deep_dive", "validation"];
+
+function computeRetryDelaySeconds(attempts: number): number {
+  const exponent = Math.max(attempts - 1, 0);
+  const baseDelay = RETRY_DELAY_SECONDS * 2 ** exponent;
+  const capped = Math.min(baseDelay, 15 * 60);
+  // +/-10% jitter to avoid synchronized retries.
+  const jittered = Math.round(capped * (0.9 + Math.random() * 0.2));
+  return Math.max(1, jittered);
+}
+
+function resolveOptionalModel(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function resolveDeepSearchRoundModel(env: DeepSearchWorkerEnv): string {
+  return resolveOptionalModel(env.DEEP_SEARCH_MODEL) ?? DEEP_SEARCH_MODEL;
+}
+
+function resolveDeepSearchFinalReportModel(env: DeepSearchWorkerEnv): string {
+  return (
+    resolveOptionalModel(env.DEEP_SEARCH_FINAL_REPORT_MODEL) ??
+    DEEP_SEARCH_FINAL_REPORT_MODEL
+  );
+}
 
 export default {
   async fetch(request: Request, _env: DeepSearchWorkerEnv) {
@@ -117,12 +148,13 @@ export default {
           error: failure.message,
         });
         if (retryable && msg.attempts < MAX_QUEUE_ATTEMPTS) {
-          msg.retry({ delaySeconds: RETRY_DELAY_SECONDS });
+          const retryDelaySeconds = computeRetryDelaySeconds(msg.attempts);
+          msg.retry({ delaySeconds: retryDelaySeconds });
           context.logger.warn("Retrying deep search task after failure", {
             reportId: payload.reportId,
             patientId: payload.patientId,
             attempts: msg.attempts,
-            retryDelaySeconds: RETRY_DELAY_SECONDS,
+            retryDelaySeconds,
             error: failure.message,
           });
           continue;
@@ -172,9 +204,12 @@ async function processDeepSearchTask(
     throw new Error("No patient context summary available for deep search");
   }
 
+  const userQueryHash = await sha256Hex(message.userQuery);
+
   logger.info("Received deep search task", {
     requestedRounds: message.totalRounds ?? null,
-    userQueryPreview: truncateForLog(message.userQuery),
+    userQueryHash: userQueryHash.slice(0, 12),
+    userQueryChars: message.userQuery.length,
     contextChars: patientContext.length,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
     queueTraceId: message.traceId,
@@ -275,6 +310,8 @@ async function processDeepSearchTask(
   const jobLanguage = normalizeQueueLanguage(message.language);
   const sanitizedMetadata = sanitizeReportMetadata(existingMetadata);
   const totalRounds = clampDeepSearchRounds(message.totalRounds);
+  const roundModel = resolveDeepSearchRoundModel(context.env);
+  const finalReportModel = resolveDeepSearchFinalReportModel(context.env);
   logger.info("Preparing deep search report", {
     totalRounds,
     previousStatus: existing.status,
@@ -284,6 +321,8 @@ async function processDeepSearchTask(
     ...sanitizedMetadata,
     queueTraceId: message.traceId,
     language: jobLanguage,
+    roundModel,
+    finalReportModel,
     attempts: messageAttempts,
     contextChars: patientContext.length,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
@@ -293,6 +332,7 @@ async function processDeepSearchTask(
     ...metadataBase,
     activeRunId: message.traceId,
     lastAttemptAt: nowIso,
+    phase: "researching",
   };
 
   const claimResult = await db
@@ -300,11 +340,14 @@ async function processDeepSearchTask(
     .set({
       status: "processing",
       totalRounds,
+      currentRound: 0,
       startedAt: existing.startedAt ?? now,
       updatedAt: now,
       completedAt: null,
+      fullReport: null,
+      citationCount: 0,
       metadata: JSON.stringify(processingMetadata),
-      model: DEEP_SEARCH_FINAL_REPORT_MODEL,
+      model: finalReportModel,
     })
     .where(
       and(
@@ -323,6 +366,18 @@ async function processDeepSearchTask(
       messageAttempts,
     });
     return;
+  }
+
+  if (existingAttempts > 0) {
+    // Avoid mixing prior attempt rows/citations with new citation key ordering.
+    await db.batch([
+      db
+        .delete(deepSearchRounds)
+        .where(eq(deepSearchRounds.reportId, message.reportId)),
+      db
+        .delete(deepSearchCitations)
+        .where(eq(deepSearchCitations.reportId, message.reportId)),
+    ]);
   }
 
   logger.debug("Report marked as processing", {
@@ -361,37 +416,39 @@ async function processDeepSearchTask(
         roundNumber,
         intent,
         priorInsightCount: priorInsights.length,
-        priorInsightPreview: priorInsights
-          .slice(-3)
-          .map((insight) => truncateForLog(insight) ?? ""),
       });
       let result: DeepSearchRoundResult;
       try {
-        result = await runDeepSearchRound(client, {
-          roundNumber,
-          intent,
-          userQuery: message.userQuery,
-          patientContext,
-          biomarkerContext: message.biomarkerContext,
-          priorInsights,
-          language: jobLanguage,
-        });
+        result = await runDeepSearchRound(
+          client,
+          {
+            roundNumber,
+            intent,
+            userQuery: message.userQuery,
+            patientContext,
+            biomarkerContext: message.biomarkerContext,
+            priorInsights,
+            language: jobLanguage,
+          },
+          {
+            model: roundModel,
+          },
+        );
       } catch (error) {
         if (error instanceof GeminiStructuredOutputError) {
-          const rawResponsePreview = truncateForLog(error.rawResponse ?? "");
           logger.error(
             "Gemini round output unparsable; falling back to empty result",
             {
               roundNumber,
               intent,
-              rawResponsePreview,
+              rawResponseChars: error.rawResponse?.length ?? 0,
             },
           );
           result = {
             roundNumber,
             intent,
-            queryUsed: message.userQuery,
-            summary: FALLBACK_ROUND_SUMMARY,
+            queryUsed: FALLBACK_QUERY_USED,
+            summary: DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
             keyFindings: [],
             recommendations: [],
             sources: [],
@@ -403,33 +460,32 @@ async function processDeepSearchTask(
       }
       roundResults.push(result);
 
-      const summaryPreview = truncateForLog(result.summary);
       const summaryUsedFallback = isFallbackRoundSummary(result.summary);
       const roundDurationMs = context.now() - roundStartedAt;
       logger.info("Deep search round completed", {
         roundNumber,
         intent,
-        summaryPreview,
+        summaryChars: result.summary?.length ?? 0,
         summaryUsedFallback,
         keyFindingCount: result.keyFindings.length,
         recommendationCount: result.recommendations.length,
         sourceCount: result.sources.length,
         roundDurationMs,
-        queryUsedPreview: truncateForLog(result.queryUsed),
+        queryUsedChars: result.queryUsed?.length ?? 0,
       });
 
       if (summaryUsedFallback) {
         logger.warn("Round summary missing from Gemini response", {
           roundNumber,
-          rawResponsePreview: truncateForLog(result.rawResponse),
+          rawResponseChars: result.rawResponse?.length ?? 0,
         });
       }
 
       latestCitationDirectory = buildCitationDirectory(roundResults);
-      await persistRoundSummaries(
+      await persistRoundSummary(
         db,
         message.reportId,
-        roundResults,
+        result,
         latestCitationDirectory.sourceIdToKey,
       );
       await persistCitations(
@@ -462,8 +518,13 @@ async function processDeepSearchTask(
     await db
       .update(deepSearchReports)
       .set({
-        currentRound: totalRounds + 1,
+        currentRound: totalRounds,
         updatedAt: new Date(),
+        metadata: JSON.stringify({
+          ...processingMetadata,
+          phase: "finalizing",
+          finalizingAt: new Date().toISOString(),
+        }),
       })
       .where(
         and(
@@ -476,40 +537,52 @@ async function processDeepSearchTask(
       roundCount: roundResults.length,
       citationCount: citationDirectory.citations.length,
     });
-    let finalReport = await generateDeepSearchReport(client, {
-      userQuery: message.userQuery,
-      patientContext,
-      biomarkerContext: message.biomarkerContext,
-      language: jobLanguage,
-      rounds: roundResults.map((round) => {
-        const objective = getRoundObjective(round.intent);
-        return {
-          roundNumber: round.roundNumber,
-          goalLabel: objective.label,
-          summary: round.summary,
-          keyFindings: round.keyFindings.map((finding) => ({
-            statement: finding.statement,
-            citationKeys: finding.sourceIds
-              .map((id) => citationDirectory.sourceIdToKey.get(id))
-              .filter((key): key is string => Boolean(key)),
-          })),
-          recommendations: round.recommendations.map((rec) => ({
-            action: rec.action,
-            citationKeys: rec.sourceIds
-              .map((id) => citationDirectory.sourceIdToKey.get(id))
-              .filter((key): key is string => Boolean(key)),
-          })),
-        };
-      }),
-      citations: citationDirectory.citations.map((citation) => ({
-        citationKey: citation.citationKey,
-        title: citation.title,
-        url: citation.url ?? undefined,
-        summary: citation.summary ?? undefined,
-        publicationDate: citation.publicationDate ?? undefined,
-        authors: citation.authors ?? undefined,
-      })),
-    });
+    let finalReport = await generateDeepSearchReport(
+      client,
+      {
+        userQuery: message.userQuery,
+        patientContext,
+        biomarkerContext: message.biomarkerContext,
+        language: jobLanguage,
+        rounds: roundResults.map((round) => {
+          const objective = getRoundObjective(round.intent);
+          return {
+            roundNumber: round.roundNumber,
+            goalLabel: objective.label,
+            summary: round.summary,
+            keyFindings: round.keyFindings.map((finding) => ({
+              statement: finding.statement,
+              citationKeys: finding.sourceIds
+                .map((id) =>
+                  citationDirectory.sourceIdToKey.get(
+                    buildRoundScopedSourceId(round.roundNumber, id),
+                  ),
+                )
+                .filter((key): key is string => Boolean(key)),
+            })),
+            recommendations: round.recommendations.map((rec) => ({
+              action: rec.action,
+              citationKeys: rec.sourceIds
+                .map((id) =>
+                  citationDirectory.sourceIdToKey.get(
+                    buildRoundScopedSourceId(round.roundNumber, id),
+                  ),
+                )
+                .filter((key): key is string => Boolean(key)),
+            })),
+          };
+        }),
+        citations: citationDirectory.citations.map((citation) => ({
+          citationKey: citation.citationKey,
+          title: citation.title,
+          url: citation.url ?? undefined,
+          summary: citation.summary ?? undefined,
+          publicationDate: citation.publicationDate ?? undefined,
+          authors: citation.authors ?? undefined,
+        })),
+      },
+      { model: finalReportModel },
+    );
     finalReport = await applyFinalReportLanguageGuardrail(
       client,
       {
@@ -517,6 +590,7 @@ async function processDeepSearchTask(
         expectedLanguage: jobLanguage,
       },
       finalReport,
+      finalReportModel,
       logger,
       metrics,
       context.requestId,
@@ -640,6 +714,7 @@ async function applyFinalReportLanguageGuardrail(
   client: { google: GoogleGenAI },
   input: { traceId: string; expectedLanguage: LanguageCode },
   report: string,
+  model: string,
   logger: WorkerContext<DeepSearchWorkerEnv>["logger"],
   metrics: MetricsDispatcher,
   requestId: string,
@@ -672,6 +747,7 @@ async function applyFinalReportLanguageGuardrail(
       client,
       report,
       input.expectedLanguage,
+      model,
     );
     metrics.record("language.guardrail.corrected", {
       dims: {
@@ -712,6 +788,7 @@ async function translateMarkdownReport(
   client: { google: GoogleGenAI },
   report: string,
   language: LanguageCode,
+  model: string,
 ): Promise<string> {
   const languageName = getLanguageName(language);
   const prompt = [
@@ -729,7 +806,7 @@ async function translateMarkdownReport(
   ].join("\n");
 
   const response = await client.google.models.generateContent({
-    model: DEEP_SEARCH_FINAL_REPORT_MODEL,
+    model,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       topP: 0.95,
@@ -759,7 +836,14 @@ type CitationRecord = {
   authors?: string[];
 };
 
-function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
+export function buildRoundScopedSourceId(
+  roundNumber: number,
+  sourceId: string,
+) {
+  return `r${roundNumber}:${sourceId}`;
+}
+
+export function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
   const identityMap = new Map<string, string>();
   const sourceIdToKey = new Map<string, string>();
   const citations: CitationRecord[] = [];
@@ -784,7 +868,12 @@ function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
           identityMap.set(identity, citationKey);
         }
       }
-      sourceIdToKey.set(source.id, citationKey);
+      // Source IDs are reused per round (s1, s2, ...). Scope them per-round so
+      // citations can't silently point at a different round's sources.
+      sourceIdToKey.set(
+        buildRoundScopedSourceId(round.roundNumber, source.id),
+        citationKey,
+      );
     }
   }
 
@@ -806,62 +895,68 @@ function normaliseCitationIdentity(
   return `${source.title.toLowerCase()}::${source.publicationDate ?? ""}`;
 }
 
-async function persistRoundSummaries(
+async function persistRoundSummary(
   db: ReturnType<typeof getWorkerDb>,
   reportId: string,
-  rounds: DeepSearchRoundResult[],
+  round: DeepSearchRoundResult,
   sourceIdToKey: Map<string, string>,
 ) {
   const now = new Date();
-  const rows = rounds.map((round) => {
-    const keyFindings = round.keyFindings.map((finding) => ({
-      statement: finding.statement,
-      rationale: finding.rationale ?? undefined,
-      focus: finding.focus ?? undefined,
-      citationKeys: finding.sourceIds
-        .map((id) => sourceIdToKey.get(id))
-        .filter((key): key is string => Boolean(key)),
-    }));
-    const recommendations = round.recommendations.map((rec) => ({
-      action: rec.action,
-      citationKeys: rec.sourceIds
-        .map((id) => sourceIdToKey.get(id))
-        .filter((key): key is string => Boolean(key)),
-    }));
-    const sourceKeys = new Set([
-      ...keyFindings.flatMap((finding) => finding.citationKeys),
-      ...recommendations.flatMap((rec) => rec.citationKeys),
-    ]);
-    const summaryWithCitations =
-      sourceKeys.size > 0
-        ? `${round.summary.trim()} Sources: ${[...sourceKeys].join("")}`
-        : round.summary.trim();
+  const keyFindings = round.keyFindings.map((finding) => ({
+    statement: finding.statement,
+    rationale: finding.rationale ?? undefined,
+    focus: finding.focus ?? undefined,
+    citationKeys: finding.sourceIds
+      .map((id) =>
+        sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
+      )
+      .filter((key): key is string => Boolean(key)),
+  }));
+  const recommendations = round.recommendations.map((rec) => ({
+    action: rec.action,
+    citationKeys: rec.sourceIds
+      .map((id) =>
+        sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
+      )
+      .filter((key): key is string => Boolean(key)),
+  }));
+  const sourceKeys = new Set([
+    ...keyFindings.flatMap((finding) => finding.citationKeys),
+    ...recommendations.flatMap((rec) => rec.citationKeys),
+  ]);
+  const summaryWithCitations =
+    sourceKeys.size > 0
+      ? `${round.summary.trim()} Sources: ${[...sourceKeys].join("")}`
+      : round.summary.trim();
 
-    return {
-      id: crypto.randomUUID(),
-      reportId,
-      roundNumber: round.roundNumber,
-      queryUsed: round.queryUsed,
-      findingsSummary: summaryWithCitations,
-      searchResults: JSON.stringify({ keyFindings, recommendations }),
-      rawResponse: round.rawResponse,
-      sourceCount: round.sources.length,
-      completedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    };
-  });
+  const row = {
+    id: crypto.randomUUID(),
+    reportId,
+    roundNumber: round.roundNumber,
+    queryUsed: round.queryUsed,
+    findingsSummary: summaryWithCitations,
+    searchResults: JSON.stringify({ keyFindings, recommendations }),
+    rawResponse: round.rawResponse,
+    sourceCount: round.sources.length,
+    completedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  };
 
-  const deleteStatement = db
-    .delete(deepSearchRounds)
-    .where(eq(deepSearchRounds.reportId, reportId));
-
-  if (rows.length === 0) {
-    await db.batch([deleteStatement]);
-    return;
-  }
-
-  await db.batch([deleteStatement, db.insert(deepSearchRounds).values(rows)]);
+  await db
+    .insert(deepSearchRounds)
+    .values(row)
+    .onConflictDoUpdate({
+      target: [deepSearchRounds.reportId, deepSearchRounds.roundNumber],
+      set: {
+        queryUsed: row.queryUsed,
+        findingsSummary: row.findingsSummary,
+        searchResults: row.searchResults,
+        rawResponse: row.rawResponse,
+        sourceCount: row.sourceCount,
+        updatedAt: now,
+      },
+    });
 }
 
 async function persistCitations(
@@ -870,39 +965,62 @@ async function persistCitations(
   citations: CitationRecord[],
 ) {
   const now = new Date();
-  const deleteStatement = db
-    .delete(deepSearchCitations)
-    .where(eq(deepSearchCitations.reportId, reportId));
+  const citationKeys = citations.map((citation) => citation.citationKey);
 
   if (citations.length === 0) {
-    await db.batch([deleteStatement]);
+    await db
+      .delete(deepSearchCitations)
+      .where(eq(deepSearchCitations.reportId, reportId));
     return;
   }
 
-  // Batch citations into chunks to avoid D1 query size limits
-  const BATCH_SIZE = 5;
-  const insertStatements = [];
-  for (let i = 0; i < citations.length; i += BATCH_SIZE) {
-    const batch = citations.slice(i, i + BATCH_SIZE);
-    insertStatements.push(
-      db.insert(deepSearchCitations).values(
-        batch.map((citation) => ({
-          id: crypto.randomUUID(),
-          reportId,
-          citationKey: citation.citationKey,
-          sourceTitle: citation.title,
-          sourceUrl: citation.url ?? null,
-          publicationDate: citation.publicationDate,
-          authors: citation.authors ? JSON.stringify(citation.authors) : null,
-          accessedAt: citation.accessedAt ?? null,
-          createdAt: now,
+  const upserts = citations.map((citation) => {
+    const row = {
+      id: crypto.randomUUID(),
+      reportId,
+      citationKey: citation.citationKey,
+      sourceTitle: citation.title,
+      sourceUrl: citation.url ?? null,
+      publicationDate: citation.publicationDate,
+      authors: citation.authors ? JSON.stringify(citation.authors) : null,
+      accessedAt: citation.accessedAt ?? null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    return db
+      .insert(deepSearchCitations)
+      .values(row)
+      .onConflictDoUpdate({
+        target: [deepSearchCitations.reportId, deepSearchCitations.citationKey],
+        set: {
+          sourceTitle: row.sourceTitle,
+          sourceUrl: row.sourceUrl,
+          publicationDate: row.publicationDate,
+          authors: row.authors,
+          accessedAt: row.accessedAt,
           updatedAt: now,
-        })),
+        },
+      });
+  });
+
+  // Best-effort cleanup after upserts so we avoid wiping citations if a later
+  // insert fails (D1 batches are not transactional).
+  const deleteStale = db
+    .delete(deepSearchCitations)
+    .where(
+      and(
+        eq(deepSearchCitations.reportId, reportId),
+        notInArray(deepSearchCitations.citationKey, citationKeys),
       ),
     );
+
+  const [firstUpsert, ...restUpserts] = upserts;
+  if (!firstUpsert) {
+    return;
   }
 
-  await db.batch([deleteStatement, ...insertStatements]);
+  await db.batch([firstUpsert, ...restUpserts, deleteStale]);
 }
 
 function sanitizeReportMetadata(
@@ -930,22 +1048,11 @@ function stripDeepSearchFinalReportPreamble(report: string): string {
   return trimmed;
 }
 
-function truncateForLog(value: string | null | undefined, maxLength = 240) {
-  if (!value) {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (trimmed.length <= maxLength) {
-    return trimmed;
-  }
-  return `${trimmed.slice(0, maxLength)}...`;
-}
-
 function isFallbackRoundSummary(summary: string | null | undefined) {
   if (!summary) {
     return true;
   }
-  return summary.trim() === FALLBACK_ROUND_SUMMARY;
+  return summary.trim() === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY;
 }
 
 function parseDate(input: string | undefined | null): Date | null {
