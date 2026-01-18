@@ -3741,7 +3741,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "深度搜索",
-      pageTitle: "深度搜索研究",
+      pageTitle: "深度搜索",
       pageDescription:
         "利用 AI + Google 搜索运行迭代工作流，为您寻找最新的治疗方案、临床证据和文献引用。",
       reportModal: {

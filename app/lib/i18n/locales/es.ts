@@ -4027,7 +4027,7 @@ export const es: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "Búsqueda Profunda",
-      pageTitle: "Investigación con Búsqueda Profunda",
+      pageTitle: "Búsqueda Profunda",
       pageDescription:
         "Utiliza una búsqueda con IA y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
       apiErrors: {

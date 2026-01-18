@@ -2732,7 +2732,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "Utafutaji wa Kina",
-      pageTitle: "Utafiti wa Utafutaji wa Kina",
+      pageTitle: "Utafutaji wa Kina",
       pageDescription:
         "Endesha mchakato wa hatua kwa hatua wa AI + Google Search ili kupata chaguo jipya za matibabu, ushahidi wa kliniki, na nukuu zinazolingana na wasifu wako.",
       reportModal: {

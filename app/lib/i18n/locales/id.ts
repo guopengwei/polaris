@@ -4864,7 +4864,7 @@ export const id: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "Pencarian Mendalam",
-      pageTitle: "Riset Pencarian Mendalam",
+      pageTitle: "Pencarian Mendalam",
       pageDescription:
         "Jalankan alur kerja AI + Google Search secara berulang untuk menemukan opsi pengobatan, bukti klinis, dan referensi yang disesuaikan dengan profil Anda.",
       reportModal: {
