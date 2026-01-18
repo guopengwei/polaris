@@ -4361,7 +4361,7 @@ export const en = {
     },
     deepSearch: {
       breadcrumb: "Deep Search",
-      pageTitle: "Deep Search Research",
+      pageTitle: "Deep Search",
       pageDescription:
         "Run an iterative AI + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile.",
       reportModal: {

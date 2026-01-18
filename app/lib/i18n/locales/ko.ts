@@ -4746,7 +4746,7 @@ export const ko: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "심층 검색",
-      pageTitle: "심층 검색 연구",
+      pageTitle: "심층 검색",
       pageDescription:
         "AI와 Google 검색을 연동하여 최신 치료 옵션, 임상 근거, 관련 문헌을 귀하의 프로필에 맞춰 심층적으로 조사합니다.",
       reportModal: {

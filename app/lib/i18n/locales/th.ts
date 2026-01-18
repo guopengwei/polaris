@@ -4510,7 +4510,7 @@ export const th: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "Deep Search",
-      pageTitle: "การค้นหาข้อมูลเชิงลึก",
+      pageTitle: "Deep Search",
       pageDescription:
         "รันกระบวนการทำงานซ้ำระหว่าง AI และ Google Search เพื่อค้นหาทางเลือกการรักษาล่าสุด หลักฐานทางคลินิก และเอกสารอ้างอิงที่เกี่ยวข้องกับเคสของคุณ",
       apiErrors: {

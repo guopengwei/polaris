@@ -4730,7 +4730,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "Carian mendalam",
-      pageTitle: "Penyelidikan carian mendalam",
+      pageTitle: "Carian mendalam",
       pageDescription:
         "Jalankan aliran kerja AI + Google Search secara berulang untuk mencari pilihan rawatan baharu, bukti klinikal, dan petikan yang disesuaikan dengan profil anda.",
       reportModal: {

@@ -3932,7 +3932,7 @@ export const fr: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "Recherche Avancée",
-      pageTitle: "Recherche médicale avancée",
+      pageTitle: "Recherche Avancée",
       pageDescription:
         "Combinez une recherche IA et Google Search pour identifier de nouvelles pistes thérapeutiques et accéder aux dernières preuves cliniques pertinentes pour votre dossier.",
       reportModal: {

@@ -3,7 +3,7 @@ import type { TranslationDictionaryOverride } from "../types";
 
 const _deepSearchAr = {
   breadcrumb: "البحث المتعمّق",
-  pageTitle: "بحوث متعمّقة",
+  pageTitle: "البحث المتعمّق",
   pageDescription:
     "نقوم بتشغيل بحث متكرر وشامل بالذكاء الاصطناعي، مدعومًا ببحث Google، لاستخلاص أحدث خيارات العلاج والأدلة السريرية والاستشهادات التي تتناسب بدقة مع ملفك الصحي.",
   reportModal: {

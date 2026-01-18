@@ -5234,7 +5234,7 @@ export const vi: TranslationDictionaryOverride = {
 
     deepSearch: {
       breadcrumb: "Tìm kiếm chuyên sâu",
-      pageTitle: "Nghiên cứu Tìm kiếm chuyên sâu",
+      pageTitle: "Tìm kiếm chuyên sâu",
       pageDescription:
         "Chạy quy trình làm việc lặp lại AI + Google Search để tìm ra các lựa chọn điều trị mới, bằng chứng lâm sàng và trích dẫn phù hợp với hồ sơ của bạn.",
       reportModal: {

@@ -4539,7 +4539,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     },
     deepSearch: {
       breadcrumb: "深度搜尋",
-      pageTitle: "深度搜尋研究",
+      pageTitle: "深度搜尋",
       pageDescription:
         "利用 AI 與 Google 搜尋的迭代流程，根據您的健康檔案發現最新治療方案、臨床證據和引文。",
       reportModal: {
