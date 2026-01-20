@@ -105,7 +105,7 @@ function buildTemplateData(
     relationship: payload.relationship || "",
     dashboardUrl: `${baseUrl}/dashboard`,
     caregiversUrl: `${baseUrl}/dashboard/caregivers`,
-    supportWorkspaceUrl: `${baseUrl}/dashboard/support/${payload.patientId}`,
+    supportWorkspaceUrl: `${baseUrl}/dashboard/caregiver/${payload.patientId}`,
   };
 
   // Add event-specific data

@@ -314,7 +314,7 @@ async function notifyCaregiverManageAccessDecision({
 
   const emailService = createEmailService(env);
   const baseUrl = env.APP_BASE_URL ?? "https://polaris.dpath.ai";
-  const dashboardUrl = `${baseUrl}/dashboard/support`;
+  const dashboardUrl = `${baseUrl}/dashboard/caregiver`;
   const decisionLabel = decision === "approved" ? "approved" : "denied";
 
   try {

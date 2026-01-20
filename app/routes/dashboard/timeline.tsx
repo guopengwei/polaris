@@ -60,7 +60,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   return data({
     timelinePromise: getPatientTimeline(user.id, { limit: 120 }),

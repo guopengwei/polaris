@@ -306,7 +306,7 @@ function SummaryTab({
     unreadMessages,
     recentMessages,
   } = summary;
-  const supportBase = `/dashboard/support/${patient.id}`;
+  const caregiverBase = `/dashboard/caregiver/${patient.id}`;
   const defaultThreadId = recentMessages[0]?.threadId ?? null;
   const messagesHref = defaultThreadId
     ? `/dashboard/messages?threadId=${defaultThreadId}`
@@ -344,12 +344,12 @@ function SummaryTab({
         actions={
           <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/documents`}>
+              <Link to={`${caregiverBase}/documents`}>
                 {t.overview.buttons.documents}
               </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/tasks`}>
+              <Link to={`${caregiverBase}/tasks`}>
                 {t.overview.buttons.tasks}
               </Link>
             </Button>
@@ -430,7 +430,7 @@ function SummaryTab({
           description={guidelineSummary?.summary ?? t.insights.guideline.empty}
           timestamp={guidelineSummary?.generatedAt}
           ctaLabel={t.insights.guideline.cta}
-          ctaHref={`${supportBase}/guidelines`}
+          ctaHref={`${caregiverBase}/guidelines`}
           t={t}
           formatRelative={formatRelative}
         />
@@ -439,7 +439,7 @@ function SummaryTab({
           description={secondOpinionDescription}
           timestamp={secondOpinionSummary?.generatedAt}
           ctaLabel={t.insights.secondOpinion.cta}
-          ctaHref={`${supportBase}/second-opinion`}
+          ctaHref={`${caregiverBase}/second-opinion`}
           t={t}
           formatRelative={formatRelative}
         />
@@ -471,7 +471,7 @@ function SummaryTab({
               ))
             )}
             <Link
-              to={`${supportBase}/documents`}
+              to={`${caregiverBase}/documents`}
               className="text-primary text-xs underline underline-offset-4"
             >
               {t.documents.viewAll}
@@ -511,7 +511,7 @@ function SummaryTab({
               ))
             )}
             <Link
-              to={`${supportBase}/tasks`}
+              to={`${caregiverBase}/tasks`}
               className="text-primary text-xs underline underline-offset-4"
             >
               {t.tasks.viewAll}

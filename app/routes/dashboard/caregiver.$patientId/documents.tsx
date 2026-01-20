@@ -87,7 +87,7 @@ function DocumentsTab({
   }>();
   const previewPath =
     selected && patientId
-      ? `/dashboard/support/${patientId}/documents/${selected.id}/preview`
+      ? `/dashboard/caregiver/${patientId}/documents/${selected.id}/preview`
       : null;
 
   useEffect(() => {

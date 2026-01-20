@@ -82,7 +82,7 @@ export const handle = {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   const nctId = params.nctId;
 
@@ -105,7 +105,7 @@ export async function action({
 }: Route.ActionArgs & { context: { cloudflare: { env: Env } } }) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
 
   const formData = await request.formData();

@@ -141,7 +141,7 @@ export const handle = {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
@@ -226,7 +226,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);

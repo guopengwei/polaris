@@ -309,8 +309,8 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 ## Repository Layout
 - `app/`: Route modules, loaders, UI components, and co-located assets.
 - `app/routes/dashboard/`: Patient and caregiver (caregivers) dashboards, including messaging and patient management.
-- `app/routes/dashboard/support.$patientId/`: Support workspace routes with dedicated views for each patient feature:
-  - `_layout.tsx`: Tabbed navigation for support workspace with breadcrumbs and patient context
+- `app/routes/dashboard/caregiver.$patientId/`: Caregiver workspace routes with dedicated views for each patient feature:
+  - `_layout.tsx`: Tabbed navigation for caregiver workspace with breadcrumbs and patient context
   - `assistant.tsx`: Read-only view of patient's AI assistant conversations
   - `biomarkers.tsx`: View and manage patient biomarkers with charts and trending
   - `deep-search.tsx`: View and trigger deep literature searches

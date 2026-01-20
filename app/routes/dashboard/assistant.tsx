@@ -128,7 +128,7 @@ export async function loader({
 }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
@@ -201,7 +201,7 @@ export async function action({
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   const formData = await request.formData();
   const intent = String(formData.get("_intent") ?? "");

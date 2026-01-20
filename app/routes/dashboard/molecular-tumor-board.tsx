@@ -183,7 +183,7 @@ export function shouldRevalidate({
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
 
   const [sources, tasks] = await Promise.all([
@@ -204,7 +204,7 @@ export async function action({
   try {
     const { user } = await requireUser(request);
     if (!isPatientRole(user.role)) {
-      throw redirect("/dashboard/caregiver");
+      throw redirect("/dashboard/caregiver/overview");
     }
 
     let env = context.cloudflare?.env as Env | undefined;

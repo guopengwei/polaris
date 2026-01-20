@@ -165,45 +165,54 @@ export default function SupportPatientWorkspaceLayout() {
   const context: PatientWorkspaceContext = loaderData;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6">
-      <div className="flex shrink-0 flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-between">
-        <div className="flex-1 space-y-4">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-4">
           <MobileBackButton
-            fallbackPath="/dashboard/support"
+            fallbackPath="/dashboard/caregiver"
             label={t.backToPatients}
           />
 
           <Card className="border-border/70 bg-background/90 shadow-sm">
-            <CardHeader className="space-y-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                  <CardTitle asChild className="font-semibold text-2xl">
+            <CardHeader className="gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-4">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <CardTitle
+                    asChild
+                    className="break-words font-semibold text-2xl leading-snug"
+                  >
                     <h1>{displayName}</h1>
                   </CardTitle>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted-foreground text-sm leading-relaxed">
                     {t.overviewDescription}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="text-xs">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Badge
+                    variant="secondary"
+                    className="max-w-full truncate text-xs"
+                  >
                     {formatTranslation(t.idLabelTemplate, { id: patient.id })}
                   </Badge>
                   {patient.diagnosis ? (
                     <Badge
                       variant="outline"
-                      className="max-w-[240px] truncate text-xs"
+                      className="max-w-[260px] truncate text-xs"
                     >
                       {patient.diagnosis}
                     </Badge>
                   ) : null}
                 </div>
               </div>
-              <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            </CardHeader>
+            <Separator />
+            <CardContent className="space-y-4 text-sm">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                   <p className="font-medium text-muted-foreground text-xs">
                     {t.preferredNameLabel}
                   </p>
-                  <p className="font-medium">
+                  <p className="break-words font-medium">
                     {patient.preferredName ?? t.preferredNameFallback}
                   </p>
                 </div>
@@ -211,7 +220,7 @@ export default function SupportPatientWorkspaceLayout() {
                   <p className="font-medium text-muted-foreground text-xs">
                     {t.signedInAsLabel}
                   </p>
-                  <p className="font-medium">
+                  <p className="break-words font-medium">
                     {caregiver.name ?? t.signedInAsFallback}
                   </p>
                 </div>
@@ -219,54 +228,73 @@ export default function SupportPatientWorkspaceLayout() {
                   <p className="font-medium text-muted-foreground text-xs">
                     {t.primaryDiagnosisLabel}
                   </p>
-                  <p className="font-medium">
+                  <p className="break-words font-medium">
                     {patient.diagnosis ?? t.primaryDiagnosisFallback}
                   </p>
                 </div>
               </div>
-            </CardHeader>
-            <Separator />
-            <CardContent className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">{t.contextPrompt}</span>
-              <Link
-                to={buildTabPath(patient.id, "access")}
-                className="text-primary underline underline-offset-4"
-              >
-                {t.manageSupportTeam}
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">{t.contextPrompt}</span>
+                <Link
+                  to={buildTabPath(patient.id, "access")}
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  {t.manageSupportTeam}
+                </Link>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        <Card className="lg:w-[320px]">
+        <Card className="lg:self-start">
           <CardHeader className="space-y-2">
             <CardTitle className="text-lg">{t.shortcuts.title}</CardTitle>
             <p className="text-muted-foreground text-sm">
               {t.shortcuts.description}
             </p>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Button asChild size="sm">
+          <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            <Button asChild size="sm" className="w-full justify-start">
               <Link to={buildTabPath(patient.id, "summary")}>
                 {tabLabels.summary}
               </Link>
             </Button>
-            <Button asChild size="sm" variant="secondary">
+            <Button
+              asChild
+              size="sm"
+              variant="secondary"
+              className="w-full justify-start"
+            >
               <Link to={buildTabPath(patient.id, "documents")}>
                 {tabLabels.documents}
               </Link>
             </Button>
-            <Button asChild size="sm" variant="secondary">
+            <Button
+              asChild
+              size="sm"
+              variant="secondary"
+              className="w-full justify-start"
+            >
               <Link to={buildTabPath(patient.id, "self-reports")}>
                 {tabLabels["self-reports"]}
               </Link>
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="w-full justify-start"
+            >
               <Link to={buildTabPath(patient.id, "timeline")}>
                 {tabLabels.timeline}
               </Link>
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="w-full justify-start"
+            >
               <Link to={buildTabPath(patient.id, "tasks")}>
                 {tabLabels.tasks}
               </Link>
@@ -278,11 +306,11 @@ export default function SupportPatientWorkspaceLayout() {
       <Tabs
         value={currentTab}
         onValueChange={handleTabChange}
-        className="flex min-h-0 flex-1 flex-col"
+        className="flex min-h-0 min-w-0 flex-1 flex-col"
       >
-        <div className="overflow-x-auto">
-          <div className="inline-flex h-11 w-full items-center gap-2 rounded-md bg-muted p-1 text-muted-foreground md:h-10">
-            <TabsList className="h-auto flex-nowrap justify-start gap-2 bg-transparent p-0 text-inherit">
+        <div className="flex min-w-0 items-center gap-2 rounded-md bg-muted p-1 text-muted-foreground">
+          <div className="min-w-0 flex-1 overflow-x-auto">
+            <TabsList className="h-auto min-w-max flex-nowrap justify-start gap-2 bg-transparent p-0 text-inherit">
               {primaryTabs.map((tab) => (
                 <TabsTrigger
                   key={tab}
@@ -302,51 +330,47 @@ export default function SupportPatientWorkspaceLayout() {
                 </TabsTrigger>
               ))}
             </TabsList>
-            {overflowTabs.length > 0 ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-4 py-2 font-medium text-base ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:px-3 md:py-1.5 md:text-sm xl:hidden",
-                      overflowActive
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                    aria-label={moreLabel}
-                  >
-                    <span className="max-w-[10rem] truncate">
-                      {overflowTriggerLabel}
-                    </span>
-                    <ChevronDownIcon className="ml-2 size-4" aria-hidden />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="min-w-[12rem]">
-                  {overflowTabs.map((tab) => (
-                    <DropdownMenuItem
-                      key={tab}
-                      asChild
-                      className={cn(
-                        tab === currentTab &&
-                          "bg-accent text-accent-foreground",
-                      )}
-                    >
-                      <Link
-                        to={buildTabPath(patient.id, tab)}
-                        prefetch="intent"
-                      >
-                        {tabLabels[tab]}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
           </div>
+          {overflowTabs.length > 0 ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-4 py-2 font-medium text-base ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:px-3 md:py-1.5 md:text-sm xl:hidden",
+                    overflowActive
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                  aria-label={moreLabel}
+                >
+                  <span className="max-w-[10rem] truncate">
+                    {overflowTriggerLabel}
+                  </span>
+                  <ChevronDownIcon className="ml-2 size-4" aria-hidden />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[12rem]">
+                {overflowTabs.map((tab) => (
+                  <DropdownMenuItem
+                    key={tab}
+                    asChild
+                    className={cn(
+                      tab === currentTab && "bg-accent text-accent-foreground",
+                    )}
+                  >
+                    <Link to={buildTabPath(patient.id, tab)} prefetch="intent">
+                      {tabLabels[tab]}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
         </div>
         <TabsContent
           value={currentTab}
-          className="mt-4 flex min-h-0 flex-1 flex-col"
+          className="mt-4 flex min-h-0 min-w-0 flex-1 flex-col"
         >
           <Outlet context={context} />
         </TabsContent>
@@ -361,8 +385,8 @@ export function usePatientWorkspaceContext() {
 
 function resolveTabFromPath(pathname: string): PatientWorkspaceTab {
   const segments = pathname.split("/").filter(Boolean);
-  const supportIndex = segments.indexOf("support");
-  const patientIndex = supportIndex >= 0 ? supportIndex + 1 : -1;
+  const caregiverIndex = segments.indexOf("caregiver");
+  const patientIndex = caregiverIndex >= 0 ? caregiverIndex + 1 : -1;
   const tabIndex = patientIndex >= 0 ? patientIndex + 1 : -1;
   const tabSegment =
     tabIndex >= 0 && tabIndex < segments.length ? segments[tabIndex] : null;
@@ -377,7 +401,7 @@ function resolveTabFromPath(pathname: string): PatientWorkspaceTab {
 function buildTabPath(patientId: string, tab: PatientWorkspaceTab) {
   const segment = TAB_SEGMENTS[tab];
   if (!segment) {
-    return `/dashboard/support/${patientId}`;
+    return `/dashboard/caregiver/${patientId}`;
   }
-  return `/dashboard/support/${patientId}/${segment}`;
+  return `/dashboard/caregiver/${patientId}/${segment}`;
 }

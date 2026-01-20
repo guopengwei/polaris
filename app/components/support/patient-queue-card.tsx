@@ -109,7 +109,7 @@ export function PatientQueueCard({ item, onSelect }: PatientQueueCardProps) {
           onClick={() => onSelect?.(patientId)}
         >
           <Link
-            to={`/dashboard/support/${patientId}`}
+            to={`/dashboard/caregiver/${patientId}`}
             prefetch="intent"
             aria-label={formatTranslation(t.patientCard.openWorkspaceAria, {
               name: displayName,
