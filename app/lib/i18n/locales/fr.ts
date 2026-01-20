@@ -2048,6 +2048,8 @@ export const fr: TranslationDictionaryOverride = {
         "Consultez les rapports de second avis IA basés sur les analyses de recommandations.",
       toasts: {
         started: "Génération du second avis lancée",
+        alreadyLatest:
+          "Le dernier rapport correspond déjà aux données actuelles.",
         failed: "Échec de la génération du rapport",
       },
       errors: {
@@ -5282,6 +5284,8 @@ export const fr: TranslationDictionaryOverride = {
         queuedTitle: "Demande reçue",
         queuedDescriptionTemplate: "Mise à jour pour {guideline} en cours.",
         errorTitle: "Erreur",
+        alreadyLatest:
+          "Le dernier rapport correspond déjà aux données actuelles.",
         paymentRequired: "Crédits insuffisants pour cette demande.",
         copied: "Rapport copié dans le presse-papiers.",
         copyFailed: "Impossible de copier le rapport.",

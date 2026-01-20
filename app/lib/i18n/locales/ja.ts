@@ -2023,6 +2023,7 @@ export const ja: TranslationDictionaryOverride = {
         "ガイドライン分析に基づくAIセカンドオピニオンレポートを表示します。",
       toasts: {
         started: "セカンドオピニオンレポートの生成を開始しました",
+        alreadyLatest: "最新のレポートは現在の入力内容と一致しています。",
         failed: "レポートの生成に失敗しました",
       },
       errors: {
@@ -5028,6 +5029,7 @@ export const ja: TranslationDictionaryOverride = {
         queuedTitle: "セカンドオピニオンを依頼しました",
         queuedDescriptionTemplate: "{guideline}は数分以内に更新されます。",
         errorTitle: "セカンドオピニオンをキューに追加できませんでした",
+        alreadyLatest: "最新のレポートは現在の入力内容と一致しています。",
         paymentRequired:
           "セカンドオピニオンをリクエストするには、クレジットを追加してください。",
         copied: "レポートをクリップボードにコピーしました。",

@@ -2110,6 +2110,7 @@ export const de: TranslationDictionaryOverride = {
         "Zweitmeinungsberichte basierend auf Leitlinienanalysen ansehen.",
       toasts: {
         started: "Zweitmeinung gestartet",
+        alreadyLatest: "Der aktuelle Bericht entspricht bereits den Eingaben.",
         failed: "Bericht konnte nicht erstellt werden",
       },
       errors: {
@@ -5173,6 +5174,7 @@ export const de: TranslationDictionaryOverride = {
         queuedTitle: "Angefordert",
         queuedDescriptionTemplate: "Aktualisierung für {guideline} läuft.",
         errorTitle: "Fehler",
+        alreadyLatest: "Der aktuelle Bericht entspricht bereits den Eingaben.",
         paymentRequired: "Bitte Guthaben aufladen.",
         copied: "Bericht in die Zwischenablage kopiert.",
         copyFailed: "Bericht konnte nicht kopiert werden.",

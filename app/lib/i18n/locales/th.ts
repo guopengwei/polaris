@@ -1810,6 +1810,7 @@ export const th: TranslationDictionaryOverride = {
         "ดูรายงานความเห็นที่สองที่สร้างจาก AI โดยอ้างอิงการวิเคราะห์แนวทางของผู้ป่วย",
       toasts: {
         started: "เริ่มสร้างรายงานความเห็นที่สองแล้ว",
+        alreadyLatest: "รายงานล่าสุดตรงกับข้อมูลปัจจุบันแล้ว",
         failed: "สร้างรายงานไม่สำเร็จ",
       },
       errors: {
@@ -4709,6 +4710,7 @@ export const th: TranslationDictionaryOverride = {
         queuedTitle: "ส่งคำขอความเห็นที่สองเรียบร้อยแล้ว",
         queuedDescriptionTemplate: "ข้อมูลสำหรับ {guideline} จะได้รับการอัปเดตในไม่ช้า",
         errorTitle: "ไม่สามารถส่งคำขอความเห็นที่สองได้",
+        alreadyLatest: "รายงานล่าสุดตรงกับข้อมูลปัจจุบันแล้ว",
         paymentRequired: "กรุณาเติมเครดิตเพื่อขอความเห็นที่สอง",
         copied: "คัดลอกรายงานไปยังคลิปบอร์ดแล้ว",
         copyFailed: "คัดลอกรายงานไม่สำเร็จ",

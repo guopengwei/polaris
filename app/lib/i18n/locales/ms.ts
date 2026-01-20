@@ -1891,6 +1891,7 @@ export const ms: TranslationDictionaryOverride = {
         "Lihat laporan pendapat kedua berkuasa AI berdasarkan analisis garis panduan pesakit.",
       toasts: {
         started: "Penjanaan laporan pendapat kedua dimulakan",
+        alreadyLatest: "Laporan terkini sudah sepadan dengan input semasa.",
         failed: "Gagal menjana laporan",
       },
       errors: {
@@ -4952,6 +4953,7 @@ export const ms: TranslationDictionaryOverride = {
         queuedDescriptionTemplate:
           "{guideline} akan dikemas kini dalam beberapa minit.",
         errorTitle: "Tidak dapat memproses permintaan pendapat kedua",
+        alreadyLatest: "Laporan terkini sudah sepadan dengan input semasa.",
         paymentRequired: "Tambah kredit untuk meminta pendapat kedua.",
         copied: "Laporan disalin ke papan klip.",
         copyFailed: "Gagal menyalin laporan.",

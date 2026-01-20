@@ -1935,6 +1935,7 @@ export const zh: TranslationDictionaryOverride = {
       cardDescription: "查看基于指南分析生成的第二诊疗意见报告。",
       toasts: {
         started: "第二诊疗意见报告生成已开始",
+        alreadyLatest: "最新报告已与当前输入匹配。",
         failed: "生成报告失败",
       },
       errors: {
@@ -4973,6 +4974,7 @@ export const zh: TranslationDictionaryOverride = {
         queuedTitle: "已提交第二诊疗意见申请",
         queuedDescriptionTemplate: "{guideline} 结果将在几分钟内刷新。",
         errorTitle: "无法提交第二诊疗意见请求",
+        alreadyLatest: "最新报告已与当前输入匹配。",
         paymentRequired: "请充值点数以申请第二诊疗意见。",
         copied: "报告已复制到剪贴板。",
         copyFailed: "无法复制报告。",

@@ -101,6 +101,7 @@ type ActionData =
       intent: "second-opinion";
       guidelineId: string;
       jobId?: string;
+      cached?: boolean;
     }
   | {
       success: false;
@@ -360,6 +361,7 @@ export async function action({
       intent,
       guidelineId,
       jobId: job.jobId ?? undefined,
+      cached: job.cached ?? false,
     });
   } catch (error) {
     if (error instanceof Response) {
@@ -550,10 +552,19 @@ function SecondOpinionHero({
     latestRelevantJob?.status === "failed" ? latestRelevantJob : null;
 
   const lastProcessedJobRef = useRef<string | null>(null);
+  const lastHandledInfoRef = useRef<string | null>(null);
 
   useEffect(() => {
     const result = opinionFetcher.data;
     if (result?.success && result.intent === "second-opinion") {
+      if (result.cached) {
+        const alreadyLatestMessage = t.toasts.alreadyLatest;
+        if (alreadyLatestMessage !== lastHandledInfoRef.current) {
+          toast.info(alreadyLatestMessage);
+          lastHandledInfoRef.current = alreadyLatestMessage;
+        }
+        return;
+      }
       if (result.jobId && result.jobId !== lastProcessedJobRef.current) {
         lastProcessedJobRef.current = result.jobId;
         onJobQueued(result.jobId);
@@ -561,6 +572,7 @@ function SecondOpinionHero({
         const template = t.toasts.queuedDescriptionTemplate;
         const description = template.replace("{guideline}", guidelineLabel);
         toast.success(toastTitle, { description });
+        lastHandledInfoRef.current = null;
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
       if (!shouldPromptForPayment) {

@@ -2088,6 +2088,7 @@ export const ar: TranslationDictionaryOverride = {
         "اعرض تقارير الرأي الثاني المبنية على تحليلات الإرشادات.",
       toasts: {
         started: "تم بدء إنشاء تقرير رأي ثان",
+        alreadyLatest: "التقرير الأخير يطابق المدخلات الحالية بالفعل.",
         failed: "تعذر إنشاء التقرير",
       },
       errors: {
@@ -5018,6 +5019,7 @@ export const ar: TranslationDictionaryOverride = {
         queuedTitle: "تم استلام طلبك",
         queuedDescriptionTemplate: "سيتم تحديث تقرير {guideline} قريبًا.",
         errorTitle: "تعذر إرسال الطلب",
+        alreadyLatest: "التقرير الأخير يطابق المدخلات الحالية بالفعل.",
         paymentRequired: "يرجى شحن الرصيد لطلب رأي ثانٍ.",
         copied: "تم نسخ التقرير إلى الحافظة.",
         copyFailed: "تعذر نسخ التقرير.",

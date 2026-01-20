@@ -52,6 +52,7 @@ type ActionData =
       intent: "second-opinion";
       guidelineId: string;
       jobId?: string;
+      cached?: boolean;
     }
   | {
       success: false;
@@ -235,6 +236,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       intent: "second-opinion",
       guidelineId,
       jobId: job.jobId ?? undefined,
+      cached: job.cached ?? false,
     });
   } catch (error) {
     if (error instanceof Response) {
@@ -384,9 +386,13 @@ function SecondOpinionContent({
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
       if (fetcher.data.success) {
-        toast.success(t.toasts.started);
+        if (fetcher.data.cached) {
+          toast.info(t.toasts.alreadyLatest);
+        } else {
+          toast.success(t.toasts.started);
+          revalidator.revalidate();
+        }
         setQuestion("");
-        revalidator.revalidate();
       } else {
         const errorCode = fetcher.data.error;
         const errorMessage =
