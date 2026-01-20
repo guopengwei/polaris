@@ -43,7 +43,7 @@ export const es: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Paciente o familiar",
-      caregiver_support: "Equipo de apoyo",
+      caregiver_support: "Equipo de cuidadores",
       caregiver_family_doctor: "Médico de cabecera",
       caregiver_oncologist: "Oncólogo",
       admin: "Administrador",
@@ -495,7 +495,7 @@ export const es: TranslationDictionaryOverride = {
       empty: {
         title: "Inicia tu conversación",
         description:
-          "Pregunta sobre tus documentos, prepárate para tus citas o pide resúmenes para tu equipo de apoyo. Tu asistente de IA está aquí para ayudarte en cada paso.",
+          "Pregunta sobre tus documentos, prepárate para tus citas o pide resúmenes para tu equipo de cuidadores. Tu asistente de IA está aquí para ayudarte en cada paso.",
         features: {
           documentAnalysis: "Análisis de documentos",
           visitPreparation: "Preparación para citas",
@@ -582,11 +582,11 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Para tu equipo de apoyo",
+      badge: "Para tu equipo de cuidadores",
       heading: "Brinda apoyo a tus seres queridos con claridad y confianza.",
       description:
-        "Ya seas familiar, amigo o miembro profesional del equipo de apoyo, Polaris te ofrece las herramientas y la información que necesitas para dar el mejor apoyo posible.",
-      cta: "Únete a un equipo de apoyo",
+        "Ya seas familiar, amigo o miembro profesional del equipo de cuidadores, Polaris te ofrece las herramientas y la información que necesitas para dar el mejor apoyo posible.",
+      cta: "Únete a un equipo de cuidadores",
       features: {
         monitor: {
           title: "Una visión clara de su situación",
@@ -614,13 +614,13 @@ export const es: TranslationDictionaryOverride = {
           step: "1",
           title: "Crea tu cuenta",
           description:
-            "Registrarse como paciente o miembro del equipo de apoyo es rápido y fácil: te tomará menos de dos minutos.",
+            "Registrarse como paciente o miembro del equipo de cuidadores es rápido y fácil: te tomará menos de dos minutos.",
         },
         connect: {
           step: "2",
           title: "Conecta tu círculo de cuidado",
           description:
-            "Como paciente, puedes invitar a familiares, amigos o miembros del equipo de apoyo a tu círculo. El equipo de apoyo solo debe aceptar la invitación para conectarse.",
+            "Como paciente, puedes invitar a familiares, amigos o miembros del equipo de cuidadores a tu círculo. El equipo de cuidadores solo debe aceptar la invitación para conectarse.",
         },
         manage: {
           step: "3",
@@ -645,7 +645,7 @@ export const es: TranslationDictionaryOverride = {
           quote:
             "El análisis de la IA descubrió un enfoque de tratamiento que el médico de mi madre no había considerado. Presentamos esa información en la consulta y logramos un cambio positivo en su plan.",
           author: "David L.",
-          role: "Hijo y miembro del equipo de apoyo",
+          role: "Hijo y miembro del equipo de cuidadores",
         },
         jennifer: {
           quote:
@@ -778,25 +778,26 @@ export const es: TranslationDictionaryOverride = {
         text: "Hola {{firstName}},\nTienes un nuevo mensaje de {{senderName}} (enviado {{sentTime}}):\n{{message}}\nVer: {{messageUrl}}\n\nAtentamente,\nEl equipo de Polaris Health",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}} te ha invitado a unirte a su equipo de apoyo",
-        html: '<div><p>Hola {{caregiverName}},</p><p>{{patientName}} te ha invitado a unirte a su equipo de apoyo en Polaris Health.</p><p>Rol: {{relationship}}</p><p>La invitación caduca el: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Aceptar invitación</a></p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>',
-        text: "Hola {{caregiverName}},\n{{patientName}} te ha invitado a unirte a su equipo de apoyo.\nRol: {{relationship}}\nLa invitación caduca el: {{expirationDate}}\nAceptar: {{acceptInvitationUrl}}\n\nAtentamente,\nEl equipo de Polaris Health",
+        subject:
+          "{{patientName}} te ha invitado a unirte a su equipo de cuidadores",
+        html: '<div><p>Hola {{caregiverName}},</p><p>{{patientName}} te ha invitado a unirte a su equipo de cuidadores en Polaris Health.</p><p>Rol: {{relationship}}</p><p>La invitación caduca el: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Aceptar invitación</a></p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>',
+        text: "Hola {{caregiverName}},\n{{patientName}} te ha invitado a unirte a su equipo de cuidadores.\nRol: {{relationship}}\nLa invitación caduca el: {{expirationDate}}\nAceptar: {{acceptInvitationUrl}}\n\nAtentamente,\nEl equipo de Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} ha aceptado tu invitación",
-        html: '<div><p>Hola {{patientName}},</p><p>{{caregiverName}} ha aceptado tu invitación.</p><p>Correo electrónico: {{caregiverEmail}}</p><p>Relación: {{relationship}}</p><p><a href="{{caregiversUrl}}">Gestionar equipo de apoyo</a></p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>',
+        html: '<div><p>Hola {{patientName}},</p><p>{{caregiverName}} ha aceptado tu invitación.</p><p>Correo electrónico: {{caregiverEmail}}</p><p>Relación: {{relationship}}</p><p><a href="{{caregiversUrl}}">Gestionar equipo de cuidadores</a></p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>',
         text: "Hola {{patientName}},\n{{caregiverName}} ha aceptado tu invitación.\nCorreo electrónico: {{caregiverEmail}}\nRelación: {{relationship}}\nGestionar: {{caregiversUrl}}\n\nAtentamente,\nEl equipo de Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} ha cancelado tu invitación",
-        html: "<div><p>Hola {{caregiverName}},</p><p>{{patientName}} ha cancelado su invitación para que te unas a su equipo de apoyo.</p><p>Si esto parece inesperado, por favor contacta con la persona directamente.</p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>",
-        text: "Hola {{caregiverName}},\n{{patientName}} ha cancelado su invitación para que te unas a su equipo de apoyo.\nSi esto parece inesperado, por favor contacta con la persona directamente.\n\nAtentamente,\nEl equipo de Polaris Health",
+        html: "<div><p>Hola {{caregiverName}},</p><p>{{patientName}} ha cancelado su invitación para que te unas a su equipo de cuidadores.</p><p>Si esto parece inesperado, por favor contacta con la persona directamente.</p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>",
+        text: "Hola {{caregiverName}},\n{{patientName}} ha cancelado su invitación para que te unas a su equipo de cuidadores.\nSi esto parece inesperado, por favor contacta con la persona directamente.\n\nAtentamente,\nEl equipo de Polaris Health",
       },
       caregiver_invitation_resent: {
         subject:
-          "Recordatorio: {{patientName}} te ha invitado a su equipo de apoyo",
-        html: '<div><p>Hola {{caregiverName}},</p><p>Este es un recordatorio de que {{patientName}} te ha invitado a su equipo de apoyo.</p><p>Rol: {{relationship}}</p><p>La invitación caduca el: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Aceptar invitación</a></p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>',
-        text: "Hola {{caregiverName}},\nRecordatorio: {{patientName}} te ha invitado a su equipo de apoyo.\nRol: {{relationship}}\nLa invitación caduca el: {{newExpirationDate}}\nAceptar: {{acceptInvitationUrl}}\n\nAtentamente,\nEl equipo de Polaris Health",
+          "Recordatorio: {{patientName}} te ha invitado a su equipo de cuidadores",
+        html: '<div><p>Hola {{caregiverName}},</p><p>Este es un recordatorio de que {{patientName}} te ha invitado a su equipo de cuidadores.</p><p>Rol: {{relationship}}</p><p>La invitación caduca el: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Aceptar invitación</a></p><p>Atentamente,<br/>El equipo de Polaris Health</p></div>',
+        text: "Hola {{caregiverName}},\nRecordatorio: {{patientName}} te ha invitado a su equipo de cuidadores.\nRol: {{relationship}}\nLa invitación caduca el: {{newExpirationDate}}\nAceptar: {{acceptInvitationUrl}}\n\nAtentamente,\nEl equipo de Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "Tus permisos para {{patientName}} han sido actualizados",
@@ -863,7 +864,7 @@ export const es: TranslationDictionaryOverride = {
         "Únete a nuestra comunidad para recibir apoyo y guía personalizada en salud. Empezar es gratis.",
       roleLegend: "¿Cómo te unes hoy?",
       roleHelper:
-        "Esto nos ayuda a personalizar tu experiencia. 'Equipo de apoyo' incluye familiares, amigos y cualquier persona que ayude con el cuidado.",
+        "Esto nos ayuda a personalizar tu experiencia. 'Equipo de cuidadores' incluye familiares, amigos y cualquier persona que ayude con el cuidado.",
       roles: {
         patient: {
           label: "Soy paciente o familiar directo",
@@ -871,7 +872,7 @@ export const es: TranslationDictionaryOverride = {
             "Estoy recorriendo un camino de salud para mí o un ser querido.",
         },
         caregiver_support: {
-          label: "Soy miembro de un equipo de apoyo",
+          label: "Soy miembro de un equipo de cuidadores",
           description: "Ayudo brindando cuidados y apoyo a alguien.",
         },
       },
@@ -1259,13 +1260,13 @@ export const es: TranslationDictionaryOverride = {
           "No se pudieron cargar los datos del paciente. Inténtalo de nuevo.",
         "patient-not-found": "No se encontró el paciente.",
         "support-email-required":
-          "El correo del equipo de apoyo es obligatorio.",
+          "El correo del equipo de cuidadores es obligatorio.",
         "support-email-not-caregiver":
-          "Ese correo pertenece a una cuenta que no es miembro del equipo de apoyo.",
+          "Ese correo pertenece a una cuenta que no es miembro del equipo de cuidadores.",
         "support-member-create-failed":
-          "No se pudo crear el miembro del equipo de apoyo.",
+          "No se pudo crear el miembro del equipo de cuidadores.",
         "support-connection-already-exists":
-          "Este miembro del equipo de apoyo ya tiene una conexión.",
+          "Este miembro del equipo de cuidadores ya tiene una conexión.",
         "support-connection-load-failed":
           "No se pudo cargar la conexión de apoyo.",
         "support-connection-not-found": "No se encontró la conexión de apoyo.",
@@ -1274,7 +1275,7 @@ export const es: TranslationDictionaryOverride = {
         joinedTemplate: "Se unió {relative}",
         lastUpdatedTemplate: "Última actualización {relative}",
         supportTeamDescription:
-          "Gestiona el acceso y las invitaciones del equipo de apoyo.",
+          "Gestiona el acceso y las invitaciones del equipo de cuidadores.",
         supportTeamEmpty: "Aún no hay miembros de apoyo.",
         deleteRecord: "Eliminar registro del paciente",
       },
@@ -1487,7 +1488,7 @@ export const es: TranslationDictionaryOverride = {
           "Siguiendo a {count} pacientes que necesitan atención.",
       },
       welcomeTemplate: "Bienvenido de nuevo, {name}",
-      welcomeFallbackName: "Equipo de apoyo",
+      welcomeFallbackName: "Equipo de cuidadores",
       stats: {
         patientsInView: {
           label: "Pacientes en vista",
@@ -1533,7 +1534,7 @@ export const es: TranslationDictionaryOverride = {
         },
         descriptions: {
           all: "Todos los pacientes con una señal de atención abierta.",
-          unread: "Pacientes con mensajes del equipo de apoyo sin leer.",
+          unread: "Pacientes con mensajes del equipo de cuidadores sin leer.",
           high: "Mostrar solo alertas de gravedad alta/crítica.",
           "pending-invite":
             "Invitaciones no aceptadas o cambios de acceso por revisar.",
@@ -1631,7 +1632,7 @@ export const es: TranslationDictionaryOverride = {
       primaryDiagnosisLabel: "Diagnóstico principal",
       primaryDiagnosisFallback: "No registrado",
       contextPrompt: "¿Necesitas más contexto?",
-      manageSupportTeam: "Gestionar equipo de apoyo",
+      manageSupportTeam: "Gestionar equipo de cuidadores",
       shortcuts: {
         title: "Atajos del espacio",
         description: "Accede rápido a pestañas y herramientas frecuentes.",
@@ -1656,7 +1657,7 @@ export const es: TranslationDictionaryOverride = {
     assistant: {
       bannerTitle: "Conversaciones del asistente de IA (solo lectura)",
       bannerDescription:
-        "Estás viendo el historial de conversaciones del asistente. Como miembro del equipo de apoyo, no puedes enviar mensajes en nombre del paciente.",
+        "Estás viendo el historial de conversaciones del asistente. Como miembro del equipo de cuidadores, no puedes enviar mensajes en nombre del paciente.",
       cardTitle: "Asistente de IA",
       cardDescription:
         "Consulta las conversaciones del paciente con el asistente de IA.",
@@ -1668,7 +1669,7 @@ export const es: TranslationDictionaryOverride = {
       selectThread: "Selecciona una conversación para ver mensajes",
       noMessages: "No hay mensajes en esta conversación.",
       readOnlyNote:
-        "Vista solo de lectura. El equipo de apoyo no puede enviar mensajes en este hilo.",
+        "Vista solo de lectura. El equipo de cuidadores no puede enviar mensajes en este hilo.",
     },
     messages: {
       noThreadTitle: "Hilo de mensajes",
@@ -1933,7 +1934,7 @@ export const es: TranslationDictionaryOverride = {
       matches: {
         title: "Coincidencias de cohorte",
         description:
-          "Analizamos tu perfil cada noche para encontrar nuevas oportunidades. Revisa estas coincidencias antes de guiar las conversaciones del equipo de apoyo.",
+          "Analizamos tu perfil cada noche para encontrar nuevas oportunidades. Revisa estas coincidencias antes de guiar las conversaciones del equipo de cuidadores.",
         empty: "Aún no hay coincidencias de cohorte.",
         headers: {
           campaign: "Campaña",
@@ -1945,7 +1946,7 @@ export const es: TranslationDictionaryOverride = {
       campaigns: {
         title: "Invitaciones a campañas",
         description:
-          "El paciente gestiona el consentimiento desde su inicio. El equipo de apoyo puede activar exportaciones actualizadas abajo cuando el consentimiento está activo.",
+          "El paciente gestiona el consentimiento desde su inicio. El equipo de cuidadores puede activar exportaciones actualizadas abajo cuando el consentimiento está activo.",
         empty: "Aún no se han emitido campañas para este paciente.",
         headers: {
           campaign: "Campaña",
@@ -2156,7 +2157,7 @@ export const es: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Se requiere el ID del paciente.",
             "only-caregiver":
-              "Solo los miembros del equipo de apoyo pueden solicitar acceso de gestión.",
+              "Solo los miembros del equipo de cuidadores pueden solicitar acceso de gestión.",
             "relationship-not-found":
               "No se encontró la relación con el cuidador.",
             "caregiver-not-active":
@@ -2168,9 +2169,9 @@ export const es: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Acceso del equipo de apoyo",
+        title: "Acceso del equipo de cuidadores",
         empty:
-          "No hay miembros del equipo de apoyo conectados a este paciente.",
+          "No hay miembros del equipo de cuidadores conectados a este paciente.",
         pendingName: "Miembro de apoyo pendiente",
         pendingEmail: "Esperando aceptación",
         acceptedAtTemplate: "Aceptado {relative}",
@@ -2253,7 +2254,7 @@ export const es: TranslationDictionaryOverride = {
       },
       tasks: {
         title: "Tareas abiertas",
-        empty: "No hay tareas del equipo de apoyo abiertas.",
+        empty: "No hay tareas del equipo de cuidadores abiertas.",
         dueTemplate: "Vence {relative}",
         noDueDate: "Sin fecha de vencimiento",
         viewAll: "Revisar todas las tareas",
@@ -2309,7 +2310,7 @@ export const es: TranslationDictionaryOverride = {
         hero: {
           title: "Un compañero más sereno para cada viaje contra el cáncer.",
           subtitle:
-            "Polaris reúne tus registros, resalta lo que requiere atención y mantiene alineado a tu equipo de apoyo para que las decisiones se sientan fundamentadas, no apresuradas.",
+            "Polaris reúne tus registros, resalta lo que requiere atención y mantiene alineado a tu equipo de cuidadores para que las decisiones se sientan fundamentadas, no apresuradas.",
           primaryCta: { label: "Iniciar sesión" },
           secondaryCta: { label: "Explorar el recorrido" },
           reassurance:
@@ -2347,7 +2348,7 @@ export const es: TranslationDictionaryOverride = {
               description:
                 "Valores clave de laboratorio, hitos de tratamiento y resúmenes de IA aparecen lado a lado para que siempre sepas lo más reciente.",
               helper:
-                "La línea de tiempo, las tendencias de biomarcadores y los documentos se mantienen sincronizados para ti y tu equipo de apoyo.",
+                "La línea de tiempo, las tendencias de biomarcadores y los documentos se mantienen sincronizados para ti y tu equipo de cuidadores.",
             },
             {
               stage: "03",
@@ -2361,7 +2362,7 @@ export const es: TranslationDictionaryOverride = {
               stage: "04",
               title: "Comparte y decide en conjunto",
               description:
-                "Invita a miembros del equipo de apoyo a un espacio de trabajo controlado, o contribuye datos anonimizados a la investigación según tus condiciones.",
+                "Invita a miembros del equipo de cuidadores a un espacio de trabajo controlado, o contribuye datos anonimizados a la investigación según tus condiciones.",
               helper:
                 "Tú eliges quién ve qué: el consentimiento es granular, revocable y queda registrado.",
             },
@@ -2377,14 +2378,14 @@ export const es: TranslationDictionaryOverride = {
             },
             {
               title: "Notas privadas",
-              body: "Registra cómo te sientes, añade preguntas o anota consejos del médico; el equipo de apoyo solo ve lo que compartes.",
+              body: "Registra cómo te sientes, añade preguntas o anota consejos del médico; el equipo de cuidadores solo ve lo que compartes.",
             },
             {
               title: "Claridad en emergencias",
               body: "Imprime o exporta un resumen de tratamiento de una página para visitas urgentes o nuevos especialistas.",
             },
           ],
-          note: "Cambia entre modo paciente y modo equipo de apoyo en cualquier momento. Polaris adapta el lenguaje, las sugerencias y las alertas al rol en el que estés.",
+          note: "Cambia entre modo paciente y modo equipo de cuidadores en cualquier momento. Polaris adapta el lenguaje, las sugerencias y las alertas al rol en el que estés.",
         },
         metrics: [
           { label: "Minutos ahorrados antes de las citas", value: "36" },
@@ -2394,7 +2395,7 @@ export const es: TranslationDictionaryOverride = {
           },
           {
             label:
-              "Miembros del equipo de apoyo invitados a espacios de trabajo de Polaris",
+              "Miembros del equipo de cuidadores invitados a espacios de trabajo de Polaris",
             value: "900+",
           },
         ],
@@ -2427,7 +2428,7 @@ export const es: TranslationDictionaryOverride = {
             },
             {
               title: "Historial listo para auditoría",
-              body: "Cada descarga de documentos, ejecución de IA y compartición con el equipo de apoyo queda registrada para que puedas consultarla o exportarla después.",
+              body: "Cada descarga de documentos, ejecución de IA y compartición con el equipo de cuidadores queda registrada para que puedas consultarla o exportarla después.",
             },
             {
               title: "Costos de IA transparentes",
@@ -3038,10 +3039,10 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Inicio del equipo de apoyo",
-      metaTitle: "Inicio del equipo de apoyo",
+      title: "Inicio del equipo de cuidadores",
+      metaTitle: "Inicio del equipo de cuidadores",
       breadcrumb: "Resumen",
-      nameFallback: "Miembro del equipo de apoyo",
+      nameFallback: "Miembro del equipo de cuidadores",
       welcomeBack: "¡Hola de nuevo, {name}!",
       supportingPatient: "Estás cuidando a {count} paciente.",
       supportingPatients: "Estás cuidando a {count} pacientes.",
@@ -3165,7 +3166,7 @@ export const es: TranslationDictionaryOverride = {
         status: {
           saving: "Guardando…",
           notReviewed: "No revisado",
-          reviewedByCareTeam: " · Revisado por el equipo de apoyo",
+          reviewedByCareTeam: " · Revisado por el equipo de cuidadores",
           reviewedTemplate: "Revisado {relative}{reviewer}",
         },
         actionMessages: {
@@ -3225,7 +3226,7 @@ export const es: TranslationDictionaryOverride = {
         reviewOptionalLabel: "Paso opcional",
         notReviewedYet: "Aún no revisado.",
         reviewStatusNotReviewed: "No revisado",
-        reviewedByCareTeam: "Revisado por el equipo de apoyo",
+        reviewedByCareTeam: "Revisado por el equipo de cuidadores",
         reprocessWithGemini: "Reprocesar con IA",
         reprocessing: "Reprocesando…",
         extractionDetails: "Detalles de extracción",
@@ -3444,7 +3445,7 @@ export const es: TranslationDictionaryOverride = {
       empty: {
         title: "Inicia tu conversación",
         description:
-          "Pregunta sobre tus documentos, prepárate para citas o pide resúmenes para tu equipo de apoyo. Tu asistente de IA está aquí para ayudarte.",
+          "Pregunta sobre tus documentos, prepárate para citas o pide resúmenes para tu equipo de cuidadores. Tu asistente de IA está aquí para ayudarte.",
         features: {
           documentAnalysis: "Análisis de documentos",
           visitPreparation: "Preparación de citas",
@@ -3457,7 +3458,7 @@ export const es: TranslationDictionaryOverride = {
       breadcrumb: "Mensajes",
       pageTitle: "Mensajería segura",
       pageDescriptionPatient:
-        "Comunícate de forma segura con tu equipo de apoyo.",
+        "Comunícate de forma segura con tu equipo de cuidadores.",
       pageDescriptionCaregiver: "Comunícate de forma segura con tus pacientes.",
       threadsTitle: "Conversaciones",
       typingIndicator: {
@@ -3467,9 +3468,9 @@ export const es: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "Aún no hay conversaciones",
         descriptionPatient:
-          "Comienza invitando a un miembro del equipo de apoyo a tu círculo de cuidado.",
+          "Comienza invitando a un miembro del equipo de cuidadores a tu círculo de cuidado.",
         descriptionCaregiver:
-          "Espera a que un paciente te invite a su equipo de apoyo.",
+          "Espera a que un paciente te invite a su equipo de cuidadores.",
       },
       selectThread: {
         title: "Selecciona una conversación",
@@ -3513,19 +3514,19 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "Mi equipo de apoyo",
-      breadcrumb: "Equipo de apoyo",
+      metaTitle: "Mi equipo de cuidadores",
+      breadcrumb: "Equipo de cuidadores",
       patientNameFallback: "Paciente",
       actions: {
         inviteErrorRole:
-          "Solo los pacientes pueden invitar a miembros del equipo de apoyo.",
+          "Solo los pacientes pueden invitar a miembros del equipo de cuidadores.",
         emailRequired: "El correo electrónico es obligatorio.",
         maxInvitesError:
           "Has alcanzado el número máximo de invitaciones pendientes (10). Por favor, espera a que se acepten las invitaciones existentes o cancélalas antes de enviar más.",
         inviteErrorGeneric: "No se pudo enviar la invitación.",
         invalidRequest: "Solicitud inválida.",
         updateError:
-          "No se pudieron actualizar los permisos del equipo de apoyo.",
+          "No se pudieron actualizar los permisos del equipo de cuidadores.",
         revokeError: "No se pudo revocar el acceso.",
         respondErrorRole:
           "Solo los pacientes pueden resolver solicitudes de gestión de acceso.",
@@ -3535,7 +3536,8 @@ export const es: TranslationDictionaryOverride = {
         unsupportedAction: "Acción no soportada.",
         successInvite: "Invitación enviada",
         successAccessRevoked: "Acceso revocado",
-        successPermissionsUpdated: "Permisos del equipo de apoyo actualizados",
+        successPermissionsUpdated:
+          "Permisos del equipo de cuidadores actualizados",
         successRequestUpdated: "Solicitud de acceso actualizada.",
         successResend: "Invitación reenviada correctamente",
         newRequestToast: "Solicitud de gestión de acceso recibida",
@@ -3543,16 +3545,16 @@ export const es: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Solo los miembros del equipo de apoyo pueden aceptar invitaciones.",
+          "Solo los miembros del equipo de cuidadores pueden aceptar invitaciones.",
         relationshipIdRequired: "Se requiere el ID de la relación.",
         acceptFailed: "No se pudo aceptar la invitación.",
         revokeFailed: "No se pudo revocar el acceso.",
       },
-      pageTitle: "Mi equipo de apoyo",
+      pageTitle: "Mi equipo de cuidadores",
       pageDescriptionTemplate:
         "{name}, invita a familiares o amigos para que accedan a tus datos de salud de forma segura. Tú controlas qué pueden ver y puedes revocar el acceso en cualquier momento.",
       invite: {
-        title: "Invitar a un miembro del equipo de apoyo",
+        title: "Invitar a un miembro del equipo de cuidadores",
         description:
           "Envía una invitación por correo. Necesitarán crear una cuenta o iniciar sesión para aceptar.",
         form: {
@@ -3564,38 +3566,39 @@ export const es: TranslationDictionaryOverride = {
         },
         validation: {
           alreadyInvited: "Esta persona ya tiene una invitación pendiente.",
-          alreadyMember: "Esta persona ya forma parte de tu equipo de apoyo.",
+          alreadyMember:
+            "Esta persona ya forma parte de tu equipo de cuidadores.",
         },
       },
       empty: {
-        title: "Aún no tienes miembros en tu equipo de apoyo",
+        title: "Aún no tienes miembros en tu equipo de cuidadores",
         description:
           "Invita a alguien para que te apoye compartiendo tus datos de salud de forma segura.",
       },
       active: {
-        title: "Equipo de apoyo activo ({count})",
+        title: "Equipo de cuidadores activo ({count})",
         description:
           "Estos miembros han aceptado la invitación y pueden acceder a tus datos.",
       },
       pending: {
         title: "Invitaciones pendientes ({count})",
         description:
-          "Esperando que los miembros del equipo de apoyo acepten sus invitaciones.",
+          "Esperando que los miembros del equipo de cuidadores acepten sus invitaciones.",
       },
       revoked: {
         title: "Acceso revocado ({count})",
         description: "Estos miembros ya no tienen acceso.",
       },
       activity: {
-        title: "Actividad del equipo de apoyo",
+        title: "Actividad del equipo de cuidadores",
         emptyMessage:
-          "Tu equipo de apoyo aún no ha accedido a tu espacio de trabajo.",
+          "Tu equipo de cuidadores aún no ha accedido a tu espacio de trabajo.",
       },
       manageRequests: {
         title: "Solicitudes de acceso",
         description:
-          "Los miembros del equipo de apoyo pueden solicitar permisos de nivel de gestión desde el espacio de apoyo. Aprueba o rechaza esas solicitudes abajo.",
-        caregiverNameFallback: "Miembro del equipo de apoyo",
+          "Los miembros del equipo de cuidadores pueden solicitar permisos de nivel de gestión desde el espacio de apoyo. Aprueba o rechaza esas solicitudes abajo.",
+        caregiverNameFallback: "Miembro del equipo de cuidadores",
         emailPending: "Correo pendiente",
         pendingReview: "Revisión pendiente",
         requestedTemplate: "Solicitado {time}",
@@ -3704,7 +3707,7 @@ export const es: TranslationDictionaryOverride = {
       empty: {
         title: "Aún no tienes pacientes asignados",
         description:
-          "Espera a que un paciente te invite a su equipo de apoyo. Una vez aceptes, aparecerán aquí.",
+          "Espera a que un paciente te invite a su equipo de cuidadores. Una vez aceptes, aparecerán aquí.",
       },
       active: {
         title: "Pacientes activos ({count})",
@@ -4025,7 +4028,7 @@ export const es: TranslationDictionaryOverride = {
         share: {
           title: "Compartir resumen",
           description:
-            "Genera un resumen listo para compartir con tu médico o equipo de apoyo.",
+            "Genera un resumen listo para compartir con tu médico o equipo de cuidadores.",
         },
       },
       hero: {
@@ -4174,7 +4177,7 @@ export const es: TranslationDictionaryOverride = {
       share: {
         headerTitle: "Resumen para compartir",
         headerDescription:
-          "Elige qué ensayos clínicos destacar y genera un resumen listo para copiar y enviar a tu médico o equipo de apoyo.",
+          "Elige qué ensayos clínicos destacar y genera un resumen listo para copiar y enviar a tu médico o equipo de cuidadores.",
         actions: {
           back: "Atrás",
           preparing: "Preparando…",
@@ -4601,7 +4604,7 @@ export const es: TranslationDictionaryOverride = {
             geneticCounseling: "Asesoramiento Genético Recomendado:",
             geneticCounselingDesc:
               "Basado en el análisis, usted podría beneficiarse de asesoramiento y pruebas genéticas. Esto puede ayudar a identificar síndromes de cáncer hereditarios (como el síndrome de Lynch o mutaciones BRCA) que podrían afectar las decisiones de tratamiento y las recomendaciones de detección para los miembros de la familia.",
-            caregiver: "Para su equipo de apoyo:",
+            caregiver: "Para su equipo de cuidadores:",
           },
         },
         toxicity: {
@@ -6075,7 +6078,7 @@ export const es: TranslationDictionaryOverride = {
             },
             messages: {
               name: "Mensajes",
-              description: "Alertas de mensajes de tu equipo de apoyo",
+              description: "Alertas de mensajes de tu equipo de cuidadores",
             },
             biomarkers: {
               name: "Biomarcadores",
@@ -6145,7 +6148,7 @@ export const es: TranslationDictionaryOverride = {
         toPreviousColumn: "A la columna anterior",
         toNextColumn: "A la columna siguiente",
         dragHandleDescription: "Asa de arrastre",
-        caregiver: "Miembro del equipo de apoyo",
+        caregiver: "Miembro del equipo de cuidadores",
         unassigned: "Sin asignar",
         noDueDate: "Sin fecha límite",
         due: "Vence {date}",
@@ -6216,7 +6219,7 @@ export const es: TranslationDictionaryOverride = {
           descriptionLabel: "Descripción",
           noDetails: "Aún no hay detalles adicionales.",
           notice:
-            "Puedes ver esta tarea, pero solo los miembros del equipo de apoyo con acceso de gestión pueden editarla.",
+            "Puedes ver esta tarea, pero solo los miembros del equipo de cuidadores con acceso de gestión pueden editarla.",
         },
         errors: {
           "patient-id-required": "Se requiere el ID del paciente.",

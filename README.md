@@ -1,6 +1,6 @@
 # Polaris Web Platform
 
-Polaris is a comprehensive healthcare patient management platform that empowers patients to manage their health data, collaborate with support teams, and leverage AI-powered insights.
+Polaris is a comprehensive healthcare patient management platform that empowers patients to manage their health data, collaborate with caregivers, and leverage AI-powered insights.
 
 ## Overview
 
@@ -13,7 +13,7 @@ Polaris provides a secure, HIPAA-ready platform for:
 
 The platform leverages a multi-worker edge architecture for scalability, with queue-based async processing, encrypted data caching, and comprehensive observability across all services.
 
-> **Terminology note:** The product UI now uses the phrase "support team" wherever patients collaborate with others. Internal modules, database tables, and service names still use the historical `caregiver` label for continuity. When updating code, prefer the existing `caregiver*` identifiers unless there is a strong reason to migrate the underlying model.
+> **Terminology note:** The product UI now uses the phrase "caregivers" wherever patients collaborate with others. Internal modules, database tables, and service names still use the historical `caregiver` label for continuity. When updating code, prefer the existing `caregiver*` identifiers unless there is a strong reason to migrate the underlying model.
 
 ## Technology Stack
 
@@ -134,7 +134,7 @@ Polaris employs a microservices architecture with specialized workers:
 ### Security & Compliance
 
 - **Authentication**: HTTP-only secure cookies with SameSite protection
-- **Authorization**: Role-based access control (Patient, Support Team, Admin)
+- **Authorization**: Role-based access control (Patient, Caregivers, Admin)
 - **Encryption**: AES-GCM for cached LLM responses with key versioning
 - **Input Validation**: Zod schemas on all API boundaries and user inputs
 - **SQL Injection Protection**: Parameterized queries via Drizzle ORM
@@ -176,7 +176,7 @@ Polaris employs a microservices architecture with specialized workers:
 - **Caregiver Management**: Full admin capabilities to list, create, and delete caregiver accounts (`/admin/caregivers`), including managing patient connections.
 - **User Credit Adjustments**: Admins can now manually adjust user credit balances (e.g., for refunds or bonuses) directly from the Users table, with full audit logging.
 - **Admin UI Refinement**: Switched Audit Log to a cleaner Table/Dialog layout with improved filtering; added "Refresh" and clear iconography to the Cache management page.
-- **Support Dashboard**: Redesigned the support team dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
+- **Support Dashboard**: Redesigned the caregivers dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
 - **Queue UX**: Refactored the support queue controls into a compact toolbar to maximize screen real estate for tickets.
 
 **Privacy & Safety (Dec 2025)**:
@@ -211,22 +211,22 @@ Polaris employs a microservices architecture with specialized workers:
 - Clinical implications surfaced directly in the document quick-take tab
 - NCCN guideline scorecards that you trigger on-demand from the Guidelines page using the latest patient context snapshot
 
-**Support Team Design and Features (Nov 2025)**:
-The support team model has been enhanced to provide comprehensive tools for patient collaboration and care management. Key aspects include:
-- **Relationship Management**: Patients can invite family, friends, or professional caregivers to their support team with a guided invitation workflow, managing multiple connections. Support team members can accept invitations and manage their connections to various patients.
-- **Secure Messaging**: HIPAA-compliant threaded conversations with read receipts enable seamless communication between patients and their support team.
-- **Role-Aware AI Assistant**: A specialized AI assistant provides role-aware prompts tailored for support team-specific tasks, offering intelligent assistance for managing patient care.
-- **Patient Monitoring**: Support team members gain a dashboard view of assigned patients, including status indicators and critical health data (with patient permission).
+**Caregivers Design and Features (Nov 2025)**:
+The caregivers model has been enhanced to provide comprehensive tools for patient collaboration and care management. Key aspects include:
+- **Relationship Management**: Patients can invite family, friends, or professional caregivers to join their care circle with a guided invitation workflow, managing multiple connections. Caregivers can accept invitations and manage their connections to various patients.
+- **Secure Messaging**: HIPAA-compliant threaded conversations with read receipts enable seamless communication between patients and their caregivers.
+- **Role-Aware AI Assistant**: A specialized AI assistant provides role-aware prompts tailored for caregiver-specific tasks, offering intelligent assistance for managing patient care.
+- **Patient Monitoring**: Caregivers gain a dashboard view of assigned patients, including status indicators and critical health data (with patient permission).
 - **Task Coordination**: Tools to help patients manage care plans, medication reminders, and appointments, ensuring coordinated care.
 - **Document Access**: Secure access to shared medical records with comprehensive audit logging, maintaining data privacy and compliance.
-- **Access Controls**: Comprehensive access controls and authorization guards ensure that support team members only access patient data relevant to their role and permissions.
+- **Access Controls**: Comprehensive access controls and authorization guards ensure that caregivers only access patient data relevant to their role and permissions.
 
 **Support Workspace Features (Dec 2025)**:
-A comprehensive patient workspace for support team members with permission-based access control and audit logging:
+A comprehensive patient workspace for caregivers with permission-based access control and audit logging:
 - **Timeline**: View patient health events with filters and CSV export (read-only)
 - **Biomarkers**: View lab results, add new readings (manage permission required), and track trends with charts
 - **Documents**: Access to patient medical records with view/edit permissions
-- **Messages**: Secure threaded communication with the patient and support team
+- **Messages**: Secure threaded communication with the patient and caregivers
 - **Tasks**: View and manage patient tasks with kanban board interface (manage permission required)
 - **Guidelines**: View NCCN guideline analyses and trigger new analyses (manage permission required)
 - **Trials**: View clinical trial matches and trigger new matching runs (manage permission required)
@@ -234,9 +234,9 @@ A comprehensive patient workspace for support team members with permission-based
 - **Deep Search**: View research results and initiate new deep searches (manage permission required)
 - **Assistant**: Read-only view of patient's AI assistant conversation history
 - **Self Reports**: View patient-reported symptoms and add new entries (manage permission required)
-- **Access**: Manage support team permissions and view audit logs
+- **Access**: Manage caregivers permissions and view audit logs
 - **Feature Access Control**: Centralized permission system with `ensureFeatureAccess` and `withAuditLog` utilities
-- **Comprehensive Audit Trail**: All support team actions logged with actor, resource, and metadata for HIPAA compliance
+- **Comprehensive Audit Trail**: All caregivers actions logged with actor, resource, and metadata for HIPAA compliance
 - **Queue Management**: Enhanced support queue with real-time updates, multi-criteria sorting (severity, unread), persistent filters, and quick-stat metrics.
 - **Workspace UX**: Redesigned patient header with "Quick Actions" shortcuts and improved information hierarchy.
 
@@ -269,12 +269,12 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 - **Clinical Insights**: Auto-generated summaries, entity extraction, and guideline matching
 - **AI Assistant**: Conversational interface for health questions with context-aware responses
 - **Task Management**: Medication reminders, appointment tracking, and care plan todos
-- **Support Team**: Invite and collaborate with family, friends, or professional caregivers
+- **Caregivers**: Invite and collaborate with family, friends, or professional caregivers
 - **Secure Messaging**: HIPAA-compliant threaded conversations with attachments
 - **Clinical Trials**: Browse and match to relevant research opportunities
 - **Guidelines**: Personalized NCCN treatment protocol recommendations
 
-### Support Team Experience
+### Caregivers Experience
 - **Patient Monitoring**: Dashboard view of assigned patients with status indicators
 - **Relationship Management**: Accept invitations and manage multiple patient connections
 - **Collaborative Messaging**: Secure communication channels with read receipts
@@ -308,7 +308,7 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 
 ## Repository Layout
 - `app/`: Route modules, loaders, UI components, and co-located assets.
-- `app/routes/dashboard/`: Patient and caregiver (support team) dashboards, including messaging and patient management.
+- `app/routes/dashboard/`: Patient and caregiver (caregivers) dashboards, including messaging and patient management.
 - `app/routes/dashboard/support.$patientId/`: Support workspace routes with dedicated views for each patient feature:
   - `_layout.tsx`: Tabbed navigation for support workspace with breadcrumbs and patient context
   - `assistant.tsx`: Read-only view of patient's AI assistant conversations
@@ -319,7 +319,7 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
   - `self-reports.tsx`: View and add patient self-reported symptoms
   - `timeline.tsx`: View patient health timeline with filters and export
   - `trials.tsx`: View and trigger clinical trial matching
-- `app/components/caregiver/`: Support team-facing UI components (sidebar, layouts). Filenames retain the `caregiver` prefix for internal consistency.
+- `app/components/caregiver/`: Caregivers-facing UI components (sidebar, layouts). Filenames retain the `caregiver` prefix for internal consistency.
 - `app/components/patient/`: Patient-specific UI components and workspace.
 - `app/components/ui/`: Shared UI primitives including mobile-optimized components:
   - `responsive-dialog.tsx`: Dialog/Sheet hybrid for desktop/mobile
@@ -338,7 +338,7 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 - `app/lib/constants/breakpoints.ts`: Unified breakpoint system (768px mobile threshold).
 - `workers/`: Worker entrypoints; cross-worker utilities reside in `workers/shared/` with bindings defined in `workers/shared/bindings.ts`.
 - `drizzle/`: SQL migrations generated via `drizzle-kit`; seed data under `app/lib/database/`.
-- `tests/`: Vitest specs, including caregiver access (support team), messaging, and assistant role awareness tests.
+- `tests/`: Vitest specs, including caregiver access (caregivers), messaging, and assistant role awareness tests.
 - `docs/`: Operational guides (`docs/operations/local-development.md`, `cloudflare-deployment.md`, etc.).
 - `.github/workflows/`: CI pipelines for lint, typecheck, and tests.
 
@@ -368,8 +368,8 @@ If you extend the pipeline (new entity types, alternative guideline sources, etc
 ## User Roles
 
 Polaris supports three user roles:
-- **Patient**: Manages personal health data, invites support team members, uses AI assistant
-- **Support Team Member** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools
+- **Patient**: Manages personal health data, invites caregivers, uses AI assistant
+- **Caregivers** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools
 - **Admin**: Platform administration and user management
 
 ## Admin access
@@ -456,7 +456,7 @@ All auth functions accept `request.headers` to ensure explicit, testable authent
 2. `pnpm install --frozen-lockfile`
 3. Generate env artifacts: `pnpm env:generate && cp .dev.vars.example .dev.vars && pnpm env:check`.
 4. Ensure Wrangler configs exist (`wrangler.jsonc`, `wrangler.*.jsonc`) and regenerate types: `pnpm typegen`.
-5. Apply database migrations: `pnpm db:apply` (includes support team and messaging tables).
+5. Apply database migrations: `pnpm db:apply` (includes caregivers and messaging tables).
 6. Start local dev with `pnpm dev` (React Router dev server + Workers dev).
 
 ## Key Scripts

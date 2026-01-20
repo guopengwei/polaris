@@ -41,8 +41,8 @@ admin console at `/admin`.
   request export jobs; the page auto-refreshes after actions.
 - `/admin/patients`: list patients, create new patients, and delete records.
   - `/admin/patients/:patientId`: edit patient profile fields and manage
-    support team connections (add, update permissions/relationship, remove).
-- `/admin/caregivers`: **(New)** Comprehensive management of support team members.
+    caregivers connections (add, update permissions/relationship, remove).
+- `/admin/caregivers`: **(New)** Comprehensive management of caregivers.
   - List all caregivers, create new caregiver accounts, and delete records.
   - Manage patient connections for specific caregivers via their detail view.
 - `/admin/users`: List of user accounts with credit management.

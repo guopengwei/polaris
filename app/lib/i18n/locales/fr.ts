@@ -43,7 +43,7 @@ export const fr: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Patient ou membre de la famille",
-      caregiver_support: "Équipe de soutien",
+      caregiver_support: "Équipe d'aidants",
       caregiver_family_doctor: "Médecin de famille",
       caregiver_oncologist: "Oncologue",
       admin: "Administrateur",
@@ -542,11 +542,11 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Pour votre équipe de soutien",
+      badge: "Pour votre équipe d'aidants",
       heading: "Soutenez vos proches avec clarté et confiance.",
       description:
-        "Que vous soyez un membre de la famille, un ami ou un membre professionnel de l'équipe de soutien, Polaris vous offre les outils et les informations dont vous avez besoin pour offrir le meilleur soutien possible.",
-      cta: "Rejoindre une équipe de soutien",
+        "Que vous soyez un membre de la famille, un ami ou un membre professionnel de l'équipe d'aidants, Polaris vous offre les outils et les informations dont vous avez besoin pour offrir le meilleur soutien possible.",
+      cta: "Rejoindre une équipe d'aidants",
       features: {
         monitor: {
           title: "Une vision claire du parcours",
@@ -580,7 +580,7 @@ export const fr: TranslationDictionaryOverride = {
           step: "2",
           title: "Connectez votre cercle de soins",
           description:
-            "Les patients peuvent inviter leur famille, leurs amis ou des membres de l'équipe de soutien à rejoindre leur cercle. Les membres de l'équipe de soutien acceptent simplement l'invitation pour se connecter.",
+            "Les patients peuvent inviter leur famille, leurs amis ou des membres de l'équipe d'aidants à rejoindre leur cercle. Les membres de l'équipe d'aidants acceptent simplement l'invitation pour se connecter.",
         },
         manage: {
           step: "3",
@@ -740,25 +740,25 @@ export const fr: TranslationDictionaryOverride = {
       },
       caregiver_invitation_sent: {
         subject:
-          "{{patientName}} vous a invité à rejoindre son équipe de soutien",
-        html: "<div><p>Bonjour {{caregiverName}},</p><p>{{patientName}} vous a invité à rejoindre son équipe de soutien sur Polaris Health.</p><p>Rôle : {{relationship}}</p><p>L'invitation expire le : {{expirationDate}}</p><p><a href=\"{{acceptInvitationUrl}}\">Accepter l'invitation</a></p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
-        text: "Bonjour {{caregiverName}},\n{{patientName}} vous a invité à rejoindre son équipe de soutien.\nRôle : {{relationship}}\nL'invitation expire le : {{expirationDate}}\nAccepter : {{acceptInvitationUrl}}\n\nCordialement,\nL'équipe Polaris Health",
+          "{{patientName}} vous a invité à rejoindre son équipe d'aidants",
+        html: "<div><p>Bonjour {{caregiverName}},</p><p>{{patientName}} vous a invité à rejoindre son équipe d'aidants sur Polaris Health.</p><p>Rôle : {{relationship}}</p><p>L'invitation expire le : {{expirationDate}}</p><p><a href=\"{{acceptInvitationUrl}}\">Accepter l'invitation</a></p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
+        text: "Bonjour {{caregiverName}},\n{{patientName}} vous a invité à rejoindre son équipe d'aidants.\nRôle : {{relationship}}\nL'invitation expire le : {{expirationDate}}\nAccepter : {{acceptInvitationUrl}}\n\nCordialement,\nL'équipe Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} a accepté votre invitation",
-        html: "<div><p>Bonjour {{patientName}},</p><p>{{caregiverName}} a accepté votre invitation.</p><p>E-mail : {{caregiverEmail}}</p><p>Relation : {{relationship}}</p><p><a href=\"{{caregiversUrl}}\">Gérer l'équipe de soutien</a></p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
+        html: "<div><p>Bonjour {{patientName}},</p><p>{{caregiverName}} a accepté votre invitation.</p><p>E-mail : {{caregiverEmail}}</p><p>Relation : {{relationship}}</p><p><a href=\"{{caregiversUrl}}\">Gérer l'équipe d'aidants</a></p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
         text: "Bonjour {{patientName}},\n{{caregiverName}} a accepté votre invitation.\nE-mail : {{caregiverEmail}}\nRelation : {{relationship}}\nGérer : {{caregiversUrl}}\n\nCordialement,\nL'équipe Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} a annulé votre invitation",
-        html: "<div><p>Bonjour {{caregiverName}},</p><p>{{patientName}} a annulé son invitation à rejoindre son équipe de soutien.</p><p>Si cela vous semble inattendu, veuillez le contacter directement.</p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
-        text: "Bonjour {{caregiverName}},\n{{patientName}} a annulé son invitation à rejoindre son équipe de soutien.\nSi cela vous semble inattendu, veuillez le contacter directement.\n\nCordialement,\nL'équipe Polaris Health",
+        html: "<div><p>Bonjour {{caregiverName}},</p><p>{{patientName}} a annulé son invitation à rejoindre son équipe d'aidants.</p><p>Si cela vous semble inattendu, veuillez le contacter directement.</p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
+        text: "Bonjour {{caregiverName}},\n{{patientName}} a annulé son invitation à rejoindre son équipe d'aidants.\nSi cela vous semble inattendu, veuillez le contacter directement.\n\nCordialement,\nL'équipe Polaris Health",
       },
       caregiver_invitation_resent: {
         subject:
-          "Rappel : {{patientName}} vous a invité à rejoindre son équipe de soutien",
-        html: "<div><p>Bonjour {{caregiverName}},</p><p>Ceci est un rappel que {{patientName}} vous a invité à rejoindre son équipe de soutien.</p><p>Rôle : {{relationship}}</p><p>L'invitation expire le : {{newExpirationDate}}</p><p><a href=\"{{acceptInvitationUrl}}\">Accepter l'invitation</a></p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
-        text: "Bonjour {{caregiverName}},\nRappel : {{patientName}} vous a invité à rejoindre son équipe de soutien.\nRôle : {{relationship}}\nL'invitation expire le : {{newExpirationDate}}\nAccepter : {{acceptInvitationUrl}}\n\nCordialement,\nL'équipe Polaris Health",
+          "Rappel : {{patientName}} vous a invité à rejoindre son équipe d'aidants",
+        html: "<div><p>Bonjour {{caregiverName}},</p><p>Ceci est un rappel que {{patientName}} vous a invité à rejoindre son équipe d'aidants.</p><p>Rôle : {{relationship}}</p><p>L'invitation expire le : {{newExpirationDate}}</p><p><a href=\"{{acceptInvitationUrl}}\">Accepter l'invitation</a></p><p>Cordialement,<br/>L'équipe Polaris Health</p></div>",
+        text: "Bonjour {{caregiverName}},\nRappel : {{patientName}} vous a invité à rejoindre son équipe d'aidants.\nRôle : {{relationship}}\nL'invitation expire le : {{newExpirationDate}}\nAccepter : {{acceptInvitationUrl}}\n\nCordialement,\nL'équipe Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "Vos autorisations pour {{patientName}} ont été mises à jour",
@@ -824,7 +824,7 @@ export const fr: TranslationDictionaryOverride = {
         "Rejoignez-nous pour accéder à un accompagnement santé personnalisé et bienveillant. L'inscription est gratuite.",
       roleLegend: "Quel est votre profil ?",
       roleHelper:
-        "Cela nous permet d’adapter votre expérience. L’équipe de soutien inclut la famille, les amis et toute personne aidant aux soins.",
+        "Cela nous permet d’adapter votre expérience. L’équipe d'aidants inclut la famille, les amis et toute personne aidant aux soins.",
       roles: {
         patient: {
           label: "Patient ou proche",
@@ -832,7 +832,7 @@ export const fr: TranslationDictionaryOverride = {
             "Je gère un parcours de santé pour moi-même ou pour un être cher.",
         },
         caregiver_support: {
-          label: "Membre d’une équipe de soutien",
+          label: "Membre d’une équipe d'aidants",
           description:
             "J’apporte mon aide, des soins ou du soutien à un patient.",
         },
@@ -1442,7 +1442,7 @@ export const fr: TranslationDictionaryOverride = {
           "Suivi de {count} patients nécessitant une attention.",
       },
       welcomeTemplate: "Bon retour, {name}",
-      welcomeFallbackName: "Équipe de soutien",
+      welcomeFallbackName: "Équipe d'aidants",
       stats: {
         patientsInView: {
           label: "Patients affichés",
@@ -1581,11 +1581,11 @@ export const fr: TranslationDictionaryOverride = {
       preferredNameLabel: "Prénom d’usage",
       preferredNameFallback: "Non renseigné",
       signedInAsLabel: "Connecté en tant que",
-      signedInAsFallback: "Équipe de soutien",
+      signedInAsFallback: "Équipe d'aidants",
       primaryDiagnosisLabel: "Diagnostic principal",
       primaryDiagnosisFallback: "Non renseigné",
       contextPrompt: "Besoin de plus de contexte ?",
-      manageSupportTeam: "Gérer l'équipe de soutien",
+      manageSupportTeam: "Gérer l'équipe d'aidants",
       shortcuts: {
         title: "Raccourcis de l’espace",
         description: "Accéder rapidement aux onglets et outils fréquents.",
@@ -1610,7 +1610,7 @@ export const fr: TranslationDictionaryOverride = {
     assistant: {
       bannerTitle: "Historique Assistant IA (Consultation)",
       bannerDescription:
-        "Vous visualisez les échanges entre le patient et son assistant. En tant que membre de l'équipe de soutien, vous ne pouvez pas intervenir ici.",
+        "Vous visualisez les échanges entre le patient et son assistant. En tant que membre de l'équipe d'aidants, vous ne pouvez pas intervenir ici.",
       cardTitle: "Assistant IA",
       cardDescription:
         "Retrouvez ici les conversations du patient avec l'assistant.",
@@ -1621,7 +1621,7 @@ export const fr: TranslationDictionaryOverride = {
       selectThread: "Sélectionnez une conversation pour l'afficher",
       noMessages: "Aucun message ici.",
       readOnlyNote:
-        "Consultation seule. L'équipe de soutien ne peut pas envoyer de messages dans ce fil.",
+        "Consultation seule. L'équipe d'aidants ne peut pas envoyer de messages dans ce fil.",
     },
     messages: {
       noThreadTitle: "Messagerie",
@@ -1884,7 +1884,7 @@ export const fr: TranslationDictionaryOverride = {
       matches: {
         title: "Correspondances de cohortes",
         description:
-          "L'automatisation de Polaris actualise les correspondances chaque nuit. Utilisez cette liste pour guider les conversations de l'équipe de soutien avant de lancer les exportations.",
+          "L'automatisation de Polaris actualise les correspondances chaque nuit. Utilisez cette liste pour guider les conversations de l'équipe d'aidants avant de lancer les exportations.",
         empty: "Aucune correspondance de cohorte pour le moment.",
         headers: {
           campaign: "Campagne",
@@ -1896,7 +1896,7 @@ export const fr: TranslationDictionaryOverride = {
       campaigns: {
         title: "Invitations de campagne",
         description:
-          "Le patient gère le consentement depuis son accueil. L’équipe de soutien peut relancer des exports ci-dessous quand le consentement est actif.",
+          "Le patient gère le consentement depuis son accueil. L’équipe d'aidants peut relancer des exports ci-dessous quand le consentement est actif.",
         empty: "Aucune campagne n’a été émise pour ce patient.",
         headers: {
           campaign: "Campagne",
@@ -2006,7 +2006,7 @@ export const fr: TranslationDictionaryOverride = {
           "Vérifiez et approuvez le résumé et les points clés générés par l’IA avant finalisation.",
         approved: "Approuvé",
         reviewedTemplate: "Relu {relative} par {team}",
-        reviewedByTeam: "équipe de soutien",
+        reviewedByTeam: "équipe d'aidants",
       },
       processing: {
         title: "Statut du traitement",
@@ -2024,7 +2024,7 @@ export const fr: TranslationDictionaryOverride = {
         save: "Enregistrer la note",
         empty: "Aucune note pour le moment.",
         authorTemplate: "Auteur : {author}",
-        supportAuthor: "Équipe de soutien",
+        supportAuthor: "Équipe d'aidants",
       },
       footer: {
         openDetails: "Ouvrir les détails complets",
@@ -2108,7 +2108,7 @@ export const fr: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "L'ID du patient est requis.",
             "only-caregiver":
-              "Seuls les membres de l'équipe de soutien peuvent demander un accès à la gestion.",
+              "Seuls les membres de l'équipe d'aidants peuvent demander un accès à la gestion.",
             "relationship-not-found": "Relation avec l’aidant introuvable.",
             "caregiver-not-active":
               "Seuls les aidants actifs peuvent demander un accès gestion.",
@@ -2119,9 +2119,9 @@ export const fr: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Accès de l'équipe de soutien",
+        title: "Accès de l'équipe d'aidants",
         empty:
-          "Aucun membre de l'équipe de soutien n'est actuellement connecté à ce patient.",
+          "Aucun membre de l'équipe d'aidants n'est actuellement connecté à ce patient.",
         pendingName: "Membre de soutien en attente",
         pendingEmail: "En attente d'acceptation",
         acceptedAtTemplate: "Accepté {relative}",
@@ -2262,7 +2262,7 @@ export const fr: TranslationDictionaryOverride = {
           title:
             "Un compagnon plus serein pour chaque parcours contre le cancer.",
           subtitle:
-            "Polaris rassemble vos dossiers, met en évidence ce qui nécessite votre attention et garde votre équipe de soutien alignée pour que les décisions soient posées, pas précipitées.",
+            "Polaris rassemble vos dossiers, met en évidence ce qui nécessite votre attention et garde votre équipe d'aidants alignée pour que les décisions soient posées, pas précipitées.",
           primaryCta: { label: "Se connecter" },
           secondaryCta: { label: "Explorer le parcours" },
           reassurance:
@@ -2314,7 +2314,7 @@ export const fr: TranslationDictionaryOverride = {
               stage: "04",
               title: "Partager et décider ensemble",
               description:
-                "Invitez votre équipe de soutien dans un espace de travail contrôlé ou contribuez des données anonymisées à la recherche, selon vos conditions.",
+                "Invitez votre équipe d'aidants dans un espace de travail contrôlé ou contribuez des données anonymisées à la recherche, selon vos conditions.",
               helper:
                 "Vous choisissez qui voit quoi — le consentement est granulaire, révocable et journalisé.",
             },
@@ -2330,21 +2330,21 @@ export const fr: TranslationDictionaryOverride = {
             },
             {
               title: "Notes privées",
-              body: "Notez votre ressenti, ajoutez des questions ou consignez les conseils médicaux — l’équipe de soutien ne voit que ce que vous partagez.",
+              body: "Notez votre ressenti, ajoutez des questions ou consignez les conseils médicaux — l’équipe d'aidants ne voit que ce que vous partagez.",
             },
             {
               title: "Clarté en cas d’urgence",
               body: "Imprimez ou exportez une synthèse d’une page pour les urgences ou de nouveaux spécialistes.",
             },
           ],
-          note: "Basculez à tout moment entre les modes patient et équipe de soutien. Polaris adapte le langage, les suggestions et les alertes au rôle choisi.",
+          note: "Basculez à tout moment entre les modes patient et équipe d'aidants. Polaris adapte le langage, les suggestions et les alertes au rôle choisi.",
         },
         metrics: [
           { label: "Minutes gagnées avant les rendez-vous", value: "36" },
           { label: "Documents traduits en langage clair", value: "1,200+" },
           {
             label:
-              "Membres de l’équipe de soutien invités dans des espaces Polaris",
+              "Membres de l’équipe d'aidants invités dans des espaces Polaris",
             value: "900+",
           },
         ],
@@ -2377,7 +2377,7 @@ export const fr: TranslationDictionaryOverride = {
             },
             {
               title: "Historique prêt pour audit",
-              body: "Chaque téléchargement, exécution IA et partage avec l’équipe de soutien est journalisé pour être consulté ou exporté plus tard.",
+              body: "Chaque téléchargement, exécution IA et partage avec l’équipe d'aidants est journalisé pour être consulté ou exporté plus tard.",
             },
             {
               title: "Coûts IA transparents",
@@ -2984,10 +2984,10 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Accueil de l'équipe de soutien",
-      metaTitle: "Accueil de l'équipe de soutien",
+      title: "Accueil de l'équipe d'aidants",
+      metaTitle: "Accueil de l'équipe d'aidants",
       breadcrumb: "Aperçu",
-      nameFallback: "Membre de l'équipe de soutien",
+      nameFallback: "Membre de l'équipe d'aidants",
       welcomeBack: "Bon retour, {name} !",
       supportingPatient: "Vous accompagnez {count} patient.",
       supportingPatients: "Vous accompagnez {count} patients.",
@@ -3007,7 +3007,7 @@ export const fr: TranslationDictionaryOverride = {
         "Les patients ayant accepté votre invitation apparaîtront ici.",
       pendingInvitationsCount: "Invitations reçues ({count})",
       acceptInvitations:
-        "Acceptez ces invitations pour rejoindre leur équipe de soutien.",
+        "Acceptez ces invitations pour rejoindre leur équipe d'aidants.",
       allCaughtUp: "Tout est à jour",
       noPendingInvitations: "Aucune invitation en attente.",
       relationship: "Lien :",
@@ -3388,7 +3388,7 @@ export const fr: TranslationDictionaryOverride = {
       breadcrumb: "Messages",
       pageTitle: "Messagerie sécurisée",
       pageDescriptionPatient:
-        "Échangez en toute sécurité avec votre équipe de soutien.",
+        "Échangez en toute sécurité avec votre équipe d'aidants.",
       pageDescriptionCaregiver:
         "Communiquez en toute sécurité avec vos patients.",
       threadsTitle: "Conversations",
@@ -3399,7 +3399,7 @@ export const fr: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "Aucune conversation",
         descriptionPatient:
-          "Invitez un membre de votre équipe de soutien pour commencer à échanger.",
+          "Invitez un membre de votre équipe d'aidants pour commencer à échanger.",
         descriptionCaregiver:
           "Attendez qu'un patient vous invite dans son équipe.",
       },
@@ -3442,19 +3442,19 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "Mon équipe de soutien",
-      breadcrumb: "Équipe de soutien",
+      metaTitle: "Mon équipe d'aidants",
+      breadcrumb: "Équipe d'aidants",
       patientNameFallback: "Patient",
       actions: {
         inviteErrorRole:
-          "Seuls les patients peuvent inviter des membres de l'équipe de soutien.",
+          "Seuls les patients peuvent inviter des membres de l'équipe d'aidants.",
         emailRequired: "L'e-mail est requis.",
         maxInvitesError:
           "Vous avez atteint le nombre maximum d'invitations en attente (10). Veuillez attendre que les invitations existantes soient acceptées ou annulez-les avant d'en envoyer d'autres.",
         inviteErrorGeneric: "Impossible d'envoyer l'invitation.",
         invalidRequest: "Demande invalide.",
         updateError:
-          "Impossible de mettre à jour les permissions de l'équipe de soutien.",
+          "Impossible de mettre à jour les permissions de l'équipe d'aidants.",
         revokeError: "Impossible de retirer l'accès.",
         respondErrorRole:
           "Seuls les patients peuvent résoudre les demandes de gestion d'accès.",
@@ -3466,7 +3466,7 @@ export const fr: TranslationDictionaryOverride = {
         successInvite: "Invitation envoyée",
         successAccessRevoked: "Accès retiré",
         successPermissionsUpdated:
-          "Permissions de l'équipe de soutien mises à jour",
+          "Permissions de l'équipe d'aidants mises à jour",
         successRequestUpdated: "Demande d'accès mise à jour.",
         successResend: "Invitation renvoyée avec succès",
         newRequestToast: "Demande de gestion d'accès reçue",
@@ -3474,12 +3474,12 @@ export const fr: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Seuls les membres de l’équipe de soutien peuvent accepter les invitations.",
+          "Seuls les membres de l’équipe d'aidants peuvent accepter les invitations.",
         relationshipIdRequired: "L’ID de la relation est requis.",
         acceptFailed: "Impossible d’accepter l’invitation.",
         revokeFailed: "Impossible de retirer l’accès.",
       },
-      pageTitle: "Mon équipe de soutien",
+      pageTitle: "Mon équipe d'aidants",
       pageDescriptionTemplate:
         "{name}, invitez vos proches à accéder à vos données de santé en toute sécurité. Vous gardez le contrôle et pouvez retirer l'accès à tout moment.",
       invite: {
@@ -3496,7 +3496,7 @@ export const fr: TranslationDictionaryOverride = {
         validation: {
           alreadyInvited: "Cette personne a déjà une invitation en attente.",
           alreadyMember:
-            "Cette personne fait déjà partie de votre équipe de soutien.",
+            "Cette personne fait déjà partie de votre équipe d'aidants.",
         },
       },
       empty: {
@@ -3518,15 +3518,15 @@ export const fr: TranslationDictionaryOverride = {
         description: "Ces personnes n'ont plus accès à vos données.",
       },
       activity: {
-        title: "Activité de l’équipe de soutien",
+        title: "Activité de l’équipe d'aidants",
         emptyMessage:
-          "Votre équipe de soutien n’a pas encore accédé à votre espace de travail.",
+          "Votre équipe d'aidants n’a pas encore accédé à votre espace de travail.",
       },
       manageRequests: {
         title: "Demandes d'accès à la gestion",
         description:
-          "Les membres de l'équipe de soutien peuvent demander des autorisations de niveau gestion à partir de l'espace de soutien. Approuvez ou refusez ces demandes ci-dessous.",
-        caregiverNameFallback: "Membre de l'équipe de soutien",
+          "Les membres de l'équipe d'aidants peuvent demander des autorisations de niveau gestion à partir de l'espace de soutien. Approuvez ou refusez ces demandes ci-dessous.",
+        caregiverNameFallback: "Membre de l'équipe d'aidants",
         emailPending: "E-mail en attente",
         requestedTemplate: "Demandé {time}",
         pendingReview: "En attente",
@@ -3783,7 +3783,7 @@ export const fr: TranslationDictionaryOverride = {
         "Suivez vos symptômes, votre moral et ajoutez vos observations quotidiennes.",
       assistantSummary: {
         empty:
-          "Aucun auto-suivi enregistré. Ajoutez une note rapide pour que l’assistant repère des tendances pour votre équipe de soutien.",
+          "Aucun auto-suivi enregistré. Ajoutez une note rapide pour que l’assistant repère des tendances pour votre équipe d'aidants.",
         severityLabelTemplate: " ({severity})",
         symptomLabelTemplate: " au sujet de {symptom}",
         dateLabelTemplate: " enregistré le {date}",
@@ -4504,7 +4504,7 @@ export const fr: TranslationDictionaryOverride = {
             geneticCounseling: "Conseil génétique recommandé :",
             geneticCounselingDesc:
               "D'après l'analyse, vous pourriez bénéficier d'un conseil et de tests génétiques. Cela peut aider à identifier les syndromes de cancer héréditaires (comme le syndrome de Lynch ou les mutations BRCA) qui pourraient influencer les décisions de traitement et les recommandations de dépistage pour les membres de la famille.",
-            caregiver: "Pour votre équipe de soutien :",
+            caregiver: "Pour votre équipe d'aidants :",
           },
         },
         toxicity: {
@@ -5958,7 +5958,7 @@ export const fr: TranslationDictionaryOverride = {
         toPreviousColumn: "Vers la colonne précédente",
         toNextColumn: "Vers la colonne suivante",
         dragHandleDescription: "Poignée de déplacement",
-        caregiver: "Membre de l'équipe de soutien",
+        caregiver: "Membre de l'équipe d'aidants",
         unassigned: "Non assigné",
         noDueDate: "Aucune échéance",
         due: "Échéance {date}",
@@ -6029,7 +6029,7 @@ export const fr: TranslationDictionaryOverride = {
           descriptionLabel: "Description",
           noDetails: "Aucun détail supplémentaire pour le moment.",
           notice:
-            "Vous pouvez consulter cette tâche, mais seuls les membres de l'équipe de soutien disposant d'un accès de gestion peuvent la modifier.",
+            "Vous pouvez consulter cette tâche, mais seuls les membres de l'équipe d'aidants disposant d'un accès de gestion peuvent la modifier.",
         },
         errors: {
           "patient-id-required": "L’identifiant patient est requis.",

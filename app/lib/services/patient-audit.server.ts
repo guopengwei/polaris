@@ -32,8 +32,8 @@ export type PatientAuditFilters = {
 };
 
 /**
- * Get audit entries for a patient's support team activities
- * This shows the patient what their support team has been doing
+ * Get audit entries for a patient's caregivers activities
+ * This shows the patient what their caregivers have been doing
  */
 export async function getPatientAuditEntries(
   patientId: string,

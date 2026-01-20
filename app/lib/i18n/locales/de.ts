@@ -43,7 +43,7 @@ export const de: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Patient oder Familienmitglied",
-      caregiver_support: "Support-Team",
+      caregiver_support: "Betreuungsteam",
       caregiver_family_doctor: "Hausarzt",
       caregiver_oncologist: "Onkologe",
       admin: "Administrator",
@@ -585,11 +585,11 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Für Ihr Support-Team",
+      badge: "Für Ihr Betreuungsteam",
       heading: "Unterstützen Sie Ihre Lieben mit Klarheit und Zuversicht.",
       description:
-        "Egal, ob Sie Familie, ein Freund oder ein professionelles Mitglied des Support-Teams sind, Polaris bietet Ihnen die Werkzeuge und Informationen, die Sie benötigen, um die bestmögliche Unterstützung zu bieten.",
-      cta: "Einem Support-Team beitreten",
+        "Egal, ob Sie Familie, ein Freund oder ein professionelles Mitglied des Betreuungsteams sind, Polaris bietet Ihnen die Werkzeuge und Informationen, die Sie benötigen, um die bestmögliche Unterstützung zu bieten.",
+      cta: "Einem Betreuungsteam beitreten",
       features: {
         monitor: {
           title: "Alles Wichtige im Blick",
@@ -623,7 +623,7 @@ export const de: TranslationDictionaryOverride = {
           step: "2",
           title: "Vernetzen Sie Ihren Pflegekreis",
           description:
-            "Patienten können Familie, Freunde oder Mitglieder des Support-Teams einladen, ihrem Kreis beizutreten. Mitglieder des Support-Teams nehmen einfach die Einladung an, um sich zu vernetzen.",
+            "Patienten können Familie, Freunde oder Mitglieder des Betreuungsteams einladen, ihrem Kreis beizutreten. Mitglieder des Betreuungsteams nehmen einfach die Einladung an, um sich zu vernetzen.",
         },
         manage: {
           step: "3",
@@ -674,7 +674,7 @@ export const de: TranslationDictionaryOverride = {
         title: "Produkt",
         links: {
           patients: "Für Patienten & Familien",
-          support: "Für Support-Teams",
+          support: "Für Betreuungsteams",
           features: "Funktionen",
           pricing: "Preise",
         },
@@ -739,7 +739,7 @@ export const de: TranslationDictionaryOverride = {
       ignore:
         "Wenn Sie kein Zurücksetzen des Passworts angefordert haben, ignorieren Sie bitte diese E-Mail. Ihr Konto bleibt sicher.",
       supportNote:
-        "Wenn Sie weitere Hilfe benötigen, wenden Sie sich bitte an unser Support-Team.",
+        "Wenn Sie weitere Hilfe benötigen, wenden Sie sich bitte an unser Betreuungsteam.",
     },
     taskReminder: {
       common: {
@@ -785,25 +785,25 @@ export const de: TranslationDictionaryOverride = {
       },
       caregiver_invitation_sent: {
         subject:
-          "{{patientName}} hat Sie eingeladen, seinem Support-Team beizutreten",
-        html: '<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Sie eingeladen, seinem Support-Team auf Polaris Health beizutreten.</p><p>Rolle: {{relationship}}</p><p>Einladung läuft ab am: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Einladung annehmen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
-        text: "Hallo {{caregiverName}},\n{{patientName}} hat Sie eingeladen, seinem Support-Team beizutreten.\nRolle: {{relationship}}\nEinladung läuft ab am: {{expirationDate}}\nAnnehmen: {{acceptInvitationUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+          "{{patientName}} hat Sie eingeladen, seinem Betreuungsteam beizutreten",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Sie eingeladen, seinem Betreuungsteam auf Polaris Health beizutreten.</p><p>Rolle: {{relationship}}</p><p>Einladung läuft ab am: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Einladung annehmen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat Sie eingeladen, seinem Betreuungsteam beizutreten.\nRolle: {{relationship}}\nEinladung läuft ab am: {{expirationDate}}\nAnnehmen: {{acceptInvitationUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} hat Ihre Einladung angenommen",
-        html: '<div><p>Hallo {{patientName}},</p><p>{{caregiverName}} hat Ihre Einladung angenommen.</p><p>E-Mail: {{caregiverEmail}}</p><p>Beziehung: {{relationship}}</p><p><a href="{{caregiversUrl}}">Support-Team verwalten</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        html: '<div><p>Hallo {{patientName}},</p><p>{{caregiverName}} hat Ihre Einladung angenommen.</p><p>E-Mail: {{caregiverEmail}}</p><p>Beziehung: {{relationship}}</p><p><a href="{{caregiversUrl}}">Betreuungsteam verwalten</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
         text: "Hallo {{patientName}},\n{{caregiverName}} hat Ihre Einladung angenommen.\nE-Mail: {{caregiverEmail}}\nBeziehung: {{relationship}}\nVerwalten: {{caregiversUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} hat Ihre Einladung storniert",
-        html: "<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat seine Einladung an Sie, seinem Support-Team beizutreten, storniert.</p><p>Wenn dies unerwartet scheint, wenden Sie sich bitte direkt an die Person.</p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>",
-        text: "Hallo {{caregiverName}},\n{{patientName}} hat seine Einladung an Sie, seinem Support-Team beizutreten, storniert.\nWenn dies unerwartet scheint, wenden Sie sich bitte direkt an die Person.\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+        html: "<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat seine Einladung an Sie, seinem Betreuungsteam beizutreten, storniert.</p><p>Wenn dies unerwartet scheint, wenden Sie sich bitte direkt an die Person.</p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>",
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat seine Einladung an Sie, seinem Betreuungsteam beizutreten, storniert.\nWenn dies unerwartet scheint, wenden Sie sich bitte direkt an die Person.\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
       },
       caregiver_invitation_resent: {
         subject:
-          "Erinnerung: {{patientName}} hat Sie in sein Support-Team eingeladen",
-        html: '<div><p>Hallo {{caregiverName}},</p><p>Dies ist eine Erinnerung, dass {{patientName}} Sie in sein Support-Team eingeladen hat.</p><p>Rolle: {{relationship}}</p><p>Einladung läuft ab am: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Einladung annehmen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
-        text: "Hallo {{caregiverName}},\nErinnerung: {{patientName}} hat Sie in sein Support-Team eingeladen.\nRolle: {{relationship}}\nEinladung läuft ab am: {{newExpirationDate}}\nAnnehmen: {{acceptInvitationUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+          "Erinnerung: {{patientName}} hat Sie in sein Betreuungsteam eingeladen",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>Dies ist eine Erinnerung, dass {{patientName}} Sie in sein Betreuungsteam eingeladen hat.</p><p>Rolle: {{relationship}}</p><p>Einladung läuft ab am: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Einladung annehmen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\nErinnerung: {{patientName}} hat Sie in sein Betreuungsteam eingeladen.\nRolle: {{relationship}}\nEinladung läuft ab am: {{newExpirationDate}}\nAnnehmen: {{acceptInvitationUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
       },
       caregiver_permission_updated: {
         subject: "Ihre Berechtigungen für {{patientName}} wurden aktualisiert",
@@ -871,7 +871,7 @@ export const de: TranslationDictionaryOverride = {
         "Werden Sie Teil unserer Community für bessere Gesundheitsinformationen. Der Start ist kostenlos.",
       roleLegend: "Wie möchten Sie Polaris nutzen?",
       roleHelper:
-        "So können wir Polaris optimal auf Ihre Bedürfnisse abstimmen. Zum Support-Team gehören Familie, Freunde und Pflegekräfte.",
+        "So können wir Polaris optimal auf Ihre Bedürfnisse abstimmen. Zum Betreuungsteam gehören Familie, Freunde und Pflegekräfte.",
       roles: {
         patient: {
           label: "Ich bin Patient oder Angehöriger",
@@ -879,7 +879,7 @@ export const de: TranslationDictionaryOverride = {
             "Ich nutze Polaris für meine eigene Gesundheit oder für ein Familienmitglied.",
         },
         caregiver_support: {
-          label: "Ich gehöre zu einem Support-Team",
+          label: "Ich gehöre zu einem Betreuungsteam",
           description:
             "Ich unterstütze jemanden und möchte bei der Pflege und Organisation helfen.",
         },
@@ -1275,13 +1275,13 @@ export const de: TranslationDictionaryOverride = {
           "Patientendaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
         "patient-not-found": "Patient nicht gefunden.",
         "support-email-required":
-          "E-Mail-Adresse des Support-Teams ist erforderlich.",
+          "E-Mail-Adresse des Betreuungsteams ist erforderlich.",
         "support-email-not-caregiver":
           "Diese E-Mail-Adresse gehört zu keinem Betreuerkonto.",
         "support-member-create-failed":
-          "Support-Team-Mitglied konnte nicht erstellt werden.",
+          "Betreuungsteam-Mitglied konnte nicht erstellt werden.",
         "support-connection-already-exists":
-          "Dieses Support-Team-Mitglied hat bereits eine Verbindung.",
+          "Dieses Betreuungsteam-Mitglied hat bereits eine Verbindung.",
         "support-connection-load-failed":
           "Support-Verbindung konnte nicht geladen werden.",
         "support-connection-not-found": "Support-Verbindung nicht gefunden.",
@@ -1290,7 +1290,7 @@ export const de: TranslationDictionaryOverride = {
         joinedTemplate: "Beigetreten {relative}",
         lastUpdatedTemplate: "Zuletzt aktualisiert {relative}",
         supportTeamDescription:
-          "Verwalten Sie den Zugriff und die Einladungen des Support-Teams.",
+          "Verwalten Sie den Zugriff und die Einladungen des Betreuungsteams.",
         supportTeamEmpty: "Noch keine Support-Mitglieder.",
         deleteRecord: "Patientendatensatz löschen",
       },
@@ -1503,7 +1503,7 @@ export const de: TranslationDictionaryOverride = {
           "Verfolgt {count} Patienten, die Aufmerksamkeit benötigen.",
       },
       welcomeTemplate: "Willkommen zurück, {name}",
-      welcomeFallbackName: "Support-Team",
+      welcomeFallbackName: "Betreuungsteam",
       stats: {
         patientsInView: {
           label: "Patienten in Ansicht",
@@ -1643,11 +1643,11 @@ export const de: TranslationDictionaryOverride = {
       preferredNameLabel: "Bevorzugter Name",
       preferredNameFallback: "Nicht gesetzt",
       signedInAsLabel: "Angemeldet als",
-      signedInAsFallback: "Support-Team",
+      signedInAsFallback: "Betreuungsteam",
       primaryDiagnosisLabel: "Hauptdiagnose",
       primaryDiagnosisFallback: "Nicht erfasst",
       contextPrompt: "Benötigen Sie mehr Kontext?",
-      manageSupportTeam: "Support-Team verwalten",
+      manageSupportTeam: "Betreuungsteam verwalten",
       shortcuts: {
         title: "Workspace-Verknüpfungen",
         description: "Schnell zu häufig genutzten Tabs und Tools springen.",
@@ -1947,7 +1947,7 @@ export const de: TranslationDictionaryOverride = {
       matches: {
         title: "Kohorten-Matches",
         description:
-          "Die Polaris-Automatisierung aktualisiert Übereinstimmungen jede Nacht. Verwenden Sie diese Liste, um Support-Team-Gespräche zu führen, bevor Sie Exporte initiieren.",
+          "Die Polaris-Automatisierung aktualisiert Übereinstimmungen jede Nacht. Verwenden Sie diese Liste, um Betreuungsteam-Gespräche zu führen, bevor Sie Exporte initiieren.",
         empty: "Noch keine Kohorten-Matches.",
         headers: {
           campaign: "Kampagne",
@@ -2068,7 +2068,7 @@ export const de: TranslationDictionaryOverride = {
           "Prüfen und freigeben, bevor Zusammenfassung und Highlights finalisiert werden.",
         approved: "Freigegeben",
         reviewedTemplate: "Geprüft {relative} von {team}",
-        reviewedByTeam: "Support-Team",
+        reviewedByTeam: "Betreuungsteam",
       },
       processing: {
         title: "Verarbeitungsstatus",
@@ -2086,7 +2086,7 @@ export const de: TranslationDictionaryOverride = {
         save: "Notiz speichern",
         empty: "Noch keine Notizen.",
         authorTemplate: "Autor: {author}",
-        supportAuthor: "Support-Team",
+        supportAuthor: "Betreuungsteam",
       },
       footer: {
         openDetails: "Vollständige Details öffnen",
@@ -2170,7 +2170,7 @@ export const de: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Patienten-ID ist erforderlich.",
             "only-caregiver":
-              "Nur Mitglieder des Support-Teams können Manage-Zugriff anfragen.",
+              "Nur Mitglieder des Betreuungsteams können Manage-Zugriff anfragen.",
             "relationship-not-found": "Beziehung zum Betreuer nicht gefunden.",
             "caregiver-not-active":
               "Nur aktive Betreuer können Manage-Zugriff anfragen.",
@@ -2181,9 +2181,9 @@ export const de: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Support-Team-Zugriff",
+        title: "Betreuungsteam-Zugriff",
         empty:
-          "Derzeit sind keine Support-Team-Mitglieder mit diesem Patienten verbunden.",
+          "Derzeit sind keine Betreuungsteam-Mitglieder mit diesem Patienten verbunden.",
         pendingName: "Ausstehendes Support-Mitglied",
         pendingEmail: "Warten auf Annahme der Einladung",
         acceptedAtTemplate: "Angenommen {relative}",
@@ -2322,7 +2322,7 @@ export const de: TranslationDictionaryOverride = {
         hero: {
           title: "Ein ruhiger Begleiter für jede Krebserkrankung.",
           subtitle:
-            "Polaris sammelt Ihre Unterlagen, hebt hervor, was Aufmerksamkeit braucht, und hält Ihr Support-Team auf Linie, damit Entscheidungen fundiert statt überstürzt sind.",
+            "Polaris sammelt Ihre Unterlagen, hebt hervor, was Aufmerksamkeit braucht, und hält Ihr Betreuungsteam auf Linie, damit Entscheidungen fundiert statt überstürzt sind.",
           primaryCta: { label: "Anmelden" },
           secondaryCta: { label: "Reise erkunden" },
           reassurance:
@@ -2335,7 +2335,7 @@ export const de: TranslationDictionaryOverride = {
           },
           {
             title: "Gemeinsam voraus sein",
-            body: "Sehen Sie anstehende Termine, Aufgaben und Biomarker-Änderungen auf einen Blick – und teilen Sie dann ein Briefing mit Ihrem Support-Team.",
+            body: "Sehen Sie anstehende Termine, Aufgaben und Biomarker-Änderungen auf einen Blick – und teilen Sie dann ein Briefing mit Ihrem Betreuungsteam.",
           },
           {
             title: "Mit Vertrauen fragen",
@@ -2374,7 +2374,7 @@ export const de: TranslationDictionaryOverride = {
               stage: "04",
               title: "Teilen & gemeinsam entscheiden",
               description:
-                "Laden Sie Ihr Support-Team in einen kontrollierten Workspace ein oder tragen Sie anonymisierte Daten nach Ihren Bedingungen zur Forschung bei.",
+                "Laden Sie Ihr Betreuungsteam in einen kontrollierten Workspace ein oder tragen Sie anonymisierte Daten nach Ihren Bedingungen zur Forschung bei.",
               helper:
                 "Sie entscheiden, wer was sieht – Einwilligungen sind granular, widerrufbar und werden protokolliert.",
             },
@@ -2390,20 +2390,20 @@ export const de: TranslationDictionaryOverride = {
             },
             {
               title: "Private Notizen",
-              body: "Halten Sie fest, wie Sie sich fühlen, notieren Sie Fragen oder Arztanweisungen – Ihr Support-Team sieht nur, was Sie teilen.",
+              body: "Halten Sie fest, wie Sie sich fühlen, notieren Sie Fragen oder Arztanweisungen – Ihr Betreuungsteam sieht nur, was Sie teilen.",
             },
             {
               title: "Klarheit im Notfall",
               body: "Drucken oder exportieren Sie eine einseitige Therapie-Übersicht für Notfälle oder neue Fachärzte.",
             },
           ],
-          note: "Wechseln Sie jederzeit zwischen Patienten- und Support-Team-Modus. Polaris passt Sprache, Vorschläge und Hinweise an Ihre Rolle an.",
+          note: "Wechseln Sie jederzeit zwischen Patienten- und Betreuungsteam-Modus. Polaris passt Sprache, Vorschläge und Hinweise an Ihre Rolle an.",
         },
         metrics: [
           { label: "Minuten gespart vor Terminen", value: "36" },
           { label: "Dokumente in Klartext übersetzt", value: "1,200+" },
           {
-            label: "Support-Team-Mitglieder in Polaris-Workspaces eingeladen",
+            label: "Betreuungsteam-Mitglieder in Polaris-Workspaces eingeladen",
             value: "900+",
           },
         ],
@@ -2436,7 +2436,7 @@ export const de: TranslationDictionaryOverride = {
             },
             {
               title: "Audit-fähige Historie",
-              body: "Jeder Dokument-Download, jeder KI-Lauf und jedes Teilen mit dem Support-Team wird protokolliert, damit Sie später nachsehen oder exportieren können.",
+              body: "Jeder Dokument-Download, jeder KI-Lauf und jedes Teilen mit dem Betreuungsteam wird protokolliert, damit Sie später nachsehen oder exportieren können.",
             },
             {
               title: "Transparente KI-Kosten",
@@ -2451,7 +2451,7 @@ export const de: TranslationDictionaryOverride = {
         },
         outro: {
           heading: "Bereit, die nächsten Schritte ruhiger anzugehen?",
-          body: "Erstellen Sie Ihren sicheren Workspace, laden Sie Ihr Support-Team ein und lassen Sie Polaris die Organisation übernehmen.",
+          body: "Erstellen Sie Ihren sicheren Workspace, laden Sie Ihr Betreuungsteam ein und lassen Sie Polaris die Organisation übernehmen.",
           primaryCta: { label: "Konto erstellen" },
           secondaryCta: { label: "Anmelden" },
           note: "Keine Zahlung erforderlich. Bringen Sie die Unterlagen mit, die Sie schon haben – wir holen Sie dort ab.",
@@ -3046,9 +3046,9 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Support-Team-Zentrale",
-      metaTitle: "Support-Team-Zentrale",
-      nameFallback: "Mitglied des Support-Teams",
+      title: "Betreuungsteam-Zentrale",
+      metaTitle: "Betreuungsteam-Zentrale",
+      nameFallback: "Mitglied des Betreuungsteams",
       breadcrumb: "Übersicht",
       welcomeBack: "Willkommen, {name}!",
       supportingPatient: "Sie begleiten aktuell {count} Patienten.",
@@ -3461,7 +3461,7 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Nachrichten",
       pageTitle: "Nachrichten",
       pageDescriptionPatient:
-        "Hier können Sie sich sicher mit Ihrem Support-Team austauschen.",
+        "Hier können Sie sich sicher mit Ihrem Betreuungsteam austauschen.",
       pageDescriptionCaregiver: "Sichere Kommunikation mit Ihren Patienten.",
       threadsTitle: "Unterhaltungen",
       typingIndicator: {
@@ -3471,7 +3471,7 @@ export const de: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "Keine Nachrichten",
         descriptionPatient:
-          "Laden Sie jemanden in Ihr Support-Team ein, um Nachrichten auszutauschen.",
+          "Laden Sie jemanden in Ihr Betreuungsteam ein, um Nachrichten auszutauschen.",
         descriptionCaregiver:
           "Sobald Sie eingeladen werden, können Sie hier Nachrichten austauschen.",
       },
@@ -3515,19 +3515,19 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "Mein Support-Team",
-      breadcrumb: "Support-Team",
+      metaTitle: "Mein Betreuungsteam",
+      breadcrumb: "Betreuungsteam",
       patientNameFallback: "Patient",
       actions: {
         inviteErrorRole:
-          "Nur Patienten können Support-Team-Mitglieder einladen.",
+          "Nur Patienten können Betreuungsteam-Mitglieder einladen.",
         emailRequired: "E-Mail-Adresse ist erforderlich.",
         maxInvitesError:
           "Sie haben die maximale Anzahl offener Einladungen (10) erreicht. Bitte warten Sie, bis bestehende Einladungen angenommen wurden, oder brechen Sie sie ab, bevor Sie weitere senden.",
         inviteErrorGeneric: "Einladung konnte nicht gesendet werden.",
         invalidRequest: "Ungültige Anfrage.",
         updateError:
-          "Support-Team-Berechtigungen konnten nicht aktualisiert werden.",
+          "Betreuungsteam-Berechtigungen konnten nicht aktualisiert werden.",
         revokeError: "Zugriff konnte nicht entfernt werden.",
         respondErrorRole: "Nur Patienten können Zugriffsanfragen verwalten.",
         respondErrorGeneric:
@@ -3537,7 +3537,7 @@ export const de: TranslationDictionaryOverride = {
         unsupportedAction: "Aktion nicht unterstützt.",
         successInvite: "Einladung gesendet",
         successAccessRevoked: "Zugriff entfernt",
-        successPermissionsUpdated: "Support-Team-Berechtigungen aktualisiert",
+        successPermissionsUpdated: "Betreuungsteam-Berechtigungen aktualisiert",
         successRequestUpdated: "Zugriffsanfrage aktualisiert.",
         successResend: "Einladung erfolgreich erneut gesendet",
         newRequestToast: "Zugriffsanfrage erhalten",
@@ -3545,12 +3545,12 @@ export const de: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Nur Support-Team-Mitglieder können Einladungen annehmen.",
+          "Nur Betreuungsteam-Mitglieder können Einladungen annehmen.",
         relationshipIdRequired: "Beziehungs-ID ist erforderlich.",
         acceptFailed: "Einladung konnte nicht angenommen werden.",
         revokeFailed: "Zugriff konnte nicht entfernt werden.",
       },
-      pageTitle: "Mein Support-Team",
+      pageTitle: "Mein Betreuungsteam",
       pageDescriptionTemplate:
         "{name}, hier laden Sie Familie oder Freunde ein, Sie zu begleiten. Sie entscheiden, wer welche Daten sehen darf.",
       invite: {
@@ -3567,7 +3567,7 @@ export const de: TranslationDictionaryOverride = {
         validation: {
           alreadyInvited:
             "Diese Person hat bereits eine ausstehende Einladung.",
-          alreadyMember: "Diese Person ist bereits Teil Ihres Support-Teams.",
+          alreadyMember: "Diese Person ist bereits Teil Ihres Betreuungsteams.",
         },
       },
       empty: {
@@ -3588,15 +3588,15 @@ export const de: TranslationDictionaryOverride = {
         description: "Personen ohne Zugriff.",
       },
       activity: {
-        title: "Aktivität des Support-Teams",
+        title: "Aktivität des Betreuungsteams",
         emptyMessage:
-          "Ihr Support-Team hat noch nicht auf Ihren Arbeitsbereich zugegriffen.",
+          "Ihr Betreuungsteam hat noch nicht auf Ihren Arbeitsbereich zugegriffen.",
       },
       manageRequests: {
         title: "Manage-Zugriffsanfragen",
         description:
-          "Mitglieder des Support-Teams können über den Support-Arbeitsbereich Berechtigungen auf Verwaltungsebene anfordern. Genehmigen Sie diese Anfragen unten oder lehnen Sie sie ab.",
-        caregiverNameFallback: "Mitglied des Support-Teams",
+          "Mitglieder des Betreuungsteams können über den Support-Arbeitsbereich Berechtigungen auf Verwaltungsebene anfordern. Genehmigen Sie diese Anfragen unten oder lehnen Sie sie ab.",
+        caregiverNameFallback: "Mitglied des Betreuungsteams",
         emailPending: "E-Mail ausstehend",
         pendingReview: "Prüfung ausstehend",
         requestedTemplate: "Angefragt {time}",
@@ -4402,7 +4402,7 @@ export const de: TranslationDictionaryOverride = {
             geneticCounseling: "Genetische Beratung empfohlen:",
             geneticCounselingDesc:
               "Basierend auf der Analyse könnten Sie von einer genetischen Beratung und Tests profitieren. Dies kann helfen, erblich bedingte Krebssyndrome (wie das Lynch-Syndrom oder BRCA-Mutationen) zu identifizieren, die Behandlungsentscheidungen und Screening-Empfehlungen für Familienmitglieder beeinflussen könnten.",
-            caregiver: "Für Ihr Support-Team:",
+            caregiver: "Für Ihr Betreuungsteam:",
           },
         },
         toxicity: {
@@ -6061,7 +6061,7 @@ export const de: TranslationDictionaryOverride = {
         toPreviousColumn: "Zur vorherigen Spalte",
         toNextColumn: "Zur nächsten Spalte",
         dragHandleDescription: "Ziehgriff",
-        caregiver: "Mitglied des Support-Teams",
+        caregiver: "Mitglied des Betreuungsteams",
         unassigned: "Nicht zugewiesen",
         noDueDate: "Kein Fälligkeitsdatum",
         due: "Fällig {date}",
@@ -6131,7 +6131,7 @@ export const de: TranslationDictionaryOverride = {
           descriptionLabel: "Beschreibung",
           noDetails: "Noch keine weiteren Details.",
           notice:
-            "Sie können diese Aufgabe ansehen, aber nur Mitglieder des Support-Teams mit Manage-Zugriff können sie bearbeiten.",
+            "Sie können diese Aufgabe ansehen, aber nur Mitglieder des Betreuungsteams mit Manage-Zugriff können sie bearbeiten.",
         },
         errors: {
           "patient-id-required": "Patienten-ID ist erforderlich.",

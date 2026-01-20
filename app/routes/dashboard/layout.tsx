@@ -38,7 +38,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
 
-  // If user is a support team member, load support-team-specific data
+  // If user is in the caregivers role, load support-team-specific data
   if (isCaregiverRole(user.role)) {
     const patientCount = await db.query.patientCaregivers.findMany({
       where: eq(patientCaregivers.caregiverId, user.id),
@@ -150,7 +150,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     [t],
   );
 
-  // Support team layout
+  // Caregivers layout
   if ("userRole" in loaderData && loaderData.userRole === "caregiver") {
     return (
       <SidebarProvider

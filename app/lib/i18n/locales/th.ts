@@ -43,7 +43,7 @@ export const th: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "ผู้ป่วยหรือสมาชิกในครอบครัว",
-      caregiver_support: "ทีมสนับสนุน",
+      caregiver_support: "ทีมผู้ดูแล",
       caregiver_family_doctor: "แพทย์ประจำตัว/แพทย์ครอบครัว",
       caregiver_oncologist: "อายุรแพทย์โรคมะเร็ง",
       admin: "ผู้ดูแลระบบ",
@@ -439,7 +439,7 @@ export const th: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | เสริมพลังผู้ป่วย",
       description:
-        "{app} ช่วยให้ผู้ป่วยและทีมสนับสนุนจัดระเบียบเวชระเบียน ติดตามไบโอมาร์กเกอร์ ตีความแนวทางรักษา ค้นหาข้อมูลเชิงลึกเพิ่มเติมผ่านการค้นหาเชิงลึกและการวิจัย และสำรวจตัวเลือกการทดลองทางคลินิก",
+        "{app} ช่วยให้ผู้ป่วยและทีมผู้ดูแลจัดระเบียบเวชระเบียน ติดตามไบโอมาร์กเกอร์ ตีความแนวทางรักษา ค้นหาข้อมูลเชิงลึกเพิ่มเติมผ่านการค้นหาเชิงลึกและการวิจัย และสำรวจตัวเลือกการทดลองทางคลินิก",
     },
     hero: {
       badge: "รับข้อมูลทุกอย่างที่คุณต้องการรู้",
@@ -469,7 +469,7 @@ export const th: TranslationDictionaryOverride = {
             "ผู้ช่วย AI ที่พร้อมรับฟังและเข้าใจประวัติสุขภาพของคุณอย่างลึกซึ้ง ช่วยอธิบายงานวิจัยและผลตรวจ เตรียมตัวก่อนพบแพทย์ และนำทางคุณไปสู่ทางเลือกการรักษาและการทดลองทางคลินิกที่เหมาะสมที่สุด",
         },
         supportTeam: {
-          title: "ทีมสนับสนุนที่อยู่ใกล้คุณเสมอ",
+          title: "ทีมผู้ดูแลที่อยู่ใกล้คุณเสมอ",
           description:
             "คุณไม่ได้เดินลำพังในเส้นทางนี้ เชิญครอบครัวและเพื่อน ๆ มาช่วยจัดการนัดหมาย ติดตามความคืบหน้า และร่วมตัดสินใจเรื่องสำคัญไปกับคุณได้อย่างง่ายดาย",
         },
@@ -481,11 +481,11 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "สำหรับทีมสนับสนุนของคุณ",
+      badge: "สำหรับทีมผู้ดูแลของคุณ",
       heading: "ดูแลคนที่คุณรักด้วยความชัดเจนและมั่นใจ",
       description:
-        "ไม่ว่าคุณจะเป็นครอบครัว เพื่อน หรือสมาชิกทีมสนับสนุนมืออาชีพ Polaris มอบเครื่องมือและข้อมูลที่คุณต้องการเพื่อมอบการสนับสนุนที่ดีที่สุด",
-      cta: "เข้าร่วมทีมสนับสนุน",
+        "ไม่ว่าคุณจะเป็นครอบครัว เพื่อน หรือสมาชิกทีมผู้ดูแลมืออาชีพ Polaris มอบเครื่องมือและข้อมูลที่คุณต้องการเพื่อมอบการสนับสนุนที่ดีที่สุด",
+      cta: "เข้าร่วมทีมผู้ดูแล",
       features: {
         monitor: {
           title: "เห็นภาพเส้นทางการรักษาอย่างชัดเจน",
@@ -513,13 +513,13 @@ export const th: TranslationDictionaryOverride = {
           step: "1",
           title: "สร้างบัญชีของคุณ",
           description:
-            "สมัครเป็นผู้ป่วยหรือสมาชิกทีมสนับสนุนได้ง่ายและรวดเร็ว ใช้เวลาไม่ถึงสองนาที",
+            "สมัครเป็นผู้ป่วยหรือสมาชิกทีมผู้ดูแลได้ง่ายและรวดเร็ว ใช้เวลาไม่ถึงสองนาที",
         },
         connect: {
           step: "2",
           title: "เชื่อมต่อเครือข่ายการดูแลของคุณ",
           description:
-            "ผู้ป่วยสามารถเชิญครอบครัว เพื่อน หรือสมาชิกทีมสนับสนุนให้เข้าร่วมเครือข่าย สมาชิกทีมสนับสนุนเพียงแค่ตอบรับคำเชิญเพื่อเชื่อมต่อ",
+            "ผู้ป่วยสามารถเชิญครอบครัว เพื่อน หรือสมาชิกทีมผู้ดูแลให้เข้าร่วมเครือข่าย สมาชิกทีมผู้ดูแลเพียงแค่ตอบรับคำเชิญเพื่อเชื่อมต่อ",
         },
         manage: {
           step: "3",
@@ -568,7 +568,7 @@ export const th: TranslationDictionaryOverride = {
         title: "ผลิตภัณฑ์",
         links: {
           patients: "สำหรับผู้ป่วยและครอบครัว",
-          support: "สำหรับทีมสนับสนุน",
+          support: "สำหรับทีมผู้ดูแล",
           features: "ฟีเจอร์",
           pricing: "ราคา",
         },
@@ -626,7 +626,7 @@ export const th: TranslationDictionaryOverride = {
       expiryLabel: "แจ้งเตือนความปลอดภัย:",
       expiryDetail: "ลิงก์รีเซ็ตรหัสผ่านนี้จะหมดอายุใน 1 ชั่วโมงเพื่อการป้องกันของคุณ",
       ignore: "หากคุณไม่ได้ขอรีเซ็ตรหัสผ่าน โปรดเพิกเฉยต่ออีเมลนี้ บัญชีของคุณยังคงปลอดภัย",
-      supportNote: "หากคุณต้องการความช่วยเหลือเพิ่มเติม โปรดติดต่อทีมสนับสนุนของเรา",
+      supportNote: "หากคุณต้องการความช่วยเหลือเพิ่มเติม โปรดติดต่อทีมผู้ดูแลของเรา",
     },
     taskReminder: {
       common: {
@@ -669,28 +669,28 @@ export const th: TranslationDictionaryOverride = {
         text: "สวัสดีคุณ {{firstName}}\nคุณมีข้อความใหม่จาก {{senderName}} (ส่งเมื่อ {{sentTime}}):\n{{message}}\nดู: {{messageUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน",
-        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุนบน Polaris Health</p><p>บทบาท: {{relationship}}</p><p>คำเชิญหมดอายุ: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">ตอบรับคำเชิญ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
-        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน\nบทบาท: {{relationship}}\nคำเชิญหมดอายุ: {{expirationDate}}\nตอบรับ: {{acceptInvitationUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+        subject: "{{patientName}} เชิญคุณเข้าร่วมทีมผู้ดูแล",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} เชิญคุณเข้าร่วมทีมผู้ดูแลบน Polaris Health</p><p>บทบาท: {{relationship}}</p><p>คำเชิญหมดอายุ: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">ตอบรับคำเชิญ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} เชิญคุณเข้าร่วมทีมผู้ดูแล\nบทบาท: {{relationship}}\nคำเชิญหมดอายุ: {{expirationDate}}\nตอบรับ: {{acceptInvitationUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว",
-        html: '<div><p>สวัสดีคุณ {{patientName}}</p><p>{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว</p><p>อีเมล: {{caregiverEmail}}</p><p>ความสัมพันธ์: {{relationship}}</p><p><a href="{{caregiversUrl}}">จัดการทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        html: '<div><p>สวัสดีคุณ {{patientName}}</p><p>{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว</p><p>อีเมล: {{caregiverEmail}}</p><p>ความสัมพันธ์: {{relationship}}</p><p><a href="{{caregiversUrl}}">จัดการทีมผู้ดูแล</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
         text: "สวัสดีคุณ {{patientName}}\n{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว\nอีเมล: {{caregiverEmail}}\nความสัมพันธ์: {{relationship}}\nจัดการ: {{caregiversUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} ยกเลิกคำเชิญของคุณแล้ว",
-        html: "<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ยกเลิกคำเชิญเข้าร่วมทีมสนับสนุนแล้ว</p><p>หากคุณสงสัย โปรดติดต่อเขาโดยตรง</p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>",
-        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ยกเลิกคำเชิญเข้าร่วมทีมสนับสนุนแล้ว\nหากคุณสงสัย โปรดติดต่อเขาโดยตรง\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+        html: "<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ยกเลิกคำเชิญเข้าร่วมทีมผู้ดูแลแล้ว</p><p>หากคุณสงสัย โปรดติดต่อเขาโดยตรง</p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>",
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ยกเลิกคำเชิญเข้าร่วมทีมผู้ดูแลแล้ว\nหากคุณสงสัย โปรดติดต่อเขาโดยตรง\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_invitation_resent: {
-        subject: "แจ้งเตือน: {{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน",
-        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>นี่คือการแจ้งเตือนว่า {{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน</p><p>บทบาท: {{relationship}}</p><p>คำเชิญหมดอายุ: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">ตอบรับคำเชิญ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
-        text: "สวัสดีคุณ {{caregiverName}}\nแจ้งเตือน: {{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน\nบทบาท: {{relationship}}\nคำเชิญหมดอายุ: {{newExpirationDate}}\nตอบรับ: {{acceptInvitationUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+        subject: "แจ้งเตือน: {{patientName}} เชิญคุณเข้าร่วมทีมผู้ดูแล",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>นี่คือการแจ้งเตือนว่า {{patientName}} เชิญคุณเข้าร่วมทีมผู้ดูแล</p><p>บทบาท: {{relationship}}</p><p>คำเชิญหมดอายุ: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">ตอบรับคำเชิญ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\nแจ้งเตือน: {{patientName}} เชิญคุณเข้าร่วมทีมผู้ดูแล\nบทบาท: {{relationship}}\nคำเชิญหมดอายุ: {{newExpirationDate}}\nตอบรับ: {{acceptInvitationUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "สิทธิ์การเข้าถึงของคุณสำหรับ {{patientName}} ได้รับการอัปเดตแล้ว",
-        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ได้อัปเดตสิทธิ์การเข้าถึงของคุณแล้ว</p><p>เดิม: {{previousPermission}}</p><p>ใหม่: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ได้อัปเดตสิทธิ์การเข้าถึงของคุณแล้ว</p><p>เดิม: {{previousPermission}}</p><p>ใหม่: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมผู้ดูแล</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
         text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ได้อัปเดตสิทธิ์การเข้าถึงของคุณแล้ว\nเดิม: {{previousPermission}}\nใหม่: {{newPermission}}\nเปิดพื้นที่ทำงาน: {{supportWorkspaceUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_access_revoked: {
@@ -700,12 +700,12 @@ export const th: TranslationDictionaryOverride = {
       },
       caregiver_manage_access_approved: {
         subject: "{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว",
-        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว ขณะนี้คุณสามารถจัดการเอกสาร ข้อความ และงานได้</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว ขณะนี้คุณสามารถจัดการเอกสาร ข้อความ และงานได้</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมผู้ดูแล</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
         text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว ขณะนี้คุณสามารถจัดการเอกสาร ข้อความ และงานได้\nเปิดพื้นที่ทำงาน: {{supportWorkspaceUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       caregiver_manage_access_denied: {
         subject: "{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ",
-        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ คุณยังคงมีสิทธิ์การดูข้อมูลเท่านั้น</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ คุณยังคงมีสิทธิ์การดูข้อมูลเท่านั้น</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมผู้ดูแล</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
         text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ คุณยังคงมีสิทธิ์การดูข้อมูลเท่านั้น\nเปิดพื้นที่ทำงาน: {{supportWorkspaceUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
       },
       manage_access_request_patient: {
@@ -750,14 +750,14 @@ export const th: TranslationDictionaryOverride = {
         "เข้าร่วมชุมชนของเราเพื่อรับข้อมูลเชิงลึกและการสนับสนุนด้านสุขภาพส่วนบุคคล เริ่มต้นใช้งานฟรี",
       roleLegend: "คุณเข้าร่วม Polaris ในฐานะอะไร?",
       roleHelper:
-        "ข้อมูลนี้จะช่วยให้เราปรับแต่งประสบการณ์การใช้งานให้เหมาะกับคุณ 'ทีมสนับสนุน' รวมถึงครอบครัว เพื่อน และผู้ดูแล",
+        "ข้อมูลนี้จะช่วยให้เราปรับแต่งประสบการณ์การใช้งานให้เหมาะกับคุณ 'ทีมผู้ดูแล' รวมถึงครอบครัว เพื่อน และผู้ดูแล",
       roles: {
         patient: {
           label: "ฉันเป็นผู้ป่วยหรือสมาชิกครอบครัว",
           description: "กำลังดูแลสุขภาพของตนเองหรือคนในครอบครัว",
         },
         caregiver_support: {
-          label: "ฉันเป็นสมาชิกทีมสนับสนุน",
+          label: "ฉันเป็นสมาชิกทีมผู้ดูแล",
           description: "คอยช่วยเหลือ ดูแล และสนับสนุนผู้ป่วย",
         },
       },
@@ -921,7 +921,7 @@ export const th: TranslationDictionaryOverride = {
       patientNameRequired: "ต้องระบุชื่อผู้ป่วย",
       patientRequired: "ต้องระบุผู้ป่วย",
       patientIdRequired: "ต้องระบุรหัสผู้ป่วย",
-      supportConnectionRequired: "ต้องระบุการเชื่อมต่อทีมสนับสนุน",
+      supportConnectionRequired: "ต้องระบุการเชื่อมต่อทีมผู้ดูแล",
       relationshipIdRequired: "ต้องระบุรหัสความสัมพันธ์",
       keepUnder190: "กรุณาจำกัดให้น้อยกว่า 190 ตัวอักษร",
       languageTooLong: "ภาษาต้องยาวน้อยกว่า 80 ตัวอักษร",
@@ -1079,18 +1079,18 @@ export const th: TranslationDictionaryOverride = {
         "email-already-in-use": "มีผู้ใช้อื่นใช้อีเมลนี้อยู่แล้ว",
         "patient-load-failed": "ไม่สามารถโหลดรายละเอียดผู้ป่วยได้ กรุณาลองใหม่อีกครั้ง",
         "patient-not-found": "ไม่พบผู้ป่วย",
-        "support-email-required": "ต้องระบุอีเมลของทีมสนับสนุน",
+        "support-email-required": "ต้องระบุอีเมลของทีมผู้ดูแล",
         "support-email-not-caregiver": "อีเมลนี้เป็นบัญชีที่ไม่ใช่ผู้ดูแล",
-        "support-member-create-failed": "ไม่สามารถสร้างสมาชิกทีมสนับสนุนได้",
-        "support-connection-already-exists": "สมาชิกทีมสนับสนุนรายนี้มีการเชื่อมต่ออยู่แล้ว",
-        "support-connection-load-failed": "ไม่สามารถโหลดการเชื่อมต่อทีมสนับสนุนได้",
-        "support-connection-not-found": "ไม่พบการเชื่อมต่อทีมสนับสนุน",
+        "support-member-create-failed": "ไม่สามารถสร้างสมาชิกทีมผู้ดูแลได้",
+        "support-connection-already-exists": "สมาชิกทีมผู้ดูแลรายนี้มีการเชื่อมต่ออยู่แล้ว",
+        "support-connection-load-failed": "ไม่สามารถโหลดการเชื่อมต่อทีมผู้ดูแลได้",
+        "support-connection-not-found": "ไม่พบการเชื่อมต่อทีมผู้ดูแล",
       },
       detail: {
         joinedTemplate: "เข้าร่วม {relative}",
         lastUpdatedTemplate: "อัปเดตล่าสุด {relative}",
-        supportTeamDescription: "จัดการการเข้าถึงและคำเชิญของทีมสนับสนุน",
-        supportTeamEmpty: "ยังไม่มีสมาชิกทีมสนับสนุน",
+        supportTeamDescription: "จัดการการเข้าถึงและคำเชิญของทีมผู้ดูแล",
+        supportTeamEmpty: "ยังไม่มีสมาชิกทีมผู้ดูแล",
         deleteRecord: "ลบระเบียนผู้ป่วย",
       },
       create: {
@@ -1119,21 +1119,21 @@ export const th: TranslationDictionaryOverride = {
       support: {
         table: {
           headers: {
-            supportMember: "สมาชิกทีมสนับสนุน",
+            supportMember: "สมาชิกทีมผู้ดูแล",
             relationship: "ความสัมพันธ์",
             permissions: "สิทธิ์",
             status: "สถานะ",
             invited: "เชิญแล้ว",
             actions: "การดำเนินการ",
           },
-          fallbackSupportMember: "สมาชิกทีมสนับสนุน",
+          fallbackSupportMember: "สมาชิกทีมผู้ดูแล",
         },
         removeDialog: {
-          title: "นำสมาชิกทีมสนับสนุนออกหรือไม่?",
+          title: "นำสมาชิกทีมผู้ดูแลออกหรือไม่?",
           description: "พวกเขาจะสูญเสียการเข้าถึงผู้ป่วยรายนี้ทันที",
         },
         toasts: {
-          removed: "นำสมาชิกทีมสนับสนุนออกแล้ว",
+          removed: "นำสมาชิกทีมผู้ดูแลออกแล้ว",
           removeFailed: "ไม่สามารถนำสมาชิกออกได้",
         },
       },
@@ -1321,13 +1321,13 @@ export const th: TranslationDictionaryOverride = {
   },
   supportWorkspace: {
     queue: {
-      metaTitle: "พื้นที่ทำงานทีมสนับสนุน",
+      metaTitle: "พื้นที่ทำงานทีมผู้ดูแล",
       subtitle: {
         caughtUp: "คุณตามทันทุกอย่างแล้ว",
         trackingTemplate: "กำลังติดตามผู้ป่วยที่ต้องการความช่วยเหลือ {count} คน",
       },
       welcomeTemplate: "ยินดีต้อนรับกลับ, {name}",
-      welcomeFallbackName: "ทีมสนับสนุน",
+      welcomeFallbackName: "ทีมผู้ดูแล",
       stats: {
         patientsInView: {
           label: "ผู้ป่วยที่แสดง",
@@ -1455,11 +1455,11 @@ export const th: TranslationDictionaryOverride = {
       preferredNameLabel: "ชื่อที่ต้องการ",
       preferredNameFallback: "ยังไม่ได้ตั้งค่า",
       signedInAsLabel: "เข้าสู่ระบบในนาม",
-      signedInAsFallback: "ทีมสนับสนุน",
+      signedInAsFallback: "ทีมผู้ดูแล",
       primaryDiagnosisLabel: "การวินิจฉัยหลัก",
       primaryDiagnosisFallback: "ไม่ได้บันทึก",
       contextPrompt: "ต้องการข้อมูลเพิ่มเติมหรือไม่?",
-      manageSupportTeam: "จัดการทีมสนับสนุน",
+      manageSupportTeam: "จัดการทีมผู้ดูแล",
       shortcuts: {
         title: "คีย์ลัดพื้นที่ทำงาน",
         description: "ไปยังแท็บและเครื่องมือที่ใช้บ่อยได้อย่างรวดเร็ว",
@@ -1484,7 +1484,7 @@ export const th: TranslationDictionaryOverride = {
     assistant: {
       bannerTitle: "บทสนทนาผู้ช่วย AI (สำหรับอ่านเท่านั้น)",
       bannerDescription:
-        "คุณกำลังดูประวัติบทสนทนาของผู้ป่วย ทีมสนับสนุนไม่สามารถส่งข้อความแทนผู้ป่วยได้",
+        "คุณกำลังดูประวัติบทสนทนาของผู้ป่วย ทีมผู้ดูแลไม่สามารถส่งข้อความแทนผู้ป่วยได้",
       cardTitle: "ผู้ช่วย AI",
       cardDescription: "ดูบทสนทนาของผู้ป่วยกับผู้ช่วย AI",
       empty: "ผู้ป่วยยังไม่ได้เริ่มบทสนทนากับผู้ช่วย",
@@ -1493,7 +1493,7 @@ export const th: TranslationDictionaryOverride = {
       startedTemplate: "เริ่มเมื่อ {distance} ที่แล้ว",
       selectThread: "เลือกบทสนทนาเพื่อดูข้อความ",
       noMessages: "ยังไม่มีข้อความในบทสนทนานี้",
-      readOnlyNote: "มุมมองสำหรับอ่านเท่านั้น ทีมสนับสนุนไม่สามารถส่งข้อความในห้องแชทนี้ได้",
+      readOnlyNote: "มุมมองสำหรับอ่านเท่านั้น ทีมผู้ดูแลไม่สามารถส่งข้อความในห้องแชทนี้ได้",
     },
     messages: {
       noThreadTitle: "ห้องแชท",
@@ -1768,7 +1768,7 @@ export const th: TranslationDictionaryOverride = {
         helper: "ตรวจสอบและอนุมัติสรุปและไฮไลท์จาก AI ก่อนยืนยันผลลัพธ์",
         approved: "อนุมัติแล้ว",
         reviewedTemplate: "ตรวจสอบเมื่อ {relative} โดย {team}",
-        reviewedByTeam: "ทีมสนับสนุน",
+        reviewedByTeam: "ทีมผู้ดูแล",
       },
       processing: {
         title: "สถานะการประมวลผล",
@@ -1786,7 +1786,7 @@ export const th: TranslationDictionaryOverride = {
         save: "บันทึกหมายเหตุ",
         empty: "ยังไม่มีหมายเหตุ",
         authorTemplate: "ผู้เขียน: {author}",
-        supportAuthor: "ทีมสนับสนุน",
+        supportAuthor: "ทีมผู้ดูแล",
       },
       footer: {
         openDetails: "เปิดรายละเอียดทั้งหมด",
@@ -1865,7 +1865,7 @@ export const th: TranslationDictionaryOverride = {
           errorFallback: "ส่งคำขอไม่สำเร็จ",
           errors: {
             "patient-id-required": "ต้องระบุรหัสผู้ป่วย",
-            "only-caregiver": "เฉพาะสมาชิกทีมสนับสนุนเท่านั้นที่ขอสิทธิ์จัดการได้",
+            "only-caregiver": "เฉพาะสมาชิกทีมผู้ดูแลเท่านั้นที่ขอสิทธิ์จัดการได้",
             "relationship-not-found": "ไม่พบความสัมพันธ์ผู้ดูแล",
             "caregiver-not-active":
               "เฉพาะผู้ดูแลที่อยู่ในสถานะใช้งานเท่านั้นที่สามารถขอสิทธิ์การจัดการได้",
@@ -1876,9 +1876,9 @@ export const th: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "การเข้าถึงของทีมสนับสนุน",
-        empty: "ขณะนี้ยังไม่มีสมาชิกทีมสนับสนุนที่เชื่อมต่อกับผู้ป่วยรายนี้",
-        pendingName: "สมาชิกทีมสนับสนุนที่รอการตอบรับ",
+        title: "การเข้าถึงของทีมผู้ดูแล",
+        empty: "ขณะนี้ยังไม่มีสมาชิกทีมผู้ดูแลที่เชื่อมต่อกับผู้ป่วยรายนี้",
+        pendingName: "สมาชิกทีมผู้ดูแลที่รอการตอบรับ",
         pendingEmail: "กำลังรอการตอบรับคำเชิญ",
         acceptedAtTemplate: "ยอมรับเมื่อ {relative}",
         invitedAtTemplate: "เชิญเมื่อ {relative}",
@@ -2012,7 +2012,7 @@ export const th: TranslationDictionaryOverride = {
         hero: {
           title: "เพื่อนคู่คิดที่ช่วยให้ใจนิ่งขึ้นในทุกการเดินทางกับโรคมะเร็ง",
           subtitle:
-            "Polaris รวบรวมเวชระเบียนของคุณ เน้นสิ่งที่ต้องใส่ใจ และทำให้ทีมสนับสนุนของคุณสอดประสานกัน เพื่อให้การตัดสินใจมั่นคง ไม่เร่งรีบ",
+            "Polaris รวบรวมเวชระเบียนของคุณ เน้นสิ่งที่ต้องใส่ใจ และทำให้ทีมผู้ดูแลของคุณสอดประสานกัน เพื่อให้การตัดสินใจมั่นคง ไม่เร่งรีบ",
           primaryCta: { label: "เข้าสู่ระบบ" },
           secondaryCta: { label: "สำรวจเส้นทาง" },
           reassurance:
@@ -2061,7 +2061,7 @@ export const th: TranslationDictionaryOverride = {
               stage: "04",
               title: "แชร์และตัดสินใจร่วมกัน",
               description:
-                "เชิญทีมสนับสนุนเข้าสู่เวิร์กสเปซที่ควบคุมได้ หรือร่วมสนับสนุนข้อมูลแบบไม่ระบุตัวตนเพื่อการวิจัยตามเงื่อนไขของคุณ",
+                "เชิญทีมผู้ดูแลเข้าสู่เวิร์กสเปซที่ควบคุมได้ หรือร่วมสนับสนุนข้อมูลแบบไม่ระบุตัวตนเพื่อการวิจัยตามเงื่อนไขของคุณ",
               helper:
                 "คุณเลือกได้ว่าใครเห็นอะไร—ความยินยอมปรับได้ละเอียด เพิกถอนได้ และมีบันทึก",
             },
@@ -2077,20 +2077,20 @@ export const th: TranslationDictionaryOverride = {
             },
             {
               title: "โน้ตส่วนตัว",
-              body: "บันทึกความรู้สึก เพิ่มคำถาม หรือจดคำแนะนำจากแพทย์—ทีมสนับสนุนจะเห็นเฉพาะสิ่งที่คุณแชร์",
+              body: "บันทึกความรู้สึก เพิ่มคำถาม หรือจดคำแนะนำจากแพทย์—ทีมผู้ดูแลจะเห็นเฉพาะสิ่งที่คุณแชร์",
             },
             {
               title: "ความชัดเจนยามฉุกเฉิน",
               body: "พิมพ์หรือส่งออกภาพรวมการรักษาแบบหนึ่งหน้า สำหรับเหตุฉุกเฉินหรือพบผู้เชี่ยวชาญใหม่",
             },
           ],
-          note: "สลับโหมดผู้ป่วยและโหมดทีมสนับสนุนได้ตลอดเวลา Polaris จะปรับภาษา คำแนะนำ และการแจ้งเตือนให้เหมาะกับบทบาท",
+          note: "สลับโหมดผู้ป่วยและโหมดทีมผู้ดูแลได้ตลอดเวลา Polaris จะปรับภาษา คำแนะนำ และการแจ้งเตือนให้เหมาะกับบทบาท",
         },
         metrics: [
           { label: "นาทีที่ประหยัดได้ก่อนพบแพทย์", value: "36" },
           { label: "เอกสารถูกแปลเป็นภาษาที่เข้าใจง่าย", value: "1,200+" },
           {
-            label: "สมาชิกทีมสนับสนุนที่ได้รับเชิญเข้าสู่เวิร์กสเปซ Polaris",
+            label: "สมาชิกทีมผู้ดูแลที่ได้รับเชิญเข้าสู่เวิร์กสเปซ Polaris",
             value: "900+",
           },
         ],
@@ -2123,7 +2123,7 @@ export const th: TranslationDictionaryOverride = {
             },
             {
               title: "ประวัติพร้อมตรวจสอบ",
-              body: "ทุกการดาวน์โหลดเอกสาร การรัน AI และการแชร์ให้ทีมสนับสนุนจะถูกบันทึกไว้ เพื่ออ้างอิงหรือส่งออกภายหลัง",
+              body: "ทุกการดาวน์โหลดเอกสาร การรัน AI และการแชร์ให้ทีมผู้ดูแลจะถูกบันทึกไว้ เพื่ออ้างอิงหรือส่งออกภายหลัง",
             },
             {
               title: "ค่าใช้จ่าย AI โปร่งใส",
@@ -2501,7 +2501,7 @@ export const th: TranslationDictionaryOverride = {
         "การจดบันทึกสั้น ๆ ทุกวันช่วยให้ทีมดูแลเห็นภาพรวมว่าอะไรได้ผลดี โดยเริ่มจากอาการ อารมณ์ หรือผลข้างเคียงของยา",
       addSelfReport: "เพิ่มบันทึก",
       sharingPatternTip:
-        "อยากแชร์ข้อมูลให้ทีมสนับสนุนรู้ไหม? ลองแท็กบันทึกของคุณเพื่อให้พวกเขาได้รับอัปเดตในสรุปประจำวัน",
+        "อยากแชร์ข้อมูลให้ทีมผู้ดูแลรู้ไหม? ลองแท็กบันทึกของคุณเพื่อให้พวกเขาได้รับอัปเดตในสรุปประจำวัน",
       symptom: "อาการ:",
       unableToLoadDashboard: "ไม่สามารถโหลดหน้าแรกได้",
       unableToLoadDashboardDescription: "โปรดรีเฟรชหน้าจอหรือลองใหม่อีกครั้งในอีกสักครู่",
@@ -2561,9 +2561,9 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "หน้าแรกทีมสนับสนุน",
-      metaTitle: "หน้าแรกทีมสนับสนุน",
-      nameFallback: "สมาชิกทีมสนับสนุน",
+      title: "หน้าแรกทีมผู้ดูแล",
+      metaTitle: "หน้าแรกทีมผู้ดูแล",
+      nameFallback: "สมาชิกทีมผู้ดูแล",
       breadcrumb: "ภาพรวม",
       welcomeBack: "ยินดีต้อนรับกลับ, {name}!",
       supportingPatient: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
@@ -3087,7 +3087,7 @@ export const th: TranslationDictionaryOverride = {
       empty: {
         title: "เริ่มการสนทนา",
         description:
-          "ถามเกี่ยวกับเอกสารสุขภาพของคุณ เตรียมตัวก่อนพบแพทย์ หรือขอให้ช่วยสรุปข้อมูลเพื่อแชร์กับทีมสนับสนุน ผู้ช่วย AI พร้อมดูแลคุณในทุกขั้นตอน",
+          "ถามเกี่ยวกับเอกสารสุขภาพของคุณ เตรียมตัวก่อนพบแพทย์ หรือขอให้ช่วยสรุปข้อมูลเพื่อแชร์กับทีมผู้ดูแล ผู้ช่วย AI พร้อมดูแลคุณในทุกขั้นตอน",
         features: {
           documentAnalysis: "วิเคราะห์เอกสาร",
           visitPreparation: "เตรียมตัวก่อนพบแพทย์",
@@ -3099,7 +3099,7 @@ export const th: TranslationDictionaryOverride = {
     messages: {
       breadcrumb: "ข้อความ",
       pageTitle: "ข้อความปลอดภัย",
-      pageDescriptionPatient: "พื้นที่สื่อสารกับทีมสนับสนุนของคุณอย่างปลอดภัย",
+      pageDescriptionPatient: "พื้นที่สื่อสารกับทีมผู้ดูแลของคุณอย่างปลอดภัย",
       pageDescriptionCaregiver: "พื้นที่สื่อสารกับผู้ป่วยของคุณอย่างปลอดภัย",
       threadsTitle: "การสนทนา",
       typingIndicator: {
@@ -3108,8 +3108,8 @@ export const th: TranslationDictionaryOverride = {
       },
       emptyThreads: {
         title: "ยังไม่มีการสนทนา",
-        descriptionPatient: "เริ่มต้นง่าย ๆ ด้วยการเชิญทีมสนับสนุนเข้ามาร่วมดูแลคุณ",
-        descriptionCaregiver: "รอการตอบรับคำเชิญจากผู้ป่วยเพื่อเข้าร่วมทีมสนับสนุน",
+        descriptionPatient: "เริ่มต้นง่าย ๆ ด้วยการเชิญทีมผู้ดูแลเข้ามาร่วมดูแลคุณ",
+        descriptionCaregiver: "รอการตอบรับคำเชิญจากผู้ป่วยเพื่อเข้าร่วมทีมผู้ดูแล",
       },
       selectThread: {
         title: "เลือกการสนทนา",
@@ -3150,17 +3150,17 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "ทีมสนับสนุนของฉัน",
-      breadcrumb: "ทีมสนับสนุน",
+      metaTitle: "ทีมผู้ดูแลของฉัน",
+      breadcrumb: "ทีมผู้ดูแล",
       patientNameFallback: "ผู้ป่วย",
       actions: {
-        inviteErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถเชิญสมาชิกทีมสนับสนุนได้",
+        inviteErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถเชิญสมาชิกทีมผู้ดูแลได้",
         emailRequired: "จำเป็นต้องระบุอีเมล",
         maxInvitesError:
           "คุณมีคำเชิญที่รอดำเนินการครบจำนวนสูงสุดแล้ว (10 รายการ) โปรดรอให้คำเชิญที่มีอยู่ได้รับการยอมรับ หรือยกเลิกก่อนที่จะส่งเพิ่ม",
         inviteErrorGeneric: "ไม่สามารถส่งคำเชิญได้",
         invalidRequest: "คำขอไม่ถูกต้อง",
-        updateError: "ไม่สามารถอัปเดตสิทธิ์ของทีมสนับสนุนได้",
+        updateError: "ไม่สามารถอัปเดตสิทธิ์ของทีมผู้ดูแลได้",
         revokeError: "ไม่สามารถเพิกถอนการเข้าถึงได้",
         respondErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถจัดการคำขอการเข้าถึงได้",
         respondErrorGeneric: "ไม่สามารถอัปเดตคำขอการเข้าถึงนี้ได้",
@@ -3169,23 +3169,23 @@ export const th: TranslationDictionaryOverride = {
         unsupportedAction: "การดำเนินการที่ไม่รองรับ",
         successInvite: "ส่งคำเชิญแล้ว",
         successAccessRevoked: "เพิกถอนการเข้าถึงแล้ว",
-        successPermissionsUpdated: "อัปเดตสิทธิ์ของทีมสนับสนุนแล้ว",
+        successPermissionsUpdated: "อัปเดตสิทธิ์ของทีมผู้ดูแลแล้ว",
         successRequestUpdated: "อัปเดตคำขอการเข้าถึงแล้ว",
         successResend: "ส่งคำเชิญใหม่สำเร็จแล้ว",
         newRequestToast: "ได้รับคำขอจัดการการเข้าถึง",
         newRequestDesc: "ตรวจสอบและตอบกลับด้านล่าง",
       },
       apiErrors: {
-        acceptRoleRequired: "เฉพาะสมาชิกทีมสนับสนุนเท่านั้นที่สามารถยอมรับคำเชิญได้",
+        acceptRoleRequired: "เฉพาะสมาชิกทีมผู้ดูแลเท่านั้นที่สามารถยอมรับคำเชิญได้",
         relationshipIdRequired: "ต้องระบุรหัสความสัมพันธ์",
         acceptFailed: "ยอมรับคำเชิญไม่สำเร็จ",
         revokeFailed: "เพิกถอนการเข้าถึงไม่สำเร็จ",
       },
-      pageTitle: "ทีมสนับสนุนของฉัน",
+      pageTitle: "ทีมผู้ดูแลของฉัน",
       pageDescriptionTemplate:
         "{name} คุณสามารถเชิญครอบครัวหรือเพื่อนให้เข้าถึงข้อมูลสุขภาพของคุณอย่างปลอดภัย โดยคุณเป็นผู้กำหนดว่าใครจะเห็นข้อมูลใด และสามารถยกเลิกสิทธิ์ได้ตลอดเวลา",
       invite: {
-        title: "เชิญทีมสนับสนุน",
+        title: "เชิญทีมผู้ดูแล",
         description: "ส่งคำเชิญทางอีเมล ผู้รับต้องสร้างบัญชีหรือเข้าสู่ระบบเพื่อยืนยันตัวตน",
         form: {
           emailLabel: "อีเมล",
@@ -3196,34 +3196,34 @@ export const th: TranslationDictionaryOverride = {
         },
         validation: {
           alreadyInvited: "บุคคลนี้มีคำเชิญที่รอดำเนินการอยู่แล้ว",
-          alreadyMember: "บุคคลนี้เป็นส่วนหนึ่งของทีมสนับสนุนของคุณอยู่แล้ว",
+          alreadyMember: "บุคคลนี้เป็นส่วนหนึ่งของทีมผู้ดูแลของคุณอยู่แล้ว",
         },
       },
       empty: {
-        title: "ยังไม่มีสมาชิกทีมสนับสนุน",
+        title: "ยังไม่มีสมาชิกทีมผู้ดูแล",
         description: "เชิญคนที่คุณไว้ใจให้ช่วยติดตามและแบ่งปันข้อมูลสุขภาพอย่างปลอดภัย",
       },
       active: {
-        title: "ทีมสนับสนุนที่ใช้งานอยู่ ({count})",
+        title: "ทีมผู้ดูแลที่ใช้งานอยู่ ({count})",
         description: "สมาชิกเหล่านี้ยอมรับคำเชิญแล้วและสามารถเข้าถึงข้อมูลของคุณได้",
       },
       pending: {
         title: "คำเชิญที่รอการตอบรับ ({count})",
-        description: "กำลังรอให้สมาชิกทีมสนับสนุนตอบรับคำเชิญ",
+        description: "กำลังรอให้สมาชิกทีมผู้ดูแลตอบรับคำเชิญ",
       },
       revoked: {
         title: "การเข้าถึงที่ถูกยกเลิก ({count})",
         description: "สมาชิกเหล่านี้ไม่มีสิทธิ์เข้าถึงข้อมูลของคุณอีกต่อไป",
       },
       activity: {
-        title: "กิจกรรมของทีมสนับสนุน",
-        emptyMessage: "ทีมสนับสนุนของคุณยังไม่ได้เข้าถึงพื้นที่ทำงานของคุณ",
+        title: "กิจกรรมของทีมผู้ดูแล",
+        emptyMessage: "ทีมผู้ดูแลของคุณยังไม่ได้เข้าถึงพื้นที่ทำงานของคุณ",
       },
       manageRequests: {
         title: "จัดการคำขอสิทธิ์การเข้าถึง",
         description:
-          "สมาชิกทีมสนับสนุนสามารถขอสิทธิ์ระดับจัดการได้จากพื้นที่ทำงานทีมสนับสนุน อนุมัติหรือปฏิเสธคำขอด้านล่าง",
-        caregiverNameFallback: "สมาชิกทีมสนับสนุน",
+          "สมาชิกทีมผู้ดูแลสามารถขอสิทธิ์ระดับจัดการได้จากพื้นที่ทำงานทีมผู้ดูแล อนุมัติหรือปฏิเสธคำขอด้านล่าง",
+        caregiverNameFallback: "สมาชิกทีมผู้ดูแล",
         emailPending: "รอระบุอีเมล",
         pendingReview: "รอการตรวจสอบ",
         requestedTemplate: "ขอเมื่อ {time}",
@@ -3319,7 +3319,7 @@ export const th: TranslationDictionaryOverride = {
       toasts: {
         inviteSent: "ส่งคำเชิญเรียบร้อยแล้ว",
         accessRevoked: "ยกเลิกการเข้าถึงแล้ว",
-        permissionsUpdated: "อัปเดตสิทธิ์ของทีมสนับสนุนแล้ว",
+        permissionsUpdated: "อัปเดตสิทธิ์ของทีมผู้ดูแลแล้ว",
       },
     },
     patients: {
@@ -3329,7 +3329,7 @@ export const th: TranslationDictionaryOverride = {
         "{name} คุณมีสิทธิ์เข้าถึงข้อมูลสุขภาพของผู้ป่วยที่เชิญคุณอย่างปลอดภัย สามารถดูประวัติสุขภาพและสื่อสารผ่านระบบข้อความที่ปลอดภัยได้",
       empty: {
         title: "ยังไม่มีรายชื่อผู้ป่วย",
-        description: "รอให้ผู้ป่วยเชิญคุณเข้าร่วมทีมสนับสนุน เมื่อคุณยอมรับแล้ว รายชื่อจะปรากฏที่นี่",
+        description: "รอให้ผู้ป่วยเชิญคุณเข้าร่วมทีมผู้ดูแล เมื่อคุณยอมรับแล้ว รายชื่อจะปรากฏที่นี่",
       },
       active: {
         title: "ผู้ป่วยที่กำลังดูแล ({count})",
@@ -3626,7 +3626,7 @@ export const th: TranslationDictionaryOverride = {
         },
         share: {
           title: "แชร์สรุปข้อมูล",
-          description: "สร้างสรุปที่เข้าใจง่ายเพื่อส่งต่อให้แพทย์หรือทีมสนับสนุนของคุณ",
+          description: "สร้างสรุปที่เข้าใจง่ายเพื่อส่งต่อให้แพทย์หรือทีมผู้ดูแลของคุณ",
         },
       },
       hero: {
@@ -3765,7 +3765,7 @@ export const th: TranslationDictionaryOverride = {
       share: {
         headerTitle: "สรุปพร้อมแชร์",
         headerDescription:
-          "เลือกการทดลองที่คุณต้องการเน้น และสร้างสรุปที่พร้อมคัดลอกไปวางเพื่อส่งต่อให้ทีมสนับสนุนหรือแพทย์ได้ทันที",
+          "เลือกการทดลองที่คุณต้องการเน้น และสร้างสรุปที่พร้อมคัดลอกไปวางเพื่อส่งต่อให้ทีมผู้ดูแลหรือแพทย์ได้ทันที",
         actions: {
           back: "ย้อนกลับ",
           preparing: "กำลังเตรียม...",
@@ -3967,7 +3967,7 @@ export const th: TranslationDictionaryOverride = {
             geneticCounseling: "แนะนำให้ปรึกษาพันธุศาสตร์:",
             geneticCounselingDesc:
               "จากผลการวิเคราะห์ คุณอาจได้รับประโยชน์จากการปรึกษาและการตรวจทางพันธุกรรม ซึ่งช่วยระบุภาวะมะเร็งที่ถ่ายทอดทางพันธุกรรม (เช่น Lynch syndrome หรือการกลายพันธุ์ BRCA) ที่อาจส่งผลต่อการตัดสินใจรักษาและคำแนะนำการคัดกรองสำหรับสมาชิกในครอบครัว",
-            caregiver: "สำหรับทีมสนับสนุนของคุณ:",
+            caregiver: "สำหรับทีมผู้ดูแลของคุณ:",
           },
         },
         toxicity: {
@@ -4982,7 +4982,7 @@ export const th: TranslationDictionaryOverride = {
       cohortMatches: {
         title: "กลุ่มการวิจัยที่อาจเหมาะสม",
         description:
-          "ระบบ Polaris จะอัปเดตการจับคู่ทุกคืน ใช้รายการนี้เพื่อแนะนำการสนทนากับทีมสนับสนุนก่อนเริ่มการส่งออกข้อมูล",
+          "ระบบ Polaris จะอัปเดตการจับคู่ทุกคืน ใช้รายการนี้เพื่อแนะนำการสนทนากับทีมผู้ดูแลก่อนเริ่มการส่งออกข้อมูล",
         empty:
           "ยังไม่มีกลุ่มการวิจัยที่ตรงเงื่อนไข อัปโหลดข้อมูลเพิ่มเติมหรือกลับมาตรวจสอบใหม่ภายหลัง",
         table: {
@@ -5469,7 +5469,7 @@ export const th: TranslationDictionaryOverride = {
         toPreviousColumn: "ไปคอลัมน์ก่อนหน้า",
         toNextColumn: "ไปยังคอลัมน์ถัดไป",
         dragHandleDescription: "ปุ่มสำหรับลาก",
-        caregiver: "สมาชิกทีมสนับสนุน",
+        caregiver: "สมาชิกทีมผู้ดูแล",
         unassigned: "ยังไม่ได้มอบหมาย",
         noDueDate: "ไม่มีกำหนดส่ง",
         due: "ครบกำหนด {date}",
@@ -5537,7 +5537,7 @@ export const th: TranslationDictionaryOverride = {
           descriptionLabel: "คำอธิบาย",
           noDetails: "ยังไม่มีรายละเอียดเพิ่มเติม",
           notice:
-            "คุณสามารถดูงานนี้ได้ แต่เฉพาะสมาชิกทีมสนับสนุนที่มีสิทธิ์ระดับจัดการเท่านั้นที่สามารถแก้ไขได้",
+            "คุณสามารถดูงานนี้ได้ แต่เฉพาะสมาชิกทีมผู้ดูแลที่มีสิทธิ์ระดับจัดการเท่านั้นที่สามารถแก้ไขได้",
         },
         errors: {
           "patient-id-required": "ต้องระบุรหัสผู้ป่วย",

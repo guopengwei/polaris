@@ -43,7 +43,7 @@ export const id: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Pasien atau Anggota Keluarga",
-      caregiver_support: "Tim Pendukung",
+      caregiver_support: "Tim Pengasuh",
       caregiver_family_doctor: "Dokter Keluarga",
       caregiver_oncologist: "Dokter Onkologi",
       admin: "Administrator",
@@ -464,7 +464,7 @@ export const id: TranslationDictionaryOverride = {
       empty: {
         title: "Mulai Percakapan Anda",
         description:
-          "Ajukan pertanyaan tentang dokumen Anda, persiapkan kunjungan mendatang, atau minta ringkasan untuk dibagikan ke tim pendukung. Asisten AI siap mendampingi Anda di setiap langkah.",
+          "Ajukan pertanyaan tentang dokumen Anda, persiapkan kunjungan mendatang, atau minta ringkasan untuk dibagikan ke tim pengasuh. Asisten AI siap mendampingi Anda di setiap langkah.",
         features: {
           documentAnalysis: "Analisis dokumen",
           visitPreparation: "Persiapan kunjungan",
@@ -496,7 +496,7 @@ export const id: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Memberdayakan Pasien",
       description:
-        "{app} membantu pasien dan tim pendukung mengatur rekam medis, melacak biomarker, menafsirkan panduan klinis, mendapatkan wawasan tambahan lewat deep search dan riset, serta menjelajahi opsi uji klinis.",
+        "{app} membantu pasien dan tim pengasuh mengatur rekam medis, melacak biomarker, menafsirkan panduan klinis, mendapatkan wawasan tambahan lewat deep search dan riset, serta menjelajahi opsi uji klinis.",
     },
     hero: {
       badge: "Dapatkan semua jawaban yang Anda butuhkan",
@@ -538,11 +538,11 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Untuk Tim Pendukung Anda",
+      badge: "Untuk Tim Pengasuh Anda",
       heading: "Dukung orang yang Anda cintai dengan kejelasan dan keyakinan.",
       description:
-        "Baik Anda keluarga, teman, atau anggota tim pendukung profesional, Polaris memberi Anda alat dan informasi yang Anda butuhkan untuk menawarkan dukungan terbaik.",
-      cta: "Bergabung dengan Tim Pendukung",
+        "Baik Anda keluarga, teman, atau anggota tim pengasuh profesional, Polaris memberi Anda alat dan informasi yang Anda butuhkan untuk menawarkan dukungan terbaik.",
+      cta: "Bergabung dengan Tim Pengasuh",
       features: {
         monitor: {
           title: "Gambaran Jelas Perjalanan Mereka",
@@ -570,13 +570,13 @@ export const id: TranslationDictionaryOverride = {
           step: "1",
           title: "Buat Akun Anda",
           description:
-            "Mendaftar sebagai pasien atau anggota tim pendukung sangat cepat dan mudah—kurang dari dua menit.",
+            "Mendaftar sebagai pasien atau anggota tim pengasuh sangat cepat dan mudah—kurang dari dua menit.",
         },
         connect: {
           step: "2",
           title: "Hubungkan Lingkaran Perawatan Anda",
           description:
-            "Pasien dapat mengundang keluarga, teman, atau anggota tim pendukung untuk bergabung dalam lingkaran mereka. Anggota tim pendukung cukup menerima undangan untuk terhubung.",
+            "Pasien dapat mengundang keluarga, teman, atau anggota tim pengasuh untuk bergabung dalam lingkaran mereka. Anggota tim pengasuh cukup menerima undangan untuk terhubung.",
         },
         manage: {
           step: "3",
@@ -601,7 +601,7 @@ export const id: TranslationDictionaryOverride = {
           quote:
             "Analisis AI menemukan pendekatan pengobatan baru yang belum terpikirkan oleh dokter ibu saya. Kami membawa informasi itu ke janji temu berikutnya, dan itu membawa perubahan positif dalam rencana perawatannya.",
           author: "David L.",
-          role: "Putra & Pendukung",
+          role: "Putra & Pengasuh",
         },
         jennifer: {
           quote:
@@ -628,7 +628,7 @@ export const id: TranslationDictionaryOverride = {
         title: "Produk",
         links: {
           patients: "Untuk Pasien & Keluarga",
-          support: "Untuk Tim Pendukung",
+          support: "Untuk Tim Pengasuh",
           features: "Fitur",
           pricing: "Harga",
         },
@@ -691,7 +691,7 @@ export const id: TranslationDictionaryOverride = {
       ignore:
         "Jika Anda tidak meminta reset kata sandi, harap abaikan email ini. Akun Anda tetap aman.",
       supportNote:
-        "Jika Anda memerlukan bantuan lebih lanjut, silakan hubungi tim dukungan kami.",
+        "Jika Anda memerlukan bantuan lebih lanjut, silakan hubungi tim pengasuh kami.",
     },
     taskReminder: {
       common: {
@@ -737,25 +737,25 @@ export const id: TranslationDictionaryOverride = {
       },
       caregiver_invitation_sent: {
         subject:
-          "{{patientName}} mengundang Anda untuk bergabung dengan tim pendukung mereka",
-        html: '<div><p>Halo {{caregiverName}},</p><p>{{patientName}} mengundang Anda untuk bergabung dengan tim pendukung mereka di Polaris Health.</p><p>Peran: {{relationship}}</p><p>Undangan kedaluwarsa: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima undangan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
-        text: "Halo {{caregiverName}},\n{{patientName}} mengundang Anda untuk bergabung dengan tim pendukung mereka.\nPeran: {{relationship}}\nUndangan kedaluwarsa: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hangat,\nTim Polaris Health",
+          "{{patientName}} mengundang Anda untuk bergabung dengan tim pengasuh mereka",
+        html: '<div><p>Halo {{caregiverName}},</p><p>{{patientName}} mengundang Anda untuk bergabung dengan tim pengasuh mereka di Polaris Health.</p><p>Peran: {{relationship}}</p><p>Undangan kedaluwarsa: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima undangan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\n{{patientName}} mengundang Anda untuk bergabung dengan tim pengasuh mereka.\nPeran: {{relationship}}\nUndangan kedaluwarsa: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hangat,\nTim Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} menerima undangan Anda",
-        html: '<div><p>Halo {{patientName}},</p><p>{{caregiverName}} menerima undangan Anda.</p><p>Email: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Kelola tim pendukung</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        html: '<div><p>Halo {{patientName}},</p><p>{{caregiverName}} menerima undangan Anda.</p><p>Email: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Kelola tim pengasuh</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
         text: "Halo {{patientName}},\n{{caregiverName}} menerima undangan Anda.\nEmail: {{caregiverEmail}}\nHubungan: {{relationship}}\nKelola: {{caregiversUrl}}\n\nSalam hangat,\nTim Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} membatalkan undangan Anda",
-        html: "<div><p>Halo {{caregiverName}},</p><p>{{patientName}} membatalkan undangan mereka untuk Anda bergabung dengan tim pendukung mereka.</p><p>Jika ini tampak tidak terduga, silakan hubungi mereka secara langsung.</p><p>Salam hangat,<br/>Tim Polaris Health</p></div>",
-        text: "Halo {{caregiverName}},\n{{patientName}} membatalkan undangan mereka untuk Anda bergabung dengan tim pendukung mereka.\nJika ini tampak tidak terduga, silakan hubungi mereka secara langsung.\n\nSalam hangat,\nTim Polaris Health",
+        html: "<div><p>Halo {{caregiverName}},</p><p>{{patientName}} membatalkan undangan mereka untuk Anda bergabung dengan tim pengasuh mereka.</p><p>Jika ini tampak tidak terduga, silakan hubungi mereka secara langsung.</p><p>Salam hangat,<br/>Tim Polaris Health</p></div>",
+        text: "Halo {{caregiverName}},\n{{patientName}} membatalkan undangan mereka untuk Anda bergabung dengan tim pengasuh mereka.\nJika ini tampak tidak terduga, silakan hubungi mereka secara langsung.\n\nSalam hangat,\nTim Polaris Health",
       },
       caregiver_invitation_resent: {
         subject:
-          "Pengingat: {{patientName}} mengundang Anda ke tim pendukung mereka",
-        html: '<div><p>Halo {{caregiverName}},</p><p>Ini adalah pengingat bahwa {{patientName}} mengundang Anda ke tim pendukung mereka.</p><p>Peran: {{relationship}}</p><p>Undangan kedaluwarsa: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima undangan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
-        text: "Halo {{caregiverName}},\nPengingat: {{patientName}} mengundang Anda ke tim pendukung mereka.\nPeran: {{relationship}}\nUndangan kedaluwarsa: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hangat,\nTim Polaris Health",
+          "Pengingat: {{patientName}} mengundang Anda ke tim pengasuh mereka",
+        html: '<div><p>Halo {{caregiverName}},</p><p>Ini adalah pengingat bahwa {{patientName}} mengundang Anda ke tim pengasuh mereka.</p><p>Peran: {{relationship}}</p><p>Undangan kedaluwarsa: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima undangan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\nPengingat: {{patientName}} mengundang Anda ke tim pengasuh mereka.\nPeran: {{relationship}}\nUndangan kedaluwarsa: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hangat,\nTim Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "Izin Anda untuk {{patientName}} telah diperbarui",
@@ -820,7 +820,7 @@ export const id: TranslationDictionaryOverride = {
         "Bergabunglah dengan komunitas kami untuk mendapatkan wawasan dan dukungan kesehatan yang personal. Gratis untuk memulai.",
       roleLegend: "Apa peran utama Anda dalam perjalanan ini?",
       roleHelper:
-        "Ini membantu kami mempersonalisasi pengalaman Anda. 'Tim Pendukung' mencakup keluarga, teman, dan siapa pun yang membantu perawatan.",
+        "Ini membantu kami mempersonalisasi pengalaman Anda. 'Tim Pengasuh' mencakup keluarga, teman, dan siapa pun yang membantu perawatan.",
       roles: {
         patient: {
           label: "Saya Pasien atau Keluarga",
@@ -828,7 +828,7 @@ export const id: TranslationDictionaryOverride = {
             "Saya menjalani perjalanan kesehatan ini untuk diri sendiri atau orang terkasih.",
         },
         caregiver_support: {
-          label: "Saya Anggota Tim Pendukung",
+          label: "Saya Anggota Tim Pengasuh",
           description: "Saya hadir untuk merawat dan mendukung seseorang.",
         },
       },
@@ -1151,7 +1151,7 @@ export const id: TranslationDictionaryOverride = {
     },
     caregivers: {
       detail: {
-        deleteAccount: "Hapus akun caregiver",
+        deleteAccount: "Hapus akun pengasuh",
       },
     },
     users: {
@@ -1204,13 +1204,13 @@ export const id: TranslationDictionaryOverride = {
         "patient-load-failed":
           "Tidak dapat memuat detail pasien. Silakan coba lagi.",
         "patient-not-found": "Pasien tidak ditemukan.",
-        "support-email-required": "Email anggota tim dukungan wajib diisi.",
+        "support-email-required": "Email anggota tim pengasuh wajib diisi.",
         "support-email-not-caregiver":
-          "Email tersebut milik akun non-caregiver.",
+          "Email tersebut milik akun non-pengasuh.",
         "support-member-create-failed":
-          "Tidak dapat membuat anggota tim dukungan.",
+          "Tidak dapat membuat anggota tim pengasuh.",
         "support-connection-already-exists":
-          "Anggota tim dukungan ini sudah memiliki koneksi.",
+          "Anggota tim pengasuh ini sudah memiliki koneksi.",
         "support-connection-load-failed":
           "Tidak dapat memuat koneksi dukungan.",
         "support-connection-not-found": "Koneksi dukungan tidak ditemukan.",
@@ -1218,8 +1218,8 @@ export const id: TranslationDictionaryOverride = {
       detail: {
         joinedTemplate: "Bergabung {relative}",
         lastUpdatedTemplate: "Terakhir diperbarui {relative}",
-        supportTeamDescription: "Kelola akses dan undangan tim pendukung.",
-        supportTeamEmpty: "Belum ada anggota pendukung.",
+        supportTeamDescription: "Kelola akses dan undangan tim pengasuh.",
+        supportTeamEmpty: "Belum ada anggota pengasuh.",
         deleteRecord: "Hapus catatan pasien",
       },
       support: {
@@ -1427,7 +1427,7 @@ export const id: TranslationDictionaryOverride = {
         trackingTemplate: "Memantau {count} pasien yang perlu perhatian.",
       },
       welcomeTemplate: "Selamat datang kembali, {name}",
-      welcomeFallbackName: "Tim Dukungan",
+      welcomeFallbackName: "Tim Pengasuh",
       stats: {
         patientsInView: {
           label: "Pasien ditampilkan",
@@ -1548,7 +1548,7 @@ export const id: TranslationDictionaryOverride = {
       },
       attentionReasonDescriptions: {
         unread_message:
-          "Pasien atau caregiver mengirim pesan baru yang belum ditinjau.",
+          "Pasien atau pengasuh mengirim pesan baru yang belum ditinjau.",
         overdue_todo:
           "Tugas dukungan yang ditetapkan untuk pasien ini sudah melewati tenggat.",
         due_soon_todo: "Tenggat tugas akan jatuh tempo dalam 48 jam.",
@@ -1574,11 +1574,11 @@ export const id: TranslationDictionaryOverride = {
       preferredNameLabel: "Nama pilihan",
       preferredNameFallback: "Belum diatur",
       signedInAsLabel: "Masuk sebagai",
-      signedInAsFallback: "Tim Dukungan",
+      signedInAsFallback: "Tim Pengasuh",
       primaryDiagnosisLabel: "Diagnosis utama",
       primaryDiagnosisFallback: "Tidak tercatat",
       contextPrompt: "Butuh konteks lebih lanjut?",
-      manageSupportTeam: "Kelola tim pendukung",
+      manageSupportTeam: "Kelola tim pengasuh",
       shortcuts: {
         title: "Pintasan ruang kerja",
         description: "Langsung menuju tab dan alat yang sering digunakan.",
@@ -1603,7 +1603,7 @@ export const id: TranslationDictionaryOverride = {
     assistant: {
       bannerTitle: "Percakapan Asisten AI (Baca Saja)",
       bannerDescription:
-        "Anda sedang melihat riwayat percakapan asisten pasien. Tim pendukung tidak dapat mengirim pesan atas nama pasien.",
+        "Anda sedang melihat riwayat percakapan asisten pasien. Tim pengasuh tidak dapat mengirim pesan atas nama pasien.",
       cardTitle: "Asisten AI",
       cardDescription: "Lihat percakapan pasien dengan asisten AI.",
       empty: "Pasien belum memulai percakapan dengan asisten.",
@@ -1613,7 +1613,7 @@ export const id: TranslationDictionaryOverride = {
       selectThread: "Pilih percakapan untuk melihat pesan",
       noMessages: "Belum ada pesan di percakapan ini.",
       readOnlyNote:
-        "Mode Baca Saja. Tim pendukung tidak dapat mengirim pesan di percakapan ini.",
+        "Mode Baca Saja. Tim pengasuh tidak dapat mengirim pesan di percakapan ini.",
     },
     messages: {
       noThreadTitle: "Percakapan Pesan",
@@ -1872,7 +1872,7 @@ export const id: TranslationDictionaryOverride = {
       matches: {
         title: "Kecocokan kohort",
         description:
-          "Otomasi Polaris menyegarkan kecocokan setiap malam. Gunakan daftar ini untuk memandu percakapan tim pendukung sebelum memulai ekspor.",
+          "Otomasi Polaris menyegarkan kecocokan setiap malam. Gunakan daftar ini untuk memandu percakapan tim pengasuh sebelum memulai ekspor.",
         empty: "Belum ada kecocokan kohort.",
         headers: {
           campaign: "Kampanye",
@@ -1992,7 +1992,7 @@ export const id: TranslationDictionaryOverride = {
           "Tinjau dan setujui ringkasan serta sorotan yang dibuat AI sebelum difinalisasi.",
         approved: "Disetujui",
         reviewedTemplate: "Ditinjau {relative} oleh {team}",
-        reviewedByTeam: "tim dukungan",
+        reviewedByTeam: "tim pengasuh",
       },
       processing: {
         title: "Status pemrosesan",
@@ -2094,10 +2094,10 @@ export const id: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "ID pasien wajib diisi.",
             "only-caregiver":
-              "Hanya anggota tim pendukung yang dapat meminta akses kelola.",
-            "relationship-not-found": "Hubungan caregiver tidak ditemukan.",
+              "Hanya anggota tim pengasuh yang dapat meminta akses kelola.",
+            "relationship-not-found": "Hubungan pengasuh tidak ditemukan.",
             "caregiver-not-active":
-              "Hanya caregiver aktif yang dapat meminta akses kelola.",
+              "Hanya pengasuh aktif yang dapat meminta akses kelola.",
             "already-has-manage-access": "Anda sudah memiliki akses kelola.",
             "request-failed": "Tidak dapat mengirim permintaan.",
             "unsupported-action": "Aksi tidak didukung.",
@@ -2105,10 +2105,10 @@ export const id: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Akses Tim Pendukung",
+        title: "Akses Tim Pengasuh",
         empty:
-          "Saat ini tidak ada anggota tim pendukung yang terhubung dengan pasien ini.",
-        pendingName: "Anggota pendukung tertunda",
+          "Saat ini tidak ada anggota tim pengasuh yang terhubung dengan pasien ini.",
+        pendingName: "Anggota pengasuh tertunda",
         pendingEmail: "Menunggu penerimaan undangan",
         acceptedAtTemplate: "Diterima {relative}",
         invitedAtTemplate: "Diundang {relative}",
@@ -2242,7 +2242,7 @@ export const id: TranslationDictionaryOverride = {
         hero: {
           title: "Pendamping yang lebih tenang untuk setiap perjalanan kanker.",
           subtitle:
-            "Polaris mengumpulkan catatan Anda, menyorot hal yang perlu perhatian, dan menyelaraskan tim dukungan Anda agar keputusan terasa mantap—bukan tergesa-gesa.",
+            "Polaris mengumpulkan catatan Anda, menyorot hal yang perlu perhatian, dan menyelaraskan tim pengasuh Anda agar keputusan terasa mantap—bukan tergesa-gesa.",
           primaryCta: { label: "Masuk" },
           secondaryCta: { label: "Jelajahi perjalanan" },
           reassurance:
@@ -2294,7 +2294,7 @@ export const id: TranslationDictionaryOverride = {
               stage: "04",
               title: "Berbagi & putuskan bersama",
               description:
-                "Undang anggota tim dukungan ke workspace terkontrol, atau kontribusikan data anonim untuk riset sesuai ketentuan Anda.",
+                "Undang anggota tim pengasuh ke workspace terkontrol, atau kontribusikan data anonim untuk riset sesuai ketentuan Anda.",
               helper:
                 "Anda yang menentukan siapa melihat apa—persetujuan granular, bisa dicabut, dan tercatat.",
             },
@@ -2310,14 +2310,14 @@ export const id: TranslationDictionaryOverride = {
             },
             {
               title: "Catatan pribadi",
-              body: "Catat perasaan Anda, tambahkan pertanyaan, atau rekam arahan dokter—tim dukungan hanya melihat apa yang Anda bagikan.",
+              body: "Catat perasaan Anda, tambahkan pertanyaan, atau rekam arahan dokter—tim pengasuh hanya melihat apa yang Anda bagikan.",
             },
             {
               title: "Kejelasan saat darurat",
               body: "Cetak atau ekspor ringkasan perawatan satu halaman untuk kunjungan darurat atau spesialis baru.",
             },
           ],
-          note: "Beralih antara mode pasien dan mode tim dukungan kapan saja. Polaris menyesuaikan bahasa, saran, dan peringatan sesuai peran Anda.",
+          note: "Beralih antara mode pasien dan mode tim pengasuh kapan saja. Polaris menyesuaikan bahasa, saran, dan peringatan sesuai peran Anda.",
         },
         metrics: [
           { label: "Menit yang dihemat sebelum janji temu", value: "36" },
@@ -2326,7 +2326,7 @@ export const id: TranslationDictionaryOverride = {
             value: "1,200+",
           },
           {
-            label: "Anggota tim dukungan yang diundang ke workspace Polaris",
+            label: "Anggota tim pengasuh yang diundang ke workspace Polaris",
             value: "900+",
           },
         ],
@@ -2359,7 +2359,7 @@ export const id: TranslationDictionaryOverride = {
             },
             {
               title: "Riwayat siap audit",
-              body: "Setiap unduhan dokumen, eksekusi AI, dan berbagi ke tim dukungan dicatat agar Anda dapat merujuknya atau mengekspornya nanti.",
+              body: "Setiap unduhan dokumen, eksekusi AI, dan berbagi ke tim pengasuh dicatat agar Anda dapat merujuknya atau mengekspornya nanti.",
             },
             {
               title: "Biaya AI yang transparan",
@@ -2751,7 +2751,7 @@ export const id: TranslationDictionaryOverride = {
         "Catatan harian singkat membantu tim perawatan melihat apa yang efektif. Mulailah dengan gejala, suasana hati, atau efek obat.",
       addSelfReport: "Tambah laporan mandiri",
       sharingPatternTip:
-        "Berbagi pola dengan tim pendukung? Tandai catatan Anda agar mereka menerima pembaruan dalam briefing mereka.",
+        "Berbagi pola dengan tim pengasuh? Tandai catatan Anda agar mereka menerima pembaruan dalam briefing mereka.",
       symptom: "Gejala:",
       unableToLoadDashboard: "Tidak dapat memuat beranda",
       unableToLoadDashboardDescription:
@@ -2813,9 +2813,9 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Beranda Tim Pendukung",
-      metaTitle: "Beranda Tim Pendukung",
-      nameFallback: "Anggota Tim Pendukung",
+      title: "Beranda Tim Pengasuh",
+      metaTitle: "Beranda Tim Pengasuh",
+      nameFallback: "Anggota Tim Pengasuh",
       breadcrumb: "Ikhtisar",
       welcomeBack: "Selamat datang kembali, {name}!",
       supportingPatient: "Anda mendampingi {count} pasien.",
@@ -3358,7 +3358,7 @@ export const id: TranslationDictionaryOverride = {
       empty: {
         title: "Mulai Percakapan Anda",
         description:
-          "Ajukan pertanyaan tentang dokumen Anda, persiapkan kunjungan mendatang, atau minta ringkasan untuk dibagikan ke tim pendukung. Asisten AI siap mendampingi Anda di setiap langkah.",
+          "Ajukan pertanyaan tentang dokumen Anda, persiapkan kunjungan mendatang, atau minta ringkasan untuk dibagikan ke tim pengasuh. Asisten AI siap mendampingi Anda di setiap langkah.",
         features: {
           documentAnalysis: "Analisis dokumen",
           visitPreparation: "Persiapan kunjungan",
@@ -3371,7 +3371,7 @@ export const id: TranslationDictionaryOverride = {
       breadcrumb: "Pesan",
       pageTitle: "Pesan Aman",
       pageDescriptionPatient:
-        "Berkomunikasi dengan tim pendukung Anda secara aman.",
+        "Berkomunikasi dengan tim pengasuh Anda secara aman.",
       pageDescriptionCaregiver: "Berkomunikasi dengan pasien Anda secara aman.",
       threadsTitle: "Percakapan",
       typingIndicator: {
@@ -3381,9 +3381,9 @@ export const id: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "Belum ada percakapan",
         descriptionPatient:
-          "Mulailah dengan mengundang anggota tim pendukung ke lingkaran perawatan Anda.",
+          "Mulailah dengan mengundang anggota tim pengasuh ke lingkaran perawatan Anda.",
         descriptionCaregiver:
-          "Tunggu hingga pasien mengundang Anda ke tim pendukung mereka.",
+          "Tunggu hingga pasien mengundang Anda ke tim pengasuh mereka.",
       },
       selectThread: {
         title: "Pilih percakapan",
@@ -3424,18 +3424,18 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "Tim Pendukung Saya",
-      breadcrumb: "Tim Pendukung",
+      metaTitle: "Tim Pengasuh Saya",
+      breadcrumb: "Tim Pengasuh",
       patientNameFallback: "Pasien",
       actions: {
         inviteErrorRole:
-          "Hanya pasien yang dapat mengundang anggota tim pendukung.",
+          "Hanya pasien yang dapat mengundang anggota tim pengasuh.",
         emailRequired: "Email wajib diisi.",
         maxInvitesError:
           "Anda telah mencapai batas maksimal undangan tertunda (10). Harap tunggu undangan yang ada diterima atau batalkan sebelum mengirim lagi.",
         inviteErrorGeneric: "Tidak dapat mengirim undangan.",
         invalidRequest: "Permintaan tidak valid.",
-        updateError: "Tidak dapat memperbarui izin tim pendukung.",
+        updateError: "Tidak dapat memperbarui izin tim pengasuh.",
         revokeError: "Tidak dapat mencabut akses.",
         respondErrorRole:
           "Hanya pasien yang dapat menyelesaikan permintaan kelola akses.",
@@ -3445,7 +3445,7 @@ export const id: TranslationDictionaryOverride = {
         unsupportedAction: "Tindakan tidak didukung.",
         successInvite: "Undangan terkirim",
         successAccessRevoked: "Akses dicabut",
-        successPermissionsUpdated: "Izin tim pendukung diperbarui",
+        successPermissionsUpdated: "Izin tim pengasuh diperbarui",
         successRequestUpdated: "Permintaan akses diperbarui.",
         successResend: "Undangan berhasil dikirim ulang",
         newRequestToast: "Permintaan kelola akses diterima",
@@ -3453,21 +3453,21 @@ export const id: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Hanya anggota tim pendukung yang dapat menerima undangan.",
+          "Hanya anggota tim pengasuh yang dapat menerima undangan.",
         relationshipIdRequired: "ID hubungan wajib diisi.",
         acceptFailed: "Gagal menerima undangan.",
         revokeFailed: "Gagal mencabut akses.",
       },
-      pageTitle: "Tim Pendukung Saya",
+      pageTitle: "Tim Pengasuh Saya",
       pageDescriptionTemplate:
         "{name}, undang keluarga atau teman untuk mengakses data kesehatan Anda secara aman. Anda memegang kendali penuh atas siapa yang melihat apa dan dapat mencabut akses kapan saja.",
       invite: {
-        title: "Undang Anggota Tim Pendukung",
+        title: "Undang Anggota Tim Pengasuh",
         description:
           "Kirim email undangan. Mereka perlu membuat akun atau masuk untuk menerima.",
         form: {
           emailLabel: "Email",
-          emailPlaceholder: "pendukung@contoh.com",
+          emailPlaceholder: "pengasuh@contoh.com",
           relationshipLabel: "Hubungan (opsional)",
           relationshipPlaceholder: "Ibu, pasangan, teman…",
           sendButton: "Kirim Undangan",
@@ -3475,36 +3475,36 @@ export const id: TranslationDictionaryOverride = {
         validation: {
           alreadyInvited: "Orang ini sudah memiliki undangan tertunda.",
           alreadyMember:
-            "Orang ini sudah menjadi bagian dari tim pendukung Anda.",
+            "Orang ini sudah menjadi bagian dari tim pengasuh Anda.",
         },
       },
       empty: {
-        title: "Belum ada anggota tim pendukung",
+        title: "Belum ada anggota tim pengasuh",
         description:
           "Undang seseorang untuk mendampingi Anda dengan berbagi data kesehatan secara aman.",
       },
       active: {
-        title: "Tim pendukung aktif ({count})",
+        title: "Tim pengasuh aktif ({count})",
         description:
           "Anggota ini telah menerima undangan dan dapat mengakses data Anda.",
       },
       pending: {
         title: "Undangan tertunda ({count})",
-        description: "Menunggu anggota tim pendukung menerima undangan.",
+        description: "Menunggu anggota tim pengasuh menerima undangan.",
       },
       revoked: {
         title: "Akses dicabut ({count})",
         description: "Anggota ini tidak lagi memiliki akses.",
       },
       activity: {
-        title: "Aktivitas tim pendukung",
-        emptyMessage: "Tim pendukung Anda belum mengakses ruang kerja Anda.",
+        title: "Aktivitas tim pengasuh",
+        emptyMessage: "Tim pengasuh Anda belum mengakses ruang kerja Anda.",
       },
       manageRequests: {
         title: "Kelola permintaan akses",
         description:
-          "Anggota tim pendukung dapat meminta izin tingkat kelola dari ruang kerja Dukungan. Setujui atau tolak permintaan tersebut di bawah.",
-        caregiverNameFallback: "Anggota Tim Pendukung",
+          "Anggota tim pengasuh dapat meminta izin tingkat kelola dari ruang kerja Dukungan. Setujui atau tolak permintaan tersebut di bawah.",
+        caregiverNameFallback: "Anggota Tim Pengasuh",
         emailPending: "Email tertunda",
         requestedTemplate: "Diminta {time}",
         pendingReview: "Menunggu tinjauan",
@@ -3602,7 +3602,7 @@ export const id: TranslationDictionaryOverride = {
       toasts: {
         inviteSent: "Undangan telah dikirim",
         accessRevoked: "Akses telah dicabut",
-        permissionsUpdated: "Izin tim pendukung diperbarui",
+        permissionsUpdated: "Izin tim pengasuh diperbarui",
       },
     },
     patients: {
@@ -3613,7 +3613,7 @@ export const id: TranslationDictionaryOverride = {
       empty: {
         title: "Belum ada pasien",
         description:
-          "Tunggu hingga pasien mengundang Anda ke tim pendukung mereka. Setelah Anda menerima, mereka akan muncul di sini.",
+          "Tunggu hingga pasien mengundang Anda ke tim pengasuh mereka. Setelah Anda menerima, mereka akan muncul di sini.",
       },
       active: {
         title: "Pasien aktif ({count})",
@@ -3922,7 +3922,7 @@ export const id: TranslationDictionaryOverride = {
         share: {
           title: "Bagikan Ringkasan",
           description:
-            "Buat ringkasan siap bagi untuk dokter atau tim pendukung Anda.",
+            "Buat ringkasan siap bagi untuk dokter atau tim pengasuh Anda.",
         },
       },
       hero: {
@@ -4068,7 +4068,7 @@ export const id: TranslationDictionaryOverride = {
       share: {
         headerTitle: "Ringkasan untuk Dibagikan",
         headerDescription:
-          "Pilih uji yang ingin disorot dan buat ringkasan siap salin untuk tim pendukung atau dokter.",
+          "Pilih uji yang ingin disorot dan buat ringkasan siap salin untuk tim pengasuh atau dokter.",
         actions: {
           back: "Kembali",
           preparing: "Menyiapkan…",
@@ -4313,7 +4313,7 @@ export const id: TranslationDictionaryOverride = {
             geneticCounseling: "Konseling Genetik Direkomendasikan:",
             geneticCounselingDesc:
               "Berdasarkan analisis, Anda mungkin mendapat manfaat dari konseling dan tes genetik. Ini dapat membantu mengidentifikasi sindrom kanker turunan (seperti sindrom Lynch atau mutasi BRCA) yang dapat memengaruhi keputusan terapi dan rekomendasi skrining bagi anggota keluarga.",
-            caregiver: "Untuk Tim Dukungan Anda:",
+            caregiver: "Untuk Tim Pengasuh Anda:",
           },
         },
         toxicity: {
@@ -5925,7 +5925,7 @@ export const id: TranslationDictionaryOverride = {
         toPreviousColumn: "Ke kolom sebelumnya",
         toNextColumn: "Ke kolom berikutnya",
         dragHandleDescription: "Gagang seret",
-        caregiver: "Anggota Tim Pendukung",
+        caregiver: "Anggota Tim Pengasuh",
         unassigned: "Tidak ditugaskan",
         noDueDate: "Tanpa tenggat waktu",
         due: "Jatuh tempo {date}",
@@ -5996,7 +5996,7 @@ export const id: TranslationDictionaryOverride = {
           descriptionLabel: "Deskripsi",
           noDetails: "Belum ada detail tambahan.",
           notice:
-            "Anda dapat melihat tugas ini tetapi hanya anggota tim pendukung dengan akses kelola yang dapat mengeditnya.",
+            "Anda dapat melihat tugas ini tetapi hanya anggota tim pengasuh dengan akses kelola yang dapat mengeditnya.",
         },
         errors: {
           "patient-id-required": "ID pasien wajib diisi.",

@@ -43,7 +43,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Mgonjwa au Mwanafamilia",
-      caregiver_support: "Timu ya Usaidizi",
+      caregiver_support: "Timu ya Watunzaji",
       caregiver_family_doctor: "Daktari wa Familia",
       caregiver_oncologist: "Daktari Bingwa wa Saratani",
       admin: "Msimamizi",
@@ -498,7 +498,7 @@ export const sw: TranslationDictionaryOverride = {
       empty: {
         title: "Anza mazungumzo yako",
         description:
-          "Uliza kuhusu hati zako, jiandae kwa miadi ijayo, au omba muhtasari unaofaa kushirikiwa na timu ya usaidizi. Msaidizi wako wa AI yuko hapa kukusaidia kila hatua.",
+          "Uliza kuhusu hati zako, jiandae kwa miadi ijayo, au omba muhtasari unaofaa kushirikiwa na timu ya watunzaji. Msaidizi wako wa AI yuko hapa kukusaidia kila hatua.",
         features: {
           documentAnalysis: "Uchanganuzi wa hati",
           visitPreparation: "Maandalizi ya miadi",
@@ -570,14 +570,14 @@ export const sw: TranslationDictionaryOverride = {
         "Jiunge na jamii yetu upate taarifa binafsi na usaidizi. Ni bure kuanza.",
       roleLegend: "Unaungana nasi kama nani leo?",
       roleHelper:
-        "Hii hutusaidia kubinafsisha uzoefu wako. 'Timu ya Usaidizi' inajumuisha familia, marafiki, na yeyote anayesaidia katika matunzo.",
+        "Hii hutusaidia kubinafsisha uzoefu wako. 'Timu ya Watunzaji' inajumuisha familia, marafiki, na yeyote anayesaidia katika matunzo.",
       roles: {
         patient: {
           label: "Mimi ni Mgonjwa au Mwanafamilia",
           description: "Ninafuatilia safari ya afya yangu au ya mpendwa wangu.",
         },
         caregiver_support: {
-          label: "Mimi ni Mwanachama wa Timu ya Usaidizi",
+          label: "Mimi ni Mwanachama wa Timu ya Watunzaji",
           description: "Ninamsaidia mtu kwa kutoa huduma na usaidizi.",
         },
       },
@@ -683,7 +683,7 @@ export const sw: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Kuwawezesha Wagonjwa",
       description:
-        "{app} husaidia wagonjwa na timu za usaidizi kupanga rekodi za matibabu, kufuatilia biomarkers, kutafsiri miongozo, kupata maarifa ya ziada kupitia utafutaji wa kina na utafiti, na kuchunguza chaguo za majaribio ya kliniki.",
+        "{app} husaidia wagonjwa na timu za watunzaji kupanga rekodi za matibabu, kufuatilia biomarkers, kutafsiri miongozo, kupata maarifa ya ziada kupitia utafutaji wa kina na utafiti, na kuchunguza chaguo za majaribio ya kliniki.",
     },
     hero: {
       badge: "Pata kila kitu unachohitaji kujua",
@@ -725,11 +725,11 @@ export const sw: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Kwa Timu Yako ya Usaidizi",
+      badge: "Kwa Timu Yako ya Watunzaji",
       heading: "Saidia wapendwa wako kwa uwazi na ujasiri.",
       description:
-        "Iwe wewe ni mwanafamilia, rafiki, au mwanachama wa timu ya usaidizi ya kitaalamu, Polaris hukupa zana na taarifa unazohitaji ili kutoa usaidizi bora iwezekanavyo.",
-      cta: "Jiunge na Timu ya Usaidizi",
+        "Iwe wewe ni mwanafamilia, rafiki, au mwanachama wa timu ya watunzaji ya kitaalamu, Polaris hukupa zana na taarifa unazohitaji ili kutoa usaidizi bora iwezekanavyo.",
+      cta: "Jiunge na Timu ya Watunzaji",
       features: {
         monitor: {
           title: "Mwonekano wazi wa safari yao",
@@ -757,13 +757,13 @@ export const sw: TranslationDictionaryOverride = {
           step: "1",
           title: "Unda akaunti yako",
           description:
-            "Kujisajili kama mgonjwa au mwanachama wa timu ya usaidizi ni haraka na rahisi—huchukua chini ya dakika mbili.",
+            "Kujisajili kama mgonjwa au mwanachama wa timu ya watunzaji ni haraka na rahisi—huchukua chini ya dakika mbili.",
         },
         connect: {
           step: "2",
           title: "Unganisha mzunguko wako wa utunzaji",
           description:
-            "Wagonjwa wanaweza kuwaalika familia, marafiki, au wanachama wa timu ya usaidizi kujiunga nao. Wanachama wa timu ya usaidizi hukubali tu mwaliko ili kuunganishwa.",
+            "Wagonjwa wanaweza kuwaalika familia, marafiki, au wanachama wa timu ya watunzaji kujiunga nao. Wanachama wa timu ya watunzaji hukubali tu mwaliko ili kuunganishwa.",
         },
         manage: {
           step: "3",
@@ -814,7 +814,7 @@ export const sw: TranslationDictionaryOverride = {
         title: "Bidhaa",
         links: {
           patients: "Kwa Wagonjwa na Familia",
-          support: "Kwa Timu za Usaidizi",
+          support: "Kwa Timu za Watunzaji",
           features: "Vipengele",
           pricing: "Bei",
         },
@@ -926,7 +926,7 @@ export const sw: TranslationDictionaryOverride = {
             "Fuatilia dalili, madhara, na jinsi unavyojisikia kwa muda.",
         },
         messages: {
-          description: "Tuma ujumbe salama kwa timu yako ya usaidizi.",
+          description: "Tuma ujumbe salama kwa timu yako ya watunzaji.",
         },
         marketplace: {
           description:
@@ -977,7 +977,7 @@ export const sw: TranslationDictionaryOverride = {
         roles: {
           admin: "Msimamizi",
           patient: "Mgonjwa",
-          supportTeam: "Timu ya Usaidizi",
+          supportTeam: "Timu ya Watunzaji",
           unknown: "Haijulikani",
         },
       },
@@ -1213,7 +1213,7 @@ export const sw: TranslationDictionaryOverride = {
         "Madokezo mafupi ya kila siku husaidia timu yako ya utunzaji kuona kinachofanya kazi. Anza na dalili, hisia, au athari za dawa.",
       addSelfReport: "Ongeza ripoti binafsi",
       sharingPatternTip:
-        "Unashiriki mwelekeo na timu yako ya usaidizi? Weka lebo kwenye dokezo lako ili wapokee sasisho kwenye muhtasari wao.",
+        "Unashiriki mwelekeo na timu yako ya watunzaji? Weka lebo kwenye dokezo lako ili wapokee sasisho kwenye muhtasari wao.",
       symptom: "Dalili:",
       unableToLoadDashboard: "Imeshindwa kupakia ukurasa wa nyumbani",
       unableToLoadDashboardDescription:
@@ -1277,9 +1277,9 @@ export const sw: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Nyumbani kwa Timu ya Usaidizi",
-      metaTitle: "Nyumbani kwa Timu ya Usaidizi",
-      nameFallback: "Mwanachama wa Timu ya Usaidizi",
+      title: "Nyumbani kwa Timu ya Watunzaji",
+      metaTitle: "Nyumbani kwa Timu ya Watunzaji",
+      nameFallback: "Mwanachama wa Timu ya Watunzaji",
       breadcrumb: "Muhtasari",
       goToQueue: "Nenda kwenye foleni",
       welcomeBack: "Karibu tena, {name}!",
@@ -1441,7 +1441,7 @@ export const sw: TranslationDictionaryOverride = {
         status: {
           saving: "Inahifadhi…",
           notReviewed: "Haijakaguliwa",
-          reviewedByCareTeam: " · Imekaguliwa na timu ya usaidizi",
+          reviewedByCareTeam: " · Imekaguliwa na timu ya watunzaji",
           reviewedTemplate: "Imekaguliwa {relative}{reviewer}",
         },
         processing: {
@@ -1463,7 +1463,7 @@ export const sw: TranslationDictionaryOverride = {
         reviewOptionalLabel: "Hatua ya hiari",
         notReviewedYet: "Bado haijakaguliwa.",
         reviewStatusNotReviewed: "Haijakaguliwa",
-        reviewedByCareTeam: "Imekaguliwa na timu ya usaidizi",
+        reviewedByCareTeam: "Imekaguliwa na timu ya watunzaji",
         reprocessWithGemini: "Chakata tena kwa AI",
         reprocessing: "Inachakata tena…",
         extractionDetails: "Maelezo ya uchimbaji",
@@ -1678,7 +1678,7 @@ export const sw: TranslationDictionaryOverride = {
       empty: {
         title: "Anza mazungumzo yako",
         description:
-          "Uliza kuhusu hati zako, jiandae kwa miadi ijayo, au omba muhtasari unaoweza kushirikiwa na timu ya usaidizi. Msaidizi wako wa AI yupo kukusaidia kila hatua.",
+          "Uliza kuhusu hati zako, jiandae kwa miadi ijayo, au omba muhtasari unaoweza kushirikiwa na timu ya watunzaji. Msaidizi wako wa AI yupo kukusaidia kila hatua.",
         features: {
           documentAnalysis: "Uchambuzi wa hati",
           visitPreparation: "Maandalizi ya miadi",
@@ -1690,7 +1690,8 @@ export const sw: TranslationDictionaryOverride = {
     messages: {
       breadcrumb: "Ujumbe",
       pageTitle: "Ujumbe salama",
-      pageDescriptionPatient: "Wasiliana kwa usalama na timu yako ya usaidizi.",
+      pageDescriptionPatient:
+        "Wasiliana kwa usalama na timu yako ya watunzaji.",
       pageDescriptionCaregiver: "Wasiliana kwa usalama na wagonjwa wako.",
       threadsTitle: "Mazungumzo",
       typingIndicator: {
@@ -1700,9 +1701,9 @@ export const sw: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "Bado hakuna mazungumzo",
         descriptionPatient:
-          "Anza kwa kumwalika mwanachama wa timu ya usaidizi kwenye mzunguko wako wa huduma.",
+          "Anza kwa kumwalika mwanachama wa timu ya watunzaji kwenye mzunguko wako wa huduma.",
         descriptionCaregiver:
-          "Subiri mgonjwa akualike kwenye timu yake ya usaidizi.",
+          "Subiri mgonjwa akualike kwenye timu yake ya watunzaji.",
       },
       selectThread: {
         title: "Chagua mazungumzo",
@@ -1751,18 +1752,18 @@ export const sw: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "Timu yangu ya Usaidizi",
-      breadcrumb: "Timu ya Usaidizi",
+      metaTitle: "Timu yangu ya Watunzaji",
+      breadcrumb: "Timu ya Watunzaji",
       patientNameFallback: "Mgonjwa",
       actions: {
         inviteErrorRole:
-          "Wagonjwa pekee ndio wanaoweza kualika timu ya usaidizi.",
+          "Wagonjwa pekee ndio wanaoweza kualika timu ya watunzaji.",
         emailRequired: "Barua pepe inahitajika.",
         maxInvitesError:
           "Umefikia upeo wa mialiko inayosubiri (10). Tafadhali subiri mialiko iliyopo ikubaliwe au ighairi kabla ya kutuma zaidi.",
         inviteErrorGeneric: "Imeshindwa kutuma mwaliko.",
         invalidRequest: "Ombi batili.",
-        updateError: "Imeshindwa kusasisha ruhusa za timu ya usaidizi.",
+        updateError: "Imeshindwa kusasisha ruhusa za timu ya watunzaji.",
         revokeError: "Imeshindwa kuondoa ufikiaji.",
         respondErrorRole:
           "Wagonjwa pekee ndio wanaoweza kushughulikia maombi ya ufikiaji wa kusimamia.",
@@ -1772,7 +1773,7 @@ export const sw: TranslationDictionaryOverride = {
         unsupportedAction: "Kitendo kisichotumika.",
         successInvite: "Mwaliko umetumwa",
         successAccessRevoked: "Ufikiaji umeondolewa",
-        successPermissionsUpdated: "Ruhusa za timu ya usaidizi zimesasishwa",
+        successPermissionsUpdated: "Ruhusa za timu ya watunzaji zimesasishwa",
         successRequestUpdated: "Ombi la ufikiaji limesasishwa.",
         successResend: "Mwaliko umetumwa tena kwa mafanikio",
         newRequestToast: "Ombi la ufikiaji wa kusimamia limepokelewa",
@@ -1780,16 +1781,16 @@ export const sw: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Wanachama wa timu ya usaidizi pekee ndio wanaoweza kukubali mialiko.",
+          "Wanachama wa timu ya watunzaji pekee ndio wanaoweza kukubali mialiko.",
         relationshipIdRequired: "Kitambulisho cha uhusiano kinahitajika.",
         acceptFailed: "Imeshindwa kukubali mwaliko.",
         revokeFailed: "Imeshindwa kuondoa ufikiaji.",
       },
-      pageTitle: "Timu yangu ya Usaidizi",
+      pageTitle: "Timu yangu ya Watunzaji",
       pageDescriptionTemplate:
         "{name}, alika familia au marafiki kupata data yako ya afya kwa usalama. Wewe ndiye unayeamua nani anaona nini, na unaweza kuondoa ufikiaji wakati wowote.",
       invite: {
-        title: "Alika mwanachama wa timu ya usaidizi",
+        title: "Alika mwanachama wa timu ya watunzaji",
         description:
           "Tuma barua pepe ya mwaliko. Atahitaji kufungua akaunti au kuingia ili kukubali.",
         form: {
@@ -1801,38 +1802,38 @@ export const sw: TranslationDictionaryOverride = {
         },
         validation: {
           alreadyInvited: "Mtu huyu tayari ana mwaliko unaosubiri.",
-          alreadyMember: "Mtu huyu tayari ni sehemu ya timu yako ya usaidizi.",
+          alreadyMember: "Mtu huyu tayari ni sehemu ya timu yako ya watunzaji.",
         },
       },
       empty: {
-        title: "Bado hakuna wanachama wa timu ya usaidizi",
+        title: "Bado hakuna wanachama wa timu ya watunzaji",
         description:
           "Mwalike mtu akusaidie kwa kushiriki data yako ya afya kwa usalama.",
       },
       active: {
-        title: "Timu ya Usaidizi (inafanya kazi) ({count})",
+        title: "Timu ya Watunzaji (inafanya kazi) ({count})",
         description:
-          "Wanachama hawa wa timu ya usaidizi wamekubali na wanaweza kufikia data yako.",
+          "Wanachama hawa wa timu ya watunzaji wamekubali na wanaweza kufikia data yako.",
       },
       pending: {
         title: "Mialiko inayosubiri ({count})",
         description:
-          "Inasubiri wanachama wa timu ya usaidizi wakubali mialiko.",
+          "Inasubiri wanachama wa timu ya watunzaji wakubali mialiko.",
       },
       revoked: {
         title: "Ufikiaji ulioondolewa ({count})",
         description: "Wanachama hawa hawana ufikiaji tena.",
       },
       activity: {
-        title: "Shughuli za timu ya usaidizi",
+        title: "Shughuli za timu ya watunzaji",
         emptyMessage:
           "Timu yako ya usaidizi bado haijaingia kwenye eneo lako la kazi.",
       },
       manageRequests: {
         title: "Maombi ya ufikiaji wa kusimamia",
         description:
-          "Wanachama wa timu ya usaidizi wanaweza kuomba ruhusa ya kusimamia kutoka kwenye Eneo la Usaidizi. Kubali au kataa maombi hayo hapa chini.",
-        caregiverNameFallback: "Mwanachama wa Timu ya Usaidizi",
+          "Wanachama wa timu ya watunzaji wanaweza kuomba ruhusa ya kusimamia kutoka kwenye Eneo la Usaidizi. Kubali au kataa maombi hayo hapa chini.",
+        caregiverNameFallback: "Mwanachama wa Timu ya Watunzaji",
         emailPending: "Barua pepe inasubiri",
         requestedTemplate: "Imeombwa {time}",
         pendingReview: "Inasubiri mapitio",
@@ -1930,7 +1931,7 @@ export const sw: TranslationDictionaryOverride = {
       toasts: {
         inviteSent: "Mwaliko umetumwa",
         accessRevoked: "Ufikiaji umeondolewa",
-        permissionsUpdated: "Ruhusa za timu ya usaidizi zimesasishwa",
+        permissionsUpdated: "Ruhusa za timu ya watunzaji zimesasishwa",
       },
     },
     patients: {
@@ -1941,7 +1942,7 @@ export const sw: TranslationDictionaryOverride = {
       empty: {
         title: "Bado hakuna wagonjwa",
         description:
-          "Subiri mgonjwa akualike kwenye timu yake ya usaidizi. Akishakubali, atawaonekana hapa.",
+          "Subiri mgonjwa akualike kwenye timu yake ya watunzaji. Akishakubali, atawaonekana hapa.",
       },
       active: {
         title: "Wagonjwa wanaoendelea ({count})",
@@ -3575,13 +3576,13 @@ export const sw: TranslationDictionaryOverride = {
         share: {
           title: "Shiriki muhtasari",
           description:
-            "Zalisha muhtasari wa kushiriki kwa daktari wako au timu ya usaidizi.",
+            "Zalisha muhtasari wa kushiriki kwa daktari wako au timu ya watunzaji.",
         },
       },
       share: {
         headerTitle: "Muhtasari wa kushiriki",
         headerDescription:
-          "Chagua majaribio ya kliniki ya kuangazia na uzalishe muhtasari wa kunakili kwa timu ya usaidizi au watoa huduma.",
+          "Chagua majaribio ya kliniki ya kuangazia na uzalishe muhtasari wa kunakili kwa timu ya watunzaji au watoa huduma.",
         actions: {
           back: "Rudi",
           preparing: "Inaandaa…",
@@ -3662,7 +3663,7 @@ export const sw: TranslationDictionaryOverride = {
         summary: {
           title: "Muhtasari",
           description:
-            "Mambo muhimu ya kushiriki na timu yako ya usaidizi au madaktari.",
+            "Mambo muhimu ya kushiriki na timu yako ya watunzaji au madaktari.",
         },
         buttons: {
           rerun: "Tathmini tena",
@@ -3860,7 +3861,7 @@ export const sw: TranslationDictionaryOverride = {
             geneticCounseling: "Ushauri wa kijeni unapendekezwa:",
             geneticCounselingDesc:
               "Kulingana na uchambuzi, unaweza kufaidika na ushauri wa kijeni na vipimo. Hii inaweza kusaidia kutambua sindromu za saratani za kurithi (kama Lynch syndrome au BRCA mutations) ambazo zinaweza kuathiri maamuzi ya matibabu na mapendekezo ya uchunguzi kwa wanafamilia.",
-            caregiver: "Kwa timu yako ya usaidizi:",
+            caregiver: "Kwa timu yako ya watunzaji:",
           },
         },
         toxicity: {
@@ -4571,7 +4572,7 @@ export const sw: TranslationDictionaryOverride = {
         toPreviousColumn: "Kwenye safu iliyopita",
         toNextColumn: "Kwenye safu inayofuata",
         dragHandleDescription: "Kishikio cha kuburuta",
-        caregiver: "Mwanachama wa Timu ya Usaidizi",
+        caregiver: "Mwanachama wa Timu ya Watunzaji",
         unassigned: "Haijapangiwa mtu",
         noDueDate: "Haina tarehe ya mwisho",
         due: "Mwisho {date}",
@@ -4640,7 +4641,7 @@ export const sw: TranslationDictionaryOverride = {
           descriptionLabel: "Maelezo",
           noDetails: "Bado hakuna maelezo ya ziada.",
           notice:
-            "Unaweza kuona kazi hii lakini ni wanachama wa timu ya usaidizi wenye ufikiaji wa kusimamia pekee ndio wanaoweza kuihariri.",
+            "Unaweza kuona kazi hii lakini ni wanachama wa timu ya watunzaji wenye ufikiaji wa kusimamia pekee ndio wanaoweza kuihariri.",
         },
         errors: {
           "patient-id-required": "Kitambulisho cha mgonjwa kinahitajika.",
@@ -4665,7 +4666,7 @@ export const sw: TranslationDictionaryOverride = {
       auditLog: "Kumbukumbu ya Ukaguzi",
       users: "Watumiaji",
       patients: "Wagonjwa",
-      caregivers: "Timu ya Usaidizi",
+      caregivers: "Timu ya Watunzaji",
       systemSettings: "Mipangilio ya Mfumo",
       roles: "Majukumu",
       permissions: "Ruhusa",
@@ -4905,23 +4906,23 @@ export const sw: TranslationDictionaryOverride = {
       relativeFallback: "hivi karibuni",
     },
     caregivers: {
-      pageTitle: "Wanachama wa Timu ya Usaidizi",
+      pageTitle: "Wanachama wa Timu ya Watunzaji",
       activeRecordsTemplate: {
-        singular: "Mwanachama 1 wa timu ya usaidizi.",
-        pluralTemplate: "Wanachama {count} wa timu ya usaidizi.",
+        singular: "Mwanachama 1 wa timu ya watunzaji.",
+        pluralTemplate: "Wanachama {count} wa timu ya watunzaji.",
       },
       toasts: {
-        deleted: "Mwanachama wa timu ya usaidizi ameondolewa.",
-        deleteFailed: "Imeshindwa kufuta mwanachama wa timu ya usaidizi.",
+        deleted: "Mwanachama wa timu ya watunzaji ameondolewa.",
+        deleteFailed: "Imeshindwa kufuta mwanachama wa timu ya watunzaji.",
       },
       apiErrors: {
         "email-already-exists": "Mtumiaji mwenye barua pepe hiyo tayari yupo.",
         "email-already-in-use":
           "Mtumiaji mwingine tayari anatumia barua pepe hiyo.",
-        "invalid-role": "Chagua jukumu sahihi la timu ya usaidizi.",
+        "invalid-role": "Chagua jukumu sahihi la timu ya watunzaji.",
         "caregiver-load-failed":
-          "Imeshindwa kupakia maelezo ya mwanachama wa timu ya usaidizi. Tafadhali jaribu tena.",
-        "caregiver-not-found": "Mwanachama wa timu ya usaidizi hakupatikana.",
+          "Imeshindwa kupakia maelezo ya mwanachama wa timu ya watunzaji. Tafadhali jaribu tena.",
+        "caregiver-not-found": "Mwanachama wa timu ya watunzaji hakupatikana.",
         "patient-email-required": "Barua pepe ya mgonjwa inahitajika.",
         "patient-not-found": "Mgonjwa hakupatikana.",
         "patient-email-not-patient":
@@ -4941,11 +4942,11 @@ export const sw: TranslationDictionaryOverride = {
         patientsDescription:
           "Simamia ni wagonjwa gani mwanachama huyu anaweza kufikia.",
         patientsEmpty: "Bado hakuna wagonjwa waliounganishwa.",
-        deleteAccount: "Futa akaunti ya timu ya usaidizi",
+        deleteAccount: "Futa akaunti ya timu ya watunzaji",
       },
       create: {
-        title: "Mwanachama mpya wa timu ya usaidizi",
-        description: "Unda akaunti mpya ya timu ya usaidizi",
+        title: "Mwanachama mpya wa timu ya watunzaji",
+        description: "Unda akaunti mpya ya timu ya watunzaji",
         addCaregiver: "Ongeza mwanachama",
         fullName: "Jina kamili",
         email: "Barua pepe",
@@ -4964,7 +4965,7 @@ export const sw: TranslationDictionaryOverride = {
       },
       edit: {
         trigger: "Hariri wasifu",
-        title: "Hariri mwanachama wa timu ya usaidizi",
+        title: "Hariri mwanachama wa timu ya watunzaji",
         description:
           "Sasisha maelezo ya mwanachama. Mabadiliko yatatumika kwa wagonjwa wote waliounganishwa.",
         save: "Hifadhi mabadiliko",
@@ -4975,11 +4976,11 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
       table: {
-        emptyMessage: "Bado hakuna wanachama wa timu ya usaidizi.",
+        emptyMessage: "Bado hakuna wanachama wa timu ya watunzaji.",
         notAvailable: "—",
         search: {
           placeholder: "Tafuta kwa jina au barua pepe",
-          ariaLabel: "Tafuta wanachama wa timu ya usaidizi",
+          ariaLabel: "Tafuta wanachama wa timu ya watunzaji",
           clearFilterAriaLabel: "Futa kichujio",
         },
         columns: {
@@ -5106,13 +5107,14 @@ export const sw: TranslationDictionaryOverride = {
         "patient-load-failed":
           "Imeshindwa kupakia maelezo ya mgonjwa. Tafadhali jaribu tena.",
         "patient-not-found": "Mgonjwa hakupatikana.",
-        "support-email-required": "Barua pepe ya timu ya usaidizi inahitajika.",
+        "support-email-required":
+          "Barua pepe ya timu ya watunzaji inahitajika.",
         "support-email-not-caregiver":
-          "Barua pepe hiyo ni ya akaunti isiyo ya timu ya usaidizi.",
+          "Barua pepe hiyo ni ya akaunti isiyo ya timu ya watunzaji.",
         "support-member-create-failed":
-          "Imeshindwa kuunda mwanachama wa timu ya usaidizi.",
+          "Imeshindwa kuunda mwanachama wa timu ya watunzaji.",
         "support-connection-already-exists":
-          "Mwanachama huyu wa timu ya usaidizi tayari ana muunganisho.",
+          "Mwanachama huyu wa timu ya watunzaji tayari ana muunganisho.",
         "support-connection-load-failed":
           "Imeshindwa kupakia muunganisho wa usaidizi.",
         "support-connection-not-found":
@@ -5122,8 +5124,8 @@ export const sw: TranslationDictionaryOverride = {
         joinedTemplate: "Alijiunga {relative}",
         lastUpdatedTemplate: "Ilisasishwa mwisho {relative}",
         supportTeamDescription:
-          "Simamia ufikiaji na mialiko ya timu ya usaidizi.",
-        supportTeamEmpty: "Bado hakuna wanachama wa timu ya usaidizi.",
+          "Simamia ufikiaji na mialiko ya timu ya watunzaji.",
+        supportTeamEmpty: "Bado hakuna wanachama wa timu ya watunzaji.",
         deleteRecord: "Futa rekodi ya mgonjwa",
       },
       create: {
@@ -5156,7 +5158,7 @@ export const sw: TranslationDictionaryOverride = {
         trigger: "Hariri wasifu",
         title: "Hariri mgonjwa",
         description:
-          "Sasisha maelezo ya mgonjwa. Mabadiliko yataonekana kwa timu yake ya usaidizi mara moja.",
+          "Sasisha maelezo ya mgonjwa. Mabadiliko yataonekana kwa timu yake ya watunzaji mara moja.",
         save: "Hifadhi mabadiliko",
         saving: "Inahifadhi...",
         toasts: {
@@ -5198,26 +5200,26 @@ export const sw: TranslationDictionaryOverride = {
       support: {
         table: {
           headers: {
-            supportMember: "Mwanachama wa timu ya usaidizi",
+            supportMember: "Mwanachama wa timu ya watunzaji",
             relationship: "Uhusiano",
             permissions: "Ruhusa",
             status: "Hali",
             invited: "Amealikwa",
             actions: "Vitendo",
           },
-          fallbackSupportMember: "Mwanachama wa timu ya usaidizi",
+          fallbackSupportMember: "Mwanachama wa timu ya watunzaji",
         },
         removeDialog: {
-          title: "Uondoe mwanachama wa timu ya usaidizi?",
+          title: "Uondoe mwanachama wa timu ya watunzaji?",
           description: "Atapoteza ufikiaji wa mgonjwa huyu mara moja.",
         },
         toasts: {
-          removed: "Mwanachama wa timu ya usaidizi ameondolewa.",
+          removed: "Mwanachama wa timu ya watunzaji ameondolewa.",
           removeFailed: "Imeshindwa kuondoa mwanachama.",
         },
         add: {
           trigger: "Ongeza mwanachama",
-          title: "Alika mwanachama wa timu ya usaidizi",
+          title: "Alika mwanachama wa timu ya watunzaji",
           description: "Mpe ufikiaji wa eneo la kazi la mgonjwa huyu.",
           fields: {
             relationship: "Uhusiano (si lazima)",
@@ -5275,11 +5277,11 @@ export const sw: TranslationDictionaryOverride = {
             saving: "Inahifadhi...",
           },
           toasts: {
-            updated: "Mwanachama wa timu ya usaidizi amesasishwa.",
+            updated: "Mwanachama wa timu ya watunzaji amesasishwa.",
             updateFailed:
-              "Imeshindwa kusasisha mwanachama wa timu ya usaidizi.",
+              "Imeshindwa kusasisha mwanachama wa timu ya watunzaji.",
           },
-          supportMemberFallback: "Mwanachama wa timu ya usaidizi",
+          supportMemberFallback: "Mwanachama wa timu ya watunzaji",
         },
       },
     },
@@ -5364,7 +5366,7 @@ export const sw: TranslationDictionaryOverride = {
         trackingTemplate: "Unafuatilia wagonjwa {count} wanaohitaji uangalizi.",
       },
       welcomeTemplate: "Karibu tena, {name}",
-      welcomeFallbackName: "Timu ya Usaidizi",
+      welcomeFallbackName: "Timu ya Watunzaji",
       stats: {
         patientsInView: {
           label: "Wagonjwa wanaoonekana",
@@ -5485,7 +5487,7 @@ export const sw: TranslationDictionaryOverride = {
       },
       attentionReasonDescriptions: {
         unread_message:
-          "Mgonjwa au mwanachama wa timu ya usaidizi ametuma ujumbe mpya ambao haujatambuliwa.",
+          "Mgonjwa au mwanachama wa timu ya watunzaji ametuma ujumbe mpya ambao haujatambuliwa.",
         overdue_todo:
           "Kazi ya usaidizi iliyopangiwa mgonjwa huyu imepita tarehe ya mwisho.",
         due_soon_todo: "Kazi inakaribia tarehe ya mwisho ndani ya saa 48.",
@@ -5510,11 +5512,11 @@ export const sw: TranslationDictionaryOverride = {
       preferredNameLabel: "Jina linalopendelewa",
       preferredNameFallback: "Haijawekwa",
       signedInAsLabel: "Umeingia kama",
-      signedInAsFallback: "Timu ya Usaidizi",
+      signedInAsFallback: "Timu ya Watunzaji",
       primaryDiagnosisLabel: "Utambuzi mkuu",
       primaryDiagnosisFallback: "Haijarekodiwa",
       contextPrompt: "Unahitaji muktadha zaidi?",
-      manageSupportTeam: "Simamia Timu ya Usaidizi",
+      manageSupportTeam: "Simamia Timu ya Watunzaji",
       shortcuts: {
         title: "Njia za mkato",
         description: "Ruka moja kwa moja kwenye vichupo na zana zinazotumika.",
@@ -5672,7 +5674,7 @@ export const sw: TranslationDictionaryOverride = {
       matches: {
         title: "Mechi za kundi",
         description:
-          "Uendeshaji wa Polaris husasisha mechi kila usiku. Tumia orodha hii kuongoza mazungumzo ya timu ya usaidizi kabla ya kuanzisha uhamishaji.",
+          "Uendeshaji wa Polaris husasisha mechi kila usiku. Tumia orodha hii kuongoza mazungumzo ya timu ya watunzaji kabla ya kuanzisha uhamishaji.",
         empty: "Bado hakuna mechi za kundi.",
         headers: {
           campaign: "Kampeni",
@@ -5775,7 +5777,7 @@ export const sw: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Kitambulisho cha mgonjwa kinahitajika.",
             "only-caregiver":
-              "Ni wanachama wa timu ya usaidizi pekee wanaoweza kuomba ufikiaji wa kusimamia.",
+              "Ni wanachama wa timu ya watunzaji pekee wanaoweza kuomba ufikiaji wa kusimamia.",
             "relationship-not-found": "Uhusiano wa usaidizi haukupatikana.",
             "caregiver-not-active":
               "Ni wanachama wanaotumika pekee wanaoweza kuomba ufikiaji wa kusimamia.",
@@ -5786,9 +5788,9 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Ufikiaji wa timu ya usaidizi",
+        title: "Ufikiaji wa timu ya watunzaji",
         empty:
-          "Hakuna wanachama wa timu ya usaidizi waliounganishwa na mgonjwa huyu kwa sasa.",
+          "Hakuna wanachama wa timu ya watunzaji waliounganishwa na mgonjwa huyu kwa sasa.",
         pendingName: "Mwanachama wa usaidizi anayesubiri",
         pendingEmail: "Inasubiri kukubaliwa kwa mwaliko",
         acceptedAtTemplate: "Imekubaliwa {relative}",
@@ -5822,7 +5824,7 @@ export const sw: TranslationDictionaryOverride = {
         roles: {
           admin: "Msimamizi",
           patient: "Mgonjwa",
-          supportTeam: "Timu ya Usaidizi",
+          supportTeam: "Timu ya Watunzaji",
           unknown: "Haijulikani",
         },
         resourceTypes: {
@@ -5957,7 +5959,7 @@ export const sw: TranslationDictionaryOverride = {
           "Kagua na uidhinishe muhtasari na mambo muhimu yanayotolewa na AI kabla hayajakamilishwa.",
         approved: "Imeidhinishwa",
         reviewedTemplate: "Imekaguliwa {relative} na {team}",
-        reviewedByTeam: "timu ya usaidizi",
+        reviewedByTeam: "timu ya watunzaji",
       },
       processing: {
         title: "Hali ya uchakataji",
@@ -6130,7 +6132,7 @@ export const sw: TranslationDictionaryOverride = {
         hero: {
           title: "Mshirika mtulivu kwa kila safari ya saratani.",
           subtitle:
-            "Polaris hukusanya rekodi zako, huangazia kinachohitaji uangalizi, na huweka timu yako ya usaidizi katika mwelekeo mmoja ili maamuzi yawe thabiti—si ya haraka.",
+            "Polaris hukusanya rekodi zako, huangazia kinachohitaji uangalizi, na huweka timu yako ya watunzaji katika mwelekeo mmoja ili maamuzi yawe thabiti—si ya haraka.",
           primaryCta: {
             label: "Ingia",
             to: "/auth/sign-in",
@@ -6188,7 +6190,7 @@ export const sw: TranslationDictionaryOverride = {
               stage: "04",
               title: "Shiriki na amueni pamoja",
               description:
-                "Alika wanachama wa timu ya usaidizi kwenye eneo la kazi linalodhibitiwa, au changia data isiyotambulika kwenye utafiti kwa masharti yako.",
+                "Alika wanachama wa timu ya watunzaji kwenye eneo la kazi linalodhibitiwa, au changia data isiyotambulika kwenye utafiti kwa masharti yako.",
               helper:
                 "Wewe ndiye unayeamua nani anaona nini—idhini ni ya kina, inaweza kuondolewa, na huandikwa.",
             },
@@ -6204,21 +6206,21 @@ export const sw: TranslationDictionaryOverride = {
             },
             {
               title: "Madokezo binafsi",
-              body: "Nasa jinsi unavyojisikia, ongeza maswali, au rekodi ushauri wa daktari—wanachama wa timu ya usaidizi huona tu unachoshiriki.",
+              body: "Nasa jinsi unavyojisikia, ongeza maswali, au rekodi ushauri wa daktari—wanachama wa timu ya watunzaji huona tu unachoshiriki.",
             },
             {
               title: "Uwazi wa dharura",
               body: "Chapisha au hamisha muhtasari wa ukurasa mmoja wa matibabu kwa ziara za dharura au wataalamu wapya.",
             },
           ],
-          note: "Badilisha kati ya hali ya mgonjwa na ya timu ya usaidizi wakati wowote. Polaris hubadilisha lugha, mapendekezo, na tahadhari ili kuendana na jukumu ulilonalo.",
+          note: "Badilisha kati ya hali ya mgonjwa na ya timu ya watunzaji wakati wowote. Polaris hubadilisha lugha, mapendekezo, na tahadhari ili kuendana na jukumu ulilonalo.",
         },
         metrics: [
           { label: "Dakika zilizookolewa kabla ya miadi", value: "36" },
           { label: "Hati zilizotafsiriwa kwa lugha rahisi", value: "1,200+" },
           {
             label:
-              "Wanachama wa timu ya usaidizi walioalikwa kwenye maeneo ya kazi ya Polaris",
+              "Wanachama wa timu ya watunzaji walioalikwa kwenye maeneo ya kazi ya Polaris",
             value: "900+",
           },
         ],
@@ -6251,7 +6253,7 @@ export const sw: TranslationDictionaryOverride = {
             },
             {
               title: "Historia iliyo tayari kwa ukaguzi",
-              body: "Kila upakuaji wa hati, uendeshaji wa AI, na kushiriki na timu ya usaidizi huandikwa ili uweze kurejea au kuhamisha baadaye.",
+              body: "Kila upakuaji wa hati, uendeshaji wa AI, na kushiriki na timu ya watunzaji huandikwa ili uweze kurejea au kuhamisha baadaye.",
             },
             {
               title: "Gharama za AI zilizo wazi",
@@ -6628,7 +6630,7 @@ export const sw: TranslationDictionaryOverride = {
       ignore:
         "Ikiwa hukuomba kuweka upya nenosiri, tafadhali puuza barua pepe hii. Akaunti yako bado iko salama.",
       supportNote:
-        "Ikiwa unahitaji msaada zaidi, tafadhali wasiliana na timu yetu ya usaidizi.",
+        "Ikiwa unahitaji msaada zaidi, tafadhali wasiliana na timu yetu ya watunzaji.",
     },
     taskReminder: {
       common: {
@@ -6672,25 +6674,25 @@ export const sw: TranslationDictionaryOverride = {
         text: "Habari {{firstName}},\nUna ujumbe mpya kutoka {{senderName}} (umetumwa {{sentTime}}):\n{{message}}\nTazama: {{messageUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}} amekualika ujiunge na timu yake ya usaidizi",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekualika ujiunge na timu yake ya usaidizi kwenye Polaris Health.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amekualika ujiunge na timu yake ya usaidizi.\nJukumu: {{relationship}}\nMwaliko unaisha: {{expirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        subject: "{{patientName}} amekualika ujiunge na timu yake ya watunzaji",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekualika ujiunge na timu yake ya watunzaji kwenye Polaris Health.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amekualika ujiunge na timu yake ya watunzaji.\nJukumu: {{relationship}}\nMwaliko unaisha: {{expirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} amekubali mwaliko wako",
-        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} amekubali mwaliko wako.</p><p>Barua pepe: {{caregiverEmail}}</p><p>Uhusiano: {{relationship}}</p><p><a href="{{caregiversUrl}}">Simamia timu ya usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} amekubali mwaliko wako.</p><p>Barua pepe: {{caregiverEmail}}</p><p>Uhusiano: {{relationship}}</p><p><a href="{{caregiversUrl}}">Simamia timu ya watunzaji</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
         text: "Habari {{patientName}},\n{{caregiverName}} amekubali mwaliko wako.\nBarua pepe: {{caregiverEmail}}\nUhusiano: {{relationship}}\nSimamia: {{caregiversUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} amegairi mwaliko wako",
-        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya usaidizi.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>",
-        text: "Habari {{caregiverName}},\n{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya usaidizi.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris Health",
+        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya watunzaji.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>",
+        text: "Habari {{caregiverName}},\n{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya watunzaji.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris Health",
       },
       caregiver_invitation_resent: {
         subject:
-          "Kikumbusho: {{patientName}} amekualika ujiunge na timu yake ya usaidizi",
-        html: '<div><p>Habari {{caregiverName}},</p><p>Hiki ni kikumbusho kwamba {{patientName}} amekualika ujiunge na timu yake ya usaidizi.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\nKikumbusho: {{patientName}} amekualika ujiunge na timu yake ya usaidizi.\nJukumu: {{relationship}}\nMwaliko unaisha: {{newExpirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+          "Kikumbusho: {{patientName}} amekualika ujiunge na timu yake ya watunzaji",
+        html: '<div><p>Habari {{caregiverName}},</p><p>Hiki ni kikumbusho kwamba {{patientName}} amekualika ujiunge na timu yake ya watunzaji.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
+        text: "Habari {{caregiverName}},\nKikumbusho: {{patientName}} amekualika ujiunge na timu yake ya watunzaji.\nJukumu: {{relationship}}\nMwaliko unaisha: {{newExpirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "Ruhusa zako kwa {{patientName}} zimesasishwa",
