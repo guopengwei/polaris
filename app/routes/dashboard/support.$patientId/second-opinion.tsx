@@ -19,6 +19,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
+import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -329,24 +330,56 @@ function SecondOpinionContent({
     [analyses, selectedAnalysisId],
   );
 
+  const latestOpinion = useMemo(() => {
+    if (!selectedAnalysis) return null;
+    const match = selectedAnalysis.secondOpinions.find(
+      (opinion) => (opinion.language ?? "en") === language,
+    );
+    return match ?? selectedAnalysis.secondOpinions[0] ?? null;
+  }, [language, selectedAnalysis]);
+
   // Find active or most recent second opinion job for selected analysis
   const relevantJob = useMemo(() => {
     if (!selectedAnalysis) return null;
-    const filtered = jobs.filter(
-      (j) =>
-        j.guidelineId === selectedAnalysis.guidelineId &&
-        j.type === "second-opinion",
-    );
+    const filtered = jobs.filter((j) => {
+      if (j.type !== "second-opinion") return false;
+      if (j.guidelineId !== selectedAnalysis.guidelineId) return false;
+      // Scope jobs to the selected analysis snapshot when available.
+      if (
+        selectedAnalysis.contextHash &&
+        j.contextHash !== selectedAnalysis.contextHash
+      ) {
+        return false;
+      }
+      return true;
+    });
     // First try to find active job
     const active = filtered.find(
       (j) => j.status === "queued" || j.status === "processing",
     );
     if (active) return active;
-    // Otherwise return most recent completed job
-    return filtered.sort((a, b) => {
-      return new Date(b.queuedAt).getTime() - new Date(a.queuedAt).getTime();
-    })[0];
+    // Otherwise return most recent completed job (fallback to latest attempt).
+    return (
+      filtered.find((j) => j.status === "completed") ?? filtered.at(0) ?? null
+    );
   }, [jobs, selectedAnalysis]);
+
+  const pendingJobs = useMemo(() => {
+    if (!relevantJob) return [];
+    if (
+      relevantJob.status !== "queued" &&
+      relevantJob.status !== "processing"
+    ) {
+      return [];
+    }
+    return [relevantJob];
+  }, [relevantJob]);
+
+  useAdaptivePolling({
+    pendingItems: pendingJobs,
+    poll: () => revalidator.revalidate(),
+    isEnabled: pendingJobs.length > 0,
+  });
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
@@ -397,12 +430,16 @@ function SecondOpinionContent({
 
   // Show completed report
   if (
-    relevantJob?.status === "completed" &&
-    relevantJob.result &&
-    selectedAnalysis
+    selectedAnalysis &&
+    (latestOpinion || relevantJob?.status === "completed")
   ) {
+    const jobPayload = extractSecondOpinionPayloadFromJobResult(
+      relevantJob?.result,
+    );
+    const opinionPayload = latestOpinion?.report ?? null;
+    const reportPayload = opinionPayload ?? jobPayload;
     const normalizedReport = normalizeSecondOpinionReport(
-      relevantJob.result as SecondOpinionPayload | null,
+      reportPayload,
       translations.dashboard.secondOpinionPage.report.fallback,
     );
     return (
@@ -576,4 +613,22 @@ function SecondOpinionReport({
 function parseString(value: FormDataEntryValue | null): string | null {
   if (typeof value === "string") return value;
   return null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function extractSecondOpinionPayloadFromJobResult(
+  result: unknown,
+): SecondOpinionPayload | null {
+  if (!isRecord(result)) return null;
+  // Worker jobs typically serialize the full opinion envelope with a `report`
+  // field. Support the legacy shape where the payload may have been stored
+  // directly as the job result.
+  if ("report" in result) {
+    const report = (result as { report?: unknown }).report;
+    return isRecord(report) ? (report as SecondOpinionPayload) : null;
+  }
+  return result as SecondOpinionPayload;
 }
