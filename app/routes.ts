@@ -63,6 +63,10 @@ const dashboardRoutes = prefix("dashboard", [
           "deep-search",
           "routes/dashboard/support.$patientId/deep-search.tsx",
         ),
+        route(
+          "molecular-tumor-board",
+          "routes/dashboard/support.$patientId/molecular-tumor-board.tsx",
+        ),
         route("assistant", "routes/dashboard/support.$patientId/assistant.tsx"),
         route(
           "self-reports",

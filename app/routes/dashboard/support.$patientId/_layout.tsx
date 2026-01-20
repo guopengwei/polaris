@@ -131,8 +131,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       "trials",
       "assistant",
       "tasks",
-      "access",
-      "marketplace",
     ],
   });
 }

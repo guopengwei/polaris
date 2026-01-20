@@ -317,7 +317,10 @@ function PatientRow({
           </Link>
         </Button>
         <Button variant="outline" size="sm" asChild>
-          <Link to={"/dashboard/patients"} prefetch="intent">
+          <Link
+            to={`/dashboard/support/${relationship.patientId}/access`}
+            prefetch="intent"
+          >
             {t.manageAccess}
           </Link>
         </Button>
