@@ -27,9 +27,14 @@ type ContextSnapshot = {
   summary: string;
   documentIds: string[];
   hash: string;
+  dataHash: string;
 };
 
 type ContextQueryClient = Pick<PolarisDb, "select" | "query">;
+
+type SnapshotMetadataRecord = Record<string, unknown> & {
+  dataHash?: string;
+};
 
 type PatientContextData = readonly [
   Array<{
@@ -103,7 +108,10 @@ export async function updatePatientContextSnapshot(
 
   // Check if snapshot already exists with same hash
   const existing = await db
-    .select({ id: patientContextSnapshots.id })
+    .select({
+      id: patientContextSnapshots.id,
+      metadata: patientContextSnapshots.metadata,
+    })
     .from(patientContextSnapshots)
     .where(
       and(
@@ -114,6 +122,20 @@ export async function updatePatientContextSnapshot(
     .limit(1);
 
   if (existing.length > 0) {
+    const existingSnapshot = existing[0];
+    if (!existingSnapshot) {
+      return { hash: context.hash, updated: false };
+    }
+    const nextMetadata = buildSnapshotMetadata(
+      existingSnapshot.metadata ?? null,
+      context.dataHash,
+    );
+    if (nextMetadata !== existingSnapshot.metadata) {
+      await db
+        .update(patientContextSnapshots)
+        .set({ metadata: nextMetadata })
+        .where(eq(patientContextSnapshots.id, existingSnapshot.id));
+    }
     logger?.info?.("Patient context snapshot already up to date", {
       patientId,
       hash: context.hash,
@@ -177,21 +199,34 @@ export async function ensureLatestSnapshot(
     // Update lastAccessedAt and return existing
     const now = new Date();
     const existingSnapshot = existing[0];
+    const nextMetadata = buildSnapshotMetadata(
+      existingSnapshot.metadata ?? null,
+      context.dataHash,
+    );
+    const shouldUpdateMetadata = nextMetadata !== existingSnapshot.metadata;
     await db
       .update(patientContextSnapshots)
-      .set({ lastAccessedAt: now })
+      .set({
+        lastAccessedAt: now,
+        ...(shouldUpdateMetadata ? { metadata: nextMetadata } : {}),
+      })
       .where(eq(patientContextSnapshots.id, existingSnapshot.id));
 
     logger?.info?.("Using existing snapshot (hash unchanged)", {
       patientId,
       hash: context.hash,
     });
-    return { ...existingSnapshot, lastAccessedAt: now };
+    return {
+      ...existingSnapshot,
+      lastAccessedAt: now,
+      metadata: shouldUpdateMetadata ? nextMetadata : existingSnapshot.metadata,
+    };
   }
 
   // Hash changed or no snapshot exists - create new one
   const now = new Date();
   const snapshotId = crypto.randomUUID();
+  const metadata = buildSnapshotMetadata(null, context.dataHash);
 
   await db
     .insert(patientContextSnapshots)
@@ -203,7 +238,7 @@ export async function ensureLatestSnapshot(
       documentIds: JSON.stringify(context.documentIds),
       documentCount: context.documentIds.length,
       inputHash: context.hash,
-      metadata: null,
+      metadata,
       tokenCount: null,
       generatedAt: now,
       lastAccessedAt: now,
@@ -292,12 +327,19 @@ async function buildPatientContext(
   const copy = getMergedDictionary(language).common.patientContextSnapshot;
 
   const summarySections: string[] = [copy.headings.snapshot, ""];
+  const dataSummarySections: string[] = [copy.headings.snapshot, ""];
   const documentIds: string[] = [];
   let hasContent = false;
 
-  const appendSection = (section: string[] | null | undefined) => {
+  const appendSection = (
+    section: string[] | null | undefined,
+    options: { includeInData?: boolean } = {},
+  ) => {
     if (section && section.length > 0) {
       summarySections.push(...section);
+      if (options.includeInData !== false) {
+        dataSummarySections.push(...section);
+      }
       hasContent = true;
     }
   };
@@ -328,18 +370,24 @@ async function buildPatientContext(
     })
     .slice(0, 20);
 
-  appendSection(buildQuestionSection(allQueries, copy));
+  appendSection(buildQuestionSection(allQueries, copy), {
+    includeInData: false,
+  });
 
   if (!hasContent) {
     return null;
   }
 
   const rawSummary = summarySections.join("\n").trim();
+  const rawDataSummary = dataSummarySections.join("\n").trim();
   const summary = rawSummary.slice(0, 18_000);
   const hash = await sha256Hex(
     JSON.stringify({ summary: rawSummary, documentIds }),
   );
-  return { summary, documentIds, hash };
+  const dataHash = await sha256Hex(
+    JSON.stringify({ summary: rawDataSummary, documentIds }),
+  );
+  return { summary, documentIds, hash, dataHash };
 }
 
 type PatientContextSnapshotCopy = typeof en.common.patientContextSnapshot;
@@ -515,6 +563,7 @@ async function upsertContextSnapshot(
   context: ContextSnapshot,
   timestamp: Date,
 ): Promise<void> {
+  const metadata = buildSnapshotMetadata(null, context.dataHash);
   await db
     .insert(patientContextSnapshots)
     .values({
@@ -525,7 +574,7 @@ async function upsertContextSnapshot(
       documentIds: JSON.stringify(context.documentIds),
       documentCount: context.documentIds.length,
       inputHash: context.hash,
-      metadata: null,
+      metadata,
       tokenCount: null,
       generatedAt: timestamp,
       lastAccessedAt: timestamp,
@@ -545,6 +594,38 @@ async function upsertContextSnapshot(
         generatedAt: timestamp,
       },
     });
+}
+
+function parseSnapshotMetadata(
+  metadata: string | null,
+): SnapshotMetadataRecord | null {
+  if (!metadata) return null;
+  try {
+    const parsed = JSON.parse(metadata) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as SnapshotMetadataRecord;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function getSnapshotDataHash(metadata: string | null): string | null {
+  const parsed = parseSnapshotMetadata(metadata);
+  if (!parsed) return null;
+  return typeof parsed.dataHash === "string" ? parsed.dataHash : null;
+}
+
+function buildSnapshotMetadata(
+  metadata: string | null,
+  dataHash: string,
+): string {
+  const parsed = parseSnapshotMetadata(metadata) ?? {};
+  if (parsed.dataHash === dataHash) {
+    return metadata ?? JSON.stringify(parsed);
+  }
+  return JSON.stringify({ ...parsed, dataHash });
 }
 
 function describeBiomarkerValue(

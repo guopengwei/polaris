@@ -18,7 +18,10 @@ import {
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { ensureLatestSnapshot } from "./patient-context.server";
+import {
+  ensureLatestSnapshot,
+  getSnapshotDataHash,
+} from "./patient-context.server";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -187,6 +190,7 @@ export async function getDeepSearchReport(
         .select({
           id: patientContextSnapshots.id,
           generatedAt: patientContextSnapshots.generatedAt,
+          metadata: patientContextSnapshots.metadata,
         })
         .from(patientContextSnapshots)
         .where(eq(patientContextSnapshots.patientId, patientId))
@@ -198,11 +202,19 @@ export async function getDeepSearchReport(
 
   const snapshotGeneratedAt = toIsoString(snapshot?.generatedAt);
   const latestSnapshotGeneratedAt = toIsoString(latestSnapshot?.generatedAt);
-  const hasNewerPatientSnapshot = Boolean(
-    snapshotGeneratedAt &&
-      latestSnapshotGeneratedAt &&
-      Date.parse(latestSnapshotGeneratedAt) > Date.parse(snapshotGeneratedAt),
+  const snapshotDataHash = getSnapshotDataHash(snapshot?.metadata ?? null);
+  const latestSnapshotDataHash = getSnapshotDataHash(
+    latestSnapshot?.metadata ?? null,
   );
+  const hasNewerPatientSnapshot =
+    snapshotDataHash && latestSnapshotDataHash
+      ? snapshotDataHash !== latestSnapshotDataHash
+      : Boolean(
+          snapshotGeneratedAt &&
+            latestSnapshotGeneratedAt &&
+            Date.parse(latestSnapshotGeneratedAt) >
+              Date.parse(snapshotGeneratedAt),
+        );
 
   return {
     report: {

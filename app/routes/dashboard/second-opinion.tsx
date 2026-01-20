@@ -75,6 +75,7 @@ import {
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
+import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { formatDate } from "~/lib/utils";
@@ -87,7 +88,11 @@ type LoaderData = {
   jobs: GuidelineJobView[];
   metaTitle: string;
   latestSnapshotHash: string | null;
-  snapshotMetaByHash: Record<string, { documentCount: number }>;
+  latestSnapshotDataHash: string | null;
+  snapshotMetaByHash: Record<
+    string,
+    { documentCount: number; dataHash: string | null }
+  >;
 };
 
 type ActionData =
@@ -182,6 +187,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
           .select({
             inputHash: patientContextSnapshots.inputHash,
             documentCount: patientContextSnapshots.documentCount,
+            metadata: patientContextSnapshots.metadata,
           })
           .from(patientContextSnapshots)
           .where(
@@ -192,7 +198,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
           )
       : Promise.resolve([]),
     db
-      .select({ inputHash: patientContextSnapshots.inputHash })
+      .select({
+        inputHash: patientContextSnapshots.inputHash,
+        metadata: patientContextSnapshots.metadata,
+      })
       .from(patientContextSnapshots)
       .where(eq(patientContextSnapshots.patientId, user.id))
       .orderBy(desc(patientContextSnapshots.generatedAt))
@@ -203,10 +212,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const snapshotMetaByHash = Object.fromEntries(
     snapshotRows.map((row) => [
       row.inputHash,
-      { documentCount: row.documentCount },
+      {
+        documentCount: row.documentCount,
+        dataHash: getSnapshotDataHash(row.metadata ?? null),
+      },
     ]),
   );
   const latestSnapshotHash = latestSnapshot?.inputHash ?? null;
+  const latestSnapshotDataHash = getSnapshotDataHash(
+    latestSnapshot?.metadata ?? null,
+  );
 
   const redactedAnalyses = analyses.map((analysis) => ({
     ...analysis,
@@ -265,6 +280,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     jobs: redactedJobs,
     metaTitle,
     latestSnapshotHash,
+    latestSnapshotDataHash,
     snapshotMetaByHash,
   });
 }
@@ -1010,11 +1026,15 @@ function SecondOpinionDisplay({
   const loaderData = useLoaderData<typeof loader>();
   const snapshotMeta = loaderData.snapshotMetaByHash[analysisContextHash];
   const snapshotDocumentCount = snapshotMeta?.documentCount ?? null;
-  const hasNewerData = Boolean(
-    loaderData.latestSnapshotHash &&
-      analysisContextHash &&
-      loaderData.latestSnapshotHash !== analysisContextHash,
-  );
+  const analysisSnapshotDataHash = snapshotMeta?.dataHash ?? null;
+  const hasNewerData =
+    loaderData.latestSnapshotDataHash && analysisSnapshotDataHash
+      ? loaderData.latestSnapshotDataHash !== analysisSnapshotDataHash
+      : Boolean(
+          loaderData.latestSnapshotHash &&
+            analysisContextHash &&
+            loaderData.latestSnapshotHash !== analysisContextHash,
+        );
 
   if (!opinion.report) {
     return (
