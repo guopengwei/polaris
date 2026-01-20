@@ -2474,6 +2474,7 @@ export const en = {
         "View AI-powered second opinion reports based on patient's guideline interpretation analyses.",
       toasts: {
         started: "Second opinion report generation started",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Failed to generate report",
       },
       errors: {
@@ -5769,6 +5770,7 @@ export const en = {
         queuedTitle: "Second opinion requested",
         queuedDescriptionTemplate: "{guideline} will refresh in a few minutes.",
         errorTitle: "Unable to queue second opinion",
+        alreadyLatest: "Latest report already matches the current inputs.",
         paymentRequired: "Add credits to request a second opinion.",
         copied: "Report copied to clipboard.",
         copyFailed: "Failed to copy report.",

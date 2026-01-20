@@ -2698,6 +2698,8 @@ export const sw: TranslationDictionaryOverride = {
         queuedDescriptionTemplate:
           "{guideline} itasasishwa baada ya dakika chache.",
         errorTitle: "Imeshindwa kuweka maoni ya pili kwenye foleni",
+        alreadyLatest:
+          "Ripoti ya hivi karibuni tayari inalingana na pembejeo za sasa.",
         paymentRequired: "Ongeza mikopo ili kuomba maoni ya pili.",
         copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
         copyFailed: "Imeshindwa kunakili ripoti.",
@@ -5997,6 +5999,8 @@ export const sw: TranslationDictionaryOverride = {
         "Tazama ripoti za maoni ya pili zinazoendeshwa na AI kulingana na uchambuzi wa tafsiri ya mwongozo wa mgonjwa.",
       toasts: {
         started: "Uzalishaji wa ripoti ya maoni ya pili umeanza",
+        alreadyLatest:
+          "Ripoti ya hivi karibuni tayari inalingana na pembejeo za sasa.",
         failed: "Imeshindwa kuzalisha ripoti",
       },
       errors: {

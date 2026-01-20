@@ -2095,6 +2095,7 @@ export const es: TranslationDictionaryOverride = {
         "Consulta informes de segunda opinión basados en análisis de guías.",
       toasts: {
         started: "Generación de segunda opinión iniciada",
+        alreadyLatest: "El último informe ya coincide con los datos actuales.",
         failed: "No se pudo generar el informe",
       },
       errors: {
@@ -5383,6 +5384,7 @@ export const es: TranslationDictionaryOverride = {
         queuedDescriptionTemplate:
           "La segunda opinión para {guideline} estará lista en unos minutos.",
         errorTitle: "Error al solicitar",
+        alreadyLatest: "El último informe ya coincide con los datos actuales.",
         paymentRequired:
           "Necesitas créditos para solicitar una segunda opinión.",
         copied: "Informe copiado al portapapeles.",

@@ -1987,6 +1987,7 @@ export const ko: TranslationDictionaryOverride = {
         "가이드라인 분석을 기반으로 생성된 2차 소견 보고서를 확인하세요.",
       toasts: {
         started: "2차 소견 보고서 생성을 시작했습니다",
+        alreadyLatest: "최신 보고서가 이미 현재 입력 내용과 일치합니다.",
         failed: "보고서 생성에 실패했습니다",
       },
       errors: {
@@ -4958,6 +4959,7 @@ export const ko: TranslationDictionaryOverride = {
         queuedDescriptionTemplate:
           "{guideline} 결과가 수 분 내에 업데이트됩니다.",
         errorTitle: "2차 소견을 대기열에 추가하지 못했습니다",
+        alreadyLatest: "최신 보고서가 이미 현재 입력 내용과 일치합니다.",
         paymentRequired: "2차 소견을 요청하려면 크레딧을 추가하세요.",
         copied: "보고서가 클립보드에 복사되었습니다.",
         copyFailed: "보고서를 복사하지 못했습니다.",

@@ -1847,6 +1847,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       cardDescription: "查看基於患者指南分析生成的第二診療意見報告。",
       toasts: {
         started: "第二診療意見報告生成已開始",
+        alreadyLatest: "最新的報告已經符合目前的輸入內容。",
         failed: "無法生成報告",
       },
       errors: {
@@ -4734,6 +4735,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         queuedTitle: "已送出第二診療意見申請",
         queuedDescriptionTemplate: "{guideline} 將在幾分鐘內更新結果。",
         errorTitle: "無法將第二診療意見請求加入佇列",
+        alreadyLatest: "最新的報告已經符合目前的輸入內容。",
         paymentRequired: "請加值點數以申請第二診療意見。",
         copied: "報告已複製到剪貼簿。",
         copyFailed: "無法複製報告。",

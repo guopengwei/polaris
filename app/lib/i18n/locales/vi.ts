@@ -2095,6 +2095,7 @@ export const vi: TranslationDictionaryOverride = {
         "Xem báo cáo ý kiến thứ hai do AI tạo dựa trên phân tích hướng dẫn của bệnh nhân.",
       toasts: {
         started: "Đã bắt đầu tạo báo cáo ý kiến thứ hai",
+        alreadyLatest: "Báo cáo mới nhất đã khớp với dữ liệu đầu vào hiện tại.",
         failed: "Không thể tạo báo cáo",
       },
       errors: {
@@ -5169,6 +5170,7 @@ export const vi: TranslationDictionaryOverride = {
         queuedDescriptionTemplate:
           "Kết quả đánh giá cho {guideline} sẽ có trong vài phút.",
         errorTitle: "Không thể gửi yêu cầu",
+        alreadyLatest: "Báo cáo mới nhất đã khớp với dữ liệu đầu vào hiện tại.",
         paymentRequired: "Vui lòng nạp thêm tín dụng để sử dụng tính năng này.",
         copied: "Đã sao chép báo cáo vào bảng tạm.",
         copyFailed: "Không thể sao chép báo cáo.",
