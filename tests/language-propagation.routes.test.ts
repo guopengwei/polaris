@@ -45,9 +45,9 @@ import {
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
 import { requireUser } from "~/middlewares/auth-guard";
+import { action as supportDeepSearchAction } from "~/routes/dashboard/caregiver.$patientId/deep-search";
 import { action as patientDeepSearchAction } from "~/routes/dashboard/deep-search";
 import { action as patientGuidelinesAction } from "~/routes/dashboard/guidelines";
-import { action as supportDeepSearchAction } from "~/routes/dashboard/support.$patientId/deep-search";
 
 describe("Route language propagation", () => {
   beforeEach(() => {
@@ -137,7 +137,7 @@ describe("Route language propagation", () => {
     formData.append("language", "en");
 
     const request = new Request(
-      "https://polaris.test/dashboard/support/patient-1/deep-search",
+      "https://polaris.test/dashboard/caregiver/patient-1/deep-search",
       {
         method: "POST",
         headers: { "accept-language": "fr-FR,fr;q=0.9,en;q=0.8" },

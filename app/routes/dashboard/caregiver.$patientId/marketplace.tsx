@@ -3,17 +3,16 @@ import { redirect } from "react-router";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
-  const consentId = params.consentId;
-  if (!patientId || !consentId) {
+  if (!patientId) {
     throw new Response(null, { status: 400 });
   }
 
   const url = new URL(request.url);
   throw redirect(
-    `/dashboard/support/${patientId}/rnd-contribution/receipt/${consentId}${url.search}`,
+    `/dashboard/caregiver/${patientId}/rnd-contribution${url.search}`,
   );
 }
 
-export default function SupportMarketplaceReceiptRedirectRoute() {
+export default function SupportMarketplaceRedirectRoute() {
   return null;
 }

@@ -237,7 +237,7 @@ function PatientCard({
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="default" size="sm" asChild>
             <Link
-              to={`/dashboard/support/${relationship.patientId}`}
+              to={`/dashboard/caregiver/${relationship.patientId}`}
               prefetch="intent"
             >
               <FolderOpenIcon className="mr-2 size-4" />

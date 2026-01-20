@@ -161,7 +161,7 @@ export default function SupportPatientMolecularTumorBoardRoute() {
           />
           {patientId ? (
             <Button asChild size="sm" variant="secondary">
-              <Link to={`/dashboard/support/${patientId}/documents`}>
+              <Link to={`/dashboard/caregiver/${patientId}/documents`}>
                 {translations.supportWorkspace.layout.tabs.documents}
               </Link>
             </Button>

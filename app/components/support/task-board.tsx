@@ -37,7 +37,7 @@ import {
   SUPPORT_TASK_COLUMNS,
   SUPPORT_TASK_PRIORITIES,
 } from "~/lib/types/support";
-import type { TaskActivityLoaderData } from "~/routes/dashboard/support.$patientId/tasks.$taskId.activity";
+import type { TaskActivityLoaderData } from "~/routes/dashboard/caregiver.$patientId/tasks.$taskId.activity";
 
 type SupportTaskBoardProps = {
   columns: SupportTaskBoard;
@@ -698,7 +698,7 @@ function TaskDetailSheet({
   useEffect(() => {
     if (task && patientId) {
       activityFetcher.load(
-        `/dashboard/support/${patientId}/tasks/${task.id}/activity`,
+        `/dashboard/caregiver/${patientId}/tasks/${task.id}/activity`,
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

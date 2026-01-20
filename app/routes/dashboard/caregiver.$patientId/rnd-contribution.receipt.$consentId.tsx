@@ -113,7 +113,7 @@ export default function SupportMarketplaceReceiptRoute({
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link to={`/dashboard/support/${patient.id}/rnd-contribution`}>
+            <Link to={`/dashboard/caregiver/${patient.id}/rnd-contribution`}>
               <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
               {commonActions.back}
             </Link>

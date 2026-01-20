@@ -135,7 +135,7 @@ export const handle = {
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
   const allTrials = await getPatientTrialMatches(user.id);
 
@@ -190,7 +190,7 @@ export async function action({
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver");
+    throw redirect("/dashboard/caregiver/overview");
   }
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);

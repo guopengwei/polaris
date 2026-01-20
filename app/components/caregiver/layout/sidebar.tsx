@@ -33,7 +33,7 @@ function useNavItems(): NavItem[] {
   return [
     {
       label: t.overview,
-      to: "/dashboard/caregiver",
+      to: "/dashboard/caregiver/overview",
       icon: LayoutDashboardIcon,
       end: true,
     },
