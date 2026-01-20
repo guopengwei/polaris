@@ -1,5 +1,6 @@
 import { CopyIcon, PrinterIcon } from "lucide-react";
 import { useEffect } from "react";
+import type { Components } from "react-markdown";
 import { toast } from "sonner";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
@@ -11,15 +12,21 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { useTranslations } from "~/lib/i18n/context";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
-  DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
-import { formatDate } from "~/lib/utils";
+import { cn, formatDate } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
-import { DeepSearchCitationList } from "./CitationList";
 import { DeepSearchReportViewer } from "./ReportViewer";
 
 type DeepSearchReportModalProps = {
@@ -27,16 +34,43 @@ type DeepSearchReportModalProps = {
   onOpenChange: (open: boolean) => void;
   report: DeepSearchReportView["report"] | null;
   citations: DeepSearchCitationDetails[];
-  rounds?: DeepSearchRoundDetails[];
   patientName?: string | null;
 };
+
+const printMarkdownClassName = "[&>*]:overflow-wrap-anywhere text-sm";
+
+const printMarkdownComponents = {
+  table: ({ className, ...props }) => (
+    <Table className={cn("my-4 border border-border", className)} {...props} />
+  ),
+  thead: TableHeader,
+  tbody: TableBody,
+  tr: TableRow,
+  th: ({ className, ...props }) => (
+    <TableHead
+      className={cn(
+        "!whitespace-normal break-words px-4 py-2 align-top",
+        className,
+      )}
+      {...props}
+    />
+  ),
+  td: ({ className, ...props }) => (
+    <TableCell
+      className={cn(
+        "!whitespace-normal break-words px-4 py-2 align-top",
+        className,
+      )}
+      {...props}
+    />
+  ),
+} satisfies Components;
 
 export function DeepSearchReportModal({
   open,
   onOpenChange,
   report,
   citations,
-  rounds = [],
   patientName,
 }: DeepSearchReportModalProps) {
   const dictionary = useTranslations();
@@ -103,6 +137,8 @@ export function DeepSearchReportModal({
     return lines.join("\n").trim();
   }
 
+  const citationsMarkdown = buildCitationsMarkdown();
+
   const handleCopyReport = async () => {
     if (!report?.fullReport) return;
 
@@ -133,7 +169,6 @@ export function DeepSearchReportModal({
       report.fullReport.trim(),
     );
 
-    const citationsMarkdown = buildCitationsMarkdown();
     if (citationsMarkdown) {
       contentLines.push(
         "",
@@ -168,7 +203,7 @@ export function DeepSearchReportModal({
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent className="print-report-root flex max-h-[90svh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px] print:max-h-none print:w-full print:max-w-none print:overflow-visible print:p-0">
+      <ResponsiveDialogContent className="print-report-root flex max-h-[90svh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px] print:max-h-none print:w-full print:max-w-none print:overflow-visible print:rounded-none print:border-none print:bg-transparent print:p-0 print:shadow-none">
         <div className="hidden print:block print:p-8 print:pb-0">
           <PrintReportHeader
             title={t.reportModal.reportTitle}
@@ -229,11 +264,7 @@ export function DeepSearchReportModal({
         </ResponsiveDialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 print:overflow-visible print:px-8 print:pt-6 print:pb-8">
           <div className="print:hidden">
-            <DeepSearchReportViewer
-              report={report}
-              citations={citations}
-              rounds={rounds}
-            />
+            <DeepSearchReportViewer report={report} citations={citations} />
           </div>
 
           <div className="hidden space-y-10 print:block">
@@ -242,7 +273,10 @@ export function DeepSearchReportModal({
                 {t.reportViewer.mainReport.title}
               </h2>
               {report?.fullReport ? (
-                <Markdown className="[&>*]:overflow-wrap-anywhere">
+                <Markdown
+                  className={printMarkdownClassName}
+                  components={printMarkdownComponents}
+                >
                   {report.fullReport}
                 </Markdown>
               ) : (
@@ -259,10 +293,20 @@ export function DeepSearchReportModal({
               <p className="text-gray-500 text-sm">
                 {t.reportViewer.references.description}
               </p>
-              <DeepSearchCitationList citations={citations} dateFormat="iso" />
+              {citationsMarkdown ? (
+                <Markdown
+                  className={printMarkdownClassName}
+                  components={printMarkdownComponents}
+                  forceMarkdown
+                >
+                  {citationsMarkdown}
+                </Markdown>
+              ) : (
+                <p className="text-gray-500 text-sm">{t.citations.empty}</p>
+              )}
             </section>
 
-            <PrintMedicalDisclaimer />
+            <PrintMedicalDisclaimer className="print:mt-12" />
           </div>
         </div>
       </ResponsiveDialogContent>

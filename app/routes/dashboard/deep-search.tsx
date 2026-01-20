@@ -428,13 +428,11 @@ export default function DeepSearchDashboardPage() {
       return {
         report: null,
         citations: [],
-        rounds: [],
       };
     }
     return {
       report: activeReport.report,
       citations: activeReport.citations,
-      rounds: activeReport.rounds,
     };
   }, [activeReport]);
 
@@ -660,7 +658,6 @@ export default function DeepSearchDashboardPage() {
         }}
         report={viewerProps.report}
         citations={viewerProps.citations}
-        rounds={viewerProps.rounds}
         patientName={patientName}
       />
 

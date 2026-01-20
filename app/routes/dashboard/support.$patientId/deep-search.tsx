@@ -394,7 +394,6 @@ function DeepSearchReportViewComponent({
         <DeepSearchReportModal
           report={fullReport.report}
           citations={fullReport.citations}
-          rounds={fullReport.rounds}
           open={showModal}
           onOpenChange={setShowModal}
         />
