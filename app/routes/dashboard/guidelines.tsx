@@ -82,7 +82,10 @@ import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
 } from "~/lib/services/guideline-worker.server";
-import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import {
+  ensureLatestSnapshot,
+  getSnapshotDataHash,
+} from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { recordUxEvent } from "~/lib/services/ux-analytics.server";
 import { formatDate } from "~/lib/utils";
@@ -91,8 +94,10 @@ import { requireUser } from "~/middlewares/auth-guard";
 type LoaderData = {
   patient: { name: string | null };
   snapshotHash: string | null;
+  latestSnapshotDataHash: string | null;
   latestSnapshotDocumentCount: number | null;
   analysisSnapshotDocumentCount: number | null;
+  analysisSnapshotDataHash: string | null;
   selectedGuidelineId: string | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
@@ -195,6 +200,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ensureLatestSnapshot(db, user.id),
   ]);
   const snapshotHash = snapshot?.inputHash ?? null;
+  const latestSnapshotDataHash = getSnapshotDataHash(
+    snapshot?.metadata ?? null,
+  );
   const latestSnapshotDocumentCount = snapshot?.documentCount ?? null;
 
   // Get current analysis for selected guideline
@@ -203,9 +211,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     : null;
 
   let analysisSnapshotDocumentCount: number | null = null;
+  let analysisSnapshotDataHash: string | null = null;
   if (currentAnalysis?.contextHash) {
     if (snapshot && snapshot.inputHash === currentAnalysis.contextHash) {
       analysisSnapshotDocumentCount = snapshot.documentCount;
+      analysisSnapshotDataHash = latestSnapshotDataHash;
     } else {
       const analysisSnapshot = await db.query.patientContextSnapshots.findFirst(
         {
@@ -216,14 +226,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
         },
       );
       analysisSnapshotDocumentCount = analysisSnapshot?.documentCount ?? null;
+      analysisSnapshotDataHash = getSnapshotDataHash(
+        analysisSnapshot?.metadata ?? null,
+      );
     }
   }
 
   return data<LoaderData>({
     patient: { name: user.name ?? null },
     snapshotHash,
+    latestSnapshotDataHash,
     latestSnapshotDocumentCount,
     analysisSnapshotDocumentCount,
+    analysisSnapshotDataHash,
     selectedGuidelineId,
     currentAnalysis,
     allAnalyses,
@@ -468,8 +483,10 @@ export default function GuidelinesPage() {
   const loaderData = useLoaderData<typeof loader>();
   const {
     snapshotHash,
+    latestSnapshotDataHash,
     latestSnapshotDocumentCount,
     analysisSnapshotDocumentCount,
+    analysisSnapshotDataHash,
     selectedGuidelineId,
     currentAnalysis,
     allAnalyses,
@@ -923,6 +940,8 @@ export default function GuidelinesPage() {
               jobs={jobs}
               patientName={patient.name}
               snapshotHash={snapshotHash}
+              latestSnapshotDataHash={latestSnapshotDataHash}
+              analysisSnapshotDataHash={analysisSnapshotDataHash}
               documentCount={
                 analysisSnapshotDocumentCount ?? latestSnapshotDocumentCount
               }
@@ -1151,6 +1170,8 @@ function GuidelineAnalysisCard({
   jobs,
   patientName,
   snapshotHash,
+  latestSnapshotDataHash,
+  analysisSnapshotDataHash,
   documentCount,
   uiLanguage,
   onSubmitAnalysis,
@@ -1161,6 +1182,8 @@ function GuidelineAnalysisCard({
   jobs: GuidelineJobView[];
   patientName: string | null;
   snapshotHash: string | null;
+  latestSnapshotDataHash: string | null;
+  analysisSnapshotDataHash: string | null;
   documentCount: number | null;
   uiLanguage: string;
   onSubmitAnalysis: () => void;
@@ -1202,6 +1225,14 @@ function GuidelineAnalysisCard({
     analysisFetcher.state !== "idle" ||
     pendingAnalysisJob ||
     optimisticAnalysisPending;
+  const hasNewerData =
+    latestSnapshotDataHash && analysisSnapshotDataHash
+      ? latestSnapshotDataHash !== analysisSnapshotDataHash
+      : Boolean(
+          snapshotHash &&
+            analysis.contextHash &&
+            snapshotHash !== analysis.contextHash,
+        );
 
   // Check if we have comprehensive report
   const hasComprehensiveReport =
@@ -1387,11 +1418,7 @@ function GuidelineAnalysisCard({
                     analysis.comprehensiveReport.diagnosis.criticalDataGaps
                       .length
                   }
-                  hasNewerData={Boolean(
-                    snapshotHash &&
-                      analysis.contextHash &&
-                      snapshotHash !== analysis.contextHash,
-                  )}
+                  hasNewerData={hasNewerData}
                 />
 
                 <GuidelinePatientOverview
