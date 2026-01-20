@@ -183,6 +183,27 @@ export const ja: TranslationDictionaryOverride = {
       invalidAction: "無効なアクション。",
       invalidColorScheme: "無効な配色",
     },
+    pageFeedback: {
+      ariaLabel: "ページのフィードバック",
+      title: "役に立ちましたか？",
+      description:
+        "フィードバックはPolarisを改善するのに役立ちます。個人の医療情報は共有しないでください。",
+      thanks: "ありがとうございます。改善に役立ちます。",
+      reasonPrompt: "どこが問題でしたか？",
+      actions: {
+        yes: "はい",
+        no: "いいえ",
+        skip: "スキップ",
+      },
+      reasons: {
+        notSureNext: "次に何をすればよいか分からない",
+        tooConfusing: "分かりにくい",
+        tooTechnical: "専門的すぎる",
+        missingInfo: "情報が足りない",
+        bug: "うまく動かなかった",
+        other: "その他",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "患者ワークスペースを閲覧",
@@ -349,6 +370,47 @@ export const ja: TranslationDictionaryOverride = {
     commandPalette: {
       title: "コマンドパレット",
       description: "実行するコマンドを検索...",
+    },
+    reportViewMode: {
+      legend: "レポート表示モード",
+      modes: {
+        simple: {
+          label: "わかりやすく",
+          description: "要約と次のステップ",
+        },
+        clinical: {
+          label: "臨床の詳細",
+          description: "全文レポートと技術的な詳細",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "この結果について",
+      description: "このレポート作成に使われた情報の簡単な確認です。",
+      fields: {
+        updated: "更新",
+        records: "使用した記録",
+        sources: "参考文献",
+        missing: "不足している情報",
+        confidence: "信頼度",
+      },
+      values: {
+        unknown: "不明",
+        recordsTemplate: "{count} 件の記録",
+        sourcesTemplate: "{count} 件の情報源",
+        missingNone: "指摘なし",
+        missingTemplate: "{count} 件",
+      },
+      warnings: {
+        newerDataTitle: "新しい情報があります",
+        newerDataDescription:
+          "作成後に新しい記録が追加されています。もう一度実行することを検討してください。",
+      },
+      actions: {
+        addRecords: "記録を追加",
+      },
+      caveat:
+        "医療助言ではありません。AIは誤ることがあります。出発点として使い、医療チームと確認してください。",
     },
     assistant: {
       breadcrumb: "アシスタント",
@@ -2375,9 +2437,9 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     title: "ホーム",
-    uploadDocument: "ドキュメントをアップロード",
-    reviewTimeline: "タイムラインを確認",
-    inviteSupportTeam: "サポートチームを招待",
+    uploadDocument: "記録をアップロード",
+    reviewTimeline: "タイムラインを見る",
+    inviteSupportTeam: "招待する",
     getSecondOpinion: "セカンドオピニオン",
     greeting: "こんにちは、{preferredName}さん",
     greetingFallback: "こんにちは！",
@@ -2391,9 +2453,9 @@ export const ja: TranslationDictionaryOverride = {
         repliesTemplate: "回答 {count}",
       },
       careCircle: {
-        label: "サポートサークル",
-        membersSingular: "サポートチーム {count} 名",
-        membersPlural: "サポートチーム {count} 名",
+        label: "ケアサークル",
+        membersSingular: "ケアサークル {count}人",
+        membersPlural: "ケアサークル {count}人",
       },
       quickActions: "クイックアクション",
     },
@@ -2401,34 +2463,81 @@ export const ja: TranslationDictionaryOverride = {
       patientHub: "患者ホーム",
       carePlanVersionTemplate: "ケアプラン v{version}",
       items: {
-        overview: "概要",
-        supportTeam: "サポートチーム",
-        documents: "ドキュメント",
-        selfReports: "体調メモ",
+        overview: "ホーム",
+        supportTeam: "ケアサークル",
+        documents: "記録",
+        selfReports: "症状メモ",
         todos: "タスク",
         timeline: "タイムライン",
-        biomarkers: "検査値の推移",
-        guidelines: "ガイドライン解釈",
-        deepSearch: "ディープサーチ",
-        molecularTumorBoard: "分子病理の解釈",
-        trials: "臨床試験（治験）",
-        assistant: "AIアシスタント",
-        marketplace: "研究協力",
+        biomarkers: "検査結果",
+        guidelines: "ケアの指針",
+        deepSearch: "リサーチ",
+        molecularTumorBoard: "ゲノムレポートの理解",
+        trials: "臨床試験",
+        assistant: "アシスタント",
+        marketplace: "研究への協力",
+        explore: "ツール",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "モバイル下部ナビゲーション",
+      items: {
+        home: "ホーム",
+        assistant: "アシスタント",
+        documents: "記録",
+        todos: "タスク",
+        timeline: "タイムライン",
+        explore: "ツール",
+      },
+    },
+    explore: {
+      breadcrumb: "ツール",
+      pageTitle: "ツールを探す",
+      pageDescription: "詳しく見たいときに使える追加ツールです。",
+      openTool: "開く",
+      tools: {
+        guidelines: {
+          description:
+            "記録をケアの指針と照らし合わせ、医師に聞く質問のヒントを得られます。",
+        },
+        secondOpinion: {
+          description:
+            "医師と話し合うポイントを整理した、構造化されたレビューです。",
+        },
+        deepSearch: {
+          description: "引用付きで医療研究を検索し、要点をまとめます。",
+        },
+        trials: {
+          description: "診断や経過に合う可能性のある臨床試験を探せます。",
+        },
+        molecularTumorBoard: {
+          description:
+            "ゲノムや病理レポートを、よりわかりやすい言葉で理解できます。",
+        },
+        selfReports: {
+          description: "症状や副作用、体調の変化を時間とともに記録できます。",
+        },
+        messages: {
+          description: "ケアサークルと安全にメッセージできます。",
+        },
+        marketplace: {
+          description: "同意のもと、研究プログラムへデータ提供に協力できます。",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "サポートチームホーム",
-      patientsCountTemplate: "患者様（{count}）",
+      supportHub: "サポートハブ",
+      patientsCountTemplate: "支援している人（{count}）",
       items: {
-        overview: "概要",
-        myPatients: "担当の患者様",
+        overview: "ホーム",
+        myPatients: "支援している人",
         todos: "タスク",
         messages: "メッセージ",
       },
       roleCard: {
-        title: "サポートチームの役割",
+        title: "サポートの役割",
         description:
-          "患者様の健康データ閲覧や、メッセージのやり取りが可能です。",
+          "共有された記録を閲覧し、安全にメッセージできます（相手が許可した範囲で）。",
       },
     },
     overview: {
@@ -5288,6 +5397,10 @@ export const ja: TranslationDictionaryOverride = {
           title: "外観",
           description:
             "アプリの見た目をカスタマイズします。昼用・夜間テーマの自動切り替えも設定できます。",
+          largeText: {
+            title: "大きな文字",
+            description: "アプリ全体の文字サイズと余白を大きくします。",
+          },
         },
         language: {
           title: "言語",

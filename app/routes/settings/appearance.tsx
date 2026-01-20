@@ -2,6 +2,7 @@ import { CheckIcon, MinusIcon } from "lucide-react";
 
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import { Switch } from "~/components/ui/switch";
 import {
   type ColorScheme,
   ColorSchemeSchema,
@@ -11,6 +12,7 @@ import {
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { useSetTextSize, useTextSize } from "~/lib/text-size/components";
 import type { Route } from "./+types/appearance";
 
 const THEME_PREVIEWS: Record<
@@ -47,6 +49,8 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 export default function AppearanceRoute() {
   const setColorScheme = useSetColorScheme();
   const colorScheme = useColorScheme();
+  const setTextSize = useSetTextSize();
+  const textSize = useTextSize();
   const translations = useTranslations();
   const t = translations.dashboard.settings.pages.appearance;
   const themeLabels: Record<ColorScheme, string> = {
@@ -104,6 +108,24 @@ export default function AppearanceRoute() {
           </label>
         ))}
       </RadioGroup>
+
+      <div className="border-border/60 border-t pt-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="font-medium">{t.largeText.title}</p>
+            <p className="text-muted-foreground text-sm">
+              {t.largeText.description}
+            </p>
+          </div>
+          <Switch
+            checked={textSize === "large"}
+            onCheckedChange={(checked) =>
+              setTextSize(checked ? "large" : "default")
+            }
+            aria-label={t.largeText.title}
+          />
+        </div>
+      </div>
     </SettingsLayout>
   );
 }

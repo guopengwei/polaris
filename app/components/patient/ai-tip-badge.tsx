@@ -37,9 +37,7 @@ export function AiTipBadge({
         <SparklesIcon className="size-4" aria-hidden />
       </div>
       <div className="space-y-1">
-        <p className="font-semibold text-xs uppercase tracking-wide">
-          {resolvedLabel}
-        </p>
+        <p className="font-semibold text-xs">{resolvedLabel}</p>
         <p className="leading-relaxed">{children}</p>
       </div>
     </div>

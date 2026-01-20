@@ -130,7 +130,7 @@ function DocumentsTab({
                         <span>{formatRelative(doc.uploadedAt)}</span>
                       </div>
                     </div>
-                    <Badge variant="outline" className="uppercase">
+                    <Badge variant="outline" className="capitalize">
                       {doc.status}
                     </Badge>
                   </div>
@@ -232,7 +232,7 @@ function DocumentPreviewSheet({
                   )}
               </SheetDescription>
               <div className="flex gap-2">
-                <Badge variant="outline" className="uppercase">
+                <Badge variant="outline" className="capitalize">
                   {document.status}
                 </Badge>
                 <Badge variant="secondary">{document.priority}</Badge>
@@ -242,7 +242,7 @@ function DocumentPreviewSheet({
             <div className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
                 <div className="rounded-lg border border-border/60 p-3">
-                  <p className="font-semibold text-muted-foreground text-xs uppercase">
+                  <p className="font-semibold text-muted-foreground text-sm">
                     {t.metadata.title}
                   </p>
                   <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
@@ -272,7 +272,7 @@ function DocumentPreviewSheet({
                 {detail && insight ? (
                   <div className="rounded-lg border border-border/60 p-3">
                     <div className="flex items-center justify-between">
-                      <p className="font-semibold text-muted-foreground text-xs uppercase">
+                      <p className="font-semibold text-muted-foreground text-sm">
                         {t.summary.title}
                       </p>
                       {insight.reviewedAt ? (
@@ -337,7 +337,7 @@ function DocumentPreviewSheet({
                 ) : null}
                 {detail && latestJob ? (
                   <div className="rounded-lg border border-border/60 p-3">
-                    <p className="font-semibold text-muted-foreground text-xs uppercase">
+                    <p className="font-semibold text-muted-foreground text-sm">
                       {t.processing.title}
                     </p>
                     <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
@@ -378,7 +378,7 @@ function DocumentPreviewSheet({
                 ) : null}
                 {detail ? (
                   <div className="rounded-lg border border-border/60 p-3">
-                    <p className="font-semibold text-muted-foreground text-xs uppercase">
+                    <p className="font-semibold text-muted-foreground text-sm">
                       {t.notes.title}
                     </p>
                     {canManage && resourcePath ? (
@@ -510,7 +510,7 @@ function DocumentPreviewSheet({
 function MetadataRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
-      <span className="text-muted-foreground text-xs uppercase">{label}</span>
+      <span className="font-medium text-muted-foreground text-xs">{label}</span>
       <span className="font-medium">{value}</span>
     </div>
   );

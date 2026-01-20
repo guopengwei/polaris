@@ -181,6 +181,27 @@ export const ko: TranslationDictionaryOverride = {
       invalidAction: "잘못된 작업입니다.",
       invalidColorScheme: "잘못된 색상 테마",
     },
+    pageFeedback: {
+      ariaLabel: "페이지 피드백",
+      title: "도움이 되었나요?",
+      description:
+        "피드백은 Polaris를 더 쉽게 만드는 데 도움이 됩니다. 개인 의료 정보는 공유하지 마세요.",
+      thanks: "감사합니다 — 개선에 도움이 됩니다.",
+      reasonPrompt: "어떤 점이 문제였나요?",
+      actions: {
+        yes: "예",
+        no: "아니요",
+        skip: "건너뛰기",
+      },
+      reasons: {
+        notSureNext: "다음에 무엇을 해야 할지 모르겠음",
+        tooConfusing: "헷갈림",
+        tooTechnical: "너무 전문적임",
+        missingInfo: "정보가 부족함",
+        bug: "작동하지 않았음",
+        other: "기타",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "환자 작업공간 조회",
@@ -347,6 +368,48 @@ export const ko: TranslationDictionaryOverride = {
     commandPalette: {
       title: "명령 팔레트",
       description: "실행할 명령을 검색...",
+    },
+    reportViewMode: {
+      legend: "보고서 보기 모드",
+      modes: {
+        simple: {
+          label: "쉽게 보기",
+          description: "요약과 다음 단계",
+        },
+        clinical: {
+          label: "임상 상세",
+          description: "전체 보고서와 기술적 세부사항",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "이 결과에 대해",
+      description:
+        "이 보고서를 만드는 데 사용된 정보에 대한 간단한 확인입니다.",
+      fields: {
+        updated: "업데이트",
+        records: "사용된 기록",
+        sources: "연구 출처",
+        missing: "누락된 정보",
+        confidence: "신뢰도",
+      },
+      values: {
+        unknown: "알 수 없음",
+        recordsTemplate: "{count}개 기록",
+        sourcesTemplate: "{count}개 출처",
+        missingNone: "표시된 항목 없음",
+        missingTemplate: "{count}개 항목",
+      },
+      warnings: {
+        newerDataTitle: "새 정보가 있습니다",
+        newerDataDescription:
+          "이 보고서가 만들어진 이후 더 최신 기록이 있습니다. 다시 실행해 보세요.",
+      },
+      actions: {
+        addRecords: "기록 추가",
+      },
+      caveat:
+        "의료 조언이 아닙니다. AI는 실수할 수 있습니다. 시작점으로만 사용하고 의료진과 확인하세요.",
     },
     assistant: {
       breadcrumb: "어시스턴트",
@@ -2331,10 +2394,10 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     title: "홈",
-    uploadDocument: "문서 업로드",
-    reviewTimeline: "타임라인 확인",
-    inviteSupportTeam: "지원팀 초대",
-    getSecondOpinion: "2차 소견",
+    uploadDocument: "기록 업로드",
+    reviewTimeline: "타임라인 보기",
+    inviteSupportTeam: "사람 초대",
+    getSecondOpinion: "세컨드 오피니언",
     greeting: "안녕하세요, {preferredName}님!",
     greetingFallback: "안녕하세요!",
     header: {
@@ -2348,8 +2411,8 @@ export const ko: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "케어 서클",
-        membersSingular: "지원팀 {count}명",
-        membersPlural: "지원팀 {count}명",
+        membersSingular: "케어 서클 {count}명",
+        membersPlural: "케어 서클 {count}명",
       },
       quickActions: "빠른 작업",
     },
@@ -2357,34 +2420,80 @@ export const ko: TranslationDictionaryOverride = {
       patientHub: "환자 허브",
       carePlanVersionTemplate: "케어 플랜 v{version}",
       items: {
-        overview: "개요",
-        supportTeam: "지원팀",
-        documents: "문서 허브",
-        selfReports: "나의 기록",
-        todos: "할 일 목록",
+        overview: "홈",
+        supportTeam: "케어 서클",
+        documents: "내 기록",
+        selfReports: "증상 메모",
+        todos: "할 일",
         timeline: "타임라인",
-        biomarkers: "바이오마커",
-        guidelines: "가이드라인 해석",
-        deepSearch: "딥 서치",
-        molecularTumorBoard: "분자병리 해석",
-        trials: "임상 시험",
-        assistant: "AI 어시스턴트",
-        marketplace: "R&D 기여",
+        biomarkers: "검사 결과",
+        guidelines: "케어 가이드",
+        deepSearch: "연구",
+        molecularTumorBoard: "유전체 보고서 도움",
+        trials: "임상시험",
+        assistant: "어시스턴트",
+        marketplace: "연구 기여",
+        explore: "도구",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "모바일 하단 내비게이션",
+      items: {
+        home: "홈",
+        assistant: "어시스턴트",
+        documents: "기록",
+        todos: "할 일",
+        timeline: "타임라인",
+        explore: "도구",
+      },
+    },
+    explore: {
+      breadcrumb: "도구",
+      pageTitle: "도구 둘러보기",
+      pageDescription: "더 자세히 보고 싶을 때 사용할 수 있는 추가 도구입니다.",
+      openTool: "열기",
+      tools: {
+        guidelines: {
+          description:
+            "기록을 진료 가이드와 비교하고, 의사에게 물어볼 질문을 얻어보세요.",
+        },
+        secondOpinion: {
+          description: "의사와 상의할 내용을 정리해 주는 구조화된 리뷰입니다.",
+        },
+        deepSearch: {
+          description: "인용과 함께 의학 연구를 검색하고 요약합니다.",
+        },
+        trials: {
+          description: "진단과 병력에 맞을 수 있는 임상시험을 찾아보세요.",
+        },
+        molecularTumorBoard: {
+          description:
+            "유전체·병리 보고서를 더 쉬운 말로 이해할 수 있게 도와줍니다.",
+        },
+        selfReports: {
+          description: "증상, 부작용, 몸 상태를 시간에 따라 기록하세요.",
+        },
+        messages: {
+          description: "케어 서클과 안전하게 메시지를 주고받습니다.",
+        },
+        marketplace: {
+          description: "동의하에 연구 프로그램에 데이터를 기여할 수 있습니다.",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "지원팀 허브",
-      patientsCountTemplate: "환자 ({count}명)",
+      supportHub: "지원 허브",
+      patientsCountTemplate: "내가 지원하는 사람 ({count})",
       items: {
-        overview: "개요",
-        myPatients: "내 환자",
-        todos: "할 일 목록",
+        overview: "홈",
+        myPatients: "내가 지원하는 사람",
+        todos: "할 일",
         messages: "메시지",
       },
       roleCard: {
-        title: "지원팀 역할",
+        title: "지원 역할",
         description:
-          "환자의 건강 데이터에 접근할 수 있으며 보안 메시지로 소통할 수 있습니다.",
+          "공유된 기록을 보고 안전하게 메시지할 수 있어요(각 사람이 허용한 범위 내에서).",
       },
     },
     overview: {
@@ -5213,6 +5322,10 @@ export const ko: TranslationDictionaryOverride = {
           title: "화면 설정",
           description:
             "앱의 화면 스타일을 설정합니다. 라이트 모드와 다크 모드를 자동으로 전환할 수 있습니다.",
+          largeText: {
+            title: "큰 글씨",
+            description: "앱 전체의 글자 크기와 여백을 늘립니다.",
+          },
         },
         language: {
           title: "언어",

@@ -184,6 +184,27 @@ export const fr: TranslationDictionaryOverride = {
       invalidAction: "Action invalide.",
       invalidColorScheme: "Thème de couleur invalide",
     },
+    pageFeedback: {
+      ariaLabel: "Retour sur la page",
+      title: "Est-ce utile ?",
+      description:
+        "Votre retour nous aide à améliorer Polaris. Merci d’éviter de partager des détails médicaux personnels.",
+      thanks: "Merci — cela nous aide à nous améliorer.",
+      reasonPrompt: "Quel était le problème ?",
+      actions: {
+        yes: "Oui",
+        no: "Non",
+        skip: "Ignorer",
+      },
+      reasons: {
+        notSureNext: "Je ne sais pas quoi faire ensuite",
+        tooConfusing: "Confus",
+        tooTechnical: "Trop technique",
+        missingInfo: "Informations manquantes",
+        bug: "Quelque chose n’a pas fonctionné",
+        other: "Autre",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "A consulté l’espace de travail du patient",
@@ -352,6 +373,47 @@ export const fr: TranslationDictionaryOverride = {
     commandPalette: {
       title: "Palette de commandes",
       description: "Recherchez une commande à exécuter...",
+    },
+    reportViewMode: {
+      legend: "Mode d’affichage du rapport",
+      modes: {
+        simple: {
+          label: "En mots simples",
+          description: "Résumé et prochaines étapes",
+        },
+        clinical: {
+          label: "Détails cliniques",
+          description: "Rapport complet et détails techniques",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "À propos de ces résultats",
+      description: "Un rapide aperçu de ce qui a été utilisé pour ce rapport.",
+      fields: {
+        updated: "Mis à jour",
+        records: "Vos documents utilisés",
+        sources: "Sources de recherche",
+        missing: "Informations manquantes",
+        confidence: "Confiance",
+      },
+      values: {
+        unknown: "Inconnu",
+        recordsTemplate: "{count} documents",
+        sourcesTemplate: "{count} sources",
+        missingNone: "Aucun signalement",
+        missingTemplate: "{count} éléments",
+      },
+      warnings: {
+        newerDataTitle: "Nouvelles informations disponibles",
+        newerDataDescription:
+          "Vous avez des documents plus récents depuis la création de ce rapport. Pensez à le relancer.",
+      },
+      actions: {
+        addRecords: "Ajouter des documents",
+      },
+      caveat:
+        "Pas un avis médical. L’IA peut se tromper. Utilisez ceci comme point de départ et confirmez avec votre équipe soignante.",
     },
     assistant: {
       breadcrumb: "Assistant",
@@ -2405,10 +2467,10 @@ export const fr: TranslationDictionaryOverride = {
         copied: "Rapport copié dans le presse-papiers.",
       },
     },
-    title: "Tableau de bord",
-    uploadDocument: "Ajouter un document",
+    title: "Accueil",
+    uploadDocument: "Téléverser un document",
     reviewTimeline: "Voir la chronologie",
-    inviteSupportTeam: "Inviter un proche",
+    inviteSupportTeam: "Inviter quelqu’un",
     getSecondOpinion: "Second avis",
     billing: {
       breadcrumb: "Facturation",
@@ -2572,9 +2634,9 @@ export const fr: TranslationDictionaryOverride = {
         repliesTemplate: "Réponses {count}",
       },
       careCircle: {
-        label: "Cercle de soutien",
-        membersSingular: "{count} membre de l’équipe de soutien",
-        membersPlural: "{count} membres de l’équipe de soutien",
+        label: "Cercle de soins",
+        membersSingular: "{count} personne dans le cercle de soins",
+        membersPlural: "{count} personnes dans le cercle de soins",
       },
       quickActions: "Actions rapides",
     },
@@ -2582,34 +2644,86 @@ export const fr: TranslationDictionaryOverride = {
       patientHub: "Espace Patient",
       carePlanVersionTemplate: "Parcours v{version}",
       items: {
-        overview: "Vue d'ensemble",
-        supportTeam: "Équipe de soutien",
-        documents: "Documents",
-        selfReports: "Mon suivi",
+        overview: "Accueil",
+        supportTeam: "Cercle de soins",
+        documents: "Mes dossiers",
+        selfReports: "Notes de symptômes",
         todos: "Tâches",
         timeline: "Chronologie",
-        biomarkers: "Biomarqueurs",
-        guidelines: "Interprétations des recommandations",
-        deepSearch: "Recherche avancée",
-        molecularTumorBoard: "Interprétations de pathologie moléculaire",
+        biomarkers: "Résultats de laboratoire",
+        guidelines: "Conseils de soins",
+        deepSearch: "Recherche",
+        molecularTumorBoard: "Aide au rapport génomique",
         trials: "Essais cliniques",
-        assistant: "Assistant IA",
-        marketplace: "Contribution Recherche",
+        assistant: "Assistant",
+        marketplace: "Contribution à la recherche",
+        explore: "Explorer",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "Navigation inférieure",
+      items: {
+        home: "Accueil",
+        assistant: "Assistant",
+        documents: "Dossiers",
+        todos: "Tâches",
+        timeline: "Chronologie",
+        explore: "Explorer",
+      },
+    },
+    explore: {
+      breadcrumb: "Explorer",
+      pageTitle: "Explorer les outils",
+      pageDescription:
+        "Des outils supplémentaires quand vous souhaitez plus de détails.",
+      openTool: "Ouvrir",
+      tools: {
+        guidelines: {
+          description:
+            "Comparez vos dossiers à des conseils de soins et obtenez des questions à poser.",
+        },
+        secondOpinion: {
+          description:
+            "Une revue structurée qui met en avant ce qui mérite discussion avec votre médecin.",
+        },
+        deepSearch: {
+          description:
+            "Rechercher et résumer la recherche médicale avec des citations.",
+        },
+        trials: {
+          description:
+            "Explorer des essais cliniques pouvant correspondre à votre situation.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Mieux comprendre les rapports de génomique et de pathologie, en langage plus clair.",
+        },
+        selfReports: {
+          description:
+            "Suivre vos symptômes, effets secondaires et votre ressenti dans le temps.",
+        },
+        messages: {
+          description: "Envoyer des messages en toute sécurité à votre cercle.",
+        },
+        marketplace: {
+          description:
+            "Contribuer optionnellement des données à des programmes de recherche (avec consentement).",
+        },
       },
     },
     sidebarCaregiver: {
       supportHub: "Espace de soutien",
-      patientsCountTemplate: "Patients ({count})",
+      patientsCountTemplate: "Personnes que je soutiens ({count})",
       items: {
-        overview: "Synthèse",
-        myPatients: "Mes patients",
+        overview: "Accueil",
+        myPatients: "Personnes que je soutiens",
         todos: "Tâches",
         messages: "Messages",
       },
       roleCard: {
         title: "Rôle de soutien",
         description:
-          "Accédez aux données de santé et communiquez en toute sécurité.",
+          "Vous pouvez voir les dossiers partagés et envoyer des messages en toute sécurité, selon l’accès accordé.",
       },
     },
     overview: {
@@ -5349,6 +5463,11 @@ export const fr: TranslationDictionaryOverride = {
         appearance: {
           title: "Apparence",
           description: "Personnalisez l'affichage (thème clair/sombre).",
+          largeText: {
+            title: "Grand texte",
+            description:
+              "Augmente la taille du texte et les espacements dans l'app.",
+          },
         },
         language: {
           title: "Langue",

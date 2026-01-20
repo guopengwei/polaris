@@ -69,6 +69,7 @@ export const handle = {
   ) => {
     const label = loaderData?.title ?? t("dashboard.trials.detailModal.title");
     return [
+      { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
       {
         label: t("dashboard.trials.breadcrumb"),
         to: href("/dashboard/trials"),
@@ -547,9 +548,7 @@ function PillList({
   if (!items.length) return null;
   return (
     <div className="space-y-2">
-      <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-        {label}
-      </p>
+      <p className="font-medium text-muted-foreground text-sm">{label}</p>
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <Badge

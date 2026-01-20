@@ -81,17 +81,12 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
           <CardContent className="space-y-4">
             {round.keyFindings.length > 0 && (
               <section className="space-y-2">
-                <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+                <p className="font-semibold text-muted-foreground text-xs">
                   {tv.rounds.keyFindings}
                 </p>
                 <ul className="space-y-2 text-muted-foreground text-sm leading-relaxed">
-                  {round.keyFindings.map((finding) => {
-                    const findingKey =
-                      finding.statement ??
-                      finding.rationale ??
-                      finding.focus ??
-                      finding.citationKeys.join("-") ??
-                      crypto.randomUUID();
+                  {round.keyFindings.map((finding, index) => {
+                    const findingKey = `${round.id}-finding-${index}`;
                     return (
                       <li
                         key={findingKey}
@@ -117,15 +112,12 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
 
             {round.recommendations.length > 0 && (
               <section className="space-y-2">
-                <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+                <p className="font-semibold text-muted-foreground text-xs">
                   {tv.rounds.recommendationsTitle}
                 </p>
                 <ul className="space-y-2 text-muted-foreground text-sm">
-                  {round.recommendations.map((rec) => {
-                    const recommendationKey =
-                      rec.action ??
-                      rec.citationKeys.join("-") ??
-                      crypto.randomUUID();
+                  {round.recommendations.map((rec, index) => {
+                    const recommendationKey = `${round.id}-rec-${index}`;
                     return (
                       <li
                         key={recommendationKey}

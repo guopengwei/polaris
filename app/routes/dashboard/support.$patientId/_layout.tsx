@@ -202,7 +202,7 @@ export default function SupportPatientWorkspaceLayout() {
               </div>
               <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
-                  <p className="text-muted-foreground text-xs uppercase">
+                  <p className="font-medium text-muted-foreground text-xs">
                     {t.preferredNameLabel}
                   </p>
                   <p className="font-medium">
@@ -210,7 +210,7 @@ export default function SupportPatientWorkspaceLayout() {
                   </p>
                 </div>
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
-                  <p className="text-muted-foreground text-xs uppercase">
+                  <p className="font-medium text-muted-foreground text-xs">
                     {t.signedInAsLabel}
                   </p>
                   <p className="font-medium">
@@ -218,7 +218,7 @@ export default function SupportPatientWorkspaceLayout() {
                   </p>
                 </div>
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
-                  <p className="text-muted-foreground text-xs uppercase">
+                  <p className="font-medium text-muted-foreground text-xs">
                     {t.primaryDiagnosisLabel}
                   </p>
                   <p className="font-medium">

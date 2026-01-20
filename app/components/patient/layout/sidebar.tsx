@@ -2,16 +2,11 @@ import type { LucideIcon } from "lucide-react";
 import {
   ActivityIcon,
   CalendarClockIcon,
+  CompassIcon,
   FileTextIcon,
-  FlaskConicalIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
-  MicroscopeIcon,
-  NotebookPenIcon,
-  ScaleIcon,
-  SearchIcon,
   SparklesIcon,
-  StethoscopeIcon,
   UsersIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
@@ -50,14 +45,19 @@ function useNavItems(): NavItem[] {
       end: true,
     },
     {
+      label: t.assistant,
+      to: "/dashboard/assistant",
+      icon: SparklesIcon,
+    },
+    {
       label: t.documents,
       to: href("/dashboard/documents"),
       icon: FileTextIcon,
     },
     {
-      label: t.selfReports,
-      to: href("/dashboard/self-reports"),
-      icon: NotebookPenIcon,
+      label: t.todos,
+      to: href("/dashboard/todos"),
+      icon: ListTodoIcon,
     },
     {
       label: t.timeline,
@@ -70,49 +70,14 @@ function useNavItems(): NavItem[] {
       icon: ActivityIcon,
     },
     {
-      label: t.guidelines,
-      to: "/dashboard/guidelines",
-      icon: ScaleIcon,
-    },
-    {
-      label: translations.dashboard.getSecondOpinion,
-      to: "/dashboard/second-opinion",
-      icon: StethoscopeIcon,
-    },
-    {
-      label: t.deepSearch,
-      to: "/dashboard/deep-search",
-      icon: SearchIcon,
-    },
-    {
-      label: t.molecularTumorBoard,
-      to: "/dashboard/molecular-tumor-board",
-      icon: MicroscopeIcon,
-    },
-    {
-      label: t.trials,
-      to: "/dashboard/trials",
-      icon: FlaskConicalIcon,
-    },
-    {
-      label: t.assistant,
-      to: "/dashboard/assistant",
-      icon: SparklesIcon,
-    },
-    {
-      label: t.todos,
-      to: href("/dashboard/todos"),
-      icon: ListTodoIcon,
-    },
-    {
       label: t.supportTeam,
       to: href("/dashboard/caregivers"),
       icon: UsersIcon,
     },
     {
-      label: t.marketplace,
-      to: "/dashboard/rnd-contribution",
-      icon: SparklesIcon,
+      label: t.explore,
+      to: "/dashboard/explore",
+      icon: CompassIcon,
     },
   ];
 }

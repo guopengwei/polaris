@@ -13,8 +13,6 @@ type PatientHeaderProps = {
   greeting: string;
   assistantActive: boolean;
   lastAssistantSession?: string | null;
-  assistantPrompts?: number;
-  assistantResponses?: number;
   careTeamSummary: {
     supportTeamMembers: number;
   };
@@ -29,8 +27,6 @@ export const PatientHeader = memo(function PatientHeader({
   greeting,
   assistantActive,
   lastAssistantSession,
-  assistantPrompts = 0,
-  assistantResponses = 0,
   careTeamSummary,
   quickActions = [],
 }: PatientHeaderProps) {
@@ -47,8 +43,6 @@ export const PatientHeader = memo(function PatientHeader({
           <AssistantGlance
             assistantActive={assistantActive}
             lastAssistantSession={lastAssistantSession}
-            assistantPrompts={assistantPrompts}
-            assistantResponses={assistantResponses}
           />
         </div>
       }
@@ -69,7 +63,9 @@ export const PatientHeader = memo(function PatientHeader({
       </div>
 
       {quickActions.length > 0 ? (
-        <QuickActionsRow actions={quickActions} />
+        <div className="hidden md:block">
+          <QuickActionsRow actions={quickActions} />
+        </div>
       ) : null}
     </DashboardTopBar>
   );
@@ -78,13 +74,9 @@ export const PatientHeader = memo(function PatientHeader({
 function AssistantGlance({
   assistantActive,
   lastAssistantSession,
-  assistantPrompts,
-  assistantResponses,
 }: {
   assistantActive: boolean;
   lastAssistantSession?: string | null;
-  assistantPrompts: number;
-  assistantResponses: number;
 }) {
   const t = useTranslations().dashboard.header;
   const { language } = useI18n();
@@ -132,20 +124,6 @@ function AssistantGlance({
           · {t.assistant.lastSessionTemplate.replace("{timestamp}", timestamp)}
         </span>
       )}
-      <span className="hidden gap-2 text-muted-foreground sm:inline-flex">
-        <span>
-          {t.assistant.promptsTemplate.replace(
-            "{count}",
-            String(assistantPrompts),
-          )}
-        </span>
-        <span>
-          {t.assistant.repliesTemplate.replace(
-            "{count}",
-            String(assistantResponses),
-          )}
-        </span>
-      </span>
     </span>
   );
 }
@@ -180,7 +158,7 @@ function QuickActionsRow({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
+      <div className="inline-flex items-center gap-2 font-medium text-muted-foreground text-sm">
         <CalendarCheck2Icon className="size-3.5" aria-hidden />
         {t.quickActions}
       </div>

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router";
 import {
-  ActivityIcon,
+  CompassIcon,
   FileTextIcon,
   HomeIcon,
   CalendarIcon,
@@ -11,7 +11,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type NavItem = {
-  id: "home" | "assistant" | "documents" | "todos" | "timeline" | "biomarkers";
+  id: "home" | "assistant" | "documents" | "todos" | "timeline" | "explore";
   icon: typeof HomeIcon;
   href: string;
   match: string | string[];
@@ -49,10 +49,10 @@ const NAV_ITEMS: NavItem[] = [
     match: "/dashboard/timeline",
   },
   {
-    id: "biomarkers",
-    icon: ActivityIcon,
-    href: "/dashboard/biomarkers",
-    match: "/dashboard/biomarkers",
+    id: "explore",
+    icon: CompassIcon,
+    href: "/dashboard/explore",
+    match: "/dashboard/explore",
   },
 ];
 
@@ -88,7 +88,7 @@ export function BottomNavigation() {
               to={item.href}
               prefetch="intent"
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-1.5 transition-colors",
+                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 active
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground",

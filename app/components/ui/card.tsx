@@ -34,12 +34,12 @@ type CardTitleProps = React.ComponentProps<"div"> & {
 };
 
 function CardTitle({ className, asChild, ...props }: CardTitleProps) {
-  const Comp = asChild ? Slot : "div";
+  const Comp = asChild ? Slot : "h3";
 
   return (
     <Comp
       data-slot="card-title"
-      className={cn("font-semibold leading-none", className)}
+      className={cn("m-0 font-semibold leading-none", className)}
       {...props}
     />
   );

@@ -191,6 +191,28 @@ export const en = {
       invalidIntent: "Invalid intent",
       invalidAction: "Invalid action.",
       invalidColorScheme: "Invalid color scheme",
+      invalidTextSize: "Invalid text size preference",
+    },
+    pageFeedback: {
+      ariaLabel: "Page feedback",
+      title: "Was this helpful?",
+      description:
+        "Your feedback helps us make Polaris easier to use. Please avoid sharing personal medical details.",
+      thanks: "Thanks — this helps us improve.",
+      reasonPrompt: "What was the issue?",
+      actions: {
+        yes: "Yes",
+        no: "No",
+        skip: "Skip",
+      },
+      reasons: {
+        notSureNext: "Not sure what to do next",
+        tooConfusing: "Confusing",
+        tooTechnical: "Too technical",
+        missingInfo: "Missing info",
+        bug: "Something didn’t work",
+        other: "Other",
+      },
     },
     auditLog: {
       descriptions: {
@@ -359,6 +381,47 @@ export const en = {
     },
     workspace: {
       viewModeLegend: "Workspace view mode",
+    },
+    reportViewMode: {
+      legend: "Report view mode",
+      modes: {
+        simple: {
+          label: "In plain words",
+          description: "Summary and next steps",
+        },
+        clinical: {
+          label: "Clinical details",
+          description: "Full report and technical detail",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "About these results",
+      description: "A quick check on what was used to make this report.",
+      fields: {
+        updated: "Updated",
+        records: "Your records used",
+        sources: "Research sources",
+        missing: "Missing info",
+        confidence: "Confidence",
+      },
+      values: {
+        unknown: "Unknown",
+        recordsTemplate: "{count} records",
+        sourcesTemplate: "{count} sources",
+        missingNone: "None flagged",
+        missingTemplate: "{count} items",
+      },
+      warnings: {
+        newerDataTitle: "New info available",
+        newerDataDescription:
+          "You have newer records since this was made. Consider running it again.",
+      },
+      actions: {
+        addRecords: "Add more records",
+      },
+      caveat:
+        "Not medical advice. AI can make mistakes. Use this as a starting point and confirm with your care team.",
     },
     brand: {
       polarisIconAlt: "Polaris icon",
@@ -2770,9 +2833,9 @@ export const en = {
   },
   dashboard: {
     title: "Home",
-    uploadDocument: "Upload document",
-    reviewTimeline: "Review timeline",
-    inviteSupportTeam: "Invite support team member",
+    uploadDocument: "Upload record",
+    reviewTimeline: "View timeline",
+    inviteSupportTeam: "Invite someone",
     getSecondOpinion: "Second Opinion",
     greeting: "Hi, {preferredName}!",
     greetingFallback: "Hi there!",
@@ -2796,45 +2859,85 @@ export const en = {
       patientHub: "Patient Hub",
       carePlanVersionTemplate: "Care plan v{version}",
       items: {
-        overview: "Overview",
-        supportTeam: "Support Team",
-        documents: "Document Hub",
-        selfReports: "Self Reports",
-        todos: "To Do List",
+        overview: "Home",
+        supportTeam: "Care circle",
+        documents: "My records",
+        selfReports: "Symptom notes",
+        todos: "Tasks",
         timeline: "Timeline",
-        biomarkers: "Biomarkers",
-        guidelines: "Guideline Interpretations",
-        deepSearch: "Deep Search",
-        molecularTumorBoard: "Molecular Pathology Interpretations",
-        trials: "Clinical Trials",
-        assistant: "AI Assistant",
-        marketplace: "R&D Contribution",
+        biomarkers: "Lab results",
+        guidelines: "Care guidance",
+        deepSearch: "Research",
+        molecularTumorBoard: "Genomics report help",
+        trials: "Clinical trials",
+        assistant: "Assistant",
+        marketplace: "Research contribution",
+        explore: "Explore",
       },
     },
     bottomNav: {
       ariaLabel: "Mobile bottom navigation",
       items: {
         home: "Home",
-        assistant: "AI Assistant",
-        documents: "Documents",
-        todos: "To Do",
+        assistant: "Assistant",
+        documents: "Records",
+        todos: "Tasks",
         timeline: "Timeline",
-        biomarkers: "Biomarkers",
+        explore: "Explore",
+      },
+    },
+    explore: {
+      breadcrumb: "Explore",
+      pageTitle: "Explore tools",
+      pageDescription:
+        "Extra tools you can use when you’re ready for more detail.",
+      openTool: "Open",
+      tools: {
+        guidelines: {
+          description:
+            "Compare your records to standard care guidance and get questions to ask.",
+        },
+        secondOpinion: {
+          description:
+            "A structured review that highlights things to discuss with your doctor.",
+        },
+        deepSearch: {
+          description: "Search and summarize medical research with citations.",
+        },
+        trials: {
+          description:
+            "Explore clinical trials that may match your diagnosis and history.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Understand genomics and pathology reports in clearer, simpler language.",
+        },
+        selfReports: {
+          description:
+            "Track symptoms, side effects, and how you’re feeling over time.",
+        },
+        messages: {
+          description: "Securely message your support team.",
+        },
+        marketplace: {
+          description:
+            "Optionally contribute data to research programs (with consent).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "Support Team Hub",
-      patientsCountTemplate: "Patients ({count})",
+      supportHub: "Support hub",
+      patientsCountTemplate: "People I support ({count})",
       items: {
-        overview: "Overview",
-        myPatients: "My Patients",
-        todos: "To Do List",
+        overview: "Home",
+        myPatients: "People I support",
+        todos: "Tasks",
         messages: "Messages",
       },
       roleCard: {
-        title: "Support Team Role",
+        title: "Support role",
         description:
-          "You have access to patient health data and can communicate securely via messaging.",
+          "You can view shared health records and message securely, based on the access each person grants you.",
       },
     },
     access: {
@@ -2873,10 +2976,26 @@ export const en = {
       relativeFallback: "recently",
     },
     overview: {
-      title: "Your Home",
-      breadcrumb: "Overview",
+      title: "Home",
+      breadcrumb: "Home",
       welcomeBack: "Welcome back",
       healthSummary: "Here's your current health summary.",
+      nextSteps: {
+        firstTimeTitle: "Start here",
+        firstTimeDescription:
+          "Upload your first record and we’ll organize the key details for you.",
+        title: "Next steps",
+        description: "A short checklist to help you feel more organized.",
+        allSetTitle: "You're set up",
+        allSetDescription: "Pick what you'd like to do next.",
+        progressTemplate: "{completed} of {total} done",
+        addTask: "Add a task",
+        steps: {
+          upload: "Upload a record",
+          invite: "Invite someone to your care circle",
+          tasksOrNotes: "Add a task or symptom note",
+        },
+      },
       pendingReviews: "Upcoming tasks",
       document: "document",
       documents: "documents",
@@ -2889,13 +3008,13 @@ export const en = {
       timelineEventsTracked: "Timeline events tracked",
       biomarkersTracked: "Biomarkers tracked",
       selfReportsThisWeek: "Self Reports This Week",
-      latestDocuments: "Latest documents",
+      latestDocuments: "Recent records",
       latestDocumentsDescription:
-        "Your most recently added documents and their status.",
-      buildYourHealthRecord: "Build Your Health Record",
+        "Your most recently added records and their status.",
+      buildYourHealthRecord: "Build your record",
       buildYourHealthRecordDescription:
-        "Start by uploading your first medical record. Polaris will automatically organize it and generate summaries and timeline entries for you.",
-      uploadDocumentAction: "Upload document",
+        "Start by uploading your first record. Polaris will organize it and generate summaries and timeline entries for you.",
+      uploadDocumentAction: "Upload record",
       autoExtractTip:
         "Polaris auto-extracts diagnoses, medications, and biomarkers so they appear across the hub within seconds.",
       untitledDocument: "Untitled document",
@@ -2911,22 +3030,22 @@ export const en = {
       visitBriefDescription:
         "Start a timeline entry to generate a printable summary for your next appointment.",
       createTimelineEntry: "Create timeline entry",
-      biomarkerHighlights: "Biomarker highlights",
+      biomarkerHighlights: "Lab highlights",
       biomarkerHighlightsDescription:
         "Your latest lab results and AI-powered insights.",
       trackedBiomarker: "tracked biomarker",
       trackedBiomarkers: "tracked biomarkers",
       flaggedValue: "flagged value",
       flaggedValues: "flagged values",
-      trackFirstBiomarker: "Track your first biomarker",
+      trackFirstBiomarker: "Track your first lab result",
       trackFirstBiomarkerDescription:
-        "Documents you add now will auto-populate labs here. Log a reading manually if you want to capture something that isn’t in your chart yet.",
-      logBiomarker: "Log biomarker",
+        "Records you add now will auto-populate labs here. Log a reading manually if you want to capture something that isn’t in your chart yet.",
+      logBiomarker: "Log lab result",
       baselineLabsTip:
         "Bring baseline labs from the last 90 days—Polaris will highlight out-of-range values instantly.",
       observed: "Observed",
       range: "Range",
-      selfReportedNotes: "Self-reported notes",
+      selfReportedNotes: "Symptom notes",
       selfReportedNotesDescription: "Your recent symptom entries and notes.",
       entryLogged: "entry logged",
       entriesLogged: "entries logged",
@@ -3003,7 +3122,7 @@ export const en = {
       title: "Support Team Home",
       metaTitle: "Support Team Home",
       nameFallback: "Support Team Member",
-      breadcrumb: "Overview",
+      breadcrumb: "Home",
       goToQueue: "Go to Queue",
       welcomeBack: "Welcome back, {name}!",
       supportingPatient: "You’re supporting {count} patient.",
@@ -3188,11 +3307,11 @@ export const en = {
       },
     },
     documents: {
-      title: "Document Hub",
-      breadcrumb: "Documents",
-      pageTitle: "Your Document Hub",
+      title: "My records",
+      breadcrumb: "My records",
+      pageTitle: "My records",
       pageDescription:
-        "This is your central space for all health records. Track their status and see AI-powered insights as they're generated.",
+        "Upload and organize your health records. Polaris will summarize and highlight key details as they’re processed.",
       untitledDocument: "Untitled document",
       upload: {
         dragDrop: "Drag and drop documents here, or ",
@@ -3234,13 +3353,13 @@ export const en = {
         },
       },
       detail: {
-        metaTitle: "Document",
-        metaTitleDocument: "Documents",
-        breadcrumb: "Documents",
-        breadcrumbDocument: "Document detail",
-        backToDocuments: "Back to documents",
-        document: "Document",
-        documentDetail: "Document detail",
+        metaTitle: "Record",
+        metaTitleDocument: "Records",
+        breadcrumb: "My records",
+        breadcrumbDocument: "Record detail",
+        backToDocuments: "Back to records",
+        document: "Record",
+        documentDetail: "Record detail",
         uploaded: "Uploaded",
         updatedTemplate: "Updated {relative}",
         source: "Source",
@@ -3615,8 +3734,8 @@ export const en = {
       },
     },
     caregivers: {
-      metaTitle: "My Support Team",
-      breadcrumb: "Support Team",
+      metaTitle: "My care circle",
+      breadcrumb: "Care circle",
       patientNameFallback: "Patient",
       actions: {
         inviteErrorRole: "Only patients can invite support team members.",
@@ -3646,11 +3765,11 @@ export const en = {
         acceptFailed: "Failed to accept invitation.",
         revokeFailed: "Failed to revoke access.",
       },
-      pageTitle: "My Support Team",
+      pageTitle: "My care circle",
       pageDescriptionTemplate:
-        "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        "{name}, invite family members or friends to help you stay organized. You control what they can see and can remove access anytime.",
       invite: {
-        title: "Invite a Support Team Member",
+        title: "Invite someone",
         description:
           "Send an invitation email. They'll need to create an account or sign in to accept.",
         form: {
@@ -3953,8 +4072,8 @@ export const en = {
         fallbackTitle: "Self Report",
         severityLabel: "{value} severity",
       },
-      breadcrumb: "Self reports",
-      pageTitle: "Self-reported notes",
+      breadcrumb: "Symptom notes",
+      pageTitle: "Symptom notes",
       pageDescription:
         "Daily symptoms, wellbeing updates, and patient-entered notes.",
       assistantSummary: {
@@ -4013,10 +4132,10 @@ export const en = {
       },
     },
     trials: {
-      breadcrumb: "Clinical Trials",
-      pageTitle: "Clinical Trial Discovery",
+      breadcrumb: "Clinical trials",
+      pageTitle: "Find clinical trials",
       pageDescriptionTemplate:
-        "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        "Explore clinical trials that may fit your diagnosis and history. Use this to build a shortlist to discuss with your doctor.",
       printHeader: {
         title: "Polaris Clinical Trials Export",
         subtitle: "Selected trial shortlist",
@@ -4360,10 +4479,10 @@ export const en = {
       },
     },
     deepSearch: {
-      breadcrumb: "Deep Search",
-      pageTitle: "Deep Search",
+      breadcrumb: "Research",
+      pageTitle: "Research",
       pageDescription:
-        "Run an iterative AI + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile.",
+        "Search medical research and get a source-backed summary based on your question and records. Use this when you want citations to discuss with your care team.",
       reportModal: {
         userQuestionLabel: "User question",
         reportTitle: "Polaris Deep Search Report",
@@ -4377,10 +4496,10 @@ export const en = {
           "Describe the clinical question or decision you're exploring.",
         placeholder:
           "Example: Investigate targeted therapies and combination strategies for metastatic ER+/HER2- breast cancer after CDK4/6 progression.",
-        button: "Start Deep Search",
-        buttonLoading: "Starting Deep Search…",
+        button: "Start research",
+        buttonLoading: "Starting research…",
         helper:
-          "We'll run a 3-round AI deep search using Google Search grounding: start wide, dive into promising leads, then validate with case studies and trials.",
+          "We’ll run a 3-round AI + Google Search workflow: start wide, dive deeper on promising leads, then validate with case studies and trials.",
         suggestionsLabel: "Need inspiration?",
         suggestions: [
           "What are the latest treatment options for my cancer type and stage?",
@@ -4388,23 +4507,23 @@ export const en = {
           "What do my biomarker results mean for my treatment options?",
           "Explore immunotherapy options available for my condition.",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "Start your first research search",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "Tell us what to research and we’ll run a 3-round AI + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "AI + Google Search",
           rounds: "Rounds: 3",
           references: "References: inline citations + curated sources",
         },
-        toastSuccess: "Deep Search queued. We'll notify you when it completes.",
-        toastError: "Unable to start deep search. Please try again.",
-        paymentRequiredToast: "Add credits to start a deep search.",
+        toastSuccess: "Research queued. We'll notify you when it completes.",
+        toastError: "Unable to start research. Please try again.",
+        paymentRequiredToast: "Add credits to start a research run.",
       },
       previousSearches: {
         title: "Previous searches",
         description:
           "Select a report to see full results, round breakdown, and references.",
-        empty: "No searches yet. Start your first Deep Search above.",
+        empty: "No searches yet. Start your first research search above.",
         filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
         clearFilter: "Clear",
         noMatches: "No searches match your filter.",
@@ -4437,6 +4556,11 @@ export const en = {
       reportViewer: {
         disclaimer:
           "Deep Search currently runs three automated research rounds. Results are not a substitute for medical advice.",
+        tabs: {
+          answer: "Answer",
+          sources: "Sources",
+          details: "Details",
+        },
         actions: {
           copy: "Copy",
           print: "Print",
@@ -4456,6 +4580,11 @@ export const en = {
         emptyHelper:
           "Start a new deep search to generate a tailored research report with inline citations.",
         headerTitle: "AI Deep Search",
+        answer: {
+          keySourcesTitle: "Key sources",
+          keySourcesDescription: "A few sources that support this summary.",
+          viewAllSources: "View all sources",
+        },
         status: {
           completed: "Completed",
           failed: "Failed",
@@ -4488,6 +4617,13 @@ export const en = {
           keyFindings: "Key findings",
           recommendationsTitle: "Suggested next steps",
         },
+        details: {
+          technicalTitle: "Technical details",
+          technicalDescription:
+            "Raw output from each research round (can be long).",
+          showTechnicalDetails: "Show technical details",
+          hideTechnicalDetails: "Hide technical details",
+        },
         mainReport: {
           title: "Main report",
           description: "",
@@ -4518,11 +4654,11 @@ export const en = {
       },
     },
     molecularTumorBoard: {
-      breadcrumb: "Molecular Pathology Interpretations",
-      pageTitle: "Molecular Pathology Interpretations",
-      title: "Molecular Pathology Interpretations",
+      breadcrumb: "Genomics report help",
+      pageTitle: "Genomics report help",
+      title: "Genomics report help",
       description:
-        "Generate a structured precision-oncology report interpreting your pathology + genomic reports, grounded in current evidence and clinical trials.",
+        "Get a clearer summary of your pathology and genomics reports. Use this when you’re reviewing results or preparing questions for your care team.",
       printHeader: {
         title: "Polaris Molecular Tumor Board Report",
         subtitle: "Precision oncology interpretation of pathology and genomics",
@@ -4568,6 +4704,41 @@ export const en = {
         cellTherapy: "Cell Therapy",
         hereditary: "Hereditary",
         references: "Refs",
+      },
+      patientOverview: {
+        backToOverview: "Back to overview",
+        disclaimerTitle: "Important",
+        disclaimerDescription:
+          "This report is informational and may be incomplete. Please confirm details in your original reports and discuss with your care team.",
+        summaryTitle: "In plain words",
+        summaryDescription:
+          "A short summary based on your pathology and genomics reports.",
+        summaryEmpty:
+          "We couldn't find a short summary section in this report. Open the full report to review details.",
+        variantsTitle: "Key gene changes mentioned",
+        variantsDescription:
+          "If anything looks off, rely on the original genomics report (OCR can have errors).",
+        variantsEmpty:
+          "Open the full report to see the complete gene/variant breakdown.",
+        openVariantDetails: "Open gene/variant details",
+        nextStepsTitle: "What to do next",
+        nextStepsDescription: "A few ideas to help you use this report safely.",
+        nextSteps: [
+          "Bring this report to your next appointment (or share it with your support circle).",
+          "Ask which gene changes matter most right now, and whether any are uncertain.",
+          "Ask about targeted therapy, immunotherapy, and clinical trials that may apply to your situation.",
+          "Ask whether genetic counseling is recommended for you or your family.",
+        ],
+        openClinicalDetails: "View full report",
+        questionsTitle: "Questions to ask",
+        questionsDescription: "Use these to guide a discussion with your team.",
+        questions: [
+          "Which findings are most important for my treatment decisions?",
+          "Are any results uncertain or missing based on my reports?",
+          "Do any findings suggest a targeted therapy or trial I should ask about?",
+          "Is immunotherapy likely to help in my case, and why?",
+          "Should I consider genetic counseling for hereditary cancer risk?",
+        ],
       },
       history: {
         title: "History",
@@ -4877,10 +5048,10 @@ export const en = {
       common: {
         unknown: "unknown",
       },
-      breadcrumb: "Guideline Interpretations",
-      pageTitle: "Guideline Interpretation Analysis",
+      breadcrumb: "Care guidance",
+      pageTitle: "Care guidance",
       pageDescription:
-        "Polaris translates established clinical guideline interpretations (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        "Compare your records to standard care guidance (like NCCN) and get questions to ask your doctor. Use this when you’re preparing for a visit or reviewing your plan.",
       empty: {
         title: "Guideline interpretation analysis in progress",
         description:
@@ -5030,6 +5201,34 @@ export const en = {
           "Processing your guideline interpretation analysis...",
         reportTitle: "360-Degree Strategy Report",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "Not medical advice",
+          disclaimerDescription:
+            "This is for information only. It may be incomplete if records are missing, and it can’t replace medical care.",
+          summaryTitle: "What this says",
+          summaryDescription:
+            "A short overview based on the records you’ve uploaded.",
+          nextStepsTitle: "What to do next",
+          nextStepsDescription:
+            "A few discussion points to help you prepare for your next visit.",
+          nextStepsBringToVisit:
+            "Bring this to your next appointment and review it with your doctor.",
+          nextStepsUseQuestions:
+            "Use the questions below to guide the conversation.",
+          missingInfoTitle: "Missing info that could matter",
+          missingInfoNone: "No missing tests were flagged in this report.",
+          openClinicalDetails: "Open clinical details",
+          showClinicalDetails: "Show clinical details",
+          hideClinicalDetails: "Hide clinical details",
+          clinicalDetailsTitle: "Clinical details (optional)",
+          clinicalDetailsDescription:
+            "Detailed sections you can review with your care team.",
+          questionsTitle: "Questions to ask your doctor",
+          questionsDescription: "Top questions pulled from this report.",
+          questionsEmpty:
+            "No specific questions were generated. Add more records and try again, or ask your doctor what to focus on next.",
+          viewAllQuestions: "View all questions",
+        },
         toasts: {
           copied: "Report copied to clipboard.",
           copyFailed: "Failed to copy report.",
@@ -5094,7 +5293,7 @@ export const en = {
       metaTitle: "Independent Second Opinion",
       title: "Independent Second Opinion",
       description:
-        "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.",
+        "Get a structured review of your records that highlights questions to ask and things to double-check. Use this when you want a second look before your next visit.",
       printHeader: {
         title: "Polaris Second Opinion Report",
         subtitle: "Independent AI review of diagnosis and treatment plan",
@@ -5153,6 +5352,29 @@ export const en = {
               "What are the most important next steps or information gaps that need to be addressed?",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "Not medical advice",
+        disclaimerDescription:
+          "This is for information only. It may be incomplete if records are missing, and it can’t replace medical care.",
+        summaryTitle: "What this says",
+        summaryDescription: "A short overview based on your records.",
+        keyTakeawaysTitle: "Key takeaways",
+        nextStepsTitle: "What to do next",
+        nextStepsDescription:
+          "A few suggested next steps you can review with your doctor.",
+        actionsEmpty: "No specific next steps were listed in this report.",
+        viewActionPlan: "View full action plan",
+        questionsTitle: "Questions to ask your doctor",
+        questionsDescription: "Top questions pulled from this report.",
+        questionsEmpty:
+          "No specific questions were generated. Add more records and try again, or ask your doctor what to focus on next.",
+        viewAllQuestions: "View all questions",
+        showClinicalDetails: "Show clinical details",
+        hideClinicalDetails: "Hide clinical details",
+        clinicalDetailsTitle: "Clinical details (optional)",
+        clinicalDetailsDescription:
+          "Detailed sections you can review with your care team.",
       },
       tabs: {
         overview: "Overview",
@@ -5567,10 +5789,10 @@ export const en = {
       },
     },
     marketplace: {
-      breadcrumb: "R&D Contribution",
-      pageTitle: "R&D Contribution",
+      breadcrumb: "Research contribution",
+      pageTitle: "Research contribution",
       pageDescriptionTemplate:
-        "{name}, contribute to approved R&D on your terms. Your data is used only to support research that improves drugs and therapies—never for marketing. Opt in per campaign, revoke anytime, and track compensation in one place.",
+        "{name}, contribute to approved research on your terms. Opt in per campaign, revoke anytime, and track compensation in one place.",
       nameFallback: "Patient",
       summaryCards: {
         earnings: {
@@ -5808,11 +6030,11 @@ export const en = {
       },
     },
     biomarkers: {
-      metaTitle: "Biomarker Tracking",
-      breadcrumb: "Biomarkers",
-      pageTitle: "Biomarker Tracking",
+      metaTitle: "Lab results",
+      breadcrumb: "Lab results",
+      pageTitle: "Lab results",
       pageDescription:
-        "Labs pulled from your processed documents land here automatically so you can monitor trends, compare to reference ranges, and get alerts. Add a manual reading anytime.",
+        "Labs pulled from your records land here automatically so you can track trends and compare to reference ranges. Add a manual reading anytime.",
       header: {
         showingTemplate:
           "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
@@ -5980,6 +6202,10 @@ export const en = {
           title: "Appearance",
           description:
             "Customize the appearance of the app. Automatically switch between day and night themes.",
+          largeText: {
+            title: "Large text",
+            description: "Increase font size and spacing throughout the app.",
+          },
         },
         language: {
           title: "Language",

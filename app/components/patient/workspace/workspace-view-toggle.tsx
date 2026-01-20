@@ -12,6 +12,7 @@ type WorkspaceViewToggleProps = {
   onChange: (mode: string) => void;
   modes: WorkspaceViewMode[];
   className?: string;
+  legend?: string;
 };
 
 export function WorkspaceViewToggle({
@@ -19,8 +20,10 @@ export function WorkspaceViewToggle({
   onChange,
   modes,
   className,
+  legend,
 }: WorkspaceViewToggleProps) {
   const { common } = useTranslations();
+  const resolvedLegend = legend ?? common.workspace.viewModeLegend;
   return (
     <fieldset
       className={cn(
@@ -28,7 +31,7 @@ export function WorkspaceViewToggle({
         className,
       )}
     >
-      <legend className="sr-only">{common.workspace.viewModeLegend}</legend>
+      <legend className="sr-only">{resolvedLegend}</legend>
       {modes.map((mode) => {
         const isActive = value === mode.id;
         return (
@@ -37,16 +40,14 @@ export function WorkspaceViewToggle({
             type="button"
             onClick={() => onChange(mode.id)}
             className={cn(
-              "flex flex-col rounded-full px-4 py-2 text-left transition",
+              "flex flex-col rounded-full px-4 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               isActive
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-muted/40",
             )}
             aria-pressed={isActive}
           >
-            <span className="font-semibold text-xs uppercase tracking-[0.24em]">
-              {mode.label}
-            </span>
+            <span className="font-semibold text-xs">{mode.label}</span>
             {mode.description ? (
               <span className="text-[10px]">{mode.description}</span>
             ) : null}

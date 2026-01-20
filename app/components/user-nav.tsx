@@ -66,7 +66,7 @@ export function UserNav() {
                 {user.email}
               </span>
               {roleLabel ? (
-                <span className="truncate text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="truncate text-[10px] text-muted-foreground">
                   {roleLabel}
                 </span>
               ) : null}

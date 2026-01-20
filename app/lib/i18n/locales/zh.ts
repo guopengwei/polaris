@@ -179,6 +179,26 @@ export const zh: TranslationDictionaryOverride = {
       invalidAction: "操作无效。",
       invalidColorScheme: "配色方案无效",
     },
+    pageFeedback: {
+      ariaLabel: "页面反馈",
+      title: "有帮助吗？",
+      description: "你的反馈能帮助我们改进 Polaris。请避免分享个人医疗信息。",
+      thanks: "谢谢 — 这能帮助我们改进。",
+      reasonPrompt: "问题是什么？",
+      actions: {
+        yes: "是",
+        no: "否",
+        skip: "跳过",
+      },
+      reasons: {
+        notSureNext: "不确定下一步该做什么",
+        tooConfusing: "令人困惑",
+        tooTechnical: "太专业/太技术化",
+        missingInfo: "信息不完整",
+        bug: "有些功能无法正常工作",
+        other: "其他",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "查看了患者工作区",
@@ -344,6 +364,46 @@ export const zh: TranslationDictionaryOverride = {
     commandPalette: {
       title: "命令面板",
       description: "搜索要运行的命令...",
+    },
+    reportViewMode: {
+      legend: "报告查看模式",
+      modes: {
+        simple: {
+          label: "通俗说明",
+          description: "摘要和下一步",
+        },
+        clinical: {
+          label: "临床细节",
+          description: "完整报告与技术细节",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "关于这些结果",
+      description: "快速查看生成此报告所使用的信息。",
+      fields: {
+        updated: "更新时间",
+        records: "使用的资料",
+        sources: "研究来源",
+        missing: "缺失信息",
+        confidence: "可信度",
+      },
+      values: {
+        unknown: "未知",
+        recordsTemplate: "{count} 份资料",
+        sourcesTemplate: "{count} 个来源",
+        missingNone: "未标记",
+        missingTemplate: "{count} 项",
+      },
+      warnings: {
+        newerDataTitle: "有更新的信息",
+        newerDataDescription:
+          "自生成此报告以来，你添加了更新的资料。建议重新运行。",
+      },
+      actions: {
+        addRecords: "添加更多资料",
+      },
+      caveat: "非医疗建议。AI 可能出错。请将其作为起点，并与医疗团队确认。",
     },
     assistant: {
       breadcrumb: "AI助手",
@@ -2273,10 +2333,10 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     title: "主页",
-    uploadDocument: "上传文档",
+    uploadDocument: "上传记录",
     reviewTimeline: "查看时间线",
-    inviteSupportTeam: "邀请支持团队成员",
-    getSecondOpinion: "获取第二诊疗意见",
+    inviteSupportTeam: "邀请他人",
+    getSecondOpinion: "第二意见",
     billing: {
       breadcrumb: "账单",
       pageTitle: "账单与积分",
@@ -2435,8 +2495,8 @@ export const zh: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "关怀圈",
-        membersSingular: "{count} 位支持团队成员",
-        membersPlural: "{count} 位支持团队成员",
+        membersSingular: "{count} 位关怀圈成员",
+        membersPlural: "{count} 位关怀圈成员",
       },
       quickActions: "快捷操作",
     },
@@ -2444,33 +2504,79 @@ export const zh: TranslationDictionaryOverride = {
       patientHub: "患者中心",
       carePlanVersionTemplate: "护理计划 v{version}",
       items: {
-        overview: "概览",
-        supportTeam: "支持团队",
-        documents: "文档中心",
-        selfReports: "自主报告",
-        todos: "任务清单",
+        overview: "主页",
+        supportTeam: "关怀圈",
+        documents: "我的记录",
+        selfReports: "症状笔记",
+        todos: "任务",
         timeline: "时间线",
-        biomarkers: "生物标志物",
-        guidelines: "指南解读",
-        deepSearch: "深度搜索",
-        molecularTumorBoard: "分子病理解读",
+        biomarkers: "化验结果",
+        guidelines: "护理指引",
+        deepSearch: "研究",
+        molecularTumorBoard: "基因报告解读",
         trials: "临床试验",
-        assistant: "AI助手",
+        assistant: "助手",
         marketplace: "研究贡献",
+        explore: "探索",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "移动端底部导航",
+      items: {
+        home: "主页",
+        assistant: "助手",
+        documents: "记录",
+        todos: "任务",
+        timeline: "时间线",
+        explore: "探索",
+      },
+    },
+    explore: {
+      breadcrumb: "探索",
+      pageTitle: "探索工具",
+      pageDescription: "当你准备了解更多细节时，可以使用这些额外工具。",
+      openTool: "打开",
+      tools: {
+        guidelines: {
+          description:
+            "将你的记录与常见护理指引对照，并获得可向医生提问的问题。",
+        },
+        secondOpinion: {
+          description: "结构化的回顾，帮助你找出值得与医生讨论的重点。",
+        },
+        deepSearch: {
+          description: "带引用地搜索并总结医学研究。",
+        },
+        trials: {
+          description: "探索可能与您的诊断和病史匹配的临床试验。",
+        },
+        molecularTumorBoard: {
+          description: "用更清晰、易懂的语言理解基因与病理报告。",
+        },
+        selfReports: {
+          description: "记录症状、副作用以及你的感受变化。",
+        },
+        messages: {
+          description: "与关怀圈安全地发送消息。",
+        },
+        marketplace: {
+          description: "可选地在同意后将数据贡献给研究项目。",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "支持团队中心",
-      patientsCountTemplate: "患者（{count}）",
+      supportHub: "支持中心",
+      patientsCountTemplate: "我支持的人（{count}）",
       items: {
-        overview: "概览",
-        myPatients: "我的患者",
-        todos: "任务清单",
+        overview: "主页",
+        myPatients: "我支持的人",
+        todos: "任务",
         messages: "消息",
       },
       roleCard: {
-        title: "支持团队角色",
-        description: "您可以访问患者的健康数据，并可以通过消息安全沟通。",
+        title: "支持角色",
+        description:
+          "您可以查看共享记录并安全发送消息，具体取决于每个人授予的访问权限。",
       },
     },
     overview: {
@@ -5125,6 +5231,10 @@ export const zh: TranslationDictionaryOverride = {
         appearance: {
           title: "外观",
           description: "自定义应用程序的外观。支持自动切换日间和夜间主题。",
+          largeText: {
+            title: "大号文字",
+            description: "增大应用内的字体和间距。",
+          },
         },
         language: {
           title: "语言",

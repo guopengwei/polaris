@@ -29,7 +29,7 @@ export function BenefitCard({
           {icon}
         </div>
         {highlight ? (
-          <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary text-xs uppercase tracking-wide">
+          <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary text-xs">
             {highlight}
           </span>
         ) : null}

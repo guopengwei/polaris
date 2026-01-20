@@ -229,6 +229,7 @@ export default function SupportMarketplaceRoute() {
   const [copiedReferenceId, setCopiedReferenceId] = useState<string | null>(
     null,
   );
+  const tableHeadClassName = "normal-case tracking-normal text-sm";
 
   const consentByCampaign = useMemo(() => {
     return new Map<string, CampaignConsent>(
@@ -360,9 +361,15 @@ export default function SupportMarketplaceRoute() {
             <DataTable>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>{t.matches.headers.campaign}</DataTableHead>
-                  <DataTableHead>{t.matches.headers.reason}</DataTableHead>
-                  <DataTableHead>{t.matches.headers.matched}</DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.matches.headers.campaign}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.matches.headers.reason}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.matches.headers.matched}
+                  </DataTableHead>
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>
@@ -400,14 +407,22 @@ export default function SupportMarketplaceRoute() {
             <DataTable>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>{t.campaigns.headers.campaign}</DataTableHead>
-                  <DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.campaigns.headers.campaign}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
                     {t.campaigns.headers.organization}
                   </DataTableHead>
-                  <DataTableHead>{t.campaigns.headers.consent}</DataTableHead>
-                  <DataTableHead>{t.campaigns.headers.reward}</DataTableHead>
-                  <DataTableHead>{t.campaigns.headers.updated}</DataTableHead>
-                  <DataTableHead className="text-right">
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.campaigns.headers.consent}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.campaigns.headers.reward}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.campaigns.headers.updated}
+                  </DataTableHead>
+                  <DataTableHead className={`${tableHeadClassName} text-right`}>
                     {t.campaigns.headers.actions}
                   </DataTableHead>
                 </DataTableRow>
@@ -483,13 +498,27 @@ export default function SupportMarketplaceRoute() {
             <DataTable>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>{t.exports.headers.campaign}</DataTableHead>
-                  <DataTableHead>{t.exports.headers.exported}</DataTableHead>
-                  <DataTableHead>{t.exports.headers.sections}</DataTableHead>
-                  <DataTableHead>{t.exports.headers.records}</DataTableHead>
-                  <DataTableHead>{t.exports.headers.payment}</DataTableHead>
-                  <DataTableHead>{t.exports.headers.reference}</DataTableHead>
-                  <DataTableHead>{t.exports.headers.download}</DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.campaign}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.exported}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.sections}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.records}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.payment}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.reference}
+                  </DataTableHead>
+                  <DataTableHead className={tableHeadClassName}>
+                    {t.exports.headers.download}
+                  </DataTableHead>
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>
@@ -614,7 +643,7 @@ function SnapshotStat({
 }) {
   return (
     <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-      <p className="text-muted-foreground text-xs uppercase">{label}</p>
+      <p className="font-medium text-muted-foreground text-sm">{label}</p>
       <p className="mt-2 font-semibold text-3xl text-foreground">{value}</p>
       {hint ? <p className="text-muted-foreground text-xs">{hint}</p> : null}
     </div>

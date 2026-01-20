@@ -188,6 +188,27 @@ export const vi: TranslationDictionaryOverride = {
       invalidAction: "Hành động không hợp lệ.",
       invalidColorScheme: "Chủ đề màu không hợp lệ",
     },
+    pageFeedback: {
+      ariaLabel: "Phản hồi trang",
+      title: "Có hữu ích không?",
+      description:
+        "Phản hồi của bạn giúp chúng tôi cải thiện Polaris. Vui lòng tránh chia sẻ chi tiết y tế cá nhân.",
+      thanks: "Cảm ơn — điều này giúp chúng tôi cải thiện.",
+      reasonPrompt: "Vấn đề là gì?",
+      actions: {
+        yes: "Có",
+        no: "Không",
+        skip: "Bỏ qua",
+      },
+      reasons: {
+        notSureNext: "Không chắc nên làm gì tiếp theo",
+        tooConfusing: "Khó hiểu",
+        tooTechnical: "Quá kỹ thuật",
+        missingInfo: "Thiếu thông tin",
+        bug: "Có gì đó không hoạt động",
+        other: "Khác",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "Đã xem không gian làm việc của bệnh nhân",
@@ -357,6 +378,47 @@ export const vi: TranslationDictionaryOverride = {
     commandPalette: {
       title: "Bảng lệnh",
       description: "Tìm lệnh để chạy...",
+    },
+    reportViewMode: {
+      legend: "Chế độ xem báo cáo",
+      modes: {
+        simple: {
+          label: "Nói đơn giản",
+          description: "Tóm tắt và bước tiếp theo",
+        },
+        clinical: {
+          label: "Chi tiết lâm sàng",
+          description: "Báo cáo đầy đủ và chi tiết kỹ thuật",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "Về kết quả này",
+      description: "Kiểm tra nhanh những gì đã được dùng để tạo báo cáo này.",
+      fields: {
+        updated: "Cập nhật",
+        records: "Hồ sơ đã dùng",
+        sources: "Nguồn nghiên cứu",
+        missing: "Thông tin còn thiếu",
+        confidence: "Độ tin cậy",
+      },
+      values: {
+        unknown: "Không rõ",
+        recordsTemplate: "{count} hồ sơ",
+        sourcesTemplate: "{count} nguồn",
+        missingNone: "Không có mục nào",
+        missingTemplate: "{count} mục",
+      },
+      warnings: {
+        newerDataTitle: "Có thông tin mới",
+        newerDataDescription:
+          "Bạn có hồ sơ mới hơn kể từ khi báo cáo này được tạo. Hãy cân nhắc chạy lại.",
+      },
+      actions: {
+        addRecords: "Thêm hồ sơ",
+      },
+      caveat:
+        "Không phải lời khuyên y tế. AI có thể sai. Hãy dùng như điểm khởi đầu và xác nhận với đội ngũ chăm sóc của bạn.",
     },
     a11y: {
       breadcrumb: "Đường dẫn điều hướng",
@@ -2458,9 +2520,9 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     title: "Trang chủ",
-    uploadDocument: "Tải lên tài liệu",
-    reviewTimeline: "Xem lại dòng thời gian",
-    inviteSupportTeam: "Mời thành viên nhóm hỗ trợ",
+    uploadDocument: "Tải lên hồ sơ",
+    reviewTimeline: "Xem dòng thời gian",
+    inviteSupportTeam: "Mời ai đó",
     getSecondOpinion: "Ý kiến thứ hai",
     greeting: "Xin chào, {preferredName}!",
     greetingFallback: "Chào bạn!",
@@ -2475,8 +2537,8 @@ export const vi: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "Vòng chăm sóc",
-        membersSingular: "{count} thành viên nhóm hỗ trợ",
-        membersPlural: "{count} thành viên nhóm hỗ trợ",
+        membersSingular: "{count} người trong vòng chăm sóc",
+        membersPlural: "{count} người trong vòng chăm sóc",
       },
       quickActions: "Thao tác nhanh",
     },
@@ -2484,45 +2546,85 @@ export const vi: TranslationDictionaryOverride = {
       patientHub: "Trung tâm bệnh nhân",
       carePlanVersionTemplate: "Kế hoạch chăm sóc v{version}",
       items: {
-        overview: "Tổng quan",
-        supportTeam: "Đội hỗ trợ",
-        documents: "Trung tâm tài liệu",
-        selfReports: "Tự báo cáo",
-        todos: "Danh sách việc cần làm",
+        overview: "Trang chủ",
+        supportTeam: "Vòng chăm sóc",
+        documents: "Hồ sơ của tôi",
+        selfReports: "Ghi chú triệu chứng",
+        todos: "Việc cần làm",
         timeline: "Dòng thời gian",
-        biomarkers: "Chỉ số sinh học",
-        guidelines: "Diễn giải hướng dẫn",
-        deepSearch: "Tìm kiếm sâu",
-        molecularTumorBoard: "Diễn giải bệnh lý phân tử",
+        biomarkers: "Kết quả xét nghiệm",
+        guidelines: "Hướng dẫn chăm sóc",
+        deepSearch: "Nghiên cứu",
+        molecularTumorBoard: "Hiểu báo cáo gen",
         trials: "Thử nghiệm lâm sàng",
-        assistant: "Trợ lý AI",
-        marketplace: "Đóng góp R&D",
+        assistant: "Trợ lý",
+        marketplace: "Đóng góp nghiên cứu",
+        explore: "Khám phá",
       },
     },
     bottomNav: {
       ariaLabel: "Điều hướng dưới cùng di động",
       items: {
         home: "Trang chủ",
-        assistant: "Trợ lý AI",
-        documents: "Tài liệu",
-        todos: "Việc cần làm",
+        assistant: "Trợ lý",
+        documents: "Hồ sơ",
+        todos: "Việc",
         timeline: "Dòng thời gian",
-        biomarkers: "Chỉ số sinh học",
+        explore: "Khám phá",
+      },
+    },
+    explore: {
+      breadcrumb: "Khám phá",
+      pageTitle: "Khám phá công cụ",
+      pageDescription:
+        "Các công cụ bổ sung khi bạn sẵn sàng xem nhiều chi tiết hơn.",
+      openTool: "Mở",
+      tools: {
+        guidelines: {
+          description:
+            "So sánh hồ sơ của bạn với hướng dẫn chăm sóc tiêu chuẩn và nhận gợi ý câu hỏi để hỏi bác sĩ.",
+        },
+        secondOpinion: {
+          description:
+            "Bản xem xét có cấu trúc giúp bạn biết những điều nên trao đổi với bác sĩ.",
+        },
+        deepSearch: {
+          description: "Tìm và tóm tắt nghiên cứu y khoa kèm trích dẫn.",
+        },
+        trials: {
+          description:
+            "Khám phá các thử nghiệm lâm sàng có thể phù hợp với chẩn đoán và tiền sử của bạn.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Hiểu báo cáo gen và giải phẫu bệnh bằng ngôn ngữ rõ ràng, dễ hiểu hơn.",
+        },
+        selfReports: {
+          description:
+            "Theo dõi triệu chứng, tác dụng phụ và cảm nhận của bạn theo thời gian.",
+        },
+        messages: {
+          description: "Nhắn tin an toàn với nhóm hỗ trợ của bạn.",
+        },
+        marketplace: {
+          description:
+            "Tùy chọn đóng góp dữ liệu cho các chương trình nghiên cứu (có sự đồng ý).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "Trung tâm đội hỗ trợ",
-      patientsCountTemplate: "Bệnh nhân ({count})",
+      supportHub: "Trung tâm hỗ trợ",
+      patientsCountTemplate: "Người tôi hỗ trợ ({count})",
       items: {
-        overview: "Tổng quan",
-        myPatients: "Bệnh nhân của tôi",
-        todos: "Danh sách việc cần làm",
+        overview: "Trang chủ",
+        myPatients: "Người tôi hỗ trợ",
+        todos: "Việc cần làm",
         messages: "Tin nhắn",
       },
       roleCard: {
-        title: "Vai trò đội hỗ trợ",
+        title: "Vai trò hỗ trợ",
         description:
-          "Bạn có thể truy cập dữ liệu sức khỏe của bệnh nhân và trao đổi an toàn qua tin nhắn.",
+          "Bạn có thể xem hồ sơ được chia sẻ và nhắn tin an toàn, tùy theo quyền mà mỗi người cấp cho bạn.",
       },
     },
     access: {
@@ -5451,6 +5553,11 @@ export const vi: TranslationDictionaryOverride = {
           title: "Giao diện",
           description:
             "Tùy chỉnh giao diện ứng dụng theo sở thích của bạn (Sáng/Tối/Hệ thống).",
+          largeText: {
+            title: "Chữ lớn",
+            description:
+              "Tăng kích thước chữ và khoảng cách trong toàn bộ ứng dụng.",
+          },
         },
         language: {
           title: "Ngôn ngữ",

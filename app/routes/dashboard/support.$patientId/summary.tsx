@@ -362,7 +362,7 @@ function SummaryTab({
       <Card>
         <CardHeader className="space-y-2">
           <div className="space-y-1">
-            <p className="text-muted-foreground text-xs uppercase">
+            <p className="font-medium text-muted-foreground text-xs">
               {t.overview.label}
             </p>
             <h3 className="font-semibold text-2xl">
@@ -502,7 +502,7 @@ function SummaryTab({
                         : t.tasks.noDueDate}
                     </span>
                   </div>
-                  <span className="text-muted-foreground text-xs uppercase">
+                  <span className="font-medium text-muted-foreground text-xs">
                     {common.priorities[
                       task.priority as keyof typeof common.priorities
                     ] ?? task.priority}

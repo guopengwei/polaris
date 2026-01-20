@@ -1,5 +1,6 @@
 import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   AlertCircleIcon,
   CopyIcon,
@@ -22,6 +23,13 @@ import {
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
+import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
+import { PageFeedback } from "~/components/patient/page-feedback";
+import {
+  type ReportViewMode,
+  ReportViewModeToggle,
+} from "~/components/patient/report-view-mode-toggle";
+import { SecondOpinionPatientOverview } from "~/components/patient/second-opinion/SecondOpinionPatientOverview";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
@@ -31,6 +39,7 @@ import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab
 import { DiagnosticReviewTab } from "~/components/second-opinion/DiagnosticReviewTab";
 import { ExecutiveSummaryTab } from "~/components/second-opinion/ExecutiveSummaryTab";
 import { TreatmentOptionsTab } from "~/components/second-opinion/TreatmentOptionsTab";
+import { ConfidenceBadge } from "~/components/second-opinion/utils";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -49,6 +58,8 @@ import {
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { patientContextSnapshots } from "~/lib/database/schema";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -67,6 +78,7 @@ import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { formatDate } from "~/lib/utils";
+import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
@@ -74,6 +86,8 @@ type LoaderData = {
   analyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   metaTitle: string;
+  latestSnapshotHash: string | null;
+  snapshotMetaByHash: Record<string, { documentCount: number }>;
 };
 
 type ActionData =
@@ -137,10 +151,10 @@ export const meta: MetaFunction<typeof loader> = ({ data, matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.secondOpinionPage.breadcrumb"),
-    to: ROUTE_PATH,
-  }),
+  breadcrumb: (t: (key: string) => string) => [
+    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
+    { label: t("dashboard.secondOpinionPage.breadcrumb"), to: ROUTE_PATH },
+  ],
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -153,6 +167,47 @@ export async function loader({ request }: LoaderFunctionArgs) {
     fetchGuidelineAnalyses(user.id),
     fetchGuidelineJobs(user.id),
   ]);
+
+  const contextHashes = Array.from(
+    new Set(
+      analyses
+        .map((analysis) => analysis.contextHash)
+        .filter((hash): hash is string => Boolean(hash?.trim())),
+    ),
+  );
+
+  const [snapshotRows, latestSnapshot] = await Promise.all([
+    contextHashes.length > 0
+      ? db
+          .select({
+            inputHash: patientContextSnapshots.inputHash,
+            documentCount: patientContextSnapshots.documentCount,
+          })
+          .from(patientContextSnapshots)
+          .where(
+            and(
+              eq(patientContextSnapshots.patientId, user.id),
+              inArray(patientContextSnapshots.inputHash, contextHashes),
+            ),
+          )
+      : Promise.resolve([]),
+    db
+      .select({ inputHash: patientContextSnapshots.inputHash })
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.patientId, user.id))
+      .orderBy(desc(patientContextSnapshots.generatedAt))
+      .limit(1)
+      .then((rows) => rows[0] ?? null),
+  ]);
+
+  const snapshotMetaByHash = Object.fromEntries(
+    snapshotRows.map((row) => [
+      row.inputHash,
+      { documentCount: row.documentCount },
+    ]),
+  );
+  const latestSnapshotHash = latestSnapshot?.inputHash ?? null;
+
   const redactedAnalyses = analyses.map((analysis) => ({
     ...analysis,
     secondOpinions: analysis.secondOpinions.map((opinion) => ({
@@ -209,6 +264,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     analyses: redactedAnalyses,
     jobs: redactedJobs,
     metaTitle,
+    latestSnapshotHash,
+    snapshotMetaByHash,
   });
 }
 
@@ -400,6 +457,8 @@ export default function SecondOpinionPage() {
           patientName={patient.name}
         />
       ))}
+
+      <PageFeedback page="dashboard_second_opinion" />
     </div>
   );
 }
@@ -516,10 +575,10 @@ function SecondOpinionHero({
     latestOpinion?.generatedAt ?? analysis.generatedAt;
 
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 print:hidden">
+    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10 print:hidden">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-sky-800 text-xs shadow-sm ring-1 ring-sky-100 dark:bg-slate-800/70 dark:text-sky-100 dark:ring-slate-700">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <SparklesIcon className="h-4 w-4" />
             {t.title}
           </div>
@@ -536,10 +595,10 @@ function SecondOpinionHero({
             }
             className="sm:flex-col lg:flex-row"
             titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
             actionsClassName="self-start lg:self-auto"
           />
-          <p className="font-medium text-slate-600 text-xs dark:text-slate-300">
+          <p className="font-medium text-muted-foreground text-sm">
             {t.section.currentPlanDescription}
           </p>
         </div>
@@ -869,6 +928,7 @@ function SecondOpinionSection({
         <SecondOpinionDisplay
           opinion={latestOpinion}
           patientName={patientName}
+          analysisContextHash={analysis.contextHash}
         />
       ) : (
         <Card className="print:border-none print:shadow-none">
@@ -931,16 +991,30 @@ function SecondOpinionSection({
 function SecondOpinionDisplay({
   opinion,
   patientName,
+  analysisContextHash,
 }: {
   opinion: GuidelineAnalysisView["secondOpinions"][number];
   patientName: string | null;
+  analysisContextHash: string;
 }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [detailsTab, setDetailsTab] = useState("overview");
+  const [reportViewMode, setReportViewMode] =
+    useState<ReportViewMode>("simple");
+  const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuthUser();
   const dictionary = useTranslations();
   const t = dictionary.dashboard.secondOpinionPage;
+  const patientOverviewCopy = t.patientOverview;
   const formatRelativeTime = useRelativeTimeFormatter();
   const canViewCandid = isCaregiverRole(user.role) || user.role === "admin";
+  const loaderData = useLoaderData<typeof loader>();
+  const snapshotMeta = loaderData.snapshotMetaByHash[analysisContextHash];
+  const snapshotDocumentCount = snapshotMeta?.documentCount ?? null;
+  const hasNewerData = Boolean(
+    loaderData.latestSnapshotHash &&
+      analysisContextHash &&
+      loaderData.latestSnapshotHash !== analysisContextHash,
+  );
 
   if (!opinion.report) {
     return (
@@ -959,6 +1033,13 @@ function SecondOpinionDisplay({
     opinion.report,
     t.report.fallback,
   );
+  const diagnosticQualityNote = report.diagnosticCertainty.diagnosticQuality
+    ?.replace(/\s+/g, " ")
+    .trim();
+  const trimmedDiagnosticQualityNote =
+    diagnosticQualityNote && diagnosticQualityNote.length > 180
+      ? `${diagnosticQualityNote.slice(0, 177)}...`
+      : diagnosticQualityNote || null;
 
   const handleCopyReport = async () => {
     const markdown = formatSecondOpinionReportMarkdown({
@@ -980,10 +1061,40 @@ function SecondOpinionDisplay({
 
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
+    void trackUxEvent("second_opinion_print_clicked");
     const cleanup = () => document.body.classList.remove("is-print-report");
     document.body.classList.add("is-print-report");
     window.addEventListener("afterprint", cleanup, { once: true });
     window.print();
+  };
+
+  const openClinicalDetails = (tab?: string) => {
+    if (tab) {
+      setDetailsTab(tab);
+    }
+
+    setReportViewMode("clinical");
+
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => {
+      clinicalDetailsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 0);
+  };
+
+  const handleReportViewModeChange = (mode: ReportViewMode) => {
+    if (mode === "clinical") {
+      openClinicalDetails();
+      return;
+    }
+
+    setReportViewMode("simple");
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 0);
   };
 
   return (
@@ -1029,88 +1140,133 @@ function SecondOpinionDisplay({
       </CardHeader>
       <CardContent>
         <div className="print:hidden">
-          <Tabs
-            value={activeTab}
-            onValueChange={(value) => setActiveTab(value)}
-            className="w-full"
-          >
-            <div className="border-b bg-muted/5 px-4 py-3">
-              <div className="rounded-lg bg-muted p-1">
-                <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
-                  <TabsTrigger
-                    value="overview"
-                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                    title={t.tabs.overview}
+          <div className="space-y-6 pt-4">
+            <ReportViewModeToggle
+              value={reportViewMode}
+              onChange={handleReportViewModeChange}
+            />
+
+            <AiDataQualityCard
+              updatedAt={opinion.generatedAt}
+              documentCount={snapshotDocumentCount}
+              confidence={
+                <ConfidenceBadge confidence={report.overallConfidence} />
+              }
+              hasNewerData={hasNewerData}
+              notes={
+                trimmedDiagnosticQualityNote
+                  ? [trimmedDiagnosticQualityNote]
+                  : undefined
+              }
+            />
+
+            <SecondOpinionPatientOverview
+              report={report}
+              onViewActionPlan={() => openClinicalDetails("actions")}
+              onViewAllQuestions={() => openClinicalDetails("actions")}
+            />
+
+            {reportViewMode === "clinical" ? (
+              <div
+                ref={clinicalDetailsRef}
+                className="space-y-3 rounded-lg border border-border/60 bg-muted/10 p-4"
+              >
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-sm">
+                    {patientOverviewCopy.clinicalDetailsTitle}
+                  </h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {patientOverviewCopy.clinicalDetailsDescription}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border/60 bg-background">
+                  <Tabs
+                    value={detailsTab}
+                    onValueChange={(value) => setDetailsTab(value)}
+                    className="w-full"
                   >
-                    {t.tabs.overview}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="diagnosis"
-                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                    title={t.tabs.diagnosis}
-                  >
-                    {t.tabs.diagnosis}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="treatment"
-                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                    title={t.tabs.treatment}
-                  >
-                    {t.tabs.treatment}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="critical"
-                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                    title={t.tabs.critical}
-                  >
-                    {t.tabs.critical}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="actions"
-                    className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                    title={t.tabs.actions}
-                  >
-                    {t.tabs.actions}
-                  </TabsTrigger>
-                  {canViewCandid ? (
-                    <TabsTrigger
-                      value="candid"
-                      className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                      title={t.tabs.candid}
-                    >
-                      {t.tabs.candid}
-                    </TabsTrigger>
-                  ) : null}
-                </TabsList>
+                    <div className="border-b bg-muted/5 px-4 py-3">
+                      <div className="rounded-lg bg-muted p-1">
+                        <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
+                          <TabsTrigger
+                            value="overview"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            title={t.tabs.overview}
+                          >
+                            {t.tabs.overview}
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="diagnosis"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            title={t.tabs.diagnosis}
+                          >
+                            {t.tabs.diagnosis}
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="treatment"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            title={t.tabs.treatment}
+                          >
+                            {t.tabs.treatment}
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="critical"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            title={t.tabs.critical}
+                          >
+                            {t.tabs.critical}
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="actions"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            title={t.tabs.actions}
+                          >
+                            {t.tabs.actions}
+                          </TabsTrigger>
+                          {canViewCandid ? (
+                            <TabsTrigger
+                              value="candid"
+                              className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                              title={t.tabs.candid}
+                            >
+                              {t.tabs.candid}
+                            </TabsTrigger>
+                          ) : null}
+                        </TabsList>
+                      </div>
+                    </div>
+
+                    <TabsContent value="overview">
+                      <ExecutiveSummaryTab report={report} />
+                    </TabsContent>
+
+                    <TabsContent value="diagnosis">
+                      <DiagnosticReviewTab report={report} />
+                    </TabsContent>
+
+                    <TabsContent value="treatment">
+                      <TreatmentOptionsTab report={report} />
+                    </TabsContent>
+
+                    <TabsContent value="critical">
+                      <CriticalIssuesTab report={report} />
+                    </TabsContent>
+
+                    <TabsContent value="actions">
+                      <ActionPlanTab report={report} />
+                    </TabsContent>
+
+                    {canViewCandid ? (
+                      <TabsContent value="candid">
+                        <CandidAssessmentTab report={report} />
+                      </TabsContent>
+                    ) : null}
+                  </Tabs>
+                </div>
               </div>
-            </div>
-
-            <TabsContent value="overview">
-              <ExecutiveSummaryTab report={report} />
-            </TabsContent>
-
-            <TabsContent value="diagnosis">
-              <DiagnosticReviewTab report={report} />
-            </TabsContent>
-
-            <TabsContent value="treatment">
-              <TreatmentOptionsTab report={report} />
-            </TabsContent>
-
-            <TabsContent value="critical">
-              <CriticalIssuesTab report={report} />
-            </TabsContent>
-
-            <TabsContent value="actions">
-              <ActionPlanTab report={report} />
-            </TabsContent>
-
-            {canViewCandid ? (
-              <TabsContent value="candid">
-                <CandidAssessmentTab report={report} />
-              </TabsContent>
             ) : null}
-          </Tabs>
+          </div>
         </div>
 
         <div className="hidden space-y-10 print:block">

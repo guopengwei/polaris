@@ -193,6 +193,27 @@ export const de: TranslationDictionaryOverride = {
       invalidAction: "Ungültige Aktion.",
       invalidColorScheme: "Ungültiges Farbschema",
     },
+    pageFeedback: {
+      ariaLabel: "Seitenfeedback",
+      title: "War das hilfreich?",
+      description:
+        "Dein Feedback hilft uns, Polaris einfacher zu machen. Bitte teile keine persönlichen medizinischen Details.",
+      thanks: "Danke — das hilft uns, besser zu werden.",
+      reasonPrompt: "Was war das Problem?",
+      actions: {
+        yes: "Ja",
+        no: "Nein",
+        skip: "Überspringen",
+      },
+      reasons: {
+        notSureNext: "Nicht sicher, was als Nächstes zu tun ist",
+        tooConfusing: "Verwirrend",
+        tooTechnical: "Zu technisch",
+        missingInfo: "Infos fehlen",
+        bug: "Etwas hat nicht funktioniert",
+        other: "Sonstiges",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "Patienten-Arbeitsbereich angesehen",
@@ -380,6 +401,48 @@ export const de: TranslationDictionaryOverride = {
     commandPalette: {
       title: "Befehlspalette",
       description: "Nach einem Befehl zum Ausführen suchen...",
+    },
+    reportViewMode: {
+      legend: "Ansicht des Berichts",
+      modes: {
+        simple: {
+          label: "In einfachen Worten",
+          description: "Zusammenfassung und nächste Schritte",
+        },
+        clinical: {
+          label: "Klinische Details",
+          description: "Vollständiger Bericht und technische Details",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "Zu diesen Ergebnissen",
+      description:
+        "Ein kurzer Check, was zur Erstellung dieses Berichts verwendet wurde.",
+      fields: {
+        updated: "Aktualisiert",
+        records: "Verwendete Unterlagen",
+        sources: "Recherchequellen",
+        missing: "Fehlende Informationen",
+        confidence: "Vertrauen",
+      },
+      values: {
+        unknown: "Unbekannt",
+        recordsTemplate: "{count} Dokumente",
+        sourcesTemplate: "{count} Quellen",
+        missingNone: "Keine Hinweise",
+        missingTemplate: "{count} Punkte",
+      },
+      warnings: {
+        newerDataTitle: "Neue Informationen vorhanden",
+        newerDataDescription:
+          "Seit der Erstellung gibt es neuere Unterlagen. Bitte erneut ausführen.",
+      },
+      actions: {
+        addRecords: "Mehr Unterlagen hinzufügen",
+      },
+      caveat:
+        "Kein medizinischer Rat. KI kann Fehler machen. Nutzen Sie dies als Ausgangspunkt und bestätigen Sie es mit Ihrem Behandlungsteam.",
     },
     assistant: {
       breadcrumb: "Assistent",
@@ -2368,7 +2431,7 @@ export const de: TranslationDictionaryOverride = {
       pageTitle: "Interpretationen der Molekularpathologie",
       title: "Interpretationen der Molekularpathologie",
       description:
-        "Erstellen Sie einen strukturierten Präzisions-Onkologiebericht mit Ihren Pathologie- und Genomikberichten, basierend auf aktueller Evidenz und klinischen Studien.",
+        "Erhalten Sie eine klarere Zusammenfassung Ihrer Pathologie- und Genomikberichte. Nutzen Sie das, wenn Sie Ergebnisse durchgehen oder Fragen für Ihr Behandlungsteam vorbereiten.",
       actions: {
         generate: "Bericht erstellen",
         refresh: "Status aktualisieren",
@@ -2465,9 +2528,9 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     title: "Startseite",
-    uploadDocument: "Dokument hochladen",
-    reviewTimeline: "Zeitstrahl prüfen",
-    inviteSupportTeam: "Unterstützer einladen",
+    uploadDocument: "Unterlagen hochladen",
+    reviewTimeline: "Zeitstrahl ansehen",
+    inviteSupportTeam: "Jemanden einladen",
     getSecondOpinion: "Zweitmeinung",
     billing: {
       breadcrumb: "Abrechnung",
@@ -2629,8 +2692,8 @@ export const de: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "Betreuungskreis",
-        membersSingular: "{count} Mitglied im Support-Team",
-        membersPlural: "{count} Mitglieder im Support-Team",
+        membersSingular: "{count} Person im Betreuungskreis",
+        membersPlural: "{count} Personen im Betreuungskreis",
       },
       quickActions: "Schnellaktionen",
     },
@@ -2638,34 +2701,86 @@ export const de: TranslationDictionaryOverride = {
       patientHub: "Patientenbereich",
       carePlanVersionTemplate: "Versorgungsplan v{version}",
       items: {
-        overview: "Übersicht",
-        supportTeam: "Support-Team",
-        documents: "Dokumente",
-        selfReports: "Tagebuch",
+        overview: "Start",
+        supportTeam: "Betreuungskreis",
+        documents: "Meine Unterlagen",
+        selfReports: "Symptomnotizen",
         todos: "Aufgaben",
-        timeline: "Verlauf",
-        biomarkers: "Biomarker",
-        guidelines: "Leitlinien-Interpretationen",
+        timeline: "Zeitstrahl",
+        biomarkers: "Laborwerte",
+        guidelines: "Leitlinien-Hilfe",
         deepSearch: "Recherche",
-        molecularTumorBoard: "Interpretationen der Molekularpathologie",
+        molecularTumorBoard: "Genomik-Bericht Hilfe",
         trials: "Klinische Studien",
-        assistant: "KI-Assistent",
-        marketplace: "Daten-Spende",
+        assistant: "Assistent",
+        marketplace: "Forschungsbeitrag",
+        explore: "Entdecken",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "Mobile Navigation",
+      items: {
+        home: "Start",
+        assistant: "Assistent",
+        documents: "Unterlagen",
+        todos: "Aufgaben",
+        timeline: "Zeitstrahl",
+        explore: "Entdecken",
+      },
+    },
+    explore: {
+      breadcrumb: "Entdecken",
+      pageTitle: "Tools entdecken",
+      pageDescription:
+        "Zusätzliche Tools, wenn Sie bereit für mehr Details sind.",
+      openTool: "Öffnen",
+      tools: {
+        guidelines: {
+          description:
+            "Vergleichen Sie Ihre Unterlagen mit gängigen Leitlinien und erhalten Sie Fragen für das Arztgespräch.",
+        },
+        secondOpinion: {
+          description:
+            "Ein strukturierter Überblick mit Punkten, die Sie mit Ihrer Ärztin oder Ihrem Arzt besprechen können.",
+        },
+        deepSearch: {
+          description:
+            "Medizinische Forschung mit Zitaten suchen und zusammenfassen.",
+        },
+        trials: {
+          description:
+            "Klinische Studien erkunden, die zu Ihrer Diagnose und Vorgeschichte passen könnten.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Genomik- und Pathologieberichte in klarerer, einfacher Sprache verstehen.",
+        },
+        selfReports: {
+          description:
+            "Symptome, Nebenwirkungen und Ihr Befinden über die Zeit festhalten.",
+        },
+        messages: {
+          description: "Sicher mit Ihrem Betreuungskreis schreiben.",
+        },
+        marketplace: {
+          description:
+            "Optional Daten für Forschungsprogramme beitragen (mit Einwilligung).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "Team-Bereich",
-      patientsCountTemplate: "Patienten ({count})",
+      supportHub: "Support-Hub",
+      patientsCountTemplate: "Menschen, die ich unterstütze ({count})",
       items: {
-        overview: "Übersicht",
-        myPatients: "Meine Patienten",
+        overview: "Start",
+        myPatients: "Menschen, die ich unterstütze",
         todos: "Aufgaben",
         messages: "Nachrichten",
       },
       roleCard: {
-        title: "Ihre Rolle",
+        title: "Support-Rolle",
         description:
-          "Sie haben Zugriff auf Patientendaten und können sicher kommunizieren.",
+          "Sie können freigegebene Unterlagen sehen und sicher Nachrichten senden – abhängig vom jeweiligen Zugriff.",
       },
     },
     overview: {
@@ -3670,7 +3785,7 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Klinische Studien",
       pageTitle: "Klinische Studien finden",
       pageDescriptionTemplate:
-        "{name}, Polaris hilft Ihnen, passende Studien für Ihre Situation zu finden. Prüfen Sie die Vorschläge, filtern Sie nach Ihren Wünschen und erstellen Sie eine Übersicht für Ihr Arztgespräch.",
+        "Entdecken Sie klinische Studien, die zu Ihrer Diagnose und Vorgeschichte passen könnten. Nutzen Sie das, um eine kurze Liste für das Arztgespräch zu erstellen.",
       matching: {
         title: "Studien-Abgleich",
         statusLabels: {
@@ -4264,7 +4379,7 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Leitlinien",
       pageTitle: "Leitlinien-Check",
       pageDescription:
-        "Polaris vergleicht Ihre Behandlung mit anerkannten medizinischen Standards (z. B. NCCN). So sehen Sie auf einen Blick, ob alles leitliniengerecht ist oder wo Sie nachhaken sollten.",
+        "Vergleichen Sie Ihre Unterlagen mit gängigen Leitlinien (z. B. NCCN) und erhalten Sie Fragen für das Arztgespräch. Nutzen Sie das zur Vorbereitung auf einen Termin oder zum Überprüfen Ihres Plans.",
       empty: {
         title: "Analyse wird vorbereitet",
         description:
@@ -4478,7 +4593,7 @@ export const de: TranslationDictionaryOverride = {
       metaTitle: "Unabhängige Zweitmeinung",
       title: "Unabhängige Zweitmeinung",
       description:
-        "Erhalten Sie eine neutrale, leitlinienbasierte Einschätzung: Ist die Diagnose sicher? Gibt es Behandlungslücken? Welche Optionen sollten Sie prüfen?",
+        "Erhalten Sie eine strukturierte Durchsicht Ihrer Unterlagen mit Fragen und Punkten zum Nachprüfen. Nutzen Sie das, wenn Sie vor dem nächsten Termin eine zweite Einschätzung möchten.",
       reportActions: {
         copyFullReport: "Gesamten Bericht kopieren",
         printReport: "Bericht drucken",
@@ -4946,7 +5061,7 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Tiefenrecherche",
       pageTitle: "Tiefenrecherche",
       pageDescription:
-        "Nutzen Sie eine KI-gestützte Recherche mit Google Suche, um fundierte Antworten auf komplexe medizinische Fragen zu finden – basierend auf Ihren Daten und aktueller Forschung.",
+        "Suchen Sie medizinische Forschung und erhalten Sie eine Zusammenfassung mit Quellen, basierend auf Ihrer Frage und Ihren Unterlagen. Nutzen Sie das, wenn Sie Quellen für das Gespräch mit Ihrem Behandlungsteam möchten.",
       reportModal: {
         userQuestionLabel: "Frage des Nutzers",
       },
@@ -5431,6 +5546,10 @@ export const de: TranslationDictionaryOverride = {
           title: "Design",
           description:
             "Wählen Sie zwischen hellem und dunklem Modus oder nutzen Sie die Systemeinstellung.",
+          largeText: {
+            title: "Große Schrift",
+            description: "Erhöht Schriftgröße und Abstände in der App.",
+          },
         },
         language: {
           title: "Sprache",

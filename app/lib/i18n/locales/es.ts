@@ -192,6 +192,27 @@ export const es: TranslationDictionaryOverride = {
       invalidAction: "Acción inválida.",
       invalidColorScheme: "Esquema de color inválido",
     },
+    pageFeedback: {
+      ariaLabel: "Comentarios de la página",
+      title: "¿Fue útil?",
+      description:
+        "Tus comentarios nos ayudan a mejorar Polaris. Por favor, evita compartir datos médicos personales.",
+      thanks: "Gracias — esto nos ayuda a mejorar.",
+      reasonPrompt: "¿Cuál fue el problema?",
+      actions: {
+        yes: "Sí",
+        no: "No",
+        skip: "Omitir",
+      },
+      reasons: {
+        notSureNext: "No sé qué hacer después",
+        tooConfusing: "Confuso",
+        tooTechnical: "Demasiado técnico",
+        missingInfo: "Falta información",
+        bug: "Algo no funcionó",
+        other: "Otro",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "Vio el espacio de trabajo del paciente",
@@ -378,6 +399,48 @@ export const es: TranslationDictionaryOverride = {
     commandPalette: {
       title: "Paleta de comandos",
       description: "Busca un comando para ejecutar...",
+    },
+    reportViewMode: {
+      legend: "Modo de vista del informe",
+      modes: {
+        simple: {
+          label: "En palabras sencillas",
+          description: "Resumen y próximos pasos",
+        },
+        clinical: {
+          label: "Detalles clínicos",
+          description: "Informe completo y detalles técnicos",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "Sobre estos resultados",
+      description:
+        "Una revisión rápida de lo que se usó para crear este informe.",
+      fields: {
+        updated: "Actualizado",
+        records: "Tus registros usados",
+        sources: "Fuentes de investigación",
+        missing: "Información faltante",
+        confidence: "Confianza",
+      },
+      values: {
+        unknown: "Desconocido",
+        recordsTemplate: "{count} registros",
+        sourcesTemplate: "{count} fuentes",
+        missingNone: "Nada señalado",
+        missingTemplate: "{count} elementos",
+      },
+      warnings: {
+        newerDataTitle: "Hay información nueva",
+        newerDataDescription:
+          "Tienes registros más recientes desde que se creó esto. Considera ejecutarlo de nuevo.",
+      },
+      actions: {
+        addRecords: "Agregar más registros",
+      },
+      caveat:
+        "No es asesoramiento médico. La IA puede equivocarse. Usa esto como punto de partida y confírmalo con tu equipo médico.",
     },
     assistant: {
       breadcrumb: "Asistente",
@@ -2362,7 +2425,7 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Interpretaciones de patología molecular",
       title: "Interpretaciones de patología molecular",
       description:
-        "Genera un informe estructurado de oncología de precisión interpretando tus informes de patología y genómica, respaldado por la evidencia y los ensayos clínicos actuales.",
+        "Obtén un resumen más claro de tus informes de patología y genómica. Úsalo cuando estés revisando resultados o preparando preguntas para tu equipo médico.",
       actions: {
         generate: "Generar informe",
         refresh: "Actualizar estado",
@@ -2447,17 +2510,17 @@ export const es: TranslationDictionaryOverride = {
       toasts: {
         started: "Se inició el Comité de Tumores Molecular.",
         refreshed: "Estado actualizado.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "El último informe ya coincide con los datos actuales.",
         failed: "Algo salió mal. Inténtalo nuevamente.",
         paymentRequired:
           "Añade créditos para generar un informe. Este análisis usa {credits} créditos.",
-        copied: "Report copied to clipboard.",
+        copied: "Informe copiado al portapapeles.",
       },
     },
     title: "Inicio",
-    uploadDocument: "Subir documento",
-    reviewTimeline: "Revisar línea de tiempo",
-    inviteSupportTeam: "Invitar a mi equipo de apoyo",
+    uploadDocument: "Subir registro",
+    reviewTimeline: "Ver cronología",
+    inviteSupportTeam: "Invitar a alguien",
     getSecondOpinion: "Segunda opinión",
     billing: {
       breadcrumb: "Facturación",
@@ -2621,9 +2684,9 @@ export const es: TranslationDictionaryOverride = {
         repliesTemplate: "Respuestas {count}",
       },
       careCircle: {
-        label: "Círculo de apoyo",
-        membersSingular: "{count} miembro del equipo de apoyo",
-        membersPlural: "{count} miembros del equipo de apoyo",
+        label: "Círculo de cuidado",
+        membersSingular: "{count} persona en el círculo de cuidado",
+        membersPlural: "{count} personas en el círculo de cuidado",
       },
       quickActions: "Acciones rápidas",
     },
@@ -2631,34 +2694,86 @@ export const es: TranslationDictionaryOverride = {
       patientHub: "Centro del paciente",
       carePlanVersionTemplate: "Plan de cuidados v{version}",
       items: {
-        overview: "Resumen",
-        supportTeam: "Equipo de apoyo",
-        documents: "Centro de documentos",
-        selfReports: "Auto-reportes",
-        todos: "Lista de tareas",
-        timeline: "Línea de tiempo",
-        biomarkers: "Biomarcadores",
-        guidelines: "Interpretaciones de guías",
-        deepSearch: "Búsqueda profunda",
-        molecularTumorBoard: "Interpretaciones de patología molecular",
+        overview: "Inicio",
+        supportTeam: "Círculo de cuidado",
+        documents: "Mis registros",
+        selfReports: "Notas de síntomas",
+        todos: "Tareas",
+        timeline: "Cronología",
+        biomarkers: "Resultados de laboratorio",
+        guidelines: "Guía de cuidado",
+        deepSearch: "Investigación",
+        molecularTumorBoard: "Ayuda con informe genómico",
         trials: "Ensayos clínicos",
-        assistant: "Asistente de IA",
-        marketplace: "Contribución a I+D",
+        assistant: "Asistente",
+        marketplace: "Contribución a la investigación",
+        explore: "Explorar",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "Navegación inferior",
+      items: {
+        home: "Inicio",
+        assistant: "Asistente",
+        documents: "Registros",
+        todos: "Tareas",
+        timeline: "Cronología",
+        explore: "Explorar",
+      },
+    },
+    explore: {
+      breadcrumb: "Explorar",
+      pageTitle: "Explorar herramientas",
+      pageDescription:
+        "Herramientas extra que puedes usar cuando estés listo para más detalle.",
+      openTool: "Abrir",
+      tools: {
+        guidelines: {
+          description:
+            "Compara tus registros con guías de cuidado y obtén preguntas para tu consulta.",
+        },
+        secondOpinion: {
+          description:
+            "Una revisión estructurada que resalta temas para hablar con tu médico.",
+        },
+        deepSearch: {
+          description: "Busca y resume investigación médica con citas.",
+        },
+        trials: {
+          description:
+            "Explora ensayos clínicos que podrían coincidir con tu diagnóstico e historial.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Entiende informes genómicos y de patología con un lenguaje más claro.",
+        },
+        selfReports: {
+          description:
+            "Registra síntomas, efectos secundarios y cómo te sientes con el tiempo.",
+        },
+        messages: {
+          description:
+            "Envía mensajes de forma segura a tu círculo de cuidado.",
+        },
+        marketplace: {
+          description:
+            "Opcionalmente contribuye datos a programas de investigación (con consentimiento).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "Centro del equipo de apoyo",
-      patientsCountTemplate: "Pacientes ({count})",
+      supportHub: "Centro de apoyo",
+      patientsCountTemplate: "Personas a las que apoyo ({count})",
       items: {
-        overview: "Resumen",
-        myPatients: "Mis pacientes",
-        todos: "Lista de tareas",
+        overview: "Inicio",
+        myPatients: "Personas a las que apoyo",
+        todos: "Tareas",
         messages: "Mensajes",
       },
       roleCard: {
-        title: "Rol del equipo de apoyo",
+        title: "Rol de apoyo",
         description:
-          "Tienes acceso a los datos de salud del paciente y puedes comunicarte de forma segura a través de mensajes.",
+          "Puedes ver registros compartidos y enviar mensajes de forma segura, según el acceso que te otorgue cada persona.",
       },
     },
     overview: {
@@ -3682,7 +3797,7 @@ export const es: TranslationDictionaryOverride = {
       breadcrumb: "Ensayos clínicos",
       pageTitle: "Descubrimiento de ensayos clínicos",
       pageDescriptionTemplate:
-        "{name}, estas coincidencias unen las recomendaciones de Polaris con una investigación profunda. Revisa tu elegibilidad, aplica filtros y genera un resumen para compartir con total confianza.",
+        "Explora ensayos clínicos que podrían encajar con tu diagnóstico e historial. Úsalo para crear una lista corta y hablarla con tu médico.",
       matching: {
         title: "Motor de búsqueda de ensayos clínicos",
         statusLabels: {
@@ -4029,7 +4144,7 @@ export const es: TranslationDictionaryOverride = {
       breadcrumb: "Búsqueda Profunda",
       pageTitle: "Búsqueda Profunda",
       pageDescription:
-        "Utiliza una búsqueda con IA y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
+        "Busca investigación médica y obtén un resumen con fuentes basado en tu pregunta y tus registros. Úsalo cuando quieras citas para conversar con tu equipo médico.",
       apiErrors: {
         reportIdRequired: "Se requiere el ID del informe",
         patientIdRequired: "Se requiere el ID del paciente",
@@ -4449,7 +4564,7 @@ export const es: TranslationDictionaryOverride = {
       breadcrumb: "Guías Clínicas",
       pageTitle: "Análisis de Guías Clínicas",
       pageDescription:
-        "Polaris traduce guías clínicas establecidas (de fuentes como NCCN) en tarjetas de puntuación accionables. Esto le ayuda a ver cómo se alinea su plan de atención y dónde podría necesitar hacer un seguimiento con su médico.",
+        "Compara tus registros con guías de atención estándar (como NCCN) y obtén preguntas para hacerle a tu médico. Úsalo cuando te estés preparando para una cita o revisando tu plan.",
       empty: {
         title: "Análisis de guías en curso",
         description:
@@ -5536,6 +5651,10 @@ export const es: TranslationDictionaryOverride = {
           title: "Apariencia",
           description:
             "Personaliza cómo se ve Polaris. Puedes elegir entre modo claro, oscuro o sincronizarlo con tu sistema.",
+          largeText: {
+            title: "Texto grande",
+            description: "Aumenta el tamaño de letra y el espaciado en la app.",
+          },
         },
         language: {
           title: "Idioma",

@@ -29,6 +29,13 @@ import { toast } from "sonner";
 
 import { PaymentRequiredPrompt } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
+import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
+import { MolecularTumorBoardPatientOverview } from "~/components/patient/molecular-tumor-board/MolecularTumorBoardPatientOverview";
+import { PageFeedback } from "~/components/patient/page-feedback";
+import {
+  type ReportViewMode,
+  ReportViewModeToggle,
+} from "~/components/patient/report-view-mode-toggle";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { Badge } from "~/components/ui/badge";
@@ -71,6 +78,7 @@ import {
 } from "~/lib/services/molecular-tumor-board.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
+import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
@@ -152,10 +160,13 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.molecularTumorBoard.breadcrumb"),
-    to: MOLECULAR_TUMOR_BOARD_ROUTE,
-  }),
+  breadcrumb: (t: (key: string) => string) => [
+    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
+    {
+      label: t("dashboard.molecularTumorBoard.breadcrumb"),
+      to: MOLECULAR_TUMOR_BOARD_ROUTE,
+    },
+  ],
 };
 
 export function shouldRevalidate({
@@ -330,6 +341,7 @@ export default function MolecularTumorBoardRoute() {
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
   const [activeReportTab, setActiveReportTab] = useState("executive");
+  const [viewMode, setViewMode] = useState<ReportViewMode>("simple");
 
   const tasks = useMemo(() => {
     const nextTasks = loaderTasks.map((task) => {
@@ -363,6 +375,23 @@ export default function MolecularTumorBoardRoute() {
   }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
 
   const selectedTask = tasks[0] ?? null;
+  const tumorBoardDocumentCount = selectedTask
+    ? [
+        selectedTask.pathologyDocumentId,
+        selectedTask.genomicsDocumentId,
+      ].filter(Boolean).length
+    : null;
+  const hasNewerSourceDocuments = Boolean(
+    selectedTask?.reportMarkdown &&
+      ((sources.pathologyReport?.documentId &&
+        selectedTask?.pathologyDocumentId &&
+        sources.pathologyReport.documentId !==
+          selectedTask.pathologyDocumentId) ||
+        (sources.genomicsReport?.documentId &&
+          selectedTask?.genomicsDocumentId &&
+          sources.genomicsReport.documentId !==
+            selectedTask.genomicsDocumentId)),
+  );
   const printDateLabel = selectedTask
     ? formatDate(
         selectedTask.completedAt ?? selectedTask.queuedAt,
@@ -526,7 +555,9 @@ export default function MolecularTumorBoardRoute() {
   }, [boardT, refreshFetcher.data, refreshFetcher.state]);
 
   useEffect(() => {
-    if (selectedTask?.taskId) setActiveReportTab("executive");
+    if (!selectedTask?.taskId) return;
+    setActiveReportTab("executive");
+    setViewMode("simple");
   }, [selectedTask?.taskId]);
 
   const handleCopyReport = async () => {
@@ -551,6 +582,7 @@ export default function MolecularTumorBoardRoute() {
 
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
+    void trackUxEvent("molecular_tumor_board_print_clicked");
     const cleanup = () => document.body.classList.remove("is-print-report");
     document.body.classList.add("is-print-report");
     window.addEventListener("afterprint", cleanup, { once: true });
@@ -562,6 +594,11 @@ export default function MolecularTumorBoardRoute() {
   )
     ? activeReportTab
     : (reportTabs[0]?.value ?? activeReportTab);
+
+  const executiveMarkdown =
+    reportTabs.find((tab) => tab.value === "executive")?.markdown ?? null;
+  const variantsMarkdown =
+    reportTabs.find((tab) => tab.value === "variants")?.markdown ?? null;
 
   const isRevalidating = revalidator.state !== "idle";
   const activeTasks = tasks.filter(
@@ -814,6 +851,14 @@ export default function MolecularTumorBoardRoute() {
                     )}
                   </div>
                 </div>
+                {selectedTask.reportMarkdown ? (
+                  <div className="mt-4">
+                    <ReportViewModeToggle
+                      value={viewMode}
+                      onChange={setViewMode}
+                    />
+                  </div>
+                ) : null}
               </CardHeader>
 
               {displayLastError && (
@@ -837,7 +882,34 @@ export default function MolecularTumorBoardRoute() {
                         <PrintMedicalDisclaimer className="print:mt-12" />
                       </div>
                     </div>
-                    {reportTabs.length > 0 ? (
+                    {viewMode === "simple" ? (
+                      <ScrollArea className="min-h-0 flex-1 print:hidden">
+                        <div className="space-y-6 p-6 md:p-8">
+                          <AiDataQualityCard
+                            updatedAt={
+                              selectedTask.completedAt ?? selectedTask.updatedAt
+                            }
+                            documentCount={tumorBoardDocumentCount}
+                            hasNewerData={hasNewerSourceDocuments}
+                          />
+                          <MolecularTumorBoardPatientOverview
+                            executiveMarkdown={executiveMarkdown}
+                            variantsMarkdown={variantsMarkdown}
+                            onShowClinicalDetails={() =>
+                              setViewMode("clinical")
+                            }
+                            onViewVariants={
+                              reportTabs.some((tab) => tab.value === "variants")
+                                ? () => {
+                                    setActiveReportTab("variants");
+                                    setViewMode("clinical");
+                                  }
+                                : undefined
+                            }
+                          />
+                        </div>
+                      </ScrollArea>
+                    ) : reportTabs.length > 0 ? (
                       <Tabs
                         value={resolvedActiveReportTab}
                         onValueChange={(value) => setActiveReportTab(value)}
@@ -884,7 +956,7 @@ export default function MolecularTumorBoardRoute() {
                       </Tabs>
                     ) : (
                       <ScrollArea className="min-h-0 flex-1 print:hidden">
-                        <div className="p-6 md:p-8">
+                        <div className="space-y-4 p-6 md:p-8">
                           <Markdown
                             className={reportMarkdownClassName}
                             components={reportMarkdownComponents}
@@ -936,6 +1008,11 @@ export default function MolecularTumorBoardRoute() {
           )}
         </div>
       </div>
+
+      <PageFeedback
+        page="dashboard_molecular_tumor_board"
+        className="print:hidden"
+      />
     </div>
   );
 }
@@ -961,10 +1038,10 @@ function MolecularTumorBoardHero({
   t: ReturnType<typeof useTranslations>["dashboard"]["molecularTumorBoard"];
 }) {
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-purple-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <MicroscopeIcon className="h-4 w-4" />
             {t.breadcrumb}
           </div>
@@ -974,7 +1051,7 @@ function MolecularTumorBoardHero({
             description={t.description}
             className="sm:flex-col lg:flex-row"
             titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
           />
         </div>
       </CardHeader>

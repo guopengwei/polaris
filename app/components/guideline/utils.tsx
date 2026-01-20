@@ -176,7 +176,7 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
         >
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex-1">
-              <p className="font-semibold text-muted-foreground text-xs uppercase">
+              <p className="font-semibold text-muted-foreground text-xs">
                 {t.biomarker}
               </p>
               <p className="break-words font-semibold text-lg">
@@ -188,13 +188,13 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
 
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-md border bg-background p-3">
-              <p className="font-semibold text-muted-foreground text-xs uppercase">
+              <p className="font-semibold text-muted-foreground text-xs">
                 {t.result}
               </p>
               <p className="break-words text-sm">{marker.result}</p>
             </div>
             <div className="rounded-md border bg-background p-3 md:col-span-2">
-              <p className="font-semibold text-muted-foreground text-xs uppercase">
+              <p className="font-semibold text-muted-foreground text-xs">
                 {t.significance}
               </p>
               <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
@@ -369,7 +369,7 @@ export function SideEffectMatrix({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <p className="mb-1 font-medium text-muted-foreground text-xs uppercase">
+              <p className="mb-1 font-medium text-muted-foreground text-xs">
                 {t.acute}
               </p>
               <Markdown className="[&>*]:overflow-wrap-anywhere space-y-1 text-sm [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc">
@@ -381,7 +381,7 @@ export function SideEffectMatrix({
               </Markdown>
             </div>
             <div>
-              <p className="mb-1 font-medium text-muted-foreground text-xs uppercase">
+              <p className="mb-1 font-medium text-muted-foreground text-xs">
                 {t.cumulative}
               </p>
               <Markdown className="[&>*]:overflow-wrap-anywhere space-y-1 text-sm [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc">
@@ -393,7 +393,7 @@ export function SideEffectMatrix({
               </Markdown>
             </div>
             <div>
-              <p className="mb-1 font-medium text-muted-foreground text-xs uppercase">
+              <p className="mb-1 font-medium text-muted-foreground text-xs">
                 {t.longTerm}
               </p>
               <Markdown className="[&>*]:overflow-wrap-anywhere space-y-1 text-sm [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc">

@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   AlertCircleIcon,
   BookOpenCheckIcon,
@@ -29,7 +29,14 @@ import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { PageHeader } from "~/components/layout/page-header";
+import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
+import { GuidelinePatientOverview } from "~/components/patient/guideline/GuidelinePatientOverview";
+import { PageFeedback } from "~/components/patient/page-feedback";
+import {
+  type ReportViewMode,
+  ReportViewModeToggle,
+} from "~/components/patient/report-view-mode-toggle";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -53,7 +60,10 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import { userGuidelineSelections } from "~/lib/database/schema";
+import {
+  patientContextSnapshots,
+  userGuidelineSelections,
+} from "~/lib/database/schema";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -74,12 +84,15 @@ import {
 } from "~/lib/services/guideline-worker.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import { recordUxEvent } from "~/lib/services/ux-analytics.server";
 import { formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   patient: { name: string | null };
   snapshotHash: string | null;
+  latestSnapshotDocumentCount: number | null;
+  analysisSnapshotDocumentCount: number | null;
   selectedGuidelineId: string | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
@@ -150,10 +163,10 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.guidelines.breadcrumb"),
-    to: GUIDELINES_ROUTE,
-  }),
+  breadcrumb: (t: (key: string) => string) => [
+    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
+    { label: t("dashboard.guidelines.breadcrumb"), to: GUIDELINES_ROUTE },
+  ],
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -182,15 +195,35 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ensureLatestSnapshot(db, user.id),
   ]);
   const snapshotHash = snapshot?.inputHash ?? null;
+  const latestSnapshotDocumentCount = snapshot?.documentCount ?? null;
 
   // Get current analysis for selected guideline
   const currentAnalysis = selectedGuidelineId
     ? (allAnalyses.find((a) => a.guidelineId === selectedGuidelineId) ?? null)
     : null;
 
+  let analysisSnapshotDocumentCount: number | null = null;
+  if (currentAnalysis?.contextHash) {
+    if (snapshot && snapshot.inputHash === currentAnalysis.contextHash) {
+      analysisSnapshotDocumentCount = snapshot.documentCount;
+    } else {
+      const analysisSnapshot = await db.query.patientContextSnapshots.findFirst(
+        {
+          where: and(
+            eq(patientContextSnapshots.patientId, user.id),
+            eq(patientContextSnapshots.inputHash, currentAnalysis.contextHash),
+          ),
+        },
+      );
+      analysisSnapshotDocumentCount = analysisSnapshot?.documentCount ?? null;
+    }
+  }
+
   return data<LoaderData>({
     patient: { name: user.name ?? null },
     snapshotHash,
+    latestSnapshotDocumentCount,
+    analysisSnapshotDocumentCount,
     selectedGuidelineId,
     currentAnalysis,
     allAnalyses,
@@ -368,6 +401,9 @@ export async function action({
           force: formData.get("force") === "1",
           language,
         });
+        await recordUxEvent({
+          event: "guidelines_run_requested",
+        });
         return data<ActionData>({
           success: true,
           intent,
@@ -432,6 +468,8 @@ export default function GuidelinesPage() {
   const loaderData = useLoaderData<typeof loader>();
   const {
     snapshotHash,
+    latestSnapshotDocumentCount,
+    analysisSnapshotDocumentCount,
     selectedGuidelineId,
     currentAnalysis,
     allAnalyses,
@@ -789,7 +827,7 @@ export default function GuidelinesPage() {
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
+                <div className="relative flex justify-center font-medium text-xs">
                   <span className="bg-background px-2 text-muted-foreground">
                     {selection.dividerLabel}
                   </span>
@@ -825,7 +863,7 @@ export default function GuidelinesPage() {
                         handleSelectGuideline(analysis.guidelineId)
                       }
                       disabled={isSelectingGuideline}
-                      className="w-full rounded-lg border p-3 text-left transition-colors hover:bg-accent"
+                      className="w-full rounded-lg border p-3 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       <p className="font-medium text-sm">
                         {analysis.guidelineId}
@@ -885,6 +923,9 @@ export default function GuidelinesPage() {
               jobs={jobs}
               patientName={patient.name}
               snapshotHash={snapshotHash}
+              documentCount={
+                analysisSnapshotDocumentCount ?? latestSnapshotDocumentCount
+              }
               uiLanguage={uiLanguage}
               onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
               optimisticAnalysisPending={optimisticAnalysisPending}
@@ -1090,7 +1131,7 @@ export default function GuidelinesPage() {
                 type="button"
                 onClick={() => handleSelectGuideline(guidelineId)}
                 disabled={isSelectingGuideline}
-                className="w-full rounded-lg border p-3 text-left transition-colors hover:bg-accent"
+                className="w-full rounded-lg border p-3 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <p className="font-medium">{guidelineId}</p>
               </button>
@@ -1098,6 +1139,8 @@ export default function GuidelinesPage() {
           </div>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
+
+      <PageFeedback page="dashboard_guidelines" />
     </div>
   );
 }
@@ -1108,6 +1151,7 @@ function GuidelineAnalysisCard({
   jobs,
   patientName,
   snapshotHash,
+  documentCount,
   uiLanguage,
   onSubmitAnalysis,
   optimisticAnalysisPending,
@@ -1117,6 +1161,7 @@ function GuidelineAnalysisCard({
   jobs: GuidelineJobView[];
   patientName: string | null;
   snapshotHash: string | null;
+  documentCount: number | null;
   uiLanguage: string;
   onSubmitAnalysis: () => void;
   optimisticAnalysisPending: boolean;
@@ -1129,7 +1174,11 @@ function GuidelineAnalysisCard({
   const printDateLabel = analysis.generatedAt
     ? formatDate(analysis.generatedAt, "yyyy-MM-dd")
     : "";
-  const [activeTab, setActiveTab] = useState("overview");
+  const [detailsTab, setDetailsTab] = useState("overview");
+  const [reportViewMode, setReportViewMode] =
+    useState<ReportViewMode>("simple");
+  const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
+  const patientOverviewCopy = analysisCopy.patientOverview;
   const analysisJob = useMemo(
     () =>
       jobs.find((job) => {
@@ -1186,6 +1235,35 @@ function GuidelineAnalysisCard({
     document.body.classList.add("is-print-report");
     window.addEventListener("afterprint", cleanup, { once: true });
     window.print();
+  };
+
+  const openClinicalDetails = (tab?: string) => {
+    if (tab) {
+      setDetailsTab(tab);
+    }
+
+    setReportViewMode("clinical");
+
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => {
+      clinicalDetailsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 0);
+  };
+
+  const handleReportViewModeChange = (mode: ReportViewMode) => {
+    if (mode === "clinical") {
+      openClinicalDetails();
+      return;
+    }
+
+    setReportViewMode("simple");
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 0);
   };
 
   return (
@@ -1296,97 +1374,148 @@ function GuidelineAnalysisCard({
         {hasComprehensiveReport && analysis.comprehensiveReport ? (
           <CardContent>
             <div className="print:hidden">
-              <Tabs
-                value={activeTab}
-                onValueChange={(value) => setActiveTab(value)}
-                className="w-full"
-              >
-                <div className="border-b bg-muted/5 px-4 py-3">
-                  <div className="rounded-lg bg-muted p-1">
-                    <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
-                      <TabsTrigger
-                        value="overview"
-                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                        title={analysisCopy.tabs.overview}
+              <div className="space-y-6 pt-4">
+                <ReportViewModeToggle
+                  value={reportViewMode}
+                  onChange={handleReportViewModeChange}
+                />
+
+                <AiDataQualityCard
+                  updatedAt={analysis.generatedAt}
+                  documentCount={documentCount}
+                  missingInfoCount={
+                    analysis.comprehensiveReport.diagnosis.criticalDataGaps
+                      .length
+                  }
+                  hasNewerData={Boolean(
+                    snapshotHash &&
+                      analysis.contextHash &&
+                      snapshotHash !== analysis.contextHash,
+                  )}
+                />
+
+                <GuidelinePatientOverview
+                  report={analysis.comprehensiveReport}
+                  onShowClinicalDetails={() => openClinicalDetails()}
+                  onViewAllQuestions={() => openClinicalDetails("questions")}
+                />
+
+                {reportViewMode === "clinical" ? (
+                  <div
+                    ref={clinicalDetailsRef}
+                    className="space-y-3 rounded-lg border border-border/60 bg-muted/10 p-4"
+                  >
+                    <div className="space-y-1">
+                      <h3 className="font-semibold text-sm">
+                        {patientOverviewCopy.clinicalDetailsTitle}
+                      </h3>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        {patientOverviewCopy.clinicalDetailsDescription}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg border border-border/60 bg-background">
+                      <Tabs
+                        value={detailsTab}
+                        onValueChange={(value) => setDetailsTab(value)}
+                        className="w-full"
                       >
-                        {analysisCopy.tabs.overview}
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="diagnosis"
-                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                        title={analysisCopy.tabs.diagnosis}
-                      >
-                        {analysisCopy.tabs.diagnosis}
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="treatment"
-                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                        title={analysisCopy.tabs.treatment}
-                      >
-                        {analysisCopy.tabs.treatment}
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="toxicity"
-                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                        title={analysisCopy.tabs.toxicity}
-                      >
-                        {analysisCopy.tabs.toxicity}
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="holistic"
-                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                        title={analysisCopy.tabs.holistic}
-                      >
-                        {analysisCopy.tabs.holistic}
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="questions"
-                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                        title={analysisCopy.tabs.questions}
-                      >
-                        {analysisCopy.tabs.questions}
-                      </TabsTrigger>
-                    </TabsList>
+                        <div className="border-b bg-muted/5 px-4 py-3">
+                          <div className="rounded-lg bg-muted p-1">
+                            <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
+                              <TabsTrigger
+                                value="overview"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                title={analysisCopy.tabs.overview}
+                              >
+                                {analysisCopy.tabs.overview}
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="diagnosis"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                title={analysisCopy.tabs.diagnosis}
+                              >
+                                {analysisCopy.tabs.diagnosis}
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="treatment"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                title={analysisCopy.tabs.treatment}
+                              >
+                                {analysisCopy.tabs.treatment}
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="toxicity"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                title={analysisCopy.tabs.toxicity}
+                              >
+                                {analysisCopy.tabs.toxicity}
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="holistic"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                title={analysisCopy.tabs.holistic}
+                              >
+                                {analysisCopy.tabs.holistic}
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="questions"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                title={analysisCopy.tabs.questions}
+                              >
+                                {analysisCopy.tabs.questions}
+                              </TabsTrigger>
+                            </TabsList>
+                          </div>
+                        </div>
+
+                        <TabsContent value="overview">
+                          <ExecutiveSummaryTab
+                            report={analysis.comprehensiveReport}
+                            showReportContainsCard={false}
+                          />
+                        </TabsContent>
+
+                        <TabsContent value="diagnosis">
+                          <DiagnosisTab
+                            diagnosis={analysis.comprehensiveReport.diagnosis}
+                          />
+                        </TabsContent>
+
+                        <TabsContent value="treatment">
+                          <TreatmentStrategyTab
+                            strategy={
+                              analysis.comprehensiveReport.treatmentStrategy
+                            }
+                          />
+                        </TabsContent>
+
+                        <TabsContent value="toxicity">
+                          <ToxicityTab
+                            toxicity={
+                              analysis.comprehensiveReport.toxicityManagement
+                            }
+                          />
+                        </TabsContent>
+
+                        <TabsContent value="holistic">
+                          <HolisticCareTab
+                            holistic={analysis.comprehensiveReport.holisticCare}
+                          />
+                        </TabsContent>
+
+                        <TabsContent value="questions">
+                          <DoctorQuestionsTab
+                            questions={
+                              analysis.comprehensiveReport.questionsForDoctor
+                            }
+                          />
+                        </TabsContent>
+                      </Tabs>
+                    </div>
                   </div>
-                </div>
-
-                <TabsContent value="overview">
-                  <ExecutiveSummaryTab
-                    report={analysis.comprehensiveReport}
-                    showReportContainsCard={false}
-                  />
-                </TabsContent>
-
-                <TabsContent value="diagnosis">
-                  <DiagnosisTab
-                    diagnosis={analysis.comprehensiveReport.diagnosis}
-                  />
-                </TabsContent>
-
-                <TabsContent value="treatment">
-                  <TreatmentStrategyTab
-                    strategy={analysis.comprehensiveReport.treatmentStrategy}
-                  />
-                </TabsContent>
-
-                <TabsContent value="toxicity">
-                  <ToxicityTab
-                    toxicity={analysis.comprehensiveReport.toxicityManagement}
-                  />
-                </TabsContent>
-
-                <TabsContent value="holistic">
-                  <HolisticCareTab
-                    holistic={analysis.comprehensiveReport.holisticCare}
-                  />
-                </TabsContent>
-
-                <TabsContent value="questions">
-                  <DoctorQuestionsTab
-                    questions={analysis.comprehensiveReport.questionsForDoctor}
-                  />
-                </TabsContent>
-              </Tabs>
+                ) : null}
+              </div>
             </div>
 
             <div className="hidden space-y-10 print:block">
@@ -1530,10 +1659,10 @@ function GuidelinesHero({
   t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"];
 }) {
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 print:hidden">
+    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10 print:hidden">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-emerald-800 text-xs shadow-sm ring-1 ring-emerald-100 dark:bg-slate-800/70 dark:text-emerald-100 dark:ring-slate-700">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <BookOpenCheckIcon className="h-4 w-4" />
             {t.breadcrumb}
           </div>
@@ -1542,7 +1671,7 @@ function GuidelinesHero({
             title={t.pageTitle}
             description={t.pageDescription}
             titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
           />
         </div>
       </CardHeader>

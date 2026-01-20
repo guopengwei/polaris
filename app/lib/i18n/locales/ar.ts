@@ -5,7 +5,7 @@ const _deepSearchAr = {
   breadcrumb: "البحث المتعمّق",
   pageTitle: "البحث المتعمّق",
   pageDescription:
-    "نقوم بتشغيل بحث متكرر وشامل بالذكاء الاصطناعي، مدعومًا ببحث Google، لاستخلاص أحدث خيارات العلاج والأدلة السريرية والاستشهادات التي تتناسب بدقة مع ملفك الصحي.",
+    "ابحث في الأبحاث الطبية واحصل على ملخص مدعوم بالمصادر بناءً على سؤالك وسجلاتك. استخدمه عندما تحتاج إلى مراجع لمناقشتها مع فريق الرعاية.",
   reportModal: {
     userQuestionLabel: "سؤال المستخدم",
   },
@@ -331,6 +331,27 @@ export const ar: TranslationDictionaryOverride = {
       invalidAction: "إجراء غير صالح.",
       invalidColorScheme: "نظام ألوان غير صالح",
     },
+    pageFeedback: {
+      ariaLabel: "ملاحظات الصفحة",
+      title: "هل كان هذا مفيدًا؟",
+      description:
+        "ملاحظاتك تساعدنا على تحسين Polaris. يرجى تجنب مشاركة تفاصيل طبية شخصية.",
+      thanks: "شكرًا — يساعدنا ذلك على التحسين.",
+      reasonPrompt: "ما المشكلة؟",
+      actions: {
+        yes: "نعم",
+        no: "لا",
+        skip: "تخطي",
+      },
+      reasons: {
+        notSureNext: "غير متأكد مما يجب فعله بعد ذلك",
+        tooConfusing: "مربك",
+        tooTechnical: "تقني أكثر من اللازم",
+        missingInfo: "معلومات ناقصة",
+        bug: "هناك شيء لم يعمل",
+        other: "أخرى",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "تم عرض مساحة عمل المريض",
@@ -498,6 +519,47 @@ export const ar: TranslationDictionaryOverride = {
     commandPalette: {
       title: "لوحة الأوامر",
       description: "ابحث عن أمر لتشغيله...",
+    },
+    reportViewMode: {
+      legend: "وضع عرض التقرير",
+      modes: {
+        simple: {
+          label: "بكلمات بسيطة",
+          description: "ملخص والخطوات التالية",
+        },
+        clinical: {
+          label: "تفاصيل سريرية",
+          description: "التقرير الكامل والتفاصيل التقنية",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "حول هذه النتائج",
+      description: "نظرة سريعة على ما تم استخدامه لإعداد هذا التقرير.",
+      fields: {
+        updated: "آخر تحديث",
+        records: "سجلاتك المستخدمة",
+        sources: "مصادر البحث",
+        missing: "معلومات مفقودة",
+        confidence: "مستوى الثقة",
+      },
+      values: {
+        unknown: "غير معروف",
+        recordsTemplate: "{count} سجلات",
+        sourcesTemplate: "{count} مصادر",
+        missingNone: "لا شيء محدد",
+        missingTemplate: "{count} عناصر",
+      },
+      warnings: {
+        newerDataTitle: "توجد معلومات أحدث",
+        newerDataDescription:
+          "لديك سجلات أحدث منذ إنشاء هذا التقرير. فكّر في تشغيله مرة أخرى.",
+      },
+      actions: {
+        addRecords: "أضف المزيد من السجلات",
+      },
+      caveat:
+        "ليس نصيحة طبية. قد يخطئ الذكاء الاصطناعي. استخدم هذا كنقطة بداية وتأكد مع فريق الرعاية الخاص بك.",
     },
     assistant: {
       conversation: {
@@ -2339,7 +2401,7 @@ export const ar: TranslationDictionaryOverride = {
       pageTitle: "تفسيرات علم الأمراض الجزيئي",
       title: "تفسيرات علم الأمراض الجزيئي",
       description:
-        "أنشئ تقرير أورام دقيقًا ومنظمًا باستخدام تقارير علم الأمراض والجينوم لديك، مستندًا إلى الأدلة الحالية والتجارب السريرية.",
+        "احصل على ملخص أوضح لتقارير علم الأمراض والجينوم لديك. استخدمه عند مراجعة النتائج أو تحضير أسئلة لفريق الرعاية.",
       actions: {
         generate: "إنشاء تقرير",
         refresh: "تحديث الحالة",
@@ -2429,10 +2491,10 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     title: "الصفحة الرئيسية",
-    uploadDocument: "تحميل مستند",
-    reviewTimeline: "مراجعة الخط الزمني",
-    inviteSupportTeam: "دعوة عضو فريق الدعم",
-    getSecondOpinion: "رأي ثان",
+    uploadDocument: "تحميل سجل",
+    reviewTimeline: "عرض الخط الزمني",
+    inviteSupportTeam: "دعوة شخص",
+    getSecondOpinion: "رأي ثانٍ",
     greeting: "مرحباً، {preferredName}!",
     greetingFallback: "مرحبًا!",
     header: {
@@ -2446,8 +2508,8 @@ export const ar: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "دائرة الرعاية",
-        membersSingular: "{count} عضو من فريق الدعم",
-        membersPlural: "{count} أعضاء من فريق الدعم",
+        membersSingular: "{count} شخص في دائرة الرعاية",
+        membersPlural: "{count} أشخاص في دائرة الرعاية",
       },
       quickActions: "إجراءات سريعة",
     },
@@ -2455,34 +2517,80 @@ export const ar: TranslationDictionaryOverride = {
       patientHub: "مركز المريض",
       carePlanVersionTemplate: "خطة الرعاية v{version}",
       items: {
-        overview: "نظرة عامة",
-        supportTeam: "فريق الدعم",
-        documents: "مكتبة المستندات",
-        selfReports: "تقارير ذاتية",
-        todos: "قائمة المهام",
+        overview: "الرئيسية",
+        supportTeam: "دائرة الرعاية",
+        documents: "سجلاتي",
+        selfReports: "ملاحظات الأعراض",
+        todos: "المهام",
         timeline: "الخط الزمني",
-        biomarkers: "المؤشرات الحيوية",
-        guidelines: "تفسيرات الإرشادات",
-        deepSearch: "بحث عميق",
-        molecularTumorBoard: "تفسيرات علم الأمراض الجزيئي",
+        biomarkers: "نتائج المختبر",
+        guidelines: "إرشادات الرعاية",
+        deepSearch: "بحث",
+        molecularTumorBoard: "مساعدة تقرير الجينوم",
         trials: "التجارب السريرية",
-        assistant: "مساعد الذكاء الاصطناعي",
-        marketplace: "مساهمة البحث والتطوير",
+        assistant: "المساعد",
+        marketplace: "مساهمة في البحث",
+        explore: "استكشاف",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "شريط التنقل السفلي",
+      items: {
+        home: "الرئيسية",
+        assistant: "المساعد",
+        documents: "السجلات",
+        todos: "المهام",
+        timeline: "الخط الزمني",
+        explore: "استكشاف",
+      },
+    },
+    explore: {
+      breadcrumb: "استكشاف",
+      pageTitle: "استكشاف الأدوات",
+      pageDescription:
+        "أدوات إضافية يمكنك استخدامها عندما تكون مستعدًا لمزيد من التفاصيل.",
+      openTool: "فتح",
+      tools: {
+        guidelines: {
+          description:
+            "قارن سجلاتك بإرشادات الرعاية واحصل على أسئلة لطرحها على طبيبك.",
+        },
+        secondOpinion: {
+          description: "مراجعة منظمة تُبرز ما يستحق المناقشة مع طبيبك.",
+        },
+        deepSearch: {
+          description: "ابحث في الأبحاث الطبية ولخّصها مع الاستشهادات.",
+        },
+        trials: {
+          description: "استكشف التجارب السريرية التي قد تناسب حالتك وتاريخك.",
+        },
+        molecularTumorBoard: {
+          description: "افهم تقارير الجينوم وعلم الأمراض بلغة أوضح وأسهل.",
+        },
+        selfReports: {
+          description: "تتبّع الأعراض والآثار الجانبية وكيف تشعر بمرور الوقت.",
+        },
+        messages: {
+          description: "أرسل رسائل بأمان إلى دائرة الرعاية الخاصة بك.",
+        },
+        marketplace: {
+          description: "ساهم اختياريًا بالبيانات في برامج البحث (بموافقة).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "مركز فريق الدعم",
-      patientsCountTemplate: "المرضى ({count})",
+      supportHub: "مركز الدعم",
+      patientsCountTemplate: "أشخاص أدعمهم ({count})",
       items: {
-        overview: "نظرة عامة",
-        myPatients: "مرضاي",
-        todos: "قائمة المهام",
+        overview: "الرئيسية",
+        myPatients: "أشخاص أدعمهم",
+        todos: "المهام",
         messages: "الرسائل",
       },
       roleCard: {
-        title: "دور فريق الدعم",
+        title: "دور الدعم",
         description:
-          "يمكنك الوصول إلى بيانات المريض والتواصل بأمان عبر المراسلة.",
+          "يمكنك عرض السجلات المشتركة وإرسال الرسائل بأمان، حسب الصلاحيات التي يمنحها لك كل شخص.",
       },
     },
     deepSearch: _deepSearchAr,
@@ -3596,7 +3704,7 @@ export const ar: TranslationDictionaryOverride = {
       breadcrumb: "التجارب السريرية",
       pageTitle: "استكشاف التجارب السريرية",
       pageDescriptionTemplate:
-        "{name}، نجمع لك هنا توصيات ذكية وأبحاثًا سريرية دقيقة. استعرض أهليتك، خصص خياراتك، وأنشئ ملخصًا متكاملًا لمناقشته مع طبيبك.",
+        "استكشف التجارب السريرية التي قد تناسب تشخيصك وتاريخك. استخدمه لإعداد قائمة قصيرة لمناقشتها مع طبيبك.",
       matching: {
         title: "محرك البحث والمطابقة",
         statusLabels: {
@@ -4140,7 +4248,7 @@ export const ar: TranslationDictionaryOverride = {
       breadcrumb: "الإرشادات السريرية",
       pageTitle: "تحليل الإرشادات السريرية",
       pageDescription:
-        "يقوم Polaris بتحويل الإرشادات السريرية المعقدة (مثل NCCN) إلى بطاقات تقييم واضحة. مما يساعدك على فهم مدى تطابق خطة علاجك وتحديد أي نقاط قد تحتاج لمناقشتها مع طبيبك.",
+        "قارن سجلاتك بإرشادات الرعاية القياسية (مثل NCCN) واحصل على أسئلة لطرحها على طبيبك. استخدمه عند التحضير لزيارة أو مراجعة خطتك.",
       empty: {
         title: "مستعدون للبدء",
         description:
@@ -4322,7 +4430,7 @@ export const ar: TranslationDictionaryOverride = {
       metaTitle: "رأي ثانٍ مستقل",
       title: "رأي ثانٍ مستقل",
       description:
-        "احصل على مراجعة شاملة ومستقلة لحالتك بناءً على معايير NCCN العالمية. نساعدك في التأكد من التشخيص، اكتشاف أي نقص في الخطة العلاجية، وتحديد أفضل الخطوات القادمة.",
+        "احصل على مراجعة منظمة لسجلاتك تُبرز أسئلة لطرحها ونقاطًا للتحقق منها. استخدمه عندما تريد نظرة ثانية قبل زيارتك القادمة.",
       reportActions: {
         copyFullReport: "نسخ التقرير بالكامل",
         printReport: "طباعة التقرير",
@@ -5089,6 +5197,10 @@ export const ar: TranslationDictionaryOverride = {
           title: "المظهر",
           description:
             "اختر ما يريح عينك. يمكنك التبديل بين الوضع الفاتح والداكن أو تركه تلقائيًا.",
+          largeText: {
+            title: "نص كبير",
+            description: "زيادة حجم الخط والمسافات في التطبيق.",
+          },
         },
         language: {
           title: "لغة العرض",

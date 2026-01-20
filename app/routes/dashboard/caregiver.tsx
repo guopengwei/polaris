@@ -175,9 +175,7 @@ function MetricCard({
           <Icon className="size-5" aria-hidden />
         </div>
         <div className="space-y-1">
-          <p className="text-muted-foreground text-xs uppercase tracking-wide">
-            {title}
-          </p>
+          <p className="font-medium text-muted-foreground text-sm">{title}</p>
           <p className="font-semibold text-2xl">{value}</p>
           <p className="text-muted-foreground text-xs">{description}</p>
         </div>
