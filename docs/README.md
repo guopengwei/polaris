@@ -9,6 +9,12 @@ Welcome to the Polaris engineering documentation. This directory contains all te
 - **[Operations](./operations/README.md)**: Runbooks, deployment guides, and troubleshooting.
 - **[API Reference](./api/README.md)**: API specifications and integration guides.
 
+## Patient UX References
+
+- **[Patient-Friendly AI Result Layout](./design/002-patient-ai-result-layout.md)**
+- **[Patient + Family UX Principles](./design/003-patient-family-ux-principles.md)**
+- **[Patient UX Release Checklist](./operations/patient-ux-release-checklist.md)**
+
 ## Contributing
 
 To add a new piece of documentation:

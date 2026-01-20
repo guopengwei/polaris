@@ -27,6 +27,7 @@ import { DeepSearchProgressCard } from "~/components/patient/deep-search/Progres
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
+import { PageFeedback } from "~/components/patient/page-feedback";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -99,10 +100,10 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.deepSearch.breadcrumb"),
-    to: DEEP_SEARCH_ROUTE,
-  }),
+  breadcrumb: (t: (key: string) => string) => [
+    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
+    { label: t("dashboard.deepSearch.breadcrumb"), to: DEEP_SEARCH_ROUTE },
+  ],
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -427,11 +428,13 @@ export default function DeepSearchDashboardPage() {
       return {
         report: null,
         citations: [],
+        rounds: [],
       };
     }
     return {
       report: activeReport.report,
       citations: activeReport.citations,
+      rounds: activeReport.rounds,
     };
   }, [activeReport]);
 
@@ -529,7 +532,7 @@ export default function DeepSearchDashboardPage() {
                 )}
 
                 <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
-                  <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+                  <p className="font-medium text-muted-foreground text-sm">
                     {suggestionsLabel}
                   </p>
                   <ul className="space-y-2 text-muted-foreground text-sm">
@@ -552,7 +555,7 @@ export default function DeepSearchDashboardPage() {
 
           <Card>
             <CardHeader className="space-y-3">
-              <div className="flex items-center gap-2 font-medium text-muted-foreground text-sm uppercase tracking-wide">
+              <div className="flex items-center gap-2 font-semibold text-muted-foreground text-sm">
                 <HistoryIcon className="size-4" aria-hidden />
                 <span>{t.previousSearches.title}</span>
               </div>
@@ -657,8 +660,11 @@ export default function DeepSearchDashboardPage() {
         }}
         report={viewerProps.report}
         citations={viewerProps.citations}
+        rounds={viewerProps.rounds}
         patientName={patientName}
       />
+
+      <PageFeedback page="dashboard_deep_search" />
 
       <PurchaseCreditsDialog
         open={showPurchaseDialog}
@@ -674,10 +680,10 @@ function DeepSearchHero({
   t: ReturnType<typeof useTranslations>["dashboard"]["deepSearch"];
 }) {
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-violet-800 text-xs shadow-sm ring-1 ring-violet-100 dark:bg-slate-800/70 dark:text-violet-100 dark:ring-slate-700">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <SparklesIcon className="h-4 w-4" />
             {t.pageTitle}
           </div>
@@ -686,7 +692,7 @@ function DeepSearchHero({
             title={t.pageTitle}
             description={t.pageDescription}
             titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
           />
         </div>
       </CardHeader>

@@ -72,10 +72,23 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.messages.breadcrumb"),
-    to: MESSAGES_ROUTE,
-  }),
+  breadcrumb: (t: (key: string) => string, loaderData?: LoaderData) => {
+    const items: Array<{ label: string; to?: string }> = [];
+
+    if (loaderData?.userRole === "patient") {
+      items.push({
+        label: t("dashboard.explore.breadcrumb"),
+        to: "/dashboard/explore",
+      });
+    }
+
+    items.push({
+      label: t("dashboard.messages.breadcrumb"),
+      to: MESSAGES_ROUTE,
+    });
+
+    return items;
+  },
 };
 
 export async function loader({

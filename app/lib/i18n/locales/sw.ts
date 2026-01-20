@@ -192,6 +192,27 @@ export const sw: TranslationDictionaryOverride = {
       invalidAction: "Kitendo batili.",
       invalidColorScheme: "Mpangilio wa rangi si sahihi",
     },
+    pageFeedback: {
+      ariaLabel: "Maoni ya ukurasa",
+      title: "Je, hii ilikusaidia?",
+      description:
+        "Maoni yako yanatusaidia kuboresha Polaris. Tafadhali epuka kushiriki maelezo ya kibinafsi ya afya.",
+      thanks: "Asante — hii inatusaidia kuboresha.",
+      reasonPrompt: "Tatizo lilikuwa nini?",
+      actions: {
+        yes: "Ndiyo",
+        no: "Hapana",
+        skip: "Ruka",
+      },
+      reasons: {
+        notSureNext: "Sijui nifanye nini baada ya hapa",
+        tooConfusing: "Inachanganya",
+        tooTechnical: "Kitaalamu sana",
+        missingInfo: "Taarifa hazitoshi",
+        bug: "Kuna kitu hakikufanya kazi",
+        other: "Nyingine",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "Ametazama eneo la kazi la mgonjwa",
@@ -267,6 +288,47 @@ export const sw: TranslationDictionaryOverride = {
     commandPalette: {
       title: "Paleti ya Amri",
       description: "Tafuta amri ya kuendesha...",
+    },
+    reportViewMode: {
+      legend: "Hali ya mwonekano wa ripoti",
+      modes: {
+        simple: {
+          label: "Kwa maneno rahisi",
+          description: "Muhtasari na hatua zinazofuata",
+        },
+        clinical: {
+          label: "Maelezo ya kitabibu",
+          description: "Ripoti kamili na maelezo ya kiufundi",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "Kuhusu matokeo haya",
+      description: "Muhtasari mfupi wa kilichotumika kutengeneza ripoti hii.",
+      fields: {
+        updated: "Imesasishwa",
+        records: "Rekodi zako zilizotumika",
+        sources: "Vyanzo vya utafiti",
+        missing: "Taarifa inayokosekana",
+        confidence: "Uhakika",
+      },
+      values: {
+        unknown: "Haijulikani",
+        recordsTemplate: "{count} rekodi",
+        sourcesTemplate: "{count} vyanzo",
+        missingNone: "Hakuna iliyobainishwa",
+        missingTemplate: "{count} vipengele",
+      },
+      warnings: {
+        newerDataTitle: "Kuna taarifa mpya",
+        newerDataDescription:
+          "Una rekodi mpya tangu hii ilipotengenezwa. Fikiria kuendesha tena.",
+      },
+      actions: {
+        addRecords: "Ongeza rekodi",
+      },
+      caveat:
+        "Si ushauri wa kitabibu. AI inaweza kukosea. Tumia hili kama mwanzo na thibitisha na timu yako ya huduma.",
     },
     search: {
       quickPlaceholder: "Tafuta haraka...",
@@ -779,9 +841,9 @@ export const sw: TranslationDictionaryOverride = {
   },
   dashboard: {
     title: "Nyumbani",
-    uploadDocument: "Pakia hati",
-    reviewTimeline: "Kagua ratiba ya matukio",
-    inviteSupportTeam: "Alika mwanachama wa timu ya usaidizi",
+    uploadDocument: "Pakia rekodi",
+    reviewTimeline: "Tazama ratiba",
+    inviteSupportTeam: "Alika mtu",
     getSecondOpinion: "Maoni ya pili",
     greeting: "Habari, {preferredName}!",
     greetingFallback: "Habari!",
@@ -796,8 +858,8 @@ export const sw: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "Mzunguko wa huduma",
-        membersSingular: "Mwanachama {count} wa timu ya usaidizi",
-        membersPlural: "Wanachama {count} wa timu ya usaidizi",
+        membersSingular: "Mwanachama {count} wa mzunguko wa huduma",
+        membersPlural: "Wanachama {count} wa mzunguko wa huduma",
       },
       quickActions: "Vitendo vya haraka",
     },
@@ -805,19 +867,20 @@ export const sw: TranslationDictionaryOverride = {
       patientHub: "Kituo cha Mgonjwa",
       carePlanVersionTemplate: "Mpango wa utunzaji v{version}",
       items: {
-        overview: "Muhtasari",
-        supportTeam: "Timu ya Usaidizi",
-        documents: "Kituo cha Hati",
-        selfReports: "Ripoti Binafsi",
-        todos: "Orodha ya Kazi",
-        timeline: "Ratiba ya Matukio",
-        biomarkers: "Biomarkers",
-        guidelines: "Tafsiri za Miongozo",
-        deepSearch: "Utafutaji wa Kina",
-        molecularTumorBoard: "Tafsiri za Patholojia ya Molekuli",
-        trials: "Majaribio ya Kliniki",
-        assistant: "Msaidizi wa AI",
-        marketplace: "Mchango wa R&D",
+        overview: "Nyumbani",
+        supportTeam: "Mzunguko wa huduma",
+        documents: "Rekodi zangu",
+        selfReports: "Maelezo ya dalili",
+        todos: "Kazi",
+        timeline: "Ratiba",
+        biomarkers: "Matokeo ya maabara",
+        guidelines: "Mwongozo wa huduma",
+        deepSearch: "Utafiti",
+        molecularTumorBoard: "Msaada wa ripoti ya jenomu",
+        trials: "Majaribio ya kliniki",
+        assistant: "Msaidizi",
+        marketplace: "Mchango wa utafiti",
+        explore: "Gundua",
       },
     },
     bottomNav: {
@@ -825,25 +888,64 @@ export const sw: TranslationDictionaryOverride = {
       items: {
         home: "Nyumbani",
         assistant: "Msaidizi",
-        documents: "Hati",
+        documents: "Rekodi",
         todos: "Kazi",
         timeline: "Ratiba",
-        biomarkers: "Biomarkers",
+        explore: "Gundua",
+      },
+    },
+    explore: {
+      breadcrumb: "Gundua",
+      pageTitle: "Gundua zana",
+      pageDescription:
+        "Zana za ziada unazoweza kutumia ukiwa tayari kwa maelezo zaidi.",
+      openTool: "Fungua",
+      tools: {
+        guidelines: {
+          description:
+            "Linganisha rekodi zako na mwongozo wa huduma wa kawaida na upate maswali ya kuuliza.",
+        },
+        secondOpinion: {
+          description:
+            "Mapitio yaliyoandaliwa yanayoonyesha mambo ya kujadili na daktari wako.",
+        },
+        deepSearch: {
+          description: "Tafuta na ufupishe utafiti wa kitabibu ukiwa na nukuu.",
+        },
+        trials: {
+          description:
+            "Chunguza majaribio ya kliniki yanayoweza kulingana na hali yako na historia yako.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Elewa ripoti za jenomu na patholojia kwa lugha iliyo wazi zaidi.",
+        },
+        selfReports: {
+          description:
+            "Fuatilia dalili, madhara, na jinsi unavyojisikia kwa muda.",
+        },
+        messages: {
+          description: "Tuma ujumbe salama kwa timu yako ya usaidizi.",
+        },
+        marketplace: {
+          description:
+            "Chagua kuchangia data kwa programu za utafiti (kwa ridhaa).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "Kituo cha Timu ya Usaidizi",
-      patientsCountTemplate: "Wagonjwa ({count})",
+      supportHub: "Kituo cha usaidizi",
+      patientsCountTemplate: "Watu ninaowasaidia ({count})",
       items: {
-        overview: "Muhtasari",
-        myPatients: "Wagonjwa wangu",
-        todos: "Orodha ya Kazi",
+        overview: "Nyumbani",
+        myPatients: "Watu ninaowasaidia",
+        todos: "Kazi",
         messages: "Ujumbe",
       },
       roleCard: {
-        title: "Jukumu la Timu ya Usaidizi",
+        title: "Jukumu la usaidizi",
         description:
-          "Una ufikiaji wa data ya afya ya mgonjwa na unaweza kuwasiliana kwa usalama kupitia ujumbe.",
+          "Unaweza kuona rekodi zilizoshirikiwa na kutuma ujumbe kwa usalama, kulingana na ufikiaji ambao kila mtu anakupa.",
       },
     },
     access: {
@@ -3142,7 +3244,7 @@ export const sw: TranslationDictionaryOverride = {
       breadcrumb: "Majaribio ya Kliniki",
       pageTitle: "Ugunduzi wa Majaribio ya Kliniki",
       pageDescriptionTemplate:
-        "{name}, mapendekezo haya yanachanganya mapendekezo ya Polaris na utafiti wa kina. Kagua vigezo, tumia vichujio, na unda muhtasari wa kushiriki kwa ujasiri.",
+        "Chunguza majaribio ya kliniki ambayo yanaweza kufaa kwa utambuzi na historia yako. Tumia hili kuunda orodha fupi ya kujadili na daktari wako.",
       printHeader: {
         title: "Polaris Export ya Majaribio ya Kliniki",
         subtitle: "Orodha fupi ya majaribio yaliyochaguliwa",
@@ -4036,6 +4138,11 @@ export const sw: TranslationDictionaryOverride = {
           title: "Mwonekano",
           description:
             "Binafsisha mwonekano wa programu. Badilisha kiotomatiki kati ya mandhari ya mchana na usiku.",
+          largeText: {
+            title: "Maandishi makubwa",
+            description:
+              "Ongeza ukubwa wa maandishi na nafasi kwenye programu yote.",
+          },
         },
         language: {
           title: "Lugha",

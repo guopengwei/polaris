@@ -177,7 +177,7 @@ export function DifferentialDiagnosisTable({
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="font-medium text-muted-foreground text-xs uppercase">
+              <p className="font-medium text-muted-foreground text-xs">
                 {t.differentialDiagnoses.columns.condition}
               </p>
               <h4 className="break-words font-semibold text-base">
@@ -187,7 +187,7 @@ export function DifferentialDiagnosisTable({
             <LikelihoodBadge likelihood={diagnosis.likelihood} />
           </div>
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-muted-foreground text-xs uppercase">
+            <p className="font-medium text-muted-foreground text-xs">
               {t.differentialDiagnoses.columns.clinicalReasoning}
             </p>
             <Markdown className="[&>*]:overflow-wrap-anywhere text-muted-foreground">
@@ -221,7 +221,7 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="font-medium text-muted-foreground text-xs uppercase">
+              <p className="font-medium text-muted-foreground text-xs">
                 {t.recommendedTests.columns.test}
               </p>
               <h4 className="break-words font-semibold text-base">
@@ -231,7 +231,7 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
             <UrgencyBadge urgency={test.urgency} />
           </div>
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-muted-foreground text-xs uppercase">
+            <p className="font-medium text-muted-foreground text-xs">
               {t.recommendedTests.columns.whyItHelps}
             </p>
             <Markdown className="[&>*]:overflow-wrap-anywhere text-muted-foreground">

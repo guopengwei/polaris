@@ -126,10 +126,10 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.trials.breadcrumb"),
-    to: TRIALS_ROUTE,
-  }),
+  breadcrumb: (t: (key: string) => string) => [
+    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
+    { label: t("dashboard.trials.breadcrumb"), to: TRIALS_ROUTE },
+  ],
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -848,6 +848,7 @@ export default function TrialsRoute({
     ? formatRelativeTime(jobTimingSource)
     : null;
   const relativeTime = jobTiming ?? descriptionCopy.recently;
+  const pageDescription = t.pageDescriptionTemplate;
   const jobDescription = job
     ? job.status === "completed"
       ? formatTemplate(descriptionCopy.completed, { time: relativeTime })
@@ -878,6 +879,7 @@ export default function TrialsRoute({
           <TrialsHero
             t={t}
             job={job}
+            pageDescription={pageDescription}
             jobDescription={jobDescription}
             jobStatusLabel={jobStatusLabel}
             jobMatchesDescription={jobMatchesDescription}
@@ -1034,6 +1036,7 @@ export default function TrialsRoute({
         <TrialsHero
           t={t}
           job={job}
+          pageDescription={pageDescription}
           jobDescription={jobDescription}
           jobStatusLabel={jobStatusLabel}
           jobMatchesDescription={jobMatchesDescription}
@@ -1137,6 +1140,7 @@ function generateTrialsCSV(trials: TrialMatch[]): string {
 function TrialsHero({
   t,
   job,
+  pageDescription,
   jobDescription,
   jobStatusLabel,
   jobMatchesDescription,
@@ -1155,6 +1159,7 @@ function TrialsHero({
 }: {
   t: ReturnType<typeof useTrialsTranslations>;
   job: TrialMatchingJobSummary | null;
+  pageDescription: string;
   jobDescription: string;
   jobStatusLabel: string;
   jobMatchesDescription: string;
@@ -1175,17 +1180,17 @@ function TrialsHero({
   const [strictLocation, setStrictLocation] = useState<boolean>(false);
   const advancedT = t.matching.advancedSearch;
   return (
-    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <SparklesIcon className="h-4 w-4" />
             {t.matching.title}
           </div>
           <PageHeader
             size="lg"
             title={t.pageTitle}
-            description={jobDescription}
+            description={pageDescription}
             actions={
               <Badge variant="outline" className="text-xs capitalize">
                 {jobStatusLabel}
@@ -1193,13 +1198,14 @@ function TrialsHero({
             }
             className="sm:flex-col lg:flex-row"
             titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
             actionsClassName="self-start lg:self-auto"
           />
+          <p className="text-muted-foreground text-sm">{jobDescription}</p>
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1fr_auto]">
-        <div className="space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="space-y-4 rounded-xl border border-border/60 bg-background/60 p-5 shadow-sm dark:bg-background/40">
           <div className="text-muted-foreground text-sm">
             <p className="font-medium text-slate-900 dark:text-slate-100">
               {jobMatchesDescription}
@@ -1213,7 +1219,7 @@ function TrialsHero({
             ) : null}
             {showJobProgress && jobProgress !== null && (
               <div className="mt-3 space-y-1">
-                <p className="font-semibold text-xs uppercase tracking-wide">
+                <p className="font-medium text-muted-foreground text-xs">
                   {t.matching.progressLabel}
                 </p>
                 <Progress
@@ -1232,7 +1238,7 @@ function TrialsHero({
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5 lg:min-w-[400px] dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="space-y-4 rounded-xl border border-border/60 bg-background/60 p-4 shadow-sm sm:p-5 lg:min-w-[400px] dark:bg-background/40">
           <div className="flex flex-col gap-4">
             <matchFetcher.Form method="post" className="w-full space-y-4">
               <input
@@ -1687,7 +1693,7 @@ function TrialCard({
             <div className="flex flex-wrap items-center gap-2 pb-1">
               <Badge
                 variant="secondary"
-                className="h-5 px-1.5 font-medium text-[10px] uppercase tracking-wider"
+                className="h-5 px-1.5 font-medium text-[10px]"
               >
                 {trial.decision}
               </Badge>
@@ -1752,7 +1758,7 @@ function TrialCard({
           <div className="grid gap-4 sm:grid-cols-2">
             {trial.matchedCriteria.length > 0 && (
               <div className="space-y-2">
-                <p className="flex items-center gap-1.5 font-bold text-[10px] text-emerald-600 uppercase tracking-wider dark:text-emerald-500">
+                <p className="flex items-center gap-1.5 font-semibold text-emerald-600 text-xs dark:text-emerald-500">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   {t.card.matchedCriteria}
                 </p>
@@ -1780,7 +1786,7 @@ function TrialCard({
 
             {trial.missingInformation.length > 0 && (
               <div className="space-y-2">
-                <p className="flex items-center gap-1.5 font-bold text-[10px] text-amber-600 uppercase tracking-wider dark:text-amber-500">
+                <p className="flex items-center gap-1.5 font-semibold text-amber-600 text-xs dark:text-amber-500">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   {t.card.missingInfo}
                 </p>

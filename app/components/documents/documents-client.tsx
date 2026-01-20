@@ -206,9 +206,7 @@ function DocumentStatusFilters({
             asChild
           >
             <Link to={`?status=${statusKey}`}>
-              <span className="font-medium text-xs uppercase tracking-wide">
-                {label}
-              </span>
+              <span className="font-medium text-xs">{label}</span>
               <span className="rounded bg-background/60 px-2 py-0.5 text-foreground text-xs">
                 {count}
               </span>

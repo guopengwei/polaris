@@ -367,6 +367,8 @@ function DeepSearchReportViewComponent({
           ...report,
           biomarkerContext: null,
           patientSnapshotId: null,
+          patientSnapshotDocumentCount: null,
+          hasNewerPatientSnapshot: false,
           contextSummary: null,
           fullReport: null,
           metadata: null,

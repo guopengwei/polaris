@@ -18,6 +18,7 @@ import type {
   DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
 import { formatDate } from "~/lib/utils";
+import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { DeepSearchCitationList } from "./CitationList";
 import { DeepSearchReportViewer } from "./ReportViewer";
 
@@ -35,6 +36,7 @@ export function DeepSearchReportModal({
   onOpenChange,
   report,
   citations,
+  rounds = [],
   patientName,
 }: DeepSearchReportModalProps) {
   const dictionary = useTranslations();
@@ -160,6 +162,7 @@ export function DeepSearchReportModal({
   };
 
   const handlePrintReport = () => {
+    void trackUxEvent("deep_search_print_clicked");
     window.print();
   };
 
@@ -203,7 +206,7 @@ export function DeepSearchReportModal({
         <ResponsiveDialogHeader className="shrink-0 border-b px-6 py-4 print:hidden">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wide">
+              <p className="font-medium text-muted-foreground text-xs">
                 {t.reportModal.userQuestionLabel}
               </p>
               <ResponsiveDialogTitle className="text-left text-xl leading-snug">
@@ -226,7 +229,11 @@ export function DeepSearchReportModal({
         </ResponsiveDialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 print:overflow-visible print:px-8 print:pt-6 print:pb-8">
           <div className="print:hidden">
-            <DeepSearchReportViewer report={report} citations={citations} />
+            <DeepSearchReportViewer
+              report={report}
+              citations={citations}
+              rounds={rounds}
+            />
           </div>
 
           <div className="hidden space-y-10 print:block">

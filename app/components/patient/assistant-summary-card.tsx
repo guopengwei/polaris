@@ -62,12 +62,10 @@ export function AssistantSummaryCard({
 
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold text-xs uppercase tracking-wide">
-              {title}
-            </p>
+            <p className="font-semibold text-sm">{title}</p>
             <span
               className={cn(
-                "flex items-center gap-2 font-semibold text-[11px] uppercase tracking-wide",
+                "flex items-center gap-2 font-semibold text-xs",
                 assistantActive
                   ? "text-emerald-700 dark:text-emerald-300"
                   : "text-slate-500 dark:text-slate-300/70",

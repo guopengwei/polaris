@@ -26,6 +26,8 @@ import { I18nProvider } from "./lib/i18n/context";
 import { en as fallbackDictionary } from "./lib/i18n/locales/en";
 import { resolveRequestLanguage } from "./lib/i18n/server";
 import type { LanguageCode } from "./lib/i18n/types";
+import { useTextSize } from "./lib/text-size/components";
+import { parseTextSize } from "./lib/text-size/server";
 import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
@@ -48,6 +50,7 @@ export const links: Route.LinksFunction = () => [
 export async function loader({ request }: Route.LoaderArgs) {
   await requestMiddleware(request);
   const colorScheme = await parseColorScheme(request);
+  const textSize = await parseTextSize(request);
   const { toast, headers } = await getToast(request);
   const { language: requestLanguage, setCookie } =
     await resolveRequestLanguage(request);
@@ -79,7 +82,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   return data(
-    { ENV: getPublicEnv(), colorScheme, toast, language, dictionary },
+    { ENV: getPublicEnv(), colorScheme, textSize, toast, language, dictionary },
     { headers: responseHeaders },
   );
 }
@@ -95,6 +98,7 @@ export function Layout({
 }) {
   const nonce = useNonce();
   const colorScheme = useColorScheme();
+  const textSize = useTextSize();
   const language = data?.language ?? DEFAULT_LANGUAGE;
   const languageMetadata = getLanguageMetadata(language);
   const dictionary = data?.dictionary;
@@ -103,7 +107,7 @@ export function Layout({
     <html
       lang={language}
       dir={languageMetadata.direction}
-      className={`${colorScheme === "dark" ? "dark" : ""} touch-manipulation overflow-x-hidden`}
+      className={`${colorScheme === "dark" ? "dark" : ""} ${textSize === "large" ? "text-size-large" : ""} touch-manipulation overflow-x-hidden`}
       suppressHydrationWarning
     >
       <head>

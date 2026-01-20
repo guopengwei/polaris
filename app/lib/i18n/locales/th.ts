@@ -179,6 +179,27 @@ export const th: TranslationDictionaryOverride = {
       invalidAction: "การกระทำไม่ถูกต้อง",
       invalidColorScheme: "โทนสีไม่ถูกต้อง",
     },
+    pageFeedback: {
+      ariaLabel: "ความคิดเห็นของหน้า",
+      title: "มีประโยชน์ไหม?",
+      description:
+        "ความคิดเห็นของคุณช่วยให้เราปรับปรุง Polaris ให้ใช้งานง่ายขึ้น โปรดหลีกเลี่ยงการแชร์ข้อมูลทางการแพทย์ส่วนบุคคล",
+      thanks: "ขอบคุณ — ช่วยให้เราปรับปรุงได้",
+      reasonPrompt: "ปัญหาคืออะไร?",
+      actions: {
+        yes: "ใช่",
+        no: "ไม่ใช่",
+        skip: "ข้าม",
+      },
+      reasons: {
+        notSureNext: "ไม่แน่ใจว่าควรทำอะไรต่อ",
+        tooConfusing: "สับสน",
+        tooTechnical: "เชิงเทคนิคเกินไป",
+        missingInfo: "ข้อมูลไม่ครบ",
+        bug: "มีบางอย่างทำงานไม่ถูกต้อง",
+        other: "อื่นๆ",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "ดูพื้นที่ทำงานของผู้ป่วย",
@@ -344,6 +365,47 @@ export const th: TranslationDictionaryOverride = {
     commandPalette: {
       title: "พาเลตคำสั่ง",
       description: "ค้นหาคำสั่งเพื่อเรียกใช้งาน...",
+    },
+    reportViewMode: {
+      legend: "โหมดการดูรายงาน",
+      modes: {
+        simple: {
+          label: "แบบเข้าใจง่าย",
+          description: "สรุปและขั้นตอนถัดไป",
+        },
+        clinical: {
+          label: "รายละเอียดทางคลินิก",
+          description: "รายงานฉบับเต็มและรายละเอียดเชิงเทคนิค",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "เกี่ยวกับผลลัพธ์นี้",
+      description: "ตรวจสอบอย่างรวดเร็วว่าข้อมูลใดถูกใช้ในการสร้างรายงานนี้",
+      fields: {
+        updated: "อัปเดต",
+        records: "เวชระเบียนที่ใช้",
+        sources: "แหล่งข้อมูลวิจัย",
+        missing: "ข้อมูลที่ขาด",
+        confidence: "ความเชื่อมั่น",
+      },
+      values: {
+        unknown: "ไม่ทราบ",
+        recordsTemplate: "{count} รายการ",
+        sourcesTemplate: "{count} แหล่ง",
+        missingNone: "ไม่พบรายการ",
+        missingTemplate: "{count} รายการ",
+      },
+      warnings: {
+        newerDataTitle: "มีข้อมูลใหม่",
+        newerDataDescription:
+          "คุณมีข้อมูลใหม่กว่าตั้งแต่รายงานนี้ถูกสร้างขึ้น ลองสร้างใหม่อีกครั้ง",
+      },
+      actions: {
+        addRecords: "เพิ่มเวชระเบียน",
+      },
+      caveat:
+        "ไม่ใช่คำแนะนำทางการแพทย์ AI อาจผิดพลาดได้ ใช้เป็นจุดเริ่มต้นและยืนยันกับทีมดูแลของคุณ",
     },
     assistant: {
       conversation: {
@@ -2158,10 +2220,10 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     title: "หน้าแรก",
-    uploadDocument: "อัปโหลดเอกสาร",
-    reviewTimeline: "ตรวจสอบไทม์ไลน์",
-    inviteSupportTeam: "เชิญทีมสนับสนุน",
-    getSecondOpinion: "ขอความเห็นที่สอง",
+    uploadDocument: "อัปโหลดบันทึก",
+    reviewTimeline: "ดูไทม์ไลน์",
+    inviteSupportTeam: "เชิญใครสักคน",
+    getSecondOpinion: "ความเห็นที่สอง",
     greeting: "สวัสดี {preferredName}!",
     greetingFallback: "สวัสดี!",
     header: {
@@ -2175,8 +2237,8 @@ export const th: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "วงดูแล",
-        membersSingular: "ทีมสนับสนุน {count} คน",
-        membersPlural: "ทีมสนับสนุน {count} คน",
+        membersSingular: "วงดูแล {count} คน",
+        membersPlural: "วงดูแล {count} คน",
       },
       quickActions: "การทำงานด่วน",
     },
@@ -2184,34 +2246,77 @@ export const th: TranslationDictionaryOverride = {
       patientHub: "ศูนย์ผู้ป่วย",
       carePlanVersionTemplate: "แผนการดูแล v{version}",
       items: {
-        overview: "ภาพรวม",
-        supportTeam: "ทีมสนับสนุน",
-        documents: "ศูนย์เอกสาร",
-        selfReports: "รายงานตนเอง",
-        todos: "สิ่งที่ต้องทำ",
+        overview: "หน้าแรก",
+        supportTeam: "วงดูแล",
+        documents: "บันทึกของฉัน",
+        selfReports: "บันทึกอาการ",
+        todos: "งาน",
         timeline: "ไทม์ไลน์",
-        biomarkers: "ตัวชี้วัดทางชีวภาพ",
-        guidelines: "การตีความแนวทาง",
-        deepSearch: "การค้นหาลึก",
-        molecularTumorBoard: "การตีความพยาธิวิทยาระดับโมเลกุล",
+        biomarkers: "ผลแล็บ",
+        guidelines: "แนวทางการดูแล",
+        deepSearch: "ค้นคว้า",
+        molecularTumorBoard: "ช่วยอ่านรายงานจีโนม",
         trials: "การทดลองทางคลินิก",
-        assistant: "ผู้ช่วย AI",
-        marketplace: "การสนับสนุน R&D",
+        assistant: "ผู้ช่วย",
+        marketplace: "ร่วมวิจัย",
+        explore: "สำรวจ",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "แถบนำทางด้านล่าง",
+      items: {
+        home: "หน้าแรก",
+        assistant: "ผู้ช่วย",
+        documents: "บันทึก",
+        todos: "งาน",
+        timeline: "ไทม์ไลน์",
+        explore: "สำรวจ",
+      },
+    },
+    explore: {
+      breadcrumb: "สำรวจ",
+      pageTitle: "สำรวจเครื่องมือ",
+      pageDescription: "เครื่องมือเพิ่มเติมเมื่อคุณพร้อมดูรายละเอียดมากขึ้น",
+      openTool: "เปิด",
+      tools: {
+        guidelines: {
+          description: "เปรียบเทียบบันทึกของคุณกับแนวทางการดูแล และรับคำถามที่ควรถามแพทย์",
+        },
+        secondOpinion: {
+          description: "การทบทวนแบบมีโครงสร้างที่ช่วยชี้ประเด็นสำหรับคุยกับแพทย์ของคุณ",
+        },
+        deepSearch: {
+          description: "ค้นหาและสรุปงานวิจัยทางการแพทย์พร้อมการอ้างอิง",
+        },
+        trials: {
+          description: "สำรวจการทดลองทางคลินิกที่อาจเหมาะกับการวินิจฉัยและประวัติของคุณ",
+        },
+        molecularTumorBoard: {
+          description: "ทำความเข้าใจรายงานจีโนมและพยาธิวิทยาด้วยภาษาที่ชัดเจนและง่ายขึ้น",
+        },
+        selfReports: {
+          description: "บันทึกอาการ ผลข้างเคียง และความรู้สึกของคุณตามเวลา",
+        },
+        messages: {
+          description: "ส่งข้อความอย่างปลอดภัยกับวงดูแลของคุณ",
+        },
+        marketplace: {
+          description: "เลือกมีส่วนร่วมแบ่งปันข้อมูลเพื่อการวิจัย (ด้วยความยินยอม)",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "ศูนย์ทีมสนับสนุน",
-      patientsCountTemplate: "ผู้ป่วย ({count})",
+      supportHub: "ศูนย์ช่วยเหลือ",
+      patientsCountTemplate: "คนที่ฉันช่วยดูแล ({count})",
       items: {
-        overview: "ภาพรวม",
-        myPatients: "ผู้ป่วยของฉัน",
-        todos: "สิ่งที่ต้องทำ",
+        overview: "หน้าแรก",
+        myPatients: "คนที่ฉันช่วยดูแล",
+        todos: "งาน",
         messages: "ข้อความ",
       },
       roleCard: {
-        title: "บทบาททีมสนับสนุน",
-        description:
-          "คุณสามารถเข้าถึงข้อมูลสุขภาพของผู้ป่วยและสื่อสารอย่างปลอดภัยผ่านการส่งข้อความ.",
+        title: "บทบาทการช่วยดูแล",
+        description: "คุณสามารถดูบันทึกที่ถูกแชร์และส่งข้อความอย่างปลอดภัย ตามสิทธิ์ที่แต่ละคนให้",
       },
     },
     overview: {
@@ -4962,6 +5067,10 @@ export const th: TranslationDictionaryOverride = {
           title: "การแสดงผล",
           description:
             "ปรับแต่งรูปแบบการแสดงผลของแอป สามารถสลับโหมดกลางวัน/กลางคืนโดยอัตโนมัติได้",
+          largeText: {
+            title: "ตัวอักษรใหญ่",
+            description: "เพิ่มขนาดตัวอักษรและระยะห่างทั่วทั้งแอป",
+          },
         },
         language: {
           title: "ภาษา",

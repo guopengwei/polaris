@@ -157,6 +157,13 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Patient + Family UX Refresh (Jan 2026)**:
+- Simplified patient navigation with a focused core menu and an "Explore" hub for advanced tools, plus friendlier labels across locales.
+- Reworked Home into task-based "Next steps" with a first-time checklist and calmer visual hierarchy.
+- Standardized AI result pages with patient-first summaries, clear "what to do next", and collapsible clinical details, plus a shared data-quality card.
+- Added comfort settings (large text toggle, reduced motion support) and toned down high-gloss dashboard styling for readability.
+- Introduced patient-safe feedback and UX analytics endpoints with route-level tests.
+
 **Clinical Decision Support & Localization (Dec 2025 - Jan 2026)**:
 - **Molecular Tumor Board - Pathway Analysis**: Enhanced the report generation to include a dedicated "Pathway Analysis" section. This maps reported alterations to key oncogenic pathways (e.g., RTK/RAS/MAPK, PI3K/AKT/mTOR) with narrative explanations and functional effect tables to guide therapeutic decisions.
 - **Molecular Tumor Board Upgrade**: Switched the underlying engine to **Gemini 3 Pro** (`gemini-3-pro-preview`) with Google Search grounding for faster, higher-quality reasoning. Reduced credit cost from 18 to **9 credits** per run.

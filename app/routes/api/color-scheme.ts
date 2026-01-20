@@ -4,6 +4,7 @@ import { ColorSchemeSchema } from "~/lib/color-scheme/components";
 import { serializeColorScheme } from "~/lib/color-scheme/server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { safeRedirect } from "~/lib/utils/redirect.server";
 import type { Route } from "./+types/color-scheme";
 
 export async function action({ request }: Route.ActionArgs) {
@@ -19,7 +20,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const { colorScheme, returnTo } = submission.value;
-  return redirect(returnTo || "/", {
+  return redirect(safeRedirect(returnTo), {
     headers: {
       "Set-Cookie": await serializeColorScheme(colorScheme),
     },

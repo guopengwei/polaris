@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import {
   CalendarClockIcon,
-  StethoscopeIcon,
+  CompassIcon,
   UploadCloudIcon,
   UsersIcon,
 } from "lucide-react";
@@ -27,10 +27,6 @@ import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { setPatientLanguage } from "~/lib/services/patient-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
-
-const SECOND_OPINION_ROUTE = "/dashboard/second-opinion" as Parameters<
-  typeof href
->[0];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -146,9 +142,9 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
       {
-        label: t.getSecondOpinion,
-        to: href(SECOND_OPINION_ROUTE),
-        icon: <StethoscopeIcon className="size-4" aria-hidden />,
+        label: t.explore.breadcrumb,
+        to: "/dashboard/explore",
+        icon: <CompassIcon className="size-4" aria-hidden />,
       },
     ],
     [t],
@@ -213,8 +209,6 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           greeting={greeting}
           assistantActive={assistant?.active ?? false}
           lastAssistantSession={assistant?.lastSessionAt}
-          assistantPrompts={assistant?.promptsThisWeek ?? 0}
-          assistantResponses={assistant?.responsesThisWeek ?? 0}
           careTeamSummary={careTeamSummary}
           quickActions={quickActions}
         />
@@ -222,7 +216,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           <Container
             maxWidth="120rem"
             align="start"
-            className="flex min-w-0 flex-1 flex-col gap-8 py-8 pb-20 md:pb-8"
+            className="flex min-w-0 flex-1 flex-col gap-6 py-6 pb-20 text-base md:gap-8 md:py-8 md:pb-8"
           >
             <Outlet />
           </Container>

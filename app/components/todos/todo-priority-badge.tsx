@@ -52,7 +52,7 @@ export function TodoPriorityBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 font-medium text-xs uppercase",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 font-medium text-xs",
         styles.bg,
         styles.text,
         styles.border,

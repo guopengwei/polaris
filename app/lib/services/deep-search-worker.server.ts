@@ -80,6 +80,8 @@ export type DeepSearchReportView = {
   report: DeepSearchReportSummary & {
     biomarkerContext: string | null;
     patientSnapshotId: string | null;
+    patientSnapshotDocumentCount: number | null;
+    hasNewerPatientSnapshot: boolean;
     contextSummary: string | null;
     fullReport: string | null;
     metadata: Record<string, unknown> | null;
@@ -161,26 +163,46 @@ export async function getDeepSearchReport(
       ? metadata.phase
       : null;
 
-  const [roundRows, citationRows, snapshot] = await Promise.all([
-    db
-      .select()
-      .from(deepSearchRounds)
-      .where(eq(deepSearchRounds.reportId, reportId))
-      .orderBy(asc(deepSearchRounds.roundNumber)),
-    db
-      .select()
-      .from(deepSearchCitations)
-      .where(eq(deepSearchCitations.reportId, reportId))
-      .orderBy(asc(deepSearchCitations.citationKey)),
-    report.patientSnapshotId
-      ? db.query.patientContextSnapshots.findFirst({
-          where: and(
-            eq(patientContextSnapshots.id, report.patientSnapshotId),
-            eq(patientContextSnapshots.patientId, patientId),
-          ),
+  const [roundRows, citationRows, snapshot, latestSnapshot] = await Promise.all(
+    [
+      db
+        .select()
+        .from(deepSearchRounds)
+        .where(eq(deepSearchRounds.reportId, reportId))
+        .orderBy(asc(deepSearchRounds.roundNumber)),
+      db
+        .select()
+        .from(deepSearchCitations)
+        .where(eq(deepSearchCitations.reportId, reportId))
+        .orderBy(asc(deepSearchCitations.citationKey)),
+      report.patientSnapshotId
+        ? db.query.patientContextSnapshots.findFirst({
+            where: and(
+              eq(patientContextSnapshots.id, report.patientSnapshotId),
+              eq(patientContextSnapshots.patientId, patientId),
+            ),
+          })
+        : Promise.resolve(null),
+      db
+        .select({
+          id: patientContextSnapshots.id,
+          generatedAt: patientContextSnapshots.generatedAt,
         })
-      : Promise.resolve(null),
-  ]);
+        .from(patientContextSnapshots)
+        .where(eq(patientContextSnapshots.patientId, patientId))
+        .orderBy(desc(patientContextSnapshots.generatedAt))
+        .limit(1)
+        .then((rows) => rows[0] ?? null),
+    ],
+  );
+
+  const snapshotGeneratedAt = toIsoString(snapshot?.generatedAt);
+  const latestSnapshotGeneratedAt = toIsoString(latestSnapshot?.generatedAt);
+  const hasNewerPatientSnapshot = Boolean(
+    snapshotGeneratedAt &&
+      latestSnapshotGeneratedAt &&
+      Date.parse(latestSnapshotGeneratedAt) > Date.parse(snapshotGeneratedAt),
+  );
 
   return {
     report: {
@@ -198,6 +220,8 @@ export async function getDeepSearchReport(
       updatedAt: toIsoString(report.updatedAt) ?? new Date().toISOString(),
       biomarkerContext: report.biomarkerContext,
       patientSnapshotId: report.patientSnapshotId,
+      patientSnapshotDocumentCount: snapshot?.documentCount ?? null,
+      hasNewerPatientSnapshot,
       contextSummary: snapshot?.summary ?? null,
       fullReport: report.fullReport,
       metadata,

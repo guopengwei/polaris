@@ -6,6 +6,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { languageFormSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import { setPatientLanguage } from "~/lib/services/patient-language.server";
+import { safeRedirect } from "~/lib/utils/redirect.server";
 import { getCurrentUser } from "~/middlewares/auth-guard";
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -33,7 +34,7 @@ export async function action({ request }: ActionFunctionArgs) {
     console.error("Failed to persist patient language preference.", error);
   }
 
-  return redirect(returnTo || "/", {
+  return redirect(safeRedirect(returnTo), {
     headers: {
       "Set-Cookie": await serializeLanguage(language),
     },

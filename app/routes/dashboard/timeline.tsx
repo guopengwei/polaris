@@ -345,7 +345,7 @@ function TimelineGroupedList({
     <div className="space-y-8">
       {groups.map((group) => (
         <section key={group.label} className="space-y-4">
-          <h3 className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
+          <h3 className="flex items-center gap-2 font-semibold text-muted-foreground text-sm">
             <CalendarRangeIcon className="size-4" aria-hidden />
             {group.label}
           </h3>

@@ -181,6 +181,27 @@ export const ms: TranslationDictionaryOverride = {
       invalidAction: "Tindakan tidak sah.",
       invalidColorScheme: "Skema warna tidak sah",
     },
+    pageFeedback: {
+      ariaLabel: "Maklum balas halaman",
+      title: "Adakah ini membantu?",
+      description:
+        "Maklum balas anda membantu kami menambah baik Polaris. Sila elakkan berkongsi butiran perubatan peribadi.",
+      thanks: "Terima kasih — ini membantu kami menambah baik.",
+      reasonPrompt: "Apakah masalahnya?",
+      actions: {
+        yes: "Ya",
+        no: "Tidak",
+        skip: "Langkau",
+      },
+      reasons: {
+        notSureNext: "Tidak pasti apa langkah seterusnya",
+        tooConfusing: "Mengelirukan",
+        tooTechnical: "Terlalu teknikal",
+        missingInfo: "Maklumat tidak mencukupi",
+        bug: "Ada sesuatu tidak berfungsi",
+        other: "Lain-lain",
+      },
+    },
     auditLog: {
       descriptions: {
         viewedWorkspace: "Melihat ruang kerja pesakit",
@@ -351,6 +372,48 @@ export const ms: TranslationDictionaryOverride = {
     commandPalette: {
       title: "Palet Arahan",
       description: "Cari arahan untuk dijalankan...",
+    },
+    reportViewMode: {
+      legend: "Mod paparan laporan",
+      modes: {
+        simple: {
+          label: "Dalam bahasa mudah",
+          description: "Ringkasan dan langkah seterusnya",
+        },
+        clinical: {
+          label: "Butiran klinikal",
+          description: "Laporan penuh dan butiran teknikal",
+        },
+      },
+    },
+    aiDataQuality: {
+      title: "Tentang keputusan ini",
+      description:
+        "Semakan ringkas tentang apa yang digunakan untuk menghasilkan laporan ini.",
+      fields: {
+        updated: "Dikemas kini",
+        records: "Rekod anda yang digunakan",
+        sources: "Sumber penyelidikan",
+        missing: "Maklumat yang kurang",
+        confidence: "Tahap keyakinan",
+      },
+      values: {
+        unknown: "Tidak diketahui",
+        recordsTemplate: "{count} rekod",
+        sourcesTemplate: "{count} sumber",
+        missingNone: "Tiada yang ditandakan",
+        missingTemplate: "{count} item",
+      },
+      warnings: {
+        newerDataTitle: "Maklumat baharu tersedia",
+        newerDataDescription:
+          "Anda mempunyai rekod yang lebih baharu sejak ini dibuat. Pertimbangkan untuk jalankan semula.",
+      },
+      actions: {
+        addRecords: "Tambah rekod",
+      },
+      caveat:
+        "Bukan nasihat perubatan. AI boleh tersilap. Gunakan ini sebagai permulaan dan sahkan dengan pasukan rawatan anda.",
     },
     assistant: {
       conversation: {
@@ -2248,10 +2311,10 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     title: "Laman utama",
-    uploadDocument: "Muat naik dokumen",
-    reviewTimeline: "Semak garis masa",
-    inviteSupportTeam: "Jemput ahli pasukan sokongan",
-    getSecondOpinion: "Pendapat Kedua",
+    uploadDocument: "Muat naik rekod",
+    reviewTimeline: "Lihat garis masa",
+    inviteSupportTeam: "Jemput seseorang",
+    getSecondOpinion: "Pendapat kedua",
     greeting: "Hai, {preferredName}!",
     greetingFallback: "Hai!",
     header: {
@@ -2265,8 +2328,8 @@ export const ms: TranslationDictionaryOverride = {
       },
       careCircle: {
         label: "Lingkaran penjagaan",
-        membersSingular: "{count} ahli pasukan sokongan",
-        membersPlural: "{count} ahli pasukan sokongan",
+        membersSingular: "{count} orang dalam lingkaran penjagaan",
+        membersPlural: "{count} orang dalam lingkaran penjagaan",
       },
       quickActions: "Tindakan pantas",
     },
@@ -2274,34 +2337,87 @@ export const ms: TranslationDictionaryOverride = {
       patientHub: "Hab Pesakit",
       carePlanVersionTemplate: "Pelan penjagaan v{version}",
       items: {
-        overview: "Gambaran Keseluruhan",
-        supportTeam: "Pasukan Sokongan",
-        documents: "Hab Dokumen",
-        selfReports: "Laporan Kendiri",
-        todos: "Senarai Tugasan",
-        timeline: "Garis Masa",
-        biomarkers: "Biomarker",
-        guidelines: "Tafsiran Garis Panduan",
-        deepSearch: "Carian Mendalam",
-        molecularTumorBoard: "Tafsiran Patologi Molekul",
-        trials: "Ujian Klinikal",
-        assistant: "Pembantu AI",
-        marketplace: "Sumbangan R&D",
+        overview: "Laman utama",
+        supportTeam: "Lingkaran penjagaan",
+        documents: "Rekod saya",
+        selfReports: "Catatan simptom",
+        todos: "Tugasan",
+        timeline: "Garis masa",
+        biomarkers: "Keputusan makmal",
+        guidelines: "Panduan penjagaan",
+        deepSearch: "Penyelidikan",
+        molecularTumorBoard: "Bantuan laporan genomik",
+        trials: "Ujian klinikal",
+        assistant: "Pembantu",
+        marketplace: "Sumbangan penyelidikan",
+        explore: "Teroka",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "Navigasi bawah mudah alih",
+      items: {
+        home: "Laman utama",
+        assistant: "Pembantu",
+        documents: "Rekod",
+        todos: "Tugasan",
+        timeline: "Garis masa",
+        explore: "Teroka",
+      },
+    },
+    explore: {
+      breadcrumb: "Teroka",
+      pageTitle: "Teroka alat",
+      pageDescription:
+        "Alat tambahan apabila anda bersedia untuk lebih perincian.",
+      openTool: "Buka",
+      tools: {
+        guidelines: {
+          description:
+            "Bandingkan rekod anda dengan panduan penjagaan dan dapatkan soalan untuk ditanya.",
+        },
+        secondOpinion: {
+          description:
+            "Semakan berstruktur yang menyerlahkan perkara untuk dibincangkan dengan doktor anda.",
+        },
+        deepSearch: {
+          description:
+            "Cari dan ringkaskan penyelidikan perubatan dengan sitasi.",
+        },
+        trials: {
+          description:
+            "Teroka ujian klinikal yang mungkin sepadan dengan diagnosis dan sejarah anda.",
+        },
+        molecularTumorBoard: {
+          description:
+            "Fahami laporan genomik dan patologi dengan bahasa yang lebih jelas dan mudah.",
+        },
+        selfReports: {
+          description:
+            "Jejaki simptom, kesan sampingan, dan bagaimana anda berasa dari semasa ke semasa.",
+        },
+        messages: {
+          description:
+            "Hantar mesej dengan selamat kepada lingkaran penjagaan anda.",
+        },
+        marketplace: {
+          description:
+            "Secara pilihan, sumbang data kepada program penyelidikan (dengan persetujuan).",
+        },
       },
     },
     sidebarCaregiver: {
-      supportHub: "Hab Pasukan Sokongan",
-      patientsCountTemplate: "Pesakit ({count})",
+      supportHub: "Hab sokongan",
+      patientsCountTemplate: "Orang yang saya sokong ({count})",
       items: {
-        overview: "Gambaran Keseluruhan",
-        myPatients: "Pesakit Saya",
-        todos: "Senarai Tugasan",
+        overview: "Laman utama",
+        myPatients: "Orang yang saya sokong",
+        todos: "Tugasan",
         messages: "Mesej",
       },
       roleCard: {
-        title: "Peranan Pasukan Sokongan",
+        title: "Peranan sokongan",
         description:
-          "Anda mempunyai akses kepada data kesihatan pesakit dan boleh berkomunikasi dengan selamat melalui mesej.",
+          "Anda boleh melihat rekod yang dikongsi dan menghantar mesej dengan selamat, mengikut akses yang diberikan setiap orang.",
       },
     },
     overview: {
@@ -5211,6 +5327,10 @@ export const ms: TranslationDictionaryOverride = {
           title: "Penampilan",
           description:
             "Sesuaikan rupa aplikasi. Tukar antara tema cerah dan gelap secara automatik.",
+          largeText: {
+            title: "Teks besar",
+            description: "Besarkan saiz teks dan jarak di seluruh aplikasi.",
+          },
         },
         language: {
           title: "Bahasa",

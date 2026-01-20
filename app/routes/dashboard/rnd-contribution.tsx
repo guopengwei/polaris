@@ -162,10 +162,13 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => ({
-    label: t("dashboard.marketplace.breadcrumb"),
-    to: RND_CONTRIBUTION_ROUTE,
-  }),
+  breadcrumb: (t: (key: string) => string) => [
+    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
+    {
+      label: t("dashboard.marketplace.breadcrumb"),
+      to: RND_CONTRIBUTION_ROUTE,
+    },
+  ],
 };
 
 type StatusVariant = StatusBadgeProps["status"];
@@ -490,6 +493,7 @@ export default function RndContributionRoute({
     null,
   );
   const [copiedReceiptHash, setCopiedReceiptHash] = useState(false);
+  const patientTableHeadClassName = "normal-case tracking-normal text-sm";
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset revocation state whenever the selected campaign changes
   useEffect(() => {
@@ -944,7 +948,7 @@ export default function RndContributionRoute({
                 </Badge>
               </div>
               <div className="mt-4 space-y-2">
-                <p className="text-muted-foreground text-xs uppercase tracking-wide">
+                <p className="font-medium text-muted-foreground text-sm">
                   {t.protection.rules.title}
                 </p>
                 <ul className="space-y-2 text-muted-foreground text-xs leading-relaxed">
@@ -1127,13 +1131,13 @@ export default function RndContributionRoute({
                 <DataTable>
                   <DataTableHeader>
                     <DataTableRow>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.cohortMatches.table.campaign}
                       </DataTableHead>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.cohortMatches.table.reason}
                       </DataTableHead>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.cohortMatches.table.matchedAt}
                       </DataTableHead>
                     </DataTableRow>
@@ -1327,16 +1331,24 @@ export default function RndContributionRoute({
                           </caption>
                           <DataTableHeader>
                             <DataTableRow>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.rewardLedger.table.amount}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.rewardLedger.table.type}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.rewardLedger.table.status}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.rewardLedger.table.notes}
                               </DataTableHead>
                             </DataTableRow>
@@ -1441,22 +1453,34 @@ export default function RndContributionRoute({
                           </caption>
                           <DataTableHeader>
                             <DataTableRow>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.exports.table.exported}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.exports.table.dataTypes}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.exports.table.records}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {t.consent.exports.table.paymentStatus}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {exportCopy.table.reference}
                               </DataTableHead>
-                              <DataTableHead>
+                              <DataTableHead
+                                className={patientTableHeadClassName}
+                              >
                                 {exportCopy.table.download}
                               </DataTableHead>
                             </DataTableRow>
@@ -1635,19 +1659,19 @@ export default function RndContributionRoute({
                   </caption>
                   <DataTableHeader>
                     <DataTableRow>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.batch}
                       </DataTableHead>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.processor}
                       </DataTableHead>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.items}
                       </DataTableHead>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.submitted}
                       </DataTableHead>
-                      <DataTableHead>
+                      <DataTableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.status}
                       </DataTableHead>
                     </DataTableRow>

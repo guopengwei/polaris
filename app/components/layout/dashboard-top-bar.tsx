@@ -34,7 +34,7 @@ export function DashboardTopBar({
         )}
       >
         <Container maxWidth="120rem" align="start" padding="none">
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-2 md:py-3">
             <div className="flex items-center gap-3 text-sm">
               <SidebarTrigger className="-ml-1.5 sm:-ml-0" />
               <Separator
@@ -64,7 +64,7 @@ export function DashboardTopBar({
         </Container>
       </header>
       {children ? (
-        <div className="border-border/60 border-b bg-background/40 px-4 py-3 sm:px-6 lg:px-8 print:hidden">
+        <div className="border-border/60 border-b bg-background/40 px-4 py-2 sm:px-6 md:py-3 lg:px-8 print:hidden">
           <Container maxWidth="120rem" align="start" padding="none">
             <div className="flex flex-col gap-3">{children}</div>
           </Container>

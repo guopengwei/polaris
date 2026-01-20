@@ -990,7 +990,7 @@ function DocumentPreviewPanel({
                       >
                         {isMarkdownSaving ? t.status.saving : t.markAsReviewed}
                       </Button>
-                      <span className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wide">
+                      <span className="font-semibold text-[11px] text-muted-foreground">
                         {t.reviewOptionalLabel}
                       </span>
                     </div>
@@ -1028,7 +1028,7 @@ function DocumentPreviewPanel({
                 <button
                   type="button"
                   onClick={handleUseSelection}
-                  className="rounded-full border border-border/60 px-2 py-1 text-[11px] text-muted-foreground uppercase tracking-wide transition hover:bg-muted/40"
+                  className="rounded-full border border-border/60 px-2 py-1 font-medium text-[11px] text-muted-foreground transition hover:bg-muted/40"
                 >
                   {t.useSelectedText}
                 </button>
@@ -1209,10 +1209,10 @@ function DocumentSummaryPanel({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="uppercase tracking-wide">
+          <Badge variant="outline">
             {document.priority} {t.priority}
           </Badge>
-          <Badge variant="outline" className="uppercase tracking-wide">
+          <Badge variant="outline">
             {t.version.replace("{version}", document.version.toString())}
           </Badge>
         </div>
@@ -1264,7 +1264,7 @@ function DocumentSummaryPanel({
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               {extractionModel ? (
                 <div>
-                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                  <dt className="font-medium text-muted-foreground text-xs">
                     {t.extractionModelLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
@@ -1274,7 +1274,7 @@ function DocumentSummaryPanel({
               ) : null}
               {extractionLatency ? (
                 <div>
-                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                  <dt className="font-medium text-muted-foreground text-xs">
                     {t.extractionLatencyLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
@@ -1284,7 +1284,7 @@ function DocumentSummaryPanel({
               ) : null}
               {extractionSize ? (
                 <div>
-                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                  <dt className="font-medium text-muted-foreground text-xs">
                     {t.extractionFileSizeLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
@@ -1294,7 +1294,7 @@ function DocumentSummaryPanel({
               ) : null}
               {extractionStrategy ? (
                 <div>
-                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                  <dt className="font-medium text-muted-foreground text-xs">
                     {t.extractionStrategyLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
@@ -1303,7 +1303,7 @@ function DocumentSummaryPanel({
                 </div>
               ) : null}
               <div>
-                <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                <dt className="font-medium text-muted-foreground text-xs">
                   {t.extractionReviewedLabel}
                 </dt>
                 <dd className="font-medium text-foreground">
@@ -1322,7 +1322,7 @@ function DocumentSummaryPanel({
             className="space-y-3"
           >
             <div className="space-y-1">
-              <Label htmlFor={titleInputId} className="text-xs uppercase">
+              <Label htmlFor={titleInputId} className="font-medium text-xs">
                 {t.titleLabel}
               </Label>
               <Input
@@ -1334,7 +1334,7 @@ function DocumentSummaryPanel({
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor={typeInputId} className="text-xs uppercase">
+              <Label htmlFor={typeInputId} className="font-medium text-xs">
                 {t.documentTypeLabel}
               </Label>
               <Input
@@ -1476,9 +1476,7 @@ function MetadataItem({
 }) {
   return (
     <div className="flex flex-col rounded-lg border border-border/60 bg-muted/40 p-3">
-      <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
-        {label}
-      </p>
+      <p className="font-medium text-muted-foreground text-xs">{label}</p>
       <p className="mt-1 break-words font-medium text-foreground text-sm">
         {value}
       </p>
