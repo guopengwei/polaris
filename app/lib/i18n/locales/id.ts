@@ -182,6 +182,7 @@ export const id: TranslationDictionaryOverride = {
       invalidIntent: "Intent tidak valid",
       invalidAction: "Aksi tidak valid.",
       invalidColorScheme: "Skema warna tidak valid",
+      invalidTextSize: "Preferensi ukuran teks tidak valid",
     },
     pageFeedback: {
       ariaLabel: "Umpan balik halaman",
@@ -1104,6 +1105,65 @@ export const id: TranslationDictionaryOverride = {
       logout: "Keluar",
       avatarAlt: "Avatar pengguna",
     },
+    cache: {
+      description: "Kelola dan pantau kinerja serta penyimpanan cache LLM",
+      actions: {
+        refresh: "Segarkan",
+        clearExpired: "Hapus kedaluwarsa",
+        clearAll: "Hapus semua",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "Hapus entri kedaluwarsa?",
+          description:
+            "Menghapus baris cache yang sudah melewati waktu kedaluwarsanya.",
+        },
+        clearAll: {
+          title: "Hapus semua entri cache?",
+          description:
+            "Menghapus semua entri cache LLM. Ini dapat meningkatkan latensi dan biaya sampai cache terisi kembali.",
+        },
+        clearNamespace: {
+          title: "Hapus namespace?",
+          descriptionTemplate:
+            "Ini akan menghapus semua entri cache dalam {namespace}.",
+        },
+      },
+      metrics: {
+        namespaces: "Namespace",
+        totalEntries: "Total entri",
+        expiredEntries: "Entri kedaluwarsa",
+        totalSize: "Total ukuran",
+      },
+      table: {
+        title: "Namespace cache",
+        headers: {
+          namespace: "Namespace",
+          entries: "Entri",
+          expired: "Kedaluwarsa",
+          size: "Ukuran",
+          lastUpdated: "Terakhir diperbarui",
+          nextExpiry: "Kedaluwarsa berikutnya",
+          actions: "Aksi",
+        },
+        empty: "Tidak ada entri cache yang ditemukan.",
+      },
+    },
+    caregivers: {
+      detail: {
+        deleteAccount: "Hapus akun caregiver",
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} dicadangkan",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} dicadangkan",
+        },
+      },
+    },
     patients: {
       create: {
         title: "Pasien baru",
@@ -1160,6 +1220,7 @@ export const id: TranslationDictionaryOverride = {
         lastUpdatedTemplate: "Terakhir diperbarui {relative}",
         supportTeamDescription: "Kelola akses dan undangan tim pendukung.",
         supportTeamEmpty: "Belum ada anggota pendukung.",
+        deleteRecord: "Hapus catatan pasien",
       },
       support: {
         table: {
@@ -2095,6 +2156,17 @@ export const id: TranslationDictionaryOverride = {
           messages: "Pesan",
         },
       },
+      clinicalSummary: {
+        title: "Ringkasan Klinis",
+        regenerate: "Buat ulang",
+        regeneratingToast: "Membuat ulang ringkasan klinis...",
+        generating: "Membuat...",
+        failed: "Tidak dapat membuat ringkasan klinis.",
+        queueFailed: "Tidak dapat mengantrikan tugas ringkasan klinis.",
+        regenerateFailed: "Tidak dapat membuat ulang ringkasan klinis.",
+        empty: "Ringkasan klinis belum tersedia.",
+        noSnapshot: "Konteks snapshot pasien tidak tersedia.",
+      },
       insights: {
         guideline: {
           title: "Insight pedoman",
@@ -2401,6 +2473,43 @@ export const id: TranslationDictionaryOverride = {
         hereditary: "Turunan",
         references: "Referensi",
       },
+      patientOverview: {
+        backToOverview: "Kembali ke ikhtisar",
+        disclaimerTitle: "Penting",
+        disclaimerDescription:
+          "Laporan ini bersifat informatif dan mungkin tidak lengkap. Harap konfirmasi detail di laporan asli Anda dan diskusikan dengan tim perawatan Anda.",
+        summaryTitle: "Dengan bahasa sederhana",
+        summaryDescription:
+          "Ringkasan singkat berdasarkan laporan patologi dan genomik Anda.",
+        summaryEmpty:
+          "Kami tidak menemukan bagian ringkasan singkat di laporan ini. Buka laporan lengkap untuk meninjau detail.",
+        variantsTitle: "Perubahan gen utama yang disebutkan",
+        variantsDescription:
+          "Jika ada yang terlihat tidak tepat, rujuk laporan genomik asli (OCR bisa memiliki kesalahan).",
+        variantsEmpty:
+          "Buka laporan lengkap untuk melihat rincian gen/varian secara lengkap.",
+        openVariantDetails: "Buka detail gen/varian",
+        nextStepsTitle: "Langkah selanjutnya",
+        nextStepsDescription:
+          "Beberapa ide untuk membantu Anda menggunakan laporan ini dengan aman.",
+        nextSteps: [
+          "Bawa laporan ini ke janji temu berikutnya (atau bagikan dengan lingkaran dukungan Anda).",
+          "Tanyakan perubahan gen mana yang paling penting saat ini, dan apakah ada yang tidak pasti.",
+          "Tanyakan tentang terapi terarah, imunoterapi, dan uji klinis yang mungkin berlaku untuk situasi Anda.",
+          "Tanyakan apakah konseling genetik direkomendasikan untuk Anda atau keluarga Anda.",
+        ],
+        openClinicalDetails: "Lihat laporan lengkap",
+        questionsTitle: "Pertanyaan untuk diajukan",
+        questionsDescription:
+          "Gunakan ini untuk memandu diskusi dengan tim Anda.",
+        questions: [
+          "Temuan mana yang paling penting untuk keputusan perawatan saya?",
+          "Apakah ada hasil yang tidak pasti atau hilang berdasarkan laporan saya?",
+          "Apakah ada temuan yang menyarankan terapi terarah atau uji klinis yang sebaiknya saya tanyakan?",
+          "Apakah imunoterapi kemungkinan membantu dalam kasus saya, dan mengapa?",
+          "Apakah saya perlu mempertimbangkan konseling genetik untuk risiko kanker herediter?",
+        ],
+      },
       history: {
         title: "Riwayat",
         description: "Buka kembali laporan tumor board sebelumnya.",
@@ -2563,6 +2672,22 @@ export const id: TranslationDictionaryOverride = {
       breadcrumb: "Gambaran Umum",
       welcomeBack: "Selamat datang kembali",
       healthSummary: "Inilah ringkasan kesehatan terkini Anda.",
+      nextSteps: {
+        firstTimeTitle: "Mulai di sini",
+        firstTimeDescription:
+          "Unggah rekam medis pertama Anda dan kami akan mengatur detail penting untuk Anda.",
+        title: "Langkah selanjutnya",
+        description: "Daftar cek singkat agar Anda merasa lebih teratur.",
+        allSetTitle: "Anda sudah siap",
+        allSetDescription: "Pilih apa yang ingin Anda lakukan selanjutnya.",
+        progressTemplate: "{completed} dari {total} selesai",
+        addTask: "Tambah tugas",
+        steps: {
+          upload: "Unggah rekam medis",
+          invite: "Undang seseorang ke lingkaran dukungan Anda",
+          tasksOrNotes: "Tambah tugas atau catatan gejala",
+        },
+      },
       pendingReviews: "Tugas mendatang",
       document: "dokumen",
       documents: "dokumen",
@@ -4439,6 +4564,36 @@ export const id: TranslationDictionaryOverride = {
           "Analisis pedoman Anda sedang diproses...",
         reportTitle: "Laporan Strategi 360 Derajat",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "Bukan saran medis",
+          disclaimerDescription:
+            "Ini hanya untuk informasi. Ini bisa tidak lengkap jika rekam medis hilang, dan tidak dapat menggantikan perawatan medis.",
+          summaryTitle: "Apa yang dikatakan",
+          summaryDescription:
+            "Ringkasan singkat berdasarkan rekam medis yang Anda unggah.",
+          nextStepsTitle: "Langkah selanjutnya",
+          nextStepsDescription:
+            "Beberapa poin diskusi untuk membantu Anda mempersiapkan kunjungan berikutnya.",
+          nextStepsBringToVisit:
+            "Bawa ini ke janji temu berikutnya dan bahas bersama dokter Anda.",
+          nextStepsUseQuestions:
+            "Gunakan pertanyaan di bawah untuk memandu percakapan.",
+          missingInfoTitle: "Info yang mungkin penting tetapi belum ada",
+          missingInfoNone:
+            "Tidak ada tes yang hilang ditandai dalam laporan ini.",
+          openClinicalDetails: "Buka detail klinis",
+          showClinicalDetails: "Tampilkan detail klinis",
+          hideClinicalDetails: "Sembunyikan detail klinis",
+          clinicalDetailsTitle: "Detail klinis (opsional)",
+          clinicalDetailsDescription:
+            "Bagian detail yang dapat Anda tinjau bersama tim perawatan Anda.",
+          questionsTitle: "Pertanyaan untuk dokter Anda",
+          questionsDescription:
+            "Pertanyaan utama yang diambil dari laporan ini.",
+          questionsEmpty:
+            "Tidak ada pertanyaan khusus yang dibuat. Tambahkan lebih banyak rekam medis dan coba lagi, atau tanyakan kepada dokter Anda apa yang harus difokuskan selanjutnya.",
+          viewAllQuestions: "Lihat semua pertanyaan",
+        },
         actions: {
           copyFullReport: "Salin laporan lengkap",
           printReport: "Cetak laporan",
@@ -4559,6 +4714,30 @@ export const id: TranslationDictionaryOverride = {
               "Apa langkah penting berikutnya atau kesenjangan informasi utama yang perlu ditangani?",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "Bukan saran medis",
+        disclaimerDescription:
+          "Ini hanya untuk informasi. Ini bisa tidak lengkap jika rekam medis hilang, dan tidak dapat menggantikan perawatan medis.",
+        summaryTitle: "Apa yang dikatakan",
+        summaryDescription: "Ringkasan singkat berdasarkan rekam medis Anda.",
+        keyTakeawaysTitle: "Poin penting",
+        nextStepsTitle: "Langkah selanjutnya",
+        nextStepsDescription:
+          "Beberapa langkah berikutnya yang disarankan untuk Anda tinjau bersama dokter.",
+        actionsEmpty:
+          "Tidak ada langkah selanjutnya yang spesifik tercantum dalam laporan ini.",
+        viewActionPlan: "Lihat rencana tindakan lengkap",
+        questionsTitle: "Pertanyaan untuk dokter Anda",
+        questionsDescription: "Pertanyaan utama yang diambil dari laporan ini.",
+        questionsEmpty:
+          "Tidak ada pertanyaan khusus yang dibuat. Tambahkan lebih banyak rekam medis dan coba lagi, atau tanyakan kepada dokter Anda apa yang harus difokuskan selanjutnya.",
+        viewAllQuestions: "Lihat semua pertanyaan",
+        showClinicalDetails: "Tampilkan detail klinis",
+        hideClinicalDetails: "Sembunyikan detail klinis",
+        clinicalDetailsTitle: "Detail klinis (opsional)",
+        clinicalDetailsDescription:
+          "Bagian detail yang dapat Anda tinjau bersama tim perawatan Anda.",
       },
       tabs: {
         overview: "Ikhtisar",
@@ -5057,6 +5236,11 @@ export const id: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Pencarian mendalam berjalan otomatis dalam 3 putaran. Hasil ini bukan saran medis.",
+        tabs: {
+          answer: "Jawaban",
+          sources: "Sumber",
+          details: "Detail",
+        },
         actions: {
           copy: "Salin",
           print: "Cetak",
@@ -5077,6 +5261,12 @@ export const id: TranslationDictionaryOverride = {
         emptyHelper:
           "Mulai pencarian mendalam baru untuk membuat laporan riset dengan kutipan inline.",
         headerTitle: "Pencarian Mendalam AI",
+        answer: {
+          keySourcesTitle: "Sumber utama",
+          keySourcesDescription:
+            "Beberapa sumber yang mendukung ringkasan ini.",
+          viewAllSources: "Lihat semua sumber",
+        },
         status: {
           completed: "Selesai",
           failed: "Gagal",
@@ -5109,6 +5299,13 @@ export const id: TranslationDictionaryOverride = {
           queryPrefix: "Kueri:",
           keyFindings: "Temuan Penting",
           recommendationsTitle: "Langkah Berikutnya yang Disarankan",
+        },
+        details: {
+          technicalTitle: "Detail teknis",
+          technicalDescription:
+            "Output mentah dari setiap putaran riset (bisa panjang).",
+          showTechnicalDetails: "Tampilkan detail teknis",
+          hideTechnicalDetails: "Sembunyikan detail teknis",
         },
         mainReport: {
           title: "Laporan Utama",
@@ -5230,6 +5427,22 @@ export const id: TranslationDictionaryOverride = {
         title: "Kokpit Persetujuan",
         description:
           "Berikan, tinjau, atau cabut akses untuk kampanye terpilih. Perubahan berlaku seketika.",
+        receipt: {
+          title: "Tanda terima persetujuan",
+          description:
+            "Untuk keperluan audit, Polaris menyimpan hash kriptografis tanda terima untuk setiap pembaruan persetujuan (disimpan tanpa batas waktu).",
+          hashLabel: "Hash tanda terima",
+          jsonTitle: "JSON tanda terima",
+          integrity: {
+            verified: "Terverifikasi",
+            unverified: "Belum terverifikasi",
+          },
+          readOnlyDescriptionTemplate: "Tanda terima hanya-baca untuk {name}",
+          copy: "Salin hash",
+          copied: "Tersalin",
+          copyError: "Kami tidak dapat menyalin hash tersebut. Coba lagi.",
+          unavailable: "Belum tersedia",
+        },
         status: {
           pending: "Menunggu Tinjauan",
           active: "Persetujuan Aktif",

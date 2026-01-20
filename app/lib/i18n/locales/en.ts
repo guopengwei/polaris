@@ -1168,6 +1168,48 @@ export const en = {
       logout: "Log out",
       avatarAlt: "User avatar",
     },
+    cache: {
+      description: "Manage and monitor LLM cache performance and storage",
+      actions: {
+        refresh: "Refresh",
+        clearExpired: "Clear expired",
+        clearAll: "Clear all",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "Clear expired entries?",
+          description: "Deletes cache rows that are past their expiry time.",
+        },
+        clearAll: {
+          title: "Clear all cache entries?",
+          description:
+            "Removes every LLM cache entry. This can increase latency and cost until the cache warms back up.",
+        },
+        clearNamespace: {
+          title: "Clear namespace?",
+          descriptionTemplate: "This deletes all cache entries in {namespace}.",
+        },
+      },
+      metrics: {
+        namespaces: "Namespaces",
+        totalEntries: "Total Entries",
+        expiredEntries: "Expired Entries",
+        totalSize: "Total Size",
+      },
+      table: {
+        title: "Cache Namespaces",
+        headers: {
+          namespace: "Namespace",
+          entries: "Entries",
+          expired: "Expired",
+          size: "Size",
+          lastUpdated: "Last Updated",
+          nextExpiry: "Next Expiry",
+          actions: "Actions",
+        },
+        empty: "No cache entries found.",
+      },
+    },
     patients: {
       pageTitle: "Patients",
       activeRecordsTemplate: {
@@ -1200,6 +1242,7 @@ export const en = {
         lastUpdatedTemplate: "Last updated {relative}",
         supportTeamDescription: "Manage support team access and invitations.",
         supportTeamEmpty: "No support members yet.",
+        deleteRecord: "Delete patient record",
       },
       create: {
         title: "New patient",
@@ -1393,6 +1436,7 @@ export const en = {
         statusBanned: "Banned",
         patientsDescription: "Manage which patients this caregiver can access.",
         patientsEmpty: "No connected patients yet.",
+        deleteAccount: "Delete caregiver account",
       },
       create: {
         title: "New caregiver",
@@ -1576,6 +1620,7 @@ export const en = {
           verified: "Verified",
           notVerified: "Not Verified",
         },
+        reservedTemplate: "{count} reserved",
         deleteDialog: {
           title: "Are you absolutely sure?",
           descriptionTemplate:
@@ -1589,6 +1634,7 @@ export const en = {
           description:
             "Add or deduct purchased credits. This does not change free trial credits.",
           currentBalance: "Current balance",
+          reservedTemplate: "{count} reserved",
           amountLabel: "Adjustment amount",
           amountHelper:
             "Use a positive number to add credits, or a negative number to deduct.",
@@ -2560,8 +2606,12 @@ export const en = {
       },
       clinicalSummary: {
         title: "Clinical Summary",
+        regenerate: "Regenerate",
+        regeneratingToast: "Regenerating clinical summary…",
         generating: "Generating…",
         failed: "Unable to generate clinical summary.",
+        queueFailed: "Unable to queue clinical summary task.",
+        regenerateFailed: "Unable to regenerate clinical summary.",
         empty: "Clinical summary not available yet.",
         noSnapshot: "No patient snapshot context available.",
       },
@@ -5898,6 +5948,12 @@ export const en = {
           description:
             "For auditability, Polaris stores a cryptographic receipt hash for each consent update (retained indefinitely).",
           hashLabel: "Receipt hash",
+          jsonTitle: "Receipt JSON",
+          integrity: {
+            verified: "Verified",
+            unverified: "Unverified",
+          },
+          readOnlyDescriptionTemplate: "Read-only receipt for {name}",
           copy: "Copy hash",
           copied: "Copied",
           copyError: "We couldn't copy that hash. Try again.",

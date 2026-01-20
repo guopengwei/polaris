@@ -238,6 +238,7 @@ export default function AdminCacheRoute() {
   const translations = useTranslations();
   const commonT = translations.common;
   const adminNavT = translations.admin.nav;
+  const cacheT = translations.admin.cache;
   const revalidator = useRevalidator();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const fetcher = useFetcher<CacheActionResponse>();
@@ -278,7 +279,7 @@ export default function AdminCacheRoute() {
       <PageHeader
         size="lg"
         title={adminNavT.cache}
-        description="Manage and monitor LLM cache performance and storage"
+        description={cacheT.description}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -290,20 +291,22 @@ export default function AdminCacheRoute() {
               <RefreshCwIcon
                 className={`mr-2 size-4 ${revalidator.state !== "idle" ? "animate-spin" : ""}`}
               />
-              Refresh
+              {cacheT.actions.refresh}
             </Button>
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" size="sm" disabled={isBusy}>
-                  Clear expired
+                  {cacheT.actions.clearExpired}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Clear expired entries?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {cacheT.dialogs.clearExpired.title}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    Deletes cache rows that are past their expiry time.
+                    {cacheT.dialogs.clearExpired.description}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -323,15 +326,16 @@ export default function AdminCacheRoute() {
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm" disabled={isBusy}>
                   <Trash2Icon className="mr-2 size-4" />
-                  Clear all
+                  {cacheT.actions.clearAll}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Clear all cache entries?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {cacheT.dialogs.clearAll.title}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    Removes every LLM cache entry. This can increase latency and
-                    cost until the cache warms back up.
+                    {cacheT.dialogs.clearAll.description}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -353,23 +357,23 @@ export default function AdminCacheRoute() {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          title="Namespaces"
+          title={cacheT.metrics.namespaces}
           value={totals.namespaceCount.toLocaleString(language)}
           icon={LayersIcon}
         />
         <MetricCard
-          title="Total Entries"
+          title={cacheT.metrics.totalEntries}
           value={totals.entryCount.toLocaleString(language)}
           icon={FileTextIcon}
         />
         <MetricCard
-          title="Expired Entries"
+          title={cacheT.metrics.expiredEntries}
           value={totals.expiredCount.toLocaleString(language)}
           icon={ClockIcon}
           trend={totals.expiredCount > 0 ? "destructive" : "neutral"}
         />
         <MetricCard
-          title="Total Size"
+          title={cacheT.metrics.totalSize}
           value={formattedTotalBytes}
           icon={HardDriveIcon}
         />
@@ -379,7 +383,7 @@ export default function AdminCacheRoute() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DatabaseIcon className="size-4 text-muted-foreground" />
-            Cache Namespaces
+            {cacheT.table.title}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -387,13 +391,21 @@ export default function AdminCacheRoute() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Namespace</TableHead>
-                  <TableHead className="text-right">Entries</TableHead>
-                  <TableHead className="text-right">Expired</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead>Last Updated</TableHead>
-                  <TableHead>Next Expiry</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{cacheT.table.headers.namespace}</TableHead>
+                  <TableHead className="text-right">
+                    {cacheT.table.headers.entries}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {cacheT.table.headers.expired}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {cacheT.table.headers.size}
+                  </TableHead>
+                  <TableHead>{cacheT.table.headers.lastUpdated}</TableHead>
+                  <TableHead>{cacheT.table.headers.nextExpiry}</TableHead>
+                  <TableHead className="text-right">
+                    {cacheT.table.headers.actions}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -401,7 +413,7 @@ export default function AdminCacheRoute() {
                   <TableRow>
                     <TableCell colSpan={7} className="h-24 text-center">
                       <p className="text-muted-foreground text-sm">
-                        No cache entries found.
+                        {cacheT.table.empty}
                       </p>
                     </TableCell>
                   </TableRow>
@@ -461,14 +473,30 @@ export default function AdminCacheRoute() {
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle>
-                                  Clear namespace?
+                                  {cacheT.dialogs.clearNamespace.title}
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  This deletes all cache entries in{" "}
-                                  <span className="font-mono">
-                                    {entry.namespace}
-                                  </span>
-                                  .
+                                  {(() => {
+                                    const template =
+                                      cacheT.dialogs.clearNamespace
+                                        .descriptionTemplate;
+                                    const parts = template.split("{namespace}");
+                                    if (parts.length !== 2) {
+                                      return template.replace(
+                                        "{namespace}",
+                                        entry.namespace,
+                                      );
+                                    }
+                                    return (
+                                      <>
+                                        {parts[0]}
+                                        <span className="font-mono">
+                                          {entry.namespace}
+                                        </span>
+                                        {parts[1]}
+                                      </>
+                                    );
+                                  })()}
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>

@@ -28,11 +28,7 @@ export function PrintReportHeader({
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0 space-y-2">
           <div className="flex items-center gap-3">
-            <img
-              src={logoSrc}
-              alt="Polaris"
-              className="h-7 w-auto object-contain"
-            />
+            <img src={logoSrc} alt="" className="h-7 w-auto object-contain" />
             <div className="min-w-0">
               <h1 className="break-words font-semibold text-2xl tracking-tight">
                 {title}

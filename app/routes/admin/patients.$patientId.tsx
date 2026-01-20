@@ -308,6 +308,8 @@ export async function action({ request }: Route.ActionArgs) {
 
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
+  const commonMessages = uiCopy.common.messages;
+  const clinicalSummaryT = uiCopy.supportWorkspace.summary.clinicalSummary;
   const formData = await request.formData();
   const intent = formData.get("intent");
 
@@ -318,7 +320,7 @@ export async function action({ request }: Route.ActionArgs) {
       patientIdValue.trim().length === 0
     ) {
       return data<ClinicalSummaryRegenerateResponse>(
-        { status: "error", message: "Missing patient id." },
+        { status: "error", message: commonMessages.patientIdRequired },
         { status: 400 },
       );
     }
@@ -328,7 +330,7 @@ export async function action({ request }: Route.ActionArgs) {
     const queue = env.AI_QUEUE;
     if (!queue) {
       return data<ClinicalSummaryRegenerateResponse>(
-        { status: "error", message: "AI queue is not configured." },
+        { status: "error", message: commonMessages.internalServerError },
         { status: 500 },
       );
     }
@@ -336,7 +338,7 @@ export async function action({ request }: Route.ActionArgs) {
     const snapshot = await ensureLatestSnapshot(db, patientId);
     if (!snapshot?.id || !snapshot.inputHash || !snapshot.summary) {
       return data<ClinicalSummaryRegenerateResponse>(
-        { status: "error", message: "No patient snapshot context available." },
+        { status: "error", message: clinicalSummaryT.noSnapshot },
         { status: 400 },
       );
     }
@@ -447,7 +449,7 @@ export async function action({ request }: Route.ActionArgs) {
           return data<ClinicalSummaryRegenerateResponse>(
             {
               status: "error",
-              message: "Unable to queue clinical summary task.",
+              message: clinicalSummaryT.queueFailed,
             },
             { status: 500 },
           );
@@ -498,7 +500,7 @@ export async function action({ request }: Route.ActionArgs) {
         return data<ClinicalSummaryRegenerateResponse>(
           {
             status: "error",
-            message: "Unable to queue clinical summary task.",
+            message: clinicalSummaryT.queueFailed,
           },
           { status: 500 },
         );
@@ -523,7 +525,7 @@ export async function action({ request }: Route.ActionArgs) {
           return data<ClinicalSummaryRegenerateResponse>(
             {
               status: "error",
-              message: "Unable to queue clinical summary task.",
+              message: clinicalSummaryT.queueFailed,
             },
             { status: 500 },
           );
@@ -538,7 +540,7 @@ export async function action({ request }: Route.ActionArgs) {
       await restoreMetadata();
       console.error("Admin clinical summary regenerate error", error);
       return data<ClinicalSummaryRegenerateResponse>(
-        { status: "error", message: "Unable to regenerate clinical summary." },
+        { status: "error", message: clinicalSummaryT.regenerateFailed },
         { status: 500 },
       );
     }
@@ -638,6 +640,7 @@ export default function AdminPatientDetailRoute({
 }: Route.ComponentProps) {
   const t = useTranslations();
   const patientsT = t.admin.patients;
+  const clinicalSummaryT = t.supportWorkspace.summary.clinicalSummary;
   const { patient, clinicalSummary, clinicalSummaryTask } = loaderData;
   const revalidator = useRevalidator();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
@@ -678,12 +681,17 @@ export default function AdminPatientDetailRoute({
       return;
     }
     if (clinicalSummaryFetcher.data.status === "success") {
-      toast.success("Regenerating clinical summary…");
+      toast.success(clinicalSummaryT.regeneratingToast);
       revalidator.revalidate();
     } else {
       toast.error(clinicalSummaryFetcher.data.message);
     }
-  }, [clinicalSummaryFetcher.state, clinicalSummaryFetcher.data, revalidator]);
+  }, [
+    clinicalSummaryFetcher.state,
+    clinicalSummaryFetcher.data,
+    revalidator,
+    clinicalSummaryT.regeneratingToast,
+  ]);
 
   useEffect(() => {
     if (clinicalSummary || !clinicalSummaryTask) {
@@ -720,7 +728,11 @@ export default function AdminPatientDetailRoute({
                 </CardDescription>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
-                <Badge variant="outline">Joined {joinedRelative}</Badge>
+                <Badge variant="outline">
+                  {formatTranslation(patientsT.detail.joinedTemplate, {
+                    relative: joinedRelative,
+                  })}
+                </Badge>
                 <EditPatientDialog
                   patient={patient}
                   onSuccess={() => revalidator.revalidate()}
@@ -756,7 +768,7 @@ export default function AdminPatientDetailRoute({
                     className="w-full text-destructive hover:text-destructive"
                   >
                     <Trash2Icon className="mr-2 h-4 w-4" />
-                    Delete Patient Record
+                    {patientsT.detail.deleteRecord}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -802,7 +814,7 @@ export default function AdminPatientDetailRoute({
             <CardHeader className="flex flex-row items-center justify-between gap-4">
               <CardTitle className="flex items-center gap-2">
                 <StethoscopeIcon className="h-5 w-5 text-muted-foreground" />
-                Clinical Summary
+                {clinicalSummaryT.title}
               </CardTitle>
               <clinicalSummaryFetcher.Form method="post">
                 <input
@@ -822,7 +834,7 @@ export default function AdminPatientDetailRoute({
                   }
                 >
                   <RefreshCwIcon className="mr-2 h-4 w-4" />
-                  Regenerate
+                  {clinicalSummaryT.regenerate}
                 </Button>
               </clinicalSummaryFetcher.Form>
             </CardHeader>
@@ -833,18 +845,20 @@ export default function AdminPatientDetailRoute({
                 </Markdown>
               ) : clinicalSummaryTask?.status === "failed" ? (
                 <p className="text-muted-foreground text-sm">
-                  Unable to generate clinical summary.
+                  {clinicalSummaryT.failed}
                 </p>
               ) : clinicalSummaryTask ? (
                 <div className="space-y-3">
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-5/6" />
-                  <p className="text-muted-foreground text-xs">Generating…</p>
+                  <p className="text-muted-foreground text-xs">
+                    {clinicalSummaryT.generating}
+                  </p>
                 </div>
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  No patient snapshot context available.
+                  {clinicalSummaryT.noSnapshot}
                 </p>
               )}
             </CardContent>
@@ -997,7 +1011,7 @@ function SupportConnectionsTable({
                   {connection.caregiverEmail}
                 </span>
                 <span className="mt-1 text-[10px] text-muted-foreground">
-                  Invited{" "}
+                  {t.support.table.headers.invited}{" "}
                   {formatRelativeTime(connection.invitedAt) ||
                     t.table.notAvailable}
                 </span>

@@ -187,6 +187,7 @@ export const vi: TranslationDictionaryOverride = {
       invalidIntent: "Ý định không hợp lệ",
       invalidAction: "Hành động không hợp lệ.",
       invalidColorScheme: "Chủ đề màu không hợp lệ",
+      invalidTextSize: "Tùy chọn cỡ chữ không hợp lệ",
     },
     pageFeedback: {
       ariaLabel: "Phản hồi trang",
@@ -1148,6 +1149,49 @@ export const vi: TranslationDictionaryOverride = {
       logout: "Đăng xuất",
       avatarAlt: "Ảnh đại diện người dùng",
     },
+    cache: {
+      description: "Quản lý và theo dõi hiệu năng và lưu trữ bộ nhớ đệm LLM",
+      actions: {
+        refresh: "Làm mới",
+        clearExpired: "Xóa hết hạn",
+        clearAll: "Xóa tất cả",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "Xóa các mục đã hết hạn?",
+          description: "Xóa các hàng bộ nhớ đệm đã quá thời hạn hết hạn.",
+        },
+        clearAll: {
+          title: "Xóa tất cả mục bộ nhớ đệm?",
+          description:
+            "Xóa mọi mục bộ nhớ đệm LLM. Điều này có thể làm tăng độ trễ và chi phí cho đến khi bộ nhớ đệm được làm ấm lại.",
+        },
+        clearNamespace: {
+          title: "Xóa không gian tên?",
+          descriptionTemplate:
+            "Thao tác này sẽ xóa tất cả mục bộ nhớ đệm trong {namespace}.",
+        },
+      },
+      metrics: {
+        namespaces: "Không gian tên",
+        totalEntries: "Tổng mục",
+        expiredEntries: "Mục hết hạn",
+        totalSize: "Tổng dung lượng",
+      },
+      table: {
+        title: "Không gian tên bộ nhớ đệm",
+        headers: {
+          namespace: "Không gian tên",
+          entries: "Mục",
+          expired: "Hết hạn",
+          size: "Dung lượng",
+          lastUpdated: "Cập nhật lần cuối",
+          nextExpiry: "Hết hạn tiếp theo",
+          actions: "Hành động",
+        },
+        empty: "Không tìm thấy mục bộ nhớ đệm.",
+      },
+    },
     patients: {
       create: {
         title: "Bệnh nhân mới",
@@ -1202,6 +1246,7 @@ export const vi: TranslationDictionaryOverride = {
         supportTeamDescription:
           "Quản lý quyền truy cập và lời mời của nhóm hỗ trợ.",
         supportTeamEmpty: "Chưa có thành viên hỗ trợ nào.",
+        deleteRecord: "Xóa hồ sơ bệnh nhân",
       },
       support: {
         table: {
@@ -1258,11 +1303,17 @@ export const vi: TranslationDictionaryOverride = {
           verified: "Đã xác minh",
           notVerified: "Chưa xác minh",
         },
+        reservedTemplate: "{count} đã được giữ",
         deleteDialog: {
           title: "Bạn có chắc chắn không?",
           descriptionTemplate:
             "Hành động này không thể hoàn tác. Sẽ xóa vĩnh viễn {count} người dùng đã chọn{suffix}.",
           suffixPlural: "",
+        },
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} đã được giữ",
         },
       },
     },
@@ -2165,6 +2216,17 @@ export const vi: TranslationDictionaryOverride = {
           messages: "Tin nhắn",
         },
       },
+      clinicalSummary: {
+        title: "Tóm tắt lâm sàng",
+        regenerate: "Tạo lại",
+        regeneratingToast: "Đang tạo lại tóm tắt lâm sàng…",
+        generating: "Đang tạo…",
+        failed: "Không thể tạo tóm tắt lâm sàng.",
+        queueFailed: "Không thể đưa tác vụ tóm tắt lâm sàng vào hàng đợi.",
+        regenerateFailed: "Không thể tạo lại tóm tắt lâm sàng.",
+        empty: "Tóm tắt lâm sàng chưa khả dụng.",
+        noSnapshot: "Không có ngữ cảnh snapshot của bệnh nhân.",
+      },
       insights: {
         guideline: {
           title: "Thông tin hướng dẫn",
@@ -2472,6 +2534,43 @@ export const vi: TranslationDictionaryOverride = {
         hereditary: "Di truyền",
         references: "Tham khảo",
       },
+      patientOverview: {
+        backToOverview: "Quay lại tổng quan",
+        disclaimerTitle: "Quan trọng",
+        disclaimerDescription:
+          "Báo cáo này chỉ mang tính tham khảo và có thể không đầy đủ. Vui lòng xác nhận chi tiết trong các báo cáo gốc và thảo luận với đội ngũ chăm sóc của bạn.",
+        summaryTitle: "Nói đơn giản",
+        summaryDescription:
+          "Tóm tắt ngắn dựa trên báo cáo bệnh lý và genomics của bạn.",
+        summaryEmpty:
+          "Chúng tôi không tìm thấy phần tóm tắt ngắn trong báo cáo này. Hãy mở báo cáo đầy đủ để xem chi tiết.",
+        variantsTitle: "Các thay đổi gen chính được đề cập",
+        variantsDescription:
+          "Nếu có gì không đúng, hãy dựa vào báo cáo genomics gốc (OCR có thể có lỗi).",
+        variantsEmpty:
+          "Mở báo cáo đầy đủ để xem phân tích gen/biến thể đầy đủ.",
+        openVariantDetails: "Mở chi tiết gen/biến thể",
+        nextStepsTitle: "Nên làm gì tiếp theo",
+        nextStepsDescription:
+          "Một vài gợi ý giúp bạn sử dụng báo cáo này an toàn.",
+        nextSteps: [
+          "Mang báo cáo này đến lần khám tiếp theo (hoặc chia sẻ với vòng hỗ trợ của bạn).",
+          "Hỏi những thay đổi gen nào quan trọng nhất hiện tại và liệu có thay đổi nào chưa chắc chắn không.",
+          "Hỏi về liệu pháp nhắm trúng đích, miễn dịch trị liệu và các thử nghiệm lâm sàng có thể phù hợp với tình huống của bạn.",
+          "Hỏi liệu tư vấn di truyền có được khuyến nghị cho bạn hoặc gia đình bạn không.",
+        ],
+        openClinicalDetails: "Xem báo cáo đầy đủ",
+        questionsTitle: "Câu hỏi nên hỏi",
+        questionsDescription:
+          "Dùng những câu hỏi này để dẫn dắt cuộc thảo luận với đội ngũ của bạn.",
+        questions: [
+          "Những phát hiện nào quan trọng nhất đối với các quyết định điều trị của tôi?",
+          "Có kết quả nào chưa chắc chắn hoặc thiếu dựa trên các báo cáo của tôi không?",
+          "Có phát hiện nào gợi ý liệu pháp nhắm trúng đích hoặc thử nghiệm mà tôi nên hỏi không?",
+          "Miễn dịch trị liệu có khả năng giúp trong trường hợp của tôi không, và vì sao?",
+          "Tôi có nên cân nhắc tư vấn di truyền về nguy cơ ung thư di truyền không?",
+        ],
+      },
       history: {
         title: "Lịch sử",
         description: "Mở lại các diễn giải bệnh lý phân tử trước đây.",
@@ -2667,6 +2766,22 @@ export const vi: TranslationDictionaryOverride = {
       breadcrumb: "Tổng quan",
       welcomeBack: "Chào mừng bạn trở lại",
       healthSummary: "Tổng quan tình trạng sức khỏe của bạn.",
+      nextSteps: {
+        firstTimeTitle: "Bắt đầu từ đây",
+        firstTimeDescription:
+          "Tải lên hồ sơ đầu tiên và chúng tôi sẽ giúp bạn sắp xếp các thông tin quan trọng.",
+        title: "Bước tiếp theo",
+        description: "Danh sách kiểm tra ngắn giúp bạn cảm thấy gọn gàng hơn.",
+        allSetTitle: "Bạn đã sẵn sàng",
+        allSetDescription: "Chọn điều bạn muốn làm tiếp theo.",
+        progressTemplate: "{completed}/{total} đã xong",
+        addTask: "Thêm việc",
+        steps: {
+          upload: "Tải lên hồ sơ",
+          invite: "Mời ai đó vào vòng chăm sóc của bạn",
+          tasksOrNotes: "Thêm việc hoặc ghi chú triệu chứng",
+        },
+      },
       pendingReviews: "Nhiệm vụ sắp tới",
       document: "Tài liệu",
       documents: "Tài liệu",
@@ -4536,6 +4651,34 @@ export const vi: TranslationDictionaryOverride = {
           "Đang xử lý phân tích phác đồ của bạn...",
         reportTitle: "Báo cáo chiến lược 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "Không phải lời khuyên y khoa",
+          disclaimerDescription:
+            "Chỉ dùng để tham khảo. Có thể không đầy đủ nếu thiếu hồ sơ và không thể thay thế chăm sóc y tế.",
+          summaryTitle: "Bản này nói gì",
+          summaryDescription: "Tổng quan ngắn dựa trên hồ sơ bạn đã tải lên.",
+          nextStepsTitle: "Nên làm gì tiếp theo",
+          nextStepsDescription:
+            "Một vài điểm để thảo luận giúp bạn chuẩn bị cho lần khám tiếp theo.",
+          nextStepsBringToVisit:
+            "Mang nội dung này đến lần khám tiếp theo và xem cùng bác sĩ của bạn.",
+          nextStepsUseQuestions:
+            "Dùng các câu hỏi bên dưới để dẫn dắt cuộc trò chuyện.",
+          missingInfoTitle: "Thông tin thiếu có thể quan trọng",
+          missingInfoNone:
+            "Không có xét nghiệm thiếu nào được đánh dấu trong báo cáo này.",
+          openClinicalDetails: "Mở chi tiết lâm sàng",
+          showClinicalDetails: "Hiện chi tiết lâm sàng",
+          hideClinicalDetails: "Ẩn chi tiết lâm sàng",
+          clinicalDetailsTitle: "Chi tiết lâm sàng (tùy chọn)",
+          clinicalDetailsDescription:
+            "Các phần chi tiết bạn có thể xem cùng đội ngũ chăm sóc.",
+          questionsTitle: "Câu hỏi để hỏi bác sĩ",
+          questionsDescription: "Các câu hỏi nổi bật rút ra từ báo cáo này.",
+          questionsEmpty:
+            "Không tạo được câu hỏi cụ thể. Hãy thêm hồ sơ và thử lại, hoặc hỏi bác sĩ của bạn nên tập trung vào điều gì tiếp theo.",
+          viewAllQuestions: "Xem tất cả câu hỏi",
+        },
         actions: {
           copyFullReport: "Sao chép toàn bộ báo cáo",
           printReport: "In báo cáo",
@@ -4656,6 +4799,29 @@ export const vi: TranslationDictionaryOverride = {
               "Những bước tiếp theo quan trọng nhất hoặc khoảng trống thông tin nào cần được giải quyết?",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "Không phải lời khuyên y khoa",
+        disclaimerDescription:
+          "Chỉ dùng để tham khảo. Có thể không đầy đủ nếu thiếu hồ sơ và không thể thay thế chăm sóc y tế.",
+        summaryTitle: "Bản này nói gì",
+        summaryDescription: "Tổng quan ngắn dựa trên hồ sơ của bạn.",
+        keyTakeawaysTitle: "Điểm chính",
+        nextStepsTitle: "Nên làm gì tiếp theo",
+        nextStepsDescription:
+          "Một vài bước tiếp theo được gợi ý để bạn xem cùng bác sĩ.",
+        actionsEmpty: "Báo cáo này không liệt kê bước tiếp theo cụ thể nào.",
+        viewActionPlan: "Xem kế hoạch hành động đầy đủ",
+        questionsTitle: "Câu hỏi để hỏi bác sĩ",
+        questionsDescription: "Các câu hỏi nổi bật rút ra từ báo cáo này.",
+        questionsEmpty:
+          "Không tạo được câu hỏi cụ thể. Hãy thêm hồ sơ và thử lại, hoặc hỏi bác sĩ của bạn nên tập trung vào điều gì tiếp theo.",
+        viewAllQuestions: "Xem tất cả câu hỏi",
+        showClinicalDetails: "Hiện chi tiết lâm sàng",
+        hideClinicalDetails: "Ẩn chi tiết lâm sàng",
+        clinicalDetailsTitle: "Chi tiết lâm sàng (tùy chọn)",
+        clinicalDetailsDescription:
+          "Các phần chi tiết bạn có thể xem cùng đội ngũ chăm sóc.",
       },
       tabs: {
         overview: "Tổng quan",
@@ -5136,6 +5302,22 @@ export const vi: TranslationDictionaryOverride = {
         title: "Bảng điều khiển quyền riêng tư",
         description:
           "Cấp quyền, xem lại hoặc thu hồi quyền truy cập cho từng chiến dịch cụ thể. Thay đổi có hiệu lực ngay lập tức.",
+        receipt: {
+          title: "Biên nhận đồng ý",
+          description:
+            "Để phục vụ kiểm toán, Polaris lưu một mã băm biên nhận được mã hóa cho mỗi lần cập nhật đồng ý (lưu trữ vô thời hạn).",
+          hashLabel: "Mã băm biên nhận",
+          jsonTitle: "JSON của biên nhận",
+          integrity: {
+            verified: "Đã xác minh",
+            unverified: "Chưa xác minh",
+          },
+          readOnlyDescriptionTemplate: "Biên nhận chỉ đọc cho {name}",
+          copy: "Sao chép mã băm",
+          copied: "Đã sao chép",
+          copyError: "Chúng tôi không thể sao chép mã băm đó. Hãy thử lại.",
+          unavailable: "Chưa khả dụng",
+        },
         status: {
           pending: "Chờ xem xét",
           active: "Đang chia sẻ",
@@ -5412,6 +5594,11 @@ export const vi: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Tìm kiếm chuyên sâu hiện chạy ba vòng nghiên cứu tự động. Kết quả không thay thế cho lời khuyên y tế.",
+        tabs: {
+          answer: "Trả lời",
+          sources: "Nguồn",
+          details: "Chi tiết",
+        },
         actions: {
           copy: "Sao chép",
           print: "In",
@@ -5431,6 +5618,11 @@ export const vi: TranslationDictionaryOverride = {
         emptyHelper:
           "Bắt đầu một tìm kiếm chuyên sâu mới để tạo báo cáo nghiên cứu tùy chỉnh với các trích dẫn nội tuyến.",
         headerTitle: "AI Deep Search",
+        answer: {
+          keySourcesTitle: "Nguồn chính",
+          keySourcesDescription: "Một vài nguồn hỗ trợ cho bản tóm tắt này.",
+          viewAllSources: "Xem tất cả nguồn",
+        },
         status: {
           completed: "Hoàn tất",
           failed: "Thất bại",
@@ -5463,6 +5655,13 @@ export const vi: TranslationDictionaryOverride = {
           queryPrefix: "Truy vấn:",
           keyFindings: "Phát hiện chính",
           recommendationsTitle: "Các bước tiếp theo được đề xuất",
+        },
+        details: {
+          technicalTitle: "Chi tiết kỹ thuật",
+          technicalDescription:
+            "Đầu ra thô từ mỗi vòng nghiên cứu (có thể dài).",
+          showTechnicalDetails: "Hiện chi tiết kỹ thuật",
+          hideTechnicalDetails: "Ẩn chi tiết kỹ thuật",
         },
         mainReport: {
           title: "Báo cáo chính",

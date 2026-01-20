@@ -178,6 +178,7 @@ export const th: TranslationDictionaryOverride = {
       invalidIntent: "intent ไม่ถูกต้อง",
       invalidAction: "การกระทำไม่ถูกต้อง",
       invalidColorScheme: "โทนสีไม่ถูกต้อง",
+      invalidTextSize: "การตั้งค่าขนาดข้อความไม่ถูกต้อง",
     },
     pageFeedback: {
       ariaLabel: "ความคิดเห็นของหน้า",
@@ -1021,6 +1022,48 @@ export const th: TranslationDictionaryOverride = {
       logout: "ออกจากระบบ",
       avatarAlt: "รูปโปรไฟล์ผู้ใช้",
     },
+    cache: {
+      description: "จัดการและตรวจสอบประสิทธิภาพและการจัดเก็บแคชของ LLM",
+      actions: {
+        refresh: "รีเฟรช",
+        clearExpired: "ล้างที่หมดอายุ",
+        clearAll: "ล้างทั้งหมด",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "ล้างรายการที่หมดอายุหรือไม่?",
+          description: "ลบแถวแคชที่เลยเวลาหมดอายุแล้ว",
+        },
+        clearAll: {
+          title: "ล้างรายการแคชทั้งหมดหรือไม่?",
+          description:
+            "ลบรายการแคชของ LLM ทั้งหมด การดำเนินการนี้อาจเพิ่มความหน่วงและค่าใช้จ่ายจนกว่าแคชจะกลับมาอุ่นขึ้น",
+        },
+        clearNamespace: {
+          title: "ล้างเนมสเปซหรือไม่?",
+          descriptionTemplate: "การดำเนินการนี้จะลบรายการแคชทั้งหมดใน {namespace}",
+        },
+      },
+      metrics: {
+        namespaces: "เนมสเปซ",
+        totalEntries: "จำนวนรายการทั้งหมด",
+        expiredEntries: "รายการที่หมดอายุ",
+        totalSize: "ขนาดรวม",
+      },
+      table: {
+        title: "เนมสเปซของแคช",
+        headers: {
+          namespace: "เนมสเปซ",
+          entries: "รายการ",
+          expired: "หมดอายุ",
+          size: "ขนาด",
+          lastUpdated: "อัปเดตล่าสุด",
+          nextExpiry: "หมดอายุถัดไป",
+          actions: "การดำเนินการ",
+        },
+        empty: "ไม่พบรายการแคช",
+      },
+    },
     patients: {
       pageTitle: "ผู้ป่วย",
       activeRecordsTemplate: {
@@ -1048,6 +1091,7 @@ export const th: TranslationDictionaryOverride = {
         lastUpdatedTemplate: "อัปเดตล่าสุด {relative}",
         supportTeamDescription: "จัดการการเข้าถึงและคำเชิญของทีมสนับสนุน",
         supportTeamEmpty: "ยังไม่มีสมาชิกทีมสนับสนุน",
+        deleteRecord: "ลบระเบียนผู้ป่วย",
       },
       create: {
         title: "ผู้ป่วยใหม่",
@@ -1091,6 +1135,16 @@ export const th: TranslationDictionaryOverride = {
         toasts: {
           removed: "นำสมาชิกทีมสนับสนุนออกแล้ว",
           removeFailed: "ไม่สามารถนำสมาชิกออกได้",
+        },
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} สำรอง",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} สำรอง",
         },
       },
     },
@@ -1872,6 +1926,17 @@ export const th: TranslationDictionaryOverride = {
           messages: "ข้อความ",
         },
       },
+      clinicalSummary: {
+        title: "สรุปทางคลินิก",
+        regenerate: "สร้างใหม่",
+        regeneratingToast: "กำลังสร้างสรุปทางคลินิกใหม่…",
+        generating: "กำลังสร้าง…",
+        failed: "ไม่สามารถสร้างสรุปทางคลินิกได้",
+        queueFailed: "ไม่สามารถเพิ่มงานสรุปทางคลินิกเข้าคิวได้",
+        regenerateFailed: "ไม่สามารถสร้างสรุปทางคลินิกใหม่ได้",
+        empty: "ยังไม่มีสรุปทางคลินิก",
+        noSnapshot: "ไม่มีบริบทสแนปช็อตผู้ป่วย",
+      },
       insights: {
         guideline: {
           title: "ข้อมูลเชิงลึกจากแนวทาง",
@@ -2177,6 +2242,40 @@ export const th: TranslationDictionaryOverride = {
         hereditary: "พันธุกรรม",
         references: "อ้างอิง",
       },
+      patientOverview: {
+        backToOverview: "กลับไปยังภาพรวม",
+        disclaimerTitle: "สำคัญ",
+        disclaimerDescription:
+          "รายงานนี้มีไว้เพื่อการให้ข้อมูลและอาจไม่ครบถ้วน โปรดยืนยันรายละเอียดในรายงานต้นฉบับของคุณและปรึกษากับทีมดูแลของคุณ",
+        summaryTitle: "ภาษาง่าย ๆ",
+        summaryDescription: "สรุปสั้น ๆ จากรายงานพยาธิวิทยาและจีโนมิกส์ของคุณ",
+        summaryEmpty:
+          "เราไม่พบส่วนสรุปสั้น ๆ ในรายงานนี้ เปิดรายงานฉบับเต็มเพื่อดูรายละเอียด",
+        variantsTitle: "การเปลี่ยนแปลงยีนสำคัญที่กล่าวถึง",
+        variantsDescription:
+          "หากมีอะไรดูผิดปกติ ให้ยึดตามรายงานจีโนมิกส์ต้นฉบับ (OCR อาจมีข้อผิดพลาด)",
+        variantsEmpty:
+          "เปิดรายงานฉบับเต็มเพื่อดูรายละเอียดการแยกยีน/ตัวแปร (variant) ทั้งหมด",
+        openVariantDetails: "เปิดรายละเอียดยีน/ตัวแปร (variant)",
+        nextStepsTitle: "ทำอะไรต่อไป",
+        nextStepsDescription: "แนวคิดบางส่วนเพื่อช่วยให้คุณใช้รายงานนี้ได้อย่างปลอดภัย",
+        nextSteps: [
+          "นำรายงานนี้ไปนัดครั้งถัดไป (หรือแชร์ให้วงสนับสนุนของคุณ)",
+          "ถามว่าการเปลี่ยนแปลงยีนใดสำคัญที่สุดในตอนนี้ และมีอะไรที่ยังไม่แน่ชัดหรือไม่",
+          "ถามเกี่ยวกับการรักษาแบบมุ่งเป้า (targeted therapy), ภูมิคุ้มกันบำบัด และการทดลองทางคลินิกที่อาจเหมาะกับคุณ",
+          "ถามว่ามีการแนะนำให้รับคำปรึกษาทางพันธุกรรมสำหรับคุณหรือครอบครัวหรือไม่",
+        ],
+        openClinicalDetails: "ดูรายงานฉบับเต็ม",
+        questionsTitle: "คำถามที่ควรถาม",
+        questionsDescription: "ใช้เพื่อช่วยนำการสนทนากับทีมดูแลของคุณ",
+        questions: [
+          "ผลการตรวจใดสำคัญที่สุดต่อการตัดสินใจรักษาของฉัน?",
+          "มีผลลัพธ์ใดที่ไม่แน่ชัดหรือขาดหายไปจากรายงานของฉันหรือไม่?",
+          "มีผลการตรวจใดบ่งชี้ว่าควรถามเรื่องการรักษาแบบมุ่งเป้าหรือการทดลองทางคลินิกหรือไม่?",
+          "ภูมิคุ้มกันบำบัดมีแนวโน้มช่วยฉันได้หรือไม่ และเพราะเหตุใด?",
+          "ฉันควรพิจารณารับคำปรึกษาทางพันธุกรรมเกี่ยวกับความเสี่ยงมะเร็งที่ถ่ายทอดทางพันธุกรรมหรือไม่?",
+        ],
+      },
       history: {
         title: "ประวัติ",
         description: "เปิดรายงานการตีความพยาธิวิทยาระดับโมเลกุลก่อนหน้าอีกครั้ง.",
@@ -2324,6 +2423,22 @@ export const th: TranslationDictionaryOverride = {
       breadcrumb: "ภาพรวม",
       welcomeBack: "ยินดีต้อนรับกลับมา",
       healthSummary: "สรุปสุขภาพปัจจุบันของคุณ",
+      nextSteps: {
+        firstTimeTitle: "เริ่มตรงนี้",
+        firstTimeDescription:
+          "อัปโหลดบันทึกแรกของคุณ แล้วเราจะจัดระเบียบรายละเอียดสำคัญให้",
+        title: "ขั้นตอนถัดไป",
+        description: "เช็กลิสต์สั้น ๆ เพื่อช่วยให้คุณรู้สึกเป็นระเบียบมากขึ้น",
+        allSetTitle: "ตั้งค่าเรียบร้อยแล้ว",
+        allSetDescription: "เลือกสิ่งที่คุณอยากทำต่อไป",
+        progressTemplate: "เสร็จแล้ว {completed} จาก {total}",
+        addTask: "เพิ่มงาน",
+        steps: {
+          upload: "อัปโหลดบันทึก",
+          invite: "เชิญใครสักคนเข้าวงดูแลของคุณ",
+          tasksOrNotes: "เพิ่มงานหรือบันทึกอาการ",
+        },
+      },
       pendingReviews: "สิ่งที่ต้องตรวจสอบ",
       document: "เอกสาร",
       documents: "เอกสาร",
@@ -4101,6 +4216,31 @@ export const th: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "กำลังประมวลผลการวิเคราะห์แนวทางของคุณ...",
         reportTitle: "รายงานกลยุทธ์ 360 องศา",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "ไม่ใช่คำแนะนำทางการแพทย์",
+          disclaimerDescription:
+            "ข้อมูลนี้มีไว้เพื่อการให้ข้อมูลเท่านั้น อาจไม่ครบถ้วนหากมีเวชระเบียนขาดหาย และไม่สามารถทดแทนการดูแลทางการแพทย์ได้",
+          summaryTitle: "สิ่งที่รายงานนี้บอก",
+          summaryDescription: "ภาพรวมสั้น ๆ จากเวชระเบียนที่คุณอัปโหลด",
+          nextStepsTitle: "ทำอะไรต่อไป",
+          nextStepsDescription:
+            "ประเด็นสนทนาบางส่วนเพื่อช่วยให้คุณเตรียมตัวสำหรับการพบแพทย์ครั้งถัดไป",
+          nextStepsBringToVisit: "นำสิ่งนี้ไปในนัดครั้งถัดไปและทบทวนร่วมกับแพทย์ของคุณ",
+          nextStepsUseQuestions: "ใช้คำถามด้านล่างเพื่อช่วยนำการสนทนา",
+          missingInfoTitle: "ข้อมูลที่ขาดหายและอาจสำคัญ",
+          missingInfoNone: "ไม่มีการระบุการตรวจที่ขาดหายในรายงานนี้",
+          openClinicalDetails: "เปิดรายละเอียดทางคลินิก",
+          showClinicalDetails: "แสดงรายละเอียดทางคลินิก",
+          hideClinicalDetails: "ซ่อนรายละเอียดทางคลินิก",
+          clinicalDetailsTitle: "รายละเอียดทางคลินิก (ไม่บังคับ)",
+          clinicalDetailsDescription:
+            "ส่วนรายละเอียดที่คุณสามารถทบทวนร่วมกับทีมดูแลของคุณ",
+          questionsTitle: "คำถามเพื่อถามแพทย์ของคุณ",
+          questionsDescription: "คำถามหลักที่ดึงมาจากรายงานนี้",
+          questionsEmpty:
+            "ไม่มีการสร้างคำถามเฉพาะเจาะจง เพิ่มเวชระเบียนเพิ่มเติมแล้วลองอีกครั้ง หรือถามแพทย์ของคุณว่าควรโฟกัสอะไรต่อไป",
+          viewAllQuestions: "ดูคำถามทั้งหมด",
+        },
         actions: {
           copyFullReport: "คัดลอกรายงานทั้งหมด",
           printReport: "พิมพ์รายงาน",
@@ -4214,6 +4354,28 @@ export const th: TranslationDictionaryOverride = {
               "ขั้นตอนถัดไปที่สำคัญที่สุด หรือข้อมูลที่ยังขาดหายไปและควรได้รับการแก้ไขคืออะไร?",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "ไม่ใช่คำแนะนำทางการแพทย์",
+        disclaimerDescription:
+          "ข้อมูลนี้มีไว้เพื่อการให้ข้อมูลเท่านั้น อาจไม่ครบถ้วนหากมีเวชระเบียนขาดหาย และไม่สามารถทดแทนการดูแลทางการแพทย์ได้",
+        summaryTitle: "สิ่งที่รายงานนี้บอก",
+        summaryDescription: "ภาพรวมสั้น ๆ จากเวชระเบียนของคุณ",
+        keyTakeawaysTitle: "ประเด็นสำคัญ",
+        nextStepsTitle: "ทำอะไรต่อไป",
+        nextStepsDescription:
+          "ขั้นตอนถัดไปที่แนะนำบางส่วนที่คุณสามารถทบทวนร่วมกับแพทย์ของคุณ",
+        actionsEmpty: "ไม่มีการระบุขั้นตอนถัดไปอย่างเฉพาะเจาะจงในรายงานนี้",
+        viewActionPlan: "ดูแผนปฏิบัติการฉบับเต็ม",
+        questionsTitle: "คำถามเพื่อถามแพทย์ของคุณ",
+        questionsDescription: "คำถามหลักที่ดึงมาจากรายงานนี้",
+        questionsEmpty:
+          "ไม่มีการสร้างคำถามเฉพาะเจาะจง เพิ่มเวชระเบียนเพิ่มเติมแล้วลองอีกครั้ง หรือถามแพทย์ของคุณว่าควรโฟกัสอะไรต่อไป",
+        viewAllQuestions: "ดูคำถามทั้งหมด",
+        showClinicalDetails: "แสดงรายละเอียดทางคลินิก",
+        hideClinicalDetails: "ซ่อนรายละเอียดทางคลินิก",
+        clinicalDetailsTitle: "รายละเอียดทางคลินิก (ไม่บังคับ)",
+        clinicalDetailsDescription: "ส่วนรายละเอียดที่คุณสามารถทบทวนร่วมกับทีมดูแลของคุณ",
       },
       tabs: {
         overview: "ภาพรวม",
@@ -4686,6 +4848,11 @@ export const th: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Deep Search ทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ที่ได้ไม่ใช่คำแนะนำทางการแพทย์",
+        tabs: {
+          answer: "คำตอบ",
+          sources: "แหล่งอ้างอิง",
+          details: "รายละเอียด",
+        },
         actions: {
           copy: "คัดลอก",
           print: "พิมพ์",
@@ -4703,6 +4870,11 @@ export const th: TranslationDictionaryOverride = {
         emptyDescription: "เลือกการค้นหาที่ผ่านมาเพื่อดูผลลัพธ์",
         emptyHelper: "เริ่ม Deep Search ใหม่เพื่อสร้างรายงานแบบเจาะจงพร้อมการอ้างอิง",
         headerTitle: "AI Deep Search",
+        answer: {
+          keySourcesTitle: "แหล่งอ้างอิงสำคัญ",
+          keySourcesDescription: "แหล่งอ้างอิงบางส่วนที่สนับสนุนสรุปนี้",
+          viewAllSources: "ดูแหล่งอ้างอิงทั้งหมด",
+        },
         status: {
           completed: "เสร็จสมบูรณ์",
           failed: "ล้มเหลว",
@@ -4733,6 +4905,12 @@ export const th: TranslationDictionaryOverride = {
           queryPrefix: "คำค้นหา:",
           keyFindings: "ผลลัพธ์หลัก",
           recommendationsTitle: "ข้อเสนอแนะขั้นตอนถัดไป",
+        },
+        details: {
+          technicalTitle: "รายละเอียดทางเทคนิค",
+          technicalDescription: "ผลลัพธ์ดิบจากแต่ละรอบการค้นคว้า (อาจยาว)",
+          showTechnicalDetails: "แสดงรายละเอียดทางเทคนิค",
+          hideTechnicalDetails: "ซ่อนรายละเอียดทางเทคนิค",
         },
         mainReport: {
           title: "รายงานหลัก",
@@ -4825,6 +5003,22 @@ export const th: TranslationDictionaryOverride = {
         title: "ศูนย์ควบคุมความยินยอม",
         description:
           "ให้สิทธิ์ ตรวจสอบ หรือเพิกถอนการเข้าถึงสำหรับแคมเปญที่เลือก การเปลี่ยนแปลงจะมีผลทันที",
+        receipt: {
+          title: "ใบรับรองความยินยอม",
+          description:
+            "เพื่อความสามารถในการตรวจสอบ Polaris จะเก็บแฮชใบรับรองแบบเข้ารหัสสำหรับการอัปเดตความยินยอมแต่ละครั้ง (เก็บไว้ถาวร)",
+          hashLabel: "แฮชใบรับรอง",
+          jsonTitle: "JSON ของใบรับรอง",
+          integrity: {
+            verified: "ยืนยันแล้ว",
+            unverified: "ยังไม่ยืนยัน",
+          },
+          readOnlyDescriptionTemplate: "ใบรับรองแบบอ่านอย่างเดียวสำหรับ {name}",
+          copy: "คัดลอกแฮช",
+          copied: "คัดลอกแล้ว",
+          copyError: "เราไม่สามารถคัดลอกแฮชนั้นได้ โปรดลองอีกครั้ง",
+          unavailable: "ยังไม่พร้อมใช้งาน",
+        },
         status: {
           pending: "รอการตรวจสอบ",
           active: "ให้ความยินยอมแล้ว",

@@ -182,6 +182,7 @@ export const ja: TranslationDictionaryOverride = {
       invalidIntent: "無効なIntent",
       invalidAction: "無効なアクション。",
       invalidColorScheme: "無効な配色",
+      invalidTextSize: "無効な文字サイズの設定",
     },
     pageFeedback: {
       ariaLabel: "ページのフィードバック",
@@ -1097,6 +1098,65 @@ export const ja: TranslationDictionaryOverride = {
       logout: "ログアウト",
       avatarAlt: "ユーザーアバター",
     },
+    cache: {
+      description:
+        "LLMキャッシュのパフォーマンスとストレージを管理・監視します",
+      actions: {
+        refresh: "更新",
+        clearExpired: "期限切れを削除",
+        clearAll: "すべて削除",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "期限切れのエントリを削除しますか？",
+          description: "有効期限を過ぎたキャッシュ行を削除します。",
+        },
+        clearAll: {
+          title: "すべてのキャッシュエントリを削除しますか？",
+          description:
+            "すべてのLLMキャッシュエントリを削除します。キャッシュが再び温まるまで、レイテンシとコストが増加する可能性があります。",
+        },
+        clearNamespace: {
+          title: "名前空間を削除しますか？",
+          descriptionTemplate:
+            "{namespace} 内のすべてのキャッシュエントリを削除します。",
+        },
+      },
+      metrics: {
+        namespaces: "名前空間",
+        totalEntries: "総エントリ数",
+        expiredEntries: "期限切れエントリ",
+        totalSize: "総サイズ",
+      },
+      table: {
+        title: "キャッシュ名前空間",
+        headers: {
+          namespace: "名前空間",
+          entries: "エントリ",
+          expired: "期限切れ",
+          size: "サイズ",
+          lastUpdated: "最終更新",
+          nextExpiry: "次の有効期限",
+          actions: "操作",
+        },
+        empty: "キャッシュエントリが見つかりません。",
+      },
+    },
+    caregivers: {
+      detail: {
+        deleteAccount: "ケアギバーアカウントを削除",
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} 予約済み",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} 予約済み",
+        },
+      },
+    },
     patients: {
       create: {
         title: "新規患者",
@@ -1155,6 +1215,7 @@ export const ja: TranslationDictionaryOverride = {
         lastUpdatedTemplate: "最終更新：{relative}",
         supportTeamDescription: "サポートチームのアクセスと招待を管理します。",
         supportTeamEmpty: "サポートメンバーはまだいません。",
+        deleteRecord: "患者記録を削除",
       },
       support: {
         table: {
@@ -2082,6 +2143,17 @@ export const ja: TranslationDictionaryOverride = {
           messages: "メッセージ",
         },
       },
+      clinicalSummary: {
+        title: "臨床サマリー",
+        regenerate: "再生成",
+        regeneratingToast: "臨床サマリーを再生成しています...",
+        generating: "生成中...",
+        failed: "臨床サマリーを生成できませんでした。",
+        queueFailed: "臨床サマリーのタスクをキューに追加できませんでした。",
+        regenerateFailed: "臨床サマリーを再生成できませんでした。",
+        empty: "臨床サマリーはまだ利用できません。",
+        noSnapshot: "患者スナップショットのコンテキストがありません。",
+      },
       insights: {
         guideline: {
           title: "ガイドラインのインサイト",
@@ -2385,6 +2457,40 @@ export const ja: TranslationDictionaryOverride = {
         hereditary: "遺伝",
         references: "参考",
       },
+      patientOverview: {
+        backToOverview: "概要に戻る",
+        disclaimerTitle: "重要",
+        disclaimerDescription:
+          "このレポートは情報提供を目的としており、不完全な場合があります。原本の報告書で詳細を確認し、ケアチームと相談してください。",
+        summaryTitle: "平易な言葉で",
+        summaryDescription: "病理およびゲノミクス報告書に基づく短い要約です。",
+        summaryEmpty:
+          "このレポートには短い要約セクションが見つかりませんでした。詳細を確認するには全レポートを開いてください。",
+        variantsTitle: "言及されている主な遺伝子変化",
+        variantsDescription:
+          "不自然に思える場合は、原本のゲノミクス報告書を参照してください（OCR には誤りが含まれることがあります）。",
+        variantsEmpty:
+          "遺伝子/バリアントの詳細な内訳を確認するには、全レポートを開いてください。",
+        openVariantDetails: "遺伝子/バリアントの詳細を開く",
+        nextStepsTitle: "次にすること",
+        nextStepsDescription: "このレポートを安全に活用するためのヒントです。",
+        nextSteps: [
+          "次回の診察にこのレポートを持参する（またはサポートサークルと共有する）。",
+          "今最も重要な遺伝子変化はどれか、また不確実なものがあるかを尋ねる。",
+          "標的療法、免疫療法、臨床試験について、状況に当てはまりそうなものがあるかを尋ねる。",
+          "自分や家族に遺伝カウンセリングが推奨されるかを尋ねる。",
+        ],
+        openClinicalDetails: "全レポートを見る",
+        questionsTitle: "質問",
+        questionsDescription: "チームとの話し合いの参考にしてください。",
+        questions: [
+          "治療方針の決定に最も重要な所見はどれですか？",
+          "報告書に基づく結果に不確実な点や不足はありますか？",
+          "標的療法や試験について質問すべき所見はありますか？",
+          "私の場合、免疫療法は効果が期待できますか？その理由は？",
+          "遺伝性のがんリスクについて、遺伝カウンセリングを検討すべきですか？",
+        ],
+      },
       history: {
         title: "履歴",
         description: "これまでの腫瘍ボードレポートを再度開く。",
@@ -2545,6 +2651,22 @@ export const ja: TranslationDictionaryOverride = {
       breadcrumb: "概要",
       welcomeBack: "おかえりなさい",
       healthSummary: "健康状態のサマリー",
+      nextSteps: {
+        firstTimeTitle: "ここから始めましょう",
+        firstTimeDescription:
+          "最初の記録をアップロードすると、重要な情報を整理します。",
+        title: "次のステップ",
+        description: "整理に役立つ短いチェックリストです。",
+        allSetTitle: "準備完了",
+        allSetDescription: "次にやりたいことを選んでください。",
+        progressTemplate: "{total}件中{completed}件完了",
+        addTask: "タスクを追加",
+        steps: {
+          upload: "記録をアップロード",
+          invite: "ケアサークルに誰かを招待する",
+          tasksOrNotes: "タスクまたは症状メモを追加",
+        },
+      },
       pendingReviews: "今後のタスク",
       document: "ドキュメント",
       documents: "ドキュメント",
@@ -4400,6 +4522,33 @@ export const ja: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "ガイドライン分析を処理しています...",
         reportTitle: "360度戦略レポート",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "医療助言ではありません",
+          disclaimerDescription:
+            "これは情報提供のみを目的としています。記録が不足している場合は不完全な可能性があり、医療行為の代替にはなりません。",
+          summaryTitle: "この内容の要点",
+          summaryDescription: "アップロードされた記録に基づく短い概要です。",
+          nextStepsTitle: "次のステップ",
+          nextStepsDescription:
+            "次回の診察に備えるための話し合いポイントです。",
+          nextStepsBringToVisit:
+            "次回の診察にこれを持参し、医師と一緒に確認してください。",
+          nextStepsUseQuestions: "以下の質問を使って会話を進めてください。",
+          missingInfoTitle: "重要かもしれない不足情報",
+          missingInfoNone:
+            "このレポートでは不足している検査は指摘されませんでした。",
+          openClinicalDetails: "臨床詳細を開く",
+          showClinicalDetails: "臨床詳細を表示",
+          hideClinicalDetails: "臨床詳細を非表示",
+          clinicalDetailsTitle: "臨床詳細（任意）",
+          clinicalDetailsDescription:
+            "ケアチームと確認できる詳細なセクションです。",
+          questionsTitle: "医師への質問",
+          questionsDescription: "このレポートから抽出した主な質問です。",
+          questionsEmpty:
+            "具体的な質問は生成されませんでした。記録を追加して再試行するか、次に何に注目すべきか医師に尋ねてください。",
+          viewAllQuestions: "すべての質問を見る",
+        },
         actions: {
           copyFullReport: "レポート全文をコピー",
           printReport: "レポートを印刷",
@@ -4517,6 +4666,30 @@ export const ja: TranslationDictionaryOverride = {
               "優先して解消すべき次のステップや情報ギャップは何でしょうか？",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "医療助言ではありません",
+        disclaimerDescription:
+          "これは情報提供のみを目的としています。記録が不足している場合は不完全な可能性があり、医療行為の代替にはなりません。",
+        summaryTitle: "この内容の要点",
+        summaryDescription: "あなたの記録に基づく短い概要です。",
+        keyTakeawaysTitle: "重要なポイント",
+        nextStepsTitle: "次のステップ",
+        nextStepsDescription:
+          "医師と一緒に確認できる、いくつかの推奨される次のステップです。",
+        actionsEmpty:
+          "このレポートには具体的な次のステップが記載されていません。",
+        viewActionPlan: "完全なアクションプランを見る",
+        questionsTitle: "医師への質問",
+        questionsDescription: "このレポートから抽出した主な質問です。",
+        questionsEmpty:
+          "具体的な質問は生成されませんでした。記録を追加して再試行するか、次に何に注目すべきか医師に尋ねてください。",
+        viewAllQuestions: "すべての質問を見る",
+        showClinicalDetails: "臨床詳細を表示",
+        hideClinicalDetails: "臨床詳細を非表示",
+        clinicalDetailsTitle: "臨床詳細（任意）",
+        clinicalDetailsDescription:
+          "ケアチームと確認できる詳細なセクションです。",
       },
       tabs: {
         overview: "概要",
@@ -5001,6 +5174,11 @@ export const ja: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "ディープサーチは自動で3つのリサーチラウンドを実行します。結果は医療上の助言に代わるものではありません。参考情報としてご利用ください。",
+        tabs: {
+          answer: "回答",
+          sources: "出典",
+          details: "詳細",
+        },
         actions: {
           copy: "コピー",
           print: "印刷",
@@ -5020,6 +5198,11 @@ export const ja: TranslationDictionaryOverride = {
         emptyHelper:
           "インライン引用付きのカスタムレポートを生成するには、新しいディープサーチを開始してください。",
         headerTitle: "AIディープサーチ",
+        answer: {
+          keySourcesTitle: "主要な出典",
+          keySourcesDescription: "この要約を支えるいくつかの出典です。",
+          viewAllSources: "すべての出典を表示",
+        },
         status: {
           completed: "完了",
           failed: "失敗",
@@ -5052,6 +5235,13 @@ export const ja: TranslationDictionaryOverride = {
           queryPrefix: "クエリ：",
           keyFindings: "主な所見",
           recommendationsTitle: "推奨される次のステップ",
+        },
+        details: {
+          technicalTitle: "技術的な詳細",
+          technicalDescription:
+            "各リサーチラウンドの生の出力（長くなる場合があります）。",
+          showTechnicalDetails: "技術的な詳細を表示",
+          hideTechnicalDetails: "技術的な詳細を非表示",
         },
         mainReport: {
           title: "メインレポート",
@@ -5146,6 +5336,23 @@ export const ja: TranslationDictionaryOverride = {
         title: "同意管理",
         description:
           "選択したキャンペーンのデータ提供を許可・確認・取り消しできます。変更はすぐに反映されます。",
+        receipt: {
+          title: "同意の受領書",
+          description:
+            "監査のため、Polarisは同意更新ごとに暗号学的受領書ハッシュを保存します（無期限に保持）。",
+          hashLabel: "受領書ハッシュ",
+          jsonTitle: "受領書JSON",
+          integrity: {
+            verified: "検証済み",
+            unverified: "未検証",
+          },
+          readOnlyDescriptionTemplate: "{name} の読み取り専用受領書",
+          copy: "ハッシュをコピー",
+          copied: "コピーしました",
+          copyError:
+            "ハッシュをコピーできませんでした。もう一度お試しください。",
+          unavailable: "まだ利用できません",
+        },
         status: {
           pending: "確認待ち",
           active: "同意中",

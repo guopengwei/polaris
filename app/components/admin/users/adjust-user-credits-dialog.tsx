@@ -101,7 +101,10 @@ export function AdjustUserCreditsDialog({
                 </Badge>
                 {reserved > 0 ? (
                   <span className="text-muted-foreground text-xs">
-                    {reserved.toLocaleString()} reserved
+                    {dialogT.reservedTemplate.replace(
+                      "{count}",
+                      reserved.toLocaleString(),
+                    )}
                   </span>
                 ) : null}
               </div>
