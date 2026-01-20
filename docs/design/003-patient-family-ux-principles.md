@@ -26,10 +26,10 @@ use to reduce cognitive load while keeping advanced tools available.
 1. Upload records and confirm they were processed.
 2. Understand "what this means" and "what to do next" before a visit.
 3. Track symptoms / tasks so nothing is forgotten.
-4. Share updates with a care circle (family/support team).
+4. Share updates with a care circle (family/caregivers).
 5. Find research/trials when ready (optional/advanced).
 
-### 2.2 Family / Support Team
+### 2.2 Family / Caregivers
 1. See the latest updates and what changed.
 2. Help with paperwork/records and reminders/tasks.
 3. Prepare questions and coordinate communication.
@@ -56,7 +56,7 @@ descriptions when helpful.
 |---|---|
 | Document Hub | My records |
 | Biomarkers | Lab results |
-| Support Team | Care circle |
+| Caregivers | Care circle |
 | Guideline Interpretations | Care guidance |
 | Deep Search | Research |
 | Molecular Tumor Board | Genomics report help |
@@ -99,13 +99,13 @@ available (no PHI).
    Quotes: "I cannot find the same thing twice."
 9. Text is small or too compact on mobile. Who: patient. Frequency: medium.
    Quotes: "I have to zoom in to read this."
-10. Inviting family or caregivers is hard to find. Who: family/support team.
+10. Inviting family or caregivers is hard to find. Who: family/caregivers.
     Frequency: medium. Quotes: "How do I add someone to help me?"
-11. Hard to see what changed since last visit. Who: family/support team.
+11. Hard to see what changed since last visit. Who: family/caregivers.
     Frequency: high. Quotes: "What is new since last time?"
-12. Preparing for appointments is hard. Who: family/support team.
+12. Preparing for appointments is hard. Who: family/caregivers.
     Frequency: medium. Quotes: "I need a quick checklist for the visit."
-13. Printing or sharing summaries is unclear. Who: family/support team.
+13. Printing or sharing summaries is unclear. Who: family/caregivers.
     Frequency: medium. Quotes: "Where do I get a printable summary?"
-14. Update notifications are inconsistent. Who: family/support team.
+14. Update notifications are inconsistent. Who: family/caregivers.
     Frequency: low. Quotes: "I did not notice anything changed."

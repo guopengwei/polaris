@@ -27,7 +27,7 @@ export const legalDocuments = {
         {
           heading: "Acceptance of Terms",
           content: [
-            "By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and support teams. If you do not agree to these terms, you are strictly prohibited from using the Service.",
+            "By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and caregivers. If you do not agree to these terms, you are strictly prohibited from using the Service.",
           ],
         },
         {
@@ -53,10 +53,10 @@ export const legalDocuments = {
           ],
         },
         {
-          heading: "Support Team Collaboration",
+          heading: "Caregivers Collaboration",
           content: [
-            "Polaris allows you to invite family, friends, or professionals to your 'Support Team'. You control the specific permissions granted to each member, such as access to documents, biomarkers, or messaging.",
-            "All actions taken by Support Team members within the Support Workspace are recorded in an immutable audit log for compliance and security monitoring. You are responsible for managing who has access to your health data.",
+            "Polaris allows you to invite family, friends, or professionals to your 'Caregivers'. You control the specific permissions granted to each member, such as access to documents, biomarkers, or messaging.",
+            "All actions taken by Caregivers within the Support Workspace are recorded in an immutable audit log for compliance and security monitoring. You are responsible for managing who has access to your health data.",
           ],
         },
         {
@@ -112,7 +112,7 @@ export const legalDocuments = {
             "We collect information necessary to provide our services, including:",
             "• Account Information: Name, email, and authentication credentials.",
             "• Health Data: Medical documents, biomarker readings, timeline events, and self-reported symptoms.",
-            "• Usage Data: Interactions with the platform, AI assistant queries, and support team activities (logged for audit purposes).",
+            "• Usage Data: Interactions with the platform, AI assistant queries, and caregivers activities (logged for audit purposes).",
             "• Device Data: Technical information such as browser type and device identifiers for security and analytics.",
           ],
         },
@@ -137,7 +137,7 @@ export const legalDocuments = {
           heading: "Data Sharing & Disclosures",
           content: [
             "We strictly limit data sharing to:",
-            "• Your Care Team: Information is shared only with the specific Support Team members and clinicians you explicitly invite and authorize.",
+            "• Your Care Team: Information is shared only with the specific Caregivers and clinicians you explicitly invite and authorize.",
             "• Service Providers: We use trusted third-party processors (e.g., Cloudflare, Google, Stripe) who act as Business Associates and are contractually bound to protect your PHI.",
             "• Legal Requirements: We may disclose information if required by law or to protect the safety of our users.",
             "• De-identified/Aggregated Data: We may share or publish de-identified or aggregated information that cannot reasonably identify you.",
@@ -180,7 +180,7 @@ export const legalDocuments = {
             "You have the right to:",
             "• Access and export your health data.",
             "• Update or correct your personal information.",
-            "• Revoke access for Support Team members at any time.",
+            "• Revoke access for Caregivers at any time.",
             "• Delete your account and associated data, subject to retention required by law.",
             "• Request restriction or objection to certain processing, and data portability, where provided by local law.",
             "• Lodge a complaint with your local data protection authority, where applicable.",

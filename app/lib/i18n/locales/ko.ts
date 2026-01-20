@@ -43,7 +43,7 @@ export const ko: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "환자 또는 가족 구성원",
-      caregiver_support: "지원팀",
+      caregiver_support: "돌봄팀",
       caregiver_family_doctor: "가정의",
       caregiver_oncologist: "종양 전문의",
       admin: "관리자",
@@ -491,7 +491,7 @@ export const ko: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | 환자 역량 강화",
       description:
-        "{app}는 환자와 지원팀이 의료 기록을 정리하고, 바이오마커를 추적하며, 가이드라인을 해석하고, 딥서치와 리서치를 통해 추가 인사이트를 얻고, 임상시험 옵션을 탐색할 수 있도록 돕습니다.",
+        "{app}는 환자와 돌봄팀이 의료 기록을 정리하고, 바이오마커를 추적하며, 가이드라인을 해석하고, 딥서치와 리서치를 통해 추가 인사이트를 얻고, 임상시험 옵션을 탐색할 수 있도록 돕습니다.",
     },
     hero: {
       badge: "궁금한 것을 모두",
@@ -521,7 +521,7 @@ export const ko: TranslationDictionaryOverride = {
             "AI 파트너는 환자의 모든 건강 기록을 이해하고 분석합니다. 어려운 의학 정보를 쉽게 설명하고, 진료를 준비하며, 개인에게 맞는 치료 옵션과 임상 시험 정보를 안내해 드립니다.",
         },
         supportTeam: {
-          title: "언제나 곁에 있는 지원팀",
+          title: "언제나 곁에 있는 돌봄팀",
           description:
             "투병 과정은 결코 혼자가 아닙니다. 가족과 친구를 초대하여 병원 일정을 관리하고, 치료 경과를 공유하며, 중요한 결정을 함께 상의하세요.",
         },
@@ -533,11 +533,11 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "지원팀을 위해",
+      badge: "돌봄팀을 위해",
       heading: "명확함과 자신감을 가지고 사랑하는 사람을 지원하세요.",
       description:
-        "가족, 친구 또는 전문 지원팀 멤버 중 누구라도 Polaris는 최선의 지원을 제공하는 데 필요한 도구와 정보를 제공합니다.",
-      cta: "지원팀에 참여하기",
+        "가족, 친구 또는 전문 돌봄팀 멤버 중 누구라도 Polaris는 최선의 지원을 제공하는 데 필요한 도구와 정보를 제공합니다.",
+      cta: "돌봄팀에 참여하기",
       features: {
         monitor: {
           title: "한눈에 보는 환자 상태",
@@ -550,7 +550,7 @@ export const ko: TranslationDictionaryOverride = {
             "환자와 안전하게 소통하며 증상 변화, 투약 일정, 병원 방문 계획을 실시간으로 공유받을 수 있습니다.",
         },
         assistant: {
-          title: "지원팀을 위한 AI 어시스턴트",
+          title: "돌봄팀을 위한 AI 어시스턴트",
           description:
             "데이터 기반의 분석을 통해 진료 시 어떤 질문을 해야 할지, 환자를 어떻게 도우면 좋을지 미리 준비하세요.",
         },
@@ -565,13 +565,13 @@ export const ko: TranslationDictionaryOverride = {
           step: "1",
           title: "계정 생성",
           description:
-            "환자 또는 지원팀으로 가입하세요. 이메일만 있으면 2분이면 충분합니다.",
+            "환자 또는 돌봄팀으로 가입하세요. 이메일만 있으면 2분이면 충분합니다.",
         },
         connect: {
           step: "2",
           title: "케어 서클 연결하기",
           description:
-            "환자는 가족, 친구 또는 지원팀 멤버를 자신의 서클에 초대할 수 있습니다. 지원팀 멤버는 초대를 수락하여 연결하면 됩니다.",
+            "환자는 가족, 친구 또는 돌봄팀 멤버를 자신의 서클에 초대할 수 있습니다. 돌봄팀 멤버는 초대를 수락하여 연결하면 됩니다.",
         },
         manage: {
           step: "3",
@@ -621,7 +621,7 @@ export const ko: TranslationDictionaryOverride = {
         title: "제품",
         links: {
           patients: "환자 및 가족",
-          support: "보호자 및 지원팀",
+          support: "보호자 및 돌봄팀",
           features: "주요 기능",
           pricing: "요금제",
         },
@@ -682,7 +682,7 @@ export const ko: TranslationDictionaryOverride = {
         "이 비밀번호 재설정 링크는 보호를 위해 1시간 후에 만료됩니다.",
       ignore:
         "비밀번호 재설정을 요청하지 않으셨다면 이 이메일을 무시해 주세요. 계정은 안전하게 유지됩니다.",
-      supportNote: "추가 도움이 필요하시면 지원팀에 문의해 주세요.",
+      supportNote: "추가 도움이 필요하시면 돌봄팀에 문의해 주세요.",
     },
     taskReminder: {
       common: {
@@ -725,24 +725,24 @@ export const ko: TranslationDictionaryOverride = {
         text: "{{firstName}}님, 안녕하세요.\n{{senderName}}님으로부터 새로운 메시지가 도착했습니다 (보낸 시간: {{sentTime}}):\n{{message}}\n보기: {{messageUrl}}\n\n감사합니다.\nPolaris Health 팀 드림",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}}님이 지원팀에 초대했습니다",
-        html: '<div><p>{{caregiverName}}님, 안녕하세요.</p><p>{{patientName}}님이 Polaris Health의 지원팀에 참여하도록 초대했습니다.</p><p>역할: {{relationship}}</p><p>초대 만료: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">초대 수락하기</a></p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>',
-        text: "{{caregiverName}}님, 안녕하세요.\n{{patientName}}님이 지원팀에 참여하도록 초대했습니다.\n역할: {{relationship}}\n초대 만료: {{expirationDate}}\n수락: {{acceptInvitationUrl}}\n\n감사합니다.\nPolaris Health 팀 드림",
+        subject: "{{patientName}}님이 돌봄팀에 초대했습니다",
+        html: '<div><p>{{caregiverName}}님, 안녕하세요.</p><p>{{patientName}}님이 Polaris Health의 돌봄팀에 참여하도록 초대했습니다.</p><p>역할: {{relationship}}</p><p>초대 만료: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">초대 수락하기</a></p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>',
+        text: "{{caregiverName}}님, 안녕하세요.\n{{patientName}}님이 돌봄팀에 참여하도록 초대했습니다.\n역할: {{relationship}}\n초대 만료: {{expirationDate}}\n수락: {{acceptInvitationUrl}}\n\n감사합니다.\nPolaris Health 팀 드림",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}}님이 초대를 수락했습니다",
-        html: '<div><p>{{patientName}}님, 안녕하세요.</p><p>{{caregiverName}}님이 초대를 수락했습니다.</p><p>이메일: {{caregiverEmail}}</p><p>관계: {{relationship}}</p><p><a href="{{caregiversUrl}}">지원팀 관리하기</a></p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>',
+        html: '<div><p>{{patientName}}님, 안녕하세요.</p><p>{{caregiverName}}님이 초대를 수락했습니다.</p><p>이메일: {{caregiverEmail}}</p><p>관계: {{relationship}}</p><p><a href="{{caregiversUrl}}">돌봄팀 관리하기</a></p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>',
         text: "{{patientName}}님, 안녕하세요.\n{{caregiverName}}님이 초대를 수락했습니다.\n이메일: {{caregiverEmail}}\n관계: {{relationship}}\n관리: {{caregiversUrl}}\n\n감사합니다.\nPolaris Health 팀 드림",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}}님이 초대를 취소했습니다",
-        html: "<div><p>{{caregiverName}}님, 안녕하세요.</p><p>{{patientName}}님이 지원팀 참여 초대를 취소했습니다.</p><p>예상치 못한 일이라면 해당 분께 직접 문의해 주세요.</p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>",
-        text: "{{caregiverName}}님, 안녕하세요.\n{{patientName}}님이 지원팀 참여 초대를 취소했습니다.\n예상치 못한 일이라면 해당 분께 직접 문의해 주세요.\n\n감사합니다.\nPolaris Health 팀 드림",
+        html: "<div><p>{{caregiverName}}님, 안녕하세요.</p><p>{{patientName}}님이 돌봄팀 참여 초대를 취소했습니다.</p><p>예상치 못한 일이라면 해당 분께 직접 문의해 주세요.</p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>",
+        text: "{{caregiverName}}님, 안녕하세요.\n{{patientName}}님이 돌봄팀 참여 초대를 취소했습니다.\n예상치 못한 일이라면 해당 분께 직접 문의해 주세요.\n\n감사합니다.\nPolaris Health 팀 드림",
       },
       caregiver_invitation_resent: {
-        subject: "알림: {{patientName}}님이 지원팀에 초대했습니다",
-        html: '<div><p>{{caregiverName}}님, 안녕하세요.</p><p>이것은 {{patientName}}님이 지원팀에 참여하도록 초대했다는 알림입니다.</p><p>역할: {{relationship}}</p><p>초대 만료: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">초대 수락하기</a></p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>',
-        text: "{{caregiverName}}님, 안녕하세요.\n알림: {{patientName}}님이 지원팀에 참여하도록 초대했습니다.\n역할: {{relationship}}\n초대 만료: {{expirationDate}}\n수락: {{acceptInvitationUrl}}\n\n감사합니다.\nPolaris Health 팀 드림",
+        subject: "알림: {{patientName}}님이 돌봄팀에 초대했습니다",
+        html: '<div><p>{{caregiverName}}님, 안녕하세요.</p><p>이것은 {{patientName}}님이 돌봄팀에 참여하도록 초대했다는 알림입니다.</p><p>역할: {{relationship}}</p><p>초대 만료: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">초대 수락하기</a></p><p>감사합니다.<br/>Polaris Health 팀 드림</p></div>',
+        text: "{{caregiverName}}님, 안녕하세요.\n알림: {{patientName}}님이 돌봄팀에 참여하도록 초대했습니다.\n역할: {{relationship}}\n초대 만료: {{expirationDate}}\n수락: {{acceptInvitationUrl}}\n\n감사합니다.\nPolaris Health 팀 드림",
       },
       caregiver_permission_updated: {
         subject: "{{patientName}}님에 대한 권한이 업데이트되었습니다",
@@ -807,7 +807,7 @@ export const ko: TranslationDictionaryOverride = {
         "커뮤니티에 가입하여 맞춤형 건강 인사이트와 지원을 받으세요. 시작은 무료입니다.",
       roleLegend: "어떻게 참여하시나요?",
       roleHelper:
-        "경험을 맞춤화하는 데 도움이 됩니다. '지원팀'에는 가족, 친구 및 돌봄을 돕는 모든 분이 포함됩니다.",
+        "경험을 맞춤화하는 데 도움이 됩니다. '돌봄팀'에는 가족, 친구 및 돌봄을 돕는 모든 분이 포함됩니다.",
       roles: {
         patient: {
           label: "저는 환자이거나 가족입니다",
@@ -815,7 +815,7 @@ export const ko: TranslationDictionaryOverride = {
             "나 자신 혹은 사랑하는 사람을 위한 건강 여정을 걷고 있습니다.",
         },
         caregiver_support: {
-          label: "저는 지원팀의 일원입니다",
+          label: "저는 돌봄팀의 일원입니다",
           description: "누군가에게 돌봄과 지원을 제공하여 돕고 있습니다.",
         },
       },
@@ -1162,18 +1162,18 @@ export const ko: TranslationDictionaryOverride = {
         "patient-load-failed":
           "환자 정보를 불러올 수 없습니다. 다시 시도해 주세요.",
         "patient-not-found": "환자를 찾을 수 없습니다.",
-        "support-email-required": "지원팀 이메일이 필요합니다.",
-        "support-email-not-caregiver": "해당 이메일은 지원팀 계정이 아닙니다.",
-        "support-member-create-failed": "지원팀 멤버를 생성할 수 없습니다.",
+        "support-email-required": "돌봄팀 이메일이 필요합니다.",
+        "support-email-not-caregiver": "해당 이메일은 돌봄팀 계정이 아닙니다.",
+        "support-member-create-failed": "돌봄팀 멤버를 생성할 수 없습니다.",
         "support-connection-already-exists":
-          "이 지원팀 멤버는 이미 연결되어 있습니다.",
+          "이 돌봄팀 멤버는 이미 연결되어 있습니다.",
         "support-connection-load-failed": "지원 연결을 불러올 수 없습니다.",
         "support-connection-not-found": "지원 연결을 찾을 수 없습니다.",
       },
       detail: {
         joinedTemplate: "{relative} 가입",
         lastUpdatedTemplate: "최근 업데이트 {relative}",
-        supportTeamDescription: "지원팀 액세스 및 초대를 관리합니다.",
+        supportTeamDescription: "돌봄팀 액세스 및 초대를 관리합니다.",
         supportTeamEmpty: "아직 지원 멤버가 없습니다.",
         deleteRecord: "환자 기록 삭제",
       },
@@ -1402,7 +1402,7 @@ export const ko: TranslationDictionaryOverride = {
         trackingTemplate: "주의가 필요한 환자 {count}명을 추적 중입니다.",
       },
       welcomeTemplate: "다시 오신 것을 환영합니다, {name}님",
-      welcomeFallbackName: "지원팀",
+      welcomeFallbackName: "돌봄팀",
       stats: {
         patientsInView: {
           label: "표시 중인 환자",
@@ -1536,11 +1536,11 @@ export const ko: TranslationDictionaryOverride = {
       preferredNameLabel: "선호 이름",
       preferredNameFallback: "미설정",
       signedInAsLabel: "로그인 계정",
-      signedInAsFallback: "지원팀",
+      signedInAsFallback: "돌봄팀",
       primaryDiagnosisLabel: "주요 진단",
       primaryDiagnosisFallback: "기록되지 않음",
       contextPrompt: "추가 정보가 필요하신가요?",
-      manageSupportTeam: "지원팀 관리",
+      manageSupportTeam: "돌봄팀 관리",
       shortcuts: {
         title: "워크스페이스 단축키",
         description: "자주 사용하는 탭과 도구로 바로 이동합니다.",
@@ -1827,7 +1827,7 @@ export const ko: TranslationDictionaryOverride = {
       matches: {
         title: "코호트 매칭",
         description:
-          "Polaris 자동화는 매일 밤 매칭을 새로 고칩니다. 이 목록을 사용하여 내보내기를 시작하기 전에 지원팀 상담을 안내하세요.",
+          "Polaris 자동화는 매일 밤 매칭을 새로 고칩니다. 이 목록을 사용하여 내보내기를 시작하기 전에 돌봄팀 상담을 안내하세요.",
         empty: "아직 코호트 매칭이 없습니다.",
         headers: {
           campaign: "캠페인",
@@ -1839,7 +1839,7 @@ export const ko: TranslationDictionaryOverride = {
       campaigns: {
         title: "캠페인 초대",
         description:
-          "동의는 환자 홈에서 전환합니다. 동의가 활성화된 경우 지원팀이 내보내기를 새로 실행할 수 있습니다.",
+          "동의는 환자 홈에서 전환합니다. 동의가 활성화된 경우 돌봄팀이 내보내기를 새로 실행할 수 있습니다.",
         empty: "이 환자에게 발급된 캠페인이 없습니다.",
         headers: {
           campaign: "캠페인",
@@ -1945,7 +1945,7 @@ export const ko: TranslationDictionaryOverride = {
           "AI가 생성한 요약과 하이라이트를 최종 확정 전에 검토하고 승인하세요.",
         approved: "승인됨",
         reviewedTemplate: "{team}이(가) {relative}에 검토",
-        reviewedByTeam: "지원팀",
+        reviewedByTeam: "돌봄팀",
       },
       processing: {
         title: "처리 상태",
@@ -1963,7 +1963,7 @@ export const ko: TranslationDictionaryOverride = {
         save: "메모 저장",
         empty: "메모가 없습니다.",
         authorTemplate: "작성자: {author}",
-        supportAuthor: "지원팀",
+        supportAuthor: "돌봄팀",
       },
       footer: {
         openDetails: "전체 상세 열기",
@@ -2041,10 +2041,10 @@ export const ko: TranslationDictionaryOverride = {
           errorFallback: "요청을 전송할 수 없습니다.",
           errors: {
             "patient-id-required": "환자 ID가 필요합니다.",
-            "only-caregiver": "지원팀 멤버만 관리 권한을 요청할 수 있습니다.",
-            "relationship-not-found": "지원팀 관계를 찾을 수 없습니다.",
+            "only-caregiver": "돌봄팀 멤버만 관리 권한을 요청할 수 있습니다.",
+            "relationship-not-found": "돌봄팀 관계를 찾을 수 없습니다.",
             "caregiver-not-active":
-              "활성 지원팀 멤버만 관리 권한을 요청할 수 있습니다.",
+              "활성 돌봄팀 멤버만 관리 권한을 요청할 수 있습니다.",
             "already-has-manage-access": "이미 관리 권한이 있습니다.",
             "request-failed": "요청을 전송할 수 없습니다.",
             "unsupported-action": "지원되지 않는 작업입니다.",
@@ -2052,8 +2052,8 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "지원팀 액세스",
-        empty: "현재 이 환자에게 연결된 지원팀 멤버가 없습니다.",
+        title: "돌봄팀 액세스",
+        empty: "현재 이 환자에게 연결된 돌봄팀 멤버가 없습니다.",
         pendingName: "대기 중인 지원 멤버",
         pendingEmail: "초대 수락 대기 중",
         acceptedAtTemplate: "{relative} 수락",
@@ -2685,7 +2685,7 @@ export const ko: TranslationDictionaryOverride = {
         "증상, 기분, 약물 반응 등을 자유롭게 기록해 보세요. 치료 팀에 큰 도움이 됩니다.",
       addSelfReport: "기록 추가",
       sharingPatternTip:
-        "지원팀과 공유하고 있나요? 태그를 활용하여 중요 업데이트를 알릴 수 있습니다.",
+        "돌봄팀과 공유하고 있나요? 태그를 활용하여 중요 업데이트를 알릴 수 있습니다.",
       symptom: "증상:",
       unableToLoadDashboard: "홈을 불러올 수 없습니다",
       unableToLoadDashboardDescription:
@@ -2746,9 +2746,9 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "지원팀 홈",
-      metaTitle: "지원팀 홈",
-      nameFallback: "지원팀 멤버",
+      title: "돌봄팀 홈",
+      metaTitle: "돌봄팀 홈",
+      nameFallback: "돌봄팀 멤버",
       breadcrumb: "개요",
       welcomeBack: "환영합니다, {name}님!",
       supportingPatient: "{count}명의 환자를 지원하고 있습니다.",
@@ -3034,7 +3034,7 @@ export const ko: TranslationDictionaryOverride = {
           documentNotFound: "문서를 찾을 수 없습니다.",
           documentDataUnavailable: "문서 데이터를 사용할 수 없습니다.",
           documentQueueNotConfigured:
-            "문서 큐가 구성되어 있지 않습니다. 지원팀에 문의하세요.",
+            "문서 큐가 구성되어 있지 않습니다. 돌봄팀에 문의하세요.",
           documentTypeCannotBeReprocessedAutomatically:
             "이 문서 유형은 자동으로 재처리할 수 없습니다.",
           noMetadataChangesDetected:
@@ -3291,7 +3291,7 @@ export const ko: TranslationDictionaryOverride = {
     messages: {
       breadcrumb: "메시지",
       pageTitle: "보안 메시지함",
-      pageDescriptionPatient: "지원팀과 안전하게 소통하세요.",
+      pageDescriptionPatient: "돌봄팀과 안전하게 소통하세요.",
       pageDescriptionCaregiver: "환자와 안전하게 소통하세요.",
       threadsTitle: "대화 목록",
       typingIndicator: {
@@ -3301,7 +3301,7 @@ export const ko: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "대화가 없습니다",
         descriptionPatient:
-          "가족이나 친구를 지원팀에 초대하여 대화를 시작해 보세요.",
+          "가족이나 친구를 돌봄팀에 초대하여 대화를 시작해 보세요.",
         descriptionCaregiver:
           "환자가 귀하를 초대하면 여기서 대화를 나눌 수 있습니다.",
       },
@@ -3344,17 +3344,17 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "내 지원팀",
-      breadcrumb: "지원팀",
+      metaTitle: "내 돌봄팀",
+      breadcrumb: "돌봄팀",
       patientNameFallback: "환자",
       actions: {
-        inviteErrorRole: "환자만 지원팀 멤버를 초대할 수 있습니다.",
+        inviteErrorRole: "환자만 돌봄팀 멤버를 초대할 수 있습니다.",
         emailRequired: "이메일은 필수입니다.",
         maxInvitesError:
           "대기 중인 초대가 최대 수(10개)에 도달했습니다. 추가 초대를 보내려면 기존 초대가 수락되거나 취소될 때까지 기다려 주세요.",
         inviteErrorGeneric: "초대장을 보낼 수 없습니다.",
         invalidRequest: "잘못된 요청입니다.",
-        updateError: "지원팀 권한을 업데이트할 수 없습니다.",
+        updateError: "돌봄팀 권한을 업데이트할 수 없습니다.",
         revokeError: "접근 권한을 취소할 수 없습니다.",
         respondErrorRole: "환자만 접근 관리 요청을 처리할 수 있습니다.",
         respondErrorGeneric: "이 접근 요청을 업데이트할 수 없습니다.",
@@ -3363,23 +3363,23 @@ export const ko: TranslationDictionaryOverride = {
         unsupportedAction: "지원되지 않는 작업입니다.",
         successInvite: "초대장 발송됨",
         successAccessRevoked: "접근 권한 취소됨",
-        successPermissionsUpdated: "지원팀 권한 업데이트됨",
+        successPermissionsUpdated: "돌봄팀 권한 업데이트됨",
         successRequestUpdated: "접근 요청이 업데이트되었습니다.",
         successResend: "초대장이 성공적으로 다시 전송되었습니다",
         newRequestToast: "접근 관리 요청을 받았습니다",
         newRequestDesc: "아래에서 검토하고 응답하세요.",
       },
       apiErrors: {
-        acceptRoleRequired: "지원팀 멤버만 초대를 수락할 수 있습니다.",
+        acceptRoleRequired: "돌봄팀 멤버만 초대를 수락할 수 있습니다.",
         relationshipIdRequired: "관계 ID가 필요합니다.",
         acceptFailed: "초대 수락에 실패했습니다.",
         revokeFailed: "접근 권한 취소에 실패했습니다.",
       },
-      pageTitle: "내 지원팀",
+      pageTitle: "내 돌봄팀",
       pageDescriptionTemplate:
         "{name}님, 가족이나 친구를 초대하여 건강 정보를 안전하게 공유하세요. 언제든지 접근 권한을 제어하거나 취소할 수 있습니다.",
       invite: {
-        title: "지원팀 초대",
+        title: "돌봄팀 초대",
         description:
           "초대 이메일을 발송합니다. 상대방이 계정을 생성하거나 로그인하여 수락해야 합니다.",
         form: {
@@ -3391,16 +3391,16 @@ export const ko: TranslationDictionaryOverride = {
         },
         validation: {
           alreadyInvited: "이 사람은 이미 대기 중인 초대가 있습니다.",
-          alreadyMember: "이 사람은 이미 지원팀 멤버입니다.",
+          alreadyMember: "이 사람은 이미 돌봄팀 멤버입니다.",
         },
       },
       empty: {
-        title: "아직 지원팀 멤버가 없습니다",
+        title: "아직 돌봄팀 멤버가 없습니다",
         description: "건강 정보를 안전하게 공유할 사람을 초대해 보세요.",
       },
       active: {
-        title: "활성 지원팀 ({count})",
-        description: "정보 접근이 허용된 지원팀 멤버입니다.",
+        title: "활성 돌봄팀 ({count})",
+        description: "정보 접근이 허용된 돌봄팀 멤버입니다.",
       },
       pending: {
         title: "대기 중인 초대 ({count})",
@@ -3411,14 +3411,14 @@ export const ko: TranslationDictionaryOverride = {
         description: "더 이상 접근할 수 없는 멤버입니다.",
       },
       activity: {
-        title: "지원팀 활동",
-        emptyMessage: "지원팀이 아직 워크스페이스에 접근하지 않았습니다.",
+        title: "돌봄팀 활동",
+        emptyMessage: "돌봄팀이 아직 워크스페이스에 접근하지 않았습니다.",
       },
       manageRequests: {
         title: "관리 액세스 요청",
         description:
-          "지원팀 멤버는 지원 워크스페이스에서 관리 수준의 권한을 요청할 수 있습니다. 아래에서 해당 요청을 승인하거나 거부하세요.",
-        caregiverNameFallback: "지원팀 멤버",
+          "돌봄팀 멤버는 지원 워크스페이스에서 관리 수준의 권한을 요청할 수 있습니다. 아래에서 해당 요청을 승인하거나 거부하세요.",
+        caregiverNameFallback: "돌봄팀 멤버",
         emailPending: "이메일 대기 중",
         requestedTemplate: "{time}에 요청",
         pendingReview: "검토 대기",
@@ -3514,7 +3514,7 @@ export const ko: TranslationDictionaryOverride = {
       toasts: {
         inviteSent: "초대장이 발송되었습니다.",
         accessRevoked: "접근 권한이 취소되었습니다.",
-        permissionsUpdated: "지원팀 권한이 업데이트되었습니다.",
+        permissionsUpdated: "돌봄팀 권한이 업데이트되었습니다.",
       },
     },
     patients: {
@@ -3525,7 +3525,7 @@ export const ko: TranslationDictionaryOverride = {
       empty: {
         title: "아직 환자가 없습니다",
         description:
-          "환자가 지원팀에 초대할 때까지 기다려 주세요. 수락하면 여기에 표시됩니다.",
+          "환자가 돌봄팀에 초대할 때까지 기다려 주세요. 수락하면 여기에 표시됩니다.",
       },
       active: {
         title: "관리 중인 환자 ({count})",
@@ -3819,7 +3819,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         share: {
           title: "요약 공유",
-          description: "의사나 지원팀과 공유할 수 있는 요약본을 생성합니다.",
+          description: "의사나 돌봄팀과 공유할 수 있는 요약본을 생성합니다.",
         },
       },
       hero: {
@@ -3963,7 +3963,7 @@ export const ko: TranslationDictionaryOverride = {
       share: {
         headerTitle: "공유용 요약본",
         headerDescription:
-          "강조하고 싶은 임상 시험을 선택하여 지원팀이나 의료진에게 보여줄 요약본을 생성하세요.",
+          "강조하고 싶은 임상 시험을 선택하여 돌봄팀이나 의료진에게 보여줄 요약본을 생성하세요.",
         actions: {
           back: "뒤로",
           preparing: "준비 중...",
@@ -4200,7 +4200,7 @@ export const ko: TranslationDictionaryOverride = {
             geneticCounseling: "유전 상담 권장:",
             geneticCounselingDesc:
               "분석 결과에 따라 유전 상담 및 유전자 검사가 도움이 될 수 있습니다. 이는 치료 결정과 가족 구성원의 검진 권고에 영향을 줄 수 있는 유전성 암 증후군(예: 린치 증후군, BRCA 변이)을 확인하는 데 도움이 됩니다.",
-            caregiver: "지원팀에게:",
+            caregiver: "돌봄팀에게:",
           },
         },
         toxicity: {
@@ -4369,13 +4369,13 @@ export const ko: TranslationDictionaryOverride = {
             "점수표를 다시 생성하고 있습니다. 잠시 후 페이지를 새로고침해 주세요.",
           restartToastErrorTitle: "재시작 실패",
           restartToastErrorDescription:
-            "분석을 다시 시작할 수 없습니다. 잠시 후 다시 시도하거나 지원팀에 문의하세요.",
+            "분석을 다시 시작할 수 없습니다. 잠시 후 다시 시도하거나 돌봄팀에 문의하세요.",
           analyzeToastTitle: "분석 시작됨",
           analyzeToastDescription:
             "NCCN 일치도를 다시 계산하고 있습니다. 곧 확인하실 수 있습니다.",
           analyzeToastErrorTitle: "분석 시작 실패",
           analyzeToastErrorDescription:
-            "다시 시도하거나 지원팀에 문의해 주세요.",
+            "다시 시도하거나 돌봄팀에 문의해 주세요.",
         },
       },
       card: {
@@ -4536,7 +4536,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         errors: {
           generic:
-            "분석에 실패했습니다. 다시 시도하거나 문제가 계속되면 지원팀에 문의하세요.",
+            "분석에 실패했습니다. 다시 시도하거나 문제가 계속되면 돌봄팀에 문의하세요.",
         },
       },
     },
@@ -5023,7 +5023,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         errors: {
           generic:
-            "분석이 실패했습니다. 다시 시도하거나 문제가 계속되면 지원팀에 문의하세요.",
+            "분석이 실패했습니다. 다시 시도하거나 문제가 계속되면 돌봄팀에 문의하세요.",
         },
       },
     },
@@ -5792,7 +5792,7 @@ export const ko: TranslationDictionaryOverride = {
         toPreviousColumn: "이전 열로",
         toNextColumn: "다음 열로",
         dragHandleDescription: "드래그 핸들",
-        caregiver: "지원팀 멤버",
+        caregiver: "돌봄팀 멤버",
         unassigned: "미지정",
         noDueDate: "마감일 없음",
         due: "{date}까지",
@@ -5861,7 +5861,7 @@ export const ko: TranslationDictionaryOverride = {
           descriptionLabel: "설명",
           noDetails: "아직 추가 세부 정보가 없습니다.",
           notice:
-            "이 할 일을 볼 수 있지만 관리 액세스 권한이 있는 지원팀 멤버만 편집할 수 있습니다.",
+            "이 할 일을 볼 수 있지만 관리 액세스 권한이 있는 돌봄팀 멤버만 편집할 수 있습니다.",
         },
         errors: {
           "patient-id-required": "환자 ID가 필요합니다.",

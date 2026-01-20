@@ -42,7 +42,7 @@ export const en = {
     },
     roles: {
       patient: "Patient or Family Member",
-      caregiver_support: "Support Team",
+      caregiver_support: "Caregivers",
       caregiver_family_doctor: "Family Doctor",
       caregiver_oncologist: "Oncologist",
       admin: "Administrator",
@@ -494,7 +494,7 @@ export const en = {
       empty: {
         title: "Start Your Conversation",
         description:
-          "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          "Ask about your documents, prepare for upcoming visits, or request caregiver-ready summaries. Your AI assistant is here to help you every step of the way.",
         features: {
           documentAnalysis: "Document Analysis",
           visitPreparation: "Visit Preparation",
@@ -539,7 +539,7 @@ export const en = {
     meta: {
       titleTemplate: "{app} | Empowering Patients",
       description:
-        "{app} helps patients and support teams organize medical records, track biomarkers, interpret guidelines, surface additional insights through deep search and research, and explore clinical trial options.",
+        "{app} helps patients and caregivers organize medical records, track biomarkers, interpret guidelines, surface additional insights through deep search and research, and explore clinical trial options.",
     },
     hero: {
       badge: "Get everything you need to know",
@@ -581,11 +581,11 @@ export const en = {
       },
     },
     caregivers: {
-      badge: "For Your Support Team",
+      badge: "For Your Caregivers",
       heading: "Support your loved ones with clarity and confidence.",
       description:
-        "Whether you're family, a friend, or a professional support team member, Polaris provides you with the tools and information you need to offer the best possible support.",
-      cta: "Join a Support Team",
+        "Whether you're family, a friend, or a professional caregiver, Polaris provides you with the tools and information you need to offer the best possible support.",
+      cta: "Join Caregivers",
       features: {
         monitor: {
           title: "A Clear View of Their Journey",
@@ -613,13 +613,13 @@ export const en = {
           step: "1",
           title: "Create Your Account",
           description:
-            "Signing up as a patient or support team member is quick and easy—it takes less than two minutes.",
+            "Signing up as a patient or joining caregivers is quick and easy—it takes less than two minutes.",
         },
         connect: {
           step: "2",
           title: "Connect Your Care Circle",
           description:
-            "Patients can invite family, friends, or support team members to join their circle. Support team members simply accept the invitation to connect.",
+            "Patients can invite family, friends, or caregivers to join their circle. Caregivers simply accept the invitation to connect.",
         },
         manage: {
           step: "3",
@@ -669,7 +669,7 @@ export const en = {
         title: "Product",
         links: {
           patients: "For Patients and Families",
-          support: "For Support Teams",
+          support: "For Caregivers",
           features: "Features",
           pricing: "Pricing",
         },
@@ -732,7 +732,7 @@ export const en = {
       ignore:
         "If you didn't request a password reset, please ignore this email. Your account remains secure.",
       supportNote:
-        "If you need further assistance, please contact our support team.",
+        "If you need further assistance, please contact our caregivers.",
     },
     taskReminder: {
       common: {
@@ -775,24 +775,24 @@ export const en = {
         text: "Hi {{firstName}},\nYou have a new message from {{senderName}} (sent {{sentTime}}):\n{{message}}\nView: {{messageUrl}}\n\nBest regards,\nThe Polaris Health Team",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}} invited you to join their support team",
-        html: '<div><p>Hi {{caregiverName}},</p><p>{{patientName}} invited you to join their support team on Polaris Health.</p><p>Role: {{relationship}}</p><p>Invitation expires: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Accept invitation</a></p><p>Best regards,<br/>The Polaris Health Team</p></div>',
-        text: "Hi {{caregiverName}},\n{{patientName}} invited you to join their support team.\nRole: {{relationship}}\nInvitation expires: {{expirationDate}}\nAccept: {{acceptInvitationUrl}}\n\nBest regards,\nThe Polaris Health Team",
+        subject: "{{patientName}} invited you to join their caregivers",
+        html: '<div><p>Hi {{caregiverName}},</p><p>{{patientName}} invited you to join their caregivers on Polaris Health.</p><p>Role: {{relationship}}</p><p>Invitation expires: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Accept invitation</a></p><p>Best regards,<br/>The Polaris Health Team</p></div>',
+        text: "Hi {{caregiverName}},\n{{patientName}} invited you to join their caregivers.\nRole: {{relationship}}\nInvitation expires: {{expirationDate}}\nAccept: {{acceptInvitationUrl}}\n\nBest regards,\nThe Polaris Health Team",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} accepted your invitation",
-        html: '<div><p>Hi {{patientName}},</p><p>{{caregiverName}} accepted your invitation.</p><p>Email: {{caregiverEmail}}</p><p>Relationship: {{relationship}}</p><p><a href="{{caregiversUrl}}">Manage support team</a></p><p>Best regards,<br/>The Polaris Health Team</p></div>',
+        html: '<div><p>Hi {{patientName}},</p><p>{{caregiverName}} accepted your invitation.</p><p>Email: {{caregiverEmail}}</p><p>Relationship: {{relationship}}</p><p><a href="{{caregiversUrl}}">Manage caregivers</a></p><p>Best regards,<br/>The Polaris Health Team</p></div>',
         text: "Hi {{patientName}},\n{{caregiverName}} accepted your invitation.\nEmail: {{caregiverEmail}}\nRelationship: {{relationship}}\nManage: {{caregiversUrl}}\n\nBest regards,\nThe Polaris Health Team",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} cancelled your invitation",
-        html: "<div><p>Hi {{caregiverName}},</p><p>{{patientName}} cancelled their invitation for you to join their support team.</p><p>If this seems unexpected, please reach out to them directly.</p><p>Best regards,<br/>The Polaris Health Team</p></div>",
-        text: "Hi {{caregiverName}},\n{{patientName}} cancelled their invitation for you to join their support team.\nIf this seems unexpected, please reach out to them directly.\n\nBest regards,\nThe Polaris Health Team",
+        html: "<div><p>Hi {{caregiverName}},</p><p>{{patientName}} cancelled their invitation for you to join their caregivers.</p><p>If this seems unexpected, please reach out to them directly.</p><p>Best regards,<br/>The Polaris Health Team</p></div>",
+        text: "Hi {{caregiverName}},\n{{patientName}} cancelled their invitation for you to join their caregivers.\nIf this seems unexpected, please reach out to them directly.\n\nBest regards,\nThe Polaris Health Team",
       },
       caregiver_invitation_resent: {
-        subject: "Reminder: {{patientName}} invited you to their support team",
-        html: '<div><p>Hi {{caregiverName}},</p><p>This is a reminder that {{patientName}} invited you to their support team.</p><p>Role: {{relationship}}</p><p>Invitation expires: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Accept invitation</a></p><p>Best regards,<br/>The Polaris Health Team</p></div>',
-        text: "Hi {{caregiverName}},\nReminder: {{patientName}} invited you to their support team.\nRole: {{relationship}}\nInvitation expires: {{newExpirationDate}}\nAccept: {{acceptInvitationUrl}}\n\nBest regards,\nThe Polaris Health Team",
+        subject: "Reminder: {{patientName}} invited you to their caregivers",
+        html: '<div><p>Hi {{caregiverName}},</p><p>This is a reminder that {{patientName}} invited you to their caregivers.</p><p>Role: {{relationship}}</p><p>Invitation expires: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Accept invitation</a></p><p>Best regards,<br/>The Polaris Health Team</p></div>',
+        text: "Hi {{caregiverName}},\nReminder: {{patientName}} invited you to their caregivers.\nRole: {{relationship}}\nInvitation expires: {{newExpirationDate}}\nAccept: {{acceptInvitationUrl}}\n\nBest regards,\nThe Polaris Health Team",
       },
       caregiver_permission_updated: {
         subject: "Your permissions for {{patientName}} have been updated",
@@ -857,7 +857,7 @@ export const en = {
         "Join our community to get personalized health insights and support. It’s free to start.",
       roleLegend: "How are you joining us today?",
       roleHelper:
-        "This helps us personalize your experience. 'Support Team' includes family, friends, and anyone helping with care.",
+        "This helps us personalize your experience. 'Caregivers' includes family, friends, and anyone helping with care.",
       roles: {
         patient: {
           label: "I'm a Patient or Family Member",
@@ -865,7 +865,7 @@ export const en = {
             "I'm navigating a health journey for myself or a loved one.",
         },
         caregiver_support: {
-          label: "I'm a Member of a Support Team",
+          label: "I'm a Member of Caregivers",
           description: "I'm helping someone by providing care and support.",
         },
       },
@@ -1226,13 +1226,12 @@ export const en = {
         "patient-load-failed":
           "Unable to load patient details. Please try again.",
         "patient-not-found": "Patient not found.",
-        "support-email-required": "Support team email is required.",
+        "support-email-required": "Caregivers email is required.",
         "support-email-not-caregiver":
-          "That email belongs to a non-support team account.",
-        "support-member-create-failed":
-          "Unable to create the support team member.",
+          "That email belongs to a non-caregivers account.",
+        "support-member-create-failed": "Unable to create the caregivers.",
         "support-connection-already-exists":
-          "This support team member already has a connection.",
+          "This caregivers already has a connection.",
         "support-connection-load-failed":
           "Unable to load the support connection.",
         "support-connection-not-found": "Support connection not found.",
@@ -1240,7 +1239,7 @@ export const en = {
       detail: {
         joinedTemplate: "Joined {relative}",
         lastUpdatedTemplate: "Last updated {relative}",
-        supportTeamDescription: "Manage support team access and invitations.",
+        supportTeamDescription: "Manage caregivers access and invitations.",
         supportTeamEmpty: "No support members yet.",
         deleteRecord: "Delete patient record",
       },
@@ -1274,7 +1273,7 @@ export const en = {
         trigger: "Edit profile",
         title: "Edit patient",
         description:
-          "Update patient details. Changes will be visible to their support team immediately.",
+          "Update patient details. Changes will be visible to their caregivers immediately.",
         save: "Save changes",
         saving: "Saving...",
         toasts: {
@@ -1293,7 +1292,7 @@ export const en = {
         columns: {
           patient: "Patient",
           diagnosis: "Diagnosis",
-          supportTeam: "Support team",
+          supportTeam: "Caregivers",
           createdAt: "Created",
           preferredTemplate: "Preferred: {name}",
         },
@@ -1335,9 +1334,9 @@ export const en = {
         },
         add: {
           trigger: "Add support member",
-          title: "Invite support team member",
+          title: "Invite caregivers",
           description:
-            "Connect support team members, family members, or clinicians to this patient.",
+            "Connect caregivers, family members, or clinicians to this patient.",
           fields: {
             relationship: "Relationship (optional)",
             permissions: "Permissions",
@@ -1440,7 +1439,7 @@ export const en = {
       },
       create: {
         title: "New caregiver",
-        description: "Create a new support team account",
+        description: "Create a new caregivers account",
         addCaregiver: "Add caregiver",
         fullName: "Full name",
         email: "Email",
@@ -1847,7 +1846,7 @@ export const en = {
         trackingTemplate: "Tracking {count} patients who need attention.",
       },
       welcomeTemplate: "Welcome back, {name}",
-      welcomeFallbackName: "Support Team",
+      welcomeFallbackName: "Caregivers",
       stats: {
         patientsInView: {
           label: "Patients in view",
@@ -1968,7 +1967,7 @@ export const en = {
       },
       attentionReasonDescriptions: {
         unread_message:
-          "A patient or support team member sent a new message that has not been acknowledged.",
+          "A patient or caregivers sent a new message that has not been acknowledged.",
         overdue_todo:
           "A support task assigned to this patient is past its due date.",
         due_soon_todo: "A task is approaching its due date within 48 hours.",
@@ -1993,11 +1992,11 @@ export const en = {
       preferredNameLabel: "Preferred name",
       preferredNameFallback: "Not set",
       signedInAsLabel: "Signed in as",
-      signedInAsFallback: "Support Team",
+      signedInAsFallback: "Caregivers",
       primaryDiagnosisLabel: "Primary diagnosis",
       primaryDiagnosisFallback: "Not captured",
       contextPrompt: "Need more context?",
-      manageSupportTeam: "Manage Support Team",
+      manageSupportTeam: "Manage Caregivers",
       shortcuts: {
         title: "Workspace shortcuts",
         description: "Jump directly to frequent tabs and tools.",
@@ -2040,7 +2039,7 @@ export const en = {
     assistant: {
       bannerTitle: "Patient AI Assistant Conversations (Read-Only)",
       bannerDescription:
-        "You are viewing the patient's AI assistant conversation history. Support team members cannot send messages on behalf of the patient.",
+        "You are viewing the patient's AI assistant conversation history. Caregivers cannot send messages on behalf of the patient.",
       cardTitle: "AI Assistant",
       cardDescription:
         "View the patient's conversations with the AI assistant.",
@@ -2051,7 +2050,7 @@ export const en = {
       selectThread: "Select a conversation to view messages",
       noMessages: "No messages in this conversation.",
       readOnlyNote:
-        "This is a read-only view of the patient's conversation. Support team cannot send messages in this thread.",
+        "This is a read-only view of the patient's conversation. Caregivers cannot send messages in this thread.",
     },
     messages: {
       noThreadTitle: "Message thread",
@@ -2312,7 +2311,7 @@ export const en = {
       matches: {
         title: "Cohort matches",
         description:
-          "Polaris automation refreshes matches nightly. Use this list to guide support team conversations before initiating exports.",
+          "Polaris automation refreshes matches nightly. Use this list to guide caregivers conversations before initiating exports.",
         empty: "No cohort matches yet.",
         headers: {
           campaign: "Campaign",
@@ -2432,7 +2431,7 @@ export const en = {
           "Review and approve the AI-generated summary and highlights before they're finalized.",
         approved: "Approved",
         reviewedTemplate: "Reviewed {relative} by {team}",
-        reviewedByTeam: "support team",
+        reviewedByTeam: "caregivers",
       },
       processing: {
         title: "Processing status",
@@ -2450,7 +2449,7 @@ export const en = {
         save: "Save note",
         empty: "No notes yet.",
         authorTemplate: "Author: {author}",
-        supportAuthor: "Support team",
+        supportAuthor: "Caregivers",
       },
       footer: {
         openDetails: "Open full details",
@@ -2532,11 +2531,10 @@ export const en = {
           errorFallback: "Unable to submit request.",
           errors: {
             "patient-id-required": "Patient ID is required.",
-            "only-caregiver":
-              "Only support team members can request manage access.",
+            "only-caregiver": "Only caregivers can request manage access.",
             "relationship-not-found": "Support relationship not found.",
             "caregiver-not-active":
-              "Only active support team members can request manage access.",
+              "Only active caregivers can request manage access.",
             "already-has-manage-access": "You already have manage access.",
             "request-failed": "Unable to submit request.",
             "unsupported-action": "Unsupported action.",
@@ -2544,9 +2542,8 @@ export const en = {
         },
       },
       caregivers: {
-        title: "Support team access",
-        empty:
-          "No support team members are currently connected to this patient.",
+        title: "Caregivers access",
+        empty: "No caregivers are currently connected to this patient.",
         pendingName: "Pending support member",
         pendingEmail: "Awaiting invite acceptance",
         acceptedAtTemplate: "Accepted {relative}",
@@ -2580,7 +2577,7 @@ export const en = {
         roles: {
           admin: "Admin",
           patient: "Patient",
-          supportTeam: "Support Team",
+          supportTeam: "Caregivers",
           unknown: "Unknown",
         },
         resourceTypes: {
@@ -2693,7 +2690,7 @@ export const en = {
         hero: {
           title: "A calmer companion for every cancer journey.",
           subtitle:
-            "Polaris gathers your records, highlights what needs attention, and keeps your support team aligned so decisions feel grounded—not rushed.",
+            "Polaris gathers your records, highlights what needs attention, and keeps your caregivers aligned so decisions feel grounded—not rushed.",
           primaryCta: {
             label: "Sign in",
             to: "/auth/sign-in",
@@ -2751,7 +2748,7 @@ export const en = {
               stage: "04",
               title: "Share & decide together",
               description:
-                "Invite support team members into a controlled workspace, or contribute anonymised data to research on your terms.",
+                "Invite caregivers into a controlled workspace, or contribute anonymised data to research on your terms.",
               helper:
                 "You choose who sees what—consent is granular, revocable, and logged.",
             },
@@ -2767,14 +2764,14 @@ export const en = {
             },
             {
               title: "Private notes",
-              body: "Capture how you’re feeling, add questions, or record doctor advice—support team members see only what you share.",
+              body: "Capture how you’re feeling, add questions, or record doctor advice—caregivers see only what you share.",
             },
             {
               title: "Emergency clarity",
               body: "Print or export a one-page treatment overview for urgent visits or new specialists.",
             },
           ],
-          note: "Switch between patient and support team modes anytime. Polaris adapts language, suggestions, and alerts to match the role you’re in.",
+          note: "Switch between patient and caregivers modes anytime. Polaris adapts language, suggestions, and alerts to match the role you’re in.",
         },
         metrics: [
           { label: "Minutes saved before appointments", value: "36" },
@@ -2783,7 +2780,7 @@ export const en = {
             value: "1,200+",
           },
           {
-            label: "Support team members invited to Polaris workspaces",
+            label: "Caregivers invited to Polaris workspaces",
             value: "900+",
           },
         ],
@@ -2816,7 +2813,7 @@ export const en = {
             },
             {
               title: "Audit-ready history",
-              body: "Every document download, AI run, and support team share is logged so you can reference it or export it later.",
+              body: "Every document download, AI run, and caregivers share is logged so you can reference it or export it later.",
             },
             {
               title: "Transparent AI costs",
@@ -2901,8 +2898,8 @@ export const en = {
       },
       careCircle: {
         label: "Care circle",
-        membersSingular: "{count} support team member",
-        membersPlural: "{count} support team members",
+        membersSingular: "{count} caregivers",
+        membersPlural: "{count} caregivers",
       },
       quickActions: "Quick actions",
     },
@@ -2968,7 +2965,7 @@ export const en = {
             "Track symptoms, side effects, and how you’re feeling over time.",
         },
         messages: {
-          description: "Securely message your support team.",
+          description: "Securely message your caregivers.",
         },
         marketplace: {
           description:
@@ -3019,7 +3016,7 @@ export const en = {
         roles: {
           admin: "Admin",
           patient: "Patient",
-          supportTeam: "Support Team",
+          supportTeam: "Caregivers",
           unknown: "Unknown",
         },
         resourceTypes: {},
@@ -3109,7 +3106,7 @@ export const en = {
         "Short daily notes help your care team see what’s working. Start with symptoms, mood, or medication effects.",
       addSelfReport: "Add self report",
       sharingPatternTip:
-        "Sharing a pattern with your support team? Tag your note so they receive the update in their briefing.",
+        "Sharing a pattern with your caregivers? Tag your note so they receive the update in their briefing.",
       symptom: "Symptom:",
       unableToLoadDashboard: "Unable to load home",
       unableToLoadDashboardDescription:
@@ -3170,9 +3167,9 @@ export const en = {
       },
     },
     caregiver: {
-      title: "Support Team Home",
-      metaTitle: "Support Team Home",
-      nameFallback: "Support Team Member",
+      title: "Caregivers Home",
+      metaTitle: "Caregivers Home",
+      nameFallback: "Caregivers",
       breadcrumb: "Home",
       goToQueue: "Go to Queue",
       welcomeBack: "Welcome back, {name}!",
@@ -3478,7 +3475,7 @@ export const en = {
         status: {
           saving: "Saving…",
           notReviewed: "Not reviewed",
-          reviewedByCareTeam: " · Reviewed by support team",
+          reviewedByCareTeam: " · Reviewed by caregivers",
           reviewedTemplate: "Reviewed {relative}{reviewer}",
         },
         processing: {
@@ -3500,7 +3497,7 @@ export const en = {
         reviewOptionalLabel: "Optional step",
         notReviewedYet: "Not reviewed yet.",
         reviewStatusNotReviewed: "Not reviewed",
-        reviewedByCareTeam: "Reviewed by support team",
+        reviewedByCareTeam: "Reviewed by caregivers",
         reprocessWithGemini: "Reprocess with AI",
         reprocessing: "Reprocessing…",
         extractionDetails: "Extraction details",
@@ -3713,7 +3710,7 @@ export const en = {
       empty: {
         title: "Start Your Conversation",
         description:
-          "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          "Ask about your documents, prepare for upcoming visits, or request caregiver-ready summaries. Your AI assistant is here to help you every step of the way.",
         features: {
           documentAnalysis: "Document Analysis",
           visitPreparation: "Visit Preparation",
@@ -3725,7 +3722,7 @@ export const en = {
     messages: {
       breadcrumb: "Messages",
       pageTitle: "Secure Messaging",
-      pageDescriptionPatient: "Communicate securely with your support team.",
+      pageDescriptionPatient: "Communicate securely with your caregivers.",
       pageDescriptionCaregiver: "Communicate securely with your patients.",
       threadsTitle: "Conversations",
       typingIndicator: {
@@ -3734,10 +3731,9 @@ export const en = {
       },
       emptyThreads: {
         title: "No conversations yet",
-        descriptionPatient:
-          "Start by inviting a support team member to your care circle.",
+        descriptionPatient: "Start by inviting caregivers to your care circle.",
         descriptionCaregiver:
-          "Wait for a patient to invite you to their support team.",
+          "Wait for a patient to invite you to their caregivers.",
       },
       selectThread: {
         title: "Select a conversation",
@@ -3789,13 +3785,13 @@ export const en = {
       breadcrumb: "Care circle",
       patientNameFallback: "Patient",
       actions: {
-        inviteErrorRole: "Only patients can invite support team members.",
+        inviteErrorRole: "Only patients can invite caregivers.",
         emailRequired: "Email is required.",
         maxInvitesError:
           "You have reached the maximum number of pending invitations (10). Please wait for existing invitations to be accepted or cancel them before sending more.",
         inviteErrorGeneric: "Unable to send invitation.",
         invalidRequest: "Invalid request.",
-        updateError: "Unable to update support team permissions.",
+        updateError: "Unable to update caregivers permissions.",
         revokeError: "Unable to revoke access.",
         respondErrorRole: "Only patients can resolve manage access requests.",
         respondErrorGeneric: "Unable to update this access request.",
@@ -3804,14 +3800,14 @@ export const en = {
         unsupportedAction: "Unsupported action.",
         successInvite: "Invitation sent",
         successAccessRevoked: "Access revoked",
-        successPermissionsUpdated: "Support team permissions updated",
+        successPermissionsUpdated: "Caregivers permissions updated",
         successRequestUpdated: "Access request updated.",
         successResend: "Invitation resent successfully",
         newRequestToast: "Manage access request received",
         newRequestDesc: "Review and respond below.",
       },
       apiErrors: {
-        acceptRoleRequired: "Only support team members can accept invitations.",
+        acceptRoleRequired: "Only caregivers can accept invitations.",
         relationshipIdRequired: "Relationship ID is required.",
         acceptFailed: "Failed to accept invitation.",
         revokeFailed: "Failed to revoke access.",
@@ -3832,37 +3828,35 @@ export const en = {
         },
         validation: {
           alreadyInvited: "This person already has a pending invitation.",
-          alreadyMember: "This person is already part of your support team.",
+          alreadyMember: "This person is already part of your caregivers.",
         },
       },
       empty: {
-        title: "No support team members yet",
+        title: "No caregivers yet",
         description:
           "Invite someone to support you by sharing your health data securely.",
       },
       active: {
-        title: "Active Support Team ({count})",
-        description:
-          "These support team members have accepted and can access your data.",
+        title: "Active Caregivers ({count})",
+        description: "These caregivers have accepted and can access your data.",
       },
       pending: {
         title: "Pending Invitations ({count})",
-        description:
-          "Waiting for support team members to accept their invitations.",
+        description: "Waiting for caregivers to accept their invitations.",
       },
       revoked: {
         title: "Revoked Access ({count})",
-        description: "These support team members no longer have access.",
+        description: "These caregivers no longer have access.",
       },
       activity: {
-        title: "Support team activity",
-        emptyMessage: "Your support team hasn't accessed your workspace yet.",
+        title: "Caregivers activity",
+        emptyMessage: "Your caregivers haven't accessed your workspace yet.",
       },
       manageRequests: {
         title: "Manage access requests",
         description:
-          "Support team members can request manage-level permissions from the Support workspace. Approve or deny those requests below.",
-        caregiverNameFallback: "Support Team Member",
+          "Caregivers can request manage-level permissions from the Support workspace. Approve or deny those requests below.",
+        caregiverNameFallback: "Caregivers",
         emailPending: "Email pending",
         requestedTemplate: "Requested {time}",
         pendingReview: "Pending review",
@@ -3959,7 +3953,7 @@ export const en = {
       toasts: {
         inviteSent: "Invitation sent",
         accessRevoked: "Access revoked",
-        permissionsUpdated: "Support team permissions updated",
+        permissionsUpdated: "Caregivers permissions updated",
       },
     },
     patients: {
@@ -3970,7 +3964,7 @@ export const en = {
       empty: {
         title: "No patients yet",
         description:
-          "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+          "Wait for a patient to invite you to their caregivers. Once they accept, you'll see them here.",
       },
       active: {
         title: "Active Patients ({count})",
@@ -4335,7 +4329,7 @@ export const en = {
         share: {
           title: "Share Summary",
           description:
-            "Generate a shareable summary for your doctor or support team.",
+            "Generate a shareable summary for your doctor or caregivers.",
         },
       },
       hero: {
@@ -4438,7 +4432,7 @@ export const en = {
       share: {
         headerTitle: "Shareable Summary",
         headerDescription:
-          "Select which clinical trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          "Select which clinical trials to highlight and generate a clipboard-ready briefing for caregivers or clinicians.",
         actions: {
           back: "Back",
           preparing: "Preparing…",
@@ -4504,8 +4498,7 @@ export const en = {
         },
         summary: {
           title: "Summary",
-          description:
-            "Key facts to share with your support team or clinicians.",
+          description: "Key facts to share with your caregivers or clinicians.",
         },
         buttons: {
           rerun: "Re-run assessment",
@@ -4995,7 +4988,7 @@ export const en = {
             geneticCounseling: "Genetic Counseling Recommended:",
             geneticCounselingDesc:
               "Based on the analysis, you may benefit from genetic counseling and testing. This can help identify hereditary cancer syndromes (like Lynch syndrome or BRCA mutations) that could affect treatment decisions and screening recommendations for family members.",
-            caregiver: "For Your Support Team:",
+            caregiver: "For Your Caregivers:",
           },
         },
         toxicity: {
@@ -6553,7 +6546,7 @@ export const en = {
         toPreviousColumn: "To previous column",
         toNextColumn: "To next column",
         dragHandleDescription: "Drag handle",
-        caregiver: "Support Team Member",
+        caregiver: "Caregivers",
         unassigned: "Unassigned",
         noDueDate: "No due date",
         due: "Due {date}",
@@ -6622,7 +6615,7 @@ export const en = {
           descriptionLabel: "Description",
           noDetails: "No additional details yet.",
           notice:
-            "You can view this task but only support team members with manage access can edit it.",
+            "You can view this task but only caregivers with manage access can edit it.",
         },
         errors: {
           "patient-id-required": "Patient ID is required.",

@@ -43,7 +43,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "患者或家庭成员",
-      caregiver_support: "支持团队",
+      caregiver_support: "照护团队",
       caregiver_family_doctor: "家庭医生",
       caregiver_oncologist: "肿瘤医生",
       admin: "管理员",
@@ -485,7 +485,7 @@ export const zh: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | 赋能患者",
       description:
-        "{app} 帮助患者与支持团队整理医疗记录、追踪生物标志物，并对照指南进行分析、获取额外的见解、进行深度搜索和研究，并探索临床试验可能性。",
+        "{app} 帮助患者与照护团队整理医疗记录、追踪生物标志物，并对照指南进行分析、获取额外的见解、进行深度搜索和研究，并探索临床试验可能性。",
     },
     hero: {
       badge: "获取您想知道的一切",
@@ -527,11 +527,11 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "致支持团队",
+      badge: "致照护团队",
       heading: "以清晰的视角和充分的信心支持您的至亲。",
       description:
-        "无论您是家属、朋友还是专业的支持团队成员，Polaris 都能为您提供提供最佳支持所需的工具和信息。",
-      cta: "加入支持团队",
+        "无论您是家属、朋友还是专业的照护团队成员，Polaris 都能为您提供提供最佳支持所需的工具和信息。",
+      cta: "加入照护团队",
       features: {
         monitor: {
           title: "清晰掌握治疗历程",
@@ -558,13 +558,13 @@ export const zh: TranslationDictionaryOverride = {
           step: "1",
           title: "创建您的账户",
           description:
-            "注册成为患者或支持团队成员非常快捷——不到两分钟即可完成。",
+            "注册成为患者或照护团队成员非常快捷——不到两分钟即可完成。",
         },
         connect: {
           step: "2",
           title: "连接您的护理圈",
           description:
-            "患者可以邀请家属、朋友或支持团队成员加入他们的圈子。支持团队成员只需接受邀请即可建立连接。",
+            "患者可以邀请家属、朋友或照护团队成员加入他们的圈子。照护团队成员只需接受邀请即可建立连接。",
         },
         manage: {
           step: "3",
@@ -613,7 +613,7 @@ export const zh: TranslationDictionaryOverride = {
         title: "产品",
         links: {
           patients: "患者与家庭",
-          support: "支持团队",
+          support: "照护团队",
           features: "功能",
           pricing: "定价",
         },
@@ -671,7 +671,7 @@ export const zh: TranslationDictionaryOverride = {
       expiryLabel: "安全提醒：",
       expiryDetail: "为了保护安全，该链接将在 1 小时后失效。",
       ignore: "如果不是您本人请求，请忽略此邮件，您的账户仍然安全。",
-      supportNote: "如果需要更多帮助，请联系支持团队。",
+      supportNote: "如果需要更多帮助，请联系照护团队。",
     },
     taskReminder: {
       common: {
@@ -714,24 +714,24 @@ export const zh: TranslationDictionaryOverride = {
         text: "您好，{{firstName}}，\n您收到来自 {{senderName}} 的新消息（发送时间：{{sentTime}}）：\n{{message}}\n查看：{{messageUrl}}\n\n致敬，\nPolaris Health 团队",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}} 邀请您加入他们的支持团队",
-        html: '<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 邀请您加入 Polaris Health 的支持团队。</p><p>角色：{{relationship}}</p><p>邀请截止：{{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">接受邀请</a></p><p>致敬，<br/>Polaris Health 团队</p></div>',
-        text: "您好，{{caregiverName}}，\n{{patientName}} 邀请您加入他们的支持团队。\n角色：{{relationship}}\n邀请截止：{{expirationDate}}\n接受邀请：{{acceptInvitationUrl}}\n\n致敬，\nPolaris Health 团队",
+        subject: "{{patientName}} 邀请您加入他们的照护团队",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 邀请您加入 Polaris Health 的照护团队。</p><p>角色：{{relationship}}</p><p>邀请截止：{{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">接受邀请</a></p><p>致敬，<br/>Polaris Health 团队</p></div>',
+        text: "您好，{{caregiverName}}，\n{{patientName}} 邀请您加入他们的照护团队。\n角色：{{relationship}}\n邀请截止：{{expirationDate}}\n接受邀请：{{acceptInvitationUrl}}\n\n致敬，\nPolaris Health 团队",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} 已接受您的邀请",
-        html: '<div><p>您好，{{patientName}}，</p><p>{{caregiverName}} 已接受您的邀请。</p><p>邮箱：{{caregiverEmail}}</p><p>关系：{{relationship}}</p><p><a href="{{caregiversUrl}}">管理支持团队</a></p><p>致敬，<br/>Polaris Health 团队</p></div>',
+        html: '<div><p>您好，{{patientName}}，</p><p>{{caregiverName}} 已接受您的邀请。</p><p>邮箱：{{caregiverEmail}}</p><p>关系：{{relationship}}</p><p><a href="{{caregiversUrl}}">管理照护团队</a></p><p>致敬，<br/>Polaris Health 团队</p></div>',
         text: "您好，{{patientName}}，\n{{caregiverName}} 已接受您的邀请。\n邮箱：{{caregiverEmail}}\n关系：{{relationship}}\n管理：{{caregiversUrl}}\n\n致敬，\nPolaris Health 团队",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} 已取消邀请",
-        html: "<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 已取消邀请您加入他们的支持团队。</p><p>如有疑问，请直接联系对方。</p><p>致敬，<br/>Polaris Health 团队</p></div>",
-        text: "您好，{{caregiverName}}，\n{{patientName}} 已取消邀请您加入他们的支持团队。如有疑问，请直接联系对方。\n\n致敬，\nPolaris Health 团队",
+        html: "<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 已取消邀请您加入他们的照护团队。</p><p>如有疑问，请直接联系对方。</p><p>致敬，<br/>Polaris Health 团队</p></div>",
+        text: "您好，{{caregiverName}}，\n{{patientName}} 已取消邀请您加入他们的照护团队。如有疑问，请直接联系对方。\n\n致敬，\nPolaris Health 团队",
       },
       caregiver_invitation_resent: {
-        subject: "提醒：{{patientName}} 邀请您加入支持团队",
-        html: '<div><p>您好，{{caregiverName}}，</p><p>提醒：{{patientName}} 邀请您加入他们的支持团队。</p><p>角色：{{relationship}}</p><p>邀请截止：{{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">接受邀请</a></p><p>致敬，<br/>Polaris Health 团队</p></div>',
-        text: "您好，{{caregiverName}}，\n提醒：{{patientName}} 邀请您加入他们的支持团队。\n角色：{{relationship}}\n邀请截止：{{newExpirationDate}}\n接受邀请：{{acceptInvitationUrl}}\n\n致敬，\nPolaris Health 团队",
+        subject: "提醒：{{patientName}} 邀请您加入照护团队",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>提醒：{{patientName}} 邀请您加入他们的照护团队。</p><p>角色：{{relationship}}</p><p>邀请截止：{{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">接受邀请</a></p><p>致敬，<br/>Polaris Health 团队</p></div>',
+        text: "您好，{{caregiverName}}，\n提醒：{{patientName}} 邀请您加入他们的照护团队。\n角色：{{relationship}}\n邀请截止：{{newExpirationDate}}\n接受邀请：{{acceptInvitationUrl}}\n\n致敬，\nPolaris Health 团队",
       },
       caregiver_permission_updated: {
         subject: "您在 {{patientName}} 的权限已更新",
@@ -794,14 +794,14 @@ export const zh: TranslationDictionaryOverride = {
       description: "加入 Polaris 社区，获取个性化的健康洞察与支持。完全免费。",
       roleLegend: "您希望如何加入我们？",
       roleHelper:
-        "这有助于我们为您量身定制体验。“支持团队”包括家人、朋友及所有协助护理的人员。",
+        "这有助于我们为您量身定制体验。“照护团队”包括家人、朋友及所有协助护理的人员。",
       roles: {
         patient: {
           label: "我是患者或其家属",
           description: "我正在为自己或亲人寻求更好的健康管理方案。",
         },
         caregiver_support: {
-          label: "我是支持团队成员",
+          label: "我是照护团队成员",
           description: "我协助他人进行护理和提供支持。",
         },
       },
@@ -1122,17 +1122,17 @@ export const zh: TranslationDictionaryOverride = {
         "email-already-in-use": "该邮箱已被其他用户使用。",
         "patient-load-failed": "无法加载患者详情。请重试。",
         "patient-not-found": "未找到患者。",
-        "support-email-required": "需要支持团队邮箱。",
-        "support-email-not-caregiver": "该邮箱属于非支持团队成员账号。",
-        "support-member-create-failed": "无法创建支持团队成员。",
-        "support-connection-already-exists": "该支持团队成员已存在连接。",
+        "support-email-required": "需要照护团队邮箱。",
+        "support-email-not-caregiver": "该邮箱属于非照护团队成员账号。",
+        "support-member-create-failed": "无法创建照护团队成员。",
+        "support-connection-already-exists": "该照护团队成员已存在连接。",
         "support-connection-load-failed": "无法加载支持连接。",
         "support-connection-not-found": "未找到支持连接。",
       },
       detail: {
         joinedTemplate: "已加入 {relative}",
         lastUpdatedTemplate: "最后更新于 {relative}",
-        supportTeamDescription: "管理支持团队访问权限和邀请。",
+        supportTeamDescription: "管理照护团队访问权限和邀请。",
         supportTeamEmpty: "暂无支持成员。",
         deleteRecord: "删除患者记录",
       },
@@ -1369,7 +1369,7 @@ export const zh: TranslationDictionaryOverride = {
         trackingTemplate: "正在跟踪 {count} 位需要关注的患者。",
       },
       welcomeTemplate: "欢迎回来，{name}",
-      welcomeFallbackName: "支持团队",
+      welcomeFallbackName: "照护团队",
       stats: {
         patientsInView: {
           label: "当前列表患者",
@@ -1478,7 +1478,7 @@ export const zh: TranslationDictionaryOverride = {
         compliance_audit: "合规审计",
       },
       attentionReasonDescriptions: {
-        unread_message: "患者或支持团队成员发送了尚未确认的新消息。",
+        unread_message: "患者或照护团队成员发送了尚未确认的新消息。",
         overdue_todo: "分配给该患者的支持任务已逾期。",
         due_soon_todo: "任务将在48小时内到期。",
         new_document: "最近上传的文档需要审核或批准提取。",
@@ -1497,11 +1497,11 @@ export const zh: TranslationDictionaryOverride = {
       preferredNameLabel: "偏好姓名",
       preferredNameFallback: "未设置",
       signedInAsLabel: "当前账号",
-      signedInAsFallback: "支持团队",
+      signedInAsFallback: "照护团队",
       primaryDiagnosisLabel: "主要诊断",
       primaryDiagnosisFallback: "未捕获",
       contextPrompt: "需要更多背景信息吗？",
-      manageSupportTeam: "管理支持团队",
+      manageSupportTeam: "管理照护团队",
       shortcuts: {
         title: "工作区快捷入口",
         description: "快速跳转到常用标签页与工具。",
@@ -1526,7 +1526,7 @@ export const zh: TranslationDictionaryOverride = {
     assistant: {
       bannerTitle: "患者 AI助手对话记录（只读）",
       bannerDescription:
-        "您正在查看患者的AI助手对话历史。支持团队无法代表患者发送消息。",
+        "您正在查看患者的AI助手对话历史。照护团队无法代表患者发送消息。",
       cardTitle: "AI助手",
       cardDescription: "查看患者与 AI助手的对话。",
       empty: "患者尚未开始任何AI助手对话。",
@@ -1535,7 +1535,7 @@ export const zh: TranslationDictionaryOverride = {
       startedTemplate: "开始于 {distance}",
       selectThread: "选择会话以查看消息",
       noMessages: "此会话暂无消息。",
-      readOnlyNote: "只读视图。支持团队无法在此会话中发送消息。",
+      readOnlyNote: "只读视图。照护团队无法在此会话中发送消息。",
     },
     messages: {
       noThreadTitle: "消息线程",
@@ -1778,7 +1778,7 @@ export const zh: TranslationDictionaryOverride = {
       matches: {
         title: "入组匹配",
         description:
-          "Polaris 自动化系统每晚刷新匹配项。在启动导出前，请使用此列表指导支持团队沟通。",
+          "Polaris 自动化系统每晚刷新匹配项。在启动导出前，请使用此列表指导照护团队沟通。",
         empty: "暂无入组匹配。",
         headers: {
           campaign: "活动",
@@ -1790,7 +1790,7 @@ export const zh: TranslationDictionaryOverride = {
       campaigns: {
         title: "活动邀请",
         description:
-          "同意状态由患者在主页中切换。支持团队可在同意有效时触发导出。",
+          "同意状态由患者在主页中切换。照护团队可在同意有效时触发导出。",
         empty: "该患者暂无活动邀请。",
         headers: {
           campaign: "活动",
@@ -1895,7 +1895,7 @@ export const zh: TranslationDictionaryOverride = {
         helper: "在最终确认前，请审核并批准 AI 生成的摘要与要点。",
         approved: "已批准",
         reviewedTemplate: "{team} 于 {relative} 审核",
-        reviewedByTeam: "支持团队",
+        reviewedByTeam: "照护团队",
       },
       processing: {
         title: "处理状态",
@@ -1913,7 +1913,7 @@ export const zh: TranslationDictionaryOverride = {
         save: "保存备注",
         empty: "暂无备注。",
         authorTemplate: "作者：{author}",
-        supportAuthor: "支持团队",
+        supportAuthor: "照护团队",
       },
       footer: {
         openDetails: "打开完整详情",
@@ -1989,10 +1989,10 @@ export const zh: TranslationDictionaryOverride = {
           errorFallback: "无法提交申请。",
           errors: {
             "patient-id-required": "需要患者 ID。",
-            "only-caregiver": "只有支持团队成员可以申请管理权限。",
-            "relationship-not-found": "未找到支持团队关系。",
+            "only-caregiver": "只有照护团队成员可以申请管理权限。",
+            "relationship-not-found": "未找到照护团队关系。",
             "caregiver-not-active":
-              "只有处于有效状态的支持团队成员才能申请管理权限。",
+              "只有处于有效状态的照护团队成员才能申请管理权限。",
             "already-has-manage-access": "你已拥有管理权限。",
             "request-failed": "无法提交申请。",
             "unsupported-action": "不支持的操作。",
@@ -2000,8 +2000,8 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "支持团队访问权限",
-        empty: "目前没有支持团队成员连接到此患者。",
+        title: "照护团队访问权限",
+        empty: "目前没有照护团队成员连接到此患者。",
         pendingName: "待处理的支持成员",
         pendingEmail: "等待接受邀请",
         acceptedAtTemplate: "{relative} 已接受",
@@ -2136,7 +2136,7 @@ export const zh: TranslationDictionaryOverride = {
         hero: {
           title: "每段癌症旅程的温柔陪伴。",
           subtitle:
-            "Polaris 汇集你的资料，标出需要关注的要点，并让你的支持团队保持一致，让决策更踏实——不再仓促。",
+            "Polaris 汇集你的资料，标出需要关注的要点，并让你的照护团队保持一致，让决策更踏实——不再仓促。",
           primaryCta: { label: "登录" },
           secondaryCta: { label: "探索旅程" },
           reassurance: "数据归患者所有 • 符合 HIPAA • 在肿瘤科医生指导下打造",
@@ -2184,7 +2184,7 @@ export const zh: TranslationDictionaryOverride = {
               stage: "04",
               title: "共享并共同决策",
               description:
-                "邀请支持团队进入受控工作区，或按你的意愿向研究贡献匿名数据。",
+                "邀请照护团队进入受控工作区，或按你的意愿向研究贡献匿名数据。",
               helper: "你决定谁能看到什么——同意可细分、可撤回，并会记录在案。",
             },
           ],
@@ -2199,19 +2199,19 @@ export const zh: TranslationDictionaryOverride = {
             },
             {
               title: "私密笔记",
-              body: "记录感受、添加问题或记录医生建议——支持团队只会看到你分享的部分。",
+              body: "记录感受、添加问题或记录医生建议——照护团队只会看到你分享的部分。",
             },
             {
               title: "紧急时刻更清晰",
               body: "为急诊或新专科就诊打印或导出一页式治疗概览。",
             },
           ],
-          note: "随时在患者模式与支持团队模式之间切换。Polaris 会根据你的角色调整语言、建议与提醒。",
+          note: "随时在患者模式与照护团队模式之间切换。Polaris 会根据你的角色调整语言、建议与提醒。",
         },
         metrics: [
           { label: "就诊前节省的分钟数", value: "36" },
           { label: "已转为通俗语言的文档", value: "1,200+" },
-          { label: "受邀加入 Polaris 工作区的支持团队成员", value: "900+" },
+          { label: "受邀加入 Polaris 工作区的照护团队成员", value: "900+" },
         ],
         trust: {
           heading: "为赢得信任而打造",
@@ -2242,7 +2242,7 @@ export const zh: TranslationDictionaryOverride = {
             },
             {
               title: "审计就绪的历史记录",
-              body: "每次文档下载、AI 运行与支持团队共享都会记录，便于你日后查看或导出。",
+              body: "每次文档下载、AI 运行与照护团队共享都会记录，便于你日后查看或导出。",
             },
             {
               title: "透明的 AI 成本",
@@ -2752,10 +2752,10 @@ export const zh: TranslationDictionaryOverride = {
       highSeverityNotes: "高严重性笔记",
       captureHowYouFeel: "记录今日感受",
       captureHowYouFeelDescription:
-        "简短的每日笔记有助于您的支持团队了解什么有效。从症状、情绪或药物反应开始记录。",
+        "简短的每日笔记有助于您的照护团队了解什么有效。从症状、情绪或药物反应开始记录。",
       addSelfReport: "添加自主报告",
       sharingPatternTip:
-        "想与支持团队分享某种模式？标记您的笔记，他们将在摘要中收到更新。",
+        "想与照护团队分享某种模式？标记您的笔记，他们将在摘要中收到更新。",
       symptom: "症状：",
       unableToLoadDashboard: "无法加载主页",
       unableToLoadDashboardDescription: "请刷新页面或稍后重试。",
@@ -2815,10 +2815,10 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "支持团队中心",
-      metaTitle: "支持团队中心",
+      title: "照护团队中心",
+      metaTitle: "照护团队中心",
       breadcrumb: "概览",
-      nameFallback: "支持团队成员",
+      nameFallback: "照护团队成员",
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
       supportingPatients: "您正在支持 {count} 位患者。",
@@ -2833,7 +2833,7 @@ export const zh: TranslationDictionaryOverride = {
       secureAccessDescription: "您拥有以下患者数据的安全访问权限。",
       readyToSupport: "准备好提供支持",
       readyToSupportDescription:
-        "一旦患者接受您加入其支持团队的邀请，他们就会出现在这里。",
+        "一旦患者接受您加入其照护团队的邀请，他们就会出现在这里。",
       pendingInvitationsCount: "待处理邀请（{count}）",
       acceptInvitations: "接受邀请，开始协作支持他们的健康旅程。",
       allCaughtUp: "全部处理完毕",
@@ -2961,7 +2961,7 @@ export const zh: TranslationDictionaryOverride = {
         status: {
           saving: "保存中…",
           notReviewed: "未审核",
-          reviewedByCareTeam: " · 已由支持团队审核",
+          reviewedByCareTeam: " · 已由照护团队审核",
           reviewedTemplate: "已审核 {relative}{reviewer}",
         },
         processing: {
@@ -2982,7 +2982,7 @@ export const zh: TranslationDictionaryOverride = {
         reviewOptionalLabel: "可选步骤",
         notReviewedYet: "尚未审核。",
         reviewStatusNotReviewed: "未审核",
-        reviewedByCareTeam: "已由支持团队审核",
+        reviewedByCareTeam: "已由照护团队审核",
         reprocessWithGemini: "使用 AI 重新处理",
         reprocessing: "正在重新处理...",
         extractionDetails: "提取详情",
@@ -3003,7 +3003,7 @@ export const zh: TranslationDictionaryOverride = {
         saving: "正在保存...",
         saveNote: "保存笔记",
         notesAndHighlights: "笔记与高亮",
-        noAnnotations: "暂无注释。您可以记录结论或问题，以便与支持团队讨论。",
+        noAnnotations: "暂无注释。您可以记录结论或问题，以便与照护团队讨论。",
         added: "已添加",
         documentMetadata: "文档元数据",
         operationalDetails: "操作详情与追踪。",
@@ -3198,7 +3198,7 @@ export const zh: TranslationDictionaryOverride = {
     messages: {
       breadcrumb: "消息",
       pageTitle: "安全消息",
-      pageDescriptionPatient: "与您的支持团队安全沟通。",
+      pageDescriptionPatient: "与您的照护团队安全沟通。",
       pageDescriptionCaregiver: "与您的患者安全沟通。",
       threadsTitle: "对话",
       typingIndicator: {
@@ -3207,8 +3207,8 @@ export const zh: TranslationDictionaryOverride = {
       },
       emptyThreads: {
         title: "暂无对话",
-        descriptionPatient: "邀请支持团队成员加入您的护理圈，开始沟通。",
-        descriptionCaregiver: "等待患者邀请您加入他们的支持团队。",
+        descriptionPatient: "邀请照护团队成员加入您的护理圈，开始沟通。",
+        descriptionCaregiver: "等待患者邀请您加入他们的照护团队。",
       },
       selectThread: {
         title: "选择一个对话",
@@ -3249,17 +3249,17 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "我的支持团队",
-      breadcrumb: "支持团队",
+      metaTitle: "我的照护团队",
+      breadcrumb: "照护团队",
       patientNameFallback: "患者",
       actions: {
-        inviteErrorRole: "仅患者可邀请支持团队成员。",
+        inviteErrorRole: "仅患者可邀请照护团队成员。",
         emailRequired: "电子邮箱为必填项。",
         maxInvitesError:
           "您已达到待处理邀请的上限（10 个）。请等待现有邀请被接受或取消后再发送更多邀请。",
         inviteErrorGeneric: "无法发送邀请。",
         invalidRequest: "无效的请求。",
-        updateError: "无法更新支持团队权限。",
+        updateError: "无法更新照护团队权限。",
         revokeError: "无法撤销访问权限。",
         respondErrorRole: "仅患者可解决访问管理请求。",
         respondErrorGeneric: "无法更新此访问请求。",
@@ -3268,23 +3268,23 @@ export const zh: TranslationDictionaryOverride = {
         unsupportedAction: "不支持的操作。",
         successInvite: "邀请已发送",
         successAccessRevoked: "访问权限已撤销",
-        successPermissionsUpdated: "支持团队权限已更新",
+        successPermissionsUpdated: "照护团队权限已更新",
         successRequestUpdated: "访问请求已更新。",
         successResend: "邀请已成功重新发送",
         newRequestToast: "收到访问管理请求",
         newRequestDesc: "请在下方查看并回应。",
       },
       apiErrors: {
-        acceptRoleRequired: "仅支持团队成员可接受邀请。",
+        acceptRoleRequired: "仅照护团队成员可接受邀请。",
         relationshipIdRequired: "需要关系 ID。",
         acceptFailed: "接受邀请失败。",
         revokeFailed: "撤销访问权限失败。",
       },
-      pageTitle: "我的支持团队",
+      pageTitle: "我的照护团队",
       pageDescriptionTemplate:
         "{name}，邀请家人或朋友安全访问您的健康数据。您完全掌控谁能查看什么内容，并随时可以撤销权限。",
       invite: {
-        title: "邀请支持团队成员",
+        title: "邀请照护团队成员",
         description: "发送邀请邮件。他们需要创建账户或登录后才能接受。",
         form: {
           emailLabel: "电子邮箱",
@@ -3295,34 +3295,34 @@ export const zh: TranslationDictionaryOverride = {
         },
         validation: {
           alreadyInvited: "此人已存在待处理邀请。",
-          alreadyMember: "此人已是您的支持团队成员。",
+          alreadyMember: "此人已是您的照护团队成员。",
         },
       },
       empty: {
-        title: "暂无支持团队成员",
+        title: "暂无照护团队成员",
         description: "邀请亲友共享您的健康数据，让他们为您提供支持。",
       },
       active: {
-        title: "活跃支持团队（{count}）",
-        description: "以下支持团队成员已接受邀请，并可以访问您的数据。",
+        title: "活跃照护团队（{count}）",
+        description: "以下照护团队成员已接受邀请，并可以访问您的数据。",
       },
       pending: {
         title: "待处理邀请（{count}）",
-        description: "等待支持团队成员接受您的邀请。",
+        description: "等待照护团队成员接受您的邀请。",
       },
       revoked: {
         title: "已撤销访问（{count}）",
         description: "以下成员的访问权限已被撤销。",
       },
       activity: {
-        title: "支持团队活动",
-        emptyMessage: "您的支持团队尚未访问过您的工作区。",
+        title: "照护团队活动",
+        emptyMessage: "您的照护团队尚未访问过您的工作区。",
       },
       manageRequests: {
         title: "管理访问请求",
         description:
-          "支持团队成员可以从支持工作区申请管理级权限。请在下方批准或拒绝这些请求。",
-        caregiverNameFallback: "支持团队成员",
+          "照护团队成员可以从支持工作区申请管理级权限。请在下方批准或拒绝这些请求。",
+        caregiverNameFallback: "照护团队成员",
         emailPending: "邮箱待定",
         requestedTemplate: "{time} 请求",
         pendingReview: "待审核",
@@ -3429,7 +3429,7 @@ export const zh: TranslationDictionaryOverride = {
       empty: {
         title: "暂无患者",
         description:
-          "等待患者邀请您加入他们的支持团队。一旦接受邀请，他们就会出现在这里。",
+          "等待患者邀请您加入他们的照护团队。一旦接受邀请，他们就会出现在这里。",
       },
       active: {
         title: "活跃患者（{count}）",
@@ -3582,7 +3582,7 @@ export const zh: TranslationDictionaryOverride = {
       pageDescription: "记录每日症状、健康状况更新以及个人笔记。",
       assistantSummary: {
         empty:
-          "还没有记录自主报告。写一条简短备注，AI助手就能为您的支持团队发现模式。",
+          "还没有记录自主报告。写一条简短备注，AI助手就能为您的照护团队发现模式。",
         severityLabelTemplate: "（{severity}）",
         symptomLabelTemplate: "，症状：{symptom}",
         dateLabelTemplate: "，记录于{date}",
@@ -3606,7 +3606,7 @@ export const zh: TranslationDictionaryOverride = {
         trigger: "添加笔记",
         title: "添加自主报告",
         description:
-          "记录即时状况，帮助AI助手和您的支持团队监控就诊间隔期间的病情趋势。",
+          "记录即时状况，帮助AI助手和您的照护团队监控就诊间隔期间的病情趋势。",
         form: {
           categoryLabel: "类别",
           categoryPlaceholder: "例如：症状、情绪",
@@ -3735,7 +3735,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         share: {
           title: "分享摘要",
-          description: "为您的医生或支持团队生成一份可分享的摘要。",
+          description: "为您的医生或照护团队生成一份可分享的摘要。",
         },
       },
       hero: {
@@ -3871,7 +3871,7 @@ export const zh: TranslationDictionaryOverride = {
       share: {
         headerTitle: "可分享摘要",
         headerDescription:
-          "选择需要重点关注的临床试验，并生成一份可复制的摘要，供支持团队成员或医生参考。",
+          "选择需要重点关注的临床试验，并生成一份可复制的摘要，供照护团队成员或医生参考。",
         actions: {
           back: "返回",
           preparing: "准备中...",
@@ -3880,7 +3880,7 @@ export const zh: TranslationDictionaryOverride = {
         info: {
           title: "为什么要分享此摘要？",
           description:
-            "此摘要汇总了临床试验亮点、资格评分和关键细节，方便您的支持团队快速采取行动。您也可以将此摘要发送给 Polaris AI助手，以获取后续步骤的建议。",
+            "此摘要汇总了临床试验亮点、资格评分和关键细节，方便您的照护团队快速采取行动。您也可以将此摘要发送给 Polaris AI助手，以获取后续步骤的建议。",
           openAssistant: "打开AI助手工作区",
         },
         selectedTrials: "已选临床试验",
@@ -4266,7 +4266,7 @@ export const zh: TranslationDictionaryOverride = {
             geneticCounseling: "建议进行遗传咨询：",
             geneticCounselingDesc:
               "根据分析结果，您可能会从遗传咨询与检测中获益。这有助于识别可能影响治疗决策与家属筛查建议的遗传性癌症综合征（如 Lynch 综合征或 BRCA 突变）。",
-            caregiver: "致您的支持团队：",
+            caregiver: "致您的照护团队：",
           },
         },
         toxicity: {
@@ -4409,12 +4409,12 @@ export const zh: TranslationDictionaryOverride = {
             "我们正在重建 NCCN 评分卡。请稍后刷新页面查看更新结果。",
           restartToastErrorTitle: "重新分析失败",
           restartToastErrorDescription:
-            "无法重新启动指南解读分析。请稍后重试或联系支持团队。",
+            "无法重新启动指南解读分析。请稍后重试或联系照护团队。",
           analyzeToastTitle: "指南解读分析已启动",
           analyzeToastDescription:
             "正在重建 NCCN 匹配度评分。请稍后刷新查看结果。",
           analyzeToastErrorTitle: "启动分析失败",
-          analyzeToastErrorDescription: "请重试或联系支持团队。",
+          analyzeToastErrorDescription: "请重试或联系照护团队。",
         },
       },
       card: {
@@ -4567,7 +4567,7 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         errors: {
-          generic: "分析失败。请重试或联系支持团队。",
+          generic: "分析失败。请重试或联系照护团队。",
         },
       },
     },
@@ -5036,7 +5036,7 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         errors: {
-          generic: "分析失败。请重试，若问题持续存在，请联系支持团队。",
+          generic: "分析失败。请重试，若问题持续存在，请联系照护团队。",
         },
       },
     },
@@ -5619,7 +5619,7 @@ export const zh: TranslationDictionaryOverride = {
             },
             messages: {
               name: "消息",
-              description: "来自支持团队的新消息提醒",
+              description: "来自照护团队的新消息提醒",
             },
             biomarkers: {
               name: "生物标志物",
@@ -5689,7 +5689,7 @@ export const zh: TranslationDictionaryOverride = {
         toPreviousColumn: "移到上一列",
         toNextColumn: "移至下一列",
         dragHandleDescription: "拖动手柄",
-        caregiver: "支持团队成员",
+        caregiver: "照护团队成员",
         unassigned: "未分配",
         noDueDate: "无截止日期",
         due: "截止 {date}",
@@ -5735,7 +5735,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         laneDescriptions: {
           todo: "新的或未分配的支持工作。",
-          inProgress: "支持团队成员正在积极处理这些任务。",
+          inProgress: "照护团队成员正在积极处理这些任务。",
           done: "最近完成的工作和跟进。",
         },
         summary: {
@@ -5757,7 +5757,7 @@ export const zh: TranslationDictionaryOverride = {
           descriptionLabel: "描述",
           noDetails: "暂无更多详情。",
           notice:
-            "您可以查看此任务，但只有具有管理权限的支持团队成员可以编辑它。",
+            "您可以查看此任务，但只有具有管理权限的照护团队成员可以编辑它。",
         },
         errors: {
           "patient-id-required": "需要患者 ID。",

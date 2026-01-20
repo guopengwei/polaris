@@ -247,7 +247,7 @@ const emailTemplates: Record<string, EmailTemplate> = {
         <p>Your manage access request for {{patientName}} was {{decision}}.</p>
         <p>You can review your patient workspace for details.</p>
         <p><a href="{{dashboardUrl}}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open workspace</a></p>
-        <p>If you have any questions, please reach out to the support team.</p>
+        <p>If you have any questions, please reach out to the caregivers.</p>
       </div>
     `,
     variables: ["caregiverName", "patientName", "decision", "dashboardUrl"],
@@ -411,26 +411,26 @@ const emailTemplates: Record<string, EmailTemplate> = {
   // Caregiver relationship notification templates
   caregiver_invitation_sent: {
     id: "caregiver_invitation_sent",
-    name: "Support Team Invitation Sent",
-    subject: "{{patientName}} invited you to join their support team",
+    name: "Caregivers Invitation Sent",
+    subject: "{{patientName}} invited you to join their caregivers",
     htmlBody: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #2563eb;">You've Been Invited to a Support Team</h2>
+        <h2 style="color: #2563eb;">You've Been Invited to Caregivers</h2>
         <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has invited you to join their support team on Polaris Health.</p>
+        <p>{{patientName}} has invited you to join their caregivers on Polaris Health.</p>
         <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
           <p><strong>Patient:</strong> {{patientName}}</p>
           {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
           <p><strong>Invitation expires:</strong> {{expirationDate}}</p>
         </div>
-        <p>As a support team member, you'll be able to:</p>
+        <p>As caregivers, you'll be able to:</p>
         <ul style="line-height: 1.8;">
           <li>View medical documents and health records</li>
           <li>Read messages and communications</li>
           <li>See tasks and appointments</li>
         </ul>
         <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin-top: 10px;">Accept Invitation</a></p>
-        <p>If you don't recognize this patient or don't want to join their support team, you can safely ignore this email.</p>
+        <p>If you don't recognize this patient or don't want to join their caregivers, you can safely ignore this email.</p>
         <p>Best regards,<br>The Polaris Health Team</p>
       </div>
     `,
@@ -446,21 +446,21 @@ const emailTemplates: Record<string, EmailTemplate> = {
 
   caregiver_invitation_accepted: {
     id: "caregiver_invitation_accepted",
-    name: "Support Team Invitation Accepted",
+    name: "Caregivers Invitation Accepted",
     subject: "{{caregiverName}} accepted your invitation",
     htmlBody: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #16a34a;">Invitation Accepted</h2>
         <p>Hi {{patientName}},</p>
-        <p>{{caregiverName}} has accepted your invitation to join your support team.</p>
+        <p>{{caregiverName}} has accepted your invitation to join your caregivers.</p>
         <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
-          <p><strong>Support team member:</strong> {{caregiverName}}</p>
+          <p><strong>Caregivers:</strong> {{caregiverName}}</p>
           <p><strong>Email:</strong> {{caregiverEmail}}</p>
           {{#if relationship}}<p><strong>Relationship:</strong> {{relationship}}</p>{{/if}}
           <p><strong>Access level:</strong> View Only</p>
         </div>
-        <p>They can now view your health information. You can update their permissions anytime from your support team settings.</p>
-        <p><a href="{{caregiversUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Manage Support Team</a></p>
+        <p>They can now view your health information. You can update their permissions anytime from your caregivers settings.</p>
+        <p><a href="{{caregiversUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Manage Caregivers</a></p>
         <p>Best regards,<br>The Polaris Health Team</p>
       </div>
     `,
@@ -476,13 +476,13 @@ const emailTemplates: Record<string, EmailTemplate> = {
 
   caregiver_invitation_cancelled: {
     id: "caregiver_invitation_cancelled",
-    name: "Support Team Invitation Cancelled",
+    name: "Caregivers Invitation Cancelled",
     subject: "{{patientName}} cancelled your invitation",
     htmlBody: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #64748b;">Invitation Cancelled</h2>
         <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has cancelled their invitation for you to join their support team.</p>
+        <p>{{patientName}} has cancelled their invitation for you to join their caregivers.</p>
         <p>If you have any questions about this, please reach out to them directly.</p>
         <p>Best regards,<br>The Polaris Health Team</p>
       </div>
@@ -493,13 +493,13 @@ const emailTemplates: Record<string, EmailTemplate> = {
 
   caregiver_invitation_resent: {
     id: "caregiver_invitation_resent",
-    name: "Support Team Invitation Resent",
-    subject: "Reminder: {{patientName}} invited you to their support team",
+    name: "Caregivers Invitation Resent",
+    subject: "Reminder: {{patientName}} invited you to their caregivers",
     htmlBody: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #2563eb;">Invitation Reminder</h2>
         <p>Hi {{caregiverName}},</p>
-        <p>This is a reminder that {{patientName}} has invited you to join their support team on Polaris Health.</p>
+        <p>This is a reminder that {{patientName}} has invited you to join their caregivers on Polaris Health.</p>
         <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
           <p><strong>Patient:</strong> {{patientName}}</p>
           {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
@@ -521,7 +521,7 @@ const emailTemplates: Record<string, EmailTemplate> = {
 
   caregiver_permission_updated: {
     id: "caregiver_permission_updated",
-    name: "Support Team Permissions Updated",
+    name: "Caregivers Permissions Updated",
     subject: "Your permissions for {{patientName}} have been updated",
     htmlBody: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -563,7 +563,7 @@ const emailTemplates: Record<string, EmailTemplate> = {
 
   caregiver_access_revoked: {
     id: "caregiver_access_revoked",
-    name: "Support Team Access Revoked",
+    name: "Caregivers Access Revoked",
     subject:
       "Your access to {{patientName}}'s health information has been revoked",
     htmlBody: `

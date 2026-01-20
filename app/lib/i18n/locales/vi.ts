@@ -43,7 +43,7 @@ export const vi: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Bệnh nhân hoặc Người thân",
-      caregiver_support: "Nhóm hỗ trợ",
+      caregiver_support: "Nhóm người chăm sóc",
       caregiver_family_doctor: "Bác sĩ gia đình",
       caregiver_oncologist: "Bác sĩ ung bướu",
       admin: "Quản trị viên",
@@ -540,7 +540,7 @@ export const vi: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Trao quyền cho bệnh nhân",
       description:
-        "{app} giúp bệnh nhân và nhóm hỗ trợ sắp xếp hồ sơ y tế, theo dõi các chỉ số sinh học, diễn giải các hướng dẫn, tìm kiếm thêm thông tin chi tiết thông qua tìm kiếm sâu và nghiên cứu, đồng thời khám phá các lựa chọn thử nghiệm lâm sàng.",
+        "{app} giúp bệnh nhân và nhóm người chăm sóc sắp xếp hồ sơ y tế, theo dõi các chỉ số sinh học, diễn giải các hướng dẫn, tìm kiếm thêm thông tin chi tiết thông qua tìm kiếm sâu và nghiên cứu, đồng thời khám phá các lựa chọn thử nghiệm lâm sàng.",
     },
     hero: {
       badge: "Nhận mọi thông tin bạn cần biết",
@@ -583,12 +583,12 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Dành cho Nhóm hỗ trợ của bạn",
+      badge: "Dành cho Nhóm người chăm sóc của bạn",
       heading:
         "Hỗ trợ những người thân yêu của bạn một cách rõ ràng và tự tin.",
       description:
-        "Dù bạn là gia đình, bạn bè hay thành viên nhóm hỗ trợ chuyên nghiệp, Polaris đều cung cấp cho bạn các công cụ và thông tin cần thiết để đưa ra sự hỗ trợ tốt nhất có thể.",
-      cta: "Tham gia Nhóm hỗ trợ",
+        "Dù bạn là gia đình, bạn bè hay thành viên nhóm người chăm sóc chuyên nghiệp, Polaris đều cung cấp cho bạn các công cụ và thông tin cần thiết để đưa ra sự hỗ trợ tốt nhất có thể.",
+      cta: "Tham gia Nhóm người chăm sóc",
       features: {
         monitor: {
           title: "Cái nhìn toàn diện về hành trình điều trị",
@@ -616,13 +616,13 @@ export const vi: TranslationDictionaryOverride = {
           step: "1",
           title: "Tạo tài khoản",
           description:
-            "Đăng ký làm bệnh nhân hoặc thành viên nhóm hỗ trợ rất nhanh chóng - chỉ mất chưa đầy hai phút.",
+            "Đăng ký làm bệnh nhân hoặc thành viên nhóm người chăm sóc rất nhanh chóng - chỉ mất chưa đầy hai phút.",
         },
         connect: {
           step: "2",
           title: "Kết nối vòng tròn chăm sóc của bạn",
           description:
-            "Bệnh nhân có thể mời gia đình, bạn bè hoặc thành viên nhóm hỗ trợ tham gia vòng tròn của họ. Thành viên nhóm hỗ trợ chỉ cần chấp nhận lời mời để kết nối.",
+            "Bệnh nhân có thể mời gia đình, bạn bè hoặc thành viên nhóm người chăm sóc tham gia vòng tròn của họ. Thành viên nhóm người chăm sóc chỉ cần chấp nhận lời mời để kết nối.",
         },
         manage: {
           step: "3",
@@ -674,7 +674,7 @@ export const vi: TranslationDictionaryOverride = {
         title: "Sản phẩm",
         links: {
           patients: "Dành cho Bệnh nhân & Gia đình",
-          support: "Dành cho Nhóm hỗ trợ",
+          support: "Dành cho Nhóm người chăm sóc",
           features: "Tính năng",
           pricing: "Bảng giá",
         },
@@ -739,7 +739,7 @@ export const vi: TranslationDictionaryOverride = {
       ignore:
         "Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Tài khoản của bạn vẫn được an toàn.",
       supportNote:
-        "Nếu bạn cần hỗ trợ thêm, vui lòng liên hệ với nhóm hỗ trợ của chúng tôi.",
+        "Nếu bạn cần hỗ trợ thêm, vui lòng liên hệ với nhóm người chăm sóc của chúng tôi.",
     },
     taskReminder: {
       common: {
@@ -782,25 +782,26 @@ export const vi: TranslationDictionaryOverride = {
         text: "Xin chào {{firstName}},\nBạn có tin nhắn mới từ {{senderName}} (đã gửi {{sentTime}}):\n{{message}}\nXem: {{messageUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
       },
       caregiver_invitation_sent: {
-        subject: "{{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ",
-        html: '<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ trên Polaris Health.</p><p>Vai trò: {{relationship}}</p><p>Lời mời hết hạn: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Chấp nhận lời mời</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
-        text: "Xin chào {{caregiverName}},\n{{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ.\nVai trò: {{relationship}}\nLời mời hết hạn: {{expirationDate}}\nChấp nhận: {{acceptInvitationUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+        subject:
+          "{{patientName}} đã mời bạn tham gia nhóm người chăm sóc của họ",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã mời bạn tham gia nhóm người chăm sóc của họ trên Polaris Health.</p><p>Vai trò: {{relationship}}</p><p>Lời mời hết hạn: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Chấp nhận lời mời</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã mời bạn tham gia nhóm người chăm sóc của họ.\nVai trò: {{relationship}}\nLời mời hết hạn: {{expirationDate}}\nChấp nhận: {{acceptInvitationUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} đã chấp nhận lời mời của bạn",
-        html: '<div><p>Xin chào {{patientName}},</p><p>{{caregiverName}} đã chấp nhận lời mời của bạn.</p><p>Email: {{caregiverEmail}}</p><p>Mối quan hệ: {{relationship}}</p><p><a href="{{caregiversUrl}}">Quản lý nhóm hỗ trợ</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        html: '<div><p>Xin chào {{patientName}},</p><p>{{caregiverName}} đã chấp nhận lời mời của bạn.</p><p>Email: {{caregiverEmail}}</p><p>Mối quan hệ: {{relationship}}</p><p><a href="{{caregiversUrl}}">Quản lý nhóm người chăm sóc</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
         text: "Xin chào {{patientName}},\n{{caregiverName}} đã chấp nhận lời mời của bạn.\nEmail: {{caregiverEmail}}\nMối quan hệ: {{relationship}}\nQuản lý: {{caregiversUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} đã hủy lời mời của bạn",
-        html: "<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã hủy lời mời tham gia nhóm hỗ trợ của họ dành cho bạn.</p><p>Nếu điều này có vẻ bất ngờ, vui lòng liên hệ trực tiếp với họ.</p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>",
-        text: "Xin chào {{caregiverName}},\n{{patientName}} đã hủy lời mời tham gia nhóm hỗ trợ của họ dành cho bạn.\nNếu điều này có vẻ bất ngờ, vui lòng liên hệ trực tiếp với họ.\n\nTrân trọng,\nNhóm Polaris Health",
+        html: "<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã hủy lời mời tham gia nhóm người chăm sóc của họ dành cho bạn.</p><p>Nếu điều này có vẻ bất ngờ, vui lòng liên hệ trực tiếp với họ.</p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>",
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã hủy lời mời tham gia nhóm người chăm sóc của họ dành cho bạn.\nNếu điều này có vẻ bất ngờ, vui lòng liên hệ trực tiếp với họ.\n\nTrân trọng,\nNhóm Polaris Health",
       },
       caregiver_invitation_resent: {
         subject:
-          "Nhắc nhở: {{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ",
-        html: '<div><p>Xin chào {{caregiverName}},</p><p>Đây là lời nhắc rằng {{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ.</p><p>Vai trò: {{relationship}}</p><p>Lời mời hết hạn: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Chấp nhận lời mời</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
-        text: "Xin chào {{caregiverName}},\nNhắc nhở: {{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ.\nVai trò: {{relationship}}\nLời mời hết hạn: {{newExpirationDate}}\nChấp nhận: {{acceptInvitationUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+          "Nhắc nhở: {{patientName}} đã mời bạn tham gia nhóm người chăm sóc của họ",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>Đây là lời nhắc rằng {{patientName}} đã mời bạn tham gia nhóm người chăm sóc của họ.</p><p>Vai trò: {{relationship}}</p><p>Lời mời hết hạn: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Chấp nhận lời mời</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\nNhắc nhở: {{patientName}} đã mời bạn tham gia nhóm người chăm sóc của họ.\nVai trò: {{relationship}}\nLời mời hết hạn: {{newExpirationDate}}\nChấp nhận: {{acceptInvitationUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "Quyền của bạn đối với {{patientName}} đã được cập nhật",
@@ -867,7 +868,7 @@ export const vi: TranslationDictionaryOverride = {
         "Tham gia cộng đồng để nhận thông tin sức khỏe và hỗ trợ được cá nhân hóa. Bắt đầu hoàn toàn miễn phí.",
       roleLegend: "Bạn tham gia với vai trò nào?",
       roleHelper:
-        "Thông tin này giúp chúng tôi cá nhân hóa trải nghiệm cho bạn. 'Nhóm hỗ trợ' bao gồm gia đình, bạn bè và những người tham gia chăm sóc.",
+        "Thông tin này giúp chúng tôi cá nhân hóa trải nghiệm cho bạn. 'Nhóm người chăm sóc' bao gồm gia đình, bạn bè và những người tham gia chăm sóc.",
       roles: {
         patient: {
           label: "Tôi là Bệnh nhân hoặc Người nhà",
@@ -1231,12 +1232,13 @@ export const vi: TranslationDictionaryOverride = {
         "patient-load-failed":
           "Không thể tải thông tin bệnh nhân. Vui lòng thử lại.",
         "patient-not-found": "Không tìm thấy bệnh nhân.",
-        "support-email-required": "Cần có email của nhóm hỗ trợ.",
+        "support-email-required": "Cần có email của nhóm người chăm sóc.",
         "support-email-not-caregiver":
           "Email đó thuộc tài khoản không phải người chăm sóc.",
-        "support-member-create-failed": "Không thể tạo thành viên nhóm hỗ trợ.",
+        "support-member-create-failed":
+          "Không thể tạo thành viên nhóm người chăm sóc.",
         "support-connection-already-exists":
-          "Thành viên nhóm hỗ trợ này đã có kết nối.",
+          "Thành viên nhóm người chăm sóc này đã có kết nối.",
         "support-connection-load-failed": "Không thể tải kết nối hỗ trợ.",
         "support-connection-not-found": "Không tìm thấy kết nối hỗ trợ.",
       },
@@ -1244,7 +1246,7 @@ export const vi: TranslationDictionaryOverride = {
         joinedTemplate: "Đã tham gia {relative}",
         lastUpdatedTemplate: "Cập nhật lần cuối {relative}",
         supportTeamDescription:
-          "Quản lý quyền truy cập và lời mời của nhóm hỗ trợ.",
+          "Quản lý quyền truy cập và lời mời của nhóm người chăm sóc.",
         supportTeamEmpty: "Chưa có thành viên hỗ trợ nào.",
         deleteRecord: "Xóa hồ sơ bệnh nhân",
       },
@@ -1640,7 +1642,7 @@ export const vi: TranslationDictionaryOverride = {
       primaryDiagnosisLabel: "Chẩn đoán chính",
       primaryDiagnosisFallback: "Không được ghi lại",
       contextPrompt: "Cần thêm ngữ cảnh?",
-      manageSupportTeam: "Quản lý nhóm hỗ trợ",
+      manageSupportTeam: "Quản lý nhóm người chăm sóc",
       shortcuts: {
         title: "Phím tắt không gian làm việc",
         description: "Đi nhanh tới các tab và công cụ thường dùng.",
@@ -1665,7 +1667,7 @@ export const vi: TranslationDictionaryOverride = {
     assistant: {
       bannerTitle: "Hội thoại Trợ lý AI (Chỉ đọc)",
       bannerDescription:
-        "Bạn đang xem lịch sử hội thoại trợ lý của bệnh nhân. Nhóm hỗ trợ không thể gửi thay bệnh nhân.",
+        "Bạn đang xem lịch sử hội thoại trợ lý của bệnh nhân. Nhóm người chăm sóc không thể gửi thay bệnh nhân.",
       cardTitle: "Trợ lý AI",
       cardDescription: "Xem hội thoại của bệnh nhân với trợ lý AI.",
       empty: "Bệnh nhân chưa bắt đầu hội thoại với trợ lý.",
@@ -1675,7 +1677,7 @@ export const vi: TranslationDictionaryOverride = {
       selectThread: "Chọn hội thoại để xem tin nhắn",
       noMessages: "Chưa có tin nhắn trong hội thoại này.",
       readOnlyNote:
-        "Chế độ chỉ đọc. Nhóm hỗ trợ không thể gửi tin nhắn trong luồng này.",
+        "Chế độ chỉ đọc. Nhóm người chăm sóc không thể gửi tin nhắn trong luồng này.",
     },
     messages: {
       noThreadTitle: "Luồng tin nhắn",
@@ -2153,7 +2155,7 @@ export const vi: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Cần có ID bệnh nhân.",
             "only-caregiver":
-              "Chỉ thành viên nhóm hỗ trợ mới có thể yêu cầu quyền quản lý.",
+              "Chỉ thành viên nhóm người chăm sóc mới có thể yêu cầu quyền quản lý.",
             "relationship-not-found":
               "Không tìm thấy mối quan hệ người chăm sóc.",
             "caregiver-not-active":
@@ -2165,9 +2167,9 @@ export const vi: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Quyền truy cập của Nhóm hỗ trợ",
+        title: "Quyền truy cập của Nhóm người chăm sóc",
         empty:
-          "Hiện tại không có thành viên nhóm hỗ trợ nào được kết nối với bệnh nhân này.",
+          "Hiện tại không có thành viên nhóm người chăm sóc nào được kết nối với bệnh nhân này.",
         pendingName: "Thành viên hỗ trợ đang chờ xử lý",
         pendingEmail: "Đang chờ chấp nhận lời mời",
         acceptedAtTemplate: "Đã chấp nhận {relative}",
@@ -2704,7 +2706,7 @@ export const vi: TranslationDictionaryOverride = {
             "Theo dõi triệu chứng, tác dụng phụ và cảm nhận của bạn theo thời gian.",
         },
         messages: {
-          description: "Nhắn tin an toàn với nhóm hỗ trợ của bạn.",
+          description: "Nhắn tin an toàn với nhóm người chăm sóc của bạn.",
         },
         marketplace: {
           description:
@@ -2846,7 +2848,7 @@ export const vi: TranslationDictionaryOverride = {
         "Ghi chú hàng ngày giúp đội ngũ chăm sóc nắm bắt tình hình. Bắt đầu với triệu chứng, tâm trạng hoặc phản ứng thuốc.",
       addSelfReport: "Thêm ghi chú",
       sharingPatternTip:
-        "Muốn chia sẻ với nhóm hỗ trợ? Gắn thẻ ghi chú để họ nhận được cập nhật.",
+        "Muốn chia sẻ với nhóm người chăm sóc? Gắn thẻ ghi chú để họ nhận được cập nhật.",
       symptom: "Triệu chứng:",
       unableToLoadDashboard: "Không thể tải trang chủ",
       unableToLoadDashboardDescription:
@@ -2908,9 +2910,9 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Trang chủ Nhóm hỗ trợ",
-      metaTitle: "Trang chủ Nhóm hỗ trợ",
-      nameFallback: "Thành viên Nhóm hỗ trợ",
+      title: "Trang chủ Nhóm người chăm sóc",
+      metaTitle: "Trang chủ Nhóm người chăm sóc",
+      nameFallback: "Thành viên Nhóm người chăm sóc",
       breadcrumb: "Tổng quan",
       welcomeBack: "Chào mừng bạn quay lại, {name}!",
       supportingPatient: "Bạn đang đồng hành cùng {count} bệnh nhân.",
@@ -3473,7 +3475,7 @@ export const vi: TranslationDictionaryOverride = {
       breadcrumb: "Tin nhắn",
       pageTitle: "Tin nhắn bảo mật",
       pageDescriptionPatient:
-        "Trao đổi riêng tư và an toàn với những người thân yêu trong nhóm hỗ trợ.",
+        "Trao đổi riêng tư và an toàn với những người thân yêu trong nhóm người chăm sóc.",
       pageDescriptionCaregiver:
         "Trao đổi an toàn và riêng tư với bệnh nhân của bạn.",
       threadsTitle: "Hội thoại",
@@ -3486,7 +3488,7 @@ export const vi: TranslationDictionaryOverride = {
         descriptionPatient:
           "Hãy mời người thân hoặc bạn bè tham gia vòng tròn chăm sóc để bắt đầu trò chuyện.",
         descriptionCaregiver:
-          "Khi bệnh nhân mời bạn tham gia nhóm hỗ trợ, cuộc trò chuyện sẽ xuất hiện tại đây.",
+          "Khi bệnh nhân mời bạn tham gia nhóm người chăm sóc, cuộc trò chuyện sẽ xuất hiện tại đây.",
       },
       statusLabels: {
         sending: "Đang gửi",
@@ -3534,17 +3536,18 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "Nhóm hỗ trợ của tôi",
-      breadcrumb: "Nhóm hỗ trợ",
+      metaTitle: "Nhóm người chăm sóc của tôi",
+      breadcrumb: "Nhóm người chăm sóc",
       patientNameFallback: "Bệnh nhân",
       actions: {
-        inviteErrorRole: "Chỉ bệnh nhân mới có thể mời thành viên nhóm hỗ trợ.",
+        inviteErrorRole:
+          "Chỉ bệnh nhân mới có thể mời thành viên nhóm người chăm sóc.",
         emailRequired: "Vui lòng nhập email.",
         maxInvitesError:
           "Bạn đã đạt giới hạn số lượng lời mời đang chờ (10). Vui lòng đợi các lời mời hiện tại được chấp nhận hoặc hủy bỏ chúng trước khi gửi thêm.",
         inviteErrorGeneric: "Không thể gửi lời mời.",
         invalidRequest: "Yêu cầu không hợp lệ.",
-        updateError: "Không thể cập nhật quyền hạn nhóm hỗ trợ.",
+        updateError: "Không thể cập nhật quyền hạn nhóm người chăm sóc.",
         revokeError: "Không thể thu hồi quyền truy cập.",
         respondErrorRole:
           "Chỉ bệnh nhân mới có thể giải quyết yêu cầu quản lý quyền truy cập.",
@@ -3554,7 +3557,7 @@ export const vi: TranslationDictionaryOverride = {
         unsupportedAction: "Hành động không được hỗ trợ.",
         successInvite: "Đã gửi lời mời",
         successAccessRevoked: "Đã thu hồi quyền truy cập",
-        successPermissionsUpdated: "Đã cập nhật quyền hạn nhóm hỗ trợ",
+        successPermissionsUpdated: "Đã cập nhật quyền hạn nhóm người chăm sóc",
         successRequestUpdated: "Đã cập nhật yêu cầu truy cập.",
         successResend: "Đã gửi lại lời mời thành công",
         newRequestToast: "Đã nhận được yêu cầu quản lý quyền truy cập",
@@ -3562,12 +3565,12 @@ export const vi: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Chỉ thành viên nhóm hỗ trợ mới có thể chấp nhận lời mời.",
+          "Chỉ thành viên nhóm người chăm sóc mới có thể chấp nhận lời mời.",
         relationshipIdRequired: "Cần có ID mối quan hệ.",
         acceptFailed: "Không thể chấp nhận lời mời.",
         revokeFailed: "Không thể thu hồi quyền truy cập.",
       },
-      pageTitle: "Nhóm hỗ trợ của tôi",
+      pageTitle: "Nhóm người chăm sóc của tôi",
       pageDescriptionTemplate:
         "{name}, hãy mời người thân hoặc bạn bè cùng chia sẻ hành trình sức khỏe. Bạn luôn nắm quyền kiểm soát ai xem gì và có thể thay đổi quyền truy cập bất cứ lúc nào.",
       invite: {
@@ -3584,11 +3587,11 @@ export const vi: TranslationDictionaryOverride = {
         validation: {
           alreadyInvited: "Người này đã có một lời mời đang chờ.",
           alreadyMember:
-            "Người này đã là thành viên trong nhóm hỗ trợ của bạn.",
+            "Người này đã là thành viên trong nhóm người chăm sóc của bạn.",
         },
       },
       empty: {
-        title: "Chưa có thành viên nhóm hỗ trợ",
+        title: "Chưa có thành viên nhóm người chăm sóc",
         description:
           "Mời người thân cùng chia sẻ gánh nặng và theo dõi sức khỏe của bạn.",
       },
@@ -3606,15 +3609,15 @@ export const vi: TranslationDictionaryOverride = {
         description: "Những thành viên này không còn quyền truy cập.",
       },
       activity: {
-        title: "Hoạt động của nhóm hỗ trợ",
+        title: "Hoạt động của nhóm người chăm sóc",
         emptyMessage:
-          "Nhóm hỗ trợ của bạn chưa truy cập không gian làm việc của bạn.",
+          "Nhóm người chăm sóc của bạn chưa truy cập không gian làm việc của bạn.",
       },
       manageRequests: {
         title: "Quản lý yêu cầu truy cập",
         description:
-          "Thành viên nhóm hỗ trợ có thể yêu cầu quyền ở cấp độ quản lý từ không gian làm việc Hỗ trợ. Phê duyệt hoặc từ chối các yêu cầu đó bên dưới.",
-        caregiverNameFallback: "Thành viên Nhóm hỗ trợ",
+          "Thành viên nhóm người chăm sóc có thể yêu cầu quyền ở cấp độ quản lý từ không gian làm việc Hỗ trợ. Phê duyệt hoặc từ chối các yêu cầu đó bên dưới.",
+        caregiverNameFallback: "Thành viên Nhóm người chăm sóc",
         emailPending: "Email đang chờ",
         requestedTemplate: "Đã yêu cầu {time}",
         pendingReview: "Đang chờ xét duyệt",
@@ -3723,7 +3726,7 @@ export const vi: TranslationDictionaryOverride = {
       empty: {
         title: "Chưa kết nối với bệnh nhân nào",
         description:
-          "Hãy chờ bệnh nhân mời bạn vào nhóm hỗ trợ của họ. Khi họ chấp nhận, hồ sơ của họ sẽ xuất hiện tại đây.",
+          "Hãy chờ bệnh nhân mời bạn vào nhóm người chăm sóc của họ. Khi họ chấp nhận, hồ sơ của họ sẽ xuất hiện tại đây.",
       },
       active: {
         title: "Bệnh nhân đang theo dõi ({count})",
@@ -3732,7 +3735,8 @@ export const vi: TranslationDictionaryOverride = {
       },
       pending: {
         title: "Lời mời đang chờ ({count})",
-        description: "Bạn có lời mời tham gia nhóm hỗ trợ chưa được chấp nhận.",
+        description:
+          "Bạn có lời mời tham gia nhóm người chăm sóc chưa được chấp nhận.",
       },
       card: {
         relationshipPrefix: "Mối quan hệ: {relationship}",
@@ -4427,7 +4431,7 @@ export const vi: TranslationDictionaryOverride = {
             geneticCounseling: "Khuyến nghị tư vấn di truyền:",
             geneticCounselingDesc:
               "Dựa trên phân tích, bạn có thể hưởng lợi từ tư vấn và xét nghiệm di truyền. Điều này giúp xác định các hội chứng ung thư di truyền (như Lynch hoặc đột biến BRCA) có thể ảnh hưởng đến quyết định điều trị và khuyến nghị tầm soát cho người thân.",
-            caregiver: "Dành cho Nhóm hỗ trợ của bạn:",
+            caregiver: "Dành cho Nhóm người chăm sóc của bạn:",
           },
         },
         toxicity: {
@@ -5969,7 +5973,7 @@ export const vi: TranslationDictionaryOverride = {
         toPreviousColumn: "Sang cột trước",
         toNextColumn: "Sang cột sau",
         dragHandleDescription: "Tay cầm kéo",
-        caregiver: "Thành viên Nhóm hỗ trợ",
+        caregiver: "Thành viên Nhóm người chăm sóc",
         unassigned: "Chưa phân công",
         noDueDate: "Không có hạn",
         due: "Hạn {date}",
@@ -6039,7 +6043,7 @@ export const vi: TranslationDictionaryOverride = {
           descriptionLabel: "Mô tả",
           noDetails: "Chưa có thêm chi tiết.",
           notice:
-            "Bạn có thể xem công việc này nhưng chỉ thành viên nhóm hỗ trợ có quyền quản lý mới có thể chỉnh sửa nó.",
+            "Bạn có thể xem công việc này nhưng chỉ thành viên nhóm người chăm sóc có quyền quản lý mới có thể chỉnh sửa nó.",
         },
         errors: {
           "patient-id-required": "Cần có ID bệnh nhân.",

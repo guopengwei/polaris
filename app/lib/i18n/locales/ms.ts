@@ -43,7 +43,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Pesakit atau Ahli Keluarga",
-      caregiver_support: "Pasukan Sokongan",
+      caregiver_support: "Pasukan Penjaga",
       caregiver_family_doctor: "Doktor Keluarga",
       caregiver_oncologist: "Pakar Onkologi",
       admin: "Pentadbir",
@@ -447,7 +447,7 @@ export const ms: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Memperkasa Pesakit",
       description:
-        "{app} membantu pesakit dan pasukan sokongan menyusun rekod perubatan, menjejaki biomarker, mentafsir garis panduan, mendapatkan pandangan tambahan melalui carian mendalam dan penyelidikan, serta meneroka pilihan ujian klinikal.",
+        "{app} membantu pesakit dan pasukan penjaga menyusun rekod perubatan, menjejaki biomarker, mentafsir garis panduan, mendapatkan pandangan tambahan melalui carian mendalam dan penyelidikan, serta meneroka pilihan ujian klinikal.",
     },
     hero: {
       badge: "Dapatkan semua jawapan yang anda perlukan",
@@ -489,11 +489,11 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Untuk Pasukan Sokongan Anda",
+      badge: "Untuk Pasukan Penjaga Anda",
       heading: "Sokong orang tersayang anda dengan kejelasan dan keyakinan.",
       description:
-        "Sama ada anda ahli keluarga, rakan, atau ahli pasukan sokongan profesional, Polaris menyediakan anda alat dan maklumat yang anda perlukan untuk menawarkan sokongan yang terbaik.",
-      cta: "Sertai Pasukan Sokongan",
+        "Sama ada anda ahli keluarga, rakan, atau ahli pasukan penjaga profesional, Polaris menyediakan anda alat dan maklumat yang anda perlukan untuk menawarkan sokongan yang terbaik.",
+      cta: "Sertai Pasukan Penjaga",
       features: {
         monitor: {
           title: "Gambaran jelas tentang perjalanan mereka",
@@ -521,13 +521,13 @@ export const ms: TranslationDictionaryOverride = {
           step: "1",
           title: "Cipta akaun anda",
           description:
-            "Pendaftaran sebagai pesakit atau ahli pasukan sokongan cepat dan mudah—ambil kurang daripada dua minit.",
+            "Pendaftaran sebagai pesakit atau ahli pasukan penjaga cepat dan mudah—ambil kurang daripada dua minit.",
         },
         connect: {
           step: "2",
           title: "Sambungkan Bulatan Penjagaan Anda",
           description:
-            "Pesakit boleh menjemput keluarga, rakan, atau ahli pasukan sokongan untuk menyertai bulatan mereka. Ahli pasukan sokongan hanya perlu menerima jemputan untuk berhubung.",
+            "Pesakit boleh menjemput keluarga, rakan, atau ahli pasukan penjaga untuk menyertai bulatan mereka. Ahli pasukan penjaga hanya perlu menerima jemputan untuk berhubung.",
         },
         manage: {
           step: "3",
@@ -579,7 +579,7 @@ export const ms: TranslationDictionaryOverride = {
         title: "Produk",
         links: {
           patients: "Untuk pesakit & keluarga",
-          support: "Untuk pasukan sokongan",
+          support: "Untuk pasukan penjaga",
           features: "Ciri",
           pricing: "Harga",
         },
@@ -644,7 +644,7 @@ export const ms: TranslationDictionaryOverride = {
       ignore:
         "Jika anda tidak meminta tetapan semula kata laluan, sila abaikan e-mel ini. Akaun anda tetap selamat.",
       supportNote:
-        "Jika anda memerlukan bantuan lanjut, sila hubungi pasukan sokongan kami.",
+        "Jika anda memerlukan bantuan lanjut, sila hubungi pasukan penjaga kami.",
     },
     taskReminder: {
       common: {
@@ -691,25 +691,25 @@ export const ms: TranslationDictionaryOverride = {
       },
       caregiver_invitation_sent: {
         subject:
-          "{{patientName}} menjemput anda menyertai pasukan sokongan mereka",
-        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} menjemput anda menyertai pasukan sokongan mereka di Polaris Health.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\n{{patientName}} menjemput anda menyertai pasukan sokongan mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+          "{{patientName}} menjemput anda menyertai pasukan penjaga mereka",
+        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} menjemput anda menyertai pasukan penjaga mereka di Polaris Health.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
+        text: "Hai {{caregiverName}},\n{{patientName}} menjemput anda menyertai pasukan penjaga mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} menerima jemputan anda",
-        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} menerima jemputan anda.</p><p>E-mel: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Urus pasukan sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
+        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} menerima jemputan anda.</p><p>E-mel: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Urus pasukan penjaga</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
         text: "Hai {{patientName}},\n{{caregiverName}} menerima jemputan anda.\nE-mel: {{caregiverEmail}}\nHubungan: {{relationship}}\nUrus: {{caregiversUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} membatalkan jemputan anda",
-        html: "<div><p>Hai {{caregiverName}},</p><p>{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan sokongan mereka.</p><p>Jika ini tidak dijangka, sila hubungi mereka secara terus.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>",
-        text: "Hai {{caregiverName}},\n{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan sokongan mereka.\nJika ini tidak dijangka, sila hubungi mereka secara terus.\n\nSalam hormat,\nPasukan Polaris Health",
+        html: "<div><p>Hai {{caregiverName}},</p><p>{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan penjaga mereka.</p><p>Jika ini tidak dijangka, sila hubungi mereka secara terus.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>",
+        text: "Hai {{caregiverName}},\n{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan penjaga mereka.\nJika ini tidak dijangka, sila hubungi mereka secara terus.\n\nSalam hormat,\nPasukan Polaris Health",
       },
       caregiver_invitation_resent: {
         subject:
-          "Peringatan: {{patientName}} menjemput anda ke pasukan sokongan mereka",
-        html: '<div><p>Hai {{caregiverName}},</p><p>Ini adalah peringatan bahawa {{patientName}} menjemput anda ke pasukan sokongan mereka.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\nPeringatan: {{patientName}} menjemput anda ke pasukan sokongan mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+          "Peringatan: {{patientName}} menjemput anda ke pasukan penjaga mereka",
+        html: '<div><p>Hai {{caregiverName}},</p><p>Ini adalah peringatan bahawa {{patientName}} menjemput anda ke pasukan penjaga mereka.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
+        text: "Hai {{caregiverName}},\nPeringatan: {{patientName}} menjemput anda ke pasukan penjaga mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
       },
       caregiver_permission_updated: {
         subject: "Kebenaran anda untuk {{patientName}} telah dikemas kini",
@@ -782,7 +782,7 @@ export const ms: TranslationDictionaryOverride = {
             "Saya sedang menjalani perjalanan kesihatan untuk diri sendiri atau orang tersayang.",
         },
         caregiver_support: {
-          label: "Saya ahli pasukan sokongan",
+          label: "Saya ahli pasukan penjaga",
           description: "Saya membantu seseorang dengan penjagaan dan sokongan.",
         },
       },
@@ -1134,13 +1134,13 @@ export const ms: TranslationDictionaryOverride = {
         "patient-load-failed":
           "Tidak dapat memuatkan butiran pesakit. Sila cuba lagi.",
         "patient-not-found": "Pesakit tidak ditemui.",
-        "support-email-required": "E-mel pasukan sokongan diperlukan.",
+        "support-email-required": "E-mel pasukan penjaga diperlukan.",
         "support-email-not-caregiver":
           "E-mel tersebut milik akaun bukan penjaga.",
         "support-member-create-failed":
-          "Tidak dapat mencipta ahli pasukan sokongan.",
+          "Tidak dapat mencipta ahli pasukan penjaga.",
         "support-connection-already-exists":
-          "Ahli pasukan sokongan ini sudah mempunyai sambungan.",
+          "Ahli pasukan penjaga ini sudah mempunyai sambungan.",
         "support-connection-load-failed":
           "Tidak dapat memuatkan sambungan sokongan.",
         "support-connection-not-found": "Sambungan sokongan tidak ditemui.",
@@ -1148,7 +1148,7 @@ export const ms: TranslationDictionaryOverride = {
       detail: {
         joinedTemplate: "Menyertai {relative}",
         lastUpdatedTemplate: "Terakhir dikemas kini {relative}",
-        supportTeamDescription: "Urus akses dan jemputan pasukan sokongan.",
+        supportTeamDescription: "Urus akses dan jemputan pasukan penjaga.",
         supportTeamEmpty: "Belum ada ahli sokongan.",
         deleteRecord: "Padam rekod pesakit",
       },
@@ -1383,7 +1383,7 @@ export const ms: TranslationDictionaryOverride = {
         trackingTemplate: "Menjejak {count} pesakit yang perlukan perhatian.",
       },
       welcomeTemplate: "Selamat kembali, {name}",
-      welcomeFallbackName: "Pasukan Sokongan",
+      welcomeFallbackName: "Pasukan Penjaga",
       stats: {
         patientsInView: {
           label: "Pesakit dipaparkan",
@@ -1521,11 +1521,11 @@ export const ms: TranslationDictionaryOverride = {
       preferredNameLabel: "Nama pilihan",
       preferredNameFallback: "Tidak ditetapkan",
       signedInAsLabel: "Log masuk sebagai",
-      signedInAsFallback: "Pasukan Sokongan",
+      signedInAsFallback: "Pasukan Penjaga",
       primaryDiagnosisLabel: "Diagnosis utama",
       primaryDiagnosisFallback: "Tidak direkodkan",
       contextPrompt: "Perlukan lebih konteks?",
-      manageSupportTeam: "Urus pasukan sokongan",
+      manageSupportTeam: "Urus pasukan penjaga",
       shortcuts: {
         title: "Pintasan ruang kerja",
         description: "Pergi terus ke tab dan alat yang kerap digunakan.",
@@ -1849,7 +1849,7 @@ export const ms: TranslationDictionaryOverride = {
           "Semak dan luluskan ringkasan serta sorotan yang dijana AI sebelum dimuktamadkan.",
         approved: "Diluluskan",
         reviewedTemplate: "Disemak {relative} oleh {team}",
-        reviewedByTeam: "pasukan sokongan",
+        reviewedByTeam: "pasukan penjaga",
       },
       processing: {
         title: "Status pemprosesan",
@@ -1867,7 +1867,7 @@ export const ms: TranslationDictionaryOverride = {
         save: "Simpan nota",
         empty: "Belum ada nota.",
         authorTemplate: "Pengarang: {author}",
-        supportAuthor: "pasukan sokongan",
+        supportAuthor: "pasukan penjaga",
       },
       footer: {
         openDetails: "Buka butiran penuh",
@@ -1948,7 +1948,7 @@ export const ms: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "ID pesakit diperlukan.",
             "only-caregiver":
-              "Hanya ahli pasukan sokongan boleh memohon akses urus.",
+              "Hanya ahli pasukan penjaga boleh memohon akses urus.",
             "relationship-not-found": "Hubungan penjaga tidak ditemui.",
             "caregiver-not-active":
               "Hanya penjaga yang aktif boleh memohon akses urus.",
@@ -1959,9 +1959,9 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
       caregivers: {
-        title: "Akses Pasukan Sokongan",
+        title: "Akses Pasukan Penjaga",
         empty:
-          "Tiada ahli pasukan sokongan yang disambungkan kepada pesakit ini pada masa ini.",
+          "Tiada ahli pasukan penjaga yang disambungkan kepada pesakit ini pada masa ini.",
         pendingName: "Ahli sokongan tertunda",
         pendingEmail: "Menunggu penerimaan jemputan",
         acceptedAtTemplate: "Diterima {relative}",
@@ -2098,7 +2098,7 @@ export const ms: TranslationDictionaryOverride = {
         hero: {
           title: "Teman yang lebih tenang untuk setiap perjalanan kanser.",
           subtitle:
-            "Polaris mengumpulkan rekod anda, menonjolkan perkara yang perlu diberi perhatian, dan menyelaraskan pasukan sokongan anda supaya keputusan terasa kukuh—bukan tergesa-gesa.",
+            "Polaris mengumpulkan rekod anda, menonjolkan perkara yang perlu diberi perhatian, dan menyelaraskan pasukan penjaga anda supaya keputusan terasa kukuh—bukan tergesa-gesa.",
           primaryCta: { label: "Log masuk" },
           secondaryCta: { label: "Terokai perjalanan" },
           reassurance:
@@ -2150,7 +2150,7 @@ export const ms: TranslationDictionaryOverride = {
               stage: "04",
               title: "Kongsi & putuskan bersama",
               description:
-                "Jemput ahli pasukan sokongan ke ruang kerja terkawal, atau sumbang data tanpa nama kepada penyelidikan mengikut syarat anda.",
+                "Jemput ahli pasukan penjaga ke ruang kerja terkawal, atau sumbang data tanpa nama kepada penyelidikan mengikut syarat anda.",
               helper:
                 "Anda memilih siapa melihat apa—persetujuan adalah terperinci, boleh ditarik balik, dan direkodkan.",
             },
@@ -2173,13 +2173,13 @@ export const ms: TranslationDictionaryOverride = {
               body: "Cetak atau eksport gambaran rawatan satu halaman untuk lawatan kecemasan atau pakar baharu.",
             },
           ],
-          note: "Tukar antara mod pesakit dan mod pasukan sokongan bila-bila masa. Polaris menyesuaikan bahasa, cadangan, dan amaran mengikut peranan anda.",
+          note: "Tukar antara mod pesakit dan mod pasukan penjaga bila-bila masa. Polaris menyesuaikan bahasa, cadangan, dan amaran mengikut peranan anda.",
         },
         metrics: [
           { label: "Minit dijimatkan sebelum janji temu", value: "36" },
           { label: "Dokumen diterjemah ke bahasa mudah", value: "1,200+" },
           {
-            label: "Ahli pasukan sokongan dijemput ke ruang kerja Polaris",
+            label: "Ahli pasukan penjaga dijemput ke ruang kerja Polaris",
             value: "900+",
           },
         ],
@@ -2212,7 +2212,7 @@ export const ms: TranslationDictionaryOverride = {
             },
             {
               title: "Sejarah sedia audit",
-              body: "Setiap muat turun dokumen, larian AI, dan perkongsian pasukan sokongan direkodkan untuk rujukan atau eksport kemudian.",
+              body: "Setiap muat turun dokumen, larian AI, dan perkongsian pasukan penjaga direkodkan untuk rujukan atau eksport kemudian.",
             },
             {
               title: "Kos AI yang telus",
@@ -2614,7 +2614,7 @@ export const ms: TranslationDictionaryOverride = {
         "Nota harian ringkas membantu pasukan penjagaan anda melihat apa yang membantu. Mulakan dengan gejala, mood atau kesan ubat.",
       addSelfReport: "Tambah laporan kendiri",
       sharingPatternTip:
-        "Ingin berkongsi corak dengan pasukan sokongan anda? Tandakan nota anda supaya mereka menerima kemas kini dalam taklimat mereka.",
+        "Ingin berkongsi corak dengan pasukan penjaga anda? Tandakan nota anda supaya mereka menerima kemas kini dalam taklimat mereka.",
       symptom: "Gejala:",
       unableToLoadDashboard: "Gagal memuatkan laman utama",
       unableToLoadDashboardDescription:
@@ -2676,9 +2676,9 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Laman Utama Pasukan Sokongan",
-      metaTitle: "Laman Utama Pasukan Sokongan",
-      nameFallback: "Ahli Pasukan Sokongan",
+      title: "Laman Utama Pasukan Penjaga",
+      metaTitle: "Laman Utama Pasukan Penjaga",
+      nameFallback: "Ahli Pasukan Penjaga",
       breadcrumb: "Gambaran keseluruhan",
       welcomeBack: "Selamat kembali, {name}!",
       supportingPatient: "Anda menyokong {count} pesakit.",
@@ -3223,7 +3223,7 @@ export const ms: TranslationDictionaryOverride = {
       empty: {
         title: "Mulakan perbualan anda",
         description:
-          "Tanya tentang dokumen anda, bersedia untuk lawatan akan datang, atau minta ringkasan untuk dikongsi dengan pasukan sokongan. Pembantu AI anda di sini untuk membantu, langkah demi langkah.",
+          "Tanya tentang dokumen anda, bersedia untuk lawatan akan datang, atau minta ringkasan untuk dikongsi dengan pasukan penjaga. Pembantu AI anda di sini untuk membantu, langkah demi langkah.",
         features: {
           documentAnalysis: "Analisis Dokumen",
           visitPreparation: "Persediaan Lawatan",
@@ -3236,7 +3236,7 @@ export const ms: TranslationDictionaryOverride = {
       breadcrumb: "Mesej",
       pageTitle: "Mesej selamat",
       pageDescriptionPatient:
-        "Berhubung secara selamat dengan pasukan sokongan anda.",
+        "Berhubung secara selamat dengan pasukan penjaga anda.",
       pageDescriptionCaregiver: "Berhubung secara selamat dengan pesakit anda.",
       threadsTitle: "Perbualan",
       typingIndicator: {
@@ -3246,9 +3246,9 @@ export const ms: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "Tiada perbualan lagi",
         descriptionPatient:
-          "Mulakan dengan menjemput ahli pasukan sokongan ke rangkaian penjagaan anda.",
+          "Mulakan dengan menjemput ahli pasukan penjaga ke rangkaian penjagaan anda.",
         descriptionCaregiver:
-          "Tunggu pesakit menjemput anda ke pasukan sokongan mereka.",
+          "Tunggu pesakit menjemput anda ke pasukan penjaga mereka.",
       },
       selectThread: {
         title: "Pilih perbualan",
@@ -3290,16 +3290,16 @@ export const ms: TranslationDictionaryOverride = {
     },
     caregivers: {
       metaTitle: "Pasukan sokongan saya",
-      breadcrumb: "Pasukan Sokongan",
+      breadcrumb: "Pasukan Penjaga",
       patientNameFallback: "Pesakit",
       actions: {
-        inviteErrorRole: "Hanya pesakit boleh menjemput ahli pasukan sokongan.",
+        inviteErrorRole: "Hanya pesakit boleh menjemput ahli pasukan penjaga.",
         emailRequired: "E-mel diperlukan.",
         maxInvitesError:
           "Anda telah mencapai had maksimum jemputan tertunda (10). Sila tunggu jemputan sedia ada diterima atau batalkan sebelum menghantar lagi.",
         inviteErrorGeneric: "Tidak dapat menghantar jemputan.",
         invalidRequest: "Permintaan tidak sah.",
-        updateError: "Tidak dapat mengemas kini kebenaran pasukan sokongan.",
+        updateError: "Tidak dapat mengemas kini kebenaran pasukan penjaga.",
         revokeError: "Tidak dapat membatalkan akses.",
         respondErrorRole:
           "Hanya pesakit boleh menyelesaikan permintaan urus akses.",
@@ -3309,7 +3309,7 @@ export const ms: TranslationDictionaryOverride = {
         unsupportedAction: "Tindakan tidak disokong.",
         successInvite: "Jemputan dihantar",
         successAccessRevoked: "Akses dibatalkan",
-        successPermissionsUpdated: "Kebenaran pasukan sokongan dikemas kini",
+        successPermissionsUpdated: "Kebenaran pasukan penjaga dikemas kini",
         successRequestUpdated: "Permintaan akses dikemas kini.",
         successResend: "Jemputan berjaya dihantar semula",
         newRequestToast: "Permintaan urus akses diterima",
@@ -3317,7 +3317,7 @@ export const ms: TranslationDictionaryOverride = {
       },
       apiErrors: {
         acceptRoleRequired:
-          "Hanya ahli pasukan sokongan boleh menerima jemputan.",
+          "Hanya ahli pasukan penjaga boleh menerima jemputan.",
         relationshipIdRequired: "ID hubungan diperlukan.",
         acceptFailed: "Gagal menerima jemputan.",
         revokeFailed: "Gagal menarik balik akses.",
@@ -3326,7 +3326,7 @@ export const ms: TranslationDictionaryOverride = {
       pageDescriptionTemplate:
         "{name}, jemput ahli keluarga atau rakan untuk mengakses data kesihatan anda dengan selamat. Anda mengawal siapa yang boleh melihat apa, dan anda boleh membatalkan akses pada bila-bila masa.",
       invite: {
-        title: "Jemput ahli pasukan sokongan",
+        title: "Jemput ahli pasukan penjaga",
         description:
           "Hantar e-mel jemputan. Mereka perlu mencipta akaun atau log masuk untuk menerimanya.",
         form: {
@@ -3339,37 +3339,37 @@ export const ms: TranslationDictionaryOverride = {
         validation: {
           alreadyInvited:
             "Orang ini sudah mempunyai jemputan yang belum diterima.",
-          alreadyMember: "Orang ini sudah menjadi ahli pasukan sokongan anda.",
+          alreadyMember: "Orang ini sudah menjadi ahli pasukan penjaga anda.",
         },
       },
       empty: {
-        title: "Tiada ahli pasukan sokongan lagi",
+        title: "Tiada ahli pasukan penjaga lagi",
         description:
           "Jemput seseorang untuk menyokong anda dengan berkongsi data kesihatan anda dengan selamat.",
       },
       active: {
         title: "Pasukan sokongan aktif ({count})",
         description:
-          "Ahli pasukan sokongan ini telah menerima dan boleh mengakses data anda.",
+          "Ahli pasukan penjaga ini telah menerima dan boleh mengakses data anda.",
       },
       pending: {
         title: "Jemputan belum selesai ({count})",
-        description: "Menunggu ahli pasukan sokongan menerima jemputan mereka.",
+        description: "Menunggu ahli pasukan penjaga menerima jemputan mereka.",
       },
       revoked: {
         title: "Akses dibatalkan ({count})",
-        description: "Ahli pasukan sokongan ini tidak lagi mempunyai akses.",
+        description: "Ahli pasukan penjaga ini tidak lagi mempunyai akses.",
       },
       activity: {
-        title: "Aktiviti pasukan sokongan",
+        title: "Aktiviti pasukan penjaga",
         emptyMessage:
           "Pasukan sokongan anda belum mengakses ruang kerja anda lagi.",
       },
       manageRequests: {
         title: "Urus permintaan akses",
         description:
-          "Ahli pasukan sokongan boleh meminta kebenaran tahap urus daripada ruang kerja Sokongan. Luluskan atau nafikan permintaan tersebut di bawah.",
-        caregiverNameFallback: "Ahli Pasukan Sokongan",
+          "Ahli pasukan penjaga boleh meminta kebenaran tahap urus daripada ruang kerja Sokongan. Luluskan atau nafikan permintaan tersebut di bawah.",
+        caregiverNameFallback: "Ahli Pasukan Penjaga",
         emailPending: "E-mel tertunda",
         requestedTemplate: "Diminta {time}",
         pendingReview: "Menunggu semakan",
@@ -3469,7 +3469,7 @@ export const ms: TranslationDictionaryOverride = {
       toasts: {
         inviteSent: "Jemputan dihantar",
         accessRevoked: "Akses dibatalkan",
-        permissionsUpdated: "Kebenaran pasukan sokongan dikemas kini",
+        permissionsUpdated: "Kebenaran pasukan penjaga dikemas kini",
       },
     },
     patients: {
@@ -3480,7 +3480,7 @@ export const ms: TranslationDictionaryOverride = {
       empty: {
         title: "Tiada pesakit lagi",
         description:
-          "Tunggu pesakit menjemput anda ke pasukan sokongan mereka. Setelah mereka terima, anda akan melihat mereka di sini.",
+          "Tunggu pesakit menjemput anda ke pasukan penjaga mereka. Setelah mereka terima, anda akan melihat mereka di sini.",
       },
       active: {
         title: "Pesakit aktif ({count})",
@@ -3784,7 +3784,7 @@ export const ms: TranslationDictionaryOverride = {
         share: {
           title: "Kongsi Ringkasan",
           description:
-            "Hasilkan ringkasan yang boleh dikongsi untuk doktor atau pasukan sokongan anda.",
+            "Hasilkan ringkasan yang boleh dikongsi untuk doktor atau pasukan penjaga anda.",
         },
       },
       hero: {
@@ -3932,7 +3932,7 @@ export const ms: TranslationDictionaryOverride = {
       share: {
         headerTitle: "Ringkasan boleh kongsi",
         headerDescription:
-          "Pilih ujian yang ingin diserlahkan dan jana taklimat sedia papan keratan untuk ahli pasukan sokongan atau doktor.",
+          "Pilih ujian yang ingin diserlahkan dan jana taklimat sedia papan keratan untuk ahli pasukan penjaga atau doktor.",
         actions: {
           back: "Kembali",
           preparing: "Menyediakan...",
@@ -4176,7 +4176,7 @@ export const ms: TranslationDictionaryOverride = {
             geneticCounseling: "Kaunseling Genetik Disyorkan:",
             geneticCounselingDesc:
               "Berdasarkan analisis, anda mungkin mendapat manfaat daripada kaunseling dan ujian genetik. Ini boleh membantu mengenal pasti sindrom kanser keturunan (seperti sindrom Lynch atau mutasi BRCA) yang boleh mempengaruhi keputusan rawatan dan cadangan saringan untuk ahli keluarga.",
-            caregiver: "Untuk Pasukan Sokongan Anda:",
+            caregiver: "Untuk Pasukan Penjaga Anda:",
           },
         },
         toxicity: {
@@ -5762,7 +5762,7 @@ export const ms: TranslationDictionaryOverride = {
         toPreviousColumn: "Ke lajur sebelumnya",
         toNextColumn: "Ke lajur seterusnya",
         dragHandleDescription: "Pemegang seret",
-        caregiver: "Ahli Pasukan Sokongan",
+        caregiver: "Ahli Pasukan Penjaga",
         unassigned: "Tiada tugasan",
         noDueDate: "Tiada tarikh akhir",
         due: "Perlu {date}",
@@ -5832,7 +5832,7 @@ export const ms: TranslationDictionaryOverride = {
           descriptionLabel: "Perihalan",
           noDetails: "Belum ada butiran tambahan.",
           notice:
-            "Anda boleh melihat tugasan ini tetapi hanya ahli pasukan sokongan dengan akses urus boleh mengeditnya.",
+            "Anda boleh melihat tugasan ini tetapi hanya ahli pasukan penjaga dengan akses urus boleh mengeditnya.",
         },
         errors: {
           "patient-id-required": "ID pesakit diperlukan.",

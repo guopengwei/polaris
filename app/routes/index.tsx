@@ -244,7 +244,7 @@ export default function LandingRoute() {
           </Container>
         </section>
 
-        {/* For Support Teams Section */}
+        {/* For Caregivers Section */}
         <section className="py-20">
           <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">

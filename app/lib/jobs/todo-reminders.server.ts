@@ -262,7 +262,7 @@ async function processDueSoonReminders(env?: Env) {
       skippedNotificationsDisabled++;
     if (patientResult === "skipped_already_sent") skippedAlreadySent++;
 
-    // Send reminder to caregivers/support team
+    // Send reminder to caregivers/caregivers
     const caregivers = await getPatientCaregivers(todoData.patientId);
     for (const caregiver of caregivers) {
       const caregiverResult = await queueTodoReminderEmail(
@@ -357,7 +357,7 @@ async function processDueUrgentReminders(env?: Env) {
       skippedNotificationsDisabled++;
     if (patientResult === "skipped_already_sent") skippedAlreadySent++;
 
-    // Send urgent reminder to caregivers/support team
+    // Send urgent reminder to caregivers/caregivers
     const caregivers = await getPatientCaregivers(todoData.patientId);
     for (const caregiver of caregivers) {
       const caregiverResult = await queueTodoReminderEmail(

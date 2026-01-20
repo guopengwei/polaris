@@ -59,7 +59,7 @@ export const handle = {
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
 
-  // Only support team members can access this route
+  // Only caregivers can access this route
   if (!isCaregiverRole(user.role)) {
     const { language } = await resolveRequestLanguage(request);
     throw new Response(getMergedDictionary(language).notFound.title, {

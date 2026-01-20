@@ -791,7 +791,7 @@ export default function SupportTeamRoute({
           </CardContent>
         </Card>
 
-        {/* Support Team List */}
+        {/* Caregivers List */}
         <div className="flex flex-col gap-6">
           {activeMembers.length === 0 &&
           pendingInvites.length === 0 &&
@@ -901,7 +901,7 @@ export default function SupportTeamRoute({
         </div>
       </div>
 
-      {/* Recent Activity from Support Team */}
+      {/* Recent Activity from Caregivers */}
       {auditEntries.length > 0 && (
         <RecentActivity
           entries={auditEntries}
