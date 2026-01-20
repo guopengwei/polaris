@@ -273,7 +273,7 @@ function PatientRow({
   relationship: CaregiverRelationshipWithUsers;
   unreadThreads: Set<string>;
 }) {
-  const { caregiver: t } = useTranslations().dashboard;
+  const { caregiver: t, patients } = useTranslations().dashboard;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const hasUnread = unreadThreads.has(relationship.id);
 
@@ -318,10 +318,10 @@ function PatientRow({
         </Button>
         <Button variant="outline" size="sm" asChild>
           <Link
-            to={`/dashboard/support/${relationship.patientId}/access`}
+            to={`/dashboard/support/${relationship.patientId}`}
             prefetch="intent"
           >
-            {t.manageAccess}
+            {patients.card.actions.viewWorkspace}
           </Link>
         </Button>
       </div>
