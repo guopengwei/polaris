@@ -194,7 +194,10 @@ export const getUsersTableColumns = (
           </div>
           {reserved > 0 ? (
             <div className="text-muted-foreground text-xs">
-              +{reserved.toLocaleString()} reserved
+              {t.reservedTemplate.replace(
+                "{count}",
+                `+${reserved.toLocaleString()}`,
+              )}
             </div>
           ) : null}
         </div>

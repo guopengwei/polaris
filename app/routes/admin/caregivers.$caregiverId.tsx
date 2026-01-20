@@ -255,7 +255,11 @@ export default function AdminCaregiverDetailRoute() {
                 </CardDescription>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
-                <Badge variant="outline">Joined {joinedRelative}</Badge>
+                <Badge variant="outline">
+                  {formatTranslation(t.detail.joinedTemplate, {
+                    relative: joinedRelative,
+                  })}
+                </Badge>
                 <EditCaregiverDialog
                   caregiver={caregiver}
                   onSuccess={() => revalidator.revalidate()}
@@ -286,7 +290,7 @@ export default function AdminCaregiverDetailRoute() {
                     className="w-full text-destructive hover:text-destructive"
                   >
                     <Trash2Icon className="mr-2 h-4 w-4" />
-                    Delete Caregiver Account
+                    {t.detail.deleteAccount}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -476,7 +480,7 @@ function PatientConnectionsTable({
                   {connection.patientEmail}
                 </span>
                 <span className="mt-1 text-[10px] text-muted-foreground">
-                  Invited{" "}
+                  {t.patients.table.headers.invited}{" "}
                   {formatRelativeTime(connection.invitedAt) ||
                     t.table.notAvailable}
                 </span>

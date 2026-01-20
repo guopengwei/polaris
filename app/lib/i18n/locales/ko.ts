@@ -180,6 +180,7 @@ export const ko: TranslationDictionaryOverride = {
       invalidIntent: "잘못된 intent입니다",
       invalidAction: "잘못된 작업입니다.",
       invalidColorScheme: "잘못된 색상 테마",
+      invalidTextSize: "잘못된 텍스트 크기 설정입니다",
     },
     pageFeedback: {
       ariaLabel: "페이지 피드백",
@@ -1087,6 +1088,63 @@ export const ko: TranslationDictionaryOverride = {
       logout: "로그아웃",
       avatarAlt: "사용자 아바타",
     },
+    cache: {
+      description: "LLM 캐시 성능과 저장소를 관리하고 모니터링합니다",
+      actions: {
+        refresh: "새로고침",
+        clearExpired: "만료 삭제",
+        clearAll: "전체 삭제",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "만료된 항목을 삭제할까요?",
+          description: "만료 시간이 지난 캐시 행을 삭제합니다.",
+        },
+        clearAll: {
+          title: "모든 캐시 항목을 삭제할까요?",
+          description:
+            "모든 LLM 캐시 항목을 제거합니다. 캐시가 다시 워밍업될 때까지 지연과 비용이 증가할 수 있습니다.",
+        },
+        clearNamespace: {
+          title: "네임스페이스를 삭제할까요?",
+          descriptionTemplate: "{namespace}의 모든 캐시 항목을 삭제합니다.",
+        },
+      },
+      metrics: {
+        namespaces: "네임스페이스",
+        totalEntries: "총 항목",
+        expiredEntries: "만료된 항목",
+        totalSize: "총 크기",
+      },
+      table: {
+        title: "캐시 네임스페이스",
+        headers: {
+          namespace: "네임스페이스",
+          entries: "항목",
+          expired: "만료",
+          size: "크기",
+          lastUpdated: "마지막 업데이트",
+          nextExpiry: "다음 만료",
+          actions: "작업",
+        },
+        empty: "캐시 항목을 찾을 수 없습니다.",
+      },
+    },
+    caregivers: {
+      detail: {
+        deleteAccount: "케어기버 계정 삭제",
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} 예약됨",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} 예약됨",
+        },
+      },
+    },
     patients: {
       pageTitle: "환자",
       activeRecordsTemplate: {
@@ -1117,6 +1175,7 @@ export const ko: TranslationDictionaryOverride = {
         lastUpdatedTemplate: "최근 업데이트 {relative}",
         supportTeamDescription: "지원팀 액세스 및 초대를 관리합니다.",
         supportTeamEmpty: "아직 지원 멤버가 없습니다.",
+        deleteRecord: "환자 기록 삭제",
       },
       create: {
         title: "새 환자",
@@ -2043,6 +2102,17 @@ export const ko: TranslationDictionaryOverride = {
           messages: "메시지",
         },
       },
+      clinicalSummary: {
+        title: "임상 요약",
+        regenerate: "다시 생성",
+        regeneratingToast: "임상 요약을 다시 생성 중...",
+        generating: "생성 중...",
+        failed: "임상 요약을 생성할 수 없습니다.",
+        queueFailed: "임상 요약 작업을 큐에 넣을 수 없습니다.",
+        regenerateFailed: "임상 요약을 다시 생성할 수 없습니다.",
+        empty: "임상 요약이 아직 제공되지 않습니다.",
+        noSnapshot: "환자 스냅샷 컨텍스트를 사용할 수 없습니다.",
+      },
       insights: {
         guideline: {
           title: "가이드라인 인사이트",
@@ -2344,6 +2414,42 @@ export const ko: TranslationDictionaryOverride = {
         hereditary: "유전",
         references: "참고",
       },
+      patientOverview: {
+        backToOverview: "개요로 돌아가기",
+        disclaimerTitle: "중요",
+        disclaimerDescription:
+          "이 보고서는 정보 제공용이며 불완전할 수 있습니다. 원본 보고서에서 세부 사항을 확인하고 진료팀과 상의하세요.",
+        summaryTitle: "쉬운 말로",
+        summaryDescription:
+          "병리 및 유전체 보고서를 바탕으로 한 간단한 요약입니다.",
+        summaryEmpty:
+          "이 보고서에서 짧은 요약 섹션을 찾지 못했습니다. 자세한 내용은 전체 보고서를 열어 확인하세요.",
+        variantsTitle: "언급된 주요 유전자 변화",
+        variantsDescription:
+          "이상해 보이는 부분이 있으면 원본 유전체 보고서를 참고하세요(OCR에 오류가 있을 수 있습니다).",
+        variantsEmpty:
+          "전체 유전자/변이(variant) 분석을 보려면 전체 보고서를 여세요.",
+        openVariantDetails: "유전자/변이 세부 정보 열기",
+        nextStepsTitle: "다음에 할 일",
+        nextStepsDescription:
+          "이 보고서를 안전하게 활용하기 위한 몇 가지 제안입니다.",
+        nextSteps: [
+          "다음 진료 때 이 보고서를 가져가세요(또는 지원 서클과 공유하세요).",
+          "지금 가장 중요한 유전자 변화가 무엇인지, 불확실한 것이 있는지 물어보세요.",
+          "상황에 적용될 수 있는 표적치료, 면역치료, 임상시험에 대해 물어보세요.",
+          "본인 또는 가족에게 유전 상담이 권장되는지 물어보세요.",
+        ],
+        openClinicalDetails: "전체 보고서 보기",
+        questionsTitle: "질문",
+        questionsDescription: "진료팀과의 대화를 안내하는 데 활용하세요.",
+        questions: [
+          "치료 결정을 위해 가장 중요한 소견은 무엇인가요?",
+          "보고서에 근거했을 때 불확실하거나 누락된 결과가 있나요?",
+          "표적치료나 임상시험을 물어봐야 할 소견이 있나요?",
+          "제 경우 면역치료가 도움이 될 가능성이 있나요? 그 이유는 무엇인가요?",
+          "유전성 암 위험에 대해 유전 상담을 고려해야 하나요?",
+        ],
+      },
       history: {
         title: "기록",
         description: "이전 종양 보드 보고서를 다시 엽니다.",
@@ -2501,6 +2607,23 @@ export const ko: TranslationDictionaryOverride = {
       breadcrumb: "개요",
       welcomeBack: "환영합니다",
       healthSummary: "나의 건강 요약",
+      nextSteps: {
+        firstTimeTitle: "여기서 시작하세요",
+        firstTimeDescription:
+          "첫 기록을 업로드하면 핵심 정보를 정리해 드립니다.",
+        title: "다음 단계",
+        description:
+          "더 정리된 느낌을 받는 데 도움이 되는 짧은 체크리스트입니다.",
+        allSetTitle: "설정 완료",
+        allSetDescription: "다음에 하고 싶은 일을 선택하세요.",
+        progressTemplate: "{total}개 중 {completed}개 완료",
+        addTask: "할 일 추가",
+        steps: {
+          upload: "기록 업로드",
+          invite: "케어 서클에 누군가 초대하기",
+          tasksOrNotes: "할 일 또는 증상 메모 추가",
+        },
+      },
       pendingReviews: "다가오는 작업",
       document: "문서",
       documents: "문서",
@@ -4332,6 +4455,32 @@ export const ko: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "가이드라인 분석을 처리하는 중입니다...",
         reportTitle: "360도 전략 보고서",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "의료 조언 아님",
+          disclaimerDescription:
+            "정보 제공용입니다. 기록이 누락되면 불완전할 수 있으며, 의료 서비스를 대신할 수 없습니다.",
+          summaryTitle: "이 내용의 핵심",
+          summaryDescription: "업로드한 기록을 바탕으로 한 간단한 개요입니다.",
+          nextStepsTitle: "다음에 할 일",
+          nextStepsDescription:
+            "다음 진료를 준비하는 데 도움이 되는 몇 가지 대화 포인트입니다.",
+          nextStepsBringToVisit:
+            "다음 진료 때 이 내용을 가져가서 의사와 함께 검토하세요.",
+          nextStepsUseQuestions: "아래 질문을 참고해 대화를 이어가세요.",
+          missingInfoTitle: "중요할 수 있는 누락 정보",
+          missingInfoNone: "이 보고서에서는 누락된 검사가 표시되지 않았습니다.",
+          openClinicalDetails: "임상 세부 정보 열기",
+          showClinicalDetails: "임상 세부 정보 보기",
+          hideClinicalDetails: "임상 세부 정보 숨기기",
+          clinicalDetailsTitle: "임상 세부 정보(선택)",
+          clinicalDetailsDescription:
+            "진료팀과 함께 확인할 수 있는 자세한 섹션입니다.",
+          questionsTitle: "의사에게 물어볼 질문",
+          questionsDescription: "이 보고서에서 뽑은 핵심 질문입니다.",
+          questionsEmpty:
+            "특정 질문이 생성되지 않았습니다. 기록을 더 추가한 뒤 다시 시도하거나, 다음에 무엇에 집중해야 하는지 의사에게 물어보세요.",
+          viewAllQuestions: "모든 질문 보기",
+        },
         actions: {
           copyFullReport: "전체 보고서 복사",
           printReport: "보고서 인쇄",
@@ -4448,6 +4597,29 @@ export const ko: TranslationDictionaryOverride = {
               "우선적으로 해결해야 할 다음 단계와 정보 공백이 무엇인지 정리합니다.",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "의료 조언 아님",
+        disclaimerDescription:
+          "정보 제공용입니다. 기록이 누락되면 불완전할 수 있으며, 의료 서비스를 대신할 수 없습니다.",
+        summaryTitle: "이 내용의 핵심",
+        summaryDescription: "귀하의 기록을 바탕으로 한 간단한 개요입니다.",
+        keyTakeawaysTitle: "핵심 요점",
+        nextStepsTitle: "다음에 할 일",
+        nextStepsDescription:
+          "의사와 함께 확인할 수 있는 몇 가지 권장 다음 단계입니다.",
+        actionsEmpty: "이 보고서에는 구체적인 다음 단계가 나열되지 않았습니다.",
+        viewActionPlan: "전체 실행 계획 보기",
+        questionsTitle: "의사에게 물어볼 질문",
+        questionsDescription: "이 보고서에서 뽑은 핵심 질문입니다.",
+        questionsEmpty:
+          "특정 질문이 생성되지 않았습니다. 기록을 더 추가한 뒤 다시 시도하거나, 다음에 무엇에 집중해야 하는지 의사에게 물어보세요.",
+        viewAllQuestions: "모든 질문 보기",
+        showClinicalDetails: "임상 세부 정보 보기",
+        hideClinicalDetails: "임상 세부 정보 숨기기",
+        clinicalDetailsTitle: "임상 세부 정보(선택)",
+        clinicalDetailsDescription:
+          "진료팀과 함께 확인할 수 있는 자세한 섹션입니다.",
       },
       tabs: {
         overview: "요약",
@@ -4929,6 +5101,11 @@ export const ko: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "심층 검색은 3단계 자동화 프로세스로 진행됩니다. 결과는 전문적인 의학적 조언을 대체할 수 없습니다.",
+        tabs: {
+          answer: "답변",
+          sources: "출처",
+          details: "세부 정보",
+        },
         actions: {
           copy: "복사",
           print: "인쇄",
@@ -4948,6 +5125,11 @@ export const ko: TranslationDictionaryOverride = {
         emptyHelper:
           "새로운 심층 검색을 시작하여 인용 문헌이 포함된 맞춤형 보고서를 받아보세요.",
         headerTitle: "AI 심층 검색",
+        answer: {
+          keySourcesTitle: "주요 출처",
+          keySourcesDescription: "이 요약을 뒷받침하는 몇 가지 출처입니다.",
+          viewAllSources: "모든 출처 보기",
+        },
         status: {
           completed: "완료",
           failed: "실패",
@@ -4979,6 +5161,12 @@ export const ko: TranslationDictionaryOverride = {
           queryPrefix: "질문:",
           keyFindings: "주요 발견",
           recommendationsTitle: "추천 다음 단계",
+        },
+        details: {
+          technicalTitle: "기술적 세부 정보",
+          technicalDescription: "각 연구 단계의 원본 출력(길 수 있음).",
+          showTechnicalDetails: "기술적 세부 정보 표시",
+          hideTechnicalDetails: "기술적 세부 정보 숨기기",
         },
         mainReport: {
           title: "메인 보고서",
@@ -5073,6 +5261,22 @@ export const ko: TranslationDictionaryOverride = {
         title: "동의 제어판",
         description:
           "선택한 캠페인에 대한 접근 권한을 부여, 검토 또는 철회합니다. 변경 사항은 즉시 적용됩니다.",
+        receipt: {
+          title: "동의 영수증",
+          description:
+            "감사를 위해 Polaris는 각 동의 업데이트에 대한 암호학적 영수증 해시를 저장합니다(무기한 보관).",
+          hashLabel: "영수증 해시",
+          jsonTitle: "영수증 JSON",
+          integrity: {
+            verified: "검증됨",
+            unverified: "검증되지 않음",
+          },
+          readOnlyDescriptionTemplate: "{name}에 대한 읽기 전용 영수증",
+          copy: "해시 복사",
+          copied: "복사됨",
+          copyError: "해시를 복사할 수 없습니다. 다시 시도하세요.",
+          unavailable: "아직 사용할 수 없습니다",
+        },
         status: {
           pending: "검토 대기 중",
           active: "동의 활성",

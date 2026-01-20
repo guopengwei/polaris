@@ -178,6 +178,7 @@ export const zh: TranslationDictionaryOverride = {
       invalidIntent: "意图无效",
       invalidAction: "操作无效。",
       invalidColorScheme: "配色方案无效",
+      invalidTextSize: "文本大小偏好无效",
     },
     pageFeedback: {
       ariaLabel: "页面反馈",
@@ -1064,6 +1065,48 @@ export const zh: TranslationDictionaryOverride = {
       logout: "退出登录",
       avatarAlt: "用户头像",
     },
+    cache: {
+      description: "管理并监控 LLM 缓存的性能与存储",
+      actions: {
+        refresh: "刷新",
+        clearExpired: "清除过期",
+        clearAll: "全部清除",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "清除过期条目？",
+          description: "删除已超过过期时间的缓存行。",
+        },
+        clearAll: {
+          title: "清除所有缓存条目？",
+          description:
+            "移除所有 LLM 缓存条目。在缓存重新预热前，这可能会增加延迟和成本。",
+        },
+        clearNamespace: {
+          title: "清除命名空间？",
+          descriptionTemplate: "这将删除 {namespace} 中的所有缓存条目。",
+        },
+      },
+      metrics: {
+        namespaces: "命名空间",
+        totalEntries: "总条目数",
+        expiredEntries: "过期条目数",
+        totalSize: "总大小",
+      },
+      table: {
+        title: "缓存命名空间",
+        headers: {
+          namespace: "命名空间",
+          entries: "条目",
+          expired: "过期",
+          size: "大小",
+          lastUpdated: "最后更新",
+          nextExpiry: "下次过期",
+          actions: "操作",
+        },
+        empty: "未找到缓存条目。",
+      },
+    },
     patients: {
       pageTitle: "患者",
       activeRecordsTemplate: {
@@ -1091,6 +1134,7 @@ export const zh: TranslationDictionaryOverride = {
         lastUpdatedTemplate: "最后更新于 {relative}",
         supportTeamDescription: "管理支持团队访问权限和邀请。",
         supportTeamEmpty: "暂无支持成员。",
+        deleteRecord: "删除患者记录",
       },
       create: {
         title: "新患者",
@@ -1134,6 +1178,16 @@ export const zh: TranslationDictionaryOverride = {
         toasts: {
           removed: "支持成员已移除。",
           removeFailed: "无法移除成员。",
+        },
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} 已预留",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} 已预留",
         },
       },
     },
@@ -1996,6 +2050,17 @@ export const zh: TranslationDictionaryOverride = {
           messages: "消息",
         },
       },
+      clinicalSummary: {
+        title: "临床摘要",
+        regenerate: "重新生成",
+        regeneratingToast: "正在重新生成临床摘要…",
+        generating: "正在生成…",
+        failed: "无法生成临床摘要。",
+        queueFailed: "无法将临床摘要任务加入队列。",
+        regenerateFailed: "无法重新生成临床摘要。",
+        empty: "临床摘要尚不可用。",
+        noSnapshot: "没有可用的患者快照上下文。",
+      },
       insights: {
         guideline: {
           title: "指南解读洞察",
@@ -2287,6 +2352,38 @@ export const zh: TranslationDictionaryOverride = {
         cellTherapy: "细胞",
         hereditary: "遗传",
         references: "参考",
+      },
+      patientOverview: {
+        backToOverview: "返回概览",
+        disclaimerTitle: "重要",
+        disclaimerDescription:
+          "本报告仅供参考，可能不完整。请在原始报告中核对细节，并与护理团队讨论。",
+        summaryTitle: "通俗解释",
+        summaryDescription: "基于你的病理和基因组报告的简要总结。",
+        summaryEmpty: "本报告中未找到简短总结部分。请打开完整报告查看细节。",
+        variantsTitle: "提到的关键基因变化",
+        variantsDescription:
+          "如果有任何不对劲，请以原始基因组报告为准（OCR 可能有错误）。",
+        variantsEmpty: "打开完整报告查看完整的基因/变异明细。",
+        openVariantDetails: "打开基因/变异详情",
+        nextStepsTitle: "接下来做什么",
+        nextStepsDescription: "一些建议，帮助你更安全地使用这份报告。",
+        nextSteps: [
+          "下次就诊时带上这份报告（或分享给你的支持圈）。",
+          "询问哪些基因变化目前最重要，以及是否有不确定的结果。",
+          "询问可能适用于你情况的靶向治疗、免疫治疗和临床试验。",
+          "询问你或家人是否建议进行遗传咨询。",
+        ],
+        openClinicalDetails: "查看完整报告",
+        questionsTitle: "要问的问题",
+        questionsDescription: "用这些问题来引导与你的团队讨论。",
+        questions: [
+          "哪些发现对我的治疗决策最重要？",
+          "根据我的报告，是否有不确定或缺失的结果？",
+          "是否有发现提示我应询问靶向治疗或临床试验？",
+          "免疫治疗在我的情况下有可能有帮助吗？为什么？",
+          "我是否应考虑遗传咨询以评估遗传性癌症风险？",
+        ],
       },
       history: {
         title: "历史记录",
@@ -2584,6 +2681,21 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "概览",
       welcomeBack: "欢迎回来",
       healthSummary: "以下是您的健康状况概览。",
+      nextSteps: {
+        firstTimeTitle: "从这里开始",
+        firstTimeDescription: "上传你的第一份记录，我们会帮你整理关键信息。",
+        title: "下一步",
+        description: "一份简短清单，帮你更有条理。",
+        allSetTitle: "已设置完成",
+        allSetDescription: "选择你接下来想做的事。",
+        progressTemplate: "已完成 {completed}/{total}",
+        addTask: "添加任务",
+        steps: {
+          upload: "上传记录",
+          invite: "邀请他人加入你的关怀圈",
+          tasksOrNotes: "添加任务或症状笔记",
+        },
+      },
       pendingReviews: "待办事项",
       document: "文档",
       documents: "文档",
@@ -3915,6 +4027,11 @@ export const zh: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "深度搜索目前运行三轮自动化研究。结果不能替代专业医疗建议。",
+        tabs: {
+          answer: "答案",
+          sources: "来源",
+          details: "详情",
+        },
         actions: {
           copy: "复制",
           print: "打印",
@@ -3932,6 +4049,11 @@ export const zh: TranslationDictionaryOverride = {
         emptyDescription: "选择之前的搜索以查看结果。",
         emptyHelper: "开始新的深度搜索以生成包含内联引用的个性化研究报告。",
         headerTitle: "AI 深度搜索",
+        answer: {
+          keySourcesTitle: "关键来源",
+          keySourcesDescription: "支持此摘要的部分来源。",
+          viewAllSources: "查看所有来源",
+        },
         status: {
           completed: "已完成",
           failed: "失败",
@@ -3962,6 +4084,12 @@ export const zh: TranslationDictionaryOverride = {
           queryPrefix: "查询：",
           keyFindings: "关键发现",
           recommendationsTitle: "建议后续步骤",
+        },
+        details: {
+          technicalTitle: "技术细节",
+          technicalDescription: "每轮研究的原始输出（可能很长）。",
+          showTechnicalDetails: "显示技术细节",
+          hideTechnicalDetails: "隐藏技术细节",
         },
         mainReport: {
           title: "主报告",
@@ -4362,6 +4490,29 @@ export const zh: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "正在处理您的指南分析结果...",
         reportTitle: "360 度策略报告",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "非医疗建议",
+          disclaimerDescription:
+            "仅供参考。如果记录缺失可能不完整，且不能替代医疗护理。",
+          summaryTitle: "这份报告在说什么",
+          summaryDescription: "基于你上传的记录生成的简要概览。",
+          nextStepsTitle: "接下来做什么",
+          nextStepsDescription: "一些讨论要点，帮助你为下次就诊做准备。",
+          nextStepsBringToVisit: "下次就诊时带上这份内容，并与医生一起查看。",
+          nextStepsUseQuestions: "使用下面的问题来引导对话。",
+          missingInfoTitle: "可能重要的缺失信息",
+          missingInfoNone: "本报告未标记缺失的检查。",
+          openClinicalDetails: "打开临床细节",
+          showClinicalDetails: "显示临床细节",
+          hideClinicalDetails: "隐藏临床细节",
+          clinicalDetailsTitle: "临床细节（可选）",
+          clinicalDetailsDescription: "可与护理团队一起查看的详细章节。",
+          questionsTitle: "要问医生的问题",
+          questionsDescription: "从本报告提取的重点问题。",
+          questionsEmpty:
+            "未生成具体问题。请添加更多记录后再试，或询问医生接下来应重点关注什么。",
+          viewAllQuestions: "查看所有问题",
+        },
         actions: {
           copyFullReport: "复制完整报告",
           printReport: "打印报告",
@@ -4472,6 +4623,27 @@ export const zh: TranslationDictionaryOverride = {
               "接下来的关键步骤是什么？还存在哪些必须填补的信息空白？",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "非医疗建议",
+        disclaimerDescription:
+          "仅供参考。如果记录缺失可能不完整，且不能替代医疗护理。",
+        summaryTitle: "这份报告在说什么",
+        summaryDescription: "基于你的记录生成的简要概览。",
+        keyTakeawaysTitle: "要点",
+        nextStepsTitle: "接下来做什么",
+        nextStepsDescription: "一些建议的下一步，可与医生一起查看。",
+        actionsEmpty: "本报告未列出具体的下一步。",
+        viewActionPlan: "查看完整行动计划",
+        questionsTitle: "要问医生的问题",
+        questionsDescription: "从本报告提取的重点问题。",
+        questionsEmpty:
+          "未生成具体问题。请添加更多记录后再试，或询问医生接下来应重点关注什么。",
+        viewAllQuestions: "查看所有问题",
+        showClinicalDetails: "显示临床细节",
+        hideClinicalDetails: "隐藏临床细节",
+        clinicalDetailsTitle: "临床细节（可选）",
+        clinicalDetailsDescription: "可与护理团队一起查看的详细章节。",
       },
       tabs: {
         overview: "总览",
@@ -4956,6 +5128,22 @@ export const zh: TranslationDictionaryOverride = {
         toggleLabel: "允许 Polaris 为此活动分享脱敏数据。",
         toggleHelper:
           "您可以随时撤销授权。撤销后将停止未来的数据导出并取消排队中的导出。",
+        receipt: {
+          title: "同意收据",
+          description:
+            "为便于审计，Polaris 会为每次同意更新存储加密收据哈希（永久保留）。",
+          hashLabel: "收据哈希",
+          jsonTitle: "收据 JSON",
+          integrity: {
+            verified: "已验证",
+            unverified: "未验证",
+          },
+          readOnlyDescriptionTemplate: "{name} 的只读收据",
+          copy: "复制哈希",
+          copied: "已复制",
+          copyError: "无法复制该哈希。请重试。",
+          unavailable: "暂不可用",
+        },
         emptyState: "请选择一个活动来管理授权及查看支付详情。",
         status: {
           pending: "待审查",

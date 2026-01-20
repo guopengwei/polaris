@@ -191,6 +191,7 @@ export const es: TranslationDictionaryOverride = {
       invalidIntent: "Intención inválida",
       invalidAction: "Acción inválida.",
       invalidColorScheme: "Esquema de color inválido",
+      invalidTextSize: "Preferencia de tamaño de texto no válida",
     },
     pageFeedback: {
       ariaLabel: "Comentarios de la página",
@@ -1157,6 +1158,66 @@ export const es: TranslationDictionaryOverride = {
       logout: "Cerrar sesión",
       avatarAlt: "Avatar de usuario",
     },
+    cache: {
+      description:
+        "Gestiona y supervisa el rendimiento y el almacenamiento de la caché de LLM",
+      actions: {
+        refresh: "Actualizar",
+        clearExpired: "Borrar expirados",
+        clearAll: "Borrar todo",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "¿Borrar entradas expiradas?",
+          description:
+            "Elimina las filas de caché que ya han superado su tiempo de expiración.",
+        },
+        clearAll: {
+          title: "¿Borrar todas las entradas de caché?",
+          description:
+            "Elimina todas las entradas de caché de LLM. Esto puede aumentar la latencia y el coste hasta que la caché vuelva a calentarse.",
+        },
+        clearNamespace: {
+          title: "¿Borrar el espacio de nombres?",
+          descriptionTemplate:
+            "Esto elimina todas las entradas de caché en {namespace}.",
+        },
+      },
+      metrics: {
+        namespaces: "Espacios de nombres",
+        totalEntries: "Entradas totales",
+        expiredEntries: "Entradas expiradas",
+        totalSize: "Tamaño total",
+      },
+      table: {
+        title: "Espacios de nombres de caché",
+        headers: {
+          namespace: "Espacio de nombres",
+          entries: "Entradas",
+          expired: "Expiradas",
+          size: "Tamaño",
+          lastUpdated: "Última actualización",
+          nextExpiry: "Próxima expiración",
+          actions: "Acciones",
+        },
+        empty: "No se encontraron entradas de caché.",
+      },
+    },
+    caregivers: {
+      detail: {
+        deleteAccount: "Eliminar cuenta del cuidador",
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} reservados",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} reservados",
+        },
+      },
+    },
     patients: {
       create: {
         title: "Nuevo paciente",
@@ -1215,6 +1276,7 @@ export const es: TranslationDictionaryOverride = {
         supportTeamDescription:
           "Gestiona el acceso y las invitaciones del equipo de apoyo.",
         supportTeamEmpty: "Aún no hay miembros de apoyo.",
+        deleteRecord: "Eliminar registro del paciente",
       },
       support: {
         table: {
@@ -2157,6 +2219,17 @@ export const es: TranslationDictionaryOverride = {
           messages: "Mensajes",
         },
       },
+      clinicalSummary: {
+        title: "Resumen clínico",
+        regenerate: "Regenerar",
+        regeneratingToast: "Regenerando resumen clínico...",
+        generating: "Generando...",
+        failed: "No se pudo generar el resumen clínico.",
+        queueFailed: "No se pudo poner en cola la tarea de resumen clínico.",
+        regenerateFailed: "No se pudo regenerar el resumen clínico.",
+        empty: "El resumen clínico aún no está disponible.",
+        noSnapshot: "No hay contexto de instantánea del paciente disponible.",
+      },
       insights: {
         guideline: {
           title: "Insights de guías",
@@ -2467,6 +2540,43 @@ export const es: TranslationDictionaryOverride = {
         cellTherapy: "Terapia celular",
         hereditary: "Hereditario",
         references: "Refs",
+      },
+      patientOverview: {
+        backToOverview: "Volver al resumen",
+        disclaimerTitle: "Importante",
+        disclaimerDescription:
+          "Este informe es informativo y puede estar incompleto. Confirma los detalles en tus informes originales y coméntalo con tu equipo de atención.",
+        summaryTitle: "En palabras sencillas",
+        summaryDescription:
+          "Un breve resumen basado en tus informes de patología y genómica.",
+        summaryEmpty:
+          "No encontramos una sección de resumen breve en este informe. Abre el informe completo para revisar los detalles.",
+        variantsTitle: "Cambios genéticos clave mencionados",
+        variantsDescription:
+          "Si algo parece incorrecto, confía en el informe genómico original (el OCR puede tener errores).",
+        variantsEmpty:
+          "Abre el informe completo para ver el desglose completo de genes/variantes.",
+        openVariantDetails: "Abrir detalles de genes/variantes",
+        nextStepsTitle: "Qué hacer a continuación",
+        nextStepsDescription:
+          "Algunas ideas para ayudarte a usar este informe de forma segura.",
+        nextSteps: [
+          "Lleva este informe a tu próxima cita (o compártelo con tu círculo de apoyo).",
+          "Pregunta qué cambios genéticos importan más ahora y si alguno es incierto.",
+          "Pregunta por terapias dirigidas, inmunoterapia y ensayos clínicos que puedan aplicar a tu situación.",
+          "Pregunta si se recomienda asesoramiento genético para ti o tu familia.",
+        ],
+        openClinicalDetails: "Ver informe completo",
+        questionsTitle: "Preguntas para hacer",
+        questionsDescription:
+          "Úsalas para guiar una conversación con tu equipo.",
+        questions: [
+          "¿Qué hallazgos son los más importantes para mis decisiones de tratamiento?",
+          "¿Hay resultados inciertos o faltantes según mis informes?",
+          "¿Algún hallazgo sugiere una terapia dirigida o un ensayo sobre el que debería preguntar?",
+          "¿Es probable que la inmunoterapia me ayude en mi caso y por qué?",
+          "¿Debería considerar asesoramiento genético por riesgo de cáncer hereditario?",
+        ],
       },
       history: {
         title: "Historial",
@@ -2781,6 +2891,22 @@ export const es: TranslationDictionaryOverride = {
       breadcrumb: "Resumen",
       welcomeBack: "¡Qué alegría verte!",
       healthSummary: "Este es tu resumen de salud al día de hoy.",
+      nextSteps: {
+        firstTimeTitle: "Empieza aquí",
+        firstTimeDescription:
+          "Sube tu primer registro y organizaremos los detalles clave por ti.",
+        title: "Próximos pasos",
+        description: "Una lista corta para ayudarte a sentirte más organizado.",
+        allSetTitle: "Ya está todo listo",
+        allSetDescription: "Elige qué te gustaría hacer a continuación.",
+        progressTemplate: "{completed} de {total} completado",
+        addTask: "Añadir una tarea",
+        steps: {
+          upload: "Subir un registro",
+          invite: "Invita a alguien a tu círculo de cuidado",
+          tasksOrNotes: "Añade una tarea o una nota de síntomas",
+        },
+      },
       pendingReviews: "Próximas tareas",
       document: "documento",
       documents: "documentos",
@@ -4219,6 +4345,11 @@ export const es: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Esta investigación se genera automáticamente en tres fases. Recuerda que los resultados son informativos y no sustituyen el consejo de tu médico.",
+        tabs: {
+          answer: "Respuesta",
+          sources: "Fuentes",
+          details: "Detalles",
+        },
         actions: {
           copy: "Copiar",
           print: "Imprimir",
@@ -4239,6 +4370,11 @@ export const es: TranslationDictionaryOverride = {
         emptyHelper:
           "Inicia una nueva búsqueda para obtener un informe personalizado con citas y referencias.",
         headerTitle: "Búsqueda Profunda con IA",
+        answer: {
+          keySourcesTitle: "Fuentes clave",
+          keySourcesDescription: "Algunas fuentes que respaldan este resumen.",
+          viewAllSources: "Ver todas las fuentes",
+        },
         status: {
           completed: "Completada",
           failed: "Error",
@@ -4271,6 +4407,13 @@ export const es: TranslationDictionaryOverride = {
           queryPrefix: "Consulta:",
           keyFindings: "Hallazgos clave",
           recommendationsTitle: "Siguientes pasos sugeridos",
+        },
+        details: {
+          technicalTitle: "Detalles técnicos",
+          technicalDescription:
+            "Salida sin procesar de cada fase de investigación (puede ser larga).",
+          showTechnicalDetails: "Mostrar detalles técnicos",
+          hideTechnicalDetails: "Ocultar detalles técnicos",
         },
         mainReport: {
           title: "Informe final",
@@ -4713,6 +4856,35 @@ export const es: TranslationDictionaryOverride = {
         inProgressDescriptionFallback: "Procesando su análisis de guía...",
         reportTitle: "Informe Estratégico 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "No es asesoramiento médico",
+          disclaimerDescription:
+            "Esto es solo informativo. Puede estar incompleto si faltan registros y no reemplaza la atención médica.",
+          summaryTitle: "Lo que dice",
+          summaryDescription:
+            "Un resumen breve basado en los registros que has subido.",
+          nextStepsTitle: "Qué hacer a continuación",
+          nextStepsDescription:
+            "Algunos puntos de conversación para ayudarte a prepararte para tu próxima cita.",
+          nextStepsBringToVisit:
+            "Lleva esto a tu próxima cita y revísalo con tu médico.",
+          nextStepsUseQuestions:
+            "Usa las preguntas de abajo para guiar la conversación.",
+          missingInfoTitle: "Información faltante que podría ser importante",
+          missingInfoNone: "No se marcaron pruebas faltantes en este informe.",
+          openClinicalDetails: "Abrir detalles clínicos",
+          showClinicalDetails: "Mostrar detalles clínicos",
+          hideClinicalDetails: "Ocultar detalles clínicos",
+          clinicalDetailsTitle: "Detalles clínicos (opcional)",
+          clinicalDetailsDescription:
+            "Secciones detalladas que puedes revisar con tu equipo de atención.",
+          questionsTitle: "Preguntas para tu médico",
+          questionsDescription:
+            "Preguntas principales extraídas de este informe.",
+          questionsEmpty:
+            "No se generaron preguntas específicas. Añade más registros y vuelve a intentarlo, o pregúntale a tu médico en qué enfocarte a continuación.",
+          viewAllQuestions: "Ver todas las preguntas",
+        },
         actions: {
           copyFullReport: "Copiar informe completo",
           printReport: "Imprimir informe",
@@ -4835,6 +5007,31 @@ export const es: TranslationDictionaryOverride = {
               "¿Qué información falta o qué pasos importantes se han omitido y deben abordarse?",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "No es asesoramiento médico",
+        disclaimerDescription:
+          "Esto es solo informativo. Puede estar incompleto si faltan registros y no reemplaza la atención médica.",
+        summaryTitle: "Lo que dice",
+        summaryDescription: "Un resumen breve basado en tus registros.",
+        keyTakeawaysTitle: "Conclusiones clave",
+        nextStepsTitle: "Qué hacer a continuación",
+        nextStepsDescription:
+          "Algunos próximos pasos sugeridos que puedes revisar con tu médico.",
+        actionsEmpty:
+          "No se incluyeron próximos pasos específicos en este informe.",
+        viewActionPlan: "Ver el plan de acción completo",
+        questionsTitle: "Preguntas para tu médico",
+        questionsDescription:
+          "Preguntas principales extraídas de este informe.",
+        questionsEmpty:
+          "No se generaron preguntas específicas. Añade más registros y vuelve a intentarlo, o pregúntale a tu médico en qué enfocarte a continuación.",
+        viewAllQuestions: "Ver todas las preguntas",
+        showClinicalDetails: "Mostrar detalles clínicos",
+        hideClinicalDetails: "Ocultar detalles clínicos",
+        clinicalDetailsTitle: "Detalles clínicos (opcional)",
+        clinicalDetailsDescription:
+          "Secciones detalladas que puedes revisar con tu equipo de atención.",
       },
       tabs: {
         overview: "Resumen",
@@ -5358,6 +5555,22 @@ export const es: TranslationDictionaryOverride = {
           "Autorizar a Polaris a compartir datos anonimizados para este estudio.",
         toggleHelper:
           "Puedes revocar tu participación en cualquier momento. Esto detendrá futuras exportaciones y cancelará exportaciones en cola.",
+        receipt: {
+          title: "Recibo de consentimiento",
+          description:
+            "Para fines de auditoría, Polaris almacena un hash criptográfico del recibo por cada actualización del consentimiento (retenido indefinidamente).",
+          hashLabel: "Hash del recibo",
+          jsonTitle: "JSON del recibo",
+          integrity: {
+            verified: "Verificado",
+            unverified: "No verificado",
+          },
+          readOnlyDescriptionTemplate: "Recibo de solo lectura para {name}",
+          copy: "Copiar hash",
+          copied: "Copiado",
+          copyError: "No pudimos copiar ese hash. Inténtalo de nuevo.",
+          unavailable: "Aún no disponible",
+        },
         emptyState:
           "Selecciona una campaña para ver los detalles y gestionar tu participación.",
         status: {

@@ -127,7 +127,9 @@ export default function RndContributionReceiptRoute({
             <Badge
               variant={details.integrity.verified ? "secondary" : "outline"}
             >
-              {details.integrity.verified ? "Verified" : "Unverified"}
+              {details.integrity.verified
+                ? receiptCopy.integrity.verified
+                : receiptCopy.integrity.unverified}
             </Badge>
           </div>
           <p className="break-all rounded-lg border border-border/60 bg-muted/20 px-3 py-2 font-mono text-xs">
@@ -138,7 +140,7 @@ export default function RndContributionReceiptRoute({
 
       <Card className="border-border/70 bg-background">
         <CardHeader>
-          <CardTitle className="text-base">Receipt JSON</CardTitle>
+          <CardTitle className="text-base">{receiptCopy.jsonTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           {receiptJson ? (

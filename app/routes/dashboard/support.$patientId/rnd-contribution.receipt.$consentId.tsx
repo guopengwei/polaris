@@ -7,6 +7,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -103,7 +104,12 @@ export default function SupportMarketplaceReceiptRoute({
           as="h2"
           size="md"
           title={receiptCopy.title}
-          description={`Read-only receipt for ${patient.name}`}
+          description={formatTranslation(
+            receiptCopy.readOnlyDescriptionTemplate,
+            {
+              name: patient.name,
+            },
+          )}
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">
@@ -128,7 +134,9 @@ export default function SupportMarketplaceReceiptRoute({
             <Badge
               variant={details.integrity.verified ? "secondary" : "outline"}
             >
-              {details.integrity.verified ? "Verified" : "Unverified"}
+              {details.integrity.verified
+                ? receiptCopy.integrity.verified
+                : receiptCopy.integrity.unverified}
             </Badge>
           </div>
           <p className="break-all rounded-lg border border-border/60 bg-muted/20 px-3 py-2 font-mono text-xs">
@@ -139,7 +147,7 @@ export default function SupportMarketplaceReceiptRoute({
 
       <Card className="border-border/70 bg-background">
         <CardHeader>
-          <CardTitle className="text-base">Receipt JSON</CardTitle>
+          <CardTitle className="text-base">{receiptCopy.jsonTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           {receiptJson ? (

@@ -330,6 +330,7 @@ export const ar: TranslationDictionaryOverride = {
       invalidIntent: "نية غير صالحة",
       invalidAction: "إجراء غير صالح.",
       invalidColorScheme: "نظام ألوان غير صالح",
+      invalidTextSize: "تفضيل حجم النص غير صالح",
     },
     pageFeedback: {
       ariaLabel: "ملاحظات الصفحة",
@@ -1191,6 +1192,49 @@ export const ar: TranslationDictionaryOverride = {
       logout: "تسجيل الخروج",
       avatarAlt: "صورة المستخدم",
     },
+    cache: {
+      description: "إدارة ومراقبة أداء وتخزين ذاكرة التخزين المؤقت لـ LLM",
+      actions: {
+        refresh: "تحديث",
+        clearExpired: "مسح المنتهي",
+        clearAll: "مسح الكل",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "مسح الإدخالات المنتهية؟",
+          description: "يحذف صفوف الذاكرة المؤقتة التي تجاوزت وقت الانتهاء.",
+        },
+        clearAll: {
+          title: "مسح جميع إدخالات الذاكرة المؤقتة؟",
+          description:
+            "يزيل كل إدخال ذاكرة مؤقتة لـ LLM. قد يزيد ذلك من زمن الاستجابة والتكلفة حتى تُعاد تهيئة الذاكرة المؤقتة.",
+        },
+        clearNamespace: {
+          title: "مسح مساحة الاسم؟",
+          descriptionTemplate:
+            "يحذف هذا جميع إدخالات الذاكرة المؤقتة في {namespace}.",
+        },
+      },
+      metrics: {
+        namespaces: "مساحات الأسماء",
+        totalEntries: "إجمالي الإدخالات",
+        expiredEntries: "الإدخالات المنتهية",
+        totalSize: "إجمالي الحجم",
+      },
+      table: {
+        title: "مساحات أسماء الذاكرة المؤقتة",
+        headers: {
+          namespace: "مساحة الاسم",
+          entries: "الإدخالات",
+          expired: "منتهية",
+          size: "الحجم",
+          lastUpdated: "آخر تحديث",
+          nextExpiry: "الانتهاء التالي",
+          actions: "الإجراءات",
+        },
+        empty: "لم يتم العثور على إدخالات في الذاكرة المؤقتة.",
+      },
+    },
     patients: {
       create: {
         title: "مريض جديد",
@@ -1245,6 +1289,7 @@ export const ar: TranslationDictionaryOverride = {
         lastUpdatedTemplate: "آخر تحديث {relative}",
         supportTeamDescription: "إدارة الوصول والدعوات لفريق الدعم.",
         supportTeamEmpty: "لا يوجد أعضاء دعم بعد.",
+        deleteRecord: "حذف سجل المريض",
       },
       support: {
         table: {
@@ -1436,6 +1481,21 @@ export const ar: TranslationDictionaryOverride = {
         resourceTemplate: "المورد: {resourceId}",
       },
       relativeFallback: "مؤخرًا",
+    },
+    caregivers: {
+      detail: {
+        deleteAccount: "حذف حساب مقدّم الرعاية",
+      },
+    },
+    users: {
+      table: {
+        reservedTemplate: "{count} محجوزة",
+      },
+      credits: {
+        dialog: {
+          reservedTemplate: "{count} محجوزة",
+        },
+      },
     },
   },
   supportWorkspace: {
@@ -2144,6 +2204,17 @@ export const ar: TranslationDictionaryOverride = {
           messages: "الرسائل",
         },
       },
+      clinicalSummary: {
+        title: "الملخص السريري",
+        regenerate: "إعادة التوليد",
+        regeneratingToast: "جارٍ إعادة توليد الملخص السريري…",
+        generating: "جارٍ التوليد…",
+        failed: "تعذر توليد الملخص السريري.",
+        queueFailed: "تعذر إدراج مهمة الملخص السريري في الطابور.",
+        regenerateFailed: "تعذر إعادة توليد الملخص السريري.",
+        empty: "الملخص السريري غير متاح بعد.",
+        noSnapshot: "لا يوجد سياق لقطة للمريض متاح.",
+      },
       insights: {
         guideline: {
           title: "رؤى الإرشادات",
@@ -2444,6 +2515,42 @@ export const ar: TranslationDictionaryOverride = {
         hereditary: "وراثي",
         references: "مراجع",
       },
+      patientOverview: {
+        backToOverview: "العودة إلى النظرة العامة",
+        disclaimerTitle: "مهم",
+        disclaimerDescription:
+          "هذا التقرير معلوماتي وقد يكون غير مكتمل. يرجى تأكيد التفاصيل في تقاريرك الأصلية ومناقشتها مع فريق الرعاية.",
+        summaryTitle: "بعبارات بسيطة",
+        summaryDescription:
+          "ملخص قصير استنادًا إلى تقارير علم الأمراض وتقارير الجينوم لديك.",
+        summaryEmpty:
+          "لم نعثر على قسم ملخص قصير في هذا التقرير. افتح التقرير الكامل لمراجعة التفاصيل.",
+        variantsTitle: "أهم التغيرات الجينية المذكورة",
+        variantsDescription:
+          "إذا بدا شيء غير صحيح، فاعتمد على تقرير الجينوم الأصلي (قد يحتوي OCR على أخطاء).",
+        variantsEmpty:
+          "افتح التقرير الكامل لرؤية تفصيل الجينات/المتغيرات بالكامل.",
+        openVariantDetails: "افتح تفاصيل الجينات/المتغيرات",
+        nextStepsTitle: "ما الذي ينبغي فعله بعد ذلك",
+        nextStepsDescription:
+          "بعض الأفكار لمساعدتك على استخدام هذا التقرير بأمان.",
+        nextSteps: [
+          "اصطحب هذا التقرير إلى موعدك القادم (أو شاركه مع دائرة الدعم الخاصة بك).",
+          "اسأل عن التغيرات الجينية الأكثر أهمية الآن، وما إذا كانت أيٌ منها غير مؤكدة.",
+          "اسأل عن العلاجات الموجّهة، والعلاج المناعي، والتجارب السريرية التي قد تنطبق على حالتك.",
+          "اسأل ما إذا كانت الاستشارة الوراثية موصى بها لك أو لعائلتك.",
+        ],
+        openClinicalDetails: "عرض التقرير الكامل",
+        questionsTitle: "أسئلة لطرحها",
+        questionsDescription: "استخدم هذه الأسئلة لتوجيه نقاش مع فريقك.",
+        questions: [
+          "أي النتائج هي الأكثر أهمية لقرارات علاجي؟",
+          "هل توجد أي نتائج غير مؤكدة أو مفقودة بناءً على تقاريري؟",
+          "هل تشير أي نتائج إلى علاج موجّه أو تجربة يجب أن أسأل عنها؟",
+          "هل من المحتمل أن يفيد العلاج المناعي حالتي، ولماذا؟",
+          "هل ينبغي أن أفكر في الاستشارة الوراثية بسبب خطر السرطان الوراثي؟",
+        ],
+      },
       history: {
         title: "السجل",
         description: "أعد فتح تفسيرات علم الأمراض الجزيئي السابقة.",
@@ -2593,12 +2700,50 @@ export const ar: TranslationDictionaryOverride = {
           "يمكنك عرض السجلات المشتركة وإرسال الرسائل بأمان، حسب الصلاحيات التي يمنحها لك كل شخص.",
       },
     },
-    deepSearch: _deepSearchAr,
+    deepSearch: {
+      ..._deepSearchAr,
+      reportViewer: {
+        ..._deepSearchAr.reportViewer,
+        tabs: {
+          answer: "الإجابة",
+          sources: "المصادر",
+          details: "التفاصيل",
+        },
+        answer: {
+          keySourcesTitle: "مصادر رئيسية",
+          keySourcesDescription: "بعض المصادر التي تدعم هذا الملخص.",
+          viewAllSources: "عرض جميع المصادر",
+        },
+        details: {
+          technicalTitle: "تفاصيل تقنية",
+          technicalDescription:
+            "المخرجات الخام من كل جولة بحث (قد تكون طويلة).",
+          showTechnicalDetails: "إظهار التفاصيل التقنية",
+          hideTechnicalDetails: "إخفاء التفاصيل التقنية",
+        },
+      },
+    },
     overview: {
       title: "صفحتك الرئيسية",
       breadcrumb: "نظرة عامة",
       welcomeBack: "أهلاً بك مجددًا",
       healthSummary: "إليك نظرة سريعة على حالتك الصحية.",
+      nextSteps: {
+        firstTimeTitle: "ابدأ من هنا",
+        firstTimeDescription:
+          "ارفع سجلك الأول وسنقوم بتنظيم التفاصيل الأساسية لك.",
+        title: "الخطوات التالية",
+        description: "قائمة قصيرة لمساعدتك على الشعور بمزيد من التنظيم.",
+        allSetTitle: "تم الإعداد",
+        allSetDescription: "اختر ما ترغب في فعله بعد ذلك.",
+        progressTemplate: "تم إنجاز {completed} من {total}",
+        addTask: "أضف مهمة",
+        steps: {
+          upload: "ارفع سجلًا",
+          invite: "ادعُ شخصًا إلى دائرة الرعاية",
+          tasksOrNotes: "أضف مهمة أو ملاحظة أعراض",
+        },
+      },
       pendingReviews: "المهام القادمة",
       document: "مستند",
       documents: "مستندات",
@@ -4367,6 +4512,34 @@ export const ar: TranslationDictionaryOverride = {
           "يقوم النظام الآن بمقارنة بياناتك مع الإرشادات الطبية...",
         reportTitle: "تقرير استراتيجي شامل",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "ليس نصيحة طبية",
+          disclaimerDescription:
+            "هذا للمعلومات فقط. قد يكون غير مكتمل إذا كانت السجلات ناقصة، ولا يمكنه أن يحل محل الرعاية الطبية.",
+          summaryTitle: "ماذا يقول هذا",
+          summaryDescription:
+            "نظرة عامة قصيرة استنادًا إلى السجلات التي رفعتها.",
+          nextStepsTitle: "ما الذي ينبغي فعله بعد ذلك",
+          nextStepsDescription:
+            "بعض نقاط النقاش لمساعدتك على الاستعداد لزيارتك القادمة.",
+          nextStepsBringToVisit:
+            "اصطحب هذا معك إلى موعدك القادم وراجعه مع طبيبك.",
+          nextStepsUseQuestions: "استخدم الأسئلة أدناه لتوجيه الحوار.",
+          missingInfoTitle: "معلومات مفقودة قد تكون مهمة",
+          missingInfoNone:
+            "لم يتم الإشارة إلى أي فحوصات مفقودة في هذا التقرير.",
+          openClinicalDetails: "افتح التفاصيل السريرية",
+          showClinicalDetails: "إظهار التفاصيل السريرية",
+          hideClinicalDetails: "إخفاء التفاصيل السريرية",
+          clinicalDetailsTitle: "التفاصيل السريرية (اختياري)",
+          clinicalDetailsDescription:
+            "أقسام مفصلة يمكنك مراجعتها مع فريق الرعاية.",
+          questionsTitle: "أسئلة لتطرحها على طبيبك",
+          questionsDescription: "أهم الأسئلة المستخرجة من هذا التقرير.",
+          questionsEmpty:
+            "لم يتم إنشاء أسئلة محددة. أضف المزيد من السجلات وحاول مرة أخرى، أو اسأل طبيبك عمّا يجب التركيز عليه بعد ذلك.",
+          viewAllQuestions: "عرض جميع الأسئلة",
+        },
         actions: {
           copyFullReport: "نسخ التقرير بالكامل",
           printReport: "طباعة التقرير",
@@ -4484,6 +4657,29 @@ export const ar: TranslationDictionaryOverride = {
               "ما هي المعلومات أو الخطوات المفقودة التي يجب استكمالها فورًا؟",
           },
         },
+      },
+      patientOverview: {
+        disclaimerTitle: "ليس نصيحة طبية",
+        disclaimerDescription:
+          "هذا للمعلومات فقط. قد يكون غير مكتمل إذا كانت السجلات ناقصة، ولا يمكنه أن يحل محل الرعاية الطبية.",
+        summaryTitle: "ماذا يقول هذا",
+        summaryDescription: "نظرة عامة قصيرة استنادًا إلى سجلاتك.",
+        keyTakeawaysTitle: "النقاط الرئيسية",
+        nextStepsTitle: "ما الذي ينبغي فعله بعد ذلك",
+        nextStepsDescription:
+          "بعض الخطوات التالية المقترحة التي يمكنك مراجعتها مع طبيبك.",
+        actionsEmpty: "لم يتم ذكر خطوات تالية محددة في هذا التقرير.",
+        viewActionPlan: "عرض خطة العمل الكاملة",
+        questionsTitle: "أسئلة لتطرحها على طبيبك",
+        questionsDescription: "أهم الأسئلة المستخرجة من هذا التقرير.",
+        questionsEmpty:
+          "لم يتم إنشاء أسئلة محددة. أضف المزيد من السجلات وحاول مرة أخرى، أو اسأل طبيبك عمّا يجب التركيز عليه بعد ذلك.",
+        viewAllQuestions: "عرض جميع الأسئلة",
+        showClinicalDetails: "إظهار التفاصيل السريرية",
+        hideClinicalDetails: "إخفاء التفاصيل السريرية",
+        clinicalDetailsTitle: "التفاصيل السريرية (اختياري)",
+        clinicalDetailsDescription:
+          "أقسام مفصلة يمكنك مراجعتها مع فريق الرعاية.",
       },
       tabs: {
         overview: "نظرة عامة",
@@ -4950,6 +5146,22 @@ export const ar: TranslationDictionaryOverride = {
       consent: {
         title: "إدارة الموافقات",
         description: "تحكم بصلاحيات الوصول لكل دراسة. أي تغيير يطبق فورًا.",
+        receipt: {
+          title: "إيصال الموافقة",
+          description:
+            "لأغراض التدقيق، تخزن Polaris تجزئة إيصال مشفرة لكل تحديث موافقة (محتفظ بها إلى أجل غير مسمى).",
+          hashLabel: "تجزئة الإيصال",
+          jsonTitle: "JSON للإيصال",
+          integrity: {
+            verified: "تم التحقق",
+            unverified: "غير مُتحقق",
+          },
+          readOnlyDescriptionTemplate: "إيصال للقراءة فقط لـ {name}",
+          copy: "نسخ التجزئة",
+          copied: "تم النسخ",
+          copyError: "لم نتمكن من نسخ تلك التجزئة. حاول مرة أخرى.",
+          unavailable: "غير متاح بعد",
+        },
         status: {
           pending: "قيد المراجعة",
           active: "موافقة سارية",

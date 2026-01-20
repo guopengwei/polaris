@@ -191,6 +191,7 @@ export const sw: TranslationDictionaryOverride = {
       invalidIntent: "Nia si sahihi",
       invalidAction: "Kitendo batili.",
       invalidColorScheme: "Mpangilio wa rangi si sahihi",
+      invalidTextSize: "Chaguo la ukubwa wa maandishi si sahihi",
     },
     pageFeedback: {
       ariaLabel: "Maoni ya ukurasa",
@@ -1133,6 +1134,22 @@ export const sw: TranslationDictionaryOverride = {
       breadcrumb: "Muhtasari",
       welcomeBack: "Karibu tena",
       healthSummary: "Huu ndio muhtasari wako wa afya kwa sasa.",
+      nextSteps: {
+        firstTimeTitle: "Anza hapa",
+        firstTimeDescription:
+          "Pakia rekodi yako ya kwanza na tutapanga maelezo muhimu kwa ajili yako.",
+        title: "Hatua zinazofuata",
+        description: "Orodha fupi ya kukusaidia ujisikie umepangika zaidi.",
+        allSetTitle: "Umejiandaa",
+        allSetDescription: "Chagua unachotaka kufanya kinachofuata.",
+        progressTemplate: "{completed} kati ya {total} imekamilika",
+        addTask: "Ongeza kazi",
+        steps: {
+          upload: "Pakia rekodi",
+          invite: "Alika mtu kwenye mzunguko wako wa huduma",
+          tasksOrNotes: "Ongeza kazi au dokezo la dalili",
+        },
+      },
       pendingReviews: "Kazi zijazo",
       document: "hati",
       documents: "hati",
@@ -2309,6 +2326,31 @@ export const sw: TranslationDictionaryOverride = {
           },
         },
       },
+      patientOverview: {
+        disclaimerTitle: "Si ushauri wa matibabu",
+        disclaimerDescription:
+          "Hii ni kwa taarifa tu. Huenda isiwe kamili ikiwa rekodi zinakosekana, na haiwezi kuchukua nafasi ya huduma ya matibabu.",
+        summaryTitle: "Kinachosema",
+        summaryDescription: "Muhtasari mfupi unaotokana na rekodi zako.",
+        keyTakeawaysTitle: "Hoja muhimu",
+        nextStepsTitle: "Hatua zinazofuata",
+        nextStepsDescription:
+          "Hatua chache zinazopendekezwa unazoweza kuzipitia pamoja na daktari wako.",
+        actionsEmpty:
+          "Hakuna hatua mahsusi zinazofuata zilizoorodheshwa kwenye ripoti hii.",
+        viewActionPlan: "Tazama mpango kamili wa hatua",
+        questionsTitle: "Maswali ya kumuuliza daktari",
+        questionsDescription:
+          "Maswali muhimu yaliyotolewa kutoka kwenye ripoti hii.",
+        questionsEmpty:
+          "Hakuna maswali mahsusi yaliyozalishwa. Ongeza rekodi zaidi kisha jaribu tena, au muulize daktari wako nini cha kuzingatia kinachofuata.",
+        viewAllQuestions: "Tazama maswali yote",
+        showClinicalDetails: "Onyesha maelezo ya kliniki",
+        hideClinicalDetails: "Ficha maelezo ya kliniki",
+        clinicalDetailsTitle: "Maelezo ya kliniki (si lazima)",
+        clinicalDetailsDescription:
+          "Sehemu za kina unazoweza kuzipitia pamoja na timu yako ya huduma.",
+      },
       tabs: {
         overview: "Muhtasari",
         diagnosis: "Utambuzi",
@@ -2781,6 +2823,43 @@ export const sw: TranslationDictionaryOverride = {
         hereditary: "Kurithi",
         references: "Marejeo",
       },
+      patientOverview: {
+        backToOverview: "Rudi kwenye muhtasari",
+        disclaimerTitle: "Muhimu",
+        disclaimerDescription:
+          "Ripoti hii ni ya taarifa na huenda isiwe kamili. Tafadhali thibitisha maelezo katika ripoti zako za asili na uyajadili na timu yako ya huduma.",
+        summaryTitle: "Kwa maneno rahisi",
+        summaryDescription:
+          "Muhtasari mfupi unaotokana na ripoti zako za pathology na genomics.",
+        summaryEmpty:
+          "Hatukupata sehemu ya muhtasari mfupi katika ripoti hii. Fungua ripoti kamili kukagua maelezo.",
+        variantsTitle: "Mabadiliko muhimu ya jeni yaliyotajwa",
+        variantsDescription:
+          "Ikiwa kuna jambo lolote linaonekana si sahihi, tegemea ripoti ya asili ya genomics (OCR inaweza kuwa na makosa).",
+        variantsEmpty:
+          "Fungua ripoti kamili ili kuona uchambuzi kamili wa jeni/variant.",
+        openVariantDetails: "Fungua maelezo ya jeni/variant",
+        nextStepsTitle: "Hatua zinazofuata",
+        nextStepsDescription:
+          "Mawazo machache ya kukusaidia kutumia ripoti hii kwa usalama.",
+        nextSteps: [
+          "Leta ripoti hii kwenye miadi yako ijayo (au ishare na mzunguko wako wa huduma).",
+          "Uliza ni mabadiliko gani ya jeni yana umuhimu zaidi sasa, na kama kuna ambayo hayana uhakika.",
+          "Uliza kuhusu tiba lengwa, tiba ya kinga mwilini, na majaribio ya kliniki ambayo yanaweza kufaa hali yako.",
+          "Uliza kama ushauri wa vinasaba unapendekezwa kwa wewe au familia yako.",
+        ],
+        openClinicalDetails: "Tazama ripoti kamili",
+        questionsTitle: "Maswali ya kuuliza",
+        questionsDescription:
+          "Tumia haya kuongoza mazungumzo na timu yako ya huduma.",
+        questions: [
+          "Ni matokeo yapi muhimu zaidi kwa maamuzi yangu ya matibabu?",
+          "Je, kuna matokeo yoyote yasiyo na uhakika au yanayokosekana kulingana na ripoti zangu?",
+          "Je, matokeo yoyote yanaonyesha tiba lengwa au jaribio la kliniki ambalo napaswa kuuliza?",
+          "Je, tiba ya kinga mwilini ina uwezekano wa kusaidia katika hali yangu, na kwa nini?",
+          "Je, napaswa kuzingatia ushauri wa vinasaba kwa hatari ya saratani ya kurithi?",
+        ],
+      },
       history: {
         title: "Historia",
         description: "Fungua tena tafsiri za molekuli za awali.",
@@ -2911,6 +2990,11 @@ export const sw: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Utafutaji wa Kina kwa sasa huendesha mizunguko mitatu ya utafiti kiotomatiki. Matokeo si mbadala wa ushauri wa matibabu.",
+        tabs: {
+          answer: "Jibu",
+          sources: "Vyanzo",
+          details: "Maelezo",
+        },
         actions: {
           copy: "Nakili",
           print: "Chapisha",
@@ -2931,6 +3015,12 @@ export const sw: TranslationDictionaryOverride = {
         emptyHelper:
           "Anza utafutaji mpya ili kuzalisha ripoti ya utafiti yenye nukuu ndani ya maandishi.",
         headerTitle: "AI Deep Search",
+        answer: {
+          keySourcesTitle: "Vyanzo muhimu",
+          keySourcesDescription:
+            "Vyanzo vichache vinavyounga mkono muhtasari huu.",
+          viewAllSources: "Tazama vyanzo vyote",
+        },
         status: {
           completed: "Imekamilika",
           failed: "Imeshindwa",
@@ -2963,6 +3053,13 @@ export const sw: TranslationDictionaryOverride = {
           queryPrefix: "Swali:",
           keyFindings: "Matokeo muhimu",
           recommendationsTitle: "Hatua zinazopendekezwa",
+        },
+        details: {
+          technicalTitle: "Maelezo ya kiufundi",
+          technicalDescription:
+            "Matokeo ghafi kutoka kila mzunguko wa utafiti (yanaweza kuwa marefu).",
+          showTechnicalDetails: "Onyesha maelezo ya kiufundi",
+          hideTechnicalDetails: "Ficha maelezo ya kiufundi",
         },
         mainReport: {
           title: "Ripoti kuu",
@@ -3108,6 +3205,12 @@ export const sw: TranslationDictionaryOverride = {
           description:
             "Kwa ukaguzi, Polaris huhifadhi hash ya risiti ya kriptografia kwa kila sasisho la idhini (huhifadhiwa milele).",
           hashLabel: "Hash ya risiti",
+          jsonTitle: "JSON ya risiti",
+          integrity: {
+            verified: "Imethibitishwa",
+            unverified: "Haijathibitishwa",
+          },
+          readOnlyDescriptionTemplate: "Risiti ya kusoma tu kwa {name}",
           copy: "Nakili hash",
           copied: "Imenakiliwa",
           copyError: "Hatujaweza kunakili hash hiyo. Jaribu tena.",
@@ -4049,6 +4152,37 @@ export const sw: TranslationDictionaryOverride = {
           "Inachakata uchambuzi wako wa tafsiri ya mwongozo...",
         reportTitle: "Ripoti ya mkakati wa pande 360",
         reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "Si ushauri wa matibabu",
+          disclaimerDescription:
+            "Hii ni kwa taarifa tu. Huenda isiwe kamili ikiwa rekodi zinakosekana, na haiwezi kuchukua nafasi ya huduma ya matibabu.",
+          summaryTitle: "Kinachosema",
+          summaryDescription:
+            "Muhtasari mfupi unaotokana na rekodi ulizopakia.",
+          nextStepsTitle: "Hatua zinazofuata",
+          nextStepsDescription:
+            "Mambo machache ya kujadili ili kukusaidia kujiandaa kwa miadi yako ijayo.",
+          nextStepsBringToVisit:
+            "Leta hili kwenye miadi yako ijayo na ulipitie pamoja na daktari wako.",
+          nextStepsUseQuestions:
+            "Tumia maswali yaliyo hapa chini kuongoza mazungumzo.",
+          missingInfoTitle:
+            "Taarifa zinazokosekana ambazo zinaweza kuwa muhimu",
+          missingInfoNone:
+            "Hakuna vipimo vinavyokosekana vilivyoainishwa kwenye ripoti hii.",
+          openClinicalDetails: "Fungua maelezo ya kliniki",
+          showClinicalDetails: "Onyesha maelezo ya kliniki",
+          hideClinicalDetails: "Ficha maelezo ya kliniki",
+          clinicalDetailsTitle: "Maelezo ya kliniki (si lazima)",
+          clinicalDetailsDescription:
+            "Sehemu za kina unazoweza kuzipitia pamoja na timu yako ya huduma.",
+          questionsTitle: "Maswali ya kumuuliza daktari",
+          questionsDescription:
+            "Maswali muhimu yaliyotolewa kutoka kwenye ripoti hii.",
+          questionsEmpty:
+            "Hakuna maswali mahsusi yaliyozalishwa. Ongeza rekodi zaidi kisha jaribu tena, au muulize daktari wako nini cha kuzingatia kinachofuata.",
+          viewAllQuestions: "Tazama maswali yote",
+        },
         toasts: {
           copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
           copyFailed: "Imeshindwa kunakili ripoti.",
@@ -4541,6 +4675,49 @@ export const sw: TranslationDictionaryOverride = {
       logout: "Ondoka",
       avatarAlt: "Avata ya mtumiaji",
     },
+    cache: {
+      description: "Dhibiti na fuatilia utendaji na hifadhi ya kache ya LLM",
+      actions: {
+        refresh: "Onyesha upya",
+        clearExpired: "Futa vilivyokwisha muda",
+        clearAll: "Futa yote",
+      },
+      dialogs: {
+        clearExpired: {
+          title: "Futa maingizo yaliyokwisha muda?",
+          description: "Hufuta safu za kache zilizopita muda wa kuisha.",
+        },
+        clearAll: {
+          title: "Futa maingizo yote ya kache?",
+          description:
+            "Huondoa kila ingizo la kache ya LLM. Hii inaweza kuongeza ucheleweshaji na gharama hadi kache ijaze tena.",
+        },
+        clearNamespace: {
+          title: "Futa namespace?",
+          descriptionTemplate:
+            "Hii hufuta maingizo yote ya kache ndani ya {namespace}.",
+        },
+      },
+      metrics: {
+        namespaces: "Nafasi za majina",
+        totalEntries: "Jumla ya maingizo",
+        expiredEntries: "Maingizo yaliyokwisha muda",
+        totalSize: "Jumla ya ukubwa",
+      },
+      table: {
+        title: "Nafasi za majina ya kache",
+        headers: {
+          namespace: "Namespace",
+          entries: "Maingizo",
+          expired: "Yaliyokwisha muda",
+          size: "Ukubwa",
+          lastUpdated: "Ilisasishwa mwisho",
+          nextExpiry: "Kuisha muda ijayo",
+          actions: "Vitendo",
+        },
+        empty: "Hakuna maingizo ya kache yaliyopatikana.",
+      },
+    },
     dashboard: {
       metaTitle: "Nyumbani",
       breadcrumb: "Nyumbani",
@@ -4762,6 +4939,7 @@ export const sw: TranslationDictionaryOverride = {
         patientsDescription:
           "Simamia ni wagonjwa gani mwanachama huyu anaweza kufikia.",
         patientsEmpty: "Bado hakuna wagonjwa waliounganishwa.",
+        deleteAccount: "Futa akaunti ya timu ya usaidizi",
       },
       create: {
         title: "Mwanachama mpya wa timu ya usaidizi",
@@ -4944,6 +5122,7 @@ export const sw: TranslationDictionaryOverride = {
         supportTeamDescription:
           "Simamia ufikiaji na mialiko ya timu ya usaidizi.",
         supportTeamEmpty: "Bado hakuna wanachama wa timu ya usaidizi.",
+        deleteRecord: "Futa rekodi ya mgonjwa",
       },
       create: {
         title: "Mgonjwa mpya",
@@ -5139,6 +5318,7 @@ export const sw: TranslationDictionaryOverride = {
           verified: "Imethibitishwa",
           notVerified: "Haijathibitishwa",
         },
+        reservedTemplate: "{count} zimehifadhiwa",
         deleteDialog: {
           title: "Una uhakika kabisa?",
           descriptionTemplate:
@@ -5152,6 +5332,7 @@ export const sw: TranslationDictionaryOverride = {
           description:
             "Ongeza au punguza krediti zilizonunuliwa. Hii haibadilishi krediti za majaribio ya bila malipo.",
           currentBalance: "Salio la sasa",
+          reservedTemplate: "{count} zimehifadhiwa",
           amountLabel: "Kiasi cha marekebisho",
           amountHelper:
             "Tumia namba chanya kuongeza krediti, au namba hasi kupunguza.",
@@ -5858,8 +6039,13 @@ export const sw: TranslationDictionaryOverride = {
       },
       clinicalSummary: {
         title: "Muhtasari wa kliniki",
+        regenerate: "Zalisha tena",
+        regeneratingToast: "Inazalisha upya muhtasari wa kliniki…",
         generating: "Inazalisha…",
         failed: "Hatujaweza kuzalisha muhtasari wa kliniki.",
+        queueFailed:
+          "Hatujaweza kuweka kazi ya muhtasari wa kliniki kwenye foleni.",
+        regenerateFailed: "Hatujaweza kuzalisha upya muhtasari wa kliniki.",
         empty: "Muhtasari wa kliniki bado haupatikani.",
         noSnapshot: "Hakuna muktadha wa snapshot ya mgonjwa unaopatikana.",
       },
