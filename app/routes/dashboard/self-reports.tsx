@@ -6,7 +6,7 @@ import {
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { NotebookPenIcon, PlusIcon } from "lucide-react";
-import { Suspense, useEffect, useId, useMemo, useState } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Await,
   data,
@@ -425,10 +425,18 @@ function SelfReportEntryDialog() {
     input.focus();
   };
 
+  const lastDataRef = useRef(fetcher.data);
+
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) {
       return;
     }
+
+    if (fetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = fetcher.data;
+
     if (fetcher.data.status === "success") {
       toast.success(fetcher.data.message || t.toasts.saved);
       setLiveMessage(fetcher.data.message || t.toasts.saved);
