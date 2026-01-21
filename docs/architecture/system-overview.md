@@ -51,11 +51,11 @@ graph TD
     
     DocWorker --> R2[(R2 Storage)]
     DocWorker --> D1
-    DocWorker --> Gemini[Gemini (gemini-3-flash-preview)]
+    DocWorker --> GeminiFlash[Gemini (gemini-3-flash-preview)]
     
     AIWorker --> D1
-    AIWorker --> Gemini
+    AIWorker --> GeminiFlash
     
     TumorBoardWorker --> D1
-    TumorBoardWorker --> Gemini
+    TumorBoardWorker --> GeminiPro[Gemini (gemini-3-pro-preview)]
 ```
