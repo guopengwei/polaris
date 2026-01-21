@@ -2,7 +2,12 @@ import type {
   DoctorQuestion,
   GuidelineAnalysisPayload,
 } from "@workers/guideline/types";
-import { CheckCircle2Icon, HelpCircleIcon, ListTodoIcon } from "lucide-react";
+import {
+  BookOpenCheckIcon,
+  CheckCircle2Icon,
+  HelpCircleIcon,
+  ListTodoIcon,
+} from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -13,12 +18,14 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
+import type { NccnGuidelineView } from "~/lib/guidelines/nccn-data";
 import { useTranslations } from "~/lib/i18n/context";
 
 type GuidelinePatientOverviewProps = {
   report: GuidelineAnalysisPayload;
   onViewAllQuestions?: () => void;
   onShowClinicalDetails?: () => void;
+  guidelineReference?: NccnGuidelineView | null;
 };
 
 const PRIORITY_ORDER: Record<DoctorQuestion["priority"], number> = {
@@ -31,8 +38,20 @@ export function GuidelinePatientOverview({
   report,
   onViewAllQuestions,
   onShowClinicalDetails,
+  guidelineReference,
 }: GuidelinePatientOverviewProps) {
   const t = useTranslations().dashboard.guidelines.analysis.patientOverview;
+  const guidelineKeyPoints = guidelineReference?.sections.keyPoints;
+  const guidelineMeta = (() => {
+    if (!guidelineReference) return null;
+    if (guidelineReference.version && guidelineReference.updatedAt) {
+      return `Version ${guidelineReference.version} (${guidelineReference.updatedAt})`;
+    }
+    if (guidelineReference.version) {
+      return `Version ${guidelineReference.version}`;
+    }
+    return guidelineReference.updatedAt ?? null;
+  })();
 
   const topQuestions = [...report.questionsForDoctor]
     .sort(
@@ -136,6 +155,25 @@ export function GuidelinePatientOverview({
           ) : null}
         </CardContent>
       </Card>
+
+      {guidelineKeyPoints ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <BookOpenCheckIcon className="size-4" aria-hidden />
+              {guidelineKeyPoints.heading}
+            </CardTitle>
+            {guidelineMeta ? (
+              <CardDescription>{guidelineMeta}</CardDescription>
+            ) : null}
+          </CardHeader>
+          <CardContent>
+            <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-6 text-sm leading-relaxed">
+              {guidelineKeyPoints.content}
+            </Markdown>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

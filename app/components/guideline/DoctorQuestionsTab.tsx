@@ -1,10 +1,15 @@
 import type { DoctorQuestion } from "@workers/guideline/types";
-import { ClipboardCopyIcon, MessageCircleQuestionIcon } from "lucide-react";
+import {
+  BookOpenCheckIcon,
+  ClipboardCopyIcon,
+  MessageCircleQuestionIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { Separator } from "~/components/ui/separator";
+import type { NccnGuidelineView } from "~/lib/guidelines/nccn-data";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
@@ -12,11 +17,24 @@ import { InfoCallout, PriorityBadge, SectionCard } from "./utils";
 
 export function DoctorQuestionsTab({
   questions,
+  guidelineReference,
 }: {
   questions: DoctorQuestion[];
+  guidelineReference?: NccnGuidelineView | null;
 }) {
   const t = useTranslations().dashboard.guidelines.components.doctorQuestions;
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const guidelineQuestions = guidelineReference?.sections.questionsToAsk;
+  const guidelineMeta = (() => {
+    if (!guidelineReference) return null;
+    if (guidelineReference.version && guidelineReference.updatedAt) {
+      return `Version ${guidelineReference.version} (${guidelineReference.updatedAt})`;
+    }
+    if (guidelineReference.version) {
+      return `Version ${guidelineReference.version}`;
+    }
+    return guidelineReference.updatedAt ?? null;
+  })();
 
   const handleCopyQuestion = (question: string, index: number) => {
     navigator.clipboard.writeText(question);
@@ -164,11 +182,31 @@ export function DoctorQuestionsTab({
         </div>
       )}
 
-      {questions.length === 0 && (
+      {questions.length === 0 && !guidelineQuestions && (
         <p className="break-words text-muted-foreground text-sm">
           {t.noQuestions}
         </p>
       )}
+
+      {guidelineQuestions ? (
+        <>
+          {(questions.length > 0 ||
+            criticalQuestions.length > 0 ||
+            importantQuestions.length > 0 ||
+            helpfulQuestions.length > 0) && <Separator />}
+          <SectionCard
+            title={guidelineQuestions.heading}
+            icon={<BookOpenCheckIcon className="size-5 text-primary" />}
+          >
+            {guidelineMeta ? (
+              <p className="text-muted-foreground text-xs">{guidelineMeta}</p>
+            ) : null}
+            <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
+              {guidelineQuestions.content}
+            </Markdown>
+          </SectionCard>
+        </>
+      ) : null}
     </div>
   );
 }
