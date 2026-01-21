@@ -553,6 +553,7 @@ function SecondOpinionHero({
 
   const lastProcessedJobRef = useRef<string | null>(null);
   const lastHandledInfoRef = useRef<string | null>(null);
+  const lastHandledPaymentErrorDataRef = useRef<unknown>(null);
 
   useEffect(() => {
     const result = opinionFetcher.data;
@@ -593,11 +594,14 @@ function SecondOpinionHero({
 
   useEffect(() => {
     if (!shouldPromptForPayment) return;
+    if (lastHandledPaymentErrorDataRef.current === opinionFetcher.data) return;
+
     setShowPurchaseDialog(true);
     toast.error(
       paymentRequired ? t.toasts.paymentRequired : t.credits.reserveError,
     );
-  }, [paymentRequired, shouldPromptForPayment, t]);
+    lastHandledPaymentErrorDataRef.current = opinionFetcher.data;
+  }, [paymentRequired, shouldPromptForPayment, t, opinionFetcher.data]);
 
   const latestAnalysisTimestamp =
     latestOpinion?.generatedAt ?? analysis.generatedAt;
