@@ -46,6 +46,7 @@ export type PatientDocumentSummary = {
   latestJob?: {
     id: string;
     status: DocumentJobStatus;
+    currentStage: string | null;
     queuedAt: string;
     completedAt: string | null;
     attempts: number;
@@ -233,6 +234,7 @@ function reduceLatestJobs(
     id: string;
     documentId: string;
     status: DocumentJobStatus;
+    currentStage: string | null;
     queuedAt: Date | number | string | null;
     completedAt: Date | number | string | null;
     attempts: number;
@@ -247,6 +249,7 @@ function reduceLatestJobs(
     map.set(row.documentId, {
       id: row.id,
       status: row.status,
+      currentStage: row.currentStage,
       queuedAt: toIsoString(row.queuedAt) ?? new Date().toISOString(),
       completedAt: toIsoString(row.completedAt),
       attempts: row.attempts,

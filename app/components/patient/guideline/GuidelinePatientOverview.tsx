@@ -40,15 +40,23 @@ export function GuidelinePatientOverview({
   onShowClinicalDetails,
   guidelineReference,
 }: GuidelinePatientOverviewProps) {
-  const t = useTranslations().dashboard.guidelines.analysis.patientOverview;
+  const {
+    dashboard: { guidelines: tg },
+  } = useTranslations();
+  const t = tg.analysis.patientOverview;
   const guidelineKeyPoints = guidelineReference?.sections.keyPoints;
   const guidelineMeta = (() => {
     if (!guidelineReference) return null;
     if (guidelineReference.version && guidelineReference.updatedAt) {
-      return `Version ${guidelineReference.version} (${guidelineReference.updatedAt})`;
+      return tg.versionWithDateTemplate
+        .replace("{version}", guidelineReference.version)
+        .replace("{date}", guidelineReference.updatedAt);
     }
     if (guidelineReference.version) {
-      return `Version ${guidelineReference.version}`;
+      return tg.versionTemplate.replace(
+        "{version}",
+        guidelineReference.version,
+      );
     }
     return guidelineReference.updatedAt ?? null;
   })();

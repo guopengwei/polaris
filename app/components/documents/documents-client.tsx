@@ -73,7 +73,8 @@ export function DocumentsClient({
   initialStatus,
   onPaymentRequired,
 }: DocumentsClientProps) {
-  const listStrings = useTranslations().dashboard.documents.list;
+  const translations = useTranslations();
+  const listStrings = translations.dashboard.documents.list;
 
   const status: DocumentStatus | null =
     initialStatus === "all" || !isDocumentStatus(initialStatus)
@@ -233,7 +234,9 @@ function DocumentsTable({
   onLoadMore: () => void;
   isLoadingMore: boolean;
 }) {
-  const listStrings = useTranslations().dashboard.documents.list;
+  const translations = useTranslations();
+  const listStrings = translations.dashboard.documents.list;
+  const jobStatusStrings = translations.dashboard.documents.detail.jobStatus;
   const formatRelativeTime = useRelativeTimeFormatter();
 
   // Define columns for virtual table
@@ -398,7 +401,31 @@ function DocumentsTable({
             label={listStrings.table.aiStatus}
             value={
               <div className="text-right">
-                <div className="font-medium">{doc.latestJob.status}</div>
+                <div className="font-medium">
+                  {(() => {
+                    const status = doc.latestJob?.status;
+                    const stage = doc.latestJob?.currentStage;
+                    if (status === "completed")
+                      return jobStatusStrings.completed;
+                    if (status === "failed") return jobStatusStrings.failed;
+                    if (status === "canceled") return jobStatusStrings.canceled;
+                    if (status === "needs_manual_review")
+                      return jobStatusStrings.needsManualReview;
+                    if (status === "queued") return jobStatusStrings.queued;
+                    if (status === "processing") {
+                      if (stage === "content_ingestion")
+                        return jobStatusStrings.contentIngestion;
+                      if (stage === "gemini_extraction")
+                        return jobStatusStrings.geminiExtraction;
+                      if (stage === "structured_extraction")
+                        return jobStatusStrings.structuredExtraction;
+                      if (stage === "entity_persistence")
+                        return jobStatusStrings.entityPersistence;
+                      return jobStatusStrings.processing;
+                    }
+                    return status;
+                  })()}
+                </div>
                 <div className="text-muted-foreground text-xs">
                   {(() => {
                     const notAvailable =

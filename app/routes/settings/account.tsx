@@ -125,7 +125,9 @@ export default function AccountRoute() {
       />
       <SettingRow
         title={t.nameEmail}
-        description={`${user.name}, ${user.email}`}
+        description={t.nameEmailTemplate
+          .replace("{name}", user.name)
+          .replace("{email}", user.email)}
       />
       <SettingRow
         title={t.currentSignIn}

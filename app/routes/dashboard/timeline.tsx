@@ -461,6 +461,7 @@ function buildTimelineCsv(
     title: string;
     description: string;
     documentId: string;
+    status: string;
   },
   eventTypeLabels?: Record<string, string>,
 ) {
@@ -470,6 +471,7 @@ function buildTimelineCsv(
     headers.title,
     headers.description,
     headers.documentId,
+    headers.status,
   ];
   const rows = events.map((event) => {
     const parsed = parseTimelineDate(event.eventDate);
@@ -483,6 +485,7 @@ function buildTimelineCsv(
       event.title,
       event.description,
       event.documentId ?? "",
+      "", // Placeholder for status if not in PatientTimelineEvent
     ]
       .map(csvEscape)
       .join(",");

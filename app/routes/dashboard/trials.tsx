@@ -614,7 +614,7 @@ export default function TrialsRoute({
       toast.error(t.share.toasts.selectAtLeastOne);
       return;
     }
-    const csvContent = generateTrialsCSV(selectedTrials);
+    const csvContent = generateTrialsCSV(selectedTrials, t);
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -628,7 +628,7 @@ export default function TrialsRoute({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-  }, [selectedTrialIds, t.share.toasts.selectAtLeastOne, trials]);
+  }, [selectedTrialIds, t.share.toasts.selectAtLeastOne, trials, t]);
 
   const handleExportPdf = useCallback(() => {
     if (selectedTrialIds.size === 0) {
@@ -1114,7 +1114,10 @@ export default function TrialsRoute({
   );
 }
 
-function generateTrialsCSV(trials: TrialMatch[]): string {
+function generateTrialsCSV(
+  trials: TrialMatch[],
+  t: ReturnType<typeof useTrialsTranslations>,
+): string {
   const csvFormulaPrefix = /^[=+@-]/;
 
   function sanitizeCsvValue(value: string) {
@@ -1129,14 +1132,15 @@ function generateTrialsCSV(trials: TrialMatch[]): string {
     return `"${escaped}"`;
   }
 
+  const h = t.csvHeaders;
   const headers = [
-    "NCT ID",
-    "Title",
-    "Phase",
-    "Location",
-    "Decision",
-    "Rationale",
-    "Score",
+    h.nctId,
+    h.title,
+    h.phase,
+    h.location,
+    h.decision,
+    h.rationale,
+    h.score,
   ];
   const rows = trials.map((trial) =>
     [

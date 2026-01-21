@@ -18,7 +18,10 @@ export async function action({ request }: ActionFunctionArgs) {
   const uiCopy = getMergedDictionary(language);
 
   if (request.method !== "POST") {
-    return data({ error: "method_not_allowed" }, { status: 405 });
+    return data(
+      { error: uiCopy.common.messages.methodNotAllowed },
+      { status: 405 },
+    );
   }
 
   try {
@@ -35,12 +38,18 @@ export async function action({ request }: ActionFunctionArgs) {
     try {
       body = await request.json();
     } catch (_error) {
-      return data({ error: "invalid_json" }, { status: 400 });
+      return data(
+        { error: uiCopy.common.messages.invalidJsonBody },
+        { status: 400 },
+      );
     }
 
     const parsed = UxEventPayloadSchema.safeParse(body);
     if (!parsed.success) {
-      return data({ error: "invalid_payload" }, { status: 400 });
+      return data(
+        { error: uiCopy.common.messages.invalidRequest },
+        { status: 400 },
+      );
     }
 
     await recordUxEvent({
@@ -58,6 +67,9 @@ export async function action({ request }: ActionFunctionArgs) {
       url: request.url,
     });
 
-    return data({ error: "internal_server_error" }, { status: 500 });
+    return data(
+      { error: uiCopy.common.messages.internalServerError },
+      { status: 500 },
+    );
   }
 }

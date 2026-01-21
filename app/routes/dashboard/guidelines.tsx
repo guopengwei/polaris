@@ -1334,6 +1334,7 @@ function GuidelineAnalysisCard({
       reportTitle: t.printHeader.title,
       reportCopy,
       assessmentCopy: t.components.executiveSummary.assessment,
+      markdownCopy: t.markdown,
     });
     try {
       await navigator.clipboard.writeText(markdown);
@@ -1811,6 +1812,7 @@ function formatGuidelineReportMarkdown(input: {
   reportTitle: string;
   reportCopy: TranslationDictionary["common"]["reports"];
   assessmentCopy: TranslationDictionary["dashboard"]["guidelines"]["components"]["executiveSummary"]["assessment"];
+  markdownCopy: TranslationDictionary["dashboard"]["guidelines"]["markdown"];
 }): string {
   if (!input.report) return "";
 
@@ -1822,6 +1824,9 @@ function formatGuidelineReportMarkdown(input: {
       .trim()
       .replace(/_/g, " ")
       .replace(/\b\w/g, (match) => match.toUpperCase());
+
+  const { markdownCopy: m } = input;
+  const { labels: l } = m;
 
   const assessmentLabel = (() => {
     switch (input.report.overallAssessment) {
@@ -1858,30 +1863,34 @@ function formatGuidelineReportMarkdown(input: {
     `- ${input.reportCopy.fields.assessment}: ${assessmentLabel}`,
     `- ${input.reportCopy.fields.complianceScore}: ${input.report.complianceScore}%`,
     "",
-    "## Executive summary",
+    `## ${m.executiveSummary}`,
     input.report.executiveSummary.trim(),
   ];
 
-  lines.push("", "## Diagnosis", "### One-line summary");
+  lines.push("", `## ${m.diagnosis}`, `### ${m.oneLineSummary}`);
   lines.push(input.report.diagnosis.oneLineSummary.trim());
 
   if (input.report.diagnosis.tnmStaging) {
     const tnm = input.report.diagnosis.tnmStaging;
-    lines.push("", "### TNM staging");
-    lines.push(`- Tumor: ${tnm.tumor.description.trim()}`);
-    lines.push(`  - Visual implication: ${tnm.tumor.visualImplication.trim()}`);
-    lines.push(`- Nodes: ${tnm.nodes.description.trim()}`);
+    lines.push("", `### ${m.tnmStaging}`);
+    lines.push(`- ${l.tumor}: ${tnm.tumor.description.trim()}`);
     lines.push(
-      `  - Prognostic implication: ${tnm.nodes.prognosticImplication.trim()}`,
+      `  - ${l.visualImplication}: ${tnm.tumor.visualImplication.trim()}`,
     );
-    lines.push(`- Metastasis: ${tnm.metastasis.description.trim()}`);
-    lines.push(`- Clinical stage: ${tnm.clinicalStage.trim()}`);
-    lines.push(`- Stage explanation: ${tnm.stageExplanation.trim()}`);
+    lines.push(`- ${l.nodes}: ${tnm.nodes.description.trim()}`);
+    lines.push(
+      `  - ${l.prognosticImplication}: ${tnm.nodes.prognosticImplication.trim()}`,
+    );
+    lines.push(`- ${l.metastasis}: ${tnm.metastasis.description.trim()}`);
+    lines.push(`- ${l.clinicalStage}: ${tnm.clinicalStage.trim()}`);
+    lines.push(`- ${l.stageExplanation}: ${tnm.stageExplanation.trim()}`);
   }
 
   if (input.report.diagnosis.molecularProfile.length > 0) {
-    lines.push("", "### Molecular profile");
-    lines.push("| Biomarker | Result | Type | Significance |");
+    lines.push("", `### ${m.molecularProfile}`);
+    lines.push(
+      `| ${l.biomarker} | ${l.result} | ${l.type} | ${l.significance} |`,
+    );
     lines.push("| --- | --- | --- | --- |");
     for (const marker of input.report.diagnosis.molecularProfile) {
       lines.push(
@@ -1891,17 +1900,17 @@ function formatGuidelineReportMarkdown(input: {
   }
 
   if (input.report.diagnosis.criticalDataGaps.length > 0) {
-    lines.push("", "### Critical data gaps");
+    lines.push("", `### ${m.criticalDataGaps}`);
     for (const gap of input.report.diagnosis.criticalDataGaps) {
       lines.push(
-        `- **${gap.missingTest.trim()}** (Urgency: ${formatLabel(gap.urgency)}): ${gap.rationale.trim()}`,
+        `- **${gap.missingTest.trim()}** (${l.urgency}: ${formatLabel(gap.urgency)}): ${gap.rationale.trim()}`,
       );
     }
   }
 
-  lines.push("", "## Treatment strategy");
+  lines.push("", `## ${m.treatmentStrategy}`);
   if (input.report.treatmentStrategy.decisionTree.length > 0) {
-    lines.push("### Treatment paths");
+    lines.push(`### ${m.treatmentPaths}`);
     for (const [
       index,
       path,
@@ -1910,16 +1919,16 @@ function formatGuidelineReportMarkdown(input: {
         `${index + 1}. **${path.pathName.trim()}** (Evidence: ${path.evidenceLevel.trim()}, NCCN: ${path.nccnCategory.trim()})`,
       );
       if (path.mechanism.trim()) {
-        lines.push(`   - Mechanism: ${path.mechanism.trim()}`);
+        lines.push(`   - ${l.mechanism}: ${path.mechanism.trim()}`);
       }
       if (path.protocol.length > 0) {
-        lines.push("   - Protocol:");
+        lines.push(`   - ${l.protocol}:`);
         for (const step of path.protocol) {
           lines.push(`     - ${step.trim()}`);
         }
       }
       if (path.contraindicationWarnings.length > 0) {
-        lines.push("   - Contraindication warnings:");
+        lines.push(`   - ${l.contraindications}:`);
         for (const warning of path.contraindicationWarnings) {
           lines.push(`     - ${warning.trim()}`);
         }
@@ -1928,8 +1937,8 @@ function formatGuidelineReportMarkdown(input: {
   }
 
   if (input.report.treatmentStrategy.visualTimeline.length > 0) {
-    lines.push("", "### Suggested timeline");
-    lines.push("| Phase | Estimated duration | Description |");
+    lines.push("", `### ${m.suggestedTimeline}`);
+    lines.push(`| ${l.phase} | ${l.estimatedDuration} | ${l.description} |`);
     lines.push("| --- | --- | --- |");
     const sortedTimeline = [
       ...input.report.treatmentStrategy.visualTimeline,
@@ -1942,53 +1951,55 @@ function formatGuidelineReportMarkdown(input: {
   }
 
   if (input.report.treatmentStrategy.clinicalTrialKeywords.length > 0) {
-    lines.push("", "### Clinical trial keywords");
+    lines.push("", `### ${m.clinicalTrialKeywords}`);
     for (const match of input.report.treatmentStrategy.clinicalTrialKeywords) {
       lines.push(
-        `- **${match.mutation.trim()}** (Phase: ${match.phase.trim()}): ${match.keywords.join(", ")}`,
+        `- **${match.mutation.trim()}** (${l.phase}: ${match.phase.trim()}): ${match.keywords.join(", ")}`,
       );
     }
   }
 
-  lines.push("", "## Toxicity & safety management");
+  lines.push("", `## ${m.toxicitySafety}`);
   if (input.report.toxicityManagement.sideEffectMatrix.length > 0) {
-    lines.push("### Side effect matrix");
+    lines.push(`### ${m.sideEffectMatrix}`);
     for (const profile of input.report.toxicityManagement.sideEffectMatrix) {
       lines.push(`- **${profile.drug.trim()}**`);
       if (profile.acute.length > 0) {
-        lines.push(`  - Acute: ${profile.acute.join("; ")}`);
+        lines.push(`  - ${l.acute}: ${profile.acute.join("; ")}`);
       }
       if (profile.cumulative.length > 0) {
-        lines.push(`  - Cumulative: ${profile.cumulative.join("; ")}`);
+        lines.push(`  - ${l.cumulative}: ${profile.cumulative.join("; ")}`);
       }
       if (profile.longTerm.length > 0) {
-        lines.push(`  - Long-term: ${profile.longTerm.join("; ")}`);
+        lines.push(`  - ${l.longTerm}: ${profile.longTerm.join("; ")}`);
       }
     }
   }
 
   if (input.report.toxicityManagement.prehabilitationPlan.length > 0) {
-    lines.push("", "### Prehabilitation plan");
+    lines.push("", `### ${m.prehabilitationPlan}`);
     for (const action of input.report.toxicityManagement.prehabilitationPlan) {
       lines.push(
-        `- **${action.action.trim()}** (Timing: ${action.timing.trim()}): ${action.rationale.trim()}`,
+        `- **${action.action.trim()}** (${l.timing}: ${action.timing.trim()}): ${action.rationale.trim()}`,
       );
     }
   }
 
-  lines.push("", "## Holistic care");
+  lines.push("", `## ${m.holisticCare}`);
   const nutrition = input.report.holisticCare.nutritionalStrategy;
-  lines.push("### Nutrition strategy");
-  lines.push(`- Dietary approach: ${nutrition.dietaryApproach.trim()}`);
+  lines.push(`### ${m.nutritionStrategy}`);
+  lines.push(`- ${l.dietaryApproach}: ${nutrition.dietaryApproach.trim()}`);
   if (nutrition.specificRecommendations.length > 0) {
-    lines.push("- Recommendations:");
+    lines.push(`- ${l.recommendations}:`);
     for (const recommendation of nutrition.specificRecommendations) {
       lines.push(`  - ${recommendation.trim()}`);
     }
   }
   if (nutrition.supplementInteractions.length > 0) {
-    lines.push("", "### Supplement interactions");
-    lines.push("| Supplement | Interaction | Recommendation |");
+    lines.push("", `### ${m.supplementInteractions}`);
+    lines.push(
+      `| ${input.markdownCopy.labels.biomarker} | ${l.interaction} | ${l.recommendations} |`,
+    );
     lines.push("| --- | --- | --- |");
     for (const interaction of nutrition.supplementInteractions) {
       lines.push(
@@ -1998,23 +2009,23 @@ function formatGuidelineReportMarkdown(input: {
   }
 
   const psychosocial = input.report.holisticCare.psychosocial;
-  lines.push("", "### Psychosocial");
+  lines.push("", `### ${m.psychosocial}`);
   if (psychosocial.heritableRiskAnalysis.trim()) {
     lines.push(
-      `- Heritable risk analysis: ${psychosocial.heritableRiskAnalysis.trim()}`,
+      `- ${l.heritableRiskAnalysis}: ${psychosocial.heritableRiskAnalysis.trim()}`,
     );
   }
   lines.push(
-    `- Familial pattern: ${formatLabel(psychosocial.familialPattern)}`,
+    `- ${l.familialPattern}: ${formatLabel(psychosocial.familialPattern)}`,
   );
   if (psychosocial.caregiverGuidance.trim()) {
     lines.push(
-      `- Caregiver guidance: ${psychosocial.caregiverGuidance.trim()}`,
+      `- ${l.caregiverGuidance}: ${psychosocial.caregiverGuidance.trim()}`,
     );
   }
 
   if (input.report.questionsForDoctor.length > 0) {
-    lines.push("", "## Doctor discussion guide");
+    lines.push("", `## ${l.doctorDiscussionGuide}`);
 
     const byPriority = new Map<
       string,
@@ -2035,7 +2046,7 @@ function formatGuidelineReportMarkdown(input: {
       for (const question of questions) {
         lines.push(`- ${question.question.trim()}`);
         if (question.context.trim()) {
-          lines.push(`  - Context: ${question.context.trim()}`);
+          lines.push(`  - ${l.context}: ${question.context.trim()}`);
         }
       }
       lines.push("");

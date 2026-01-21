@@ -560,6 +560,10 @@ function BiomarkerCardView({
                   <button
                     type="button"
                     className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    aria-label={t.card.viewDescriptionAria.replace(
+                      "{biomarker}",
+                      biomarker,
+                    )}
                   >
                     ?
                   </button>
@@ -687,6 +691,10 @@ function BiomarkerRow({
                   <button
                     type="button"
                     className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    aria-label={t.card.viewDescriptionAria.replace(
+                      "{biomarker}",
+                      biomarker,
+                    )}
                   >
                     ?
                   </button>

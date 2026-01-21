@@ -33,6 +33,10 @@ import { Markdown } from "~/components/ui/markdown";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
+  StatusBadge,
+  type StatusBadgeProps,
+} from "~/components/ui/status-badge";
+import {
   useRelativeTimeDistanceFormatter,
   useRelativeTimeFormatter,
 } from "~/hooks/use-relative-time";
@@ -332,7 +336,9 @@ function RecentDocumentsPanel({
 }: {
   documents: PatientOverviewData["recentDocuments"];
 }) {
-  const t = useTranslations().dashboard.overview;
+  const {
+    dashboard: { overview: t },
+  } = useTranslations();
   const formatRelativeTime = useRelativeTimeFormatter();
   return (
     <Card className="h-full">
@@ -375,7 +381,9 @@ function RecentDocumentsPanel({
                     </Markdown>
                   )}
                 </div>
-                <StatusBadge status={doc.status} />
+                <StatusBadge
+                  status={doc.status as StatusBadgeProps["status"]}
+                />
               </li>
             ))}
           </ul>
@@ -708,24 +716,6 @@ function SelfReportPanel({
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const colors: Record<string, string> = {
-    pending: "bg-amber-100 text-amber-900",
-    processing: "bg-amber-100 text-amber-900",
-    ready: "bg-emerald-100 text-emerald-900",
-    failed: "bg-rose-100 text-rose-900",
-    archived: "bg-muted text-muted-foreground",
-  };
-  const style = colors[status] ?? "bg-muted text-muted-foreground";
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-3 py-1 font-medium text-xs ${style}`}
-    >
-      {status}
-    </span>
   );
 }
 
