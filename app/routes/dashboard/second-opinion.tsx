@@ -916,7 +916,7 @@ function SecondOpinionSection({
 
   const hasPendingJob = Boolean(pendingJob);
   const isRefreshingOpinion = hasPendingJob;
-  const shouldShowOpinion = Boolean(latestOpinion);
+  const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
   const latestAnalysisTimestamp =
     latestOpinion?.generatedAt ?? analysis.generatedAt;
   const printDateLabel = latestAnalysisTimestamp
