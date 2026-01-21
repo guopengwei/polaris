@@ -96,11 +96,7 @@ export async function fetchGuidelineAnalyses(
     );
 
     const relatedOpinions = opinions.filter(
-      (op) =>
-        op.status === "completed" &&
-        op.guidelineId === run.guidelineId &&
-        op.contextHash === run.contextHash &&
-        op.language === run.language,
+      (op) => op.status === "completed" && op.analysisRunId === run.id,
     );
 
     return {
