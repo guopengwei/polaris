@@ -16,6 +16,9 @@ export function SessionItem({
   const { dashboard } = useTranslations();
   const t = dashboard.settings.pages.sessions;
   const { system, browser, isMobile } = parseUserAgent(session.userAgent || "");
+  const systemLabel = system === "Unknown" ? t.labels.unknownSystem : system;
+  const browserLabel =
+    browser === "Unknown" ? t.labels.unknownBrowser : browser;
   const isCurrentSession = session.token === currentSessionToken;
   const ipAddress = session.ipAddress ?? t.labels.unknownIp;
   const lastActive = formatTranslation(t.labels.lastActive, {
@@ -34,9 +37,9 @@ export function SessionItem({
       <div className="flex flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <span className="font-mono">
-            {system}
+            {systemLabel}
             <small className="mx-1 text-muted-foreground">•</small>
-            {browser}
+            {browserLabel}
           </span>
           {isCurrentSession && (
             <span className="flex h-3 flex-shrink-0 items-center gap-1 rounded-md border border-primary px-0.5 text-primary text-xs sm:h-auto sm:px-1.5">

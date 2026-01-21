@@ -463,9 +463,9 @@ export default function RndContributionRoute({
     matches,
     patient,
   } = loaderData;
-  // Explicit typing to ensure marketplace keys are strongly typed even when optional in dictionary
+  const { common } = useTranslations();
   const t = useRnDContributionTranslations();
-  const commonActions = useTranslations().common.actions;
+  const commonActions = common.actions;
   const matchCount = matches.length;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>(LAYOUT_ROUTE_ID) ?? null;
@@ -1312,9 +1312,7 @@ export default function RndContributionRoute({
                                 value={
                                   <StatusBadge
                                     status={resolveStatusBadge(entry.status)}
-                                  >
-                                    {entry.status}
-                                  </StatusBadge>
+                                  />
                                 }
                               />
                               <CardField
@@ -1366,9 +1364,7 @@ export default function RndContributionRoute({
                                 <DataTableCell>
                                   <StatusBadge
                                     status={resolveStatusBadge(entry.status)}
-                                  >
-                                    {entry.status}
-                                  </StatusBadge>
+                                  />
                                 </DataTableCell>
                                 <DataTableCell className="text-xs">
                                   {entry.notes ?? "—"}
@@ -1644,9 +1640,7 @@ export default function RndContributionRoute({
                         value={
                           <StatusBadge
                             status={resolveStatusBadge(batch.status)}
-                          >
-                            {batch.status}
-                          </StatusBadge>
+                          />
                         }
                       />
                     </ResponsiveCard>
@@ -1692,9 +1686,7 @@ export default function RndContributionRoute({
                         <DataTableCell>
                           <StatusBadge
                             status={resolveStatusBadge(batch.status)}
-                          >
-                            {batch.status}
-                          </StatusBadge>
+                          />
                         </DataTableCell>
                       </DataTableRow>
                     ))}

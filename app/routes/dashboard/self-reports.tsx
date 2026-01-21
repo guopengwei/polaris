@@ -557,7 +557,9 @@ function SelfReportEntryDialog() {
               <option value="">{t.dialog.form.severityPlaceholder}</option>
               {SELF_REPORT_SEVERITY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {capitalize(option)}
+                  {t.dialog.form.severityOptions[
+                    option as keyof typeof t.dialog.form.severityOptions
+                  ] || capitalize(option)}
                 </option>
               ))}
             </select>

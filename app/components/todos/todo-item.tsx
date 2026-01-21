@@ -120,7 +120,7 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
                 disabled={isSubmitting}
                 aria-label={common.actions.delete}
                 onClick={() => {
-                  if (confirm(`${common.actions.delete}?`)) {
+                  if (confirm(common.actions.deleteConfirmation)) {
                     fetcher.submit(
                       {
                         intent: "delete",

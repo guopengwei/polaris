@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 const statusBadgeVariants = cva(
@@ -33,10 +34,22 @@ export interface StatusBadgeProps
   pulse?: boolean;
 }
 
-export function StatusBadge({ className, status, pulse, children, ...props }: StatusBadgeProps) {
+export function StatusBadge({
+  className,
+  status,
+  pulse,
+  children,
+  ...props
+}: StatusBadgeProps) {
+  const { common } = useTranslations();
+  const resolvedStatus = status || "pending";
+  const label =
+    common.status[resolvedStatus as keyof typeof common.status] ||
+    resolvedStatus;
+
   return (
     <span
-      className={cn(statusBadgeVariants({ status }), className)}
+      className={cn(statusBadgeVariants({ status: resolvedStatus }), className)}
       {...props}
     >
       {pulse && (
@@ -45,7 +58,7 @@ export function StatusBadge({ className, status, pulse, children, ...props }: St
           <span className="relative inline-flex rounded-full h-2 w-2 bg-current" />
         </span>
       )}
-      {children || status}
+      {children || label}
     </span>
   );
 }

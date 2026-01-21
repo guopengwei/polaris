@@ -156,11 +156,12 @@ export default function AdminIndexRoute({
     () =>
       ADMIN_CAMPAIGN_STATUSES.map((status) => ({
         value: status,
-        label: status
-          .replace(/_/g, " ")
-          .replace(/\b\w/g, (char) => char.toUpperCase()),
+        label:
+          t.campaignManagement.statuses[
+            status as keyof typeof t.campaignManagement.statuses
+          ] || status,
       })),
-    [],
+    [t.campaignManagement.statuses],
   );
   const greeting = t.greetingTemplate.replace("{name}", user.name);
   const pageDescription = t.description;
@@ -517,7 +518,9 @@ export default function AdminIndexRoute({
                     </p>
                   </div>
                   <Badge variant="outline" className="capitalize">
-                    {job.status}
+                    {exportJobsCopy.statuses[
+                      job.status as keyof typeof exportJobsCopy.statuses
+                    ] || job.status}
                   </Badge>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-muted-foreground text-xs">
@@ -583,7 +586,9 @@ export default function AdminIndexRoute({
                     }
                     className="capitalize"
                   >
-                    {batch.status}
+                    {paymentCopy.statuses[
+                      batch.status as keyof typeof paymentCopy.statuses
+                    ] || batch.status}
                   </Badge>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-muted-foreground text-xs">

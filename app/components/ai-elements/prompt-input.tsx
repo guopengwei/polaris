@@ -66,7 +66,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 // ============================================================================
 // Provider Context & Types
@@ -1120,6 +1120,7 @@ export const PromptInputSpeechButton = ({
   ...props
 }: PromptInputSpeechButtonProps) => {
   const [isListening, setIsListening] = useState(false);
+  const { language } = useI18n();
   const [recognition, setRecognition] = useState<SpeechRecognition | null>(
     null,
   );
@@ -1136,7 +1137,7 @@ export const PromptInputSpeechButton = ({
 
       speechRecognition.continuous = true;
       speechRecognition.interimResults = true;
-      speechRecognition.lang = "en-US";
+      speechRecognition.lang = language;
 
       speechRecognition.onstart = () => {
         setIsListening(true);
@@ -1183,7 +1184,7 @@ export const PromptInputSpeechButton = ({
         recognitionRef.current.stop();
       }
     };
-  }, [textareaRef, onTranscriptionChange]);
+  }, [textareaRef, onTranscriptionChange, language]);
 
   const toggleListening = useCallback(() => {
     if (!recognition) {
