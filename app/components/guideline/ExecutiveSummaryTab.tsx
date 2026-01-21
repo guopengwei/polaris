@@ -9,21 +9,42 @@ import {
   PillIcon,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
 import { Progress } from "~/components/ui/progress";
+import type { NccnGuidelineView } from "~/lib/guidelines/nccn-data";
 import { useTranslations } from "~/lib/i18n/context";
 
 export function ExecutiveSummaryTab({
   report,
   showReportContainsCard = true,
+  guidelineReference,
 }: {
   report: GuidelineAnalysisPayload;
   showReportContainsCard?: boolean;
+  guidelineReference?: NccnGuidelineView | null;
 }) {
   const translations = useTranslations();
   const t = translations.dashboard.guidelines.components.executiveSummary;
   const common = translations.common;
+  const guidelineKeyPoints = guidelineReference?.sections.keyPoints;
+  const guidelineGlossary = guidelineReference?.sections.glossary;
+  const guidelineMeta = (() => {
+    if (!guidelineReference) return null;
+    if (guidelineReference.version && guidelineReference.updatedAt) {
+      return `Version ${guidelineReference.version} (${guidelineReference.updatedAt})`;
+    }
+    if (guidelineReference.version) {
+      return `Version ${guidelineReference.version}`;
+    }
+    return guidelineReference.updatedAt ?? null;
+  })();
 
   const assessmentVariants = {
     compliant: {
@@ -104,6 +125,39 @@ export function ExecutiveSummaryTab({
           </Markdown>
         </CardContent>
       </Card>
+
+      {(guidelineKeyPoints || guidelineGlossary) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{guidelineReference?.title}</CardTitle>
+            {guidelineMeta ? (
+              <CardDescription>{guidelineMeta}</CardDescription>
+            ) : null}
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {guidelineKeyPoints ? (
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sm">
+                  {guidelineKeyPoints.heading}
+                </h4>
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
+                  {guidelineKeyPoints.content}
+                </Markdown>
+              </div>
+            ) : null}
+            {guidelineGlossary ? (
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sm">
+                  {guidelineGlossary.heading}
+                </h4>
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
+                  {guidelineGlossary.content}
+                </Markdown>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      )}
 
       {showReportContainsCard && (
         <Card>

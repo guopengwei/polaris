@@ -64,6 +64,10 @@ import {
   patientContextSnapshots,
   userGuidelineSelections,
 } from "~/lib/database/schema";
+import type {
+  NccnGuidelineSummary,
+  NccnGuidelineView,
+} from "~/lib/guidelines/nccn-data";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -99,10 +103,11 @@ type LoaderData = {
   analysisSnapshotDocumentCount: number | null;
   analysisSnapshotDataHash: string | null;
   selectedGuidelineId: string | null;
+  selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
-  guidelineIds: string[];
+  guidelineSummaries: NccnGuidelineSummary[];
 };
 
 type ActionData =
@@ -180,8 +185,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard/caregiver/overview");
   }
 
-  const { getNccnGuidelineIds } = await import("~/lib/guidelines/nccn.server");
-  const guidelineIds = getNccnGuidelineIds();
+  const { getNccnGuidelineReference, getNccnGuidelineSummaries } = await import(
+    "~/lib/guidelines/nccn.server"
+  );
+  const guidelineSummaries = getNccnGuidelineSummaries();
 
   // Get user's selected guideline
   const selection = await db
@@ -191,6 +198,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     .limit(1);
 
   const selectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const selectedGuidelineReference = selectedGuidelineId
+    ? getNccnGuidelineReference(selectedGuidelineId)
+    : null;
 
   // Compute the latest snapshot hash used for guideline jobs so the UI can
   // associate pending jobs with the correct context.
@@ -240,10 +250,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     analysisSnapshotDocumentCount,
     analysisSnapshotDataHash,
     selectedGuidelineId,
+    selectedGuidelineReference,
     currentAnalysis,
     allAnalyses,
     jobs,
-    guidelineIds,
+    guidelineSummaries,
   });
 }
 
@@ -488,10 +499,11 @@ export default function GuidelinesPage() {
     analysisSnapshotDocumentCount,
     analysisSnapshotDataHash,
     selectedGuidelineId,
+    selectedGuidelineReference,
     currentAnalysis,
     allAnalyses,
     jobs,
-    guidelineIds,
+    guidelineSummaries,
     patient,
   } = loaderData;
   const { language: uiLanguage } = useI18n();
@@ -523,6 +535,18 @@ export default function GuidelinesPage() {
 
   const completedAnalysis =
     currentAnalysis?.status === "completed" ? currentAnalysis : null;
+  const guidelineLookup = useMemo(
+    () =>
+      new Map(guidelineSummaries.map((guideline) => [guideline.id, guideline])),
+    [guidelineSummaries],
+  );
+  const guidelineIds = useMemo(
+    () => guidelineSummaries.map((guideline) => guideline.id),
+    [guidelineSummaries],
+  );
+  const selectedGuidelineSummary = selectedGuidelineId
+    ? (guidelineLookup.get(selectedGuidelineId) ?? null)
+    : null;
 
   // Check if payment is required from analysis fetcher
   const analysisPaymentRequired =
@@ -616,7 +640,10 @@ export default function GuidelinesPage() {
       selectionData.intent === "select-guideline"
     ) {
       const template = selection.toasts.guidelineSelectedTemplate;
-      toast.success(template.replace("{guideline}", selectionData.guidelineId));
+      const selectedGuideline =
+        guidelineLookup.get(selectionData.guidelineId)?.title ??
+        selectionData.guidelineId;
+      toast.success(template.replace("{guideline}", selectedGuideline));
       revalidator.revalidate();
       return;
     }
@@ -629,6 +656,7 @@ export default function GuidelinesPage() {
     }
   }, [
     revalidator,
+    guidelineLookup,
     selection.dialog.genericError,
     selection.toasts.guidelineSelectedTemplate,
     selectionFetcher.data,
@@ -883,8 +911,14 @@ export default function GuidelinesPage() {
                       className="w-full rounded-lg border p-3 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       <p className="font-medium text-sm">
-                        {analysis.guidelineId}
+                        {guidelineLookup.get(analysis.guidelineId)?.title ??
+                          analysis.guidelineId}
                       </p>
+                      {guidelineLookup.get(analysis.guidelineId)?.metaLabel ? (
+                        <p className="text-muted-foreground text-xs">
+                          {guidelineLookup.get(analysis.guidelineId)?.metaLabel}
+                        </p>
+                      ) : null}
                       <p className="text-muted-foreground text-xs">
                         {(() => {
                           const time = formatRelative(analysis.generatedAt);
@@ -909,7 +943,14 @@ export default function GuidelinesPage() {
                 <div>
                   <CardTitle>{selection.selectedGuidelineTitle}</CardTitle>
                   <CardDescription className="mt-2">
-                    {selectedGuidelineId}
+                    <span className="block">
+                      {selectedGuidelineSummary?.title ?? selectedGuidelineId}
+                    </span>
+                    {selectedGuidelineSummary?.metaLabel ? (
+                      <span className="mt-1 block text-muted-foreground text-xs">
+                        {selectedGuidelineSummary.metaLabel}
+                      </span>
+                    ) : null}
                   </CardDescription>
                 </div>
                 <Button
@@ -948,6 +989,8 @@ export default function GuidelinesPage() {
               uiLanguage={uiLanguage}
               onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
               optimisticAnalysisPending={optimisticAnalysisPending}
+              guidelineSummary={selectedGuidelineSummary}
+              guidelineReference={selectedGuidelineReference}
             />
           ) : (
             <Card>
@@ -956,7 +999,9 @@ export default function GuidelinesPage() {
                 <CardDescription>
                   {(() => {
                     const template = selection.step2DescriptionTemplate;
-                    return template.replace("{guideline}", selectedGuidelineId);
+                    const label =
+                      selectedGuidelineSummary?.title ?? selectedGuidelineId;
+                    return template.replace("{guideline}", label);
                   })()}
                 </CardDescription>
               </CardHeader>
@@ -1070,31 +1115,41 @@ export default function GuidelinesPage() {
             </div>
           ) : recommendations.length > 0 ? (
             <div className="space-y-3">
-              {recommendations.map((rec) => (
-                <div
-                  key={rec.guidelineId}
-                  className="flex items-start justify-between gap-4 rounded-lg border p-4"
-                >
-                  <div className="flex-1">
-                    <p className="font-semibold">{rec.guidelineId}</p>
-                    <p className="mt-1 text-muted-foreground text-sm">
-                      {rec.rationale}
-                    </p>
-                    <p className="mt-2 text-xs">
-                      {selection.dialog.confidenceLabel}{" "}
-                      <span className="font-medium">
-                        {Math.round(rec.confidence * 100)}%
-                      </span>
-                    </p>
-                  </div>
-                  <Button
-                    onClick={() => handleSelectGuideline(rec.guidelineId)}
-                    disabled={isSelectingGuideline}
+              {recommendations.map((rec) => {
+                const guidelineSummary = guidelineLookup.get(rec.guidelineId);
+                return (
+                  <div
+                    key={rec.guidelineId}
+                    className="flex items-start justify-between gap-4 rounded-lg border p-4"
                   >
-                    {selection.dialog.select}
-                  </Button>
-                </div>
-              ))}
+                    <div className="flex-1 space-y-1">
+                      <p className="font-semibold">
+                        {guidelineSummary?.title ?? rec.guidelineId}
+                      </p>
+                      {guidelineSummary?.metaLabel ? (
+                        <p className="text-muted-foreground text-xs">
+                          {guidelineSummary.metaLabel}
+                        </p>
+                      ) : null}
+                      <p className="text-muted-foreground text-sm">
+                        {rec.rationale}
+                      </p>
+                      <p className="text-xs">
+                        {selection.dialog.confidenceLabel}{" "}
+                        <span className="font-medium">
+                          {Math.round(rec.confidence * 100)}%
+                        </span>
+                      </p>
+                    </div>
+                    <Button
+                      onClick={() => handleSelectGuideline(rec.guidelineId)}
+                      disabled={isSelectingGuideline}
+                    >
+                      {selection.dialog.select}
+                    </Button>
+                  </div>
+                );
+              })}
 
               <div className="mt-4 flex gap-2">
                 <Button
@@ -1144,15 +1199,20 @@ export default function GuidelinesPage() {
           </ResponsiveDialogHeader>
 
           <div className="space-y-2">
-            {guidelineIds.map((guidelineId) => (
+            {guidelineSummaries.map((guideline) => (
               <button
-                key={guidelineId}
+                key={guideline.id}
                 type="button"
-                onClick={() => handleSelectGuideline(guidelineId)}
+                onClick={() => handleSelectGuideline(guideline.id)}
                 disabled={isSelectingGuideline}
                 className="w-full rounded-lg border p-3 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <p className="font-medium">{guidelineId}</p>
+                <p className="font-medium">{guideline.title}</p>
+                {guideline.metaLabel ? (
+                  <p className="mt-1 text-muted-foreground text-xs">
+                    {guideline.metaLabel}
+                  </p>
+                ) : null}
               </button>
             ))}
           </div>
@@ -1176,6 +1236,8 @@ function GuidelineAnalysisCard({
   uiLanguage,
   onSubmitAnalysis,
   optimisticAnalysisPending,
+  guidelineSummary,
+  guidelineReference,
 }: {
   analysis: GuidelineAnalysisView;
   analysisFetcher: ReturnType<typeof useFetcher<ActionData>>;
@@ -1188,6 +1250,8 @@ function GuidelineAnalysisCard({
   uiLanguage: string;
   onSubmitAnalysis: () => void;
   optimisticAnalysisPending: boolean;
+  guidelineSummary: NccnGuidelineSummary | null;
+  guidelineReference: NccnGuidelineView | null;
 }) {
   const dictionary = useTranslations();
   const t = dictionary.dashboard.guidelines;
@@ -1202,6 +1266,8 @@ function GuidelineAnalysisCard({
     useState<ReportViewMode>("simple");
   const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
   const patientOverviewCopy = analysisCopy.patientOverview;
+  const guidelineLabel = guidelineSummary?.title ?? analysis.guidelineId;
+  const guidelineMetaLabel = guidelineSummary?.metaLabel ?? null;
   const analysisJob = useMemo(
     () =>
       jobs.find((job) => {
@@ -1244,6 +1310,8 @@ function GuidelineAnalysisCard({
     const markdown = formatGuidelineReportMarkdown({
       report: analysis.comprehensiveReport,
       guidelineId: analysis.guidelineId,
+      guidelineSummary,
+      guidelineReference,
       patientName,
       generatedAt: analysis.generatedAt,
       referenceId: analysis.id,
@@ -1333,7 +1401,9 @@ function GuidelineAnalysisCard({
             },
             {
               label: reportCopy.fields.guideline,
-              value: analysis.guidelineId,
+              value: guidelineMetaLabel
+                ? `${guidelineLabel} • ${guidelineMetaLabel}`
+                : guidelineLabel,
             },
             {
               label: reportCopy.fields.language,
@@ -1352,8 +1422,11 @@ function GuidelineAnalysisCard({
                 {(() => {
                   const time = formatRelative(analysis.generatedAt);
                   const template = analysisCopy.reportDescriptionTemplate;
+                  const guidelineDescriptor = guidelineMetaLabel
+                    ? `${guidelineLabel} • ${guidelineMetaLabel}`
+                    : guidelineLabel;
                   return template
-                    .replace("{guideline}", analysis.guidelineId)
+                    .replace("{guideline}", guidelineDescriptor)
                     .replace("{time}", time);
                 })()}
               </CardDescription>
@@ -1425,6 +1498,7 @@ function GuidelineAnalysisCard({
                   report={analysis.comprehensiveReport}
                   onShowClinicalDetails={() => openClinicalDetails()}
                   onViewAllQuestions={() => openClinicalDetails("questions")}
+                  guidelineReference={guidelineReference}
                 />
 
                 {reportViewMode === "clinical" ? (
@@ -1500,6 +1574,7 @@ function GuidelineAnalysisCard({
                           <ExecutiveSummaryTab
                             report={analysis.comprehensiveReport}
                             showReportContainsCard={false}
+                            guidelineReference={guidelineReference}
                           />
                         </TabsContent>
 
@@ -1536,6 +1611,7 @@ function GuidelineAnalysisCard({
                             questions={
                               analysis.comprehensiveReport.questionsForDoctor
                             }
+                            guidelineReference={guidelineReference}
                           />
                         </TabsContent>
                       </Tabs>
@@ -1553,6 +1629,7 @@ function GuidelineAnalysisCard({
                 <ExecutiveSummaryTab
                   report={analysis.comprehensiveReport}
                   showReportContainsCard={false}
+                  guidelineReference={guidelineReference}
                 />
               </section>
 
@@ -1598,6 +1675,7 @@ function GuidelineAnalysisCard({
                 </h2>
                 <DoctorQuestionsTab
                   questions={analysis.comprehensiveReport.questionsForDoctor}
+                  guidelineReference={guidelineReference}
                 />
               </section>
             </div>
@@ -1709,6 +1787,8 @@ function GuidelinesHero({
 function formatGuidelineReportMarkdown(input: {
   report: GuidelineAnalysisView["comprehensiveReport"];
   guidelineId: string;
+  guidelineSummary: NccnGuidelineSummary | null;
+  guidelineReference: NccnGuidelineView | null;
   patientName: string | null;
   generatedAt: string | null;
   referenceId: string;
@@ -1746,6 +1826,10 @@ function formatGuidelineReportMarkdown(input: {
   const generatedAt = input.generatedAt
     ? formatDate(input.generatedAt, "yyyy-MM-dd", input.language)
     : formatDate(new Date(), "yyyy-MM-dd", input.language);
+  const guidelineLabel = input.guidelineSummary?.title ?? input.guidelineId;
+  const guidelineDescriptor = input.guidelineSummary?.metaLabel
+    ? `${guidelineLabel} • ${input.guidelineSummary.metaLabel}`
+    : guidelineLabel;
 
   const lines: string[] = [
     `# ${input.reportTitle}`,
@@ -1754,7 +1838,7 @@ function formatGuidelineReportMarkdown(input: {
     "",
     `- ${input.reportCopy.fields.patient}: ${input.patientName || input.reportCopy.anonymousPatient}`,
     `- ${input.reportCopy.fields.generated}: ${generatedAt}`,
-    `- ${input.reportCopy.fields.guideline}: ${input.guidelineId}`,
+    `- ${input.reportCopy.fields.guideline}: ${guidelineDescriptor}`,
     `- ${input.reportCopy.fields.language}: ${input.language}`,
     `- ${input.reportCopy.fields.assessment}: ${assessmentLabel}`,
     `- ${input.reportCopy.fields.complianceScore}: ${input.report.complianceScore}%`,
@@ -1941,6 +2025,24 @@ function formatGuidelineReportMarkdown(input: {
       }
       lines.push("");
     }
+  }
+
+  if (input.guidelineReference?.sections.keyPoints) {
+    lines.push("", `## ${input.guidelineReference.sections.keyPoints.heading}`);
+    lines.push(input.guidelineReference.sections.keyPoints.content.trim());
+  }
+
+  if (input.guidelineReference?.sections.questionsToAsk) {
+    lines.push(
+      "",
+      `## ${input.guidelineReference.sections.questionsToAsk.heading}`,
+    );
+    lines.push(input.guidelineReference.sections.questionsToAsk.content.trim());
+  }
+
+  if (input.guidelineReference?.sections.glossary) {
+    lines.push("", `## ${input.guidelineReference.sections.glossary.heading}`);
+    lines.push(input.guidelineReference.sections.glossary.content.trim());
   }
 
   lines.push(

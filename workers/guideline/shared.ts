@@ -11,9 +11,9 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import { resolveGuidelinePromptContext } from "~/lib/guidelines/nccn-data";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
-import nccnGuidelines from "../../config/nccn.json";
 import type {
   ClinicalTrialMatch,
   ComprehensiveDiagnosisSection,
@@ -73,19 +73,10 @@ export function createGeminiClient(context: GuidelineRouteContext) {
 }
 
 export function resolveGuidelineContent(guidelineId: string): string | null {
-  const entry = (nccnGuidelines as Record<string, unknown>)[guidelineId];
-  if (!entry) {
-    return null;
-  }
-  if (typeof entry === "string") {
-    return entry.slice(0, MAX_GUIDELINE_CONTENT_CHARS);
-  }
-  try {
-    const serialised = JSON.stringify(entry);
-    return serialised.slice(0, MAX_GUIDELINE_CONTENT_CHARS);
-  } catch {
-    return null;
-  }
+  return resolveGuidelinePromptContext(
+    guidelineId,
+    MAX_GUIDELINE_CONTENT_CHARS,
+  );
 }
 
 export async function loadLatestSnapshot(
@@ -191,8 +182,14 @@ You are a **Senior Precision Medicine Consultant** and **Patient Educator**. You
 Patient Medical Records:
 ${patientSummary}
 
-Reference Guideline: ${guidelineId}
+Reference Guideline (NCCN patient guide): ${guidelineId}
 ${guidelineContent}
+
+# PATIENT-FACING GUIDELINE SECTIONS
+The guideline content includes explicit **Key points**, **Questions to ask**, and **Words to know (glossary)** sections. Use them to:
+- Anchor the executive summary and key actions in the guideline's key points.
+- Build \`questionsForDoctor\` by combining patient-specific gaps with the guideline's question prompts.
+- Explain terms using the glossary language when clarifying diagnoses, treatments, or biomarkers.
 
 # OBJECTIVE
 Create a "360-Degree Patient Strategy Report." This report must bridge the gap between raw medical data and actionable life-saving strategy.

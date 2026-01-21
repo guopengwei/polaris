@@ -1,7 +1,7 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -26,6 +26,10 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
+import type {
+  NccnGuidelineSummary,
+  NccnGuidelineView,
+} from "~/lib/guidelines/nccn-data";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -50,11 +54,12 @@ import {
 type LoaderData = {
   patientId: string;
   selectedGuidelineId: string | null;
+  selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   canManage: boolean;
-  guidelineIds: string[];
+  guidelineSummaries: NccnGuidelineSummary[];
 };
 
 type ActionData =
@@ -133,17 +138,23 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     ? (allAnalyses.find((a) => a.guidelineId === selectedGuidelineId) ?? null)
     : null;
 
-  const { getNccnGuidelineIds } = await import("~/lib/guidelines/nccn.server");
-  const guidelineIds = getNccnGuidelineIds();
+  const { getNccnGuidelineReference, getNccnGuidelineSummaries } = await import(
+    "~/lib/guidelines/nccn.server"
+  );
+  const guidelineSummaries = getNccnGuidelineSummaries();
+  const selectedGuidelineReference = selectedGuidelineId
+    ? getNccnGuidelineReference(selectedGuidelineId)
+    : null;
 
   return data<LoaderData>({
     patientId,
     selectedGuidelineId,
+    selectedGuidelineReference,
     currentAnalysis,
     allAnalyses,
     jobs,
     canManage: context.canManage,
-    guidelineIds,
+    guidelineSummaries,
   });
 }
 
@@ -385,10 +396,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
 export default function SupportPatientGuidelinesRoute() {
   const {
     selectedGuidelineId,
+    selectedGuidelineReference,
     currentAnalysis,
     jobs,
     canManage,
-    guidelineIds,
+    guidelineSummaries,
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.guidelines;
@@ -418,10 +430,11 @@ export default function SupportPatientGuidelinesRoute() {
         <CardContent>
           <GuidelinesContent
             selectedGuidelineId={selectedGuidelineId}
+            selectedGuidelineReference={selectedGuidelineReference}
             currentAnalysis={currentAnalysis}
             jobs={jobs}
             canManage={canManage}
-            guidelineIds={guidelineIds}
+            guidelineSummaries={guidelineSummaries}
           />
         </CardContent>
       </Card>
@@ -431,16 +444,18 @@ export default function SupportPatientGuidelinesRoute() {
 
 function GuidelinesContent({
   selectedGuidelineId,
+  selectedGuidelineReference,
   currentAnalysis,
   jobs,
   canManage,
-  guidelineIds,
+  guidelineSummaries,
 }: {
   selectedGuidelineId: string | null;
+  selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   jobs: GuidelineJobView[];
   canManage: boolean;
-  guidelineIds: string[];
+  guidelineSummaries: NccnGuidelineSummary[];
 }) {
   const [showGuidelineSelector, setShowGuidelineSelector] = useState(false);
   const fetcher = useFetcher<ActionData>();
@@ -448,15 +463,23 @@ function GuidelinesContent({
   const translations = useTranslations();
   const t = translations.supportWorkspace.guidelines;
   const selectionToasts = translations.dashboard.guidelines.selection.toasts;
+  const guidelineLookup = useMemo(
+    () =>
+      new Map(guidelineSummaries.map((guideline) => [guideline.id, guideline])),
+    [guidelineSummaries],
+  );
 
   // Handle action results
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
       if (fetcher.data.success && fetcher.data.intent === "select-guideline") {
+        const guidelineLabel =
+          guidelineLookup.get(fetcher.data.guidelineId)?.title ??
+          fetcher.data.guidelineId;
         toast.success(
           selectionToasts.guidelineSelectedTemplate.replace(
             "{guideline}",
-            fetcher.data.guidelineId,
+            guidelineLabel,
           ),
         );
         revalidator.revalidate();
@@ -475,6 +498,7 @@ function GuidelinesContent({
     fetcher.data,
     fetcher.state,
     revalidator,
+    guidelineLookup,
     selectionToasts.guidelineSelectedTemplate,
     t.toasts.analysisStarted,
     translations.errors.operationFailed,
@@ -495,7 +519,7 @@ function GuidelinesContent({
           open={showGuidelineSelector}
           onOpenChange={setShowGuidelineSelector}
           canManage={canManage}
-          guidelineIds={guidelineIds}
+          guidelineSummaries={guidelineSummaries}
         />
       </div>
     );
@@ -538,13 +562,20 @@ function GuidelinesContent({
     );
   }
 
-  return <GuidelineAnalysisViewComponent analysis={currentAnalysis} />;
+  return (
+    <GuidelineAnalysisViewComponent
+      analysis={currentAnalysis}
+      guidelineReference={selectedGuidelineReference}
+    />
+  );
 }
 
 function GuidelineAnalysisViewComponent({
   analysis,
+  guidelineReference,
 }: {
   analysis: GuidelineAnalysisView;
+  guidelineReference: NccnGuidelineView | null;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const { dashboard, supportWorkspace } = useTranslations();
@@ -600,7 +631,10 @@ function GuidelineAnalysisViewComponent({
         </TabsList>
       </div>
       <TabsContent value="overview" className="mt-4">
-        <ExecutiveSummaryTab report={report} />
+        <ExecutiveSummaryTab
+          report={report}
+          guidelineReference={guidelineReference}
+        />
       </TabsContent>
       <TabsContent value="diagnosis" className="mt-4">
         <DiagnosisTab diagnosis={report.diagnosis} />
@@ -615,7 +649,10 @@ function GuidelineAnalysisViewComponent({
         <HolisticCareTab holistic={report.holisticCare} />
       </TabsContent>
       <TabsContent value="questions" className="mt-4">
-        <DoctorQuestionsTab questions={report.questionsForDoctor || []} />
+        <DoctorQuestionsTab
+          questions={report.questionsForDoctor || []}
+          guidelineReference={guidelineReference}
+        />
       </TabsContent>
     </Tabs>
   );
@@ -625,12 +662,12 @@ function GuidelineSelectorDialog({
   open,
   onOpenChange,
   canManage,
-  guidelineIds,
+  guidelineSummaries,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   canManage: boolean;
-  guidelineIds: string[];
+  guidelineSummaries: NccnGuidelineSummary[];
 }) {
   const fetcher = useFetcher<ActionData>();
   const t = useTranslations().supportWorkspace.guidelines;
@@ -655,15 +692,22 @@ function GuidelineSelectorDialog({
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="max-h-96 space-y-2 overflow-y-auto">
-          {guidelineIds.map((guidelineId) => (
+          {guidelineSummaries.map((guideline) => (
             <Button
-              key={guidelineId}
+              key={guideline.id}
               variant="outline"
               className="w-full justify-start text-left"
-              onClick={() => handleSelect(guidelineId)}
+              onClick={() => handleSelect(guideline.id)}
               disabled={!canManage || fetcher.state !== "idle"}
             >
-              {guidelineId}
+              <span className="flex flex-col">
+                <span>{guideline.title}</span>
+                {guideline.metaLabel ? (
+                  <span className="text-muted-foreground text-xs">
+                    {guideline.metaLabel}
+                  </span>
+                ) : null}
+              </span>
             </Button>
           ))}
         </div>

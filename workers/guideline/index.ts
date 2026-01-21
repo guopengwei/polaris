@@ -31,8 +31,8 @@ import {
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data";
 import { getLanguageName } from "~/lib/i18n/language-names";
-import nccnGuidelines from "../../config/nccn.json";
 import {
   createGeminiClient,
   type GuidelineAnalysisRow,
@@ -1472,7 +1472,7 @@ async function createGuidelineRecommendations(
   language?: string,
 ): Promise<GuidelineRecommendation[]> {
   const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
-  const guidelineNames = Object.keys(nccnGuidelines);
+  const guidelineNames = NCCN_GUIDELINE_IDS;
   const resolvedLanguage = normalizeQueueLanguage(language);
   const languageName = getLanguageName(resolvedLanguage);
   const languageInstruction =
