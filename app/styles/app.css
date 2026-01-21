@@ -323,29 +323,36 @@ html.text-size-large {
       box-shadow: none !important;
     }
 
-    body:has(.print-report-root) *,
-    body.is-print-report * {
-      visibility: hidden;
+    /* Hide app main content and toaster when printing the report */
+    body.is-print-report #app-main-content,
+    body.is-print-report [data-sonner-toaster] {
+      display: none !important;
     }
 
-    body:has(.print-report-root) .print-report-root,
-    body:has(.print-report-root) .print-report-root *,
-    body.is-print-report .print-report-root,
-    body.is-print-report .print-report-root * {
-      visibility: visible;
-    }
-
+    /* Reset the modal content to flow normally in the document */
     body:has(.print-report-root) .print-report-root,
     body.is-print-report .print-report-root {
-      left: 0;
-      right: 0;
-      top: 0;
+      position: static !important;
+      width: 100% !important;
       max-width: none !important;
-      position: absolute !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
       /* Tailwind v4 uses the `translate` property for translate-* utilities. */
       translate: none !important;
       transform: none !important;
-      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      left: auto !important;
+      top: auto !important;
+    }
+
+    /* Ensure all children of the report are visible */
+    body:has(.print-report-root) .print-report-root *,
+    body.is-print-report .print-report-root * {
+      visibility: visible !important;
     }
   }
 }
