@@ -179,6 +179,10 @@ Polaris employs a microservices architecture with specialized workers:
 - **Caregiver Dashboard**: Redesigned the caregivers dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
 - **Queue UX**: Refactored the caregiver queue controls into a compact toolbar to maximize screen real estate for tickets.
 
+**System Optimizations (Jan 2026)**:
+- **Biomarker Extraction**: Enhanced prompt engineering to explicitly preserve negative/normal results (e.g., wild-type, not detected) and germline findings, ensuring comprehensive structured data for tumor board analysis.
+- **Robust Value Normalization**: Improved parsing of qualitative biomarker values to handle cases where models return non-numeric findings (e.g., "Positive", "2+") in the numeric value field.
+
 **Privacy & Safety (Dec 2025)**:
 - **Immediate PHI Scrubbing**: OCR outputs in the document worker are now anonymized before storage or downstream processing to prevent patient identifiers from persisting in markdown, summaries, or logs.
 - **Safer Logging**: Document ingestion logs omit patient identifiers while preserving traceability via job and trace IDs.
