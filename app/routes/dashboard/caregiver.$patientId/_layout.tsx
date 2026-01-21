@@ -168,10 +168,7 @@ export default function SupportPatientWorkspaceLayout() {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <MobileBackButton
-            fallbackPath="/dashboard/caregiver"
-            label={t.backToPatients}
-          />
+          <MobileBackButton fallbackTo="/dashboard/caregiver" />
 
           <Card className="border-border/70 bg-background/90 shadow-sm">
             <CardHeader className="gap-4">

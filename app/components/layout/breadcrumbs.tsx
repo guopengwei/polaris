@@ -37,11 +37,14 @@ function routeHasBreadcrumb(
   );
 }
 
-export const Breadcrumbs: React.FC = () => {
+export const Breadcrumbs: React.FC<{ mobileOnly?: boolean }> = ({
+  mobileOnly,
+}) => {
   const matches = useMatches();
   const translations = useTranslations();
 
   const items = useMemo(() => {
+    // ... (rest of useMemo logic)
     const t = (key: string) => {
       const keys = key.split(".");
       let result: unknown = translations;
@@ -78,6 +81,11 @@ export const Breadcrumbs: React.FC = () => {
 
     return allItems;
   }, [matches, translations]);
+
+  if (mobileOnly) {
+    const lastItem = items[items.length - 1];
+    return lastItem ? <span className="truncate">{lastItem.label}</span> : null;
+  }
 
   return (
     <Breadcrumb>

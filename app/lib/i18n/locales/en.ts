@@ -2410,6 +2410,10 @@ export const en = {
       empty: "No documents available. Encourage the patient to upload records.",
       goToWorkspace: "Go to full document workspace",
       untitled: "Untitled document",
+      mobileSummary: {
+        text: "Your secure medical record library. AI extracts key data and summarizes each upload automatically.",
+        nextStep: "Review latest summary",
+      },
       header: {
         uploadedTemplate: "Uploaded {relative} · {type}",
       },
@@ -2912,6 +2916,7 @@ export const en = {
         documents: "My records",
         selfReports: "Symptom notes",
         todos: "Tasks",
+        messages: "Messages",
         timeline: "Timeline",
         biomarkers: "Lab results",
         guidelines: "Care guidance",
@@ -2932,6 +2937,9 @@ export const en = {
         todos: "Tasks",
         timeline: "Timeline",
         explore: "Explore",
+        messages: "Messages",
+        patients: "Patients",
+        more: "More",
       },
     },
     explore: {
@@ -3360,6 +3368,10 @@ export const en = {
       pageTitle: "My records",
       pageDescription:
         "Upload and organize your health records. Polaris will summarize and highlight key details as they’re processed.",
+      mobileSummary: {
+        text: "Upload and organize your health records with quick AI summaries.",
+        nextStep: "Upload a document",
+      },
       untitledDocument: "Untitled document",
       upload: {
         dragDrop: "Drag and drop documents here, or ",
@@ -3998,6 +4010,10 @@ export const en = {
     timeline: {
       breadcrumb: "Timeline",
       pageTitle: "Your Health Timeline",
+      mobileSummary: {
+        text: "A structured timeline of your health journey, automatically populated from your records.",
+        nextStep: "View recent events",
+      },
       pageDescription:
         "Every processed document becomes a dated milestone automatically. Filter, export, or add your own events whenever you need more detail.",
       dateRange: {
@@ -4179,6 +4195,10 @@ export const en = {
     trials: {
       breadcrumb: "Clinical trials",
       pageTitle: "Find clinical trials",
+      mobileSummary: {
+        text: "Advanced matching of your diagnosis and history against current recruiting clinical trials.",
+        nextStep: "Start matching",
+      },
       pageDescriptionTemplate:
         "Explore clinical trials that may fit your diagnosis and history. Use this to build a shortlist to discuss with your doctor.",
       printHeader: {
@@ -4525,6 +4545,10 @@ export const en = {
     deepSearch: {
       breadcrumb: "Research",
       pageTitle: "Research",
+      mobileSummary: {
+        text: "Search medical research and get source-backed summaries based on your health records.",
+        nextStep: "Start new research",
+      },
       pageDescription:
         "Search medical research and get a source-backed summary based on your question and records. Use this when you want citations to discuss with your care team.",
       reportModal: {
@@ -5094,6 +5118,10 @@ export const en = {
       },
       breadcrumb: "Care guidance",
       pageTitle: "Care guidance",
+      mobileSummary: {
+        text: "AI-driven analysis of your records against standard care guidelines to identify optimization paths.",
+        nextStep: "Run analysis",
+      },
       pageDescription:
         "Compare your records to standard care guidance (like NCCN) and get questions to ask your doctor. Use this when you’re preparing for a visit or reviewing your plan.",
       empty: {
@@ -6084,6 +6112,10 @@ export const en = {
       metaTitle: "Lab results",
       breadcrumb: "Lab results",
       pageTitle: "Lab results",
+      mobileSummary: {
+        text: "Track your lab results over time with trend analysis and reference range comparisons.",
+        nextStep: "Add new reading",
+      },
       pageDescription:
         "Labs pulled from your records land here automatically so you can track trends and compare to reference ranges. Add a manual reading anytime.",
       header: {

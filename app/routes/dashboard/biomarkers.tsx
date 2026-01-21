@@ -32,6 +32,7 @@ import {
 } from "~/components/ui/hover-card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   ResponsiveDialog,
@@ -202,6 +203,17 @@ export default function BiomarkersRoute({
   return (
     <PullToRefresh>
       <div className="space-y-6">
+        <MobilePageSummary
+          summary={t.mobileSummary.text}
+          nextStepLabel={t.mobileSummary.nextStep}
+          nextStepOnClick={() => {
+            // Trigger the dialog
+            const trigger = document.querySelector(
+              "[data-biomarker-trigger]",
+            ) as HTMLButtonElement;
+            trigger?.click();
+          }}
+        />
         <PageHeader
           size="lg"
           title={
@@ -807,7 +819,7 @@ function BiomarkerEntryDialog() {
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm" className="min-h-9">
+        <Button size="sm" className="min-h-9" data-biomarker-trigger>
           <PlusIcon className="mr-2 size-4" aria-hidden />
           <span className="hidden sm:inline">{t.dialog.trigger}</span>
           <span className="sm:hidden">

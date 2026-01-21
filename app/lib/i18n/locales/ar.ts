@@ -2633,6 +2633,7 @@ export const ar: TranslationDictionaryOverride = {
         documents: "سجلاتي",
         selfReports: "ملاحظات الأعراض",
         todos: "المهام",
+        messages: "الرسائل",
         timeline: "الخط الزمني",
         biomarkers: "نتائج المختبر",
         guidelines: "إرشادات الرعاية",
@@ -3060,6 +3061,10 @@ export const ar: TranslationDictionaryOverride = {
       pageTitle: "ملفك الطبي",
       pageDescription:
         "المكان المركزي لكل سجلاتك الطبية. تابع حالة معالجتها واطلع على الرؤى الذكية التي نستخلصها منها.",
+      mobileSummary: {
+        text: "حمّل سجلاتك الصحية ونظمها مع ملخصات ذكاء اصطناعي سريعة.",
+        nextStep: "تحميل مستند",
+      },
       untitledDocument: "مستند بدون عنوان",
       upload: {
         dragDrop: "اسحب وأفلت المستندات هنا، أو ",

@@ -447,7 +447,7 @@ export default function TodosRoute() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y overflow-hidden rounded-lg border shadow-xs">
+        <ul className="grid gap-1 md:gap-0 md:divide-y md:overflow-hidden md:rounded-lg md:border md:shadow-xs">
           {filteredTodos.map((t: DashboardTodo) => (
             <TodoItem key={t.id} todo={t} />
           ))}

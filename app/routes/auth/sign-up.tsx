@@ -12,6 +12,7 @@ import {
   PasswordField,
 } from "~/components/forms";
 import { LegalModal } from "~/components/legal/legal-modal";
+import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
@@ -225,11 +226,14 @@ export default function SignUpRoute() {
             <ErrorList errors={fields.agreement.errors} />
           </div>
         </div>
-        <LoadingButton
-          buttonText={signUp.button}
-          loadingText={signUp.buttonLoading}
-          isPending={isPending}
-        />
+        <StickyFormFooter>
+          <LoadingButton
+            buttonText={signUp.button}
+            loadingText={signUp.buttonLoading}
+            isPending={isPending}
+            className="w-full"
+          />
+        </StickyFormFooter>
       </Form>
 
       {/* Sign in */}

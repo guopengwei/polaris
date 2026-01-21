@@ -48,49 +48,56 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
   const notesId = `${id}-notes`;
 
   return (
-    <li key={todo.id} className="p-4 hover:bg-accent">
-      <div className="flex items-start gap-3">
-        <Checkbox
-          id={id}
-          name={id}
-          disabled={isSubmitting}
-          checked={isChecked}
-          onCheckedChange={() => {
-            setIsChecked(!isChecked);
-            fetcher.submit(
-              {
-                intent: "toggle",
-                id,
-              },
-              { method: "POST", preventScrollReset: true },
-            );
-          }}
-          className="mt-1"
-        />
+    <li
+      key={todo.id}
+      className={cn(
+        "p-4 transition-all",
+        "mb-3 rounded-xl border border-border/60 bg-card shadow-sm hover:bg-accent md:mb-0 md:rounded-none md:border-0 md:border-b md:bg-transparent md:shadow-none",
+        isChecked && "opacity-80",
+      )}
+    >
+      <div className="flex items-start gap-4">
+        <div className="flex h-6 items-center">
+          <Checkbox
+            id={id}
+            name={id}
+            disabled={isSubmitting}
+            checked={isChecked}
+            onCheckedChange={() => {
+              setIsChecked(!isChecked);
+              fetcher.submit(
+                {
+                  intent: "toggle",
+                  id,
+                },
+                { method: "POST", preventScrollReset: true },
+              );
+            }}
+            className="size-5"
+          />
+        </div>
 
-        <div className="flex-1 space-y-2">
-          <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 space-y-3">
+          <div className="flex items-start justify-between gap-3">
             <label
               htmlFor={id}
-              className={cn("font-medium text-sm", {
-                "text-muted-foreground line-through": isChecked,
-              })}
+              className={cn(
+                "font-semibold text-sm leading-tight md:font-medium",
+                {
+                  "text-muted-foreground line-through": isChecked,
+                },
+              )}
             >
               {todo.title}
             </label>
 
-            <div className="flex items-center gap-2">
-              {todo.patientName ? (
-                <Badge variant="outline" className="text-xs">
-                  {todo.patientName}
-                </Badge>
-              ) : null}
+            <div className="flex shrink-0 items-center gap-1.5">
               {hasNotes && (
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="size-6 text-muted-foreground"
+                  className="size-8 text-muted-foreground md:size-6"
                   onClick={() => setIsExpanded(!isExpanded)}
                   aria-expanded={isExpanded}
                   aria-controls={notesId}
@@ -107,27 +114,37 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
               )}
               <Button
                 type="button"
-                className="size-6 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:size-6"
                 size="icon"
                 variant="ghost"
                 disabled={isSubmitting}
                 aria-label={common.actions.delete}
                 onClick={() => {
-                  fetcher.submit(
-                    {
-                      intent: "delete",
-                      id,
-                    },
-                    { method: "POST", preventScrollReset: true },
-                  );
+                  if (confirm(`${common.actions.delete}?`)) {
+                    fetcher.submit(
+                      {
+                        intent: "delete",
+                        id,
+                      },
+                      { method: "POST", preventScrollReset: true },
+                    );
+                  }
                 }}
               >
-                <TrashIcon className="size-3.5" />
+                <TrashIcon className="size-4 md:size-3.5" />
               </Button>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {todo.patientName ? (
+              <Badge
+                variant="outline"
+                className="border-primary/20 bg-primary/5 font-bold text-[10px] text-primary uppercase tracking-wider"
+              >
+                {todo.patientName}
+              </Badge>
+            ) : null}
             <TodoPriorityBadge
               priority={todo.priority as "low" | "normal" | "high" | "urgent"}
             />
@@ -146,15 +163,15 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
             {dueDate && (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium text-xs",
+                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium text-xs",
                   isOverdue
-                    ? "bg-red-100 text-red-700"
+                    ? "bg-destructive/10 text-destructive"
                     : isDueToday
-                      ? "bg-orange-100 text-orange-700"
-                      : "bg-slate-100 text-slate-700",
+                      ? "bg-amber-100 text-amber-700"
+                      : "bg-muted text-muted-foreground",
                 )}
               >
-                <Clock className="h-3 w-3" />
+                <Clock className="h-3.5 w-3.5" />
                 {isOverdue
                   ? `${t.overdueBy} ${formatRelativeTimeDistance(dueDateIsoString)}`
                   : `${t.due} ${formatRelativeTime(dueDateIsoString)}`}
@@ -165,7 +182,7 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
           {isExpanded && hasNotes && (
             <div
               id={notesId}
-              className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm"
+              className="rounded-lg bg-muted/50 p-3 text-muted-foreground text-sm leading-relaxed"
             >
               {todo.notes}
             </div>

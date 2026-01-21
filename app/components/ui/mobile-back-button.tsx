@@ -1,51 +1,46 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeftIcon } from "lucide-react";
 import { useNavigate } from "react-router";
-
-import { Button } from "~/components/ui/button";
-import { useIsMobile } from "~/hooks/use-mobile";
+import { Button } from "./button";
+import { cn } from "~/lib/utils";
 import { useTranslations } from "~/lib/i18n/context";
 
 interface MobileBackButtonProps {
-  fallbackPath?: string;
   className?: string;
-  label?: string;
+  fallbackTo?: string;
+  onBack?: () => void;
 }
 
-/**
- * A back button that only shows on mobile devices.
- * Uses browser history by default, falls back to a specified path if no history.
- */
 export function MobileBackButton({
-  fallbackPath = "/dashboard",
   className,
-  label,
+  fallbackTo,
+  onBack,
 }: MobileBackButtonProps) {
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
-  const { common } = useTranslations();
-  const resolvedLabel = label ?? common.actions.back;
-
-  if (!isMobile) return null;
+  const t = useTranslations().common.actions;
 
   const handleBack = () => {
-    // Check if we have history to go back to
+    if (onBack) {
+      onBack();
+      return;
+    }
     if (window.history.length > 1) {
       navigate(-1);
+    } else if (fallbackTo) {
+      navigate(fallbackTo);
     } else {
-      navigate(fallbackPath);
+      navigate("/dashboard");
     }
   };
 
   return (
     <Button
       variant="ghost"
-      size="icon-lg"
+      size="icon"
+      className={cn("size-8 md:hidden", className)}
       onClick={handleBack}
-      className={className}
-      aria-label={resolvedLabel}
+      aria-label={t.back}
     >
-      <ChevronLeft className="size-5" />
-      {label && <span className="sr-only">{label}</span>}
+      <ChevronLeftIcon className="size-5" />
     </Button>
   );
 }

@@ -2811,6 +2811,7 @@ export const es: TranslationDictionaryOverride = {
         documents: "Mis registros",
         selfReports: "Notas de síntomas",
         todos: "Tareas",
+        messages: "Mensajes",
         timeline: "Cronología",
         biomarkers: "Resultados de laboratorio",
         guidelines: "Guía de cuidado",
@@ -3083,6 +3084,10 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Tu centro de documentos",
       pageDescription:
         "Este es el espacio central para todos tus registros de salud. Rastrea su estado y consulta la información generada por IA tan pronto como esté disponible.",
+      mobileSummary: {
+        text: "Sube y organiza tus registros de salud con resúmenes rápidos de IA.",
+        nextStep: "Subir documento",
+      },
       untitledDocument: "Documento sin título",
       upload: {
         dragDrop: "Arrastra y suelta documentos aquí, o ",

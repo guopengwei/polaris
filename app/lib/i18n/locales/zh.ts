@@ -2607,6 +2607,7 @@ export const zh: TranslationDictionaryOverride = {
         documents: "我的记录",
         selfReports: "症状笔记",
         todos: "任务",
+        messages: "消息",
         timeline: "时间线",
         biomarkers: "化验结果",
         guidelines: "护理指引",
@@ -2855,6 +2856,10 @@ export const zh: TranslationDictionaryOverride = {
       pageTitle: "您的文档中心",
       pageDescription:
         "这里是您所有健康记录的集中存储空间。您可以追踪文档状态，并查看生成的 AI 洞察。",
+      mobileSummary: {
+        text: "上传并整理你的健康记录，快速获取 AI 摘要。",
+        nextStep: "上传文件",
+      },
       untitledDocument: "无标题文档",
       upload: {
         dragDrop: "拖放文件至此，或",

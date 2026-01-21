@@ -2762,6 +2762,7 @@ export const fr: TranslationDictionaryOverride = {
         documents: "Mes dossiers",
         selfReports: "Notes de symptômes",
         todos: "Tâches",
+        messages: "Messages",
         timeline: "Chronologie",
         biomarkers: "Résultats de laboratoire",
         guidelines: "Conseils de soins",
@@ -3027,6 +3028,10 @@ export const fr: TranslationDictionaryOverride = {
       pageTitle: "Centre de documents",
       pageDescription:
         "L'espace central pour tous les dossiers médicaux. Suivez leur traitement et découvrez les analyses IA au fil de l'eau.",
+      mobileSummary: {
+        text: "Importez et organisez vos dossiers de santé avec des résumés IA rapides.",
+        nextStep: "Importer un document",
+      },
       untitledDocument: "Document sans titre",
       upload: {
         dragDrop: "Glissez vos fichiers ici, ou ",

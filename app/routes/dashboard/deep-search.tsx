@@ -2,6 +2,7 @@ import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   AlertCircleIcon,
   HistoryIcon,
+  PlusIcon,
   SearchIcon,
   SparklesIcon,
 } from "lucide-react";
@@ -38,6 +39,15 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
@@ -282,6 +292,7 @@ export default function DeepSearchDashboardPage() {
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const [historyFilter, setHistoryFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const filteredReports = useMemo(() => {
     const trimmed = historyFilter.trim().toLowerCase();
     if (!trimmed) {
@@ -437,8 +448,47 @@ export default function DeepSearchDashboardPage() {
   }, [activeReport]);
 
   return (
-    <div className="space-y-8">
-      <DeepSearchHero t={t} />
+    <div className="flex flex-col gap-8">
+      <MobilePageSummary
+        summary={t.mobileSummary.text}
+        nextStepLabel={t.mobileSummary.nextStep}
+        nextStepOnClick={() => {
+          const trigger = document.querySelector(
+            "[data-new-search-trigger]",
+          ) as HTMLButtonElement;
+          trigger?.click();
+        }}
+      />
+      <PageHeader
+        size="lg"
+        title={t.pageTitle}
+        description={t.pageDescription}
+        actions={
+          <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <ResponsiveDialogTrigger asChild>
+              <Button size="sm" data-new-search-trigger>
+                <PlusIcon className="mr-2 h-4 w-4" />
+                {t.newSearch.button}
+              </Button>
+            </ResponsiveDialogTrigger>
+            <ResponsiveDialogContent className="sm:max-w-2xl">
+              <ResponsiveDialogHeader>
+                <ResponsiveDialogTitle>
+                  {t.newSearch.title}
+                </ResponsiveDialogTitle>
+                <ResponsiveDialogDescription>
+                  {t.newSearch.description}
+                </ResponsiveDialogDescription>
+              </ResponsiveDialogHeader>
+              <DeepSearchSearchForm
+                fetcher={fetcher}
+                defaultQuery={selectedQuery}
+                language={language}
+              />
+            </ResponsiveDialogContent>
+          </ResponsiveDialog>
+        }
+      />
 
       {isProgressView && activeReport && (
         <DeepSearchProgressCard
@@ -668,31 +718,5 @@ export default function DeepSearchDashboardPage() {
         onOpenChange={setShowPurchaseDialog}
       />
     </div>
-  );
-}
-
-function DeepSearchHero({
-  t,
-}: {
-  t: ReturnType<typeof useTranslations>["dashboard"]["deepSearch"];
-}) {
-  return (
-    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
-      <CardHeader className="pb-4">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
-            <SparklesIcon className="h-4 w-4" />
-            {t.pageTitle}
-          </div>
-          <PageHeader
-            size="lg"
-            title={t.pageTitle}
-            description={t.pageDescription}
-            titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
-          />
-        </div>
-      </CardHeader>
-    </Card>
   );
 }

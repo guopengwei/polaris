@@ -15,6 +15,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Select,
@@ -75,6 +76,13 @@ export default function TimelineRoute({
   return (
     <PullToRefresh>
       <div className="space-y-6">
+        <MobilePageSummary
+          summary={t.mobileSummary.text}
+          nextStepLabel={t.mobileSummary.nextStep}
+          nextStepOnClick={() => {
+            window.scrollTo({ top: 400, behavior: "smooth" });
+          }}
+        />
         <PageHeader
           size="lg"
           title={

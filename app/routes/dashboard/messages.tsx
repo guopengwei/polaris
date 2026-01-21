@@ -22,6 +22,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { RouteErrorBoundary } from "~/components/ui/error-boundary";
 import { Markdown } from "~/components/ui/markdown";
+import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
@@ -262,26 +263,42 @@ export default function MessagesRoute({
     setSearchParams({ threadId });
   };
 
+  const handleBack = () => {
+    const newParams = new URLSearchParams(_searchParams);
+    newParams.delete("threadId");
+    newParams.delete("relationshipId");
+    setSearchParams(newParams);
+  };
+
+  const showThreadList = !currentThread;
+
   return (
     <div className="flex flex-col gap-6">
       <div aria-live="assertive" className="sr-only">
         {liveMessage}
       </div>
 
-      <PageHeader
-        size="lg"
-        title={
-          <span className="inline-flex items-center gap-2">
-            <MessageSquareIcon className="size-5 text-primary" aria-hidden />
-            {t.pageTitle}
-          </span>
-        }
-        description={
-          userRole === "patient"
-            ? t.pageDescriptionPatient
-            : t.pageDescriptionCaregiver
-        }
-      />
+      <div
+        className={cn(
+          "flex flex-col gap-6",
+          !showThreadList && "hidden md:flex",
+        )}
+      >
+        <PageHeader
+          size="lg"
+          title={
+            <span className="inline-flex items-center gap-2">
+              <MessageSquareIcon className="size-5 text-primary" aria-hidden />
+              {t.pageTitle}
+            </span>
+          }
+          description={
+            userRole === "patient"
+              ? t.pageDescriptionPatient
+              : t.pageDescriptionCaregiver
+          }
+        />
+      </div>
 
       {threads.length === 0 ? (
         <WorkspaceActionCard
@@ -296,7 +313,12 @@ export default function MessagesRoute({
       ) : (
         <div className="grid gap-6 lg:h-[70svh] lg:grid-cols-[320px,1fr]">
           {/* Thread List */}
-          <Card className="flex min-h-0 flex-col border-border/70 bg-background">
+          <Card
+            className={cn(
+              "flex min-h-0 flex-col border-border/70 bg-background",
+              !showThreadList && "hidden lg:flex",
+            )}
+          >
             <CardHeader>
               <CardTitle className="text-base">{t.threadsTitle}</CardTitle>
             </CardHeader>
@@ -322,9 +344,10 @@ export default function MessagesRoute({
               userId={userId}
               fetcher={sendFetcher}
               messagesEndRef={messagesEndRef}
+              onBack={handleBack}
             />
           ) : (
-            <Card className="flex min-h-0 flex-col border-border/70 bg-background">
+            <Card className="hidden min-h-0 flex-col border-border/70 bg-background lg:flex">
               <CardContent className="flex min-h-0 flex-1 items-center justify-center">
                 <WorkspaceActionCard
                   title={t.selectThread.title}
@@ -404,6 +427,7 @@ function MessageThread({
   userId,
   fetcher,
   messagesEndRef,
+  onBack,
 }: {
   thread: MessageThreadWithParticipants;
   messages: Message[];
@@ -411,6 +435,7 @@ function MessageThread({
   userId: string;
   fetcher: ReturnType<typeof useFetcher>;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
+  onBack?: () => void;
 }) {
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -479,10 +504,11 @@ function MessageThread({
   ]);
 
   return (
-    <Card className="flex min-h-0 flex-col border-border/70 bg-background">
-      <CardHeader className="border-b">
+    <Card className="flex h-full min-h-0 flex-col border-border/70 bg-background">
+      <CardHeader className="border-b px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+          {onBack && <MobileBackButton className="-ml-2" onBack={onBack} />}
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <UserIcon className="size-5 text-primary" aria-hidden="true" />
           </div>
           <div className="flex-1">

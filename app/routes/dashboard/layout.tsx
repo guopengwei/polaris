@@ -173,11 +173,12 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
             <Container
               maxWidth="120rem"
               align="start"
-              className="flex min-w-0 flex-1 flex-col gap-8 py-8"
+              className="flex min-w-0 flex-1 flex-col gap-8 py-8 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8"
             >
               <Outlet />
             </Container>
           </div>
+          <BottomNavigation userRole="caregiver" />
         </SidebarInset>
       </SidebarProvider>
     );
@@ -216,12 +217,12 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           <Container
             maxWidth="120rem"
             align="start"
-            className="flex min-w-0 flex-1 flex-col gap-6 py-6 pb-20 text-base md:gap-8 md:py-8 md:pb-8"
+            className="flex min-w-0 flex-1 flex-col gap-6 py-6 pb-[calc(5rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
           >
             <Outlet />
           </Container>
         </div>
-        <BottomNavigation />
+        <BottomNavigation userRole="patient" />
       </SidebarInset>
     </SidebarProvider>
   );

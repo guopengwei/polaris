@@ -6,13 +6,17 @@ import {
   FileTextIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
+  MessageSquareIcon,
+  PlusIcon,
   SparklesIcon,
+  UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { href, Link, NavLink, useMatch } from "react-router";
 
 import { AppLogo } from "~/components/app-logo";
+import { Button } from "~/components/ui/button";
 import {
   Sidebar,
   SidebarContent,
@@ -20,6 +24,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "~/components/ui/sidebar";
 import type { patientProfiles } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
@@ -58,6 +63,11 @@ function useNavItems(): NavItem[] {
       label: t.todos,
       to: href("/dashboard/todos"),
       icon: ListTodoIcon,
+    },
+    {
+      label: t.messages,
+      to: href("/dashboard/messages"),
+      icon: MessageSquareIcon,
     },
     {
       label: t.timeline,
@@ -111,6 +121,8 @@ export function PatientSidebar({
   ...props
 }: SidebarProps & { profile?: PatientProfile }) {
   const navItems = useNavItems();
+  const { isMobile } = useSidebar();
+  const { dashboard: t } = useTranslations();
 
   return (
     <Sidebar
@@ -133,6 +145,43 @@ export function PatientSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="space-y-6 overflow-y-auto px-2 pb-4">
+        {isMobile && (
+          <div className="grid grid-cols-3 gap-2 px-2 pb-4">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-auto flex-col gap-1 py-2 text-[10px]"
+              asChild
+            >
+              <Link to="/dashboard/documents">
+                <PlusIcon className="size-4" />
+                <span>{t.uploadDocument}</span>
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-auto flex-col gap-1 py-2 text-[10px]"
+              asChild
+            >
+              <Link to="/dashboard/caregivers">
+                <UserPlusIcon className="size-4" />
+                <span>{t.inviteSupportTeam}</span>
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-auto flex-col gap-1 py-2 text-[10px]"
+              asChild
+            >
+              <Link to="/dashboard/messages">
+                <MessageSquareIcon className="size-4" />
+                <span>{t.sidebar.items.messages}</span>
+              </Link>
+            </Button>
+          </div>
+        )}
         <SidebarMenu className="space-y-1">
           {navItems.map((item) => (
             <SidebarNavItem key={item.to} item={item} />

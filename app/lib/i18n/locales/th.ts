@@ -2351,6 +2351,7 @@ export const th: TranslationDictionaryOverride = {
         documents: "บันทึกของฉัน",
         selfReports: "บันทึกอาการ",
         todos: "งาน",
+        messages: "ข้อความ",
         timeline: "ไทม์ไลน์",
         biomarkers: "ผลแล็บ",
         guidelines: "แนวทางการดูแล",
@@ -2749,6 +2750,10 @@ export const th: TranslationDictionaryOverride = {
       pageTitle: "ศูนย์รวมเอกสารของคุณ",
       pageDescription:
         "พื้นที่จัดเก็บและรวบรวมบันทึกสุขภาพทั้งหมด ติดตามสถานะและดูข้อมูลเชิงลึกจาก AI ได้ทันทีที่มีการประมวลผล",
+      mobileSummary: {
+        text: "อัปโหลดและจัดระเบียบเวชระเบียนของคุณด้วยสรุป AI แบบรวดเร็ว",
+        nextStep: "อัปโหลดเอกสาร",
+      },
       untitledDocument: "เอกสารไม่มีชื่อ",
       upload: {
         dragDrop: "ลากไฟล์มาวางที่นี่ หรือ ",

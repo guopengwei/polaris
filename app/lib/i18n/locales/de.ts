@@ -2819,6 +2819,7 @@ export const de: TranslationDictionaryOverride = {
         documents: "Meine Unterlagen",
         selfReports: "Symptomnotizen",
         todos: "Aufgaben",
+        messages: "Nachrichten",
         timeline: "Zeitstrahl",
         biomarkers: "Laborwerte",
         guidelines: "Leitlinien-Hilfe",
@@ -3089,6 +3090,10 @@ export const de: TranslationDictionaryOverride = {
       pageTitle: "Ihr Dokumentenarchiv",
       pageDescription:
         "Ihr zentraler Speicherort für alle Gesundheitsunterlagen. Verfolgen Sie den Verarbeitungsstatus und nutzen Sie die KI-Einblicke, sobald sie verfügbar sind.",
+      mobileSummary: {
+        text: "Laden Sie Ihre Gesundheitsunterlagen hoch und ordnen Sie sie mit schnellen KI-Zusammenfassungen.",
+        nextStep: "Dokument hochladen",
+      },
       untitledDocument: "Unbenanntes Dokument",
       upload: {
         dragDrop: "Dokumente hier ablegen oder ",

@@ -48,6 +48,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -845,6 +846,20 @@ export default function GuidelinesPage() {
 
   return (
     <div className="min-w-0 space-y-8">
+      <MobilePageSummary
+        summary={t.mobileSummary.text}
+        nextStepLabel={t.mobileSummary.nextStep}
+        nextStepOnClick={() => {
+          if (!selectedGuidelineId) {
+            setShowAllGuidelines(true);
+          } else if (!completedAnalysis) {
+            analysisFetcher.submit(
+              { intent: "run-analysis", guidelineId: selectedGuidelineId },
+              { method: "post" },
+            );
+          }
+        }}
+      />
       <GuidelinesHero t={t} />
 
       {/* Step 1: Guideline Selection */}

@@ -873,6 +873,7 @@ export const sw: TranslationDictionaryOverride = {
         documents: "Rekodi zangu",
         selfReports: "Maelezo ya dalili",
         todos: "Kazi",
+        messages: "Ujumbe",
         timeline: "Ratiba",
         biomarkers: "Matokeo ya maabara",
         guidelines: "Mwongozo wa huduma",
@@ -1320,6 +1321,10 @@ export const sw: TranslationDictionaryOverride = {
       pageTitle: "Kituo chako cha Hati",
       pageDescription:
         "Hapa ndipo mahali pa kati kwa rekodi zako zote za afya. Fuata hali yake na uone maarifa yanayoendeshwa na AI yanapozalishwa.",
+      mobileSummary: {
+        text: "Pakia na panga rekodi zako za afya kwa muhtasari wa haraka wa AI.",
+        nextStep: "Pakia hati",
+      },
       untitledDocument: "Hati isiyo na jina",
       upload: {
         dragDrop: "Buruta na udondoshe hati hapa, au ",

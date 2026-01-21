@@ -12,6 +12,7 @@ import { z } from "zod";
 import { AuthLayout } from "~/components/auth-layout";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { LegalModal } from "~/components/legal/legal-modal";
+import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { serverAuth } from "~/lib/auth/auth.server";
 import {
@@ -274,11 +275,14 @@ export default function CompleteProfileRoute({
             <ErrorList errors={fields.agreement.errors} />
           </div>
         </div>
-        <LoadingButton
-          buttonText={completeProfile.button}
-          loadingText={completeProfile.buttonLoading}
-          isPending={isPending}
-        />
+        <StickyFormFooter>
+          <LoadingButton
+            buttonText={completeProfile.button}
+            loadingText={completeProfile.buttonLoading}
+            isPending={isPending}
+            className="w-full"
+          />
+        </StickyFormFooter>
       </Form>
 
       <LegalModal

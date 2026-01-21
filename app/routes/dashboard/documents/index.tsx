@@ -3,6 +3,7 @@ import { data, href, redirect } from "react-router";
 import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import { PageHeader } from "~/components/layout/page-header";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -45,6 +46,13 @@ export default function DocumentsRoute({
   }, []);
   return (
     <div className="space-y-6">
+      <MobilePageSummary
+        summary={t.mobileSummary.text}
+        nextStepLabel={t.mobileSummary.nextStep}
+        nextStepOnClick={() => {
+          window.scrollTo({ top: 600, behavior: "smooth" });
+        }}
+      />
       <PageHeader
         size="lg"
         title={t.pageTitle}
