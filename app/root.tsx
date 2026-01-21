@@ -129,7 +129,7 @@ export function Layout({
           initialDictionary={dictionary}
         >
           <ProgressBar />
-          {children}
+          <div id="app-main-content">{children}</div>
           <ScrollRestoration nonce={nonce} />
           <Scripts nonce={nonce} />
           <Toaster position="top-center" theme={colorScheme} />

@@ -53,7 +53,7 @@ describe("UX analytics routes", () => {
       const payload = (result as { data: { error: string } }).data;
 
       expect(status).toBe(400);
-      expect(payload).toEqual({ error: "invalid_json" });
+      expect(payload).toEqual({ error: "Invalid JSON body" });
     });
 
     it("records redacted events", async () => {
@@ -110,7 +110,7 @@ describe("UX analytics routes", () => {
       const payload = (result as { data: { error: string } }).data;
 
       expect(status).toBe(400);
-      expect(payload).toEqual({ error: "invalid_payload" });
+      expect(payload).toEqual({ error: "Invalid request" });
     });
 
     it("records redacted feedback", async () => {
