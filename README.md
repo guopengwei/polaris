@@ -176,8 +176,8 @@ Polaris employs a microservices architecture with specialized workers:
 - **Caregiver Management**: Full admin capabilities to list, create, and delete caregiver accounts (`/admin/caregivers`), including managing patient connections.
 - **User Credit Adjustments**: Admins can now manually adjust user credit balances (e.g., for refunds or bonuses) directly from the Users table, with full audit logging.
 - **Admin UI Refinement**: Switched Audit Log to a cleaner Table/Dialog layout with improved filtering; added "Refresh" and clear iconography to the Cache management page.
-- **Support Dashboard**: Redesigned the caregivers dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
-- **Queue UX**: Refactored the support queue controls into a compact toolbar to maximize screen real estate for tickets.
+- **Caregiver Dashboard**: Redesigned the caregivers dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
+- **Queue UX**: Refactored the caregiver queue controls into a compact toolbar to maximize screen real estate for tickets.
 
 **Privacy & Safety (Dec 2025)**:
 - **Immediate PHI Scrubbing**: OCR outputs in the document worker are now anonymized before storage or downstream processing to prevent patient identifiers from persisting in markdown, summaries, or logs.
@@ -221,7 +221,7 @@ The caregivers model has been enhanced to provide comprehensive tools for patien
 - **Document Access**: Secure access to shared medical records with comprehensive audit logging, maintaining data privacy and compliance.
 - **Access Controls**: Comprehensive access controls and authorization guards ensure that caregivers only access patient data relevant to their role and permissions.
 
-**Support Workspace Features (Dec 2025)**:
+**Caregiver Workspace Features (Dec 2025)**:
 A comprehensive patient workspace for caregivers with permission-based access control and audit logging:
 - **Timeline**: View patient health events with filters and CSV export (read-only)
 - **Biomarkers**: View lab results, add new readings (manage permission required), and track trends with charts
@@ -237,7 +237,7 @@ A comprehensive patient workspace for caregivers with permission-based access co
 - **Access**: Manage caregivers permissions and view audit logs
 - **Feature Access Control**: Centralized permission system with `ensureFeatureAccess` and `withAuditLog` utilities
 - **Comprehensive Audit Trail**: All caregivers actions logged with actor, resource, and metadata for HIPAA compliance
-- **Queue Management**: Enhanced support queue with real-time updates, multi-criteria sorting (severity, unread), persistent filters, and quick-stat metrics.
+- **Queue Management**: Enhanced caregiver queue with real-time updates, multi-criteria sorting (severity, unread), persistent filters, and quick-stat metrics.
 - **Workspace UX**: Redesigned patient header with "Quick Actions" shortcuts and improved information hierarchy.
 
 See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details of the UI terminology refresh and related changes.
@@ -330,7 +330,7 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
   - `alert.tsx`: Alert component with variants for info, warning, and errors
 - `app/lib/`: Shared server helpers (auth, database, bindings) plus `database/schema.ts`.
 - `app/lib/services/`: Business logic (caregiver-access, messaging, assistant-workspace, support-workspace-features).
-  - `support-workspace-features.server.ts`: Centralized feature access control and audit logging for support workspace
+  - `support-workspace-features.server.ts`: Centralized feature access control and audit logging for caregiver workspace
 - `app/lib/guards/`: Authorization guards for role-based access control.
 - `app/lib/assistant/`: AI assistant prompts and role-aware templates.
 - `app/lib/motion/`: Framer Motion patterns and mobile-optimized animation constants.

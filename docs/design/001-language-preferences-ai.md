@@ -78,7 +78,7 @@ Effective AI language is resolved by `resolveEffectiveAiLanguage({ request, user
 Rationale:
 * Patients expect "their language" consistently across AI features.
 * Support roles must retain their own UI language; patient preference should not
-  override caregiver language in support workspace workflows unless explicitly
+  override caregiver language in caregiver workspace workflows unless explicitly
   requested by the caregiver.
 
 ### 3.3 Data Model Semantics
