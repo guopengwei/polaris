@@ -153,11 +153,16 @@ Rules:
 - Biomarkers can be numeric (blood markers), IHC (protein expression), or genetic (mutations/variants).
 - For numeric biomarkers, provide a 'value'.
 - For IHC/genetic biomarkers, provide a 'qualitativeValue' with the finding (e.g., "Positive", "Mutated", "Not Detected").
+- IMPORTANT: Include explicitly stated negative/normal biomarker results (e.g., "No somatic mutation detected", "Wild-type", "Negative", "Retained/intact expression", "MMR proficient", "MSI stable") - do NOT omit a biomarker just because it is negative/normal.
+- IMPORTANT: If the report includes germline testing results, include them even when negative (e.g., BRCA1/BRCA2: no pathogenic variant detected) and clearly label germline vs somatic in the qualitativeValue when the document states it.
+- If the report contains a very large gene panel, do not output hundreds of individual negative genes; summarize long negative lists, but still include any clinically important genes explicitly called out in the report interpretation/summary (e.g., KRAS, BRCA1/BRCA2) with their stated status.
 - Standardize biomarker names: use the canonical analyte name only (no specimen/method qualifiers like "serum", "plasma", "whole blood", "IHC") and prefer common tumor marker spellings (e.g., "CA 19-9", "CA 125", "CEA", "PSA", "LDH", "AFP", "BETA-HCG").
 - Examples:
   - Numeric: {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"}
   - IHC: {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
-  - Genetic: {"name": "BRAF V600E", "qualitativeValue": "Somatic Mutation", "date": "2025-01-15"}
+  - Genetic: {"name": "BRAF V600E", "qualitativeValue": "Somatic mutation detected", "date": "2025-01-15"}
+  - Genetic: {"name": "KRAS", "qualitativeValue": "No somatic mutation detected (wild-type)", "date": "2025-01-15"}
+  - Genetic: {"name": "BRCA1", "qualitativeValue": "Germline: no pathogenic variant detected", "date": "2025-01-15"}
   - Genetic: {"name": "NTRK", "qualitativeValue": "Fusion", "date": "2025-01-15"}
 - Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-4 bullet points covering findings, treatments, and next steps.
 
@@ -208,34 +213,42 @@ function normaliseStructuredPayload(
           const name = normalizeBiomarkerName(entry.name);
           const observedAt = resolveObservedDate(entry.date, fallbackObserved);
 
-          // Handle qualitative biomarkers (IHC, genetic variants)
-          if (entry.qualitativeValue && observedAt) {
+          if (!observedAt) return null;
+
+          // Prefer the model's qualitativeValue field, but tolerate models that
+          // incorrectly put qualitative findings into `value` as a string.
+          const rawQualitative =
+            typeof entry.qualitativeValue === "string" &&
+            entry.qualitativeValue.trim().length > 0
+              ? entry.qualitativeValue.trim()
+              : typeof entry.value === "string" &&
+                  entry.value.trim().length > 0 &&
+                  !isStrictNumericString(entry.value.trim())
+                ? entry.value.trim()
+                : null;
+
+          if (rawQualitative) {
             return {
               type: "qualitative",
               name,
-              value: entry.qualitativeValue.trim(),
+              value: rawQualitative,
               observedAt,
             };
           }
 
-          // Handle numeric biomarkers
-          if (observedAt) {
-            const value =
-              typeof entry.value === "number"
-                ? entry.value
-                : Number.parseFloat(entry.value ?? "");
-            if (!Number.isFinite(value)) return null;
+          const numericValue =
+            typeof entry.value === "number"
+              ? entry.value
+              : Number.parseFloat(String(entry.value ?? ""));
+          if (!Number.isFinite(numericValue)) return null;
 
-            return {
-              type: "numeric",
-              name,
-              value,
-              unit: (entry.unit ?? "").trim(),
-              observedAt,
-            };
-          }
-
-          return null;
+          return {
+            type: "numeric",
+            name,
+            value: numericValue,
+            unit: (entry.unit ?? "").trim(),
+            observedAt,
+          };
         })
         .filter((entry): entry is StructuredBiomarker => Boolean(entry))
     : [];
@@ -327,3 +340,25 @@ function normaliseFallbackDate(
   }
   return null;
 }
+
+function isStrictNumericString(value: string): boolean {
+  // Allow plain numeric strings (incl. decimals/exponents). Anything with
+  // qualifiers like "%" or "<" is treated as qualitative to avoid bad casts.
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim());
+}
+
+function normaliseStructuredPayloadForTests(
+  payload: unknown,
+  fallbackDate?: string | Date | number | null,
+): StructuredExtractionResult {
+  return normaliseStructuredPayload(
+    payload as GeminiStructuredPayload,
+    fallbackDate,
+  );
+}
+
+export const __private__ = {
+  buildStructuredPrompt,
+  normaliseStructuredPayload: normaliseStructuredPayloadForTests,
+  isStrictNumericString,
+};
