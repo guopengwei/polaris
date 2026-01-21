@@ -342,6 +342,8 @@ html.text-size-large {
       top: 0;
       max-width: none !important;
       position: absolute !important;
+      /* Tailwind v4 uses the `translate` property for translate-* utilities. */
+      translate: none !important;
       transform: none !important;
       width: 100% !important;
     }

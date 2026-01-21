@@ -1,5 +1,4 @@
 import { CopyIcon, PrinterIcon } from "lucide-react";
-import { useEffect } from "react";
 import type { Components } from "react-markdown";
 import { toast } from "sonner";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
@@ -37,7 +36,8 @@ type DeepSearchReportModalProps = {
   patientName?: string | null;
 };
 
-const printMarkdownClassName = "[&>*]:overflow-wrap-anywhere text-sm";
+const printMarkdownClassName =
+  "text-sm [&_*]:overflow-wrap-anywhere [&_a]:break-all";
 
 const printMarkdownComponents = {
   table: ({ className, ...props }) => (
@@ -76,14 +76,6 @@ export function DeepSearchReportModal({
   const dictionary = useTranslations();
   const t = dictionary.dashboard.deepSearch;
   const reportCopy = dictionary.common.reports;
-
-  useEffect(() => {
-    if (!open) return;
-    document.body.classList.add("is-print-report");
-    return () => {
-      document.body.classList.remove("is-print-report");
-    };
-  }, [open]);
 
   const reportDate = report?.completedAt ?? report?.createdAt;
   const reportDateLabel = reportDate
@@ -198,7 +190,18 @@ export function DeepSearchReportModal({
 
   const handlePrintReport = () => {
     void trackUxEvent("deep_search_print_clicked");
-    window.print();
+    if (typeof window === "undefined") return;
+
+    // Ensure print styles apply even in browsers without `:has()` support.
+    document.body.classList.add("is-print-report");
+
+    const cleanup = () => {
+      document.body.classList.remove("is-print-report");
+    };
+
+    window.addEventListener("afterprint", cleanup, { once: true });
+    window.addEventListener("focus", cleanup, { once: true });
+    window.setTimeout(() => window.print(), 0);
   };
 
   return (
@@ -276,6 +279,7 @@ export function DeepSearchReportModal({
                 <Markdown
                   className={printMarkdownClassName}
                   components={printMarkdownComponents}
+                  forceMarkdown
                 >
                   {report.fullReport}
                 </Markdown>
