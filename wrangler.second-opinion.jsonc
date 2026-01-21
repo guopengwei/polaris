@@ -7,6 +7,7 @@
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
   ],
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "observability": { "enabled": true },
   "kv_namespaces": [
     {
