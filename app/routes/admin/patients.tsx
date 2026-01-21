@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { CreatePatientDialog } from "~/components/admin/patients/create-patient-dialog";
@@ -135,11 +135,18 @@ export default function AdminPatientsRoute({
   const deleteFetcher = useFetcher<AdminPatientActionResponse>({
     key: "admin-patient-delete",
   });
+  const lastDeleteDataRef = useRef(deleteFetcher.data);
 
   useEffect(() => {
     if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
       return;
     }
+
+    if (deleteFetcher.data === lastDeleteDataRef.current) {
+      return;
+    }
+    lastDeleteDataRef.current = deleteFetcher.data;
+
     if (deleteFetcher.data.status === "success") {
       toast.success(deleteFetcher.data.message ?? t.toasts.deleted);
       revalidator.revalidate();

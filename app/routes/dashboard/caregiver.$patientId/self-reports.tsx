@@ -6,7 +6,7 @@ import {
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { NotebookPenIcon, PlusIcon } from "lucide-react";
-import { Suspense, useEffect, useId, useMemo, useState } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
   Await,
@@ -363,13 +363,23 @@ function SelfReportEntryDialog() {
     shouldRevalidate: "onInput",
   });
 
+  const lastDataRef = useRef(fetcher.data);
+
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data?.status === "success") {
+    if (fetcher.state !== "idle" || !fetcher.data) {
+      return;
+    }
+
+    if (fetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = fetcher.data;
+
+    if (fetcher.data.status === "success") {
       toast.success(toasts.success);
       setOpen(false);
       revalidator.revalidate();
-    }
-    if (fetcher.state === "idle" && fetcher.data?.status === "error") {
+    } else if (fetcher.data.status === "error") {
       toast.error(fetcher.data.message || toasts.error);
     }
   }, [fetcher.state, fetcher.data, revalidator, toasts]);

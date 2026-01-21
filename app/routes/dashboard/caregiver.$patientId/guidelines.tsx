@@ -1,7 +1,7 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -469,30 +469,36 @@ function GuidelinesContent({
     [guidelineSummaries],
   );
 
+  const lastDataRef = useRef(fetcher.data);
+
   // Handle action results
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data) {
-      if (fetcher.data.success && fetcher.data.intent === "select-guideline") {
-        const guidelineLabel =
-          guidelineLookup.get(fetcher.data.guidelineId)?.title ??
-          fetcher.data.guidelineId;
-        toast.success(
-          selectionToasts.guidelineSelectedTemplate.replace(
-            "{guideline}",
-            guidelineLabel,
-          ),
-        );
-        revalidator.revalidate();
-        setShowGuidelineSelector(false);
-      } else if (
-        fetcher.data.success &&
-        fetcher.data.intent === "run-analysis"
-      ) {
-        toast.success(t.toasts.analysisStarted);
-        revalidator.revalidate();
-      } else if (!fetcher.data.success) {
-        toast.error(fetcher.data.error || translations.errors.operationFailed);
-      }
+    if (fetcher.state !== "idle" || !fetcher.data) {
+      return;
+    }
+
+    if (fetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = fetcher.data;
+
+    if (fetcher.data.success && fetcher.data.intent === "select-guideline") {
+      const guidelineLabel =
+        guidelineLookup.get(fetcher.data.guidelineId)?.title ??
+        fetcher.data.guidelineId;
+      toast.success(
+        selectionToasts.guidelineSelectedTemplate.replace(
+          "{guideline}",
+          guidelineLabel,
+        ),
+      );
+      revalidator.revalidate();
+      setShowGuidelineSelector(false);
+    } else if (fetcher.data.success && fetcher.data.intent === "run-analysis") {
+      toast.success(t.toasts.analysisStarted);
+      revalidator.revalidate();
+    } else if (!fetcher.data.success) {
+      toast.error(fetcher.data.error || translations.errors.operationFailed);
     }
   }, [
     fetcher.data,

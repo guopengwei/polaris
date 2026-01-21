@@ -7,7 +7,7 @@ import {
   RefreshCwIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type ComponentType, useEffect } from "react";
+import { type ComponentType, useEffect, useRef } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -242,6 +242,7 @@ export default function AdminCacheRoute() {
   const revalidator = useRevalidator();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const fetcher = useFetcher<CacheActionResponse>();
+  const lastDataRef = useRef(fetcher.data);
   const isBusy = fetcher.state !== "idle" || revalidator.state !== "idle";
   const localeTag = getIntlLocaleTag(language);
   const formattedTotalBytes = formatBytes(totals.totalBytes, {
@@ -252,6 +253,10 @@ export default function AdminCacheRoute() {
     if (fetcher.state !== "idle" || !fetcher.data) {
       return;
     }
+    if (fetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = fetcher.data;
 
     if (fetcher.data.status === "success") {
       toast.success(commonT.status.cleared);

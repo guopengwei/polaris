@@ -7,7 +7,7 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import { type ComponentType, useEffect } from "react";
+import { type ComponentType, useEffect, useRef } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -215,6 +215,7 @@ export default function AdminCaregiverDetailRoute() {
   const deleteFetcher = useFetcher<AdminCaregiverActionResponse>({
     key: `caregiver-delete-${caregiver.id}`,
   });
+  const lastDeleteDataRef = useRef(deleteFetcher.data);
 
   const joinedRelative =
     formatRelativeTime(caregiver.createdAt) || t.table.notAvailable;
@@ -225,6 +226,12 @@ export default function AdminCaregiverDetailRoute() {
     if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
       return;
     }
+
+    if (deleteFetcher.data === lastDeleteDataRef.current) {
+      return;
+    }
+    lastDeleteDataRef.current = deleteFetcher.data;
+
     if (deleteFetcher.data.status === "success") {
       toast.success(deleteFetcher.data.message ?? t.toasts.deleted);
       window.location.assign("/admin/caregivers");
@@ -436,11 +443,18 @@ function PatientConnectionsTable({
   const commonT = translations.common;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const removeFetcher = useFetcher<AdminCaregiverActionResponse>();
+  const lastDataRef = useRef(removeFetcher.data);
 
   useEffect(() => {
     if (removeFetcher.state !== "idle" || !removeFetcher.data) {
       return;
     }
+
+    if (removeFetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = removeFetcher.data;
+
     if (removeFetcher.data.status === "success") {
       toast.success(removeFetcher.data.message ?? t.patients.toasts.removed);
       onChange();

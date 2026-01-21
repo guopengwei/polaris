@@ -5,7 +5,7 @@ import {
   Loader2Icon,
   SparklesIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -259,14 +259,23 @@ function TrialMatchingSection({
     job?.status === "queued" ||
     job?.status === "processing";
 
+  const lastDataRef = useRef(fetcher.data);
+
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data) {
-      if (fetcher.data.success) {
-        toast.success(t.toasts.started);
-        revalidator.revalidate();
-      } else {
-        toast.error(fetcher.data.error || t.toasts.failed);
-      }
+    if (fetcher.state !== "idle" || !fetcher.data) {
+      return;
+    }
+
+    if (fetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = fetcher.data;
+
+    if (fetcher.data.success) {
+      toast.success(t.toasts.started);
+      revalidator.revalidate();
+    } else {
+      toast.error(fetcher.data.error || t.toasts.failed);
     }
   }, [
     fetcher.state,

@@ -5,7 +5,7 @@ import {
   MessageSquareIcon,
   UserIcon,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -175,8 +175,13 @@ function PatientCard({
     revoked: "secondary" as const,
   }[relationship.status];
 
+  const lastDataRef = useRef(fetcher.data);
+
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) return;
+    if (fetcher.data === lastDataRef.current) return;
+    lastDataRef.current = fetcher.data;
+
     if (fetcher.data.success) {
       toast.success(t.toasts.invitationAccepted);
       revalidator.revalidate();

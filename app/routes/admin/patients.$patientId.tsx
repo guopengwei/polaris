@@ -12,7 +12,7 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import { type ComponentType, useEffect } from "react";
+import { type ComponentType, useEffect, useRef } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { AddSupportDialog } from "~/components/admin/patients/add-support-dialog";
@@ -656,10 +656,18 @@ export default function AdminPatientDetailRoute({
   const updatedRelative =
     formatRelativeTime(patient.updatedAt) || patientsT.table.notAvailable;
 
+  const lastDeleteDataRef = useRef(deleteFetcher.data);
+  const lastSummaryDataRef = useRef(clinicalSummaryFetcher.data);
+
   useEffect(() => {
     if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
       return;
     }
+    if (deleteFetcher.data === lastDeleteDataRef.current) {
+      return;
+    }
+    lastDeleteDataRef.current = deleteFetcher.data;
+
     if (deleteFetcher.data.status === "success") {
       toast.success(deleteFetcher.data.message ?? patientsT.toasts.deleted);
       window.location.assign("/admin/patients");
@@ -680,6 +688,11 @@ export default function AdminPatientDetailRoute({
     ) {
       return;
     }
+    if (clinicalSummaryFetcher.data === lastSummaryDataRef.current) {
+      return;
+    }
+    lastSummaryDataRef.current = clinicalSummaryFetcher.data;
+
     if (clinicalSummaryFetcher.data.status === "success") {
       toast.success(clinicalSummaryT.regeneratingToast);
       revalidator.revalidate();
@@ -966,11 +979,17 @@ function SupportConnectionsTable({
   const commonT = translations.common;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const removeFetcher = useFetcher<AdminPatientActionResponse>();
+  const lastDataRef = useRef(removeFetcher.data);
 
   useEffect(() => {
     if (removeFetcher.state !== "idle" || !removeFetcher.data) {
       return;
     }
+    if (removeFetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = removeFetcher.data;
+
     if (removeFetcher.data.status === "success") {
       toast.success(removeFetcher.data.message ?? t.support.toasts.removed);
       onChange();

@@ -524,6 +524,12 @@ export default function SupportTeamRoute({
   const relationshipInputId = useId();
   const pendingRequestCountRef = useRef(0);
 
+  const inviteLastData = useRef(inviteFetcher.data);
+  const revokeLastData = useRef(revokeFetcher.data);
+  const accessLastData = useRef(accessFetcher.data);
+  const manageRequestLastData = useRef(manageRequestFetcher.data);
+  const resendLastData = useRef(resendFetcher.data);
+
   const handleInviteSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const formData = new FormData(e.currentTarget);
     const email = formData.get("email");
@@ -553,6 +559,9 @@ export default function SupportTeamRoute({
 
   useEffect(() => {
     if (inviteFetcher.state !== "idle" || !inviteFetcher.data) return;
+    if (inviteFetcher.data === inviteLastData.current) return;
+    inviteLastData.current = inviteFetcher.data;
+
     if (inviteFetcher.data.status === "success") {
       toast.success(t.toasts.inviteSent);
       inviteFormRef.current?.reset();
@@ -566,11 +575,14 @@ export default function SupportTeamRoute({
     inviteFetcher.data,
     inviteFetcher.state,
     t.toasts.inviteSent,
-    revalidator.revalidate,
+    revalidator,
   ]);
 
   useEffect(() => {
     if (revokeFetcher.state !== "idle" || !revokeFetcher.data) return;
+    if (revokeFetcher.data === revokeLastData.current) return;
+    revokeLastData.current = revokeFetcher.data;
+
     if (revokeFetcher.data.status === "success") {
       toast.success(t.toasts.accessRevoked);
       revalidator.revalidate();
@@ -583,11 +595,14 @@ export default function SupportTeamRoute({
     revokeFetcher.data,
     revokeFetcher.state,
     t.toasts.accessRevoked,
-    revalidator.revalidate,
+    revalidator,
   ]);
 
   useEffect(() => {
     if (accessFetcher.state !== "idle" || !accessFetcher.data) return;
+    if (accessFetcher.data === accessLastData.current) return;
+    accessLastData.current = accessFetcher.data;
+
     if (accessFetcher.data.status === "success") {
       toast.success(t.toasts.permissionsUpdated);
       revalidator.revalidate();
@@ -600,13 +615,16 @@ export default function SupportTeamRoute({
     accessFetcher.data,
     accessFetcher.state,
     t.toasts.permissionsUpdated,
-    revalidator.revalidate,
+    revalidator,
   ]);
 
   useEffect(() => {
     if (manageRequestFetcher.state !== "idle" || !manageRequestFetcher.data) {
       return;
     }
+    if (manageRequestFetcher.data === manageRequestLastData.current) return;
+    manageRequestLastData.current = manageRequestFetcher.data;
+
     if (manageRequestFetcher.data.status === "success") {
       toast.success(t.actions.successRequestUpdated);
       revalidator.revalidate();
@@ -618,12 +636,15 @@ export default function SupportTeamRoute({
   }, [
     manageRequestFetcher.data,
     manageRequestFetcher.state,
-    revalidator.revalidate,
+    revalidator,
     t.actions.successRequestUpdated,
   ]);
 
   useEffect(() => {
     if (resendFetcher.state !== "idle" || !resendFetcher.data) return;
+    if (resendFetcher.data === resendLastData.current) return;
+    resendLastData.current = resendFetcher.data;
+
     if (resendFetcher.data.status === "success") {
       toast.success(t.actions.successResend);
       revalidator.revalidate();
@@ -635,7 +656,7 @@ export default function SupportTeamRoute({
   }, [
     resendFetcher.data,
     resendFetcher.state,
-    revalidator.revalidate,
+    revalidator,
     t.actions.successResend,
   ]);
 
