@@ -754,7 +754,7 @@ export default function MolecularTumorBoardRoute() {
               </p>
             </div>
           ) : (
-            <Card className="print-report-root flex min-h-0 flex-col lg:h-[70svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
+            <Card className="print-report-root flex min-h-0 flex-col lg:h-[80svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
               <div className="hidden print:block print:p-8 print:pb-0">
                 <PrintReportHeader
                   title={boardT.printHeader.title}
