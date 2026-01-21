@@ -15,6 +15,7 @@ import {
 import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import {
   Table,
   TableBody,
@@ -264,11 +265,17 @@ export default function NotificationSettingsRoute() {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end">
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? t.form.saving : t.form.save}
-                </Button>
-              </div>
+              <StickyFormFooter>
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    className="w-full md:w-auto"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? t.form.saving : t.form.save}
+                  </Button>
+                </div>
+              </StickyFormFooter>
             </Form>
           </CardContent>
         </Card>

@@ -47,6 +47,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { Progress } from "~/components/ui/progress";
 import {
   Select,
@@ -1033,6 +1034,21 @@ export default function TrialsRoute({
       ) : null}
 
       <div className="flex flex-col gap-8">
+        <MobilePageSummary
+          summary={t.mobileSummary.text}
+          nextStepLabel={t.mobileSummary.nextStep}
+          nextStepOnClick={() => {
+            if (!isJobRunning && !isMatchSubmitting) {
+              const formData = new FormData();
+              formData.append("_intent", "start-trial-matching");
+              formData.append("language", language);
+              matchFetcher.submit(formData, {
+                method: "post",
+                action: TRIALS_ROUTE,
+              });
+            }
+          }}
+        />
         <TrialsHero
           t={t}
           job={job}

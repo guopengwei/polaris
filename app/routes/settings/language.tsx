@@ -5,6 +5,7 @@ import { dataWithError, dataWithSuccess } from "remix-toast";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { Button } from "~/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { AppInfo } from "~/lib/config";
 import { isPatientRole } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
@@ -108,15 +109,17 @@ export default function LanguageSettingsRoute() {
           ))}
         </RadioGroup>
 
-        <div className="mt-6 flex items-center justify-between border-t pt-6">
-          <p className="flex items-center gap-2 text-muted-foreground text-sm">
-            <GlobeIcon className="size-4" />
-            {t.hint}
-          </p>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? t.saving : t.save}
-          </Button>
-        </div>
+        <StickyFormFooter>
+          <div className="flex items-center justify-between">
+            <p className="flex items-center gap-2 text-muted-foreground text-xs md:text-sm">
+              <GlobeIcon className="size-4" />
+              {t.hint}
+            </p>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? t.saving : t.save}
+            </Button>
+          </div>
+        </StickyFormFooter>
       </Form>
     </SettingsLayout>
   );

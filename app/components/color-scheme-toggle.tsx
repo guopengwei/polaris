@@ -20,7 +20,7 @@ const THEME_ICONS = {
   system: <LaptopIcon className="size-4" />,
 } as const;
 
-export function ColorSchemeToggle() {
+export function ColorSchemeToggle({ className }: { className?: string }) {
   const dictionary = useTranslations();
   const setColorScheme = useSetColorScheme();
   const colorScheme = useColorScheme();
@@ -44,6 +44,7 @@ export function ColorSchemeToggle() {
           variant="ghost"
           size="icon"
           aria-label={dictionary.common.colorSchemeToggle.toggleLabel}
+          className={className}
         >
           {getIcon()}
         </Button>

@@ -2452,6 +2452,7 @@ export const ms: TranslationDictionaryOverride = {
         documents: "Rekod saya",
         selfReports: "Catatan simptom",
         todos: "Tugasan",
+        messages: "Mesej",
         timeline: "Garis masa",
         biomarkers: "Keputusan makmal",
         guidelines: "Panduan penjagaan",
@@ -2868,6 +2869,10 @@ export const ms: TranslationDictionaryOverride = {
       pageTitle: "Hab dokumen anda",
       pageDescription:
         "Ini ruang pusat anda untuk semua rekod kesihatan. Jejaki statusnya dan lihat pandangan AI apabila ia dijana.",
+      mobileSummary: {
+        text: "Muat naik dan susun rekod kesihatan anda dengan ringkasan AI pantas.",
+        nextStep: "Muat naik dokumen",
+      },
       untitledDocument: "Dokumen tanpa tajuk",
       upload: {
         dragDrop: "Seret dan lepaskan dokumen di sini, atau ",

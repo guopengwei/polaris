@@ -2592,6 +2592,7 @@ export const id: TranslationDictionaryOverride = {
         documents: "Rekam medis saya",
         selfReports: "Catatan gejala",
         todos: "Tugas",
+        messages: "Pesan",
         timeline: "Linimasa",
         biomarkers: "Hasil lab",
         guidelines: "Panduan perawatan",
@@ -3003,6 +3004,10 @@ export const id: TranslationDictionaryOverride = {
       pageTitle: "Pusat Dokumen Anda",
       pageDescription:
         "Pusat penyimpanan aman untuk semua catatan kesehatan. Pantau statusnya dan lihat wawasan cerdas dari AI segera setelah dokumen diproses.",
+      mobileSummary: {
+        text: "Unggah dan kelola catatan kesehatan Anda dengan ringkasan AI cepat.",
+        nextStep: "Unggah dokumen",
+      },
       untitledDocument: "Dokumen tanpa judul",
       upload: {
         dragDrop: "Seret dan lepas dokumen di sini, atau ",

@@ -2380,6 +2380,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         documents: "我的記錄",
         selfReports: "症狀筆記",
         todos: "任務",
+        messages: "訊息",
         timeline: "時間軸",
         biomarkers: "檢驗結果",
         guidelines: "照護指引",
@@ -2772,6 +2773,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageTitle: "我的文件中心",
       pageDescription:
         "此處彙集了您的所有健康檔案。您可以追蹤其狀態，並查看 AI 生成的洞察報告。",
+      mobileSummary: {
+        text: "上傳並整理你的健康紀錄，快速取得 AI 摘要。",
+        nextStep: "上傳文件",
+      },
       untitledDocument: "無標題文件",
       upload: {
         dragDrop: "將檔案拖放至此，或",

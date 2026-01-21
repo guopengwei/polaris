@@ -2653,6 +2653,7 @@ export const vi: TranslationDictionaryOverride = {
         documents: "Hồ sơ của tôi",
         selfReports: "Ghi chú triệu chứng",
         todos: "Việc cần làm",
+        messages: "Tin nhắn",
         timeline: "Dòng thời gian",
         biomarkers: "Kết quả xét nghiệm",
         guidelines: "Hướng dẫn chăm sóc",
@@ -3102,6 +3103,10 @@ export const vi: TranslationDictionaryOverride = {
       pageTitle: "Kho tài liệu cá nhân",
       pageDescription:
         "Nơi lưu trữ an toàn cho toàn bộ hồ sơ sức khỏe của bạn. Dễ dàng theo dõi trạng thái xử lý và khám phá những thông tin chi tiết mà AI tìm thấy trong từng tài liệu.",
+      mobileSummary: {
+        text: "Tải lên và sắp xếp hồ sơ sức khỏe của bạn với bản tóm tắt AI nhanh.",
+        nextStep: "Tải lên tài liệu",
+      },
       untitledDocument: "Tài liệu chưa có tiêu đề",
       upload: {
         dragDrop: "Kéo thả tài liệu vào đây, hoặc ",

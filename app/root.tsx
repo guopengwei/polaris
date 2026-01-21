@@ -116,6 +116,8 @@ export function Layout({
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#0891b2" />
         <Meta />
         <Links />
         <ColorSchemeScript nonce={nonce} />

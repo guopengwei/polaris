@@ -2573,6 +2573,7 @@ export const ja: TranslationDictionaryOverride = {
         documents: "記録",
         selfReports: "症状メモ",
         todos: "タスク",
+        messages: "メッセージ",
         timeline: "タイムライン",
         biomarkers: "検査結果",
         guidelines: "ケアの指針",
@@ -2973,6 +2974,10 @@ export const ja: TranslationDictionaryOverride = {
       pageTitle: "ドキュメント管理",
       pageDescription:
         "健康記録を一元管理する場所です。アップロードされた書類はAIが分析し、重要な情報を自動で抽出・整理します。",
+      mobileSummary: {
+        text: "医療記録をアップロードして整理し、AIの簡易サマリーをすばやく確認できます。",
+        nextStep: "書類をアップロード",
+      },
       untitledDocument: "無題のドキュメント",
       upload: {
         dragDrop: "ここにファイルをドラッグ＆ドロップ、または",

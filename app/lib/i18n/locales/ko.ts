@@ -2532,6 +2532,7 @@ export const ko: TranslationDictionaryOverride = {
         documents: "내 기록",
         selfReports: "증상 메모",
         todos: "할 일",
+        messages: "메시지",
         timeline: "타임라인",
         biomarkers: "검사 결과",
         guidelines: "케어 가이드",
@@ -2933,6 +2934,10 @@ export const ko: TranslationDictionaryOverride = {
       pageTitle: "내 문서함",
       pageDescription:
         "모든 의료 기록을 한곳에서 안전하게 관리하고, AI가 분석 및 정리해 드립니다.",
+      mobileSummary: {
+        text: "건강 기록을 업로드하고 정리하면 AI 요약을 빠르게 확인할 수 있어요.",
+        nextStep: "문서 업로드",
+      },
       untitledDocument: "제목 없음",
       upload: {
         dragDrop: "여기에 문서를 끌어다 놓거나 ",
