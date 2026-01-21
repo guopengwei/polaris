@@ -6,7 +6,7 @@ import {
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
   Await,
@@ -591,13 +591,23 @@ function BiomarkerEntryDialog() {
     shouldRevalidate: "onInput",
   });
 
+  const lastDataRef = useRef(fetcher.data);
+
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data?.status === "success") {
+    if (fetcher.state !== "idle" || !fetcher.data) {
+      return;
+    }
+
+    if (fetcher.data === lastDataRef.current) {
+      return;
+    }
+    lastDataRef.current = fetcher.data;
+
+    if (fetcher.data.status === "success") {
       toast.success(fetcher.data.message || toasts.saved);
       setOpen(false);
       revalidator.revalidate();
-    }
-    if (fetcher.state === "idle" && fetcher.data?.status === "error") {
+    } else if (fetcher.data.status === "error") {
       toast.error(fetcher.data.message || toasts.saveError);
     }
   }, [

@@ -234,8 +234,13 @@ export default function MessagesRoute({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
 
+  const lastDataRef = useRef(sendFetcher.data);
+
   useEffect(() => {
     if (sendFetcher.state !== "idle" || !sendFetcher.data) return;
+    if (sendFetcher.data === lastDataRef.current) return;
+    lastDataRef.current = sendFetcher.data;
+
     if (sendFetcher.data.status === "success") {
       toast.success(t.toasts.sent);
       revalidator.revalidate();
