@@ -1,3 +1,4 @@
+import { and, eq, sql } from "drizzle-orm";
 import {
   BookOpenCheckIcon,
   FlaskConicalIcon,
@@ -8,24 +9,137 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { href, Link, redirect } from "react-router";
+import { data, href, Link, redirect, useLoaderData } from "react-router";
 
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
+  CardTitle,
 } from "~/components/ui/card";
+import {
+  StatusBadge,
+  type StatusBadgeProps,
+} from "~/components/ui/status-badge";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import {
+  deepSearchReports,
+  guidelineJobs,
+  secondOpinionReports,
+} from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
+import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
+import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
+import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
+import { cn } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const EXPLORE_ROUTE = "/dashboard/explore" as const;
+
+const IN_PROGRESS_STATUSES = new Set(["queued", "processing", "pending"]);
+
+type AnalysisStatus =
+  | "not_started"
+  | "queued"
+  | "processing"
+  | "pending"
+  | "completed"
+  | "failed";
+
+type ToolStatus = {
+  label: string;
+  status: StatusBadgeProps["status"];
+  updatedAt: string | null;
+  pulse?: boolean;
+};
+
+type ToolStat = {
+  label: string;
+  value: string;
+};
+
+type ToolCard = {
+  id: string;
+  title: string;
+  description: string;
+  to: string;
+  icon: typeof BookOpenCheckIcon;
+  status?: ToolStatus;
+  stats?: ToolStat[];
+};
+
+type SecondOpinionJob = typeof guidelineJobs.$inferSelect;
+type SecondOpinionReport = typeof secondOpinionReports.$inferSelect;
+
+type SecondOpinionStatus = {
+  state: AnalysisStatus;
+  updatedAt: string | null;
+};
+
+function toIsoString(value: Date | string | number | null | undefined) {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") return new Date(value).toISOString();
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
+}
+
+function resolveUpdatedAt(
+  ...values: Array<Date | string | number | null | undefined>
+) {
+  for (const value of values) {
+    const resolved = toIsoString(value);
+    if (resolved) return resolved;
+  }
+  return null;
+}
+
+function resolveSecondOpinionStatus(
+  job: SecondOpinionJob | null,
+  report: SecondOpinionReport | null,
+): SecondOpinionStatus {
+  if (job && job.status !== "completed") {
+    return {
+      state: job.status,
+      updatedAt: resolveUpdatedAt(job.startedAt, job.queuedAt, job.updatedAt),
+    };
+  }
+
+  if (report) {
+    return {
+      state: report.status,
+      updatedAt: resolveUpdatedAt(report.updatedAt, report.generatedAt),
+    };
+  }
+
+  if (job) {
+    return {
+      state: job.status,
+      updatedAt: resolveUpdatedAt(
+        job.completedAt,
+        job.startedAt,
+        job.queuedAt,
+        job.updatedAt,
+      ),
+    };
+  }
+
+  return {
+    state: "not_started",
+    updatedAt: null,
+  };
+}
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.explore.breadcrumb },
@@ -44,25 +158,208 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard/caregiver/overview");
   }
 
-  return null;
+  const [
+    guidelineStatus,
+    deepSearchReportRows,
+    deepSearchTotals,
+    trialJob,
+    molecularTasks,
+    latestSecondOpinionJob,
+    latestSecondOpinionReport,
+  ] = await Promise.all([
+    getPatientGuidelineStatus(user.id),
+    listDeepSearchReports(user.id, { limit: 1 }),
+    db
+      .select({ total: sql<number>`count(*)` })
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.patientId, user.id)),
+    getLatestTrialMatchingJob(user.id),
+    listMolecularTumorBoardTasks(user.id, { limit: 1 }),
+    db.query.guidelineJobs.findFirst({
+      where: and(
+        eq(guidelineJobs.patientId, user.id),
+        eq(guidelineJobs.type, "second-opinion"),
+      ),
+      orderBy: (job, { desc: orderDesc }) => [orderDesc(job.queuedAt)],
+    }),
+    db.query.secondOpinionReports.findFirst({
+      where: eq(secondOpinionReports.patientId, user.id),
+      orderBy: (report, { desc: orderDesc }) => [orderDesc(report.generatedAt)],
+    }),
+  ]);
+
+  const deepSearchReportCount = deepSearchTotals.at(0)?.total ?? 0;
+  const latestDeepSearch = deepSearchReportRows[0] ?? null;
+  const latestMolecularTask = molecularTasks[0] ?? null;
+  const secondOpinion = resolveSecondOpinionStatus(
+    latestSecondOpinionJob ?? null,
+    latestSecondOpinionReport ?? null,
+  );
+  const trialUpdatedAt = trialJob
+    ? resolveUpdatedAt(
+        trialJob.completedAt,
+        trialJob.updatedAt,
+        trialJob.startedAt,
+        trialJob.queuedAt,
+        trialJob.createdAt,
+      )
+    : null;
+
+  return data({
+    guidelineStatus,
+    deepSearch: {
+      latestReport: latestDeepSearch,
+      reportCount: deepSearchReportCount,
+    },
+    trials: {
+      job: trialJob,
+      updatedAt: trialUpdatedAt,
+    },
+    molecularTumorBoard: {
+      latestTask: latestMolecularTask,
+    },
+    secondOpinion,
+  });
 }
 
 export default function ExploreRoute() {
+  const {
+    guidelineStatus,
+    deepSearch,
+    trials,
+    molecularTumorBoard,
+    secondOpinion,
+  } = useLoaderData<typeof loader>();
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const sidebar = translations.dashboard.sidebar.items;
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   useEffect(() => {
     void trackUxEvent("explore_opened");
   }, []);
 
-  const tools = [
+  const analysisStages = translations.dashboard.guidelines.progress.stages;
+  const deepSearchStatusLabels =
+    translations.dashboard.deepSearch.reportCard.status;
+  const trialStatusLabels = translations.dashboard.trials.matching.statusLabels;
+  const tumorBoardStatusLabels =
+    translations.dashboard.molecularTumorBoard.status;
+
+  const analysisStatusMap: Record<
+    AnalysisStatus,
+    { label: string; status: StatusBadgeProps["status"] }
+  > = {
+    queued: {
+      label: analysisStages.queued.title,
+      status: "queued",
+    },
+    processing: {
+      label: analysisStages.analyzing.title,
+      status: "processing",
+    },
+    pending: {
+      label: analysisStages.preparing.title,
+      status: "pending",
+    },
+    completed: {
+      label: analysisStages.completed.title,
+      status: "completed",
+    },
+    failed: {
+      label: analysisStages.failed.title,
+      status: "failed",
+    },
+    not_started: {
+      label: translations.common.status.pending,
+      status: "pending",
+    },
+  };
+
+  const buildAnalysisStatus = (
+    state: AnalysisStatus,
+    updatedAt: string | null,
+  ): ToolStatus => {
+    const entry = analysisStatusMap[state] ?? analysisStatusMap.not_started;
+    return {
+      label: entry.label,
+      status: entry.status,
+      updatedAt,
+      pulse: IN_PROGRESS_STATUSES.has(state),
+    };
+  };
+
+  const guidelineStatusInfo = buildAnalysisStatus(
+    guidelineStatus.state,
+    guidelineStatus.updatedAt,
+  );
+  const secondOpinionStatusInfo = buildAnalysisStatus(
+    secondOpinion.state,
+    secondOpinion.updatedAt,
+  );
+
+  const deepSearchStatusKey = deepSearch.latestReport?.status ?? "pending";
+  const deepSearchStatusInfo: ToolStatus = {
+    label: deepSearch.latestReport
+      ? (deepSearchStatusLabels[
+          deepSearchStatusKey as keyof typeof deepSearchStatusLabels
+        ] ?? deepSearchStatusKey)
+      : translations.common.status.pending,
+    status: deepSearch.latestReport
+      ? (deepSearchStatusKey as StatusBadgeProps["status"])
+      : "pending",
+    updatedAt: deepSearch.latestReport?.updatedAt ?? null,
+    pulse: deepSearch.latestReport
+      ? IN_PROGRESS_STATUSES.has(deepSearchStatusKey)
+      : false,
+  };
+
+  const trialStatusKey = trials.job?.status ?? "idle";
+  const trialStatusInfo: ToolStatus = {
+    label:
+      trialStatusKey === "idle"
+        ? trialStatusLabels.idle
+        : (trialStatusLabels[
+            trialStatusKey as keyof typeof trialStatusLabels
+          ] ?? trialStatusKey),
+    status:
+      trialStatusKey === "idle"
+        ? "pending"
+        : (trialStatusKey as StatusBadgeProps["status"]),
+    updatedAt: trials.updatedAt,
+    pulse: IN_PROGRESS_STATUSES.has(trialStatusKey),
+  };
+
+  const tumorBoardStatusKey =
+    molecularTumorBoard.latestTask?.status ?? "pending";
+  const tumorBoardStatusInfo: ToolStatus = {
+    label: molecularTumorBoard.latestTask
+      ? (tumorBoardStatusLabels[
+          tumorBoardStatusKey as keyof typeof tumorBoardStatusLabels
+        ] ?? tumorBoardStatusKey)
+      : translations.common.status.pending,
+    status: molecularTumorBoard.latestTask
+      ? (tumorBoardStatusKey as StatusBadgeProps["status"])
+      : "pending",
+    updatedAt: resolveUpdatedAt(
+      molecularTumorBoard.latestTask?.completedAt,
+      molecularTumorBoard.latestTask?.startedAt,
+      molecularTumorBoard.latestTask?.queuedAt,
+      molecularTumorBoard.latestTask?.updatedAt,
+    ),
+    pulse: molecularTumorBoard.latestTask
+      ? IN_PROGRESS_STATUSES.has(tumorBoardStatusKey)
+      : false,
+  };
+
+  const tools: ToolCard[] = [
     {
       id: "guidelines",
       title: sidebar.guidelines,
       description: t.tools.guidelines.description,
       to: href("/dashboard/guidelines"),
       icon: BookOpenCheckIcon,
+      status: guidelineStatusInfo,
     },
     {
       id: "secondOpinion",
@@ -70,6 +367,7 @@ export default function ExploreRoute() {
       description: t.tools.secondOpinion.description,
       to: href("/dashboard/second-opinion"),
       icon: StethoscopeIcon,
+      status: secondOpinionStatusInfo,
     },
     {
       id: "deepSearch",
@@ -77,6 +375,13 @@ export default function ExploreRoute() {
       description: t.tools.deepSearch.description,
       to: href("/dashboard/deep-search"),
       icon: SearchIcon,
+      status: deepSearchStatusInfo,
+      stats: [
+        {
+          label: translations.dashboard.deepSearch.previousSearches.title,
+          value: String(deepSearch.reportCount),
+        },
+      ],
     },
     {
       id: "trials",
@@ -84,6 +389,13 @@ export default function ExploreRoute() {
       description: t.tools.trials.description,
       to: href("/dashboard/trials"),
       icon: FlaskConicalIcon,
+      status: trialStatusInfo,
+      stats: [
+        {
+          label: translations.common.reports.fields.trials,
+          value: String(trials.job?.matchCount ?? 0),
+        },
+      ],
     },
     {
       id: "molecularTumorBoard",
@@ -91,6 +403,7 @@ export default function ExploreRoute() {
       description: t.tools.molecularTumorBoard.description,
       to: href("/dashboard/molecular-tumor-board"),
       icon: MicroscopeIcon,
+      status: tumorBoardStatusInfo,
     },
     {
       id: "messages",
@@ -106,39 +419,86 @@ export default function ExploreRoute() {
       to: href("/dashboard/rnd-contribution"),
       icon: MicroscopeIcon,
     },
-  ] as const;
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 md:space-y-8">
       <PageHeader
         size="lg"
         title={t.pageTitle}
         description={t.pageDescription}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {tools.map((tool) => (
-          <Card key={tool.id} className="h-full">
-            <CardHeader>
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                  <tool.icon className="size-4" aria-hidden />
+          <Card
+            key={tool.id}
+            className={cn(
+              "group flex h-full flex-col border-border/60",
+              "bg-card/80 shadow-sm transition-all",
+              "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md",
+            )}
+          >
+            <CardHeader className="pb-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div
+                    className={cn(
+                      "mt-0.5 flex size-10 shrink-0 items-center",
+                      "justify-center rounded-lg bg-primary/10 text-primary",
+                    )}
+                  >
+                    <tool.icon className="size-5" aria-hidden />
+                  </div>
+                  <div className="space-y-1">
+                    <CardTitle className="text-base leading-tight">
+                      {tool.title}
+                    </CardTitle>
+                    <CardDescription className="text-sm leading-relaxed">
+                      {tool.description}
+                    </CardDescription>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <h2 className="font-semibold leading-tight">{tool.title}</h2>
-                  <CardDescription className="text-sm leading-relaxed">
-                    {tool.description}
-                  </CardDescription>
-                </div>
+                {tool.status ? (
+                  <div className="flex flex-col items-end gap-1 text-right">
+                    <StatusBadge
+                      status={tool.status.status}
+                      pulse={tool.status.pulse}
+                    >
+                      {tool.status.label}
+                    </StatusBadge>
+                    {tool.status.updatedAt ? (
+                      <span className="text-muted-foreground text-xs">
+                        {formatRelativeTime(tool.status.updatedAt)}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-1 flex-col gap-4">
+              {tool.stats?.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {tool.stats.map((stat) => (
+                    <div key={stat.label} className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {stat.value}
+                      </Badge>
+                      <span className="text-muted-foreground text-xs">
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </CardContent>
+            <CardFooter className="mt-auto">
               <Button variant="outline" size="sm" asChild>
                 <Link to={tool.to} prefetch="intent">
                   {t.openTool}
                 </Link>
               </Button>
-            </CardContent>
+            </CardFooter>
           </Card>
         ))}
       </div>
