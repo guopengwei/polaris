@@ -110,13 +110,10 @@ export const meta: Route.MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string) => [
-    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
-    {
-      label: t("dashboard.selfReports.breadcrumb"),
-      to: href("/dashboard/self-reports"),
-    },
-  ],
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.selfReports.breadcrumb"),
+    to: href("/dashboard/self-reports"),
+  }),
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
