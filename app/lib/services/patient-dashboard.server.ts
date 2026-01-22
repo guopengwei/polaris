@@ -229,6 +229,30 @@ function determineGuidelineStatus(
   };
 }
 
+export async function getPatientGuidelineStatus(patientId: string) {
+  const [latestGuidelineRun, latestGuidelineJob] = await Promise.all([
+    db.query.guidelineAnalysisRuns.findFirst({
+      where: eq(guidelineAnalysisRuns.patientId, patientId),
+      orderBy: (run, { desc: orderDesc }) => [
+        orderDesc(run.generatedAt),
+        orderDesc(run.createdAt),
+      ],
+    }),
+    db.query.guidelineJobs.findFirst({
+      where: and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.type, "analysis"),
+      ),
+      orderBy: (job, { desc: orderDesc }) => [orderDesc(job.queuedAt)],
+    }),
+  ]);
+
+  return determineGuidelineStatus(
+    latestGuidelineJob ?? undefined,
+    latestGuidelineRun ?? undefined,
+  );
+}
+
 function reduceLatestJobs(
   rows: Array<{
     id: string;
