@@ -3,7 +3,6 @@ import {
   FlaskConicalIcon,
   MessageSquareIcon,
   MicroscopeIcon,
-  NotebookPenIcon,
   SearchIcon,
   StethoscopeIcon,
 } from "lucide-react";
@@ -92,13 +91,6 @@ export default function ExploreRoute() {
       description: t.tools.molecularTumorBoard.description,
       to: href("/dashboard/molecular-tumor-board"),
       icon: MicroscopeIcon,
-    },
-    {
-      id: "selfReports",
-      title: sidebar.selfReports,
-      description: t.tools.selfReports.description,
-      to: href("/dashboard/self-reports"),
-      icon: NotebookPenIcon,
     },
     {
       id: "messages",

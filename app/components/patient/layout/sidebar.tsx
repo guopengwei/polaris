@@ -7,6 +7,7 @@ import {
   LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareIcon,
+  NotebookPenIcon,
   PlusIcon,
   SparklesIcon,
   UserPlusIcon,
@@ -58,6 +59,11 @@ function useNavItems(): NavItem[] {
       label: t.documents,
       to: href("/dashboard/documents"),
       icon: FileTextIcon,
+    },
+    {
+      label: t.selfReports,
+      to: href("/dashboard/self-reports"),
+      icon: NotebookPenIcon,
     },
     {
       label: t.todos,
