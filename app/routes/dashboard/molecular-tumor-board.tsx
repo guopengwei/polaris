@@ -28,7 +28,7 @@ import {
 import { toast } from "sonner";
 
 import { PaymentRequiredPrompt } from "~/components/billing";
-import { PageHeader } from "~/components/layout/page-header";
+import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
 import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
 import { MolecularTumorBoardPatientOverview } from "~/components/patient/molecular-tumor-board/MolecularTumorBoardPatientOverview";
 import { PageFeedback } from "~/components/patient/page-feedback";
@@ -649,7 +649,13 @@ export default function MolecularTumorBoardRoute() {
   return (
     <div className="space-y-8 print:space-y-0">
       <div className="print:hidden">
-        <MolecularTumorBoardHero t={boardT} />
+        <DashboardFeatureHero
+          badgeIcon={<MicroscopeIcon className="h-4 w-4" />}
+          badgeLabel={boardT.breadcrumb}
+          title={boardT.pageTitle}
+          description={boardT.description}
+          pageHeaderClassName="sm:flex-col lg:flex-row"
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[340px,1fr]">
@@ -1030,33 +1036,6 @@ function resolveMolecularTumorBoardLastError(
     return t.viewer.failedHint;
   }
   return lastError;
-}
-
-function MolecularTumorBoardHero({
-  t,
-}: {
-  t: ReturnType<typeof useTranslations>["dashboard"]["molecularTumorBoard"];
-}) {
-  return (
-    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
-      <CardHeader className="pb-4">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
-            <MicroscopeIcon className="h-4 w-4" />
-            {t.breadcrumb}
-          </div>
-          <PageHeader
-            size="lg"
-            title={t.pageTitle}
-            description={t.description}
-            className="sm:flex-col lg:flex-row"
-            titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
-          />
-        </div>
-      </CardHeader>
-    </Card>
-  );
 }
 
 function SourceStatus({

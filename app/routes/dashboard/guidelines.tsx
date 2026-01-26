@@ -21,14 +21,14 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
+import { PaymentRequiredPrompt } from "~/components/billing";
 import { DiagnosisTab } from "~/components/guideline/DiagnosisTab";
 import { DoctorQuestionsTab } from "~/components/guideline/DoctorQuestionsTab";
 import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab";
 import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
-import { PageHeader } from "~/components/layout/page-header";
+import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
 import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { GuidelinePatientOverview } from "~/components/patient/guideline/GuidelinePatientOverview";
@@ -58,7 +58,6 @@ import {
 } from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -93,7 +92,7 @@ import {
 } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { recordUxEvent } from "~/lib/services/ux-analytics.server";
-import { formatDate } from "~/lib/utils";
+import { formatDate, parseFormString } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
@@ -371,7 +370,7 @@ export async function action({
     }
 
     if (intent === "select-guideline") {
-      const guidelineId = parseString(formData.get("guidelineId"));
+      const guidelineId = parseFormString(formData.get("guidelineId"));
       if (!guidelineId) {
         return data<ActionData>(
           { success: false, intent, error: "missing_guideline" },
@@ -401,7 +400,7 @@ export async function action({
     }
 
     if (intent === "run-analysis") {
-      const guidelineId = parseString(formData.get("guidelineId"));
+      const guidelineId = parseFormString(formData.get("guidelineId"));
       if (!guidelineId) {
         return data<ActionData>(
           { success: false, intent, error: "missing_guideline" },
@@ -516,6 +515,7 @@ export default function GuidelinesPage() {
   const analysisFetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
   const jobAcksRef = useRef<Set<string>>(new Set());
+  const suggestionsPaywallToastAckRef = useRef(false);
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
       if (!jobId) return;
@@ -528,7 +528,6 @@ export default function GuidelinesPage() {
 
   const [showSuggestionsDialog, setShowSuggestionsDialog] = useState(false);
   const [showAllGuidelines, setShowAllGuidelines] = useState(false);
-  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [optimisticSuggestionsPending, setOptimisticSuggestionsPending] =
     useState(false);
   const [optimisticAnalysisPending, setOptimisticAnalysisPending] =
@@ -549,14 +548,21 @@ export default function GuidelinesPage() {
     ? (guidelineLookup.get(selectedGuidelineId) ?? null)
     : null;
 
-  // Check if payment is required from analysis fetcher
-  const analysisPaymentRequired =
-    analysisFetcher.data?.success === false &&
-    analysisFetcher.data.intent === "run-analysis" &&
-    analysisFetcher.data.error === "payment_required" &&
-    (analysisFetcher.data.guidelineId
-      ? analysisFetcher.data.guidelineId === selectedGuidelineId
-      : true);
+  const analysisPaymentData = useMemo(() => {
+    const payload = analysisFetcher.data;
+    if (
+      payload?.success === false &&
+      payload.intent === "run-analysis" &&
+      payload.error === "payment_required" &&
+      "creditBalance" in payload &&
+      "freeTrialRemaining" in payload &&
+      (payload.guidelineId ? payload.guidelineId === selectedGuidelineId : true)
+    ) {
+      return payload;
+    }
+    return null;
+  }, [analysisFetcher.data, selectedGuidelineId]);
+  const analysisPaymentRequired = Boolean(analysisPaymentData);
   const pendingJobs = useMemo(
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
@@ -600,17 +606,28 @@ export default function GuidelinesPage() {
     latestRecommendationJob,
   );
 
-  const suggestionsPaymentRequired =
-    suggestionsFetcher.data?.success === false &&
-    suggestionsFetcher.data.intent === "get-suggestions" &&
-    suggestionsFetcher.data.error === "payment_required";
+  const suggestionsPaymentData = useMemo(() => {
+    const payload = suggestionsFetcher.data;
+    if (
+      payload?.success === false &&
+      payload.intent === "get-suggestions" &&
+      payload.error === "payment_required" &&
+      "creditBalance" in payload &&
+      "freeTrialRemaining" in payload
+    ) {
+      return payload;
+    }
+    return null;
+  }, [suggestionsFetcher.data]);
+  const suggestionsPaymentRequired = Boolean(suggestionsPaymentData);
 
   useEffect(() => {
-    if (suggestionsPaymentRequired) {
-      setShowSuggestionsDialog(false);
-      setShowPurchaseDialog(true);
+    if (suggestionsPaymentRequired && !suggestionsPaywallToastAckRef.current) {
+      suggestionsPaywallToastAckRef.current = true;
       toast.error(selection.dialog.paymentRequiredToast);
-      return;
+    }
+    if (!suggestionsPaymentRequired) {
+      suggestionsPaywallToastAckRef.current = false;
     }
 
     const suggestionsData = suggestionsFetcher.data;
@@ -663,19 +680,6 @@ export default function GuidelinesPage() {
     selectionFetcher.data,
   ]);
 
-  useEffect(() => {
-    if (!analysisPaymentRequired) return;
-    // Auto-open purchase flow when a re-run hits the paywall (no inline alert).
-    if (completedAnalysis) {
-      setShowPurchaseDialog(true);
-      toast.error(selection.creditsRequired.title);
-    }
-  }, [
-    analysisPaymentRequired,
-    completedAnalysis,
-    selection.creditsRequired.title,
-  ]);
-
   useAdaptivePolling({
     pendingItems: pendingJobs,
     poll: () => revalidator.revalidate(),
@@ -696,9 +700,6 @@ export default function GuidelinesPage() {
       : jobRecommendations;
 
   const suggestionError = (() => {
-    if (suggestionsPaymentRequired) {
-      return selection.dialog.paymentRequiredMessage;
-    }
     if (
       suggestionsFetcher.data?.success === false &&
       suggestionsFetcher.data.intent === "get-suggestions"
@@ -772,16 +773,16 @@ export default function GuidelinesPage() {
   };
 
   useEffect(() => {
-    if (!suggestionError || suggestionsPaymentRequired) {
-      return;
-    }
-    if (suggestionError) {
-      toast.error(suggestionError);
-    }
-  }, [suggestionError, suggestionsPaymentRequired]);
+    if (!suggestionError) return;
+    toast.error(suggestionError);
+  }, [suggestionError]);
 
   useEffect(() => {
     if (!optimisticSuggestionsPending) return;
+    if (suggestionsPaymentRequired) {
+      setOptimisticSuggestionsPending(false);
+      return;
+    }
     if (!showSuggestionsDialog) {
       setOptimisticSuggestionsPending(false);
       return;
@@ -807,6 +808,7 @@ export default function GuidelinesPage() {
     latestRecommendationJob?.status,
     optimisticSuggestionsPending,
     pendingRecommendationJob,
+    suggestionsPaymentRequired,
     showSuggestionsDialog,
     suggestionError,
   ]);
@@ -860,7 +862,13 @@ export default function GuidelinesPage() {
           }
         }}
       />
-      <GuidelinesHero t={t} />
+      <DashboardFeatureHero
+        className="print:hidden"
+        badgeIcon={<BookOpenCheckIcon className="h-4 w-4" />}
+        badgeLabel={t.breadcrumb}
+        title={t.pageTitle}
+        description={t.pageDescription}
+      />
 
       {/* Step 1: Guideline Selection */}
       {!selectedGuidelineId ? (
@@ -1040,32 +1048,17 @@ export default function GuidelinesPage() {
                   </Alert>
                 )}
 
-                {analysisPaymentRequired && (
-                  <Alert
-                    variant="destructive"
-                    className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
-                  >
-                    <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                    <AlertTitle className="text-amber-800 dark:text-amber-200">
-                      {selection.creditsRequired.title}
-                    </AlertTitle>
-                    <AlertDescription className="text-amber-700 dark:text-amber-300">
-                      <p className="mb-3">
-                        {selection.creditsRequired.descriptionTemplate.replace(
-                          "{credits}",
-                          String(CREDITS_PER_ANALYSIS),
-                        )}
-                      </p>
-                      <Button
-                        size="sm"
-                        onClick={() => setShowPurchaseDialog(true)}
-                        className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
-                      >
-                        <SparklesIcon className="mr-2 h-4 w-4" />
-                        {selection.creditsRequired.button}
-                      </Button>
-                    </AlertDescription>
-                  </Alert>
+                {analysisPaymentRequired && analysisPaymentData && (
+                  <PaymentRequiredPrompt
+                    reason={
+                      analysisPaymentData.freeTrialRemaining > 0
+                        ? "insufficient_credits"
+                        : "free_trial_expired"
+                    }
+                    freeTrialRemaining={analysisPaymentData.freeTrialRemaining}
+                    creditBalance={analysisPaymentData.creditBalance}
+                    serviceName={t.pageTitle}
+                  />
                 )}
                 <analysisFetcher.Form
                   method="post"
@@ -1094,12 +1087,6 @@ export default function GuidelinesPage() {
         </>
       )}
 
-      {/* Purchase Credits Dialog */}
-      <PurchaseCreditsDialog
-        open={showPurchaseDialog}
-        onOpenChange={setShowPurchaseDialog}
-      />
-
       {/* AI Suggestions Dialog */}
       <ResponsiveDialog
         open={showSuggestionsDialog}
@@ -1115,7 +1102,18 @@ export default function GuidelinesPage() {
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
-          {isLoadingSuggestions || pendingRecommendationJob ? (
+          {suggestionsPaymentRequired && suggestionsPaymentData ? (
+            <PaymentRequiredPrompt
+              reason={
+                suggestionsPaymentData.freeTrialRemaining > 0
+                  ? "insufficient_credits"
+                  : "free_trial_expired"
+              }
+              freeTrialRemaining={suggestionsPaymentData.freeTrialRemaining}
+              creditBalance={suggestionsPaymentData.creditBalance}
+              serviceName={t.pageTitle}
+            />
+          ) : isLoadingSuggestions || pendingRecommendationJob ? (
             <div className="py-8 text-center">
               <p className="text-muted-foreground">
                 {selection.dialog.analyzing}
@@ -1319,6 +1317,22 @@ function GuidelineAnalysisCard({
   const hasComprehensiveReport =
     analysis.comprehensiveReport?.diagnosis &&
     analysis.comprehensiveReport.executiveSummary;
+  const analysisPaymentData = useMemo(() => {
+    const payload = analysisFetcher.data;
+    if (
+      payload?.success === false &&
+      payload.intent === "run-analysis" &&
+      payload.error === "payment_required" &&
+      "creditBalance" in payload &&
+      "freeTrialRemaining" in payload &&
+      (payload.guidelineId
+        ? payload.guidelineId === analysis.guidelineId
+        : true)
+    ) {
+      return payload;
+    }
+    return null;
+  }, [analysis.guidelineId, analysisFetcher.data]);
 
   const handleCopyReport = async () => {
     if (!analysis.comprehensiveReport) return;
@@ -1397,6 +1411,20 @@ function GuidelineAnalysisCard({
           <GuidelineAnalysisProgressCard
             job={analysisJob}
             guidelineId={analysis.guidelineId}
+          />
+        </div>
+      )}
+      {analysisPaymentData && (
+        <div className="print:hidden">
+          <PaymentRequiredPrompt
+            reason={
+              analysisPaymentData.freeTrialRemaining > 0
+                ? "insufficient_credits"
+                : "free_trial_expired"
+            }
+            freeTrialRemaining={analysisPaymentData.freeTrialRemaining}
+            creditBalance={analysisPaymentData.creditBalance}
+            serviceName={t.pageTitle}
           />
         </div>
       )}
@@ -1746,10 +1774,6 @@ function useRelativeTimeLabel(fallback: string) {
   );
 }
 
-function parseString(value: FormDataEntryValue | null): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-
 function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
   if (!job) return false;
   return job.status === "queued" || job.status === "processing";
@@ -1772,32 +1796,6 @@ function extractRecommendationResultsFromPayload(
   if (!payload || typeof payload !== "object") return [];
   const parsed = payload as { recommendations?: GuidelineRecommendation[] };
   return parsed.recommendations ?? [];
-}
-
-function GuidelinesHero({
-  t,
-}: {
-  t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"];
-}) {
-  return (
-    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10 print:hidden">
-      <CardHeader className="pb-4">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
-            <BookOpenCheckIcon className="h-4 w-4" />
-            {t.breadcrumb}
-          </div>
-          <PageHeader
-            size="lg"
-            title={t.pageTitle}
-            description={t.pageDescription}
-            titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
-          />
-        </div>
-      </CardHeader>
-    </Card>
-  );
 }
 
 function formatGuidelineReportMarkdown(input: {

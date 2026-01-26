@@ -1,12 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import {
-  AlertCircleIcon,
-  HistoryIcon,
-  PlusIcon,
-  SearchIcon,
-  SparklesIcon,
-} from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { HistoryIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -22,14 +16,13 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-import { PurchaseCreditsDialog } from "~/components/billing";
+import { PaymentRequiredPrompt } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
 import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
 import { PageFeedback } from "~/components/patient/page-feedback";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -40,26 +33,15 @@ import {
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
-import {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogDescription,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
-} from "~/components/ui/responsive-dialog";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
-import {
-  CREDITS_PER_ANALYSIS,
-  getRunsFromCredits,
-} from "~/lib/constants/credits";
 import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
 } from "~/lib/constants/deep-search";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -292,7 +274,6 @@ export default function DeepSearchDashboardPage() {
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const [historyFilter, setHistoryFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState("");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const filteredReports = useMemo(() => {
     const trimmed = historyFilter.trim().toLowerCase();
     if (!trimmed) {
@@ -327,7 +308,6 @@ export default function DeepSearchDashboardPage() {
     canShowResultsModal && requestedReportIdParam,
   );
   const [isReportModalOpen, setIsReportModalOpen] = useState(shouldModalBeOpen);
-  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const paymentRequiredToastMessage = t.newSearch.paymentRequiredToast;
   const suggestionsLabel = t.newSearch.suggestionsLabel;
   const suggestions = t.newSearch.suggestions;
@@ -336,11 +316,11 @@ export default function DeepSearchDashboardPage() {
   const newSearchPlaceholderDescription = t.newSearch.placeholderDescription;
 
   // Payment required state
-  const paymentRequired =
-    fetcher.data?.success === false &&
-    fetcher.data.error === "payment_required";
   const paymentData =
-    paymentRequired && fetcher.data && "creditBalance" in fetcher.data
+    fetcher.data?.success === false &&
+    fetcher.data.error === "payment_required" &&
+    fetcher.data &&
+    "creditBalance" in fetcher.data
       ? (fetcher.data as {
           success: false;
           error: "payment_required";
@@ -348,41 +328,58 @@ export default function DeepSearchDashboardPage() {
           freeTrialRemaining: number;
         })
       : null;
-  const paymentFreeTrialRunsRemaining = paymentData
-    ? getRunsFromCredits(paymentData.freeTrialRemaining)
-    : 0;
+  const paymentRequired = Boolean(paymentData);
 
   useEffect(() => {
     setIsReportModalOpen(shouldModalBeOpen);
   }, [shouldModalBeOpen]);
 
-  useEffect(() => {
-    if (startNewSearch && searchPanelRef.current) {
+  const scrollToSearchPanel = useCallback(
+    ({ focus = false }: { focus?: boolean } = {}) => {
+      if (!searchPanelRef.current) return;
       searchPanelRef.current.scrollIntoView({
         behavior: prefersReducedMotion ? "auto" : "smooth",
         block: "start",
       });
-    }
-  }, [prefersReducedMotion, startNewSearch]);
+      if (!focus || typeof window === "undefined") return;
+      window.setTimeout(() => {
+        const textarea = searchPanelRef.current?.querySelector(
+          "textarea[name='userQuery']",
+        ) as HTMLTextAreaElement | null;
+        textarea?.focus();
+      }, 0);
+    },
+    [prefersReducedMotion],
+  );
+
+  useEffect(() => {
+    if (!startNewSearch) return;
+    scrollToSearchPanel({ focus: true });
+  }, [scrollToSearchPanel, startNewSearch]);
 
   useEffect(() => {
     if (!paymentRequired) return;
-    setShowPurchaseDialog(true);
     toast.error(paymentRequiredToastMessage);
   }, [paymentRequired, paymentRequiredToastMessage]);
 
-  // Auto-revalidate when viewing a report that's in progress
-  useEffect(() => {
+  const pendingReports = useMemo(() => {
+    if (!activeReport) return [];
     if (
-      activeReport?.report.status === "processing" ||
-      activeReport?.report.status === "queued"
+      activeReport.report.status !== "processing" &&
+      activeReport.report.status !== "queued"
     ) {
-      const interval = setInterval(() => {
-        revalidator.revalidate();
-      }, 5000); // Poll every 5 seconds
-      return () => clearInterval(interval);
+      return [];
     }
-  }, [activeReport?.report.status, revalidator]);
+    return [activeReport.report];
+  }, [activeReport]);
+
+  useAdaptivePolling({
+    pendingItems: pendingReports,
+    poll: () => revalidator.revalidate(),
+    isEnabled: pendingReports.length > 0,
+    getQueuedAt: (report) => report.startedAt ?? report.createdAt,
+    intervals: { shortMs: 5000, mediumMs: 7000, longMs: 10_000 },
+  });
 
   useEffect(() => {
     const isSubmitting = fetcher.state !== "idle";
@@ -452,41 +449,20 @@ export default function DeepSearchDashboardPage() {
       <MobilePageSummary
         summary={t.mobileSummary.text}
         nextStepLabel={t.mobileSummary.nextStep}
-        nextStepOnClick={() => {
-          const trigger = document.querySelector(
-            "[data-new-search-trigger]",
-          ) as HTMLButtonElement;
-          trigger?.click();
-        }}
+        nextStepOnClick={() => scrollToSearchPanel({ focus: true })}
       />
       <PageHeader
         size="lg"
         title={t.pageTitle}
         description={t.pageDescription}
         actions={
-          <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <ResponsiveDialogTrigger asChild>
-              <Button size="sm" data-new-search-trigger>
-                <PlusIcon className="mr-2 h-4 w-4" />
-                {t.newSearch.button}
-              </Button>
-            </ResponsiveDialogTrigger>
-            <ResponsiveDialogContent className="sm:max-w-2xl">
-              <ResponsiveDialogHeader>
-                <ResponsiveDialogTitle>
-                  {t.newSearch.title}
-                </ResponsiveDialogTitle>
-                <ResponsiveDialogDescription>
-                  {t.newSearch.description}
-                </ResponsiveDialogDescription>
-              </ResponsiveDialogHeader>
-              <DeepSearchSearchForm
-                fetcher={fetcher}
-                defaultQuery={selectedQuery}
-                language={language}
-              />
-            </ResponsiveDialogContent>
-          </ResponsiveDialog>
+          <Button
+            size="sm"
+            onClick={() => scrollToSearchPanel({ focus: true })}
+          >
+            <PlusIcon className="mr-2 h-4 w-4" />
+            {t.newSearch.button}
+          </Button>
         }
       />
 
@@ -514,69 +490,16 @@ export default function DeepSearchDashboardPage() {
                 />
 
                 {paymentRequired && paymentData && (
-                  <Alert
-                    variant="destructive"
-                    className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
-                  >
-                    <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                    <AlertTitle className="text-amber-800 dark:text-amber-200">
-                      {t.credits.title}
-                    </AlertTitle>
-                    <AlertDescription className="text-amber-700 dark:text-amber-300">
-                      <p className="mb-3">
-                        {t.credits.description.replace(
-                          "{credits}",
-                          String(CREDITS_PER_ANALYSIS),
-                        )}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-3 text-sm">
-                        {paymentData.creditBalance > 0 && (
-                          <span>
-                            {t.credits.available
-                              .replace(
-                                "{count}",
-                                String(paymentData.creditBalance),
-                              )
-                              .replace(
-                                "{s}",
-                                paymentData.creditBalance !== 1 ? "s" : "",
-                              )}
-                          </span>
-                        )}
-                        {paymentData.freeTrialRemaining > 0 && (
-                          <span>
-                            {t.credits.freeTrial
-                              .replace(
-                                "{runs}",
-                                String(paymentFreeTrialRunsRemaining),
-                              )
-                              .replace(
-                                "{s_runs}",
-                                paymentFreeTrialRunsRemaining !== 1 ? "s" : "",
-                              )
-                              .replace(
-                                "{credits}",
-                                String(paymentData.freeTrialRemaining),
-                              )
-                              .replace(
-                                "{s_credits}",
-                                paymentData.freeTrialRemaining !== 1 ? "s" : "",
-                              )}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-4">
-                        <Button
-                          size="sm"
-                          onClick={() => setShowPurchaseDialog(true)}
-                          className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
-                        >
-                          <SparklesIcon className="mr-2 h-4 w-4" />
-                          {t.credits.purchase}
-                        </Button>
-                      </div>
-                    </AlertDescription>
-                  </Alert>
+                  <PaymentRequiredPrompt
+                    reason={
+                      paymentData.freeTrialRemaining > 0
+                        ? "insufficient_credits"
+                        : "free_trial_expired"
+                    }
+                    freeTrialRemaining={paymentData.freeTrialRemaining}
+                    creditBalance={paymentData.creditBalance}
+                    serviceName={t.pageTitle}
+                  />
                 )}
 
                 <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
@@ -712,11 +635,6 @@ export default function DeepSearchDashboardPage() {
       />
 
       <PageFeedback page="dashboard_deep_search" />
-
-      <PurchaseCreditsDialog
-        open={showPurchaseDialog}
-        onOpenChange={setShowPurchaseDialog}
-      />
     </div>
   );
 }
