@@ -2429,6 +2429,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
         todos: "任務",
         timeline: "時間軸",
         explore: "探索",
+        messages: "訊息",
+        patients: "病患",
+        more: "更多",
       },
     },
     explore: {

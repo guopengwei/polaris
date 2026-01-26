@@ -2656,6 +2656,9 @@ export const zh: TranslationDictionaryOverride = {
         todos: "任务",
         timeline: "时间线",
         explore: "探索",
+        messages: "消息",
+        patients: "患者",
+        more: "更多",
       },
     },
     explore: {

@@ -2811,6 +2811,9 @@ export const fr: TranslationDictionaryOverride = {
         todos: "Tâches",
         timeline: "Chronologie",
         explore: "Explorer",
+        messages: "Messages",
+        patients: "Patients",
+        more: "Plus",
       },
     },
     explore: {

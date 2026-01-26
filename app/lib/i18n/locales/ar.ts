@@ -2682,6 +2682,9 @@ export const ar: TranslationDictionaryOverride = {
         todos: "المهام",
         timeline: "الخط الزمني",
         explore: "استكشاف",
+        messages: "الرسائل",
+        patients: "المرضى",
+        more: "المزيد",
       },
     },
     explore: {
