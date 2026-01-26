@@ -234,9 +234,6 @@ export default function SupportPatientMolecularTumorBoardRoute() {
                         ? boardT.status.failed
                         : boardT.status.completed}
                 </StatusBadge>
-                {selectedTask.agent ? (
-                  <Badge variant="outline">{selectedTask.agent}</Badge>
-                ) : null}
                 {selectedTask.reportMarkdown ? (
                   <>
                     <Button

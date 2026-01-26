@@ -520,7 +520,6 @@ export default function DeepSearchDashboardPage() {
     : "";
   const reportGeneratedLabel =
     reportDateLabel || formatDate(new Date(), "yyyy-MM-dd", language);
-  const reportModelLabel = reportSummary?.model ?? "-";
   const citationCount = reportSummary
     ? Math.max(reportSummary.citationCount, citations.length)
     : 0;
@@ -606,7 +605,6 @@ export default function DeepSearchDashboardPage() {
         patientName || reportCopy.anonymousPatient
       }`,
       `- ${reportCopy.fields.generated}: ${generatedAt}`,
-      `- ${reportCopy.fields.model}: ${reportModelLabel}`,
       `- ${reportCopy.fields.citations}: ${citations.length}`,
       "",
     ];
@@ -912,10 +910,6 @@ export default function DeepSearchDashboardPage() {
               {
                 label: reportCopy.fields.generated,
                 value: reportGeneratedLabel,
-              },
-              {
-                label: reportCopy.fields.model,
-                value: reportModelLabel,
               },
               {
                 label: reportCopy.fields.citations,

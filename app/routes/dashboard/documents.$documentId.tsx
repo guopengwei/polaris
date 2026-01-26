@@ -1166,8 +1166,6 @@ function DocumentSummaryPanel({
     typeof extractionInfo?.sizeBytes === "number"
       ? formatFileSize(extractionInfo.sizeBytes)
       : null;
-  const extractionModel =
-    typeof extractionInfo?.model === "string" ? extractionInfo.model : null;
   const extractionStrategy =
     typeof extractionInfo?.ingestStrategy === "string"
       ? extractionInfo.ingestStrategy
@@ -1262,16 +1260,6 @@ function DocumentSummaryPanel({
               ) : null}
             </div>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              {extractionModel ? (
-                <div>
-                  <dt className="font-medium text-muted-foreground text-xs">
-                    {t.extractionModelLabel}
-                  </dt>
-                  <dd className="font-medium text-foreground">
-                    {extractionModel}
-                  </dd>
-                </div>
-              ) : null}
               {extractionLatency ? (
                 <div>
                   <dt className="font-medium text-muted-foreground text-xs">
