@@ -87,16 +87,9 @@ export const legalDocuments = {
           ],
         },
         {
-          heading: "Disclaimers & Limitation of Liability",
+          heading: "Contact Us",
           content: [
-            'POLARIS IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.',
-            "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, POLARIS AND ITS AFFILIATES WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROFITS, OR REVENUES. OUR TOTAL LIABILITY FOR ANY CLAIM RELATING TO THE SERVICE WILL NOT EXCEED THE AMOUNTS YOU PAID TO POLARIS IN THE 12 MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM, UNLESS A HIGHER LIABILITY IS REQUIRED BY LAW.",
-          ],
-        },
-        {
-          heading: "Wasiliana Nasi",
-          content: [
-            "Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi kupitia support@polaris.health.",
+            "If you have questions regarding these Terms of Service, please contact us at support@polaris.health.",
           ],
         },
       ],
