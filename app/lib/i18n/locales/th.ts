@@ -2400,6 +2400,9 @@ export const th: TranslationDictionaryOverride = {
         todos: "งาน",
         timeline: "ไทม์ไลน์",
         explore: "สำรวจ",
+        messages: "ข้อความ",
+        patients: "ผู้ป่วย",
+        more: "เพิ่มเติม",
       },
     },
     explore: {

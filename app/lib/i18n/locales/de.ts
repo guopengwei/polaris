@@ -2868,6 +2868,9 @@ export const de: TranslationDictionaryOverride = {
         todos: "Aufgaben",
         timeline: "Zeitstrahl",
         explore: "Entdecken",
+        messages: "Nachrichten",
+        patients: "Patienten",
+        more: "Mehr",
       },
     },
     explore: {

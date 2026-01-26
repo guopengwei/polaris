@@ -2641,6 +2641,9 @@ export const id: TranslationDictionaryOverride = {
         todos: "Tugas",
         timeline: "Linimasa",
         explore: "Jelajahi",
+        messages: "Pesan",
+        patients: "Pasien",
+        more: "Lainnya",
       },
     },
     explore: {

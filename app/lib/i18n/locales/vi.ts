@@ -2702,6 +2702,9 @@ export const vi: TranslationDictionaryOverride = {
         todos: "Việc",
         timeline: "Dòng thời gian",
         explore: "Khám phá",
+        messages: "Tin nhắn",
+        patients: "Bệnh nhân",
+        more: "Thêm",
       },
     },
     explore: {

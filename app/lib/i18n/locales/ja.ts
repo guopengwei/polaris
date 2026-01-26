@@ -2622,6 +2622,9 @@ export const ja: TranslationDictionaryOverride = {
         todos: "タスク",
         timeline: "タイムライン",
         explore: "ツール",
+        messages: "メッセージ",
+        patients: "患者",
+        more: "その他",
       },
     },
     explore: {

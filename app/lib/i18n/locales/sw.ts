@@ -895,6 +895,9 @@ export const sw: TranslationDictionaryOverride = {
         todos: "Kazi",
         timeline: "Ratiba",
         explore: "Gundua",
+        messages: "Ujumbe",
+        patients: "Wagonjwa",
+        more: "Zaidi",
       },
     },
     explore: {

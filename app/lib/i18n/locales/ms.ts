@@ -2501,6 +2501,9 @@ export const ms: TranslationDictionaryOverride = {
         todos: "Tugasan",
         timeline: "Garis masa",
         explore: "Teroka",
+        messages: "Mesej",
+        patients: "Pesakit",
+        more: "Lagi",
       },
     },
     explore: {

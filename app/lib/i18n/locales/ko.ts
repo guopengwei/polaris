@@ -2581,6 +2581,9 @@ export const ko: TranslationDictionaryOverride = {
         todos: "할 일",
         timeline: "타임라인",
         explore: "도구",
+        messages: "메시지",
+        patients: "환자",
+        more: "더보기",
       },
     },
     explore: {
