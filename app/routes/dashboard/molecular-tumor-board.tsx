@@ -38,7 +38,6 @@ import {
 } from "~/components/patient/report-view-mode-toggle";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -808,10 +807,6 @@ export default function MolecularTumorBoardRoute() {
                             ? boardT.status.failed
                             : boardT.status.completed}
                     </StatusBadge>
-                    <Badge variant="outline">
-                      <SparklesIcon className="mr-1 size-3.5" aria-hidden />
-                      {selectedTask.agent || boardT.viewer.deepResearchAgent}
-                    </Badge>
                     {selectedTask.reportMarkdown && (
                       <>
                         <Button

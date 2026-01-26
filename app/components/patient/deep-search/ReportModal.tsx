@@ -81,7 +81,6 @@ export function DeepSearchReportModal({
   const reportDateLabel = reportDate
     ? formatDate(reportDate, "yyyy-MM-dd")
     : "";
-  const reportModelLabel = report?.model ?? "—";
 
   function parseCitationIndex(citationKey: string) {
     const match = citationKey.match(/\d+/);
@@ -143,7 +142,6 @@ export function DeepSearchReportModal({
       "",
       `- ${reportCopy.fields.patient}: ${patientName || reportCopy.anonymousPatient}`,
       `- ${reportCopy.fields.generated}: ${generatedAt}`,
-      `- ${reportCopy.fields.model}: ${reportModelLabel}`,
       `- ${reportCopy.fields.citations}: ${citations.length}`,
       "",
     ];
@@ -220,10 +218,6 @@ export function DeepSearchReportModal({
               {
                 label: reportCopy.fields.generated,
                 value: reportDateLabel,
-              },
-              {
-                label: reportCopy.fields.model,
-                value: reportModelLabel,
               },
               {
                 label: reportCopy.fields.citations,
