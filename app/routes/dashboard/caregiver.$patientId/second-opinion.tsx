@@ -38,6 +38,7 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+import { parseFormString } from "~/lib/utils";
 
 type LoaderData = {
   patientId: string;
@@ -172,7 +173,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
 
-    const guidelineId = parseString(formData.get("guidelineId"));
+    const guidelineId = parseFormString(formData.get("guidelineId"));
     if (!guidelineId) {
       return data<ActionData>(
         {
@@ -184,7 +185,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
 
-    const contextHash = parseString(formData.get("contextHash"));
+    const contextHash = parseFormString(formData.get("contextHash"));
     if (!contextHash) {
       return data<ActionData>(
         {
@@ -196,7 +197,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
 
-    const question = parseString(formData.get("question"));
+    const question = parseFormString(formData.get("question"));
     const questions = question ? [question] : undefined;
 
     if (!env) {
@@ -614,11 +615,6 @@ function SecondOpinionReport({
       </Tabs>
     </div>
   );
-}
-
-function parseString(value: FormDataEntryValue | null): string | null {
-  if (typeof value === "string") return value;
-  return null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

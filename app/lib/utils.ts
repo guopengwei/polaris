@@ -76,6 +76,14 @@ export function callAll<Args extends Array<unknown>>(
   };
 }
 
+export function parseFormString(
+  value: FormDataEntryValue | null | undefined,
+): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export function formatDate(
   date: Date | string,
   formatString = "yyyy-MM-dd",
