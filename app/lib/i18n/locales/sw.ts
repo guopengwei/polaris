@@ -1357,7 +1357,7 @@ export const sw: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Imetambuliwa maudhui ya {detectedMime} ingawa faili lilitangazwa kama {declaredMime}.",
           uploadFailed: "Kupakia kumeshindwa. Tafadhali jaribu tena.",
-          paymentRequiredToast: "Ongeza mikopo ili kupakia na kuchakata hati.",
+          paymentRequiredToast: "Ongeza krediti ili kupakia na kuchakata hati.",
           onlyPatientsCanUploadDocuments:
             "Wagonjwa pekee ndio wanaoweza kupakia hati.",
           documentFileRequired: "Faili la hati linahitajika.",
@@ -2681,16 +2681,16 @@ export const sw: TranslationDictionaryOverride = {
       },
       credits: {
         reserveError:
-          "Ongeza mikopo ili kuendelea. Hatukuweza kuhifadhi mikopo kwa ombi hili.",
-        creditsRequiredTitle: "Mikopo inahitajika",
+          "Ongeza krediti ili kuendelea. Hatukuweza kuhifadhi krediti kwa ombi hili.",
+        creditsRequiredTitle: "Krediti zinahitajika",
         notEnoughCredits:
-          "Mikopo haitoshi. Kila uchambuzi hugharimu mikopo {credits}.",
+          "Krediti hazitoshi. Kila uchambuzi hugharimu krediti {credits}.",
         couldNotReserve:
-          "Hatukuweza kuhifadhi mikopo kwa ombi hili. Ongeza mikopo kisha jaribu tena.",
-        availableBalance: "{balance} mkopo{s} unapatikana",
+          "Hatukuweza kuhifadhi krediti kwa ombi hili. Ongeza krediti kisha jaribu tena.",
+        availableBalance: "Krediti {balance} zinapatikana",
         freeTrialRemaining:
-          "{remaining} mkopo{s_runs} wa bure umebaki ({total} mkopo{s_credits} wa bure)",
-        purchaseButton: "Nunua mikopo",
+          "Uchambuzi {remaining} wa bure umebaki (Krediti {total} za bure)",
+        purchaseButton: "Nunua krediti",
       },
       form: {
         summaryToggleLabel: "Ongeza swali maalum la kuzingatia (si lazima)",
@@ -2718,7 +2718,7 @@ export const sw: TranslationDictionaryOverride = {
         errorTitle: "Imeshindwa kuweka maoni ya pili kwenye foleni",
         alreadyLatest:
           "Ripoti ya hivi karibuni tayari inalingana na pembejeo za sasa.",
-        paymentRequired: "Ongeza mikopo ili kuomba maoni ya pili.",
+        paymentRequired: "Ongeza krediti ili kuomba maoni ya pili.",
         copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
         copyFailed: "Imeshindwa kunakili ripoti.",
       },
@@ -2806,7 +2806,7 @@ export const sw: TranslationDictionaryOverride = {
         refresh: "Sasisha hali",
         openDocuments: "Fungua hati",
         recheckSources: "Kagua tena ripoti",
-        creditCost: "Hutumia mikopo {credits} kwa kila ripoti.",
+        creditCost: "Hutumia krediti {credits} kwa kila ripoti.",
         copy: "Nakili ripoti",
         retry: "Jaribu tena",
         print: "Chapisha ripoti",
@@ -2917,7 +2917,7 @@ export const sw: TranslationDictionaryOverride = {
         missing_sources:
           "Tafadhali pakia ripoti ya pathology na ripoti ya genomic/mutation.",
         task_id_required: "Kitambulisho cha kazi kinahitajika.",
-        payment_required: "Ongeza mikopo ili kuzalisha ripoti.",
+        payment_required: "Ongeza krediti ili kuzalisha ripoti.",
         unknown_error: "Hitilafu isiyojulikana imetokea.",
       },
       toasts: {
@@ -2927,7 +2927,7 @@ export const sw: TranslationDictionaryOverride = {
           "Ripoti ya hivi karibuni tayari inalingana na pembejeo za sasa.",
         failed: "Kitu kimekosea. Tafadhali jaribu tena.",
         paymentRequired:
-          "Ongeza mikopo ili kuzalisha ripoti. Uchambuzi huu hutumia mikopo {credits}.",
+          "Ongeza krediti ili kuzalisha ripoti. Uchambuzi huu hutumia krediti {credits}.",
         copied: "Ripoti imenakiliwa kwenye ubao wa kunakili.",
       },
     },
@@ -2972,7 +2972,7 @@ export const sw: TranslationDictionaryOverride = {
           "Utafutaji wa Kina umewekwa kwenye foleni. Tutakutaarifu ukikamilika.",
         toastError:
           "Imeshindwa kuanza utafutaji wa kina. Tafadhali jaribu tena.",
-        paymentRequiredToast: "Ongeza mikopo ili kuanza utafutaji wa kina.",
+        paymentRequiredToast: "Ongeza krediti ili kuanza utafutaji wa kina.",
       },
       previousSearches: {
         title: "Utafutaji uliopita",
@@ -2999,13 +2999,13 @@ export const sw: TranslationDictionaryOverride = {
         reportNotFound: "Ripoti haikupatikana",
       },
       credits: {
-        title: "Mikopo inahitajika",
+        title: "Krediti zinahitajika",
         description:
-          "Huna mikopo ya kutosha kuendesha utafutaji wa kina. Kila uchambuzi hugharimu mikopo {credits}.",
-        available: "{count} mkopo{s} unapatikana",
+          "Huna krediti za kutosha kuendesha utafutaji wa kina. Kila uchambuzi hugharimu krediti {credits}.",
+        available: "Krediti {count} zinapatikana",
         freeTrial:
-          "{runs} mkopo{s_runs} wa bure umebaki (mikopo {credits} ya bure{s_credits})",
-        purchase: "Nunua mikopo",
+          "Utafutaji {runs} wa bure umebaki (Krediti {credits} za bure)",
+        purchase: "Nunua krediti",
       },
       reportViewer: {
         disclaimer:
@@ -3452,7 +3452,7 @@ export const sw: TranslationDictionaryOverride = {
         },
         progressLabel: "Maendeleo ya ulinganishaji",
         paymentRequiredToast:
-          "Ongeza mikopo ili kuendesha ulinganishaji wa majaribio ya kliniki au tathmini.",
+          "Ongeza krediti ili kuendesha ulinganishaji wa majaribio ya kliniki au tathmini.",
       },
       eligibility: {
         headerTitle: "Mechi zako bora",
@@ -3580,13 +3580,13 @@ export const sw: TranslationDictionaryOverride = {
           "Imeandaliwa kupitia mwongozo wa majaribio wa Polaris. Wasiliana nasi ukihitaji maelezo ya uhalali yaliyoenea au hatua zinazofuata.",
       },
       payment: {
-        creditsRequiredTitle: "Mikopo inahitajika",
+        creditsRequiredTitle: "Krediti zinahitajika",
         creditsRequiredDesc:
-          "Huna mikopo ya kutosha kuendesha ulinganishaji wa majaribio ya kliniki. Kila uchambuzi hugharimu mikopo {credits}.",
-        availableCredits: "{count} mkopo{s} inapatikana",
+          "Huna krediti za kutosha kuendesha ulinganishaji wa majaribio ya kliniki. Kila uchambuzi hugharimu krediti {credits}.",
+        availableCredits: "Krediti {count} zinapatikana",
         freeRunsLeft:
-          "{runs} mkopo{s_runs} ya bure imebaki ({credits} mkopo{s} ya bure)",
-        purchaseButton: "Nunua mikopo",
+          "Ulinganishaji {runs} wa bure umebaki (Krediti {credits} za bure)",
+        purchaseButton: "Nunua krediti",
       },
       wizard: {
         eligibility: {
@@ -4148,9 +4148,9 @@ export const sw: TranslationDictionaryOverride = {
           emptyNoSuggestions:
             "Hakuna mapendekezo yanayopatikana. Tafadhali pakia hati za matibabu kwanza.",
           paymentRequiredToast:
-            "Ongeza mikopo ili kuendelea kutumia mapendekezo ya AI.",
+            "Ongeza krediti ili kuendelea kutumia mapendekezo ya AI.",
           paymentRequiredMessage:
-            "Unahitaji mikopo ili kupata mapendekezo ya AI.",
+            "Unahitaji krediti ili kupata mapendekezo ya AI.",
           snapshotMissingError:
             "Hatukuweza kupata hati zozote zilizochakatwa bado. Tafadhali pakia rekodi ya matibabu na subiri ikamilike kuchakatwa.",
           genericError:
@@ -4160,10 +4160,10 @@ export const sw: TranslationDictionaryOverride = {
           guidelineSelectedTemplate: "Imechaguliwa: {guideline}",
         },
         creditsRequired: {
-          title: "Mikopo inahitajika",
+          title: "Krediti zinahitajika",
           descriptionTemplate:
-            "Huna mikopo ya kutosha kuendesha uchambuzi huu. Kila uchambuzi hugharimu mikopo {credits}.",
-          button: "Nunua mikopo",
+            "Huna krediti za kutosha kuendesha uchambuzi huu. Kila uchambuzi hugharimu krediti {credits}.",
+          button: "Nunua krediti",
         },
         allGuidelines: {
           title: "Tafsiri zote za miongozo ya NCCN",
@@ -4294,7 +4294,7 @@ export const sw: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "Akaunti",
-        credits: "Mikopo",
+        credits: "Krediti",
         appearance: "Mwonekano",
         language: "Lugha",
         connections: "Miunganisho",
@@ -4332,19 +4332,19 @@ export const sw: TranslationDictionaryOverride = {
           },
         },
         credits: {
-          title: "Mikopo",
+          title: "Krediti",
           description:
-            "Tazama salio lako, ongeza mikopo, na angalia matumizi ya hivi karibuni.",
+            "Tazama salio lako, ongeza krediti, na angalia matumizi ya hivi karibuni.",
           addCredits: {
-            title: "Ongeza mikopo",
+            title: "Ongeza krediti",
             description: "Malipo huchakatwa kwa usalama kupitia {provider}.",
             helper:
-              "Mikopo haiishi muda na inaweza kutumika kwa uchambuzi unaoendeshwa na AI.",
-            cta: "Ongeza mikopo kwa Stripe",
+              "Krediti haziishi muda na inaweza kutumika kwa uchambuzi unaoendeshwa na AI.",
+            cta: "Ongeza krediti kwa Stripe",
           },
           history: {
             title: "Miamala ya hivi karibuni",
-            description: "Masasisho yako 10 ya mwisho ya mikopo.",
+            description: "Masasisho yako 10 ya mwisho ya krediti.",
             empty: "Bado hakuna miamala iliyorekodiwa.",
             headers: {
               date: "Tarehe",
