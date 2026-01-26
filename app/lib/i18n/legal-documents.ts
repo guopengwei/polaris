@@ -2981,7 +2981,7 @@ export const legalDocuments = {
         {
           heading: "Wasiliana Nasi",
           content: [
-            "If you have questions regarding these Terms of Service, please contact us at support@polaris.health.",
+            "Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi kupitia support@polaris.health.",
           ],
         },
       ],
