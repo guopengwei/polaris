@@ -185,7 +185,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   }
 
   // Patient layout
-  const { profile, assistant, careTeamSummary } = loaderData as Extract<
+  const { profile, careTeamSummary } = loaderData as Extract<
     typeof loaderData,
     { userRole: "patient" }
   >;
@@ -208,8 +208,6 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       <SidebarInset>
         <PatientHeader
           greeting={greeting}
-          assistantActive={assistant?.active ?? false}
-          lastAssistantSession={assistant?.lastSessionAt}
           careTeamSummary={careTeamSummary}
           quickActions={quickActions}
         />
