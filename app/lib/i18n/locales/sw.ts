@@ -2687,9 +2687,9 @@ export const sw: TranslationDictionaryOverride = {
           "Krediti hazitoshi. Kila uchambuzi hugharimu krediti {credits}.",
         couldNotReserve:
           "Hatukuweza kuhifadhi krediti kwa ombi hili. Ongeza krediti kisha jaribu tena.",
-        availableBalance: "Krediti {balance} zinapatikana",
+        availableBalance: "Krediti {balance}{s} zinapatikana",
         freeTrialRemaining:
-          "Uchambuzi {remaining} wa bure umebaki (Krediti {total} za bure)",
+          "Uchambuzi {remaining} wa bure{s_runs} umebaki (Krediti {total} za bure{s_credits})",
         purchaseButton: "Nunua krediti",
       },
       form: {
@@ -3002,9 +3002,9 @@ export const sw: TranslationDictionaryOverride = {
         title: "Krediti zinahitajika",
         description:
           "Huna krediti za kutosha kuendesha utafutaji wa kina. Kila uchambuzi hugharimu krediti {credits}.",
-        available: "Krediti {count} zinapatikana",
+        available: "Krediti {count}{s} zinapatikana",
         freeTrial:
-          "Utafutaji {runs} wa bure umebaki (Krediti {credits} za bure)",
+          "Utafutaji {runs} wa bure{s_runs} umebaki (Krediti {credits} za bure{s_credits})",
         purchase: "Nunua krediti",
       },
       reportViewer: {
@@ -3583,9 +3583,9 @@ export const sw: TranslationDictionaryOverride = {
         creditsRequiredTitle: "Krediti zinahitajika",
         creditsRequiredDesc:
           "Huna krediti za kutosha kuendesha ulinganishaji wa majaribio ya kliniki. Kila uchambuzi hugharimu krediti {credits}.",
-        availableCredits: "Krediti {count} zinapatikana",
+        availableCredits: "Krediti {count}{s} zinapatikana",
         freeRunsLeft:
-          "Ulinganishaji {runs} wa bure umebaki (Krediti {credits} za bure)",
+          "Ulinganishaji {runs} wa bure{s_runs} umebaki (Krediti {credits} za bure{s})",
         purchaseButton: "Nunua krediti",
       },
       wizard: {
