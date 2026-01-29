@@ -1,18 +1,15 @@
-import { CalendarCheck2Icon, SparklesIcon, UsersIcon } from "lucide-react";
+import { CalendarCheck2Icon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { memo, useMemo } from "react";
+import { memo } from "react";
 import { Link } from "react-router";
 import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
 import { DashboardTopBar } from "~/components/layout/dashboard-top-bar";
 import { Button } from "~/components/ui/button";
 import { useAuthUser } from "~/hooks/use-auth-user";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { cn } from "~/lib/utils";
+import { useTranslations } from "~/lib/i18n/context";
 
 type PatientHeaderProps = {
   greeting: string;
-  assistantActive: boolean;
-  lastAssistantSession?: string | null;
   careTeamSummary: {
     supportTeamMembers: number;
   };
@@ -25,8 +22,6 @@ type PatientHeaderProps = {
 
 export const PatientHeader = memo(function PatientHeader({
   greeting,
-  assistantActive,
-  lastAssistantSession,
   careTeamSummary,
   quickActions = [],
 }: PatientHeaderProps) {
@@ -37,16 +32,7 @@ export const PatientHeader = memo(function PatientHeader({
   const showCreditBalance = creditSummary !== null;
 
   return (
-    <DashboardTopBar
-      beforeActions={
-        <div className="hidden md:block">
-          <AssistantGlance
-            assistantActive={assistantActive}
-            lastAssistantSession={lastAssistantSession}
-          />
-        </div>
-      }
-    >
+    <DashboardTopBar>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="text-sm">
           <span className="font-medium text-muted-foreground">{greeting}</span>
@@ -70,63 +56,6 @@ export const PatientHeader = memo(function PatientHeader({
     </DashboardTopBar>
   );
 });
-
-function AssistantGlance({
-  assistantActive,
-  lastAssistantSession,
-}: {
-  assistantActive: boolean;
-  lastAssistantSession?: string | null;
-}) {
-  const t = useTranslations().dashboard.header;
-  const { language } = useI18n();
-  const label = assistantActive ? t.assistant.ready : t.assistant.inactive;
-  const dateFormatter = useMemo(() => {
-    try {
-      return new Intl.DateTimeFormat(language, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      });
-    } catch {
-      return new Intl.DateTimeFormat("en", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      });
-    }
-  }, [language]);
-  const timestamp = useMemo(() => {
-    if (!lastAssistantSession) {
-      return null;
-    }
-
-    const parsed = new Date(lastAssistantSession);
-    if (Number.isNaN(parsed.getTime())) {
-      return lastAssistantSession;
-    }
-
-    return dateFormatter.format(parsed);
-  }, [dateFormatter, lastAssistantSession]);
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-3 rounded-full border px-3 py-1.5 text-xs shadow-sm",
-        assistantActive
-          ? "border-primary/40 bg-primary/10 text-primary"
-          : "border-border/70 text-muted-foreground",
-      )}
-      aria-live="polite"
-    >
-      <SparklesIcon className="size-3.5" aria-hidden="true" />
-      <span className="font-medium">{label}</span>
-      {timestamp && (
-        <span className="hidden text-muted-foreground sm:block">
-          · {t.assistant.lastSessionTemplate.replace("{timestamp}", timestamp)}
-        </span>
-      )}
-    </span>
-  );
-}
 
 function CareTeamSummaryPill({
   summary,
