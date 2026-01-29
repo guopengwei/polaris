@@ -245,14 +245,18 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 
   try {
     switch (intent) {
-      case "retry-ingest": {
+      case "retry-ingest":
+      case "reprocess": {
+        const isReprocess = intent === "reprocess";
         const languageResolution = await resolveEffectiveAiLanguageResolution({
           request,
           user,
         });
         recordAiLanguageResolution({
           env: context.cloudflare.env,
-          feature: "documents.retry-ingest",
+          feature: isReprocess
+            ? "documents.reprocess"
+            : "documents.retry-ingest",
           userRole: user.role,
           resolution: languageResolution,
         });
@@ -267,7 +271,9 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         });
         return data<DocumentActionResponse>({
           status: "success",
-          message: messages.retryQueued,
+          message: isReprocess
+            ? messages.documentReprocessingRequested
+            : messages.retryQueued,
         });
       }
       case "set-priority": {
@@ -366,7 +372,7 @@ export default function DocumentDetailRoute({
   const metadataFetcher = useFetcher<DocumentMutationResponse>();
   const deleteFetcher = useFetcher<DocumentMutationResponse>();
   const markdownFetcher = useFetcher<DocumentMutationResponse>();
-  const reprocessFetcher = useFetcher<DocumentMutationResponse>();
+  const reprocessFetcher = useFetcher<DocumentActionResponse>();
   const revalidator = useRevalidator();
   const navigate = useNavigate();
   const [annotationList, setAnnotationList] =
@@ -619,9 +625,10 @@ export default function DocumentDetailRoute({
 
   const handleReprocess = useCallback(() => {
     const formData = new FormData();
+    formData.set("intent", "reprocess");
     reprocessFetcher.submit(formData, {
       method: "post",
-      action: `/api/documents/${document.id}/reprocess`,
+      action: `/dashboard/documents/${document.id}`,
     });
   }, [document.id, reprocessFetcher]);
 

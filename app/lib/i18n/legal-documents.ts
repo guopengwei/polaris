@@ -87,6 +87,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Disclaimer & Limitation of Liability",
+          content: [
+            "Polaris is provided “as is” and “as available.” To the maximum extent permitted by applicable law, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, and non-infringement.",
+            "To the maximum extent permitted by applicable law, Polaris and its affiliates will not be liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, or revenues. Our total liability for any claim related to the Service will not exceed the amounts you have paid us in the 12 months preceding the event giving rise to the claim, unless applicable law requires greater liability.",
+          ],
+        },
+        {
           heading: "Contact Us",
           content: [
             "If you have questions regarding these Terms of Service, please contact us at support@polaris.health.",
