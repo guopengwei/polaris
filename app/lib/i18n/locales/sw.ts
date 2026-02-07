@@ -832,7 +832,6 @@ export const sw: TranslationDictionaryOverride = {
       support: {
         title: "Msaada",
         links: {
-          docs: "Nyaraka",
           help: "Kituo cha Msaada",
           contact: "Wasiliana nasi",
         },

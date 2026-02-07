@@ -644,7 +644,6 @@ export const ja: TranslationDictionaryOverride = {
       support: {
         title: "サポート",
         links: {
-          docs: "ドキュメント",
           help: "ヘルプセンター",
           contact: "お問い合わせ",
         },

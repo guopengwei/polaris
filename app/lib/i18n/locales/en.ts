@@ -687,7 +687,6 @@ export const en = {
       support: {
         title: "Support",
         links: {
-          docs: "Documentation",
           help: "Help Center",
           contact: "Contact Us",
         },
@@ -698,6 +697,203 @@ export const en = {
   },
   legal: {
     documents: legalDocuments.en,
+  },
+  staticPages: {
+    about: {
+      meta: {
+        title: "About Us | {app}",
+        description:
+          "Learn about Polaris and our mission to empower patients and caregivers with AI-powered health management tools.",
+      },
+      hero: {
+        title: "About Polaris",
+        description:
+          "Empowering patients and caregivers to navigate the healthcare journey with confidence.",
+      },
+      mission: {
+        title: "Our Mission",
+        content:
+          "Polaris was founded with a simple but powerful mission: to help patients and their loved ones take control of their healthcare journey. We believe that everyone deserves access to tools that make managing health information easier, more organized, and less overwhelming.",
+      },
+      story: {
+        title: "Our Story",
+        content:
+          "Born from the personal experiences of navigating complex healthcare systems, Polaris was created to bridge the gap between patients, caregivers, and medical professionals. We understand the challenges of managing medical records, coordinating care, and making informed decisions during difficult times.",
+      },
+      values: {
+        title: "Our Values",
+        items: [
+          {
+            title: "Patient-Centered",
+            description:
+              "Everything we build starts with the patient. Your needs, your privacy, and your well-being are at the heart of every decision we make.",
+          },
+          {
+            title: "Privacy First",
+            description:
+              "Your health data is sacred. We employ industry-leading security measures and never sell or share your personal information.",
+          },
+          {
+            title: "Accessible Innovation",
+            description:
+              "We leverage cutting-edge AI technology to make complex health information understandable and actionable for everyone.",
+          },
+          {
+            title: "Compassionate Support",
+            description:
+              "We know healthcare can be overwhelming. Our platform is designed to reduce stress and provide clarity when you need it most.",
+          },
+        ],
+      },
+      team: {
+        title: "Our Team",
+        content:
+          "Polaris is built by a dedicated team of healthcare professionals, engineers, and designers who share a passion for improving patient outcomes through technology.",
+      },
+      cta: {
+        title: "Join Us on the Journey",
+        description:
+          "Start managing your health information with confidence today.",
+        button: "Get Started Free",
+      },
+    },
+    contact: {
+      meta: {
+        title: "Contact Us | {app}",
+        description:
+          "Get in touch with the Polaris team. We're here to help with questions, feedback, and support.",
+      },
+      hero: {
+        title: "Contact Us",
+        description: "Have questions or feedback? We'd love to hear from you.",
+      },
+      email: {
+        title: "Email Support",
+        description: "For general inquiries and support",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "Security Concerns",
+        description: "Report security vulnerabilities",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "Response Time",
+        description:
+          "We typically respond to inquiries within 24-48 business hours. For urgent matters, please indicate so in your subject line.",
+      },
+      company: {
+        title: "Company Information",
+        name: "DPATH PTE. LTD.",
+        location: "Singapore",
+      },
+    },
+    help: {
+      meta: {
+        title: "Help Center | {app}",
+        description:
+          "Find answers to common questions about using Polaris for health record management and care coordination.",
+      },
+      hero: {
+        title: "Help Center",
+        description:
+          "Find answers to common questions and learn how to get the most out of Polaris.",
+      },
+      categories: {
+        gettingStarted: "Getting Started",
+        documents: "Documents & Records",
+        caregivers: "Caregivers",
+        aiFeatures: "AI Features",
+        privacy: "Privacy & Security",
+        account: "Account Management",
+      },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "What is Polaris?",
+          answer:
+            "Polaris is a healthcare management platform that helps patients and caregivers organize medical records, coordinate care, and gain insights from health documents using AI technology.",
+        },
+        {
+          category: "gettingStarted",
+          question: "How do I create an account?",
+          answer:
+            "Click 'Get Started Free' on our homepage, then sign up using your email address or Google account. You'll need to verify your email and complete your profile to get started.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Is Polaris free to use?",
+          answer:
+            "Polaris offers a free tier with essential features. Premium features and additional AI analysis credits are available through our paid plans.",
+        },
+        {
+          category: "documents",
+          question: "What types of documents can I upload?",
+          answer:
+            "You can upload various medical documents including lab results, imaging reports, pathology reports, clinical notes, and more. We support PDF, images (JPG, PNG), and common document formats.",
+        },
+        {
+          category: "documents",
+          question: "How does Polaris process my documents?",
+          answer:
+            "Our AI analyzes your uploaded documents to extract key information like biomarkers, diagnoses, and treatment details. This information is organized into your health timeline for easy reference.",
+        },
+        {
+          category: "caregivers",
+          question: "How do I invite caregivers to my account?",
+          answer:
+            "Go to your dashboard, navigate to the Caregivers section, and click 'Invite Caregiver'. Enter their email address and select their permission level. They'll receive an invitation to join your care team.",
+        },
+        {
+          category: "caregivers",
+          question: "What permissions can I give to caregivers?",
+          answer:
+            "You can grant view-only access (to see your records) or manage access (to upload documents and manage tasks). You control exactly what each caregiver can see and do.",
+        },
+        {
+          category: "aiFeatures",
+          question: "What AI features does Polaris offer?",
+          answer:
+            "Polaris uses AI to extract information from documents, match clinical guidelines, find relevant clinical trials, provide second opinions, and answer questions about your health records through our AI assistant.",
+        },
+        {
+          category: "aiFeatures",
+          question: "How accurate is the AI analysis?",
+          answer:
+            "While our AI is highly capable, it's designed to assist—not replace—medical professionals. Always verify AI-generated insights with your healthcare provider and original medical records.",
+        },
+        {
+          category: "privacy",
+          question: "How is my health data protected?",
+          answer:
+            "We use industry-leading security measures including encryption at rest and in transit, role-based access controls, and comprehensive audit logging. Your data is never sold or shared for marketing purposes.",
+        },
+        {
+          category: "privacy",
+          question: "Who can see my health information?",
+          answer:
+            "Only you and the caregivers you explicitly invite can access your health information. You have full control over permissions and can revoke access at any time.",
+        },
+        {
+          category: "account",
+          question: "How do I delete my account?",
+          answer:
+            "You can delete your account from the Settings page. This will permanently remove your data from our systems, subject to any legal retention requirements.",
+        },
+        {
+          category: "account",
+          question: "Can I export my data?",
+          answer:
+            "Yes, you can export your health records and data from the Settings page. We support various export formats to ensure you always have access to your information.",
+        },
+      ],
+      contact: {
+        title: "Still need help?",
+        description:
+          "If you couldn't find the answer you're looking for, our support team is here to help.",
+        button: "Contact Support",
+      },
+    },
   },
   emails: {
     footerCopyright: "© 2025 Polaris. All rights reserved.",

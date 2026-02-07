@@ -597,7 +597,6 @@ export const ms: TranslationDictionaryOverride = {
       support: {
         title: "Sokongan",
         links: {
-          docs: "Dokumentasi",
           help: "Pusat Bantuan",
           contact: "Hubungi kami",
         },

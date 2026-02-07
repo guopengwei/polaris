@@ -646,7 +646,6 @@ export const id: TranslationDictionaryOverride = {
       support: {
         title: "Dukungan",
         links: {
-          docs: "Dokumentasi",
           help: "Pusat Bantuan",
           contact: "Hubungi Kami",
         },

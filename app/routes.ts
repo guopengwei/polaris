@@ -220,6 +220,14 @@ const apiRoutes = prefix("api", [
 export default [
   index("routes/index.tsx"),
 
+  // Static pages
+  route("about", "routes/about.tsx"),
+  route("privacy", "routes/privacy.tsx"),
+  route("terms", "routes/terms.tsx"),
+  route("security", "routes/security.tsx"),
+  route("contact", "routes/contact.tsx"),
+  route("help", "routes/help.tsx"),
+
   authenticatedRoutes,
 
   // Better Auth routes

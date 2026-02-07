@@ -639,7 +639,6 @@ export const ko: TranslationDictionaryOverride = {
       support: {
         title: "고객 지원",
         links: {
-          docs: "문서",
           help: "고객센터",
           contact: "문의하기",
         },

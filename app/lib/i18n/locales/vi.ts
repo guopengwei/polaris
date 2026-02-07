@@ -692,7 +692,6 @@ export const vi: TranslationDictionaryOverride = {
       support: {
         title: "Hỗ trợ",
         links: {
-          docs: "Tài liệu",
           help: "Trung tâm trợ giúp",
           contact: "Liên hệ",
         },

@@ -741,7 +741,6 @@ export const ar: TranslationDictionaryOverride = {
       support: {
         title: "المساعدة",
         links: {
-          docs: "التوثيق",
           help: "مركز المساعدة",
           contact: "تواصل معنا",
         },
