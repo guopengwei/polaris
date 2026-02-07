@@ -28,7 +28,7 @@ export const legalDocuments = {
         {
           heading: "Acceptance of Terms",
           content: [
-            "By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and caregivers. If you do not agree to these terms, you are strictly prohibited from using the Service.",
+            "By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a product of DPATH PTE. LTD., a Singapore company. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and caregivers. If you do not agree to these terms, you are strictly prohibited from using the Service.",
           ],
         },
         {
@@ -306,7 +306,7 @@ export const legalDocuments = {
         {
           heading: "Aceptación de los Términos",
           content: [
-            "Al acceder o usar Polaris, usted acepta estos Términos del Servicio y nuestra Política de Privacidad. Polaris es una plataforma de coordinación de la atención y gestión de historiales de salud destinada a ayudar a pacientes y a sus cuidadores autorizados a organizar información y colaborar con equipos clínicos y de apoyo. Si no acepta, no use el Servicio.",
+            "Al acceder o usar Polaris, usted acepta estos Términos del Servicio y nuestra Política de Privacidad. Polaris es un producto de DPATH PTE. LTD., una empresa de Singapur. Polaris es una plataforma de coordinación de la atención y gestión de historiales de salud destinada a ayudar a pacientes y a sus cuidadores autorizados a organizar información y colaborar con equipos clínicos y de apoyo. Si no acepta, no use el Servicio.",
           ],
         },
         {
@@ -585,7 +585,7 @@ export const legalDocuments = {
         {
           heading: "条款接受",
           content: [
-            "访问或使用 Polaris 即表示您同意本服务条款及我们的隐私政策。Polaris 是一款用于协调护理和管理健康记录的平台，旨在帮助患者及其经授权的照护者整理信息并与临床及支持团队协作。如您不同意，请勿使用本服务。",
+            "访问或使用 Polaris 即表示您同意本服务条款及我们的隐私政策。Polaris 是 DPATH PTE. LTD.（一家新加坡公司）的产品。Polaris 是一款用于协调护理和管理健康记录的平台，旨在帮助患者及其经授权的照护者整理信息并与临床及支持团队协作。如您不同意，请勿使用本服务。",
           ],
         },
         {
@@ -862,7 +862,7 @@ export const legalDocuments = {
         {
           heading: "同意條款",
           content: [
-            "存取或使用 Polaris 即表示您同意本服務條款及我們的隱私政策。Polaris 是一個用於協調照護與管理健康紀錄的平台，旨在協助患者及其經授權的照護者整理資訊並與臨床及支援團隊合作。如您不同意，請勿使用本服務。",
+            "存取或使用 Polaris 即表示您同意本服務條款及我們的隱私政策。Polaris 是 DPATH PTE. LTD.（一家新加坡公司）的產品。Polaris 是一個用於協調照護與管理健康紀錄的平台，旨在協助患者及其經授權的照護者整理資訊並與臨床及支援團隊合作。如您不同意，請勿使用本服務。",
           ],
         },
         {
@@ -1139,7 +1139,7 @@ export const legalDocuments = {
         {
           heading: "Acceptation des conditions",
           content: [
-            "En accédant ou en utilisant Polaris, vous acceptez les présentes Conditions d’utilisation ainsi que notre Politique de confidentialité. Polaris est une plateforme de coordination des soins et de gestion des dossiers de santé destinée à aider les patients et leurs aidants autorisés à organiser leurs informations et à collaborer avec les équipes cliniques et de soutien. Si vous n’acceptez pas, n’utilisez pas le Service.",
+            "En accédant ou en utilisant Polaris, vous acceptez les présentes Conditions d’utilisation ainsi que notre Politique de confidentialité. Polaris est un produit de DPATH PTE. LTD., une entreprise singapourienne. Polaris est une plateforme de coordination des soins et de gestion des dossiers de santé destinée à aider les patients et leurs aidants autorisés à organiser leurs informations et à collaborer avec les équipes cliniques et de soutien. Si vous n’acceptez pas, n’utilisez pas le Service.",
           ],
         },
         {
@@ -1417,7 +1417,7 @@ export const legalDocuments = {
         {
           heading: "Annahme der Bedingungen",
           content: [
-            "Durch den Zugriff auf oder die Nutzung von Polaris stimmen Sie diesen Nutzungsbedingungen sowie unserer Datenschutzrichtlinie zu. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsunterlagen, die Patienten und ihre autorisierten Betreuungspersonen dabei unterstützt, Informationen zu organisieren und mit klinischen sowie Support-Teams zusammenzuarbeiten. Wenn Sie nicht zustimmen, nutzen Sie den Service bitte nicht.",
+            "Durch den Zugriff auf oder die Nutzung von Polaris stimmen Sie diesen Nutzungsbedingungen sowie unserer Datenschutzrichtlinie zu. Polaris ist ein Produkt von DPATH PTE. LTD., einem Unternehmen aus Singapur. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsunterlagen, die Patienten und ihre autorisierten Betreuungspersonen dabei unterstützt, Informationen zu organisieren und mit klinischen sowie Support-Teams zusammenzuarbeiten. Wenn Sie nicht zustimmen, nutzen Sie den Service bitte nicht.",
           ],
         },
         {
@@ -1695,7 +1695,7 @@ export const legalDocuments = {
         {
           heading: "規約への同意",
           content: [
-            "Polaris にアクセスまたは利用することで、あなたは本利用規約およびプライバシーポリシーに同意したものとします。Polaris は、患者および承認された介護者が情報を整理し、臨床チームや支援チームと協力できるよう支援する、ケアの調整と健康記録管理のためのプラットフォームです。同意いただけない場合は、サービスを利用しないでください。",
+            "Polaris にアクセスまたは利用することで、あなたは本利用規約およびプライバシーポリシーに同意したものとします。Polaris は、シンガポールの企業 DPATH PTE. LTD. の製品です。Polaris は、患者および承認された介護者が情報を整理し、臨床チームや支援チームと協力できるよう支援する、ケアの調整と健康記録管理のためのプラットフォームです。同意いただけない場合は、サービスを利用しないでください。",
           ],
         },
         {
@@ -1973,7 +1973,7 @@ export const legalDocuments = {
         {
           heading: "약관 동의",
           content: [
-            "Polaris에 접속하거나 사용함으로써 귀하는 본 서비스 약관과 개인정보 처리방침에 동의합니다. Polaris는 환자와 승인된 보호자가 정보를 정리하고 임상 및 지원 팀과 협업할 수 있도록 돕는 치료 조정 및 건강 기록 관리 플랫폼입니다. 동의하지 않는 경우 서비스를 이용하지 마십시오.",
+            "Polaris에 접속하거나 사용함으로써 귀하는 본 서비스 약관과 개인정보 처리방침에 동의합니다. Polaris는 싱가포르 회사인 DPATH PTE. LTD.의 제품입니다. Polaris는 환자와 승인된 보호자가 정보를 정리하고 임상 및 지원 팀과 협업할 수 있도록 돕는 치료 조정 및 건강 기록 관리 플랫폼입니다. 동의하지 않는 경우 서비스를 이용하지 마십시오.",
           ],
         },
         {
@@ -2251,7 +2251,7 @@ export const legalDocuments = {
         {
           heading: "Penerimaan Ketentuan",
           content: [
-            "Dengan mengakses atau menggunakan Polaris, Anda menyetujui Ketentuan Layanan ini serta Kebijakan Privasi kami. Polaris adalah platform koordinasi perawatan dan pengelolaan catatan kesehatan yang membantu pasien dan pendamping yang berwenang mengatur informasi dan berkolaborasi dengan tim klinis maupun tim dukungan. Jika Anda tidak setuju, jangan gunakan Layanan.",
+            "Dengan mengakses atau menggunakan Polaris, Anda menyetujui Ketentuan Layanan ini serta Kebijakan Privasi kami. Polaris adalah produk dari DPATH PTE. LTD., sebuah perusahaan Singapura. Polaris adalah platform koordinasi perawatan dan pengelolaan catatan kesehatan yang membantu pasien dan pendamping yang berwenang mengatur informasi dan berkolaborasi dengan tim klinis maupun tim dukungan. Jika Anda tidak setuju, jangan gunakan Layanan.",
           ],
         },
         {
@@ -2529,7 +2529,7 @@ export const legalDocuments = {
         {
           heading: "Penerimaan Terma",
           content: [
-            "Dengan mengakses atau menggunakan Polaris, anda bersetuju dengan Terma Perkhidmatan ini serta Dasar Privasi kami. Polaris ialah platform penyelarasan penjagaan dan pengurusan rekod kesihatan yang membantu pesakit dan penjaga yang diberi kuasa mengatur maklumat serta bekerjasama dengan pasukan klinikal dan sokongan. Jika anda tidak bersetuju, jangan gunakan Perkhidmatan.",
+            "Dengan mengakses atau menggunakan Polaris, anda bersetuju dengan Terma Perkhidmatan ini serta Dasar Privasi kami. Polaris adalah produk DPATH PTE. LTD., sebuah syarikat Singapura. Polaris ialah platform penyelarasan penjagaan dan pengurusan rekod kesihatan yang membantu pesakit dan penjaga yang diberi kuasa mengatur maklumat serta bekerjasama dengan pasukan klinikal dan sokongan. Jika anda tidak bersetuju, jangan gunakan Perkhidmatan.",
           ],
         },
         {
@@ -2807,7 +2807,7 @@ export const legalDocuments = {
         {
           heading: "การยอมรับข้อกำหนด",
           content: [
-            "เมื่อเข้าถึงหรือใช้ Polaris คุณตกลงตามข้อกำหนดการให้บริการนี้และนโยบายความเป็นส่วนตัวของเรา Polaris เป็นแพลตฟอร์มสำหรับประสานการดูแลและจัดการบันทึกสุขภาพ เพื่อช่วยให้ผู้ป่วยและผู้ดูแลที่ได้รับอนุญาตจัดระเบียบข้อมูลและทำงานร่วมกับทีมคลินิกและทีมสนับสนุน หากคุณไม่ยอมรับ โปรดอย่าใช้บริการ",
+            "เมื่อเข้าถึงหรือใช้ Polaris คุณตกลงตามข้อกำหนดการให้บริการนี้และนโยบายความเป็นส่วนตัวของเรา Polaris เป็นผลิตภัณฑ์ของ DPATH PTE. LTD. ซึ่งเป็นบริษัทในสิงคโปร์ Polaris เป็นแพลตฟอร์มสำหรับประสานการดูแลและจัดการบันทึกสุขภาพ เพื่อช่วยให้ผู้ป่วยและผู้ดูแลที่ได้รับอนุญาตจัดระเบียบข้อมูลและทำงานร่วมกับทีมคลินิกและทีมสนับสนุน หากคุณไม่ยอมรับ โปรดอย่าใช้บริการ",
           ],
         },
         {
@@ -3085,7 +3085,7 @@ export const legalDocuments = {
         {
           heading: "Chấp nhận điều khoản",
           content: [
-            "Khi truy cập hoặc sử dụng Polaris, bạn đồng ý với Điều khoản Dịch vụ này và Chính sách Quyền riêng tư của chúng tôi. Polaris là nền tảng phối hợp chăm sóc và quản lý hồ sơ sức khỏe nhằm giúp bệnh nhân và người chăm sóc được ủy quyền sắp xếp thông tin và hợp tác với các nhóm lâm sàng và hỗ trợ. Nếu bạn không đồng ý, vui lòng không sử dụng Dịch vụ.",
+            "Khi truy cập hoặc sử dụng Polaris, bạn đồng ý với Điều khoản Dịch vụ này và Chính sách Quyền riêng tư của chúng tôi. Polaris là sản phẩm của DPATH PTE. LTD., một công ty Singapore. Polaris là nền tảng phối hợp chăm sóc và quản lý hồ sơ sức khỏe nhằm giúp bệnh nhân và người chăm sóc được ủy quyền sắp xếp thông tin và hợp tác với các nhóm lâm sàng và hỗ trợ. Nếu bạn không đồng ý, vui lòng không sử dụng Dịch vụ.",
           ],
         },
         {
@@ -3363,7 +3363,7 @@ export const legalDocuments = {
         {
           heading: "الموافقة على الشروط",
           content: [
-            "من خلال الوصول إلى بولاريس أو استخدامها، فإنك توافق على شروط الخدمة هذه وعلى سياسة الخصوصية الخاصة بنا. بولاريس منصة لتنسيق الرعاية وإدارة السجلات الصحية تساعد المرضى ومقدمي الرعاية المصرح لهم على تنظيم المعلومات والتعاون مع الفرق السريرية وفرق الدعم. إذا لم توافق، فلا تستخدم الخدمة.",
+            "من خلال الوصول إلى بولاريس أو استخدامها، فإنك توافق على شروط الخدمة هذه وعلى سياسة الخصوصية الخاصة بنا. Polaris هو منتج لشركة DPATH PTE. LTD.، وهي شركة سنغافورية. بولاريس منصة لتنسيق الرعاية وإدارة السجلات الصحية تساعد المرضى ومقدمي الرعاية المصرح لهم على تنظيم المعلومات والتعاون مع الفرق السريرية وفرق الدعم. إذا لم توافق، فلا تستخدم الخدمة.",
           ],
         },
         {
@@ -3641,7 +3641,7 @@ export const legalDocuments = {
         {
           heading: "Kukubaliana na Masharti",
           content: [
-            "Kwa kufikia au kutumia Polaris, unakubali kufuata Masharti haya ya Huduma na Sera yetu ya Faragha. Polaris ni jukwaa la uratibu wa huduma za afya na usimamizi wa kumbukumbu za afya inayokusudiwa kusaidia wagonjwa na walezi wao walioidhinishwa kupanga habari na kushirikiana na timu za kliniki na usaidizi. Ikiwa hukubaliani na masharti haya, umepigwa marufuku kabisa kutumia Huduma.",
+            "Kwa kufikia au kutumia Polaris, unakubali kufuata Masharti haya ya Huduma na Sera yetu ya Faragha. Polaris ni bidhaa ya DPATH PTE. LTD., kampuni ya Singapore. Polaris ni jukwaa la uratibu wa huduma za afya na usimamizi wa kumbukumbu za afya inayokusudiwa kusaidia wagonjwa na walezi wao walioidhinishwa kupanga habari na kushirikiana na timu za kliniki na usaidizi. Ikiwa hukubaliani na masharti haya, umepigwa marufuku kabisa kutumia Huduma.",
           ],
         },
         {
