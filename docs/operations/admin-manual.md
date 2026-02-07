@@ -10,7 +10,7 @@ admin console at `/admin`.
 - Create or reset an admin in the current environment:
   - Quick start (local): `pnpm db:create-admin`
   - Custom values:\
-    `pnpm db:create-admin --email=admin@polaris.health --password='StrongPass!1' --name='Polaris Admin' --id=admin_ops`
+    `pnpm db:create-admin --email=admin@polaris.dpath.ai --password='StrongPass!1' --name='Polaris Admin' --id=admin_ops`
   - Defaults live in `app/lib/auth/admin-defaults.json` (dev-only:
     `admin@example.com` / `admin@8899` / `admin_user_default`). The script
     upserts the user, marks the email verified, and rewrites the password hash.

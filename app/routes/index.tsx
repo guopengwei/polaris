@@ -192,7 +192,7 @@ export default function LandingRoute() {
         </section>
 
         {/* For Patients Section */}
-        <section className="bg-muted/30 py-20">
+        <section id="patients" className="bg-muted/30 py-20">
           <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
@@ -206,6 +206,7 @@ export default function LandingRoute() {
               </p>
             </ScrollReveal>
             <StaggerGrid
+              id="features"
               key={language}
               staggerDelay={0.15}
               className="grid grid-cols-1 gap-8 md:grid-cols-3"
@@ -245,7 +246,7 @@ export default function LandingRoute() {
         </section>
 
         {/* For Caregivers Section */}
-        <section className="py-20">
+        <section id="caregivers" className="py-20">
           <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
@@ -392,7 +393,10 @@ export default function LandingRoute() {
         </section>
 
         {/* CTA Section */}
-        <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 py-20">
+        <section
+          id="cta"
+          className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 py-20"
+        >
           <Container maxWidth="7xl">
             <div className="mx-auto max-w-4xl text-center">
               <ScrollReveal delay={0.1}>
@@ -455,22 +459,22 @@ export default function LandingRoute() {
               </h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="#patients" className="hover:text-foreground">
                     {footer.product.links.patients}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="#caregivers" className="hover:text-foreground">
                     {footer.product.links.support}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="#features" className="hover:text-foreground">
                     {footer.product.links.features}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="#cta" className="hover:text-foreground">
                     {footer.product.links.pricing}
                   </Link>
                 </li>
@@ -487,12 +491,12 @@ export default function LandingRoute() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="/auth/sign-up" className="hover:text-foreground">
                     {footer.company.links.privacy}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="/auth/sign-up" className="hover:text-foreground">
                     {footer.company.links.terms}
                   </Link>
                 </li>
@@ -518,12 +522,18 @@ export default function LandingRoute() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link
+                    to="mailto:support@polaris.dpath.ai"
+                    className="hover:text-foreground"
+                  >
                     {footer.support.links.help}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link
+                    to="mailto:support@polaris.dpath.ai"
+                    className="hover:text-foreground"
+                  >
                     {footer.support.links.contact}
                   </Link>
                 </li>

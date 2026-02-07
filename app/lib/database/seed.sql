@@ -857,7 +857,7 @@ INSERT INTO data_campaigns (
   'active',
   '{"diagnosis":["colorectal"],"stage":["II","III"]}',
   'v1',
-  '{"contact":"research@polaris.health"}',
+  '{"contact":"research@polaris.dpath.ai"}',
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704153600,
