@@ -603,22 +603,22 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Hak cipta terpelihara. Perkhidmatan ini disediakan untuk tujuan maklumat sahaja dan tidak menggantikan nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa rujuk doktor anda atau penyedia kesihatan yang berkelayakan jika anda mempunyai sebarang soalan tentang keadaan perubatan anda.",
+        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. Hak cipta terpelihara. Perkhidmatan ini disediakan untuk tujuan maklumat sahaja dan tidak menggantikan nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa rujuk doktor anda atau penyedia kesihatan yang berkelayakan jika anda mempunyai sebarang soalan tentang keadaan perubatan anda.",
     },
   },
   legal: {
     documents: legalDocuments.ms,
   },
   emails: {
-    footerCopyright: "© 2025 Polaris Health. Hak cipta terpelihara.",
+    footerCopyright: "© 2025 Polaris. Hak cipta terpelihara.",
     verification: {
-      subject: "Sahkan akaun Polaris Health anda",
-      heroTitle: "Selamat Datang ke Polaris Health",
+      subject: "Sahkan akaun Polaris anda",
+      heroTitle: "Selamat Datang ke Polaris",
       heroSubtitle: "Perjalanan kesihatan anda bermula di sini",
       heading: "Sahkan Alamat E-mel Anda",
       greeting: "Hai {name},",
       intro:
-        "Terima kasih kerana mendaftar dengan Polaris Health! Untuk melengkapkan pendaftaran anda dan mula menguruskan maklumat kesihatan anda, sila sahkan alamat e-mel anda dengan mengklik butang di bawah.",
+        "Terima kasih kerana mendaftar dengan Polaris! Untuk melengkapkan pendaftaran anda dan mula menguruskan maklumat kesihatan anda, sila sahkan alamat e-mel anda dengan mengklik butang di bawah.",
       action: "Sahkan Alamat E-mel",
       copyInstruction:
         "Atau salin dan tampal pautan ini ke dalam pelayar anda:",
@@ -626,16 +626,16 @@ export const ms: TranslationDictionaryOverride = {
       expiryDetail:
         "Pautan pengesahan ini akan tamat tempoh dalam masa 24 jam untuk keselamatan anda.",
       ignore:
-        "Jika anda tidak mencipta akaun dengan Polaris Health, sila abaikan e-mel ini.",
+        "Jika anda tidak mencipta akaun dengan Polaris, sila abaikan e-mel ini.",
     },
     passwordReset: {
-      subject: "Tetapkan semula kata laluan Polaris Health anda",
+      subject: "Tetapkan semula kata laluan Polaris anda",
       heroTitle: "Tetapan Semula Kata Laluan",
       heroSubtitle: "Amankan akaun anda",
       heading: "Tetapkan Semula Kata Laluan Anda",
       greeting: "Hai {name},",
       intro:
-        "Kami menerima permintaan untuk menetapkan semula kata laluan akaun Polaris Health anda. Jika anda membuat permintaan ini, sila klik butang di bawah untuk mencipta kata laluan baharu.",
+        "Kami menerima permintaan untuk menetapkan semula kata laluan akaun Polaris anda. Jika anda membuat permintaan ini, sila klik butang di bawah untuk mencipta kata laluan baharu.",
       action: "Tetapkan Semula Kata Laluan",
       copyInstruction:
         "Atau salin dan tampal pautan ini ke dalam pelayar anda:",
@@ -659,7 +659,7 @@ export const ms: TranslationDictionaryOverride = {
           createdBy: "Dicipta oleh",
         },
         cta: "Lihat Tugasan",
-        signature: "Salam hormat,\nPasukan Polaris Health",
+        signature: "Salam hormat,\nPasukan Polaris",
       },
       created: {
         subject: "Tugasan Baharu: {title}",
@@ -687,60 +687,60 @@ export const ms: TranslationDictionaryOverride = {
     templates: {
       message_received: {
         subject: "Mesej Baharu daripada {{senderName}}",
-        html: '<div><p>Hai {{firstName}},</p><p>Anda mempunyai mesej baharu daripada {{senderName}}.</p><p><strong>Dihantar:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Lihat mesej</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{firstName}},\nAnda mempunyai mesej baharu daripada {{senderName}} (dihantar {{sentTime}}):\n{{message}}\nLihat: {{messageUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{firstName}},</p><p>Anda mempunyai mesej baharu daripada {{senderName}}.</p><p><strong>Dihantar:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Lihat mesej</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{firstName}},\nAnda mempunyai mesej baharu daripada {{senderName}} (dihantar {{sentTime}}):\n{{message}}\nLihat: {{messageUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_invitation_sent: {
         subject:
           "{{patientName}} menjemput anda menyertai pasukan penjaga mereka",
-        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} menjemput anda menyertai pasukan penjaga mereka di Polaris Health.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\n{{patientName}} menjemput anda menyertai pasukan penjaga mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} menjemput anda menyertai pasukan penjaga mereka di Polaris.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{caregiverName}},\n{{patientName}} menjemput anda menyertai pasukan penjaga mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} menerima jemputan anda",
-        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} menerima jemputan anda.</p><p>E-mel: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Urus pasukan penjaga</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{patientName}},\n{{caregiverName}} menerima jemputan anda.\nE-mel: {{caregiverEmail}}\nHubungan: {{relationship}}\nUrus: {{caregiversUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} menerima jemputan anda.</p><p>E-mel: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Urus pasukan penjaga</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{patientName}},\n{{caregiverName}} menerima jemputan anda.\nE-mel: {{caregiverEmail}}\nHubungan: {{relationship}}\nUrus: {{caregiversUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} membatalkan jemputan anda",
-        html: "<div><p>Hai {{caregiverName}},</p><p>{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan penjaga mereka.</p><p>Jika ini tidak dijangka, sila hubungi mereka secara terus.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>",
-        text: "Hai {{caregiverName}},\n{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan penjaga mereka.\nJika ini tidak dijangka, sila hubungi mereka secara terus.\n\nSalam hormat,\nPasukan Polaris Health",
+        html: "<div><p>Hai {{caregiverName}},</p><p>{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan penjaga mereka.</p><p>Jika ini tidak dijangka, sila hubungi mereka secara terus.</p><p>Salam hormat,<br/>Pasukan Polaris</p></div>",
+        text: "Hai {{caregiverName}},\n{{patientName}} membatalkan jemputan mereka untuk anda menyertai pasukan penjaga mereka.\nJika ini tidak dijangka, sila hubungi mereka secara terus.\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_invitation_resent: {
         subject:
           "Peringatan: {{patientName}} menjemput anda ke pasukan penjaga mereka",
-        html: '<div><p>Hai {{caregiverName}},</p><p>Ini adalah peringatan bahawa {{patientName}} menjemput anda ke pasukan penjaga mereka.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\nPeringatan: {{patientName}} menjemput anda ke pasukan penjaga mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{caregiverName}},</p><p>Ini adalah peringatan bahawa {{patientName}} menjemput anda ke pasukan penjaga mereka.</p><p>Peranan: {{relationship}}</p><p>Jemputan tamat tempoh: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima jemputan</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{caregiverName}},\nPeringatan: {{patientName}} menjemput anda ke pasukan penjaga mereka.\nPeranan: {{relationship}}\nJemputan tamat tempoh: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_permission_updated: {
         subject: "Kebenaran anda untuk {{patientName}} telah dikemas kini",
-        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} mengemas kini kebenaran anda.</p><p>Sebelum ini: {{previousPermission}}</p><p>Baharu: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\n{{patientName}} mengemas kini kebenaran anda.\nSebelum ini: {{previousPermission}}\nBaharu: {{newPermission}}\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} mengemas kini kebenaran anda.</p><p>Sebelum ini: {{previousPermission}}</p><p>Baharu: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{caregiverName}},\n{{patientName}} mengemas kini kebenaran anda.\nSebelum ini: {{previousPermission}}\nBaharu: {{newPermission}}\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_access_revoked: {
         subject: "Akses anda kepada {{patientName}} telah dibatalkan",
-        html: "<div><p>Hai {{caregiverName}},</p><p>{{patientName}} membatalkan akses anda kepada maklumat kesihatan mereka.</p><p>Jika ini tidak dijangka, sila hubungi mereka secara terus.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>",
-        text: "Hai {{caregiverName}},\n{{patientName}} membatalkan akses anda kepada maklumat kesihatan mereka.\nJika ini tidak dijangka, sila hubungi mereka secara terus.\n\nSalam hormat,\nPasukan Polaris Health",
+        html: "<div><p>Hai {{caregiverName}},</p><p>{{patientName}} membatalkan akses anda kepada maklumat kesihatan mereka.</p><p>Jika ini tidak dijangka, sila hubungi mereka secara terus.</p><p>Salam hormat,<br/>Pasukan Polaris</p></div>",
+        text: "Hai {{caregiverName}},\n{{patientName}} membatalkan akses anda kepada maklumat kesihatan mereka.\nJika ini tidak dijangka, sila hubungi mereka secara terus.\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_manage_access_approved: {
         subject: "{{patientName}} meluluskan permintaan akses pengurusan anda",
-        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} meluluskan permintaan akses pengurusan anda. Anda kini boleh mengurus dokumen, mesej dan tugasan.</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\n{{patientName}} meluluskan permintaan akses pengurusan anda. Anda kini boleh mengurus dokumen, mesej dan tugasan.\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} meluluskan permintaan akses pengurusan anda. Anda kini boleh mengurus dokumen, mesej dan tugasan.</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{caregiverName}},\n{{patientName}} meluluskan permintaan akses pengurusan anda. Anda kini boleh mengurus dokumen, mesej dan tugasan.\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_manage_access_denied: {
         subject: "{{patientName}} menolak permintaan akses pengurusan anda",
-        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} menolak permintaan akses pengurusan anda. Anda masih mempunyai akses lihat sahaja.</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\n{{patientName}} menolak permintaan akses pengurusan anda. Anda masih mempunyai akses lihat sahaja.\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{caregiverName}},</p><p>{{patientName}} menolak permintaan akses pengurusan anda. Anda masih mempunyai akses lihat sahaja.</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja sokongan</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{caregiverName}},\n{{patientName}} menolak permintaan akses pengurusan anda. Anda masih mempunyai akses lihat sahaja.\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       manage_access_request_patient: {
         subject: "{{caregiverName}} meminta akses pengurusan",
-        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.</p><p><a href="{{dashboardUrl}}">Semak permintaan</a></p><p>Jika anda sudah maklum balas, anda boleh abaikan e-mel ini.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.\nSemak permintaan: {{dashboardUrl}}\nJika anda sudah maklum balas, anda boleh abaikan e-mel ini.\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.</p><p><a href="{{dashboardUrl}}">Semak permintaan</a></p><p>Jika anda sudah maklum balas, anda boleh abaikan e-mel ini.</p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.\nSemak permintaan: {{dashboardUrl}}\nJika anda sudah maklum balas, anda boleh abaikan e-mel ini.\n\nSalam hormat,\nPasukan Polaris",
       },
       manage_access_request_decision: {
         subject: "Permintaan akses pengurusan anda telah {{decision}}",
-        html: '<div><p>Hai {{caregiverName}},</p><p>Permintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.</p><p><a href="{{dashboardUrl}}">Buka ruang kerja</a></p><p>Salam hormat,\nPasukan Polaris Health</p></div>',
-        text: "Hai {{caregiverName}},\nPermintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.\nBuka ruang kerja: {{dashboardUrl}}\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{caregiverName}},</p><p>Permintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.</p><p><a href="{{dashboardUrl}}">Buka ruang kerja</a></p><p>Salam hormat,\nPasukan Polaris</p></div>',
+        text: "Hai {{caregiverName}},\nPermintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.\nBuka ruang kerja: {{dashboardUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
     },
   },

@@ -838,7 +838,7 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Haki zote zimehifadhiwa. Huduma hii ni kwa madhumuni ya taarifa tu na si mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Daima tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyehitimu kwa maswali yoyote kuhusu hali ya matibabu.",
+        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. Haki zote zimehifadhiwa. Huduma hii ni kwa madhumuni ya taarifa tu na si mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Daima tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyehitimu kwa maswali yoyote kuhusu hali ya matibabu.",
     },
   },
   dashboard: {
@@ -6707,15 +6707,15 @@ export const sw: TranslationDictionaryOverride = {
     avatarAlt: "Picha ya mtumiaji",
   },
   emails: {
-    footerCopyright: "© 2025 Polaris Health. Haki zote zimehifadhiwa.",
+    footerCopyright: "© 2025 Polaris. Haki zote zimehifadhiwa.",
     verification: {
-      subject: "Thibitisha akaunti yako ya Polaris Health",
-      heroTitle: "Karibu Polaris Health",
+      subject: "Thibitisha akaunti yako ya Polaris",
+      heroTitle: "Karibu Polaris",
       heroSubtitle: "Safari yako ya huduma ya afya inaanza hapa",
       heading: "Thibitisha anuani yako ya barua pepe",
       greeting: "Habari {name},",
       intro:
-        "Asante kwa kujisajili Polaris Health! Ili kukamilisha usajili wako na kuanza kusimamia taarifa zako za afya, tafadhali thibitisha anuani yako ya barua pepe kwa kubofya kitufe hapa chini.",
+        "Asante kwa kujisajili Polaris! Ili kukamilisha usajili wako na kuanza kusimamia taarifa zako za afya, tafadhali thibitisha anuani yako ya barua pepe kwa kubofya kitufe hapa chini.",
       action: "Thibitisha barua pepe",
       copyInstruction:
         "Au nakili na ubandike kiungo hiki kwenye kivinjari chako:",
@@ -6723,16 +6723,16 @@ export const sw: TranslationDictionaryOverride = {
       expiryDetail:
         "Kiungo hiki cha uthibitishaji kitaisha baada ya saa 24 kwa usalama wako.",
       ignore:
-        "Ikiwa hukuunda akaunti ya Polaris Health, tafadhali puuza barua pepe hii.",
+        "Ikiwa hukuunda akaunti ya Polaris, tafadhali puuza barua pepe hii.",
     },
     passwordReset: {
-      subject: "Weka upya nenosiri lako la Polaris Health",
+      subject: "Weka upya nenosiri lako la Polaris",
       heroTitle: "Kuweka upya nenosiri",
       heroSubtitle: "Linda akaunti yako",
       heading: "Weka upya nenosiri lako",
       greeting: "Habari {name},",
       intro:
-        "Tumepokea ombi la kuweka upya nenosiri la akaunti yako ya Polaris Health. Ikiwa uliomba hili, tafadhali bofya kitufe hapa chini ili kuunda nenosiri jipya.",
+        "Tumepokea ombi la kuweka upya nenosiri la akaunti yako ya Polaris. Ikiwa uliomba hili, tafadhali bofya kitufe hapa chini ili kuunda nenosiri jipya.",
       action: "Weka upya nenosiri",
       copyInstruction:
         "Au nakili na ubandike kiungo hiki kwenye kivinjari chako:",
@@ -6756,7 +6756,7 @@ export const sw: TranslationDictionaryOverride = {
           createdBy: "Imeundwa na",
         },
         cta: "Tazama kazi",
-        signature: "Kwa heri,\nTimu ya Polaris Health",
+        signature: "Kwa heri,\nTimu ya Polaris",
       },
       created: {
         subject: "Kazi mpya: {title}",
@@ -6782,59 +6782,59 @@ export const sw: TranslationDictionaryOverride = {
     templates: {
       message_received: {
         subject: "Ujumbe mpya kutoka {{senderName}}",
-        html: '<div><p>Habari {{firstName}},</p><p>Una ujumbe mpya kutoka {{senderName}}.</p><p><strong>Umetumwa:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Tazama ujumbe</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{firstName}},\nUna ujumbe mpya kutoka {{senderName}} (umetumwa {{sentTime}}):\n{{message}}\nTazama: {{messageUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{firstName}},</p><p>Una ujumbe mpya kutoka {{senderName}}.</p><p><strong>Umetumwa:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Tazama ujumbe</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{firstName}},\nUna ujumbe mpya kutoka {{senderName}} (umetumwa {{sentTime}}):\n{{message}}\nTazama: {{messageUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_invitation_sent: {
         subject: "{{patientName}} amekualika ujiunge na timu yake ya watunzaji",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekualika ujiunge na timu yake ya watunzaji kwenye Polaris Health.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amekualika ujiunge na timu yake ya watunzaji.\nJukumu: {{relationship}}\nMwaliko unaisha: {{expirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekualika ujiunge na timu yake ya watunzaji kwenye Polaris.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amekualika ujiunge na timu yake ya watunzaji.\nJukumu: {{relationship}}\nMwaliko unaisha: {{expirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_invitation_accepted: {
         subject: "{{caregiverName}} amekubali mwaliko wako",
-        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} amekubali mwaliko wako.</p><p>Barua pepe: {{caregiverEmail}}</p><p>Uhusiano: {{relationship}}</p><p><a href="{{caregiversUrl}}">Simamia timu ya watunzaji</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{patientName}},\n{{caregiverName}} amekubali mwaliko wako.\nBarua pepe: {{caregiverEmail}}\nUhusiano: {{relationship}}\nSimamia: {{caregiversUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} amekubali mwaliko wako.</p><p>Barua pepe: {{caregiverEmail}}</p><p>Uhusiano: {{relationship}}</p><p><a href="{{caregiversUrl}}">Simamia timu ya watunzaji</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{patientName}},\n{{caregiverName}} amekubali mwaliko wako.\nBarua pepe: {{caregiverEmail}}\nUhusiano: {{relationship}}\nSimamia: {{caregiversUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} amegairi mwaliko wako",
-        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya watunzaji.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>",
-        text: "Habari {{caregiverName}},\n{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya watunzaji.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris Health",
+        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya watunzaji.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris</p></div>",
+        text: "Habari {{caregiverName}},\n{{patientName}} amegairi mwaliko wake kwako ujiunge na timu yake ya watunzaji.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_invitation_resent: {
         subject:
           "Kikumbusho: {{patientName}} amekualika ujiunge na timu yake ya watunzaji",
-        html: '<div><p>Habari {{caregiverName}},</p><p>Hiki ni kikumbusho kwamba {{patientName}} amekualika ujiunge na timu yake ya watunzaji.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\nKikumbusho: {{patientName}} amekualika ujiunge na timu yake ya watunzaji.\nJukumu: {{relationship}}\nMwaliko unaisha: {{newExpirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{caregiverName}},</p><p>Hiki ni kikumbusho kwamba {{patientName}} amekualika ujiunge na timu yake ya watunzaji.</p><p>Jukumu: {{relationship}}</p><p>Mwaliko unaisha: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Kubali mwaliko</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{caregiverName}},\nKikumbusho: {{patientName}} amekualika ujiunge na timu yake ya watunzaji.\nJukumu: {{relationship}}\nMwaliko unaisha: {{newExpirationDate}}\nKubali: {{acceptInvitationUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_permission_updated: {
         subject: "Ruhusa zako kwa {{patientName}} zimesasishwa",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amesasisha ruhusa zako.</p><p>Zamani: {{previousPermission}}</p><p>Sasa: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amesasisha ruhusa zako.\nZamani: {{previousPermission}}\nSasa: {{newPermission}}\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amesasisha ruhusa zako.</p><p>Zamani: {{previousPermission}}</p><p>Sasa: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amesasisha ruhusa zako.\nZamani: {{previousPermission}}\nSasa: {{newPermission}}\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_access_revoked: {
         subject: "Ufikiaji wako kwa {{patientName}} umeondolewa",
-        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameondoa ufikiaji wako wa taarifa zake za afya.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>",
-        text: "Habari {{caregiverName}},\n{{patientName}} ameondoa ufikiaji wako wa taarifa zake za afya.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris Health",
+        html: "<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameondoa ufikiaji wako wa taarifa zake za afya.</p><p>Ikiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.</p><p>Kwa heri,<br/>Timu ya Polaris</p></div>",
+        text: "Habari {{caregiverName}},\n{{patientName}} ameondoa ufikiaji wako wa taarifa zake za afya.\nIkiwa hili halikutarajiwa, tafadhali wasiliana naye moja kwa moja.\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_manage_access_approved: {
         subject: "{{patientName}} ameidhinisha ombi lako la kusimamia",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameidhinisha ombi lako la ufikiaji wa kusimamia. Sasa unaweza kusimamia hati, ujumbe, na kazi.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} ameidhinisha ombi lako la ufikiaji wa kusimamia. Sasa unaweza kusimamia hati, ujumbe, na kazi.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} ameidhinisha ombi lako la ufikiaji wa kusimamia. Sasa unaweza kusimamia hati, ujumbe, na kazi.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} ameidhinisha ombi lako la ufikiaji wa kusimamia. Sasa unaweza kusimamia hati, ujumbe, na kazi.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_manage_access_denied: {
         subject: "{{patientName}} amekataa ombi lako la kusimamia",
-        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekataa ombi lako la ufikiaji wa kusimamia. Bado una ufikiaji wa kutazama tu.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\n{{patientName}} amekataa ombi lako la ufikiaji wa kusimamia. Bado una ufikiaji wa kutazama tu.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{caregiverName}},</p><p>{{patientName}} amekataa ombi lako la ufikiaji wa kusimamia. Bado una ufikiaji wa kutazama tu.</p><p><a href="{{supportWorkspaceUrl}}">Fungua eneo la kazi la usaidizi</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{caregiverName}},\n{{patientName}} amekataa ombi lako la ufikiaji wa kusimamia. Bado una ufikiaji wa kutazama tu.\nFungua eneo la kazi: {{supportWorkspaceUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       manage_access_request_patient: {
         subject: "{{caregiverName}} ameomba ufikiaji wa kusimamia",
-        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa kiwango cha kusimamia ili kusaidia kuchuja hati na kazi.</p><p><a href="{{dashboardUrl}}">Kagua ombi</a></p><p>Ikiwa tayari umejibu, unaweza kupuuza barua pepe hii.</p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa kiwango cha kusimamia ili kusaidia kuchuja hati na kazi.\nKagua ombi: {{dashboardUrl}}\nIkiwa tayari umejibu, unaweza kupuuza barua pepe hii.\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa kiwango cha kusimamia ili kusaidia kuchuja hati na kazi.</p><p><a href="{{dashboardUrl}}">Kagua ombi</a></p><p>Ikiwa tayari umejibu, unaweza kupuuza barua pepe hii.</p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) ameomba ufikiaji wa kiwango cha kusimamia ili kusaidia kuchuja hati na kazi.\nKagua ombi: {{dashboardUrl}}\nIkiwa tayari umejibu, unaweza kupuuza barua pepe hii.\n\nKwa heri,\nTimu ya Polaris",
       },
       manage_access_request_decision: {
         subject: "Ombi lako la kusimamia {{decision}}",
-        html: '<div><p>Habari {{caregiverName}},</p><p>Ombi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.</p><p><a href="{{dashboardUrl}}">Fungua eneo la kazi</a></p><p>Kwa heri,<br/>Timu ya Polaris Health</p></div>',
-        text: "Habari {{caregiverName}},\nOmbi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.\nFungua eneo la kazi: {{dashboardUrl}}\n\nKwa heri,\nTimu ya Polaris Health",
+        html: '<div><p>Habari {{caregiverName}},</p><p>Ombi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.</p><p><a href="{{dashboardUrl}}">Fungua eneo la kazi</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Habari {{caregiverName}},\nOmbi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.\nFungua eneo la kazi: {{dashboardUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
     },
   },

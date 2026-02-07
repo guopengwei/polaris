@@ -96,7 +96,7 @@ export const legalDocuments = {
         {
           heading: "Contact Us",
           content: [
-            "If you have questions regarding these Terms of Service, please contact us at support@polaris.health.",
+            "If you have questions regarding these Terms of Service, please contact us at support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -195,7 +195,7 @@ export const legalDocuments = {
         {
           heading: "Contact Us",
           content: [
-            "For privacy-related inquiries or to exercise your data rights, please contact our Privacy Officer at privacy@polaris.health.",
+            "For privacy-related inquiries or to exercise your data rights, please contact our Privacy Officer at support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -319,7 +319,7 @@ export const legalDocuments = {
         {
           heading: "Contáctanos",
           content: [
-            "Si tienes preguntas sobre estos Términos del Servicio, comunícate con nosotros en support@polaris.health.",
+            "Si tienes preguntas sobre estos Términos del Servicio, comunícate con nosotros en support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -418,7 +418,7 @@ export const legalDocuments = {
         {
           heading: "Contáctanos",
           content: [
-            "Para consultas relacionadas con la privacidad o para ejercer tus derechos sobre los datos, comunícate con nuestro Oficial de Privacidad en privacy@polaris.health.",
+            "Para consultas relacionadas con la privacidad o para ejercer tus derechos sobre los datos, comunícate con nuestro Oficial de Privacidad en support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -541,7 +541,7 @@ export const legalDocuments = {
         {
           heading: "联系我们",
           content: [
-            "如对本服务条款有任何疑问，请联系 support@polaris.health。",
+            "如对本服务条款有任何疑问，请联系 support@polaris.dpath.ai。",
           ],
         },
       ],
@@ -640,7 +640,7 @@ export const legalDocuments = {
         {
           heading: "联系我们",
           content: [
-            "如有隐私相关问题或希望行使你的数据权利，请联系 privacy@polaris.health。",
+            "如有隐私相关问题或希望行使你的数据权利，请联系 support@polaris.dpath.ai。",
           ],
         },
       ],
@@ -762,7 +762,7 @@ export const legalDocuments = {
         {
           heading: "聯絡我們",
           content: [
-            "若你對本服務條款有任何疑問，請聯絡 support@polaris.health。",
+            "若你對本服務條款有任何疑問，請聯絡 support@polaris.dpath.ai。",
           ],
         },
       ],
@@ -861,7 +861,7 @@ export const legalDocuments = {
         {
           heading: "聯絡我們",
           content: [
-            "若有隱私相關問題或欲行使資料權利，請聯絡 privacy@polaris.health。",
+            "若有隱私相關問題或欲行使資料權利，請聯絡 support@polaris.dpath.ai。",
           ],
         },
       ],
@@ -983,7 +983,7 @@ export const legalDocuments = {
         {
           heading: "Contactez-nous",
           content: [
-            "Pour toute question concernant ces Conditions d’utilisation, contactez-nous à l’adresse support@polaris.health.",
+            "Pour toute question concernant ces Conditions d’utilisation, contactez-nous à l’adresse support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1082,7 +1082,7 @@ export const legalDocuments = {
         {
           heading: "Contactez-nous",
           content: [
-            "Pour toute question relative à la confidentialité ou pour exercer vos droits, contactez notre Responsable de la confidentialité à privacy@polaris.health.",
+            "Pour toute question relative à la confidentialité ou pour exercer vos droits, contactez notre Responsable de la confidentialité à support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1205,7 +1205,7 @@ export const legalDocuments = {
         {
           heading: "Kontakt",
           content: [
-            "Wenn du Fragen zu diesen Nutzungsbedingungen hast, kontaktiere uns unter support@polaris.health.",
+            "Wenn du Fragen zu diesen Nutzungsbedingungen hast, kontaktiere uns unter support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1304,7 +1304,7 @@ export const legalDocuments = {
         {
           heading: "Kontakt",
           content: [
-            "Für Fragen zum Datenschutz oder zur Ausübung deiner Rechte kontaktiere unseren Privacy Officer unter privacy@polaris.health.",
+            "Für Fragen zum Datenschutz oder zur Ausübung deiner Rechte kontaktiere unseren Privacy Officer unter support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1427,7 +1427,7 @@ export const legalDocuments = {
         {
           heading: "お問い合わせ",
           content: [
-            "本利用規約についてご質問がある場合は、support@polaris.health までご連絡ください。",
+            "本利用規約についてご質問がある場合は、support@polaris.dpath.ai までご連絡ください。",
           ],
         },
       ],
@@ -1526,7 +1526,7 @@ export const legalDocuments = {
         {
           heading: "お問い合わせ",
           content: [
-            "プライバシーに関するご質問やデータ権利の行使は、privacy@polaris.health までご連絡ください。",
+            "プライバシーに関するご質問やデータ権利の行使は、support@polaris.dpath.ai までご連絡ください。",
           ],
         },
       ],
@@ -1649,7 +1649,7 @@ export const legalDocuments = {
         {
           heading: "문의하기",
           content: [
-            "본 이용 약관에 대한 문의는 support@polaris.health 로 연락해 주십시오.",
+            "본 이용 약관에 대한 문의는 support@polaris.dpath.ai 로 연락해 주십시오.",
           ],
         },
       ],
@@ -1748,7 +1748,7 @@ export const legalDocuments = {
         {
           heading: "문의",
           content: [
-            "개인정보 관련 문의 또는 권리 행사를 원하시면 privacy@polaris.health 로 연락해 주세요.",
+            "개인정보 관련 문의 또는 권리 행사를 원하시면 support@polaris.dpath.ai 로 연락해 주세요.",
           ],
         },
       ],
@@ -1871,7 +1871,7 @@ export const legalDocuments = {
         {
           heading: "Hubungi Kami",
           content: [
-            "Jika ada pertanyaan mengenai Ketentuan Layanan ini, hubungi kami di support@polaris.health.",
+            "Jika ada pertanyaan mengenai Ketentuan Layanan ini, hubungi kami di support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1970,7 +1970,7 @@ export const legalDocuments = {
         {
           heading: "Hubungi Kami",
           content: [
-            "Untuk pertanyaan privasi atau permintaan hak data, hubungi Petugas Privasi kami di privacy@polaris.health.",
+            "Untuk pertanyaan privasi atau permintaan hak data, hubungi Petugas Privasi kami di support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2093,7 +2093,7 @@ export const legalDocuments = {
         {
           heading: "Hubungi Kami",
           content: [
-            "Jika anda mempunyai soalan mengenai Terma Perkhidmatan ini, sila hubungi kami di support@polaris.health.",
+            "Jika anda mempunyai soalan mengenai Terma Perkhidmatan ini, sila hubungi kami di support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2192,7 +2192,7 @@ export const legalDocuments = {
         {
           heading: "Hubungi Kami",
           content: [
-            "Untuk pertanyaan privasi atau permintaan berkaitan data, hubungi Pegawai Privasi kami di privacy@polaris.health.",
+            "Untuk pertanyaan privasi atau permintaan berkaitan data, hubungi Pegawai Privasi kami di support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2315,7 +2315,7 @@ export const legalDocuments = {
         {
           heading: "ติดต่อเรา",
           content: [
-            "หากมีข้อสงสัยเกี่ยวกับข้อกำหนดการให้บริการ โปรดติดต่อ support@polaris.health",
+            "หากมีข้อสงสัยเกี่ยวกับข้อกำหนดการให้บริการ โปรดติดต่อ support@polaris.dpath.ai",
           ],
         },
       ],
@@ -2414,7 +2414,7 @@ export const legalDocuments = {
         {
           heading: "ติดต่อเรา",
           content: [
-            "สำหรับคำถามด้านความเป็นส่วนตัวหรือการใช้สิทธิข้อมูล โปรดติดต่อเจ้าหน้าที่ความเป็นส่วนตัวของเราที่ privacy@polaris.health",
+            "สำหรับคำถามด้านความเป็นส่วนตัวหรือการใช้สิทธิข้อมูล โปรดติดต่อเจ้าหน้าที่ความเป็นส่วนตัวของเราที่ support@polaris.dpath.ai",
           ],
         },
       ],
@@ -2537,7 +2537,7 @@ export const legalDocuments = {
         {
           heading: "Liên hệ",
           content: [
-            "Nếu có thắc mắc về Điều Khoản Dịch Vụ, vui lòng liên hệ support@polaris.health.",
+            "Nếu có thắc mắc về Điều Khoản Dịch Vụ, vui lòng liên hệ support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2636,7 +2636,7 @@ export const legalDocuments = {
         {
           heading: "Liên hệ",
           content: [
-            "Để đặt câu hỏi về quyền riêng tư hoặc thực thi quyền dữ liệu, vui lòng liên hệ Officer phụ trách bảo mật tại privacy@polaris.health.",
+            "Để đặt câu hỏi về quyền riêng tư hoặc thực thi quyền dữ liệu, vui lòng liên hệ Officer phụ trách bảo mật tại support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2759,7 +2759,7 @@ export const legalDocuments = {
         {
           heading: "تواصل معنا",
           content: [
-            "لأية استفسارات حول شروط الخدمة، يرجى التواصل عبر support@polaris.health.",
+            "لأية استفسارات حول شروط الخدمة، يرجى التواصل عبر support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2858,7 +2858,7 @@ export const legalDocuments = {
         {
           heading: "تواصل معنا",
           content: [
-            "للاستفسارات المتعلقة بالخصوصية أو لممارسة حقوقك، راسل مسؤول الخصوصية لدينا عبر privacy@polaris.health.",
+            "للاستفسارات المتعلقة بالخصوصية أو لممارسة حقوقك، راسل مسؤول الخصوصية لدينا عبر support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2981,7 +2981,7 @@ export const legalDocuments = {
         {
           heading: "Wasiliana Nasi",
           content: [
-            "Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi kupitia support@polaris.health.",
+            "Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi kupitia support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -3080,7 +3080,7 @@ export const legalDocuments = {
         {
           heading: "Wasiliana Nasi",
           content: [
-            "Kwa maswali yanayohusiana na faragha au kutumia haki zako za data, tafadhali wasiliana na Ofisa wetu wa Faragha kwa privacy@polaris.health.",
+            "Kwa maswali yanayohusiana na faragha au kutumia haki zako za data, tafadhali wasiliana na Ofisa wetu wa Faragha kwa support@polaris.dpath.ai.",
           ],
         },
       ],

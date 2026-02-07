@@ -287,9 +287,9 @@ Creates or resets the default admin account.
 ```bash
 pnpm db:create-admin
 # or with custom values
-pnpm db:create-admin --email=admin@polaris.health --password=NewPassword123
+pnpm db:create-admin --email=admin@polaris.dpath.ai --password=NewPassword123
 # target a remote env (requires authenticated Wrangler):
-pnpm db:create-admin --env production --email=admin@polaris.health --password=NewPassword123 --name="Polaris Admin" --id=admin_ops
+pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=NewPassword123 --name="Polaris Admin" --id=admin_ops
 ```
 
 **Purpose:** Sets up an admin user in the local database for testing and development.
