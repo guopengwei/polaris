@@ -586,7 +586,6 @@ export const th: TranslationDictionaryOverride = {
       support: {
         title: "ความช่วยเหลือ",
         links: {
-          docs: "เอกสารประกอบ",
           help: "ศูนย์ช่วยเหลือ",
           contact: "ติดต่อเรา",
         },

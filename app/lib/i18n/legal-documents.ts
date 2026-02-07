@@ -15,6 +15,7 @@ export type LegalDocumentsContent = {
   terms: LegalDocument;
   privacy: LegalDocument;
   medical: LegalDocument;
+  security: LegalDocument;
 };
 
 export const legalDocuments = {
@@ -235,6 +236,62 @@ export const legalDocuments = {
           heading: "Consult Your Physician",
           content: [
             "Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition. Never disregard professional medical advice or delay in seeking it because of something you have read on Polaris.",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "Security",
+      description:
+        "How Polaris protects your sensitive health information through industry-leading security practices and infrastructure.",
+      sections: [
+        {
+          heading: "Data Encryption",
+          content: [
+            "All data transmitted to and from Polaris is encrypted using TLS (Transport Layer Security). Your health records and personal information are encrypted at rest using AES-GCM encryption, including cached AI responses.",
+            "Encryption keys are managed securely and rotated regularly to maintain the highest level of protection for your sensitive data.",
+          ],
+        },
+        {
+          heading: "Authentication & Access Control",
+          content: [
+            "Polaris uses explicit header-based authentication to verify every request. We support secure sign-in methods including email/password and Google OAuth.",
+            "Role-based access controls ensure that only authorized users can access specific data. You control who can view or manage your health information through granular permission settings.",
+          ],
+        },
+        {
+          heading: "Infrastructure Security",
+          content: [
+            "Our platform runs on Cloudflare's global edge network, providing enterprise-grade security, DDoS protection, and high availability. Data is processed in secure, isolated environments.",
+            "We employ strict network security policies, regular security audits, and continuous monitoring to detect and respond to potential threats.",
+          ],
+        },
+        {
+          heading: "Audit Logging",
+          content: [
+            "All access to patient data is logged in an immutable audit trail. This includes who accessed what data, when, and what actions were taken.",
+            "Audit logs help ensure accountability and enable you to review activity on your account at any time.",
+          ],
+        },
+        {
+          heading: "Compliance & Standards",
+          content: [
+            "Polaris is designed with healthcare compliance in mind. We implement security controls aligned with HIPAA requirements for protecting Protected Health Information (PHI).",
+            "Our security practices follow industry standards and best practices for healthcare data protection.",
+          ],
+        },
+        {
+          heading: "Secure Development",
+          content: [
+            "Our development team follows secure coding practices, including regular code reviews, automated security testing, and vulnerability scanning.",
+            "We use timing-safe comparison for sensitive operations and implement protections against common web vulnerabilities (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Incident Response",
+          content: [
+            "We maintain an incident response plan to quickly address any security events. In the unlikely event of a data breach, we will notify affected users as required by applicable law.",
+            "If you discover a security vulnerability, please report it to security@polaris.dpath.ai.",
           ],
         },
       ],
@@ -462,6 +519,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "Seguridad",
+      description:
+        "Cómo Polaris protege tu información de salud sensible mediante prácticas de seguridad e infraestructura líderes en la industria.",
+      sections: [
+        {
+          heading: "Cifrado de datos",
+          content: [
+            "Todos los datos transmitidos hacia y desde Polaris están cifrados mediante TLS (Transport Layer Security). Tus registros de salud e información personal están cifrados en reposo utilizando cifrado AES-GCM, incluyendo las respuestas de IA en caché.",
+            "Las claves de cifrado se gestionan de forma segura y se rotan regularmente para mantener el más alto nivel de protección de tus datos sensibles.",
+          ],
+        },
+        {
+          heading: "Autenticación y control de acceso",
+          content: [
+            "Polaris utiliza autenticación explícita basada en encabezados para verificar cada solicitud. Admitimos métodos de inicio de sesión seguros, incluyendo correo electrónico/contraseña y Google OAuth.",
+            "Los controles de acceso basados en roles garantizan que solo los usuarios autorizados puedan acceder a datos específicos. Tú controlas quién puede ver o gestionar tu información de salud mediante configuraciones de permisos detalladas.",
+          ],
+        },
+        {
+          heading: "Seguridad de la infraestructura",
+          content: [
+            "Nuestra plataforma se ejecuta en la red global de borde de Cloudflare, proporcionando seguridad de nivel empresarial, protección contra DDoS y alta disponibilidad. Los datos se procesan en entornos seguros y aislados.",
+            "Empleamos políticas estrictas de seguridad de red, auditorías de seguridad regulares y monitoreo continuo para detectar y responder a posibles amenazas.",
+          ],
+        },
+        {
+          heading: "Registro de auditoría",
+          content: [
+            "Todo acceso a los datos del paciente se registra en un registro de auditoría inmutable. Esto incluye quién accedió a qué datos, cuándo y qué acciones se realizaron.",
+            "Los registros de auditoría ayudan a garantizar la responsabilidad y te permiten revisar la actividad en tu cuenta en cualquier momento.",
+          ],
+        },
+        {
+          heading: "Cumplimiento y estándares",
+          content: [
+            "Polaris está diseñado teniendo en cuenta el cumplimiento sanitario. Implementamos controles de seguridad alineados con los requisitos de HIPAA para proteger la Información de Salud Protegida (PHI).",
+            "Nuestras prácticas de seguridad siguen los estándares de la industria y las mejores prácticas para la protección de datos de salud.",
+          ],
+        },
+        {
+          heading: "Desarrollo seguro",
+          content: [
+            "Nuestro equipo de desarrollo sigue prácticas de codificación segura, incluyendo revisiones de código regulares, pruebas de seguridad automatizadas y escaneo de vulnerabilidades.",
+            "Utilizamos comparación segura en tiempo para operaciones sensibles e implementamos protecciones contra vulnerabilidades web comunes (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Respuesta a incidentes",
+          content: [
+            "Mantenemos un plan de respuesta a incidentes para abordar rápidamente cualquier evento de seguridad. En el improbable caso de una violación de datos, notificaremos a los usuarios afectados según lo requiera la ley aplicable.",
+            "Si descubres una vulnerabilidad de seguridad, por favor repórtala a security@polaris.dpath.ai.",
+          ],
+        },
+      ],
+    },
   },
   zh: {
     terms: {
@@ -683,6 +796,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "安全",
+      description:
+        "Polaris 如何通过行业领先的安全实践和基础设施保护您的敏感健康信息。",
+      sections: [
+        {
+          heading: "数据加密",
+          content: [
+            "所有传输到 Polaris 和从 Polaris 传输的数据都使用 TLS（传输层安全）加密。您的健康记录和个人信息使用 AES-GCM 加密进行静态加密，包括缓存的 AI 响应。",
+            "加密密钥被安全管理并定期轮换，以保持对您敏感数据的最高级别保护。",
+          ],
+        },
+        {
+          heading: "身份验证与访问控制",
+          content: [
+            "Polaris 使用显式的基于请求头的身份验证来验证每个请求。我们支持安全的登录方式，包括电子邮件/密码和 Google OAuth。",
+            "基于角色的访问控制确保只有授权用户才能访问特定数据。您可以通过细粒度的权限设置控制谁可以查看或管理您的健康信息。",
+          ],
+        },
+        {
+          heading: "基础设施安全",
+          content: [
+            "我们的平台运行在 Cloudflare 的全球边缘网络上，提供企业级安全、DDoS 防护和高可用性。数据在安全、隔离的环境中处理。",
+            "我们采用严格的网络安全策略、定期安全审计和持续监控，以检测和应对潜在威胁。",
+          ],
+        },
+        {
+          heading: "审计日志",
+          content: [
+            "所有对患者数据的访问都记录在不可篡改的审计日志中。这包括谁访问了什么数据、何时访问以及采取了什么操作。",
+            "审计日志有助于确保问责制，并使您能够随时查看账户上的活动。",
+          ],
+        },
+        {
+          heading: "合规与标准",
+          content: [
+            "Polaris 在设计时考虑了医疗合规性。我们实施与 HIPAA 要求一致的安全控制，以保护受保护健康信息（PHI）。",
+            "我们的安全实践遵循医疗数据保护的行业标准和最佳实践。",
+          ],
+        },
+        {
+          heading: "安全开发",
+          content: [
+            "我们的开发团队遵循安全编码实践，包括定期代码审查、自动化安全测试和漏洞扫描。",
+            "我们对敏感操作使用时间安全比较，并实施针对常见 Web 漏洞（OWASP Top 10）的保护。",
+          ],
+        },
+        {
+          heading: "事件响应",
+          content: [
+            "我们维护事件响应计划，以快速处理任何安全事件。在发生数据泄露的极少数情况下，我们将按照适用法律的要求通知受影响的用户。",
+            "如果您发现安全漏洞，请报告至 security@polaris.dpath.ai。",
+          ],
+        },
+      ],
+    },
   },
   "zh-Hant": {
     terms: {
@@ -900,6 +1069,62 @@ export const legalDocuments = {
           heading: "諮詢你的醫師",
           content: [
             "若對任何醫療狀況有疑問，請務必諮詢你的醫師或其他合格醫療專業人員。切勿因 Polaris 上的資訊而忽視或延誤尋求專業醫療建議。",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "安全性",
+      description:
+        "Polaris 如何透過業界領先的安全實務與基礎設施保護您的敏感健康資訊。",
+      sections: [
+        {
+          heading: "資料加密",
+          content: [
+            "所有傳輸至 Polaris 及從 Polaris 傳出的資料皆使用 TLS（傳輸層安全）加密。您的健康紀錄與個人資訊使用 AES-GCM 加密進行靜態加密，包括快取的 AI 回應。",
+            "加密金鑰受到安全管理並定期輪換，以維持對您敏感資料的最高保護等級。",
+          ],
+        },
+        {
+          heading: "身分驗證與存取控制",
+          content: [
+            "Polaris 使用明確的標頭式驗證來驗證每個請求。我們支援安全的登入方式，包括電子郵件/密碼與 Google OAuth。",
+            "基於角色的存取控制確保只有獲授權的使用者才能存取特定資料。您可以透過細緻的權限設定控制誰能檢視或管理您的健康資訊。",
+          ],
+        },
+        {
+          heading: "基礎設施安全",
+          content: [
+            "我們的平台運行於 Cloudflare 的全球邊緣網路，提供企業級安全、DDoS 防護與高可用性。資料在安全、隔離的環境中處理。",
+            "我們採用嚴格的網路安全政策、定期安全稽核與持續監控，以偵測並回應潛在威脅。",
+          ],
+        },
+        {
+          heading: "稽核日誌",
+          content: [
+            "所有對病患資料的存取皆記錄於不可竄改的稽核日誌中。這包括誰存取了什麼資料、何時存取以及採取了什麼操作。",
+            "稽核日誌有助於確保問責制，並讓您能夠隨時檢視帳戶上的活動。",
+          ],
+        },
+        {
+          heading: "合規與標準",
+          content: [
+            "Polaris 在設計時考量了醫療合規性。我們實施與 HIPAA 要求一致的安全控制，以保護受保護健康資訊（PHI）。",
+            "我們的安全實務遵循醫療資料保護的產業標準與最佳實務。",
+          ],
+        },
+        {
+          heading: "安全開發",
+          content: [
+            "我們的開發團隊遵循安全編碼實務，包括定期程式碼審查、自動化安全測試與弱點掃描。",
+            "我們對敏感操作使用時間安全比較，並實施針對常見網頁弱點（OWASP Top 10）的防護。",
+          ],
+        },
+        {
+          heading: "事件回應",
+          content: [
+            "我們維護事件回應計畫，以快速處理任何安全事件。在發生資料外洩的極少數情況下，我們將依適用法律要求通知受影響的使用者。",
+            "若您發現安全弱點，請回報至 security@polaris.dpath.ai。",
           ],
         },
       ],
@@ -1126,6 +1351,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "Sécurité",
+      description:
+        "Comment Polaris protège vos informations de santé sensibles grâce à des pratiques de sécurité et une infrastructure de pointe.",
+      sections: [
+        {
+          heading: "Chiffrement des données",
+          content: [
+            "Toutes les données transmises vers et depuis Polaris sont chiffrées à l'aide de TLS (Transport Layer Security). Vos dossiers de santé et informations personnelles sont chiffrés au repos à l'aide du chiffrement AES-GCM, y compris les réponses IA mises en cache.",
+            "Les clés de chiffrement sont gérées de manière sécurisée et renouvelées régulièrement pour maintenir le plus haut niveau de protection de vos données sensibles.",
+          ],
+        },
+        {
+          heading: "Authentification et contrôle d'accès",
+          content: [
+            "Polaris utilise une authentification explicite basée sur les en-têtes pour vérifier chaque requête. Nous prenons en charge des méthodes de connexion sécurisées, notamment e-mail/mot de passe et Google OAuth.",
+            "Les contrôles d'accès basés sur les rôles garantissent que seuls les utilisateurs autorisés peuvent accéder à des données spécifiques. Vous contrôlez qui peut consulter ou gérer vos informations de santé grâce à des paramètres de permissions détaillés.",
+          ],
+        },
+        {
+          heading: "Sécurité de l'infrastructure",
+          content: [
+            "Notre plateforme fonctionne sur le réseau mondial de périphérie de Cloudflare, offrant une sécurité de niveau entreprise, une protection contre les DDoS et une haute disponibilité. Les données sont traitées dans des environnements sécurisés et isolés.",
+            "Nous appliquons des politiques de sécurité réseau strictes, des audits de sécurité réguliers et une surveillance continue pour détecter et répondre aux menaces potentielles.",
+          ],
+        },
+        {
+          heading: "Journalisation d'audit",
+          content: [
+            "Tous les accès aux données des patients sont enregistrés dans un journal d'audit immuable. Cela inclut qui a accédé à quelles données, quand et quelles actions ont été effectuées.",
+            "Les journaux d'audit contribuent à garantir la responsabilité et vous permettent de consulter l'activité de votre compte à tout moment.",
+          ],
+        },
+        {
+          heading: "Conformité et normes",
+          content: [
+            "Polaris est conçu en tenant compte de la conformité dans le domaine de la santé. Nous mettons en œuvre des contrôles de sécurité alignés sur les exigences HIPAA pour la protection des Informations de santé protégées (PHI).",
+            "Nos pratiques de sécurité suivent les normes de l'industrie et les meilleures pratiques en matière de protection des données de santé.",
+          ],
+        },
+        {
+          heading: "Développement sécurisé",
+          content: [
+            "Notre équipe de développement suit des pratiques de codage sécurisé, notamment des revues de code régulières, des tests de sécurité automatisés et des analyses de vulnérabilités.",
+            "Nous utilisons des comparaisons à temps constant pour les opérations sensibles et mettons en œuvre des protections contre les vulnérabilités web courantes (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Réponse aux incidents",
+          content: [
+            "Nous maintenons un plan de réponse aux incidents pour traiter rapidement tout événement de sécurité. Dans le cas improbable d'une violation de données, nous informerons les utilisateurs concernés conformément à la loi applicable.",
+            "Si vous découvrez une vulnérabilité de sécurité, veuillez la signaler à security@polaris.dpath.ai.",
+          ],
+        },
+      ],
+    },
   },
   de: {
     terms: {
@@ -1344,6 +1625,62 @@ export const legalDocuments = {
           heading: "Sprich mit deinem Arzt",
           content: [
             "Wende dich bei Fragen zu einem medizinischen Zustand immer an deinen Arzt oder eine andere qualifizierte medizinische Fachperson. Ignoriere niemals professionelle medizinische Ratschläge oder verzögere sie nicht aufgrund von Informationen auf Polaris.",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "Sicherheit",
+      description:
+        "Wie Polaris Ihre sensiblen Gesundheitsinformationen durch branchenführende Sicherheitspraktiken und Infrastruktur schützt.",
+      sections: [
+        {
+          heading: "Datenverschlüsselung",
+          content: [
+            "Alle Daten, die zu und von Polaris übertragen werden, sind mit TLS (Transport Layer Security) verschlüsselt. Ihre Gesundheitsakten und persönlichen Informationen werden im Ruhezustand mit AES-GCM-Verschlüsselung verschlüsselt, einschließlich zwischengespeicherter KI-Antworten.",
+            "Verschlüsselungsschlüssel werden sicher verwaltet und regelmäßig rotiert, um das höchste Schutzniveau für Ihre sensiblen Daten zu gewährleisten.",
+          ],
+        },
+        {
+          heading: "Authentifizierung und Zugriffskontrolle",
+          content: [
+            "Polaris verwendet explizite Header-basierte Authentifizierung, um jede Anfrage zu verifizieren. Wir unterstützen sichere Anmeldemethoden, einschließlich E-Mail/Passwort und Google OAuth.",
+            "Rollenbasierte Zugriffskontrollen stellen sicher, dass nur autorisierte Benutzer auf bestimmte Daten zugreifen können. Sie kontrollieren, wer Ihre Gesundheitsinformationen einsehen oder verwalten kann, durch detaillierte Berechtigungseinstellungen.",
+          ],
+        },
+        {
+          heading: "Infrastruktursicherheit",
+          content: [
+            "Unsere Plattform läuft auf dem globalen Edge-Netzwerk von Cloudflare und bietet Sicherheit auf Unternehmensniveau, DDoS-Schutz und hohe Verfügbarkeit. Daten werden in sicheren, isolierten Umgebungen verarbeitet.",
+            "Wir setzen strenge Netzwerksicherheitsrichtlinien, regelmäßige Sicherheitsaudits und kontinuierliche Überwachung ein, um potenzielle Bedrohungen zu erkennen und darauf zu reagieren.",
+          ],
+        },
+        {
+          heading: "Audit-Protokollierung",
+          content: [
+            "Alle Zugriffe auf Patientendaten werden in einem unveränderlichen Audit-Trail protokolliert. Dies umfasst, wer auf welche Daten zugegriffen hat, wann und welche Aktionen durchgeführt wurden.",
+            "Audit-Protokolle helfen, Verantwortlichkeit sicherzustellen, und ermöglichen es Ihnen, die Aktivitäten auf Ihrem Konto jederzeit zu überprüfen.",
+          ],
+        },
+        {
+          heading: "Compliance und Standards",
+          content: [
+            "Polaris wurde unter Berücksichtigung der Compliance im Gesundheitswesen entwickelt. Wir implementieren Sicherheitskontrollen, die auf die HIPAA-Anforderungen zum Schutz geschützter Gesundheitsinformationen (PHI) abgestimmt sind.",
+            "Unsere Sicherheitspraktiken folgen Branchenstandards und Best Practices für den Schutz von Gesundheitsdaten.",
+          ],
+        },
+        {
+          heading: "Sichere Entwicklung",
+          content: [
+            "Unser Entwicklungsteam folgt sicheren Programmierpraktiken, einschließlich regelmäßiger Code-Reviews, automatisierter Sicherheitstests und Schwachstellenscans.",
+            "Wir verwenden zeitkonstante Vergleiche für sensible Operationen und implementieren Schutzmaßnahmen gegen häufige Web-Schwachstellen (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Incident Response",
+          content: [
+            "Wir unterhalten einen Incident-Response-Plan, um schnell auf Sicherheitsereignisse reagieren zu können. Im unwahrscheinlichen Fall einer Datenschutzverletzung werden wir betroffene Benutzer gemäß geltendem Recht benachrichtigen.",
+            "Wenn Sie eine Sicherheitslücke entdecken, melden Sie diese bitte an security@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1570,6 +1907,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "セキュリティ",
+      description:
+        "Polaris が業界最高水準のセキュリティ対策とインフラストラクチャを通じて、お客様の機密性の高い健康情報をどのように保護しているかをご説明します。",
+      sections: [
+        {
+          heading: "データ暗号化",
+          content: [
+            "Polaris との間で送受信されるすべてのデータは、TLS（Transport Layer Security）を使用して暗号化されています。お客様の健康記録と個人情報は、キャッシュされた AI 応答を含め、AES-GCM 暗号化を使用して保存時に暗号化されています。",
+            "暗号化キーは安全に管理され、定期的にローテーションされ、お客様の機密データに対する最高レベルの保護を維持しています。",
+          ],
+        },
+        {
+          heading: "認証とアクセス制御",
+          content: [
+            "Polaris は、すべてのリクエストを検証するために明示的なヘッダーベースの認証を使用しています。メール/パスワードや Google OAuth を含む安全なサインイン方法をサポートしています。",
+            "ロールベースのアクセス制御により、許可されたユーザーのみが特定のデータにアクセスできます。詳細な権限設定を通じて、誰があなたの健康情報を閲覧または管理できるかを制御できます。",
+          ],
+        },
+        {
+          heading: "インフラストラクチャセキュリティ",
+          content: [
+            "当社のプラットフォームは Cloudflare のグローバルエッジネットワーク上で稼働し、エンタープライズグレードのセキュリティ、DDoS 保護、高可用性を提供しています。データは安全で隔離された環境で処理されます。",
+            "厳格なネットワークセキュリティポリシー、定期的なセキュリティ監査、継続的な監視を実施し、潜在的な脅威を検出して対応しています。",
+          ],
+        },
+        {
+          heading: "監査ログ",
+          content: [
+            "患者データへのすべてのアクセスは、改ざん不可能な監査証跡に記録されます。これには、誰がどのデータにいつアクセスし、どのような操作を行ったかが含まれます。",
+            "監査ログは説明責任を確保し、いつでもアカウントのアクティビティを確認できるようにします。",
+          ],
+        },
+        {
+          heading: "コンプライアンスと基準",
+          content: [
+            "Polaris は医療コンプライアンスを念頭に設計されています。保護対象保健情報（PHI）を保護するための HIPAA 要件に沿ったセキュリティ管理を実装しています。",
+            "当社のセキュリティ対策は、医療データ保護に関する業界標準とベストプラクティスに従っています。",
+          ],
+        },
+        {
+          heading: "セキュアな開発",
+          content: [
+            "開発チームは、定期的なコードレビュー、自動化されたセキュリティテスト、脆弱性スキャンを含むセキュアなコーディング手法に従っています。",
+            "機密性の高い操作にはタイミングセーフな比較を使用し、一般的な Web 脆弱性（OWASP Top 10）に対する保護を実装しています。",
+          ],
+        },
+        {
+          heading: "インシデント対応",
+          content: [
+            "セキュリティイベントに迅速に対応するためのインシデント対応計画を維持しています。万が一データ侵害が発生した場合は、適用法に従って影響を受けるユーザーに通知します。",
+            "セキュリティの脆弱性を発見された場合は、security@polaris.dpath.ai までご報告ください。",
+          ],
+        },
+      ],
+    },
   },
   ko: {
     terms: {
@@ -1788,6 +2181,62 @@ export const legalDocuments = {
           heading: "의료진과 상담",
           content: [
             "건강 문제에 대한 질문이 있으면 항상 의사나 자격 있는 의료 전문가와 상담해야 합니다. Polaris 의 정보를 이유로 전문적인 의료 조언을 무시하거나 치료를 미뤄서는 안 됩니다.",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "보안",
+      description:
+        "Polaris가 업계 최고 수준의 보안 관행과 인프라를 통해 민감한 건강 정보를 어떻게 보호하는지 설명합니다.",
+      sections: [
+        {
+          heading: "데이터 암호화",
+          content: [
+            "Polaris로 송수신되는 모든 데이터는 TLS(전송 계층 보안)를 사용하여 암호화됩니다. 건강 기록과 개인 정보는 캐시된 AI 응답을 포함하여 AES-GCM 암호화를 사용하여 저장 시 암호화됩니다.",
+            "암호화 키는 안전하게 관리되고 정기적으로 교체되어 민감한 데이터에 대한 최고 수준의 보호를 유지합니다.",
+          ],
+        },
+        {
+          heading: "인증 및 접근 제어",
+          content: [
+            "Polaris는 모든 요청을 검증하기 위해 명시적인 헤더 기반 인증을 사용합니다. 이메일/비밀번호 및 Google OAuth를 포함한 안전한 로그인 방법을 지원합니다.",
+            "역할 기반 접근 제어를 통해 승인된 사용자만 특정 데이터에 접근할 수 있습니다. 세분화된 권한 설정을 통해 누가 건강 정보를 보거나 관리할 수 있는지 제어할 수 있습니다.",
+          ],
+        },
+        {
+          heading: "인프라 보안",
+          content: [
+            "당사 플랫폼은 Cloudflare의 글로벌 엣지 네트워크에서 실행되어 엔터프라이즈급 보안, DDoS 보호 및 고가용성을 제공합니다. 데이터는 안전하고 격리된 환경에서 처리됩니다.",
+            "엄격한 네트워크 보안 정책, 정기적인 보안 감사 및 지속적인 모니터링을 통해 잠재적 위협을 탐지하고 대응합니다.",
+          ],
+        },
+        {
+          heading: "감사 로깅",
+          content: [
+            "환자 데이터에 대한 모든 접근은 변경 불가능한 감사 추적에 기록됩니다. 여기에는 누가 어떤 데이터에 언제 접근했으며 어떤 작업을 수행했는지가 포함됩니다.",
+            "감사 로그는 책임성을 보장하고 언제든지 계정 활동을 검토할 수 있게 합니다.",
+          ],
+        },
+        {
+          heading: "규정 준수 및 표준",
+          content: [
+            "Polaris는 의료 규정 준수를 염두에 두고 설계되었습니다. 보호 대상 건강 정보(PHI)를 보호하기 위한 HIPAA 요구 사항에 맞춘 보안 제어를 구현합니다.",
+            "당사의 보안 관행은 의료 데이터 보호에 대한 업계 표준과 모범 사례를 따릅니다.",
+          ],
+        },
+        {
+          heading: "보안 개발",
+          content: [
+            "개발팀은 정기적인 코드 리뷰, 자동화된 보안 테스트 및 취약점 스캔을 포함한 보안 코딩 관행을 따릅니다.",
+            "민감한 작업에는 타이밍 안전 비교를 사용하고 일반적인 웹 취약점(OWASP Top 10)에 대한 보호를 구현합니다.",
+          ],
+        },
+        {
+          heading: "사고 대응",
+          content: [
+            "보안 이벤트에 신속하게 대응하기 위한 사고 대응 계획을 유지합니다. 만약의 경우 데이터 유출이 발생하면 관련 법률에 따라 영향을 받는 사용자에게 알립니다.",
+            "보안 취약점을 발견하시면 security@polaris.dpath.ai로 신고해 주세요.",
           ],
         },
       ],
@@ -2014,6 +2463,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "Keamanan",
+      description:
+        "Bagaimana Polaris melindungi informasi kesehatan sensitif Anda melalui praktik keamanan dan infrastruktur terdepan di industri.",
+      sections: [
+        {
+          heading: "Enkripsi Data",
+          content: [
+            "Semua data yang dikirim ke dan dari Polaris dienkripsi menggunakan TLS (Transport Layer Security). Rekam kesehatan dan informasi pribadi Anda dienkripsi saat disimpan menggunakan enkripsi AES-GCM, termasuk respons AI yang di-cache.",
+            "Kunci enkripsi dikelola dengan aman dan dirotasi secara berkala untuk menjaga tingkat perlindungan tertinggi bagi data sensitif Anda.",
+          ],
+        },
+        {
+          heading: "Autentikasi & Kontrol Akses",
+          content: [
+            "Polaris menggunakan autentikasi berbasis header eksplisit untuk memverifikasi setiap permintaan. Kami mendukung metode masuk yang aman termasuk email/kata sandi dan Google OAuth.",
+            "Kontrol akses berbasis peran memastikan hanya pengguna yang berwenang yang dapat mengakses data tertentu. Anda mengontrol siapa yang dapat melihat atau mengelola informasi kesehatan Anda melalui pengaturan izin yang terperinci.",
+          ],
+        },
+        {
+          heading: "Keamanan Infrastruktur",
+          content: [
+            "Platform kami berjalan di jaringan edge global Cloudflare, menyediakan keamanan tingkat enterprise, perlindungan DDoS, dan ketersediaan tinggi. Data diproses di lingkungan yang aman dan terisolasi.",
+            "Kami menerapkan kebijakan keamanan jaringan yang ketat, audit keamanan rutin, dan pemantauan berkelanjutan untuk mendeteksi dan merespons potensi ancaman.",
+          ],
+        },
+        {
+          heading: "Pencatatan Audit",
+          content: [
+            "Semua akses ke data pasien dicatat dalam jejak audit yang tidak dapat diubah. Ini mencakup siapa yang mengakses data apa, kapan, dan tindakan apa yang dilakukan.",
+            "Log audit membantu memastikan akuntabilitas dan memungkinkan Anda meninjau aktivitas di akun Anda kapan saja.",
+          ],
+        },
+        {
+          heading: "Kepatuhan & Standar",
+          content: [
+            "Polaris dirancang dengan mempertimbangkan kepatuhan layanan kesehatan. Kami menerapkan kontrol keamanan yang selaras dengan persyaratan HIPAA untuk melindungi Informasi Kesehatan yang Dilindungi (PHI).",
+            "Praktik keamanan kami mengikuti standar industri dan praktik terbaik untuk perlindungan data kesehatan.",
+          ],
+        },
+        {
+          heading: "Pengembangan Aman",
+          content: [
+            "Tim pengembangan kami mengikuti praktik pengkodean yang aman, termasuk tinjauan kode rutin, pengujian keamanan otomatis, dan pemindaian kerentanan.",
+            "Kami menggunakan perbandingan waktu-aman untuk operasi sensitif dan menerapkan perlindungan terhadap kerentanan web umum (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Respons Insiden",
+          content: [
+            "Kami memelihara rencana respons insiden untuk menangani setiap peristiwa keamanan dengan cepat. Dalam kejadian yang tidak mungkin terjadi yaitu pelanggaran data, kami akan memberi tahu pengguna yang terkena dampak sesuai dengan hukum yang berlaku.",
+            "Jika Anda menemukan kerentanan keamanan, silakan laporkan ke security@polaris.dpath.ai.",
+          ],
+        },
+      ],
+    },
   },
   ms: {
     terms: {
@@ -2232,6 +2737,62 @@ export const legalDocuments = {
           heading: "Rujuk Doktor Anda",
           content: [
             "Sentiasa dapatkan nasihat doktor atau profesional kesihatan bertauliah bagi sebarang pertanyaan tentang keadaan perubatan. Jangan abaikan atau lewatkan nasihat perubatan profesional kerana maklumat yang dibaca di Polaris.",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "Keselamatan",
+      description:
+        "Bagaimana Polaris melindungi maklumat kesihatan sensitif anda melalui amalan keselamatan dan infrastruktur terkemuka industri.",
+      sections: [
+        {
+          heading: "Penyulitan Data",
+          content: [
+            "Semua data yang dihantar ke dan dari Polaris disulitkan menggunakan TLS (Transport Layer Security). Rekod kesihatan dan maklumat peribadi anda disulitkan semasa disimpan menggunakan penyulitan AES-GCM, termasuk respons AI yang dicache.",
+            "Kunci penyulitan diuruskan dengan selamat dan diputar secara berkala untuk mengekalkan tahap perlindungan tertinggi bagi data sensitif anda.",
+          ],
+        },
+        {
+          heading: "Pengesahan & Kawalan Akses",
+          content: [
+            "Polaris menggunakan pengesahan berasaskan pengepala eksplisit untuk mengesahkan setiap permintaan. Kami menyokong kaedah log masuk selamat termasuk e-mel/kata laluan dan Google OAuth.",
+            "Kawalan akses berasaskan peranan memastikan hanya pengguna yang diberi kuasa boleh mengakses data tertentu. Anda mengawal siapa yang boleh melihat atau mengurus maklumat kesihatan anda melalui tetapan kebenaran terperinci.",
+          ],
+        },
+        {
+          heading: "Keselamatan Infrastruktur",
+          content: [
+            "Platform kami berjalan di rangkaian edge global Cloudflare, menyediakan keselamatan gred perusahaan, perlindungan DDoS dan ketersediaan tinggi. Data diproses dalam persekitaran yang selamat dan terpencil.",
+            "Kami menggunakan dasar keselamatan rangkaian yang ketat, audit keselamatan berkala dan pemantauan berterusan untuk mengesan dan bertindak balas terhadap ancaman yang berpotensi.",
+          ],
+        },
+        {
+          heading: "Pengelogan Audit",
+          content: [
+            "Semua akses kepada data pesakit direkodkan dalam jejak audit yang tidak boleh diubah. Ini termasuk siapa yang mengakses data apa, bila dan tindakan apa yang diambil.",
+            "Log audit membantu memastikan akauntabiliti dan membolehkan anda menyemak aktiviti pada akaun anda pada bila-bila masa.",
+          ],
+        },
+        {
+          heading: "Pematuhan & Piawaian",
+          content: [
+            "Polaris direka dengan mengambil kira pematuhan penjagaan kesihatan. Kami melaksanakan kawalan keselamatan yang selaras dengan keperluan HIPAA untuk melindungi Maklumat Kesihatan Dilindungi (PHI).",
+            "Amalan keselamatan kami mengikuti piawaian industri dan amalan terbaik untuk perlindungan data kesihatan.",
+          ],
+        },
+        {
+          heading: "Pembangunan Selamat",
+          content: [
+            "Pasukan pembangunan kami mengikuti amalan pengekodan selamat, termasuk semakan kod berkala, ujian keselamatan automatik dan pengimbasan kerentanan.",
+            "Kami menggunakan perbandingan masa-selamat untuk operasi sensitif dan melaksanakan perlindungan terhadap kerentanan web biasa (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Respons Insiden",
+          content: [
+            "Kami mengekalkan pelan respons insiden untuk menangani sebarang peristiwa keselamatan dengan cepat. Dalam kejadian yang tidak mungkin berlaku iaitu pelanggaran data, kami akan memberitahu pengguna yang terjejas seperti yang dikehendaki oleh undang-undang yang berkenaan.",
+            "Jika anda menemui kerentanan keselamatan, sila laporkan ke security@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2458,6 +3019,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "ความปลอดภัย",
+      description:
+        "Polaris ปกป้องข้อมูลสุขภาพที่ละเอียดอ่อนของคุณอย่างไรผ่านแนวทางปฏิบัติด้านความปลอดภัยและโครงสร้างพื้นฐานชั้นนำของอุตสาหกรรม",
+      sections: [
+        {
+          heading: "การเข้ารหัสข้อมูล",
+          content: [
+            "ข้อมูลทั้งหมดที่ส่งไปยังและจาก Polaris ถูกเข้ารหัสโดยใช้ TLS (Transport Layer Security) บันทึกสุขภาพและข้อมูลส่วนบุคคลของคุณถูกเข้ารหัสขณะจัดเก็บโดยใช้การเข้ารหัส AES-GCM รวมถึงการตอบกลับ AI ที่แคชไว้",
+            "คีย์การเข้ารหัสได้รับการจัดการอย่างปลอดภัยและหมุนเวียนเป็นประจำเพื่อรักษาระดับการป้องกันสูงสุดสำหรับข้อมูลที่ละเอียดอ่อนของคุณ",
+          ],
+        },
+        {
+          heading: "การยืนยันตัวตนและการควบคุมการเข้าถึง",
+          content: [
+            "Polaris ใช้การยืนยันตัวตนแบบ header-based ที่ชัดเจนเพื่อตรวจสอบทุกคำขอ เราสนับสนุนวิธีการลงชื่อเข้าใช้ที่ปลอดภัย รวมถึงอีเมล/รหัสผ่านและ Google OAuth",
+            "การควบคุมการเข้าถึงตามบทบาทช่วยให้มั่นใจว่าเฉพาะผู้ใช้ที่ได้รับอนุญาตเท่านั้นที่สามารถเข้าถึงข้อมูลเฉพาะได้ คุณควบคุมว่าใครสามารถดูหรือจัดการข้อมูลสุขภาพของคุณผ่านการตั้งค่าสิทธิ์แบบละเอียด",
+          ],
+        },
+        {
+          heading: "ความปลอดภัยของโครงสร้างพื้นฐาน",
+          content: [
+            "แพลตฟอร์มของเราทำงานบนเครือข่าย edge ทั่วโลกของ Cloudflare ให้ความปลอดภัยระดับองค์กร การป้องกัน DDoS และความพร้อมใช้งานสูง ข้อมูลถูกประมวลผลในสภาพแวดล้อมที่ปลอดภัยและแยกออกจากกัน",
+            "เราใช้นโยบายความปลอดภัยเครือข่ายที่เข้มงวด การตรวจสอบความปลอดภัยเป็นประจำ และการตรวจสอบอย่างต่อเนื่องเพื่อตรวจจับและตอบสนองต่อภัยคุกคามที่อาจเกิดขึ้น",
+          ],
+        },
+        {
+          heading: "การบันทึกการตรวจสอบ",
+          content: [
+            "การเข้าถึงข้อมูลผู้ป่วยทั้งหมดถูกบันทึกในเส้นทางการตรวจสอบที่ไม่สามารถเปลี่ยนแปลงได้ ซึ่งรวมถึงใครเข้าถึงข้อมูลอะไร เมื่อไหร่ และดำเนินการอะไร",
+            "บันทึกการตรวจสอบช่วยให้มั่นใจในความรับผิดชอบและช่วยให้คุณตรวจสอบกิจกรรมในบัญชีของคุณได้ตลอดเวลา",
+          ],
+        },
+        {
+          heading: "การปฏิบัติตามข้อกำหนดและมาตรฐาน",
+          content: [
+            "Polaris ได้รับการออกแบบโดยคำนึงถึงการปฏิบัติตามข้อกำหนดด้านการดูแลสุขภาพ เราใช้การควบคุมความปลอดภัยที่สอดคล้องกับข้อกำหนด HIPAA สำหรับการปกป้องข้อมูลสุขภาพที่ได้รับการคุ้มครอง (PHI)",
+            "แนวทางปฏิบัติด้านความปลอดภัยของเราเป็นไปตามมาตรฐานอุตสาหกรรมและแนวทางปฏิบัติที่ดีที่สุดสำหรับการปกป้องข้อมูลด้านสุขภาพ",
+          ],
+        },
+        {
+          heading: "การพัฒนาที่ปลอดภัย",
+          content: [
+            "ทีมพัฒนาของเราปฏิบัติตามแนวทางการเขียนโค้ดที่ปลอดภัย รวมถึงการตรวจสอบโค้ดเป็นประจำ การทดสอบความปลอดภัยอัตโนมัติ และการสแกนช่องโหว่",
+            "เราใช้การเปรียบเทียบแบบ timing-safe สำหรับการดำเนินการที่ละเอียดอ่อนและใช้การป้องกันช่องโหว่เว็บทั่วไป (OWASP Top 10)",
+          ],
+        },
+        {
+          heading: "การตอบสนองต่อเหตุการณ์",
+          content: [
+            "เรามีแผนการตอบสนองต่อเหตุการณ์เพื่อจัดการกับเหตุการณ์ด้านความปลอดภัยอย่างรวดเร็ว ในกรณีที่ไม่น่าจะเกิดขึ้นของการละเมิดข้อมูล เราจะแจ้งผู้ใช้ที่ได้รับผลกระทบตามที่กฎหมายที่เกี่ยวข้องกำหนด",
+            "หากคุณพบช่องโหว่ด้านความปลอดภัย โปรดรายงานไปที่ security@polaris.dpath.ai",
+          ],
+        },
+      ],
+    },
   },
   vi: {
     terms: {
@@ -2676,6 +3293,62 @@ export const legalDocuments = {
           heading: "Trao đổi với bác sĩ",
           content: [
             "Hãy luôn hỏi ý kiến bác sĩ hoặc chuyên gia y tế đủ thẩm quyền về các câu hỏi liên quan đến tình trạng sức khỏe của bạn. Đừng bỏ qua hoặc trì hoãn việc tìm kiếm lời khuyên y tế chuyên nghiệp vì những gì bạn đọc trên Polaris.",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "Bảo mật",
+      description:
+        "Cách Polaris bảo vệ thông tin sức khỏe nhạy cảm của bạn thông qua các phương pháp bảo mật và cơ sở hạ tầng hàng đầu trong ngành.",
+      sections: [
+        {
+          heading: "Mã hóa dữ liệu",
+          content: [
+            "Tất cả dữ liệu được truyền đến và từ Polaris đều được mã hóa bằng TLS (Transport Layer Security). Hồ sơ sức khỏe và thông tin cá nhân của bạn được mã hóa khi lưu trữ bằng mã hóa AES-GCM, bao gồm cả các phản hồi AI được lưu trong bộ nhớ đệm.",
+            "Các khóa mã hóa được quản lý an toàn và được xoay vòng thường xuyên để duy trì mức độ bảo vệ cao nhất cho dữ liệu nhạy cảm của bạn.",
+          ],
+        },
+        {
+          heading: "Xác thực và kiểm soát truy cập",
+          content: [
+            "Polaris sử dụng xác thực dựa trên header rõ ràng để xác minh mọi yêu cầu. Chúng tôi hỗ trợ các phương thức đăng nhập an toàn bao gồm email/mật khẩu và Google OAuth.",
+            "Kiểm soát truy cập dựa trên vai trò đảm bảo chỉ những người dùng được ủy quyền mới có thể truy cập dữ liệu cụ thể. Bạn kiểm soát ai có thể xem hoặc quản lý thông tin sức khỏe của mình thông qua cài đặt quyền chi tiết.",
+          ],
+        },
+        {
+          heading: "Bảo mật cơ sở hạ tầng",
+          content: [
+            "Nền tảng của chúng tôi chạy trên mạng edge toàn cầu của Cloudflare, cung cấp bảo mật cấp doanh nghiệp, bảo vệ DDoS và tính khả dụng cao. Dữ liệu được xử lý trong môi trường an toàn, cách ly.",
+            "Chúng tôi áp dụng các chính sách bảo mật mạng nghiêm ngặt, kiểm tra bảo mật thường xuyên và giám sát liên tục để phát hiện và ứng phó với các mối đe dọa tiềm ẩn.",
+          ],
+        },
+        {
+          heading: "Ghi nhật ký kiểm toán",
+          content: [
+            "Tất cả quyền truy cập vào dữ liệu bệnh nhân đều được ghi lại trong nhật ký kiểm toán không thể thay đổi. Điều này bao gồm ai đã truy cập dữ liệu gì, khi nào và những hành động nào đã được thực hiện.",
+            "Nhật ký kiểm toán giúp đảm bảo trách nhiệm giải trình và cho phép bạn xem xét hoạt động trên tài khoản của mình bất cứ lúc nào.",
+          ],
+        },
+        {
+          heading: "Tuân thủ và tiêu chuẩn",
+          content: [
+            "Polaris được thiết kế với việc tuân thủ quy định y tế trong tâm trí. Chúng tôi triển khai các biện pháp kiểm soát bảo mật phù hợp với yêu cầu HIPAA để bảo vệ Thông tin Sức khỏe được Bảo vệ (PHI).",
+            "Các phương pháp bảo mật của chúng tôi tuân theo các tiêu chuẩn ngành và các phương pháp tốt nhất để bảo vệ dữ liệu y tế.",
+          ],
+        },
+        {
+          heading: "Phát triển an toàn",
+          content: [
+            "Đội ngũ phát triển của chúng tôi tuân theo các phương pháp lập trình an toàn, bao gồm đánh giá mã thường xuyên, kiểm tra bảo mật tự động và quét lỗ hổng.",
+            "Chúng tôi sử dụng so sánh an toàn về thời gian cho các hoạt động nhạy cảm và triển khai các biện pháp bảo vệ chống lại các lỗ hổng web phổ biến (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Ứng phó sự cố",
+          content: [
+            "Chúng tôi duy trì kế hoạch ứng phó sự cố để nhanh chóng xử lý bất kỳ sự kiện bảo mật nào. Trong trường hợp không mong muốn xảy ra vi phạm dữ liệu, chúng tôi sẽ thông báo cho người dùng bị ảnh hưởng theo yêu cầu của pháp luật hiện hành.",
+            "Nếu bạn phát hiện lỗ hổng bảo mật, vui lòng báo cáo tại security@polaris.dpath.ai.",
           ],
         },
       ],
@@ -2902,6 +3575,62 @@ export const legalDocuments = {
         },
       ],
     },
+    security: {
+      title: "الأمان",
+      description:
+        "كيف تحمي بولاريس معلوماتك الصحية الحساسة من خلال ممارسات أمنية رائدة في الصناعة وبنية تحتية متطورة.",
+      sections: [
+        {
+          heading: "تشفير البيانات",
+          content: [
+            "جميع البيانات المنقولة من وإلى بولاريس مشفرة باستخدام TLS (أمان طبقة النقل). يتم تشفير سجلاتك الصحية ومعلوماتك الشخصية أثناء التخزين باستخدام تشفير AES-GCM، بما في ذلك استجابات الذكاء الاصطناعي المخزنة مؤقتاً.",
+            "تُدار مفاتيح التشفير بشكل آمن ويتم تدويرها بانتظام للحفاظ على أعلى مستوى من الحماية لبياناتك الحساسة.",
+          ],
+        },
+        {
+          heading: "المصادقة والتحكم في الوصول",
+          content: [
+            "تستخدم بولاريس مصادقة صريحة قائمة على الرؤوس للتحقق من كل طلب. ندعم طرق تسجيل دخول آمنة بما في ذلك البريد الإلكتروني/كلمة المرور وGoogle OAuth.",
+            "تضمن عناصر التحكم في الوصول القائمة على الأدوار أن المستخدمين المصرح لهم فقط يمكنهم الوصول إلى بيانات محددة. أنت تتحكم في من يمكنه عرض أو إدارة معلوماتك الصحية من خلال إعدادات الأذونات التفصيلية.",
+          ],
+        },
+        {
+          heading: "أمان البنية التحتية",
+          content: [
+            "تعمل منصتنا على شبكة Cloudflare العالمية الطرفية، مما يوفر أماناً على مستوى المؤسسات وحماية من هجمات DDoS وتوافراً عالياً. تتم معالجة البيانات في بيئات آمنة ومعزولة.",
+            "نطبق سياسات أمان شبكة صارمة وعمليات تدقيق أمني منتظمة ومراقبة مستمرة لاكتشاف التهديدات المحتملة والاستجابة لها.",
+          ],
+        },
+        {
+          heading: "تسجيل التدقيق",
+          content: [
+            "يتم تسجيل جميع عمليات الوصول إلى بيانات المرضى في سجل تدقيق غير قابل للتغيير. يشمل ذلك من وصل إلى أي بيانات ومتى وما هي الإجراءات التي تم اتخاذها.",
+            "تساعد سجلات التدقيق في ضمان المساءلة وتمكنك من مراجعة النشاط على حسابك في أي وقت.",
+          ],
+        },
+        {
+          heading: "الامتثال والمعايير",
+          content: [
+            "صُممت بولاريس مع مراعاة الامتثال للرعاية الصحية. نطبق ضوابط أمنية متوافقة مع متطلبات HIPAA لحماية المعلومات الصحية المحمية (PHI).",
+            "تتبع ممارساتنا الأمنية معايير الصناعة وأفضل الممارسات لحماية البيانات الصحية.",
+          ],
+        },
+        {
+          heading: "التطوير الآمن",
+          content: [
+            "يتبع فريق التطوير لدينا ممارسات البرمجة الآمنة، بما في ذلك مراجعات الكود المنتظمة واختبارات الأمان الآلية وفحص الثغرات الأمنية.",
+            "نستخدم المقارنة الآمنة زمنياً للعمليات الحساسة وننفذ حماية ضد ثغرات الويب الشائعة (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "الاستجابة للحوادث",
+          content: [
+            "نحتفظ بخطة استجابة للحوادث لمعالجة أي أحداث أمنية بسرعة. في حالة حدوث خرق للبيانات وهو أمر غير مرجح، سنقوم بإخطار المستخدمين المتأثرين وفقاً لما يقتضيه القانون المعمول به.",
+            "إذا اكتشفت ثغرة أمنية، يرجى الإبلاغ عنها إلى security@polaris.dpath.ai.",
+          ],
+        },
+      ],
+    },
   },
   sw: {
     terms: {
@@ -3120,6 +3849,62 @@ export const legalDocuments = {
           heading: "Shauriana na Daktari Wako",
           content: [
             "Kila mara tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyeidhinishwa kwa maswali yoyote uliyo nayo kuhusu hali ya matibabu. Usidharau kamwe ushauri wa kitaalamu wa matibabu au kuchelewa kuutafuta kwa sababu ya kitu ulichosoma kwenye Polaris.",
+          ],
+        },
+      ],
+    },
+    security: {
+      title: "Usalama",
+      description:
+        "Jinsi Polaris inavyolinda habari zako nyeti za afya kupitia mazoea ya usalama na miundombinu inayoongoza katika sekta.",
+      sections: [
+        {
+          heading: "Usimbaji wa Data",
+          content: [
+            "Data zote zinazotumwa kwenda na kutoka Polaris zimesimbwa kwa kutumia TLS (Transport Layer Security). Rekodi zako za afya na habari za kibinafsi zimesimbwa wakati wa kuhifadhiwa kwa kutumia usimbaji wa AES-GCM, ikijumuisha majibu ya AI yaliyohifadhiwa.",
+            "Funguo za usimbaji zinasimamiwa kwa usalama na kubadilishwa mara kwa mara ili kudumisha kiwango cha juu cha ulinzi kwa data zako nyeti.",
+          ],
+        },
+        {
+          heading: "Uthibitishaji na Udhibiti wa Ufikiaji",
+          content: [
+            "Polaris inatumia uthibitishaji wa wazi unaotegemea vichwa vya habari kuthibitisha kila ombi. Tunasaidia njia salama za kuingia ikijumuisha barua pepe/nenosiri na Google OAuth.",
+            "Udhibiti wa ufikiaji unaozingatia majukumu unahakikisha watumiaji walioidhinishwa tu wanaweza kupata data maalum. Unadhibiti ni nani anayeweza kuona au kusimamia habari zako za afya kupitia mipangilio ya ruhusa ya kina.",
+          ],
+        },
+        {
+          heading: "Usalama wa Miundombinu",
+          content: [
+            "Jukwaa letu linaendesha kwenye mtandao wa makali wa kimataifa wa Cloudflare, ukitoa usalama wa kiwango cha biashara, ulinzi wa DDoS, na upatikanaji wa juu. Data inachakatwa katika mazingira salama na yaliyotengwa.",
+            "Tunatumia sera kali za usalama wa mtandao, ukaguzi wa usalama wa mara kwa mara, na ufuatiliaji unaoendelea kugundua na kujibu vitisho vinavyoweza kutokea.",
+          ],
+        },
+        {
+          heading: "Uandikaji wa Ukaguzi",
+          content: [
+            "Ufikiaji wote wa data ya wagonjwa unaandikwa katika njia ya ukaguzi isiyoweza kubadilishwa. Hii inajumuisha ni nani aliyefikia data gani, lini, na hatua gani zilichukuliwa.",
+            "Kumbukumbu za ukaguzi husaidia kuhakikisha uwajibikaji na kukuwezesha kukagua shughuli kwenye akaunti yako wakati wowote.",
+          ],
+        },
+        {
+          heading: "Uzingatiaji na Viwango",
+          content: [
+            "Polaris imeundwa kwa kuzingatia uzingatiaji wa huduma za afya. Tunatekeleza udhibiti wa usalama unaooana na mahitaji ya HIPAA ya kulinda Habari za Afya Zilizolindwa (PHI).",
+            "Mazoea yetu ya usalama yanafuata viwango vya sekta na mazoea bora ya ulinzi wa data ya afya.",
+          ],
+        },
+        {
+          heading: "Maendeleo Salama",
+          content: [
+            "Timu yetu ya maendeleo inafuata mazoea salama ya kuandika msimbo, ikijumuisha ukaguzi wa msimbo wa mara kwa mara, majaribio ya usalama ya kiotomatiki, na uchunguzi wa udhaifu.",
+            "Tunatumia ulinganisho salama wa wakati kwa shughuli nyeti na kutekeleza ulinzi dhidi ya udhaifu wa kawaida wa wavuti (OWASP Top 10).",
+          ],
+        },
+        {
+          heading: "Majibu ya Tukio",
+          content: [
+            "Tunadumisha mpango wa majibu ya tukio kushughulikia haraka matukio yoyote ya usalama. Katika tukio lisilowezekana la uvunjaji wa data, tutawaarifu watumiaji walioathiriwa kama inavyotakiwa na sheria inayotumika.",
+            "Ukigundua udhaifu wa usalama, tafadhali ripoti kwa security@polaris.dpath.ai.",
           ],
         },
       ],

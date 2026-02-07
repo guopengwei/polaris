@@ -486,22 +486,22 @@ export default function LandingRoute() {
               </h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="/about" className="hover:text-foreground">
                     {footer.company.links.about}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/auth/sign-up" className="hover:text-foreground">
+                  <Link to="/privacy" className="hover:text-foreground">
                     {footer.company.links.privacy}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/auth/sign-up" className="hover:text-foreground">
+                  <Link to="/terms" className="hover:text-foreground">
                     {footer.company.links.terms}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#" className="hover:text-foreground">
+                  <Link to="/security" className="hover:text-foreground">
                     {footer.company.links.security}
                   </Link>
                 </li>
@@ -513,27 +513,12 @@ export default function LandingRoute() {
               </h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <Link
-                    to="docs/operations/local-development.md"
-                    reloadDocument
-                    className="hover:text-foreground"
-                  >
-                    {footer.support.links.docs}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="mailto:support@polaris.dpath.ai"
-                    className="hover:text-foreground"
-                  >
+                  <Link to="/help" className="hover:text-foreground">
                     {footer.support.links.help}
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    to="mailto:support@polaris.dpath.ai"
-                    className="hover:text-foreground"
-                  >
+                  <Link to="/contact" className="hover:text-foreground">
                     {footer.support.links.contact}
                   </Link>
                 </li>

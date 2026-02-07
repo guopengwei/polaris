@@ -631,7 +631,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
       support: {
         title: "支援",
         links: {
-          docs: "文件中心",
           help: "幫助中心",
           contact: "聯絡我們",
         },

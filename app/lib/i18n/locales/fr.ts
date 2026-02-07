@@ -650,8 +650,7 @@ export const fr: TranslationDictionaryOverride = {
       support: {
         title: "Aide",
         links: {
-          docs: "Documentation",
-          help: "Centre d’aide",
+          help: "Centre d'aide",
           contact: "Nous contacter",
         },
       },
