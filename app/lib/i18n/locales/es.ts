@@ -547,41 +547,41 @@ export const es: TranslationDictionaryOverride = {
         "IA en salud, organizador de registros médicos, ensayos clínicos, empoderamiento del paciente, apoyo al cuidador, análisis de salud, Polaris Health",
     },
     hero: {
-      badge: "Obtén todo lo que necesitas saber",
+      badge: "Todo lo que necesitas saber, en un solo lugar",
       title: "Análisis clínico individualizado impulsado por IA",
-      highlight: "Tus decisiones, potenciadas por nuestro apoyo.",
+      highlight: "Empoderamos tus decisiones de salud.",
       description:
-        "Polaris siempre está aquí para ti y tu familia. Nuestra IA, entrenada rigurosamente, ofrece información clara y personalizada para que tomes decisiones informadas y seguras en cada etapa del tratamiento.",
-      primaryCta: "Comienza tu camino",
-      secondaryCta: "Descubre cómo ayudamos",
+        "Polaris te acompaña a ti y a tu familia. Nuestra IA avanzada ofrece información clara y personalizada para que tomes decisiones informadas y seguras en cada etapa de tu tratamiento.",
+      primaryCta: "Empieza tu camino gratis",
+      secondaryCta: "Cómo podemos ayudarte",
       trustBadges: [
-        "Empieza gratis",
-        "Créditos gratis al registrarte",
-        "Privacidad en la que puedes confiar (HIPAA/GDPR/PDPA)",
-        "Contribución a I+D opcional (compensación disponible)",
+        "Comienza sin costo",
+        "Créditos gratis al unirte",
+        "Privacidad garantizada (HIPAA/GDPR)",
+        "Contribución a I+D (con compensación)",
       ],
     },
     patients: {
-      badge: "Para pacientes y familias",
-      heading: "Juntos, descubramos mejores opciones de tratamiento.",
+      badge: "Para Pacientes y Familias",
+      heading: "Encontremos juntos las mejores opciones de tratamiento.",
       description:
-        "Polaris combina análisis avanzado de IA con apoyo experto: desde entender un diagnóstico hasta explorar ensayos clínicos que traen nueva esperanza. Los programas opcionales de contribución a I+D te permiten compartir datos desidentificados en tus términos y seguir la compensación.",
-      cta: "Comienza tu camino como paciente",
+        "Polaris une la potencia de la IA con el apoyo experto. Desde entender un diagnóstico hasta descubrir ensayos clínicos, somos tu socio en salud.",
+      cta: "Inicia tu camino hoy",
       features: {
         aiCompanion: {
-          title: "Tu compañero de salud personal con IA",
+          title: "Tu Compañero de Salud IA",
           description:
-            "Tu compañero de IA te escucha y comprende tu historial médico completo. Te ayuda a entender investigaciones complejas, interpretar resultados y prepararte para tus citas, guiándote con calidez hacia opciones personalizadas y ensayos clínicos.",
+            "Una IA que comprende tu historial completo. Explica resultados complejos, te prepara para las citas médicas y te guía hacia tratamientos personalizados y ensayos clínicos adecuados para ti.",
         },
         supportTeam: {
-          title: "Tu círculo de apoyo, siempre cerca",
+          title: "Tu Círculo de Apoyo",
           description:
-            "No estás solo en este camino. Invita fácilmente a familiares y amigos para que te ayuden a gestionar citas, seguir tu progreso y tomar decisiones importantes contigo.",
+            "Nunca estarás solo. Invita a familiares y amigos para gestionar citas, seguir tu progreso y tomar las decisiones importantes en equipo.",
         },
         documentHub: {
-          title: "Tu centro seguro de documentos",
+          title: "Expediente Seguro y Organizado",
           description:
-            "Un espacio seguro y sencillo para subir, organizar y compartir tus informes médicos. Desde resultados de laboratorio hasta imágenes, todo organizado y accesible cuando lo necesites.",
+            "Sube y comparte tus informes médicos con total seguridad. Todo ordenado y accesible cuando tú o tus médicos lo necesiten.",
         },
       },
     },

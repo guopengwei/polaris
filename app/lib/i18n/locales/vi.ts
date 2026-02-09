@@ -539,21 +539,22 @@ export const vi: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Trao quyền cho bệnh nhân",
+      titleTemplate:
+        "{app} | Trợ lý Sức khỏe AI cho Bệnh nhân & Người chăm sóc",
       description:
-        "{app} giúp bệnh nhân và nhóm người chăm sóc sắp xếp hồ sơ y tế, theo dõi các chỉ số sinh học, diễn giải các hướng dẫn, tìm kiếm thêm thông tin chi tiết thông qua tìm kiếm sâu và nghiên cứu, đồng thời khám phá các lựa chọn thử nghiệm lâm sàng.",
+        "Trao quyền cho hành trình sức khỏe của bạn với {app}. Phân tích lâm sàng dựa trên AI, kết nối thử nghiệm lâm sàng và quản lý hồ sơ y tế an toàn cho bệnh nhân và người chăm sóc.",
       keywords:
         "AI y tế, quản lý hồ sơ y tế, thử nghiệm lâm sàng, trao quyền cho bệnh nhân, hỗ trợ người chăm sóc, phân tích sức khỏe, Polaris Health",
     },
     hero: {
-      badge: "Nhận mọi thông tin bạn cần biết",
-      title: "Phân tích lâm sàng cá nhân hóa dựa trên AI",
+      badge: "Trao quyền cho Bệnh nhân & Người chăm sóc",
+      title: "Phân tích Lâm sàng Cá nhân hóa dựa trên AI",
       highlight:
-        "Quyết định của bạn, được tiếp sức bởi sự hỗ trợ của chúng tôi.",
+        "Hành trình Sức khỏe của Bạn, Được tiếp sức bởi Thông tin từ AI.",
       description:
-        "Polaris luôn ở đây để hỗ trợ bạn và gia đình. AI được đào tạo nghiêm ngặt của chúng tôi cung cấp những hiểu biết rõ ràng, được cá nhân hóa để bạn có thể đưa ra những quyết định sáng suốt và tự tin ở mỗi bước điều trị.",
-      primaryCta: "Bắt đầu hành trình của bạn",
-      secondaryCta: "Tìm hiểu cách chúng tôi giúp đỡ",
+        "Polaris là đối tác tận tâm của bạn trong việc đưa ra các quyết định sức khỏe phức tạp. AI được đào tạo nghiêm ngặt của chúng tôi cung cấp những hiểu biết rõ ràng và cá nhân hóa, giúp bạn và gia đình tiến bước với sự tự tin và minh bạch.",
+      primaryCta: "Bắt đầu Hành trình của Bạn",
+      secondaryCta: "Polaris Giúp đỡ Như thế nào",
       trustBadges: [
         "Bắt đầu miễn phí",
         "Tặng điểm khi đăng ký",

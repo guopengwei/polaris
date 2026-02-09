@@ -542,25 +542,26 @@ export const de: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Patienten stärken",
+      titleTemplate:
+        "{app} | KI-Gesundheitsassistent für Patienten & Angehörige",
       description:
-        "{app} hilft Patienten und Betreuungsteams, medizinische Unterlagen zu organisieren, Biomarker zu verfolgen, Leitlinien zu interpretieren, zusätzliche Erkenntnisse durch Deep Search und Recherche zu gewinnen und Optionen für klinische Studien zu erkunden.",
+        "Stärken Sie Ihren Gesundheitsweg mit {app}. KI-gestützte klinische Analyse, Matching von klinischen Studien und sicheres Management medizinischer Unterlagen.",
       keywords:
-        "KI im Gesundheitswesen, medizinische Aktenverwaltung, klinische Studien, Patientenstärkung, Unterstützung für Pflegende, Gesundheitsanalyse, Polaris Health",
+        "KI Gesundheit, medizinische Akten, klinische Studien, Patientenstärkung, Unterstützung für Angehörige, Gesundheitsanalyse, Polaris Health",
     },
     hero: {
-      badge: "Erhalten Sie alle Antworten, die Sie benötigen",
-      title: "KI-gestützte individualisierte klinische Analyse",
-      highlight: "Ihre Entscheidungen, gestärkt durch unsere Unterstützung.",
+      badge: "Alles Wissenswerte im Blick",
+      title: "KI-gestützte individuelle klinische Analyse",
+      highlight: "Ihre Entscheidungen, gestärkt durch unsere Expertise.",
       description:
-        "Polaris ist immer für Sie und Ihre Familie da. Unsere streng trainierte KI liefert klare, personalisierte Einblicke, damit Sie in jeder Phase Ihrer Behandlung informierte und sichere Entscheidungen treffen können.",
-      primaryCta: "Jetzt Reise beginnen",
-      secondaryCta: "So helfen wir Ihnen",
+        "Polaris begleitet Patienten und ihre Familien. Unsere fundierte KI liefert klare, personalisierte Einblicke, damit Sie in jeder Phase Ihrer Behandlung informierte und sichere Entscheidungen treffen können.",
+      primaryCta: "Jetzt starten",
+      secondaryCta: "Mehr erfahren",
       trustBadges: [
         "Kostenlos starten",
         "Gratis-Credits bei Anmeldung",
-        "Datenschutz, dem Sie vertrauen können (HIPAA/GDPR/PDPA)",
-        "Optionale Daten-Spende für F&E (Vergütung möglich)",
+        "Geprüfter Datenschutz (HIPAA/GDPR/PDPA)",
+        "Freiwillige Forschungsspende (Vergütung möglich)",
       ],
     },
     patients: {

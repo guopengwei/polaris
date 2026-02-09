@@ -446,20 +446,20 @@ export const ms: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Memperkasa Pesakit",
+      titleTemplate: "{app} | Pembantu Kesihatan AI untuk Pesakit & Penjaga",
       description:
-        "{app} membantu pesakit dan pasukan penjaga menyusun rekod perubatan, menjejaki biomarker, mentafsir garis panduan, mendapatkan pandangan tambahan melalui carian mendalam dan penyelidikan, serta meneroka pilihan ujian klinikal.",
+        "Perkasakan perjalanan kesihatan anda dengan {app}. Analisis klinikal dipacu AI, pemadanan ujian klinikal dan pengurusan rekod perubatan yang selamat untuk pesakit dan penjaga.",
       keywords:
-        "AI penjagaan kesihatan, penganjur rekod perubatan, ujian klinis, pemerkasaan pesakit, sokongan penjaga, analisis kesihatan, Polaris Health",
+        "AI kesihatan, penyusun rekod perubatan, ujian klinikal, pemerkasaan pesakit, sokongan penjaga, analisis penjagaan kesihatan, Polaris Health",
     },
     hero: {
-      badge: "Dapatkan semua jawapan yang anda perlukan",
-      title: "Analisis klinikal individu dikuasakan AI",
-      highlight: "Keputusan anda, diperkasakan oleh sokongan kami.",
+      badge: "Memperkasa Pesakit & Penjaga",
+      title: "Analisis Klinikal Individu Berasaskan AI",
+      highlight: "Perjalanan Kesihatan Anda, Diperkasakan oleh Cerapan AI.",
       description:
-        "Polaris sentiasa di sisi anda dan orang tersayang. AI kami yang dilatih secara ketat memberikan pandangan yang jelas dan diperibadikan supaya anda boleh membuat keputusan yang termaklum dan yakin pada setiap langkah rawatan.",
-      primaryCta: "Mulakan perjalanan anda",
-      secondaryCta: "Lihat bagaimana kami boleh membantu",
+        "Polaris ialah rakan kongsi dedikasi anda dalam mengemudi keputusan kesihatan yang kompleks. AI kami yang dilatih secara ketat memberikan pandangan yang jelas dan diperibadikan, membantu anda dan keluarga anda melangkah ke hadapan dengan penuh keyakinan dan kejelasan.",
+      primaryCta: "Mulakan Perjalanan Anda",
+      secondaryCta: "Cara Polaris Membantu",
       trustBadges: [
         "Mulakan percuma",
         "Kredit percuma semasa pendaftaran",

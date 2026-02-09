@@ -495,20 +495,20 @@ export const id: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Memberdayakan Pasien",
+      titleTemplate: "{app} | Asisten Kesehatan AI untuk Pasien & Pengasuh",
       description:
-        "{app} membantu pasien dan tim pengasuh mengatur rekam medis, melacak biomarker, menafsirkan panduan klinis, mendapatkan wawasan tambahan lewat deep search dan riset, serta menjelajahi opsi uji klinis.",
+        "Berdayakan perjalanan kesehatan Anda dengan {app}. Analisis klinis berbasis AI, pencocokan uji klinis, dan pengelolaan rekam medis yang aman untuk pasien dan pengasuh.",
       keywords:
         "AI layanan kesehatan, pengatur rekam medis, uji klinis, pemberdayaan pasien, dukungan pengasuh, analisis kesehatan, Polaris Health",
     },
     hero: {
-      badge: "Dapatkan semua jawaban yang Anda butuhkan",
-      title: "Analisis klinis individual bertenaga AI",
-      highlight: "Keputusan Anda, diperdayakan oleh dukungan kami.",
+      badge: "Memberdayakan Pasien & Pengasuh",
+      title: "Analisis Klinis Individual Berbasis AI",
+      highlight: "Perjalanan Kesehatan Anda, Didorong oleh Wawasan AI.",
       description:
-        "Polaris selalu ada untuk Anda dan keluarga. AI kami yang dilatih secara ketat memberikan wawasan yang jelas dan personal agar Anda dapat mengambil keputusan yang tepat dan percaya diri di setiap tahap perawatan.",
+        "Polaris adalah mitra setia Anda dalam menavigasi keputusan kesehatan yang kompleks. AI kami yang terlatih secara ketat memberikan wawasan yang jelas dan personal, membantu Anda dan keluarga melangkah maju dengan percaya diri dan kejelasan.",
       primaryCta: "Mulai Perjalanan Anda",
-      secondaryCta: "Pelajari Cara Kami Membantu",
+      secondaryCta: "Cara Polaris Membantu",
       trustBadges: [
         "Mulai gratis",
         "Kredit gratis saat daftar",
