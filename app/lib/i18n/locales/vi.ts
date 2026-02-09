@@ -542,6 +542,8 @@ export const vi: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Trao quyền cho bệnh nhân",
       description:
         "{app} giúp bệnh nhân và nhóm người chăm sóc sắp xếp hồ sơ y tế, theo dõi các chỉ số sinh học, diễn giải các hướng dẫn, tìm kiếm thêm thông tin chi tiết thông qua tìm kiếm sâu và nghiên cứu, đồng thời khám phá các lựa chọn thử nghiệm lâm sàng.",
+      keywords:
+        "AI y tế, quản lý hồ sơ y tế, thử nghiệm lâm sàng, trao quyền cho bệnh nhân, hỗ trợ người chăm sóc, phân tích sức khỏe, Polaris Health",
     },
     hero: {
       badge: "Nhận mọi thông tin bạn cần biết",

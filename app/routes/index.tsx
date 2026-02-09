@@ -55,14 +55,28 @@ const HOW_IT_WORKS_STEPS: HowItWorksKey[] = ["create", "connect", "manage"];
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const metaT = getMetaDictionary(matches).landing.meta;
+  const title = metaT.titleTemplate.replace("{app}", AppInfo.name);
+  const description = metaT.description.replace("{app}", AppInfo.name);
+  const keywords = metaT.keywords?.replace("{app}", AppInfo.name) ?? "";
+  const url = "https://polaris.dpath.ai"; // Should ideally come from config or request
+  const ogImage = `${url}/polaris-logo.svg`; // Example OG image
+
   return [
-    {
-      title: metaT.titleTemplate.replace("{app}", AppInfo.name),
-    },
-    {
-      name: "description",
-      content: metaT.description.replace("{app}", AppInfo.name),
-    },
+    { title },
+    { name: "description", content: description },
+    { name: "keywords", content: keywords },
+    { name: "robots", content: "index, follow" },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: url },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:image", content: ogImage },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:url", content: url },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+    { name: "twitter:image", content: ogImage },
+    { tagName: "link", rel: "canonical", href: url },
   ];
 };
 
@@ -83,8 +97,33 @@ export default function LandingRoute() {
     .replace("{year}", currentYear)
     .replace("{app}", AppInfo.name);
 
+  // Structured Data (JSON-LD)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: AppInfo.name,
+    operatingSystem: "Web",
+    applicationCategory: "HealthApplication",
+    description: landing.meta.description.replace("{app}", AppInfo.name),
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    author: {
+      "@type": "Organization",
+      name: "DPATH PTE. LTD.",
+      url: "https://dpath.ai",
+    },
+  };
+
   return (
     <div className="relative flex min-h-svh flex-col bg-gradient-to-b from-background via-background to-muted/20">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: SEO requirement
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Header */}
       <header className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-sm">
         <Container

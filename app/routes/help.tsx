@@ -14,9 +14,24 @@ import type { Route } from "./+types/help";
 export const meta: Route.MetaFunction = ({ matches }) => {
   const dictionary = getMetaDictionary(matches);
   const { meta: pageMeta } = dictionary.staticPages.help;
+  const title = pageMeta.title.replace("{app}", AppInfo.name);
+  const description = pageMeta.description;
+  const url = "https://polaris.dpath.ai/help";
+  const ogImage = "https://polaris.dpath.ai/polaris-logo.svg";
+
   return [
-    { title: pageMeta.title.replace("{app}", AppInfo.name) },
-    { name: "description", content: pageMeta.description },
+    { title },
+    { name: "description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: url },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:image", content: ogImage },
+    { name: "twitter:card", content: "summary" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+    { name: "twitter:image", content: ogImage },
+    { tagName: "link", rel: "canonical", href: url },
   ];
 };
 
