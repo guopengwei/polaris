@@ -499,25 +499,25 @@ export const fr: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Autonomiser les patients",
+      titleTemplate: "{app} | Assistant de santé IA pour patients et aidants",
       description:
-        "{app} aide les patients et les équipes de soutien à organiser les dossiers médicaux, suivre les biomarqueurs, interpréter les recommandations, obtenir des insights supplémentaires via la recherche avancée et l’analyse, et explorer des options d’essais cliniques.",
+        "Donnez une nouvelle dimension à votre parcours de soins avec {app}. Analyse clinique par IA, recherche d'essais cliniques et gestion sécurisée de vos dossiers médicaux.",
       keywords:
-        "IA en santé, organisateur de dossiers médicaux, essais cliniques, autonomisation des patients, soutien aux aidants, analyse de santé, Polaris Health",
+        "IA santé, gestion dossier médical, essais cliniques, autonomisation patient, soutien aux aidants, analyse médicale, Polaris Health",
     },
     hero: {
-      badge: "Obtenez tout ce que vous devez savoir",
-      title: "Analyse clinique individualisée pilotée par l’IA",
-      highlight: "Vos décisions, renforcées par notre soutien.",
+      badge: "Tout ce qu'il faut savoir, à portée de main",
+      title: "Analyse clinique personnalisée par IA",
+      highlight: "Vos décisions, éclairées par notre expertise.",
       description:
-        "Polaris est toujours là pour vous et votre famille. Notre IA rigoureusement entraînée vous apporte des éclairages clairs et personnalisés pour prendre des décisions informées et confiantes à chaque étape du traitement.",
+        "Polaris accompagne les patients et leurs familles. Notre IA, entraînée avec rigueur, délivre des éclairages clairs et personnalisés pour vous aider à décider sereinement à chaque étape du traitement.",
       primaryCta: "Commencer mon parcours",
-      secondaryCta: "Découvrir notre aide",
+      secondaryCta: "En savoir plus",
       trustBadges: [
-        "Commencer gratuitement",
-        "Crédits offerts à l’inscription",
-        "Une confidentialité fiable (HIPAA/GDPR/PDPA)",
-        "Contribution R&D optionnelle (compensation possible)",
+        "Départ gratuit",
+        "Crédits offerts à l'inscription",
+        "Confidentialité garantie (HIPAA/GDPR/PDPA)",
+        "Contribution R&D (indemnisation possible)",
       ],
     },
     patients: {

@@ -682,20 +682,20 @@ export const sw: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Kuwawezesha Wagonjwa",
+      titleTemplate: "{app} | Msaidizi wa Afya wa AI kwa Wagonjwa na Watunzaji",
       description:
-        "{app} husaidia wagonjwa na timu za watunzaji kupanga rekodi za matibabu, kufuatilia biomarkers, kutafsiri miongozo, kupata maarifa ya ziada kupitia utafutaji wa kina na utafiti, na kuchunguza chaguo za majaribio ya kliniki.",
+        "Imarisha safari yako ya afya na {app}. Uchambuzi wa kliniki unaoendeshwa na AI, ulinganishaji wa majaribio ya kliniki, na usimamizi salama wa rekod za matibabu kwa wagonjwa na watunzaji.",
       keywords:
         "AI ya huduma ya afya, mratibu wa rekodi za matibabu, majaribio ya kliniki, uwezeshaji wa wagonjwa, usaidizi wa watunzaji, uchambuzi wa afya, Polaris Health",
     },
     hero: {
-      badge: "Pata kila kitu unachohitaji kujua",
-      title: "Uchambuzi wa kliniki wa mtu binafsi unaoendeshwa na AI",
-      highlight: "Maamuzi yako, yamewezeshwa na usaidizi wetu.",
+      badge: "Kuwawezesha Wagonjwa na Watunzaji",
+      title: "Uchambuzi wa Kliniki wa Mtu Binafsi Unaoendeshwa na AI",
+      highlight: "Safari Yako ya Afya, Inayoimarishwa na Maarifa ya AI.",
       description:
-        "Polaris iko hapa kila wakati kwa ajili yako na familia yako. AI yetu iliyofunzwa kwa ukali hutoa maarifa wazi, binafsi, ili uweze kufanya maamuzi yenye taarifa na ujasiri katika kila hatua ya matibabu.",
+        "Polaris ni mshirika wako aliyejitolea katika kufanya maamuzi magumu ya afya. AI yetu iliyofunzwa kwa ukali hutoa maarifa wazi na ya kibinafsi, ikikusaidia wewe na familia yako kusonga mbele kwa ujasiri na uwazi.",
       primaryCta: "Anza Safari Yako",
-      secondaryCta: "Jifunze Jinsi Tunavyosaidia",
+      secondaryCta: "Jinsi Polaris Inavyosaidia",
       trustBadges: [
         "Anza bila malipo",
         "Krediti za bure ukijisajili",
