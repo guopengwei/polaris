@@ -10,9 +10,21 @@ import type { Route } from "./+types/terms";
 export const meta: Route.MetaFunction = ({ matches }) => {
   const dictionary = getMetaDictionary(matches);
   const document = getLegalDocument(dictionary, "terms");
+  const title = `${document.title} | ${AppInfo.name}`;
+  const description = document.description;
+  const url = "https://polaris.dpath.ai/terms";
+
   return [
-    { title: `${document.title} | ${AppInfo.name}` },
-    { name: "description", content: document.description },
+    { title },
+    { name: "description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: url },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { name: "twitter:card", content: "summary" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+    { tagName: "link", rel: "canonical", href: url },
   ];
 };
 

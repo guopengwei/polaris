@@ -685,6 +685,8 @@ export const sw: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Kuwawezesha Wagonjwa",
       description:
         "{app} husaidia wagonjwa na timu za watunzaji kupanga rekodi za matibabu, kufuatilia biomarkers, kutafsiri miongozo, kupata maarifa ya ziada kupitia utafutaji wa kina na utafiti, na kuchunguza chaguo za majaribio ya kliniki.",
+      keywords:
+        "AI ya huduma ya afya, mratibu wa rekodi za matibabu, majaribio ya kliniki, uwezeshaji wa wagonjwa, usaidizi wa watunzaji, uchambuzi wa afya, Polaris Health",
     },
     hero: {
       badge: "Pata kila kitu unachohitaji kujua",

@@ -497,6 +497,8 @@ export const ja: TranslationDictionaryOverride = {
       titleTemplate: "{app} | 患者に力を",
       description:
         "{app}は患者と介護チームが医療記録を整理し、バイオマーカーを追跡し、ガイドラインを解釈し、ディープサーチとリサーチで追加の洞察を得て、臨床試験の選択肢を探索できるよう支援します。",
+      keywords:
+        "Polaris, AI医療, 患者支援, 医療記録管理, 臨床試験, 治験, バイオマーカー, NCCNガイドライン, セカンドオピニオン",
     },
     hero: {
       badge: "知りたいことを、すべて",

@@ -545,6 +545,8 @@ export const de: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Patienten stärken",
       description:
         "{app} hilft Patienten und Betreuungsteams, medizinische Unterlagen zu organisieren, Biomarker zu verfolgen, Leitlinien zu interpretieren, zusätzliche Erkenntnisse durch Deep Search und Recherche zu gewinnen und Optionen für klinische Studien zu erkunden.",
+      keywords:
+        "KI im Gesundheitswesen, medizinische Aktenverwaltung, klinische Studien, Patientenstärkung, Unterstützung für Pflegende, Gesundheitsanalyse, Polaris Health",
     },
     hero: {
       badge: "Erhalten Sie alle Antworten, die Sie benötigen",

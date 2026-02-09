@@ -493,6 +493,8 @@ export const ko: TranslationDictionaryOverride = {
       titleTemplate: "{app} | 환자 역량 강화",
       description:
         "{app}는 환자와 돌봄팀이 의료 기록을 정리하고, 바이오마커를 추적하며, 가이드라인을 해석하고, 딥서치와 리서치를 통해 추가 인사이트를 얻고, 임상시험 옵션을 탐색할 수 있도록 돕습니다.",
+      keywords:
+        "Polaris, AI 의료, 환자 지원, 의료 기록 관리, 임상시험, 바이오마커, NCCN 가이드라인, 세컨드 오피니언",
     },
     hero: {
       badge: "궁금한 것을 모두",

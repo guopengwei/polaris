@@ -484,9 +484,11 @@ export const zh: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 赋能患者",
+      titleTemplate: "{app} | AI 医疗助手 - 赋能患者与照护者",
       description:
-        "{app} 帮助患者与照护团队整理医疗记录、追踪生物标志物，并对照指南进行分析、获取额外的见解、进行深度搜索和研究，并探索临床试验可能性。",
+        "通过 {app} 赋能您的健康之旅。为患者和照护者提供 AI 驱动的临床分析、临床试验匹配和安全的医疗记录管理。",
+      keywords:
+        "AI 医疗, 医疗记录管理, 临床试验, 患者赋能, 照护者支持, 健康分析, Polaris Health",
     },
     hero: {
       badge: "获取您想知道的一切",

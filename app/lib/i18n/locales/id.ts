@@ -498,6 +498,8 @@ export const id: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Memberdayakan Pasien",
       description:
         "{app} membantu pasien dan tim pengasuh mengatur rekam medis, melacak biomarker, menafsirkan panduan klinis, mendapatkan wawasan tambahan lewat deep search dan riset, serta menjelajahi opsi uji klinis.",
+      keywords:
+        "AI layanan kesehatan, pengatur rekam medis, uji klinis, pemberdayaan pasien, dukungan pengasuh, analisis kesehatan, Polaris Health",
     },
     hero: {
       badge: "Dapatkan semua jawaban yang Anda butuhkan",

@@ -543,6 +543,8 @@ export const es: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Empoderando a los pacientes",
       description:
         "{app} ayuda a pacientes y equipos de apoyo a organizar historiales médicos, hacer seguimiento de biomarcadores, interpretar guías clínicas, obtener información adicional con búsqueda profunda e investigación, y explorar opciones de ensayos clínicos.",
+      keywords:
+        "IA en salud, organizador de registros médicos, ensayos clínicos, empoderamiento del paciente, apoyo al cuidador, análisis de salud, Polaris Health",
     },
     hero: {
       badge: "Obtén todo lo que necesitas saber",

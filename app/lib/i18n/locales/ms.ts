@@ -449,6 +449,8 @@ export const ms: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Memperkasa Pesakit",
       description:
         "{app} membantu pesakit dan pasukan penjaga menyusun rekod perubatan, menjejaki biomarker, mentafsir garis panduan, mendapatkan pandangan tambahan melalui carian mendalam dan penyelidikan, serta meneroka pilihan ujian klinikal.",
+      keywords:
+        "AI penjagaan kesihatan, penganjur rekod perubatan, ujian klinis, pemerkasaan pesakit, sokongan penjaga, analisis kesihatan, Polaris Health",
     },
     hero: {
       badge: "Dapatkan semua jawapan yang anda perlukan",

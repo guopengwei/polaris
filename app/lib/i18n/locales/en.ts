@@ -538,9 +538,12 @@ export const en = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Empowering Patients",
+      titleTemplate:
+        "{app} | AI Healthcare Assistant for Patients & Caregivers",
       description:
-        "{app} helps patients and caregivers organize medical records, track biomarkers, interpret guidelines, surface additional insights through deep search and research, and explore clinical trial options.",
+        "Empower your healthcare journey with {app}. AI-driven clinical analysis, clinical trial matching, and secure medical record management for patients and caregivers.",
+      keywords:
+        "AI healthcare, medical record organizer, clinical trials, patient empowerment, caregiver support, healthcare analysis, Polaris Health",
     },
     hero: {
       badge: "Get everything you need to know",

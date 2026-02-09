@@ -484,9 +484,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 賦能患者",
+      titleTemplate: "{app} | 賦能患者，AI 驅動的個體化診療分析",
       description:
-        "{app} 幫助患者與照護團隊整理醫療記錄、追蹤生物標誌物，並對照指南進行分析、獲取額外洞見、進行深度搜尋與研究，並探索臨床試驗可能性。",
+        "{app} 是一款專為患者與照護團隊設計的 AI 健康助手，協助整理醫療記錄、追蹤生物標誌物、解讀 NCCN 指南，並探索臨床試驗與第二意見。讓 AI 賦能您的醫療決策。",
+      keywords:
+        "Polaris, AI 醫療助手, 患者賦能, 醫療記錄管理, 生物標誌物追蹤, NCCN 指南解讀, 臨床試驗探索, 第二意見, 數位健康, 照護團隊協作",
     },
     hero: {
       badge: "獲取您想知道的一切",

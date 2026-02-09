@@ -502,6 +502,8 @@ export const fr: TranslationDictionaryOverride = {
       titleTemplate: "{app} | Autonomiser les patients",
       description:
         "{app} aide les patients et les équipes de soutien à organiser les dossiers médicaux, suivre les biomarqueurs, interpréter les recommandations, obtenir des insights supplémentaires via la recherche avancée et l’analyse, et explorer des options d’essais cliniques.",
+      keywords:
+        "IA en santé, organisateur de dossiers médicaux, essais cliniques, autonomisation des patients, soutien aux aidants, analyse de santé, Polaris Health",
     },
     hero: {
       badge: "Obtenez tout ce que vous devez savoir",

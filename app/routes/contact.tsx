@@ -10,9 +10,21 @@ import type { Route } from "./+types/contact";
 export const meta: Route.MetaFunction = ({ matches }) => {
   const dictionary = getMetaDictionary(matches);
   const { meta: pageMeta } = dictionary.staticPages.contact;
+  const title = pageMeta.title.replace("{app}", AppInfo.name);
+  const description = pageMeta.description;
+  const url = "https://polaris.dpath.ai/contact";
+
   return [
-    { title: pageMeta.title.replace("{app}", AppInfo.name) },
-    { name: "description", content: pageMeta.description },
+    { title },
+    { name: "description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: url },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { name: "twitter:card", content: "summary" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+    { tagName: "link", rel: "canonical", href: url },
   ];
 };
 
