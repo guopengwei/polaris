@@ -3624,8 +3624,14 @@ export const vi: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "Trao đổi an toàn và riêng tư với bệnh nhân của bạn.",
       threadsTitle: "Hội thoại",
+      tabs: {
+        all: "Tất cả",
+        archived: "Đã lưu trữ",
+      },
       search: {
         placeholder: "Tìm kiếm cuộc trò chuyện...",
+        noMatches: "Không tìm thấy kết quả phù hợp",
+        noConversations: "Chưa có cuộc trò chuyện nào",
       },
       dateSeparator: {
         today: "Hôm nay",
@@ -3637,6 +3643,11 @@ export const vi: TranslationDictionaryOverride = {
         delete: "Xóa tin nhắn",
         deleteConfirm: "Bạn có chắc chắn muốn xóa tin nhắn này không?",
       },
+      dropdown: {
+        viewProfile: "Xem hồ sơ",
+        archiveThread: "Lưu trữ cuộc trò chuyện",
+        blockUser: "Chặn người dùng",
+      },
       archive: {
         button: "Lưu trữ",
         unarchive: "Bỏ lưu trữ",
@@ -3645,6 +3656,8 @@ export const vi: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "Sắp đạt giới hạn ký tự",
+        attachFile: "Đính kèm tệp",
+        attachFileComingSoon: "Đính kèm tệp (Sắp ra mắt)",
       },
       emptyThreads: {
         title: "Chưa có tin nhắn",

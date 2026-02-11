@@ -3562,8 +3562,14 @@ export const ar: TranslationDictionaryOverride = {
         "مساحة آمنة للتواصل مع فريق مقدمي الرعاية الخاص بك.",
       pageDescriptionCaregiver: "تواصل مباشر وآمن مع المرضى.",
       threadsTitle: "المحادثات",
+      tabs: {
+        all: "الكل",
+        archived: "المؤرشفة",
+      },
       search: {
         placeholder: "البحث في المحادثات...",
+        noMatches: "لم يتم العثور على نتائج",
+        noConversations: "لا توجد محادثات بعد",
       },
       dateSeparator: {
         today: "اليوم",
@@ -3575,6 +3581,11 @@ export const ar: TranslationDictionaryOverride = {
         delete: "حذف الرسالة",
         deleteConfirm: "هل أنت متأكد أنك تريد حذف هذه الرسالة؟",
       },
+      dropdown: {
+        viewProfile: "عرض الملف الشخصي",
+        archiveThread: "أرشفة المحادثة",
+        blockUser: "حظر المستخدم",
+      },
       archive: {
         button: "أرشفة",
         unarchive: "إلغاء الأرشفة",
@@ -3583,6 +3594,8 @@ export const ar: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "اقتراب من حد الأحرف",
+        attachFile: "إرفاق ملف",
+        attachFileComingSoon: "إرفاق ملف (قريبًا)",
       },
       emptyThreads: {
         title: "صندوق الرسائل فارغ",

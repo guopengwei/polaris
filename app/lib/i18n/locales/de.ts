@@ -3611,8 +3611,14 @@ export const de: TranslationDictionaryOverride = {
         "Hier können Sie sich sicher mit Ihrem Betreuungsteam austauschen.",
       pageDescriptionCaregiver: "Sichere Kommunikation mit Ihren Patienten.",
       threadsTitle: "Unterhaltungen",
+      tabs: {
+        all: "Alle",
+        archived: "Archiviert",
+      },
       search: {
         placeholder: "Unterhaltungen suchen...",
+        noMatches: "Keine Treffer gefunden",
+        noConversations: "Noch keine Unterhaltungen",
       },
       dateSeparator: {
         today: "Heute",
@@ -3624,6 +3630,11 @@ export const de: TranslationDictionaryOverride = {
         delete: "Nachricht löschen",
         deleteConfirm: "Möchten Sie diese Nachricht wirklich löschen?",
       },
+      dropdown: {
+        viewProfile: "Profil anzeigen",
+        archiveThread: "Unterhaltung archivieren",
+        blockUser: "Benutzer blockieren",
+      },
       archive: {
         button: "Archivieren",
         unarchive: "Dearchivieren",
@@ -3632,6 +3643,8 @@ export const de: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "Zeichenlimit fast erreicht",
+        attachFile: "Datei anhängen",
+        attachFileComingSoon: "Datei anhängen (Demnächst verfügbar)",
       },
       emptyThreads: {
         title: "Keine Nachrichten",

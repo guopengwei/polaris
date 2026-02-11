@@ -1722,8 +1722,14 @@ export const sw: TranslationDictionaryOverride = {
         "Wasiliana kwa usalama na timu yako ya watunzaji.",
       pageDescriptionCaregiver: "Wasiliana kwa usalama na wagonjwa wako.",
       threadsTitle: "Mazungumzo",
+      tabs: {
+        all: "Zote",
+        archived: "Zilizohifadhiwa",
+      },
       search: {
         placeholder: "Tafuta mazungumzo...",
+        noMatches: "Hakuna mechi zilizopatikana",
+        noConversations: "Bado hakuna mazungumzo",
       },
       dateSeparator: {
         today: "Leo",
@@ -1735,6 +1741,11 @@ export const sw: TranslationDictionaryOverride = {
         delete: "Futa ujumbe",
         deleteConfirm: "Je, una uhakika unataka kufuta ujumbe huu?",
       },
+      dropdown: {
+        viewProfile: "Angalia Profaili",
+        archiveThread: "Hifadhi Mazungumzo",
+        blockUser: "Mzuie Mtumiaji",
+      },
       archive: {
         button: "Hifadhi",
         unarchive: "Ondoa hifadhi",
@@ -1743,6 +1754,8 @@ export const sw: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "Unakaribia kikomo cha herufi",
+        attachFile: "Ambatisha faili",
+        attachFileComingSoon: "Ambatisha faili (Inakuja hivi karibuni)",
       },
       emptyThreads: {
         title: "Bado hakuna mazungumzo",

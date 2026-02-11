@@ -3436,8 +3436,14 @@ export const ko: TranslationDictionaryOverride = {
       pageDescriptionPatient: "돌봄팀과 안전하게 소통하세요.",
       pageDescriptionCaregiver: "환자와 안전하게 소통하세요.",
       threadsTitle: "대화 목록",
+      tabs: {
+        all: "전체",
+        archived: "보관됨",
+      },
       search: {
         placeholder: "대화 검색...",
+        noMatches: "일치하는 결과가 없습니다",
+        noConversations: "대화가 없습니다",
       },
       dateSeparator: {
         today: "오늘",
@@ -3449,6 +3455,11 @@ export const ko: TranslationDictionaryOverride = {
         delete: "메시지 삭제",
         deleteConfirm: "이 메시지를 삭제하시겠습니까?",
       },
+      dropdown: {
+        viewProfile: "프로필 보기",
+        archiveThread: "대화 보관",
+        blockUser: "사용자 차단",
+      },
       archive: {
         button: "보관",
         unarchive: "보관 해제",
@@ -3457,6 +3468,8 @@ export const ko: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "글자 수 제한에 가까워지고 있습니다",
+        attachFile: "파일 첨부",
+        attachFileComingSoon: "파일 첨부 (출시 예정)",
       },
       emptyThreads: {
         title: "대화가 없습니다",

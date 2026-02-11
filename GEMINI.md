@@ -45,7 +45,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 ## UI & UX Conventions
 
 *   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
-*   **Real-time Messaging**: Secure messaging features a lightweight 20s polling mechanism for threads and unread counts, chronological sorting (oldest first), and modular architecture in `app/components/messaging/`.
+*   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (sidebar + conversation view), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
 *   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.
 *   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
 

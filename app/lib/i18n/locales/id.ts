@@ -3517,8 +3517,14 @@ export const id: TranslationDictionaryOverride = {
         "Berkomunikasi dengan tim pengasuh Anda secara aman.",
       pageDescriptionCaregiver: "Berkomunikasi dengan pasien Anda secara aman.",
       threadsTitle: "Percakapan",
+      tabs: {
+        all: "Semua",
+        archived: "Diarsipkan",
+      },
       search: {
         placeholder: "Cari percakapan...",
+        noMatches: "Tidak ada hasil yang ditemukan",
+        noConversations: "Belum ada percakapan",
       },
       dateSeparator: {
         today: "Hari ini",
@@ -3530,6 +3536,11 @@ export const id: TranslationDictionaryOverride = {
         delete: "Hapus pesan",
         deleteConfirm: "Apakah Anda yakin ingin menghapus pesan ini?",
       },
+      dropdown: {
+        viewProfile: "Lihat Profil",
+        archiveThread: "Arsipkan Percakapan",
+        blockUser: "Blokir Pengguna",
+      },
       archive: {
         button: "Arsipkan",
         unarchive: "Batalkan arsip",
@@ -3538,6 +3549,8 @@ export const id: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "Mendekati batas karakter",
+        attachFile: "Lampirkan file",
+        attachFileComingSoon: "Lampirkan file (Segera hadir)",
       },
       emptyThreads: {
         title: "Belum ada percakapan",

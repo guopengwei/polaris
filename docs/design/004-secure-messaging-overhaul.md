@@ -34,10 +34,12 @@ The `useMessagePolling` hook triggers a request to `/api/messages?poll=true&sinc
 - The `getThreadUpdates` service query is optimized to hit only the `messageThreads` table without expensive joins.
 
 ### 3.2 UI Architecture
-- `ThreadListPanel`: Manages the list of active and archived conversations.
-- `MessageThread`: Handles the display and interaction within a single conversation.
-- `MessageBubble`: Renders individual messages with status indicators (sent, delivered, read).
-- `MessageComposer`: Handles message input with character limits and "Cmd/Ctrl + Enter" shortcuts.
+- `ConversationLayout`: Responsive split-pane wrapper handling mobile/desktop transitions.
+- `ConversationSidebar`: Manages the list of active/archived conversations with filters and avatars.
+- `ConversationView`: Handles the display and interaction within a single conversation (sticky header, message list).
+- `MessageList`: Renders chronological message history with grouping and date separators.
+- `MessageBubble`: Renders individual messages with status indicators (sent, delivered, read) and tail styling.
+- `MessageComposer`: Handles message input with auto-expansion, character limits, and attachment placeholders.
 
 ### 3.3 Backend Services
 - `toggleThreadArchive`: Allows users to move threads to/from an archived state.
