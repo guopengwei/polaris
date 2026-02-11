@@ -2339,6 +2339,10 @@ export const zh: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "基因报告解读",
       pageTitle: "基因报告解读",
+      mobileSummary: {
+        text: "获取更清晰的病理和基因组报告摘要，帮助您为下一次就诊做好准备。",
+        nextStep: "生成报告",
+      },
       title: "基因报告解读",
       description:
         "更清晰地总结你的病理和基因/突变报告。在查看结果或准备与护理团队讨论的问题时使用。",
@@ -2458,6 +2462,7 @@ export const zh: TranslationDictionaryOverride = {
       viewer: {
         title: "报告",
         description: "刷新以获取最新的分子分析状态。",
+        documentsLabel: "文件",
         empty: "选择一次运行以查看状态和结果。",
         emptyDescription:
           "从历史记录中选择一次运行，或开始新的分析以在此查看结果。",

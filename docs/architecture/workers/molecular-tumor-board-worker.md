@@ -29,10 +29,12 @@ and credit gating.
 
 ## Viewer V2
 The frontend features an upgraded report viewer (`MTB_VIEWER_V2`) that:
-- Uses URL parameters (`run`, `section`) for state management and deep linking.
+- Uses URL parameters (`section`) for state management and deep linking.
 - Refined state management: avoids syncing the `section` parameter while in "simple" view mode to ensure a cleaner URL for patients.
 - Provides a "simple" view mode with a high-level patient overview.
-- Provides a "clinical" view mode with tabbed technical sections.
+- Provides a "clinical" view mode with a **horizontal sticky navigation bar** for manual section switching.
+- **Full Height Expansion**: Report cards expand to show the complete content without internal scrolling for improved readability.
+- **Latest Only View**: Simplified the interface to always show the most recent report, removing the explicit history selection card.
 - Supports printing with a dedicated layout and medical disclaimer.
 
 ## Queues

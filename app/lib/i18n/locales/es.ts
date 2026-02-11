@@ -2528,6 +2528,10 @@ export const es: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "Ayuda con informe genómico",
       pageTitle: "Ayuda con informe genómico",
+      mobileSummary: {
+        text: "Obtenga un resumen más claro de sus informes de patología y genómica para ayudarle a prepararse para su próxima visita.",
+        nextStep: "Generar informe",
+      },
       title: "Ayuda con informe genómico",
       description:
         "Obtén un resumen más claro de tus informes de patología y genómica. Úsalo cuando estés revisando resultados o preparando preguntas para tu equipo médico.",
@@ -2660,6 +2664,7 @@ export const es: TranslationDictionaryOverride = {
         title: "Informe",
         description:
           "Actualiza para obtener el estado más reciente del análisis molecular.",
+        documentsLabel: "documentos",
         empty: "Selecciona una ejecución para ver el estado y los resultados.",
         emptyDescription:
           "Selecciona una ejecución del historial o inicia un nuevo análisis para ver los resultados aquí.",

@@ -1,5 +1,12 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { AlertCircleIcon, MicroscopeIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  CopyIcon,
+  MicroscopeIcon,
+  PlusIcon,
+  PrinterIcon,
+  RefreshCwIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Components } from "react-markdown";
 import type {
@@ -19,16 +26,29 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
+import { PageHeader } from "~/components/layout/page-header";
 import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
 import { MtbRawMarkdownFallback } from "~/components/patient/molecular-tumor-board/MtbRawMarkdownFallback";
 import { MtbReportContent } from "~/components/patient/molecular-tumor-board/MtbReportContent";
-import { MtbReportHeader } from "~/components/patient/molecular-tumor-board/MtbReportHeader";
-import { MtbRunHistoryList } from "~/components/patient/molecular-tumor-board/MtbRunHistoryList";
 import { PageFeedback } from "~/components/patient/page-feedback";
-import type { ReportViewMode } from "~/components/patient/report-view-mode-toggle";
+import {
+  type ReportViewMode,
+  ReportViewModeToggle,
+} from "~/components/patient/report-view-mode-toggle";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
-import { Card } from "~/components/ui/card";
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
+import { Separator } from "~/components/ui/separator";
+import {
+  StatusBadge,
+  type StatusBadgeProps,
+} from "~/components/ui/status-badge";
 import {
   Table,
   TableBody,
@@ -37,6 +57,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
@@ -62,7 +83,6 @@ import {
 import {
   resolveMolecularTumorBoardInitialViewMode,
   resolveMolecularTumorBoardSectionParamUpdate,
-  resolveMolecularTumorBoardSelectedTaskId,
 } from "~/lib/services/molecular-tumor-board-view-state";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
@@ -150,12 +170,19 @@ export const handle = {
 
 export function shouldRevalidate({
   formData,
+  currentUrl,
+  nextUrl,
   defaultShouldRevalidate,
 }: ShouldRevalidateFunctionArgs) {
-  const intent = formData?.get("intent");
-  if (intent === "refresh") {
+  if (formData?.get("intent") === "refresh") {
     return false;
   }
+
+  // If only search params changed (like 'run' or 'section'), don't revalidate the loader
+  if (currentUrl.pathname === nextUrl.pathname) {
+    return false;
+  }
+
   return defaultShouldRevalidate;
 }
 
@@ -360,17 +387,22 @@ export default function MolecularTumorBoardRoute() {
   const lastHandledInfo = useRef<string | null>(null);
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
   const previousViewModeRef = useRef<ReportViewMode | null>(null);
+  const lastSyncedSectionRef = useRef<string | null>(null);
   const [taskOverridesById, setTaskOverridesById] = useState<
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
-  const initialRunParam = searchParams.get("run");
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
-    typeof initialRunParam === "string" && initialRunParam.trim().length > 0
-      ? initialRunParam.trim()
-      : null,
-  );
   const [activeReportTab, setActiveReportTab] = useState("patient-bottom-line");
   const [viewMode, setViewMode] = useState<ReportViewMode>("simple");
+  const prefersReducedMotion = useReducedMotion();
+  const generationPanelRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToGenerationPanel = useCallback(() => {
+    if (!generationPanelRef.current) return;
+    generationPanelRef.current.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [prefersReducedMotion]);
 
   const tasks = useMemo(() => {
     const nextTasks = loaderTasks.map((task) => {
@@ -403,40 +435,19 @@ export default function MolecularTumorBoardRoute() {
     return nextTasks;
   }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
 
-  const runParam = searchParams.get("run");
   const sectionParam = searchParams.get("section");
 
-  useEffect(() => {
-    const nextSelectedTaskId = resolveMolecularTumorBoardSelectedTaskId({
-      tasks,
-      runParam,
-      currentSelectedTaskId: selectedTaskId,
-    });
-
-    if (nextSelectedTaskId === selectedTaskId) return;
-    setSelectedTaskId(nextSelectedTaskId);
-  }, [runParam, selectedTaskId, tasks]);
-
-  const selectedTask =
-    tasks.find((task) => task.taskId === selectedTaskId) ?? tasks[0] ?? null;
+  const selectedTask = tasks[0] ?? null;
 
   useEffect(() => {
-    const currentRun = searchParams.get("run");
-
-    if (!selectedTask?.taskId) {
-      if (!currentRun) return;
+    const runParam = searchParams.get("run");
+    if (runParam) {
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete("run");
       setSearchParams(nextParams, { replace: true });
-      return;
     }
+  }, [searchParams, setSearchParams]);
 
-    if (currentRun === selectedTask.taskId) return;
-
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set("run", selectedTask.taskId);
-    setSearchParams(nextParams, { replace: true });
-  }, [searchParams, selectedTask?.taskId, setSearchParams]);
   const tumorBoardDocumentCount = selectedTask
     ? [
         selectedTask.pathologyDocumentId,
@@ -545,7 +556,6 @@ export default function MolecularTumorBoardRoute() {
           status: result.status,
         },
       }));
-      setSelectedTaskId(result.taskId);
 
       const wasCached = Boolean(result.cached);
       if (wasCached || result.status === "completed") {
@@ -613,19 +623,23 @@ export default function MolecularTumorBoardRoute() {
   useEffect(() => {
     if (!selectedTask?.taskId) return;
 
-    const nextTab = resolveMolecularTumorBoardInitialSection({
-      reportTabs,
-      sectionParam,
-      defaultSection: "patient-bottom-line",
-    });
-
-    setActiveReportTab(nextTab);
-    setViewMode(
-      resolveMolecularTumorBoardInitialViewMode({
-        sectionParam,
+    // Sync state FROM url on mount or manual url change
+    if (sectionParam !== lastSyncedSectionRef.current) {
+      const nextTab = resolveMolecularTumorBoardInitialSection({
         reportTabs,
-      }),
-    );
+        sectionParam,
+        defaultSection: "patient-bottom-line",
+      });
+
+      setActiveReportTab(nextTab);
+      setViewMode(
+        resolveMolecularTumorBoardInitialViewMode({
+          sectionParam,
+          reportTabs,
+        }),
+      );
+      lastSyncedSectionRef.current = sectionParam;
+    }
   }, [reportTabs, sectionParam, selectedTask?.taskId]);
 
   const handleCopyReport = async () => {
@@ -664,14 +678,15 @@ export default function MolecularTumorBoardRoute() {
     : (reportTabs[0]?.value ?? activeReportTab);
 
   useEffect(() => {
-    if (!sectionParam) return;
-    if (!reportTabs.some((tab) => tab.value === sectionParam)) return;
-    if (activeReportTab === sectionParam) return;
-    setActiveReportTab(sectionParam);
-  }, [activeReportTab, reportTabs, sectionParam]);
+    if (!selectedTask?.taskId) return;
 
-  useEffect(() => {
-    const currentSection = searchParams.get("section");
+    // Sync url FROM state when state changes internally
+    const resolvedActiveReportTab = reportTabs.some(
+      (tab) => tab.value === activeReportTab,
+    )
+      ? activeReportTab
+      : (reportTabs[0]?.value ?? activeReportTab);
+
     const nextSection = resolveMolecularTumorBoardSectionParamUpdate({
       viewMode,
       previousViewMode: previousViewModeRef.current,
@@ -681,7 +696,7 @@ export default function MolecularTumorBoardRoute() {
     });
 
     if (nextSection === undefined) return;
-    if (nextSection === currentSection) return;
+    if (nextSection === lastSyncedSectionRef.current) return;
 
     const nextParams = new URLSearchParams(searchParams);
     if (!nextSection) {
@@ -689,14 +704,16 @@ export default function MolecularTumorBoardRoute() {
     } else {
       nextParams.set("section", nextSection);
     }
-    setSearchParams(nextParams, { replace: true });
+
+    lastSyncedSectionRef.current = nextSection ?? null;
+    setSearchParams(nextParams, { replace: true, preventScrollReset: true });
   }, [
     reportTabs,
-    resolvedActiveReportTab,
-    searchParams,
+    activeReportTab,
     selectedTask?.taskId,
     setSearchParams,
     viewMode,
+    searchParams,
   ]);
 
   useEffect(() => {
@@ -743,16 +760,6 @@ export default function MolecularTumorBoardRoute() {
     );
   }, [activePendingTaskId, refreshFetcher]);
 
-  const handleSelectTask = useCallback(
-    (taskId: string) => {
-      setSelectedTaskId(taskId);
-      const nextParams = new URLSearchParams(searchParams);
-      nextParams.set("run", taskId);
-      setSearchParams(nextParams, { replace: true });
-    },
-    [searchParams, setSearchParams],
-  );
-
   const handleStartReport = useCallback(() => {
     startFetcher.submit({ intent: "start" }, { method: "post" });
   }, [startFetcher]);
@@ -779,169 +786,243 @@ export default function MolecularTumorBoardRoute() {
     isEnabled: Boolean(activePendingTaskId),
   });
 
+  const reportStatusLabel = selectedTask?.status
+    ? (boardT.status[selectedTask.status as keyof typeof boardT.status] ??
+      selectedTask.status)
+    : "";
+
+  const reportBadgeStatus: StatusBadgeProps["status"] =
+    selectedTask?.status &&
+    ["queued", "processing", "completed", "failed"].includes(
+      selectedTask.status,
+    )
+      ? (selectedTask.status as StatusBadgeProps["status"])
+      : "pending";
+
+  const reportPulse =
+    selectedTask?.status === "processing" || selectedTask?.status === "queued";
+
   return (
-    <div className="space-y-8 print:space-y-0">
-      <div className="print:hidden">
-        <DashboardFeatureHero
-          badgeIcon={<MicroscopeIcon className="h-4 w-4" />}
-          badgeLabel={boardT.breadcrumb}
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-8 print:hidden">
+        <MobilePageSummary
+          summary={boardT.mobileSummary.text}
+          nextStepLabel={boardT.mobileSummary.nextStep}
+          nextStepOnClick={() => scrollToGenerationPanel()}
+        />
+
+        <PageHeader
+          size="lg"
           title={boardT.pageTitle}
           description={boardT.description}
-          pageHeaderClassName="sm:flex-col lg:flex-row"
+          actions={
+            <Button size="sm" onClick={() => scrollToGenerationPanel()}>
+              <PlusIcon className="mr-2 h-4 w-4" />
+              {boardT.actions.generate}
+            </Button>
+          }
         />
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-[340px,1fr]">
-        <div className="space-y-6 print:hidden">
-          <MtbGenerationCard
-            title={boardT.actions.generate}
-            description={boardT.description}
-            pathologyTitle={boardT.requirements.pathology}
-            pathologySource={sources.pathologyReport}
-            missingPathologyLabel={boardT.requirements.missingPathology}
-            genomicsTitle={boardT.requirements.genomics}
-            genomicsSource={sources.genomicsReport}
-            missingGenomicsLabel={boardT.requirements.missingGenomics}
-            requirementsHint={boardT.requirements.hint}
-            openDocumentsHref={href("/dashboard/documents")}
-            openDocumentsLabel={boardT.actions.openDocuments}
-            recheckSourcesLabel={boardT.actions.recheckSources}
-            requirementsMet={requirementsMet}
-            isRevalidating={isRevalidating}
-            generateLabel={boardT.actions.generate}
-            onStart={handleStartReport}
-            isStarting={startFetcher.state !== "idle"}
-            startDisabled={startDisabled}
-            creditCostLabel={creditCostLabel}
-            paymentData={paymentData}
-            serviceName={boardT.title}
-            creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
-            onRecheckSources={handleRecheckSources}
-          />
+        <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
+          <div className="space-y-6" ref={generationPanelRef}>
+            <MtbGenerationCard
+              title={boardT.actions.generate}
+              description={boardT.description}
+              pathologyTitle={boardT.requirements.pathology}
+              pathologySource={sources.pathologyReport}
+              missingPathologyLabel={boardT.requirements.missingPathology}
+              genomicsTitle={boardT.requirements.genomics}
+              genomicsSource={sources.genomicsReport}
+              missingGenomicsLabel={boardT.requirements.missingGenomics}
+              requirementsHint={boardT.requirements.hint}
+              openDocumentsHref={href("/dashboard/documents")}
+              openDocumentsLabel={boardT.actions.openDocuments}
+              recheckSourcesLabel={boardT.actions.recheckSources}
+              requirementsMet={requirementsMet}
+              isRevalidating={isRevalidating}
+              generateLabel={boardT.actions.generate}
+              onStart={handleStartReport}
+              isStarting={startFetcher.state !== "idle"}
+              startDisabled={startDisabled}
+              creditCostLabel={creditCostLabel}
+              paymentData={paymentData}
+              serviceName={boardT.title}
+              creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
+              onRecheckSources={handleRecheckSources}
+            />
+          </div>
 
-          <MtbRunHistoryList
-            title={boardT.history.title}
-            description={boardT.history.description}
-            emptyLabel={boardT.history.empty}
-            readyLabel={boardT.history.reportReadyLabel}
-            tasks={tasks}
-            selectedTaskId={selectedTask?.taskId ?? null}
-            statusLabels={boardT.status}
-            resolveRunLabel={(task) =>
-              formatTranslation(boardT.history.runNumberTemplate, {
-                id: task.taskId.slice(0, 8),
-              })
-            }
-            onSelectTask={handleSelectTask}
-          />
-        </div>
-
-        <div className="min-w-0 space-y-4 print:space-y-0">
-          {!selectedTask ? (
-            <div className="flex min-h-[min(60svh,25rem)] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center print:hidden">
-              <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />
-              <h3 className="font-semibold text-lg">{boardT.history.empty}</h3>
-              <p className="mt-1 max-w-sm text-muted-foreground text-sm">
-                {boardT.viewer.description}
-              </p>
-            </div>
-          ) : (
-            <Card className="print-report-root flex min-h-0 flex-col lg:h-[80svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
-              <div className="hidden print:block print:p-8 print:pb-0">
-                <PrintReportHeader
-                  title={boardT.printHeader.title}
-                  subtitle={boardT.printHeader.subtitle}
-                  tagline={reportCopy.tagline}
-                  rows={[
-                    {
-                      label: reportCopy.fields.patient,
-                      value: patientName ?? reportCopy.anonymousPatient,
-                    },
-                    {
-                      label: reportCopy.fields.generated,
-                      value: printDateLabel,
-                    },
-                  ]}
-                />
-              </div>
-
-              <MtbReportHeader
-                title={boardT.viewer.title}
-                runCreatedLabel={boardT.viewer.runCreated}
-                runCreatedAt={new Date(selectedTask.queuedAt).toLocaleString()}
-                status={selectedTask.status}
-                statusLabels={boardT.status}
-                hasReport={Boolean(selectedTask.reportMarkdown)}
-                copyLabel={boardT.actions.copy}
-                printLabel={boardT.actions.print}
-                refreshLabel={boardT.actions.refresh}
-                onCopy={handleCopyReport}
-                onPrint={handlePrintReport}
-                onRefresh={handleManualRefresh}
-                isRefreshing={refreshFetcher.state !== "idle"}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                showViewModeToggle={viewerV2Enabled}
-              />
-
-              {displayLastError && (
-                <div className="flex items-start gap-2 border-destructive/20 border-b bg-destructive/10 p-4 text-destructive text-sm print:hidden">
-                  <AlertCircleIcon className="size-5 shrink-0" />
-                  <p>{displayLastError}</p>
+          <div className="min-w-0 space-y-4">
+            {!selectedTask ? (
+              <Card className="flex min-h-[min(60svh,25rem)] flex-col items-center justify-center border-dashed bg-muted/20 p-12 text-center">
+                <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />
+                <CardTitle className="text-lg">
+                  {boardT.history.empty}
+                </CardTitle>
+                <CardDescription className="mt-1 max-w-sm text-sm">
+                  {boardT.viewer.description}
+                </CardDescription>
+              </Card>
+            ) : (
+              <Card className="print-report-root flex flex-col border-border/60 bg-gradient-to-br from-background via-background to-muted/30 shadow-sm print:h-auto print:min-h-0 print:border-none print:shadow-none">
+                <div className="hidden print:block print:p-8 print:pb-0">
+                  <PrintReportHeader
+                    title={boardT.printHeader.title}
+                    subtitle={boardT.printHeader.subtitle}
+                    tagline={reportCopy.tagline}
+                    rows={[
+                      {
+                        label: reportCopy.fields.patient,
+                        value: patientName ?? reportCopy.anonymousPatient,
+                      },
+                      {
+                        label: reportCopy.fields.generated,
+                        value: printDateLabel,
+                      },
+                    ]}
+                  />
                 </div>
-              )}
 
-              {viewerV2Enabled ? (
-                <MtbReportContent
-                  reportMarkdown={selectedTask.reportMarkdown}
-                  reportStatus={selectedTask.status}
-                  reportCompletedAt={selectedTask.completedAt}
-                  reportUpdatedAt={selectedTask.updatedAt}
-                  tumorBoardDocumentCount={tumorBoardDocumentCount}
-                  hasNewerSourceDocuments={hasNewerSourceDocuments}
-                  reportTabs={reportTabs}
-                  activeReportTab={resolvedActiveReportTab}
-                  onSelectReportTab={setActiveReportTab}
-                  viewMode={viewMode}
-                  onChangeViewMode={setViewMode}
-                  reportMarkdownClassName={reportMarkdownClassName}
-                  reportMarkdownComponents={reportMarkdownComponents}
-                  openReferencesLabel={boardT.patientOverview.openReferences}
-                  openSourceLabel={boardT.viewer.references.openSource}
-                  emptyReferencesLabel={boardT.viewer.references.empty}
-                  backToOverviewLabel={boardT.patientOverview.backToOverview}
-                  processingHint={boardT.viewer.processingHint}
-                  queuedHint={boardT.viewer.queuedHint}
-                  failedHint={boardT.viewer.failedHint}
-                  emptyReportHint={boardT.viewer.emptyReportHint}
-                  retryLabel={boardT.actions.retry}
-                  isRetrying={startFetcher.state !== "idle"}
-                  onRetry={handleStartReport}
-                />
-              ) : (
-                <MtbRawMarkdownFallback
-                  reportMarkdown={selectedTask.reportMarkdown}
-                  reportStatus={selectedTask.status}
-                  reportMarkdownClassName={reportMarkdownClassName}
-                  reportMarkdownComponents={reportMarkdownComponents}
-                  processingHint={boardT.viewer.processingHint}
-                  queuedHint={boardT.viewer.queuedHint}
-                  failedHint={boardT.viewer.failedHint}
-                  emptyReportHint={boardT.viewer.emptyReportHint}
-                  retryLabel={boardT.actions.retry}
-                  isRetrying={startFetcher.state !== "idle"}
-                  onRetry={handleStartReport}
-                />
-              )}
-            </Card>
-          )}
+                <CardHeader className="shrink-0 space-y-4 print:hidden">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-2">
+                      <CardTitle className="break-words text-xl leading-snug md:text-2xl">
+                        {boardT.viewer.title}
+                      </CardTitle>
+
+                      <CardDescription className="text-sm">
+                        {boardT.viewer.runCreated}{" "}
+                        {new Date(selectedTask.queuedAt).toLocaleString()}
+                      </CardDescription>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={refreshFetcher.state !== "idle"}
+                        onClick={handleManualRefresh}
+                      >
+                        <RefreshCwIcon
+                          className={`mr-2 size-3.5 ${refreshFetcher.state !== "idle" ? "animate-spin" : ""}`}
+                          aria-hidden
+                        />
+
+                        {boardT.actions.refresh}
+                      </Button>
+
+                      {selectedTask.reportMarkdown && (
+                        <>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleCopyReport}
+                          >
+                            <CopyIcon className="mr-2 size-3.5" aria-hidden />
+
+                            {boardT.actions.copy}
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handlePrintReport}
+                          >
+                            <PrinterIcon
+                              className="mr-2 size-3.5"
+                              aria-hidden
+                            />
+
+                            {boardT.actions.print}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
+                    <StatusBadge status={reportBadgeStatus} pulse={reportPulse}>
+                      {reportStatusLabel}
+                    </StatusBadge>
+
+                    <span className="rounded-full bg-muted px-2.5 py-1">
+                      {tumorBoardDocumentCount} {boardT.viewer.documentsLabel}
+                    </span>
+                  </div>
+
+                  {selectedTask.reportMarkdown && viewerV2Enabled && (
+                    <div className="pt-2">
+                      <ReportViewModeToggle
+                        value={viewMode}
+                        onChange={setViewMode}
+                      />
+                    </div>
+                  )}
+                </CardHeader>
+
+                {displayLastError && (
+                  <div className="flex shrink-0 items-start gap-2 border-destructive/20 border-b bg-destructive/10 p-4 text-destructive text-sm print:hidden">
+                    <AlertCircleIcon className="size-5 shrink-0" />
+
+                    <p>{displayLastError}</p>
+                  </div>
+                )}
+
+                {viewerV2Enabled ? (
+                  <MtbReportContent
+                    reportMarkdown={selectedTask.reportMarkdown}
+                    reportStatus={selectedTask.status}
+                    reportCompletedAt={selectedTask.completedAt}
+                    reportUpdatedAt={selectedTask.updatedAt}
+                    tumorBoardDocumentCount={tumorBoardDocumentCount}
+                    hasNewerSourceDocuments={hasNewerSourceDocuments}
+                    reportTabs={reportTabs}
+                    activeReportTab={resolvedActiveReportTab}
+                    onSelectReportTab={setActiveReportTab}
+                    viewMode={viewMode}
+                    onChangeViewMode={setViewMode}
+                    reportMarkdownClassName={reportMarkdownClassName}
+                    reportMarkdownComponents={reportMarkdownComponents}
+                    openReferencesLabel={boardT.patientOverview.openReferences}
+                    openSourceLabel={boardT.viewer.references.openSource}
+                    emptyReferencesLabel={boardT.viewer.references.empty}
+                    backToOverviewLabel={boardT.patientOverview.backToOverview}
+                    processingHint={boardT.viewer.processingHint}
+                    queuedHint={boardT.viewer.queuedHint}
+                    failedHint={boardT.viewer.failedHint}
+                    emptyReportHint={boardT.viewer.emptyReportHint}
+                    retryLabel={boardT.actions.retry}
+                    isRetrying={startFetcher.state !== "idle"}
+                    onRetry={handleStartReport}
+                  />
+                ) : (
+                  <MtbRawMarkdownFallback
+                    reportMarkdown={selectedTask.reportMarkdown}
+                    reportStatus={selectedTask.status}
+                    reportMarkdownClassName={reportMarkdownClassName}
+                    reportMarkdownComponents={reportMarkdownComponents}
+                    processingHint={boardT.viewer.processingHint}
+                    queuedHint={boardT.viewer.queuedHint}
+                    failedHint={boardT.viewer.failedHint}
+                    emptyReportHint={boardT.viewer.emptyReportHint}
+                    retryLabel={boardT.actions.retry}
+                    isRetrying={startFetcher.state !== "idle"}
+                    onRetry={handleStartReport}
+                  />
+                )}
+              </Card>
+            )}
+          </div>
         </div>
-      </div>
 
-      <PageFeedback
-        page="dashboard_molecular_tumor_board"
-        className="print:hidden"
-      />
+        <Separator />
+        <p className="text-muted-foreground text-xs">
+          {boardT.patientOverview.disclaimerDescription}
+        </p>
+
+        <PageFeedback page="dashboard_molecular_tumor_board" />
+      </div>
     </div>
   );
 }

@@ -42,6 +42,12 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
     *   **KV (Key-Value):** Caching (encrypted LLM responses).
     *   **Queues:** Async job processing (critical for document ingestion and AI tasks).
 
+## UI & UX Conventions
+
+*   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
+*   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.
+*   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
+
 ## Development Workflow
 
 ### Prerequisites

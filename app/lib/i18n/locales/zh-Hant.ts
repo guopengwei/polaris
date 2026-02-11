@@ -2257,6 +2257,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "基因報告解讀",
       pageTitle: "基因報告解讀",
+      mobileSummary: {
+        text: "獲取更清晰的病理和基因組報告摘要，幫助您為下一次就診做好準備。",
+        nextStep: "生成報告",
+      },
       title: "基因報告解讀",
       description:
         "更清楚地整理你的病理與基因/突變報告。適合在檢視結果或準備與照護團隊討論的問題時使用。",
@@ -2377,6 +2381,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       viewer: {
         title: "報告",
         description: "重新整理以取得最新的分子分析狀態。",
+        documentsLabel: "文件",
         empty: "選擇一次執行以查看狀態和結果。",
         emptyDescription: "從歷程中選擇一次執行或開始新的分析以在此查看結果。",
         runCreated: "建立時間",

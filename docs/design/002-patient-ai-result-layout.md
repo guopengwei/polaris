@@ -4,7 +4,7 @@
 | :---          | :--- |
 | **Author(s)** | Codex |
 | **Created**   | 2026-01-19 |
-| **Updated**   | 2026-01-19 |
+| **Updated**   | 2026-02-11 |
 
 ## 1. Introduction
 Patients and family members reported that AI-heavy pages felt overly
@@ -15,11 +15,19 @@ Molecular Tumor Board), increasing cognitive load.
 This design standardizes a "simple by default" layout that keeps clinical
 detail available without forcing it as the first experience.
 
+**2026-02-11 Update**: Refined the layout to remove internal scrolling within
+report cards (full-height expansion) and simplified the experience to show only
+the latest report by default. Redesigned the clinical view to use a horizontal 
+sticky navigation bar instead of a sidebar, ensuring a stable, non-aggressive 
+URL state that only updates on explicit user clicks.
+
 ### 1.1 Goals
 * Make AI results easy to scan in under 30 seconds (what it says, what to do).
 * Use progressive disclosure: patient summary first, clinical details on demand.
 * Standardize confidence + data-quality messaging without implying certainty.
 * Keep the approach reusable across AI report surfaces.
+* **Full readability**: Allow reports to expand to their full content height instead of being confined to a small scrollable window.
+* **Simplified history**: Transition to a "Latest-First" view where the primary focus is always on the most recent findings.
 
 ### 1.2 Non-Goals
 * Rewriting workers/prompts or changing the medical logic.

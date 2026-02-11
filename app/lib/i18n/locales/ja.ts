@@ -2439,7 +2439,11 @@ export const ja: TranslationDictionaryOverride = {
   dashboard: {
     molecularTumorBoard: {
       breadcrumb: "ゲノムレポートの理解",
-      pageTitle: "ゲノムレポートの理解",
+      pageTitle: "ゲノムレポート의 이해",
+      mobileSummary: {
+        text: "次回の診察の準備に役立つよう、病理報告書とゲノム報告書のより分かりやすい要約を入手してください。",
+        nextStep: "レポートを作成",
+      },
       title: "ゲノムレポートの理解",
       description:
         "病理レポートとゲノムレポートの要点を、より分かりやすく整理します。結果を確認するときや、ケアチームへの質問を準備するときにご利用ください。",
@@ -2564,6 +2568,7 @@ export const ja: TranslationDictionaryOverride = {
       viewer: {
         title: "レポート",
         description: "最新の分子解析ステータスを取得するには更新してください。",
+        documentsLabel: "ドキュメント",
         empty: "実行を選択してステータスと結果を表示してください。",
         emptyDescription:
           "履歴から実行を選択するか、新しい分析を開始してここで結果を確認してください。",

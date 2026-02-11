@@ -2398,6 +2398,10 @@ export const ko: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "유전체 보고서 도움",
       pageTitle: "유전체 보고서 도움",
+      mobileSummary: {
+        text: "다음 진료를 준비하는 데 도움이 되도록 병리 및 유전체 보고서의 명확한 요약본을 받아보세요.",
+        nextStep: "보고서 생성",
+      },
       title: "유전체 보고서 도움",
       description:
         "병리 및 유전체 보고서를 더 쉽게 요약해 드립니다. 결과를 확인하거나 진료팀에 물어볼 질문을 준비할 때 사용하세요.",
@@ -2526,6 +2530,7 @@ export const ko: TranslationDictionaryOverride = {
       viewer: {
         title: "보고서",
         description: "최신 분자 분석 상태를 가져오려면 새로고침하세요.",
+        documentsLabel: "문서",
         empty: "상태와 결과를 보려면 실행을 선택하세요.",
         emptyDescription:
           "기록에서 실행을 선택하거나 새 분석을 시작해 여기에서 결과를 확인하세요.",

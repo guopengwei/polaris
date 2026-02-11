@@ -2795,6 +2795,10 @@ export const sw: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "Msaada wa ripoti ya jenomu",
       pageTitle: "Msaada wa ripoti ya jenomu",
+      mobileSummary: {
+        text: "Pata muhtasari ulio wazi zaidi wa ripoti zako za patholojia na jenomiki ili kukusaidia kujiandaa kwa ziara yako ijayo.",
+        nextStep: "Tengeneza ripoti",
+      },
       title: "Msaada wa ripoti ya jenomu",
       description:
         "Pata muhtasari ulio wazi zaidi wa ripoti zako za pathology na genomics. Tumia hili unapokagua matokeo au kuandaa maswali kwa timu yako ya huduma.",
@@ -2925,6 +2929,7 @@ export const sw: TranslationDictionaryOverride = {
         title: "Ripoti",
         description:
           "Sasisha ili kupata hali ya hivi karibuni ya uchambuzi wa molekuli.",
+        documentsLabel: "hati",
         empty: "Chagua mzunguko ili kuona hali na matokeo.",
         emptyDescription:
           "Chagua mzunguko kutoka kwenye historia au anza uchambuzi mpya ili kuona matokeo hapa.",

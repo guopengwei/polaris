@@ -2522,6 +2522,10 @@ export const vi: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "Hiểu báo cáo gen",
       pageTitle: "Hiểu báo cáo gen",
+      mobileSummary: {
+        text: "Nhận bản tóm tắt rõ ràng hơn về các báo cáo bệnh lý và di truyền học để giúp bạn chuẩn bị cho lần thăm khám tiếp theo.",
+        nextStep: "Tạo báo cáo",
+      },
       title: "Hiểu báo cáo gen",
       description:
         "Nhận bản tóm tắt rõ ràng hơn về báo cáo giải phẫu bệnh và báo cáo gen của bạn. Dùng khi bạn đang xem kết quả hoặc chuẩn bị câu hỏi cho nhóm chăm sóc của bạn.",
@@ -2652,6 +2656,7 @@ export const vi: TranslationDictionaryOverride = {
       viewer: {
         title: "Báo cáo",
         description: "Làm mới để lấy trạng thái phân tích phân tử mới nhất.",
+        documentsLabel: "tài liệu",
         empty: "Chọn một lần chạy để xem trạng thái và kết quả.",
         emptyDescription:
           "Chọn một lần chạy trong lịch sử hoặc bắt đầu phân tích mới để xem kết quả tại đây.",

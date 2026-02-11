@@ -4967,6 +4967,10 @@ export const en = {
     molecularTumorBoard: {
       breadcrumb: "Genomics report help",
       pageTitle: "Genomics report help",
+      mobileSummary: {
+        text: "Get a clearer summary of your pathology and genomics reports to help you prepare for your next visit.",
+        nextStep: "Generate report",
+      },
       title: "Genomics report help",
       description:
         "Get a clearer summary of your pathology and genomics reports. Use this when you’re reviewing results or preparing questions for your care team.",
@@ -5096,6 +5100,7 @@ export const en = {
       viewer: {
         title: "Report",
         description: "Refresh to pull the latest molecular analysis status.",
+        documentsLabel: "documents",
         empty: "Select a run to view status and results.",
         emptyDescription:
           "Select a run from the history or start a new analysis to see the results here.",

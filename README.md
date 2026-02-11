@@ -160,8 +160,11 @@ Polaris employs a microservices architecture with specialized workers:
 ## Recent Updates
 
 **Clinical Decision Support & Localization (Feb 2026)**:
-- **Molecular Tumor Board Viewer V2**: Launched a redesigned report viewer with URL-based state tracking (run/section), improved component-based architecture, and a dedicated "Patient-Friendly Bottom Line" for better clarity.
-- **MTB Viewer Refinement**: Improved URL state management for Molecular Tumor Board reports to prevent unnecessary parameter syncing in simple mode and enhanced citation parsing to support multiple reference formats (e.g., `1) `, `1- `).
+- **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.
+- **Horizontal Sticky Navigation**: Replaced the clinical view sidebar with a space-efficient horizontal sticky tab bar that responds to manual clicks, ensuring the navigation is always accessible without taking up vertical real estate or causing unnecessary URL tracking during scrolling.
+- **Enhanced Page Stability**: Optimized `shouldRevalidate` and effect dependencies to eliminate page flashing and jumping during report navigation and URL synchronization.
+- **Expanded Report Layout**: Eliminated internal scrolling within report cards, allowing them to expand to full content height for better readability.
+- **Molecular Tumor Board Viewer V2**: Launched a redesigned report viewer with URL-based state tracking, improved component-based architecture, and a dedicated "Patient-Friendly Bottom Line".
 - **Two-Pass MTB Generation**: Implemented a two-pass architecture for Molecular Tumor Board reports (structured extraction + narrative generation) to ensure clinical accuracy and consistency.
 - **AI Report Quality Enforcement**: Added an automated quality layer that checks word count, inline citations, and reference counts, with automatic regeneration if thresholds aren't met.
 - **MTB Multi-language Refresh**: Comprehensive translation updates for MTB terminology across all 14 supported languages, ensuring a localized patient experience.
