@@ -21,7 +21,7 @@ and credit gating.
     - **Narrative Pass**: Invokes `gemini-3-pro-preview` with the `googleSearch` tool enabled, using the structured JSON as a guide. The prompt includes a dedicated **Pathway Analysis** section and a **Patient-Friendly Bottom Line**.
     - **PHI Anonymization**: All patient identifiers are scrubbed before sending to Gemini.
 5.  **Quality Enforcement**:
-    - Assesses report quality (word count, inline citations, reference counts).
+    - Assesses report quality (word count, inline citations, reference counts). The `countReferences` helper supports multiple formats (e.g., `1.`, `1)`, `1-`).
     - If checks fail, performs a one-time automated regeneration with specific feedback.
     - Selects the best attempt based on a weighted quality score.
 6.  **Finalization:** Marks the task/report as completed or failed, finalizes the
@@ -30,6 +30,7 @@ and credit gating.
 ## Viewer V2
 The frontend features an upgraded report viewer (`MTB_VIEWER_V2`) that:
 - Uses URL parameters (`run`, `section`) for state management and deep linking.
+- Refined state management: avoids syncing the `section` parameter while in "simple" view mode to ensure a cleaner URL for patients.
 - Provides a "simple" view mode with a high-level patient overview.
 - Provides a "clinical" view mode with tabbed technical sections.
 - Supports printing with a dedicated layout and medical disclaimer.

@@ -57,3 +57,26 @@ export function resolveMolecularTumorBoardSectionSearchValue(input: {
 
   return input.reportTabs[0]?.value ?? null;
 }
+
+export function resolveMolecularTumorBoardSectionParamUpdate(input: {
+  viewMode: MolecularTumorBoardViewMode;
+  previousViewMode: MolecularTumorBoardViewMode | null;
+  reportTabs: MolecularTumorBoardSectionItem[];
+  activeTab: string;
+  hasSelectedTask: boolean;
+}): string | null | undefined {
+  if (!input.hasSelectedTask) return null;
+
+  if (input.viewMode === "clinical") {
+    return resolveMolecularTumorBoardSectionSearchValue({
+      reportTabs: input.reportTabs,
+      activeTab: input.activeTab,
+    });
+  }
+
+  if (input.previousViewMode === "clinical") {
+    return null;
+  }
+
+  return undefined;
+}

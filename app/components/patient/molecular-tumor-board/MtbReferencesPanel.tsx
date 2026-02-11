@@ -90,7 +90,7 @@ function parseReferenceItems(markdown: string): ParsedReference[] {
   };
 
   for (const line of lines) {
-    const start = line.match(/^\s*(\d+)\.\s+(.*)$/);
+    const start = line.match(/^\s*(\d+)\s*[.)-]\s*(.*)$/);
     if (start) {
       flush();
       current = {

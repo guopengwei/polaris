@@ -461,7 +461,8 @@ function countReferences(markdown: string): number {
   );
   if (!match || match.index == null) return 0;
   const referenceBlock = markdown.slice(match.index);
-  const referenceMatches = referenceBlock.match(/^\s*\d+\.\s+.+$/gm) ?? [];
+  const referenceMatches =
+    referenceBlock.match(/^\s*\d+\s*[.)-]\s*\S.*$/gm) ?? [];
   return referenceMatches.length;
 }
 

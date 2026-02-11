@@ -61,7 +61,7 @@ import {
 } from "~/lib/services/molecular-tumor-board-report-sections";
 import {
   resolveMolecularTumorBoardInitialViewMode,
-  resolveMolecularTumorBoardSectionSearchValue,
+  resolveMolecularTumorBoardSectionParamUpdate,
   resolveMolecularTumorBoardSelectedTaskId,
 } from "~/lib/services/molecular-tumor-board-view-state";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -359,6 +359,7 @@ export default function MolecularTumorBoardRoute() {
   const lastHandledError = useRef<string | null>(null);
   const lastHandledInfo = useRef<string | null>(null);
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
+  const previousViewModeRef = useRef<ReportViewMode | null>(null);
   const [taskOverridesById, setTaskOverridesById] = useState<
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
@@ -671,13 +672,15 @@ export default function MolecularTumorBoardRoute() {
 
   useEffect(() => {
     const currentSection = searchParams.get("section");
-    const nextSection = selectedTask?.taskId
-      ? resolveMolecularTumorBoardSectionSearchValue({
-          reportTabs,
-          activeTab: resolvedActiveReportTab,
-        })
-      : null;
+    const nextSection = resolveMolecularTumorBoardSectionParamUpdate({
+      viewMode,
+      previousViewMode: previousViewModeRef.current,
+      reportTabs,
+      activeTab: resolvedActiveReportTab,
+      hasSelectedTask: Boolean(selectedTask?.taskId),
+    });
 
+    if (nextSection === undefined) return;
     if (nextSection === currentSection) return;
 
     const nextParams = new URLSearchParams(searchParams);
@@ -693,7 +696,12 @@ export default function MolecularTumorBoardRoute() {
     searchParams,
     selectedTask?.taskId,
     setSearchParams,
+    viewMode,
   ]);
+
+  useEffect(() => {
+    previousViewModeRef.current = viewMode;
+  }, [viewMode]);
 
   const isRevalidating = revalidator.state !== "idle";
   const activeTasks = tasks.filter(

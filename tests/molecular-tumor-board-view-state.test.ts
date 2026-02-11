@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   resolveMolecularTumorBoardInitialViewMode,
+  resolveMolecularTumorBoardSectionParamUpdate,
   resolveMolecularTumorBoardSectionSearchValue,
   resolveMolecularTumorBoardSelectedTaskId,
 } from "~/lib/services/molecular-tumor-board-view-state";
@@ -84,5 +85,41 @@ describe("molecular tumor board view state", () => {
     expect(activeSection).toBe("references");
     expect(fallbackSection).toBe("patient-bottom-line");
     expect(noSection).toBeNull();
+  });
+
+  it("avoids syncing section param while in simple view", () => {
+    const nextSection = resolveMolecularTumorBoardSectionParamUpdate({
+      viewMode: "simple",
+      previousViewMode: null,
+      reportTabs: [{ value: "patient-bottom-line" }, { value: "references" }],
+      activeTab: "references",
+      hasSelectedTask: true,
+    });
+
+    expect(nextSection).toBeUndefined();
+  });
+
+  it("clears section param when switching back to simple view", () => {
+    const nextSection = resolveMolecularTumorBoardSectionParamUpdate({
+      viewMode: "simple",
+      previousViewMode: "clinical",
+      reportTabs: [{ value: "patient-bottom-line" }, { value: "references" }],
+      activeTab: "references",
+      hasSelectedTask: true,
+    });
+
+    expect(nextSection).toBeNull();
+  });
+
+  it("syncs section param while in clinical view", () => {
+    const nextSection = resolveMolecularTumorBoardSectionParamUpdate({
+      viewMode: "clinical",
+      previousViewMode: "simple",
+      reportTabs: [{ value: "patient-bottom-line" }, { value: "references" }],
+      activeTab: "references",
+      hasSelectedTask: true,
+    });
+
+    expect(nextSection).toBe("references");
   });
 });
