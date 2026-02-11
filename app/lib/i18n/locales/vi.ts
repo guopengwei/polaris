@@ -2520,11 +2520,16 @@ export const vi: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Diễn giải bệnh lý phân tử",
-      pageTitle: "Diễn giải bệnh lý phân tử",
-      title: "Diễn giải bệnh lý phân tử",
+      breadcrumb: "Hiểu báo cáo gen",
+      pageTitle: "Hiểu báo cáo gen",
+      title: "Hiểu báo cáo gen",
       description:
-        "Tạo báo cáo ung thư chính xác có cấu trúc bằng các báo cáo giải phẫu bệnh và gen của bạn, dựa trên bằng chứng hiện có và các thử nghiệm lâm sàng.",
+        "Nhận bản tóm tắt rõ ràng hơn về báo cáo giải phẫu bệnh và báo cáo gen của bạn. Dùng khi bạn đang xem kết quả hoặc chuẩn bị câu hỏi cho nhóm chăm sóc của bạn.",
+      printHeader: {
+        title: "Báo cáo Hội đồng U bướu Phân tử Polaris",
+        subtitle:
+          "Diễn giải ung thư học chính xác từ giải phẫu bệnh và genomics",
+      },
       actions: {
         generate: "Tạo báo cáo",
         refresh: "Làm mới trạng thái",
@@ -2556,6 +2561,14 @@ export const vi: TranslationDictionaryOverride = {
         cellTherapy: "Đánh giá liệu pháp tế bào",
         hereditary: "Nguy cơ ung thư di truyền",
         references: "Tài liệu tham khảo",
+
+        patientBottomLine: "Kết luận dễ hiểu cho bệnh nhân",
+        caseFacts: "Những gì chúng tôi đọc trong báo cáo của bạn (chỉ sự thật)",
+        keyTakeaways: "Điểm chính (điều quan trọng nhất lúc này)",
+        variantInterpretation: "Diễn giải từng biến thể (theo từng thay đổi)",
+        trials: "Thử nghiệm lâm sàng",
+        nextSteps: "Bước tiếp theo gợi ý + câu hỏi cho nhóm chăm sóc",
+        uncertainty: "Thiếu dữ liệu / chưa chắc chắn",
       },
       sectionsShort: {
         executive: "Tóm tắt",
@@ -2566,6 +2579,14 @@ export const vi: TranslationDictionaryOverride = {
         cellTherapy: "Tế bào",
         hereditary: "Di truyền",
         references: "Tham khảo",
+
+        patientBottomLine: "Kết luận",
+        caseFacts: "Sự thật",
+        keyTakeaways: "Điểm chính",
+        variantInterpretation: "Chi tiết biến thể",
+        trials: "Thử nghiệm",
+        nextSteps: "Bước tiếp",
+        uncertainty: "Chưa chắc",
       },
       patientOverview: {
         backToOverview: "Quay lại tổng quan",
@@ -2577,6 +2598,16 @@ export const vi: TranslationDictionaryOverride = {
           "Tóm tắt ngắn dựa trên báo cáo bệnh lý và genomics của bạn.",
         summaryEmpty:
           "Chúng tôi không tìm thấy phần tóm tắt ngắn trong báo cáo này. Hãy mở báo cáo đầy đủ để xem chi tiết.",
+        factsTitle: "Những gì chúng tôi đọc trong báo cáo của bạn",
+        factsDescription:
+          "Các phát hiện được trích trực tiếp từ văn bản giải phẫu bệnh/genomics bạn tải lên.",
+        factsEmpty:
+          "Không tìm thấy phần chỉ sự thật. Hãy mở báo cáo đầy đủ để xem chi tiết.",
+        keyTakeawaysTitle: "Điều quan trọng nhất lúc này",
+        keyTakeawaysDescription:
+          "Những phát hiện có tác động lớn để trao đổi trong lần khám ung bướu tiếp theo.",
+        keyTakeawaysEmpty:
+          "Không tìm thấy phần điểm chính. Hãy mở báo cáo đầy đủ để xem chi tiết.",
         variantsTitle: "Các thay đổi gen chính được đề cập",
         variantsDescription:
           "Nếu có gì không đúng, hãy dựa vào báo cáo genomics gốc (OCR có thể có lỗi).",
@@ -2592,6 +2623,12 @@ export const vi: TranslationDictionaryOverride = {
           "Hỏi về liệu pháp nhắm trúng đích, miễn dịch trị liệu và các thử nghiệm lâm sàng có thể phù hợp với tình huống của bạn.",
           "Hỏi liệu tư vấn di truyền có được khuyến nghị cho bạn hoặc gia đình bạn không.",
         ],
+        uncertaintyTitle: "Điều chưa chắc hoặc còn thiếu",
+        uncertaintyDescription:
+          "Khoảng trống dữ liệu hoặc điểm mơ hồ có thể làm thay đổi diễn giải.",
+        uncertaintyEmpty:
+          "Không tìm thấy phần chưa chắc rõ ràng. Hãy mở báo cáo đầy đủ để xem chi tiết.",
+        openReferences: "Xem tài liệu tham khảo",
         openClinicalDetails: "Xem báo cáo đầy đủ",
         questionsTitle: "Câu hỏi nên hỏi",
         questionsDescription:
@@ -2614,18 +2651,23 @@ export const vi: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "Báo cáo",
-        description: "Làm mới để lấy trạng thái Deep Research mới nhất.",
+        description: "Làm mới để lấy trạng thái phân tích phân tử mới nhất.",
         empty: "Chọn một lần chạy để xem trạng thái và kết quả.",
         emptyDescription:
           "Chọn một lần chạy trong lịch sử hoặc bắt đầu phân tích mới để xem kết quả tại đây.",
         runCreated: "Tạo lúc",
-        deepResearchAgent: "AI Deep Research",
+        deepResearchAgent: "Hội đồng u bướu phân tử AI",
         processingHint:
-          "Deep Research đang chạy. Làm mới sau một lúc để nhận báo cáo.",
+          "Phân tích phân tử đang chạy. Làm mới sau một lúc để nhận báo cáo.",
         queuedHint: "Đang xếp hàng. Làm mới sớm để xem tiến độ.",
         failedHint:
-          "Nhiệm vụ nghiên cứu thất bại. Bạn có thể chạy lại sau khi kiểm tra báo cáo.",
+          "Nhiệm vụ phân tích thất bại. Bạn có thể chạy lại sau khi kiểm tra báo cáo.",
         emptyReportHint: "Chưa có báo cáo. Làm mới để kiểm tra hoàn tất.",
+        references: {
+          openSource: "Mở nguồn",
+          empty:
+            "Không thể tự động phân tích tài liệu tham khảo đánh số. Markdown tham khảo thô được hiển thị bên dưới.",
+        },
       },
       status: {
         queued: "Đang xếp hàng",
@@ -2642,7 +2684,7 @@ export const vi: TranslationDictionaryOverride = {
         unknown_error: "Đã xảy ra lỗi không xác định.",
       },
       toasts: {
-        started: "Đã bắt đầu diễn giải bệnh lý phân tử.",
+        started: "Đã bắt đầu hỗ trợ hiểu báo cáo gen.",
         refreshed: "Đã làm mới trạng thái.",
         alreadyLatest: "Báo cáo mới nhất đã khớp với dữ liệu đầu vào hiện tại.",
         failed: "Đã xảy ra lỗi. Vui lòng thử lại.",

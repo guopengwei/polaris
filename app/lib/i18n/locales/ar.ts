@@ -2501,11 +2501,15 @@ export const ar: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "تفسيرات علم الأمراض الجزيئي",
-      pageTitle: "تفسيرات علم الأمراض الجزيئي",
-      title: "تفسيرات علم الأمراض الجزيئي",
+      breadcrumb: "مساعدة تقرير الجينوم",
+      pageTitle: "مساعدة تقرير الجينوم",
+      title: "مساعدة تقرير الجينوم",
       description:
         "احصل على ملخص أوضح لتقارير علم الأمراض والجينوم لديك. استخدمه عند مراجعة النتائج أو تحضير أسئلة لفريق الرعاية.",
+      printHeader: {
+        title: "تقرير لجنة الأورام الجزيئية من Polaris",
+        subtitle: "تفسير أورام دقيق لعلم الأمراض والجينوم",
+      },
       actions: {
         generate: "إنشاء تقرير",
         refresh: "تحديث الحالة",
@@ -2537,6 +2541,14 @@ export const ar: TranslationDictionaryOverride = {
         cellTherapy: "تقييم العلاج الخلوي",
         hereditary: "مخاطر السرطان الوراثي",
         references: "المراجع",
+
+        patientBottomLine: "الخلاصة بلغة بسيطة",
+        caseFacts: "ما قرأناه في تقاريرك (حقائق فقط)",
+        keyTakeaways: "أهم النقاط (ما يهم الآن)",
+        variantInterpretation: "تفسير متغير-بمتغير (لكل تغير)",
+        trials: "التجارب السريرية",
+        nextSteps: "الخطوات التالية المقترحة + أسئلة لفريق الرعاية",
+        uncertainty: "بيانات ناقصة / عدم يقين",
       },
       sectionsShort: {
         executive: "ملخص",
@@ -2547,6 +2559,14 @@ export const ar: TranslationDictionaryOverride = {
         cellTherapy: "خلوي",
         hereditary: "وراثي",
         references: "مراجع",
+
+        patientBottomLine: "الخلاصة",
+        caseFacts: "حقائق",
+        keyTakeaways: "نقاط",
+        variantInterpretation: "تفاصيل",
+        trials: "تجارب",
+        nextSteps: "التالي",
+        uncertainty: "عدم اليقين",
       },
       patientOverview: {
         backToOverview: "العودة إلى النظرة العامة",
@@ -2558,6 +2578,16 @@ export const ar: TranslationDictionaryOverride = {
           "ملخص قصير استنادًا إلى تقارير علم الأمراض وتقارير الجينوم لديك.",
         summaryEmpty:
           "لم نعثر على قسم ملخص قصير في هذا التقرير. افتح التقرير الكامل لمراجعة التفاصيل.",
+        factsTitle: "ما قرأناه في تقاريرك",
+        factsDescription:
+          "نتائج مستخرجة مباشرة من نص تقارير علم الأمراض/الجينوم المرفوعة.",
+        factsEmpty:
+          "لم يتم العثور على قسم حقائق فقط بشكل صريح. افتح التقرير الكامل لمراجعة التفاصيل.",
+        keyTakeawaysTitle: "ما يهم أكثر الآن",
+        keyTakeawaysDescription:
+          "نتائج عالية التأثير لمناقشتها في زيارتك القادمة.",
+        keyTakeawaysEmpty:
+          "لم يتم العثور على قسم أهم النقاط. افتح التقرير الكامل لمراجعة التفاصيل.",
         variantsTitle: "أهم التغيرات الجينية المذكورة",
         variantsDescription:
           "إذا بدا شيء غير صحيح، فاعتمد على تقرير الجينوم الأصلي (قد يحتوي OCR على أخطاء).",
@@ -2573,6 +2603,11 @@ export const ar: TranslationDictionaryOverride = {
           "اسأل عن العلاجات الموجّهة، والعلاج المناعي، والتجارب السريرية التي قد تنطبق على حالتك.",
           "اسأل ما إذا كانت الاستشارة الوراثية موصى بها لك أو لعائلتك.",
         ],
+        uncertaintyTitle: "ما هو غير مؤكد أو مفقود",
+        uncertaintyDescription: "ثغرات بيانات أو غموض قد يغير التفسير.",
+        uncertaintyEmpty:
+          "لم يتم العثور على قسم عدم اليقين بشكل صريح. افتح التقرير الكامل لمراجعة التفاصيل.",
+        openReferences: "عرض المراجع",
         openClinicalDetails: "عرض التقرير الكامل",
         questionsTitle: "أسئلة لطرحها",
         questionsDescription: "استخدم هذه الأسئلة لتوجيه نقاش مع فريقك.",
@@ -2594,18 +2629,23 @@ export const ar: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "تقرير",
-        description: "حدّث للحصول على أحدث حالة من البحث العميق.",
+        description: "حدّث للحصول على أحدث حالة من التحليل الجزيئي.",
         empty: "اختر تشغيلًا لعرض الحالة والنتائج.",
         emptyDescription:
           "اختر تشغيلًا من السجل أو ابدأ تحليلًا جديدًا لعرض النتائج هنا.",
         runCreated: "تم الإنشاء",
-        deepResearchAgent: "بحث عميق بالذكاء الاصطناعي",
+        deepResearchAgent: "لجنة الأورام الجزيئية بالذكاء الاصطناعي",
         processingHint:
-          "جارٍ تشغيل البحث العميق. حدّث بعد قليل للحصول على التقرير.",
+          "جارٍ تشغيل التحليل الجزيئي. حدّث بعد قليل للحصول على التقرير.",
         queuedHint: "في قائمة الانتظار. حدّث قريبًا لعرض التقدم.",
         failedHint:
-          "فشلت مهمة البحث. يمكنك إعادة التشغيل بعد التحقق من تقاريرك.",
+          "فشلت مهمة التحليل. يمكنك إعادة التشغيل بعد التحقق من تقاريرك.",
         emptyReportHint: "لا يوجد تقرير متاح بعد. حدّث للتحقق من الاكتمال.",
+        references: {
+          openSource: "فتح المصدر",
+          empty:
+            "تعذّر تحليل المراجع المرقمة تلقائيًا. سيتم عرض Markdown الخام للمراجع أدناه.",
+        },
       },
       status: {
         queued: "قيد الانتظار",

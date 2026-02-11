@@ -23,6 +23,7 @@
 - Vitest + jsdom for unit/integration tests; add new cases in `tests/` or alongside features as `*.test.ts(x)`.
 - Reuse `tests/mocks` instead of hitting live services; keep PHI out of fixtures and logs.
 - Aim for happy-path and failure coverage on loaders/actions; use `pnpm test:coverage` before PRs touching critical flows.
+- For AI workers (e.g., Molecular Tumor Board), verify two-pass extraction and quality enforcement logic via integration tests.
 
 ## Commit & PR Guidelines
 - Conventional commits enforced by commitlint (`feat`, `fix`, `chore`, `docs`, etc.); install git hooks via `pnpm prepare`.

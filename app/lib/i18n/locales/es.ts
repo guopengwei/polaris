@@ -2526,11 +2526,16 @@ export const es: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Interpretaciones de patología molecular",
-      pageTitle: "Interpretaciones de patología molecular",
-      title: "Interpretaciones de patología molecular",
+      breadcrumb: "Ayuda con informe genómico",
+      pageTitle: "Ayuda con informe genómico",
+      title: "Ayuda con informe genómico",
       description:
         "Obtén un resumen más claro de tus informes de patología y genómica. Úsalo cuando estés revisando resultados o preparando preguntas para tu equipo médico.",
+      printHeader: {
+        title: "Informe del Comité de Tumores Molecular de Polaris",
+        subtitle:
+          "Interpretación de oncología de precisión de patología y genómica",
+      },
       actions: {
         generate: "Generar informe",
         refresh: "Actualizar estado",
@@ -2562,6 +2567,15 @@ export const es: TranslationDictionaryOverride = {
         cellTherapy: "Evaluación de Terapia Celular",
         hereditary: "Riesgo de Cáncer Hereditario",
         references: "Referencias",
+
+        patientBottomLine: "Conclusión en lenguaje sencillo",
+        caseFacts: "Lo que leímos en tus informes (solo hechos)",
+        keyTakeaways: "Puntos clave (lo más importante ahora)",
+        variantInterpretation:
+          "Interpretación variante por variante (por alteración)",
+        trials: "Ensayos clínicos",
+        nextSteps: "Próximos pasos sugeridos + preguntas para tu equipo médico",
+        uncertainty: "Datos faltantes / incertidumbre",
       },
       sectionsShort: {
         executive: "Resumen",
@@ -2572,6 +2586,14 @@ export const es: TranslationDictionaryOverride = {
         cellTherapy: "Terapia celular",
         hereditary: "Hereditario",
         references: "Refs",
+
+        patientBottomLine: "Conclusión",
+        caseFacts: "Hechos",
+        keyTakeaways: "Claves",
+        variantInterpretation: "Detalle variantes",
+        trials: "Ensayos",
+        nextSteps: "Próximos",
+        uncertainty: "Incertidumbre",
       },
       patientOverview: {
         backToOverview: "Volver al resumen",
@@ -2583,6 +2605,16 @@ export const es: TranslationDictionaryOverride = {
           "Un breve resumen basado en tus informes de patología y genómica.",
         summaryEmpty:
           "No encontramos una sección de resumen breve en este informe. Abre el informe completo para revisar los detalles.",
+        factsTitle: "Lo que leímos en tus informes",
+        factsDescription:
+          "Hallazgos extraídos directamente del texto de tu patología/genómica.",
+        factsEmpty:
+          "No se encontró una sección explícita de solo hechos. Abre el informe completo para revisar detalles.",
+        keyTakeawaysTitle: "Lo más importante ahora",
+        keyTakeawaysDescription:
+          "Hallazgos de alto impacto para comentar en tu próxima visita.",
+        keyTakeawaysEmpty:
+          "No se encontró una sección de puntos clave. Abre el informe completo para revisar detalles.",
         variantsTitle: "Cambios genéticos clave mencionados",
         variantsDescription:
           "Si algo parece incorrecto, confía en el informe genómico original (el OCR puede tener errores).",
@@ -2598,6 +2630,12 @@ export const es: TranslationDictionaryOverride = {
           "Pregunta por terapias dirigidas, inmunoterapia y ensayos clínicos que puedan aplicar a tu situación.",
           "Pregunta si se recomienda asesoramiento genético para ti o tu familia.",
         ],
+        uncertaintyTitle: "Qué es incierto o falta",
+        uncertaintyDescription:
+          "Vacíos de datos o ambigüedades que podrían cambiar la interpretación.",
+        uncertaintyEmpty:
+          "No se encontró una sección explícita de incertidumbre. Abre el informe completo para revisar detalles.",
+        openReferences: "Ver referencias",
         openClinicalDetails: "Ver informe completo",
         questionsTitle: "Preguntas para hacer",
         questionsDescription:
@@ -2621,19 +2659,24 @@ export const es: TranslationDictionaryOverride = {
       viewer: {
         title: "Informe",
         description:
-          "Actualiza para obtener el estado más reciente de Deep Research.",
+          "Actualiza para obtener el estado más reciente del análisis molecular.",
         empty: "Selecciona una ejecución para ver el estado y los resultados.",
         emptyDescription:
           "Selecciona una ejecución del historial o inicia un nuevo análisis para ver los resultados aquí.",
         runCreated: "Creado",
-        deepResearchAgent: "Investigación profunda con IA",
+        deepResearchAgent: "Comité de tumores molecular con IA",
         processingHint:
-          "Deep Research se está ejecutando. Actualiza en un momento para recuperar el informe.",
+          "El análisis molecular está en curso. Actualiza en un momento para recuperar el informe.",
         queuedHint: "En cola. Actualiza pronto para revisar el progreso.",
         failedHint:
-          "La tarea de investigación falló. Puedes ejecutarla de nuevo después de verificar tus informes.",
+          "La tarea de análisis falló. Puedes ejecutarla de nuevo después de verificar tus informes.",
         emptyReportHint:
           "Aún no hay informe disponible. Actualiza para comprobar si se completó.",
+        references: {
+          openSource: "Abrir fuente",
+          empty:
+            "No se pudieron analizar automáticamente las referencias numeradas. Se muestra el markdown de referencias sin procesar abajo.",
+        },
       },
       status: {
         queued: "En cola",

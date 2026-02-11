@@ -1,14 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import {
-  AlertCircleIcon,
-  CheckCircle2Icon,
-  CopyIcon,
-  FileTextIcon,
-  MicroscopeIcon,
-  PrinterIcon,
-  RefreshCwIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { AlertCircleIcon, MicroscopeIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Components } from "react-markdown";
 import type {
@@ -24,31 +15,20 @@ import {
   useFetcher,
   useLoaderData,
   useRevalidator,
+  useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
 
-import { PaymentRequiredPrompt } from "~/components/billing";
 import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
-import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
-import { MolecularTumorBoardPatientOverview } from "~/components/patient/molecular-tumor-board/MolecularTumorBoardPatientOverview";
+import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
+import { MtbRawMarkdownFallback } from "~/components/patient/molecular-tumor-board/MtbRawMarkdownFallback";
+import { MtbReportContent } from "~/components/patient/molecular-tumor-board/MtbReportContent";
+import { MtbReportHeader } from "~/components/patient/molecular-tumor-board/MtbReportHeader";
+import { MtbRunHistoryList } from "~/components/patient/molecular-tumor-board/MtbRunHistoryList";
 import { PageFeedback } from "~/components/patient/page-feedback";
-import {
-  type ReportViewMode,
-  ReportViewModeToggle,
-} from "~/components/patient/report-view-mode-toggle";
-import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import type { ReportViewMode } from "~/components/patient/report-view-mode-toggle";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
-import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
-import { Markdown } from "~/components/ui/markdown";
-import { ScrollArea } from "~/components/ui/scroll-area";
-import { StatusBadge } from "~/components/ui/status-badge";
+import { Card } from "~/components/ui/card";
 import {
   Table,
   TableBody,
@@ -57,7 +37,6 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
@@ -75,6 +54,16 @@ import {
   refreshMolecularTumorBoardTask,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
+import {
+  buildMolecularTumorBoardReportTabs,
+  type MolecularTumorBoardReportTabWithShortLabel,
+  resolveMolecularTumorBoardInitialSection,
+} from "~/lib/services/molecular-tumor-board-report-sections";
+import {
+  resolveMolecularTumorBoardInitialViewMode,
+  resolveMolecularTumorBoardSectionSearchValue,
+  resolveMolecularTumorBoardSelectedTaskId,
+} from "~/lib/services/molecular-tumor-board-view-state";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
@@ -118,18 +107,9 @@ type RouteContext = {
 type LoaderData = {
   sources: Awaited<ReturnType<typeof getTumorBoardSources>>;
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
+  patientName: string | null;
+  viewerV2Enabled: boolean;
 };
-
-type MolecularTumorBoardReportTab = {
-  value: string;
-  label: string;
-  markdown: string;
-};
-
-type MolecularTumorBoardReportTabWithShortLabel =
-  MolecularTumorBoardReportTab & {
-    shortLabel: string;
-  };
 
 type ActionResult =
   | {
@@ -179,18 +159,59 @@ export function shouldRevalidate({
   return defaultShouldRevalidate;
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
+function isFeatureFlagEnabled(value: string | undefined, defaultValue = true) {
+  if (!value) return defaultValue;
+
+  const normalized = value.trim().toLowerCase();
+  if (["0", "false", "off", "no", "disabled"].includes(normalized)) {
+    return false;
+  }
+  if (["1", "true", "on", "yes", "enabled"].includes(normalized)) {
+    return true;
+  }
+
+  return defaultValue;
+}
+
+function readFeatureFlag(
+  env: Env | undefined,
+  flagName: string,
+): string | undefined {
+  if (!env) return undefined;
+
+  const value = (env as unknown as Record<string, unknown>)[flagName];
+  return typeof value === "string" ? value : undefined;
+}
+
+export async function loader({
+  request,
+  context,
+}: LoaderFunctionArgs & { context: RouteContext }) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
+
+  let env = context.cloudflare?.env as Env | undefined;
+  if (!env) {
+    try {
+      env = getRuntimeEnv();
+    } catch {
+      env = undefined;
+    }
+  }
+
+  const viewerV2Enabled = isFeatureFlagEnabled(
+    readFeatureFlag(env, "MTB_VIEWER_V2"),
+    true,
+  );
 
   const [sources, tasks] = await Promise.all([
     getTumorBoardSources(user.id),
     listMolecularTumorBoardTasks(user.id),
   ]);
 
-  return data({ sources, tasks, patientName: user.name });
+  return data({ sources, tasks, patientName: user.name, viewerV2Enabled });
 }
 
 export async function action({
@@ -324,12 +345,14 @@ export default function MolecularTumorBoardRoute() {
     sources,
     tasks: loaderTasks,
     patientName,
+    viewerV2Enabled,
   } = useLoaderData<typeof loader>();
   const startFetcher = useFetcher<ActionResult>();
   const refreshFetcher = useFetcher<ActionResult>();
   const previousStartFetcherState = useRef(startFetcher.state);
   const previousRefreshFetcherState = useRef(refreshFetcher.state);
   const revalidator = useRevalidator();
+  const [searchParams, setSearchParams] = useSearchParams();
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
   const reportCopy = t.common.reports;
@@ -339,7 +362,13 @@ export default function MolecularTumorBoardRoute() {
   const [taskOverridesById, setTaskOverridesById] = useState<
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
-  const [activeReportTab, setActiveReportTab] = useState("executive");
+  const initialRunParam = searchParams.get("run");
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
+    typeof initialRunParam === "string" && initialRunParam.trim().length > 0
+      ? initialRunParam.trim()
+      : null,
+  );
+  const [activeReportTab, setActiveReportTab] = useState("patient-bottom-line");
   const [viewMode, setViewMode] = useState<ReportViewMode>("simple");
 
   const tasks = useMemo(() => {
@@ -373,7 +402,40 @@ export default function MolecularTumorBoardRoute() {
     return nextTasks;
   }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
 
-  const selectedTask = tasks[0] ?? null;
+  const runParam = searchParams.get("run");
+  const sectionParam = searchParams.get("section");
+
+  useEffect(() => {
+    const nextSelectedTaskId = resolveMolecularTumorBoardSelectedTaskId({
+      tasks,
+      runParam,
+      currentSelectedTaskId: selectedTaskId,
+    });
+
+    if (nextSelectedTaskId === selectedTaskId) return;
+    setSelectedTaskId(nextSelectedTaskId);
+  }, [runParam, selectedTaskId, tasks]);
+
+  const selectedTask =
+    tasks.find((task) => task.taskId === selectedTaskId) ?? tasks[0] ?? null;
+
+  useEffect(() => {
+    const currentRun = searchParams.get("run");
+
+    if (!selectedTask?.taskId) {
+      if (!currentRun) return;
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("run");
+      setSearchParams(nextParams, { replace: true });
+      return;
+    }
+
+    if (currentRun === selectedTask.taskId) return;
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("run", selectedTask.taskId);
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, selectedTask?.taskId, setSearchParams]);
   const tumorBoardDocumentCount = selectedTask
     ? [
         selectedTask.pathologyDocumentId,
@@ -401,24 +463,17 @@ export default function MolecularTumorBoardRoute() {
     selectedTask?.status === "failed" && selectedTask.lastError
       ? resolveMolecularTumorBoardLastError(selectedTask.lastError, boardT)
       : null;
-  const reportTabs = useMemo<
-    MolecularTumorBoardReportTabWithShortLabel[]
-  >(() => {
-    if (!selectedTask?.reportMarkdown) return [];
-    const tabs = buildMolecularTumorBoardReportTabs({
-      reportMarkdown: selectedTask.reportMarkdown,
-      sectionsT: boardT.sections,
-    });
-
-    return tabs.map((tab) => ({
-      ...tab,
-      shortLabel: resolveMolecularTumorBoardTabShortLabel({
-        fallbackLabel: tab.label,
-        sectionsShortT: boardT.sectionsShort,
-        value: tab.value,
-      }),
-    }));
-  }, [selectedTask?.reportMarkdown, boardT.sections, boardT.sectionsShort]);
+  const reportTabs = useMemo<MolecularTumorBoardReportTabWithShortLabel[]>(
+    () =>
+      selectedTask?.reportMarkdown
+        ? buildMolecularTumorBoardReportTabs({
+            reportMarkdown: selectedTask.reportMarkdown,
+            sections: boardT.sections,
+            sectionsShort: boardT.sectionsShort,
+          })
+        : [],
+    [selectedTask?.reportMarkdown, boardT.sections, boardT.sectionsShort],
+  );
 
   useEffect(() => {
     if (startFetcher.state === "submitting") {
@@ -489,6 +544,7 @@ export default function MolecularTumorBoardRoute() {
           status: result.status,
         },
       }));
+      setSelectedTaskId(result.taskId);
 
       const wasCached = Boolean(result.cached);
       if (wasCached || result.status === "completed") {
@@ -555,9 +611,21 @@ export default function MolecularTumorBoardRoute() {
 
   useEffect(() => {
     if (!selectedTask?.taskId) return;
-    setActiveReportTab("executive");
-    setViewMode("simple");
-  }, [selectedTask?.taskId]);
+
+    const nextTab = resolveMolecularTumorBoardInitialSection({
+      reportTabs,
+      sectionParam,
+      defaultSection: "patient-bottom-line",
+    });
+
+    setActiveReportTab(nextTab);
+    setViewMode(
+      resolveMolecularTumorBoardInitialViewMode({
+        sectionParam,
+        reportTabs,
+      }),
+    );
+  }, [reportTabs, sectionParam, selectedTask?.taskId]);
 
   const handleCopyReport = async () => {
     if (!selectedTask?.reportMarkdown) return;
@@ -594,10 +662,38 @@ export default function MolecularTumorBoardRoute() {
     ? activeReportTab
     : (reportTabs[0]?.value ?? activeReportTab);
 
-  const executiveMarkdown =
-    reportTabs.find((tab) => tab.value === "executive")?.markdown ?? null;
-  const variantsMarkdown =
-    reportTabs.find((tab) => tab.value === "variants")?.markdown ?? null;
+  useEffect(() => {
+    if (!sectionParam) return;
+    if (!reportTabs.some((tab) => tab.value === sectionParam)) return;
+    if (activeReportTab === sectionParam) return;
+    setActiveReportTab(sectionParam);
+  }, [activeReportTab, reportTabs, sectionParam]);
+
+  useEffect(() => {
+    const currentSection = searchParams.get("section");
+    const nextSection = selectedTask?.taskId
+      ? resolveMolecularTumorBoardSectionSearchValue({
+          reportTabs,
+          activeTab: resolvedActiveReportTab,
+        })
+      : null;
+
+    if (nextSection === currentSection) return;
+
+    const nextParams = new URLSearchParams(searchParams);
+    if (!nextSection) {
+      nextParams.delete("section");
+    } else {
+      nextParams.set("section", nextSection);
+    }
+    setSearchParams(nextParams, { replace: true });
+  }, [
+    reportTabs,
+    resolvedActiveReportTab,
+    searchParams,
+    selectedTask?.taskId,
+    setSearchParams,
+  ]);
 
   const isRevalidating = revalidator.state !== "idle";
   const activeTasks = tasks.filter(
@@ -639,6 +735,36 @@ export default function MolecularTumorBoardRoute() {
     );
   }, [activePendingTaskId, refreshFetcher]);
 
+  const handleSelectTask = useCallback(
+    (taskId: string) => {
+      setSelectedTaskId(taskId);
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set("run", taskId);
+      setSearchParams(nextParams, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const handleStartReport = useCallback(() => {
+    startFetcher.submit({ intent: "start" }, { method: "post" });
+  }, [startFetcher]);
+
+  const handleManualRefresh = useCallback(() => {
+    if (!selectedTask?.taskId) return;
+    refreshFetcher.submit(
+      { intent: "refresh", taskId: selectedTask.taskId, source: "manual" },
+      { method: "post" },
+    );
+  }, [refreshFetcher, selectedTask?.taskId]);
+
+  const handleRecheckSources = useCallback(() => {
+    revalidator.revalidate();
+  }, [revalidator]);
+
+  const creditCostLabel = formatTranslation(boardT.actions.creditCost, {
+    credits: MOLECULAR_TUMOR_BOARD_CREDITS,
+  });
+
   useAdaptivePolling({
     pendingItems: pollingTasks,
     poll: handleAutoPoll,
@@ -659,94 +785,47 @@ export default function MolecularTumorBoardRoute() {
 
       <div className="grid gap-6 lg:grid-cols-[340px,1fr]">
         <div className="space-y-6 print:hidden">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                {boardT.actions.generate}
-              </CardTitle>
-              <CardDescription>{boardT.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <SourceStatus
-                  title={boardT.requirements.pathology}
-                  source={sources.pathologyReport}
-                  missingLabel={boardT.requirements.missingPathology}
-                />
-                <SourceStatus
-                  title={boardT.requirements.genomics}
-                  source={sources.genomicsReport}
-                  missingLabel={boardT.requirements.missingGenomics}
-                />
-              </div>
+          <MtbGenerationCard
+            title={boardT.actions.generate}
+            description={boardT.description}
+            pathologyTitle={boardT.requirements.pathology}
+            pathologySource={sources.pathologyReport}
+            missingPathologyLabel={boardT.requirements.missingPathology}
+            genomicsTitle={boardT.requirements.genomics}
+            genomicsSource={sources.genomicsReport}
+            missingGenomicsLabel={boardT.requirements.missingGenomics}
+            requirementsHint={boardT.requirements.hint}
+            openDocumentsHref={href("/dashboard/documents")}
+            openDocumentsLabel={boardT.actions.openDocuments}
+            recheckSourcesLabel={boardT.actions.recheckSources}
+            requirementsMet={requirementsMet}
+            isRevalidating={isRevalidating}
+            generateLabel={boardT.actions.generate}
+            onStart={handleStartReport}
+            isStarting={startFetcher.state !== "idle"}
+            startDisabled={startDisabled}
+            creditCostLabel={creditCostLabel}
+            paymentData={paymentData}
+            serviceName={boardT.title}
+            creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
+            onRecheckSources={handleRecheckSources}
+          />
 
-              {!requirementsMet && (
-                <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-xs">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex-1">
-                      {boardT.requirements.hint}{" "}
-                      <a
-                        href={href("/dashboard/documents")}
-                        className="underline underline-offset-4"
-                      >
-                        {boardT.actions.openDocuments}
-                      </a>
-                      .
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      className="shrink-0"
-                      disabled={isRevalidating}
-                      onClick={() => revalidator.revalidate()}
-                    >
-                      <RefreshCwIcon
-                        className={`mr-2 size-3.5 ${isRevalidating ? "animate-spin motion-reduce:animate-none" : ""}`}
-                        aria-hidden
-                      />
-                      {boardT.actions.recheckSources}
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              <startFetcher.Form method="post">
-                <input type="hidden" name="intent" value="start" />
-                <Button
-                  type="submit"
-                  disabled={startDisabled}
-                  className="w-full"
-                >
-                  <SparklesIcon
-                    className={`mr-2 size-4 ${startFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
-                    aria-hidden
-                  />
-                  {boardT.actions.generate}
-                </Button>
-              </startFetcher.Form>
-
-              <p className="text-center text-muted-foreground text-xs">
-                {formatTranslation(boardT.actions.creditCost, {
-                  credits: MOLECULAR_TUMOR_BOARD_CREDITS,
-                })}
-              </p>
-
-              {paymentRequired && paymentData && (
-                <PaymentRequiredPrompt
-                  reason={
-                    paymentData.freeTrialRemaining > 0
-                      ? "insufficient_credits"
-                      : "free_trial_expired"
-                  }
-                  freeTrialRemaining={paymentData.freeTrialRemaining}
-                  creditBalance={paymentData.creditBalance}
-                  serviceName={boardT.title}
-                  creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
-                />
-              )}
-            </CardContent>
-          </Card>
+          <MtbRunHistoryList
+            title={boardT.history.title}
+            description={boardT.history.description}
+            emptyLabel={boardT.history.empty}
+            readyLabel={boardT.history.reportReadyLabel}
+            tasks={tasks}
+            selectedTaskId={selectedTask?.taskId ?? null}
+            statusLabels={boardT.status}
+            resolveRunLabel={(task) =>
+              formatTranslation(boardT.history.runNumberTemplate, {
+                id: task.taskId.slice(0, 8),
+              })
+            }
+            onSelectTask={handleSelectTask}
+          />
         </div>
 
         <div className="min-w-0 space-y-4 print:space-y-0">
@@ -778,89 +857,24 @@ export default function MolecularTumorBoardRoute() {
                 />
               </div>
 
-              <CardHeader className="border-b bg-muted/5 print:hidden">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <CardTitle className="text-xl">
-                      {boardT.viewer.title}
-                    </CardTitle>
-                    <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                      <span>
-                        {boardT.viewer.runCreated}{" "}
-                        {new Date(selectedTask.queuedAt).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <StatusBadge
-                      status={selectedTask.status}
-                      pulse={
-                        selectedTask.status === "queued" ||
-                        selectedTask.status === "processing"
-                      }
-                    >
-                      {selectedTask.status === "queued"
-                        ? boardT.status.queued
-                        : selectedTask.status === "processing"
-                          ? boardT.status.processing
-                          : selectedTask.status === "failed"
-                            ? boardT.status.failed
-                            : boardT.status.completed}
-                    </StatusBadge>
-                    {selectedTask.reportMarkdown && (
-                      <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleCopyReport}
-                        >
-                          <CopyIcon className="mr-2 size-3.5" aria-hidden />
-                          {boardT.actions.copy}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handlePrintReport}
-                        >
-                          <PrinterIcon className="mr-2 size-3.5" aria-hidden />
-                          {boardT.actions.print}
-                        </Button>
-                      </>
-                    )}
-                    {!selectedTask.reportMarkdown && (
-                      <refreshFetcher.Form method="post">
-                        <input type="hidden" name="intent" value="refresh" />
-                        <input
-                          type="hidden"
-                          name="taskId"
-                          value={selectedTask.taskId}
-                        />
-                        <input type="hidden" name="source" value="manual" />
-                        <Button
-                          type="submit"
-                          variant="outline"
-                          size="sm"
-                          disabled={refreshFetcher.state !== "idle"}
-                        >
-                          <RefreshCwIcon
-                            className={`mr-2 size-3.5 ${refreshFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
-                            aria-hidden
-                          />
-                          {boardT.actions.refresh}
-                        </Button>
-                      </refreshFetcher.Form>
-                    )}
-                  </div>
-                </div>
-                {selectedTask.reportMarkdown ? (
-                  <div className="mt-4">
-                    <ReportViewModeToggle
-                      value={viewMode}
-                      onChange={setViewMode}
-                    />
-                  </div>
-                ) : null}
-              </CardHeader>
+              <MtbReportHeader
+                title={boardT.viewer.title}
+                runCreatedLabel={boardT.viewer.runCreated}
+                runCreatedAt={new Date(selectedTask.queuedAt).toLocaleString()}
+                status={selectedTask.status}
+                statusLabels={boardT.status}
+                hasReport={Boolean(selectedTask.reportMarkdown)}
+                copyLabel={boardT.actions.copy}
+                printLabel={boardT.actions.print}
+                refreshLabel={boardT.actions.refresh}
+                onCopy={handleCopyReport}
+                onPrint={handlePrintReport}
+                onRefresh={handleManualRefresh}
+                isRefreshing={refreshFetcher.state !== "idle"}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                showViewModeToggle={viewerV2Enabled}
+              />
 
               {displayLastError && (
                 <div className="flex items-start gap-2 border-destructive/20 border-b bg-destructive/10 p-4 text-destructive text-sm print:hidden">
@@ -869,142 +883,48 @@ export default function MolecularTumorBoardRoute() {
                 </div>
               )}
 
-              <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-                {selectedTask.reportMarkdown ? (
-                  <>
-                    <div className="hidden print:block">
-                      <div className="p-6 md:p-8 print:p-8 print:pt-0">
-                        <Markdown
-                          className={reportMarkdownClassName}
-                          components={reportMarkdownComponents}
-                        >
-                          {selectedTask.reportMarkdown}
-                        </Markdown>
-                        <PrintMedicalDisclaimer className="print:mt-12" />
-                      </div>
-                    </div>
-                    {viewMode === "simple" ? (
-                      <ScrollArea className="min-h-0 flex-1 print:hidden">
-                        <div className="space-y-6 p-6 md:p-8">
-                          <AiDataQualityCard
-                            updatedAt={
-                              selectedTask.completedAt ?? selectedTask.updatedAt
-                            }
-                            documentCount={tumorBoardDocumentCount}
-                            hasNewerData={hasNewerSourceDocuments}
-                          />
-                          <MolecularTumorBoardPatientOverview
-                            executiveMarkdown={executiveMarkdown}
-                            variantsMarkdown={variantsMarkdown}
-                            onShowClinicalDetails={() =>
-                              setViewMode("clinical")
-                            }
-                            onViewVariants={
-                              reportTabs.some((tab) => tab.value === "variants")
-                                ? () => {
-                                    setActiveReportTab("variants");
-                                    setViewMode("clinical");
-                                  }
-                                : undefined
-                            }
-                          />
-                        </div>
-                      </ScrollArea>
-                    ) : reportTabs.length > 0 ? (
-                      <Tabs
-                        value={resolvedActiveReportTab}
-                        onValueChange={(value) => setActiveReportTab(value)}
-                        className="flex min-h-0 flex-1 flex-col print:hidden"
-                      >
-                        <div className="border-b bg-muted/5 px-4 py-3">
-                          <div className="rounded-lg bg-muted p-1">
-                            <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
-                              {reportTabs.map((tab) => (
-                                <TabsTrigger
-                                  key={tab.value}
-                                  value={tab.value}
-                                  className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                                  title={tab.label}
-                                >
-                                  {tab.shortLabel}
-                                </TabsTrigger>
-                              ))}
-                            </TabsList>
-                          </div>
-                        </div>
-
-                        {reportTabs.map((tab) => (
-                          <TabsContent
-                            key={tab.value}
-                            value={tab.value}
-                            className="mt-0 min-h-0 flex-1"
-                          >
-                            <ScrollArea className="h-full">
-                              <div className="space-y-4 p-6 md:p-8">
-                                <h3 className="font-semibold text-base">
-                                  {tab.label}
-                                </h3>
-                                <Markdown
-                                  className={reportMarkdownClassName}
-                                  components={reportMarkdownComponents}
-                                >
-                                  {tab.markdown}
-                                </Markdown>
-                              </div>
-                            </ScrollArea>
-                          </TabsContent>
-                        ))}
-                      </Tabs>
-                    ) : (
-                      <ScrollArea className="min-h-0 flex-1 print:hidden">
-                        <div className="space-y-4 p-6 md:p-8">
-                          <Markdown
-                            className={reportMarkdownClassName}
-                            components={reportMarkdownComponents}
-                          >
-                            {selectedTask.reportMarkdown}
-                          </Markdown>
-                        </div>
-                      </ScrollArea>
-                    )}
-                  </>
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center p-12 text-center text-muted-foreground print:hidden">
-                    {selectedTask.status === "processing" ? (
-                      <div className="space-y-3">
-                        <div className="relative mx-auto flex size-12">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75 motion-reduce:hidden" />
-                          <span className="relative inline-flex size-12 items-center justify-center rounded-full border border-sky-500/20 bg-sky-500/10">
-                            <SparklesIcon className="size-6 text-sky-600 dark:text-sky-400" />
-                          </span>
-                        </div>
-                        <p>{boardT.viewer.processingHint}</p>
-                      </div>
-                    ) : selectedTask.status === "queued" ? (
-                      <p>{boardT.viewer.queuedHint}</p>
-                    ) : selectedTask.status === "failed" ? (
-                      <div className="flex flex-col items-center gap-4">
-                        <p>{boardT.viewer.failedHint}</p>
-                        <startFetcher.Form method="post">
-                          <input type="hidden" name="intent" value="start" />
-                          <Button
-                            type="submit"
-                            variant="secondary"
-                            disabled={startFetcher.state !== "idle"}
-                          >
-                            <RefreshCwIcon
-                              className={`mr-2 size-4 ${startFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
-                            />
-                            {boardT.actions.retry}
-                          </Button>
-                        </startFetcher.Form>
-                      </div>
-                    ) : (
-                      <p>{boardT.viewer.emptyReportHint}</p>
-                    )}
-                  </div>
-                )}
-              </CardContent>
+              {viewerV2Enabled ? (
+                <MtbReportContent
+                  reportMarkdown={selectedTask.reportMarkdown}
+                  reportStatus={selectedTask.status}
+                  reportCompletedAt={selectedTask.completedAt}
+                  reportUpdatedAt={selectedTask.updatedAt}
+                  tumorBoardDocumentCount={tumorBoardDocumentCount}
+                  hasNewerSourceDocuments={hasNewerSourceDocuments}
+                  reportTabs={reportTabs}
+                  activeReportTab={resolvedActiveReportTab}
+                  onSelectReportTab={setActiveReportTab}
+                  viewMode={viewMode}
+                  onChangeViewMode={setViewMode}
+                  reportMarkdownClassName={reportMarkdownClassName}
+                  reportMarkdownComponents={reportMarkdownComponents}
+                  openReferencesLabel={boardT.patientOverview.openReferences}
+                  openSourceLabel={boardT.viewer.references.openSource}
+                  emptyReferencesLabel={boardT.viewer.references.empty}
+                  backToOverviewLabel={boardT.patientOverview.backToOverview}
+                  processingHint={boardT.viewer.processingHint}
+                  queuedHint={boardT.viewer.queuedHint}
+                  failedHint={boardT.viewer.failedHint}
+                  emptyReportHint={boardT.viewer.emptyReportHint}
+                  retryLabel={boardT.actions.retry}
+                  isRetrying={startFetcher.state !== "idle"}
+                  onRetry={handleStartReport}
+                />
+              ) : (
+                <MtbRawMarkdownFallback
+                  reportMarkdown={selectedTask.reportMarkdown}
+                  reportStatus={selectedTask.status}
+                  reportMarkdownClassName={reportMarkdownClassName}
+                  reportMarkdownComponents={reportMarkdownComponents}
+                  processingHint={boardT.viewer.processingHint}
+                  queuedHint={boardT.viewer.queuedHint}
+                  failedHint={boardT.viewer.failedHint}
+                  emptyReportHint={boardT.viewer.emptyReportHint}
+                  retryLabel={boardT.actions.retry}
+                  isRetrying={startFetcher.state !== "idle"}
+                  onRetry={handleStartReport}
+                />
+              )}
             </Card>
           )}
         </div>
@@ -1031,372 +951,6 @@ function resolveMolecularTumorBoardLastError(
     return t.viewer.failedHint;
   }
   return lastError;
-}
-
-function SourceStatus({
-  title,
-  source,
-  missingLabel,
-}: {
-  title: string;
-  source: LoaderData["sources"]["pathologyReport"] | null;
-  missingLabel: string;
-}) {
-  const isReady = !!source;
-  return (
-    <div
-      className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${
-        isReady
-          ? "border-green-200 bg-green-50/50 dark:border-green-900/50 dark:bg-green-900/20"
-          : "border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50"
-      }`}
-    >
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex size-8 items-center justify-center rounded-full border ${
-            isReady
-              ? "border-green-200 bg-green-100 text-green-600 dark:border-green-900 dark:bg-green-900/50 dark:text-green-400"
-              : "border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
-          }`}
-        >
-          {isReady ? (
-            <CheckCircle2Icon className="size-4" />
-          ) : (
-            <FileTextIcon className="size-4" />
-          )}
-        </div>
-        <div className="space-y-0.5">
-          <div className="font-medium text-foreground text-sm">{title}</div>
-          <div className="max-w-[180px] truncate text-muted-foreground text-xs">
-            {source ? (source.title ?? source.documentType) : missingLabel}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-type MolecularTumorBoardReportTabInput = {
-  reportMarkdown: string;
-  sectionsT: ReturnType<
-    typeof useTranslations
-  >["dashboard"]["molecularTumorBoard"]["sections"];
-};
-
-type MarkdownSection = {
-  title: string;
-  markdown: string;
-};
-
-function buildMolecularTumorBoardReportTabs({
-  reportMarkdown,
-  sectionsT,
-}: MolecularTumorBoardReportTabInput): MolecularTumorBoardReportTab[] {
-  const sections = parseMarkdownSections(reportMarkdown);
-  return mapMolecularTumorBoardPromptSections(sections, sectionsT);
-}
-
-function parseMarkdownSections(markdown: string): MarkdownSection[] {
-  const headingLevel = resolveMarkdownHeadingLevel(markdown);
-  if (!headingLevel) return [];
-
-  const headingPrefix = "#".repeat(headingLevel);
-  const headingRegex = new RegExp(`^\\s*${headingPrefix}(?!#)\\s+(.*)$`);
-  const lines = markdown.split(/\r?\n/);
-
-  const sections: { title: string; lines: string[] }[] = [];
-  let current: { title: string; lines: string[] } | null = null;
-
-  for (const line of lines) {
-    const match = headingRegex.exec(line);
-    if (match) {
-      if (current) sections.push(current);
-      current = { title: match[1]?.trim() ?? "", lines: [] };
-      continue;
-    }
-    if (current) current.lines.push(line);
-  }
-
-  if (current) sections.push(current);
-
-  return sections
-    .map((section) => ({
-      title: section.title,
-      markdown: section.lines.join("\n").trim(),
-    }))
-    .filter((section) => section.title && section.markdown.trim().length > 0);
-}
-
-function resolveMarkdownHeadingLevel(markdown: string): number | null {
-  if (/^\s*##(?!#)\s+/m.test(markdown)) return 2;
-  if (/^\s*###(?!#)\s+/m.test(markdown)) return 3;
-  return null;
-}
-
-type PromptSectionTab = MolecularTumorBoardReportTab & { value: string };
-
-function normalizeMarkdownHeading(title: string) {
-  return title
-    .toLowerCase()
-    .replaceAll(/[\\*_`~]/g, "")
-    .replaceAll(/^\s*\d+\s*[.)-]\s*/g, "")
-    .replaceAll(/\\s+/g, " ")
-    .trim();
-}
-
-function mapMolecularTumorBoardPromptSections(
-  sections: MarkdownSection[],
-  sectionsT: ReturnType<
-    typeof useTranslations
-  >["dashboard"]["molecularTumorBoard"]["sections"],
-): PromptSectionTab[] {
-  const normalizedTitles = sections.map((section) =>
-    normalizeMarkdownHeading(section.title),
-  );
-  const sectionNumbers = sections.map((section) =>
-    parseSectionNumber(section.title),
-  );
-
-  const numericSectionNumbers = sectionNumbers.filter(
-    (sectionNumber): sectionNumber is number => sectionNumber != null,
-  );
-  const usesPromptV4Numbering =
-    numericSectionNumbers.length > 0 && Math.max(...numericSectionNumbers) >= 8;
-
-  const promptSections: Array<{
-    value: PromptSectionTab["value"];
-    fallbackLabel: string;
-    patterns: string[];
-    sectionNumber: number;
-  }> = usesPromptV4Numbering
-    ? [
-        {
-          value: "executive",
-          fallbackLabel: sectionsT.executive,
-          patterns: [
-            "executive clinical summary",
-            "executive summary",
-            "clinical summary",
-          ],
-          sectionNumber: 1,
-        },
-        {
-          value: "variants",
-          fallbackLabel: sectionsT.variants,
-          patterns: [
-            "variant analysis",
-            "biological significance",
-            "variant",
-            "mutation",
-          ],
-          sectionNumber: 2,
-        },
-        {
-          value: "pathway-analysis",
-          fallbackLabel: sectionsT.pathway,
-          patterns: ["pathway analysis", "pathway", "oncogenic pathway"],
-          sectionNumber: 3,
-        },
-        {
-          value: "therapeutic",
-          fallbackLabel: sectionsT.therapeutic,
-          patterns: [
-            "therapeutic implications",
-            "therapeutic",
-            "therapy",
-            "treatment",
-          ],
-          sectionNumber: 4,
-        },
-        {
-          value: "immunotherapy",
-          fallbackLabel: sectionsT.immunotherapy,
-          patterns: [
-            "immunotherapy assessment",
-            "immunotherapy",
-            "immune checkpoint",
-            "ici",
-          ],
-          sectionNumber: 5,
-        },
-        {
-          value: "cell-therapy",
-          fallbackLabel: sectionsT.cellTherapy,
-          patterns: [
-            "cell therapy assessment",
-            "cell therapy",
-            "car-t",
-            "car-nk",
-            "tcr-t",
-          ],
-          sectionNumber: 6,
-        },
-        {
-          value: "hereditary",
-          fallbackLabel: sectionsT.hereditary,
-          patterns: [
-            "hereditary cancer risk",
-            "hereditary",
-            "germline",
-            "genetic counseling",
-          ],
-          sectionNumber: 7,
-        },
-        {
-          value: "references",
-          fallbackLabel: sectionsT.references,
-          patterns: ["references", "reference", "citations", "sources"],
-          sectionNumber: 8,
-        },
-      ]
-    : [
-        {
-          value: "executive",
-          fallbackLabel: sectionsT.executive,
-          patterns: [
-            "executive clinical summary",
-            "executive summary",
-            "clinical summary",
-          ],
-          sectionNumber: 1,
-        },
-        {
-          value: "variants",
-          fallbackLabel: sectionsT.variants,
-          patterns: [
-            "variant analysis",
-            "biological significance",
-            "variant",
-            "mutation",
-          ],
-          sectionNumber: 2,
-        },
-        {
-          value: "pathway-analysis",
-          fallbackLabel: sectionsT.pathway,
-          patterns: ["pathway analysis", "pathway", "oncogenic pathway"],
-          sectionNumber: 0,
-        },
-        {
-          value: "therapeutic",
-          fallbackLabel: sectionsT.therapeutic,
-          patterns: [
-            "therapeutic implications",
-            "therapeutic",
-            "therapy",
-            "treatment",
-          ],
-          sectionNumber: 3,
-        },
-        {
-          value: "immunotherapy",
-          fallbackLabel: sectionsT.immunotherapy,
-          patterns: [
-            "immunotherapy assessment",
-            "immunotherapy",
-            "immune checkpoint",
-            "ici",
-          ],
-          sectionNumber: 4,
-        },
-        {
-          value: "cell-therapy",
-          fallbackLabel: sectionsT.cellTherapy,
-          patterns: [
-            "cell therapy assessment",
-            "cell therapy",
-            "car-t",
-            "car-nk",
-            "tcr-t",
-          ],
-          sectionNumber: 5,
-        },
-        {
-          value: "hereditary",
-          fallbackLabel: sectionsT.hereditary,
-          patterns: [
-            "hereditary cancer risk",
-            "hereditary",
-            "germline",
-            "genetic counseling",
-          ],
-          sectionNumber: 6,
-        },
-        {
-          value: "references",
-          fallbackLabel: sectionsT.references,
-          patterns: ["references", "reference", "citations", "sources"],
-          sectionNumber: 7,
-        },
-      ];
-
-  const chosenIndexes = new Set<number>();
-  const ordered: PromptSectionTab[] = [];
-
-  for (const sectionDef of promptSections) {
-    const numberMatchIndex = sectionNumbers.findIndex(
-      (sectionNumber, index) =>
-        !chosenIndexes.has(index) && sectionNumber === sectionDef.sectionNumber,
-    );
-    const matchIndex =
-      numberMatchIndex !== -1
-        ? numberMatchIndex
-        : normalizedTitles.findIndex(
-            (title, index) =>
-              !chosenIndexes.has(index) &&
-              sectionDef.patterns.some((pattern) => title.includes(pattern)),
-          );
-    if (matchIndex === -1) continue;
-
-    chosenIndexes.add(matchIndex);
-    const matched = sections[matchIndex] as MarkdownSection;
-    const label =
-      stripSectionNumber(matched.title).trim() || sectionDef.fallbackLabel;
-
-    ordered.push({
-      value: sectionDef.value,
-      label,
-      markdown: matched.markdown,
-    });
-  }
-
-  if (ordered.length > 0) return ordered;
-
-  return sections.slice(0, 6).map((section, index) => ({
-    value: `section-${index + 1}`,
-    label: stripSectionNumber(section.title).trim() || section.title,
-    markdown: section.markdown,
-  }));
-}
-
-function stripSectionNumber(title: string) {
-  return title.replace(/^\s*\d+\s*[.)-]\s*/g, "");
-}
-
-function parseSectionNumber(title: string): number | null {
-  const match = title.match(/^\s*(\d+)\s*[.)-]\s*/);
-  if (!match) return null;
-  const parsed = Number.parseInt(match[1] ?? "", 10);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function resolveMolecularTumorBoardTabShortLabel(input: {
-  value: string;
-  fallbackLabel: string;
-  sectionsShortT: ReturnType<
-    typeof useTranslations
-  >["dashboard"]["molecularTumorBoard"]["sectionsShort"];
-}): string {
-  if (input.value === "executive") return input.sectionsShortT.executive;
-  if (input.value === "variants") return input.sectionsShortT.variants;
-  if (input.value === "pathway-analysis") return input.sectionsShortT.pathway;
-  if (input.value === "therapeutic") return input.sectionsShortT.therapeutic;
-  if (input.value === "immunotherapy")
-    return input.sectionsShortT.immunotherapy;
-  if (input.value === "cell-therapy") return input.sectionsShortT.cellTherapy;
-  if (input.value === "hereditary") return input.sectionsShortT.hereditary;
-  if (input.value === "references") return input.sectionsShortT.references;
-  return input.fallbackLabel;
 }
 
 function formatMolecularTumorBoardMarkdown(input: {

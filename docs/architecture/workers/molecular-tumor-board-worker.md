@@ -16,15 +16,23 @@ and credit gating.
 3.  **Task enqueue:** Writes an `ai_tasks` row (`taskType: molecular_tumor_board`)
     and a `molecular_tumor_board_reports` record, then enqueues
     `polaris-molecular-tumor-board`.
-4.  **Analysis Execution:** Invokes `gemini-3-pro-preview` with the `googleSearch` tool
-    enabled. The prompt includes a dedicated **Pathway Analysis** section that maps
-    reported alterations to oncogenic pathways (e.g., MAPK, PI3K) with functional
-    effect tables and narrative explanations.
-    - Anonymizes PHI before sending.
-    - Waits for the full generation (high reasoning effort) and saves the result.
-5.  **Finalization:** Marks the task/report as completed or failed, finalizes the
-    payment record, emits metrics, and caches the run by input hash to avoid
-    double billing on identical inputs.
+4.  **Two-Pass Analysis Execution:**
+    - **Extraction Pass**: Invokes Gemini to extract structured facts (JSON) from OCR text (tumor context, specimen, assay, biomarkers, alterations).
+    - **Narrative Pass**: Invokes `gemini-3-pro-preview` with the `googleSearch` tool enabled, using the structured JSON as a guide. The prompt includes a dedicated **Pathway Analysis** section and a **Patient-Friendly Bottom Line**.
+    - **PHI Anonymization**: All patient identifiers are scrubbed before sending to Gemini.
+5.  **Quality Enforcement**:
+    - Assesses report quality (word count, inline citations, reference counts).
+    - If checks fail, performs a one-time automated regeneration with specific feedback.
+    - Selects the best attempt based on a weighted quality score.
+6.  **Finalization:** Marks the task/report as completed or failed, finalizes the
+    payment record, emits metrics, and caches the run by input hash.
+
+## Viewer V2
+The frontend features an upgraded report viewer (`MTB_VIEWER_V2`) that:
+- Uses URL parameters (`run`, `section`) for state management and deep linking.
+- Provides a "simple" view mode with a high-level patient overview.
+- Provides a "clinical" view mode with tabbed technical sections.
+- Supports printing with a dedicated layout and medical disclaimer.
 
 ## Queues
 - **Consumer:** `polaris-molecular-tumor-board`

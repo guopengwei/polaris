@@ -1,4 +1,4 @@
-import { HelpCircleIcon, ListTodoIcon } from "lucide-react";
+import { AlertTriangleIcon, HelpCircleIcon, ListTodoIcon } from "lucide-react";
 import { useMemo } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -13,17 +13,27 @@ import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
 
 type MolecularTumorBoardPatientOverviewProps = {
-  executiveMarkdown: string | null;
+  summaryMarkdown: string | null;
+  caseFactsMarkdown: string | null;
+  keyTakeawaysMarkdown: string | null;
   variantsMarkdown: string | null;
+  nextStepsMarkdown: string | null;
+  uncertaintyMarkdown: string | null;
   onShowClinicalDetails?: () => void;
   onViewVariants?: () => void;
+  onViewReferences?: () => void;
 };
 
 export function MolecularTumorBoardPatientOverview({
-  executiveMarkdown,
+  summaryMarkdown,
+  caseFactsMarkdown,
+  keyTakeawaysMarkdown,
   variantsMarkdown,
+  nextStepsMarkdown,
+  uncertaintyMarkdown,
   onShowClinicalDetails,
   onViewVariants,
+  onViewReferences,
 }: MolecularTumorBoardPatientOverviewProps) {
   const t = useTranslations().dashboard.molecularTumorBoard.patientOverview;
   const variantHighlights = useMemo(
@@ -33,18 +43,59 @@ export function MolecularTumorBoardPatientOverview({
 
   return (
     <div className="space-y-4">
+      <div className="rounded-lg border border-amber-200/70 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-900/20">
+        <p className="font-medium text-sm">{t.disclaimerTitle}</p>
+        <p className="mt-1 text-muted-foreground text-sm">
+          {t.disclaimerDescription}
+        </p>
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t.summaryTitle}</CardTitle>
           <CardDescription>{t.summaryDescription}</CardDescription>
         </CardHeader>
         <CardContent>
-          {executiveMarkdown ? (
+          {summaryMarkdown ? (
             <Markdown className="[&>*]:overflow-wrap-anywhere text-sm leading-relaxed">
-              {executiveMarkdown}
+              {summaryMarkdown}
             </Markdown>
           ) : (
             <p className="text-muted-foreground text-sm">{t.summaryEmpty}</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t.factsTitle}</CardTitle>
+          <CardDescription>{t.factsDescription}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {caseFactsMarkdown ? (
+            <Markdown className="[&>*]:overflow-wrap-anywhere text-sm leading-relaxed">
+              {caseFactsMarkdown}
+            </Markdown>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t.factsEmpty}</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t.keyTakeawaysTitle}</CardTitle>
+          <CardDescription>{t.keyTakeawaysDescription}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {keyTakeawaysMarkdown ? (
+            <Markdown className="[&>*]:overflow-wrap-anywhere text-sm leading-relaxed">
+              {keyTakeawaysMarkdown}
+            </Markdown>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {t.keyTakeawaysEmpty}
+            </p>
           )}
         </CardContent>
       </Card>
@@ -85,18 +136,50 @@ export function MolecularTumorBoardPatientOverview({
           <CardDescription>{t.nextStepsDescription}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <ul className="space-y-2 text-sm">
-            {t.nextSteps.map((step) => (
-              <li key={step} className="flex items-start gap-2">
-                <span className="mt-1 font-bold text-primary">•</span>
-                <span className="leading-relaxed">{step}</span>
-              </li>
-            ))}
-          </ul>
+          {nextStepsMarkdown ? (
+            <Markdown className="[&>*]:overflow-wrap-anywhere text-sm leading-relaxed">
+              {nextStepsMarkdown}
+            </Markdown>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {t.nextSteps.map((step) => (
+                <li key={step} className="flex items-start gap-2">
+                  <span className="mt-1 font-bold text-primary">•</span>
+                  <span className="leading-relaxed">{step}</span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {onShowClinicalDetails ? (
             <Button variant="outline" size="sm" onClick={onShowClinicalDetails}>
               {t.openClinicalDetails}
+            </Button>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <AlertTriangleIcon className="size-4" aria-hidden />
+            {t.uncertaintyTitle}
+          </CardTitle>
+          <CardDescription>{t.uncertaintyDescription}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {uncertaintyMarkdown ? (
+            <Markdown className="[&>*]:overflow-wrap-anywhere text-sm leading-relaxed">
+              {uncertaintyMarkdown}
+            </Markdown>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {t.uncertaintyEmpty}
+            </p>
+          )}
+          {onViewReferences ? (
+            <Button variant="outline" size="sm" onClick={onViewReferences}>
+              {t.openReferences}
             </Button>
           ) : null}
         </CardContent>

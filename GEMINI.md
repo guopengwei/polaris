@@ -10,6 +10,7 @@ Polaris is a comprehensive healthcare patient management platform designed to em
 *   **Framework:** React Router 7 (SSR)
 *   **Database:** Cloudflare D1 (SQLite) with Drizzle ORM
 *   **AI:** Google Gemini (`gemini-3-flash-preview` / `gemini-3-pro-preview`) via `@google/genai`
+*   **Pipeline:** Automated OCR, structured extraction, and candidate snapshot synthesis (timeline, biomarkers) via `refresh_candidate_snapshot`.
 
 ## Key Directories
 

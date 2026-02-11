@@ -16,7 +16,7 @@ The backend logic is distributed across several micro-workers:
 *   **`api`**: A dedicated REST API worker for external integrations.
 *   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR via Gemini, and extracts structured data.
 *   **`ai`**: Processes background AI tasks like summarization and deep search.
-*   **`molecular-tumor-board`**: Runs comprehensive analysis across paired pathology and genomics reports using **Gemini 3 Pro** with Google Search grounding, writes tumor board outputs, and finalizes credit-based payments.
+*   **`molecular-tumor-board`**: Runs comprehensive analysis across paired pathology and genomics reports using **Gemini 3 Pro** with Google Search grounding. Uses a two-pass generation strategy (structured extraction + narrative) and enforces automated quality checks before finalizing reports.
 *   **`notification`**: Manages email delivery and push notifications.
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
 

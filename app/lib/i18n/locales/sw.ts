@@ -2793,11 +2793,11 @@ export const sw: TranslationDictionaryOverride = {
       },
     },
     molecularTumorBoard: {
-      breadcrumb: "Tafsiri za Patholojia ya Molekuli",
-      pageTitle: "Tafsiri za Patholojia ya Molekuli",
-      title: "Tafsiri za Patholojia ya Molekuli",
+      breadcrumb: "Msaada wa ripoti ya jenomu",
+      pageTitle: "Msaada wa ripoti ya jenomu",
+      title: "Msaada wa ripoti ya jenomu",
       description:
-        "Zalisha ripoti ya precision oncology iliyopangwa inayotafsiri ripoti za pathology + genomic, ikiegemea ushahidi wa sasa na majaribio ya kliniki.",
+        "Pata muhtasari ulio wazi zaidi wa ripoti zako za pathology na genomics. Tumia hili unapokagua matokeo au kuandaa maswali kwa timu yako ya huduma.",
       printHeader: {
         title: "Ripoti ya Polaris Molecular Tumor Board",
         subtitle: "Tafsiri ya precision oncology ya pathology na genomics",
@@ -2833,6 +2833,14 @@ export const sw: TranslationDictionaryOverride = {
         cellTherapy: "Tathmini ya Cell Therapy",
         hereditary: "Hatari ya Saratani ya Kurithi",
         references: "Marejeo",
+
+        patientBottomLine: "Hitimisho kwa lugha rahisi",
+        caseFacts: "Tulichosoma kwenye ripoti zako (ukweli tu)",
+        keyTakeaways: "Mambo muhimu (kinacho muhimu zaidi sasa)",
+        variantInterpretation: "Tafsiri ya kila variant (kwa kila mabadiliko)",
+        trials: "Majaribio ya kliniki",
+        nextSteps: "Hatua zinazofuata + maswali kwa timu yako ya huduma",
+        uncertainty: "Data inayokosekana / kutokuwa na uhakika",
       },
       sectionsShort: {
         executive: "Muhtasari",
@@ -2843,6 +2851,14 @@ export const sw: TranslationDictionaryOverride = {
         cellTherapy: "Cell Therapy",
         hereditary: "Kurithi",
         references: "Marejeo",
+
+        patientBottomLine: "Hitimisho",
+        caseFacts: "Ukweli",
+        keyTakeaways: "Muhimu",
+        variantInterpretation: "Maelezo",
+        trials: "Majaribio",
+        nextSteps: "Hatua",
+        uncertainty: "Kutokuwa na uhakika",
       },
       patientOverview: {
         backToOverview: "Rudi kwenye muhtasari",
@@ -2854,6 +2870,16 @@ export const sw: TranslationDictionaryOverride = {
           "Muhtasari mfupi unaotokana na ripoti zako za pathology na genomics.",
         summaryEmpty:
           "Hatukupata sehemu ya muhtasari mfupi katika ripoti hii. Fungua ripoti kamili kukagua maelezo.",
+        factsTitle: "Tulichosoma kwenye ripoti zako",
+        factsDescription:
+          "Matokeo yaliyotolewa moja kwa moja kutoka maandishi ya pathology/genomics uliyopakia.",
+        factsEmpty:
+          'Hakuna sehemu ya "ukweli tu" iliyopatikana. Fungua ripoti kamili kukagua maelezo.',
+        keyTakeawaysTitle: "Kinacho muhimu zaidi sasa",
+        keyTakeawaysDescription:
+          "Matokeo yenye athari kubwa ya kujadili kwenye miadi yako ijayo ya onkolojia.",
+        keyTakeawaysEmpty:
+          "Hakuna sehemu ya mambo muhimu iliyopatikana. Fungua ripoti kamili kukagua maelezo.",
         variantsTitle: "Mabadiliko muhimu ya jeni yaliyotajwa",
         variantsDescription:
           "Ikiwa kuna jambo lolote linaonekana si sahihi, tegemea ripoti ya asili ya genomics (OCR inaweza kuwa na makosa).",
@@ -2869,6 +2895,12 @@ export const sw: TranslationDictionaryOverride = {
           "Uliza kuhusu tiba lengwa, tiba ya kinga mwilini, na majaribio ya kliniki ambayo yanaweza kufaa hali yako.",
           "Uliza kama ushauri wa vinasaba unapendekezwa kwa wewe au familia yako.",
         ],
+        uncertaintyTitle: "Kisicho na uhakika au kinachokosekana",
+        uncertaintyDescription:
+          "Mapengo ya data au utata unaoweza kubadilisha tafsiri.",
+        uncertaintyEmpty:
+          "Hakuna sehemu ya kutokuwa na uhakika iliyopatikana. Fungua ripoti kamili kukagua maelezo.",
+        openReferences: "Tazama marejeo",
         openClinicalDetails: "Tazama ripoti kamili",
         questionsTitle: "Maswali ya kuuliza",
         questionsDescription:
@@ -2892,20 +2924,25 @@ export const sw: TranslationDictionaryOverride = {
       viewer: {
         title: "Ripoti",
         description:
-          "Sasisha ili kupata hali ya hivi karibuni ya Deep Research.",
+          "Sasisha ili kupata hali ya hivi karibuni ya uchambuzi wa molekuli.",
         empty: "Chagua mzunguko ili kuona hali na matokeo.",
         emptyDescription:
           "Chagua mzunguko kutoka kwenye historia au anza uchambuzi mpya ili kuona matokeo hapa.",
         runCreated: "Imeundwa",
-        deepResearchAgent: "AI Deep Research",
+        deepResearchAgent: "AI Molecular Tumor Board",
         processingHint:
-          "Deep Research inaendelea. Sasisha baada ya muda mfupi kupata ripoti.",
+          "Uchambuzi wa molekuli unaendelea. Sasisha baada ya muda mfupi kupata ripoti.",
         queuedHint:
           "Imepangwa kwenye foleni. Sasisha hivi karibuni kuangalia maendeleo.",
         failedHint:
-          "Kazi ya utafiti imeshindwa. Unaweza kuendesha tena baada ya kuthibitisha ripoti zako.",
+          "Kazi ya uchambuzi imeshindwa. Unaweza kuendesha tena baada ya kuthibitisha ripoti zako.",
         emptyReportHint:
           "Bado hakuna ripoti. Sasisha ili kuangalia kama imekamilika.",
+        references: {
+          openSource: "Fungua chanzo",
+          empty:
+            "Haikuweza kuchanganua marejeo yenye namba kiotomatiki. Markdown ghafi ya marejeo imeonyeshwa hapa chini.",
+        },
       },
       status: {
         queued: "Imepangwa kwenye foleni",

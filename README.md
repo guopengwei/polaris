@@ -108,9 +108,11 @@ Polaris employs a microservices architecture with specialized workers:
     - Manages campaign enrollment opportunities
 
 12. **Molecular Tumor Board Worker** (`workers/molecular-tumor-board/index.ts`)
-    - Runs deep research across paired pathology and genomics reports
-    - Persists AI board reports to `molecular_tumor_board_reports` with PHI redaction
-    - Charges `MOLECULAR_TUMOR_BOARD_CREDITS` via the payment gate and emits metrics
+    - Runs deep research across paired pathology and genomics reports using Gemini 3 Pro with Google Search grounding.
+    - Employs a two-pass architecture: structured JSON extraction followed by comprehensive narrative generation.
+    - Implements automated quality enforcement (word count, citations, references) with one-time regeneration retry.
+    - Persists AI board reports to `molecular_tumor_board_reports` with PHI redaction.
+    - Charges `MOLECULAR_TUMOR_BOARD_CREDITS` via the payment gate and emits metrics.
 
 ### Data Architecture
 
@@ -156,6 +158,12 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Clinical Decision Support & Localization (Feb 2026)**:
+- **Molecular Tumor Board Viewer V2**: Launched a redesigned report viewer with URL-based state tracking (run/section), improved component-based architecture, and a dedicated "Patient-Friendly Bottom Line" for better clarity.
+- **Two-Pass MTB Generation**: Implemented a two-pass architecture for Molecular Tumor Board reports (structured extraction + narrative generation) to ensure clinical accuracy and consistency.
+- **AI Report Quality Enforcement**: Added an automated quality layer that checks word count, inline citations, and reference counts, with automatic regeneration if thresholds aren't met.
+- **MTB Multi-language Refresh**: Comprehensive translation updates for MTB terminology across all 14 supported languages, ensuring a localized patient experience.
 
 **Patient + Family UX Refresh (Jan 2026)**:
 - Simplified patient navigation with a focused core menu and an "Explore" hub for advanced tools, plus friendlier labels across locales.
@@ -298,7 +306,7 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 - **Timeline Generation**: Chronological health event reconstruction from documents
 - **Biomarker Tracking**: Automated parsing and trending of lab results
 - **Guideline Matching**: NCCN protocol analysis with personalized recommendations
-- **Molecular Tumor Board**: Pairs pathology and genomics reports to generate multidisciplinary summaries and therapy considerations (paywall-gated credits)
+- **Molecular Tumor Board**: Pairs pathology and genomics reports using Gemini 3 Pro + Search grounding to generate multidisciplinary summaries, pathway analysis, and therapy considerations (paywall-gated credits).
 - **Deep Search**: Multi-step research workflows with question refinement
 - **Context Aggregation**: Patient health summaries from distributed document corpus
 - **Encrypted Caching**: AES-GCM encrypted LLM responses with 24-hour TTL

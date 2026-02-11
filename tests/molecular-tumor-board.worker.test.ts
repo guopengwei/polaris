@@ -13,6 +13,7 @@ import {
 } from "vitest";
 import type { MolecularTumorBoardQueueMessage } from "~/../workers/molecular-tumor-board/types";
 import {
+  aiTaskOutputs,
   aiTasks,
   documentInsights,
   documentProcessingJobs,
@@ -62,6 +63,64 @@ function createMessageBatch(
   } as MessageBatch<MolecularTumorBoardQueueMessage>;
 }
 
+function buildComprehensiveMockReport(): string {
+  const details = Array.from(
+    { length: 120 },
+    (_, index) =>
+      `Detailed clinical context sentence ${index + 1} links pathology and genomics findings to practical care-team discussion points with explicit caveats.`,
+  ).join(" ");
+
+  return `## 1. Patient-Friendly Bottom Line
+- The profile shows clinically actionable features that should be discussed with the oncology team [1].
+- Biomarkers and variants suggest targeted-treatment questions are reasonable [2].
+- Some decisions still require confirmation from original reports and physician review [3].
+
+## 2. What We Read In Your Reports (Facts Only)
+- Tumor type and pathology context are documented in source OCR text.
+- Genomic findings include reported mutation calls and biomarker fields.
+- Missing fields are treated as not reported in source text.
+
+## 3. Key Takeaways (What matters most right now)
+${details}
+
+## 4. Variant-by-Variant Interpretation (Per Alteration)
+${details} [4]
+
+## 5. Pathways and Tumor Biology (How these changes may work together)
+${details} [5]
+
+## 6. Treatment Implications
+${details} [6]
+
+## 7. Immunotherapy Assessment
+${details} [7]
+
+## 8. Cell Therapy Assessment
+${details} [8]
+
+## 9. Hereditary / Germline Considerations
+${details} [2, 5]
+
+## 10. Clinical Trials
+${details} [3, 6]
+
+## 11. Suggested Next Steps + Questions for Your Care Team
+${details} [4, 7]
+
+## 12. Missing Data / Uncertainty
+${details} [1, 8]
+
+## 13. References
+1. NCCN guideline overview (2024). https://www.nccn.org/guidelines
+2. ESMO Precision Oncology guidance (2023). https://www.esmo.org/guidelines
+3. FDA biomarker labeling resource (2024). https://www.fda.gov/drugs
+4. PubMed targeted therapy evidence (2022). https://pubmed.ncbi.nlm.nih.gov/30000001/
+5. PubMed resistance mechanism review (2021). https://pubmed.ncbi.nlm.nih.gov/30000002/
+6. ClinicalTrials.gov biomarker trial index. https://clinicaltrials.gov/
+7. ASCO biomarker update (2023). https://ascopubs.org/
+8. EMA oncology medicine guidance (2024). https://www.ema.europa.eu/`;
+}
+
 describe("molecular tumor board worker", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let startMolecularTumorBoardTask: WorkerModule["startMolecularTumorBoardTask"];
@@ -86,12 +145,20 @@ describe("molecular tumor board worker", () => {
   beforeEach(async () => {
     const { db } = context;
     await db.delete(molecularTumorBoardReports).run();
+    await db.delete(aiTaskOutputs).run();
     await db.delete(aiTasks).run();
     await db.delete(documentInsights).run();
     await db.delete(documentProcessingJobs).run();
     await db.delete(documents).run();
     context.queues.molecularTumorBoard.drain();
     context.metrics.drain();
+
+    const workerEnv = context.env as Env & {
+      MTB_PROMPT_V5?: string;
+      MTB_TWO_PASS_EXTRACTION?: string;
+    };
+    workerEnv.MTB_PROMPT_V5 = "true";
+    workerEnv.MTB_TWO_PASS_EXTRACTION = "false";
   });
 
   afterEach(() => {
@@ -309,7 +376,7 @@ describe("molecular tumor board worker", () => {
                 content: {
                   parts: [
                     {
-                      text: "# Mock Molecular Tumor Board Report\n\nAll good.",
+                      text: buildComprehensiveMockReport(),
                     },
                   ],
                 },
@@ -371,8 +438,244 @@ describe("molecular tumor board worker", () => {
       .where(eq(molecularTumorBoardReports.id, started.taskId))
       .limit(1);
     expect(report?.status).toBe("completed");
-    expect(report?.reportMarkdown).toContain(
-      "Mock Molecular Tumor Board Report",
+    expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
+  });
+
+  it("regenerates once when initial report fails quality checks", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    const fetchSpy = vi
+      .spyOn(fetchHost, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    { text: "## 1. Patient-Friendly Bottom Line\nShort." },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [{ text: buildComprehensiveMockReport() }],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalled();
+
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, started.taskId))
+      .limit(1);
+    expect(task?.status).toBe("completed");
+
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+    expect(report?.status).toBe("completed");
+    expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
+    expect(report?.reportMarkdown).toContain("## References");
+  });
+
+  it("runs extraction + narrative passes when two-pass mode is enabled", async () => {
+    const workerEnv = context.env as Env & {
+      MTB_TWO_PASS_EXTRACTION?: string;
+    };
+    workerEnv.MTB_TWO_PASS_EXTRACTION = "true";
+
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const extractionJson = {
+      tumorContext: {
+        tumorType: "Lung adenocarcinoma",
+        histology: "Adenocarcinoma",
+        stageOrGrade: "Stage II",
+      },
+      specimen: {
+        type: "Tissue biopsy",
+        collectionDate: "2025-01-10",
+      },
+      assay: {
+        platform: "FoundationOne",
+      },
+      biomarkers: {
+        msi: "MSS",
+        tmb: "6 mut/Mb",
+        pdl1: "10%",
+        er: null,
+        pr: null,
+        her2: null,
+        other: ["KRAS G12D"],
+      },
+      alterations: {
+        snvIndel: [
+          {
+            gene: "KRAS",
+            proteinChange: "p.G12D",
+            classification: "Pathogenic",
+            vaf: "22%",
+          },
+        ],
+        cnv: [],
+        fusionRearrangement: [],
+        signatures: [],
+      },
+      notReportedOrNotFound: ["HER2"],
+      sourceGaps: ["No RNA fusion panel listed"],
+    };
+
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    const fetchSpy = vi
+      .spyOn(fetchHost, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [{ text: JSON.stringify(extractionJson) }],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [{ text: buildComprehensiveMockReport() }],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalled();
+
+    const [output] = await context.db
+      .select({
+        result: aiTaskOutputs.result,
+        metadata: aiTaskOutputs.metadata,
+      })
+      .from(aiTaskOutputs)
+      .where(eq(aiTaskOutputs.taskId, started.taskId))
+      .limit(1);
+
+    expect(output).toBeTruthy();
+
+    const parsedResult = JSON.parse(output?.result ?? "{}") as {
+      extraction?: {
+        tumorContext?: {
+          tumorType?: string | null;
+        };
+      };
+    };
+
+    const parsedMetadata = JSON.parse(output?.metadata ?? "{}") as {
+      extraction?: {
+        attempted?: boolean;
+        succeeded?: boolean;
+        summary?: {
+          assayPlatform?: string | null;
+          alterationCounts?: {
+            snvIndel?: number;
+          };
+        } | null;
+      };
+    };
+
+    expect(parsedResult.extraction?.tumorContext?.tumorType).toBe(
+      "Lung adenocarcinoma",
+    );
+    expect(parsedMetadata.extraction?.attempted).toBe(true);
+    expect(parsedMetadata.extraction?.succeeded).toBe(true);
+    expect(parsedMetadata.extraction?.summary?.assayPlatform).toBe(
+      "FoundationOne",
+    );
+    expect(parsedMetadata.extraction?.summary?.alterationCounts?.snvIndel).toBe(
+      1,
     );
   });
 });
