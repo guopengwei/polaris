@@ -3253,9 +3253,27 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageDescriptionPatient: "與您的照護團隊安全溝通。",
       pageDescriptionCaregiver: "與您的患者安全溝通。",
       threadsTitle: "對話",
-      typingIndicator: {
-        anonymous: "正在輸入...",
-        namedTemplate: "{name} 正在輸入...",
+      search: {
+        placeholder: "搜尋對話...",
+      },
+      dateSeparator: {
+        today: "今天",
+        yesterday: "昨天",
+      },
+      newMessagesDivider: "新訊息",
+      actions: {
+        copy: "複製文字",
+        delete: "刪除訊息",
+        deleteConfirm: "確定要刪除這則訊息嗎？",
+      },
+      archive: {
+        button: "封存",
+        unarchive: "取消封存",
+        showArchived: "顯示已封存",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "接近字元限制",
       },
       emptyThreads: {
         title: "暫無對話",
@@ -3283,6 +3301,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         sent: "訊息已傳送",
         sentLive: "訊息傳送成功",
         sendFailed: "訊息傳送失敗",
+        deleted: "訊息已刪除",
+        archived: "對話已封存",
+        unarchived: "對話已取消封存",
+        copied: "訊息已複製",
       },
       apiErrors: {
         failedToGetThread: "無法取得對話。",

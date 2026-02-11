@@ -1722,9 +1722,27 @@ export const sw: TranslationDictionaryOverride = {
         "Wasiliana kwa usalama na timu yako ya watunzaji.",
       pageDescriptionCaregiver: "Wasiliana kwa usalama na wagonjwa wako.",
       threadsTitle: "Mazungumzo",
-      typingIndicator: {
-        anonymous: "Anaandika...",
-        namedTemplate: "{name} anaandika...",
+      search: {
+        placeholder: "Tafuta mazungumzo...",
+      },
+      dateSeparator: {
+        today: "Leo",
+        yesterday: "Jana",
+      },
+      newMessagesDivider: "Ujumbe mpya",
+      actions: {
+        copy: "Nakili maandishi",
+        delete: "Futa ujumbe",
+        deleteConfirm: "Je, una uhakika unataka kufuta ujumbe huu?",
+      },
+      archive: {
+        button: "Hifadhi",
+        unarchive: "Ondoa hifadhi",
+        showArchived: "Onyesha zilizohifadhiwa",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Unakaribia kikomo cha herufi",
       },
       emptyThreads: {
         title: "Bado hakuna mazungumzo",
@@ -1761,6 +1779,10 @@ export const sw: TranslationDictionaryOverride = {
         sent: "Ujumbe umetumwa",
         sentLive: "Ujumbe umetumwa kwa mafanikio",
         sendFailed: "Imeshindwa kutuma ujumbe",
+        deleted: "Ujumbe umefutwa",
+        archived: "Mazungumzo yamehifadhiwa",
+        unarchived: "Mazungumzo yameondolewa hifadhi",
+        copied: "Ujumbe umenakiliwa",
       },
       apiErrors: {
         failedToGetThread: "Imeshindwa kupata mjadala.",

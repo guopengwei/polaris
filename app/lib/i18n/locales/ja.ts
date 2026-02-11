@@ -3481,9 +3481,27 @@ export const ja: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "担当の患者様と安全に連絡を取り合うことができます。",
       threadsTitle: "会話",
-      typingIndicator: {
-        anonymous: "入力中...",
-        namedTemplate: "{name} が入力中...",
+      search: {
+        placeholder: "会話を検索...",
+      },
+      dateSeparator: {
+        today: "今日",
+        yesterday: "昨日",
+      },
+      newMessagesDivider: "新しいメッセージ",
+      actions: {
+        copy: "テキストをコピー",
+        delete: "メッセージを削除",
+        deleteConfirm: "このメッセージを削除してもよろしいですか？",
+      },
+      archive: {
+        button: "アーカイブ",
+        unarchive: "アーカイブ解除",
+        showArchived: "アーカイブを表示",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "文字数制限に近づいています",
       },
       emptyThreads: {
         title: "まだ会話がありません",
@@ -3512,6 +3530,10 @@ export const ja: TranslationDictionaryOverride = {
         sent: "送信しました",
         sentLive: "送信されました",
         sendFailed: "送信できませんでした",
+        deleted: "メッセージを削除しました",
+        archived: "会話をアーカイブしました",
+        unarchived: "会話のアーカイブを解除しました",
+        copied: "メッセージをコピーしました",
       },
       apiErrors: {
         failedToGetThread: "スレッドの取得に失敗しました。",

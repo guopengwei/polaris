@@ -3611,9 +3611,27 @@ export const de: TranslationDictionaryOverride = {
         "Hier können Sie sich sicher mit Ihrem Betreuungsteam austauschen.",
       pageDescriptionCaregiver: "Sichere Kommunikation mit Ihren Patienten.",
       threadsTitle: "Unterhaltungen",
-      typingIndicator: {
-        anonymous: "Tippt...",
-        namedTemplate: "{name} tippt...",
+      search: {
+        placeholder: "Unterhaltungen suchen...",
+      },
+      dateSeparator: {
+        today: "Heute",
+        yesterday: "Gestern",
+      },
+      newMessagesDivider: "Neue Nachrichten",
+      actions: {
+        copy: "Text kopieren",
+        delete: "Nachricht löschen",
+        deleteConfirm: "Möchten Sie diese Nachricht wirklich löschen?",
+      },
+      archive: {
+        button: "Archivieren",
+        unarchive: "Dearchivieren",
+        showArchived: "Archivierte anzeigen",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Zeichenlimit fast erreicht",
       },
       emptyThreads: {
         title: "Keine Nachrichten",
@@ -3643,6 +3661,10 @@ export const de: TranslationDictionaryOverride = {
         sent: "Gesendet",
         sentLive: "Nachricht gesendet",
         sendFailed: "Fehler beim Senden",
+        deleted: "Nachricht gelöscht",
+        archived: "Unterhaltung archiviert",
+        unarchived: "Unterhaltung dearchiviert",
+        copied: "Nachricht kopiert",
       },
       apiErrors: {
         failedToGetThread: "Thread konnte nicht geladen werden.",

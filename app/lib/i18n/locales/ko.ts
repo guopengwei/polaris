@@ -3436,9 +3436,27 @@ export const ko: TranslationDictionaryOverride = {
       pageDescriptionPatient: "돌봄팀과 안전하게 소통하세요.",
       pageDescriptionCaregiver: "환자와 안전하게 소통하세요.",
       threadsTitle: "대화 목록",
-      typingIndicator: {
-        anonymous: "입력 중...",
-        namedTemplate: "{name}님이 입력 중...",
+      search: {
+        placeholder: "대화 검색...",
+      },
+      dateSeparator: {
+        today: "오늘",
+        yesterday: "어제",
+      },
+      newMessagesDivider: "새 메시지",
+      actions: {
+        copy: "텍스트 복사",
+        delete: "메시지 삭제",
+        deleteConfirm: "이 메시지를 삭제하시겠습니까?",
+      },
+      archive: {
+        button: "보관",
+        unarchive: "보관 해제",
+        showArchived: "보관된 항목 표시",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "글자 수 제한에 가까워지고 있습니다",
       },
       emptyThreads: {
         title: "대화가 없습니다",
@@ -3468,6 +3486,10 @@ export const ko: TranslationDictionaryOverride = {
         sent: "메시지가 전송되었습니다.",
         sentLive: "메시지가 성공적으로 전송되었습니다.",
         sendFailed: "메시지 전송 실패",
+        deleted: "메시지가 삭제되었습니다",
+        archived: "대화가 보관되었습니다",
+        unarchived: "대화 보관이 해제되었습니다",
+        copied: "메시지가 복사되었습니다",
       },
       apiErrors: {
         failedToGetThread: "대화를 가져오지 못했습니다.",

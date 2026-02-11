@@ -3517,9 +3517,27 @@ export const id: TranslationDictionaryOverride = {
         "Berkomunikasi dengan tim pengasuh Anda secara aman.",
       pageDescriptionCaregiver: "Berkomunikasi dengan pasien Anda secara aman.",
       threadsTitle: "Percakapan",
-      typingIndicator: {
-        anonymous: "Sedang mengetik...",
-        namedTemplate: "{name} sedang mengetik...",
+      search: {
+        placeholder: "Cari percakapan...",
+      },
+      dateSeparator: {
+        today: "Hari ini",
+        yesterday: "Kemarin",
+      },
+      newMessagesDivider: "Pesan baru",
+      actions: {
+        copy: "Salin teks",
+        delete: "Hapus pesan",
+        deleteConfirm: "Apakah Anda yakin ingin menghapus pesan ini?",
+      },
+      archive: {
+        button: "Arsipkan",
+        unarchive: "Batalkan arsip",
+        showArchived: "Tampilkan arsip",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Mendekati batas karakter",
       },
       emptyThreads: {
         title: "Belum ada percakapan",
@@ -3549,6 +3567,10 @@ export const id: TranslationDictionaryOverride = {
         sent: "Pesan terkirim",
         sentLive: "Pesan berhasil dikirim",
         sendFailed: "Gagal mengirim pesan",
+        deleted: "Pesan dihapus",
+        archived: "Percakapan diarsipkan",
+        unarchived: "Percakapan dibatalkan arsipnya",
+        copied: "Pesan disalin",
       },
       apiErrors: {
         failedToGetThread: "Gagal mengambil thread.",

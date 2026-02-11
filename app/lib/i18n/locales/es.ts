@@ -3607,9 +3607,27 @@ export const es: TranslationDictionaryOverride = {
         "Comunícate de forma segura con tu equipo de cuidadores.",
       pageDescriptionCaregiver: "Comunícate de forma segura con tus pacientes.",
       threadsTitle: "Conversaciones",
-      typingIndicator: {
-        anonymous: "Escribiendo...",
-        namedTemplate: "{name} está escribiendo...",
+      search: {
+        placeholder: "Buscar conversaciones...",
+      },
+      dateSeparator: {
+        today: "Hoy",
+        yesterday: "Ayer",
+      },
+      newMessagesDivider: "Mensajes nuevos",
+      actions: {
+        copy: "Copiar texto",
+        delete: "Eliminar mensaje",
+        deleteConfirm: "¿Estás seguro de que quieres eliminar este mensaje?",
+      },
+      archive: {
+        button: "Archivar",
+        unarchive: "Desarchivar",
+        showArchived: "Mostrar archivados",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Acercándose al límite de caracteres",
       },
       emptyThreads: {
         title: "Aún no hay conversaciones",
@@ -3640,6 +3658,10 @@ export const es: TranslationDictionaryOverride = {
         sent: "Mensaje enviado",
         sentLive: "Mensaje enviado exitosamente",
         sendFailed: "Error al enviar el mensaje",
+        deleted: "Mensaje eliminado",
+        archived: "Conversación archivada",
+        unarchived: "Conversación desarchivada",
+        copied: "Mensaje copiado",
       },
       apiErrors: {
         failedToGetThread: "No se pudo obtener el hilo.",

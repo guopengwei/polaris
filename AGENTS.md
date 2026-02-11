@@ -18,6 +18,7 @@
 - Biome enforces 2-space indent, LF endings, 80-char lines, double quotes, semicolons, organized imports, and sorted `className` entries.
 - Use `import type` for types, prefer `as const`, and avoid unused imports/variables; keep TypeScript strict-friendly.
 - Components are PascalCase; helpers/utilities camelCase; route files mirror paths (e.g., `routes/patients.$id.tsx`).
+- Messaging logic follows a modular pattern in `app/components/messaging/` with specialized components for bubbles, composers, and thread panels.
 
 ## Testing Guidelines
 - Vitest + jsdom for unit/integration tests; add new cases in `tests/` or alongside features as `*.test.ts(x)`.

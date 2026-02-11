@@ -3239,9 +3239,27 @@ export const th: TranslationDictionaryOverride = {
       pageDescriptionPatient: "พื้นที่สื่อสารกับทีมผู้ดูแลของคุณอย่างปลอดภัย",
       pageDescriptionCaregiver: "พื้นที่สื่อสารกับผู้ป่วยของคุณอย่างปลอดภัย",
       threadsTitle: "การสนทนา",
-      typingIndicator: {
-        anonymous: "กำลังพิมพ์...",
-        namedTemplate: "{name} กำลังพิมพ์...",
+      search: {
+        placeholder: "ค้นหาการสนทนา...",
+      },
+      dateSeparator: {
+        today: "วันนี้",
+        yesterday: "เมื่อวาน",
+      },
+      newMessagesDivider: "ข้อความใหม่",
+      actions: {
+        copy: "คัดลอกข้อความ",
+        delete: "ลบข้อความ",
+        deleteConfirm: "คุณแน่ใจหรือไม่ว่าต้องการลบข้อความนี้?",
+      },
+      archive: {
+        button: "เก็บถาวร",
+        unarchive: "ยกเลิกเก็บถาวร",
+        showArchived: "แสดงที่เก็บถาวร",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "ใกล้ถึงขีดจำกัดตัวอักษร",
       },
       emptyThreads: {
         title: "ยังไม่มีการสนทนา",
@@ -3269,6 +3287,10 @@ export const th: TranslationDictionaryOverride = {
         sent: "ส่งข้อความแล้ว",
         sentLive: "ส่งข้อความสำเร็จ",
         sendFailed: "ไม่สามารถส่งข้อความได้",
+        deleted: "ลบข้อความแล้ว",
+        archived: "เก็บถาวรการสนทนาแล้ว",
+        unarchived: "ยกเลิกเก็บถาวรการสนทนาแล้ว",
+        copied: "คัดลอกข้อความแล้ว",
       },
       apiErrors: {
         failedToGetThread: "ดึงเธรดไม่สำเร็จ",
