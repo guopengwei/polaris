@@ -3382,8 +3382,14 @@ export const ms: TranslationDictionaryOverride = {
         "Berhubung secara selamat dengan pasukan penjaga anda.",
       pageDescriptionCaregiver: "Berhubung secara selamat dengan pesakit anda.",
       threadsTitle: "Perbualan",
+      tabs: {
+        all: "Semua",
+        archived: "Diarkibkan",
+      },
       search: {
         placeholder: "Cari perbualan...",
+        noMatches: "Tiada padanan ditemui",
+        noConversations: "Tiada perbualan lagi",
       },
       dateSeparator: {
         today: "Hari ini",
@@ -3395,6 +3401,11 @@ export const ms: TranslationDictionaryOverride = {
         delete: "Padam mesej",
         deleteConfirm: "Adakah anda pasti mahu memadamkan mesej ini?",
       },
+      dropdown: {
+        viewProfile: "Lihat Profil",
+        archiveThread: "Arkibkan Perbualan",
+        blockUser: "Sekat Pengguna",
+      },
       archive: {
         button: "Arkib",
         unarchive: "Nyaharkib",
@@ -3403,6 +3414,8 @@ export const ms: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "Menghampiri had aksara",
+        attachFile: "Lampirkan fail",
+        attachFileComingSoon: "Lampirkan fail (Akan datang)",
       },
       emptyThreads: {
         title: "Tiada perbualan lagi",

@@ -160,7 +160,7 @@ Polaris employs a microservices architecture with specialized workers:
 ## Recent Updates
 
 **Clinical Decision Support & Localization (Feb 2026)**:
-- **Secure Messaging Overhaul**: Refactored the messaging system with real-time polling, message archiving/deletion, and automatic email notifications.
+- **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`ConversationLayout`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling and email notifications.
 - **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.
 - **Horizontal Sticky Navigation**: Replaced the clinical view sidebar with a space-efficient horizontal sticky tab bar that responds to manual clicks, ensuring the navigation is always accessible without taking up vertical real estate or causing unnecessary URL tracking during scrolling.
 - **Enhanced Page Stability**: Optimized `shouldRevalidate` and effect dependencies to eliminate page flashing and jumping during report navigation and URL synchronization.

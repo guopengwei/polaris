@@ -4007,8 +4007,14 @@ export const en = {
       pageDescriptionPatient: "Communicate securely with your caregivers.",
       pageDescriptionCaregiver: "Communicate securely with your patients.",
       threadsTitle: "Conversations",
+      tabs: {
+        all: "All",
+        archived: "Archived",
+      },
       search: {
         placeholder: "Search conversations...",
+        noMatches: "No matches found",
+        noConversations: "No conversations yet",
       },
       dateSeparator: {
         today: "Today",
@@ -4020,6 +4026,11 @@ export const en = {
         delete: "Delete message",
         deleteConfirm: "Are you sure you want to delete this message?",
       },
+      dropdown: {
+        viewProfile: "View Profile",
+        archiveThread: "Archive Conversation",
+        blockUser: "Block User",
+      },
       archive: {
         button: "Archive",
         unarchive: "Unarchive",
@@ -4028,6 +4039,8 @@ export const en = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "Approaching character limit",
+        attachFile: "Attach file",
+        attachFileComingSoon: "Attach file (Coming soon)",
       },
       emptyThreads: {
         title: "No conversations yet",

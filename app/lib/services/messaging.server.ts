@@ -46,11 +46,13 @@ export type MessageThreadWithParticipants = MessageThread & {
     id: string;
     name: string;
     email: string;
+    image: string | null;
   };
   caregiver: {
     id: string;
     name: string;
     email: string;
+    image: string | null;
   };
 };
 
@@ -147,11 +149,13 @@ export async function getOrCreateThread({
       id: patient.id,
       name: patient.name,
       email: patient.email,
+      image: patient.image,
     },
     caregiver: {
       id: caregiver.id,
       name: caregiver.name,
       email: caregiver.email,
+      image: caregiver.image,
     },
   };
 }
@@ -526,11 +530,13 @@ export async function getUserThreads({
         id: patient.id,
         name: patient.name,
         email: patient.email,
+        image: patient.image,
       },
       caregiver: {
         id: caregiver.id,
         name: caregiver.name,
         email: caregiver.email,
+        image: caregiver.image,
       },
     };
   });

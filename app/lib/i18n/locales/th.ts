@@ -3239,8 +3239,14 @@ export const th: TranslationDictionaryOverride = {
       pageDescriptionPatient: "พื้นที่สื่อสารกับทีมผู้ดูแลของคุณอย่างปลอดภัย",
       pageDescriptionCaregiver: "พื้นที่สื่อสารกับผู้ป่วยของคุณอย่างปลอดภัย",
       threadsTitle: "การสนทนา",
+      tabs: {
+        all: "ทั้งหมด",
+        archived: "เก็บถาวร",
+      },
       search: {
         placeholder: "ค้นหาการสนทนา...",
+        noMatches: "ไม่พบข้อมูลที่ตรงกัน",
+        noConversations: "ยังไม่มีการสนทนา",
       },
       dateSeparator: {
         today: "วันนี้",
@@ -3252,6 +3258,11 @@ export const th: TranslationDictionaryOverride = {
         delete: "ลบข้อความ",
         deleteConfirm: "คุณแน่ใจหรือไม่ว่าต้องการลบข้อความนี้?",
       },
+      dropdown: {
+        viewProfile: "ดูโปรไฟล์",
+        archiveThread: "เก็บถาวรการสนทนา",
+        blockUser: "บล็อกผู้ใช้",
+      },
       archive: {
         button: "เก็บถาวร",
         unarchive: "ยกเลิกเก็บถาวร",
@@ -3260,6 +3271,8 @@ export const th: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "ใกล้ถึงขีดจำกัดตัวอักษร",
+        attachFile: "แนบไฟล์",
+        attachFileComingSoon: "แนบไฟล์ (เร็วๆ นี้)",
       },
       emptyThreads: {
         title: "ยังไม่มีการสนทนา",

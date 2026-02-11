@@ -85,7 +85,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 
 ### Tech Stack
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
-- **Messaging**: Secure real-time polling (20s) with modular components in `app/components/messaging/`, chronological sorting, and email notification triggers.
+- **Messaging**: Secure real-time polling (20s) with responsive split-pane layout in `app/components/messaging/redesign/`, chronological sorting, and email notification triggers.
 - **Backend**: Cloudflare Workers, D1 (SQLite), R2 (storage), KV (cache), Queues
 - **ORM**: Drizzle ORM with type-safe queries
 - **AI**: Google Gemini (`gemini-3-flash-preview`, `gemini-3-pro-preview`)

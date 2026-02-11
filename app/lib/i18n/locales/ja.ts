@@ -3481,8 +3481,14 @@ export const ja: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "担当の患者様と安全に連絡を取り合うことができます。",
       threadsTitle: "会話",
+      tabs: {
+        all: "すべて",
+        archived: "アーカイブ済み",
+      },
       search: {
         placeholder: "会話を検索...",
+        noMatches: "一致する結果が見つかりません",
+        noConversations: "会話はまだありません",
       },
       dateSeparator: {
         today: "今日",
@@ -3494,6 +3500,11 @@ export const ja: TranslationDictionaryOverride = {
         delete: "メッセージを削除",
         deleteConfirm: "このメッセージを削除してもよろしいですか？",
       },
+      dropdown: {
+        viewProfile: "プロフィールを表示",
+        archiveThread: "会話をアーカイブ",
+        blockUser: "ユーザーをブロック",
+      },
       archive: {
         button: "アーカイブ",
         unarchive: "アーカイブ解除",
@@ -3502,6 +3513,8 @@ export const ja: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "文字数制限に近づいています",
+        attachFile: "ファイルを添付",
+        attachFileComingSoon: "ファイルを添付（近日公開）",
       },
       emptyThreads: {
         title: "まだ会話がありません",

@@ -1,4 +1,3 @@
-import { MessageSquareIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -13,16 +12,14 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { PageHeader } from "~/components/layout/page-header";
 import {
   EmptyThreads,
   SelectThreadPlaceholder,
 } from "~/components/messaging/empty-states";
-import { MessageThread } from "~/components/messaging/message-thread";
-import { ThreadListPanel } from "~/components/messaging/thread-list-panel";
+import { ConversationLayout } from "~/components/messaging/redesign/conversation-layout";
+import { ConversationSidebar } from "~/components/messaging/redesign/conversation-sidebar";
+import { ConversationView } from "~/components/messaging/redesign/conversation-view";
 import { useMessagePolling } from "~/components/messaging/use-message-polling";
-import { Card, CardContent } from "~/components/ui/card";
-import { RouteErrorBoundary } from "~/components/ui/error-boundary";
 import { toCareRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -41,7 +38,6 @@ import {
   sendMessage,
   toggleThreadArchive,
 } from "~/lib/services/messaging.server";
-import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
@@ -352,52 +348,30 @@ export default function MessagesRoute({
     setSearchParams(newParams);
   };
 
-  const showThreadList = !currentThread;
-
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <div aria-live="assertive" className="sr-only">
         {liveMessage}
-      </div>
-
-      <div
-        className={cn(
-          "flex flex-col gap-6",
-          !showThreadList && "hidden md:flex",
-        )}
-      >
-        <PageHeader
-          size="lg"
-          title={
-            <span className="inline-flex items-center gap-2">
-              <MessageSquareIcon className="size-5 text-primary" aria-hidden />
-              {t.pageTitle}
-            </span>
-          }
-          description={
-            userRole === "patient"
-              ? t.pageDescriptionPatient
-              : t.pageDescriptionCaregiver
-          }
-        />
       </div>
 
       {threads.length === 0 && !showArchived ? (
         <EmptyThreads userRole={userRole} />
       ) : (
-        <div className="grid gap-6 lg:h-[70svh] lg:grid-cols-[320px,1fr]">
-          <ThreadListPanel
-            threads={threads}
-            currentThreadId={currentThread?.id}
-            userRole={userRole}
-            showArchived={showArchived}
-            onToggleArchived={handleToggleArchived}
-            onSelectThread={handleThreadSelect}
-            hidden={!showThreadList}
-          />
-
+        <ConversationLayout
+          isSidebarOpen={!currentThread}
+          sidebar={
+            <ConversationSidebar
+              threads={threads}
+              selectedThreadId={currentThread?.id}
+              userRole={userRole}
+              showArchived={showArchived}
+              onToggleArchived={handleToggleArchived}
+              onSelectThread={handleThreadSelect}
+            />
+          }
+        >
           {currentThread && initialMessages ? (
-            <MessageThread
+            <ConversationView
               thread={currentThread}
               messages={initialMessages}
               userRole={userRole}
@@ -407,16 +381,12 @@ export default function MessagesRoute({
               onBack={handleBack}
             />
           ) : (
-            <Card className="hidden min-h-0 flex-col border-border/70 bg-background lg:flex">
-              <CardContent className="flex min-h-0 flex-1 items-center justify-center">
-                <SelectThreadPlaceholder />
-              </CardContent>
-            </Card>
+            <div className="hidden h-full flex-col items-center justify-center bg-muted/5 text-center lg:flex">
+              <SelectThreadPlaceholder />
+            </div>
           )}
-        </div>
+        </ConversationLayout>
       )}
-    </div>
+    </>
   );
 }
-
-export { RouteErrorBoundary as ErrorBoundary };

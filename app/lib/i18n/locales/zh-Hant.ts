@@ -3253,8 +3253,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageDescriptionPatient: "與您的照護團隊安全溝通。",
       pageDescriptionCaregiver: "與您的患者安全溝通。",
       threadsTitle: "對話",
+      tabs: {
+        all: "全部",
+        archived: "已封存",
+      },
       search: {
         placeholder: "搜尋對話...",
+        noMatches: "找不到相符項目",
+        noConversations: "暫無對話",
       },
       dateSeparator: {
         today: "今天",
@@ -3266,6 +3272,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
         delete: "刪除訊息",
         deleteConfirm: "確定要刪除這則訊息嗎？",
       },
+      dropdown: {
+        viewProfile: "查看個人資料",
+        archiveThread: "封存對話",
+        blockUser: "封鎖用戶",
+      },
       archive: {
         button: "封存",
         unarchive: "取消封存",
@@ -3274,6 +3285,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "接近字元限制",
+        attachFile: "新增附件",
+        attachFileComingSoon: "新增附件（即將推出）",
       },
       emptyThreads: {
         title: "暫無對話",

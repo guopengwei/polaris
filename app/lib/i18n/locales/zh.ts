@@ -3336,8 +3336,14 @@ export const zh: TranslationDictionaryOverride = {
       pageDescriptionPatient: "与您的照护团队安全沟通。",
       pageDescriptionCaregiver: "与您的患者安全沟通。",
       threadsTitle: "对话",
+      tabs: {
+        all: "全部",
+        archived: "已归档",
+      },
       search: {
         placeholder: "搜索对话...",
+        noMatches: "未找到匹配项",
+        noConversations: "暂无对话",
       },
       dateSeparator: {
         today: "今天",
@@ -3349,6 +3355,11 @@ export const zh: TranslationDictionaryOverride = {
         delete: "删除消息",
         deleteConfirm: "确定要删除这条消息吗？",
       },
+      dropdown: {
+        viewProfile: "查看个人资料",
+        archiveThread: "归档对话",
+        blockUser: "屏蔽用户",
+      },
       archive: {
         button: "归档",
         unarchive: "取消归档",
@@ -3357,6 +3368,8 @@ export const zh: TranslationDictionaryOverride = {
       composer: {
         charCount: "{current}/{max}",
         charWarning: "接近字符限制",
+        attachFile: "添加附件",
+        attachFileComingSoon: "添加附件（即将推出）",
       },
       emptyThreads: {
         title: "暂无对话",
