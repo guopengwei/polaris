@@ -161,6 +161,7 @@ Polaris employs a microservices architecture with specialized workers:
 
 **Clinical Decision Support & Localization (Feb 2026)**:
 - **Molecular Tumor Board Viewer V2**: Launched a redesigned report viewer with URL-based state tracking (run/section), improved component-based architecture, and a dedicated "Patient-Friendly Bottom Line" for better clarity.
+- **MTB Viewer Refinement**: Improved URL state management for Molecular Tumor Board reports to prevent unnecessary parameter syncing in simple mode and enhanced citation parsing to support multiple reference formats (e.g., `1) `, `1- `).
 - **Two-Pass MTB Generation**: Implemented a two-pass architecture for Molecular Tumor Board reports (structured extraction + narrative generation) to ensure clinical accuracy and consistency.
 - **AI Report Quality Enforcement**: Added an automated quality layer that checks word count, inline citations, and reference counts, with automatic regeneration if thresholds aren't met.
 - **MTB Multi-language Refresh**: Comprehensive translation updates for MTB terminology across all 14 supported languages, ensuring a localized patient experience.
