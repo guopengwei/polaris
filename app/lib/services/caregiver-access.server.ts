@@ -1,7 +1,8 @@
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
-import { patientCaregivers, user } from "~/lib/database/schema";
+import { patientCaregivers, todo, user } from "~/lib/database/schema";
+import type { SupportTaskItem } from "~/lib/types/support";
 
 export type CaregiverRelationshipStatus = "pending" | "accepted" | "revoked";
 
@@ -34,6 +35,7 @@ export type CaregiverInfo = {
   id: string;
   name: string;
   email: string;
+  image: string | null;
 };
 
 export type CaregiverRelationshipWithUsers = CaregiverRelationship & {
@@ -349,6 +351,7 @@ export async function getPatientCaregivers(
         id: caregiver.id,
         name: caregiver.name,
         email: caregiver.email,
+        image: caregiver.image,
       },
     };
   });
@@ -378,6 +381,7 @@ export async function getCaregiverPatients(
       updatedAt: patientCaregivers.updatedAt,
       caregiverName: user.name,
       caregiverEmail: user.email,
+      caregiverImage: user.image,
     })
     .from(patientCaregivers)
     .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
@@ -433,6 +437,7 @@ export async function getCaregiverPatients(
         id: r.caregiverId,
         name: r.caregiverName,
         email: r.caregiverEmail,
+        image: r.caregiverImage,
       },
     };
   });
@@ -563,6 +568,60 @@ export async function getRelationship(
       id: caregiver.id,
       name: caregiver.name,
       email: caregiver.email,
+      image: caregiver.image,
     },
   };
+}
+
+export async function getUpcomingCaregiverTasks(
+  caregiverId: string,
+  limit = 5,
+): Promise<
+  Array<SupportTaskItem & { patientId: string; patientName: string }>
+> {
+  const relationships = await db.query.patientCaregivers.findMany({
+    where: and(
+      eq(patientCaregivers.caregiverId, caregiverId),
+      eq(patientCaregivers.status, "accepted"),
+    ),
+  });
+
+  if (relationships.length === 0) return [];
+
+  const patientIds = relationships.map((r) => r.patientId);
+
+  const rows = await db
+    .select({
+      id: todo.id,
+      title: todo.title,
+      description: todo.notes,
+      dueDate: todo.dueDate,
+      priority: todo.priority,
+      position: todo.position,
+      patientId: todo.patientId,
+      patientName: user.name,
+    })
+    .from(todo)
+    .innerJoin(user, eq(todo.patientId, user.id))
+    .where(
+      and(
+        inArray(todo.patientId, patientIds),
+        eq(todo.completed, false),
+        isNull(todo.deletedAt),
+      ),
+    )
+    .orderBy(todo.dueDate, todo.priority)
+    .limit(limit);
+
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description ?? null,
+    dueDate: row.dueDate ? row.dueDate.toISOString() : null,
+    priority: (row.priority ?? "normal") as SupportTaskItem["priority"],
+    position: row.position ?? 0,
+    assignee: null, // Assignee not needed for overview
+    patientId: row.patientId,
+    patientName: row.patientName,
+  }));
 }

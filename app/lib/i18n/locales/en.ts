@@ -2066,6 +2066,17 @@ export const en = {
       },
       welcomeTemplate: "Welcome back, {name}",
       welcomeFallbackName: "Caregivers",
+      severities: {
+        critical: "Critical",
+        high: "High Priority",
+        medium: "Medium Priority",
+        low: "Low Priority",
+      },
+      sla: {
+        overdue: "SLA Overdue",
+        due: "SLA due {time}",
+        remaining: "{time} remaining",
+      },
       stats: {
         patientsInView: {
           label: "Patients in view",
@@ -2219,6 +2230,15 @@ export const en = {
       shortcuts: {
         title: "Workspace shortcuts",
         description: "Jump directly to frequent tabs and tools.",
+      },
+      categories: {
+        overview: "Overview",
+        care: "Care Coordination",
+        clinical: "Clinical Analysis",
+        aiTools: "AI Intelligence",
+        settings: "Settings",
+        navigation: "Workspace Menu",
+        patientWorkspace: "Patient Workspace",
       },
       tabs: {
         summary: "Summary",
@@ -3112,6 +3132,7 @@ export const en = {
   },
   dashboard: {
     title: "Home",
+
     uploadDocument: "Upload record",
     reviewTimeline: "View timeline",
     inviteSupportTeam: "Invite someone",
@@ -3209,6 +3230,8 @@ export const en = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "Support Team",
+      recentPatients: "Recent Patients",
       supportHub: "Support hub",
       patientsCountTemplate: "People I support ({count})",
       items: {
@@ -3407,6 +3430,7 @@ export const en = {
       nameFallback: "Caregivers",
       breadcrumb: "Home",
       goToQueue: "Go to Queue",
+      myPatients: "My Patients",
       welcomeBack: "Welcome back, {name}!",
       supportingPatient: "You’re supporting {count} patient.",
       supportingPatients: "You’re supporting {count} patients.",
@@ -3439,6 +3463,24 @@ export const en = {
       invitationPending: "Invitation pending",
       reviewInvitation: "Review invitation",
       justNow: "just now",
+      priorityInbox: {
+        title: "Priority Inbox",
+        description: "Urgent items requiring your immediate attention.",
+        viewAll: "View full queue",
+      },
+      upcomingTasks: {
+        title: "Upcoming Tasks",
+        description: "Scheduled tasks and deadlines for your patients.",
+        empty: "No upcoming tasks.",
+        dueToday: "Due today",
+        overdueLabel: "Overdue Tasks",
+      },
+
+      quickActions: {
+        openQueue: "Open Queue",
+        newMessage: "New Message",
+        viewPatients: "View Patients",
+      },
     },
     billing: {
       breadcrumb: "Billing",

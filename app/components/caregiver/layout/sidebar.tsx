@@ -4,6 +4,7 @@ import {
   ListTodoIcon,
   MessageSquareIcon,
   PlusIcon,
+  UserCircleIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
@@ -11,6 +12,7 @@ import type { ComponentProps } from "react";
 import { Link, NavLink, useMatch } from "react-router";
 
 import { AppLogo } from "~/components/app-logo";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Sidebar,
@@ -19,20 +21,33 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useTranslations } from "~/lib/i18n/context";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
 
+type RecentPatient = {
+  id: string;
+  name: string;
+  email: string;
+  diagnosis: string | null;
+  unreadMessages: number | null;
+};
+
 type NavItem = {
   label: string;
   to: string;
   icon: LucideIcon;
   end?: boolean;
+  unreadCount?: number;
 };
 
-function useNavItems(): NavItem[] {
+function useNavItems(unreadCounts?: {
+  messages: number;
+  todos: number;
+}): NavItem[] {
   const t = useTranslations().dashboard.sidebarCaregiver.items;
   return [
     {
@@ -50,11 +65,13 @@ function useNavItems(): NavItem[] {
       label: t.todos,
       to: "/dashboard/todos",
       icon: ListTodoIcon,
+      unreadCount: unreadCounts?.todos,
     },
     {
       label: t.messages,
       to: "/dashboard/messages",
       icon: MessageSquareIcon,
+      unreadCount: unreadCounts?.messages,
     },
   ];
 }
@@ -76,7 +93,15 @@ function SidebarNavItem({ item }: { item: NavItem }) {
           prefetch="intent"
         >
           <item.icon className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate font-medium">{item.label}</span>
+          <span className="flex-1 truncate font-medium">{item.label}</span>
+          {item.unreadCount && item.unreadCount > 0 && (
+            <Badge
+              variant="default"
+              className="ml-auto flex size-5 items-center justify-center p-0 text-[10px]"
+            >
+              {item.unreadCount > 99 ? "99+" : item.unreadCount}
+            </Badge>
+          )}
         </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -85,11 +110,19 @@ function SidebarNavItem({ item }: { item: NavItem }) {
 
 export function SupportTeamSidebar({
   patientCount: _patientCount = 0,
+  recentPatients = [],
+  unreadCounts,
   ...props
-}: SidebarProps & { patientCount?: number }) {
-  const navItems = useNavItems();
-  const { isMobile } = useSidebar();
-  const { dashboard: t } = useTranslations();
+}: SidebarProps & {
+  patientCount?: number;
+  recentPatients?: RecentPatient[];
+  unreadCounts?: { messages: number; todos: number };
+}) {
+  const navItems = useNavItems(unreadCounts);
+  const { isMobile, state } = useSidebar();
+  const translations = useTranslations();
+  const { dashboard: t } = translations;
+  const isCollapsed = state === "collapsed";
 
   return (
     <Sidebar
@@ -149,11 +182,51 @@ export function SupportTeamSidebar({
             </Button>
           </div>
         )}
-        <SidebarMenu className="space-y-1">
-          {navItems.map((item) => (
-            <SidebarNavItem key={item.to} item={item} />
-          ))}
-        </SidebarMenu>
+
+        <div>
+          <SidebarMenu className="space-y-1">
+            {navItems.map((item) => (
+              <SidebarNavItem key={item.to} item={item} />
+            ))}
+          </SidebarMenu>
+        </div>
+
+        {recentPatients.length > 0 && !isCollapsed && (
+          <div className="space-y-3 px-2">
+            <SidebarSeparator className="mx-0" />
+            <p className="px-2 font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+              {t.sidebarCaregiver?.recentPatients ?? "Recent Patients"}
+            </p>
+            <SidebarMenu className="space-y-1">
+              {recentPatients.map((patient) => (
+                <SidebarMenuItem key={patient.id}>
+                  <SidebarMenuButton asChild tooltip={patient.name}>
+                    <Link
+                      to={`/dashboard/caregiver/${patient.id}`}
+                      className="flex h-auto flex-col items-start gap-0 py-2"
+                    >
+                      <div className="flex w-full items-center gap-2">
+                        <UserCircleIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                        <span className="flex-1 truncate font-medium text-xs">
+                          {patient.name}
+                        </span>
+                        {patient.unreadMessages &&
+                          patient.unreadMessages > 0 && (
+                            <div className="size-1.5 rounded-full bg-primary" />
+                          )}
+                      </div>
+                      {patient.diagnosis && (
+                        <span className="ml-5 max-w-[120px] truncate text-[10px] text-muted-foreground">
+                          {patient.diagnosis}
+                        </span>
+                      )}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </div>
+        )}
       </SidebarContent>
     </Sidebar>
   );

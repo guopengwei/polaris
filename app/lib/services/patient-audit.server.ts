@@ -111,6 +111,103 @@ export async function getPatientAuditEntries(
 }
 
 /**
+ * Get audit entries for all patients a caregiver supports
+ */
+export async function getCaregiverAuditEntries(
+  caregiverId: string,
+  filters?: PatientAuditFilters,
+  options?: { descriptionCopy?: AuditLogDescriptionCopy },
+): Promise<PatientAuditEntry[]> {
+  const limit = filters?.limit ?? 50;
+  const timeframe = filters?.timeframe ?? "all";
+
+  // Calculate time threshold
+  let timeThreshold: Date | null = null;
+  if (timeframe !== "all") {
+    const now = new Date();
+    if (timeframe === "24h") {
+      timeThreshold = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    } else if (timeframe === "7d") {
+      timeThreshold = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    } else if (timeframe === "30d") {
+      timeThreshold = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    }
+  }
+
+  // Build query conditions
+  const conditions = [eq(supportAuditEntries.actorId, caregiverId)];
+
+  if (timeThreshold) {
+    conditions.push(gte(supportAuditEntries.createdAt, timeThreshold));
+  }
+
+  if (filters?.resourceType && filters.resourceType !== "all") {
+    conditions.push(eq(supportAuditEntries.resourceType, filters.resourceType));
+  }
+
+  // Fetch audit entries
+  const entries = await db
+    .select({
+      id: supportAuditEntries.id,
+      action: supportAuditEntries.action,
+      resourceType: supportAuditEntries.resourceType,
+      resourceId: supportAuditEntries.resourceId,
+      metadata: supportAuditEntries.metadata,
+      createdAt: supportAuditEntries.createdAt,
+      actorName: users.name,
+      actorRole: users.role,
+    })
+    .from(supportAuditEntries)
+    .leftJoin(users, eq(supportAuditEntries.actorId, users.id))
+    .where(and(...conditions))
+    .orderBy(desc(supportAuditEntries.createdAt))
+    .limit(limit);
+
+  // Format for display
+  return entries.map((entry) => {
+    const metadata = parseAuditMetadata(entry.metadata);
+    const description = getAuditDescription(
+      entry.action,
+      entry.resourceType,
+      metadata,
+      options?.descriptionCopy,
+    );
+
+    return {
+      id: entry.id,
+      action: entry.action,
+      description,
+      resourceType: entry.resourceType,
+      resourceId: entry.resourceId ?? null,
+      createdAt: entry.createdAt
+        ? entry.createdAt.toISOString()
+        : new Date().toISOString(),
+      actorName: entry.actorName ?? null,
+      actorRole: (entry.actorRole as UserRole | null) ?? null,
+    };
+  });
+}
+
+/**
+ * Get unique resource types from caregiver's audit entries
+ */
+export async function getCaregiverAuditResourceTypes(
+  caregiverId: string,
+): Promise<string[]> {
+  const results = await db
+    .selectDistinct({
+      resourceType: supportAuditEntries.resourceType,
+    })
+    .from(supportAuditEntries)
+    .where(eq(supportAuditEntries.actorId, caregiverId));
+
+  return results
+    .map((r) => r.resourceType)
+    .filter((type): type is string => Boolean(type))
+    .sort();
+}
+
+/**
  * Get unique resource types from patient's audit entries
  * Useful for filter dropdowns
  */
