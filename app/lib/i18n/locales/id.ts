@@ -2458,6 +2458,10 @@ export const id: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "Bantuan laporan genomik",
       pageTitle: "Bantuan laporan genomik",
+      mobileSummary: {
+        text: "Dapatkan ringkasan laporan patologi dan genomik yang lebih jelas untuk membantu Anda bersiap menghadapi kunjungan berikutnya.",
+        nextStep: "Buat laporan",
+      },
       title: "Bantuan laporan genomik",
       description:
         "Dapatkan ringkasan yang lebih jelas dari laporan patologi dan genomik Anda. Gunakan ini saat meninjau hasil atau menyiapkan pertanyaan untuk tim perawatan Anda.",
@@ -2588,6 +2592,7 @@ export const id: TranslationDictionaryOverride = {
         title: "Laporan",
         description:
           "Segarkan untuk mengambil status analisis molekuler terbaru.",
+        documentsLabel: "dokumen",
         empty: "Pilih sebuah putaran untuk melihat status dan hasil.",
         emptyDescription:
           "Pilih putaran dari riwayat atau mulai analisis baru untuk melihat hasil di sini.",

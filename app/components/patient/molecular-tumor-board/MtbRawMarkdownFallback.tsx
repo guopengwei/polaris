@@ -3,7 +3,6 @@ import type { Components } from "react-markdown";
 import { MtbReportStatusPlaceholder } from "~/components/patient/molecular-tumor-board/MtbReportStatusPlaceholder";
 import { CardContent } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
-import { ScrollArea } from "~/components/ui/scroll-area";
 
 type MtbTaskStatus = "queued" | "processing" | "failed" | "completed";
 
@@ -33,9 +32,9 @@ export function MtbRawMarkdownFallback({
   onRetry: () => void;
 }) {
   return (
-    <CardContent className="flex min-h-0 flex-1 flex-col p-0">
+    <CardContent className="flex flex-col p-0">
       {reportMarkdown ? (
-        <ScrollArea className="min-h-0 flex-1 print:hidden">
+        <div className="print:hidden">
           <div className="space-y-4 p-6 md:p-8">
             <Markdown
               className={reportMarkdownClassName}
@@ -44,7 +43,7 @@ export function MtbRawMarkdownFallback({
               {reportMarkdown}
             </Markdown>
           </div>
-        </ScrollArea>
+        </div>
       ) : (
         <MtbReportStatusPlaceholder
           status={reportStatus}

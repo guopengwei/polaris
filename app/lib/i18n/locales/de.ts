@@ -2535,6 +2535,10 @@ export const de: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "Genomik-Bericht Hilfe",
       pageTitle: "Genomik-Bericht Hilfe",
+      mobileSummary: {
+        text: "Erhalten Sie eine klarere Zusammenfassung Ihrer Pathologie- und Genomikberichte, um sich auf Ihren nächsten Besuch vorzubereiten.",
+        nextStep: "Bericht erstellen",
+      },
       title: "Genomik-Bericht Hilfe",
       description:
         "Erhalten Sie eine klarere Zusammenfassung Ihrer Pathologie- und Genomikberichte. Nutzen Sie das, wenn Sie Ergebnisse durchgehen oder Fragen für Ihr Behandlungsteam vorbereiten.",
@@ -2668,6 +2672,7 @@ export const de: TranslationDictionaryOverride = {
         title: "Bericht",
         description:
           "Aktualisieren, um den aktuellen Status der molekularen Analyse abzurufen.",
+        documentsLabel: "Dokumente",
         empty:
           "Wählen Sie einen Lauf aus, um Status und Ergebnisse anzuzeigen.",
         emptyDescription:

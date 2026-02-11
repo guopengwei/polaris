@@ -2503,6 +2503,10 @@ export const ar: TranslationDictionaryOverride = {
     molecularTumorBoard: {
       breadcrumb: "مساعدة تقرير الجينوم",
       pageTitle: "مساعدة تقرير الجينوم",
+      mobileSummary: {
+        text: "احصل على ملخص أوضح لتقارير علم الأمراض والجينوم لمساعدتك في الاستعداد لزيارتك القادمة.",
+        nextStep: "إنشاء تقرير",
+      },
       title: "مساعدة تقرير الجينوم",
       description:
         "احصل على ملخص أوضح لتقارير علم الأمراض والجينوم لديك. استخدمه عند مراجعة النتائج أو تحضير أسئلة لفريق الرعاية.",
@@ -2630,6 +2634,7 @@ export const ar: TranslationDictionaryOverride = {
       viewer: {
         title: "تقرير",
         description: "حدّث للحصول على أحدث حالة من التحليل الجزيئي.",
+        documentsLabel: "مستندات",
         empty: "اختر تشغيلًا لعرض الحالة والنتائج.",
         emptyDescription:
           "اختر تشغيلًا من السجل أو ابدأ تحليلًا جديدًا لعرض النتائج هنا.",

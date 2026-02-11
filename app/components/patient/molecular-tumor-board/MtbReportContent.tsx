@@ -6,7 +6,6 @@ import type { ReportViewMode } from "~/components/patient/report-view-mode-toggl
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { CardContent } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
-import { ScrollArea } from "~/components/ui/scroll-area";
 import {
   findMolecularTumorBoardTabMarkdown,
   type MolecularTumorBoardReportTabWithShortLabel,
@@ -100,7 +99,7 @@ export function MtbReportContent({
   const hasReferencesTab = reportTabs.some((tab) => tab.value === "references");
 
   return (
-    <CardContent className="flex min-h-0 flex-1 flex-col p-0">
+    <CardContent className="flex flex-col p-0">
       {reportMarkdown ? (
         <>
           <div className="hidden print:block">
@@ -115,7 +114,7 @@ export function MtbReportContent({
             </div>
           </div>
           {viewMode === "simple" ? (
-            <ScrollArea className="min-h-0 flex-1 print:hidden">
+            <div className="min-h-0 flex-1 print:hidden">
               <div className="space-y-6 p-6 md:p-8">
                 <AiDataQualityCard
                   updatedAt={reportCompletedAt ?? reportUpdatedAt}
@@ -148,7 +147,7 @@ export function MtbReportContent({
                   }
                 />
               </div>
-            </ScrollArea>
+            </div>
           ) : reportTabs.length > 0 ? (
             <MtbClinicalReportPanel
               tabs={reportTabs}
@@ -162,7 +161,7 @@ export function MtbReportContent({
               backToOverviewLabel={backToOverviewLabel}
             />
           ) : (
-            <ScrollArea className="min-h-0 flex-1 print:hidden">
+            <div className="min-h-0 flex-1 print:hidden">
               <div className="space-y-4 p-6 md:p-8">
                 <Markdown
                   className={reportMarkdownClassName}
@@ -171,7 +170,7 @@ export function MtbReportContent({
                   {reportMarkdown}
                 </Markdown>
               </div>
-            </ScrollArea>
+            </div>
           )}
         </>
       ) : (
