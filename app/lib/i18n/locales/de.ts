@@ -2348,6 +2348,7 @@ export const de: TranslationDictionaryOverride = {
         caughtUp: "Alles erledigt – keine ungelesenen Nachrichten.",
         recentEmpty:
           "Noch keine Unterhaltungen. Starten Sie einen Thread im Tab Nachrichten.",
+        viewAll: "Alle Nachrichten ansehen",
       },
       insightCard: {
         updatedTemplate: "Aktualisiert {relative}",

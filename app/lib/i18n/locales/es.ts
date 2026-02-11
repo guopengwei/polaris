@@ -2336,6 +2336,7 @@ export const es: TranslationDictionaryOverride = {
         caughtUp: "Todo al día: no hay mensajes sin leer.",
         recentEmpty:
           "Aún no hay conversaciones. Inicia un hilo desde la pestaña Mensajes.",
+        viewAll: "Ver todos los mensajes",
       },
       insightCard: {
         updatedTemplate: "Actualizado {relative}",

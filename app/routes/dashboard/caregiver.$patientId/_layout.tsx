@@ -13,7 +13,7 @@ import { WorkspaceMobileNav } from "~/components/caregiver/workspace/workspace-m
 import { WorkspaceSidebar } from "~/components/caregiver/workspace/workspace-sidebar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card } from "~/components/ui/card";
 import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { Separator } from "~/components/ui/separator";
 import { db } from "~/lib/database/db.server";
@@ -165,58 +165,66 @@ export default function SupportPatientWorkspaceLayout() {
       <div className="flex flex-col gap-4">
         <MobileBackButton fallbackTo="/dashboard/caregiver" />
 
-        <Card className="overflow-hidden border-border/70 bg-background/90 shadow-sm">
-          <CardHeader className="gap-4 bg-primary/[0.02]">
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-4">
-              <div className="min-w-0 flex-1 space-y-1">
-                <CardTitle
-                  asChild
-                  className="break-words font-semibold text-2xl leading-snug"
-                >
-                  <h1>{displayName}</h1>
-                </CardTitle>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
-                    <Badge
-                      variant="outline"
-                      className="font-mono text-[10px] uppercase"
-                    >
-                      ID · {patient.id.slice(0, 8)}
-                    </Badge>
-                  </p>
+        <Card className="overflow-hidden border-border/60 bg-background shadow-sm">
+          <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="space-y-1">
+                <h1 className="break-words font-bold text-3xl tracking-tight">
+                  {displayName}
+                </h1>
+                <div className="flex flex-wrap items-center gap-2.5 text-muted-foreground text-sm">
+                  <Badge
+                    variant="outline"
+                    className="h-5 gap-1 rounded-md px-1.5 font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider"
+                  >
+                    ID{" "}
+                    <span className="text-foreground">
+                      {patient.id.slice(0, 8)}
+                    </span>
+                  </Badge>
                   {patient.diagnosis && (
-                    <p className="font-medium text-muted-foreground text-sm">
-                      {patient.diagnosis}
-                    </p>
+                    <>
+                      <span className="text-border/60" aria-hidden="true">
+                        |
+                      </span>
+                      <span className="font-medium text-foreground/80">
+                        {patient.diagnosis}
+                      </span>
+                    </>
                   )}
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button asChild variant="outline" size="sm" className="h-8">
-                  <Link to={buildTabPath(patient.id, "access")}>
-                    {t.manageSupportTeam}
-                  </Link>
-                </Button>
-              </div>
             </div>
-          </CardHeader>
-          <Separator />
-          <CardContent className="bg-muted/5 px-6 py-3">
-            <div className="flex flex-wrap items-center gap-6 text-muted-foreground text-xs">
-              <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-8 shadow-sm"
+              >
+                <Link to={buildTabPath(patient.id, "access")}>
+                  {t.manageSupportTeam}
+                </Link>
+              </Button>
+            </div>
+          </div>
+          <Separator className="bg-border/60" />
+          <div className="bg-muted/5 px-6 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+              <div className="flex items-center gap-2 text-muted-foreground">
                 <span className="font-medium text-foreground/70">
                   {t.preferredNameLabel}:
                 </span>
                 <span>{patient.preferredName ?? t.preferredNameFallback}</span>
               </div>
-              <div className="flex items-center gap-2 border-border/50 border-l pl-6">
+              <div className="flex items-center gap-2 text-muted-foreground">
                 <span className="font-medium text-foreground/70">
                   {t.signedInAsLabel}:
                 </span>
                 <span>{caregiver.name ?? t.signedInAsFallback}</span>
               </div>
             </div>
-          </CardContent>
+          </div>
         </Card>
       </div>
 

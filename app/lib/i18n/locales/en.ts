@@ -2899,6 +2899,7 @@ export const en = {
         caughtUp: "All caught up—no unread messages.",
         recentEmpty:
           "No conversations yet. Start a thread from the Messages tab.",
+        viewAll: "View all messages",
       },
       insightCard: {
         updatedTemplate: "Updated {relative}",

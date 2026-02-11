@@ -2070,6 +2070,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         unreadSuffixPlural: "s",
         caughtUp: "全部處理完畢—沒有未讀訊息。",
         recentEmpty: "尚無對話，請從「訊息」分頁開始。",
+        viewAll: "查看所有訊息",
       },
       insightCard: {
         updatedTemplate: "{relative} 更新",

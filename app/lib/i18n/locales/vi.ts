@@ -2329,6 +2329,7 @@ export const vi: TranslationDictionaryOverride = {
         unreadSuffixPlural: "s",
         caughtUp: "Đã theo kịp—không có tin nhắn chưa đọc.",
         recentEmpty: "Chưa có hội thoại nào. Bắt đầu luồng từ tab Tin nhắn.",
+        viewAll: "Xem tất cả tin nhắn",
       },
       insightCard: {
         updatedTemplate: "Cập nhật {relative}",

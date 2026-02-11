@@ -2210,7 +2210,9 @@ export const ko: TranslationDictionaryOverride = {
         unreadTemplate: "응답을 기다리는 미확인 메시지 {count}건",
         unreadSuffixPlural: "s",
         caughtUp: "모두 확인 완료 — 미확인 메시지가 없습니다.",
-        recentEmpty: "아직 대화가 없습니다. 메시지 탭에서 스레드를 시작하세요.",
+        recentEmpty:
+          "아직 대화가 없습니다. 메시지 탭에서 스레드를 시작하 세요.",
+        viewAll: "모든 메시지 보기",
       },
       insightCard: {
         updatedTemplate: "{relative} 업데이트",

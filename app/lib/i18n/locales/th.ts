@@ -2036,6 +2036,7 @@ export const th: TranslationDictionaryOverride = {
         unreadSuffixPlural: "s",
         caughtUp: "ตามทันแล้ว — ไม่มีข้อความที่ยังไม่อ่าน",
         recentEmpty: "ยังไม่มีบทสนทนา เริ่มได้จากแท็บข้อความ",
+        viewAll: "ดูข้อความทั้งหมด",
       },
       insightCard: {
         updatedTemplate: "อัปเดตเมื่อ {relative}",

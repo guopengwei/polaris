@@ -1,3 +1,4 @@
+import { FileTextIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useParams } from "react-router";
@@ -120,14 +121,19 @@ function DocumentsTab({
                   className="w-full rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-left transition hover:border-border"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-medium">{doc.title ?? t.untitled}</p>
-                      <div className="mt-1 flex flex-wrap gap-2 text-muted-foreground text-xs">
-                        <span>
-                          {doc.documentType ?? t.metadata.uncategorized}
-                        </span>
-                        <span>•</span>
-                        <span>{formatRelative(doc.uploadedAt)}</span>
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 rounded-md bg-background p-2 ring-1 ring-border/50">
+                        <FileTextIcon className="size-4 text-muted-foreground" />
+                      </div>
+                      <div>
+                        <p className="font-medium">{doc.title ?? t.untitled}</p>
+                        <div className="mt-1 flex flex-wrap gap-2 text-muted-foreground text-xs">
+                          <span>
+                            {doc.documentType ?? t.metadata.uncategorized}
+                          </span>
+                          <span>•</span>
+                          <span>{formatRelative(doc.uploadedAt)}</span>
+                        </div>
                       </div>
                     </div>
                     <Badge variant="outline" className="capitalize">

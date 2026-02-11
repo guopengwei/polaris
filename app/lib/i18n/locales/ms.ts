@@ -2121,6 +2121,7 @@ export const ms: TranslationDictionaryOverride = {
         unreadSuffixPlural: "s",
         caughtUp: "Semua terkini—tiada mesej belum dibaca.",
         recentEmpty: "Belum ada perbualan. Mulakan utas dari tab Mesej.",
+        viewAll: "Lihat semua mesej",
       },
       insightCard: {
         updatedTemplate: "Dikemas kini {relative}",

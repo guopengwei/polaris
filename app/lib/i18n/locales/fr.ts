@@ -2267,6 +2267,7 @@ export const fr: TranslationDictionaryOverride = {
         caughtUp: "À jour — aucun message non lu.",
         recentEmpty:
           "Aucune conversation. Démarrez un fil depuis l’onglet Messages.",
+        viewAll: "Voir tous les messages",
       },
       insightCard: {
         updatedTemplate: "Mis à jour {relative}",
