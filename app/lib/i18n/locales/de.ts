@@ -1526,6 +1526,17 @@ export const de: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "Willkommen zurück, {name}",
       welcomeFallbackName: "Betreuungsteam",
+      severities: {
+        critical: "Kritisch",
+        high: "Hohe Priorität",
+        medium: "Mittlere Priorität",
+        low: "Niedrige Priorität",
+      },
+      sla: {
+        overdue: "SLA überfällig",
+        due: "SLA fällig in {time}",
+        remaining: "{time} verbleibend",
+      },
       stats: {
         patientsInView: {
           label: "Patienten in Ansicht",
@@ -1670,6 +1681,15 @@ export const de: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "Nicht erfasst",
       contextPrompt: "Benötigen Sie mehr Kontext?",
       manageSupportTeam: "Betreuungsteam verwalten",
+      categories: {
+        overview: "Übersicht",
+        care: "Pflegekoordination",
+        clinical: "Klinische Analyse",
+        aiTools: "KI-Intelligenz",
+        settings: "Einstellungen",
+        navigation: "Arbeitsbereichsmenü",
+        patientWorkspace: "Patienten-Arbeitsbereich",
+      },
       shortcuts: {
         title: "Workspace-Verknüpfungen",
         description: "Schnell zu häufig genutzten Tabs und Tools springen.",
@@ -2964,6 +2984,8 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "Unterstützungsteam",
+      recentPatients: "Aktuelle Patienten",
       supportHub: "Support-Hub",
       patientsCountTemplate: "Menschen, die ich unterstütze ({count})",
       items: {
@@ -3131,7 +3153,9 @@ export const de: TranslationDictionaryOverride = {
       title: "Betreuungsteam-Zentrale",
       metaTitle: "Betreuungsteam-Zentrale",
       nameFallback: "Mitglied des Betreuungsteams",
-      breadcrumb: "Übersicht",
+      breadcrumb: "Startseite",
+      goToQueue: "Zur Warteschlange",
+      myPatients: "Meine Patienten",
       welcomeBack: "Willkommen, {name}!",
       supportingPatient: "Sie begleiten aktuell {count} Patienten.",
       supportingPatients: "Sie begleiten aktuell {count} Patienten.",
@@ -3164,6 +3188,24 @@ export const de: TranslationDictionaryOverride = {
       invitationPending: "Wartet auf Antwort",
       reviewInvitation: "Ansehen",
       justNow: "gerade eben",
+      priorityInbox: {
+        title: "Prioritäts-Posteingang",
+        description:
+          "Dringende Aufgaben, die Ihre sofortige Aufmerksamkeit erfordern.",
+        viewAll: "Vollständige Warteschlange anzeigen",
+      },
+      upcomingTasks: {
+        title: "Anstehende Aufgaben",
+        description: "Geplante Aufgaben und Termine für Ihre Patienten.",
+        empty: "Keine anstehenden Aufgaben.",
+        dueToday: "Heute fällig",
+        overdueLabel: "Überfällige Aufgaben",
+      },
+      quickActions: {
+        openQueue: "Warteschlange öffnen",
+        newMessage: "Neue Nachricht",
+        viewPatients: "Patienten anzeigen",
+      },
     },
     documents: {
       title: "Dokumente",

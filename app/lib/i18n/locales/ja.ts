@@ -1445,6 +1445,17 @@ export const ja: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "おかえりなさい、{name}さん",
       welcomeFallbackName: "介護チーム",
+      severities: {
+        critical: "緊急",
+        high: "高優先度",
+        medium: "中優先度",
+        low: "低優先度",
+      },
+      sla: {
+        overdue: "SLA期限切れ",
+        due: "SLA期限まで {time}",
+        remaining: "残り {time}",
+      },
       stats: {
         patientsInView: {
           label: "表示中の患者様",
@@ -1595,6 +1606,15 @@ export const ja: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "記録なし",
       contextPrompt: "追加のコンテキストが必要ですか？",
       manageSupportTeam: "介護チームを管理",
+      categories: {
+        overview: "概要",
+        care: "ケアコーディネーション",
+        clinical: "臨床分析",
+        aiTools: "AIインテリジェンス",
+        settings: "設定",
+        navigation: "ワークスペースメニュー",
+        patientWorkspace: "患者ワークスペース",
+      },
       shortcuts: {
         title: "ワークスペースのショートカット",
         description: "よく使うタブやツールにすぐ移動できます。",
@@ -2707,6 +2727,8 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "サポートチーム",
+      recentPatients: "最近の患者",
       supportHub: "サポートハブ",
       patientsCountTemplate: "支援している人（{count}）",
       items: {
@@ -2863,7 +2885,9 @@ export const ja: TranslationDictionaryOverride = {
     caregiver: {
       title: "介護チームホーム",
       metaTitle: "介護チームホーム",
-      breadcrumb: "概要",
+      breadcrumb: "ホーム",
+      goToQueue: "キューを開く",
+      myPatients: "マイ患者",
       nameFallback: "介護チームメンバー",
       welcomeBack: "お帰りなさい、{name} 様！",
       supportingPatient: "{count}人の患者様をサポート中",
@@ -2895,6 +2919,23 @@ export const ja: TranslationDictionaryOverride = {
       invitationPending: "招待保留中",
       reviewInvitation: "招待を確認",
       justNow: "たった今",
+      priorityInbox: {
+        title: "優先インボックス",
+        description: "すぐに対応が必要な緊急アイテムです。",
+        viewAll: "全キューを表示",
+      },
+      upcomingTasks: {
+        title: "今後のタスク",
+        description: "患者のスケジュール済みタスクと期限です。",
+        empty: "今後のタスクはありません。",
+        dueToday: "本日期限",
+        overdueLabel: "期限切れタスク",
+      },
+      quickActions: {
+        openQueue: "キューを開く",
+        newMessage: "新規メッセージ",
+        viewPatients: "患者を表示",
+      },
     },
     billing: {
       breadcrumb: "請求",

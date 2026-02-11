@@ -1349,6 +1349,17 @@ export const th: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "ยินดีต้อนรับกลับ, {name}",
       welcomeFallbackName: "ทีมผู้ดูแล",
+      severities: {
+        critical: "วิกฤต",
+        high: "ความสำคัญสูง",
+        medium: "ความสำคัญปานกลาง",
+        low: "ความสำคัญต่ำ",
+      },
+      sla: {
+        overdue: "SLA เกินกำหนด",
+        due: "SLA ครบกำหนดใน {time}",
+        remaining: "เหลือเวลา {time}",
+      },
       stats: {
         patientsInView: {
           label: "ผู้ป่วยที่แสดง",
@@ -1481,6 +1492,15 @@ export const th: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "ไม่ได้บันทึก",
       contextPrompt: "ต้องการข้อมูลเพิ่มเติมหรือไม่?",
       manageSupportTeam: "จัดการทีมผู้ดูแล",
+      categories: {
+        overview: "ภาพรวม",
+        care: "การประสานงานการดูแล",
+        clinical: "การวิเคราะห์ทางคลินิก",
+        aiTools: "อัจฉริยะ AI",
+        settings: "การตั้งค่า",
+        navigation: "เมนูพื้นที่ทำงาน",
+        patientWorkspace: "พื้นที่ทำงานของผู้ป่วย",
+      },
       shortcuts: {
         title: "คีย์ลัดพื้นที่ทำงาน",
         description: "ไปยังแท็บและเครื่องมือที่ใช้บ่อยได้อย่างรวดเร็ว",
@@ -2480,6 +2500,8 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "ทีมสนับสนุน",
+      recentPatients: "ผู้ป่วยล่าสุด",
       supportHub: "ศูนย์ช่วยเหลือ",
       patientsCountTemplate: "คนที่ฉันช่วยดูแล ({count})",
       items: {
@@ -2638,7 +2660,9 @@ export const th: TranslationDictionaryOverride = {
       title: "หน้าแรกทีมผู้ดูแล",
       metaTitle: "หน้าแรกทีมผู้ดูแล",
       nameFallback: "สมาชิกทีมผู้ดูแล",
-      breadcrumb: "ภาพรวม",
+      breadcrumb: "หน้าแรก",
+      goToQueue: "ไปที่คิว",
+      myPatients: "ผู้ป่วยของฉัน",
       welcomeBack: "ยินดีต้อนรับกลับ, {name}!",
       supportingPatient: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
       supportingPatients: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
@@ -2670,6 +2694,23 @@ export const th: TranslationDictionaryOverride = {
       invitationPending: "คำเชิญรอดำเนินการ",
       reviewInvitation: "ตรวจสอบคำเชิญ",
       justNow: "เมื่อสักครู่",
+      priorityInbox: {
+        title: "กล่องข้อความลำดับความสำคัญ",
+        description: "รายการเร่งด่วนที่ต้องได้รับการดูแลทันที",
+        viewAll: "ดูคิวทั้งหมด",
+      },
+      upcomingTasks: {
+        title: "งานที่กำลังจะมาถึง",
+        description: "งานที่กำหนดไว้และกำหนดเส้นตายสำหรับผู้ป่วยของคุณ",
+        empty: "ไม่มีงานที่กำลังจะมาถึง",
+        dueToday: "ครบกำหนดวันนี้",
+        overdueLabel: "งานที่เกินกำหนด",
+      },
+      quickActions: {
+        openQueue: "เปิดคิว",
+        newMessage: "ข้อความใหม่",
+        viewPatients: "ดูผู้ป่วย",
+      },
     },
     billing: {
       breadcrumb: "การเรียกเก็บเงิน",
