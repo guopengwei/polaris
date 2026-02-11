@@ -2255,11 +2255,15 @@ export const zh_Hant: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "分子病理解讀",
-      pageTitle: "分子病理解讀",
-      title: "分子病理解讀",
+      breadcrumb: "基因報告解讀",
+      pageTitle: "基因報告解讀",
+      title: "基因報告解讀",
       description:
-        "使用您的病理與基因組報告，生成以最新證據與臨床試驗為基礎的結構化精準腫瘤報告。",
+        "更清楚地整理你的病理與基因/突變報告。適合在檢視結果或準備與照護團隊討論的問題時使用。",
+      printHeader: {
+        title: "Polaris 分子腫瘤委員會報告",
+        subtitle: "病理與基因體的精準腫瘤學解讀",
+      },
       actions: {
         generate: "生成報告",
         refresh: "更新狀態",
@@ -2290,6 +2294,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
         cellTherapy: "細胞治療評估",
         hereditary: "遺傳性癌症風險",
         references: "參考文獻",
+
+        patientBottomLine: "以白話說的結論",
+        caseFacts: "我們從你的報告讀到的內容（僅事實）",
+        keyTakeaways: "關鍵要點（現在最重要的）",
+        variantInterpretation: "逐一變異解讀（依每個改變）",
+        trials: "臨床試驗",
+        nextSteps: "建議的下一步 + 給照護團隊的問題",
+        uncertainty: "缺失資料 / 不確定性",
       },
       sectionsShort: {
         executive: "摘要",
@@ -2300,6 +2312,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
         cellTherapy: "細胞",
         hereditary: "遺傳",
         references: "參考",
+
+        patientBottomLine: "結論",
+        caseFacts: "事實",
+        keyTakeaways: "要點",
+        variantInterpretation: "變異細節",
+        trials: "試驗",
+        nextSteps: "下一步",
+        uncertainty: "不確定",
       },
       patientOverview: {
         backToOverview: "返回概覽",
@@ -2310,6 +2330,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
         summaryDescription: "根據你的病理與基因體報告所做的簡短摘要。",
         summaryEmpty:
           "我們在此報告中找不到簡短摘要段落。請開啟完整報告檢視細節。",
+        factsTitle: "我們從你的報告讀到的內容",
+        factsDescription: "從你上傳的病理/基因體文本中直接提取的發現。",
+        factsEmpty: "此報告中找不到僅事實段落。請開啟完整報告檢視細節。",
+        keyTakeawaysTitle: "目前最重要的內容",
+        keyTakeawaysDescription: "建議在下一次腫瘤科回診中優先討論的重點。",
+        keyTakeawaysEmpty:
+          "此報告中找不到關鍵要點段落。請開啟完整報告檢視細節。",
         variantsTitle: "提到的關鍵基因變化",
         variantsDescription:
           "若有任何不對勁，請以原始基因體報告為準（OCR 可能有錯誤）。",
@@ -2323,6 +2350,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
           "詢問可能適用於你情況的標靶治療、免疫治療和臨床試驗。",
           "詢問你或家人是否建議接受遺傳諮詢。",
         ],
+        uncertaintyTitle: "不確定或缺失的內容",
+        uncertaintyDescription: "可能影響解讀的資料缺口或模糊之處。",
+        uncertaintyEmpty:
+          "此報告中找不到明確的不確定性段落。請開啟完整報告檢視細節。",
+        openReferences: "查看參考文獻",
         openClinicalDetails: "查看完整報告",
         questionsTitle: "要問的問題",
         questionsDescription: "用這些問題來引導你與團隊的討論。",
@@ -2344,15 +2376,19 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "報告",
-        description: "重新整理以取得最新的 Deep Research 狀態。",
+        description: "重新整理以取得最新的分子分析狀態。",
         empty: "選擇一次執行以查看狀態和結果。",
         emptyDescription: "從歷程中選擇一次執行或開始新的分析以在此查看結果。",
         runCreated: "建立時間",
-        deepResearchAgent: "AI 深度研究",
-        processingHint: "Deep Research 執行中。稍後重新整理以取得報告。",
+        deepResearchAgent: "AI 分子腫瘤委員會",
+        processingHint: "分子分析執行中。稍後重新整理以取得報告。",
         queuedHint: "已排隊。稍後重新整理查看進度。",
         failedHint: "研究任務失敗。確認報告後可重新執行。",
         emptyReportHint: "尚無可用報告。重新整理以檢查是否完成。",
+        references: {
+          openSource: "開啟來源",
+          empty: "無法自動解析編號參考文獻。下方將顯示原始參考文獻 Markdown。",
+        },
       },
       status: {
         queued: "排隊中",
@@ -2368,7 +2404,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         unknown_error: "發生未知錯誤。",
       },
       toasts: {
-        started: "已啟動分子病理解讀。",
+        started: "已啟動基因報告解讀。",
         refreshed: "狀態已更新。",
         alreadyLatest: "最新的報告已經符合目前的輸入內容。",
         failed: "發生錯誤。請再試一次。",

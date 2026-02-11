@@ -2316,11 +2316,15 @@ export const ms: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Lembaga Tumor Molekul",
-      pageTitle: "Lembaga Tumor Molekul",
-      title: "Lembaga Tumor Molekul",
+      breadcrumb: "Bantuan laporan genomik",
+      pageTitle: "Bantuan laporan genomik",
+      title: "Bantuan laporan genomik",
       description:
-        "Hasilkan laporan onkologi ketepatan berstruktur menggunakan laporan patologi dan genomik anda, berasaskan bukti semasa dan ujian klinikal.",
+        "Dapatkan ringkasan yang lebih jelas bagi laporan patologi dan genomik anda. Gunakan ini apabila anda menyemak keputusan atau menyediakan soalan untuk pasukan penjagaan anda.",
+      printHeader: {
+        title: "Laporan Lembaga Tumor Molekul Polaris",
+        subtitle: "Tafsiran onkologi ketepatan untuk patologi dan genomik",
+      },
       actions: {
         generate: "Jana laporan",
         refresh: "Kemas kini status",
@@ -2352,6 +2356,14 @@ export const ms: TranslationDictionaryOverride = {
         cellTherapy: "Penilaian Terapi Sel",
         hereditary: "Risiko Kanser Keturunan",
         references: "Rujukan",
+
+        patientBottomLine: "Ringkasan (bahasa mudah)",
+        caseFacts: "Apa yang kami baca dalam laporan anda (fakta sahaja)",
+        keyTakeaways: "Intipati (yang paling penting sekarang)",
+        variantInterpretation: "Tafsiran varian demi varian (setiap perubahan)",
+        trials: "Ujian klinikal",
+        nextSteps: "Langkah seterusnya + soalan untuk pasukan penjagaan",
+        uncertainty: "Data kurang / ketidakpastian",
       },
       sectionsShort: {
         executive: "Ringkasan",
@@ -2362,6 +2374,14 @@ export const ms: TranslationDictionaryOverride = {
         cellTherapy: "Terapi Sel",
         hereditary: "Keturunan",
         references: "Rujukan",
+
+        patientBottomLine: "Ringkasan",
+        caseFacts: "Fakta",
+        keyTakeaways: "Intipati",
+        variantInterpretation: "Butiran varian",
+        trials: "Ujian",
+        nextSteps: "Seterusnya",
+        uncertainty: "Tidak pasti",
       },
       patientOverview: {
         backToOverview: "Kembali ke gambaran keseluruhan",
@@ -2373,6 +2393,16 @@ export const ms: TranslationDictionaryOverride = {
           "Ringkasan pendek berdasarkan laporan patologi dan genomik anda.",
         summaryEmpty:
           "Kami tidak menemui bahagian ringkasan pendek dalam laporan ini. Buka laporan penuh untuk menyemak butiran.",
+        factsTitle: "Apa yang kami baca dalam laporan anda",
+        factsDescription:
+          "Dapatan diekstrak terus daripada teks patologi/genomik yang anda muat naik.",
+        factsEmpty:
+          "Tiada bahagian fakta-sahaja ditemui. Buka laporan penuh untuk menyemak butiran.",
+        keyTakeawaysTitle: "Yang paling penting sekarang",
+        keyTakeawaysDescription:
+          "Dapatan berimpak tinggi untuk dibincangkan pada lawatan onkologi seterusnya.",
+        keyTakeawaysEmpty:
+          "Tiada bahagian intipati ditemui. Buka laporan penuh untuk menyemak butiran.",
         variantsTitle: "Perubahan gen utama yang disebut",
         variantsDescription:
           "Jika ada yang kelihatan tidak tepat, rujuk laporan genomik asal (OCR boleh mempunyai ralat).",
@@ -2388,6 +2418,12 @@ export const ms: TranslationDictionaryOverride = {
           "Tanya tentang terapi sasaran, imunoterapi, dan ujian klinikal yang mungkin sesuai untuk situasi anda.",
           "Tanya sama ada kaunseling genetik disyorkan untuk anda atau keluarga anda.",
         ],
+        uncertaintyTitle: "Apa yang tidak pasti atau kurang",
+        uncertaintyDescription:
+          "Jurang data atau kekaburan yang boleh mengubah tafsiran.",
+        uncertaintyEmpty:
+          "Tiada bahagian ketidakpastian ditemui. Buka laporan penuh untuk menyemak butiran.",
+        openReferences: "Lihat rujukan",
         openClinicalDetails: "Lihat laporan penuh",
         questionsTitle: "Soalan untuk ditanya",
         questionsDescription:
@@ -2410,20 +2446,26 @@ export const ms: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "Laporan",
-        description: "Segarkan untuk mendapatkan status Deep Research terkini.",
+        description:
+          "Segarkan untuk mendapatkan status analisis molekul terkini.",
         empty: "Pilih satu larian untuk melihat status dan hasil.",
         emptyDescription:
           "Pilih larian daripada sejarah atau mulakan analisis baharu untuk melihat hasil di sini.",
         runCreated: "Dicipta",
-        deepResearchAgent: "AI Deep Research",
+        deepResearchAgent: "AI Lembaga Tumor Molekul",
         processingHint:
-          "Deep Research sedang berjalan. Segarkan sebentar lagi untuk mendapatkan laporan.",
+          "Analisis molekul sedang berjalan. Segarkan sebentar lagi untuk mendapatkan laporan.",
         queuedHint:
           "Dalam barisan. Segarkan sebentar lagi untuk memeriksa kemajuan.",
         failedHint:
-          "Tugas penyelidikan gagal. Anda boleh jalankannya semula selepas mengesahkan laporan.",
+          "Tugas analisis gagal. Anda boleh jalankannya semula selepas mengesahkan laporan.",
         emptyReportHint:
           "Belum ada laporan. Segarkan untuk memeriksa jika telah siap.",
+        references: {
+          openSource: "Buka sumber",
+          empty:
+            "Tidak dapat menghuraikan rujukan bernombor secara automatik. Markdown rujukan mentah dipaparkan di bawah.",
+        },
       },
       status: {
         queued: "Dalam barisan",

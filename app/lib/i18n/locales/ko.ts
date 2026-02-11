@@ -2396,11 +2396,15 @@ export const ko: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "분자병리 해석",
-      pageTitle: "분자병리 해석",
-      title: "분자병리 해석",
+      breadcrumb: "유전체 보고서 도움",
+      pageTitle: "유전체 보고서 도움",
+      title: "유전체 보고서 도움",
       description:
-        "현재 근거와 임상시험을 기반으로, 병리 및 유전체 보고서를 사용해 구조화된 정밀 종양학 보고서를 생성합니다.",
+        "병리 및 유전체 보고서를 더 쉽게 요약해 드립니다. 결과를 확인하거나 진료팀에 물어볼 질문을 준비할 때 사용하세요.",
+      printHeader: {
+        title: "Polaris 분자 종양 보드 보고서",
+        subtitle: "병리 및 유전체의 정밀 종양학 해석",
+      },
       actions: {
         generate: "보고서 생성",
         refresh: "상태 새로고침",
@@ -2432,6 +2436,14 @@ export const ko: TranslationDictionaryOverride = {
         cellTherapy: "세포 치료 평가",
         hereditary: "유전성 암 위험",
         references: "참고 문헌",
+
+        patientBottomLine: "환자용 핵심 요약",
+        caseFacts: "보고서에서 읽은 내용(사실만)",
+        keyTakeaways: "핵심 포인트(지금 가장 중요한 것)",
+        variantInterpretation: "변이별 해석(변화별)",
+        trials: "임상시험",
+        nextSteps: "다음 단계 + 진료팀에 물어볼 질문",
+        uncertainty: "누락 데이터 / 불확실성",
       },
       sectionsShort: {
         executive: "요약",
@@ -2442,6 +2454,14 @@ export const ko: TranslationDictionaryOverride = {
         cellTherapy: "세포치료",
         hereditary: "유전",
         references: "참고",
+
+        patientBottomLine: "요약",
+        caseFacts: "사실",
+        keyTakeaways: "핵심",
+        variantInterpretation: "변이 상세",
+        trials: "시험",
+        nextSteps: "다음",
+        uncertainty: "불확실",
       },
       patientOverview: {
         backToOverview: "개요로 돌아가기",
@@ -2453,6 +2473,16 @@ export const ko: TranslationDictionaryOverride = {
           "병리 및 유전체 보고서를 바탕으로 한 간단한 요약입니다.",
         summaryEmpty:
           "이 보고서에서 짧은 요약 섹션을 찾지 못했습니다. 자세한 내용은 전체 보고서를 열어 확인하세요.",
+        factsTitle: "보고서에서 읽은 내용",
+        factsDescription:
+          "업로드한 병리/유전체 텍스트에서 직접 추출한 결과입니다.",
+        factsEmpty:
+          "명시적인 '사실만' 섹션을 찾지 못했습니다. 자세한 내용은 전체 보고서를 확인하세요.",
+        keyTakeawaysTitle: "지금 가장 중요한 것",
+        keyTakeawaysDescription:
+          "다음 진료에서 논의할 고영향(중요) 소견입니다.",
+        keyTakeawaysEmpty:
+          "핵심 포인트 섹션을 찾지 못했습니다. 자세한 내용은 전체 보고서를 확인하세요.",
         variantsTitle: "언급된 주요 유전자 변화",
         variantsDescription:
           "이상해 보이는 부분이 있으면 원본 유전체 보고서를 참고하세요(OCR에 오류가 있을 수 있습니다).",
@@ -2468,6 +2498,12 @@ export const ko: TranslationDictionaryOverride = {
           "상황에 적용될 수 있는 표적치료, 면역치료, 임상시험에 대해 물어보세요.",
           "본인 또는 가족에게 유전 상담이 권장되는지 물어보세요.",
         ],
+        uncertaintyTitle: "불확실하거나 누락된 점",
+        uncertaintyDescription:
+          "해석을 바꿀 수 있는 데이터 공백이나 모호함입니다.",
+        uncertaintyEmpty:
+          "명시적인 불확실성 섹션을 찾지 못했습니다. 자세한 내용은 전체 보고서를 확인하세요.",
+        openReferences: "참고 문헌 보기",
         openClinicalDetails: "전체 보고서 보기",
         questionsTitle: "질문",
         questionsDescription: "진료팀과의 대화를 안내하는 데 활용하세요.",
@@ -2489,20 +2525,25 @@ export const ko: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "보고서",
-        description: "최신 Deep Research 상태를 가져오려면 새로고침하세요.",
+        description: "최신 분자 분석 상태를 가져오려면 새로고침하세요.",
         empty: "상태와 결과를 보려면 실행을 선택하세요.",
         emptyDescription:
           "기록에서 실행을 선택하거나 새 분석을 시작해 여기에서 결과를 확인하세요.",
         runCreated: "생성일",
-        deepResearchAgent: "AI Deep Research",
+        deepResearchAgent: "AI 분자 종양 보드",
         processingHint:
-          "Deep Research가 실행 중입니다. 잠시 후 새로고침하여 보고서를 가져오세요.",
+          "분자 분석이 진행 중입니다. 잠시 후 새로고침하여 보고서를 가져오세요.",
         queuedHint:
           "대기열에 있습니다. 곧 새로고침하여 진행 상황을 확인하세요.",
         failedHint:
-          "연구 작업이 실패했습니다. 보고서를 확인한 후 다시 실행할 수 있습니다.",
+          "분석 작업이 실패했습니다. 보고서를 확인한 후 다시 실행할 수 있습니다.",
         emptyReportHint:
           "아직 보고서가 없습니다. 완료 여부를 확인하려면 새로고침하세요.",
+        references: {
+          openSource: "출처 열기",
+          empty:
+            "번호가 매겨진 참고 문헌을 자동으로 파싱하지 못했습니다. 아래에 참고 문헌 원문 마크다운을 표시합니다.",
+        },
       },
       status: {
         queued: "대기 중",

@@ -5005,6 +5005,16 @@ export const en = {
         cellTherapy: "Cell Therapy Assessment",
         hereditary: "Hereditary Cancer Risk",
         references: "References",
+
+        // Prompt v5 (patient-first, headings remain English for stable parsing)
+        patientBottomLine: "Patient-Friendly Bottom Line",
+        caseFacts: "What We Read In Your Reports (Facts Only)",
+        keyTakeaways: "Key Takeaways (What matters most right now)",
+        variantInterpretation:
+          "Variant-by-Variant Interpretation (Per Alteration)",
+        trials: "Clinical Trials",
+        nextSteps: "Suggested Next Steps + Questions for Your Care Team",
+        uncertainty: "Missing Data / Uncertainty",
       },
       sectionsShort: {
         executive: "Summary",
@@ -5015,6 +5025,14 @@ export const en = {
         cellTherapy: "Cell Therapy",
         hereditary: "Hereditary",
         references: "Refs",
+
+        patientBottomLine: "Bottom line",
+        caseFacts: "Facts",
+        keyTakeaways: "Takeaways",
+        variantInterpretation: "Variant details",
+        trials: "Trials",
+        nextSteps: "Next steps",
+        uncertainty: "Uncertainty",
       },
       patientOverview: {
         backToOverview: "Back to overview",
@@ -5026,6 +5044,16 @@ export const en = {
           "A short summary based on your pathology and genomics reports.",
         summaryEmpty:
           "We couldn't find a short summary section in this report. Open the full report to review details.",
+        factsTitle: "What we read in your reports",
+        factsDescription:
+          "Directly extracted findings from your uploaded pathology/genomics text.",
+        factsEmpty:
+          "No explicit facts-only section was found. Open the full report to review details.",
+        keyTakeawaysTitle: "What matters most now",
+        keyTakeawaysDescription:
+          "High-impact findings to discuss at your next oncology visit.",
+        keyTakeawaysEmpty:
+          "No key takeaways section was found. Open the full report to review details.",
         variantsTitle: "Key gene changes mentioned",
         variantsDescription:
           "If anything looks off, rely on the original genomics report (OCR can have errors).",
@@ -5040,6 +5068,12 @@ export const en = {
           "Ask about targeted therapy, immunotherapy, and clinical trials that may apply to your situation.",
           "Ask whether genetic counseling is recommended for you or your family.",
         ],
+        uncertaintyTitle: "What is uncertain or missing",
+        uncertaintyDescription:
+          "Data gaps or ambiguities that could change interpretation.",
+        uncertaintyEmpty:
+          "No explicit uncertainty section was found. Open the full report to review details.",
+        openReferences: "View references",
         openClinicalDetails: "View full report",
         questionsTitle: "Questions to ask",
         questionsDescription: "Use these to guide a discussion with your team.",
@@ -5061,19 +5095,24 @@ export const en = {
       },
       viewer: {
         title: "Report",
-        description: "Refresh to pull the latest Deep Research status.",
+        description: "Refresh to pull the latest molecular analysis status.",
         empty: "Select a run to view status and results.",
         emptyDescription:
           "Select a run from the history or start a new analysis to see the results here.",
         runCreated: "Created",
-        deepResearchAgent: "AI Deep Research",
+        deepResearchAgent: "AI Molecular Tumor Board",
         processingHint:
-          "Deep Research is running. Refresh in a bit to retrieve the report.",
+          "Molecular analysis is running. Refresh in a bit to retrieve the report.",
         queuedHint: "Queued. Refresh shortly to check progress.",
         failedHint:
           "The research task failed. You can re-run after verifying your reports.",
         emptyReportHint:
           "No report available yet. Refresh to check for completion.",
+        references: {
+          openSource: "Open source",
+          empty:
+            "Couldn't parse numbered references automatically. Raw reference markdown is shown below.",
+        },
       },
       status: {
         queued: "Queued",

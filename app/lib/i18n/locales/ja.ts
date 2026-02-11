@@ -2438,11 +2438,15 @@ export const ja: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "分子病理の解釈",
-      pageTitle: "分子病理の解釈",
-      title: "分子病理の解釈",
+      breadcrumb: "ゲノムレポートの理解",
+      pageTitle: "ゲノムレポートの理解",
+      title: "ゲノムレポートの理解",
       description:
-        "病理レポートとゲノムレポートを基に、最新のエビデンスと臨床試験に根ざした構造化されたプレシジョン腫瘍学レポートを生成します。",
+        "病理レポートとゲノムレポートの要点を、より分かりやすく整理します。結果を確認するときや、ケアチームへの質問を準備するときにご利用ください。",
+      printHeader: {
+        title: "Polaris 分子腫瘍ボードレポート",
+        subtitle: "病理とゲノムのプレシジョン腫瘍学的解釈",
+      },
       actions: {
         generate: "レポートを生成",
         refresh: "ステータスを更新",
@@ -2474,6 +2478,14 @@ export const ja: TranslationDictionaryOverride = {
         cellTherapy: "細胞療法のアセスメント",
         hereditary: "遺伝性癌リスク",
         references: "参考文献",
+
+        patientBottomLine: "患者向けの要点",
+        caseFacts: "レポートで確認できた事実（事実のみ）",
+        keyTakeaways: "重要ポイント（今いちばん大切なこと）",
+        variantInterpretation: "変異ごとの解釈（各変化ごと）",
+        trials: "臨床試験",
+        nextSteps: "次のステップ＋医療チームへの質問",
+        uncertainty: "不足情報／不確実性",
       },
       sectionsShort: {
         executive: "サマリー",
@@ -2484,6 +2496,14 @@ export const ja: TranslationDictionaryOverride = {
         cellTherapy: "細胞療法",
         hereditary: "遺伝",
         references: "参考",
+
+        patientBottomLine: "要点",
+        caseFacts: "事実",
+        keyTakeaways: "ポイント",
+        variantInterpretation: "変異詳細",
+        trials: "試験",
+        nextSteps: "次",
+        uncertainty: "不確実",
       },
       patientOverview: {
         backToOverview: "概要に戻る",
@@ -2494,6 +2514,15 @@ export const ja: TranslationDictionaryOverride = {
         summaryDescription: "病理およびゲノミクス報告書に基づく短い要約です。",
         summaryEmpty:
           "このレポートには短い要約セクションが見つかりませんでした。詳細を確認するには全レポートを開いてください。",
+        factsTitle: "レポートで確認できた内容",
+        factsDescription:
+          "アップロードした病理／ゲノムテキストから直接抽出した所見です。",
+        factsEmpty:
+          "「事実のみ」セクションが見つかりませんでした。詳細は全レポートをご確認ください。",
+        keyTakeawaysTitle: "今いちばん大切なこと",
+        keyTakeawaysDescription: "次の診察で話し合うべき重要な所見です。",
+        keyTakeawaysEmpty:
+          "重要ポイントのセクションが見つかりませんでした。詳細は全レポートをご確認ください。",
         variantsTitle: "言及されている主な遺伝子変化",
         variantsDescription:
           "不自然に思える場合は、原本のゲノミクス報告書を参照してください（OCR には誤りが含まれることがあります）。",
@@ -2508,6 +2537,11 @@ export const ja: TranslationDictionaryOverride = {
           "標的療法、免疫療法、臨床試験について、状況に当てはまりそうなものがあるかを尋ねる。",
           "自分や家族に遺伝カウンセリングが推奨されるかを尋ねる。",
         ],
+        uncertaintyTitle: "不確実／不足している点",
+        uncertaintyDescription: "解釈が変わり得る不足情報や曖昧さです。",
+        uncertaintyEmpty:
+          "不確実性のセクションが見つかりませんでした。詳細は全レポートをご確認ください。",
+        openReferences: "参考文献を見る",
         openClinicalDetails: "全レポートを見る",
         questionsTitle: "質問",
         questionsDescription: "チームとの話し合いの参考にしてください。",
@@ -2529,21 +2563,25 @@ export const ja: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "レポート",
-        description:
-          "最新の Deep Research ステータスを取得するには更新してください。",
+        description: "最新の分子解析ステータスを取得するには更新してください。",
         empty: "実行を選択してステータスと結果を表示してください。",
         emptyDescription:
           "履歴から実行を選択するか、新しい分析を開始してここで結果を確認してください。",
         runCreated: "作成日",
-        deepResearchAgent: "AI Deep Research",
+        deepResearchAgent: "AI 分子腫瘍ボード",
         processingHint:
-          "Deep Research を実行中です。少ししてから更新するとレポートを取得できます。",
+          "分子解析を実行中です。少ししてから更新するとレポートを取得できます。",
         queuedHint:
           "キューに登録済みです。進捗を確認するには少し後に更新してください。",
         failedHint:
-          "リサーチタスクが失敗しました。レポートを確認したあとで再実行できます。",
+          "解析タスクが失敗しました。レポートを確認したあとで再実行できます。",
         emptyReportHint:
           "まだレポートがありません。完了しているか更新して確認してください。",
+        references: {
+          openSource: "ソースを開く",
+          empty:
+            "番号付き参考文献を自動的に解析できませんでした。参考文献の生の Markdown を下に表示しています。",
+        },
       },
       status: {
         queued: "キュー済み",

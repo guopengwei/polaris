@@ -43,6 +43,7 @@ pnpm env:push:production    # Push secrets to production
 # Deployment
 pnpm deploy                 # Deploy primary worker
 pnpm deploy:all             # Deploy all workers
+pnpm deploy:all:staging     # Deploy all workers to staging
 pnpm deploy:all:production  # Deploy all workers to production
 ```
 
@@ -72,8 +73,15 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 10. **Export Worker** (`wrangler.exports.jsonc`) - Data export jobs
 11. **Cohorts Worker** (`wrangler.cohorts.jsonc`) - Cohort management
 12. **Trial Matcher Worker** (`wrangler.trials.jsonc`) - Clinical trial matching
-13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis
+13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis using Gemini 3 Pro with two-pass extraction (JSON + Narrative) and automated quality checks.
 14. **Second Opinion Worker** (`wrangler.second-opinion.jsonc`) - Second opinion workflows
+
+### Worker Communication
+Workers communicate via two mechanisms:
+- **Queues** (`DOCUMENT_QUEUE`, `AI_QUEUE`, `NOTIFICATION_QUEUE`, etc.) - Async job dispatch with retry/backoff. Typed message builders in each worker (e.g., `createDocumentQueueMessage()`).
+- **Service Bindings** (`API_SERVICE`, `DOC_SERVICE`, `AI_SERVICE`, etc.) - Synchronous RPC via `Fetcher`. Access through `getServiceBinding(env, "doc")` from `workers/shared/bindings.ts`.
+
+Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDatabaseBinding()`, `getKvBinding()`, `getR2Binding()`, `getQueueBinding()`, `getServiceBinding()`.
 
 ### Tech Stack
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
@@ -81,15 +89,18 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 - **ORM**: Drizzle ORM with type-safe queries
 - **AI**: Google Gemini (`gemini-3-flash-preview`, `gemini-3-pro-preview`)
 - **Auth**: Better Auth with Google OAuth
+- **Forms**: Conform (`@conform-to/react`, `@conform-to/zod`) with Zod schemas
 - **Validation**: Zod schemas on all boundaries
 - **Testing**: Vitest with jsdom
 
 ### Key Files
-- `app/lib/database/schema.ts` - Database schema
+- `app/lib/database/schema.ts` - Database schema (Drizzle SQLite tables)
+- `app/lib/database/db.server.ts` - Lazy-proxy `db` singleton (auto-resolves binding)
 - `app/lib/env.server.ts` - Environment variables
-- `app/lib/i18n/` - Internationalization
+- `app/lib/i18n/` - Internationalization (14 languages, `en` is source of truth)
 - `workers/shared/bindings.ts` - Worker bindings (run `pnpm typegen` after changes)
 - `config/env.manifest.json` - Environment variable manifest
+- `tests/utils/test-env.ts` - `createTestContext()` for test setup
 
 ## Coding Conventions
 
@@ -103,10 +114,18 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 - Components: PascalCase
 - Helpers/utilities: camelCase
 - Route files: kebab-case mirroring paths (e.g., `routes/patients.$id.tsx`)
+- Service files: `*.server.ts` suffix (e.g., `credits.server.ts`) — server-only code
 
 ### Import Aliases
 - `~/` - App modules (`app/`)
 - `@workers/` - Worker utilities (`workers/`)
+
+### Route Conventions
+Routes follow React Router 7 file-based routing. Each route typically exports:
+- `loader` / `action` - Server-side data fetching and mutations
+- `meta` - SEO metadata
+- `handle` - Breadcrumb configuration: `{ breadcrumb: (t) => ({ label: t("key"), to: ROUTE }) }`
+- Default export - React component receiving `{ loaderData }` via `Route.ComponentProps`
 
 ### Authentication Pattern
 All protected routes use explicit header-based auth (no middleware due to framework bug):
@@ -123,10 +142,24 @@ Auth functions from `app/middlewares/auth-guard.ts`:
 - `requireUser(headers)` - Returns session or throws
 - `ensureFreshSession(request)` - Validates session freshness
 
+### Database Access
+Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`. It auto-resolves the D1 binding at call time. Schema tables are in `app/lib/database/schema.ts`. Use Drizzle query builder with `eq`, `and`, `desc`, etc. from `drizzle-orm`.
+
 ### Localization
-- Use `useTranslations()` for UI copy
+- 14 languages supported; `en` locale (`app/lib/i18n/locales/en.ts`) is the canonical type source
+- Other locales are `DeepPartial<TranslationDictionary>` overrides merged at runtime
+- Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`
+
+### Testing Patterns
+Tests use `createTestContext()` from `tests/utils/test-env.ts` which provides:
+- In-memory SQLite (via `sql.js`) implementing the D1 interface
+- Mock KV, R2, Queues, and Analytics Engine bindings
+- Sets `globalThis.__CLOUDFLARE_ENV__` so `cloudflare:workers` module resolves correctly
+- Queues expose `.drain()` to inspect enqueued messages
+
+Vitest config aliases `cloudflare:workers` → `tests/mocks/cloudflare-workers.ts`.
 
 ## Security & PHI Handling
 
@@ -138,8 +171,8 @@ Auth functions from `app/middlewares/auth-guard.ts`:
 
 ## Git Workflow
 
-- Conventional commits enforced (`feat`, `fix`, `chore`, `docs`, etc.)
-- Pre-commit hooks via Lefthook run Biome and typecheck
+- Conventional commits enforced via commitlint (`feat`, `fix`, `chore`, `docs`, etc.)
+- Pre-commit hooks via Lefthook run Biome check and typecheck in parallel
 - Install hooks: `pnpm prepare`
 - Ensure `pnpm check && pnpm typecheck && pnpm test` pass before PRs
 

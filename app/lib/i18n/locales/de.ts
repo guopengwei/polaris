@@ -2533,11 +2533,16 @@ export const de: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Interpretationen der Molekularpathologie",
-      pageTitle: "Interpretationen der Molekularpathologie",
-      title: "Interpretationen der Molekularpathologie",
+      breadcrumb: "Genomik-Bericht Hilfe",
+      pageTitle: "Genomik-Bericht Hilfe",
+      title: "Genomik-Bericht Hilfe",
       description:
         "Erhalten Sie eine klarere Zusammenfassung Ihrer Pathologie- und Genomikberichte. Nutzen Sie das, wenn Sie Ergebnisse durchgehen oder Fragen für Ihr Behandlungsteam vorbereiten.",
+      printHeader: {
+        title: "Polaris Molecular Tumor Board Bericht",
+        subtitle:
+          "Präzisionsonkologische Interpretation von Pathologie und Genomik",
+      },
       actions: {
         generate: "Bericht erstellen",
         refresh: "Status aktualisieren",
@@ -2569,6 +2574,15 @@ export const de: TranslationDictionaryOverride = {
         cellTherapy: "Zelltherapie-Beurteilung",
         hereditary: "Erbliches Krebsrisiko",
         references: "Referenzen",
+
+        patientBottomLine: "Patientenfreundliche Kernaussage",
+        caseFacts: "Was wir in Ihren Berichten gelesen haben (nur Fakten)",
+        keyTakeaways: "Wichtigste Erkenntnisse (was jetzt am meisten zählt)",
+        variantInterpretation:
+          "Interpretation Variante für Variante (pro Veränderung)",
+        trials: "Klinische Studien",
+        nextSteps: "Nächste Schritte + Fragen für Ihr Behandlungsteam",
+        uncertainty: "Fehlende Daten / Unsicherheit",
       },
       sectionsShort: {
         executive: "Überblick",
@@ -2579,6 +2593,14 @@ export const de: TranslationDictionaryOverride = {
         cellTherapy: "Zelltherapie",
         hereditary: "Erblich",
         references: "Quellen",
+
+        patientBottomLine: "Kernaussage",
+        caseFacts: "Fakten",
+        keyTakeaways: "Kernaussagen",
+        variantInterpretation: "Variantendetails",
+        trials: "Studien",
+        nextSteps: "Nächste",
+        uncertainty: "Unsicherheit",
       },
       patientOverview: {
         backToOverview: "Zurück zur Übersicht",
@@ -2590,6 +2612,16 @@ export const de: TranslationDictionaryOverride = {
           "Eine kurze Zusammenfassung basierend auf Ihren Pathologie- und Genomikberichten.",
         summaryEmpty:
           "Wir konnten in diesem Bericht keinen kurzen Zusammenfassungsabschnitt finden. Öffnen Sie den vollständigen Bericht, um Details zu prüfen.",
+        factsTitle: "Was wir in Ihren Berichten gelesen haben",
+        factsDescription:
+          "Direkt aus dem hochgeladenen Pathologie-/Genomiktext extrahierte Befunde.",
+        factsEmpty:
+          "Kein expliziter Nur-Fakten-Abschnitt gefunden. Öffnen Sie den vollständigen Bericht, um Details zu prüfen.",
+        keyTakeawaysTitle: "Was jetzt am wichtigsten ist",
+        keyTakeawaysDescription:
+          "Befunde mit hoher Relevanz für Ihr nächstes Onkologiegespräch.",
+        keyTakeawaysEmpty:
+          "Kein Abschnitt mit wichtigsten Erkenntnissen gefunden. Öffnen Sie den vollständigen Bericht, um Details zu prüfen.",
         variantsTitle: "Erwähnte wichtige Genveränderungen",
         variantsDescription:
           "Wenn etwas nicht stimmt, verlassen Sie sich auf den Original-Genomikbericht (OCR kann Fehler enthalten).",
@@ -2605,6 +2637,12 @@ export const de: TranslationDictionaryOverride = {
           "Fragen Sie nach zielgerichteter Therapie, Immuntherapie und klinischen Studien, die für Ihre Situation infrage kommen könnten.",
           "Fragen Sie, ob eine genetische Beratung für Sie oder Ihre Familie empfohlen wird.",
         ],
+        uncertaintyTitle: "Was unklar ist oder fehlt",
+        uncertaintyDescription:
+          "Datenlücken oder Mehrdeutigkeiten, die die Interpretation verändern könnten.",
+        uncertaintyEmpty:
+          "Kein expliziter Unsicherheits-Abschnitt gefunden. Öffnen Sie den vollständigen Bericht, um Details zu prüfen.",
+        openReferences: "Quellen anzeigen",
         openClinicalDetails: "Vollständigen Bericht ansehen",
         questionsTitle: "Fragen",
         questionsDescription:
@@ -2629,21 +2667,26 @@ export const de: TranslationDictionaryOverride = {
       viewer: {
         title: "Bericht",
         description:
-          "Aktualisieren, um den aktuellen Deep-Research-Status abzurufen.",
+          "Aktualisieren, um den aktuellen Status der molekularen Analyse abzurufen.",
         empty:
           "Wählen Sie einen Lauf aus, um Status und Ergebnisse anzuzeigen.",
         emptyDescription:
           "Wählen Sie einen Lauf aus dem Verlauf oder starten Sie eine neue Analyse, um die Ergebnisse hier zu sehen.",
         runCreated: "Erstellt",
-        deepResearchAgent: "KI-Tiefenrecherche",
+        deepResearchAgent: "KI-Molecular Tumor Board",
         processingHint:
-          "Deep Research läuft. Aktualisieren Sie später, um den Bericht abzurufen.",
+          "Die molekulare Analyse läuft. Aktualisieren Sie später, um den Bericht abzurufen.",
         queuedHint:
           "In Warteschlange. Bald aktualisieren, um den Fortschritt zu prüfen.",
         failedHint:
-          "Die Recherche ist fehlgeschlagen. Sie können nach Prüfung Ihrer Berichte erneut starten.",
+          "Die Analyse ist fehlgeschlagen. Sie können nach Prüfung Ihrer Berichte erneut starten.",
         emptyReportHint:
           "Noch kein Bericht verfügbar. Aktualisieren Sie, um auf Fertigstellung zu prüfen.",
+        references: {
+          openSource: "Quelle öffnen",
+          empty:
+            "Nummerierte Referenzen konnten nicht automatisch erkannt werden. Unten wird das rohe Referenz-Markdown angezeigt.",
+        },
       },
       status: {
         queued: "In Warteschlange",

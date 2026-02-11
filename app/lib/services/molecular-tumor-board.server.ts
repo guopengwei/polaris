@@ -24,9 +24,39 @@ const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL =
   "gemini-3-pro-preview" as const;
 
-const PROMPT_VERSION = 4 as const;
+const PROMPT_VERSION = 5 as const;
+const LEGACY_PROMPT_VERSION = 4 as const;
+const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5" as const;
 
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
+
+function isFeatureFlagEnabled(
+  value: string | undefined,
+  defaultValue = true,
+): boolean {
+  if (!value) return defaultValue;
+
+  const normalized = value.trim().toLowerCase();
+  if (["0", "false", "off", "no", "disabled"].includes(normalized)) {
+    return false;
+  }
+  if (["1", "true", "on", "yes", "enabled"].includes(normalized)) {
+    return true;
+  }
+
+  return defaultValue;
+}
+
+function readFeatureFlag(env: Env, name: string): string | undefined {
+  const value = (env as unknown as Record<string, unknown>)[name];
+  return typeof value === "string" ? value : undefined;
+}
+
+function resolvePromptVersion(env: Env): 4 | 5 {
+  return isFeatureFlagEnabled(readFeatureFlag(env, MTB_PROMPT_V5_FLAG), true)
+    ? PROMPT_VERSION
+    : LEGACY_PROMPT_VERSION;
+}
 
 export type TumorBoardSourceDocument = {
   documentId: string;
@@ -389,12 +419,13 @@ export async function startMolecularTumorBoardTask(
   }
 
   const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
+  const promptVersion = resolvePromptVersion(env);
   const inputHash = await deriveTumorBoardInputHash({
     pathologyText: pathology.extractedText,
     genomicsText: genomics.extractedText,
     agent,
     language: input.language,
-    promptVersion: PROMPT_VERSION,
+    promptVersion,
   });
 
   // Check for cached completed report
@@ -415,7 +446,7 @@ export async function startMolecularTumorBoardTask(
       const now = new Date();
       const cachedPayload: MolecularTumorBoardPayload = {
         agent: existing.agent,
-        promptVersion: existing.promptVersion ?? PROMPT_VERSION,
+        promptVersion: existing.promptVersion ?? promptVersion,
         language: existing.language as LanguageCode,
         sourceDocuments: {
           pathologyDocumentId: existing.pathologyDocumentId,
@@ -544,7 +575,7 @@ export async function startMolecularTumorBoardTask(
 
     const payload: MolecularTumorBoardPayload = {
       agent,
-      promptVersion: PROMPT_VERSION,
+      promptVersion,
       language: input.language,
       sourceDocuments: {
         pathologyDocumentId: pathology.documentId,
@@ -576,7 +607,7 @@ export async function startMolecularTumorBoardTask(
         status: "queued",
         agent,
         language: input.language,
-        promptVersion: PROMPT_VERSION,
+        promptVersion,
         createdAt: now,
         updatedAt: now,
       }),
