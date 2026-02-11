@@ -3501,9 +3501,27 @@ export const fr: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "Communiquez en toute sécurité avec vos patients.",
       threadsTitle: "Conversations",
-      typingIndicator: {
-        anonymous: "Saisie...",
-        namedTemplate: "{name} est en train d’écrire...",
+      search: {
+        placeholder: "Rechercher des conversations...",
+      },
+      dateSeparator: {
+        today: "Aujourd'hui",
+        yesterday: "Hier",
+      },
+      newMessagesDivider: "Nouveaux messages",
+      actions: {
+        copy: "Copier le texte",
+        delete: "Supprimer le message",
+        deleteConfirm: "Êtes-vous sûr de vouloir supprimer ce message ?",
+      },
+      archive: {
+        button: "Archiver",
+        unarchive: "Désarchiver",
+        showArchived: "Afficher les archivés",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Limite de caractères bientôt atteinte",
       },
       emptyThreads: {
         title: "Aucune conversation",
@@ -3533,6 +3551,10 @@ export const fr: TranslationDictionaryOverride = {
         sent: "Envoyé",
         sentLive: "Message envoyé",
         sendFailed: "Échec de l'envoi",
+        deleted: "Message supprimé",
+        archived: "Conversation archivée",
+        unarchived: "Conversation désarchivée",
+        copied: "Message copié",
       },
       apiErrors: {
         failedToGetThread: "Impossible de récupérer le fil.",

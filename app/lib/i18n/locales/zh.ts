@@ -3336,9 +3336,27 @@ export const zh: TranslationDictionaryOverride = {
       pageDescriptionPatient: "与您的照护团队安全沟通。",
       pageDescriptionCaregiver: "与您的患者安全沟通。",
       threadsTitle: "对话",
-      typingIndicator: {
-        anonymous: "正在输入...",
-        namedTemplate: "{name} 正在输入...",
+      search: {
+        placeholder: "搜索对话...",
+      },
+      dateSeparator: {
+        today: "今天",
+        yesterday: "昨天",
+      },
+      newMessagesDivider: "新消息",
+      actions: {
+        copy: "复制文本",
+        delete: "删除消息",
+        deleteConfirm: "确定要删除这条消息吗？",
+      },
+      archive: {
+        button: "归档",
+        unarchive: "取消归档",
+        showArchived: "显示已归档",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "接近字符限制",
       },
       emptyThreads: {
         title: "暂无对话",
@@ -3366,6 +3384,10 @@ export const zh: TranslationDictionaryOverride = {
         sent: "消息已发送",
         sentLive: "消息发送成功",
         sendFailed: "发送消息失败",
+        deleted: "消息已删除",
+        archived: "对话已归档",
+        unarchived: "对话已取消归档",
+        copied: "消息已复制",
       },
       apiErrors: {
         failedToGetThread: "无法获取对话。",

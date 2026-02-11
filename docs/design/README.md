@@ -19,3 +19,4 @@ This directory contains Technical Design Documents (TDDs) and Request for Commen
 | 001 | [Language Preferences + AI Output Language](./001-language-preferences-ai.md) | Implemented | Codex |
 | 002 | [Patient-Friendly AI Result Layout](./002-patient-ai-result-layout.md) | Implemented | Codex |
 | 003 | [Patient + Family UX Principles](./003-patient-family-ux-principles.md) | Implemented | Codex |
+| 004 | [Secure Messaging Overhaul](./004-secure-messaging-overhaul.md) | Implemented | Codex |

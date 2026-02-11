@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -247,6 +247,16 @@ export async function sendMessage({
     })
     .where(eq(messageThreads.id, threadId));
 
+  // Queue email notification (fire-and-forget — don't block the send)
+  queueMessageNotification({
+    threadId,
+    senderId,
+    senderRole,
+    messagePreview: preview,
+  }).catch(() => {
+    // Notification failure should never break message sending
+  });
+
   const message = await db.query.messages.findFirst({
     where: eq(messages.id, messageId),
   });
@@ -301,26 +311,12 @@ export async function getThreadMessages({
     throw new Error("thread-access-denied");
   }
 
-  // Fetch messages
+  // Fetch messages in chronological order (oldest first)
   const messageList = await db.query.messages.findMany({
     where: and(eq(messages.threadId, threadId), isNull(messages.deletedAt)),
-    orderBy: [desc(messages.createdAt)],
+    orderBy: [asc(messages.createdAt)],
     limit,
     offset,
-  });
-
-  messageList.sort((a, b) => {
-    const createdDiff = b.createdAt.getTime() - a.createdAt.getTime();
-    if (createdDiff !== 0) {
-      return createdDiff;
-    }
-
-    const updatedDiff = b.updatedAt.getTime() - a.updatedAt.getTime();
-    if (updatedDiff !== 0) {
-      return updatedDiff;
-    }
-
-    return b.id.localeCompare(a.id);
   });
 
   return messageList.map((msg) => ({
@@ -620,4 +616,121 @@ export async function deleteMessage({
       updatedAt: now,
     })
     .where(eq(messages.id, messageId));
+}
+
+/**
+ * Lightweight polling query — returns thread IDs updated since a given
+ * timestamp and the total unread count. Hits only `messageThreads` (no
+ * participant joins) so it's cheap to call every 20 s.
+ */
+export async function getThreadUpdates({
+  userId,
+  userRole,
+  since,
+}: {
+  userId: string;
+  userRole: "patient" | "caregiver";
+  since: Date;
+}): Promise<{
+  updatedThreadIds: string[];
+  totalUnread: number;
+}> {
+  const ownerCol =
+    userRole === "patient"
+      ? messageThreads.patientId
+      : messageThreads.caregiverId;
+
+  const archivedCol =
+    userRole === "patient"
+      ? messageThreads.archivedByPatient
+      : messageThreads.archivedByCaregiver;
+
+  const threads = await db.query.messageThreads.findMany({
+    where: and(eq(ownerCol, userId), eq(archivedCol, false)),
+    columns: {
+      id: true,
+      lastMessageAt: true,
+      unreadCountPatient: true,
+      unreadCountCaregiver: true,
+    },
+  });
+
+  const updatedThreadIds: string[] = [];
+  let totalUnread = 0;
+
+  for (const t of threads) {
+    const unread =
+      userRole === "patient" ? t.unreadCountPatient : t.unreadCountCaregiver;
+    totalUnread += unread;
+
+    if (t.lastMessageAt && t.lastMessageAt > since) {
+      updatedThreadIds.push(t.id);
+    }
+  }
+
+  return { updatedThreadIds, totalUnread };
+}
+
+/**
+ * Queue an email notification for a new message, respecting the
+ * recipient's notification preferences.
+ */
+export async function queueMessageNotification({
+  threadId,
+  senderId,
+  senderRole,
+  messagePreview,
+}: {
+  threadId: string;
+  senderId: string;
+  senderRole: "patient" | "caregiver";
+  messagePreview: string;
+}): Promise<void> {
+  const thread = await db.query.messageThreads.findFirst({
+    where: eq(messageThreads.id, threadId),
+  });
+  if (!thread) return;
+
+  const recipientId =
+    senderRole === "patient" ? thread.caregiverId : thread.patientId;
+
+  // Lazy-import to avoid circular deps
+  const { getNotificationPreferencesForUser } = await import(
+    "~/lib/services/email-notifications.server"
+  );
+
+  const prefs = await getNotificationPreferencesForUser(recipientId);
+  if (!prefs.enabled || !prefs.categories.messages) return;
+
+  const [sender, recipient] = await Promise.all([
+    db.query.user.findFirst({ where: eq(user.id, senderId) }),
+    db.query.user.findFirst({ where: eq(user.id, recipientId) }),
+  ]);
+  if (!sender || !recipient) return;
+
+  const { emailNotifications } = await import("~/lib/database/schema");
+
+  const now = new Date();
+  const messageUrl = `/dashboard/messages?threadId=${threadId}`;
+
+  await db.insert(emailNotifications).values({
+    id: crypto.randomUUID(),
+    to: recipient.email,
+    subject: `New Message from ${sender.name}`,
+    template: "message_received",
+    data: JSON.stringify({
+      firstName: recipient.name,
+      senderName: sender.name,
+      sentTime: now.toISOString(),
+      message: messagePreview,
+      messageUrl,
+    }),
+    priority: "normal",
+    scheduledAt: null,
+    status: "pending",
+    retryCount: 0,
+    lastError: null,
+    createdAt: now,
+    sentAt: null,
+  });
 }

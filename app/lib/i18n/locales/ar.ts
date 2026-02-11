@@ -3562,9 +3562,27 @@ export const ar: TranslationDictionaryOverride = {
         "مساحة آمنة للتواصل مع فريق مقدمي الرعاية الخاص بك.",
       pageDescriptionCaregiver: "تواصل مباشر وآمن مع المرضى.",
       threadsTitle: "المحادثات",
-      typingIndicator: {
-        anonymous: "جارٍ الكتابة...",
-        namedTemplate: "{name} يكتب...",
+      search: {
+        placeholder: "البحث في المحادثات...",
+      },
+      dateSeparator: {
+        today: "اليوم",
+        yesterday: "أمس",
+      },
+      newMessagesDivider: "رسائل جديدة",
+      actions: {
+        copy: "نسخ النص",
+        delete: "حذف الرسالة",
+        deleteConfirm: "هل أنت متأكد أنك تريد حذف هذه الرسالة؟",
+      },
+      archive: {
+        button: "أرشفة",
+        unarchive: "إلغاء الأرشفة",
+        showArchived: "عرض المؤرشف",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "اقتراب من حد الأحرف",
       },
       emptyThreads: {
         title: "صندوق الرسائل فارغ",
@@ -3594,6 +3612,10 @@ export const ar: TranslationDictionaryOverride = {
         sent: "تم الإرسال",
         sentLive: "وصلت رسالتك بنجاح",
         sendFailed: "لم نتمكن من إرسال الرسالة",
+        deleted: "تم حذف الرسالة",
+        archived: "تمت أرشفة المحادثة",
+        unarchived: "تم إلغاء أرشفة المحادثة",
+        copied: "تم نسخ الرسالة",
       },
       apiErrors: {
         failedToGetThread: "تعذر الحصول على سلسلة الرسائل.",

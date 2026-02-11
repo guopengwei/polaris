@@ -7,6 +7,7 @@ import {
   deleteMessage,
   getOrCreateThread,
   getThreadMessages,
+  getThreadUpdates,
   getUserThreads,
   markMessagesAsRead,
   sendMessage,
@@ -33,6 +34,30 @@ export async function loader({
   const url = new URL(request.url);
   const threadId = url.searchParams.get("threadId");
   const relationshipId = url.searchParams.get("relationshipId");
+
+  // Lightweight polling endpoint
+  if (url.searchParams.get("poll") === "true") {
+    const since = url.searchParams.get("since");
+    if (!since) {
+      return data({ error: errorsT.invalidAction }, { status: 400 });
+    }
+    const userRole = toCareRole(user.role);
+    try {
+      const updates = await getThreadUpdates({
+        userId: user.id,
+        userRole,
+        since: new Date(since),
+      });
+      return data(updates);
+    } catch (error) {
+      const message = resolveMessagingErrorMessage(
+        error,
+        uiCopy,
+        errorsT.failedToGetThreads,
+      );
+      return data({ error: message }, { status: 400 });
+    }
+  }
 
   // Get or create thread for a relationship
   if (relationshipId) {

@@ -3382,9 +3382,27 @@ export const ms: TranslationDictionaryOverride = {
         "Berhubung secara selamat dengan pasukan penjaga anda.",
       pageDescriptionCaregiver: "Berhubung secara selamat dengan pesakit anda.",
       threadsTitle: "Perbualan",
-      typingIndicator: {
-        anonymous: "Sedang menaip...",
-        namedTemplate: "{name} sedang menaip...",
+      search: {
+        placeholder: "Cari perbualan...",
+      },
+      dateSeparator: {
+        today: "Hari ini",
+        yesterday: "Semalam",
+      },
+      newMessagesDivider: "Mesej baharu",
+      actions: {
+        copy: "Salin teks",
+        delete: "Padam mesej",
+        deleteConfirm: "Adakah anda pasti mahu memadamkan mesej ini?",
+      },
+      archive: {
+        button: "Arkib",
+        unarchive: "Nyaharkib",
+        showArchived: "Tunjukkan arkib",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Menghampiri had aksara",
       },
       emptyThreads: {
         title: "Tiada perbualan lagi",
@@ -3414,6 +3432,10 @@ export const ms: TranslationDictionaryOverride = {
         sent: "Mesej dihantar",
         sentLive: "Mesej berjaya dihantar",
         sendFailed: "Gagal menghantar mesej",
+        deleted: "Mesej dipadam",
+        archived: "Perbualan diarkibkan",
+        unarchived: "Perbualan dinyaharkibkan",
+        copied: "Mesej disalin",
       },
       apiErrors: {
         failedToGetThread: "Gagal mendapatkan utas.",

@@ -3624,9 +3624,27 @@ export const vi: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "Trao đổi an toàn và riêng tư với bệnh nhân của bạn.",
       threadsTitle: "Hội thoại",
-      typingIndicator: {
-        anonymous: "Đang nhập...",
-        namedTemplate: "{name} đang nhập...",
+      search: {
+        placeholder: "Tìm kiếm cuộc trò chuyện...",
+      },
+      dateSeparator: {
+        today: "Hôm nay",
+        yesterday: "Hôm qua",
+      },
+      newMessagesDivider: "Tin nhắn mới",
+      actions: {
+        copy: "Sao chép văn bản",
+        delete: "Xóa tin nhắn",
+        deleteConfirm: "Bạn có chắc chắn muốn xóa tin nhắn này không?",
+      },
+      archive: {
+        button: "Lưu trữ",
+        unarchive: "Bỏ lưu trữ",
+        showArchived: "Hiển thị đã lưu trữ",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Sắp đạt giới hạn ký tự",
       },
       emptyThreads: {
         title: "Chưa có tin nhắn",
@@ -3663,6 +3681,10 @@ export const vi: TranslationDictionaryOverride = {
         sent: "Đã gửi tin nhắn",
         sentLive: "Gửi tin nhắn thành công",
         sendFailed: "Không thể gửi tin nhắn",
+        deleted: "Đã xóa tin nhắn",
+        archived: "Đã lưu trữ cuộc trò chuyện",
+        unarchived: "Đã bỏ lưu trữ cuộc trò chuyện",
+        copied: "Đã sao chép tin nhắn",
       },
       apiErrors: {
         failedToGetThread: "Không thể tải hội thoại.",

@@ -4007,9 +4007,27 @@ export const en = {
       pageDescriptionPatient: "Communicate securely with your caregivers.",
       pageDescriptionCaregiver: "Communicate securely with your patients.",
       threadsTitle: "Conversations",
-      typingIndicator: {
-        anonymous: "Typing...",
-        namedTemplate: "{name} is typing...",
+      search: {
+        placeholder: "Search conversations...",
+      },
+      dateSeparator: {
+        today: "Today",
+        yesterday: "Yesterday",
+      },
+      newMessagesDivider: "New messages",
+      actions: {
+        copy: "Copy text",
+        delete: "Delete message",
+        deleteConfirm: "Are you sure you want to delete this message?",
+      },
+      archive: {
+        button: "Archive",
+        unarchive: "Unarchive",
+        showArchived: "Show archived",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "Approaching character limit",
       },
       emptyThreads: {
         title: "No conversations yet",
@@ -4045,6 +4063,10 @@ export const en = {
         sent: "Message sent",
         sentLive: "Message sent successfully",
         sendFailed: "Failed to send message",
+        deleted: "Message deleted",
+        archived: "Conversation archived",
+        unarchived: "Conversation unarchived",
+        copied: "Message copied",
       },
       apiErrors: {
         failedToGetThread: "Failed to get thread.",
