@@ -1706,7 +1706,24 @@ export const ar: TranslationDictionaryOverride = {
         "self-reports": "تقارير ذاتية",
         "deep-search": "بحث عميق",
         "second-opinion": "رأي ثان",
+        "molecular-tumor-board": "تفسيرات علم الأمراض الجزيئي",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "تفسيرات علم الأمراض الجزيئي",
+      cardDescription: "راجع تفسيرات علم الأمراض الجزيئي للمريض.",
+      viewOnlyTitle: "وصول للعرض فقط",
+      viewOnlyDescription:
+        "لديك وصول للقراءة فقط لتفسيرات علم الأمراض الجزيئي لهذا المريض. لا يمكنك إنشاء أو تحديث التقارير.",
+      sourcesTitle: "التقارير المطلوبة",
+      sourcesDescription:
+        "يجب أن تكون هذه التقارير متاحة (ومستخرجة) قبل إمكانية إنشاء تفسير.",
+      historyTitle: "السجل",
+      historyDescription: "تفسيرات علم الأمراض الجزيئي السابقة.",
+      empty: "لا توجد تفسيرات لعلم الأمراض الجزيئي بعد.",
+      reportTitle: "التقرير",
+      reportDescription:
+        "عرض الحالة والتفسير الناتج عن أحدث تحليل لعلم الأمراض الجزيئي.",
     },
     assistant: {
       bannerTitle: "محادثات المساعد الذكي (قراءة فقط)",

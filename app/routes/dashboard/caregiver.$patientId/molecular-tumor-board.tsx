@@ -1,5 +1,5 @@
 import { CopyIcon, MicroscopeIcon, PrinterIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData, useParams } from "react-router";
 import { toast } from "sonner";
@@ -82,24 +82,8 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const t = translations.supportWorkspace.molecularTumorBoard;
   const boardT = translations.dashboard.molecularTumorBoard;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
-    tasks.at(0)?.taskId ?? null,
-  );
 
-  useEffect(() => {
-    if (!selectedTaskId && tasks.length > 0) {
-      setSelectedTaskId(tasks[0]?.taskId ?? null);
-    }
-  }, [selectedTaskId, tasks]);
-
-  const selectedTask = useMemo(() => {
-    if (!selectedTaskId) return tasks.at(0) ?? null;
-    return (
-      tasks.find((task) => task.taskId === selectedTaskId) ??
-      tasks.at(0) ??
-      null
-    );
-  }, [selectedTaskId, tasks]);
+  const selectedTask = tasks[0] ?? null;
 
   const handleCopyReport = useCallback(async () => {
     if (!selectedTask?.reportMarkdown) return;
@@ -169,120 +153,69 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <Card className="min-h-0">
-          <CardHeader>
-            <CardTitle className="text-lg">{t.historyTitle}</CardTitle>
-            <CardDescription>{t.historyDescription}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {tasks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{t.empty}</p>
+      <Card className="flex min-h-0 flex-col">
+        <CardHeader className="space-y-2">
+          <CardTitle className="text-lg">{t.reportTitle}</CardTitle>
+          <CardDescription>{t.reportDescription}</CardDescription>
+          {selectedTask ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={selectedTask.status}>
+                {selectedTask.status === "queued"
+                  ? boardT.status.queued
+                  : selectedTask.status === "processing"
+                    ? boardT.status.processing
+                    : selectedTask.status === "failed"
+                      ? boardT.status.failed
+                      : boardT.status.completed}
+              </StatusBadge>
+              {selectedTask.reportMarkdown ? (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCopyReport}
+                  >
+                    <CopyIcon className="mr-2 size-4" aria-hidden />
+                    {boardT.actions.copy}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={handlePrintReport}
+                  >
+                    <PrinterIcon className="mr-2 size-4" aria-hidden />
+                    {boardT.actions.print}
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+        </CardHeader>
+        <CardContent className="min-h-0 flex-1">
+          {selectedTask ? (
+            selectedTask.reportMarkdown ? (
+              <ScrollArea className="h-full">
+                <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                  {selectedTask.reportMarkdown}
+                </Markdown>
+              </ScrollArea>
             ) : (
-              tasks.map((task, index) => (
-                <button
-                  key={task.taskId}
-                  type="button"
-                  onClick={() => setSelectedTaskId(task.taskId)}
-                  className={`w-full rounded-lg border border-border/60 px-3 py-2 text-left transition ${
-                    task.taskId === selectedTask?.taskId
-                      ? "bg-muted/30"
-                      : "bg-muted/10 hover:bg-muted/20"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">
-                        {boardT.history.runNumberTemplate.replace(
-                          "{id}",
-                          String(index + 1),
-                        )}
-                      </p>
-                      <p className="mt-1 text-muted-foreground text-xs">
-                        {boardT.viewer.runCreated}:{" "}
-                        {formatRelativeTime(task.queuedAt)}
-                      </p>
-                    </div>
-                    <StatusBadge status={task.status}>
-                      {task.status === "queued"
-                        ? boardT.status.queued
-                        : task.status === "processing"
-                          ? boardT.status.processing
-                          : task.status === "failed"
-                            ? boardT.status.failed
-                            : boardT.status.completed}
-                    </StatusBadge>
-                  </div>
-                </button>
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="flex min-h-0 flex-col">
-          <CardHeader className="space-y-2">
-            <CardTitle className="text-lg">{t.reportTitle}</CardTitle>
-            <CardDescription>{t.reportDescription}</CardDescription>
-            {selectedTask ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={selectedTask.status}>
-                  {selectedTask.status === "queued"
-                    ? boardT.status.queued
-                    : selectedTask.status === "processing"
-                      ? boardT.status.processing
-                      : selectedTask.status === "failed"
-                        ? boardT.status.failed
-                        : boardT.status.completed}
-                </StatusBadge>
-                {selectedTask.reportMarkdown ? (
-                  <>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={handleCopyReport}
-                    >
-                      <CopyIcon className="mr-2 size-4" aria-hidden />
-                      {boardT.actions.copy}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={handlePrintReport}
-                    >
-                      <PrinterIcon className="mr-2 size-4" aria-hidden />
-                      {boardT.actions.print}
-                    </Button>
-                  </>
+              <div className="space-y-2 text-muted-foreground text-sm">
+                <p>{boardT.viewer.emptyReportHint}</p>
+                {selectedTask.lastError ? (
+                  <p className="text-destructive text-xs">
+                    {selectedTask.lastError}
+                  </p>
                 ) : null}
               </div>
-            ) : null}
-          </CardHeader>
-          <CardContent className="min-h-0 flex-1">
-            {selectedTask ? (
-              selectedTask.reportMarkdown ? (
-                <ScrollArea className="h-full">
-                  <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
-                    {selectedTask.reportMarkdown}
-                  </Markdown>
-                </ScrollArea>
-              ) : (
-                <div className="space-y-2 text-muted-foreground text-sm">
-                  <p>{boardT.viewer.emptyReportHint}</p>
-                  {selectedTask.lastError ? (
-                    <p className="text-destructive text-xs">
-                      {selectedTask.lastError}
-                    </p>
-                  ) : null}
-                </div>
-              )
-            ) : (
-              <p className="text-muted-foreground text-sm">{t.empty}</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            )
+          ) : (
+            <p className="text-muted-foreground text-sm">{t.empty}</p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

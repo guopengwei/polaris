@@ -5726,8 +5726,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     molecularTumorBoard: {
       cardTitle: "Tafsiri za Patholojia ya Molekuli",
-      cardDescription:
-        "Kagua historia na ripoti za tafsiri za patholojia ya molekuli za mgonjwa.",
+      cardDescription: "Kagua tafsiri za patholojia ya molekuli za mgonjwa.",
       viewOnlyTitle: "Ufikiaji wa kutazama tu",
       viewOnlyDescription:
         "Una ufikiaji wa kutazama tu tafsiri za patholojia ya molekuli za mgonjwa huyu. Huwezi kuzalisha au kusasisha ripoti.",
@@ -5739,7 +5738,7 @@ export const sw: TranslationDictionaryOverride = {
       empty: "Bado hakuna tafsiri za patholojia ya molekuli.",
       reportTitle: "Ripoti",
       reportDescription:
-        "Chagua mzunguko ili kuona hali na tafsiri iliyozalishwa.",
+        "Tazama hali na tafsiri iliyozalishwa ya uchambuzi wa hivi karibuni wa patholojia ya molekuli.",
     },
     assistant: {
       bannerTitle: "Mazungumzo ya Msaidizi wa AI (kusoma tu)",

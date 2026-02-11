@@ -95,7 +95,7 @@ export function WorkspaceSidebar({
         ? unreadCounts?.messages
         : tab === "tasks"
           ? unreadCounts?.tasks
-          : 0;
+          : undefined;
 
     return (
       <Link
@@ -111,7 +111,7 @@ export function WorkspaceSidebar({
       >
         <Icon className="size-4 shrink-0" />
         <span className="flex-1 truncate">{labels[tab]}</span>
-        {unreadCount && unreadCount > 0 && (
+        {typeof unreadCount === "number" && unreadCount > 0 && (
           <Badge
             variant="default"
             className="flex size-4 items-center justify-center p-0 text-[8px]"

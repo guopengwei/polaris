@@ -1704,7 +1704,24 @@ export const vi: TranslationDictionaryOverride = {
         "self-reports": "Tự báo cáo",
         "deep-search": "Tìm kiếm sâu",
         "second-opinion": "Ý kiến thứ hai",
+        "molecular-tumor-board": "Giải thích Bệnh lý Phân tử",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Giải thích Bệnh lý Phân tử",
+      cardDescription: "Xem lại các giải thích bệnh lý phân tử của bệnh nhân.",
+      viewOnlyTitle: "Quyền truy cập chỉ xem",
+      viewOnlyDescription:
+        "Bạn có quyền truy cập chỉ đọc vào các giải thích bệnh lý phân tử của bệnh nhân này. Bạn không thể tạo hoặc làm mới các báo cáo.",
+      sourcesTitle: "Báo cáo bắt buộc",
+      sourcesDescription:
+        "Các báo cáo này phải có sẵn (và được trích xuất) trước khi có thể tạo bản giải thích.",
+      historyTitle: "Lịch sử",
+      historyDescription: "Các giải thích bệnh lý phân tử trước đó.",
+      empty: "Chưa có bản giải thích bệnh lý phân tử nào.",
+      reportTitle: "Báo cáo",
+      reportDescription:
+        "Xem trạng thái và bản giải thích được tạo từ phân tích bệnh lý phân tử mới nhất.",
     },
     assistant: {
       bannerTitle: "Hội thoại Trợ lý AI (Chỉ đọc)",
