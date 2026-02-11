@@ -1,3 +1,4 @@
+import { AlertTriangle, Mail, MessageSquare, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   data,
@@ -13,9 +14,11 @@ import {
 import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { PatientQueueCard } from "~/components/support/patient-queue-card";
+import { SeverityQueueGroup } from "~/components/support/severity-queue-group";
 import { Button } from "~/components/ui/button";
 import { Card, CardHeader } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { MetricCard } from "~/components/ui/metric-card";
 import {
   Select,
   SelectContent,
@@ -23,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import type { AttentionSeverity } from "~/lib/constants/attention";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -225,8 +229,15 @@ export default function SupportQueueRoute() {
     (value: SupportQueueQuickFilterValue) => {
       trackInteraction("filter_change", { filter: value });
       persistPreferences(value, searchValue);
+      navigate(buildFilterLink(value));
     },
-    [persistPreferences, searchValue, trackInteraction],
+    [
+      buildFilterLink,
+      navigate,
+      persistPreferences,
+      searchValue,
+      trackInteraction,
+    ],
   );
 
   const handleRefresh = useCallback(() => {
@@ -269,6 +280,19 @@ export default function SupportQueueRoute() {
     return copy.sort((a, b) => a.displayName.localeCompare(b.displayName));
   }, [queue, sortBy]);
 
+  const groupedQueue = useMemo(() => {
+    const groups: Record<AttentionSeverity, typeof queue> = {
+      critical: [],
+      high: [],
+      medium: [],
+      low: [],
+    };
+    for (const item of sortedQueue) {
+      groups[item.attention.severity].push(item);
+    }
+    return groups;
+  }, [sortedQueue]);
+
   const highSeverityCount = queue.filter((item) =>
     ["high", "critical"].includes(item.attention.severity),
   ).length;
@@ -290,26 +314,36 @@ export default function SupportQueueRoute() {
             })}
             description={subtitle}
           />
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <QueueStat
-              label={t.stats.patientsInView.label}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricCard
+              title={t.stats.patientsInView.label}
               value={pagination.total}
-              helpText={t.stats.patientsInView.help}
+              icon={Users}
+              onClick={() => handleFilterClick("all")}
+              className={activeFilter === "all" ? "ring-2 ring-primary" : ""}
             />
-            <QueueStat
-              label={t.stats.highPriority.label}
+            <MetricCard
+              title={t.stats.highPriority.label}
               value={highSeverityCount}
-              helpText={t.stats.highPriority.help}
+              icon={AlertTriangle}
+              onClick={() => handleFilterClick("high")}
+              className={activeFilter === "high" ? "ring-2 ring-primary" : ""}
             />
-            <QueueStat
-              label={t.stats.unreadMessages.label}
+            <MetricCard
+              title={t.stats.unreadMessages.label}
               value={unreadMessageCount}
-              helpText={t.stats.unreadMessages.help}
+              icon={MessageSquare}
+              onClick={() => handleFilterClick("unread")}
+              className={activeFilter === "unread" ? "ring-2 ring-primary" : ""}
             />
-            <QueueStat
-              label={t.stats.pendingInvites.label}
+            <MetricCard
+              title={t.stats.pendingInvites.label}
               value={pendingInviteCount}
-              helpText={t.stats.pendingInvites.help}
+              icon={Mail}
+              onClick={() => handleFilterClick("pending-invite")}
+              className={
+                activeFilter === "pending-invite" ? "ring-2 ring-primary" : ""
+              }
             />
           </div>
         </CardHeader>
@@ -428,14 +462,66 @@ export default function SupportQueueRoute() {
         />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
-            {sortedQueue.map((patient) => (
-              <PatientQueueCard
-                key={patient.patientId}
-                item={patient}
-                onSelect={handleSelect}
-              />
-            ))}
+          <div className="flex flex-col gap-6">
+            <SeverityQueueGroup
+              severity="critical"
+              label={t.severities?.critical ?? "Critical"}
+              count={groupedQueue.critical.length}
+              defaultOpen={true}
+            >
+              {groupedQueue.critical.map((patient) => (
+                <PatientQueueCard
+                  key={patient.patientId}
+                  item={patient}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </SeverityQueueGroup>
+
+            <SeverityQueueGroup
+              severity="high"
+              label={t.severities?.high ?? "High"}
+              count={groupedQueue.high.length}
+              defaultOpen={true}
+            >
+              {groupedQueue.high.map((patient) => (
+                <PatientQueueCard
+                  key={patient.patientId}
+                  item={patient}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </SeverityQueueGroup>
+
+            <SeverityQueueGroup
+              severity="medium"
+              label={t.severities?.medium ?? "Medium"}
+              count={groupedQueue.medium.length}
+              defaultOpen={groupedQueue.medium.length <= 5}
+            >
+              {groupedQueue.medium.map((patient) => (
+                <PatientQueueCard
+                  key={patient.patientId}
+                  item={patient}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </SeverityQueueGroup>
+
+            <SeverityQueueGroup
+              severity="low"
+              label={t.severities?.low ?? "Low"}
+              count={groupedQueue.low.length}
+              defaultOpen={false}
+            >
+              {groupedQueue.low.map((patient) => (
+                <PatientQueueCard
+                  key={patient.patientId}
+                  item={patient}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </SeverityQueueGroup>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-muted-foreground text-sm">
             <span>
@@ -470,24 +556,6 @@ export default function SupportQueueRoute() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function QueueStat({
-  label,
-  value,
-  helpText,
-}: {
-  label: string;
-  value: number;
-  helpText: string;
-}) {
-  return (
-    <div className="rounded-lg border border-border/60 bg-background/70 px-3 py-2">
-      <p className="font-medium text-muted-foreground text-sm">{label}</p>
-      <p className="font-semibold text-lg">{value}</p>
-      <p className="text-muted-foreground text-xs">{helpText}</p>
     </div>
   );
 }

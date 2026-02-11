@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   CalendarClockIcon,
   CompassIcon,
@@ -18,7 +18,13 @@ import { BottomNavigation } from "~/components/ui/bottom-navigation";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import { patientCaregivers, patientProfiles } from "~/lib/database/schema";
+import {
+  messageThreads,
+  patientCaregivers,
+  patientProfiles,
+  todo,
+  user as userTable,
+} from "~/lib/database/schema";
 import { isLanguageCode } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -40,14 +46,77 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   // If user is in the caregivers role, load support-team-specific data
   if (isCaregiverRole(user.role)) {
-    const patientCount = await db.query.patientCaregivers.findMany({
-      where: eq(patientCaregivers.caregiverId, user.id),
-    });
+    const [patientCount, recentPatients, globalUnread] = await Promise.all([
+      db.query.patientCaregivers.findMany({
+        where: eq(patientCaregivers.caregiverId, user.id),
+      }),
+      db
+        .select({
+          id: userTable.id,
+          name: userTable.name,
+          email: userTable.email,
+          diagnosis: patientProfiles.primaryDiagnosis,
+          unreadMessages: messageThreads.unreadCountCaregiver,
+        })
+        .from(patientCaregivers)
+        .innerJoin(userTable, eq(patientCaregivers.patientId, userTable.id))
+        .leftJoin(
+          patientProfiles,
+          eq(patientCaregivers.patientId, patientProfiles.patientId),
+        )
+        .leftJoin(
+          messageThreads,
+          and(
+            eq(patientCaregivers.patientId, messageThreads.patientId),
+            eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
+          ),
+        )
+        .where(
+          and(
+            eq(patientCaregivers.caregiverId, user.id),
+            eq(patientCaregivers.status, "accepted"),
+          ),
+        )
+        .orderBy(desc(patientCaregivers.lastAccessedAt))
+        .limit(5),
+      db
+        .select({
+          messages: sql<number>`SUM(${messageThreads.unreadCountCaregiver})`,
+          todos: sql<number>`COUNT(${todo.id})`,
+        })
+        .from(patientCaregivers)
+        .leftJoin(
+          messageThreads,
+          and(
+            eq(patientCaregivers.patientId, messageThreads.patientId),
+            eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
+          ),
+        )
+        .leftJoin(
+          todo,
+          and(
+            eq(patientCaregivers.patientId, todo.patientId),
+            eq(todo.completed, false),
+          ),
+        )
+        .where(
+          and(
+            eq(patientCaregivers.caregiverId, user.id),
+            eq(patientCaregivers.status, "accepted"),
+          ),
+        )
+        .get(),
+    ]);
 
     return data({
       user,
       userRole: "caregiver" as const,
       patientCount: patientCount.filter((p) => p.status === "accepted").length,
+      recentPatients,
+      unreadCounts: {
+        messages: Number(globalUnread?.messages ?? 0),
+        todos: Number(globalUnread?.todos ?? 0),
+      },
     });
   }
 
@@ -152,6 +221,10 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 
   // Caregivers layout
   if ("userRole" in loaderData && loaderData.userRole === "caregiver") {
+    const caregiverData = loaderData as Extract<
+      typeof loaderData,
+      { userRole: "caregiver" }
+    >;
     return (
       <SidebarProvider
         defaultOpen
@@ -163,9 +236,9 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         }
       >
         <SupportTeamSidebar
-          patientCount={
-            "patientCount" in loaderData ? loaderData.patientCount : 0
-          }
+          patientCount={caregiverData.patientCount}
+          recentPatients={caregiverData.recentPatients}
+          unreadCounts={caregiverData.unreadCounts}
         />
         <SidebarInset>
           <SupportTeamHeader />

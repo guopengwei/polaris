@@ -1,16 +1,10 @@
 import {
-  AlertTriangleIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  InfoIcon,
-  MailPlusIcon,
-  ShieldAlertIcon,
-  ShieldIcon,
+  ChevronDown,
+  ChevronRight,
   UserCheckIcon,
   UsersIcon,
-  UserXIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -18,55 +12,25 @@ import type {
 } from "react-router";
 import { data, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
-import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { PageHeader } from "~/components/layout/page-header";
+import { ActiveCaregiverCard } from "~/components/patient/caregivers/active-caregiver-card";
+import { CaregiverActivityLog } from "~/components/patient/caregivers/caregiver-activity-log";
+import { CaregiverInviteForm } from "~/components/patient/caregivers/caregiver-invite-form";
+import { PendingInvitationCard } from "~/components/patient/caregivers/pending-invitation-card";
+import { PermissionRequestCard } from "~/components/patient/caregivers/permission-request-card";
+import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import { Button } from "~/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "~/components/ui/collapsible";
+import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
-import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-
-function useSupportTeamTranslations() {
-  const translations = useTranslations().dashboard.caregivers;
-  if (!translations) {
-    throw new Error("Missing dashboard.caregivers translations");
-  }
-  return translations;
-}
-
-import { PageHeader } from "~/components/layout/page-header";
-import { RecentActivity } from "~/components/patient/recent-activity";
-import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
-import { Badge } from "~/components/ui/badge";
-import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
-import { Separator } from "~/components/ui/separator";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "~/components/ui/sheet";
-import { StatusBadge } from "~/components/ui/status-badge";
-import { Switch } from "~/components/ui/switch";
-import { isPatientRole } from "~/lib/constants/roles";
 import {
   type CaregiverAccessLevel,
   type CaregiverRelationshipWithUsers,
@@ -451,38 +415,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
 }
 
-function resolveCaregiverServiceError(
-  error: unknown,
-  uiCopy: ReturnType<typeof getMergedDictionary>,
-  fallback: string,
-) {
-  if (!(error instanceof Error)) return fallback;
-  const t = uiCopy.dashboard.caregivers;
-
-  if (error.message === "email-required") {
-    return t.actions.emailRequired;
-  }
-
-  if (error.message === "already-invited") {
-    return t.invite.validation.alreadyInvited;
-  }
-
-  if (
-    error.message === "invitation-not-found" ||
-    error.message === "invitation-not-pending" ||
-    error.message === "relationship-not-found" ||
-    error.message === "already-revoked"
-  ) {
-    return t.actions.invalidRequest;
-  }
-
-  if (error.message === "forbidden") {
-    return uiCopy.common.messages.forbidden;
-  }
-
-  return fallback;
-}
-
 export default function SupportTeamRoute({
   loaderData,
 }: {
@@ -495,7 +427,10 @@ export default function SupportTeamRoute({
     auditEntries,
     auditResourceTypes,
   } = loaderData;
-  const t = useSupportTeamTranslations();
+
+  const translations = useTranslations();
+  const t = translations.dashboard.caregivers;
+
   const inviteFetcher = useFetcher<{
     status?: "success" | "error";
     error?: string;
@@ -517,11 +452,9 @@ export default function SupportTeamRoute({
     error?: string;
   }>();
   const revalidator = useRevalidator();
-  const inviteFormRef = useRef<HTMLFormElement>(null);
+
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const emailInputId = useId();
-  const relationshipInputId = useId();
+  const [isInviteOpen, setIsInviteOpen] = useState(caregivers.length === 0);
   const pendingRequestCountRef = useRef(0);
 
   const inviteLastData = useRef(inviteFetcher.data);
@@ -530,33 +463,6 @@ export default function SupportTeamRoute({
   const manageRequestLastData = useRef(manageRequestFetcher.data);
   const resendLastData = useRef(resendFetcher.data);
 
-  const handleInviteSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get("email");
-
-    if (typeof email === "string") {
-      const trimmedEmail = email.trim().toLowerCase();
-      const existingCaregiver = caregivers.find(
-        (c) =>
-          c.caregiver.email.toLowerCase() === trimmedEmail &&
-          (c.status === "pending" || c.status === "accepted"),
-      );
-
-      if (existingCaregiver) {
-        e.preventDefault();
-        const message =
-          existingCaregiver.status === "pending"
-            ? t.invite.validation.alreadyInvited
-            : t.invite.validation.alreadyMember;
-        setEmailError(message);
-        toast.error(message);
-        return;
-      }
-    }
-
-    setEmailError(null);
-  };
-
   useEffect(() => {
     if (inviteFetcher.state !== "idle" || !inviteFetcher.data) return;
     if (inviteFetcher.data === inviteLastData.current) return;
@@ -564,9 +470,9 @@ export default function SupportTeamRoute({
 
     if (inviteFetcher.data.status === "success") {
       toast.success(t.toasts.inviteSent);
-      inviteFormRef.current?.reset();
       revalidator.revalidate();
       setLiveMessage(t.toasts.inviteSent);
+      setIsInviteOpen(false);
     } else if (inviteFetcher.data.error) {
       toast.error(inviteFetcher.data.error);
       setLiveMessage(inviteFetcher.data.error);
@@ -733,7 +639,7 @@ export default function SupportTeamRoute({
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8 pb-10">
       <div aria-live="assertive" className="sr-only">
         {liveMessage}
       </div>
@@ -752,744 +658,130 @@ export default function SupportTeamRoute({
         )}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[400px,1fr]">
-        {/* Invite Form */}
-        <Card className="border-border/70 bg-background">
-          <CardHeader className="space-y-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <MailPlusIcon className="size-5 text-primary" aria-hidden />
-              {t.invite.title}
-            </CardTitle>
-            <p className="text-muted-foreground text-sm">
-              {t.invite.description}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <inviteFetcher.Form
-              method="post"
-              ref={inviteFormRef}
-              className="space-y-4"
-              onSubmit={handleInviteSubmit}
-            >
-              <input type="hidden" name="_intent" value="invite-caregiver" />
-              <div className="space-y-2">
-                <Label htmlFor={emailInputId}>{t.invite.form.emailLabel}</Label>
-                <Input
-                  id={emailInputId}
-                  name="email"
-                  type="email"
-                  placeholder={t.invite.form.emailPlaceholder}
-                  required
-                  aria-invalid={emailError ? "true" : "false"}
-                  aria-describedby={
-                    emailError ? `${emailInputId}-error` : undefined
-                  }
-                  onChange={() => setEmailError(null)}
-                />
-                {emailError && (
-                  <p
-                    id={`${emailInputId}-error`}
-                    className="text-destructive text-sm"
-                  >
-                    {emailError}
-                  </p>
+      <div className="space-y-8">
+        {/* Invite Section */}
+        <section className="space-y-4">
+          <Collapsible open={isInviteOpen} onOpenChange={setIsInviteOpen}>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="flex w-full items-center justify-between p-2 hover:bg-muted/50"
+              >
+                <span className="flex items-center gap-2 font-semibold text-lg">
+                  {t.invite.title}
+                </span>
+                {isInviteOpen ? (
+                  <ChevronDown className="size-4" />
+                ) : (
+                  <ChevronRight className="size-4" />
                 )}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor={relationshipInputId}>
-                  {t.invite.form.relationshipLabel}
-                </Label>
-                <Input
-                  id={relationshipInputId}
-                  name="relationship"
-                  placeholder={t.invite.form.relationshipPlaceholder}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-4">
+              <div className="max-w-xl">
+                <CaregiverInviteForm
+                  fetcher={inviteFetcher}
+                  existingCaregivers={caregivers}
                 />
               </div>
-              <Button type="submit" loading={inviteFetcher.state !== "idle"}>
-                {t.invite.form.sendButton}
-              </Button>
-            </inviteFetcher.Form>
-          </CardContent>
-        </Card>
+            </CollapsibleContent>
+          </Collapsible>
+        </section>
 
-        {/* Caregivers List */}
-        <div className="flex flex-col gap-6">
-          {activeMembers.length === 0 &&
-          pendingInvites.length === 0 &&
-          revokedMembers.length === 0 ? (
+        {/* Pending Requests */}
+        {pendingManageRequests.length > 0 && (
+          <section className="space-y-4">
+            <PermissionRequestCard
+              requests={pendingManageRequests}
+              fetcher={manageRequestFetcher}
+            />
+          </section>
+        )}
+
+        {/* Active Members */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 px-2">
+            <UserCheckIcon className="size-5 text-primary" aria-hidden />
+            <h2 className="font-semibold text-lg">
+              {t.active.title.replace("{count}", String(activeMembers.length))}
+            </h2>
+          </div>
+          {activeMembers.length === 0 ? (
             <WorkspaceActionCard
               title={t.empty.title}
               description={t.empty.description}
-              icon={<ShieldIcon className="size-5" aria-hidden />}
+              className="border-dashed bg-muted/10"
             />
-          ) : null}
-
-          <ManageRequestsCard
-            requests={pendingManageRequests}
-            requestFetcher={manageRequestFetcher}
-          />
-
-          {/* Active Members */}
-          {activeMembers.length > 0 ? (
-            <Card className="border-border/70 bg-background">
-              <CardHeader className="flex flex-col gap-2">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <UserCheckIcon className="size-5 text-primary" aria-hidden />
-                  {t.active.title.replace(
-                    "{count}",
-                    String(activeMembers.length),
-                  )}
-                </CardTitle>
-                <p className="text-muted-foreground text-sm">
-                  {t.active.description}
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {activeMembers.map((member) => (
-                  <SupportMemberCard
-                    key={member.id}
-                    member={member}
-                    fetcher={revokeFetcher}
-                    accessFetcher={accessFetcher}
-                    resendFetcher={resendFetcher}
-                  />
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
-
-          {/* Pending Invites */}
-          {allPendingInvites.length > 0 ? (
-            <Card className="border-border/70 bg-background">
-              <CardHeader className="flex flex-col gap-2">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <ClockIcon className="size-5 text-primary" aria-hidden />
-                  {t.pending.title.replace(
-                    "{count}",
-                    String(allPendingInvites.length),
-                  )}
-                </CardTitle>
-                <p className="text-muted-foreground text-sm">
-                  {t.pending.description}
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {allPendingInvites.map((member) => (
-                  <SupportMemberCard
-                    key={member.id}
-                    member={member}
-                    fetcher={revokeFetcher}
-                    accessFetcher={accessFetcher}
-                    resendFetcher={resendFetcher}
-                    isOptimistic={member.id.startsWith("temp-")}
-                  />
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
-
-          {/* Revoked Access */}
-          {revokedMembers.length > 0 ? (
-            <Card className="border-border/70 bg-muted/10">
-              <CardHeader className="flex flex-col gap-2">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <UserXIcon
-                    className="size-5 text-muted-foreground"
-                    aria-hidden
-                  />
-                  {t.revoked.title.replace(
-                    "{count}",
-                    String(revokedMembers.length),
-                  )}
-                </CardTitle>
-                <p className="text-muted-foreground text-sm">
-                  {t.revoked.description}
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {revokedMembers.map((member) => (
-                  <SupportMemberCard
-                    key={member.id}
-                    member={member}
-                    fetcher={revokeFetcher}
-                    accessFetcher={accessFetcher}
-                    resendFetcher={resendFetcher}
-                  />
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Recent Activity from Caregivers */}
-      {auditEntries.length > 0 && (
-        <RecentActivity
-          entries={auditEntries}
-          resourceTypes={auditResourceTypes}
-          title={t.activity.title}
-          emptyMessage={t.activity.emptyMessage}
-          initialLimit={5}
-        />
-      )}
-    </div>
-  );
-}
-
-function ManageRequestsCard({
-  requests,
-  requestFetcher,
-}: {
-  requests: ManageAccessRequest[];
-  requestFetcher: ReturnType<typeof useFetcher>;
-}) {
-  const t = useSupportTeamTranslations();
-  const manageT = t.manageRequests;
-  const formatRelative = useRelativeTimeLabel(t.card.pending);
-
-  if (requests.length === 0) {
-    return null;
-  }
-
-  const currentRelationshipId =
-    requestFetcher.formData?.get("relationshipId") ?? null;
-  const currentDecision = requestFetcher.formData?.get("decision");
-
-  return (
-    <Card className="border-border/70 bg-background">
-      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <ShieldIcon className="size-5 text-primary" aria-hidden />
-          {manageT.title}
-          <Badge variant="secondary">{requests.length}</Badge>
-        </CardTitle>
-        <p className="text-muted-foreground text-sm">{manageT.description}</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {requests.map((request) => {
-          const isCurrent = currentRelationshipId === request.relationshipId;
-          const isGranting = isCurrent && currentDecision === "approve";
-          const isDenying = isCurrent && currentDecision === "deny";
-          return (
-            <div
-              key={request.id}
-              className="rounded-lg border border-border/60 bg-muted/20 p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-sm">
-                    {request.caregiverName ?? manageT.caregiverNameFallback}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {request.caregiverEmail ?? manageT.emailPending}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {formatTranslation(manageT.requestedTemplate, {
-                      time: formatRelative(request.requestedAt),
-                    })}
-                  </p>
-                </div>
-                <Badge variant="secondary">{manageT.pendingReview}</Badge>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <requestFetcher.Form method="post">
-                  <input
-                    type="hidden"
-                    name="_intent"
-                    value="respond-manage-request"
-                  />
-                  <input
-                    type="hidden"
-                    name="relationshipId"
-                    value={request.relationshipId}
-                  />
-                  <input type="hidden" name="decision" value="approve" />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    loading={isGranting}
-                    disabled={isGranting}
-                  >
-                    {manageT.actions.grant}
-                  </Button>
-                </requestFetcher.Form>
-                <requestFetcher.Form method="post">
-                  <input
-                    type="hidden"
-                    name="_intent"
-                    value="respond-manage-request"
-                  />
-                  <input
-                    type="hidden"
-                    name="relationshipId"
-                    value={request.relationshipId}
-                  />
-                  <input type="hidden" name="decision" value="deny" />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    variant="outline"
-                    loading={isDenying}
-                    disabled={isDenying}
-                  >
-                    {manageT.actions.deny}
-                  </Button>
-                </requestFetcher.Form>
-              </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {activeMembers.map((member) => (
+                <ActiveCaregiverCard
+                  key={member.id}
+                  member={member}
+                  accessFetcher={accessFetcher}
+                  revokeFetcher={revokeFetcher}
+                />
+              ))}
             </div>
-          );
-        })}
-      </CardContent>
-    </Card>
-  );
-}
-
-function getInvitationExpirationStatus(
-  expiresAt: Date | null,
-  status: string,
-): "expired" | "expiring-soon" | "active" | null {
-  if (!expiresAt || status !== "pending") return null;
-
-  const msUntilExpiry = expiresAt.getTime() - Date.now();
-  if (msUntilExpiry <= 0) return "expired";
-  if (msUntilExpiry <= 3 * 24 * 60 * 60 * 1000) return "expiring-soon";
-  return "active";
-}
-
-function PermissionItem({
-  icon,
-  label,
-  description,
-  disabled = false,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  description: string;
-  disabled?: boolean;
-}) {
-  return (
-    <div
-      className={`flex items-start gap-3 ${disabled ? "opacity-60" : "opacity-100"}`}
-    >
-      <div className="mt-0.5">{icon}</div>
-      <div className="flex-1">
-        <p className="font-medium text-foreground text-sm">{label}</p>
-        <p className="text-muted-foreground text-xs">{description}</p>
-      </div>
-    </div>
-  );
-}
-
-function SupportMemberCard({
-  member,
-  fetcher,
-  accessFetcher,
-  resendFetcher,
-  isOptimistic = false,
-}: {
-  member: CaregiverRelationshipWithUsers;
-  fetcher: ReturnType<typeof useFetcher>;
-  accessFetcher: ReturnType<typeof useFetcher>;
-  resendFetcher: ReturnType<typeof useFetcher>;
-  isOptimistic?: boolean;
-}) {
-  const t = useSupportTeamTranslations();
-  const commonT = useTranslations().common;
-  const formatRelative = useRelativeTimeLabel(t.card.pending);
-  const isRevoking = fetcher.formData?.get("relationshipId") === member.id;
-  const isResending =
-    resendFetcher.formData?.get("relationshipId") === member.id;
-  const accessForm = accessFetcher.formData;
-  const isUpdatingAccess = accessForm?.get("relationshipId") === member.id;
-  const requestedAccess = isUpdatingAccess
-    ? accessForm?.get("accessLevel")
-    : null;
-  const effectiveAccessLevel =
-    isUpdatingAccess && isCaregiverAccessLevel(requestedAccess)
-      ? requestedAccess
-      : member.accessLevel;
-  const canEdit = effectiveAccessLevel === "edit";
-  const accessLabel = canEdit
-    ? t.card.permissionsSheet.levels.manage
-    : t.card.permissionsSheet.levels.view;
-  const memberDisplayName = member.caregiver.name ?? member.caregiver.email;
-
-  const expirationStatus = getInvitationExpirationStatus(
-    member.invitationExpiresAt,
-    member.status,
-  );
-
-  const handleAccessToggle = (nextLevel: CaregiverAccessLevel) => {
-    if (!isUpdatingAccess && nextLevel === member.accessLevel) {
-      return;
-    }
-
-    accessFetcher.submit(
-      {
-        _intent: "update-access-level",
-        relationshipId: member.id,
-        accessLevel: nextLevel,
-      },
-      { method: "post" },
-    );
-  };
-
-  return (
-    <div
-      className={`rounded-xl border border-border/60 bg-muted/20 p-4 transition-opacity ${
-        isOptimistic ? "opacity-60" : "opacity-100"
-      }`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex-1">
-          <p className="font-semibold text-foreground text-sm">
-            {member.caregiver.name}
-          </p>
-          <p className="text-muted-foreground text-xs">
-            {member.caregiver.email}
-          </p>
-          {member.relationship ? (
-            <p className="text-muted-foreground text-xs italic">
-              {member.relationship}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {member.status !== "revoked" && !isOptimistic && (
-            <Badge variant={canEdit ? "default" : "secondary"}>
-              {accessLabel}
-            </Badge>
           )}
-          <StatusBadge status={member.status} pulse={isOptimistic}>
-            {t.card.status[member.status] ?? member.status}
-          </StatusBadge>
-        </div>
-      </div>
-      {expirationStatus === "expired" && (
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2">
-          <AlertTriangleIcon className="size-4 text-destructive" />
-          <p className="font-medium text-destructive text-sm">
-            {formatTranslation(t.card.invitationExpiry.expiredTemplate, {
-              time: member.invitationExpiresAt
-                ? formatRelative(member.invitationExpiresAt)
-                : t.card.pending,
-            })}
-          </p>
-        </div>
-      )}
-      {expirationStatus === "expiring-soon" && (
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
-          <AlertTriangleIcon className="size-4 text-amber-600 dark:text-amber-500" />
-          <p className="font-medium text-amber-800 text-sm dark:text-amber-200">
-            {formatTranslation(t.card.invitationExpiry.expiresTemplate, {
-              time: member.invitationExpiresAt
-                ? formatRelative(member.invitationExpiresAt)
-                : t.card.pending,
-            })}
-          </p>
-        </div>
-      )}
-      {member.status !== "revoked" && !isOptimistic ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background px-3 py-2">
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <p className="font-semibold text-foreground text-sm">
-                {canEdit
-                  ? t.card.access.canEditTitle
-                  : t.card.access.viewOnlyTitle}
-              </p>
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-auto p-0.5 hover:bg-transparent"
-                  >
-                    <InfoIcon className="size-4 text-muted-foreground hover:text-foreground" />
-                    <span className="sr-only">
-                      {t.card.permissionsSheet.viewDetailsAria}
-                    </span>
-                  </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader>
-                    <SheetTitle>{t.card.permissionsSheet.title}</SheetTitle>
-                    <SheetDescription>
-                      {formatTranslation(
-                        t.card.permissionsSheet.descriptionTemplate,
-                        {
-                          name: memberDisplayName,
-                          level: accessLabel,
-                        },
-                      )}
-                    </SheetDescription>
-                  </SheetHeader>
-                  <div className="mt-6 space-y-6">
-                    <div>
-                      <h4 className="mb-3 font-semibold text-sm">
-                        {t.card.permissionsSheet.whatTheyCanDo}
-                      </h4>
-                      <div className="space-y-3">
-                        <PermissionItem
-                          icon={
-                            canEdit ? (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            ) : (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            )
-                          }
-                          label={
-                            t.card.permissionsSheet.items.viewDocuments.label
-                          }
-                          description={
-                            t.card.permissionsSheet.items.viewDocuments
-                              .description
-                          }
-                        />
-                        <PermissionItem
-                          icon={
-                            canEdit ? (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            ) : (
-                              <ShieldAlertIcon className="size-5 text-muted-foreground" />
-                            )
-                          }
-                          label={
-                            t.card.permissionsSheet.items.uploadDocuments.label
-                          }
-                          description={
-                            t.card.permissionsSheet.items.uploadDocuments
-                              .description
-                          }
-                          disabled={!canEdit}
-                        />
-                        <PermissionItem
-                          icon={
-                            canEdit ? (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            ) : (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            )
-                          }
-                          label={
-                            t.card.permissionsSheet.items.readMessages.label
-                          }
-                          description={
-                            t.card.permissionsSheet.items.readMessages
-                              .description
-                          }
-                        />
-                        <PermissionItem
-                          icon={
-                            canEdit ? (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            ) : (
-                              <ShieldAlertIcon className="size-5 text-muted-foreground" />
-                            )
-                          }
-                          label={
-                            t.card.permissionsSheet.items.sendMessages.label
-                          }
-                          description={
-                            t.card.permissionsSheet.items.sendMessages
-                              .description
-                          }
-                          disabled={!canEdit}
-                        />
-                        <PermissionItem
-                          icon={
-                            canEdit ? (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            ) : (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            )
-                          }
-                          label={t.card.permissionsSheet.items.viewTasks.label}
-                          description={
-                            t.card.permissionsSheet.items.viewTasks.description
-                          }
-                        />
-                        <PermissionItem
-                          icon={
-                            canEdit ? (
-                              <CheckCircleIcon className="size-5 text-green-600" />
-                            ) : (
-                              <ShieldAlertIcon className="size-5 text-muted-foreground" />
-                            )
-                          }
-                          label={
-                            t.card.permissionsSheet.items.manageTasks.label
-                          }
-                          description={
-                            t.card.permissionsSheet.items.manageTasks
-                              .description
-                          }
-                          disabled={!canEdit}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <SheetFooter className="mt-6">
-                    <SheetClose asChild>
-                      <Button variant="outline">{commonT.actions.close}</Button>
-                    </SheetClose>
-                  </SheetFooter>
-                </SheetContent>
-              </Sheet>
+        </section>
+
+        {/* Pending Invitations */}
+        {allPendingInvites.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="px-2 font-semibold text-lg">
+              {t.pending.title.replace(
+                "{count}",
+                String(allPendingInvites.length),
+              )}
+            </h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {allPendingInvites.map((member) => (
+                <PendingInvitationCard
+                  key={member.id}
+                  member={member}
+                  resendFetcher={resendFetcher}
+                  revokeFetcher={revokeFetcher}
+                  isOptimistic={member.id.startsWith("temp-")}
+                />
+              ))}
             </div>
-            <p className="text-muted-foreground text-xs">
-              {canEdit
-                ? t.card.access.canEditDescription
-                : t.card.access.viewOnlyDescription}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-xs">
-              {t.card.access.editToggleLabel}
-            </span>
-            <Switch
-              checked={canEdit}
-              onCheckedChange={(checked) =>
-                handleAccessToggle(checked ? "edit" : "view")
-              }
-              disabled={Boolean(isUpdatingAccess)}
-              aria-label={
-                canEdit
-                  ? t.card.access.editToggleAriaDisable.replace(
-                      "{name}",
-                      member.caregiver.name ?? "",
-                    )
-                  : t.card.access.editToggleAriaEnable.replace(
-                      "{name}",
-                      member.caregiver.name ?? "",
-                    )
-              }
+          </section>
+        )}
+
+        {/* Revoked Access */}
+        {revokedMembers.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="px-2 font-semibold text-lg text-muted-foreground">
+              {t.revoked.title.replace(
+                "{count}",
+                String(revokedMembers.length),
+              )}
+            </h2>
+            <div className="grid gap-4 opacity-75 md:grid-cols-2">
+              {revokedMembers.map((member) => (
+                <ActiveCaregiverCard
+                  key={member.id}
+                  member={member}
+                  accessFetcher={accessFetcher}
+                  revokeFetcher={revokeFetcher}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Activity Log */}
+        {auditEntries.length > 0 && (
+          <section className="space-y-4 border-border/50 border-t pt-4">
+            <CaregiverActivityLog
+              entries={auditEntries}
+              resourceTypes={auditResourceTypes}
             />
-          </div>
-        </div>
-      ) : null}
-      <Separator className="my-3" />
-      <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
-        <span>
-          {t.card.meta.invited.replace(
-            "{time}",
-            formatRelative(member.invitedAt),
-          )}
-        </span>
-        {member.acceptedAt ? (
-          <span>
-            {t.card.meta.accepted.replace(
-              "{time}",
-              formatRelative(member.acceptedAt),
-            )}
-          </span>
-        ) : null}
-        {member.revokedAt ? (
-          <span>
-            {t.card.meta.revoked.replace(
-              "{time}",
-              formatRelative(member.revokedAt),
-            )}
-          </span>
-        ) : null}
+          </section>
+        )}
       </div>
-      {member.status !== "revoked" && !isOptimistic ? (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {member.status === "pending" && (
-            <resendFetcher.Form method="post">
-              <input type="hidden" name="_intent" value="resend-invitation" />
-              <input type="hidden" name="relationshipId" value={member.id} />
-              <Button
-                variant="default"
-                size="sm"
-                type="submit"
-                loading={isResending}
-                disabled={isResending}
-              >
-                {t.card.actions.resendInvitation}
-              </Button>
-            </resendFetcher.Form>
-          )}
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" size="sm" disabled={isRevoking}>
-                {member.status === "pending"
-                  ? t.card.actions.cancelInvitation
-                  : t.card.revokeButton}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  {member.status === "pending"
-                    ? t.card.dialogs.cancelInvitation.title
-                    : t.card.dialogs.revokeAccess.title}
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  {member.status === "pending"
-                    ? formatTranslation(
-                        t.card.dialogs.cancelInvitation.descriptionTemplate,
-                        { name: memberDisplayName },
-                      )
-                    : formatTranslation(
-                        t.card.dialogs.revokeAccess.descriptionTemplate,
-                        { name: memberDisplayName },
-                      )}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>
-                  {member.status === "pending"
-                    ? t.card.dialogs.cancelInvitation.cancel
-                    : t.card.dialogs.revokeAccess.cancel}
-                </AlertDialogCancel>
-                <AlertDialogAction asChild>
-                  <fetcher.Form method="post">
-                    <input type="hidden" name="_intent" value="revoke-access" />
-                    <input
-                      type="hidden"
-                      name="relationshipId"
-                      value={member.id}
-                    />
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      type="submit"
-                      loading={isRevoking}
-                    >
-                      {member.status === "pending"
-                        ? t.card.dialogs.cancelInvitation.confirm
-                        : t.card.dialogs.revokeAccess.confirm}
-                    </Button>
-                  </fetcher.Form>
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      ) : null}
-      {isOptimistic && (
-        <p className="mt-3 text-muted-foreground text-xs italic">
-          {t.card.sendingInvitation}
-        </p>
-      )}
     </div>
-  );
-}
-
-function useRelativeTimeLabel(fallback: string) {
-  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
-
-  return useCallback(
-    (value: string | Date | number | null | undefined) => {
-      if (!value) return fallback;
-
-      const formatted = formatRelativeTime(value);
-      if (!formatted) return fallback;
-      if (typeof value === "string" && formatted === value) return fallback;
-      return formatted;
-    },
-    [fallback, formatRelativeTime],
   );
 }
 
@@ -1499,4 +791,36 @@ function isCaregiverAccessLevel(
   value: FormDataEntryValue | null,
 ): value is CaregiverAccessLevel {
   return value === "view" || value === "edit";
+}
+
+function resolveCaregiverServiceError(
+  error: unknown,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
+  fallback: string,
+) {
+  if (!(error instanceof Error)) return fallback;
+  const t = uiCopy.dashboard.caregivers;
+
+  if (error.message === "email-required") {
+    return t.actions.emailRequired;
+  }
+
+  if (error.message === "already-invited") {
+    return t.invite.validation.alreadyInvited;
+  }
+
+  if (
+    error.message === "invitation-not-found" ||
+    error.message === "invitation-not-pending" ||
+    error.message === "relationship-not-found" ||
+    error.message === "already-revoked"
+  ) {
+    return t.actions.invalidRequest;
+  }
+
+  if (error.message === "forbidden") {
+    return uiCopy.common.messages.forbidden;
+  }
+
+  return fallback;
 }

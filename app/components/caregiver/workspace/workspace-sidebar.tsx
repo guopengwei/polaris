@@ -1,0 +1,159 @@
+import {
+  Activity,
+  Atom,
+  BookOpen,
+  Bot,
+  Calendar,
+  CheckSquare,
+  FileText,
+  Globe,
+  LayoutDashboard,
+  type LucideIcon,
+  MessageSquare,
+  Microscope,
+  Search,
+  Shield,
+  Stethoscope,
+  TestTube,
+} from "lucide-react";
+import { Link } from "react-router";
+import { Badge } from "~/components/ui/badge";
+import { useTranslations } from "~/lib/i18n/context";
+import type { PatientWorkspaceTab } from "~/lib/types/support";
+import { cn } from "~/lib/utils";
+import { WorkspaceNavCategory } from "./workspace-nav-category";
+
+const TAB_ICONS: Record<PatientWorkspaceTab, LucideIcon> = {
+  summary: LayoutDashboard,
+  documents: FileText,
+  messages: MessageSquare,
+  tasks: CheckSquare,
+  "self-reports": Activity,
+  timeline: Calendar,
+  guidelines: BookOpen,
+  biomarkers: Microscope,
+  trials: TestTube,
+  "molecular-tumor-board": Atom,
+  assistant: Bot,
+  "deep-search": Search,
+  "second-opinion": Stethoscope,
+  access: Shield,
+  marketplace: Globe,
+};
+
+type WorkspaceSidebarProps = {
+  patientId: string;
+  currentTab: PatientWorkspaceTab;
+  tabs: PatientWorkspaceTab[];
+  unreadCounts?: {
+    messages?: number;
+    tasks?: number;
+  };
+  onSelect?: () => void;
+};
+
+export function WorkspaceSidebar({
+  patientId,
+  currentTab,
+  tabs,
+  unreadCounts,
+  onSelect,
+}: WorkspaceSidebarProps) {
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.layout;
+  const labels = t.tabs;
+  const categories = t.categories;
+
+  const buildPath = (tab: PatientWorkspaceTab) => {
+    const segments: Record<PatientWorkspaceTab, string | null> = {
+      summary: null,
+      documents: "documents",
+      messages: "messages",
+      tasks: "tasks",
+      access: "access",
+      marketplace: "rnd-contribution",
+      guidelines: "guidelines",
+      trials: "trials",
+      biomarkers: "biomarkers",
+      timeline: "timeline",
+      assistant: "assistant",
+      "self-reports": "self-reports",
+      "deep-search": "deep-search",
+      "second-opinion": "second-opinion",
+      "molecular-tumor-board": "molecular-tumor-board",
+    };
+    const segment = segments[tab];
+    return `/dashboard/caregiver/${patientId}${segment ? `/${segment}` : ""}`;
+  };
+
+  const renderNavItem = (tab: PatientWorkspaceTab) => {
+    if (!tabs.includes(tab)) return null;
+    const Icon = TAB_ICONS[tab];
+    const isActive = currentTab === tab;
+    const unreadCount =
+      tab === "messages"
+        ? unreadCounts?.messages
+        : tab === "tasks"
+          ? unreadCounts?.tasks
+          : 0;
+
+    return (
+      <Link
+        key={tab}
+        to={buildPath(tab)}
+        onClick={onSelect}
+        className={cn(
+          "flex items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
+          isActive
+            ? "bg-primary/10 text-primary"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        )}
+      >
+        <Icon className="size-4 shrink-0" />
+        <span className="flex-1 truncate">{labels[tab]}</span>
+        {unreadCount && unreadCount > 0 && (
+          <Badge
+            variant="default"
+            className="flex size-4 items-center justify-center p-0 text-[8px]"
+          >
+            {unreadCount}
+          </Badge>
+        )}
+      </Link>
+    );
+  };
+
+  return (
+    <div className="flex w-full max-w-[240px] shrink-0 flex-col gap-6">
+      <WorkspaceNavCategory label={categories?.overview ?? "Overview"}>
+        {renderNavItem("summary")}
+      </WorkspaceNavCategory>
+
+      <WorkspaceNavCategory label={categories?.care ?? "Care"}>
+        {renderNavItem("documents")}
+        {renderNavItem("messages")}
+        {renderNavItem("tasks")}
+        {renderNavItem("self-reports")}
+        {renderNavItem("timeline")}
+      </WorkspaceNavCategory>
+
+      <WorkspaceNavCategory label={categories?.clinical ?? "Clinical"}>
+        {renderNavItem("guidelines")}
+        {renderNavItem("biomarkers")}
+        {renderNavItem("trials")}
+        {renderNavItem("molecular-tumor-board")}
+      </WorkspaceNavCategory>
+
+      <WorkspaceNavCategory label={categories?.aiTools ?? "AI Tools"}>
+        {renderNavItem("assistant")}
+        {renderNavItem("deep-search")}
+        {renderNavItem("second-opinion")}
+      </WorkspaceNavCategory>
+
+      <WorkspaceNavCategory label={categories?.settings ?? "Settings"}>
+        {renderNavItem("access")}
+        {renderNavItem("marketplace")}
+      </WorkspaceNavCategory>
+    </div>
+  );
+}

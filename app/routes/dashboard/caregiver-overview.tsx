@@ -1,18 +1,21 @@
 import {
-  ArrowRightIcon,
   CalendarClockIcon,
-  CheckCircle2Icon,
   LayoutDashboardIcon,
   MessageSquareIcon,
-  type UsersIcon,
+  UsersIcon,
 } from "lucide-react";
 import { useMemo } from "react";
 import { data, Link } from "react-router";
 
+import { PriorityInbox } from "~/components/caregiver/dashboard/priority-inbox";
+import { QuickActions } from "~/components/caregiver/dashboard/quick-actions";
+import { UpcomingTasks } from "~/components/caregiver/dashboard/upcoming-tasks";
 import { PageHeader } from "~/components/layout/page-header";
+import { RecentActivity } from "~/components/patient/recent-activity";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
+import { MetricCard } from "~/components/ui/metric-card";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
@@ -24,11 +27,19 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
+  getUpcomingCaregiverTasks,
 } from "~/lib/services/caregiver-access.server";
 import {
   getUserThreads,
   type MessageThreadWithParticipants,
 } from "~/lib/services/messaging.server";
+import {
+  getCaregiverAuditEntries,
+  getCaregiverAuditResourceTypes,
+  type PatientAuditEntry,
+} from "~/lib/services/patient-audit.server";
+import { getSupportQueue } from "~/lib/services/support-queue.server";
+import type { PatientQueueItem, SupportTaskItem } from "~/lib/types/support";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/caregiver-overview";
 
@@ -40,6 +51,12 @@ type LoaderData = {
   };
   patients: CaregiverRelationshipWithUsers[];
   threads: MessageThreadWithParticipants[];
+  priorityItems: PatientQueueItem[];
+  upcomingTasks: Array<
+    SupportTaskItem & { patientId: string; patientName: string }
+  >;
+  recentActivity: PatientAuditEntry[];
+  auditResourceTypes: string[];
   metaTitle: string;
 };
 
@@ -63,12 +80,27 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw new Response(null, { status: 404 });
   }
 
-  const [patients, threads] = await Promise.all([
+  const [
+    patients,
+    threads,
+    queueResult,
+    upcomingTasks,
+    recentActivity,
+    auditResourceTypes,
+  ] = await Promise.all([
     getCaregiverPatients(user.id),
     getUserThreads({
       userId: user.id,
       userRole: "caregiver",
     }),
+    getSupportQueue({
+      caregiverId: user.id,
+      filter: "high",
+      pageSize: 3,
+    }),
+    getUpcomingCaregiverTasks(user.id, 5),
+    getCaregiverAuditEntries(user.id, { limit: 10 }),
+    getCaregiverAuditResourceTypes(user.id),
   ]);
 
   const language = await resolveEffectiveAiLanguage({ request, user });
@@ -83,11 +115,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
     patients,
     threads,
+    priorityItems: queueResult.items,
+    upcomingTasks,
+    recentActivity,
+    auditResourceTypes,
     metaTitle,
   });
 }
-
-// ...
 
 export default function SupportTeamOverviewRoute({
   loaderData,
@@ -95,11 +129,20 @@ export default function SupportTeamOverviewRoute({
   loaderData: LoaderData;
 }) {
   const { caregiver: t } = useTranslations().dashboard;
-  const { caregiver, patients, threads } = loaderData;
+  const {
+    caregiver,
+    patients,
+    threads,
+    priorityItems,
+    upcomingTasks,
+    recentActivity,
+    auditResourceTypes,
+  } = loaderData;
   const stats = useMemo(
     () => deriveCaregiverStats(patients, threads),
     [patients, threads],
   );
+
   const supportingLabel =
     stats.activeCount === 1
       ? t.supportingPatient.replace("{count}", "1")
@@ -107,80 +150,76 @@ export default function SupportTeamOverviewRoute({
   const overviewDescription = `${supportingLabel} ${t.description}`;
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        size="lg"
-        title={
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <LayoutDashboardIcon className="size-5 text-primary" aria-hidden />
-            {t.welcomeBack.replace("{name}", caregiver.name)}
-          </span>
-        }
-        description={overviewDescription}
-        actions={
-          <Button asChild>
-            <Link to="/dashboard/caregiver">
-              {t.goToQueue}
-              <ArrowRightIcon className="ml-2 size-4" />
-            </Link>
-          </Button>
-        }
-      />
+    <div className="space-y-8 pb-10">
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          size="lg"
+          title={
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <LayoutDashboardIcon
+                className="size-5 text-primary"
+                aria-hidden
+              />
+              {t.welcomeBack.replace("{name}", caregiver.name)}
+            </span>
+          }
+          description={overviewDescription}
+        />
+        <QuickActions />
+      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title={t.activePatients}
           value={stats.activeCount}
-          description={t.secureAccess}
-          icon={CheckCircle2Icon}
+          icon={UsersIcon}
         />
         <MetricCard
           title={t.pendingInvitations}
           value={stats.pendingCount}
-          description={t.waitingResponse}
           icon={CalendarClockIcon}
         />
         <MetricCard
           title={t.unreadThreads}
           value={stats.unreadThreads}
-          description={t.newMessages}
           icon={MessageSquareIcon}
+        />
+        <MetricCard
+          title={t.upcomingTasks.overdueLabel}
+          value={
+            upcomingTasks.filter(
+              (task) => task.dueDate && new Date(task.dueDate) < new Date(),
+            ).length
+          }
+          icon={CalendarClockIcon}
         />
       </div>
 
-      <PatientSections
-        accepted={stats.accepted}
-        pending={stats.pending}
-        unreadThreads={stats.unreadThreadIds}
-      />
-    </div>
-  );
-}
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="space-y-8 lg:col-span-2">
+          <PriorityInbox items={priorityItems} />
 
-function MetricCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-}: {
-  title: string;
-  value: number;
-  description: string;
-  icon: typeof UsersIcon;
-}) {
-  return (
-    <Card className="border-border/60 bg-card/80">
-      <CardContent className="flex items-center gap-3 py-6">
-        <div className="rounded-full border border-primary/50 bg-primary/10 p-2 text-primary">
-          <Icon className="size-5" aria-hidden />
+          <PatientSections
+            accepted={stats.accepted}
+            pending={stats.pending}
+            unreadThreads={stats.unreadThreadIds}
+          />
         </div>
-        <div className="space-y-1">
-          <p className="font-medium text-muted-foreground text-sm">{title}</p>
-          <p className="font-semibold text-2xl">{value}</p>
-          <p className="text-muted-foreground text-xs">{description}</p>
+
+        <div className="space-y-8">
+          <UpcomingTasks tasks={upcomingTasks} />
+
+          {recentActivity.length > 0 && (
+            <RecentActivity
+              entries={recentActivity}
+              resourceTypes={auditResourceTypes}
+              title="Recent Activity"
+              initialLimit={5}
+            />
+          )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -197,70 +236,46 @@ function PatientSections({
 
   return (
     <Tabs defaultValue="active" className="w-full">
-      <TabsList className="grid w-full grid-cols-2 lg:w-[400px]">
-        <TabsTrigger value="active">
-          {t.activePatientsCount.replace("{count}", accepted.length.toString())}
-        </TabsTrigger>
-        <TabsTrigger value="pending">
-          {t.pendingInvitationsCount.replace(
-            "{count}",
-            pending.length.toString(),
-          )}
-        </TabsTrigger>
-      </TabsList>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-semibold text-lg">{t.myPatients}</h2>
+        <TabsList className="grid w-[240px] grid-cols-2">
+          <TabsTrigger value="active">Active ({accepted.length})</TabsTrigger>
+          <TabsTrigger value="pending">Pending ({pending.length})</TabsTrigger>
+        </TabsList>
+      </div>
 
-      <TabsContent value="active" className="mt-6">
-        <Card className="border-border/70 bg-background">
-          <CardHeader className="flex flex-col gap-2">
-            <CardTitle className="flex items-center gap-2 font-semibold text-lg">
-              {t.activePatients}
-            </CardTitle>
-            <p className="text-muted-foreground text-sm">
-              {t.secureAccessDescription}
-            </p>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            {accepted.length === 0 ? (
-              <EmptyState
-                title={t.readyToSupport}
-                description={t.readyToSupportDescription}
+      <TabsContent value="active" className="mt-0">
+        <div className="grid gap-4">
+          {accepted.length === 0 ? (
+            <EmptyState
+              title={t.readyToSupport}
+              description={t.readyToSupportDescription}
+            />
+          ) : (
+            accepted.map((relationship) => (
+              <PatientRow
+                key={relationship.id}
+                relationship={relationship}
+                unreadThreads={unreadThreads}
               />
-            ) : (
-              accepted.map((relationship) => (
-                <PatientRow
-                  key={relationship.id}
-                  relationship={relationship}
-                  unreadThreads={unreadThreads}
-                />
-              ))
-            )}
-          </CardContent>
-        </Card>
+            ))
+          )}
+        </div>
       </TabsContent>
 
-      <TabsContent value="pending" className="mt-6">
-        <Card className="border-border/70 bg-background">
-          <CardHeader className="flex flex-col gap-2">
-            <CardTitle className="flex items-center gap-2 font-semibold text-lg">
-              {t.pendingInvitations}
-            </CardTitle>
-            <p className="text-muted-foreground text-sm">
-              {t.acceptInvitations}
-            </p>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            {pending.length === 0 ? (
-              <EmptyState
-                title={t.allCaughtUp}
-                description={t.noPendingInvitations}
-              />
-            ) : (
-              pending.map((relationship) => (
-                <PendingRow key={relationship.id} relationship={relationship} />
-              ))
-            )}
-          </CardContent>
-        </Card>
+      <TabsContent value="pending" className="mt-0">
+        <div className="grid gap-4">
+          {pending.length === 0 ? (
+            <EmptyState
+              title={t.allCaughtUp}
+              description={t.noPendingInvitations}
+            />
+          ) : (
+            pending.map((relationship) => (
+              <PendingRow key={relationship.id} relationship={relationship} />
+            ))
+          )}
+        </div>
       </TabsContent>
     </Tabs>
   );
@@ -278,54 +293,58 @@ function PatientRow({
   const hasUnread = unreadThreads.has(relationship.id);
 
   return (
-    <div className="rounded-lg border border-border/60 bg-muted/20 p-4 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-semibold text-sm">{relationship.patient.name}</p>
-          <p className="text-muted-foreground text-xs">
-            {relationship.patient.email}
-          </p>
-          {relationship.relationship ? (
-            <p className="mt-1 text-muted-foreground text-xs">
-              {t.relationship} {relationship.relationship}
+    <Card className="border-border/60 bg-card/50 transition-colors hover:bg-card">
+      <CardContent className="p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-semibold text-sm">{relationship.patient.name}</p>
+            <p className="text-muted-foreground text-xs">
+              {relationship.patient.email}
             </p>
-          ) : null}
+            {relationship.relationship ? (
+              <p className="mt-1 text-muted-foreground text-xs italic">
+                {relationship.relationship}
+              </p>
+            ) : null}
+          </div>
+          <Badge
+            variant={hasUnread ? "destructive" : "secondary"}
+            className="font-normal text-[10px] uppercase"
+          >
+            {hasUnread ? t.unreadMessages : t.upToDate}
+          </Badge>
         </div>
-        <Badge variant={hasUnread ? "destructive" : "default"}>
-          {hasUnread ? t.unreadMessages : t.upToDate}
-        </Badge>
-      </div>
-      <Separator className="my-3" />
-      <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
-        <span>
-          {t.joined}{" "}
-          {formatRelativeTime(
-            relationship.acceptedAt ?? relationship.updatedAt,
-          ) || t.justNow}
-        </span>
-        <span>
-          {t.invited} {formatRelativeTime(relationship.invitedAt) || t.justNow}
-        </span>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" asChild>
-          <Link
-            to={`/dashboard/messages?relationshipId=${relationship.id}`}
-            prefetch="intent"
-          >
-            {t.viewMessages}
-          </Link>
-        </Button>
-        <Button variant="outline" size="sm" asChild>
-          <Link
-            to={`/dashboard/caregiver/${relationship.patientId}`}
-            prefetch="intent"
-          >
-            {patients.card.actions.viewWorkspace}
-          </Link>
-        </Button>
-      </div>
-    </div>
+        <Separator className="my-3 opacity-50" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-3 font-medium text-[10px] text-muted-foreground uppercase">
+            <span>
+              Joined{" "}
+              {formatRelativeTime(
+                relationship.acceptedAt ?? relationship.updatedAt,
+              ) || t.justNow}
+            </span>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" className="h-8 text-xs" asChild>
+              <Link
+                to={`/dashboard/messages?relationshipId=${relationship.id}`}
+                prefetch="intent"
+              >
+                {t.viewMessages}
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+              <Link
+                to={`/dashboard/caregiver/${relationship.patientId}`}
+                prefetch="intent"
+              >
+                {patients.card.actions.viewWorkspace}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -337,33 +356,34 @@ function PendingRow({
   const { caregiver: t } = useTranslations().dashboard;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   return (
-    <div className="rounded-lg border border-border/60 border-dashed bg-muted/10 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-semibold text-sm">{relationship.patient.name}</p>
-          <p className="text-muted-foreground text-xs">
-            {relationship.patient.email}
-          </p>
-          {relationship.relationship ? (
-            <p className="mt-1 text-muted-foreground text-xs">
-              {t.relationship} {relationship.relationship}
+    <Card className="border-border/60 border-dashed bg-muted/10">
+      <CardContent className="p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-semibold text-sm">{relationship.patient.name}</p>
+            <p className="text-muted-foreground text-xs">
+              {relationship.patient.email}
             </p>
-          ) : null}
+          </div>
+          <Badge
+            variant="outline"
+            className="font-normal text-[10px] uppercase"
+          >
+            {t.invitationPending}
+          </Badge>
         </div>
-        <Badge variant="outline">{t.invitationPending}</Badge>
-      </div>
-      <Separator className="my-3" />
-      <p className="text-muted-foreground text-xs">
-        {t.invited} {formatRelativeTime(relationship.invitedAt) || t.justNow}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button variant="default" size="sm" asChild>
-          <Link to={"/dashboard/patients"} prefetch="intent">
-            {t.reviewInvitation}
-          </Link>
-        </Button>
-      </div>
-    </div>
+        <div className="mt-4 flex items-center justify-between">
+          <p className="text-muted-foreground text-xs">
+            Invited {formatRelativeTime(relationship.invitedAt) || t.justNow}
+          </p>
+          <Button variant="default" size="sm" className="h-8 text-xs" asChild>
+            <Link to={"/dashboard/patients"} prefetch="intent">
+              {t.reviewInvitation}
+            </Link>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

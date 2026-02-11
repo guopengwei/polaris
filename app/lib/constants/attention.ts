@@ -37,7 +37,7 @@ type AttentionReasonBaseConfig = Omit<
   "label" | "description"
 >;
 
-const attentionReasonBaseConfig: Record<
+export const attentionReasonBaseConfig: Record<
   AttentionReason,
   AttentionReasonBaseConfig
 > = {
