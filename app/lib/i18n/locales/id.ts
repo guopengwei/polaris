@@ -1639,7 +1639,24 @@ export const id: TranslationDictionaryOverride = {
         "self-reports": "Laporan Mandiri",
         "deep-search": "Deep Search",
         "second-opinion": "Second Opinion",
+        "molecular-tumor-board": "Interpretasi Patologi Molekuler",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Interpretasi Patologi Molekuler",
+      cardDescription: "Tinjau interpretasi patologi molekuler pasien.",
+      viewOnlyTitle: "Akses Hanya Lihat",
+      viewOnlyDescription:
+        "Anda memiliki akses hanya baca ke interpretasi patologi molekuler pasien ini. Anda tidak dapat membuat atau memperbarui laporan.",
+      sourcesTitle: "Laporan yang diperlukan",
+      sourcesDescription:
+        "Laporan-laporan ini harus tersedia (dan diekstraksi) sebelum interpretasi dapat dibuat.",
+      historyTitle: "Riwayat",
+      historyDescription: "Interpretasi patologi molekuler sebelumnya.",
+      empty: "Belum ada interpretasi patologi molekuler.",
+      reportTitle: "Laporan",
+      reportDescription:
+        "Lihat status dan hasil interpretasi dari analisis patologi molekuler terbaru.",
     },
     assistant: {
       bannerTitle: "Percakapan Asisten AI (Baca Saja)",

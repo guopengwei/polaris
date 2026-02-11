@@ -1600,7 +1600,24 @@ export const ko: TranslationDictionaryOverride = {
         "self-reports": "나의 기록",
         "deep-search": "딥 서치",
         "second-opinion": "2차 소견",
+        "molecular-tumor-board": "분자 병리학적 해석",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "분자 병리학적 해석",
+      cardDescription: "환자의 분자 병리학적 해석을 검토합니다.",
+      viewOnlyTitle: "읽기 전용 액세스",
+      viewOnlyDescription:
+        "이 환자의 분자 병리학적 해석에 대해 읽기 전용 액세스 권한이 있습니다. 보고서를 생성하거나 새로 고칠 수 없습니다.",
+      sourcesTitle: "필수 보고서",
+      sourcesDescription:
+        "해석을 생성하려면 이러한 보고서를 사용할 수 있어야 하며 데이터가 추출되어야 합니다.",
+      historyTitle: "기록",
+      historyDescription: "이전 분자 병리학적 해석.",
+      empty: "아직 분자 병리학적 해석이 없습니다.",
+      reportTitle: "보고서",
+      reportDescription:
+        "최신 분자 병리 분석의 상태와 생성된 해석을 확인합니다.",
     },
     assistant: {
       bannerTitle: "AI 어시스턴트 대화(읽기 전용)",

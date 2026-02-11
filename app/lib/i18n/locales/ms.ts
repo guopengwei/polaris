@@ -1586,7 +1586,24 @@ export const ms: TranslationDictionaryOverride = {
         "self-reports": "Laporan Kendiri",
         "deep-search": "Carian Mendalam",
         "second-opinion": "Pendapat Kedua",
+        "molecular-tumor-board": "Interpretasi Patologi Molekul",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Interpretasi Patologi Molekul",
+      cardDescription: "Semak interpretasi patologi molekul pesakit.",
+      viewOnlyTitle: "Akses Lihat Sahaja",
+      viewOnlyDescription:
+        "Anda mempunyai akses baca sahaja kepada interpretasi patologi molekul pesakit ini. Anda tidak boleh menjana atau mengemas kini laporan.",
+      sourcesTitle: "Laporan yang diperlukan",
+      sourcesDescription:
+        "Laporan ini mesti tersedia (dan diekstrak) sebelum interpretasi boleh dijana.",
+      historyTitle: "Sejarah",
+      historyDescription: "Interpretasi patologi molekul terdahulu.",
+      empty: "Belum ada interpretasi patologi molekul.",
+      reportTitle: "Laporan",
+      reportDescription:
+        "Lihat status dan interpretasi yang dijana daripada analisis patologi molekul terkini.",
     },
     assistant: {
       bannerTitle: "Perbualan pembantu AI (baca sahaja)",

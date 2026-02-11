@@ -1709,7 +1709,25 @@ export const de: TranslationDictionaryOverride = {
         "self-reports": "Selbstberichte",
         "deep-search": "Recherche",
         "second-opinion": "Zweitmeinung",
+        "molecular-tumor-board": "Molekularpathologische Interpretationen",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Molekularpathologische Interpretationen",
+      cardDescription:
+        "Überprüfen Sie die molekularpathologischen Interpretationen des Patienten.",
+      viewOnlyTitle: "Nur Lesezugriff",
+      viewOnlyDescription:
+        "Sie haben nur Lesezugriff auf die molekularpathologischen Interpretationen dieses Patienten. Sie können keine Berichte erstellen oder aktualisieren.",
+      sourcesTitle: "Erforderliche Berichte",
+      sourcesDescription:
+        "Diese Berichte müssen verfügbar (und extrahiert) sein, bevor eine Interpretation erstellt werden kann.",
+      historyTitle: "Verlauf",
+      historyDescription: "Frühere molekularpathologische Interpretationen.",
+      empty: "Noch keine molekularpathologischen Interpretationen vorhanden.",
+      reportTitle: "Bericht",
+      reportDescription:
+        "Status und generierte Interpretation der neuesten molekularpathologischen Analyse anzeigen.",
     },
     assistant: {
       bannerTitle: "KI-Assistenten-Chats (Nur Lesezugriff)",

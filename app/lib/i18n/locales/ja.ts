@@ -1634,7 +1634,24 @@ export const ja: TranslationDictionaryOverride = {
         "self-reports": "体調メモ",
         "deep-search": "ディープサーチ",
         "second-opinion": "セカンドオピニオン",
+        "molecular-tumor-board": "分子病理学的解釈",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "分子病理学的解釈",
+      cardDescription: "患者の分子病理学的解釈を確認します。",
+      viewOnlyTitle: "閲覧専用アクセス",
+      viewOnlyDescription:
+        "この患者の分子病理学的解釈に対しては閲覧専用のアクセス権があります。レポートの作成や更新はできません。",
+      sourcesTitle: "必要なレポート",
+      sourcesDescription:
+        "解釈を生成するには、これらのレポートが利用可能（かつ抽出済み）である必要があります。",
+      historyTitle: "履歴",
+      historyDescription: "以前の分子病理学的解釈。",
+      empty: "分子病理学的解釈はまだありません。",
+      reportTitle: "レポート",
+      reportDescription:
+        "最新の分子病理分析のステータスと生成された解釈を表示します。",
     },
     assistant: {
       bannerTitle: "AIアシスタントとの会話（閲覧専用）",

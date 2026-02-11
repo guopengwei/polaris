@@ -2261,7 +2261,7 @@ export const en = {
     molecularTumorBoard: {
       cardTitle: "Molecular Pathology Interpretations",
       cardDescription:
-        "Review the patient's molecular pathology interpretation history and reports.",
+        "Review the patient's molecular pathology interpretations.",
       viewOnlyTitle: "View Only Access",
       viewOnlyDescription:
         "You have read-only access to this patient's molecular pathology interpretations. You cannot generate or refresh reports.",
@@ -2273,7 +2273,7 @@ export const en = {
       empty: "No molecular pathology interpretations yet.",
       reportTitle: "Report",
       reportDescription:
-        "Select a run to view its status and generated interpretation.",
+        "View the status and generated interpretation of the latest molecular pathology analysis.",
     },
     assistant: {
       bannerTitle: "Patient AI Assistant Conversations (Read-Only)",

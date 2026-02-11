@@ -1694,7 +1694,25 @@ export const es: TranslationDictionaryOverride = {
         "self-reports": "Auto-reportes",
         "deep-search": "Búsqueda profunda",
         "second-opinion": "Segunda opinión",
+        "molecular-tumor-board": "Interpretaciones de patología molecular",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Interpretaciones de patología molecular",
+      cardDescription:
+        "Revisa las interpretaciones de patología molecular del paciente.",
+      viewOnlyTitle: "Acceso solo lectura",
+      viewOnlyDescription:
+        "Tienes acceso de solo lectura a las interpretaciones de patología molecular de este paciente. No puedes generar ni actualizar informes.",
+      sourcesTitle: "Informes requeridos",
+      sourcesDescription:
+        "Estos informes deben estar disponibles (y extraídos) antes de que se pueda generar una interpretación.",
+      historyTitle: "Historial",
+      historyDescription: "Interpretaciones previas de patología molecular.",
+      empty: "Aún no hay interpretaciones de patología molecular.",
+      reportTitle: "Informe",
+      reportDescription:
+        "Ver el estado y la interpretación generada del análisis de patología molecular más reciente.",
     },
     assistant: {
       bannerTitle: "Conversaciones del asistente de IA (solo lectura)",

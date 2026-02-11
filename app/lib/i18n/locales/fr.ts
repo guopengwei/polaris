@@ -1626,7 +1626,26 @@ export const fr: TranslationDictionaryOverride = {
         "self-reports": "Auto-déclarations",
         "deep-search": "Recherche avancée",
         "second-opinion": "Second avis",
+        "molecular-tumor-board": "Interprétations de pathologie moléculaire",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "Interprétations de pathologie moléculaire",
+      cardDescription:
+        "Consulter les interprétations de pathologie moléculaire du patient.",
+      viewOnlyTitle: "Accès en lecture seule",
+      viewOnlyDescription:
+        "Vous disposez d'un accès en lecture seule aux interprétations de pathologie moléculaire de ce patient. Vous ne pouvez pas générer ni actualiser de rapports.",
+      sourcesTitle: "Rapports requis",
+      sourcesDescription:
+        "Ces rapports doivent être disponibles (et extraits) avant qu'une interprétation puisse être générée.",
+      historyTitle: "Historique",
+      historyDescription:
+        "Interprétations de pathologie moléculaire précédentes.",
+      empty: "Aucune interprétation de pathologie moléculaire pour le moment.",
+      reportTitle: "Rapport",
+      reportDescription:
+        "Afficher le statut et l'interprétation générée de la dernière analyse de pathologie moléculaire.",
     },
     assistant: {
       bannerTitle: "Historique Assistant IA (Consultation)",

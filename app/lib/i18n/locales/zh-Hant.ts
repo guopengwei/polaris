@@ -1563,7 +1563,22 @@ export const zh_Hant: TranslationDictionaryOverride = {
         "self-reports": "自我記錄",
         "deep-search": "深度搜尋",
         "second-opinion": "第二診療意見",
+        "molecular-tumor-board": "分子病理學解讀",
       },
+    },
+    molecularTumorBoard: {
+      cardTitle: "分子病理學解讀",
+      cardDescription: "查看患者的分子病理學解讀報告。",
+      viewOnlyTitle: "僅限查看權限",
+      viewOnlyDescription:
+        "您對該患者的分子病理學解讀報告具有唯讀權限。您無法生成或重新整理報告。",
+      sourcesTitle: "所需報告",
+      sourcesDescription: "在生成解讀之前，必須提供（並已提取）這些報告。",
+      historyTitle: "歷史記錄",
+      historyDescription: "之前的分子病理學解讀報告。",
+      empty: "暫無分子病理學解讀報告。",
+      reportTitle: "報告",
+      reportDescription: "查看最新分子病理學分析的狀態和生成的解讀。",
     },
     assistant: {
       bannerTitle: "患者 AI 助手對話（唯讀）",
