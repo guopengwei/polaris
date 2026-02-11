@@ -2158,6 +2158,7 @@ export const zh: TranslationDictionaryOverride = {
         unreadSuffixPlural: "",
         caughtUp: "已全部处理—没有未读消息。",
         recentEmpty: "暂无对话。请在“消息”标签页开启会话。",
+        viewAll: "查看所有消息",
       },
       insightCard: {
         updatedTemplate: "{relative} 更新",

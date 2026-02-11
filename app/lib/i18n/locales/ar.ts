@@ -2317,6 +2317,7 @@ export const ar: TranslationDictionaryOverride = {
         unreadSuffixPlural: "s",
         caughtUp: "تمت متابعة كل شيء — لا توجد رسائل غير مقروءة.",
         recentEmpty: "لا توجد محادثات بعد. ابدأ من تبويب الرسائل.",
+        viewAll: "عرض كل الرسائل",
       },
       insightCard: {
         updatedTemplate: "تم التحديث {relative}",

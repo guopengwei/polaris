@@ -2252,6 +2252,7 @@ export const ja: TranslationDictionaryOverride = {
         caughtUp: "未読メッセージはありません。",
         recentEmpty:
           "まだ会話はありません。「メッセージ」タブから開始してください。",
+        viewAll: "すべてのメッセージを見る",
       },
       insightCard: {
         updatedTemplate: "{relative}に更新",

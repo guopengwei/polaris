@@ -163,6 +163,7 @@ export default function SupportPatientAssistantRoute() {
                           className="w-full justify-start text-left"
                           onClick={() => handleSelectThread(thread.id)}
                         >
+                          <MessageSquareIcon className="mr-2 size-4 text-muted-foreground" />
                           <div className="truncate">
                             <div className="truncate font-medium text-sm">
                               {thread.title || t.threadFallbackTitle}

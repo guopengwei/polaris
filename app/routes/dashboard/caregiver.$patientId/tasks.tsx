@@ -1,3 +1,4 @@
+import { ListTodoIcon } from "lucide-react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useLoaderData, useParams } from "react-router";
 
@@ -94,7 +95,16 @@ export default function SupportPatientTasksRoute() {
 
   return (
     <div className="space-y-6">
-      <PageHeader as="h2" size="md" title={pageTitle} />
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <ListTodoIcon className="size-5" aria-hidden />
+            {pageTitle}
+          </span>
+        }
+      />
       <SupportTaskBoardView
         columns={board}
         canManage={canManage}

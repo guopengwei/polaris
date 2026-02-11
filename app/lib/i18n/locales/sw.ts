@@ -6282,6 +6282,7 @@ export const sw: TranslationDictionaryOverride = {
         caughtUp: "Umemaliza zote—hakuna ujumbe haujasomwa.",
         recentEmpty:
           "Bado hakuna mazungumzo. Anza mjadala kutoka kwenye kichupo cha Ujumbe.",
+        viewAll: "Tazama ujumbe wote",
       },
       insightCard: {
         updatedTemplate: "Imesasishwa {relative}",

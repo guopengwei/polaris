@@ -2,10 +2,20 @@ import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
+import {
+  ArrowRightIcon,
+  BookOpenCheckIcon,
+  FileTextIcon,
+  ListTodoIcon,
+  MessageSquareIcon,
+  SparklesIcon,
+  StethoscopeIcon,
+} from "lucide-react";
 import { useCallback, useEffect } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData, useRevalidator } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
@@ -337,66 +347,54 @@ function SummaryTab({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        as="h2"
-        size="md"
-        title={pageTitle}
-        actions={
-          <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
-            <Button asChild size="sm" variant="secondary">
-              <Link to={`${caregiverBase}/documents`}>
-                {t.overview.buttons.documents}
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="secondary">
-              <Link to={`${caregiverBase}/tasks`}>
-                {t.overview.buttons.tasks}
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="secondary">
-              <Link to={messagesHref}>{t.overview.buttons.messages}</Link>
-            </Button>
-          </div>
-        }
-      />
-      <Card>
-        <CardHeader className="space-y-2">
-          <div className="space-y-1">
-            <p className="font-medium text-muted-foreground text-xs">
-              {t.overview.label}
-            </p>
-            <h3 className="font-semibold text-2xl">
-              {patient.preferredName ?? patient.name}
-            </h3>
-            {patient.diagnosis ? (
-              <p className="text-muted-foreground text-sm">
-                {t.overview.diagnosisLabel.replace(
-                  "{diagnosis}",
-                  patient.diagnosis,
-                )}
-              </p>
-            ) : null}
-          </div>
-        </CardHeader>
-      </Card>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <PageHeader as="h2" size="md" title={pageTitle} />
+        <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
+          <Button asChild size="sm" variant="outline" className="h-8 shadow-sm">
+            <Link to={`${caregiverBase}/documents`}>
+              <FileTextIcon className="mr-2 size-3.5" />
+              {t.overview.buttons.documents}
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="outline" className="h-8 shadow-sm">
+            <Link to={`${caregiverBase}/tasks`}>
+              <ListTodoIcon className="mr-2 size-3.5" />
+              {t.overview.buttons.tasks}
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="outline" className="h-8 shadow-sm">
+            <Link to={messagesHref}>
+              <MessageSquareIcon className="mr-2 size-3.5" />
+              {t.overview.buttons.messages}
+            </Link>
+          </Button>
+        </div>
+      </div>
 
-      <Card>
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-lg">{t.clinicalSummary.title}</CardTitle>
-          <p className="text-muted-foreground text-xs">
-            {clinicalSummary.generatedAt
-              ? t.insightCard.updatedTemplate.replace(
-                  "{relative}",
-                  formatRelative(clinicalSummary.generatedAt),
-                )
-              : clinicalSummary.task
-                ? t.clinicalSummary.generating
-                : t.insightCard.noActivity}
-          </p>
+      <Card className="border-primary/20 border-l-4 bg-primary/[0.02] shadow-sm">
+        <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <SparklesIcon className="size-4" />
+          </div>
+          <div className="space-y-1">
+            <CardTitle className="font-semibold text-base">
+              {t.clinicalSummary.title}
+            </CardTitle>
+            <p className="text-muted-foreground text-xs">
+              {clinicalSummary.generatedAt
+                ? t.insightCard.updatedTemplate.replace(
+                    "{relative}",
+                    formatRelative(clinicalSummary.generatedAt),
+                  )
+                : clinicalSummary.task
+                  ? t.clinicalSummary.generating
+                  : t.insightCard.noActivity}
+            </p>
+          </div>
         </CardHeader>
         <CardContent>
           {clinicalSummary.text ? (
-            <Markdown className="prose prose-sm dark:prose-invert max-w-none">
+            <Markdown className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground leading-relaxed">
               {clinicalSummary.text}
             </Markdown>
           ) : clinicalSummary.task?.status === "failed" ? (
@@ -424,8 +422,9 @@ function SummaryTab({
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <InsightCard
+          icon={BookOpenCheckIcon}
           title={t.insights.guideline.title}
           description={guidelineSummary?.summary ?? t.insights.guideline.empty}
           timestamp={guidelineSummary?.generatedAt}
@@ -435,6 +434,7 @@ function SummaryTab({
           formatRelative={formatRelative}
         />
         <InsightCard
+          icon={StethoscopeIcon}
           title={t.insights.secondOpinion.title}
           description={secondOpinionDescription}
           timestamp={secondOpinionSummary?.generatedAt}
@@ -445,127 +445,178 @@ function SummaryTab({
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t.documents.title}</CardTitle>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="flex flex-col transition-all hover:shadow-md">
+          <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <FileTextIcon className="size-4" />
+            </div>
+            <CardTitle className="font-semibold text-base">
+              {t.documents.title}
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm">
+          <CardContent className="flex flex-1 flex-col gap-3 text-sm">
             {recentDocuments.length === 0 ? (
               <p className="text-muted-foreground">{t.documents.empty}</p>
             ) : (
-              recentDocuments.map((doc) => (
-                <div key={doc.id} className="flex flex-col">
-                  <span className="font-medium">{doc.title}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {t.documents.metaTemplate
-                      .replace(
-                        "{status}",
-                        common.status[
+              <div className="space-y-1">
+                {recentDocuments.map((doc) => (
+                  <Link
+                    key={doc.id}
+                    to={`${caregiverBase}/documents`}
+                    className="-mx-2 flex flex-col rounded-md px-2 py-2 transition-colors hover:bg-muted/50"
+                  >
+                    <span className="font-medium text-foreground">
+                      {doc.title}
+                    </span>
+                    <span className="flex items-center gap-2 text-muted-foreground text-xs">
+                      <span>
+                        {common.status[
                           doc.status as keyof typeof common.status
-                        ] ?? doc.status,
-                      )
-                      .replace("{relative}", formatRelative(doc.uploadedAt))}
-                  </span>
-                </div>
-              ))
+                        ] ?? doc.status}
+                      </span>
+                      <span className="text-border">•</span>
+                      <span>{formatRelative(doc.uploadedAt)}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
             )}
-            <Link
-              to={`${caregiverBase}/documents`}
-              className="text-primary text-xs underline underline-offset-4"
-            >
-              {t.documents.viewAll}
-            </Link>
+            <div className="mt-auto border-border/50 border-t pt-3">
+              <Link
+                to={`${caregiverBase}/documents`}
+                className="flex items-center gap-1 text-primary text-xs hover:underline"
+              >
+                {t.documents.viewAll}
+                <ArrowRightIcon className="size-3" />
+              </Link>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t.tasks.title}</CardTitle>
+
+        <Card className="flex flex-col transition-all hover:shadow-md">
+          <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <ListTodoIcon className="size-4" />
+            </div>
+            <CardTitle className="font-semibold text-base">
+              {t.tasks.title}
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm">
+          <CardContent className="flex flex-1 flex-col gap-3 text-sm">
             {openTasks.length === 0 ? (
               <p className="text-muted-foreground">{t.tasks.empty}</p>
             ) : (
-              openTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="flex items-center justify-between"
-                >
-                  <div className="flex flex-col">
-                    <span className="font-medium">{task.title}</span>
-                    <span className="text-muted-foreground text-xs">
-                      {task.dueDate
-                        ? t.tasks.dueTemplate.replace(
-                            "{relative}",
-                            formatRelative(task.dueDate),
-                          )
-                        : t.tasks.noDueDate}
-                    </span>
-                  </div>
-                  <span className="font-medium text-muted-foreground text-xs">
-                    {common.priorities[
-                      task.priority as keyof typeof common.priorities
-                    ] ?? task.priority}
-                  </span>
-                </div>
-              ))
+              <div className="space-y-1">
+                {openTasks.map((task) => (
+                  <Link
+                    key={task.id}
+                    to={`${caregiverBase}/tasks`}
+                    className="-mx-2 flex items-center justify-between rounded-md px-2 py-2 transition-colors hover:bg-muted/50"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-medium text-foreground">
+                        {task.title}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        {task.dueDate
+                          ? t.tasks.dueTemplate.replace(
+                              "{relative}",
+                              formatRelative(task.dueDate),
+                            )
+                          : t.tasks.noDueDate}
+                      </span>
+                    </div>
+                    <Badge variant="outline" className="text-[10px]">
+                      {common.priorities[
+                        task.priority as keyof typeof common.priorities
+                      ] ?? task.priority}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
             )}
-            <Link
-              to={`${caregiverBase}/tasks`}
-              className="text-primary text-xs underline underline-offset-4"
-            >
-              {t.tasks.viewAll}
-            </Link>
+            <div className="mt-auto flex items-center justify-between border-border/50 border-t pt-3">
+              <Link
+                to={`${caregiverBase}/tasks`}
+                className="flex items-center gap-1 text-primary text-xs hover:underline"
+              >
+                {t.tasks.viewAll}
+                <ArrowRightIcon className="size-3" />
+              </Link>
+              <Link
+                to={messagesHref}
+                className="flex items-center gap-1 text-muted-foreground text-xs hover:text-foreground"
+              >
+                {t.tasks.openMessages}
+                <ArrowRightIcon className="size-3" />
+              </Link>
+            </div>
           </CardContent>
-          <div className="border-border/60 border-t p-4">
-            <Button asChild size="sm" variant="secondary">
-              <Link to={messagesHref}>{t.tasks.openMessages}</Link>
-            </Button>
-          </div>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">{t.messages.title}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          {unreadMessages > 0 ? (
-            <p>
+      <Card className="transition-all hover:shadow-md">
+        <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <MessageSquareIcon className="size-4" />
+          </div>
+          <CardTitle className="font-semibold text-base">
+            {t.messages.title}
+          </CardTitle>
+          {unreadMessages > 0 && (
+            <Badge variant="secondary" className="ml-auto">
               {t.messages.unreadTemplate
                 .replace("{count}", unreadMessages.toString())
                 .replace(
                   "{suffix}",
                   unreadMessages === 1 ? "" : t.messages.unreadSuffixPlural,
                 )}
-            </p>
-          ) : (
+            </Badge>
+          )}
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          {unreadMessages === 0 && (
             <p className="text-muted-foreground">{t.messages.caughtUp}</p>
           )}
           {recentMessages.length > 0 ? (
-            recentMessages.slice(0, 3).map((message) => (
-              <div
-                key={message.id}
-                className="border-t pt-2 first:border-t-0 first:pt-0"
-              >
-                <p className="font-medium">
-                  {message.senderRole === "patient"
-                    ? messagesT.senderLabels.patient
-                    : messagesT.senderLabels.you}
-                </p>
-                <p className="line-clamp-2 text-muted-foreground text-sm">
-                  {message.content}
-                </p>
-                <p className="text-muted-foreground text-xs">
-                  {formatRelative(message.createdAt)}
-                </p>
-              </div>
-            ))
+            <div className="divide-y divide-border/50 rounded-md border border-border/50 bg-muted/20">
+              {recentMessages.slice(0, 3).map((message) => (
+                <Link
+                  key={message.id}
+                  to={`/dashboard/messages?threadId=${message.threadId}`}
+                  className="block p-3 transition-colors hover:bg-muted/50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-xs">
+                      {message.senderRole === "patient"
+                        ? messagesT.senderLabels.patient
+                        : messagesT.senderLabels.you}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {formatRelative(message.createdAt)}
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-1 text-muted-foreground text-sm">
+                    {message.content}
+                  </p>
+                </Link>
+              ))}
+            </div>
           ) : (
             <p className="text-muted-foreground text-xs">
               {t.messages.recentEmpty}
             </p>
           )}
+          <div className="pt-2">
+            <Link
+              to={messagesHref}
+              className="flex items-center gap-1 text-primary text-xs hover:underline"
+            >
+              {t.messages.viewAll}
+              <ArrowRightIcon className="size-3" />
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>
@@ -580,6 +631,7 @@ function InsightCard({
   ctaLabel,
   t,
   formatRelative,
+  icon: Icon,
 }: {
   title: string;
   description: string;
@@ -588,18 +640,24 @@ function InsightCard({
   ctaLabel: string;
   t: SummaryTranslations;
   formatRelative: (value: string | null | undefined) => string;
+  icon?: React.ElementType;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">{title}</CardTitle>
+    <Card className="flex flex-col transition-all hover:shadow-md">
+      <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
+        {Icon && (
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon className="size-4" />
+          </div>
+        )}
+        <CardTitle className="font-semibold text-base">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3 text-sm">
-        <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-8 text-muted-foreground leading-relaxed">
+      <CardContent className="flex flex-1 flex-col justify-between gap-4">
+        <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-4 text-muted-foreground text-sm leading-relaxed">
           {description}
         </Markdown>
-        <div className="flex items-center justify-between text-muted-foreground text-xs">
-          <span>
+        <div className="flex items-center justify-between border-border/50 border-t pt-3 text-xs">
+          <span className="text-muted-foreground">
             {timestamp
               ? t.insightCard.updatedTemplate.replace(
                   "{relative}",
@@ -609,9 +667,10 @@ function InsightCard({
           </span>
           <Link
             to={ctaHref}
-            className="text-primary underline underline-offset-4"
+            className="flex items-center gap-1 font-medium text-primary hover:underline"
           >
             {ctaLabel}
+            <ArrowRightIcon className="size-3" />
           </Link>
         </div>
       </CardContent>

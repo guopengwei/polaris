@@ -2266,6 +2266,7 @@ export const id: TranslationDictionaryOverride = {
         unreadSuffixPlural: "s",
         caughtUp: "Semua terkendali—tidak ada pesan belum dibaca.",
         recentEmpty: "Belum ada percakapan. Mulai percakapan dari tab Pesan.",
+        viewAll: "Lihat semua pesan",
       },
       insightCard: {
         updatedTemplate: "Diperbarui {relative}",
