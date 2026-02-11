@@ -1526,6 +1526,17 @@ export const vi: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "Chào mừng bạn quay lại, {name}",
       welcomeFallbackName: "Đội hỗ trợ",
+      severities: {
+        critical: "Khẩn cấp",
+        high: "Ưu tiên cao",
+        medium: "Ưu tiên trung bình",
+        low: "Ưu tiên thấp",
+      },
+      sla: {
+        overdue: "SLA quá hạn",
+        due: "Hạn SLA trong {time}",
+        remaining: "Còn lại {time}",
+      },
       stats: {
         patientsInView: {
           label: "Bệnh nhân đang hiển thị",
@@ -1665,6 +1676,15 @@ export const vi: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "Không được ghi lại",
       contextPrompt: "Cần thêm ngữ cảnh?",
       manageSupportTeam: "Quản lý nhóm người chăm sóc",
+      categories: {
+        overview: "Tổng quan",
+        care: "Điều phối chăm sóc",
+        clinical: "Phân tích lâm sàng",
+        aiTools: "Trí tuệ AI",
+        settings: "Cài đặt",
+        navigation: "Menu không gian làm việc",
+        patientWorkspace: "Không gian làm việc của bệnh nhân",
+      },
       shortcuts: {
         title: "Phím tắt không gian làm việc",
         description: "Đi nhanh tới các tab và công cụ thường dùng.",
@@ -2796,6 +2816,8 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "Đội ngũ hỗ trợ",
+      recentPatients: "Bệnh nhân gần đây",
       supportHub: "Trung tâm hỗ trợ",
       patientsCountTemplate: "Người tôi hỗ trợ ({count})",
       items: {
@@ -2994,7 +3016,9 @@ export const vi: TranslationDictionaryOverride = {
       title: "Trang chủ Nhóm người chăm sóc",
       metaTitle: "Trang chủ Nhóm người chăm sóc",
       nameFallback: "Thành viên Nhóm người chăm sóc",
-      breadcrumb: "Tổng quan",
+      breadcrumb: "Trang chủ",
+      goToQueue: "Đi tới hàng đợi",
+      myPatients: "Bệnh nhân của tôi",
       welcomeBack: "Chào mừng bạn quay lại, {name}!",
       supportingPatient: "Bạn đang đồng hành cùng {count} bệnh nhân.",
       supportingPatients: "Bạn đang đồng hành cùng {count} bệnh nhân.",
@@ -3027,6 +3051,24 @@ export const vi: TranslationDictionaryOverride = {
       invitationPending: "Lời mời đang chờ xử lý",
       reviewInvitation: "Xem lại lời mời",
       justNow: "vừa xong",
+      priorityInbox: {
+        title: "Hộp thư ưu tiên",
+        description: "Các mục khẩn cấp cần sự chú ý ngay lập tức của bạn.",
+        viewAll: "Xem toàn bộ hàng đợi",
+      },
+      upcomingTasks: {
+        title: "Nhiệm vụ sắp tới",
+        description:
+          "Các nhiệm vụ đã lên lịch và thời hạn cho bệnh nhân của bạn.",
+        empty: "Không có nhiệm vụ sắp tới.",
+        dueToday: "Đến hạn hôm nay",
+        overdueLabel: "Nhiệm vụ quá hạn",
+      },
+      quickActions: {
+        openQueue: "Mở hàng đợi",
+        newMessage: "Tin nhắn mới",
+        viewPatients: "Xem bệnh nhân",
+      },
     },
     billing: {
       breadcrumb: "Thanh toán",

@@ -1405,6 +1405,17 @@ export const ms: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "Selamat kembali, {name}",
       welcomeFallbackName: "Pasukan Penjaga",
+      severities: {
+        critical: "Kritikal",
+        high: "Prioriti Tinggi",
+        medium: "Prioriti Sederhana",
+        low: "Prioriti Rendah",
+      },
+      sla: {
+        overdue: "SLA Terlewat",
+        due: "SLA kena dalam {time}",
+        remaining: "Baki {time}",
+      },
       stats: {
         patientsInView: {
           label: "Pesakit dipaparkan",
@@ -1547,6 +1558,15 @@ export const ms: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "Tidak direkodkan",
       contextPrompt: "Perlukan lebih konteks?",
       manageSupportTeam: "Urus pasukan penjaga",
+      categories: {
+        overview: "Gambaran Keseluruhan",
+        care: "Koordinasi Penjagaan",
+        clinical: "Analisis Klinikal",
+        aiTools: "Kecerdasan AI",
+        settings: "Tetapan",
+        navigation: "Menu Ruang Kerja",
+        patientWorkspace: "Ruang Kerja Pesakit",
+      },
       shortcuts: {
         title: "Pintasan ruang kerja",
         description: "Pergi terus ke tab dan alat yang kerap digunakan.",
@@ -2596,6 +2616,8 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "Pasukan Sokongan",
+      recentPatients: "Pesakit Baru-baru Ini",
       supportHub: "Hab sokongan",
       patientsCountTemplate: "Orang yang saya sokong ({count})",
       items: {
@@ -2759,7 +2781,9 @@ export const ms: TranslationDictionaryOverride = {
       title: "Laman Utama Pasukan Penjaga",
       metaTitle: "Laman Utama Pasukan Penjaga",
       nameFallback: "Ahli Pasukan Penjaga",
-      breadcrumb: "Gambaran keseluruhan",
+      breadcrumb: "Utama",
+      goToQueue: "Buka Baris Gilir",
+      myPatients: "Pesakit Saya",
       welcomeBack: "Selamat kembali, {name}!",
       supportingPatient: "Anda menyokong {count} pesakit.",
       supportingPatients: "Anda menyokong {count} pesakit.",
@@ -2792,6 +2816,23 @@ export const ms: TranslationDictionaryOverride = {
       invitationPending: "Jemputan belum selesai",
       reviewInvitation: "Semak jemputan",
       justNow: "sebentar tadi",
+      priorityInbox: {
+        title: "Peti Masuk Prioriti",
+        description: "Item mendesak yang memerlukan perhatian segera.",
+        viewAll: "Lihat baris gilir penuh",
+      },
+      upcomingTasks: {
+        title: "Tugasan Akan Datang",
+        description: "Tugasan berjadual dan tarikh akhir untuk pesakit anda.",
+        empty: "Tiada tugasan akan datang.",
+        dueToday: "Tamat hari ini",
+        overdueLabel: "Tugasan Terlewat",
+      },
+      quickActions: {
+        openQueue: "Buka Baris Gilir",
+        newMessage: "Mesej Baru",
+        viewPatients: "Lihat Pesakit",
+      },
     },
     billing: {
       breadcrumb: "Bil",

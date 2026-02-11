@@ -1449,6 +1449,17 @@ export const id: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "Selamat datang kembali, {name}",
       welcomeFallbackName: "Tim Pengasuh",
+      severities: {
+        critical: "Kritis",
+        high: "Prioritas Tinggi",
+        medium: "Prioritas Sedang",
+        low: "Prioritas Rendah",
+      },
+      sla: {
+        overdue: "SLA Terlambat",
+        due: "SLA jatuh tempo dalam {time}",
+        remaining: "{time} tersisa",
+      },
       stats: {
         patientsInView: {
           label: "Pasien ditampilkan",
@@ -1600,6 +1611,15 @@ export const id: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "Tidak tercatat",
       contextPrompt: "Butuh konteks lebih lanjut?",
       manageSupportTeam: "Kelola tim pengasuh",
+      categories: {
+        overview: "Ringkasan",
+        care: "Koordinasi Perawatan",
+        clinical: "Analisis Klinis",
+        aiTools: "Kecerdasan AI",
+        settings: "Pengaturan",
+        navigation: "Menu Ruang Kerja",
+        patientWorkspace: "Ruang Kerja Pasien",
+      },
       shortcuts: {
         title: "Pintasan ruang kerja",
         description: "Langsung menuju tab dan alat yang sering digunakan.",
@@ -2734,6 +2754,8 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "Tim Dukungan",
+      recentPatients: "Pasien Terbaru",
       supportHub: "Pusat dukungan",
       patientsCountTemplate: "Orang yang saya dukung ({count})",
       items: {
@@ -2896,7 +2918,9 @@ export const id: TranslationDictionaryOverride = {
       title: "Beranda Tim Pengasuh",
       metaTitle: "Beranda Tim Pengasuh",
       nameFallback: "Anggota Tim Pengasuh",
-      breadcrumb: "Ikhtisar",
+      breadcrumb: "Beranda",
+      goToQueue: "Buka Antrean",
+      myPatients: "Pasien Saya",
       welcomeBack: "Selamat datang kembali, {name}!",
       supportingPatient: "Anda mendampingi {count} pasien.",
       supportingPatients: "Anda mendampingi {count} pasien.",
@@ -2928,6 +2952,23 @@ export const id: TranslationDictionaryOverride = {
       invitationPending: "Undangan tertunda",
       reviewInvitation: "Tinjau undangan",
       justNow: "baru saja",
+      priorityInbox: {
+        title: "Kotak Masuk Prioritas",
+        description: "Item mendesak yang membutuhkan perhatian segera.",
+        viewAll: "Lihat antrean penuh",
+      },
+      upcomingTasks: {
+        title: "Tugas Mendatang",
+        description: "Tugas terjadwal và tenggat waktu untuk pasien Anda.",
+        empty: "Tidak ada tugas mendatang.",
+        dueToday: "Jatuh tempo hari ini",
+        overdueLabel: "Tugas Terlambat",
+      },
+      quickActions: {
+        openQueue: "Buka Antrean",
+        newMessage: "Pesan Baru",
+        viewPatients: "Lihat Pasien",
+      },
     },
     billing: {
       breadcrumb: "Penagihan",

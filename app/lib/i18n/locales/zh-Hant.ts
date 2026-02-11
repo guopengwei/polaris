@@ -1392,6 +1392,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "歡迎回來，{name}",
       welcomeFallbackName: "照護團隊",
+      severities: {
+        critical: "緊急",
+        high: "高優先級",
+        medium: "中優先級",
+        low: "低優先級",
+      },
+      sla: {
+        overdue: "SLA 已逾期",
+        due: "SLA 將在 {time} 到期",
+        remaining: "剩餘 {time}",
+      },
       stats: {
         patientsInView: {
           label: "目前顯示的患者",
@@ -1524,6 +1535,15 @@ export const zh_Hant: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "尚未記錄",
       contextPrompt: "需要更多背景嗎？",
       manageSupportTeam: "管理照護團隊",
+      categories: {
+        overview: "概覽",
+        care: "護理協調",
+        clinical: "臨床分析",
+        aiTools: "AI 智能",
+        settings: "設置",
+        navigation: "工作區菜單",
+        patientWorkspace: "患者工作區",
+      },
       shortcuts: {
         title: "工作空間快捷鍵",
         description: "快速前往常用的分頁與工具。",
@@ -2510,6 +2530,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "支持團隊",
+      recentPatients: "最近患者",
       supportHub: "支援中心",
       patientsCountTemplate: "我支援的人 ({count})",
       items: {
@@ -2663,7 +2685,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
     caregiver: {
       title: "照護團隊中心",
       metaTitle: "照護團隊中心",
-      breadcrumb: "概覽",
+      breadcrumb: "首頁",
+      goToQueue: "前往隊列",
+      myPatients: "我的患者",
       nameFallback: "照護團隊成員",
       welcomeBack: "歡迎回來，{name}！",
       supportingPatient: "您正在支援 {count} 位患者。",
@@ -2694,6 +2718,23 @@ export const zh_Hant: TranslationDictionaryOverride = {
       invitationPending: "邀請待處理",
       reviewInvitation: "查看邀請",
       justNow: "剛剛",
+      priorityInbox: {
+        title: "緊急收件箱",
+        description: "需要您立即處理的緊急事項。",
+        viewAll: "查看完整隊列",
+      },
+      upcomingTasks: {
+        title: "即將進行的任務",
+        description: "為您的患者安排的任務和截止日期。",
+        empty: "暫無即將進行的任務。",
+        dueToday: "今日到期",
+        overdueLabel: "逾期任務",
+      },
+      quickActions: {
+        openQueue: "打開隊列",
+        newMessage: "新消息",
+        viewPatients: "查看患者",
+      },
     },
     billing: {
       breadcrumb: "帳務",

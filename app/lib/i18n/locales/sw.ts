@@ -1286,7 +1286,8 @@ export const sw: TranslationDictionaryOverride = {
       title: "Nyumbani kwa Timu ya Watunzaji",
       metaTitle: "Nyumbani kwa Timu ya Watunzaji",
       nameFallback: "Mwanachama wa Timu ya Watunzaji",
-      breadcrumb: "Muhtasari",
+      breadcrumb: "Nyumbani",
+      myPatients: "Wagonjwa Wangu",
       goToQueue: "Nenda kwenye foleni",
       welcomeBack: "Karibu tena, {name}!",
       supportingPatient: "Unamsaidia mgonjwa {count}.",
@@ -1319,6 +1320,23 @@ export const sw: TranslationDictionaryOverride = {
       invitationPending: "Mwaliko unasubiri",
       reviewInvitation: "Kagua mwaliko",
       justNow: "hivi sasa",
+      priorityInbox: {
+        title: "Sanduku la Kipaumbele",
+        description: "Vitu vya dharura vinavyohitaji umakini wako wa haraka.",
+        viewAll: "Tazama foleni kamili",
+      },
+      upcomingTasks: {
+        title: "Kazi Zinazokuja",
+        description: "Kazi zilizopangwa na tarehe za mwisho kwa wagonjwa wako.",
+        empty: "Hakuna kazi zinazokuja.",
+        dueToday: "Inapaswa leo",
+        overdueLabel: "Kazi Zilizochelewa",
+      },
+      quickActions: {
+        openQueue: "Fungua Foleni",
+        newMessage: "Ujumbe Mpya",
+        viewPatients: "Tazama Wagonjwa",
+      },
     },
     documents: {
       title: "Kituo cha Hati",
@@ -5514,6 +5532,17 @@ export const sw: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "Karibu tena, {name}",
       welcomeFallbackName: "Timu ya Watunzaji",
+      severities: {
+        critical: "Muhimu Sana",
+        high: "Kipaumbele cha Juu",
+        medium: "Kipaumbele cha Kati",
+        low: "Kipaumbele cha Chini",
+      },
+      sla: {
+        overdue: "SLA Imechelewa",
+        due: "SLA inapaswa kulipwa baada ya {time}",
+        remaining: "{time} imesalia",
+      },
       stats: {
         patientsInView: {
           label: "Wagonjwa wanaoonekana",
@@ -5664,6 +5693,15 @@ export const sw: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "Haijarekodiwa",
       contextPrompt: "Unahitaji muktadha zaidi?",
       manageSupportTeam: "Simamia Timu ya Watunzaji",
+      categories: {
+        overview: "Muhtasari",
+        care: "Uratibu wa Huduma",
+        clinical: "Uchambuzi wa Kliniki",
+        aiTools: "Akili Bandia (AI)",
+        settings: "Mipangilio",
+        navigation: "Menyu ya Eneo la Kazi",
+        patientWorkspace: "Eneo la Kazi la Mgonjwa",
+      },
       shortcuts: {
         title: "Njia za mkato",
         description: "Ruka moja kwa moja kwenye vichupo na zana zinazotumika.",

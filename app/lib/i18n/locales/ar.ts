@@ -1530,6 +1530,17 @@ export const ar: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "مرحبًا بعودتك، {name}",
       welcomeFallbackName: "فريق مقدمي الرعاية",
+      severities: {
+        critical: "حرج",
+        high: "أولوية عالية",
+        medium: "أولوية متوسطة",
+        low: "أولوية منخفضة",
+      },
+      sla: {
+        overdue: "SLA متأخر",
+        due: "SLA مستحق خلال {time}",
+        remaining: "متبقي {time}",
+      },
       stats: {
         patientsInView: {
           label: "المرضى المعروضون",
@@ -1667,6 +1678,15 @@ export const ar: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "غير مسجّل",
       contextPrompt: "هل تحتاج إلى سياق إضافي؟",
       manageSupportTeam: "إدارة فريق مقدمي الرعاية",
+      categories: {
+        overview: "نظرة عامة",
+        care: "تنسيق الرعاية",
+        clinical: "التحليل السريري",
+        aiTools: "ذكاء AI",
+        settings: "الإعدادات",
+        navigation: "قائمة مساحة العمل",
+        patientWorkspace: "مساحة عمل المريض",
+      },
       shortcuts: {
         title: "اختصارات مساحة العمل",
         description: "انتقل بسرعة إلى التبويبات والأدوات الأكثر استخدامًا.",
@@ -2768,6 +2788,8 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "فريق الدعم",
+      recentPatients: "المرضى الأخيرون",
       supportHub: "مركز الدعم",
       patientsCountTemplate: "أشخاص أدعمهم ({count})",
       items: {
@@ -2951,7 +2973,9 @@ export const ar: TranslationDictionaryOverride = {
       title: "منزل فريق مقدمي الرعاية",
       metaTitle: "منزل فريق مقدمي الرعاية",
       nameFallback: "عضو فريق مقدمي الرعاية",
-      breadcrumb: "نظرة عامة",
+      breadcrumb: "الرئيسية",
+      goToQueue: "الذهاب إلى القائمة",
+      myPatients: "مرضاي",
       welcomeBack: "أهلاً بك، {name}!",
       supportingPatient: "أنت سند لـ {count} مريض.",
       supportingPatients: "أنت سند لـ {count} مريض.",
@@ -2983,6 +3007,23 @@ export const ar: TranslationDictionaryOverride = {
       invitationPending: "الدعوة قيد الانتظار",
       reviewInvitation: "مراجعة الطلب",
       justNow: "الآن",
+      priorityInbox: {
+        title: "صندوق الوارد ذو الأولوية",
+        description: "عناصر عاجلة تتطلب انتباهك الفوري.",
+        viewAll: "عرض القائمة الكاملة",
+      },
+      upcomingTasks: {
+        title: "المهام القادمة",
+        description: "المهام المجدولة والمواعيد النهائية لمرضاك.",
+        empty: "لا توجد مهام قادمة.",
+        dueToday: "مستحق اليوم",
+        overdueLabel: "المهام المتأخرة",
+      },
+      quickActions: {
+        openQueue: "فتح القائمة",
+        newMessage: "رسالة جديدة",
+        viewPatients: "عرض المرضى",
+      },
     },
     billing: {
       breadcrumb: "الفوترة",

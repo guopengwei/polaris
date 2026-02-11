@@ -1391,6 +1391,17 @@ export const zh: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "欢迎回来，{name}",
       welcomeFallbackName: "照护团队",
+      severities: {
+        critical: "紧急",
+        high: "高优先级",
+        medium: "中优先级",
+        low: "低优先级",
+      },
+      sla: {
+        overdue: "SLA 已逾期",
+        due: "SLA 将在 {time} 到期",
+        remaining: "剩余 {time}",
+      },
       stats: {
         patientsInView: {
           label: "当前列表患者",
@@ -1523,6 +1534,15 @@ export const zh: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "未捕获",
       contextPrompt: "需要更多背景信息吗？",
       manageSupportTeam: "管理照护团队",
+      categories: {
+        overview: "概览",
+        care: "护理协调",
+        clinical: "临床分析",
+        aiTools: "AI 智能",
+        settings: "设置",
+        navigation: "工作区菜单",
+        patientWorkspace: "患者工作区",
+      },
       shortcuts: {
         title: "工作区快捷入口",
         description: "快速跳转到常用标签页与工具。",
@@ -2737,6 +2757,8 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "支持团队",
+      recentPatients: "最近患者",
       supportHub: "支持中心",
       patientsCountTemplate: "我支持的人（{count}）",
       items: {
@@ -2891,7 +2913,9 @@ export const zh: TranslationDictionaryOverride = {
     caregiver: {
       title: "照护团队中心",
       metaTitle: "照护团队中心",
-      breadcrumb: "概览",
+      breadcrumb: "首页",
+      goToQueue: "前往队列",
+      myPatients: "我的患者",
       nameFallback: "照护团队成员",
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
@@ -2922,6 +2946,23 @@ export const zh: TranslationDictionaryOverride = {
       invitationPending: "邀请待处理",
       reviewInvitation: "查看邀请",
       justNow: "刚刚",
+      priorityInbox: {
+        title: "紧急收件箱",
+        description: "需要您立即处理的紧急事项。",
+        viewAll: "查看完整队列",
+      },
+      upcomingTasks: {
+        title: "即将进行的任务",
+        description: "为您的患者安排的任务和截止日期。",
+        empty: "暂无即将进行的任务。",
+        dueToday: "今日到期",
+        overdueLabel: "逾期任务",
+      },
+      quickActions: {
+        openQueue: "打开队列",
+        newMessage: "新消息",
+        viewPatients: "查看患者",
+      },
     },
     documents: {
       title: "文档中心",

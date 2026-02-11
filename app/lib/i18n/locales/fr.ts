@@ -2906,6 +2906,8 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "Équipe de soutien",
+      recentPatients: "Patients récents",
       supportHub: "Espace de soutien",
       patientsCountTemplate: "Personnes que je soutiens ({count})",
       items: {
@@ -3067,7 +3069,9 @@ export const fr: TranslationDictionaryOverride = {
     caregiver: {
       title: "Accueil de l'équipe d'aidants",
       metaTitle: "Accueil de l'équipe d'aidants",
-      breadcrumb: "Aperçu",
+      breadcrumb: "Accueil",
+      goToQueue: "Aller à la file",
+      myPatients: "Mes patients",
       nameFallback: "Membre de l'équipe d'aidants",
       welcomeBack: "Bon retour, {name} !",
       supportingPatient: "Vous accompagnez {count} patient.",

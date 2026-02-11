@@ -1423,6 +1423,17 @@ export const ko: TranslationDictionaryOverride = {
       },
       welcomeTemplate: "다시 오신 것을 환영합니다, {name}님",
       welcomeFallbackName: "돌봄팀",
+      severities: {
+        critical: "긴급",
+        high: "높은 우선순위",
+        medium: "중간 우선순위",
+        low: "낮은 우선순위",
+      },
+      sla: {
+        overdue: "SLA 지연",
+        due: "{time} 후 만료",
+        remaining: "{time} 남음",
+      },
       stats: {
         patientsInView: {
           label: "표시 중인 환자",
@@ -1561,6 +1572,15 @@ export const ko: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "기록되지 않음",
       contextPrompt: "추가 정보가 필요하신가요?",
       manageSupportTeam: "돌봄팀 관리",
+      categories: {
+        overview: "개요",
+        care: "케어 코دي네이션",
+        clinical: "임상 분석",
+        aiTools: "AI 인텔리전스",
+        settings: "설정",
+        navigation: "워크스페이스 메뉴",
+        patientWorkspace: "환자 워크스페이스",
+      },
       shortcuts: {
         title: "워크스페이스 단축키",
         description: "자주 사용하는 탭과 도구로 바로 이동합니다.",
@@ -2667,6 +2687,8 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
+      sidebarTitle: "지원 팀",
+      recentPatients: "최근 환자",
       supportHub: "지원 허브",
       patientsCountTemplate: "내가 지원하는 사람 ({count})",
       items: {
@@ -2827,7 +2849,9 @@ export const ko: TranslationDictionaryOverride = {
       title: "돌봄팀 홈",
       metaTitle: "돌봄팀 홈",
       nameFallback: "돌봄팀 멤버",
-      breadcrumb: "개요",
+      breadcrumb: "홈",
+      goToQueue: "큐 열기",
+      myPatients: "내 환자",
       welcomeBack: "환영합니다, {name}님!",
       supportingPatient: "{count}명의 환자를 지원하고 있습니다.",
       supportingPatients: "{count}명의 환자를 지원하고 있습니다.",
@@ -2858,6 +2882,23 @@ export const ko: TranslationDictionaryOverride = {
       invitationPending: "초대 수락 대기 중",
       reviewInvitation: "초대 검토",
       justNow: "방금 전",
+      priorityInbox: {
+        title: "우선순위 인박스",
+        description: "즉각적인 주의가 필요한 긴급 항목입니다.",
+        viewAll: "전체 큐 보기",
+      },
+      upcomingTasks: {
+        title: "예정된 작업",
+        description: "환자를 위해 예약된 작업 및 마감일입니다.",
+        empty: "예정된 작업이 없습니다.",
+        dueToday: "오늘 마감",
+        overdueLabel: "지연된 작업",
+      },
+      quickActions: {
+        openQueue: "큐 열기",
+        newMessage: "새 메시지",
+        viewPatients: "환자 보기",
+      },
     },
     billing: {
       breadcrumb: "청구",
