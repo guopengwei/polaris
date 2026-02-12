@@ -50,6 +50,8 @@ function findWranglerConfigs() {
     "wrangler.analytics-cost.jsonc",
     "wrangler.analytics-stream.jsonc",
     "wrangler.analytics-doc-ingestion.jsonc",
+    "wrangler.analytics-queue.jsonc",
+    "wrangler.analytics-smoke.jsonc",
   ];
 
   const allConfigs = entries

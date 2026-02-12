@@ -1,4 +1,5 @@
 import { env as cloudflareModuleEnv } from "cloudflare:workers";
+import { createMetricsDispatcher, type MetricsDispatcher } from "./metrics";
 
 type WorkerEnv = Cloudflare.Env & {
   APP_KV: KVNamespace;
@@ -139,12 +140,400 @@ function resolveAnalyticsBinding(
   return undefined;
 }
 
+function toErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  if (typeof error === "string") {
+    return error;
+  }
+  return String(error);
+}
+
+function isPromiseLike(value: unknown): value is Promise<unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "then" in value &&
+    typeof (value as { then?: unknown }).then === "function"
+  );
+}
+
+function recordDbQueryMetric(options: {
+  metrics: MetricsDispatcher;
+  operation: string;
+  status: "succeeded" | "failed";
+  count: number;
+  startedAt: number;
+  error?: unknown;
+}): void {
+  options.metrics.record("db.query", {
+    dims: {
+      operation: options.operation,
+      status: options.status,
+    },
+    values: {
+      count: Math.max(options.count, 1),
+      durationMs: Date.now() - options.startedAt,
+    },
+    error: options.error == null ? undefined : toErrorMessage(options.error),
+  });
+}
+
+function recordR2OperationMetric(options: {
+  metrics: MetricsDispatcher;
+  operation: string;
+  status: "succeeded" | "failed";
+  startedAt: number;
+  error?: unknown;
+}): void {
+  options.metrics.record("r2.operation", {
+    dims: {
+      operation: options.operation,
+      status: options.status,
+    },
+    values: {
+      count: 1,
+      durationMs: Date.now() - options.startedAt,
+    },
+    error: options.error == null ? undefined : toErrorMessage(options.error),
+  });
+}
+
+const D1_EXECUTION_METHODS = new Set(["run", "all", "first", "raw"]);
+
+function wrapD1PreparedStatement(
+  statement: unknown,
+  metrics: MetricsDispatcher,
+): unknown {
+  if (!statement || typeof statement !== "object") {
+    return statement;
+  }
+
+  return new Proxy(statement as object, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      if (typeof value !== "function") {
+        return value;
+      }
+
+      const methodName = String(property);
+
+      if (methodName === "bind") {
+        return (...args: unknown[]) => {
+          const bound = Reflect.apply(value, target, args);
+          return wrapD1PreparedStatement(bound, metrics);
+        };
+      }
+
+      if (!D1_EXECUTION_METHODS.has(methodName)) {
+        return value.bind(target);
+      }
+
+      return (...args: unknown[]) => {
+        const startedAt = Date.now();
+        try {
+          const result = Reflect.apply(value, target, args);
+          if (isPromiseLike(result)) {
+            return result
+              .then((resolved) => {
+                recordDbQueryMetric({
+                  metrics,
+                  operation: methodName,
+                  status: "succeeded",
+                  count: 1,
+                  startedAt,
+                });
+                return resolved;
+              })
+              .catch((error) => {
+                recordDbQueryMetric({
+                  metrics,
+                  operation: methodName,
+                  status: "failed",
+                  count: 1,
+                  startedAt,
+                  error,
+                });
+                throw error;
+              });
+          }
+
+          recordDbQueryMetric({
+            metrics,
+            operation: methodName,
+            status: "succeeded",
+            count: 1,
+            startedAt,
+          });
+          return result;
+        } catch (error) {
+          recordDbQueryMetric({
+            metrics,
+            operation: methodName,
+            status: "failed",
+            count: 1,
+            startedAt,
+            error,
+          });
+          throw error;
+        }
+      };
+    },
+  });
+}
+
+function wrapD1Session(session: unknown, metrics: MetricsDispatcher): unknown {
+  if (!session || typeof session !== "object") {
+    return session;
+  }
+
+  return new Proxy(session as object, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      if (typeof value !== "function") {
+        return value;
+      }
+
+      const methodName = String(property);
+      if (methodName === "prepare") {
+        return (query: string) => {
+          const prepared = Reflect.apply(value, target, [query]);
+          return wrapD1PreparedStatement(prepared, metrics);
+        };
+      }
+
+      if (methodName !== "batch") {
+        return value.bind(target);
+      }
+
+      return (...args: unknown[]) => {
+        const startedAt = Date.now();
+        const statementCount = Array.isArray(args[0]) ? args[0].length : 1;
+        try {
+          const result = Reflect.apply(value, target, args);
+          if (isPromiseLike(result)) {
+            return result
+              .then((resolved) => {
+                recordDbQueryMetric({
+                  metrics,
+                  operation: "batch",
+                  status: "succeeded",
+                  count: statementCount,
+                  startedAt,
+                });
+                return resolved;
+              })
+              .catch((error) => {
+                recordDbQueryMetric({
+                  metrics,
+                  operation: "batch",
+                  status: "failed",
+                  count: statementCount,
+                  startedAt,
+                  error,
+                });
+                throw error;
+              });
+          }
+
+          recordDbQueryMetric({
+            metrics,
+            operation: "batch",
+            status: "succeeded",
+            count: statementCount,
+            startedAt,
+          });
+          return result;
+        } catch (error) {
+          recordDbQueryMetric({
+            metrics,
+            operation: "batch",
+            status: "failed",
+            count: statementCount,
+            startedAt,
+            error,
+          });
+          throw error;
+        }
+      };
+    },
+  });
+}
+
+function instrumentD1Database(
+  db: D1Database,
+  metrics: MetricsDispatcher,
+): D1Database {
+  return new Proxy(db as object, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      if (typeof value !== "function") {
+        return value;
+      }
+
+      const methodName = String(property);
+      if (methodName === "prepare") {
+        return (query: string) => {
+          const prepared = Reflect.apply(value, target, [query]);
+          return wrapD1PreparedStatement(prepared, metrics);
+        };
+      }
+
+      if (methodName === "withSession") {
+        return (...args: unknown[]) => {
+          const session = Reflect.apply(value, target, args);
+          return wrapD1Session(session, metrics);
+        };
+      }
+
+      if (methodName !== "batch" && methodName !== "exec") {
+        return value.bind(target);
+      }
+
+      return (...args: unknown[]) => {
+        const startedAt = Date.now();
+        const statementCount =
+          methodName === "batch" && Array.isArray(args[0]) ? args[0].length : 1;
+
+        try {
+          const result = Reflect.apply(value, target, args);
+          if (isPromiseLike(result)) {
+            return result
+              .then((resolved) => {
+                recordDbQueryMetric({
+                  metrics,
+                  operation: methodName,
+                  status: "succeeded",
+                  count: statementCount,
+                  startedAt,
+                });
+                return resolved;
+              })
+              .catch((error) => {
+                recordDbQueryMetric({
+                  metrics,
+                  operation: methodName,
+                  status: "failed",
+                  count: statementCount,
+                  startedAt,
+                  error,
+                });
+                throw error;
+              });
+          }
+
+          recordDbQueryMetric({
+            metrics,
+            operation: methodName,
+            status: "succeeded",
+            count: statementCount,
+            startedAt,
+          });
+          return result;
+        } catch (error) {
+          recordDbQueryMetric({
+            metrics,
+            operation: methodName,
+            status: "failed",
+            count: statementCount,
+            startedAt,
+            error,
+          });
+          throw error;
+        }
+      };
+    },
+  }) as D1Database;
+}
+
+const R2_OPERATION_METHODS = new Set([
+  "get",
+  "put",
+  "delete",
+  "head",
+  "list",
+  "createMultipartUpload",
+  "resumeMultipartUpload",
+]);
+
+function instrumentR2Bucket(
+  r2: R2Bucket,
+  metrics: MetricsDispatcher,
+): R2Bucket {
+  return new Proxy(r2 as object, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      if (typeof value !== "function") {
+        return value;
+      }
+
+      const methodName = String(property);
+      if (!R2_OPERATION_METHODS.has(methodName)) {
+        return value.bind(target);
+      }
+
+      return (...args: unknown[]) => {
+        const startedAt = Date.now();
+        try {
+          const result = Reflect.apply(value, target, args);
+          if (isPromiseLike(result)) {
+            return result
+              .then((resolved) => {
+                recordR2OperationMetric({
+                  metrics,
+                  operation: methodName,
+                  status: "succeeded",
+                  startedAt,
+                });
+                return resolved;
+              })
+              .catch((error) => {
+                recordR2OperationMetric({
+                  metrics,
+                  operation: methodName,
+                  status: "failed",
+                  startedAt,
+                  error,
+                });
+                throw error;
+              });
+          }
+
+          recordR2OperationMetric({
+            metrics,
+            operation: methodName,
+            status: "succeeded",
+            startedAt,
+          });
+          return result;
+        } catch (error) {
+          recordR2OperationMetric({
+            metrics,
+            operation: methodName,
+            status: "failed",
+            startedAt,
+            error,
+          });
+          throw error;
+        }
+      };
+    },
+  }) as R2Bucket;
+}
+
 function createRegistry(env: Env): BindingRegistry {
+  const analytics = resolveAnalyticsBinding(env, "METRICS");
+  const instrumentationMetrics = createMetricsDispatcher({
+    dataset: analytics,
+    scope: "unknown",
+  });
+
   const registry: BindingRegistry = Object.freeze({
     kv: env.APP_KV,
-    db: env.DB,
-    r2: env.R2,
-    metrics: resolveAnalyticsBinding(env, "METRICS"),
+    db: instrumentD1Database(env.DB, instrumentationMetrics),
+    r2: instrumentR2Bucket(env.R2, instrumentationMetrics),
+    metrics: analytics,
     queues: Object.freeze({
       document: resolveQueueBinding(env, "DOCUMENT_QUEUE"),
       ai: resolveQueueBinding(env, "AI_QUEUE"),

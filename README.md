@@ -114,6 +114,19 @@ Polaris employs a microservices architecture with specialized workers:
     - Persists AI board reports to `molecular_tumor_board_reports` with PHI redaction.
     - Charges `MOLECULAR_TUMOR_BOARD_CREDITS` via the payment gate and emits metrics.
 
+13. **Trial Matcher Worker** (`workers/trials/index.ts`)
+    - Matches patients to clinical trials from ClinicalTrials.gov.
+    - Uses batch screening and chain-of-thought assessment for high precision.
+
+14. **Second Opinion Worker** (`workers/second-opinion/index.ts`)
+    - Generates AI-powered second opinions based on the latest patient context.
+    - Allows users to submit specific focus questions for clinical review.
+
+15. **Analytics Monitors** (`workers/analytics/*.ts`)
+    - Specialized monitor workers that feed data into Cloudflare Analytics Engine.
+    - Includes monitors for Cost, Streaming reliability, Doc Ingestion success, and Queue Reliability.
+    - Supports synthetic smoke probes for non-production environment verification.
+
 ### Data Architecture
 
 **Database Schema** (`app/lib/database/schema.ts`):
@@ -570,6 +583,71 @@ pnpm deploy
 - **Alert Configuration**: Threshold-based alerts for system health
 - **Log Aggregation**: Centralized logging with structured formats
 - **Security Monitoring**: Failed authentication attempts and unusual activity patterns
+
+#### Analytics Engine Setup Checklist
+
+Use this checklist when bootstrapping analytics in a new Cloudflare account
+or when revalidating staging/production telemetry.
+
+1. **Provision Cloudflare resources**
+   - Create or confirm Analytics Engine dataset: `polaris-metrics`.
+   - Create an API token for Analytics Engine SQL queries and save it as
+     `ANALYTICS_API_TOKEN`.
+   - Confirm the Cloudflare account id used by monitor workers in
+     `wrangler.analytics-*.jsonc` (`ANALYTICS_ACCOUNT_ID`).
+
+2. **Confirm Polaris worker bindings**
+   - Every emitting/monitor worker must bind `METRICS` to
+     `polaris-metrics` via `analytics_engine_datasets`.
+   - Quick audit:
+
+```bash
+rg -n "analytics_engine_datasets|METRICS|polaris-metrics" wrangler*.jsonc
+```
+
+3. **Configure and push Polaris secrets**
+   - Add required values to `.dev.vars` (`ANALYTICS_API_TOKEN`,
+     `RESEND_API_KEY`, and standard platform secrets).
+   - Validate and push:
+
+```bash
+pnpm env:check
+pnpm env:push:staging
+# or
+pnpm env:push:production
+```
+
+4. **Deploy workers**
+
+```bash
+pnpm deploy:all:staging
+# or
+pnpm deploy:all:production
+```
+
+5. **Verify end-to-end telemetry**
+   - Trigger monitor workers and confirm `ok: true` responses.
+   - Confirm recent events exist for:
+     - `http.request`
+     - `queue.job`
+     - `db.query`
+     - `r2.operation`
+   - Confirm monitor rollups are being written:
+     - `analytics.cost_window`
+     - `analytics.streaming_window`
+     - `analytics.doc_ingestion_window`
+     - `analytics.queue_reliability_window`
+
+6. **Run non-production smoke probe**
+
+```bash
+pnpm wrangler dev --config wrangler.analytics-smoke.jsonc --env development
+curl http://127.0.0.1:8787/
+```
+
+For post-deploy acceptance, use
+`docs/operations/monitoring.md` (staging checklist) and
+`docs/operations/metrics-catalog.md` (event schema contract).
 
 ---
 

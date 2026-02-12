@@ -3,7 +3,7 @@ import {
   generateGeminiMarkdown,
 } from "@workers/doc/gemini";
 import { resolveGenaiConfig } from "@workers/lib/genai/config";
-import type { Env as WorkerEnv } from "@workers/shared/bindings";
+import { getR2Binding, type Env as WorkerEnv } from "@workers/shared/bindings";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -516,7 +516,7 @@ async function ingestDocumentContent(
 ): Promise<DocumentIngestionResult> {
   const anonymizer = new PhiAnonymizer();
   const language = normalizeQueueLanguage(message.language);
-  const object = await env.R2.get(message.storageKey);
+  const object = await getR2Binding(env).get(message.storageKey);
   if (!object) {
     throw new HttpError(404, "Document payload missing from R2", {
       code: "document_payload_missing",
@@ -1450,6 +1450,7 @@ async function handleQueue(
     concurrency,
     async (msg): Promise<void> => {
       const payload = assertDocumentMessage(msg.body);
+      const startedAt = Date.now();
       logger.info("Processing document queue message", {
         messageId: msg.id,
         attempts: msg.attempts,
@@ -1460,6 +1461,15 @@ async function handleQueue(
       try {
         await processDocumentMessage(env, payload, logger, metrics);
         msg.ack();
+        metrics.queueJob({
+          queue: "DOCUMENT_QUEUE",
+          jobType: "document_ingestion",
+          status: "succeeded",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId: payload.traceId,
+          requestId: context.requestId,
+        });
         logger.info("Document queue message acknowledged", {
           messageId: msg.id,
           jobId: payload.jobId,
@@ -1482,6 +1492,7 @@ async function handleQueue(
           .where(eq(documentProcessingJobs.id, payload.jobId))
           .limit(1);
 
+        const attempts = job?.attempts ?? msg.attempts;
         const reachedMaxAttempts = job
           ? job.attempts >= job.maxAttempts
           : msg.attempts >= 5;
@@ -1506,6 +1517,16 @@ async function handleQueue(
           }
 
           msg.ack();
+          metrics.queueJob({
+            queue: "DOCUMENT_QUEUE",
+            jobType: "document_ingestion",
+            status: "failed",
+            durationMs: Date.now() - startedAt,
+            attempts,
+            traceId: payload.traceId,
+            requestId: context.requestId,
+            error: failure.message,
+          });
           logger.warn(
             reachedMaxAttempts
               ? "Dropping document job after reaching max attempts"
@@ -1514,7 +1535,7 @@ async function handleQueue(
               error: failure.message,
               jobId: payload.jobId,
               status: httpStatus,
-              attempts: job?.attempts ?? msg.attempts,
+              attempts,
               maxAttempts: job?.maxAttempts ?? 5,
             },
           );
@@ -1522,6 +1543,16 @@ async function handleQueue(
         }
 
         msg.retry({ delaySeconds: 30 });
+        metrics.queueJob({
+          queue: "DOCUMENT_QUEUE",
+          jobType: "document_ingestion",
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          attempts,
+          traceId: payload.traceId,
+          requestId: context.requestId,
+          error: failure.message,
+        });
         logger.error("Retrying document job after error", {
           error: failure.message,
           jobId: payload.jobId,

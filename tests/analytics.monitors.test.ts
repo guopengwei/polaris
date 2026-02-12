@@ -1,5 +1,6 @@
 import { runCostCheck } from "@workers/analytics/cost-monitor";
 import { runDocIngestionCheck } from "@workers/analytics/doc-ingestion-monitor";
+import { runQueueReliabilityCheck } from "@workers/analytics/queue-reliability-monitor";
 import { runStreamingCheck } from "@workers/analytics/streaming-monitor";
 import { createLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
@@ -22,7 +23,7 @@ describe("analytics monitors", () => {
     context.env.COST_RATE_R2_PER_MILLION_OPERATIONS = "0.36";
 
     const makeResponse = (result: unknown) =>
-      new Response(JSON.stringify({ result }), {
+      new Response(JSON.stringify({ data: result }), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
@@ -65,6 +66,44 @@ describe("analytics monitors", () => {
     expect(summary.estimatedTotalUsd).toBeGreaterThan(0);
   });
 
+  it("alerts with critical severity on analytics SQL parser errors", async () => {
+    const context = await createTestContext({ seed: false });
+    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
+    context.env.ANALYTICS_API_TOKEN = "token";
+
+    const fetchMock = vi.fn(async () => {
+      return new Response("line 1:16 mismatched input 'FROMM'", {
+        status: 400,
+      });
+    });
+
+    const alerts = {
+      notify: vi.fn().mockResolvedValue(undefined),
+    };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    await expect(
+      runCostCheck(context.env, {
+        fetchImpl: fetchMock,
+        metrics,
+        alerts,
+        logger: createLogger("test"),
+      }),
+    ).rejects.toThrow(/analytics query failed/i);
+
+    expect(alerts.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        worker: "analytics-cost",
+        kind: "analytics.query_syntax_error",
+        severity: "critical",
+      }),
+    );
+  });
+
   it("flags streaming payload thresholds", async () => {
     const context = await createTestContext({ seed: false });
     context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
@@ -75,7 +114,7 @@ describe("analytics monitors", () => {
     const fetchMock = vi.fn(async () => {
       return new Response(
         JSON.stringify({
-          result: [{ max_bytes: 2_000_000, max_duration_ms: 1_500 }],
+          data: [{ max_bytes: 2_000_000, max_duration_ms: 1_500 }],
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -97,10 +136,14 @@ describe("analytics monitors", () => {
       DOC_FAILURE_ALERT_THRESHOLD: "0.05",
     } as unknown as typeof context.env;
 
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
+      const sql = String(init?.body ?? "");
+      expect(sql).toContain("lower(blob6) = 'failed'");
+      expect(sql).toContain("endsWith(index1, ':doc.gemini_extraction')");
+
       return new Response(
         JSON.stringify({
-          result: [
+          data: [
             {
               total_count: 100,
               failure_count: 4,
@@ -131,6 +174,46 @@ describe("analytics monitors", () => {
     expect(summary.failureRate).toBeCloseTo(0.07);
   });
 
+  it("alerts on non-syntax query failures for doc ingestion monitor", async () => {
+    const context = await createTestContext({ seed: false });
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      DOC_FAILURE_ALERT_THRESHOLD: "0.2",
+    } as unknown as typeof context.env;
+
+    const fetchMock = vi.fn(async () => {
+      return new Response("upstream timeout", {
+        status: 502,
+      });
+    });
+
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    await expect(
+      runDocIngestionCheck(env, {
+        fetchImpl: fetchMock,
+        alerts,
+        metrics,
+        logger: createLogger("test"),
+      }),
+    ).rejects.toThrow(/analytics query failed/i);
+
+    expect(alerts.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        worker: "analytics-doc-ingestion",
+        kind: "analytics.query_failed",
+        severity: "warning",
+      }),
+    );
+  });
+
   it("does not alert when failure rate stays below configured threshold", async () => {
     const context = await createTestContext({ seed: false });
     const env = {
@@ -143,7 +226,7 @@ describe("analytics monitors", () => {
     const fetchMock = vi.fn(async () => {
       return new Response(
         JSON.stringify({
-          result: [
+          data: [
             {
               total_count: 50,
               failure_count: 2,
@@ -170,5 +253,161 @@ describe("analytics monitors", () => {
 
     expect(summary.alertTriggered).toBe(false);
     expect(alerts.notify).not.toHaveBeenCalled();
+  });
+
+  it("alerts when queue reliability breaches failure and retry thresholds", async () => {
+    const context = await createTestContext({ seed: false });
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      QUEUE_FAILURE_ALERT_THRESHOLD: "0.1",
+      QUEUE_FAILURE_ALERT_WINDOW_HOURS: "6",
+      QUEUE_FAILURE_MIN_EVENTS: "20",
+      QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD: "4",
+    } as unknown as typeof context.env;
+
+    const fetchMock = vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
+      const sql = String(init?.body ?? "");
+      expect(sql).toContain("endsWith(index1, ':queue.job')");
+      expect(sql).toContain("GROUP BY blob7, blob8");
+
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              queue_name: "AI_QUEUE",
+              job_type: "molecular-tumor-board",
+              total_count: 120,
+              failure_count: 30,
+              success_count: 90,
+              total_attempts: 220,
+              max_attempts: 6,
+            },
+            {
+              queue_name: "DOCUMENT_QUEUE",
+              job_type: "document_ingestion",
+              total_count: 80,
+              failure_count: 4,
+              success_count: 76,
+              total_attempts: 95,
+              max_attempts: 2,
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    const summary = await runQueueReliabilityCheck(env, {
+      fetchImpl: fetchMock,
+      alerts,
+      metrics,
+    });
+
+    expect(summary.alertTriggered).toBe(true);
+    expect(summary.failureRate).toBeCloseTo(0.17);
+    expect(summary.topFailureGroups[0]?.queueName).toBe("AI_QUEUE");
+    expect(summary.retryPressureGroups[0]?.jobType).toBe(
+      "molecular-tumor-board",
+    );
+    expect(alerts.notify).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not alert when queue reliability stays within configured limits", async () => {
+    const context = await createTestContext({ seed: false });
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      QUEUE_FAILURE_ALERT_THRESHOLD: "0.2",
+      QUEUE_FAILURE_ALERT_WINDOW_HOURS: "6",
+      QUEUE_FAILURE_MIN_EVENTS: "20",
+      QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD: "4",
+    } as unknown as typeof context.env;
+
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              queue_name: "AI_QUEUE",
+              job_type: "guideline-job",
+              total_count: 100,
+              failure_count: 5,
+              success_count: 95,
+              total_attempts: 110,
+              max_attempts: 2,
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    const summary = await runQueueReliabilityCheck(env, {
+      fetchImpl: fetchMock,
+      alerts,
+      metrics,
+    });
+
+    expect(summary.alertTriggered).toBe(false);
+    expect(summary.retryPressureGroups).toHaveLength(0);
+    expect(alerts.notify).not.toHaveBeenCalled();
+  });
+
+  it("alerts with critical severity on queue monitor SQL parser errors", async () => {
+    const context = await createTestContext({ seed: false });
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      QUEUE_FAILURE_ALERT_THRESHOLD: "0.2",
+      QUEUE_FAILURE_ALERT_WINDOW_HOURS: "6",
+    } as unknown as typeof context.env;
+
+    const fetchMock = vi.fn(async () => {
+      return new Response("line 1:15 mismatched input 'FORM'", {
+        status: 400,
+      });
+    });
+
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    await expect(
+      runQueueReliabilityCheck(env, {
+        fetchImpl: fetchMock,
+        alerts,
+        metrics,
+        logger: createLogger("test"),
+      }),
+    ).rejects.toThrow(/analytics query failed/i);
+
+    expect(alerts.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        worker: "analytics-queue-reliability",
+        kind: "analytics.query_syntax_error",
+        severity: "critical",
+      }),
+    );
   });
 });

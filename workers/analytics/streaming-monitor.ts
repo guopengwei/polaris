@@ -1,7 +1,15 @@
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createLogger } from "@workers/shared/logger";
-import { createMetricsDispatcher } from "@workers/shared/metrics";
-import { executeAnalyticsQuery, type FetchLike, parseNumber } from "./utils";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
+import {
+  executeAnalyticsQuery,
+  type FetchLike,
+  notifyAnalyticsQueryFailure,
+  parseNumber,
+} from "./utils";
 
 export type StreamingMonitorEnv = Env & {
   ANALYTICS_ACCOUNT_ID?: string;
@@ -17,43 +25,68 @@ export interface StreamingSummary {
   readonly alertTriggered: boolean;
 }
 
-const STREAMING_SQL = `
+const STREAMING_SQL_TEMPLATE = `
 SELECT
-  COALESCE(MAX(doubles[1]), 0) AS max_bytes,
-  COALESCE(MAX(doubles[0]), 0) AS max_duration_ms
+  COALESCE(MAX(double2), 0) AS max_bytes,
+  COALESCE(MAX(double1), 0) AS max_duration_ms
 FROM polaris_metrics
-WHERE indexes[0] = 'streaming_operation'
-  AND timestamp >= TIMESTAMP_SUB(NOW(), INTERVAL {{WINDOW_HOURS}} HOUR);
+WHERE (
+    endsWith(index1, ':streaming_operation')
+    OR endsWith(index1, ':streaming.operation')
+  )
+  AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
 
 function resolveWindowHours(): number {
   return 6;
 }
 
+export function renderStreamingSql(windowHours: number): string {
+  return STREAMING_SQL_TEMPLATE.replace(
+    /{{WINDOW_HOURS}}/g,
+    String(windowHours),
+  );
+}
+
 export async function runStreamingCheck(
   env: StreamingMonitorEnv,
   options: {
     fetchImpl?: FetchLike;
+    metrics?: MetricsDispatcher;
+    alerts?: ReturnType<typeof createAlertDispatcher>;
+    logger?: ReturnType<typeof createLogger>;
   } = {},
 ): Promise<StreamingSummary> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const logger = createLogger("analytics-streaming");
-  const metrics = createMetricsDispatcher({
-    dataset: (env as unknown as { METRICS?: AnalyticsEngineDataset }).METRICS,
-    scope: "analytics",
-    logger,
-  });
-  const alerts = createAlertDispatcher(env, logger, "analytics-streaming");
+  const logger = options.logger ?? createLogger("analytics-streaming");
+  const metrics =
+    options.metrics ??
+    createMetricsDispatcher({
+      dataset: (env as unknown as { METRICS?: AnalyticsEngineDataset }).METRICS,
+      scope: "analytics",
+      logger,
+    });
+  const alerts =
+    options.alerts ?? createAlertDispatcher(env, logger, "analytics-streaming");
 
   const windowHours = resolveWindowHours();
-  const rows = await executeAnalyticsQuery<{
-    max_bytes: number;
-    max_duration_ms: number;
-  }>(
-    env,
-    STREAMING_SQL.replace(/{{WINDOW_HOURS}}/g, String(windowHours)),
-    fetchImpl,
-  );
+
+  let rows: Array<{ max_bytes: number; max_duration_ms: number }> = [];
+  try {
+    rows = await executeAnalyticsQuery<{
+      max_bytes: number;
+      max_duration_ms: number;
+    }>(env, renderStreamingSql(windowHours), fetchImpl);
+  } catch (error) {
+    await notifyAnalyticsQueryFailure({
+      alerts,
+      logger,
+      worker: "analytics-streaming",
+      error,
+      context: { windowHours },
+    });
+    throw error;
+  }
 
   const row = rows[0] ?? { max_bytes: 0, max_duration_ms: 0 };
   const maxBytes = row.max_bytes ?? 0;

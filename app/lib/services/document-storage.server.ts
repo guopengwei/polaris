@@ -1,4 +1,4 @@
-import type { Env } from "@workers/shared/bindings";
+import { type Env, getR2Binding } from "@workers/shared/bindings";
 import {
   createDocumentQueueMessage,
   enqueueDocumentMessage,
@@ -187,6 +187,7 @@ export async function uploadPatientDocument({
   const now = new Date();
   const jobId = crypto.randomUUID();
   const queue = env.DOCUMENT_QUEUE;
+  const r2 = getR2Binding(env);
 
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
@@ -217,7 +218,7 @@ export async function uploadPatientDocument({
     const paymentRecordId = paymentResult.paymentRecordId;
 
     try {
-      await env.R2.put(storageKey, fileBuffer, {
+      await r2.put(storageKey, fileBuffer, {
         httpMetadata: {
           contentType: file.type || "application/octet-stream",
           contentDisposition: buildContentDisposition(sanitizedName),
@@ -234,7 +235,7 @@ export async function uploadPatientDocument({
 
       const cleanupBinary = async (reason: string) => {
         try {
-          await env.R2.delete(storageKey);
+          await r2.delete(storageKey);
           log.warn("binary_cleaned_up", { reason });
         } catch (cleanupError) {
           reportWarning("Failed to cleanup orphaned document binary", {
@@ -498,7 +499,9 @@ export async function deletePatientDocument({
     throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
-  await env.R2.delete(record.storageKey).catch((error) => {
+  const r2 = getR2Binding(env);
+
+  await r2.delete(record.storageKey).catch((error) => {
     reportWarning("Failed to delete document binary from R2", {
       operation: "deletePatientDocument",
       error: error instanceof Error ? error.message : String(error),

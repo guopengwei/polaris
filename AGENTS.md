@@ -2,7 +2,7 @@
 
 ## Project Structure & Modules
 - `app/`: React Router SSR app with routes, loaders/actions, shared UI components, hooks, styles, and domain helpers in `lib/`.
-- `workers/`: Cloudflare workers (app, api, doc, ai, guideline, payments, exports, deep-search, payouts, cohorts, notification) with configs in `wrangler*.jsonc`.
+- `workers/`: Cloudflare workers (app, api, doc, ai, guideline, payments, exports, deep-search, payouts, cohorts, notification, analytics, molecular-tumor-board, trial-matcher, second-opinion) with configs in `wrangler*.jsonc`.
 - `drizzle/`: SQL migrations; database schema and seeds live in `app/lib/database/`.
 - `scripts/`: automation for env management, deploys, queues, and maintenance; `config/` holds env manifests and shared configs.
 - `tests/`: Vitest suites plus `tests/mocks` helpers; `public/` static assets; `build/` contains generated bundles.
@@ -13,6 +13,7 @@
 - `pnpm build` creates production bundles; `pnpm preview` serves the built app; `pnpm deploy` or `pnpm deploy:all` publishes workers.
 - `pnpm check` (Biome lint/format check) and `pnpm format` to write fixes; `pnpm typecheck` for TS; `pnpm typegen` regenerates worker types and route definitions.
 - `pnpm test`, `pnpm test:watch`, `pnpm test:coverage` for Vitest; `pnpm queue:process` and `pnpm queue:process-stuck` smoke-test queue pipelines.
+- `pnpm wrangler dev --config wrangler.analytics-smoke.jsonc --env development` to run a synthetic smoke probe of the analytics path.
 
 ## Coding Style & Naming
 - Biome enforces 2-space indent, LF endings, 80-char lines, double quotes, semicolons, organized imports, and sorted `className` entries.
@@ -34,3 +35,4 @@
 ## Security & Configuration
 - Generate `.dev.vars.example` from the manifest with `pnpm env:generate`, copy to `.dev.vars`, and validate with `pnpm env:check`; never commit real credentials.
 - Treat all patient/support-team data as PHI: avoid logging identifiers, prefer existing redaction helpers, and scrub outputs before sharing.
+- **Observability & Analytics**: Operational metrics are written to Cloudflare Analytics Engine. D1 and R2 bindings are automatically instrumented via `workers/shared/bindings.ts`. PHI is redacted from metrics before write.

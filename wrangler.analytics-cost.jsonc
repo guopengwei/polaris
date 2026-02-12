@@ -24,5 +24,31 @@
     "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
     "COST_ALERT_THRESHOLD_USD": "250",
     "COST_WINDOW_HOURS": "24"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "COST_RATE_GEMINI_PER_1K_TOKENS": "0.002",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS": "0.15",
+        "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
+        "COST_ALERT_THRESHOLD_USD": "100",
+        "COST_WINDOW_HOURS": "24"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "COST_RATE_GEMINI_PER_1K_TOKENS": "0.002",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS": "0.15",
+        "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
+        "COST_ALERT_THRESHOLD_USD": "50",
+        "COST_WINDOW_HOURS": "24"
+      }
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
@@ -48,13 +49,25 @@ export async function action({ request, context }: ActionFunctionArgs) {
     request,
     user,
   });
+  const cloudflareEnv = (context as { cloudflare?: { env?: Env } }).cloudflare
+    ?.env;
+  const metrics = createMetricsDispatcher({
+    dataset: cloudflareEnv?.METRICS,
+    scope: "app",
+  });
+  const requestId =
+    request.headers.get("cf-ray") ??
+    request.headers.get("x-request-id") ??
+    undefined;
   recordAiLanguageResolution({
-    env: (context as { cloudflare?: { env?: Env } }).cloudflare?.env,
+    env: cloudflareEnv,
     feature: "assistant.chat",
     userRole: user.role,
     resolution: languageResolution,
+    requestId,
   });
   const language = languageResolution.language;
+  let streamStartedAt: number | null = null;
 
   try {
     const body: unknown = await request.json();
@@ -161,6 +174,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     });
 
     // Stream the AI response
+    streamStartedAt = Date.now();
     const result = streamText({
       model: google(env.GEMINI_MODEL),
       messages: convertToModelMessages(normalizedMessages),
@@ -188,13 +202,14 @@ export async function action({ request, context }: ActionFunctionArgs) {
         await touchAssistantSession(user.id, sessionId);
 
         // Update usage counters
-        const promptTokenActual =
+        const requestTokens =
           "promptTokens" in usage
-            ? Math.max(
-                ((usage.promptTokens as number) ?? 0) - promptTokensEstimate,
-                0,
-              )
-            : 0;
+            ? Math.max((usage.promptTokens as number) ?? 0, 0)
+            : promptTokensEstimate;
+        const promptTokenActual = Math.max(
+          requestTokens - promptTokensEstimate,
+          0,
+        );
         const completionTokens =
           ("completionTokens" in usage
             ? (usage.completionTokens as number)
@@ -206,6 +221,34 @@ export async function action({ request, context }: ActionFunctionArgs) {
           tokensPrompt: promptTokenActual,
           tokensCompletion: completionTokens,
         });
+
+        const streamDurationMs = Date.now() - (streamStartedAt ?? Date.now());
+        metrics.record("gemini.call", {
+          dims: {
+            provider: "gemini",
+            feature: "assistant.chat",
+            model: env.GEMINI_MODEL,
+          },
+          values: {
+            requestTokens,
+            responseTokens: completionTokens,
+          },
+          traceId: sessionId,
+          requestId,
+        });
+        metrics.record("streaming.operation", {
+          dims: {
+            provider: "gemini",
+            feature: "assistant.chat",
+            status: "succeeded",
+          },
+          values: {
+            durationMs: streamDurationMs,
+            sizeBytes: new TextEncoder().encode(text).byteLength,
+          },
+          traceId: sessionId,
+          requestId,
+        });
       },
     });
 
@@ -216,7 +259,23 @@ export async function action({ request, context }: ActionFunctionArgs) {
     if (error instanceof AssistantRateLimitError) {
       return data({ error: error.message }, { status: 429 });
     }
-    console.error("Chat API error:", error);
+    const failure = error instanceof Error ? error : new Error(String(error));
+    if (streamStartedAt != null) {
+      metrics.record("streaming.operation", {
+        dims: {
+          provider: "gemini",
+          feature: "assistant.chat",
+          status: "failed",
+        },
+        values: {
+          durationMs: Date.now() - streamStartedAt,
+          sizeBytes: 0,
+        },
+        requestId,
+        error: failure.message,
+      });
+    }
+    console.error("Chat API error:", failure);
     return data({ error: errorsT.failedToProcessRequest }, { status: 500 });
   }
 }

@@ -6,6 +6,7 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSingleTrialAssessmentMessage,
@@ -30,6 +31,8 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
   GEMINI_API_KEY?: string;
 };
 
+const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
+
 const THERAPY_FOCUS_NOTE =
   "Trial matcher scope:\n" +
   "- Include only INTERVENTIONAL trials with primary purpose TREATMENT.\n" +
@@ -42,15 +45,60 @@ const THERAPY_FOCUS_NOTE =
   "biomarker/target is present.";
 
 export default {
-  async fetch(request: Request) {
-    const url = new URL(request.url);
-    if (url.pathname === "/health") {
-      return new Response(
-        JSON.stringify({ status: "ok", service: "trial-matcher" }),
-        { headers: { "content-type": "application/json" } },
-      );
+  async fetch(
+    request: Request,
+    env: TrialMatcherWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const context = createWorkerContext(
+      "trial-matcher-worker",
+      request,
+      env,
+      execution,
+    );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "trial-matcher",
+      logger: context.logger,
+    });
+
+    const startedAt = context.now();
+    const path = new URL(request.url).pathname;
+    try {
+      const response =
+        path === "/health"
+          ? new Response(
+              JSON.stringify({ status: "ok", service: "trial-matcher" }),
+              { headers: { "content-type": "application/json" } },
+            )
+          : new Response("Not found", { status: 404 });
+
+      metrics.httpRequest({
+        method: request.method,
+        path,
+        status: response.status,
+        durationMs: context.now() - startedAt,
+        traceId: context.traceId,
+        requestId: context.requestId,
+      });
+      return response;
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      metrics.httpRequest({
+        method: request.method,
+        path,
+        status: 500,
+        durationMs: context.now() - startedAt,
+        traceId: context.traceId,
+        requestId: context.requestId,
+        error: failure.message,
+      });
+      context.logger.error("Trial matcher fetch failed", {
+        path,
+        error: failure.message,
+      });
+      return new Response("Internal error", { status: 500 });
     }
-    return new Response("Not found", { status: 404 });
   },
 
   async queue(
@@ -66,28 +114,59 @@ export default {
       env,
       execution,
     );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "trial-matcher",
+      logger: context.logger.child({ channel: "queue" }),
+    });
 
     for (const msg of batch.messages) {
+      const startedAt = Date.now();
       // Detect message type by presence of trialId field
       const body = msg.body as Record<string, unknown>;
       const isSingleTrialAssessment =
         "trialId" in body && typeof body.trialId === "string";
+      let traceId: string | undefined;
+      const jobType = isSingleTrialAssessment
+        ? "single-trial-assessment"
+        : "trial-matching";
 
       try {
         if (isSingleTrialAssessment) {
           const payload = assertSingleTrialAssessmentMessage(msg.body);
+          traceId = payload.traceId;
           await processSingleTrialAssessment(context, payload);
         } else {
           const payload = assertTrialMatchingMessage(msg.body);
+          traceId = payload.traceId;
           await processTrialMatchingJob(context, payload);
         }
         msg.ack();
+        metrics.queueJob({
+          queue: TRIAL_MATCHING_QUEUE_NAME,
+          jobType,
+          status: "succeeded",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId,
+          requestId: context.requestId,
+        });
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
         context.logger.error("Trial matching job failed", {
           jobId: body.jobId,
           patientId: body.patientId,
+          error: failure.message,
+        });
+        metrics.queueJob({
+          queue: TRIAL_MATCHING_QUEUE_NAME,
+          jobType,
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId,
+          requestId: context.requestId,
           error: failure.message,
         });
         msg.retry({ delaySeconds: 120 });
