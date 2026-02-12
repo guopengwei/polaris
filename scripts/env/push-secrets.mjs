@@ -251,6 +251,8 @@ const WORKER_SECRETS = {
     "ANALYTICS_API_TOKEN",
     "RESEND_API_KEY",
   ],
+  "wrangler.analytics-queue.jsonc": ["ANALYTICS_API_TOKEN", "RESEND_API_KEY"],
+  "wrangler.analytics-smoke.jsonc": ["ANALYTICS_API_TOKEN", "RESEND_API_KEY"],
   "wrangler.second-opinion.jsonc": [
     "API_AUTH_TOKEN",
     "GEMINI_API_KEY",

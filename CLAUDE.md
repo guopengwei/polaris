@@ -75,6 +75,7 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 12. **Trial Matcher Worker** (`wrangler.trials.jsonc`) - Clinical trial matching
 13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis using Gemini 3 Pro with two-pass extraction (JSON + Narrative) and automated quality checks.
 14. **Second Opinion Worker** (`wrangler.second-opinion.jsonc`) - Second opinion workflows
+15. **Analytics Monitors** (`wrangler.analytics-*.jsonc`) - Specialized monitor workers for Cost, Streaming, Doc Ingestion, and Queue Reliability.
 
 ### Worker Communication
 Workers communicate via two mechanisms:
@@ -87,6 +88,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
 - **Messaging**: Secure real-time polling (20s) with responsive split-pane layout in `app/components/messaging/redesign/`, chronological sorting, and email notification triggers.
 - **Backend**: Cloudflare Workers, D1 (SQLite), R2 (storage), KV (cache), Queues
+- **Observability**: Cloudflare Analytics Engine with automated instrumentation for D1/R2 and specialized monitor workers.
 - **ORM**: Drizzle ORM with type-safe queries
 - **AI**: Google Gemini (`gemini-3-flash-preview`, `gemini-3-pro-preview`)
 - **Auth**: Better Auth with Google OAuth
@@ -99,9 +101,10 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 - `app/lib/database/db.server.ts` - Lazy-proxy `db` singleton (auto-resolves binding)
 - `app/lib/env.server.ts` - Environment variables
 - `app/lib/i18n/` - Internationalization (14 languages, `en` is source of truth)
-- `workers/shared/bindings.ts` - Worker bindings (run `pnpm typegen` after changes)
+- `workers/shared/bindings.ts` - Worker bindings and automated instrumentation (run `pnpm typegen` after changes)
 - `config/env.manifest.json` - Environment variable manifest
 - `tests/utils/test-env.ts` - `createTestContext()` for test setup
+- `docs/operations/metrics-catalog.md` - Schema contract for Analytics Engine events
 
 ## Coding Conventions
 

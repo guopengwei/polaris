@@ -4,7 +4,12 @@ import {
   createMetricsDispatcher,
   type MetricsDispatcher,
 } from "@workers/shared/metrics";
-import { executeAnalyticsQuery, type FetchLike, parseNumber } from "./utils";
+import {
+  executeAnalyticsQuery,
+  type FetchLike,
+  notifyAnalyticsQueryFailure,
+  parseNumber,
+} from "./utils";
 
 export type DocIngestionMonitorEnv = Env & {
   ANALYTICS_ACCOUNT_ID?: string;
@@ -26,15 +31,34 @@ export interface DocIngestionSummary {
 const DEFAULT_THRESHOLD = 0.05;
 const DEFAULT_WINDOW_HOURS = 1;
 
-const DOC_FAILURE_SQL = `
+const DOC_FAILURE_SQL_TEMPLATE = `
 SELECT
-  COUNT(*) AS total_count,
-  SUM(CASE WHEN JSON_VALUE(blobs[3], '$.status') = 'failed' THEN 1 ELSE 0 END) AS failure_count,
-  SUM(CASE WHEN JSON_VALUE(blobs[3], '$.status') = 'manual_review' THEN 1 ELSE 0 END) AS manual_review_count
+  COALESCE(SUM(_sample_interval), 0) AS total_count,
+  COALESCE(
+    SUM(
+      _sample_interval * if(
+        lower(blob6) = 'failed'
+        OR position('"status":"failed"' IN lower(blob4)) > 0,
+        1,
+        0
+      )
+    ),
+    0
+  ) AS failure_count,
+  COALESCE(
+    SUM(
+      _sample_interval * if(
+        lower(blob6) = 'manual_review'
+        OR position('"status":"manual_review"' IN lower(blob4)) > 0,
+        1,
+        0
+      )
+    ),
+    0
+  ) AS manual_review_count
 FROM polaris_metrics
-WHERE indexes[1] = 'doc'
-  AND indexes[2] = 'doc.gemini_extraction'
-  AND timestamp >= TIMESTAMP_SUB(NOW(), INTERVAL {{WINDOW_HOURS}} HOUR);
+WHERE endsWith(index1, ':doc.gemini_extraction')
+  AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
 
 function clampThreshold(value: number): number {
@@ -44,16 +68,24 @@ function clampThreshold(value: number): number {
   return value;
 }
 
+export function renderDocIngestionSql(windowHours: number): string {
+  return DOC_FAILURE_SQL_TEMPLATE.replace(
+    /{{WINDOW_HOURS}}/g,
+    String(windowHours),
+  );
+}
+
 export async function runDocIngestionCheck(
   env: DocIngestionMonitorEnv,
   options: {
     fetchImpl?: FetchLike;
     metrics?: MetricsDispatcher;
     alerts?: ReturnType<typeof createAlertDispatcher>;
+    logger?: ReturnType<typeof createLogger>;
   } = {},
 ): Promise<DocIngestionSummary> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const logger = createLogger("analytics-doc-ingestion");
+  const logger = options.logger ?? createLogger("analytics-doc-ingestion");
   const metrics =
     options.metrics ??
     createMetricsDispatcher({
@@ -69,13 +101,29 @@ export async function runDocIngestionCheck(
     env.DOC_FAILURE_ALERT_WINDOW_HOURS,
     DEFAULT_WINDOW_HOURS,
   );
-  const sql = DOC_FAILURE_SQL.replace(/{{WINDOW_HOURS}}/g, String(windowHours));
 
-  const rows = await executeAnalyticsQuery<{
+  let rows: Array<{
     total_count: number;
     failure_count: number;
     manual_review_count: number;
-  }>(env, sql, fetchImpl);
+  }> = [];
+
+  try {
+    rows = await executeAnalyticsQuery<{
+      total_count: number;
+      failure_count: number;
+      manual_review_count: number;
+    }>(env, renderDocIngestionSql(windowHours), fetchImpl);
+  } catch (error) {
+    await notifyAnalyticsQueryFailure({
+      alerts,
+      logger,
+      worker: "analytics-doc-ingestion",
+      error,
+      context: { windowHours },
+    });
+    throw error;
+  }
 
   const row = rows[0] ?? {
     total_count: 0,

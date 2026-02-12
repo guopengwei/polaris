@@ -2,7 +2,12 @@ import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createLogger } from "@workers/shared/logger";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
-import { executeAnalyticsQuery, type FetchLike, parseNumber } from "./utils";
+import {
+  executeAnalyticsQuery,
+  type FetchLike,
+  notifyAnalyticsQueryFailure,
+  parseNumber,
+} from "./utils";
 
 export type CostMonitorEnv = Env & {
   ANALYTICS_ACCOUNT_ID?: string;
@@ -37,40 +42,73 @@ export interface CostSummary {
   readonly alertTriggered: boolean;
 }
 
-const GEMINI_SQL = `
+const GEMINI_SQL_TEMPLATE = `
 SELECT
-  COALESCE(SUM(doubles[2]), 0) AS request_tokens,
-  COALESCE(SUM(doubles[3]), 0) AS response_tokens,
-  COUNT(*) AS call_count
+  COALESCE(SUM(_sample_interval * double1), 0) AS request_tokens,
+  COALESCE(SUM(_sample_interval * double2), 0) AS response_tokens,
+  COALESCE(SUM(_sample_interval), 0) AS call_count
 FROM polaris_metrics
-WHERE indexes[0] = 'gemini_call'
-  AND timestamp >= TIMESTAMP_SUB(NOW(), INTERVAL {{WINDOW_HOURS}} HOUR);
+WHERE (
+    endsWith(index1, ':gemini_call')
+    OR endsWith(index1, ':gemini.call')
+  )
+  AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
 
-const WORKER_SQL = `
+const WORKER_SQL_TEMPLATE = `
 SELECT
-  COUNT(*) AS request_count,
-  COALESCE(SUM(doubles[0]), 0) AS total_duration_ms
+  COALESCE(SUM(_sample_interval), 0) AS request_count,
+  COALESCE(SUM(_sample_interval * double1), 0) AS total_duration_ms
 FROM polaris_metrics
-WHERE indexes[0] = 'http_request'
-  AND timestamp >= TIMESTAMP_SUB(NOW(), INTERVAL {{WINDOW_HOURS}} HOUR);
+WHERE (
+    endsWith(index1, ':http.request')
+    OR endsWith(index1, ':http_request')
+  )
+  AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
 
-const D1_SQL = `
+const D1_SQL_TEMPLATE = `
 SELECT
-  COUNT(*) AS query_count
+  COALESCE(
+    SUM(_sample_interval * if(double1 > 0, double1, 1)),
+    0
+  ) AS query_count
 FROM polaris_metrics
-WHERE indexes[0] = 'db_query'
-  AND timestamp >= TIMESTAMP_SUB(NOW(), INTERVAL {{WINDOW_HOURS}} HOUR);
+WHERE (
+    endsWith(index1, ':db_query')
+    OR endsWith(index1, ':db.query')
+  )
+  AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
 
-const R2_SQL = `
+const R2_SQL_TEMPLATE = `
 SELECT
-  COUNT(*) AS operation_count
+  COALESCE(
+    SUM(_sample_interval * if(double1 > 0, double1, 1)),
+    0
+  ) AS operation_count
 FROM polaris_metrics
-WHERE indexes[0] = 'r2_operation'
-  AND timestamp >= TIMESTAMP_SUB(NOW(), INTERVAL {{WINDOW_HOURS}} HOUR);
+WHERE (
+    endsWith(index1, ':r2_operation')
+    OR endsWith(index1, ':r2.operation')
+  )
+  AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
+
+export function renderCostSql(windowHours: number): {
+  gemini: string;
+  workers: string;
+  d1: string;
+  r2: string;
+} {
+  const token = String(windowHours);
+  return {
+    gemini: GEMINI_SQL_TEMPLATE.replace(/{{WINDOW_HOURS}}/g, token),
+    workers: WORKER_SQL_TEMPLATE.replace(/{{WINDOW_HOURS}}/g, token),
+    d1: D1_SQL_TEMPLATE.replace(/{{WINDOW_HOURS}}/g, token),
+    r2: R2_SQL_TEMPLATE.replace(/{{WINDOW_HOURS}}/g, token),
+  };
+}
 
 function resolveWindow(env: CostMonitorEnv): number {
   const parsed = Number.parseInt(env.COST_WINDOW_HOURS ?? "24", 10);
@@ -95,33 +133,48 @@ export async function runCostCheck(
     options.alerts ?? createAlertDispatcher(env, logger, "analytics-cost");
 
   const windowHours = resolveWindow(env);
-  const geminiRows = await executeAnalyticsQuery<{
+  const sql = renderCostSql(windowHours);
+
+  let geminiRows: Array<{
     request_tokens: number;
     response_tokens: number;
     call_count: number;
-  }>(
-    env,
-    GEMINI_SQL.replace(/{{WINDOW_HOURS}}/g, String(windowHours)),
-    fetchImpl,
-  );
-  const workerRows = await executeAnalyticsQuery<{
-    request_count: number;
-    total_duration_ms: number;
-  }>(
-    env,
-    WORKER_SQL.replace(/{{WINDOW_HOURS}}/g, String(windowHours)),
-    fetchImpl,
-  );
-  const d1Rows = await executeAnalyticsQuery<{ query_count: number }>(
-    env,
-    D1_SQL.replace(/{{WINDOW_HOURS}}/g, String(windowHours)),
-    fetchImpl,
-  );
-  const r2Rows = await executeAnalyticsQuery<{ operation_count: number }>(
-    env,
-    R2_SQL.replace(/{{WINDOW_HOURS}}/g, String(windowHours)),
-    fetchImpl,
-  );
+  }> = [];
+  let workerRows: Array<{ request_count: number; total_duration_ms: number }> =
+    [];
+  let d1Rows: Array<{ query_count: number }> = [];
+  let r2Rows: Array<{ operation_count: number }> = [];
+
+  try {
+    geminiRows = await executeAnalyticsQuery<{
+      request_tokens: number;
+      response_tokens: number;
+      call_count: number;
+    }>(env, sql.gemini, fetchImpl);
+    workerRows = await executeAnalyticsQuery<{
+      request_count: number;
+      total_duration_ms: number;
+    }>(env, sql.workers, fetchImpl);
+    d1Rows = await executeAnalyticsQuery<{ query_count: number }>(
+      env,
+      sql.d1,
+      fetchImpl,
+    );
+    r2Rows = await executeAnalyticsQuery<{ operation_count: number }>(
+      env,
+      sql.r2,
+      fetchImpl,
+    );
+  } catch (error) {
+    await notifyAnalyticsQueryFailure({
+      alerts,
+      logger,
+      worker: "analytics-cost",
+      error,
+      context: { windowHours },
+    });
+    throw error;
+  }
 
   const usage: UsageSnapshot = {
     gemini: geminiRows[0] ?? {
@@ -224,7 +277,7 @@ export default {
       logger,
     });
     const alerts = createAlertDispatcher(env, logger, "analytics-cost");
-    await runCostCheck(env, { metrics, alerts });
+    await runCostCheck(env, { metrics, alerts, logger });
   },
   async fetch(
     _request: Request,
@@ -237,9 +290,11 @@ export default {
       scope: "analytics",
       logger,
     });
+    const alerts = createAlertDispatcher(env, logger, "analytics-cost");
     const summary = await runCostCheck(env, {
       metrics,
-      alerts: createAlertDispatcher(env, logger, "analytics-cost"),
+      alerts,
+      logger,
     });
     return new Response(JSON.stringify({ ok: true, summary }, null, 2), {
       headers: { "content-type": "application/json" },

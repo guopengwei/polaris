@@ -12,6 +12,7 @@ The AI Worker handles general-purpose background AI tasks that are too slow for 
 
 ## Queues
 - **Consumer:** `polaris-ai-tasks`
+- **Telemetry:** Records `queue.job` metrics to the Analytics Engine for reliability tracking.
 
 ## Architecture
 It uses the `LLM_CACHE` (KV) to store and retrieve model responses, reducing costs and latency for repeated queries.

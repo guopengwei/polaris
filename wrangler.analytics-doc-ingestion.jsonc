@@ -18,6 +18,24 @@
     "DOC_FAILURE_ALERT_THRESHOLD": "0.1",
     "DOC_FAILURE_ALERT_WINDOW_HOURS": "24"
   },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "DOC_FAILURE_ALERT_THRESHOLD": "0.15",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS": "24"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "DOC_FAILURE_ALERT_THRESHOLD": "0.2",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS": "24"
+      }
+    }
+  },
   "triggers": {
     "crons": ["*/15 * * * *"]
   }

@@ -19,12 +19,14 @@ The backend logic is distributed across several micro-workers:
 *   **`molecular-tumor-board`**: Runs comprehensive analysis across paired pathology and genomics reports using **Gemini 3 Pro** with Google Search grounding. Uses a two-pass generation strategy (structured extraction + narrative) and enforces automated quality checks before finalizing reports.
 *   **`notification`**: Manages email delivery and push notifications.
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
+*   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
 
 ### 2. Data Storage
 
-*   **D1 (SQLite)**: The primary relational database. Stores user data, patient records, metadata, and app state.
-*   **R2 (Object Storage)**: Stores raw document binaries (PDFs, Images) and generated assets.
+*   **D1 (SQLite)**: The primary relational database. Stores user data, patient records, metadata, and app state. Automated query metrics are emitted to the Analytics Engine.
+*   **R2 (Object Storage)**: Stores raw document binaries (PDFs, Images) and generated assets. Automated operation metrics are emitted to the Analytics Engine.
 *   **KV (Key-Value Store)**: Used for high-speed caching, particularly for LLM responses (encrypted) and session data.
+*   **Analytics Engine**: High-cardinality event store for operational metrics (`http.request`, `queue.job`, etc.). Used by monitor workers for cost and reliability tracking.
 
 ### 3. Asynchronous Processing (Queues)
 Polaris uses Cloudflare Queues to decouple heavy processing from the user request loop:
@@ -33,6 +35,8 @@ Polaris uses Cloudflare Queues to decouple heavy processing from the user reques
 *   `polaris-ai-tasks`: Offloads complex reasoning tasks.
 *   `polaris-notifications`: Ensures reliable delivery of emails.
 *   `polaris-molecular-tumor-board`: Executes tumor board runs from the dashboard action.
+*   `polaris-trials`: Clinical trial matching assessments.
+*   `polaris-second-opinion`: Synthesizing second opinion reports.
 
 ## Diagram
 
@@ -58,4 +62,14 @@ graph TD
     
     TumorBoardWorker --> D1
     TumorBoardWorker --> GeminiPro[Gemini (gemini-3-pro-preview)]
+
+    %% Observability
+    AppWorker -.-> AE[(Analytics Engine)]
+    DocWorker -.-> AE
+    AIWorker -.-> AE
+    D1 -.->|Auto-metrics| AE
+    R2 -.->|Auto-metrics| AE
+    
+    AE --- MonitorWorkers[Analytics Monitor Workers]
+    MonitorWorkers -->|Alerts| Admin[Platform Admin]
 ```

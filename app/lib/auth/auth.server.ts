@@ -1,4 +1,5 @@
 import { env as runtimeEnv } from "cloudflare:workers";
+import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createFieldAttribute } from "better-auth/db";
@@ -220,7 +221,7 @@ export const deleteUserImageFromR2 = async (imageUrl: string | null) => {
       r2ObjectKey = r2ObjectKey.substring(0, queryParamIndex);
     }
     if (r2ObjectKey) {
-      await runtimeEnv.R2.delete(r2ObjectKey);
+      await getR2Binding(runtimeEnv as Env).delete(r2ObjectKey);
     }
   }
 };

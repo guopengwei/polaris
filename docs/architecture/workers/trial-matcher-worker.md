@@ -12,3 +12,4 @@ Matches patients to ClinicalTrials.gov records.
 
 ## Queues
 - **Consumer:** `polaris-trial-matching`
+- **Telemetry:** Records `queue.job` metrics for assessments and matching runs.

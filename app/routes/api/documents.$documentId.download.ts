@@ -1,3 +1,4 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { db } from "~/lib/database/db.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -30,7 +31,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     uiCopy.common.messages.forbidden,
   );
 
-  const object = await context.cloudflare.env.R2.get(record.storageKey);
+  const object = await getR2Binding(context.cloudflare.env).get(
+    record.storageKey,
+  );
   if (!object) {
     return new Response(messages.documentDataUnavailable, { status: 404 });
   }

@@ -1,3 +1,6 @@
+import type { AlertDispatcher, AlertSeverity } from "@workers/shared/alerts";
+import type { WorkerLogger } from "@workers/shared/logger";
+
 export type FetchLike = (
   input: RequestInfo,
   init?: RequestInit,
@@ -8,6 +11,9 @@ export type AnalyticsEnv = Env & {
   ANALYTICS_API_TOKEN?: string;
 };
 
+const SQL_PARSER_ERROR_PATTERN =
+  /(syntax|parse|parser|mismatched input|unexpected token|unexpected character|invalid query|unknown identifier|unknown column|unknown function|line\s+\d+[:]\d+|sql)/i;
+
 export function parseNumber(
   value: string | undefined,
   fallback: number,
@@ -17,6 +23,80 @@ export function parseNumber(
     return parsed;
   }
   return fallback;
+}
+
+export function parseBoolean(
+  value: string | undefined,
+  fallback: boolean,
+): boolean {
+  if (value == null) {
+    return fallback;
+  }
+  const normalised = value.trim().toLowerCase();
+  if (["1", "true", "yes", "on"].includes(normalised)) {
+    return true;
+  }
+  if (["0", "false", "no", "off"].includes(normalised)) {
+    return false;
+  }
+  return fallback;
+}
+
+export function toErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  if (typeof error === "string") {
+    return error;
+  }
+  return String(error);
+}
+
+export function isAnalyticsQuerySyntaxError(error: unknown): boolean {
+  const message = toErrorMessage(error);
+  return SQL_PARSER_ERROR_PATTERN.test(message);
+}
+
+export async function notifyAnalyticsQueryFailure(options: {
+  alerts: AlertDispatcher;
+  logger: WorkerLogger;
+  worker: string;
+  error: unknown;
+  context?: Record<string, unknown>;
+}): Promise<{
+  kind: string;
+  severity: AlertSeverity;
+  errorMessage: string;
+}> {
+  const errorMessage = toErrorMessage(options.error);
+  const syntaxError = isAnalyticsQuerySyntaxError(options.error);
+  const kind = syntaxError
+    ? "analytics.query_syntax_error"
+    : "analytics.query_failed";
+  const severity: AlertSeverity = syntaxError ? "critical" : "warning";
+
+  await options.alerts.notify({
+    worker: options.worker,
+    severity,
+    kind,
+    message: syntaxError
+      ? "Analytics SQL parser/syntax error detected."
+      : "Analytics query execution failed.",
+    context: {
+      ...(options.context ?? {}),
+      error: errorMessage,
+    },
+  });
+
+  options.logger.error("Analytics monitor query failed", {
+    worker: options.worker,
+    kind,
+    severity,
+    error: errorMessage,
+    ...(options.context ?? {}),
+  });
+
+  return { kind, severity, errorMessage };
 }
 
 export async function executeAnalyticsQuery<T>(
@@ -37,10 +117,11 @@ export async function executeAnalyticsQuery<T>(
     {
       method: "POST",
       headers: {
-        "content-type": "application/json",
+        "content-type": "text/plain;charset=UTF-8",
+        accept: "application/json",
         authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ sql }),
+      body: sql,
     },
   );
 
@@ -51,6 +132,26 @@ export async function executeAnalyticsQuery<T>(
     );
   }
 
-  const payload = (await response.json()) as { result?: T[] };
-  return payload.result ?? [];
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    throw new Error(
+      `Analytics query returned non-JSON response: ${failure.message}`,
+    );
+  }
+
+  if (!payload || typeof payload !== "object") {
+    throw new Error("Analytics query response was not a JSON object");
+  }
+
+  const rows = (payload as { data?: unknown }).data;
+  if (!Array.isArray(rows)) {
+    throw new Error(
+      "Analytics query response JSON did not include a data array",
+    );
+  }
+
+  return rows as T[];
 }

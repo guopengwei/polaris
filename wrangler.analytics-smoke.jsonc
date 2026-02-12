@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-analytics-smoke",
+  "main": "./workers/analytics/smoke-monitor.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  "analytics_engine_datasets": [
+    { "binding": "METRICS", "dataset": "polaris-metrics" }
+  ],
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  },
+  // Secrets (ANALYTICS_API_TOKEN, RESEND_API_KEY) flow via `.dev.vars` / `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+    "ANALYTICS_SMOKE_ENABLED": "false",
+    "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
+    "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "ANALYTICS_SMOKE_ENABLED": "true",
+        "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "true"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "ANALYTICS_SMOKE_ENABLED": "true",
+        "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false"
+      }
+    }
+  }
+}

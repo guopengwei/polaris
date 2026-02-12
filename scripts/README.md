@@ -123,7 +123,7 @@ pnpm deploy:all --skip-build  # Skip React Router build
 pnpm deploy:all --dry-run     # Preview without deploying
 ```
 
-**Purpose:** Builds and deploys all 11 workers to production in the correct order:
+**Purpose:** Builds and deploys all workers to production in the correct order:
 
 1. **Service Workers** (deployed first as dependencies):
    - `wrangler.guideline.jsonc`
@@ -143,6 +143,11 @@ pnpm deploy:all --dry-run     # Preview without deploying
    - `wrangler.analytics-cost.jsonc`
    - `wrangler.analytics-stream.jsonc`
    - `wrangler.analytics-doc-ingestion.jsonc`
+   - `wrangler.analytics-queue.jsonc`
+   - `wrangler.analytics-smoke.jsonc`
+
+Analytics workers support `--env staging` and `--env development` overrides.
+The smoke worker defaults to disabled in production and enabled in non-prod.
 
 **Features:**
 - Respects service binding dependencies
@@ -207,6 +212,8 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 | `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
 | `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
 | `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
+| `wrangler.analytics-queue.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
+| `wrangler.analytics-smoke.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
 | `wrangler.exports.jsonc` | RESEND_API_KEY |
 | `wrangler.cohorts.jsonc` | RESEND_API_KEY |
 | `wrangler.trials.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |

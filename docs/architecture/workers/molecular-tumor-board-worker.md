@@ -25,7 +25,7 @@ and credit gating.
     - If checks fail, performs a one-time automated regeneration with specific feedback.
     - Selects the best attempt based on a weighted quality score.
 6.  **Finalization:** Marks the task/report as completed or failed, finalizes the
-    payment record, emits metrics, and caches the run by input hash.
+    payment record, emits metrics (`report.quality`), and caches the run by input hash.
 
 ## Viewer V2
 The frontend features an upgraded report viewer (`MTB_VIEWER_V2`) that:

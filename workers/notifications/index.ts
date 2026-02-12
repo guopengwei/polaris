@@ -2,6 +2,7 @@ import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { jsonResponse } from "@workers/shared/http";
 import type { WorkerLogger } from "@workers/shared/logger";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   assertReminderQueueMessage,
   createReminderQueueMessage,
@@ -23,28 +24,36 @@ export type NotificationWorkerEnv = Env & {
 };
 
 const MAX_SCHEDULE_BATCH = 25;
+const NOTIFICATION_QUEUE_NAME = "NOTIFICATION_QUEUE";
 
 async function enqueueDueReminders(
-  env: NotificationWorkerEnv,
-  execution: ExecutionContext,
+  context: ReturnType<typeof createWorkerContext<NotificationWorkerEnv>>,
+  metrics: ReturnType<typeof createMetricsDispatcher>,
 ) {
-  const queue = env.NOTIFICATION_QUEUE;
+  const queue = context.env.NOTIFICATION_QUEUE;
+  const logger = context.logger;
+  const db = getWorkerDb(context.env);
+
   if (!queue) {
-    console.warn(
+    logger.warn(
       "NOTIFICATION_QUEUE binding is missing; reminders will not be enqueued.",
     );
+    metrics.record("notifications.reminder_scheduling", {
+      dims: { status: "queue_unbound" },
+      values: {
+        processedSchedules: 0,
+        queuedDeliveries: 0,
+        disabledSchedules: 0,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
     return;
   }
 
-  const context = createWorkerContext(
-    "notification-worker",
-    new Request("https://scheduled.internal"),
-    env,
-    execution,
-  );
-  const logger = context.logger;
-  const db = getWorkerDb(env);
   let processed = 0;
+  let queuedDeliveries = 0;
+  let disabledSchedules = 0;
   const maxIterations = 20;
 
   for (let iteration = 0; iteration < maxIterations; iteration += 1) {
@@ -76,6 +85,7 @@ async function enqueueDueReminders(
           .update(reminderSchedules)
           .set({ active: false, updatedAt: now })
           .where(eq(reminderSchedules.id, schedule.id));
+        disabledSchedules += 1;
         logger.warn("Disabled reminder schedule without channels", {
           scheduleId: schedule.id,
           patientId: schedule.patientId,
@@ -126,6 +136,16 @@ async function enqueueDueReminders(
         });
 
         await enqueueReminderMessage(queue, message);
+        queuedDeliveries += 1;
+        metrics.queueJob({
+          queue: NOTIFICATION_QUEUE_NAME,
+          jobType: "reminder_delivery",
+          status: "queued",
+          durationMs: 0,
+          attempts: 0,
+          traceId: deliveryId,
+          requestId: context.requestId,
+        });
 
         logger.info("Queued reminder delivery", {
           deliveryId,
@@ -158,9 +178,22 @@ async function enqueueDueReminders(
     }
   }
 
+  metrics.record("notifications.reminder_scheduling", {
+    dims: { status: "completed" },
+    values: {
+      processedSchedules: processed,
+      queuedDeliveries,
+      disabledSchedules,
+    },
+    traceId: context.traceId,
+    requestId: context.requestId,
+  });
+
   if (processed > 0) {
     logger.info("Reminder scheduling pass completed", {
       processedSchedules: processed,
+      queuedDeliveries,
+      disabledSchedules,
     });
   }
 }
@@ -214,16 +247,62 @@ async function handleQueue(
     execution,
   );
   const logger = context.logger;
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "notifications",
+    logger: logger.child({ channel: "queue" }),
+  });
 
   for (const msg of batch.messages) {
-    const payload = assertReminderQueueMessage(msg.body);
+    let payload: ReminderQueueMessage;
+    try {
+      payload = assertReminderQueueMessage(msg.body);
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      logger.error("Invalid reminder payload", {
+        messageId: msg.id,
+        error: failure.message,
+      });
+      metrics.queueJob({
+        queue: NOTIFICATION_QUEUE_NAME,
+        jobType: "reminder_delivery",
+        status: "failed",
+        durationMs: 0,
+        attempts: msg.attempts,
+        requestId: context.requestId,
+        error: failure.message,
+      });
+      msg.ack();
+      continue;
+    }
+
+    const startedAt = Date.now();
     try {
       await processReminderDelivery(env, payload, logger);
       msg.ack();
+      metrics.queueJob({
+        queue: NOTIFICATION_QUEUE_NAME,
+        jobType: "reminder_delivery",
+        status: "succeeded",
+        durationMs: Date.now() - startedAt,
+        attempts: msg.attempts,
+        traceId: payload.deliveryId,
+        requestId: context.requestId,
+      });
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       logger.error("Reminder processing failed", {
         deliveryId: payload.deliveryId,
+        error: failure.message,
+      });
+      metrics.queueJob({
+        queue: NOTIFICATION_QUEUE_NAME,
+        jobType: "reminder_delivery",
+        status: "failed",
+        durationMs: Date.now() - startedAt,
+        attempts: msg.attempts,
+        traceId: payload.deliveryId,
+        requestId: context.requestId,
         error: failure.message,
       });
       msg.retry({ delaySeconds: 60 });
@@ -232,24 +311,77 @@ async function handleQueue(
 }
 
 export default {
-  async fetch(request: Request, env: NotificationWorkerEnv) {
-    const url = new URL(request.url);
-    if (url.pathname === "/health") {
-      const db = getWorkerDb(env);
-      const [nextSchedule] = await db
-        .select({ nextRunAt: reminderSchedules.nextRunAt })
-        .from(reminderSchedules)
-        .where(eq(reminderSchedules.active, true))
-        .orderBy(reminderSchedules.nextRunAt)
-        .limit(1);
+  async fetch(
+    request: Request,
+    env: NotificationWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const context = createWorkerContext(
+      "notification-worker",
+      request,
+      env,
+      execution,
+    );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "notifications",
+      logger: context.logger,
+    });
 
-      return jsonResponse({
-        status: "ok" as const,
-        queueBound: Boolean(env.NOTIFICATION_QUEUE),
-        nextRunAt: toIsoSafe(nextSchedule?.nextRunAt),
+    const start = context.now();
+    const path = new URL(request.url).pathname;
+    try {
+      let response: Response;
+      if (path === "/health") {
+        const db = getWorkerDb(env);
+        const [nextSchedule] = await db
+          .select({ nextRunAt: reminderSchedules.nextRunAt })
+          .from(reminderSchedules)
+          .where(eq(reminderSchedules.active, true))
+          .orderBy(reminderSchedules.nextRunAt)
+          .limit(1);
+
+        response = jsonResponse({
+          status: "ok" as const,
+          queueBound: Boolean(env.NOTIFICATION_QUEUE),
+          nextRunAt: toIsoSafe(nextSchedule?.nextRunAt),
+        });
+      } else {
+        response = new Response("Not found", { status: 404 });
+      }
+
+      metrics.httpRequest({
+        method: request.method,
+        path,
+        status: response.status,
+        durationMs: context.now() - start,
+        requestId: context.requestId,
+        traceId: context.traceId,
       });
+
+      return response;
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      context.logger.error("Notification fetch request failed", {
+        path,
+        error: failure.message,
+      });
+      metrics.httpRequest({
+        method: request.method,
+        path,
+        status: 500,
+        durationMs: context.now() - start,
+        requestId: context.requestId,
+        traceId: context.traceId,
+        error: failure.message,
+      });
+      return jsonResponse(
+        { status: "error", message: "Internal Error" },
+        {
+          status: 500,
+        },
+      );
     }
-    return new Response("Not found", { status: 404 });
   },
 
   async queue(
@@ -265,23 +397,79 @@ export default {
     env: NotificationWorkerEnv,
     execution: ExecutionContext,
   ) {
-    controller;
+    const context = createWorkerContext(
+      "notification-worker",
+      new Request("https://scheduled.internal"),
+      env,
+      execution,
+    );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "notifications",
+      logger: context.logger.child({ channel: "scheduled" }),
+    });
+
+    const startedAt = Date.now();
+
     // Process patient care reminders
-    await enqueueDueReminders(env, execution);
+    await enqueueDueReminders(context, metrics);
 
     // Process todo reminders (check for upcoming due dates)
+    const todoStartedAt = Date.now();
     try {
       await processTodoReminders(env);
+      metrics.record("notifications.todo_reminders", {
+        dims: { status: "succeeded" },
+        values: { durationMs: Date.now() - todoStartedAt },
+        traceId: context.traceId,
+        requestId: context.requestId,
+      });
     } catch (error) {
-      console.error("[Todo Reminders] Failed to process:", error);
+      const failure = error instanceof Error ? error : new Error(String(error));
+      context.logger.error("[Todo Reminders] Failed to process", {
+        error: failure.message,
+      });
+      metrics.record("notifications.todo_reminders", {
+        dims: { status: "failed" },
+        values: { durationMs: Date.now() - todoStartedAt },
+        traceId: context.traceId,
+        requestId: context.requestId,
+        error: failure.message,
+      });
     }
 
     // Process pending email notifications from database
+    const emailStartedAt = Date.now();
     try {
       await processEmailNotifications(env);
+      metrics.record("notifications.email_notifications", {
+        dims: { status: "succeeded" },
+        values: { durationMs: Date.now() - emailStartedAt },
+        traceId: context.traceId,
+        requestId: context.requestId,
+      });
     } catch (error) {
-      console.error("[Email Processor] Failed to process:", error);
+      const failure = error instanceof Error ? error : new Error(String(error));
+      context.logger.error("[Email Processor] Failed to process", {
+        error: failure.message,
+      });
+      metrics.record("notifications.email_notifications", {
+        dims: { status: "failed" },
+        values: { durationMs: Date.now() - emailStartedAt },
+        traceId: context.traceId,
+        requestId: context.requestId,
+        error: failure.message,
+      });
     }
+
+    metrics.record("notifications.scheduled_run", {
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+
+    // Explicitly touch scheduledTime to avoid lint warnings and keep context.
+    controller;
   },
 };
 

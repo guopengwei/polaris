@@ -5,6 +5,7 @@ import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createErrorMiddleware,
@@ -671,6 +672,11 @@ async function handleQueue(
     env,
     execution,
   );
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "ai",
+    logger: context.logger.child({ channel: "queue" }),
+  });
   context.logger.info("Received AI queue batch", {
     batchSize: batch.messages.length,
     queue: batch.queue,
@@ -678,6 +684,7 @@ async function handleQueue(
 
   for (const msg of batch.messages) {
     const payload = assertAiQueueMessage(msg.body);
+    const startedAt = Date.now();
     const jobLogger = context.logger.child({
       taskId: payload.taskId,
       traceId: payload.traceId,
@@ -692,6 +699,15 @@ async function handleQueue(
     try {
       await processAiMessage(env, payload, jobLogger);
       msg.ack();
+      metrics.queueJob({
+        queue: "AI_QUEUE",
+        jobType: payload.taskType,
+        status: "succeeded",
+        durationMs: Date.now() - startedAt,
+        attempts: msg.attempts,
+        traceId: payload.traceId,
+        requestId: context.requestId,
+      });
       jobLogger.info("AI queue message acknowledged", {
         messageId: msg.id,
         taskId: payload.taskId,
@@ -703,6 +719,16 @@ async function handleQueue(
         (isHttpError(failure) && failure.status >= 500);
       if (retryable) {
         msg.retry({ delaySeconds: 30 });
+        metrics.queueJob({
+          queue: "AI_QUEUE",
+          jobType: payload.taskType,
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId: payload.traceId,
+          requestId: context.requestId,
+          error: failure.message,
+        });
         jobLogger.error("Retrying AI task after error", {
           messageId: msg.id,
           error: failure.message,
@@ -710,6 +736,16 @@ async function handleQueue(
         });
       } else {
         msg.ack();
+        metrics.queueJob({
+          queue: "AI_QUEUE",
+          jobType: payload.taskType,
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId: payload.traceId,
+          requestId: context.requestId,
+          error: failure.message,
+        });
         jobLogger.error("AI task failed without retry", {
           messageId: msg.id,
           error: failure.message,
