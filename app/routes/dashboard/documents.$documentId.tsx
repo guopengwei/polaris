@@ -1,9 +1,4 @@
-import {
-  ArrowLeftIcon,
-  DownloadIcon,
-  FileTextIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, DownloadIcon, FileTextIcon } from "lucide-react";
 import {
   type FormEvent,
   useCallback,
@@ -494,8 +489,6 @@ export default function DocumentDetailRoute({
       <DocumentPreviewPanel
         documentTitle={documentTitle}
         uploadedAt={uploadedAt}
-        insightSummary={insight?.summary ?? null}
-        highlights={insight?.highlights ?? []}
         markdown={insight?.markdown ?? null}
         extractedText={insight?.extractedText ?? null}
         clinicalImplications={insight?.clinicalImplications ?? null}
@@ -520,8 +513,6 @@ export default function DocumentDetailRoute({
 function DocumentPreviewPanel({
   documentTitle,
   uploadedAt,
-  insightSummary,
-  highlights,
   markdown,
   extractedText,
   clinicalImplications,
@@ -535,8 +526,6 @@ function DocumentPreviewPanel({
 }: {
   documentTitle: string;
   uploadedAt: string;
-  insightSummary: string | null;
-  highlights: string[];
   markdown: string | null;
   extractedText: string | null;
   clinicalImplications: string | null;
@@ -550,14 +539,10 @@ function DocumentPreviewPanel({
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
   const formatRelativeTime = useRelativeTimeFormatter();
-  const [tabValue, setTabValue] = useState("quick-take");
+  const [tabValue, setTabValue] = useState("summary");
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const highlightItems = useMemo(
-    () => buildHighlightItems(highlights),
-    [highlights],
-  );
   const isSavingAnnotation = annotationFetcher.state !== "idle";
 
   useEffect(() => {
@@ -574,7 +559,7 @@ function DocumentPreviewPanel({
 
   useEffect(() => {
     if (tabValue === "original" && !documentUrl) {
-      setTabValue("quick-take");
+      setTabValue("summary");
     }
   }, [tabValue, documentUrl]);
 
@@ -637,7 +622,7 @@ function DocumentPreviewPanel({
           <div className="border-b bg-muted/5 px-4 py-3">
             <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
               <TabsTrigger
-                value="quick-take"
+                value="summary"
                 className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
               >
                 {t.tabs.summary}
@@ -658,36 +643,7 @@ function DocumentPreviewPanel({
               ) : null}
             </TabsList>
           </div>
-          <TabsContent value="quick-take" className="space-y-4">
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-primary text-sm">
-              <div className="flex items-center gap-2 font-medium">
-                <SparklesIcon className="size-4" aria-hidden />
-                {t.assistantQuickTake}
-              </div>
-              {insightSummary ? (
-                <Markdown className="mt-2 text-primary/90">
-                  {insightSummary}
-                </Markdown>
-              ) : (
-                <p className="mt-2 text-primary/80">{t.notSummarized}</p>
-              )}
-            </div>
-            {highlightItems.length ? (
-              <div className="rounded-lg border border-border/60 bg-muted/30 p-4 text-sm">
-                <p className="font-semibold text-foreground text-sm">
-                  {t.highlightedFindings}
-                </p>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground text-sm">
-                  {highlightItems.map((item) => (
-                    <li key={item.key}>
-                      <Markdown className="[&>*]:overflow-wrap-anywhere inline">
-                        {item.value}
-                      </Markdown>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+          <TabsContent value="summary" className="space-y-4">
             {clinicalImplications ? (
               <div className="rounded-lg border border-border/70 bg-background p-4 text-sm">
                 <p className="font-semibold text-foreground text-sm">
@@ -697,7 +653,11 @@ function DocumentPreviewPanel({
                   {clinicalImplications}
                 </Markdown>
               </div>
-            ) : null}
+            ) : (
+              <p className="p-4 text-muted-foreground text-sm">
+                {t.notSummarized}
+              </p>
+            )}
           </TabsContent>
           <TabsContent value="full-text">
             <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
@@ -975,14 +935,4 @@ function DocumentStatusBadge({
       {label}
     </span>
   );
-}
-
-function buildHighlightItems(highlights: string[]) {
-  const counts = new Map<string, number>();
-  return highlights.map((value) => {
-    const occurrence = counts.get(value) ?? 0;
-    counts.set(value, occurrence + 1);
-    const key = occurrence === 0 ? value : `${value}-${occurrence}`;
-    return { key, value };
-  });
 }

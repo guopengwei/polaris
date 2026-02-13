@@ -56,7 +56,7 @@ descriptions when helpful.
 | Old / Clinical-ish | Patient-facing label |
 |---|---|
 | Document Hub | My records |
-| Quick Take | Summary |
+| Assistant Quick Take | Summary |
 | Biomarkers | Lab results |
 | Caregivers | Care circle |
 | Guideline Interpretations | Care guidance |

@@ -3977,7 +3977,6 @@ export const vi: TranslationDictionaryOverride = {
         uploaded: "Đã tải lên",
         updatedTemplate: "Cập nhật {relative}",
         source: "Nguồn",
-        assistantQuickTake: "Tóm tắt nhanh của trợ lý",
         notSummarized:
           "Tài liệu này chưa được tóm tắt. Thử lại quá trình nhập liệu để tạo chế độ xem tường thuật.",
         tokensProcessed: "{count} mã thông báo đã được xử lý",
@@ -3994,7 +3993,6 @@ export const vi: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Thêm Markdown đã tinh chỉnh để bệnh nhân và trợ lý có thể đọc.",
         tabs: {
-          quickTake: "Tóm tắt",
           fullText: "Toàn văn",
           original: "Bản gốc",
           review: "Xem lại",

@@ -3701,7 +3701,6 @@ export const en = {
         uploaded: "Uploaded",
         updatedTemplate: "Updated {relative}",
         source: "Source",
-        assistantQuickTake: "AI assistant quick take",
         notSummarized:
           "This document is still being processed. The AI summary will appear here once it's ready.",
         tokensProcessed: "{count} tokens processed",
@@ -3719,7 +3718,6 @@ export const en = {
           "Add the cleaned-up markdown you want patients and assistants to read.",
         tabs: {
           summary: "Summary",
-          quickTake: "Quick Take",
           fullText: "Full Text",
           original: "Original",
           review: "Review",

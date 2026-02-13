@@ -3987,7 +3987,6 @@ export const fr: TranslationDictionaryOverride = {
         uploaded: "Ajouté le",
         updatedTemplate: "Mis à jour {relative}",
         source: "Source",
-        assistantQuickTake: "L'avis de l'assistant",
         notSummarized:
           "Pas de résumé disponible. Relancez l'analyse pour générer une synthèse.",
         tokensProcessed: "{count} tokens analysés",
@@ -4004,7 +4003,6 @@ export const fr: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Saisissez ici le texte corrigé pour le patient et l'assistant.",
         tabs: {
-          quickTake: "Résumé",
           fullText: "Texte complet",
           original: "Original",
           review: "Révision",

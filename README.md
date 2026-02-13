@@ -193,7 +193,7 @@ Polaris employs a microservices architecture with specialized workers:
 - **Automated i18n Audits**: Integrated hardcoded string scanning into the CI pipeline to prevent future localization regressions.
 
 **Clinical Decision Support & Localization (Feb 2026)**:
-- **Document Detail UI Refactor**: Simplified the document detail page to focus on high-value content (Summary, Full Text, Original) while relegating technical metadata and job history to a secondary "Info" panel. Updated the "Quick Take" terminology to "Summary" for better patient understanding.
+- **Document Detail UI Refactor**: Simplified the document detail page to focus on high-value content (Summary, Full Text, Original) while relegating technical metadata and job history to a secondary "Info" panel. Removed legacy "Quick Take" branding and secondary "Highlighted Findings" to reduce cognitive load for patients.
 - **Markdown Rendering Improvements**: Enhanced the `Markdown` component with improved paragraph spacing and container layout. Strengthened the `looksLikeMarkdown` detection logic to better handle tables, italics, and multi-paragraph summaries.
 - **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`ConversationLayout`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling and email notifications.
 - **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.
@@ -291,8 +291,6 @@ A comprehensive patient workspace for caregivers with permission-based access co
 - **Comprehensive Audit Trail**: All caregivers actions logged with actor, resource, and metadata for HIPAA compliance
 - **Queue Management**: Enhanced caregiver queue with real-time updates, multi-criteria sorting (severity, unread), persistent filters, and quick-stat metrics.
 - **Workspace UX**: Redesigned patient header with "Quick Actions" shortcuts and improved information hierarchy.
-
-See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details of the UI terminology refresh and related changes.
 
 **Mobile UI/UX Improvements (Nov 2025)**: Comprehensive mobile-first design system overhaul:
 - **Responsive Dialog System**: New `ResponsiveDialog` component renders as Dialog on desktop and swipeable bottom Sheet on mobile (768px breakpoint)

@@ -3916,7 +3916,6 @@ export const ja: TranslationDictionaryOverride = {
         uploaded: "アップロード日時",
         updatedTemplate: "更新 {relative}",
         source: "元ファイル",
-        assistantQuickTake: "AIによる要約",
         notSummarized:
           "まだ要約が作成されていません。処理をもう一度実行して、要約を作成してください。",
         tokensProcessed: "{count}トークン処理済み",
@@ -3933,7 +3932,6 @@ export const ja: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "患者様やアシスタント向けに、整形した内容を入力してください。",
         tabs: {
-          quickTake: "要約",
           fullText: "全文",
           original: "原本",
           review: "レビュー",

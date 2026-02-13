@@ -3988,7 +3988,6 @@ export const es: TranslationDictionaryOverride = {
         uploaded: "Subido",
         updatedTemplate: "Actualizado {relative}",
         source: "Fuente",
-        assistantQuickTake: "Resumen rápido del asistente de IA",
         notSummarized:
           "Este documento aún no ha sido resumido. Reintenta el procesamiento para generar una vista detallada.",
         tokensProcessed: "{count} tokens procesados",
@@ -4005,7 +4004,6 @@ export const es: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Escribe el resumen claro que quieres que lean los pacientes y el equipo.",
         tabs: {
-          quickTake: "Resumen rápido",
           fullText: "Texto completo",
           original: "Original",
           review: "Revisar",

@@ -3786,7 +3786,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
         uploaded: "上傳時間",
         updatedTemplate: "更新於 {relative}",
         source: "文件來源",
-        assistantQuickTake: "AI 快速摘要",
         notSummarized: "此文件尚未生成摘要。請嘗試重新提取以生成敘述檢視。",
         tokensProcessed: "已處理詞元數：{count}",
         highlightedFindings: "重點發現",
@@ -3801,7 +3800,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
           "在下方編輯 Markdown 格式的摘要。您的修改將替代「全文」分頁中顯示的 AI 輸出。",
         reviewPlaceholder: "新增整理後的 Markdown 內容，供患者和 AI 助手參考。",
         tabs: {
-          quickTake: "快速摘要",
           fullText: "全文",
           original: "原始文件",
           review: "審閱",
