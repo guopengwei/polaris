@@ -130,7 +130,7 @@ Polaris employs a microservices architecture with specialized workers:
 ### Data Architecture
 
 **Database Schema** (`app/lib/database/schema.ts`):
-- **Users & Auth**: User accounts, sessions, OAuth providers, rate limiting
+- **Users & Auth**: User accounts, sessions, OAuth providers, rate limiting, and `preferredLanguage` (source of truth for UI/AI).
 - **Patient Profiles**: Health records, care plans, biomarkers, timeline events
 - **Care Team**: Patient-caregiver relationships with invitation workflow
 - **Messaging**: Threaded conversations with read receipts and attachments
@@ -171,6 +171,13 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Account-Level Language Preference Overhaul (Feb 2026)**:
+- **Unified Source of Truth**: Migrated language preferences from `patientProfiles` to the `user` table, enabling consistent language handling for all roles (Patients, Caregivers, Admins).
+- **Onboarding Integration**: Added language selection to the sign-up and profile completion flows, ensuring users start with their preferred language immediately.
+- **Session Syncing**: Implemented automatic synchronization in the root loader to keep the `__polaris_lang` cookie aligned with the account preference, eliminating the need for manual toggles in the dashboard.
+- **Legacy Migration**: Added a one-time bootstrap in the root loader to migrate legacy patient preferences to the new account-level field.
+- **Service Refactoring**: Introduced `user-language.server.ts` to centralize language resolution across the app and workers, deprecating the role-specific `patient-language.server.ts`.
 
 **Mobile UI/UX & Localization Overhaul (Feb 2026)**:
 - **Touch Target Optimization**: Standardized interactive elements (bottom nav, sidebars, messaging) to meet 44px minimum touch targets for better accessibility.

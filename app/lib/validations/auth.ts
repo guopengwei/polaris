@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import { signUpRoleSchema } from "~/lib/constants/roles";
-import type { TranslationDictionary } from "~/lib/i18n/types";
+import { isLanguageCode } from "~/lib/i18n/config";
+import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 interface PasswordConfirmationInput {
   newPassword: string;
@@ -84,6 +85,8 @@ export function createSignUpSchema(dictionary: TranslationDictionary) {
   const passwordSchema = createPasswordSchema(dictionary);
   const agreementMessage = dictionary.validation.agreement.required;
   const nameMessages = dictionary.validation.name;
+  const invalidLanguageMessage =
+    dictionary.dashboard.settings.pages.language.toasts.invalidSelection;
 
   return z.object({
     email: emailSchema,
@@ -93,6 +96,9 @@ export function createSignUpSchema(dictionary: TranslationDictionary) {
       .min(3, nameMessages.minLength)
       .trim(),
     role: signUpRoleSchema,
+    preferredLanguage: z.custom<LanguageCode>((value) => {
+      return typeof value === "string" && isLanguageCode(value);
+    }, invalidLanguageMessage),
     agreement: z.preprocess(
       (value) =>
         value === true || value === "true" || value === "on" ? true : value,

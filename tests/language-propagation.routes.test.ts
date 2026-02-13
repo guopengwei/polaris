@@ -8,6 +8,10 @@ vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: vi.fn(),
 }));
 
+vi.mock("~/lib/services/user-language.server", () => ({
+  getUserLanguagePreference: vi.fn(),
+}));
+
 vi.mock("~/lib/services/deep-search-worker.server", async () => {
   const actual = await vi.importActual<
     typeof import("~/lib/services/deep-search-worker.server")
@@ -44,6 +48,7 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action as supportDeepSearchAction } from "~/routes/dashboard/caregiver.$patientId/deep-search";
 import { action as patientDeepSearchAction } from "~/routes/dashboard/deep-search";
@@ -80,8 +85,10 @@ describe("Route language propagation", () => {
     });
   });
 
-  it("patient deep-search ignores form language and uses cookie override", async () => {
-    const setCookie = await serializeLanguage("es");
+  it("patient deep-search ignores form/cookie language and uses stored preference", async () => {
+    vi.mocked(getUserLanguagePreference).mockResolvedValue("es");
+
+    const setCookie = await serializeLanguage("fr");
     const cookieHeader = setCookie.split(";")[0] ?? "";
 
     const formData = new FormData();
@@ -108,7 +115,9 @@ describe("Route language propagation", () => {
   });
 
   it("patient guideline suggestions pass effective language to worker job scheduling", async () => {
-    const setCookie = await serializeLanguage("fr");
+    vi.mocked(getUserLanguagePreference).mockResolvedValue("fr");
+
+    const setCookie = await serializeLanguage("es");
     const cookieHeader = setCookie.split(";")[0] ?? "";
 
     const formData = new FormData();
@@ -131,7 +140,9 @@ describe("Route language propagation", () => {
     );
   });
 
-  it("support deep-search uses requester Accept-Language and does not rely on form language", async () => {
+  it("support deep-search falls back to requester Accept-Language when no stored preference is set", async () => {
+    vi.mocked(getUserLanguagePreference).mockResolvedValue(null);
+
     const formData = new FormData();
     formData.append("userQuery", "Summarize recent trials for KRAS G12C.");
     formData.append("language", "en");

@@ -8,11 +8,15 @@ import { PENDING_USER_ROLE, userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isProduction } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 
-// biome-ignore lint/suspicious/noExplicitAny: Better Auth types expect a ZodType interface here
+// biome-ignore lint/suspicious/noExplicitAny: Better Auth expects its internal ZodType interface.
 const roleValidator = userRoleSchema as unknown as any;
+const preferredLanguageValidator = languageCodeSchema.optional() as unknown as
+  // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects its internal ZodType interface.
+  any;
 
 const options = {
   baseURL: appEnv.BETTER_AUTH_URL,
@@ -150,6 +154,13 @@ const options = {
         validator: {
           input: roleValidator,
           output: roleValidator,
+        },
+      }),
+      preferredLanguage: createFieldAttribute("string", {
+        required: false,
+        validator: {
+          input: preferredLanguageValidator,
+          output: preferredLanguageValidator,
         },
       }),
     },

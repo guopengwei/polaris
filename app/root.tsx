@@ -21,10 +21,14 @@ import {
 import { parseColorScheme } from "./lib/color-scheme/server";
 import { getPublicEnv } from "./lib/env.server";
 import { requestMiddleware } from "./lib/http.server";
-import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./lib/i18n/config";
+import {
+  DEFAULT_LANGUAGE,
+  getLanguageMetadata,
+  isLanguageCode,
+} from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
 import { en as fallbackDictionary } from "./lib/i18n/locales/en";
-import { resolveRequestLanguage } from "./lib/i18n/server";
+import { resolveRequestLanguage, serializeLanguage } from "./lib/i18n/server";
 import type { LanguageCode } from "./lib/i18n/types";
 import { useTextSize } from "./lib/text-size/components";
 import { parseTextSize } from "./lib/text-size/server";
@@ -52,17 +56,59 @@ export async function loader({ request }: Route.LoaderArgs) {
   const colorScheme = await parseColorScheme(request);
   const textSize = await parseTextSize(request);
   const { toast, headers } = await getToast(request);
-  const { language: requestLanguage, setCookie } =
-    await resolveRequestLanguage(request);
+  const {
+    language: requestLanguage,
+    setCookie,
+    source: requestLanguageSource,
+  } = await resolveRequestLanguage(request);
 
   let language = requestLanguage;
   let dictionary = fallbackDictionary;
+  let sessionLanguageCookie: string | null = null;
+
+  // When authenticated, the account-level preference is the source of truth for
+  // UI language (and should not be overridden via URL/cookie toggles).
+  try {
+    const { serverAuth } = await import("./lib/auth/auth.server");
+    const session = await serverAuth.api.getSession({
+      headers: request.headers,
+    });
+
+    const preferredLanguage = session?.user?.preferredLanguage;
+    if (preferredLanguage && isLanguageCode(preferredLanguage)) {
+      language = preferredLanguage;
+      sessionLanguageCookie = await serializeLanguage(preferredLanguage);
+    } else if (session?.user?.id) {
+      // Initialize language once for legacy accounts that pre-date
+      // preferredLanguage (new sign-ups set it explicitly). URL/cookie
+      // overrides are intentionally ignored for this bootstrap value.
+      let bootstrapLanguage = requestLanguage;
+      if (requestLanguageSource === "url") {
+        const sanitizedUrl = new URL(request.url);
+        sanitizedUrl.searchParams.delete("lang");
+        const headers = new Headers(request.headers);
+        const fallbackResolution = await resolveRequestLanguage(
+          new Request(sanitizedUrl.toString(), { headers }),
+        );
+        bootstrapLanguage = fallbackResolution.language;
+      }
+
+      const { setUserLanguage } = await import(
+        "./lib/services/user-language.server"
+      );
+      await setUserLanguage(session.user.id, bootstrapLanguage);
+      language = bootstrapLanguage;
+      sessionLanguageCookie = await serializeLanguage(bootstrapLanguage);
+    }
+  } catch {
+    // If auth lookup fails, fall back to request-derived language.
+  }
 
   try {
     const { loadMergedDictionary } = await import(
       "./lib/i18n/dictionaries.lazy"
     );
-    dictionary = await loadMergedDictionary(requestLanguage);
+    dictionary = await loadMergedDictionary(language);
   } catch (error) {
     language = DEFAULT_LANGUAGE;
     try {
@@ -71,13 +117,15 @@ export async function loader({ request }: Route.LoaderArgs) {
       );
       reportError("Failed to load i18n dictionary", error, {
         operation: "loadI18nDictionary",
-        language: requestLanguage,
+        language,
       });
     } catch {}
   }
 
   const responseHeaders = new Headers(headers);
-  if (setCookie) {
+  if (sessionLanguageCookie) {
+    responseHeaders.append("Set-Cookie", sessionLanguageCookie);
+  } else if (setCookie) {
     responseHeaders.append("Set-Cookie", setCookie);
   }
 

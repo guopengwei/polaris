@@ -11,9 +11,8 @@ import {
   user,
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { getPatientLanguage } from "~/lib/services/patient-language.server";
+import { getUserLanguage } from "~/lib/services/user-language.server";
 
 interface TodoReminderData {
   todoId: string;
@@ -231,8 +230,7 @@ async function processDueSoonReminders(env?: Env) {
   for (const todoItem of dueSoonTodos) {
     if (!todoItem.dueDate) continue;
 
-    const language =
-      (await getPatientLanguage(todoItem.patientId)) ?? DEFAULT_LANGUAGE;
+    const language: LanguageCode = await getUserLanguage(todoItem.patientId);
     const todoData: TodoReminderData = {
       todoId: todoItem.id,
       title: todoItem.title,
@@ -326,8 +324,7 @@ async function processDueUrgentReminders(env?: Env) {
   for (const todoItem of dueUrgentTodos) {
     if (!todoItem.dueDate) continue;
 
-    const language =
-      (await getPatientLanguage(todoItem.patientId)) ?? DEFAULT_LANGUAGE;
+    const language: LanguageCode = await getUserLanguage(todoItem.patientId);
     const todoData: TodoReminderData = {
       todoId: todoItem.id,
       title: todoItem.title,

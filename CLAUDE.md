@@ -153,8 +153,9 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 
 ### Localization
 - 14 languages supported; `en` locale (`app/lib/i18n/locales/en.ts`) is the canonical type source
-- Other locales are `DeepPartial<TranslationDictionary>` overrides merged at runtime
-- **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts` for minimal initial bundle size. Use `dictionaries.sync.ts` for server-side jobs or tests requiring all locales.
+- **Account Preference**: The `user.preferredLanguage` field is the source of truth for all roles. Preferences are initialized during sign-up/complete-profile and can be changed in Settings.
+- **Syncing**: The `root.tsx` loader syncs the session user's `preferredLanguage` to the `__polaris_lang` cookie to ensure consistent UI and AI output.
+- **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts` for minimal initial bundle size.
 - Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation; `formatPluralTranslation()` for pluralization.
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`

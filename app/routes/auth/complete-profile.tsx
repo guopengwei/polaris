@@ -22,15 +22,23 @@ import {
   type SignUpRole,
   signUpRoleSchema,
 } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { isLanguageCode, SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
+import type { LanguageCode } from "~/lib/i18n/types";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 
-function createCompleteProfileSchema(agreementRequiredMessage: string) {
+function createCompleteProfileSchema(
+  agreementRequiredMessage: string,
+  invalidLanguageMessage: string,
+) {
   return z.object({
     role: signUpRoleSchema,
+    preferredLanguage: z.custom<LanguageCode>((value) => {
+      return typeof value === "string" && isLanguageCode(value);
+    }, invalidLanguageMessage),
     agreement: z.preprocess(
       (value) =>
         value === true || value === "true" || value === "on" ? true : value,
@@ -86,10 +94,11 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   const { language } = await resolveRequestLanguage(request);
-  const completeProfileErrors =
-    getMergedDictionary(language).auth.completeProfile.errors;
+  const dictionary = getMergedDictionary(language);
+  const completeProfileErrors = dictionary.auth.completeProfile.errors;
   const completeProfileSchema = createCompleteProfileSchema(
     completeProfileErrors.agreementRequired,
+    dictionary.dashboard.settings.pages.language.toasts.invalidSelection,
   );
 
   const formData = await request.formData();
@@ -102,7 +111,10 @@ export async function action({ request }: ActionFunctionArgs) {
   let updatedSessionHeaders: Headers | null = null;
   try {
     const updateResult = await serverAuth.api.updateUser({
-      body: { role: submission.value.role },
+      body: {
+        role: submission.value.role,
+        preferredLanguage: submission.value.preferredLanguage,
+      },
       headers: request.headers,
       asResponse: false,
       returnHeaders: true,
@@ -130,6 +142,10 @@ export async function action({ request }: ActionFunctionArgs) {
       }
     });
   }
+  response.headers.append(
+    "Set-Cookie",
+    await serializeLanguage(submission.value.preferredLanguage),
+  );
 
   return response;
 }
@@ -139,20 +155,26 @@ export default function CompleteProfileRoute({
 }: {
   loaderData: LoaderData;
 }) {
+  const dictionary = useTranslations();
   const {
     auth: { completeProfile, signUp },
-  } = useTranslations();
+    dashboard,
+  } = dictionary;
+  const { language } = useI18n();
   const { user, defaultRole } = loaderData;
+  const invalidLanguageMessage =
+    dashboard.settings.pages.language.toasts.invalidSelection;
   const completeProfileSchema = useMemo(() => {
     return createCompleteProfileSchema(
       completeProfile.errors.agreementRequired,
+      invalidLanguageMessage,
     );
-  }, [completeProfile.errors.agreementRequired]);
+  }, [completeProfile.errors.agreementRequired, invalidLanguageMessage]);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocumentKey | null>(
     null,
   );
   const [form, fields] = useForm({
-    defaultValue: { role: defaultRole },
+    defaultValue: { role: defaultRole, preferredLanguage: language },
     shouldRevalidate: "onInput",
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: completeProfileSchema });
@@ -208,6 +230,45 @@ export default function CompleteProfileRoute({
             })}
           </div>
           <ErrorList errors={fields.role.errors} />
+        </fieldset>
+        <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
+          <legend className="font-semibold text-sm">
+            {dashboard.settings.pages.language.title}
+          </legend>
+          <p className="-mt-2 text-muted-foreground text-xs">
+            {dashboard.settings.pages.language.description}
+          </p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {SUPPORTED_LANGUAGES.map((lang) => {
+              const inputProps = getInputProps(fields.preferredLanguage, {
+                type: "radio",
+                value: lang.code,
+              });
+              const id = `${inputProps.id}-${lang.code}`;
+
+              return (
+                <label
+                  key={lang.code}
+                  htmlFor={id}
+                  className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
+                >
+                  <input {...inputProps} id={id} className="peer sr-only" />
+                  <div className="flex flex-1 flex-col gap-1">
+                    <span className="font-medium text-sm">
+                      {lang.nativeName}
+                    </span>
+                    <span className="text-muted-foreground text-xs leading-relaxed">
+                      {lang.label}
+                    </span>
+                  </div>
+                  <span className="pointer-events-none mt-1 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
+                    ✓
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <ErrorList errors={fields.preferredLanguage.errors} />
         </fieldset>
         <div className="flex items-start gap-3">
           <input

@@ -23,6 +23,8 @@ export const user = sqliteTable(
     emailVerified: integer("emailVerified", { mode: "boolean" }).notNull(),
     image: text("image"),
     role: text("role", { enum: ALL_USER_ROLE_VALUES }).notNull(),
+    // Account-level preference for UI + AI response language.
+    preferredLanguage: text("preferredLanguage"),
     banned: integer("banned", { mode: "boolean" }).notNull().default(false),
     banReason: text("banReason"),
     banExpires: integer("banExpires", { mode: "timestamp" }),

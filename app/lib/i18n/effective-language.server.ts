@@ -1,5 +1,4 @@
-import { isPatientRole } from "~/lib/constants/roles";
-import { getPatientLanguagePreference } from "~/lib/services/patient-language.server";
+import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import type { LanguageSource } from "./server";
 import { resolveRequestLanguage } from "./server";
 import type { LanguageCode } from "./types";
@@ -9,12 +8,7 @@ export type EffectiveLanguageInput = {
   user: { id: string; role: unknown };
 };
 
-export type EffectiveAiLanguageSource =
-  | "url"
-  | "cookie"
-  | "stored"
-  | "header"
-  | "default";
+export type EffectiveAiLanguageSource = LanguageSource | "stored";
 
 export type EffectiveAiLanguageResolution = {
   language: LanguageCode;
@@ -25,13 +19,11 @@ export type EffectiveAiLanguageResolution = {
 };
 
 /**
- * Resolve the language to use for patient-facing AI tasks.
+ * Resolve the language to use for AI tasks.
  *
- * Rules:
- * - Patients: explicit UI overrides (URL `?lang=` or `__polaris_lang` cookie)
- *   win; otherwise fall back to stored preferredLanguage; otherwise use the
- *   request-derived language (Accept-Language/default).
- * - Non-patient roles: always use the request-derived language.
+ * Source of truth: the account-level stored preference (set in Settings).
+ * Fallback: request-derived language (URL/cookie/header/default) only when
+ * the account has no stored preference yet.
  */
 export async function resolveEffectiveAiLanguage(
   input: EffectiveLanguageInput,
@@ -47,27 +39,7 @@ export async function resolveEffectiveAiLanguageResolution(
   const requestLanguage = requestResolution.language;
   const requestSource = requestResolution.source;
 
-  if (!isPatientRole(input.user.role)) {
-    return {
-      language: requestLanguage,
-      requestLanguage,
-      requestSource,
-      storedPreference: null,
-      effectiveSource: requestSource,
-    };
-  }
-
-  if (requestSource === "url" || requestSource === "cookie") {
-    return {
-      language: requestLanguage,
-      requestLanguage,
-      requestSource,
-      storedPreference: null,
-      effectiveSource: requestSource,
-    };
-  }
-
-  const storedPreference = await getPatientLanguagePreference(input.user.id);
+  const storedPreference = await getUserLanguagePreference(input.user.id);
   if (storedPreference) {
     return {
       language: storedPreference,
@@ -82,7 +54,7 @@ export async function resolveEffectiveAiLanguageResolution(
     language: requestLanguage,
     requestLanguage,
     requestSource,
-    storedPreference,
+    storedPreference: null,
     effectiveSource: requestSource,
   };
 }

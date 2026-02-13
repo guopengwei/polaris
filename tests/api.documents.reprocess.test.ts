@@ -4,6 +4,10 @@ vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: vi.fn(),
 }));
 
+vi.mock("~/lib/services/user-language.server", () => ({
+  getUserLanguagePreference: vi.fn(),
+}));
+
 vi.mock("~/lib/services/document-actions.server", async () => {
   const actual = await vi.importActual<
     typeof import("~/lib/services/document-actions.server")
@@ -19,6 +23,7 @@ import {
   DocumentActionError,
   enqueueDocumentRetry,
 } from "~/lib/services/document-actions.server";
+import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action } from "~/routes/api/documents.$documentId.reprocess";
 import type { DocumentMutationResponse } from "~/types/documents";
@@ -26,6 +31,7 @@ import type { DocumentMutationResponse } from "~/types/documents";
 describe("reprocess document API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getUserLanguagePreference).mockResolvedValue(null);
   });
 
   it("propagates DocumentActionError status codes", async () => {
@@ -64,10 +70,11 @@ describe("reprocess document API", () => {
     });
   });
 
-  it("passes the effective language override when enqueueing reprocessing", async () => {
+  it("uses stored preference as the language override (ignores url override)", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "patient-1", role: "patient" },
     } as never);
+    vi.mocked(getUserLanguagePreference).mockResolvedValue("fr");
 
     vi.mocked(enqueueDocumentRetry).mockResolvedValue(undefined);
 
@@ -85,7 +92,7 @@ describe("reprocess document API", () => {
     } as never);
 
     expect(enqueueDocumentRetry).toHaveBeenCalledWith(
-      expect.objectContaining({ languageOverride: "es" }),
+      expect.objectContaining({ languageOverride: "fr" }),
     );
   });
 });

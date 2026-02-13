@@ -36,7 +36,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
-  patientProfiles,
+  user,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -108,12 +108,12 @@ async function resolvePatientLanguage(
   db: ReturnType<typeof getWorkerDb>,
   patientId: string,
 ): Promise<LanguageCode> {
-  const [profile] = await db
-    .select({ preferredLanguage: patientProfiles.preferredLanguage })
-    .from(patientProfiles)
-    .where(eq(patientProfiles.patientId, patientId))
+  const [account] = await db
+    .select({ preferredLanguage: user.preferredLanguage })
+    .from(user)
+    .where(eq(user.id, patientId))
     .limit(1);
-  return normalizeQueueLanguage(profile?.preferredLanguage);
+  return normalizeQueueLanguage(account?.preferredLanguage);
 }
 
 const authMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
