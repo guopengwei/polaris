@@ -12,6 +12,7 @@ Polaris is a comprehensive healthcare patient management platform designed to em
 *   **AI:** Google Gemini (`gemini-3-flash-preview` / `gemini-3-pro-preview`) via `@google/genai`
 *   **Analytics:** Cloudflare Analytics Engine with automated monitor workers for cost, streaming, and queue reliability.
 *   **Pipeline:** Automated OCR, structured extraction, and candidate snapshot synthesis (timeline, biomarkers) via `refresh_candidate_snapshot`.
+*   **Auth:** Robust OAuth handling with manual cookie preservation and centralized error routing to `/api/auth/error`.
 
 ## Key Directories
 

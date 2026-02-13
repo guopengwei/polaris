@@ -142,6 +142,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 ```
 
+**Social Sign-In**: Use `redirectDocument` for OAuth redirects in `action` and `clientAction` to avoid flashing error boundaries. In the server `action`, manually preserve `Set-Cookie` headers from the Better Auth response to ensure OAuth state cookies are sent to the browser.
+
+**Error Routing**: Authentication errors are routed to `/api/auth/error` (configured in `auth.server.ts`).
+
 Auth functions from `app/middlewares/auth-guard.ts`:
 - `getCurrentSession(headers)` - Returns session or null
 - `getCurrentUser(headers)` - Returns user or null

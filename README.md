@@ -179,6 +179,10 @@ Polaris employs a microservices architecture with specialized workers:
 - **Legacy Migration**: Added a one-time bootstrap in the root loader to migrate legacy patient preferences to the new account-level field.
 - **Service Refactoring**: Introduced `user-language.server.ts` to centralize language resolution across the app and workers, deprecating the role-specific `patient-language.server.ts`.
 
+**Authentication & OAuth Refinement (Feb 2026)**:
+- **Robust OAuth Redirects**: Updated social sign-in logic to use `redirectDocument` and manually preserve Better Auth state cookies, preventing session loss and flashing during the OAuth flow.
+- **Improved Error Handling**: Centralized authentication error routing to `/api/auth/error` and refined the error boundary components to ensure a smoother recovery experience during failed sign-in attempts.
+
 **Mobile UI/UX & Localization Overhaul (Feb 2026)**:
 - **Touch Target Optimization**: Standardized interactive elements (bottom nav, sidebars, messaging) to meet 44px minimum touch targets for better accessibility.
 - **Responsive Data Tables**: Introduced `ResponsiveDataTable` which automatically switches from tables to card-based layouts on mobile, starting with the Admin Patient list.

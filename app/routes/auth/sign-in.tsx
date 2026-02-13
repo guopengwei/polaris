@@ -6,6 +6,7 @@ import {
   href,
   Link,
   redirect,
+  redirectDocument,
   useNavigation,
   useSearchParams,
 } from "react-router";
@@ -54,11 +55,24 @@ export async function action({ request }: Route.ActionArgs) {
         callbackURL: postSignInUrl,
         newUserCallbackURL: onboardingUrl,
       },
+      headers: request.headers,
+      returnHeaders: true,
     });
 
     // Better Auth returns { url, redirect } - redirect to the OAuth URL
-    if (result.url) {
-      return redirect(result.url);
+    if (result.response.url) {
+      // Preserve Better Auth's Set-Cookie headers (OAuth state cookie) on the
+      // redirect response.
+      const headers = new Headers();
+      result.headers?.forEach((value, key) => {
+        if (key.toLowerCase() === "set-cookie") {
+          headers.append(key, value);
+          return;
+        }
+        headers.set(key, value);
+      });
+
+      return redirectDocument(result.response.url, { headers });
     }
   }
 
@@ -118,15 +132,30 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       const onboardingUrl = `/auth/complete-profile?reason=role_required&next=${encodeURIComponent(
         redirectTo,
       )}`;
-      const { error } = await authClient.signIn.social({
-        provider,
-        callbackURL: postSignInUrl,
-        newUserCallbackURL: onboardingUrl,
-      });
-      if (error) {
-        return toast.error(error.message || authErrors.signInFailed);
+      try {
+        const { data, error } = await authClient.signIn.social({
+          provider,
+          callbackURL: postSignInUrl,
+          newUserCallbackURL: onboardingUrl,
+          // Disable Better Auth's automatic `window.location` redirect. We'll
+          // let React Router handle the document redirect to avoid flashing the
+          // error boundary during OAuth navigation.
+          disableRedirect: true,
+        });
+
+        if (error) {
+          return toast.error(error.message || authErrors.signInFailed);
+        }
+
+        if (data?.url) {
+          return redirectDocument(data.url);
+        }
+
+        return toast.error(authErrors.signInFailed);
+      } catch (error) {
+        console.error("Google social sign-in failed", error);
+        return toast.error(authErrors.signInFailed);
       }
-      break;
     }
 
     default:
@@ -137,7 +166,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     return redirect(postSignInUrl);
   }
 
-  // For social logins Better Auth triggers a browser redirect itself.
+  // No redirect; keep the user on the sign-in page.
   return null;
 }
 

@@ -1,14 +1,8 @@
 import { ArrowLeftIcon, ShieldAlert } from "lucide-react";
-import {
-  Link,
-  type LoaderFunctionArgs,
-  type MetaFunction,
-  useSearchParams,
-} from "react-router";
+import { Link, type MetaFunction, useSearchParams } from "react-router";
 
 import { Container } from "~/components/layout/container";
 import { Button } from "~/components/ui/button";
-import { serverAuth } from "~/lib/auth/auth.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -17,10 +11,6 @@ export const meta: MetaFunction = ({ matches }) => {
   const t = getMetaDictionary(matches).auth.betterError;
   return [{ title: t.metaTitle }];
 };
-
-export async function loader({ request }: LoaderFunctionArgs) {
-  return serverAuth.handler(request);
-}
 
 export default function BetterError() {
   const t = useTranslations().auth.betterError;
