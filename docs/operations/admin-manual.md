@@ -30,6 +30,7 @@ admin console at `/admin`.
 
 1) Start the app (`pnpm dev` locally or use the deployed environment).
 2) Open `/auth/sign-in` and log in with the admin email/password you created.
+   *Note: Authentication errors may redirect to `/api/auth/error` for troubleshooting.*
 3) After login, navigate to `/admin` (or use the user menu → Admin Panel).
    If you are redirected to `/dashboard`, verify the user role is `admin` and
    that `ADMIN_USER_IDS` contains the account ID.

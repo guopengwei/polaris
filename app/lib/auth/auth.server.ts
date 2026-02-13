@@ -203,7 +203,8 @@ const options = {
     storeSessionInDatabase: true,
   },
   onAPIError: {
-    errorURL: "/api/better-error",
+    // React Router route configured at `/api/auth/error` (see `app/routes.ts`).
+    errorURL: "/api/auth/error",
   },
 } satisfies BetterAuthOptions;
 
