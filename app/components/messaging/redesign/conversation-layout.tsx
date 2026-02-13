@@ -16,22 +16,22 @@ export function ConversationLayout({
   return (
     <div
       className={cn(
-        "grid h-[calc(100vh-theme(spacing.16))] w-full overflow-hidden bg-background lg:grid-cols-[320px_1fr] lg:rounded-xl lg:border lg:shadow-sm xl:grid-cols-[360px_1fr]",
+        "grid h-[calc(100vh-theme(spacing.16))] w-full grid-cols-1 grid-rows-1 overflow-hidden bg-background lg:grid-cols-[320px_1fr] lg:rounded-xl lg:border lg:shadow-sm xl:grid-cols-[360px_1fr]",
         className,
       )}
     >
       <aside
         className={cn(
-          "flex h-full flex-col border-r bg-muted/5 lg:flex", // Always show on desktop
-          !isSidebarOpen && "hidden", // Hide on mobile if thread is open
+          "col-start-1 row-start-1 flex h-full flex-col border-r bg-muted/5 transition-transform duration-200 ease-out lg:col-auto lg:row-auto lg:translate-x-0", // Always visible on desktop
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {sidebar}
       </aside>
       <main
         className={cn(
-          "flex h-full min-w-0 flex-col bg-background lg:flex", // Always show on desktop
-          isSidebarOpen && "hidden lg:flex", // Hide on mobile if sidebar is open
+          "col-start-1 row-start-1 flex h-full min-w-0 flex-col bg-background transition-transform duration-200 ease-out lg:col-auto lg:row-auto lg:translate-x-0", // Always visible on desktop
+          isSidebarOpen ? "translate-x-full" : "translate-x-0",
         )}
       >
         {children}

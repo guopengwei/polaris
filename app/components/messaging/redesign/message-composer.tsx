@@ -70,7 +70,12 @@ export function MessageComposer({
   const isSending = fetcher.state !== "idle";
 
   return (
-    <div className={cn("bg-background px-4 py-3", className)}>
+    <div
+      className={cn(
+        "bg-background px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
+        className,
+      )}
+    >
       <form
         onSubmit={handleSubmit}
         className="relative flex items-end gap-2 rounded-xl border bg-muted/30 p-2 shadow-sm transition-all focus-within:border-primary/50 focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/20"
@@ -82,7 +87,7 @@ export function MessageComposer({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground"
+                className="h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground md:h-9 md:w-9"
                 disabled={isSending}
               >
                 <PaperclipIcon className="size-5" />
@@ -115,7 +120,7 @@ export function MessageComposer({
           size="icon"
           disabled={!value.trim() || isSending}
           className={cn(
-            "h-9 w-9 shrink-0 transition-all",
+            "h-11 w-11 shrink-0 transition-all md:h-9 md:w-9",
             value.trim() ? "opacity-100" : "opacity-50",
           )}
           aria-label={t.input.sendAria}
@@ -124,7 +129,7 @@ export function MessageComposer({
         </Button>
       </form>
       <div className="mt-1 flex justify-between px-1 text-[10px] text-muted-foreground">
-        <span>{t.input.shortcutHint}</span>
+        <span className="hidden md:flex">{t.input.shortcutHint}</span>
         {value.length > 8000 && (
           <span>
             {value.length} / {MAX_CHARS}

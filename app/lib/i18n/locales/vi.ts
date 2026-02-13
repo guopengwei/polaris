@@ -3559,6 +3559,13 @@ export const vi: TranslationDictionaryOverride = {
       breadcrumb: "Tổng quan",
       welcomeBack: "Chào mừng bạn trở lại",
       healthSummary: "Tổng quan tình trạng sức khỏe của bạn.",
+      mobileSummary: {
+        withTasks: "Bạn có {count} nhiệm vụ đang chờ để xem lại.",
+        withDocuments: "Hồ sơ mới nhất của bạn đang được xử lý.",
+        allClear:
+          "Mọi thứ có vẻ ổn. Hãy kiểm tra dòng thời gian để xem cập nhật.",
+        nextStep: "Xem chi tiết",
+      },
       nextSteps: {
         firstTimeTitle: "Bắt đầu từ đây",
         firstTimeDescription:
@@ -3834,7 +3841,9 @@ export const vi: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Mua tín dụng",
         descriptionTemplate:
-          "{creditsPerAnalysis} tín dụng = 1 phân tích. ${pricePerCredit} mỗi tín dụng (${pricePerAnalysis} mỗi phân tích).",
+          "{creditsPerAnalysis} tín dụng = 1 phân tích. $" +
+          "{pricePerCredit} mỗi tín dụng ($" +
+          "{pricePerAnalysis} mỗi phân tích).",
         quickSelectLabel: "Chọn nhanh",
         popularBadge: "Phổ biến",
         analysisCount: {
@@ -3847,7 +3856,7 @@ export const vi: TranslationDictionaryOverride = {
         summaryLabel: "{count} tín dụng",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "Mua {credits} tín dụng với ${price}",
+          defaultTemplate: "Mua {credits} tín dụng với $" + "{price}",
           processing: "Đang xử lý...",
         },
         stripeNote: "Thanh toán an toàn qua Stripe",
@@ -3857,7 +3866,8 @@ export const vi: TranslationDictionaryOverride = {
         description: "Giá đơn giản, minh bạch cho dịch vụ AI",
         perCredit: "Theo tín dụng",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} tín dụng = 1 phân tích (${pricePerAnalysis} mỗi phân tích)",
+          "{creditsPerAnalysis} tín dụng = 1 phân tích ($" +
+          "{pricePerAnalysis} mỗi phân tích)",
         bullets: {
           cached: "Xem kết quả đã lưu luôn miễn phí",
           refund: "Hoàn tiền nếu phân tích thất bại",

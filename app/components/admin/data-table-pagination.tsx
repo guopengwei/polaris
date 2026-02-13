@@ -37,7 +37,7 @@ export function DataTablePagination<TData>({
           <PaginationItem>
             <Button
               variant="outline"
-              className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="min-h-11 min-w-11 aria-disabled:pointer-events-none aria-disabled:opacity-50 md:min-h-9 md:min-w-9"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
               aria-label={t.goToPrevious}
@@ -48,7 +48,7 @@ export function DataTablePagination<TData>({
           <PaginationItem>
             <Button
               variant="outline"
-              className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="min-h-11 min-w-11 aria-disabled:pointer-events-none aria-disabled:opacity-50 md:min-h-9 md:min-w-9"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
               aria-label={t.goToNext}

@@ -3389,6 +3389,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
       breadcrumb: "概覽",
       welcomeBack: "歡迎回來",
       healthSummary: "您的當前健康摘要。",
+      mobileSummary: {
+        withTasks: "你有 {count} 個待處理任務需要查看。",
+        withDocuments: "你的最新紀錄正在處理中。",
+        allClear: "一切看起來都很好。請到時間線查看更新。",
+        nextStep: "查看詳情",
+      },
       nextSteps: {
         firstTimeTitle: "從這裡開始",
         firstTimeDescription: "上傳你的第一份記錄，我們會幫你整理關鍵資訊。",
@@ -3656,7 +3662,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "購買點數",
         descriptionTemplate:
-          "{creditsPerAnalysis} 點數 = 1 次分析。每點 ${pricePerCredit}（每次分析 ${pricePerAnalysis}）。",
+          "{creditsPerAnalysis} 點數 = 1 次分析。每點 $" +
+          "{pricePerCredit}（每次分析 $" +
+          "{pricePerAnalysis}）。",
         quickSelectLabel: "快速選擇",
         popularBadge: "熱門",
         analysisCount: {
@@ -3669,7 +3677,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         summaryLabel: "{count} 點",
         summaryAnalysisTemplate: "＝ {analysisLabel}",
         submit: {
-          defaultTemplate: "以 ${price} 購買 {credits} 點數",
+          defaultTemplate: "以 $" + "{price} 購買 {credits} 點數",
           processing: "處理中...",
         },
         stripeNote: "由 Stripe 提供安全付款",
@@ -3679,7 +3687,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description: "透明簡單的 AI 服務定價",
         perCredit: "每點",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} 點數 = 1 次分析（每次分析 ${pricePerAnalysis}）",
+          "{creditsPerAnalysis} 點數 = 1 次分析（每次分析 $" +
+          "{pricePerAnalysis}）",
         bullets: {
           cached: "查看已快取結果永遠免費",
           refund: "分析失敗全額退款",

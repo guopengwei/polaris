@@ -3653,6 +3653,13 @@ export const ar: TranslationDictionaryOverride = {
       breadcrumb: "نظرة عامة",
       welcomeBack: "أهلاً بك مجددًا",
       healthSummary: "إليك نظرة سريعة على حالتك الصحية.",
+      mobileSummary: {
+        withTasks: "لديك {count} مهام معلّقة للمراجعة.",
+        withDocuments: "يتم الآن معالجة أحدث سجلاتك.",
+        allClear:
+          "كل شيء يبدو جيدًا. تحقق من المخطط الزمني للاطلاع على التحديثات.",
+        nextStep: "عرض التفاصيل",
+      },
       nextSteps: {
         firstTimeTitle: "ابدأ من هنا",
         firstTimeDescription:
@@ -3929,7 +3936,9 @@ export const ar: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "شراء أرصدة",
         descriptionTemplate:
-          "{creditsPerAnalysis} رصيد = تحليل واحد. ${pricePerCredit} لكل رصيد (${pricePerAnalysis} لكل تحليل).",
+          "{creditsPerAnalysis} رصيد = تحليل واحد. $" +
+          "{pricePerCredit} لكل رصيد ($" +
+          "{pricePerAnalysis} لكل تحليل).",
         quickSelectLabel: "اختيار سريع",
         popularBadge: "الأكثر شيوعًا",
         analysisCount: {
@@ -3943,7 +3952,7 @@ export const ar: TranslationDictionaryOverride = {
         summaryLabel: "{count} رصيد",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "اشترِ {credits} رصيدًا مقابل ${price}",
+          defaultTemplate: "اشترِ {credits} رصيدًا مقابل $" + "{price}",
           processing: "جارٍ المعالجة...",
         },
         stripeNote: "دفع آمن عبر Stripe",
@@ -3953,7 +3962,8 @@ export const ar: TranslationDictionaryOverride = {
         description: "تسعير بسيط وشفاف لخدمات الذكاء الاصطناعي",
         perCredit: "لكل رصيد",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} رصيد = تحليل واحد (${pricePerAnalysis} لكل تحليل)",
+          "{creditsPerAnalysis} رصيد = تحليل واحد ($" +
+          "{pricePerAnalysis} لكل تحليل)",
         bullets: {
           cached: "عرض النتائج المخزنة مؤقتًا مجاني دائمًا",
           refund: "استرداد كامل إذا فشل التحليل",

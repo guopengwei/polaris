@@ -7,7 +7,7 @@ import {
   ListTodoIcon,
   NotebookPenIcon,
 } from "lucide-react";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import {
   Await,
   data,
@@ -29,13 +29,21 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "~/components/ui/collapsible";
+import { HorizontalScroll } from "~/components/ui/horizontal-scroll";
 import { Markdown } from "~/components/ui/markdown";
+import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { useIsMobile } from "~/hooks/use-mobile";
 import {
   useRelativeTimeDistanceFormatter,
   useRelativeTimeFormatter,
@@ -100,6 +108,8 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
     selfReportHighlights,
     todos,
   } = overview;
+  const translations = useTranslations();
+  const t = translations.dashboard.overview;
 
   const dashboardLayoutData = useRouteLoaderData<
     DashboardLayoutRoute.ComponentProps["loaderData"]
@@ -118,10 +128,40 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
     selfReportHighlights.length === 0;
 
   const { language } = useI18n();
+  const mobileSummary = useMemo(() => {
+    if (metrics.pendingTodos > 0) {
+      return {
+        summary: formatTranslation(t.mobileSummary.withTasks, {
+          count: metrics.pendingTodos,
+        }),
+        nextStepTo: href("/dashboard/todos"),
+      };
+    }
+
+    if (metrics.pendingDocuments > 0) {
+      return {
+        summary: t.mobileSummary.withDocuments,
+        nextStepTo: href("/dashboard/documents"),
+      };
+    }
+
+    return {
+      summary: t.mobileSummary.allClear,
+      nextStepTo: href("/dashboard/timeline"),
+    };
+  }, [metrics.pendingDocuments, metrics.pendingTodos, t.mobileSummary]);
 
   return (
     <PullToRefresh>
       <div className="space-y-6 md:space-y-8">
+        {isBrandNew ? null : (
+          <MobilePageSummary
+            summary={mobileSummary.summary}
+            nextStepLabel={t.mobileSummary.nextStep}
+            nextStepTo={mobileSummary.nextStepTo}
+          />
+        )}
+
         <HeroSection
           key={`hero-${language}`}
           metrics={metrics}
@@ -133,17 +173,25 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 
         {isBrandNew ? null : (
           <>
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
-              <RecentDocumentsPanel documents={recentDocuments} />
-              <TimelinePanel events={recentTimeline} />
-            </div>
+            <HorizontalScroll className="gap-4 md:grid md:gap-6 lg:grid-cols-2">
+              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
+                <RecentDocumentsPanel documents={recentDocuments} />
+              </div>
+              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
+                <TimelinePanel events={recentTimeline} />
+              </div>
+            </HorizontalScroll>
 
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
-              <TodoPanel todos={todos} />
-              <BiomarkerPanel biomarkers={biomarkerHighlights} />
-            </div>
+            <HorizontalScroll className="gap-4 md:grid md:gap-6 lg:grid-cols-2">
+              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
+                <TodoPanel todos={todos} />
+              </div>
+              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
+                <BiomarkerPanel biomarkers={biomarkerHighlights} />
+              </div>
+            </HorizontalScroll>
 
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 md:gap-6">
               <SelfReportPanel selfReports={selfReportHighlights} />
             </div>
           </>
@@ -398,7 +446,11 @@ function TimelinePanel({
 }: {
   events: PatientOverviewData["recentTimeline"];
 }) {
-  const t = useTranslations().dashboard.overview;
+  const translations = useTranslations();
+  const t = translations.dashboard.overview;
+  const actions = translations.common.actions;
+  const isMobile = useIsMobile();
+  const [isExpanded, setIsExpanded] = useState(false);
   const { language } = useI18n();
   const dateFormatter = useMemo(() => {
     try {
@@ -407,6 +459,8 @@ function TimelinePanel({
       return new Intl.DateTimeFormat("en", { dateStyle: "medium" });
     }
   }, [language]);
+
+  const shouldCollapse = isMobile && events.length > 2;
   return (
     <Card className="h-full">
       <CardHeader>
@@ -433,27 +487,71 @@ function TimelinePanel({
             />
           </CoachState>
         ) : (
-          <ul className="space-y-3">
-            {events.map((event) => {
-              const timestamp = Date.parse(`${event.eventDate}T00:00:00Z`);
-              const dateLabel = Number.isNaN(timestamp)
-                ? event.eventDate
-                : dateFormatter.format(new Date(timestamp));
+          <div className="space-y-3">
+            <ul className="space-y-3">
+              {(shouldCollapse ? events.slice(0, 2) : events).map((event) => {
+                const timestamp = Date.parse(`${event.eventDate}T00:00:00Z`);
+                const dateLabel = Number.isNaN(timestamp)
+                  ? event.eventDate
+                  : dateFormatter.format(new Date(timestamp));
 
-              return (
-                <li
-                  key={event.id}
-                  className="rounded-md border border-border/60 p-3"
-                >
-                  <p className="font-medium text-sm">{event.title}</p>
-                  <p className="text-muted-foreground text-xs">{dateLabel}</p>
-                  <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 line-clamp-3 text-muted-foreground text-sm">
-                    {event.description}
-                  </Markdown>
-                </li>
-              );
-            })}
-          </ul>
+                return (
+                  <li
+                    key={event.id}
+                    className="rounded-md border border-border/60 p-3"
+                  >
+                    <p className="font-medium text-sm">{event.title}</p>
+                    <p className="text-muted-foreground text-xs">{dateLabel}</p>
+                    <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 line-clamp-3 text-muted-foreground text-sm">
+                      {event.description}
+                    </Markdown>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {shouldCollapse ? (
+              <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+                <CollapsibleContent className="data-[state=closed]:hidden">
+                  <ul className="space-y-3 pt-3">
+                    {events.slice(2).map((event) => {
+                      const timestamp = Date.parse(
+                        `${event.eventDate}T00:00:00Z`,
+                      );
+                      const dateLabel = Number.isNaN(timestamp)
+                        ? event.eventDate
+                        : dateFormatter.format(new Date(timestamp));
+
+                      return (
+                        <li
+                          key={event.id}
+                          className="rounded-md border border-border/60 p-3"
+                        >
+                          <p className="font-medium text-sm">{event.title}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {dateLabel}
+                          </p>
+                          <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 line-clamp-3 text-muted-foreground text-sm">
+                            {event.description}
+                          </Markdown>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </CollapsibleContent>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-10 w-full"
+                  >
+                    {isExpanded ? actions.close : actions.more}
+                  </Button>
+                </CollapsibleTrigger>
+              </Collapsible>
+            ) : null}
+          </div>
         )}
       </CardContent>
     </Card>
@@ -580,8 +678,13 @@ function BiomarkerPanel({
 }: {
   biomarkers: PatientOverviewData["biomarkerHighlights"];
 }) {
-  const t = useTranslations().dashboard.overview;
+  const translations = useTranslations();
+  const t = translations.dashboard.overview;
+  const actions = translations.common.actions;
+  const isMobile = useIsMobile();
+  const [isExpanded, setIsExpanded] = useState(false);
   const { language } = useI18n();
+  const shouldCollapse = isMobile && biomarkers.length > 2;
 
   return (
     <Card className="h-full">
@@ -609,40 +712,99 @@ function BiomarkerPanel({
             <AiTipBadge tone="warning">{t.baselineLabsTip}</AiTipBadge>
           </CoachState>
         ) : (
-          <ul className="space-y-3">
-            {biomarkers.map((marker) => (
-              <li
-                key={marker.id}
-                className="flex items-center justify-between rounded-md border border-border/60 p-3"
-              >
-                <div>
-                  <p className="font-medium text-sm">{marker.biomarker}</p>
-
-                  <p className="text-muted-foreground text-xs">
-                    {t.observed}{" "}
-                    {formatBiomarkerDate(marker.observedAt, { language })}
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <p
-                    className={`font-semibold ${
-                      marker.isFlagged ? "text-destructive" : ""
-                    }`}
+          <div className="space-y-3">
+            <ul className="space-y-3">
+              {(shouldCollapse ? biomarkers.slice(0, 2) : biomarkers).map(
+                (marker) => (
+                  <li
+                    key={marker.id}
+                    className="flex items-center justify-between rounded-md border border-border/60 p-3"
                   >
-                    {marker.value} {marker.unit}
-                  </p>
+                    <div>
+                      <p className="font-medium text-sm">{marker.biomarker}</p>
 
-                  {(marker.referenceMin || marker.referenceMax) && (
-                    <p className="text-muted-foreground text-xs">
-                      {t.range} {marker.referenceMin ?? "-"}–
-                      {marker.referenceMax ?? "-"}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+                      <p className="text-muted-foreground text-xs">
+                        {t.observed}{" "}
+                        {formatBiomarkerDate(marker.observedAt, { language })}
+                      </p>
+                    </div>
+
+                    <div className="text-right">
+                      <p
+                        className={`font-semibold ${
+                          marker.isFlagged ? "text-destructive" : ""
+                        }`}
+                      >
+                        {marker.value} {marker.unit}
+                      </p>
+
+                      {(marker.referenceMin || marker.referenceMax) && (
+                        <p className="text-muted-foreground text-xs">
+                          {t.range} {marker.referenceMin ?? "-"}–
+                          {marker.referenceMax ?? "-"}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ),
+              )}
+            </ul>
+
+            {shouldCollapse ? (
+              <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+                <CollapsibleContent className="data-[state=closed]:hidden">
+                  <ul className="space-y-3 pt-3">
+                    {biomarkers.slice(2).map((marker) => (
+                      <li
+                        key={marker.id}
+                        className="flex items-center justify-between rounded-md border border-border/60 p-3"
+                      >
+                        <div>
+                          <p className="font-medium text-sm">
+                            {marker.biomarker}
+                          </p>
+
+                          <p className="text-muted-foreground text-xs">
+                            {t.observed}{" "}
+                            {formatBiomarkerDate(marker.observedAt, {
+                              language,
+                            })}
+                          </p>
+                        </div>
+
+                        <div className="text-right">
+                          <p
+                            className={`font-semibold ${
+                              marker.isFlagged ? "text-destructive" : ""
+                            }`}
+                          >
+                            {marker.value} {marker.unit}
+                          </p>
+
+                          {(marker.referenceMin || marker.referenceMax) && (
+                            <p className="text-muted-foreground text-xs">
+                              {t.range} {marker.referenceMin ?? "-"}–
+                              {marker.referenceMax ?? "-"}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </CollapsibleContent>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-10 w-full"
+                  >
+                    {isExpanded ? actions.close : actions.more}
+                  </Button>
+                </CollapsibleTrigger>
+              </Collapsible>
+            ) : null}
+          </div>
         )}
       </CardContent>
     </Card>
@@ -654,8 +816,13 @@ function SelfReportPanel({
 }: {
   selfReports: PatientOverviewData["selfReportHighlights"];
 }) {
-  const t = useTranslations().dashboard.overview;
+  const translations = useTranslations();
+  const t = translations.dashboard.overview;
+  const actions = translations.common.actions;
+  const isMobile = useIsMobile();
+  const [isExpanded, setIsExpanded] = useState(false);
   const { language } = useI18n();
+  const shouldCollapse = isMobile && selfReports.length > 2;
 
   return (
     <Card className="h-full">
@@ -683,36 +850,89 @@ function SelfReportPanel({
             <AiTipBadge tone="success">{t.sharingPatternTip}</AiTipBadge>
           </CoachState>
         ) : (
-          <ul className="space-y-3">
-            {selfReports.map((report) => (
-              <li
-                key={report.id}
-                className="rounded-md border border-border/60 p-3"
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <p className="font-medium text-sm">{report.category}</p>
+          <div className="space-y-3">
+            <ul className="space-y-3">
+              {(shouldCollapse ? selfReports.slice(0, 2) : selfReports).map(
+                (report) => (
+                  <li
+                    key={report.id}
+                    className="rounded-md border border-border/60 p-3"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="font-medium text-sm">{report.category}</p>
 
-                  <p className="text-muted-foreground text-xs">
-                    {formatSelfReportRecordedDate(report.recordedAt, {
-                      language,
-                    })}
-                  </p>
-                </div>
+                      <p className="text-muted-foreground text-xs">
+                        {formatSelfReportRecordedDate(report.recordedAt, {
+                          language,
+                        })}
+                      </p>
+                    </div>
 
-                {report.symptom && (
-                  <p className="mt-1 text-muted-foreground text-xs">
-                    {t.symptom} {report.symptom}
-                  </p>
-                )}
+                    {report.symptom && (
+                      <p className="mt-1 text-muted-foreground text-xs">
+                        {t.symptom} {report.symptom}
+                      </p>
+                    )}
 
-                {report.notes && (
-                  <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-sm leading-relaxed">
-                    {report.notes}
-                  </Markdown>
-                )}
-              </li>
-            ))}
-          </ul>
+                    {report.notes && (
+                      <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-sm leading-relaxed">
+                        {report.notes}
+                      </Markdown>
+                    )}
+                  </li>
+                ),
+              )}
+            </ul>
+
+            {shouldCollapse ? (
+              <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+                <CollapsibleContent className="data-[state=closed]:hidden">
+                  <ul className="space-y-3 pt-3">
+                    {selfReports.slice(2).map((report) => (
+                      <li
+                        key={report.id}
+                        className="rounded-md border border-border/60 p-3"
+                      >
+                        <div className="flex items-center justify-between gap-4">
+                          <p className="font-medium text-sm">
+                            {report.category}
+                          </p>
+
+                          <p className="text-muted-foreground text-xs">
+                            {formatSelfReportRecordedDate(report.recordedAt, {
+                              language,
+                            })}
+                          </p>
+                        </div>
+
+                        {report.symptom && (
+                          <p className="mt-1 text-muted-foreground text-xs">
+                            {t.symptom} {report.symptom}
+                          </p>
+                        )}
+
+                        {report.notes && (
+                          <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-sm leading-relaxed">
+                            {report.notes}
+                          </Markdown>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </CollapsibleContent>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-10 w-full"
+                  >
+                    {isExpanded ? actions.close : actions.more}
+                  </Button>
+                </CollapsibleTrigger>
+              </Collapsible>
+            ) : null}
+          </div>
         )}
       </CardContent>
     </Card>

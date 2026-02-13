@@ -11,6 +11,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "~/components/ui/hover-card";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { StatusBadge } from "~/components/ui/status-badge";
 import {
   type Column,
@@ -130,6 +131,10 @@ export function DocumentsClient({
     refetchStatusSummary();
   }, [refetchDocuments, refetchStatusSummary]);
 
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([refetchDocuments(), refetchStatusSummary()]);
+  }, [refetchDocuments, refetchStatusSummary]);
+
   if (documentsError) {
     return (
       <div className="py-12 text-center">
@@ -146,27 +151,29 @@ export function DocumentsClient({
   }
 
   return (
-    <div className="space-y-6">
-      <DocumentUploadPanel
-        onUploadComplete={handleDocumentsChanged}
-        onPaymentRequired={onPaymentRequired}
-      />
-      {/* Status Filters */}
-      <DocumentStatusFilters
-        currentStatus={status || "all"}
-        statusSummary={statusSummary}
-      />
+    <PullToRefresh onRefresh={handleRefresh}>
+      <div className="space-y-6">
+        <DocumentUploadPanel
+          onUploadComplete={handleDocumentsChanged}
+          onPaymentRequired={onPaymentRequired}
+        />
+        {/* Status Filters */}
+        <DocumentStatusFilters
+          currentStatus={status || "all"}
+          statusSummary={statusSummary}
+        />
 
-      {/* Documents Table */}
-      <DocumentsTable
-        documents={documents}
-        onDocumentDeleted={handleDocumentsChanged}
-        isLoading={documentsLoading}
-        hasMore={hasMore}
-        onLoadMore={loadMore}
-        isLoadingMore={isLoadingMore}
-      />
-    </div>
+        {/* Documents Table */}
+        <DocumentsTable
+          documents={documents}
+          onDocumentDeleted={handleDocumentsChanged}
+          isLoading={documentsLoading}
+          hasMore={hasMore}
+          onLoadMore={loadMore}
+          isLoadingMore={isLoadingMore}
+        />
+      </div>
+    </PullToRefresh>
   );
 }
 

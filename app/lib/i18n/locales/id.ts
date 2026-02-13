@@ -3532,6 +3532,13 @@ export const id: TranslationDictionaryOverride = {
       breadcrumb: "Gambaran Umum",
       welcomeBack: "Selamat datang kembali",
       healthSummary: "Inilah ringkasan kesehatan terkini Anda.",
+      mobileSummary: {
+        withTasks: "Anda memiliki {count} tugas tertunda untuk ditinjau.",
+        withDocuments: "Catatan terbaru Anda sedang diproses.",
+        allClear:
+          "Semuanya terlihat baik. Periksa linimasa Anda untuk pembaruan.",
+        nextStep: "Lihat detail",
+      },
       nextSteps: {
         firstTimeTitle: "Mulai di sini",
         firstTimeDescription:
@@ -3811,7 +3818,9 @@ export const id: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Beli Kredit",
         descriptionTemplate:
-          "{creditsPerAnalysis} kredit = 1 analisis. ${pricePerCredit} per kredit (${pricePerAnalysis} per analisis).",
+          "{creditsPerAnalysis} kredit = 1 analisis. $" +
+          "{pricePerCredit} per kredit ($" +
+          "{pricePerAnalysis} per analisis).",
         quickSelectLabel: "Pilihan Cepat",
         popularBadge: "Populer",
         analysisCount: {
@@ -3824,7 +3833,7 @@ export const id: TranslationDictionaryOverride = {
         summaryLabel: "{count} kredit",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "Beli {credits} Kredit seharga ${price}",
+          defaultTemplate: "Beli {credits} Kredit seharga $" + "{price}",
           processing: "Memproses...",
         },
         stripeNote: "Pembayaran aman didukung oleh Stripe",
@@ -3834,7 +3843,8 @@ export const id: TranslationDictionaryOverride = {
         description: "Harga sederhana dan transparan untuk layanan AI",
         perCredit: "Per Kredit",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} kredit = 1 analisis (${pricePerAnalysis} per analisis)",
+          "{creditsPerAnalysis} kredit = 1 analisis ($" +
+          "{pricePerAnalysis} per analisis)",
         bullets: {
           cached: "Melihat hasil tersimpan selalu gratis",
           refund: "Pengembalian penuh jika analisis gagal",

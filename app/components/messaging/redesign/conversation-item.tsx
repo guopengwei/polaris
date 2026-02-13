@@ -35,7 +35,7 @@ export function ConversationItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-start gap-3 rounded-lg p-3 text-left transition-colors",
+        "flex min-h-[44px] w-full items-start gap-3 rounded-lg p-3.5 text-left transition-colors md:p-3",
         isActive ? "bg-accent text-accent-foreground" : "hover:bg-muted/50",
       )}
     >
