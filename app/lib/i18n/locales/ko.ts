@@ -3473,6 +3473,12 @@ export const ko: TranslationDictionaryOverride = {
       breadcrumb: "개요",
       welcomeBack: "환영합니다",
       healthSummary: "나의 건강 요약",
+      mobileSummary: {
+        withTasks: "검토해야 할 미처리 작업이 {count}개 있습니다.",
+        withDocuments: "최신 기록을 처리 중입니다.",
+        allClear: "문제가 없어 보입니다. 타임라인에서 업데이트를 확인하세요.",
+        nextStep: "자세히 보기",
+      },
       nextSteps: {
         firstTimeTitle: "여기서 시작하세요",
         firstTimeDescription:
@@ -3747,7 +3753,9 @@ export const ko: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "크레딧 구매",
         descriptionTemplate:
-          "{creditsPerAnalysis} 크레딧 = 1회 분석. 크레딧당 ${pricePerCredit} (${pricePerAnalysis} / 분석).",
+          "{creditsPerAnalysis} 크레딧 = 1회 분석. 크레딧당 $" +
+          "{pricePerCredit} ($" +
+          "{pricePerAnalysis} / 분석).",
         quickSelectLabel: "빠른 선택",
         popularBadge: "인기",
         analysisCount: {
@@ -3760,7 +3768,7 @@ export const ko: TranslationDictionaryOverride = {
         summaryLabel: "{count} 크레딧",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "{credits} 크레딧을 ${price}에 구매",
+          defaultTemplate: "{credits} 크레딧을 $" + "{price}에 구매",
           processing: "처리 중...",
         },
         stripeNote: "Stripe 기반의 안전한 결제",
@@ -3770,7 +3778,8 @@ export const ko: TranslationDictionaryOverride = {
         description: "AI 서비스에 대한 간단하고 투명한 요금",
         perCredit: "크레딧당",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} 크레딧 = 1회 분석 (${pricePerAnalysis} / 분석)",
+          "{creditsPerAnalysis} 크레딧 = 1회 분석 ($" +
+          "{pricePerAnalysis} / 분석)",
         bullets: {
           cached: "캐시된 결과 조회는 항상 무료",
           refund: "분석 실패 시 전액 환불",

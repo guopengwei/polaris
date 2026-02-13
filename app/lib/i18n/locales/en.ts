@@ -3288,6 +3288,12 @@ export const en = {
       breadcrumb: "Home",
       welcomeBack: "Welcome back",
       healthSummary: "Here's your current health summary.",
+      mobileSummary: {
+        withTasks: "You have {count} pending tasks to review.",
+        withDocuments: "Your latest records are being processed.",
+        allClear: "Everything looks good. Check your timeline for updates.",
+        nextStep: "View details",
+      },
       nextSteps: {
         firstTimeTitle: "Start here",
         firstTimeDescription:

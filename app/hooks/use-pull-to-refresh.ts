@@ -17,6 +17,7 @@ export function usePullToRefresh({
   const revalidator = useRevalidator();
   const [isPulling, setIsPulling] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
   const startY = useRef(0);
   const currentY = useRef(0);
 
@@ -75,12 +76,15 @@ export function usePullToRefresh({
         // Trigger refresh
         try {
           if (onRefresh) {
+            setIsManualRefreshing(true);
             await onRefresh();
           } else {
             revalidator.revalidate();
           }
         } catch (error) {
           console.error("Pull-to-refresh failed:", error);
+        } finally {
+          setIsManualRefreshing(false);
         }
       }
 
@@ -118,6 +122,6 @@ export function usePullToRefresh({
   return {
     isPulling,
     pullDistance,
-    isRefreshing: revalidator.state === "loading",
+    isRefreshing: isManualRefreshing || revalidator.state === "loading",
   };
 }

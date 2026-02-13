@@ -3411,6 +3411,12 @@ export const th: TranslationDictionaryOverride = {
       breadcrumb: "ภาพรวม",
       welcomeBack: "ยินดีต้อนรับกลับมา",
       healthSummary: "สรุปสุขภาพปัจจุบันของคุณ",
+      mobileSummary: {
+        withTasks: "คุณมีงานที่ค้างอยู่ {count} งานให้ตรวจสอบ",
+        withDocuments: "กำลังประมวลผลบันทึกล่าสุดของคุณ",
+        allClear: "ทุกอย่างดูดี ตรวจสอบไทม์ไลน์ของคุณเพื่อดูอัปเดต",
+        nextStep: "ดูรายละเอียด",
+      },
       nextSteps: {
         firstTimeTitle: "เริ่มตรงนี้",
         firstTimeDescription:
@@ -3685,7 +3691,9 @@ export const th: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "ซื้อเครดิต",
         descriptionTemplate:
-          "{creditsPerAnalysis} เครดิต = 1 การวิเคราะห์ ราคา ${pricePerCredit} ต่อเครดิต (${pricePerAnalysis} ต่อการวิเคราะห์).",
+          "{creditsPerAnalysis} เครดิต = 1 การวิเคราะห์ ราคา $" +
+          "{pricePerCredit} ต่อเครดิต ($" +
+          "{pricePerAnalysis} ต่อการวิเคราะห์).",
         quickSelectLabel: "เลือกแบบเร็ว",
         popularBadge: "ยอดนิยม",
         analysisCount: {
@@ -3698,7 +3706,7 @@ export const th: TranslationDictionaryOverride = {
         summaryLabel: "{count} เครดิต",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "ซื้อ {credits} เครดิต ราคา ${price}",
+          defaultTemplate: "ซื้อ {credits} เครดิต ราคา $" + "{price}",
           processing: "กำลังประมวลผล...",
         },
         stripeNote: "ชำระเงินอย่างปลอดภัยด้วย Stripe",
@@ -3708,7 +3716,8 @@ export const th: TranslationDictionaryOverride = {
         description: "ราคาที่ชัดเจนและโปร่งใสสำหรับบริการ AI",
         perCredit: "ต่อเครดิต",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} เครดิต = 1 การวิเคราะห์ (${pricePerAnalysis} ต่อการวิเคราะห์)",
+          "{creditsPerAnalysis} เครดิต = 1 การวิเคราะห์ ($" +
+          "{pricePerAnalysis} ต่อการวิเคราะห์)",
         bullets: {
           cached: "การดูผลลัพธ์ที่แคชไว้ฟรีเสมอ",
           refund: "คืนเงินเต็มจำนวนหากการวิเคราะห์ล้มเหลว",

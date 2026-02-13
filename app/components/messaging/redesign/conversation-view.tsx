@@ -119,7 +119,7 @@ export function ConversationView({
             <Button
               variant="ghost"
               size="icon"
-              className="-ml-2 lg:hidden"
+              className="-ml-2 h-11 w-11 lg:hidden"
               onClick={onBack}
             >
               <ArrowLeftIcon className="size-5" />

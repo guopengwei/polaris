@@ -3540,6 +3540,13 @@ export const ms: TranslationDictionaryOverride = {
       breadcrumb: "Gambaran keseluruhan",
       welcomeBack: "Selamat kembali",
       healthSummary: "Ini ringkasan kesihatan semasa anda.",
+      mobileSummary: {
+        withTasks: "Anda mempunyai {count} tugasan tertunda untuk disemak.",
+        withDocuments: "Rekod terkini anda sedang diproses.",
+        allClear:
+          "Semuanya kelihatan baik. Semak garis masa anda untuk kemas kini.",
+        nextStep: "Lihat butiran",
+      },
       nextSteps: {
         firstTimeTitle: "Mulakan di sini",
         firstTimeDescription:
@@ -3821,7 +3828,9 @@ export const ms: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Beli kredit",
         descriptionTemplate:
-          "{creditsPerAnalysis} kredit = 1 analisis. ${pricePerCredit} setiap kredit (${pricePerAnalysis} setiap analisis).",
+          "{creditsPerAnalysis} kredit = 1 analisis. $" +
+          "{pricePerCredit} setiap kredit ($" +
+          "{pricePerAnalysis} setiap analisis).",
         quickSelectLabel: "Pilih pantas",
         popularBadge: "Popular",
         analysisCount: {
@@ -3835,7 +3844,7 @@ export const ms: TranslationDictionaryOverride = {
         summaryLabel: "{count} kredit",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "Beli {credits} kredit dengan ${price}",
+          defaultTemplate: "Beli {credits} kredit dengan $" + "{price}",
           processing: "Sedang memproses...",
         },
         stripeNote: "Pembayaran selamat dikuasakan oleh Stripe",
@@ -3845,7 +3854,8 @@ export const ms: TranslationDictionaryOverride = {
         description: "Harga yang mudah dan telus untuk perkhidmatan AI",
         perCredit: "Setiap kredit",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} kredit = 1 analisis (${pricePerAnalysis} setiap analisis)",
+          "{creditsPerAnalysis} kredit = 1 analisis ($" +
+          "{pricePerAnalysis} setiap analisis)",
         bullets: {
           cached: "Melihat keputusan cache sentiasa percuma",
           refund: "Pulangan penuh jika analisis gagal",

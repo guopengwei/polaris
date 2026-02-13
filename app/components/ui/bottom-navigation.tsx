@@ -119,7 +119,7 @@ export function BottomNavigation({
       className="fixed inset-x-0 bottom-0 z-app-bottom-nav border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 print:hidden md:hidden"
       aria-label={t.ariaLabel}
     >
-      <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+      <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
         {items.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;
@@ -129,14 +129,14 @@ export function BottomNavigation({
             <>
               <Icon
                 className={cn(
-                  "size-5 transition-transform",
+                  "size-6 transition-transform",
                   active && "scale-110",
                 )}
                 aria-hidden="true"
               />
               <span
                 className={cn(
-                  "truncate text-[10px] font-medium leading-none",
+                  "truncate text-[11px] font-medium leading-none",
                   active && "font-semibold",
                 )}
               >
@@ -146,7 +146,7 @@ export function BottomNavigation({
           );
 
           const className = cn(
-            "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             active
               ? "text-primary"
               : "text-muted-foreground hover:text-foreground",

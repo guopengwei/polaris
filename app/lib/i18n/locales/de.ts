@@ -3545,7 +3545,9 @@ export const de: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Credits kaufen",
         descriptionTemplate:
-          "{creditsPerAnalysis} Credits = 1 Analyse. ${pricePerCredit} pro Credit (${pricePerAnalysis} pro Analyse).",
+          "{creditsPerAnalysis} Credits = 1 Analyse. $" +
+          "{pricePerCredit} pro Credit ($" +
+          "{pricePerAnalysis} pro Analyse).",
         quickSelectLabel: "Schnellauswahl",
         popularBadge: "Beliebt",
         analysisCount: {
@@ -3558,7 +3560,7 @@ export const de: TranslationDictionaryOverride = {
         summaryLabel: "{count} Credits",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "{credits} Credits für ${price} kaufen",
+          defaultTemplate: "{credits} Credits für $" + "{price} kaufen",
           processing: "Wird verarbeitet...",
         },
         stripeNote: "Sichere Zahlung über Stripe",
@@ -3568,7 +3570,8 @@ export const de: TranslationDictionaryOverride = {
         description: "Einfache, transparente Preise für KI-Services",
         perCredit: "Pro Credit",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} Credits = 1 Analyse (${pricePerAnalysis} pro Analyse)",
+          "{creditsPerAnalysis} Credits = 1 Analyse ($" +
+          "{pricePerAnalysis} pro Analyse)",
         bullets: {
           cached: "Zwischengespeicherte Ergebnisse ansehen ist immer kostenlos",
           refund: "Volle Rückerstattung, wenn die Analyse fehlschlägt",
@@ -3722,6 +3725,13 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Übersicht",
       welcomeBack: "Willkommen zurück",
       healthSummary: "Ihr aktueller Gesundheitsstatus auf einen Blick.",
+      mobileSummary: {
+        withTasks: "Sie haben {count} ausstehende Aufgaben zu prüfen.",
+        withDocuments: "Ihre neuesten Unterlagen werden verarbeitet.",
+        allClear:
+          "Alles sieht gut aus. Schauen Sie in Ihre Zeitleiste für Updates.",
+        nextStep: "Details ansehen",
+      },
       nextSteps: {
         firstTimeTitle: "Start hier",
         firstTimeDescription:

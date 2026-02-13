@@ -1236,6 +1236,13 @@ export const sw: TranslationDictionaryOverride = {
       breadcrumb: "Muhtasari",
       welcomeBack: "Karibu tena",
       healthSummary: "Huu ndio muhtasari wako wa afya kwa sasa.",
+      mobileSummary: {
+        withTasks: "Una kazi {count} zinazosubiri kukaguliwa.",
+        withDocuments: "Rekodi zako za hivi karibuni zinachakatwa.",
+        allClear:
+          "Kila kitu kinaonekana sawa. Angalia ratiba yako kwa masasisho.",
+        nextStep: "Tazama maelezo",
+      },
       nextSteps: {
         firstTimeTitle: "Anza hapa",
         firstTimeDescription:

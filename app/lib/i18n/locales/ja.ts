@@ -3507,6 +3507,12 @@ export const ja: TranslationDictionaryOverride = {
       breadcrumb: "概要",
       welcomeBack: "おかえりなさい",
       healthSummary: "健康状態のサマリー",
+      mobileSummary: {
+        withTasks: "確認が必要な未処理のタスクが{count}件あります。",
+        withDocuments: "最新の記録を処理しています。",
+        allClear: "問題ありません。更新はタイムラインで確認してください。",
+        nextStep: "詳細を見る",
+      },
       nextSteps: {
         firstTimeTitle: "ここから始めましょう",
         firstTimeDescription:
@@ -3779,7 +3785,9 @@ export const ja: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "クレジットを購入",
         descriptionTemplate:
-          "{creditsPerAnalysis}クレジット = 1分析。1クレジット ${pricePerCredit}（1分析 ${pricePerAnalysis}）。",
+          "{creditsPerAnalysis}クレジット = 1分析。1クレジット $" +
+          "{pricePerCredit}（1分析 $" +
+          "{pricePerAnalysis}）。",
         quickSelectLabel: "クイック選択",
         popularBadge: "人気",
         analysisCount: {
@@ -3792,7 +3800,7 @@ export const ja: TranslationDictionaryOverride = {
         summaryLabel: "{count} クレジット",
         summaryAnalysisTemplate: "＝ {analysisLabel}",
         submit: {
-          defaultTemplate: "{credits} クレジットを ${price} で購入",
+          defaultTemplate: "{credits} クレジットを $" + "{price} で購入",
           processing: "処理中...",
         },
         stripeNote: "Stripeによる安全な決済",
@@ -3802,7 +3810,8 @@ export const ja: TranslationDictionaryOverride = {
         description: "AIサービスのシンプルで透明な料金体系",
         perCredit: "1クレジットあたり",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis}クレジット = 1分析（1分析 ${pricePerAnalysis}）",
+          "{creditsPerAnalysis}クレジット = 1分析（1分析 $" +
+          "{pricePerAnalysis}）",
         bullets: {
           cached: "キャッシュ結果の閲覧は常に無料",
           refund: "分析が失敗した場合は全額返金",

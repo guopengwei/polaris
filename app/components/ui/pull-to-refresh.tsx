@@ -23,8 +23,9 @@ export function PullToRefresh({
   });
 
   const showIndicator = isPulling || isRefreshing;
-  const indicatorOpacity = Math.min(pullDistance / threshold, 1);
-  const indicatorRotation = Math.min((pullDistance / threshold) * 180, 180);
+  const displayDistance = isRefreshing ? threshold : pullDistance;
+  const indicatorOpacity = Math.min(displayDistance / threshold, 1);
+  const indicatorRotation = Math.min((displayDistance / threshold) * 180, 180);
 
   return (
     <div className="relative">
@@ -35,7 +36,7 @@ export function PullToRefresh({
           showIndicator ? "opacity-100" : "opacity-0",
         )}
         style={{
-          height: `${Math.min(pullDistance, threshold + 20)}px`,
+          height: `${Math.min(displayDistance, threshold + 20)}px`,
           opacity: indicatorOpacity,
         }}
       >

@@ -3361,7 +3361,9 @@ export const zh: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "购买积分",
         descriptionTemplate:
-          "{creditsPerAnalysis} 积分 = 1 次分析。每积分 ${pricePerCredit}（每次分析 ${pricePerAnalysis}）。",
+          "{creditsPerAnalysis} 积分 = 1 次分析。每积分 $" +
+          "{pricePerCredit}（每次分析 $" +
+          "{pricePerAnalysis}）。",
         quickSelectLabel: "快速选择",
         popularBadge: "热门",
         analysisCount: {
@@ -3374,7 +3376,7 @@ export const zh: TranslationDictionaryOverride = {
         summaryLabel: "{count} 积分",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "购买 {credits} 积分，支付 ${price}",
+          defaultTemplate: "购买 {credits} 积分，支付 $" + "{price}",
           processing: "处理中...",
         },
         stripeNote: "由 Stripe 提供安全支付",
@@ -3384,7 +3386,8 @@ export const zh: TranslationDictionaryOverride = {
         description: "面向 AI 服务的简单透明定价",
         perCredit: "每积分",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} 积分 = 1 次分析（每次分析 ${pricePerAnalysis}）",
+          "{creditsPerAnalysis} 积分 = 1 次分析（每次分析 $" +
+          "{pricePerAnalysis}）",
         bullets: {
           cached: "查看缓存结果始终免费",
           refund: "分析失败可全额退款",
@@ -3531,6 +3534,12 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "概览",
       welcomeBack: "欢迎回来",
       healthSummary: "以下是您的健康状况概览。",
+      mobileSummary: {
+        withTasks: "你有 {count} 个待处理任务需要查看。",
+        withDocuments: "你的最新记录正在处理中。",
+        allClear: "一切看起来都很好。请到时间线查看更新。",
+        nextStep: "查看详情",
+      },
       nextSteps: {
         firstTimeTitle: "从这里开始",
         firstTimeDescription: "上传你的第一份记录，我们会帮你整理关键信息。",
