@@ -26,6 +26,7 @@ pnpm lint                   # check + typecheck
 pnpm lint:fix               # Fix all issues
 pnpm typecheck              # TypeScript type checking
 pnpm typegen                # Regenerate worker types and route definitions
+pnpm i18n:scan              # Scan for hardcoded strings (fails in CI if found)
 
 # Database
 pnpm db:generate            # Generate Drizzle migrations
@@ -86,6 +87,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 
 ### Tech Stack
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
+- **Mobile UI**: Standardized 44px touch targets. `ResponsiveDataTable` (`app/components/admin/mobile-data-cards.tsx`) for automatic card-based layout on mobile.
 - **Messaging**: Secure real-time polling (20s) with responsive split-pane layout in `app/components/messaging/redesign/`, chronological sorting, and email notification triggers.
 - **Backend**: Cloudflare Workers, D1 (SQLite), R2 (storage), KV (cache), Queues
 - **Observability**: Cloudflare Analytics Engine with automated instrumentation for D1/R2 and specialized monitor workers.
@@ -152,7 +154,8 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 ### Localization
 - 14 languages supported; `en` locale (`app/lib/i18n/locales/en.ts`) is the canonical type source
 - Other locales are `DeepPartial<TranslationDictionary>` overrides merged at runtime
-- Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation
+- **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts` for minimal initial bundle size. Use `dictionaries.sync.ts` for server-side jobs or tests requiring all locales.
+- Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation; `formatPluralTranslation()` for pluralization.
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`
 

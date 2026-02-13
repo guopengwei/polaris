@@ -12,6 +12,7 @@
 - `pnpm dev` starts the React Router dev server; `pnpm start` runs Wrangler locally with scheduled tests enabled.
 - `pnpm build` creates production bundles; `pnpm preview` serves the built app; `pnpm deploy` or `pnpm deploy:all` publishes workers.
 - `pnpm check` (Biome lint/format check) and `pnpm format` to write fixes; `pnpm typecheck` for TS; `pnpm typegen` regenerates worker types and route definitions.
+- `pnpm i18n:scan` to find hardcoded strings; must pass before merge.
 - `pnpm test`, `pnpm test:watch`, `pnpm test:coverage` for Vitest; `pnpm queue:process` and `pnpm queue:process-stuck` smoke-test queue pipelines.
 - `pnpm wrangler dev --config wrangler.analytics-smoke.jsonc --env development` to run a synthetic smoke probe of the analytics path.
 
@@ -19,6 +20,8 @@
 - Biome enforces 2-space indent, LF endings, 80-char lines, double quotes, semicolons, organized imports, and sorted `className` entries.
 - Use `import type` for types, prefer `as const`, and avoid unused imports/variables; keep TypeScript strict-friendly.
 - Components are PascalCase; helpers/utilities camelCase; route files mirror paths (e.g., `routes/patients.$id.tsx`).
+- **Localization**: Use dynamic imports in `dictionaries.ts` for on-demand locale loading. All UI strings must be localized via `useTranslations()` or `formatTranslation()`.
+- **Mobile UI**: Ensure all interactive elements meet 44px minimum touch targets. Use `ResponsiveDataTable` for mobile-optimized data views.
 - Messaging logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views.
 
 ## Testing Guidelines

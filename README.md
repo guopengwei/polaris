@@ -172,6 +172,15 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Mobile UI/UX & Localization Overhaul (Feb 2026)**:
+- **Touch Target Optimization**: Standardized interactive elements (bottom nav, sidebars, messaging) to meet 44px minimum touch targets for better accessibility.
+- **Responsive Data Tables**: Introduced `ResponsiveDataTable` which automatically switches from tables to card-based layouts on mobile, starting with the Admin Patient list.
+- **Improved Workspace Navigation**: Replaced the Sheet-based mobile navigation in the caregiver workspace with a horizontally scrollable pill-based tab bar for faster access.
+- **Smooth UI Transitions**: Implemented CSS transform-based transitions for the messaging sidebar to eliminate layout shifts during navigation.
+- **i18n Code Splitting**: Overhauled the localization system to use dynamic imports, ensuring only the active locale is loaded at runtime, reducing initial bundle size.
+- **Pluralization & Full Coverage**: Added support for `Intl.PluralRules` and achieved 100% translation coverage across all 14 supported languages.
+- **Automated i18n Audits**: Integrated hardcoded string scanning into the CI pipeline to prevent future localization regressions.
+
 **Clinical Decision Support & Localization (Feb 2026)**:
 - **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`ConversationLayout`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling and email notifications.
 - **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.

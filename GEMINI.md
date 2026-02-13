@@ -51,6 +51,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 ## UI & UX Conventions
 
 *   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
+*   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (sidebar + conversation view), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
 *   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.
 *   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
@@ -83,6 +84,11 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
     pnpm test:watch   # Watch mode
     ```
 
+*   **i18n Audits:**
+    ```bash
+    pnpm i18n:scan    # Scan for hardcoded strings
+    ```
+
 *   **Linting & Formatting:**
     ```bash
     pnpm check        # Biome check
@@ -101,6 +107,10 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Authentication:**
     *   **Explicit:** Auth is handled explicitly in loaders/actions via `requireUser(request.headers)`.
     *   **No Middleware Magic:** Avoid using framework middleware for auth to ensure type safety and clarity.
+*   **Localization (i18n):**
+    *   **On-Demand Loading**: Locales are code-split using dynamic imports in `dictionaries.ts`.
+    *   **Full Coverage**: All 14 supported languages have 100% translation coverage.
+    *   **Pluralization**: Uses `Intl.PluralRules` via the `formatPluralTranslation` helper.
 *   **Validation:**
     *   **Zod:** Used extensively for runtime validation of environment variables, API inputs, and database schemas.
 *   **Imports:**
