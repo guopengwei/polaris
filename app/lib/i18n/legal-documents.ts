@@ -95,6 +95,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Governing Law & Jurisdiction",
+          content: [
+            "These Terms of Service and any dispute arising out of or in connection with them shall be governed by and construed in accordance with the laws of the Republic of Singapore, without regard to its conflict-of-law provisions.",
+            "You agree that the courts of the Republic of Singapore shall have exclusive jurisdiction to settle any dispute or claim arising out of or in connection with these Terms.",
+          ],
+        },
+        {
           heading: "Contact Us",
           content: [
             "If you have questions regarding these Terms of Service, please contact us at support@polaris.dpath.ai.",
@@ -132,6 +139,7 @@ export const legalDocuments = {
           content: [
             "We process your personal information to provide the Service, to comply with legal obligations, and with your consent where required. Health data is processed only with your explicit consent or as otherwise permitted by applicable law.",
             "You may withdraw consent at any time through your account settings or by contacting us, but this may limit your ability to use certain features.",
+            "Our processing of personal data is also subject to the Singapore Personal Data Protection Act 2012 (PDPA), which sets out obligations for the collection, use, and disclosure of personal data.",
           ],
         },
         {
@@ -185,6 +193,7 @@ export const legalDocuments = {
             "• Delete your account and associated data, subject to retention required by law.",
             "• Request restriction or objection to certain processing, and data portability, where provided by local law.",
             "• Lodge a complaint with your local data protection authority, where applicable.",
+            "Depending on your jurisdiction, you may have additional rights under local data protection laws, such as the right to erasure, data portability, restriction of processing, or objection to automated decision-making.",
           ],
         },
         {
@@ -278,6 +287,7 @@ export const legalDocuments = {
           content: [
             "Polaris is designed with healthcare compliance in mind. We implement security controls aligned with HIPAA requirements for protecting Protected Health Information (PHI).",
             "Our security practices follow industry standards and best practices for healthcare data protection.",
+            "In addition, Polaris complies with the Singapore Personal Data Protection Act 2012 (PDPA) and its amendments, which govern the collection, use, disclosure, and care of personal data in Singapore.",
           ],
         },
         {
@@ -374,6 +384,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Ley aplicable y jurisdicción",
+          content: [
+            "Estos Términos del Servicio y cualquier disputa que surja de ellos o en relación con ellos se regirán e interpretarán de acuerdo con las leyes de la República de Singapur, sin tener en cuenta sus disposiciones sobre conflictos de leyes.",
+            "Usted acepta que los tribunales de la República de Singapur tendrán jurisdicción exclusiva para resolver cualquier disputa o reclamación que surja de estos Términos o en relación con ellos.",
+          ],
+        },
+        {
           heading: "Contáctanos",
           content: [
             "Si tienes preguntas sobre estos Términos del Servicio, comunícate con nosotros en support@polaris.dpath.ai.",
@@ -411,6 +428,7 @@ export const legalDocuments = {
           content: [
             "Procesamos tu información personal para prestar el Servicio, cumplir obligaciones legales y, cuando sea necesario, con tu consentimiento. Los datos de salud se procesan solo con tu consentimiento explícito o según lo permita la ley aplicable.",
             "Puedes retirar tu consentimiento en cualquier momento desde la configuración de tu cuenta o contactándonos, pero esto puede limitar el uso de ciertas funciones.",
+            "Nuestro tratamiento de datos personales también está sujeto al Reglamento General de Protección de Datos (RGPD) de la UE cuando sea aplicable, así como a los principios generales de protección de datos vigentes en Latinoamérica.",
           ],
         },
         {
@@ -450,7 +468,7 @@ export const legalDocuments = {
         {
           heading: "Privacidad de menores",
           content: [
-            "Polaris no está dirigido a menores de 13 años (u otra edad mínima según la ley local) y no recopilamos deliberadamente sus datos personales sin el consentimiento de sus padres o tutores.",
+            "Polaris no está dirigido a menores de 16 años (o la edad establecida por su Estado miembro de la UE, que puede ser tan baja como 13 años) y no recopilamos deliberadamente sus datos personales sin el consentimiento de sus padres o tutores.",
             "Si crees que un menor nos ha proporcionado datos sin el consentimiento adecuado, contáctanos para que podamos tomar medidas.",
           ],
         },
@@ -464,6 +482,7 @@ export const legalDocuments = {
             "• Eliminar tu cuenta y los datos asociados, sujeto a los periodos de retención requeridos por ley.",
             "• Solicitar la limitación u oposición a ciertos tratamientos y la portabilidad de datos cuando lo permita la ley local.",
             "• Presentar una reclamación ante tu autoridad local de protección de datos, cuando corresponda.",
+            "En virtud del RGPD de la UE, también puedes tener derecho a: la supresión de tus datos (derecho al olvido), la portabilidad de datos, la restricción del tratamiento y la oposición a decisiones automatizadas, incluida la elaboración de perfiles.",
           ],
         },
         {
@@ -557,6 +576,7 @@ export const legalDocuments = {
           content: [
             "Polaris está diseñado teniendo en cuenta el cumplimiento sanitario. Implementamos controles de seguridad alineados con los requisitos de HIPAA para proteger la Información de Salud Protegida (PHI).",
             "Nuestras prácticas de seguridad siguen los estándares de la industria y las mejores prácticas para la protección de datos de salud.",
+            "Además, Polaris cumple con el Reglamento General de Protección de Datos (RGPD) de la UE cuando sea aplicable, así como con los principios generales de protección de datos vigentes en Latinoamérica.",
           ],
         },
         {
@@ -652,6 +672,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "适用法律与管辖权",
+          content: [
+            "本服务条款及因其产生或与之相关的任何争议，均受新加坡共和国法律管辖并据其解释，不考虑其法律冲突条款。",
+            "您同意新加坡共和国法院对因本条款产生或与之相关的任何争议或索赔拥有专属管辖权。",
+          ],
+        },
+        {
           heading: "联系我们",
           content: [
             "如对本服务条款有任何疑问，请联系 support@polaris.dpath.ai。",
@@ -689,6 +716,7 @@ export const legalDocuments = {
           content: [
             "我们处理你的个人信息以提供本服务、履行法律义务，并在法律要求时取得你的同意。健康数据仅在你明确同意或适用法律允许的情况下处理。",
             "你可以随时通过账户设置或联系我们撤回同意，但这可能会限制你使用某些功能。",
+            "我们对个人数据的处理还受《中华人民共和国个人信息保护法》（PIPL）的约束，该法规定了个人信息的收集、使用和保护规则。",
           ],
         },
         {
@@ -728,7 +756,7 @@ export const legalDocuments = {
         {
           heading: "儿童隐私",
           content: [
-            "Polaris 不面向 13 岁以下儿童（或当地法律规定的其他最低年龄），且未经父母/监护人同意我们不会有意收集其个人数据。",
+            "Polaris 不面向 14 岁以下儿童（依据《个人信息保护法》规定），我们不会在未经父母同意的情况下故意收集其个人数据。",
             "如果你认为儿童在未获得适当同意的情况下向我们提供了数据，请联系我们以便我们采取相应措施。",
           ],
         },
@@ -742,6 +770,7 @@ export const legalDocuments = {
             "• 删除你的账户及相关数据，但需遵守法律要求的保留期限。",
             "• 在当地法律规定的范围内，请求限制或反对某些处理并要求数据可携带。",
             "• 在适用情况下，向你所在地的数据保护监管机构提出投诉。",
+            "根据《个人信息保护法》，您还有权：撤回同意、请求删除个人信息、以及要求对自动化决策进行解释。",
           ],
         },
         {
@@ -834,6 +863,7 @@ export const legalDocuments = {
           content: [
             "Polaris 在设计时考虑了医疗合规性。我们实施与 HIPAA 要求一致的安全控制，以保护受保护健康信息（PHI）。",
             "我们的安全实践遵循医疗数据保护的行业标准和最佳实践。",
+            "此外，Polaris 遵守《中华人民共和国个人信息保护法》（PIPL），该法规定了在中国境内收集、使用、披露和保护个人数据的义务。",
           ],
         },
         {
@@ -929,6 +959,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "準據法與管轄權",
+          content: [
+            "本服務條款及因其產生或與之相關的任何爭議，均受新加坡共和國法律管轄並據其解釋，不考慮其法律衝突條款。",
+            "您同意新加坡共和國法院對因本條款產生或與之相關的任何爭議或索賠擁有專屬管轄權。",
+          ],
+        },
+        {
           heading: "聯絡我們",
           content: [
             "若你對本服務條款有任何疑問，請聯絡 support@polaris.dpath.ai。",
@@ -966,6 +1003,7 @@ export const legalDocuments = {
           content: [
             "我們處理你的個人資訊以提供本服務、履行法律義務，並在法律要求時取得你的同意。健康資料僅在你明確同意或適用法律允許的情況下處理。",
             "你可隨時透過帳戶設定或聯絡我們撤回同意，但這可能限制你使用某些功能。",
+            "我們對個人資料的處理亦受臺灣《個人資料保護法》之規範，該法規定了個人資料之蒐集、處理及利用規則。",
           ],
         },
         {
@@ -1019,6 +1057,7 @@ export const legalDocuments = {
             "• 刪除帳戶與相關資料，但須遵守法律規定的保留期間。",
             "• 在當地法律提供的範圍內，要求限制或反對某些處理並要求資料可攜帶。",
             "• 在適用情況下，向你所在地的資料保護主管機關提出申訴。",
+            "根據臺灣《個人資料保護法》，您亦有權：查詢或請求閱覽、請求更正或補充、請求刪除、以及請求停止蒐集、處理或利用您的個人資料。",
           ],
         },
         {
@@ -1111,6 +1150,7 @@ export const legalDocuments = {
           content: [
             "Polaris 在設計時考量了醫療合規性。我們實施與 HIPAA 要求一致的安全控制，以保護受保護健康資訊（PHI）。",
             "我們的安全實務遵循醫療資料保護的產業標準與最佳實務。",
+            "此外，Polaris 遵守臺灣《個人資料保護法》，該法規範在臺灣境內個人資料之蒐集、處理、利用及保護義務。",
           ],
         },
         {
@@ -1206,9 +1246,16 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Loi applicable et juridiction",
+          content: [
+            "Les présentes Conditions d'utilisation et tout litige en découlant ou s'y rapportant sont régis et interprétés conformément aux lois de la République de Singapour, sans tenir compte de ses dispositions relatives aux conflits de lois.",
+            "Vous acceptez que les tribunaux de la République de Singapour aient compétence exclusive pour régler tout litige ou réclamation découlant des présentes Conditions ou s'y rapportant.",
+          ],
+        },
+        {
           heading: "Contactez-nous",
           content: [
-            "Pour toute question concernant ces Conditions d’utilisation, contactez-nous à l’adresse support@polaris.dpath.ai.",
+            "Pour toute question concernant ces Conditions d'utilisation, contactez-nous à l'adresse support@polaris.dpath.ai.",
           ],
         },
       ],
@@ -1243,6 +1290,7 @@ export const legalDocuments = {
           content: [
             "Nous traitons vos informations personnelles afin de fournir le Service, de respecter nos obligations légales et, lorsque cela est requis, sur la base de votre consentement. Les données de santé ne sont traitées qu’avec votre consentement explicite ou lorsque la loi applicable le permet.",
             "Vous pouvez retirer votre consentement à tout moment via les paramètres de votre compte ou en nous contactant, mais cela peut limiter certaines fonctionnalités.",
+            "Notre traitement des données personnelles est également soumis au Règlement général sur la protection des données (RGPD) de l'Union européenne, qui définit les obligations relatives à la collecte, à l'utilisation et à la divulgation des données personnelles.",
           ],
         },
         {
@@ -1282,7 +1330,7 @@ export const legalDocuments = {
         {
           heading: "Vie privée des enfants",
           content: [
-            "Polaris n’est pas destiné aux enfants de moins de 13 ans (ou tout autre âge minimal prévu par la loi locale) et nous ne collectons pas sciemment leurs données personnelles sans le consentement parental.",
+            "Polaris n’est pas destiné aux enfants de moins de 16 (ou l'âge fixé par votre État membre de l'UE, qui peut être aussi bas que 13 ans) ans (ou tout autre âge minimal prévu par la loi locale) et nous ne collectons pas sciemment leurs données personnelles sans le consentement parental.",
             "Si vous pensez qu’un enfant nous a fourni des données sans le consentement requis, contactez‑nous afin que nous puissions prendre les mesures appropriées.",
           ],
         },
@@ -1296,6 +1344,7 @@ export const legalDocuments = {
             "• Supprimer votre compte et les données associées, sous réserve des obligations légales de conservation.",
             "• Demander la limitation ou l’opposition à certains traitements et la portabilité des données lorsque la loi locale le prévoit.",
             "• Déposer une plainte auprès de votre autorité locale de protection des données, le cas échéant.",
+            "En vertu du RGPD de l'UE, vous pouvez également avoir le droit à : l'effacement de vos données (droit à l'oubli), la portabilité des données, la limitation du traitement et l'opposition aux décisions automatisées, y compris le profilage.",
           ],
         },
         {
@@ -1389,6 +1438,7 @@ export const legalDocuments = {
           content: [
             "Polaris est conçu en tenant compte de la conformité dans le domaine de la santé. Nous mettons en œuvre des contrôles de sécurité alignés sur les exigences HIPAA pour la protection des Informations de santé protégées (PHI).",
             "Nos pratiques de sécurité suivent les normes de l'industrie et les meilleures pratiques en matière de protection des données de santé.",
+            "En outre, Polaris se conforme au Règlement général sur la protection des données (RGPD) de l'Union européenne lorsqu'il est applicable, lequel régit la collecte, l'utilisation, la divulgation et la protection des données personnelles.",
           ],
         },
         {
@@ -1484,6 +1534,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Anwendbares Recht und Gerichtsstand",
+          content: [
+            "Diese Nutzungsbedingungen und alle daraus entstehenden oder damit zusammenhängenden Streitigkeiten unterliegen dem Recht der Republik Singapur und werden nach diesem ausgelegt, ohne Berücksichtigung der Kollisionsnormen.",
+            "Sie stimmen zu, dass die Gerichte der Republik Singapur die ausschließliche Zuständigkeit für die Beilegung von Streitigkeiten oder Ansprüchen aus oder im Zusammenhang mit diesen Bedingungen haben.",
+          ],
+        },
+        {
           heading: "Kontakt",
           content: [
             "Wenn du Fragen zu diesen Nutzungsbedingungen hast, kontaktiere uns unter support@polaris.dpath.ai.",
@@ -1521,6 +1578,7 @@ export const legalDocuments = {
           content: [
             "Wir verarbeiten deine personenbezogenen Daten, um den Service bereitzustellen, gesetzlichen Pflichten nachzukommen und, soweit erforderlich, auf Grundlage deiner Einwilligung. Gesundheitsdaten werden nur mit deiner ausdrücklichen Einwilligung oder soweit nach anwendbarem Recht zulässig verarbeitet.",
             "Du kannst deine Einwilligung jederzeit über die Kontoeinstellungen oder durch Kontaktaufnahme widerrufen; dies kann jedoch die Nutzung bestimmter Funktionen einschränken.",
+            "Unsere Verarbeitung personenbezogener Daten unterliegt zudem der Datenschutz-Grundverordnung (DSGVO) der EU sowie dem Bundesdatenschutzgesetz (BDSG), die die Erhebung, Nutzung und Offenlegung personenbezogener Daten regeln.",
           ],
         },
         {
@@ -1560,7 +1618,7 @@ export const legalDocuments = {
         {
           heading: "Datenschutz von Kindern",
           content: [
-            "Polaris richtet sich nicht an Kinder unter 13 Jahren (oder eine andere nach lokalem Recht geltende Altersgrenze) und wir erheben deren personenbezogene Daten nicht wissentlich ohne elterliche Einwilligung.",
+            "Polaris richtet sich nicht an Kinder unter 16 (oder dem von Ihrem EU-Mitgliedstaat festgelegten Alter, das bis zu 13 Jahre betragen kann) Jahren und wir erheben deren personenbezogene Daten nicht wissentlich ohne elterliche Einwilligung.",
             "Wenn du glaubst, dass ein Kind uns Daten ohne entsprechende Einwilligung bereitgestellt hat, kontaktiere uns, damit wir geeignete Maßnahmen ergreifen können.",
           ],
         },
@@ -1574,6 +1632,7 @@ export const legalDocuments = {
             "• dein Konto und zugehörige Daten zu löschen, vorbehaltlich gesetzlicher Aufbewahrungspflichten.",
             "• soweit nach lokalem Recht vorgesehen, Einschränkung oder Widerspruch gegen bestimmte Verarbeitungen sowie Datenübertragbarkeit zu verlangen,",
             "• gegebenenfalls eine Beschwerde bei deiner zuständigen Datenschutzbehörde einzureichen.",
+            "Gemäß der DSGVO der EU haben Sie möglicherweise auch das Recht auf: Löschung Ihrer Daten (Recht auf Vergessenwerden), Datenübertragbarkeit, Einschränkung der Verarbeitung und Widerspruch gegen automatisierte Entscheidungen, einschließlich Profiling.",
           ],
         },
         {
@@ -1667,6 +1726,7 @@ export const legalDocuments = {
           content: [
             "Polaris wurde unter Berücksichtigung der Compliance im Gesundheitswesen entwickelt. Wir implementieren Sicherheitskontrollen, die auf die HIPAA-Anforderungen zum Schutz geschützter Gesundheitsinformationen (PHI) abgestimmt sind.",
             "Unsere Sicherheitspraktiken folgen Branchenstandards und Best Practices für den Schutz von Gesundheitsdaten.",
+            "Darüber hinaus erfüllt Polaris die Anforderungen der Datenschutz-Grundverordnung (DSGVO) der EU und des Bundesdatenschutzgesetzes (BDSG), die die Erhebung, Nutzung, Offenlegung und den Schutz personenbezogener Daten regeln.",
           ],
         },
         {
@@ -1762,6 +1822,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "準拠法および管轄裁判所",
+          content: [
+            "本利用規約およびこれに起因または関連するすべての紛争は、法の抵触に関する規定にかかわらず、シンガポール共和国の法律に準拠し、同法に従って解釈されるものとします。",
+            "お客様は、本規約に起因または関連するすべての紛争または請求について、シンガポール共和国の裁判所が専属的管轄権を有することに同意するものとします。",
+          ],
+        },
+        {
           heading: "お問い合わせ",
           content: [
             "本利用規約についてご質問がある場合は、support@polaris.dpath.ai までご連絡ください。",
@@ -1799,6 +1866,7 @@ export const legalDocuments = {
           content: [
             "当社は、サービス提供、法的義務の履行、および必要に応じたあなたの同意に基づき、個人情報を処理します。健康データは、あなたの明示的な同意がある場合、または適用法で認められる場合にのみ処理されます。",
             "同意はアカウント設定からいつでも撤回でき、また当社への連絡により撤回することもできますが、その場合一部機能が利用できなくなることがあります。",
+            "当社の個人データの処理は、日本の個人情報の保護に関する法律（個人情報保護法・APPI）にも準拠しており、同法は個人情報の取得、利用および提供に関する義務を定めています。",
           ],
         },
         {
@@ -1852,6 +1920,7 @@ export const legalDocuments = {
             "• 法律で定められた保存期間に従いつつ、アカウントおよび関連データを削除すること。",
             "• 地域の法律により認められる場合、特定の処理に対する制限または異議申立て、ならびにデータポータビリティを請求する権利。",
             "• 適用される場合、居住地のデータ保護当局に苦情を申し立てる権利。",
+            "個人情報保護法に基づき、お客様は以下の権利も有する場合があります：個人情報の開示請求、内容の訂正・追加・削除の請求、利用停止または消去の請求。",
           ],
         },
         {
@@ -1945,6 +2014,7 @@ export const legalDocuments = {
           content: [
             "Polaris は医療コンプライアンスを念頭に設計されています。保護対象保健情報（PHI）を保護するための HIPAA 要件に沿ったセキュリティ管理を実装しています。",
             "当社のセキュリティ対策は、医療データ保護に関する業界標準とベストプラクティスに従っています。",
+            "さらに、Polaris は日本の個人情報の保護に関する法律（個人情報保護法・APPI）に準拠しており、同法は日本における個人データの取得、利用、提供および保護に関する義務を定めています。",
           ],
         },
         {
@@ -2040,6 +2110,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "준거법 및 관할권",
+          content: [
+            "본 서비스 약관 및 이와 관련하여 발생하는 모든 분쟁은 법률 충돌 조항에 관계없이 싱가포르 공화국 법률에 의해 규율되고 해석됩니다.",
+            "귀하는 본 약관에서 발생하거나 이와 관련된 모든 분쟁 또는 청구에 대해 싱가포르 공화국 법원이 전속적 관할권을 가진다는 데 동의합니다.",
+          ],
+        },
+        {
           heading: "문의하기",
           content: [
             "본 이용 약관에 대한 문의는 support@polaris.dpath.ai 로 연락해 주십시오.",
@@ -2077,6 +2154,7 @@ export const legalDocuments = {
           content: [
             "당사는 서비스 제공, 법적 의무 준수 및 필요한 경우 귀하의 동의에 근거하여 개인정보를 처리합니다. 건강 데이터는 귀하의 명시적 동의가 있거나 적용 법률이 허용하는 경우에만 처리됩니다.",
             "귀하는 계정 설정 또는 당사에 연락하여 언제든지 동의를 철회할 수 있으나, 이는 일부 기능의 이용을 제한할 수 있습니다.",
+            "당사의 개인정보 처리는 대한민국 「개인정보 보호법」(PIPA)의 적용도 받으며, 동법은 개인정보의 수집, 이용 및 제공에 관한 의무를 규정합니다.",
           ],
         },
         {
@@ -2116,7 +2194,7 @@ export const legalDocuments = {
         {
           heading: "아동 개인정보 보호",
           content: [
-            "Polaris는 13세 미만 아동(또는 현지 법률에서 정한 다른 최소 연령)을 대상으로 하지 않으며, 부모의 동의 없이 아동의 개인정보를 고의로 수집하지 않습니다.",
+            "Polaris는 14세 미만 (「개인정보 보호법」에 따름) 아동을 대상으로 하지 않으며, 부모의 동의 없이 아동의 개인정보를 고의로 수집하지 않습니다.",
             "아동이 적절한 동의 없이 데이터를 제공했다고 생각되면 연락해 주시면 조치를 취하겠습니다.",
           ],
         },
@@ -2130,6 +2208,7 @@ export const legalDocuments = {
             "• 법적 보관 기간을 준수하면서 계정과 관련 데이터를 삭제하기.",
             "• 현지 법률이 허용하는 경우, 특정 처리에 대한 제한 또는 이의 제기 및 데이터 이동성을 요청할 권리.",
             "• 해당되는 경우, 거주지의 개인정보 보호 감독기관에 불만을 제기할 권리.",
+            "「개인정보 보호법」에 따라 귀하는 다음의 권리도 가질 수 있습니다: 개인정보 열람 요구, 정정·삭제 요구, 처리 정지 요구.",
           ],
         },
         {
@@ -2223,6 +2302,7 @@ export const legalDocuments = {
           content: [
             "Polaris는 의료 규정 준수를 염두에 두고 설계되었습니다. 보호 대상 건강 정보(PHI)를 보호하기 위한 HIPAA 요구 사항에 맞춘 보안 제어를 구현합니다.",
             "당사의 보안 관행은 의료 데이터 보호에 대한 업계 표준과 모범 사례를 따릅니다.",
+            "또한 Polaris는 대한민국 「개인정보 보호법」(PIPA)을 준수하며, 동법은 대한민국 내 개인정보의 수집, 이용, 제공 및 보호에 관한 의무를 규정합니다.",
           ],
         },
         {
@@ -2318,6 +2398,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Hukum yang Berlaku dan Yurisdiksi",
+          content: [
+            "Ketentuan Layanan ini dan setiap sengketa yang timbul dari atau sehubungan dengannya diatur oleh dan ditafsirkan sesuai dengan hukum Republik Singapura, tanpa memperhatikan ketentuan pertentangan hukumnya.",
+            "Anda setuju bahwa pengadilan Republik Singapura memiliki yurisdiksi eksklusif untuk menyelesaikan setiap sengketa atau klaim yang timbul dari atau sehubungan dengan Ketentuan ini.",
+          ],
+        },
+        {
           heading: "Hubungi Kami",
           content: [
             "Jika ada pertanyaan mengenai Ketentuan Layanan ini, hubungi kami di support@polaris.dpath.ai.",
@@ -2355,6 +2442,7 @@ export const legalDocuments = {
           content: [
             "Kami memproses informasi pribadi Anda untuk menyediakan Layanan, memenuhi kewajiban hukum, dan, bila diperlukan, berdasarkan persetujuan Anda. Data kesehatan diproses hanya dengan persetujuan eksplisit Anda atau sebagaimana diizinkan oleh hukum yang berlaku.",
             "Anda dapat menarik persetujuan kapan saja melalui pengaturan akun atau dengan menghubungi kami, tetapi hal ini dapat membatasi penggunaan fitur tertentu.",
+            "Pemrosesan data pribadi kami juga tunduk pada Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022) Indonesia, yang mengatur pengumpulan, penggunaan, dan pengungkapan data pribadi.",
           ],
         },
         {
@@ -2408,6 +2496,7 @@ export const legalDocuments = {
             "• Menghapus akun dan data terkait, sesuai dengan aturan retensi yang diwajibkan hukum.",
             "• Meminta pembatasan atau keberatan atas pemrosesan tertentu serta portabilitas data jika disediakan oleh hukum setempat.",
             "• Mengajukan keluhan kepada otoritas perlindungan data setempat Anda, jika berlaku.",
+            "Tergantung pada yurisdiksi Anda, Anda mungkin memiliki hak tambahan berdasarkan undang-undang perlindungan data setempat, seperti hak penghapusan, portabilitas data, pembatasan pemrosesan, atau keberatan terhadap pengambilan keputusan otomatis.",
           ],
         },
         {
@@ -2501,6 +2590,7 @@ export const legalDocuments = {
           content: [
             "Polaris dirancang dengan mempertimbangkan kepatuhan layanan kesehatan. Kami menerapkan kontrol keamanan yang selaras dengan persyaratan HIPAA untuk melindungi Informasi Kesehatan yang Dilindungi (PHI).",
             "Praktik keamanan kami mengikuti standar industri dan praktik terbaik untuk perlindungan data kesehatan.",
+            "Selain itu, Polaris mematuhi Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022) Indonesia, yang mengatur pengumpulan, penggunaan, pengungkapan, dan perlindungan data pribadi di Indonesia.",
           ],
         },
         {
@@ -2596,6 +2686,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Undang-undang Terpakai dan Bidang Kuasa",
+          content: [
+            "Terma Perkhidmatan ini dan sebarang pertikaian yang timbul daripadanya atau berkaitan dengannya ditadbir oleh dan ditafsirkan mengikut undang-undang Republik Singapura, tanpa mengambil kira peruntukan konflik undang-undangnya.",
+            "Anda bersetuju bahawa mahkamah Republik Singapura mempunyai bidang kuasa eksklusif untuk menyelesaikan sebarang pertikaian atau tuntutan yang timbul daripada atau berkaitan dengan Terma ini.",
+          ],
+        },
+        {
           heading: "Hubungi Kami",
           content: [
             "Jika anda mempunyai soalan mengenai Terma Perkhidmatan ini, sila hubungi kami di support@polaris.dpath.ai.",
@@ -2633,6 +2730,7 @@ export const legalDocuments = {
           content: [
             "Kami memproses maklumat peribadi anda untuk menyediakan Perkhidmatan, memenuhi kewajipan undang-undang, dan apabila diperlukan, berdasarkan persetujuan anda. Data kesihatan hanya diproses dengan persetujuan jelas anda atau seperti yang dibenarkan oleh undang-undang yang terpakai.",
             "Anda boleh menarik balik persetujuan pada bila-bila masa melalui tetapan akaun atau dengan menghubungi kami, namun ini mungkin mengehadkan penggunaan ciri tertentu.",
+            "Pemprosesan data peribadi kami juga tertakluk kepada Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia, yang mengawal pengumpulan, penggunaan dan pendedahan data peribadi.",
           ],
         },
         {
@@ -2686,6 +2784,7 @@ export const legalDocuments = {
             "• Memadam akaun serta data berkaitan, tertakluk kepada tempoh retensi yang diwajibkan undang-undang.",
             "• Memohon had atau bantahan terhadap pemprosesan tertentu serta kebolehportabilan data apabila disediakan oleh undang-undang tempatan.",
             "• Membuat aduan kepada pihak berkuasa perlindungan data tempatan anda, jika berkenaan.",
+            "Bergantung pada bidang kuasa anda, anda mungkin mempunyai hak tambahan di bawah undang-undang perlindungan data tempatan, seperti hak pemadaman, mudah alih data, sekatan pemprosesan, atau bantahan terhadap pembuatan keputusan automatik.",
           ],
         },
         {
@@ -2779,6 +2878,7 @@ export const legalDocuments = {
           content: [
             "Polaris direka dengan mengambil kira pematuhan penjagaan kesihatan. Kami melaksanakan kawalan keselamatan yang selaras dengan keperluan HIPAA untuk melindungi Maklumat Kesihatan Dilindungi (PHI).",
             "Amalan keselamatan kami mengikuti piawaian industri dan amalan terbaik untuk perlindungan data kesihatan.",
+            "Selain itu, Polaris mematuhi Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia, yang mengawal pengumpulan, penggunaan, pendedahan dan perlindungan data peribadi di Malaysia.",
           ],
         },
         {
@@ -2874,6 +2974,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "กฎหมายที่ใช้บังคับและเขตอำนาจศาล",
+          content: [
+            "ข้อกำหนดการให้บริการนี้และข้อพิพาทใด ๆ ที่เกิดขึ้นจากหรือเกี่ยวข้องกับข้อกำหนดนี้ อยู่ภายใต้บังคับและตีความตามกฎหมายของสาธารณรัฐสิงคโปร์ โดยไม่คำนึงถึงหลักการขัดกันแห่งกฎหมาย",
+            "คุณตกลงว่าศาลของสาธารณรัฐสิงคโปร์มีเขตอำนาจศาลแต่เพียงผู้เดียวในการระงับข้อพิพาทหรือข้อเรียกร้องใด ๆ ที่เกิดขึ้นจากหรือเกี่ยวข้องกับข้อกำหนดนี้",
+          ],
+        },
+        {
           heading: "ติดต่อเรา",
           content: [
             "หากมีข้อสงสัยเกี่ยวกับข้อกำหนดการให้บริการ โปรดติดต่อ support@polaris.dpath.ai",
@@ -2911,6 +3018,7 @@ export const legalDocuments = {
           content: [
             "เราใช้ข้อมูลส่วนบุคคลของคุณเพื่อให้บริการ ปฏิบัติตามข้อผูกพันทางกฎหมาย และเมื่อจำเป็นตามความยินยอมของคุณ ข้อมูลสุขภาพจะถูกประมวลผลเฉพาะเมื่อได้รับความยินยอมอย่างชัดแจ้งจากคุณหรือเมื่อกฎหมายที่ใช้บังคับอนุญาต",
             "คุณสามารถถอนความยินยอมได้ทุกเมื่อผ่านการตั้งค่าบัญชีหรือโดยติดต่อเรา แต่การถอนความยินยอมอาจทำให้ไม่สามารถใช้บางฟีเจอร์ได้",
+            "การประมวลผลข้อมูลส่วนบุคคลของเรายังอยู่ภายใต้พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ของประเทศไทย ซึ่งกำหนดหน้าที่ในการเก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล",
           ],
         },
         {
@@ -2964,6 +3072,7 @@ export const legalDocuments = {
             "• ลบบัญชีและข้อมูลที่เกี่ยวข้อง ภายใต้ข้อกำหนดการเก็บรักษาตามกฎหมาย",
             "• ขอจำกัดหรือคัดค้านการประมวลผลบางประเภท และขอรับโอนย้ายข้อมูลได้เมื่อกฎหมายท้องถิ่นกำหนด",
             "• ยื่นคำร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลในพื้นที่ของคุณ หากมีสิทธิ์ตามกฎหมาย",
+            "ภายใต้พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคลของประเทศไทย คุณอาจมีสิทธิเพิ่มเติม ได้แก่: การถอนความยินยอม การโอนย้ายข้อมูล และการลบข้อมูลส่วนบุคคล",
           ],
         },
         {
@@ -3057,6 +3166,7 @@ export const legalDocuments = {
           content: [
             "Polaris ได้รับการออกแบบโดยคำนึงถึงการปฏิบัติตามข้อกำหนดด้านการดูแลสุขภาพ เราใช้การควบคุมความปลอดภัยที่สอดคล้องกับข้อกำหนด HIPAA สำหรับการปกป้องข้อมูลสุขภาพที่ได้รับการคุ้มครอง (PHI)",
             "แนวทางปฏิบัติด้านความปลอดภัยของเราเป็นไปตามมาตรฐานอุตสาหกรรมและแนวทางปฏิบัติที่ดีที่สุดสำหรับการปกป้องข้อมูลด้านสุขภาพ",
+            "นอกจากนี้ Polaris ปฏิบัติตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ของประเทศไทย ซึ่งกำกับดูแลการเก็บรวบรวม ใช้ เปิดเผย และคุ้มครองข้อมูลส่วนบุคคลในประเทศไทย",
           ],
         },
         {
@@ -3152,6 +3262,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Luật áp dụng và quyền tài phán",
+          content: [
+            "Điều Khoản Dịch Vụ này và mọi tranh chấp phát sinh từ hoặc liên quan đến chúng sẽ được điều chỉnh và giải thích theo luật pháp của Cộng hòa Singapore, không tính đến các quy định xung đột pháp luật.",
+            "Bạn đồng ý rằng tòa án của Cộng hòa Singapore có thẩm quyền xét xử độc quyền để giải quyết mọi tranh chấp hoặc khiếu nại phát sinh từ hoặc liên quan đến các Điều khoản này.",
+          ],
+        },
+        {
           heading: "Liên hệ",
           content: [
             "Nếu có thắc mắc về Điều Khoản Dịch Vụ, vui lòng liên hệ support@polaris.dpath.ai.",
@@ -3189,6 +3306,7 @@ export const legalDocuments = {
           content: [
             "Chúng tôi xử lý thông tin cá nhân của bạn để cung cấp Dịch vụ, tuân thủ nghĩa vụ pháp lý và khi cần thiết dựa trên sự đồng ý của bạn. Dữ liệu sức khỏe chỉ được xử lý với sự đồng ý rõ ràng của bạn hoặc khi pháp luật cho phép.",
             "Bạn có thể rút lại sự đồng ý bất cứ lúc nào trong phần cài đặt tài khoản hoặc bằng cách liên hệ với chúng tôi, nhưng việc đó có thể hạn chế một số tính năng.",
+            "Việc xử lý dữ liệu cá nhân của chúng tôi cũng tuân theo Nghị định 13/2023/NĐ-CP của Việt Nam về bảo vệ dữ liệu cá nhân, quy định các nghĩa vụ về thu thập, sử dụng và tiết lộ dữ liệu cá nhân.",
           ],
         },
         {
@@ -3242,6 +3360,7 @@ export const legalDocuments = {
             "• Xóa tài khoản và dữ liệu liên quan, tuân theo thời gian lưu trữ bắt buộc theo luật.",
             "• Yêu cầu hạn chế hoặc phản đối một số hình thức xử lý và yêu cầu chuyển dữ liệu khi luật địa phương cho phép.",
             "• Khi phù hợp, gửi khiếu nại tới cơ quan bảo vệ dữ liệu tại địa phương của bạn.",
+            "Tùy thuộc vào khu vực pháp lý của bạn, bạn có thể có các quyền bổ sung theo luật bảo vệ dữ liệu địa phương, chẳng hạn như quyền xóa dữ liệu, chuyển dữ liệu, hạn chế xử lý hoặc phản đối việc ra quyết định tự động.",
           ],
         },
         {
@@ -3335,6 +3454,7 @@ export const legalDocuments = {
           content: [
             "Polaris được thiết kế với việc tuân thủ quy định y tế trong tâm trí. Chúng tôi triển khai các biện pháp kiểm soát bảo mật phù hợp với yêu cầu HIPAA để bảo vệ Thông tin Sức khỏe được Bảo vệ (PHI).",
             "Các phương pháp bảo mật của chúng tôi tuân theo các tiêu chuẩn ngành và các phương pháp tốt nhất để bảo vệ dữ liệu y tế.",
+            "Ngoài ra, Polaris tuân thủ Nghị định 13/2023/NĐ-CP của Việt Nam về bảo vệ dữ liệu cá nhân, quy định việc thu thập, sử dụng, tiết lộ và bảo vệ dữ liệu cá nhân tại Việt Nam.",
           ],
         },
         {
@@ -3430,6 +3550,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "القانون الحاكم والاختصاص القضائي",
+          content: [
+            "تخضع شروط الخدمة هذه وأي نزاع ينشأ عنها أو يتعلق بها لقوانين جمهورية سنغافورة وتُفسَّر وفقاً لها، دون مراعاة أحكام تنازع القوانين.",
+            "توافق على أن محاكم جمهورية سنغافورة تتمتع بالاختصاص القضائي الحصري لتسوية أي نزاع أو مطالبة تنشأ عن هذه الشروط أو تتعلق بها.",
+          ],
+        },
+        {
           heading: "تواصل معنا",
           content: [
             "لأية استفسارات حول شروط الخدمة، يرجى التواصل عبر support@polaris.dpath.ai.",
@@ -3467,6 +3594,7 @@ export const legalDocuments = {
           content: [
             "نعالج معلوماتك الشخصية لتقديم الخدمة والامتثال للالتزامات القانونية، وبموافقتك عندما يكون ذلك مطلوبًا. تتم معالجة بيانات الصحة فقط بموافقتك الصريحة أو كما يسمح به القانون الساري.",
             "يمكنك سحب موافقتك في أي وقت عبر إعدادات الحساب أو من خلال التواصل معنا، لكن ذلك قد يحد من قدرتك على استخدام بعض الميزات.",
+            "تخضع معالجتنا للبيانات الشخصية أيضاً للمرسوم بقانون اتحادي رقم 45 لسنة 2021 بشأن حماية البيانات الشخصية في دولة الإمارات العربية المتحدة، الذي ينظم جمع البيانات الشخصية واستخدامها والإفصاح عنها.",
           ],
         },
         {
@@ -3520,6 +3648,7 @@ export const legalDocuments = {
             "• حذف حسابك والبيانات المرتبطة به، مع الالتزام بفترات الاحتفاظ القانونية.",
             "• طلب تقييد أو الاعتراض على بعض عمليات المعالجة وطلب قابلية نقل البيانات عندما يتيح القانون المحلي ذلك.",
             "• تقديم شكوى إلى سلطة حماية البيانات المحلية لديك، حيثما ينطبق ذلك.",
+            "بحسب نطاق اختصاصك القضائي، قد تكون لديك حقوق إضافية بموجب قوانين حماية البيانات المحلية، مثل الحق في المحو ونقل البيانات وتقييد المعالجة أو الاعتراض على اتخاذ القرارات الآلية.",
           ],
         },
         {
@@ -3613,6 +3742,7 @@ export const legalDocuments = {
           content: [
             "صُممت بولاريس مع مراعاة الامتثال للرعاية الصحية. نطبق ضوابط أمنية متوافقة مع متطلبات HIPAA لحماية المعلومات الصحية المحمية (PHI).",
             "تتبع ممارساتنا الأمنية معايير الصناعة وأفضل الممارسات لحماية البيانات الصحية.",
+            "بالإضافة إلى ذلك، تلتزم بولاريس بالمرسوم بقانون اتحادي رقم 45 لسنة 2021 بشأن حماية البيانات الشخصية في دولة الإمارات العربية المتحدة، الذي يحكم جمع البيانات الشخصية واستخدامها والإفصاح عنها وحمايتها.",
           ],
         },
         {
@@ -3708,6 +3838,13 @@ export const legalDocuments = {
           ],
         },
         {
+          heading: "Sheria Inayotumika na Mamlaka ya Kisheria",
+          content: [
+            "Masharti haya ya Huduma na mzozo wowote unaotokana nayo au unaohusiana nayo utatawaliwana kutafsiriwa kwa mujibu wa sheria za Jamhuri ya Singapore, bila kuzingatia masharti yake ya migogoro ya sheria.",
+            "Unakubali kwamba mahakama za Jamhuri ya Singapore zina mamlaka ya kipekee ya kutatua mzozo wowote au dai lolote linalotokana na au kuhusiana na Masharti haya.",
+          ],
+        },
+        {
           heading: "Wasiliana Nasi",
           content: [
             "Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi kupitia support@polaris.dpath.ai.",
@@ -3745,6 +3882,7 @@ export const legalDocuments = {
           content: [
             "Tunashughulikia habari zako za kibinafsi ili kutoa Huduma, kufuata majukumu ya kisheria, na kwa idhini yako pale inapohitajika. Data ya afya inashughulikiwa tu kwa idhini yako ya wazi au kama inaruhusiwa vinginevyo na sheria inayotumika.",
             "Unaweza kuondoa idhini wakati wowote kupitia mipangilio ya akaunti yako au kwa kuwasiliana nasi, lakini hii inaweza kuzuia uwezo wako wa kutumia vipengele fulani.",
+            "Usindikaji wetu wa data binafsi pia unategemea Sheria ya Ulinzi wa Data ya Kenya ya 2019, ambayo inaweka wajibu wa ukusanyaji, matumizi na ufichuaji wa data binafsi.",
           ],
         },
         {
@@ -3798,6 +3936,7 @@ export const legalDocuments = {
             "• Kufuta akaunti yako na data inayohusiana, kulingana na uhifadhi unaohitajika na sheria.",
             "• Kuomba kizuizi au pingamizi kwa usindikaji fulani, na uwezo wa kuhamisha data, pale inapotolewa na sheria ya kijimbo.",
             "• Kuwasilisha malalamiko kwa mamlaka yako ya kijimbo ya kulinda data, pale inapohusika.",
+            "Kulingana na eneo lako la kisheria, unaweza kuwa na haki za ziada chini ya sheria za kijimbo za ulinzi wa data, kama vile haki ya kufutwa, uhamishaji wa data, kizuizi cha usindikaji, au kupinga maamuzi ya kiotomatiki.",
           ],
         },
         {
@@ -3891,6 +4030,7 @@ export const legalDocuments = {
           content: [
             "Polaris imeundwa kwa kuzingatia uzingatiaji wa huduma za afya. Tunatekeleza udhibiti wa usalama unaooana na mahitaji ya HIPAA ya kulinda Habari za Afya Zilizolindwa (PHI).",
             "Mazoea yetu ya usalama yanafuata viwango vya sekta na mazoea bora ya ulinzi wa data ya afya.",
+            "Zaidi ya hayo, Polaris inazingatia Sheria ya Ulinzi wa Data ya Kenya ya 2019, ambayo inasimamia ukusanyaji, matumizi, ufichuaji na ulinzi wa data binafsi nchini Kenya.",
           ],
         },
         {
