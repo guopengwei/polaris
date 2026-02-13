@@ -13,11 +13,7 @@ import {
 } from "~/components/ui/hover-card";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { StatusBadge } from "~/components/ui/status-badge";
-import {
-  type Column,
-  VirtualCardView,
-  VirtualTable,
-} from "~/components/ui/virtual-table";
+import { type Column, VirtualTable } from "~/components/ui/virtual-table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   useDocumentStatusSummary,
@@ -489,16 +485,23 @@ function DocumentsTable({
 
   return (
     <div className="space-y-4">
-      {/* Mobile: Virtual card layout */}
+      {/* Mobile: Card layout */}
       <div className="sm:hidden">
-        <VirtualCardView
-          data={documents}
-          renderItem={renderMobileCard}
-          itemHeight={200}
-          height="min(70svh, 38rem)"
-          emptyState={emptyState}
-          loading={isLoading}
-        />
+        {isLoading ? (
+          <div className="flex h-96 items-center justify-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-primary border-b-2 motion-reduce:animate-none" />
+          </div>
+        ) : documents.length === 0 && emptyState ? (
+          <div className="flex h-96 items-center justify-center">
+            {emptyState}
+          </div>
+        ) : (
+          <div className="max-h-[min(70svh,38rem)] space-y-3 overflow-y-auto p-4">
+            {documents.map((doc) => (
+              <div key={doc.id}>{renderMobileCard(doc)}</div>
+            ))}
+          </div>
+        )}
         <p className="mt-4 text-center text-muted-foreground text-xs">
           {listStrings.table.mobileShowingTemplate.replace(
             "{count}",
