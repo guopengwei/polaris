@@ -12,7 +12,7 @@ import {
   trialMatchingJobs,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";

@@ -60,7 +60,7 @@ import {
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";

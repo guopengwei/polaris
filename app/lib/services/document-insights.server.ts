@@ -14,7 +14,7 @@ import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 import { env } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
   persistStructuredData,

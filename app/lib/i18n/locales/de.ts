@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const de: TranslationDictionaryOverride = {
@@ -163,6 +162,7 @@ export const de: TranslationDictionaryOverride = {
       open: "Offen",
       snoozed: "Schlummern",
       cleared: "Gelöscht",
+      loadingIndicator: "Wird geladen...",
     },
     priorities: {
       low: "Niedrig",
@@ -246,6 +246,8 @@ export const de: TranslationDictionaryOverride = {
         requestedManageAccess: "Verwaltungszugriff angefordert",
         approvedManageAccessRequest: "Verwaltungszugriffsanfrage genehmigt",
         deniedManageAccessRequest: "Verwaltungszugriffsanfrage abgelehnt",
+        adjustedCredits: "Guthaben angepasst",
+        adjustedCreditsWithAmount: "Guthaben um {amount} angepasst",
       },
       csvHeaders: {
         id: "ID",
@@ -704,7 +706,284 @@ export const de: TranslationDictionaryOverride = {
     },
   },
   legal: {
-    documents: legalDocuments.de,
+    documents: {
+      terms: {
+        title: "Nutzungsbedingungen",
+        description:
+          "Diese Bedingungen regeln Ihren Zugriff auf die Polaris-Plattform und deren Nutzung, einschließlich unserer Webanwendung, mobiler Oberflächen und KI-gestützter Dienste.",
+        sections: [
+          {
+            heading: "Annahme der Bedingungen",
+            content: [
+              "Durch den Zugriff auf oder die Nutzung von Polaris stimmen Sie diesen Nutzungsbedingungen sowie unserer Datenschutzrichtlinie zu. Polaris ist ein Produkt von DPATH PTE. LTD., einem Unternehmen aus Singapur. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsunterlagen, die Patienten und ihre autorisierten Betreuungspersonen dabei unterstützt, Informationen zu organisieren und mit klinischen sowie Support-Teams zusammenzuarbeiten. Wenn Sie nicht zustimmen, nutzen Sie den Service bitte nicht.",
+            ],
+          },
+          {
+            heading: "Teilnahmeberechtigung und Einhaltung lokaler Gesetze",
+            content: [
+              "Sie müssen mindestens 18 Jahre alt sein (oder die Volljährigkeit in Ihrem Wohnsitzland erreicht haben), um ein Konto zu erstellen. Wenn Sie minderjährig sind, muss ein Elternteil oder gesetzlicher Vertreter das Konto erstellen und beaufsichtigen.",
+              "Sie dürfen Polaris nur in Rechtsordnungen nutzen, in denen dies rechtmäßig ist, und müssen alle anwendbaren lokalen Gesetze und Vorschriften einhalten, insbesondere solche zum Schutz von Gesundheitsdaten und zum Datenexport.",
+            ],
+          },
+          {
+            heading: "Nutzung der Dienste",
+            content: [
+              "Sie verpflichten sich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Laden Sie keine Gesundheitsinformationen über andere Personen hoch oder teilen Sie sie, sofern Sie keine ausdrückliche Genehmigung haben. Sie sind dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte Ihres Betreuungsteams zu respektieren.",
+              "Die Plattform nutzt fortschrittliche Technologien, einschließlich der Google-Gemini-KI (bereitgestellt von Google), um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
+              "Sie dürfen den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software zu reverse‑engineeren oder automatisiert auszulesen, außer soweit gesetzlich erlaubt.",
+            ],
+          },
+          {
+            heading: "Benutzerkonten & Sicherheit",
+            content: [
+              "Sie sind dafür verantwortlich, Ihre Zugangsdaten vertraulich zu behandeln und alle Aktivitäten zu überwachen, die über Ihr Konto erfolgen. Wir setzen strenge Sicherheitsmaßnahmen ein, einschließlich expliziter headerbasierter Authentifizierung und Verschlüsselung, um Ihr Konto zu schützen.",
+              "Sie müssen den Polaris-Support umgehend über jede unbefugte Nutzung oder vermutete Sicherheitsverletzung informieren. Wir behalten uns das Recht vor, Konten zu suspendieren, die verdächtige Aktivitäten aufweisen oder unsere Sicherheitsrichtlinien verletzen.",
+            ],
+          },
+          {
+            heading: "Zusammenarbeit mit dem Supportteam",
+            content: [
+              "Polaris ermöglicht Ihnen, Familienmitglieder, Freunde oder Fachpersonen in Ihr „Supportteam“ einzuladen. Sie bestimmen die jeweiligen Berechtigungen, wie Zugriff auf Dokumente, Biomarker oder Nachrichten.",
+              "Alle Aktionen von Supportteam-Mitgliedern im Support-Workspace werden in einem unveränderlichen Audit-Log für Compliance- und Sicherheitszwecke aufgezeichnet. Sie sind dafür verantwortlich, wer auf Ihre Gesundheitsdaten zugreifen darf.",
+            ],
+          },
+          {
+            heading: "Zahlungen & Prämien",
+            content: [
+              "Bestimmte Premium‑Funktionen oder Dienste können über unseren Zahlungsdienstleister Stripe abgerechnet werden. Gebühren, Steuern und Abrechnungsbedingungen werden beim Kauf offengelegt. Alle Gebühren sind nicht erstattungsfähig, sofern gesetzlich nichts anderes vorgeschrieben ist.",
+              "Polaris kann Prämienprogramme anbieten, die Anreize wie Amazon-Geschenkkarten für Engagement vergeben. Diese Prämien werden über APIs externer Anbieter verarbeitet und unterliegen den Geschäftsbedingungen der jeweiligen Herausgeber.",
+            ],
+          },
+          {
+            heading: "Dateneigentum & Lizenz",
+            content: [
+              "Sie behalten das volle Eigentum an den medizinischen Dokumenten und persönlichen Gesundheitsinformationen, die Sie bei Polaris hochladen. Durch das Hochladen erteilen Sie uns eine eingeschränkte, nicht exklusive Lizenz, diese Informationen ausschließlich zur Bereitstellung der Polaris-Dienste für Sie und Ihr Betreuungsteam zu hosten, zu verarbeiten, zu verschlüsseln und anzuzeigen.",
+            ],
+          },
+          {
+            heading: "Dienstverfügbarkeit und Änderungen",
+            content: [
+              "Unsere Plattform basiert auf einer verteilten Edge‑Architektur (Cloudflare Workers) für hohe Verfügbarkeit. Wir garantieren jedoch keinen unterbrechungs‑ oder fehlerfreien Betrieb; der Service kann vorübergehend wegen Wartung, Updates oder Umständen außerhalb unserer Kontrolle ausfallen.",
+              "Wir können Teile des Service von Zeit zu Zeit ändern, aussetzen oder einstellen oder diese Bedingungen aktualisieren. Wenn eine Änderung Ihre Rechte wesentlich beeinträchtigt, werden wir Sie wie gesetzlich erforderlich angemessen informieren.",
+            ],
+          },
+          {
+            heading: "Beendigung",
+            content: [
+              "Wir können Ihren Zugriff auf Polaris jederzeit aussetzen oder beenden, wenn Sie diese Bedingungen verletzen, die Plattform missbrauchen oder gesetzliche Anforderungen dies verlangen. Sie können Ihr Konto jederzeit in den Einstellungen schließen.",
+              "Nach der Beendigung endet Ihr Zugriff. Wir bewahren Daten auf und löschen sie gemäß unserer Datenschutzrichtlinie und dem anwendbaren Recht.",
+            ],
+          },
+          {
+            heading: "Gewährleistungsausschluss und Haftungsbeschränkung",
+            content: [
+              "Polaris wird „wie besehen“ und „wie verfügbar“ bereitgestellt. Soweit nach anwendbarem Recht zulässig, schließen wir alle ausdrücklichen oder stillschweigenden Gewährleistungen aus, einschließlich der Gewährleistung der Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung von Rechten Dritter.",
+              "Soweit nach anwendbarem Recht zulässig, haften Polaris und seine verbundenen Unternehmen nicht für indirekte, zufällige, besondere, Folge‑ oder Strafschäden oder für den Verlust von Daten, Gewinnen oder Umsätzen. Unsere Gesamthaftung für Ansprüche im Zusammenhang mit dem Service übersteigt nicht die Beträge, die Sie in den 12 Monaten vor dem schadensauslösenden Ereignis an Polaris gezahlt haben, es sei denn, das Gesetz verlangt eine höhere Haftung.",
+            ],
+          },
+          {
+            heading: "Kontakt",
+            content: [
+              "Wenn du Fragen zu diesen Nutzungsbedingungen hast, kontaktiere uns unter support@polaris.dpath.ai.",
+            ],
+          },
+        ],
+      },
+      privacy: {
+        title: "Datenschutzerklärung",
+        description:
+          "Deine Privatsphäre hat höchste Priorität. Diese Richtlinie beschreibt, wie Polaris deine sensiblen Gesundheitsdaten sammelt, schützt, nutzt und weitergibt.",
+        sections: [
+          {
+            heading: "Welche Informationen wir sammeln",
+            content: [
+              "Wir erheben nur die Informationen, die für die Bereitstellung unserer Dienste erforderlich sind, darunter:",
+              "• Kontoinformationen: Name, E-Mail-Adresse und Authentifizierungsdaten.",
+              "• Gesundheitsdaten: medizinische Dokumente, Biomarkerwerte, Ereignisse auf der Zeitachse sowie selbst gemeldete Symptome.",
+              "• Nutzungsdaten: Interaktionen mit der Plattform, Anfragen an den KI-Assistenten und Aktivitäten des Supportteams (zum Zwecke der Auditierung protokolliert).",
+              "• Gerätedaten: technische Informationen wie Browsertyp und Gerätekennungen für Sicherheit und Analysen.",
+            ],
+          },
+          {
+            heading: "Wie wir deine Informationen nutzen",
+            content: [
+              "Wir verwenden deine Daten, um:",
+              "• Kerndienste bereitzustellen: Dokumente zu speichern, Gesundheitstimeline zu erstellen und die Kommunikation des Betreuungsteams zu unterstützen.",
+              "• KI-Verarbeitung durchzuführen: Wir nutzen die Google-Gemini-KI (bereitgestellt von Google), um strukturierte Daten aus deinen Dokumenten zu extrahieren und klinische Erkenntnisse zu liefern. An diese Modelle gesendete Daten werden sicher verarbeitet.",
+              "• Dienste zu verbessern: Aggregierte und anonymisierte Daten helfen uns, die Leistung der Plattform und das Nutzererlebnis zu optimieren.",
+              "• Vorschriften einzuhalten: die Erfüllung regulatorischer Anforderungen, einschließlich HIPAA-Audit-Logs.",
+            ],
+          },
+          {
+            heading: "Rechtsgrundlage und Einwilligung",
+            content: [
+              "Wir verarbeiten deine personenbezogenen Daten, um den Service bereitzustellen, gesetzlichen Pflichten nachzukommen und, soweit erforderlich, auf Grundlage deiner Einwilligung. Gesundheitsdaten werden nur mit deiner ausdrücklichen Einwilligung oder soweit nach anwendbarem Recht zulässig verarbeitet.",
+              "Du kannst deine Einwilligung jederzeit über die Kontoeinstellungen oder durch Kontaktaufnahme widerrufen; dies kann jedoch die Nutzung bestimmter Funktionen einschränken.",
+            ],
+          },
+          {
+            heading: "Datenteilung und Offenlegung",
+            content: [
+              "Wir beschränken die Weitergabe von Daten strikt auf:",
+              "• Dein Betreuungsteam: Informationen werden nur mit den Supportteam-Mitgliedern und Kliniker*innen geteilt, die du ausdrücklich einlädst und autorisierst.",
+              "• Dienstleister: Wir setzen vertrauenswürdige Drittanbieter (z. B. Cloudflare, Google, Stripe) ein, die als Business Associates vertraglich verpflichtet sind, deine PHI zu schützen.",
+              "• Gesetzliche Anforderungen: Wir können Informationen offenlegen, wenn dies gesetzlich vorgeschrieben ist oder die Sicherheit unserer Nutzer*innen geschützt werden muss.",
+              "• De‑identifizierte/aggregierte Daten: Wir können de‑identifizierte oder aggregierte Informationen teilen oder veröffentlichen, die dich nicht vernünftigerweise identifizieren.",
+              "Wir verkaufen deine persönlichen Gesundheitsdaten nicht und geben sie auch nicht zu Marketingzwecken weiter.",
+            ],
+          },
+          {
+            heading: "Datenaufbewahrung und Löschung",
+            content: [
+              "Wir bewahren deine personenbezogenen Daten und Gesundheitsdaten so lange auf, wie es für die Bereitstellung des Service und zur Erfüllung gesetzlicher und regulatorischer Anforderungen erforderlich ist. Aufbewahrungsfristen variieren je nach Datentyp und deiner Rechtsordnung.",
+              "Wenn du dein Konto löschst, werden wir deine Daten innerhalb angemessener Frist löschen oder de‑identifizieren, außer soweit wir sie aus rechtlichen, Sicherheits‑ oder Audit‑Gründen aufbewahren müssen.",
+            ],
+          },
+          {
+            heading: "Internationale Übermittlungen",
+            content: [
+              "Polaris wird auf globaler Infrastruktur betrieben. Wenn du den Service außerhalb des Landes nutzt, in dem sich unsere Server befinden, können deine Daten in andere Länder übertragen und dort verarbeitet werden.",
+              "Wir verwenden für solche Übermittlungen geeignete Schutzmaßnahmen, wie es das anwendbare Recht verlangt (z. B. Standardvertragsklauseln für Nutzer im EWR/Vereinigten Königreich).",
+            ],
+          },
+          {
+            heading: "Datensicherheit",
+            content: [
+              "Polaris setzt branchenführende Sicherheitsmaßnahmen ein:",
+              "• Verschlüsselung: Daten werden während der Übertragung (TLS) und im Ruhezustand (AES-GCM) verschlüsselt, einschließlich zwischengespeicherter KI-Antworten.",
+              "• Zugriffskontrolle: Rollenbasierte Zugriffskontrollen stellen sicher, dass nur autorisierte Benutzer*innen auf bestimmte Daten zugreifen können.",
+              "• Infrastruktur: Unsere Plattform läuft auf einer sicheren, HIPAA-konformen Edge-Infrastruktur mit strikter Isolation.",
+            ],
+          },
+          {
+            heading: "Datenschutz von Kindern",
+            content: [
+              "Polaris richtet sich nicht an Kinder unter 13 Jahren (oder eine andere nach lokalem Recht geltende Altersgrenze) und wir erheben deren personenbezogene Daten nicht wissentlich ohne elterliche Einwilligung.",
+              "Wenn du glaubst, dass ein Kind uns Daten ohne entsprechende Einwilligung bereitgestellt hat, kontaktiere uns, damit wir geeignete Maßnahmen ergreifen können.",
+            ],
+          },
+          {
+            heading: "Deine Rechte und Wahlmöglichkeiten",
+            content: [
+              "Du hast das Recht:",
+              "• auf deine Gesundheitsdaten zuzugreifen und sie zu exportieren,",
+              "• deine persönlichen Informationen zu aktualisieren oder zu korrigieren,",
+              "• den Zugriff für Supportteam-Mitglieder jederzeit zu widerrufen,",
+              "• dein Konto und zugehörige Daten zu löschen, vorbehaltlich gesetzlicher Aufbewahrungspflichten.",
+              "• soweit nach lokalem Recht vorgesehen, Einschränkung oder Widerspruch gegen bestimmte Verarbeitungen sowie Datenübertragbarkeit zu verlangen,",
+              "• gegebenenfalls eine Beschwerde bei deiner zuständigen Datenschutzbehörde einzureichen.",
+            ],
+          },
+          {
+            heading: "Änderungen dieser Richtlinie",
+            content: [
+              "Wir können diese Datenschutzrichtlinie von Zeit zu Zeit aktualisieren. Wir veröffentlichen die aktualisierte Version in Polaris und passen gegebenenfalls das „Datum des Inkrafttretens“ an. Wenn eine Änderung deine Rechte wesentlich beeinträchtigt, werden wir dich wie gesetzlich erforderlich informieren.",
+            ],
+          },
+          {
+            heading: "Kontakt",
+            content: [
+              "Für Fragen zum Datenschutz oder zur Ausübung deiner Rechte kontaktiere unseren Privacy Officer unter support@polaris.dpath.ai.",
+            ],
+          },
+        ],
+      },
+      medical: {
+        title: "Medizinischer Haftungsausschluss",
+        description:
+          "Wichtige Einschränkungen hinsichtlich der medizinischen Informationen und KI-generierten Erkenntnisse, die Polaris bereitstellt.",
+        sections: [
+          {
+            heading: "Keine medizinische Beratung",
+            content: [
+              "Polaris ist ein Gesundheitsmanagement-Tool und kein medizinischer Dienstleister. Die Inhalte, einschließlich KI-generierter Zusammenfassungen, NCCN-Leitlinienabgleiche, klinischer Studienempfehlungen und Timeline-Extraktionen, dienen ausschließlich Informations- und Bildungszwecken.",
+              "Die Nutzung von Polaris begründet keine Arzt-Patienten-Beziehung. Die bereitgestellten Informationen ersetzen keine professionelle medizinische Beratung, Diagnose oder Behandlung.",
+            ],
+          },
+          {
+            heading: "Grenzen und Genauigkeit der KI",
+            content: [
+              "Unsere Plattform verwendet fortschrittliche künstliche Intelligenz (KI), um medizinische Dokumente zu verarbeiten. Trotz größter Sorgfalt können KI-Modelle Fehler („Halluzinationen“) machen oder komplexe klinische Daten falsch interpretieren.",
+              "Du musst alle KI-Erkenntnisse, extrahierten Biomarker und Timeline-Ereignisse anhand deiner Originalunterlagen überprüfen und vor Entscheidungen unbedingt deine medizinische Fachperson konsultieren.",
+            ],
+          },
+          {
+            heading: "Klinische Leitlinien und Studien",
+            content: [
+              "Informationen zu NCCN-Leitlinien und klinischen Studien stammen aus komplexen Datenquellen. Die von der Plattform vorgeschlagenen Übereinstimmungen basieren auf verfügbaren Daten und spiegeln möglicherweise nicht die aktuellsten Protokolle oder deine vollständige klinische Situation wider. Besprich diese Optionen stets mit einer qualifizierten Onkologin oder einem qualifizierten Onkologen.",
+            ],
+          },
+          {
+            heading: "Notfälle",
+            content: [
+              "Polaris ist nicht für Notfälle ausgelegt und wir überwachen die Plattform nicht auf dringende medizinische Probleme. Bei einem medizinischen Notfall rufe deine lokale Notrufnummer (z. B. 112 in der EU oder 911 in den USA) an oder begib dich sofort in die nächstgelegene Notaufnahme.",
+            ],
+          },
+          {
+            heading: "Sprich mit deinem Arzt",
+            content: [
+              "Wende dich bei Fragen zu einem medizinischen Zustand immer an deinen Arzt oder eine andere qualifizierte medizinische Fachperson. Ignoriere niemals professionelle medizinische Ratschläge oder verzögere sie nicht aufgrund von Informationen auf Polaris.",
+            ],
+          },
+        ],
+      },
+      security: {
+        title: "Sicherheit",
+        description:
+          "Wie Polaris Ihre sensiblen Gesundheitsinformationen durch branchenführende Sicherheitspraktiken und Infrastruktur schützt.",
+        sections: [
+          {
+            heading: "Datenverschlüsselung",
+            content: [
+              "Alle Daten, die zu und von Polaris übertragen werden, sind mit TLS (Transport Layer Security) verschlüsselt. Ihre Gesundheitsakten und persönlichen Informationen werden im Ruhezustand mit AES-GCM-Verschlüsselung verschlüsselt, einschließlich zwischengespeicherter KI-Antworten.",
+              "Verschlüsselungsschlüssel werden sicher verwaltet und regelmäßig rotiert, um das höchste Schutzniveau für Ihre sensiblen Daten zu gewährleisten.",
+            ],
+          },
+          {
+            heading: "Authentifizierung und Zugriffskontrolle",
+            content: [
+              "Polaris verwendet explizite Header-basierte Authentifizierung, um jede Anfrage zu verifizieren. Wir unterstützen sichere Anmeldemethoden, einschließlich E-Mail/Passwort und Google OAuth.",
+              "Rollenbasierte Zugriffskontrollen stellen sicher, dass nur autorisierte Benutzer auf bestimmte Daten zugreifen können. Sie kontrollieren, wer Ihre Gesundheitsinformationen einsehen oder verwalten kann, durch detaillierte Berechtigungseinstellungen.",
+            ],
+          },
+          {
+            heading: "Infrastruktursicherheit",
+            content: [
+              "Unsere Plattform läuft auf dem globalen Edge-Netzwerk von Cloudflare und bietet Sicherheit auf Unternehmensniveau, DDoS-Schutz und hohe Verfügbarkeit. Daten werden in sicheren, isolierten Umgebungen verarbeitet.",
+              "Wir setzen strenge Netzwerksicherheitsrichtlinien, regelmäßige Sicherheitsaudits und kontinuierliche Überwachung ein, um potenzielle Bedrohungen zu erkennen und darauf zu reagieren.",
+            ],
+          },
+          {
+            heading: "Audit-Protokollierung",
+            content: [
+              "Alle Zugriffe auf Patientendaten werden in einem unveränderlichen Audit-Trail protokolliert. Dies umfasst, wer auf welche Daten zugegriffen hat, wann und welche Aktionen durchgeführt wurden.",
+              "Audit-Protokolle helfen, Verantwortlichkeit sicherzustellen, und ermöglichen es Ihnen, die Aktivitäten auf Ihrem Konto jederzeit zu überprüfen.",
+            ],
+          },
+          {
+            heading: "Compliance und Standards",
+            content: [
+              "Polaris wurde unter Berücksichtigung der Compliance im Gesundheitswesen entwickelt. Wir implementieren Sicherheitskontrollen, die auf die HIPAA-Anforderungen zum Schutz geschützter Gesundheitsinformationen (PHI) abgestimmt sind.",
+              "Unsere Sicherheitspraktiken folgen Branchenstandards und Best Practices für den Schutz von Gesundheitsdaten.",
+            ],
+          },
+          {
+            heading: "Sichere Entwicklung",
+            content: [
+              "Unser Entwicklungsteam folgt sicheren Programmierpraktiken, einschließlich regelmäßiger Code-Reviews, automatisierter Sicherheitstests und Schwachstellenscans.",
+              "Wir verwenden zeitkonstante Vergleiche für sensible Operationen und implementieren Schutzmaßnahmen gegen häufige Web-Schwachstellen (OWASP Top 10).",
+            ],
+          },
+          {
+            heading: "Incident Response",
+            content: [
+              "Wir unterhalten einen Incident-Response-Plan, um schnell auf Sicherheitsereignisse reagieren zu können. Im unwahrscheinlichen Fall einer Datenschutzverletzung werden wir betroffene Benutzer gemäß geltendem Recht benachrichtigen.",
+              "Wenn Sie eine Sicherheitslücke entdecken, melden Sie diese bitte an security@polaris.dpath.ai.",
+            ],
+          },
+        ],
+      },
+    },
   },
   emails: {
     footerCopyright: "© 2025 Polaris. Alle Rechte vorbehalten.",
@@ -1081,6 +1360,25 @@ export const de: TranslationDictionaryOverride = {
     file: {
       required: "Datei ist erforderlich.",
     },
+    adminCaregivers: {
+      caregiverNameRequired: "Name der Betreuungsperson ist erforderlich.",
+      caregiverRequired: "Betreuungsperson ist erforderlich.",
+      caregiverIdRequired: "ID der Betreuungsperson ist erforderlich.",
+      connectionRequired: "Verbindung ist erforderlich.",
+      relationshipIdRequired: "Verbindungs-ID ist erforderlich.",
+      roleRequired: "Bitte wählen Sie eine Rolle.",
+      permissionLevelRequired: "Bitte wählen Sie eine Berechtigungsstufe.",
+      relationshipTooLong: "Beziehung darf maximal 120 Zeichen lang sein.",
+    },
+    adminUsers: {
+      userIdRequired: "Benutzer-ID ist erforderlich.",
+      amountRequired: "Betrag ist erforderlich.",
+      amountInvalid: "Geben Sie eine ganze Zahl ein.",
+      amountCannotBeZero: "Betrag darf nicht null sein.",
+      amountTooLarge: "Betrag ist zu hoch.",
+      reasonRequired: "Begründung ist erforderlich.",
+      reasonTooLong: "Begründung darf maximal 190 Zeichen lang sein.",
+    },
   },
   todos: {
     title: "Aufgaben",
@@ -1170,6 +1468,8 @@ export const de: TranslationDictionaryOverride = {
       permissions: "Berechtigungen",
       settings: "Einstellungen",
       cache: "Cache",
+      auditLog: "Prüfprotokoll",
+      caregivers: "Betreuungspersonen",
     },
     userMenu: {
       accountSettings: "Einstellungen",
@@ -1224,15 +1524,262 @@ export const de: TranslationDictionaryOverride = {
     caregivers: {
       detail: {
         deleteAccount: "Betreuerkonto löschen",
+        joinedTemplate: "Beigetreten {relative}",
+        lastUpdatedTemplate: "Zuletzt aktualisiert {relative}",
+        roleLabel: "Rolle",
+        statusLabel: "Status",
+        statusActive: "Aktiv",
+        statusBanned: "Gesperrt",
+        patientsDescription:
+          "Verwalten Sie, auf welche Patienten diese Betreuungsperson zugreifen kann.",
+        patientsEmpty: "Noch keine verbundenen Patienten.",
+      },
+      pageTitle: "Betreuungspersonen",
+      activeRecordsTemplate: {
+        singular: "1 Betreuungsperson.",
+        pluralTemplate: "{count} Betreuungspersonen.",
+      },
+      toasts: {
+        deleted: "Betreuungsperson entfernt.",
+        deleteFailed: "Betreuungsperson konnte nicht gelöscht werden.",
+      },
+      apiErrors: {
+        "email-already-exists":
+          "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.",
+        "email-already-in-use":
+          "Diese E-Mail-Adresse wird bereits von einem anderen Benutzer verwendet.",
+        "invalid-role":
+          "Bitte wählen Sie eine gültige Rolle für die Betreuungsperson.",
+        "caregiver-load-failed":
+          "Details der Betreuungsperson konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+        "caregiver-not-found": "Betreuungsperson nicht gefunden.",
+        "patient-email-required":
+          "E-Mail-Adresse des Patienten ist erforderlich.",
+        "patient-not-found": "Patient nicht gefunden.",
+        "patient-email-not-patient":
+          "Diese E-Mail-Adresse gehört zu einem Konto, das kein Patientenkonto ist.",
+        "connection-already-exists":
+          "Diese Betreuungsperson ist bereits mit diesem Patienten verbunden.",
+        "connection-load-failed":
+          "Die Patientenverbindung konnte nicht geladen werden.",
+        "connection-not-found": "Patientenverbindung nicht gefunden.",
+      },
+      create: {
+        title: "Neue Betreuungsperson",
+        description: "Neues Konto für eine Betreuungsperson erstellen",
+        addCaregiver: "Betreuungsperson hinzufügen",
+        fullName: "Vollständiger Name",
+        email: "E-Mail",
+        role: "Rolle",
+        create: "Betreuungsperson erstellen",
+        creating: "Betreuungsperson wird erstellt...",
+        placeholders: {
+          name: "Alex Chen",
+          email: "caregiver@example.com",
+          role: "Rolle wählen",
+        },
+        toasts: {
+          added: "Betreuungsperson hinzugefügt.",
+          saveFailed: "Betreuungsperson konnte nicht gespeichert werden.",
+        },
+      },
+      edit: {
+        trigger: "Profil bearbeiten",
+        title: "Betreuungsperson bearbeiten",
+        description:
+          "Änderungen an den Details der Betreuungsperson. Änderungen gelten für alle verbundenen Patienten.",
+        save: "Änderungen speichern",
+        saving: "Wird gespeichert...",
+        toasts: {
+          updated: "Betreuungsperson aktualisiert.",
+          updateFailed: "Betreuungsperson konnte nicht aktualisiert werden.",
+        },
+      },
+      table: {
+        emptyMessage: "Noch keine Betreuungspersonen.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Nach Name oder E-Mail suchen",
+          ariaLabel: "Betreuungspersonen suchen",
+          clearFilterAriaLabel: "Filter löschen",
+        },
+        columns: {
+          caregiver: "Betreuungsperson",
+          patients: "Patienten",
+          createdAt: "Erstellt",
+        },
+        patients: {
+          activeTemplate: "Aktiv: {count}",
+          pendingTemplate: "Ausstehend: {count}",
+        },
+        actions: {
+          open: "Öffnen",
+          remove: "Entfernen",
+        },
+        deleteDialog: {
+          title: "Konto der Betreuungsperson löschen?",
+          description:
+            "Dadurch werden die Betreuungsperson und ihre Patientenverbindungen entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+          cancel: "Abbrechen",
+          confirm: "Löschen",
+        },
+      },
+      patients: {
+        table: {
+          headers: {
+            patient: "Patient",
+            relationship: "Beziehung",
+            permissions: "Berechtigungen",
+            status: "Status",
+            invited: "Eingeladen",
+            actions: "Aktionen",
+          },
+        },
+        removeDialog: {
+          title: "Patientenverbindung entfernen?",
+          description: "Der Zugriff auf diesen Patienten wird sofort entzogen.",
+        },
+        toasts: {
+          removed: "Patientenverbindung entfernt.",
+          removeFailed: "Verbindung konnte nicht entfernt werden.",
+        },
+        add: {
+          trigger: "Patient hinzufügen",
+          title: "Patient verbinden",
+          description:
+            "Geben Sie dieser Betreuungsperson Zugriff auf den Arbeitsbereich eines Patienten.",
+          fields: {
+            relationship: "Beziehung (optional)",
+            permissions: "Berechtigungen",
+            status: "Status",
+          },
+          placeholders: {
+            email: "patient@example.com",
+            relationship: "z. B. Primäre Betreuungsperson",
+            accessLevel: "Stufe wählen",
+            status: "Status wählen",
+          },
+          accessLevels: {
+            view: "Nur Ansicht",
+            edit: "Kann verwalten",
+          },
+          statuses: {
+            pending: "Ausstehend",
+            accepted: "Akzeptiert",
+            revoked: "Widerrufen",
+          },
+          actions: {
+            connect: "Patient verbinden",
+            connecting: "Wird verbunden...",
+          },
+          toasts: {
+            added: "Patient verbunden.",
+            addFailed: "Patient konnte nicht verbunden werden.",
+          },
+        },
+        edit: {
+          title: "Zugriff bearbeiten",
+          descriptionTemplate:
+            "Berechtigungen oder Status für {name} anpassen.",
+          fields: {
+            relationship: "Beziehung (optional)",
+            permissions: "Berechtigungen",
+            status: "Status",
+          },
+          placeholders: {
+            relationship: "z. B. Primäre Betreuungsperson",
+            accessLevel: "Stufe wählen",
+            status: "Status wählen",
+          },
+          accessLevels: {
+            view: "Nur Ansicht",
+            edit: "Kann verwalten",
+          },
+          statuses: {
+            pending: "Ausstehend",
+            accepted: "Akzeptiert",
+            revoked: "Widerrufen",
+          },
+          actions: {
+            save: "Speichern",
+            saving: "Wird gespeichert...",
+          },
+          toasts: {
+            updated: "Verbindung aktualisiert.",
+            updateFailed: "Verbindung konnte nicht aktualisiert werden.",
+          },
+        },
       },
     },
     users: {
       table: {
         reservedTemplate: "{count} reserviert",
+        emptyMessage: "Keine Benutzer gefunden.",
+        selection: {
+          selectAllAria: "Alle auswählen",
+          selectRowAria: "Zeile auswählen",
+        },
+        search: {
+          placeholder: "Nach Name suchen",
+          ariaLabel: "Nach Name suchen",
+          clearFilterAriaLabel: "Filter löschen",
+        },
+        actions: {
+          adjustCredits: "Guthaben anpassen",
+        },
+        columns: {
+          user: "Benutzer",
+          id: "ID",
+          role: "Rolle",
+          status: "Status",
+          emailVerified: "E-Mail bestätigt",
+          createdAt: "Erstellt am",
+          credits: "Guthaben",
+          rowActions: "Aktionen",
+        },
+        roles: {
+          admin: "Administrator",
+          user: "Benutzer",
+        },
+        status: {
+          active: "Aktiv",
+          banned: "Gesperrt",
+        },
+        emailVerified: {
+          verified: "Bestätigt",
+          notVerified: "Nicht bestätigt",
+        },
+        deleteDialog: {
+          title: "Sind Sie absolut sicher?",
+          descriptionTemplate:
+            "Diese Aktion kann nicht rückgängig gemacht werden. Dadurch werden {count} ausgewählte Benutzer{suffix} dauerhaft gelöscht.",
+          suffixPlural: "",
+        },
       },
       credits: {
         dialog: {
           reservedTemplate: "{count} reserviert",
+          titleTemplate: "Guthaben für {name} anpassen",
+          description:
+            "Erworbenes Guthaben hinzufügen oder abziehen. Dies ändert nicht das kostenlose Testguthaben.",
+          currentBalance: "Aktueller Kontostand",
+          amountLabel: "Anpassungsbetrag",
+          amountHelper:
+            "Verwenden Sie eine positive Zahl zum Hinzufügen oder eine negative Zahl zum Abziehen von Guthaben.",
+          reasonLabel: "Begründung",
+          reasonPlaceholder: "z. B. Kulanzguthaben wegen Ausfallzeit",
+          submit: "Guthaben anpassen",
+          submitting: "Wird angepasst...",
+        },
+        toasts: {
+          updated: "Guthaben aktualisiert.",
+          updateFailed: "Guthaben konnte nicht aktualisiert werden.",
+        },
+        apiErrors: {
+          forbidden: "Zugriff verweigert",
+          userNotFound: "Benutzer nicht gefunden.",
+          insufficientBalance: "Nicht genügend Guthaben zum Abziehen.",
+          unknown: "Ein Fehler ist aufgetreten.",
         },
       },
     },
@@ -1253,12 +1800,26 @@ export const de: TranslationDictionaryOverride = {
         cancel: "Abbrechen",
         create: "Patient erstellen",
         creating: "Patient wird erstellt...",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "Optional",
+        },
+        toasts: {
+          added: "Patient hinzugefügt.",
+          saveFailed: "Patient konnte nicht gespeichert werden.",
+        },
       },
       edit: {
         title: "Patient bearbeiten",
         description: "Patientendaten aktualisieren",
         save: "Änderungen speichern",
         saving: "Speichert...",
+        trigger: "Profil bearbeiten",
+        toasts: {
+          updated: "Patient aktualisiert.",
+          updateFailed: "Patient konnte nicht aktualisiert werden.",
+        },
       },
       pageTitle: "Patienten",
       activeRecordsTemplate: {
@@ -1317,6 +1878,104 @@ export const de: TranslationDictionaryOverride = {
         toasts: {
           removed: "Support-Mitglied entfernt.",
           removeFailed: "Mitglied konnte nicht entfernt werden.",
+        },
+        add: {
+          trigger: "Betreuungsperson hinzufügen",
+          title: "Betreuungspersonen einladen",
+          description:
+            "Verbinden Sie Betreuungspersonen, Familienmitglieder oder Kliniker mit diesem Patienten.",
+          fields: {
+            relationship: "Beziehung (optional)",
+            permissions: "Berechtigungen",
+            status: "Status",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "z. B. Schwester, Onkologe",
+            accessLevel: "Stufe wählen",
+            status: "Status wählen",
+          },
+          accessLevels: {
+            view: "Nur Ansicht",
+            edit: "Kann verwalten",
+          },
+          statuses: {
+            pending: "Ausstehend",
+            accepted: "Akzeptiert",
+            revoked: "Widerrufen",
+          },
+          actions: {
+            invite: "Betreuungsperson einladen",
+            inviting: "Wird eingeladen...",
+          },
+          toasts: {
+            added: "Betreuungsperson hinzugefügt.",
+            addFailed: "Betreuungsperson konnte nicht hinzugefügt werden.",
+          },
+        },
+        edit: {
+          title: "Zugriff bearbeiten",
+          descriptionTemplate:
+            "Berechtigungen oder Status für {name} anpassen.",
+          supportMemberFallback: "die Betreuungsperson",
+          fields: {
+            relationship: "Beziehung (optional)",
+            permissions: "Berechtigungen",
+            status: "Status",
+          },
+          placeholders: {
+            relationship: "z. B. Schwester",
+            accessLevel: "Stufe wählen",
+            status: "Status wählen",
+          },
+          accessLevels: {
+            view: "Nur Ansicht",
+            edit: "Kann verwalten",
+          },
+          statuses: {
+            pending: "Ausstehend",
+            accepted: "Akzeptiert",
+            revoked: "Widerrufen",
+          },
+          actions: {
+            save: "Speichern",
+            saving: "Wird gespeichert...",
+          },
+          toasts: {
+            updated: "Betreuungsperson aktualisiert.",
+            updateFailed: "Betreuungsperson konnte nicht aktualisiert werden.",
+          },
+        },
+      },
+      table: {
+        emptyMessage: "Noch keine Patienten.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Nach Name oder E-Mail suchen",
+          ariaLabel: "Patienten suchen",
+          clearFilterAriaLabel: "Filter löschen",
+        },
+        columns: {
+          patient: "Patient",
+          diagnosis: "Diagnose",
+          supportTeam: "Betreuungspersonen",
+          createdAt: "Erstellt",
+          preferredTemplate: "Bevorzugt: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "Aktiv: {count}",
+          pendingTemplate: "Ausstehend: {count}",
+        },
+        actions: {
+          open: "Öffnen",
+          remove: "Entfernen",
+        },
+        deleteDialog: {
+          title: "Patientenakte löschen?",
+          description:
+            "Dadurch werden der Patient, seine Dokumente und Betreuungsverbindungen entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+          cancel: "Abbrechen",
+          confirm: "Löschen",
         },
       },
     },
@@ -1505,6 +2164,7 @@ export const de: TranslationDictionaryOverride = {
         resourceType: "Ressourcentyp",
         patientId: "Patienten-ID",
         patientIdPlaceholder: "Patienten-ID eingeben",
+        clear: "Filter zurücksetzen",
       },
       entries: {
         titleTemplate: "Audit-Einträge ({total} insgesamt)",
@@ -1512,6 +2172,13 @@ export const de: TranslationDictionaryOverride = {
         actorSystem: "System",
         patientTemplate: "Patient: {name} ({email})",
         resourceTemplate: "Ressource: {resourceId}",
+        headers: {
+          action: "Aktion",
+          actor: "Akteur",
+          patient: "Patient",
+          resource: "Ressource",
+          date: "Datum",
+        },
       },
       relativeFallback: "kürzlich",
     },
@@ -1632,10 +2299,18 @@ export const de: TranslationDictionaryOverride = {
           singular: "1 neues Dokument",
           pluralTemplate: "{count} neue Dokumente",
         },
-        manual_review: { label: "Manuelle Prüfung" },
-        pending_invite: { label: "Ausstehende Einladung" },
-        guideline_alert: { label: "Hinweis zur Leitlinien-Interpretation" },
-        compliance_audit: { label: "Compliance-Audit" },
+        manual_review: {
+          label: "Manuelle Prüfung",
+        },
+        pending_invite: {
+          label: "Ausstehende Einladung",
+        },
+        guideline_alert: {
+          label: "Hinweis zur Leitlinien-Interpretation",
+        },
+        compliance_audit: {
+          label: "Compliance-Audit",
+        },
       },
       attentionReasons: {
         unread_message: "Ungelesene Nachricht",
@@ -1760,6 +2435,8 @@ export const de: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Gelesen",
         sent: "Gesendet",
+        sending: "Wird gesendet",
+        delivered: "Zugestellt",
       },
       errors: {
         "patient-id-required": "Patienten-ID ist erforderlich.",
@@ -1804,6 +2481,7 @@ export const de: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "Gestartet {distance}",
       noConversationSelected: "Bitte wählen Sie eine Konversation aus",
+      statusAriaTemplate: "Nachricht {status}",
     },
     guidelines: {
       viewOnlyTitle: "Nur Lesezugriff",
@@ -2158,6 +2836,10 @@ export const de: TranslationDictionaryOverride = {
       common: {
         notAvailable: "—",
       },
+      mobileSummary: {
+        text: "Ihre sichere Bibliothek für medizinische Unterlagen. KI extrahiert Schlüsseldaten und fasst jeden Upload automatisch zusammen.",
+        nextStep: "Neueste Zusammenfassung prüfen",
+      },
     },
     secondOpinion: {
       viewOnly: {
@@ -2270,7 +2952,10 @@ export const de: TranslationDictionaryOverride = {
         },
         actorFallback: "System",
         resourceIdLabel: "Ressourcen-ID: {id}",
-        actions: {},
+        actions: {
+          showMore: "Mehr anzeigen",
+          showLess: "Weniger anzeigen",
+        },
         resourceTypes: {
           patient_workspace: "Patienten-Arbeitsbereich",
           document: "Dokument",
@@ -2281,6 +2966,12 @@ export const de: TranslationDictionaryOverride = {
           audit_log: "Audit-Log",
           data_campaign: "Datenkampagne",
           credits: "Credits",
+        },
+        roles: {
+          admin: "Administrator",
+          patient: "Patient",
+          supportTeam: "Betreuungspersonen",
+          unknown: "Unbekannt",
         },
       },
       relationshipStatus: {
@@ -2392,8 +3083,14 @@ export const de: TranslationDictionaryOverride = {
           title: "Ein ruhiger Begleiter für jede Krebserkrankung.",
           subtitle:
             "Polaris sammelt Ihre Unterlagen, hebt hervor, was Aufmerksamkeit braucht, und hält Ihr Betreuungsteam auf Linie, damit Entscheidungen fundiert statt überstürzt sind.",
-          primaryCta: { label: "Anmelden" },
-          secondaryCta: { label: "Reise erkunden" },
+          primaryCta: {
+            label: "Anmelden",
+            to: "/auth/sign-in",
+          },
+          secondaryCta: {
+            label: "Reise erkunden",
+            to: "#journey",
+          },
           reassurance:
             "Patienteneigene Daten • HIPAA-konform • Mit onkologischer Expertise entwickelt",
         },
@@ -2521,8 +3218,14 @@ export const de: TranslationDictionaryOverride = {
         outro: {
           heading: "Bereit, die nächsten Schritte ruhiger anzugehen?",
           body: "Erstellen Sie Ihren sicheren Workspace, laden Sie Ihr Betreuungsteam ein und lassen Sie Polaris die Organisation übernehmen.",
-          primaryCta: { label: "Konto erstellen" },
-          secondaryCta: { label: "Anmelden" },
+          primaryCta: {
+            label: "Konto erstellen",
+            to: "/auth/sign-up",
+          },
+          secondaryCta: {
+            label: "Anmelden",
+            to: "/auth/sign-in",
+          },
           note: "Keine Zahlung erforderlich. Bringen Sie die Unterlagen mit, die Sie schon haben – wir holen Sie dort ab.",
         },
       },
@@ -2617,7 +3320,6 @@ export const de: TranslationDictionaryOverride = {
         cellTherapy: "Zelltherapie-Beurteilung",
         hereditary: "Erbliches Krebsrisiko",
         references: "Referenzen",
-
         patientBottomLine: "Patientenfreundliche Kernaussage",
         caseFacts: "Was wir in Ihren Berichten gelesen haben (nur Fakten)",
         keyTakeaways: "Wichtigste Erkenntnisse (was jetzt am meisten zählt)",
@@ -2636,7 +3338,6 @@ export const de: TranslationDictionaryOverride = {
         cellTherapy: "Zelltherapie",
         hereditary: "Erblich",
         references: "Quellen",
-
         patientBottomLine: "Kernaussage",
         caseFacts: "Fakten",
         keyTakeaways: "Kernaussagen",
@@ -2769,8 +3470,7 @@ export const de: TranslationDictionaryOverride = {
       stripeProduct: {
         name: "Analyse-Credits",
         descriptionTemplate:
-          "Credits für KI-gestützte Analysedienste. " +
-          "{creditsPerAnalysis} Credits = 1 Analyse.",
+          "Credits für KI-gestützte Analysedienste. {creditsPerAnalysis} Credits = 1 Analyse.",
       },
       apiErrors: {
         paymentNotConfigured: "Zahlungsabwicklung ist nicht konfiguriert",
@@ -2845,9 +3545,7 @@ export const de: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Credits kaufen",
         descriptionTemplate:
-          "{creditsPerAnalysis} Credits = 1 Analyse. $" +
-          "{pricePerCredit} pro Credit ($" +
-          "{pricePerAnalysis} pro Analyse).",
+          "{creditsPerAnalysis} Credits = 1 Analyse. ${pricePerCredit} pro Credit (${pricePerAnalysis} pro Analyse).",
         quickSelectLabel: "Schnellauswahl",
         popularBadge: "Beliebt",
         analysisCount: {
@@ -2860,7 +3558,7 @@ export const de: TranslationDictionaryOverride = {
         summaryLabel: "{count} Credits",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "{credits} Credits für $" + "{price} kaufen",
+          defaultTemplate: "{credits} Credits für ${price} kaufen",
           processing: "Wird verarbeitet...",
         },
         stripeNote: "Sichere Zahlung über Stripe",
@@ -2870,8 +3568,7 @@ export const de: TranslationDictionaryOverride = {
         description: "Einfache, transparente Preise für KI-Services",
         perCredit: "Pro Credit",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} Credits = 1 Analyse ($" +
-          "{pricePerAnalysis} pro Analyse)",
+          "{creditsPerAnalysis} Credits = 1 Analyse (${pricePerAnalysis} pro Analyse)",
         bullets: {
           cached: "Zwischengespeicherte Ergebnisse ansehen ist immer kostenlos",
           refund: "Volle Rückerstattung, wenn die Analyse fehlschlägt",
@@ -2906,6 +3603,7 @@ export const de: TranslationDictionaryOverride = {
           trial_matcher: "Matching klinischer Studien",
           molecular_tumor_board: "Interpretationen der Molekularpathologie",
           fallback: "{service}",
+          document_ingestion: "Dokumenten-Upload & -Verarbeitung",
         },
       },
     },
@@ -3225,6 +3923,7 @@ export const de: TranslationDictionaryOverride = {
         newMessage: "Neue Nachricht",
         viewPatients: "Patienten anzeigen",
       },
+      recentActivity: "Letzte Aktivitäten",
     },
     documents: {
       title: "Dokumente",
@@ -3275,6 +3974,8 @@ export const de: TranslationDictionaryOverride = {
             alreadyUploadedInline: "Bereits hochgeladen.",
             viewDocument: "Dokument ansehen",
           },
+          paymentRequiredToast:
+            "Fügen Sie Guthaben hinzu, um Dokumente hochzuladen und zu verarbeiten.",
         },
       },
       detail: {
@@ -3629,6 +4330,7 @@ export const de: TranslationDictionaryOverride = {
         copy: "Text kopieren",
         delete: "Nachricht löschen",
         deleteConfirm: "Möchten Sie diese Nachricht wirklich löschen?",
+        messageActions: "Nachrichtenaktionen",
       },
       dropdown: {
         viewProfile: "Profil anzeigen",
@@ -3695,6 +4397,13 @@ export const de: TranslationDictionaryOverride = {
         failedToArchiveThread: "Thread konnte nicht archiviert werden.",
         failedToDeleteMessage: "Nachricht konnte nicht gelöscht werden.",
       },
+      statusLabels: {
+        sending: "Wird gesendet",
+        sent: "Gesendet",
+        delivered: "Zugestellt",
+        read: "Gelesen",
+      },
+      statusAriaTemplate: "Nachricht {status}",
     },
     caregivers: {
       metaTitle: "Mein Betreuungsteam",
@@ -3964,7 +4673,10 @@ export const de: TranslationDictionaryOverride = {
         placeholder: "Nach Typ filtern",
         allEvents: "Alle anzeigen",
       },
-      views: { enhanced: "Detailansicht", classic: "Listenansicht" },
+      views: {
+        enhanced: "Detailansicht",
+        classic: "Listenansicht",
+      },
       showingCount: "Zeige {filtered} von {total} Ereignissen.",
       actions: {
         print: "Drucken",
@@ -3972,8 +4684,12 @@ export const de: TranslationDictionaryOverride = {
       },
       empty:
         "Keine Einträge für diesen Filter. Sobald Sie neue Dokumente hochladen, erscheinen sie automatisch hier.",
-      group: { unscheduled: "Ohne Datum" },
-      event: { sourceLinked: "Quelle: Verknüpftes Dokument" },
+      group: {
+        unscheduled: "Ohne Datum",
+      },
+      event: {
+        sourceLinked: "Quelle: Verknüpftes Dokument",
+      },
       csv: {
         headers: {
           date: "Datum",
@@ -4027,6 +4743,10 @@ export const de: TranslationDictionaryOverride = {
           title: "Neues Rezept",
           description: "Aktualisiertes Medikamentenrezept",
         },
+      },
+      mobileSummary: {
+        text: "Ein strukturierter Zeitstrahl Ihres Gesundheitsverlaufs, automatisch aus Ihren Unterlagen erstellt.",
+        nextStep: "Aktuelle Ereignisse anzeigen",
       },
     },
     selfReports: {
@@ -4098,6 +4818,20 @@ export const de: TranslationDictionaryOverride = {
         saveError:
           "Der Eintrag konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
         invalid: "Bitte überprüfen Sie Ihre Eingaben.",
+      },
+      page: {
+        cardTitle: "Selbstberichte des Patienten",
+        cardDescription:
+          "Vom Patienten gemeldete Symptome, Stimmung und Erfahrungen anzeigen.",
+        viewOnlyTitle: "Nur-Lese-Zugriff",
+        viewOnlyDescription:
+          "Sie haben Lesezugriff auf die Selbstberichte dieses Patienten. Sie können keine neuen Einträge hinzufügen.",
+        filterLabel: "Kategorie:",
+        filterPlaceholder: "Nach Kategorie filtern",
+        filterAll: "Alle Kategorien",
+        countTemplate: "{count} Bericht{s} gefunden",
+        fallbackTitle: "Selbstbericht",
+        severityLabel: "Schweregrad {value}",
       },
     },
     trials: {
@@ -4182,6 +4916,7 @@ export const de: TranslationDictionaryOverride = {
         },
         paymentRequiredToast:
           "Bitte laden Sie Ihr Guthaben auf, um die Suche zu nutzen.",
+        progressLabel: "Abgleichfortschritt",
       },
       empty: {
         title: "Wir suchen für Sie",
@@ -4444,6 +5179,14 @@ export const de: TranslationDictionaryOverride = {
           immunotherapy: "Immuntherapie",
           cell: "Zelltherapie",
         },
+      },
+      mobileSummary: {
+        text: "Erweiterter Abgleich Ihrer Diagnose und Krankengeschichte mit aktuell rekrutierenden klinischen Studien.",
+        nextStep: "Abgleich starten",
+      },
+      printHeader: {
+        title: "Polaris Export klinischer Studien",
+        subtitle: "Ausgewählte Studien-Auswahlliste",
       },
     },
     guidelines: {
@@ -4852,6 +5595,7 @@ export const de: TranslationDictionaryOverride = {
           pending: "Ausstehend...",
         },
         alignmentScore: "Score: {score} / 100",
+        noSummary: "Keine Zusammenfassung verfügbar.",
       },
       selection: {
         step1Title: "Schritt 1: Leitlinie wählen",
@@ -4886,7 +5630,6 @@ export const de: TranslationDictionaryOverride = {
             "Keine Vorschläge. Bitte laden Sie Dokumente hoch.",
           paymentRequiredToast: "Bitte laden Sie Ihr Guthaben auf.",
           paymentRequiredMessage: "Für diese Funktion benötigen Sie Guthaben.",
-
           snapshotMissingError:
             "Wir konnten noch keine verarbeiteten Dokumente finden. Bitte laden Sie ein medizinisches Dokument hoch und warten Sie, bis die Verarbeitung abgeschlossen ist.",
           genericError:
@@ -4895,7 +5638,6 @@ export const de: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Ausgewählt: {guideline}",
         },
-
         creditsRequired: {
           title: "Guthaben erforderlich",
           descriptionTemplate:
@@ -5000,6 +5742,15 @@ export const de: TranslationDictionaryOverride = {
           generic:
             "Ein Fehler ist aufgetreten. Bitte versuchen Sie es später noch einmal.",
         },
+        progressAriaLabel: "Analysefortschritt",
+      },
+      printHeader: {
+        title: "Polaris Leitlinienanalyse-Bericht",
+        subtitle: "NCCN-konforme Analyse der Behandlungsleitlinien-Einhaltung",
+      },
+      mobileSummary: {
+        text: "KI-gestützte Analyse Ihrer Unterlagen im Vergleich zu Standard-Behandlungsleitlinien zur Identifizierung von Optimierungsmöglichkeiten.",
+        nextStep: "Analyse starten",
       },
     },
     secondOpinionPage: {
@@ -5495,6 +6246,11 @@ export const de: TranslationDictionaryOverride = {
           generic:
             "Ein Fehler ist aufgetreten. Bitte versuchen Sie es später noch einmal.",
         },
+        progressAriaLabel: "Fortschritt der Zweitmeinung",
+      },
+      printHeader: {
+        title: "Polaris Zweitmeinungsbericht",
+        subtitle: "Unabhängige KI-Überprüfung von Diagnose und Behandlungsplan",
       },
     },
     deepSearch: {
@@ -5504,6 +6260,9 @@ export const de: TranslationDictionaryOverride = {
         "Suchen Sie medizinische Forschung und erhalten Sie eine Zusammenfassung mit Quellen, basierend auf Ihrer Frage und Ihren Unterlagen. Nutzen Sie das, wenn Sie Quellen für das Gespräch mit Ihrem Behandlungsteam möchten.",
       reportModal: {
         userQuestionLabel: "Frage des Nutzers",
+        reportTitle: "Polaris Deep-Search-Bericht",
+        reportSubtitle: "Umfassende Literaturrecherche mit Quellenangaben",
+        clinicalQuestionTitle: "Klinische Fragestellung",
       },
       newSearch: {
         label: "Was möchten Sie wissen?",
@@ -5676,6 +6435,10 @@ export const de: TranslationDictionaryOverride = {
         publishedPrefix: "Veröffentlicht: ",
         accessedPrefix: "Abgerufen: ",
       },
+      mobileSummary: {
+        text: "Durchsuchen Sie medizinische Forschung und erhalten Sie quellengestützte Zusammenfassungen basierend auf Ihren Gesundheitsakten.",
+        nextStep: "Neue Recherche starten",
+      },
     },
     marketplace: {
       breadcrumb: "Daten-Spende",
@@ -5689,7 +6452,9 @@ export const de: TranslationDictionaryOverride = {
           "Aktuell gibt es keine Forschungsanfragen, die zu Ihrem Profil passen. Sobald sich das ändert, werden Sie hier informiert.",
         cta: "Meine Dokumente",
       },
-      header: { matches: "{count} aktive Treffer" },
+      header: {
+        matches: "{count} aktive Treffer",
+      },
       safety: {
         title: "Sicherheit in 3 Schritten",
         bullets: {
@@ -5713,6 +6478,19 @@ export const de: TranslationDictionaryOverride = {
           toastDescription:
             "Der Assistent kann Ihnen helfen, die Anfrage besser zu verstehen.",
         },
+        rules: {
+          title: "Programmregeln",
+          items: {
+            rndOnly:
+              "Nur genehmigte Forschung & Entwicklung – niemals Marketing.",
+            internalTraining:
+              "Kein KI-Training durch Dritte. Internes Polaris-Modelltraining ist erlaubt.",
+            compensation:
+              "Die Vergütung wird pro Export vom Sponsor finanziert und mit Referenzen nachverfolgt.",
+            revocation:
+              "Jederzeit widerrufbar; der Widerruf storniert wartende Exporte sofort.",
+          },
+        },
       },
       cohortMatches: {
         title: "Passende Kampagnen",
@@ -5733,7 +6511,10 @@ export const de: TranslationDictionaryOverride = {
         description:
           "Prüfen Sie die Details und entscheiden Sie selbst, ob Sie teilnehmen möchten.",
         organizationFallback: "Unabhängige Studie",
-        badge: { consented: "Teilnahme aktiv", review: "Prüfen" },
+        badge: {
+          consented: "Teilnahme aktiv",
+          review: "Prüfen",
+        },
         rewardLabel: "Vergütung: {amount}",
         descriptionFallback: "Keine Beschreibung verfügbar.",
       },
@@ -5781,6 +6562,18 @@ export const de: TranslationDictionaryOverride = {
             dataTypes: "Daten",
             records: "Einträge",
             paymentStatus: "Status",
+            reference: "Referenz",
+            download: "Herunterladen",
+          },
+          caption: "Exportverlauf für die ausgewählte Kampagne",
+          actions: {
+            generate: "Export erstellen",
+            generating: "Wird erstellt…",
+            download: "Herunterladen",
+            downloadAria: "{format}-Export herunterladen",
+            expired: "Link abgelaufen",
+            unavailable: "Noch nicht verfügbar",
+            expiresLabel: "Link läuft ab am {date}",
           },
         },
         batches: {
@@ -5794,6 +6587,37 @@ export const de: TranslationDictionaryOverride = {
             submitted: "Eingereicht",
             status: "Status",
           },
+          description:
+            "Zahlungen laufen über die Polaris-Zahlungswarteschlange. Sie können die neuesten Chargen unten einsehen.",
+        },
+        toggleLabel:
+          "Polaris erlauben, de-identifizierte Daten für diese Kampagne weiterzugeben.",
+        toggleHelper:
+          "Sie können die Einwilligung jederzeit sofort widerrufen. Der Widerruf stoppt zukünftige Exporte und storniert wartende Exportaufträge.",
+        emptyState:
+          "Wählen Sie eine Kampagne aus, um die Einwilligung zu verwalten und Auszahlungen zu prüfen.",
+        revocationDialog: {
+          title: "Einwilligung widerrufen",
+          description:
+            "Teilen Sie uns mit, warum Sie die Einwilligung widerrufen. Wir protokollieren dies zusammen mit dem Auszahlungs- und Exportverlauf zur Compliance.",
+          reasonLabel: "Begründung (optional)",
+          reasonPlaceholder: "Grund für den Widerruf der Einwilligung angeben…",
+          recentReferences: "Aktuelle Auszahlungsreferenzen",
+          noReferences:
+            "Noch keine Auszahlungsreferenzen. Sie können trotzdem sofort widerrufen – Änderungen gelten sofort.",
+          cancel: "Abbrechen",
+          submit: "Einwilligung widerrufen",
+          submitting: "Wird widerrufen…",
+        },
+        payoutReferences: {
+          title: "Aktuelle Auszahlungsreferenzen",
+          description:
+            "Exportbelege mit Referenzen erscheinen hier, nachdem Chargen abgeglichen wurden.",
+          copied: "Referenz in die Zwischenablage kopiert.",
+          copiedBadge: "Kopiert",
+          copyLabel: "Auszahlungsreferenz {reference} kopieren",
+          copyError:
+            "Die Referenz konnte nicht kopiert werden. Bitte versuchen Sie es erneut.",
         },
       },
       toasts: {
@@ -5844,6 +6668,33 @@ export const de: TranslationDictionaryOverride = {
             title: "Exporte kontrollieren",
             description:
               "Sie können jederzeit sehen, was geteilt wurde, oder die Freigabe stoppen. Wir informieren die Partner automatisch.",
+          },
+        },
+      },
+      summaryCards: {
+        earnings: {
+          title: "Gesamteinnahmen",
+          helper:
+            "Gesamtvergütung aus abgeglichenen, partnerfinanzierten Auszahlungen über alle Kampagnen.",
+        },
+        consents: {
+          title: "Aktive Einwilligungen",
+          valueTemplate: "{active} / {total}",
+          helper:
+            "Verfolgen Sie, wie viele Kampagnen Ihre de-identifizierten Daten erhalten können.",
+          activeLabel: "Aktiv",
+        },
+        privacy: {
+          title: "Datenschutzgarantien",
+          helper:
+            "Sie behalten die Kontrolle mit Opt-in-Einwilligung, verschlüsselten Exporten und einem dauerhaften Prüfprotokoll (HIPAA/DSGVO/PDPA).",
+          bullets: {
+            encrypt:
+              "Exporte werden mit ablaufenden Download-Links verschlüsselt.",
+            audit:
+              "Einwilligungs-, Auszahlungs- und Exportverlauf wird pro Kampagne protokolliert.",
+            revoke:
+              "Das Widerrufen der Einwilligung stoppt die zukünftige Weitergabe sofort.",
           },
         },
       },
@@ -5955,8 +6806,11 @@ export const de: TranslationDictionaryOverride = {
         empty: "Keine Daten.",
         close: "Schließen",
       },
+      mobileSummary: {
+        text: "Verfolgen Sie Ihre Laborergebnisse im Zeitverlauf mit Trendanalysen und Referenzbereichsvergleichen.",
+        nextStep: "Neuen Messwert hinzufügen",
+      },
     },
-
     settings: {
       menu: {
         account: "Konto",
@@ -5967,6 +6821,7 @@ export const de: TranslationDictionaryOverride = {
         notifications: "Benachrichtigungen",
         sessions: "Sitzungen",
         password: "Passwort",
+        email: "E-Mail",
       },
       pages: {
         account: {
@@ -6408,6 +7263,137 @@ export const de: TranslationDictionaryOverride = {
           "unsupported-action": "Nicht unterstützte Aktion.",
         },
         relativeFallback: "bald",
+      },
+    },
+    access: {
+      audit: {
+        title: "Letzte Aktivitäten",
+        timeframeLabel: "Zeitraum",
+        timeframePlaceholder: "Zeitraum",
+        filterLabel: "Filter",
+        filterPlaceholder: "Alle Aktivitäten",
+        timeframes: {
+          all: "Gesamter Zeitraum",
+          "24h": "Letzte 24 Stunden",
+          "7d": "Letzte 7 Tage",
+          "30d": "Letzte 30 Tage",
+        },
+        filters: {
+          all: "Alle Aktivitäten",
+        },
+        empty: {
+          none: "Es wurden noch keine Arbeitsbereich-Aktivitäten protokolliert.",
+          filtered: "Keine Aktivitäten entsprechen Ihrem Filter.",
+        },
+        actorFallback: "System",
+        actions: {
+          showMore: "Mehr anzeigen",
+          showLess: "Weniger anzeigen",
+        },
+        roles: {
+          admin: "Administrator",
+          patient: "Patient",
+          supportTeam: "Betreuungspersonen",
+          unknown: "Unbekannt",
+        },
+      },
+      relativeFallback: "kürzlich",
+    },
+  },
+  staticPages: {
+    about: {
+      meta: {
+        title: "Über uns | {app}",
+        description:
+          "Erfahren Sie mehr über Polaris und unsere Mission, Patienten und Betreuungspersonen mit KI-gestützten Gesundheitsmanagement-Tools zu unterstützen.",
+      },
+      hero: {
+        title: "Über Polaris",
+        description:
+          "Wir unterstützen Patienten und Betreuungspersonen dabei, den Weg durch das Gesundheitswesen mit Zuversicht zu meistern.",
+      },
+      mission: {
+        title: "Unsere Mission",
+        content:
+          "Polaris wurde mit einer einfachen, aber wirkungsvollen Mission gegründet: Patienten und ihren Angehörigen zu helfen, die Kontrolle über ihren Gesundheitsweg zu übernehmen. Wir glauben, dass jeder Zugang zu Werkzeugen verdient, die das Verwalten von Gesundheitsinformationen einfacher, übersichtlicher und weniger überwältigend machen.",
+      },
+      story: {
+        title: "Unsere Geschichte",
+        content:
+          "Entstanden aus persönlichen Erfahrungen mit der Navigation durch komplexe Gesundheitssysteme, wurde Polaris geschaffen, um die Lücke zwischen Patienten, Betreuungspersonen und medizinischem Fachpersonal zu schließen. Wir verstehen die Herausforderungen bei der Verwaltung medizinischer Unterlagen, der Koordination der Versorgung und dem Treffen fundierter Entscheidungen in schwierigen Zeiten.",
+      },
+      values: {
+        title: "Unsere Werte",
+      },
+      team: {
+        title: "Unser Team",
+        content:
+          "Polaris wird von einem engagierten Team aus Fachleuten des Gesundheitswesens, Ingenieuren und Designern entwickelt, die die Leidenschaft teilen, Behandlungsergebnisse durch Technologie zu verbessern.",
+      },
+      cta: {
+        title: "Begleiten Sie uns auf dem Weg",
+        description:
+          "Beginnen Sie noch heute, Ihre Gesundheitsinformationen mit Zuversicht zu verwalten.",
+        button: "Kostenlos starten",
+      },
+    },
+    contact: {
+      meta: {
+        title: "Kontakt | {app}",
+        description:
+          "Nehmen Sie Kontakt mit dem Polaris-Team auf. Wir helfen Ihnen gerne bei Fragen, Feedback und Support.",
+      },
+      hero: {
+        title: "Kontakt",
+        description:
+          "Haben Sie Fragen oder Feedback? Wir freuen uns, von Ihnen zu hören.",
+      },
+      email: {
+        title: "E-Mail-Support",
+        description: "Für allgemeine Anfragen und Support",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "Sicherheitsbedenken",
+        description: "Sicherheitslücken melden",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "Antwortzeit",
+        description:
+          "Wir antworten in der Regel innerhalb von 24–48 Geschäftsstunden auf Anfragen. Bei dringenden Angelegenheiten geben Sie dies bitte in der Betreffzeile an.",
+      },
+      company: {
+        title: "Unternehmensinformationen",
+        name: "DPATH PTE. LTD.",
+        location: "Singapur",
+      },
+    },
+    help: {
+      meta: {
+        title: "Hilfecenter | {app}",
+        description:
+          "Finden Sie Antworten auf häufige Fragen zur Nutzung von Polaris für die Verwaltung von Gesundheitsakten und die Koordination der Versorgung.",
+      },
+      hero: {
+        title: "Hilfecenter",
+        description:
+          "Finden Sie Antworten auf häufige Fragen und erfahren Sie, wie Sie Polaris optimal nutzen.",
+      },
+      categories: {
+        all: "Alle",
+        gettingStarted: "Erste Schritte",
+        documents: "Dokumente & Unterlagen",
+        caregivers: "Betreuungspersonen",
+        aiFeatures: "KI-Funktionen",
+        privacy: "Datenschutz & Sicherheit",
+        account: "Kontoverwaltung",
+      },
+      contact: {
+        title: "Noch Fragen?",
+        description:
+          "Wenn Sie die gesuchte Antwort nicht finden konnten, hilft Ihnen unser Support-Team gerne weiter.",
+        button: "Support kontaktieren",
       },
     },
   },

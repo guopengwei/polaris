@@ -37,7 +37,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {

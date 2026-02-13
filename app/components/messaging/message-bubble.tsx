@@ -3,6 +3,7 @@ import { MessageStatus } from "~/components/shared/message-status";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Message } from "~/lib/services/messaging.server";
 import { cn } from "~/lib/utils";
 import { MessageActionsMenu } from "./message-actions-menu";
@@ -25,6 +26,7 @@ export function MessageBubble({
   showTimestamp = true,
 }: MessageBubbleProps) {
   const formatRelativeTime = useRelativeTimeFormatter();
+  const t = useTranslations().dashboard.messages;
 
   let messageStatus: "sending" | "sent" | "delivered" | "read" = "sent";
   if (isOptimistic) {
@@ -89,7 +91,7 @@ export function MessageBubble({
                 variant="ghost"
                 size="icon"
                 className="size-7"
-                aria-label="Message actions"
+                aria-label={t.actions.messageActions}
               >
                 <MoreHorizontalIcon className="size-4" />
               </Button>

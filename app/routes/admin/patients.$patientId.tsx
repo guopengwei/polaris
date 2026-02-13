@@ -53,7 +53,7 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
 import { aiTasks, patientContextSnapshots } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";

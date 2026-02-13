@@ -62,7 +62,7 @@ import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";

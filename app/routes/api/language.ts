@@ -2,7 +2,7 @@ import { parseWithZod } from "@conform-to/zod";
 import type { ActionFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import { isPatientRole } from "~/lib/constants/roles";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { languageFormSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import { setPatientLanguage } from "~/lib/services/patient-language.server";

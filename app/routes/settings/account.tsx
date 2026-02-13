@@ -9,7 +9,7 @@ import { useAuthUser } from "~/hooks/use-auth-user";
 import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAvatarUrl } from "~/lib/utils";

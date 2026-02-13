@@ -63,7 +63,7 @@ import {
 } from "~/lib/clinical/biomarkers";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";

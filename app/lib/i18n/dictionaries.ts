@@ -7,46 +7,44 @@ import type {
 
 export type { TranslationDictionary };
 
-import { ar } from "./locales/ar";
-import { de } from "./locales/de";
 import { en } from "./locales/en";
-import { es } from "./locales/es";
-import { fr } from "./locales/fr";
-import { id } from "./locales/id";
-import { ja } from "./locales/ja";
-import { ko } from "./locales/ko";
-import { ms } from "./locales/ms";
-import { sw } from "./locales/sw";
-import { th } from "./locales/th";
-import { vi } from "./locales/vi";
-import { zh } from "./locales/zh";
-import { zh_Hant } from "./locales/zh-Hant";
 
 export const fallbackDictionary: TranslationDictionary = en;
 
-export const dictionaries: Record<LanguageCode, TranslationDictionaryOverride> =
-  {
-    en: en,
-    zh: zh,
-    fr: fr,
-    de: de,
-    "zh-Hant": zh_Hant,
-    ja: ja,
-    ko: ko,
-    id: id,
-    ms: ms,
-    th: th,
-    vi: vi,
-    ar: ar,
-    es: es,
-    sw: sw,
-  };
+/**
+ * Dynamic loaders — each non-English locale is loaded on demand via `import()`.
+ * Vite/Rollup will split each into its own chunk automatically.
+ */
+const loaders: Record<
+  Exclude<LanguageCode, "en">,
+  () => Promise<Record<string, TranslationDictionaryOverride>>
+> = {
+  ar: () => import("./locales/ar"),
+  de: () => import("./locales/de"),
+  es: () => import("./locales/es"),
+  fr: () => import("./locales/fr"),
+  id: () => import("./locales/id"),
+  ja: () => import("./locales/ja"),
+  ko: () => import("./locales/ko"),
+  ms: () => import("./locales/ms"),
+  sw: () => import("./locales/sw"),
+  th: () => import("./locales/th"),
+  vi: () => import("./locales/vi"),
+  zh: () => import("./locales/zh"),
+  "zh-Hant": () => import("./locales/zh-Hant"),
+};
 
-export function getMergedDictionary(
+/**
+ * Asynchronously load and merge a single locale with the English fallback.
+ * Only the requested locale is fetched over the network.
+ */
+export async function loadMergedDictionary(
   language: LanguageCode,
-): TranslationDictionary {
+): Promise<TranslationDictionary> {
   if (language === "en") {
     return fallbackDictionary;
   }
-  return mergeDictionaries(fallbackDictionary, dictionaries[language]);
+  const mod = await loaders[language]();
+  const override = Object.values(mod)[0] as TranslationDictionaryOverride;
+  return mergeDictionaries(fallbackDictionary, override);
 }

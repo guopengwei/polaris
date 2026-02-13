@@ -59,10 +59,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   let dictionary = fallbackDictionary;
 
   try {
-    const { getMergedDictionary } = await import(
+    const { loadMergedDictionary } = await import(
       "./lib/i18n/dictionaries.lazy"
     );
-    dictionary = getMergedDictionary(requestLanguage);
+    dictionary = await loadMergedDictionary(requestLanguage);
   } catch (error) {
     language = DEFAULT_LANGUAGE;
     try {

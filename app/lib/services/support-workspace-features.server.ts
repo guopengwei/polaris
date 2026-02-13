@@ -1,7 +1,7 @@
 import { isCaregiverRole, type UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries } from "~/lib/database/schema";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";

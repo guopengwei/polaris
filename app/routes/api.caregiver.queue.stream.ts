@@ -1,6 +1,6 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { QUEUE_STREAM_HEARTBEAT_INTERVAL_MS } from "~/lib/constants/support-workspace";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import { getCurrentUser } from "~/middlewares/auth-guard";

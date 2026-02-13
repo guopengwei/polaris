@@ -44,6 +44,9 @@ jobs:
       - name: 🧹 Lint & typecheck
         run: pnpm lint
 
+      - name: 🌐 Scan for hardcoded strings
+        run: node scripts/i18n/scan-missing-translations.mjs --ci
+
   tests:
     name: 🧪 Unit tests
     runs-on: ubuntu-latest

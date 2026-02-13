@@ -6,7 +6,7 @@ import { CreatePatientDialog } from "~/components/admin/patients/create-patient-
 import { PatientsTable } from "~/components/admin/patients/patients-table";
 import { PageHeader } from "~/components/layout/page-header";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
