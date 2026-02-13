@@ -52,6 +52,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 ## UI & UX Conventions
 
 *   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
+*   **Simplified Document Detail**: The document detail view has been refactored to focus on the Summary (formerly "Quick Take") and Full Text, removing secondary metadata panels (Revision History, Job History, Entities) from the primary view to reduce cognitive load for patients.
 *   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (sidebar + conversation view), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
 *   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.

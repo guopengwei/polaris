@@ -3703,7 +3703,7 @@ export const en = {
         source: "Source",
         assistantQuickTake: "AI assistant quick take",
         notSummarized:
-          "This document has not been summarised yet. Retry ingestion to generate a narrative view.",
+          "This document is still being processed. The AI summary will appear here once it's ready.",
         tokensProcessed: "{count} tokens processed",
         highlightedFindings: "Highlighted findings",
         fullText: "Full text",
@@ -3718,6 +3718,7 @@ export const en = {
         reviewPlaceholder:
           "Add the cleaned-up markdown you want patients and assistants to read.",
         tabs: {
+          summary: "Summary",
           quickTake: "Quick Take",
           fullText: "Full Text",
           original: "Original",

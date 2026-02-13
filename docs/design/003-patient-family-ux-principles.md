@@ -4,7 +4,7 @@
 | :---          | :--- |
 | **Author(s)** | Codex |
 | **Created**   | 2026-01-19 |
-| **Updated**   | 2026-01-19 |
+| **Updated**   | 2026-02-13 |
 
 ## 1. Introduction
 Patients/families reported Polaris felt "too professional" and not intuitive.
@@ -56,6 +56,7 @@ descriptions when helpful.
 | Old / Clinical-ish | Patient-facing label |
 |---|---|
 | Document Hub | My records |
+| Quick Take | Summary |
 | Biomarkers | Lab results |
 | Caregivers | Care circle |
 | Guideline Interpretations | Care guidance |

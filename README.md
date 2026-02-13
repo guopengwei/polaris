@@ -193,6 +193,8 @@ Polaris employs a microservices architecture with specialized workers:
 - **Automated i18n Audits**: Integrated hardcoded string scanning into the CI pipeline to prevent future localization regressions.
 
 **Clinical Decision Support & Localization (Feb 2026)**:
+- **Document Detail UI Refactor**: Simplified the document detail page to focus on high-value content (Summary, Full Text, Original) while relegating technical metadata and job history to a secondary "Info" panel. Updated the "Quick Take" terminology to "Summary" for better patient understanding.
+- **Markdown Rendering Improvements**: Enhanced the `Markdown` component with improved paragraph spacing and container layout. Strengthened the `looksLikeMarkdown` detection logic to better handle tables, italics, and multi-paragraph summaries.
 - **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`ConversationLayout`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling and email notifications.
 - **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.
 - **Horizontal Sticky Navigation**: Replaced the clinical view sidebar with a space-efficient horizontal sticky tab bar that responds to manual clicks, ensuring the navigation is always accessible without taking up vertical real estate or causing unnecessary URL tracking during scrolling.
@@ -258,7 +260,7 @@ Polaris employs a microservices architecture with specialized workers:
 
 **Document Intelligence (Nov 2025)**: Automated the entire ingestion path so every uploaded record produces:
 - Structured timelines and biomarker rows (see `app/lib/documents/structured-extraction.ts`)
-- Clinical implications surfaced directly in the document quick-take tab
+- Clinical implications surfaced directly in the document Summary tab
 - NCCN guideline scorecards that you trigger on-demand from the Guidelines page using the latest patient context snapshot
 
 **Caregivers Design and Features (Nov 2025)**:
@@ -403,7 +405,7 @@ Polaris now extracts structured insights for every document as part of the doc-w
    - Updates the patient context snapshot used by guideline analysis; guideline runs are initiated manually from the Guidelines page (no automatic post-ingestion analysis).
 
 2. **UI Surfaces**
-   - **Documents**: The quick-take tab now shows “Clinical notes” using the structured implications, and the full text tab reflects reviewer edits.
+   - **Documents**: The Summary tab now shows “Clinical notes” using the structured implications, and the full text tab reflects reviewer edits.
    - **Timeline & Biomarkers**: Empty-state copy explains that uploads auto-populate these views, while manual entry remains available.
    - **Guidelines**: Start/restart CTA kicks off guideline analysis; the page refreshes when the manual run completes.
 

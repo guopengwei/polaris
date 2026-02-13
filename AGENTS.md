@@ -20,7 +20,7 @@
 - Biome enforces 2-space indent, LF endings, 80-char lines, double quotes, semicolons, organized imports, and sorted `className` entries.
 - Use `import type` for types, prefer `as const`, and avoid unused imports/variables; keep TypeScript strict-friendly.
 - Components are PascalCase; helpers/utilities camelCase; route files mirror paths (e.g., `routes/patients.$id.tsx`).
-- **Localization**: Use dynamic imports in `dictionaries.ts` for on-demand locale loading. All UI strings must be localized via `useTranslations()` or `formatTranslation()`. The `user.preferredLanguage` field is the source of truth for both UI and AI output language; preferences are set during sign-up or in Settings.
+- **Localization**: Use dynamic imports in `dictionaries.ts` for on-demand locale loading. All UI strings must be localized via `useTranslations()` or `formatTranslation()`. The `user.preferredLanguage` field is the source of truth for both UI and AI output language; preferences are set during sign-up or in Settings. Note: Prefer "Summary" over "Quick Take" for patient-facing AI summaries.
 - **Authentication**: Use explicit header-based auth checks in all protected routes. Social sign-in redirects use `redirectDocument` with manual cookie preservation. Auth errors are routed to `/api/auth/error`.
 - **Mobile UI**: Ensure all interactive elements meet 44px minimum touch targets. Use `ResponsiveDataTable` for mobile-optimized data views.
 - Messaging logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views.

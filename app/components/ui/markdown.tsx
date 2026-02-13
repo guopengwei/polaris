@@ -54,7 +54,7 @@ const defaultComponents: Components = {
     />
   ),
   p: ({ className, ...props }) => (
-    <p className={cn("leading-6", className)} {...props} />
+    <p className={cn("leading-6 [&:not(:first-child)]:mt-3", className)} {...props} />
   ),
   ul: ({ className, ...props }) => (
     <ul className={cn("ml-6 list-disc space-y-1", className)} {...props} />
@@ -158,7 +158,7 @@ export function Markdown({
   }
 
   return (
-    <div className={cn("space-y-4 break-words text-sm", className)}>
+    <div className={cn("space-y-3 break-words text-sm", className)}>
       <ReactMarkdown
         components={{ ...defaultComponents, ...components }}
         remarkPlugins={[remarkGfm]}

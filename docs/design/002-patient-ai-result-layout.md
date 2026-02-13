@@ -4,7 +4,7 @@
 | :---          | :--- |
 | **Author(s)** | Codex |
 | **Created**   | 2026-01-19 |
-| **Updated**   | 2026-02-11 |
+| **Updated**   | 2026-02-13 |
 
 ## 1. Introduction
 Patients and family members reported that AI-heavy pages felt overly
@@ -72,6 +72,10 @@ Each AI surface uses the shared layout and reuses existing detailed tabs.
   * Summary first: `MolecularTumorBoardPatientOverview`
   * Data-quality shows whether newer source docs are available:
     `app/routes/dashboard/molecular-tumor-board.tsx`
+* Document Detail
+  * Simplified layout: Focuses on Summary (formerly "Quick Take") and Full Text.
+  * Secondary panels: Relegates metadata, entities, and job history to a separate "Info" panel to maintain focus.
+  * Updated: `app/routes/dashboard/documents.$documentId.tsx`
 
 ### 3.3 Data model / metadata sources
 No new data model required for the layout; the UI consumes existing metadata:
