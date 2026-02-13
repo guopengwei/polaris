@@ -3,6 +3,7 @@
 Use this checklist when shipping patient-facing UX changes.
 
 ## Accessibility
+- Touch targets: all interactive elements (buttons, links, nav items) meet the 44px minimum target size on mobile.
 - Keyboard-only: can reach sidebar items, bottom nav items, and "Explore" cards.
 - Visible focus: focus rings appear on all interactive elements.
 - Icon-only buttons: have `aria-label` or an `.sr-only` label (copy/print/etc).

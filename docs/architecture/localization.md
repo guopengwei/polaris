@@ -19,6 +19,8 @@ Source: `app/lib/i18n/server.ts`
 
 - Base (fallback) dictionary: English (`app/lib/i18n/locales/en.ts`)
 - Other locales provide overrides (`app/lib/i18n/locales/*.ts`)
+- **Code Splitting**: Locales are loaded on-demand using dynamic imports in `app/lib/i18n/dictionaries.ts`. Each non-English locale is bundled into its own chunk.
+- **Synchronous Access**: For tests and audit scripts, `app/lib/i18n/dictionaries.sync.ts` provides static imports of all locales.
 - A merged dictionary is produced by overlaying overrides on top of the fallback so
   missing keys fall back to English.
 
@@ -41,8 +43,9 @@ Source: `app/lib/i18n/runtime.client.ts`
 
 - Use `useTranslations()` to read translation groups.
 - Use `useI18n()` when you need the active `language` or `direction`.
+- **Pluralization**: Support for pluralization is provided via `formatPluralTranslation` using `Intl.PluralRules`. Translation keys should follow the `PluralTranslation` type (one, other, few, many, etc.).
 
-Source: `app/lib/i18n/context.tsx`
+Source: `app/lib/i18n/context.tsx`, `app/lib/i18n/format.ts`
 
 ## Date formatting
 

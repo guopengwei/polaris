@@ -38,6 +38,7 @@ use to reduce cognitive load while keeping advanced tools available.
 * Simple by default: show fewer choices; offer advanced tools in one place.
 * Plain language first: prefer verbs ("Upload records") and familiar words.
 * Progressive disclosure: summary + next steps first; clinical details optional.
+* **Touch-friendly design**: Ensure all interactive elements meet the 44px minimum touch target size for better accessibility on mobile devices.
 * Calm visual tone: fewer badges/metrics, softer surfaces, less "dashboard".
 * Safety language: avoid certainty; always frame as informational.
 
@@ -71,6 +72,7 @@ descriptions when helpful.
 ## 6. Acceptance Checklist (Manual)
 * New patient can find "Upload records" in < 10 seconds on mobile.
 * New patient can find "Invite someone" in < 30 seconds.
+* All interactive elements meet the 44px minimum touch target size.
 * "Explore" is reachable from sidebar and bottom nav, and each item explains
   what it is and when to use it.
 * AI-heavy pages lead with a plain-language summary and next steps, with
