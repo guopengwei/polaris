@@ -13,7 +13,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { db } from "~/lib/database/db.server";
 import { creditBalances, user as users } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {

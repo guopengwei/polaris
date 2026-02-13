@@ -10,7 +10,7 @@ import { AppInfo } from "~/lib/config";
 import { isPatientRole } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";

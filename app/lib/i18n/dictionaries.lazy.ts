@@ -1,1 +1,1 @@
-export { getMergedDictionary } from "./dictionaries";
+export { loadMergedDictionary } from "./dictionaries";

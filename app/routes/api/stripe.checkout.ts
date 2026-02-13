@@ -2,7 +2,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { env } from "~/lib/env.server";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getCreditBalance } from "~/lib/services/credits.server";

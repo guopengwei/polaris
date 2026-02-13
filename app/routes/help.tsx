@@ -70,9 +70,9 @@ export default function HelpRoute() {
   const { help } = staticPages;
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
-  const categoryKeys = Object.keys(help.categories) as Array<
-    keyof typeof help.categories
-  >;
+  const categoryKeys = Object.keys(help.categories).filter(
+    (k) => k !== "all",
+  ) as Array<keyof typeof help.categories>;
 
   const filteredFaqs = activeCategory
     ? help.faqs.filter((faq) => faq.category === activeCategory)
@@ -105,7 +105,7 @@ export default function HelpRoute() {
               size="sm"
               onClick={() => setActiveCategory(null)}
             >
-              All
+              {help.categories.all}
             </Button>
             {categoryKeys.map((key) => (
               <Button

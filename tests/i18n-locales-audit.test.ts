@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dictionaries, fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { dictionaries, fallbackDictionary } from "~/lib/i18n/dictionaries.sync";
 import type {
   TranslationDictionary,
   TranslationDictionaryOverride,
@@ -173,7 +173,7 @@ describe("i18n locale overrides", () => {
         baseValue: baseDictionary,
         path: languageCode,
         errors,
-        placeholderMode: languageCode === "sw" ? "equal" : "none",
+        placeholderMode: languageCode === "sw" ? "equal" : "subset",
       });
     }
 

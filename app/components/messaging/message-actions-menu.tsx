@@ -34,6 +34,7 @@ export function MessageActionsMenu({
   children,
 }: MessageActionsMenuProps) {
   const t = useTranslations().dashboard.messages;
+  const commonT = useTranslations().common.actions;
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -88,7 +89,7 @@ export function MessageActionsMenu({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{commonT.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete}>
               {t.actions.delete}
             </AlertDialogAction>

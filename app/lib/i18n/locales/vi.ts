@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const vi: TranslationDictionaryOverride = {
@@ -242,6 +241,8 @@ export const vi: TranslationDictionaryOverride = {
         requestedManageAccess: "Đã yêu cầu quyền quản lý",
         approvedManageAccessRequest: "Đã phê duyệt yêu cầu quyền quản lý",
         deniedManageAccessRequest: "Đã từ chối yêu cầu quyền quản lý",
+        adjustedCredits: "Đã điều chỉnh tín dụng",
+        adjustedCreditsWithAmount: "Đã điều chỉnh tín dụng {amount}",
       },
       csvHeaders: {
         id: "ID",
@@ -704,7 +705,284 @@ export const vi: TranslationDictionaryOverride = {
     },
   },
   legal: {
-    documents: legalDocuments.vi,
+    documents: {
+      terms: {
+        title: "Điều Khoản Dịch Vụ",
+        description:
+          "Những điều khoản này điều chỉnh việc bạn truy cập và sử dụng nền tảng Polaris, bao gồm ứng dụng web, giao diện di động và các dịch vụ được hỗ trợ bởi AI.",
+        sections: [
+          {
+            heading: "Chấp nhận điều khoản",
+            content: [
+              "Khi truy cập hoặc sử dụng Polaris, bạn đồng ý với Điều khoản Dịch vụ này và Chính sách Quyền riêng tư của chúng tôi. Polaris là sản phẩm của DPATH PTE. LTD., một công ty Singapore. Polaris là nền tảng phối hợp chăm sóc và quản lý hồ sơ sức khỏe nhằm giúp bệnh nhân và người chăm sóc được ủy quyền sắp xếp thông tin và hợp tác với các nhóm lâm sàng và hỗ trợ. Nếu bạn không đồng ý, vui lòng không sử dụng Dịch vụ.",
+            ],
+          },
+          {
+            heading: "Điều kiện sử dụng và tuân thủ pháp luật địa phương",
+            content: [
+              "Bạn phải từ 18 tuổi trở lên (hoặc độ tuổi thành niên tại nơi bạn sinh sống) để tạo tài khoản. Nếu bạn là người chưa thành niên, cha/mẹ hoặc người giám hộ hợp pháp phải tạo và giám sát tài khoản.",
+              "Bạn chỉ được sử dụng Polaris tại các khu vực mà việc sử dụng là hợp pháp và phải tuân thủ mọi luật và quy định địa phương áp dụng, bao gồm các quy định về quyền riêng tư thông tin sức khỏe và xuất khẩu/chuyển dữ liệu.",
+            ],
+          },
+          {
+            heading: "Sử dụng dịch vụ",
+            content: [
+              "Bạn đồng ý sử dụng Polaris chỉ cho các mục đích hợp pháp và theo các điều khoản này. Không tải lên hoặc chia sẻ thông tin sức khỏe của người khác nếu không có sự cho phép rõ ràng của họ. Bạn có trách nhiệm bảo vệ quyền riêng tư của Thông tin Sức khỏe Được Bảo vệ (PHI) và tôn trọng quyền của các thành viên trong nhóm chăm sóc của bạn.",
+              "Nền tảng sử dụng các công nghệ tiên tiến, bao gồm các mô hình AI Google Gemini do Google cung cấp, để xử lý tài liệu và cung cấp thông tin chuyên sâu. Nội dung do AI tạo ra chỉ nhằm mục đích thông tin, có thể không đầy đủ hoặc không chính xác và phải được bạn và các chuyên gia y tế của bạn xem xét, xác minh.",
+              "Bạn không được lạm dụng Dịch vụ, bao gồm cố gắng truy cập dữ liệu không được phép, can thiệp vào nền tảng hoặc đảo ngược kỹ thuật/thu thập tự động phần mềm, trừ khi pháp luật cho phép.",
+            ],
+          },
+          {
+            heading: "Tài khoản người dùng & bảo mật",
+            content: [
+              "Bạn chịu trách nhiệm giữ bí mật thông tin đăng nhập và mọi hoạt động diễn ra trong tài khoản. Chúng tôi áp dụng các biện pháp bảo mật nghiêm ngặt, bao gồm xác thực dựa trên tiêu đề yêu cầu và mã hóa, nhằm bảo vệ tài khoản của bạn.",
+              "Hãy thông báo ngay cho bộ phận hỗ trợ Polaris nếu có sử dụng trái phép hoặc nghi ngờ vi phạm bảo mật. Chúng tôi có quyền tạm ngưng tài khoản có hoạt động bất thường hoặc vi phạm chính sách bảo mật.",
+            ],
+          },
+          {
+            heading: "Hợp tác với đội hỗ trợ",
+            content: [
+              "Polaris cho phép bạn mời người thân, bạn bè hoặc chuyên gia vào “Đội Hỗ Trợ” của mình. Bạn kiểm soát các quyền hạn của từng thành viên, bao gồm quyền truy cập tài liệu, chỉ số sinh học hoặc nhắn tin.",
+              "Mọi hành động của thành viên Đội Hỗ Trợ trong Không Gian Hỗ Trợ đều được ghi lại trong nhật ký kiểm toán không thể chỉnh sửa nhằm đáp ứng yêu cầu tuân thủ và bảo mật. Bạn chịu trách nhiệm quản lý những người có thể truy cập dữ liệu sức khỏe của mình.",
+            ],
+          },
+          {
+            heading: "Thanh toán & phần thưởng",
+            content: [
+              "Một số tính năng hoặc dịch vụ cao cấp có thể được tính phí thông qua bộ xử lý thanh toán của chúng tôi, Stripe. Phí, thuế và điều khoản thanh toán sẽ được hiển thị khi mua. Tất cả các khoản phí không được hoàn lại trừ khi pháp luật yêu cầu khác.",
+              "Polaris có thể triển khai chương trình phần thưởng cung cấp ưu đãi như thẻ quà tặng Amazon để khuyến khích người dùng. Phần thưởng được xử lý qua API của nhà cung cấp bên thứ ba và tuân theo điều khoản của từng đơn vị phát hành.",
+            ],
+          },
+          {
+            heading: "Quyền sở hữu dữ liệu & giấy phép",
+            content: [
+              "Bạn giữ toàn quyền sở hữu đối với các tài liệu y tế và thông tin sức khỏe cá nhân tải lên Polaris. Khi tải nội dung lên, bạn cấp cho chúng tôi giấy phép có giới hạn, không độc quyền để lưu trữ, xử lý, mã hóa và hiển thị thông tin này nhằm cung cấp dịch vụ Polaris cho bạn và đội ngũ chăm sóc được chỉ định.",
+            ],
+          },
+          {
+            heading: "Tính sẵn có của dịch vụ và thay đổi",
+            content: [
+              "Nền tảng của chúng tôi được xây dựng trên kiến trúc edge phân tán (Cloudflare Workers) nhằm đạt tính sẵn có cao. Tuy nhiên, chúng tôi không đảm bảo hoạt động liên tục hoặc không lỗi, và dịch vụ có thể bị gián đoạn tạm thời để bảo trì, cập nhật hoặc do các yếu tố ngoài tầm kiểm soát.",
+              "Chúng tôi có thể sửa đổi, tạm ngừng hoặc ngừng một phần Dịch vụ, hoặc cập nhật các điều khoản này theo thời gian. Nếu thay đổi ảnh hưởng đáng kể đến quyền của bạn, chúng tôi sẽ thông báo hợp lý theo yêu cầu của pháp luật.",
+            ],
+          },
+          {
+            heading: "Chấm dứt",
+            content: [
+              "Chúng tôi có thể đình chỉ hoặc chấm dứt quyền truy cập Polaris bất kỳ lúc nào nếu bạn vi phạm điều khoản, sử dụng sai mục đích nền tảng hoặc theo yêu cầu pháp lý. Bạn có thể đóng tài khoản bất cứ lúc nào trong phần cài đặt.",
+              "Sau khi chấm dứt, quyền truy cập của bạn sẽ kết thúc. Chúng tôi sẽ lưu giữ và xóa dữ liệu theo Chính sách Quyền riêng tư và pháp luật áp dụng.",
+            ],
+          },
+          {
+            heading: "Từ chối bảo đảm và giới hạn trách nhiệm",
+            content: [
+              "Polaris được cung cấp theo dạng “nguyên trạng” và “có sẵn”. Trong phạm vi tối đa mà pháp luật cho phép, chúng tôi từ chối mọi bảo đảm, dù rõ ràng hay ngụ ý, bao gồm bảo đảm về khả năng thương mại, phù hợp cho mục đích cụ thể và không vi phạm.",
+              "Trong phạm vi tối đa mà pháp luật cho phép, Polaris và các công ty liên kết không chịu trách nhiệm đối với bất kỳ thiệt hại gián tiếp, ngẫu nhiên, đặc biệt, hệ quả hoặc trừng phạt nào, cũng như mất dữ liệu, lợi nhuận hoặc doanh thu. Tổng trách nhiệm của chúng tôi đối với bất kỳ khiếu nại nào liên quan đến Dịch vụ sẽ không vượt quá số tiền bạn đã trả cho Polaris trong 12 tháng trước sự kiện dẫn đến khiếu nại, trừ khi pháp luật yêu cầu mức trách nhiệm cao hơn.",
+            ],
+          },
+          {
+            heading: "Liên hệ",
+            content: [
+              "Nếu có thắc mắc về Điều Khoản Dịch Vụ, vui lòng liên hệ support@polaris.dpath.ai.",
+            ],
+          },
+        ],
+      },
+      privacy: {
+        title: "Chính Sách Bảo Mật",
+        description:
+          "Chúng tôi coi trọng quyền riêng tư của bạn. Chính sách này mô tả cách Polaris thu thập, bảo vệ, sử dụng và chia sẻ dữ liệu sức khỏe nhạy cảm của bạn.",
+        sections: [
+          {
+            heading: "Thông tin chúng tôi thu thập",
+            content: [
+              "Chúng tôi chỉ thu thập thông tin cần thiết để cung cấp dịch vụ, bao gồm:",
+              "• Thông tin tài khoản: tên, email, thông tin xác thực.",
+              "• Dữ liệu sức khỏe: tài liệu y tế, chỉ số sinh học, sự kiện trên dòng thời gian và các triệu chứng do bạn tự báo cáo.",
+              "• Dữ liệu sử dụng: tương tác với nền tảng, truy vấn trợ lý AI và hoạt động của đội hỗ trợ (được ghi lại để kiểm toán).",
+              "• Dữ liệu thiết bị: thông tin kỹ thuật như loại trình duyệt và định danh thiết bị nhằm phục vụ an ninh và phân tích.",
+            ],
+          },
+          {
+            heading: "Cách chúng tôi sử dụng thông tin",
+            content: [
+              "Chúng tôi sử dụng dữ liệu của bạn để:",
+              "• Cung cấp dịch vụ cốt lõi: lưu trữ tài liệu, xây dựng dòng thời gian sức khỏe và hỗ trợ nhắn tin giữa đội chăm sóc.",
+              "• Xử lý bằng AI: sử dụng các mô hình AI Google Gemini (do Google cung cấp) để trích xuất dữ liệu có cấu trúc từ tài liệu và cung cấp thông tin lâm sàng. Dữ liệu gửi đến các mô hình này được xử lý an toàn.",
+              "• Cải thiện dịch vụ: dữ liệu tổng hợp và ẩn danh giúp tối ưu hóa hiệu năng nền tảng và trải nghiệm người dùng.",
+              "• Tuân thủ quy định: đáp ứng yêu cầu pháp lý, bao gồm nhật ký kiểm tra HIPAA.",
+            ],
+          },
+          {
+            heading: "Cơ sở pháp lý và sự đồng ý",
+            content: [
+              "Chúng tôi xử lý thông tin cá nhân của bạn để cung cấp Dịch vụ, tuân thủ nghĩa vụ pháp lý và khi cần thiết dựa trên sự đồng ý của bạn. Dữ liệu sức khỏe chỉ được xử lý với sự đồng ý rõ ràng của bạn hoặc khi pháp luật cho phép.",
+              "Bạn có thể rút lại sự đồng ý bất cứ lúc nào trong phần cài đặt tài khoản hoặc bằng cách liên hệ với chúng tôi, nhưng việc đó có thể hạn chế một số tính năng.",
+            ],
+          },
+          {
+            heading: "Chia sẻ & tiết lộ dữ liệu",
+            content: [
+              "Chúng tôi hạn chế nghiêm ngặt việc chia sẻ dữ liệu với:",
+              "• Đội chăm sóc của bạn: thông tin chỉ được chia sẻ với các thành viên Đội Hỗ Trợ và bác sĩ mà bạn mời và cấp quyền.",
+              "• Nhà cung cấp dịch vụ: chúng tôi hợp tác với các bên thứ ba đáng tin cậy (ví dụ Cloudflare, Google, Stripe) được ràng buộc hợp đồng để bảo vệ PHI.",
+              "• Yêu cầu pháp lý: chúng tôi có thể tiết lộ thông tin nếu luật pháp yêu cầu hoặc để bảo vệ an toàn của người dùng.",
+              "• Dữ liệu đã được ẩn danh/tổng hợp: chúng tôi có thể chia sẻ hoặc công bố thông tin đã được ẩn danh hoặc tổng hợp mà không thể nhận dạng bạn một cách hợp lý.",
+              "Chúng tôi không bán dữ liệu sức khỏe cá nhân của bạn và không chia sẻ cho mục đích tiếp thị.",
+            ],
+          },
+          {
+            heading: "Lưu giữ và xóa dữ liệu",
+            content: [
+              "Chúng tôi lưu giữ dữ liệu cá nhân và dữ liệu sức khỏe của bạn trong thời gian cần thiết để cung cấp Dịch vụ và đáp ứng các yêu cầu pháp lý, quy định. Thời hạn lưu giữ khác nhau tùy theo loại dữ liệu và khu vực của bạn.",
+              "Khi bạn xóa tài khoản, chúng tôi sẽ xóa hoặc ẩn danh dữ liệu của bạn trong thời gian hợp lý, trừ khi cần lưu giữ vì lý do pháp lý, an ninh hoặc kiểm toán.",
+            ],
+          },
+          {
+            heading: "Chuyển dữ liệu quốc tế",
+            content: [
+              "Polaris được lưu trữ trên hạ tầng toàn cầu. Nếu bạn sử dụng Dịch vụ ngoài quốc gia nơi máy chủ của chúng tôi đặt, dữ liệu của bạn có thể được chuyển và xử lý tại các quốc gia khác.",
+              "Chúng tôi áp dụng các biện pháp bảo vệ phù hợp cho việc chuyển dữ liệu theo yêu cầu của pháp luật (ví dụ, các điều khoản hợp đồng tiêu chuẩn cho người dùng EEA/Vương quốc Anh).",
+            ],
+          },
+          {
+            heading: "Bảo mật dữ liệu",
+            content: [
+              "Polaris áp dụng các biện pháp an ninh hàng đầu trong ngành:",
+              "• Mã hóa: dữ liệu được mã hóa khi truyền (TLS) và khi lưu trữ (AES-GCM), bao gồm phản hồi AI được lưu trong bộ nhớ đệm.",
+              "• Kiểm soát truy cập: cơ chế dựa trên vai trò đảm bảo chỉ người dùng được cấp quyền mới truy cập dữ liệu cụ thể.",
+              "• Hạ tầng: nền tảng vận hành trên hạ tầng edge an toàn, sẵn sàng đáp ứng HIPAA với mức cách ly nghiêm ngặt.",
+            ],
+          },
+          {
+            heading: "Quyền riêng tư của trẻ em",
+            content: [
+              "Polaris không hướng đến trẻ em dưới 13 tuổi (hoặc độ tuổi tối thiểu khác theo luật địa phương) và chúng tôi không cố ý thu thập dữ liệu cá nhân của trẻ nếu không có sự đồng ý của cha/mẹ.",
+              "Nếu bạn cho rằng một trẻ em đã cung cấp dữ liệu cho chúng tôi mà không có sự đồng ý phù hợp, hãy liên hệ để chúng tôi xử lý.",
+            ],
+          },
+          {
+            heading: "Quyền và lựa chọn của bạn",
+            content: [
+              "Bạn có quyền:",
+              "• Truy cập và xuất dữ liệu sức khỏe của mình.",
+              "• Cập nhật hoặc chỉnh sửa thông tin cá nhân.",
+              "• Thu hồi quyền truy cập của thành viên Đội Hỗ Trợ bất cứ lúc nào.",
+              "• Xóa tài khoản và dữ liệu liên quan, tuân theo thời gian lưu trữ bắt buộc theo luật.",
+              "• Yêu cầu hạn chế hoặc phản đối một số hình thức xử lý và yêu cầu chuyển dữ liệu khi luật địa phương cho phép.",
+              "• Khi phù hợp, gửi khiếu nại tới cơ quan bảo vệ dữ liệu tại địa phương của bạn.",
+            ],
+          },
+          {
+            heading: "Thay đổi đối với chính sách này",
+            content: [
+              "Chúng tôi có thể cập nhật Chính sách Quyền riêng tư này theo thời gian. Chúng tôi sẽ đăng phiên bản cập nhật trong Polaris và, nếu có, cập nhật ngày có hiệu lực. Nếu thay đổi ảnh hưởng đáng kể đến quyền của bạn, chúng tôi sẽ thông báo theo yêu cầu của pháp luật.",
+            ],
+          },
+          {
+            heading: "Liên hệ",
+            content: [
+              "Để đặt câu hỏi về quyền riêng tư hoặc thực thi quyền dữ liệu, vui lòng liên hệ Officer phụ trách bảo mật tại support@polaris.dpath.ai.",
+            ],
+          },
+        ],
+      },
+      medical: {
+        title: "Tuyên Bố Miễn Trừ Trách Nhiệm Y Tế",
+        description:
+          "Những giới hạn quan trọng liên quan đến thông tin y tế và các phân tích do AI tạo ra mà Polaris cung cấp.",
+        sections: [
+          {
+            heading: "Không phải là tư vấn y tế",
+            content: [
+              "Polaris là công cụ quản lý sức khỏe, không phải nhà cung cấp dịch vụ y tế. Nội dung, bao gồm tóm tắt AI, đối chiếu hướng dẫn NCCN, gợi ý thử nghiệm lâm sàng và dữ liệu dòng thời gian, chỉ nhằm mục đích thông tin và giáo dục.",
+              "Việc sử dụng Polaris không hình thành mối quan hệ bác sĩ - bệnh nhân. Thông tin được cung cấp không thể thay thế lời khuyên, chẩn đoán hoặc điều trị y tế chuyên nghiệp.",
+            ],
+          },
+          {
+            heading: "Hạn chế và độ chính xác của AI",
+            content: [
+              "Nền tảng sử dụng Trí tuệ Nhân tạo tiên tiến (AI) để xử lý tài liệu y tế. Dù chúng tôi nỗ lực đảm bảo độ chính xác, mô hình AI có thể mắc lỗi (“ảo giác”) hoặc diễn giải sai dữ liệu lâm sàng phức tạp.",
+              "Bạn phải xác minh mọi thông tin do AI tạo ra, các chỉ số sinh học và sự kiện dòng thời gian với hồ sơ y tế gốc, đồng thời tham khảo ý kiến bác sĩ trước khi đưa ra quyết định.",
+            ],
+          },
+          {
+            heading: "Hướng dẫn lâm sàng & thử nghiệm",
+            content: [
+              "Thông tin về hướng dẫn NCCN và thử nghiệm lâm sàng được tổng hợp từ nhiều nguồn dữ liệu phức tạp. Các gợi ý mà nền tảng đưa ra chỉ dựa trên dữ liệu sẵn có và có thể chưa phản ánh phác đồ mới nhất hoặc toàn bộ bức tranh lâm sàng của bạn. Hãy luôn thảo luận với bác sĩ chuyên khoa ung bướu.",
+            ],
+          },
+          {
+            heading: "Tình huống khẩn cấp",
+            content: [
+              "Polaris không được thiết kế để sử dụng trong tình huống khẩn cấp và chúng tôi không theo dõi nền tảng cho các vấn đề y tế khẩn cấp. Nếu bạn gặp tình huống cấp cứu y tế, hãy gọi số khẩn cấp tại địa phương (ví dụ 115 ở Việt Nam hoặc 911 ở Hoa Kỳ) hoặc đến khoa cấp cứu gần nhất ngay lập tức.",
+            ],
+          },
+          {
+            heading: "Trao đổi với bác sĩ",
+            content: [
+              "Hãy luôn hỏi ý kiến bác sĩ hoặc chuyên gia y tế đủ thẩm quyền về các câu hỏi liên quan đến tình trạng sức khỏe của bạn. Đừng bỏ qua hoặc trì hoãn việc tìm kiếm lời khuyên y tế chuyên nghiệp vì những gì bạn đọc trên Polaris.",
+            ],
+          },
+        ],
+      },
+      security: {
+        title: "Bảo mật",
+        description:
+          "Cách Polaris bảo vệ thông tin sức khỏe nhạy cảm của bạn thông qua các phương pháp bảo mật và cơ sở hạ tầng hàng đầu trong ngành.",
+        sections: [
+          {
+            heading: "Mã hóa dữ liệu",
+            content: [
+              "Tất cả dữ liệu được truyền đến và từ Polaris đều được mã hóa bằng TLS (Transport Layer Security). Hồ sơ sức khỏe và thông tin cá nhân của bạn được mã hóa khi lưu trữ bằng mã hóa AES-GCM, bao gồm cả các phản hồi AI được lưu trong bộ nhớ đệm.",
+              "Các khóa mã hóa được quản lý an toàn và được xoay vòng thường xuyên để duy trì mức độ bảo vệ cao nhất cho dữ liệu nhạy cảm của bạn.",
+            ],
+          },
+          {
+            heading: "Xác thực và kiểm soát truy cập",
+            content: [
+              "Polaris sử dụng xác thực dựa trên header rõ ràng để xác minh mọi yêu cầu. Chúng tôi hỗ trợ các phương thức đăng nhập an toàn bao gồm email/mật khẩu và Google OAuth.",
+              "Kiểm soát truy cập dựa trên vai trò đảm bảo chỉ những người dùng được ủy quyền mới có thể truy cập dữ liệu cụ thể. Bạn kiểm soát ai có thể xem hoặc quản lý thông tin sức khỏe của mình thông qua cài đặt quyền chi tiết.",
+            ],
+          },
+          {
+            heading: "Bảo mật cơ sở hạ tầng",
+            content: [
+              "Nền tảng của chúng tôi chạy trên mạng edge toàn cầu của Cloudflare, cung cấp bảo mật cấp doanh nghiệp, bảo vệ DDoS và tính khả dụng cao. Dữ liệu được xử lý trong môi trường an toàn, cách ly.",
+              "Chúng tôi áp dụng các chính sách bảo mật mạng nghiêm ngặt, kiểm tra bảo mật thường xuyên và giám sát liên tục để phát hiện và ứng phó với các mối đe dọa tiềm ẩn.",
+            ],
+          },
+          {
+            heading: "Ghi nhật ký kiểm toán",
+            content: [
+              "Tất cả quyền truy cập vào dữ liệu bệnh nhân đều được ghi lại trong nhật ký kiểm toán không thể thay đổi. Điều này bao gồm ai đã truy cập dữ liệu gì, khi nào và những hành động nào đã được thực hiện.",
+              "Nhật ký kiểm toán giúp đảm bảo trách nhiệm giải trình và cho phép bạn xem xét hoạt động trên tài khoản của mình bất cứ lúc nào.",
+            ],
+          },
+          {
+            heading: "Tuân thủ và tiêu chuẩn",
+            content: [
+              "Polaris được thiết kế với việc tuân thủ quy định y tế trong tâm trí. Chúng tôi triển khai các biện pháp kiểm soát bảo mật phù hợp với yêu cầu HIPAA để bảo vệ Thông tin Sức khỏe được Bảo vệ (PHI).",
+              "Các phương pháp bảo mật của chúng tôi tuân theo các tiêu chuẩn ngành và các phương pháp tốt nhất để bảo vệ dữ liệu y tế.",
+            ],
+          },
+          {
+            heading: "Phát triển an toàn",
+            content: [
+              "Đội ngũ phát triển của chúng tôi tuân theo các phương pháp lập trình an toàn, bao gồm đánh giá mã thường xuyên, kiểm tra bảo mật tự động và quét lỗ hổng.",
+              "Chúng tôi sử dụng so sánh an toàn về thời gian cho các hoạt động nhạy cảm và triển khai các biện pháp bảo vệ chống lại các lỗ hổng web phổ biến (OWASP Top 10).",
+            ],
+          },
+          {
+            heading: "Ứng phó sự cố",
+            content: [
+              "Chúng tôi duy trì kế hoạch ứng phó sự cố để nhanh chóng xử lý bất kỳ sự kiện bảo mật nào. Trong trường hợp không mong muốn xảy ra vi phạm dữ liệu, chúng tôi sẽ thông báo cho người dùng bị ảnh hưởng theo yêu cầu của pháp luật hiện hành.",
+              "Nếu bạn phát hiện lỗ hổng bảo mật, vui lòng báo cáo tại security@polaris.dpath.ai.",
+            ],
+          },
+        ],
+      },
+    },
   },
   emails: {
     footerCopyright: "© 2025 Polaris. Bảo lưu mọi quyền.",
@@ -993,6 +1271,12 @@ export const vi: TranslationDictionaryOverride = {
     generic: "Đã xảy ra lỗi",
     operationFailed: "Thao tác thất bại",
     serverConfiguration: "Lỗi cấu hình máy chủ. Vui lòng thử lại.",
+    boundary: {
+      title: "Rất tiếc! Đã xảy ra lỗi",
+      notFoundTitle: "Không tìm thấy trang.",
+      unexpectedDetail: "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.",
+      stackTrace: "Chi tiết lỗi",
+    },
   },
   validation: {
     password: {
@@ -1062,6 +1346,25 @@ export const vi: TranslationDictionaryOverride = {
     file: {
       required: "Tệp là bắt buộc.",
     },
+    adminCaregivers: {
+      caregiverNameRequired: "Tên người chăm sóc là bắt buộc.",
+      caregiverRequired: "Người chăm sóc là bắt buộc.",
+      caregiverIdRequired: "Mã người chăm sóc là bắt buộc.",
+      connectionRequired: "Kết nối là bắt buộc.",
+      relationshipIdRequired: "Mã kết nối là bắt buộc.",
+      roleRequired: "Vui lòng chọn vai trò.",
+      permissionLevelRequired: "Vui lòng chọn cấp quyền.",
+      relationshipTooLong: "Mối quan hệ phải dưới 120 ký tự.",
+    },
+    adminUsers: {
+      userIdRequired: "Mã người dùng là bắt buộc.",
+      amountRequired: "Số lượng là bắt buộc.",
+      amountInvalid: "Vui lòng nhập số nguyên.",
+      amountCannotBeZero: "Số lượng không được bằng không.",
+      amountTooLarge: "Số lượng quá lớn.",
+      reasonRequired: "Lý do là bắt buộc.",
+      reasonTooLong: "Lý do phải dưới 190 ký tự.",
+    },
   },
   todos: {
     title: "Việc cần làm",
@@ -1113,6 +1416,8 @@ export const vi: TranslationDictionaryOverride = {
       notesPlaceholder: "Thêm chi tiết hoặc hướng dẫn",
       addTask: "Thêm công việc",
       addingTask: "Đang thêm...",
+      patient: "Bệnh nhân",
+      selectPatient: "Chọn bệnh nhân",
     },
     errors: {
       patientRequired: "Bắt buộc chọn bệnh nhân.",
@@ -1147,6 +1452,8 @@ export const vi: TranslationDictionaryOverride = {
       permissions: "Quyền",
       settings: "Cài đặt",
       cache: "Quản lý bộ nhớ đệm",
+      auditLog: "Nhật ký kiểm toán",
+      caregivers: "Người chăm sóc",
     },
     userMenu: {
       accountSettings: "Cài đặt tài khoản",
@@ -1213,12 +1520,26 @@ export const vi: TranslationDictionaryOverride = {
         cancel: "Hủy",
         create: "Tạo bệnh nhân",
         creating: "Đang tạo bệnh nhân...",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "Không bắt buộc",
+        },
+        toasts: {
+          added: "Đã thêm bệnh nhân.",
+          saveFailed: "Không thể lưu bệnh nhân.",
+        },
       },
       edit: {
         title: "Chỉnh sửa bệnh nhân",
         description: "Cập nhật thông tin bệnh nhân",
         save: "Lưu thay đổi",
         saving: "Đang lưu...",
+        trigger: "Chỉnh sửa hồ sơ",
+        toasts: {
+          updated: "Đã cập nhật bệnh nhân.",
+          updateFailed: "Không thể cập nhật bệnh nhân.",
+        },
       },
       pageTitle: "Bệnh nhân",
       activeRecordsTemplate: {
@@ -1274,6 +1595,103 @@ export const vi: TranslationDictionaryOverride = {
           removed: "Đã xóa thành viên hỗ trợ.",
           removeFailed: "Không thể xóa thành viên.",
         },
+        add: {
+          trigger: "Thêm thành viên hỗ trợ",
+          title: "Mời người chăm sóc",
+          description:
+            "Kết nối người chăm sóc, thành viên gia đình hoặc bác sĩ với bệnh nhân này.",
+          fields: {
+            relationship: "Mối quan hệ (không bắt buộc)",
+            permissions: "Quyền truy cập",
+            status: "Trạng thái",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "VD: Chị gái, Bác sĩ ung bướu",
+            accessLevel: "Chọn cấp quyền",
+            status: "Chọn trạng thái",
+          },
+          accessLevels: {
+            view: "Chỉ xem",
+            edit: "Có thể quản lý",
+          },
+          statuses: {
+            pending: "Đang chờ",
+            accepted: "Đã chấp nhận",
+            revoked: "Đã thu hồi",
+          },
+          actions: {
+            invite: "Mời hỗ trợ",
+            inviting: "Đang mời...",
+          },
+          toasts: {
+            added: "Đã thêm thành viên hỗ trợ.",
+            addFailed: "Không thể thêm thành viên hỗ trợ.",
+          },
+        },
+        edit: {
+          title: "Chỉnh sửa quyền truy cập",
+          descriptionTemplate: "Điều chỉnh quyền hoặc trạng thái cho {name}.",
+          supportMemberFallback: "thành viên hỗ trợ",
+          fields: {
+            relationship: "Mối quan hệ (không bắt buộc)",
+            permissions: "Quyền truy cập",
+            status: "Trạng thái",
+          },
+          placeholders: {
+            relationship: "VD: Chị gái",
+            accessLevel: "Chọn cấp quyền",
+            status: "Chọn trạng thái",
+          },
+          accessLevels: {
+            view: "Chỉ xem",
+            edit: "Có thể quản lý",
+          },
+          statuses: {
+            pending: "Đang chờ",
+            accepted: "Đã chấp nhận",
+            revoked: "Đã thu hồi",
+          },
+          actions: {
+            save: "Lưu",
+            saving: "Đang lưu...",
+          },
+          toasts: {
+            updated: "Đã cập nhật thành viên hỗ trợ.",
+            updateFailed: "Không thể cập nhật thành viên hỗ trợ.",
+          },
+        },
+      },
+      table: {
+        emptyMessage: "Chưa có bệnh nhân nào.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Tìm theo tên hoặc email",
+          ariaLabel: "Tìm kiếm bệnh nhân",
+          clearFilterAriaLabel: "Xóa bộ lọc",
+        },
+        columns: {
+          patient: "Bệnh nhân",
+          diagnosis: "Chẩn đoán",
+          supportTeam: "Người chăm sóc",
+          createdAt: "Ngày tạo",
+          preferredTemplate: "Ưu tiên: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "Đang hoạt động: {count}",
+          pendingTemplate: "Đang chờ: {count}",
+        },
+        actions: {
+          open: "Mở",
+          remove: "Xóa",
+        },
+        deleteDialog: {
+          title: "Xóa hồ sơ bệnh nhân?",
+          description:
+            "Thao tác này sẽ xóa bệnh nhân, tài liệu và các kết nối hỗ trợ của họ. Hành động này không thể hoàn tác.",
+          cancel: "Hủy",
+          confirm: "Xóa",
+        },
       },
     },
     users: {
@@ -1295,6 +1713,8 @@ export const vi: TranslationDictionaryOverride = {
           status: "Trạng thái",
           emailVerified: "Đã xác minh Email",
           createdAt: "Ngày tạo",
+          credits: "Tín dụng",
+          rowActions: "Thao tác",
         },
         roles: {
           admin: "Quản trị viên",
@@ -1315,10 +1735,33 @@ export const vi: TranslationDictionaryOverride = {
             "Hành động này không thể hoàn tác. Sẽ xóa vĩnh viễn {count} người dùng đã chọn{suffix}.",
           suffixPlural: "",
         },
+        actions: {
+          adjustCredits: "Điều chỉnh tín dụng",
+        },
       },
       credits: {
         dialog: {
           reservedTemplate: "{count} đã được giữ",
+          titleTemplate: "Điều chỉnh tín dụng cho {name}",
+          description:
+            "Thêm hoặc trừ tín dụng đã mua. Thao tác này không thay đổi tín dụng dùng thử miễn phí.",
+          currentBalance: "Số dư hiện tại",
+          amountLabel: "Số lượng điều chỉnh",
+          amountHelper: "Sử dụng số dương để thêm tín dụng hoặc số âm để trừ.",
+          reasonLabel: "Lý do",
+          reasonPlaceholder: "VD: tín dụng bù đắp do gián đoạn dịch vụ",
+          submit: "Áp dụng điều chỉnh",
+          submitting: "Đang áp dụng…",
+        },
+        toasts: {
+          updated: "Đã cập nhật tín dụng.",
+          updateFailed: "Không thể cập nhật tín dụng.",
+        },
+        apiErrors: {
+          forbidden: "Không có quyền truy cập",
+          userNotFound: "Không tìm thấy người dùng.",
+          insufficientBalance: "Không đủ tín dụng để trừ.",
+          unknown: "Đã xảy ra lỗi.",
         },
       },
     },
@@ -1506,6 +1949,7 @@ export const vi: TranslationDictionaryOverride = {
         resourceType: "Loại tài nguyên",
         patientId: "ID bệnh nhân",
         patientIdPlaceholder: "Nhập ID bệnh nhân",
+        clear: "Xóa bộ lọc",
       },
       entries: {
         titleTemplate: "Mục kiểm toán ({total} tổng)",
@@ -1513,8 +1957,199 @@ export const vi: TranslationDictionaryOverride = {
         actorSystem: "Hệ thống",
         patientTemplate: "Bệnh nhân: {name} ({email})",
         resourceTemplate: "Tài nguyên: {resourceId}",
+        headers: {
+          action: "Hành động",
+          actor: "Người thực hiện",
+          patient: "Bệnh nhân",
+          resource: "Tài nguyên",
+          date: "Ngày",
+        },
       },
       relativeFallback: "gần đây",
+    },
+    caregivers: {
+      pageTitle: "Người chăm sóc",
+      activeRecordsTemplate: {
+        singular: "1 người chăm sóc.",
+        pluralTemplate: "{count} người chăm sóc.",
+      },
+      toasts: {
+        deleted: "Đã xóa người chăm sóc.",
+        deleteFailed: "Không thể xóa người chăm sóc.",
+      },
+      apiErrors: {
+        "email-already-exists": "Đã tồn tại người dùng với email này.",
+        "email-already-in-use": "Email này đã được người dùng khác sử dụng.",
+        "invalid-role": "Vui lòng chọn vai trò hợp lệ cho người chăm sóc.",
+        "caregiver-load-failed":
+          "Không thể tải thông tin người chăm sóc. Vui lòng thử lại.",
+        "caregiver-not-found": "Không tìm thấy người chăm sóc.",
+        "patient-email-required": "Email bệnh nhân là bắt buộc.",
+        "patient-not-found": "Không tìm thấy bệnh nhân.",
+        "patient-email-not-patient":
+          "Email này thuộc về tài khoản không phải bệnh nhân.",
+        "connection-already-exists":
+          "Người chăm sóc này đã được kết nối với bệnh nhân đó.",
+        "connection-load-failed": "Không thể tải kết nối bệnh nhân.",
+        "connection-not-found": "Không tìm thấy kết nối bệnh nhân.",
+      },
+      detail: {
+        joinedTemplate: "Tham gia {relative}",
+        lastUpdatedTemplate: "Cập nhật lần cuối {relative}",
+        roleLabel: "Vai trò",
+        statusLabel: "Trạng thái",
+        statusActive: "Đang hoạt động",
+        statusBanned: "Bị cấm",
+        patientsDescription:
+          "Quản lý bệnh nhân mà người chăm sóc này có thể truy cập.",
+        patientsEmpty: "Chưa có bệnh nhân nào được kết nối.",
+        deleteAccount: "Xóa tài khoản người chăm sóc",
+      },
+      create: {
+        title: "Người chăm sóc mới",
+        description: "Tạo tài khoản người chăm sóc mới",
+        addCaregiver: "Thêm người chăm sóc",
+        fullName: "Họ và tên",
+        email: "Email",
+        role: "Vai trò",
+        create: "Tạo người chăm sóc",
+        creating: "Đang tạo người chăm sóc...",
+        placeholders: {
+          name: "Alex Chen",
+          email: "caregiver@example.com",
+          role: "Chọn vai trò",
+        },
+        toasts: {
+          added: "Đã thêm người chăm sóc.",
+          saveFailed: "Không thể lưu người chăm sóc.",
+        },
+      },
+      edit: {
+        trigger: "Chỉnh sửa hồ sơ",
+        title: "Chỉnh sửa người chăm sóc",
+        description:
+          "Cập nhật thông tin người chăm sóc. Thay đổi sẽ áp dụng cho tất cả bệnh nhân được kết nối.",
+        save: "Lưu thay đổi",
+        saving: "Đang lưu...",
+        toasts: {
+          updated: "Đã cập nhật người chăm sóc.",
+          updateFailed: "Không thể cập nhật người chăm sóc.",
+        },
+      },
+      table: {
+        emptyMessage: "Chưa có người chăm sóc nào.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Tìm theo tên hoặc email",
+          ariaLabel: "Tìm kiếm người chăm sóc",
+          clearFilterAriaLabel: "Xóa bộ lọc",
+        },
+        columns: {
+          caregiver: "Người chăm sóc",
+          patients: "Bệnh nhân",
+          createdAt: "Ngày tạo",
+        },
+        patients: {
+          activeTemplate: "Đang hoạt động: {count}",
+          pendingTemplate: "Đang chờ: {count}",
+        },
+        actions: {
+          open: "Mở",
+          remove: "Xóa",
+        },
+        deleteDialog: {
+          title: "Xóa tài khoản người chăm sóc?",
+          description:
+            "Thao tác này sẽ xóa người chăm sóc và các kết nối bệnh nhân của họ. Hành động này không thể hoàn tác.",
+          cancel: "Hủy",
+          confirm: "Xóa",
+        },
+      },
+      patients: {
+        table: {
+          headers: {
+            patient: "Bệnh nhân",
+            relationship: "Mối quan hệ",
+            permissions: "Quyền truy cập",
+            status: "Trạng thái",
+            invited: "Đã mời",
+            actions: "Thao tác",
+          },
+        },
+        removeDialog: {
+          title: "Xóa kết nối bệnh nhân?",
+          description: "Họ sẽ mất quyền truy cập bệnh nhân này ngay lập tức.",
+        },
+        toasts: {
+          removed: "Đã xóa kết nối bệnh nhân.",
+          removeFailed: "Không thể xóa kết nối.",
+        },
+        add: {
+          trigger: "Thêm bệnh nhân",
+          title: "Kết nối bệnh nhân",
+          description:
+            "Cấp quyền truy cập không gian làm việc của bệnh nhân cho người chăm sóc này.",
+          fields: {
+            relationship: "Mối quan hệ (không bắt buộc)",
+            permissions: "Quyền truy cập",
+            status: "Trạng thái",
+          },
+          placeholders: {
+            email: "patient@example.com",
+            relationship: "VD: Người chăm sóc chính",
+            accessLevel: "Chọn cấp quyền",
+            status: "Chọn trạng thái",
+          },
+          accessLevels: {
+            view: "Chỉ xem",
+            edit: "Có thể quản lý",
+          },
+          statuses: {
+            pending: "Đang chờ",
+            accepted: "Đã chấp nhận",
+            revoked: "Đã thu hồi",
+          },
+          actions: {
+            connect: "Kết nối bệnh nhân",
+            connecting: "Đang kết nối...",
+          },
+          toasts: {
+            added: "Đã kết nối bệnh nhân.",
+            addFailed: "Không thể kết nối bệnh nhân.",
+          },
+        },
+        edit: {
+          title: "Chỉnh sửa quyền truy cập",
+          descriptionTemplate: "Điều chỉnh quyền hoặc trạng thái cho {name}.",
+          fields: {
+            relationship: "Mối quan hệ (không bắt buộc)",
+            permissions: "Quyền truy cập",
+            status: "Trạng thái",
+          },
+          placeholders: {
+            relationship: "VD: Người chăm sóc chính",
+            accessLevel: "Chọn cấp quyền",
+            status: "Chọn trạng thái",
+          },
+          accessLevels: {
+            view: "Chỉ xem",
+            edit: "Có thể quản lý",
+          },
+          statuses: {
+            pending: "Đang chờ",
+            accepted: "Đã chấp nhận",
+            revoked: "Đã thu hồi",
+          },
+          actions: {
+            save: "Lưu",
+            saving: "Đang lưu...",
+          },
+          toasts: {
+            updated: "Đã cập nhật kết nối.",
+            updateFailed: "Không thể cập nhật kết nối.",
+          },
+        },
+      },
     },
   },
   supportWorkspace: {
@@ -1631,10 +2266,18 @@ export const vi: TranslationDictionaryOverride = {
           singular: "1 tài liệu mới",
           pluralTemplate: "{count} tài liệu mới",
         },
-        manual_review: { label: "Xem xét thủ công" },
-        pending_invite: { label: "Lời mời đang chờ" },
-        guideline_alert: { label: "Cảnh báo diễn giải hướng dẫn" },
-        compliance_audit: { label: "Kiểm tra tuân thủ" },
+        manual_review: {
+          label: "Xem xét thủ công",
+        },
+        pending_invite: {
+          label: "Lời mời đang chờ",
+        },
+        guideline_alert: {
+          label: "Cảnh báo diễn giải hướng dẫn",
+        },
+        compliance_audit: {
+          label: "Kiểm tra tuân thủ",
+        },
       },
       attentionReasons: {
         unread_message: "Tin nhắn chưa đọc",
@@ -1752,6 +2395,8 @@ export const vi: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Đã đọc",
         sent: "Đã gửi",
+        sending: "Đang gửi",
+        delivered: "Đã gửi",
       },
       errors: {
         "patient-id-required": "Cần có ID bệnh nhân.",
@@ -1795,6 +2440,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "Bắt đầu {distance}",
       noConversationSelected: "Chọn hội thoại để xem tin nhắn",
+      statusAriaTemplate: "Tin nhắn {status}",
     },
     guidelines: {
       viewOnlyTitle: "Chỉ xem",
@@ -2144,6 +2790,10 @@ export const vi: TranslationDictionaryOverride = {
       common: {
         notAvailable: "—",
       },
+      mobileSummary: {
+        text: "Thư viện hồ sơ y tế bảo mật của bạn. AI tự động trích xuất dữ liệu quan trọng và tóm tắt mỗi tài liệu tải lên.",
+        nextStep: "Xem bản tóm tắt mới nhất",
+      },
     },
     secondOpinion: {
       viewOnly: {
@@ -2255,7 +2905,10 @@ export const vi: TranslationDictionaryOverride = {
         },
         actorFallback: "Hệ thống",
         resourceIdLabel: "ID tài nguyên: {id}",
-        actions: {},
+        actions: {
+          showMore: "Xem thêm",
+          showLess: "Thu gọn",
+        },
         resourceTypes: {
           patient_workspace: "Không gian làm việc của bệnh nhân",
           document: "Tài liệu",
@@ -2266,6 +2919,12 @@ export const vi: TranslationDictionaryOverride = {
           audit_log: "Nhật ký kiểm toán",
           data_campaign: "Chiến dịch dữ liệu",
           credits: "Điểm",
+        },
+        roles: {
+          admin: "Quản trị viên",
+          patient: "Bệnh nhân",
+          supportTeam: "Người chăm sóc",
+          unknown: "Không xác định",
         },
       },
       relationshipStatus: {
@@ -2374,8 +3033,14 @@ export const vi: TranslationDictionaryOverride = {
             "Một người bạn đồng hành nhẹ nhàng hơn cho mỗi hành trình ung thư.",
           subtitle:
             "Polaris tập hợp hồ sơ của bạn, làm nổi bật điều cần chú ý và giúp đội ngũ hỗ trợ của bạn đồng bộ để quyết định trở nên vững vàng—không vội vã.",
-          primaryCta: { label: "Đăng nhập" },
-          secondaryCta: { label: "Khám phá hành trình" },
+          primaryCta: {
+            label: "Đăng nhập",
+            to: "/auth/sign-in",
+          },
+          secondaryCta: {
+            label: "Khám phá hành trình",
+            to: "#journey",
+          },
           reassurance:
             "Dữ liệu thuộc về bệnh nhân • Phù hợp HIPAA • Xây dựng cùng hướng dẫn của bác sĩ ung bướu",
         },
@@ -2507,8 +3172,14 @@ export const vi: TranslationDictionaryOverride = {
         outro: {
           heading: "Sẵn sàng cảm thấy bình tĩnh hơn về những gì sắp tới?",
           body: "Tạo workspace an toàn, mời những người hỗ trợ bạn và để Polaris lo phần sắp xếp.",
-          primaryCta: { label: "Tạo tài khoản" },
-          secondaryCta: { label: "Đăng nhập" },
+          primaryCta: {
+            label: "Tạo tài khoản",
+            to: "/auth/sign-up",
+          },
+          secondaryCta: {
+            label: "Đăng nhập",
+            to: "/auth/sign-in",
+          },
           note: "Không cần thanh toán. Mang những hồ sơ bạn đã có—chúng tôi sẽ bắt đầu từ đó.",
         },
       },
@@ -2603,7 +3274,6 @@ export const vi: TranslationDictionaryOverride = {
         cellTherapy: "Đánh giá liệu pháp tế bào",
         hereditary: "Nguy cơ ung thư di truyền",
         references: "Tài liệu tham khảo",
-
         patientBottomLine: "Kết luận dễ hiểu cho bệnh nhân",
         caseFacts: "Những gì chúng tôi đọc trong báo cáo của bạn (chỉ sự thật)",
         keyTakeaways: "Điểm chính (điều quan trọng nhất lúc này)",
@@ -2621,7 +3291,6 @@ export const vi: TranslationDictionaryOverride = {
         cellTherapy: "Tế bào",
         hereditary: "Di truyền",
         references: "Tham khảo",
-
         patientBottomLine: "Kết luận",
         caseFacts: "Sự thật",
         keyTakeaways: "Điểm chính",
@@ -3087,6 +3756,7 @@ export const vi: TranslationDictionaryOverride = {
         newMessage: "Tin nhắn mới",
         viewPatients: "Xem bệnh nhân",
       },
+      recentActivity: "Hoạt động gần đây",
     },
     billing: {
       breadcrumb: "Thanh toán",
@@ -3095,8 +3765,7 @@ export const vi: TranslationDictionaryOverride = {
       stripeProduct: {
         name: "Tín dụng phân tích",
         descriptionTemplate:
-          "Tín dụng cho dịch vụ phân tích bằng AI. " +
-          "{creditsPerAnalysis} tín dụng = 1 lần phân tích.",
+          "Tín dụng cho dịch vụ phân tích bằng AI. {creditsPerAnalysis} tín dụng = 1 lần phân tích.",
       },
       balance: {
         title: "Số dư tín dụng",
@@ -3165,9 +3834,7 @@ export const vi: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Mua tín dụng",
         descriptionTemplate:
-          "{creditsPerAnalysis} tín dụng = 1 phân tích. $" +
-          "{pricePerCredit} mỗi tín dụng ($" +
-          "{pricePerAnalysis} mỗi phân tích).",
+          "{creditsPerAnalysis} tín dụng = 1 phân tích. ${pricePerCredit} mỗi tín dụng (${pricePerAnalysis} mỗi phân tích).",
         quickSelectLabel: "Chọn nhanh",
         popularBadge: "Phổ biến",
         analysisCount: {
@@ -3180,7 +3847,7 @@ export const vi: TranslationDictionaryOverride = {
         summaryLabel: "{count} tín dụng",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "Mua {credits} tín dụng với $" + "{price}",
+          defaultTemplate: "Mua {credits} tín dụng với ${price}",
           processing: "Đang xử lý...",
         },
         stripeNote: "Thanh toán an toàn qua Stripe",
@@ -3190,8 +3857,7 @@ export const vi: TranslationDictionaryOverride = {
         description: "Giá đơn giản, minh bạch cho dịch vụ AI",
         perCredit: "Theo tín dụng",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} tín dụng = 1 phân tích ($" +
-          "{pricePerAnalysis} mỗi phân tích)",
+          "{creditsPerAnalysis} tín dụng = 1 phân tích (${pricePerAnalysis} mỗi phân tích)",
         bullets: {
           cached: "Xem kết quả đã lưu luôn miễn phí",
           refund: "Hoàn tiền nếu phân tích thất bại",
@@ -3642,6 +4308,7 @@ export const vi: TranslationDictionaryOverride = {
         copy: "Sao chép văn bản",
         delete: "Xóa tin nhắn",
         deleteConfirm: "Bạn có chắc chắn muốn xóa tin nhắn này không?",
+        messageActions: "Thao tác tin nhắn",
       },
       dropdown: {
         viewProfile: "Xem hồ sơ",
@@ -3925,7 +4592,10 @@ export const vi: TranslationDictionaryOverride = {
           accepted: "Đã chấp nhận",
           revoked: "Đã dừng",
         },
-        meta: { invited: "Đã mời {time}", accepted: "Đã chấp nhận {time}" },
+        meta: {
+          invited: "Đã mời {time}",
+          accepted: "Đã chấp nhận {time}",
+        },
         actions: {
           viewWorkspace: "Xem không gian làm việc",
           message: "Nhắn tin",
@@ -3983,13 +4653,23 @@ export const vi: TranslationDictionaryOverride = {
         placeholder: "Chọn loại sự kiện",
         allEvents: "Tất cả sự kiện",
       },
-      views: { enhanced: "Chế độ Chi tiết", classic: "Chế độ Danh sách" },
+      views: {
+        enhanced: "Chế độ Chi tiết",
+        classic: "Chế độ Danh sách",
+      },
       showingCount: "Đang hiển thị {filtered} trên tổng số {total} sự kiện.",
-      actions: { print: "In Dòng thời gian", exportCsv: "Xuất dữ liệu (CSV)" },
+      actions: {
+        print: "In Dòng thời gian",
+        exportCsv: "Xuất dữ liệu (CSV)",
+      },
       empty:
         "Chưa có sự kiện nào. Dòng thời gian sẽ tự động kể câu chuyện sức khỏe của bạn khi bạn thêm tài liệu và cập nhật thông tin.",
-      group: { unscheduled: "Chưa lên lịch" },
-      event: { sourceLinked: "Nguồn: Tài liệu đính kèm" },
+      group: {
+        unscheduled: "Chưa lên lịch",
+      },
+      event: {
+        sourceLinked: "Nguồn: Tài liệu đính kèm",
+      },
       csv: {
         headers: {
           date: "Ngày",
@@ -4043,6 +4723,10 @@ export const vi: TranslationDictionaryOverride = {
           description: "Đơn thuốc đã được cập nhật",
         },
       },
+      mobileSummary: {
+        text: "Dòng thời gian có cấu trúc về hành trình sức khỏe của bạn, được tự động cập nhật từ hồ sơ.",
+        nextStep: "Xem sự kiện gần đây",
+      },
     },
     selfReports: {
       page: {
@@ -4081,7 +4765,10 @@ export const vi: TranslationDictionaryOverride = {
       },
       empty:
         "Chưa có ghi chú nào. Hãy thử viết nhật ký sức khỏe đầu tiên để trợ lý AI hiểu bạn rõ hơn.",
-      list: { symptom: "Triệu chứng: {value}", severity: "Mức độ: {value}" },
+      list: {
+        symptom: "Triệu chứng: {value}",
+        severity: "Mức độ: {value}",
+      },
       dialog: {
         trigger: "Viết nhật ký",
         title: "Ghi lại nhật ký sức khỏe",
@@ -4129,7 +4816,7 @@ export const vi: TranslationDictionaryOverride = {
       breadcrumb: "Thử nghiệm lâm sàng",
       pageTitle: "Khám phá thử nghiệm lâm sàng",
       pageDescriptionTemplate:
-        "{name}, chúng tôi kết hợp đề xuất thông minh từ Polaris với khả năng nghiên cứu chuyên sâu để tìm ra những cơ hội tốt nhất cho bạn. Hãy cùng xem xét, lọc kết quả và tạo bản tóm tắt để thảo luận cùng bác sĩ.",
+        "Chúng tôi kết hợp đề xuất thông minh từ Polaris với khả năng nghiên cứu chuyên sâu để tìm ra những cơ hội tốt nhất cho bạn. Hãy cùng xem xét, lọc kết quả và tạo bản tóm tắt để thảo luận cùng bác sĩ.",
       matching: {
         title: "Tìm kiếm thử nghiệm phù hợp",
         statusLabels: {
@@ -4474,6 +5161,14 @@ export const vi: TranslationDictionaryOverride = {
           immunotherapy: "Ưu tiên liệu pháp Miễn dịch",
           cell: "Ưu tiên liệu pháp Tế bào",
         },
+      },
+      mobileSummary: {
+        text: "Đối chiếu nâng cao chẩn đoán và tiền sử bệnh của bạn với các thử nghiệm lâm sàng đang tuyển.",
+        nextStep: "Bắt đầu đối chiếu",
+      },
+      printHeader: {
+        title: "Báo cáo thử nghiệm lâm sàng Polaris",
+        subtitle: "Danh sách thử nghiệm được chọn lọc",
       },
     },
     guidelines: {
@@ -4828,6 +5523,11 @@ export const vi: TranslationDictionaryOverride = {
             "Hệ thống đang xây dựng lại bảng điểm. Vui lòng đợi trong giây lát.",
           restartToastErrorTitle: "Phân tích lại thất bại",
           restartToastErrorDescription: "Có lỗi xảy ra. Vui lòng thử lại sau.",
+          analyzeToastTitle: "Đã bắt đầu phân tích diễn giải hướng dẫn",
+          analyzeToastDescription:
+            "Đang xây dựng lại đánh giá tuân thủ NCCN. Vui lòng làm mới sau ít phút để xem kết quả.",
+          analyzeToastErrorTitle: "Không thể bắt đầu phân tích",
+          analyzeToastErrorDescription: "Vui lòng thử lại hoặc liên hệ hỗ trợ.",
         },
       },
       card: {
@@ -4848,6 +5548,7 @@ export const vi: TranslationDictionaryOverride = {
           pending: "Đang chờ xử lý...",
         },
         alignmentScore: "Điểm phù hợp: {score} / 100",
+        noSummary: "Không có bản tóm tắt.",
       },
       selection: {
         step1Title: "Bước 1: Chọn phác đồ",
@@ -4882,7 +5583,6 @@ export const vi: TranslationDictionaryOverride = {
           paymentRequiredToast:
             "Nạp thêm tín dụng để tiếp tục sử dụng gợi ý AI.",
           paymentRequiredMessage: "Bạn cần có tín dụng để nhận gợi ý AI.",
-
           snapshotMissingError:
             "Chúng tôi chưa tìm thấy tài liệu nào đã được xử lý. Vui lòng tải lên hồ sơ y tế và đợi hoàn tất xử lý.",
           genericError: "Không thể lấy gợi ý từ AI. Vui lòng thử lại.",
@@ -4890,7 +5590,6 @@ export const vi: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Đã chọn: {guideline}",
         },
-
         creditsRequired: {
           title: "Yêu cầu tín dụng",
           descriptionTemplate:
@@ -4993,6 +5692,39 @@ export const vi: TranslationDictionaryOverride = {
         errors: {
           generic:
             "Phân tích thất bại. Vui lòng thử lại hoặc liên hệ hỗ trợ nếu vấn đề tiếp tục.",
+        },
+        progressAriaLabel: "Tiến trình phân tích",
+      },
+      printHeader: {
+        title: "Báo cáo phân tích hướng dẫn điều trị Polaris",
+        subtitle: "Phân tích tuân thủ hướng dẫn điều trị theo NCCN",
+      },
+      mobileSummary: {
+        text: "Phân tích hồ sơ của bạn bằng AI so với các hướng dẫn chăm sóc tiêu chuẩn để xác định các hướng tối ưu hóa.",
+        nextStep: "Chạy phân tích",
+      },
+      secondOpinion: {
+        title: "Ý kiến thứ hai từ AI",
+        form: {
+          placeholder: "Bạn có câu hỏi hoặc mối quan ngại cụ thể nào không?",
+          generate: "Tạo báo cáo",
+          generating: "Đang tạo báo cáo…",
+        },
+        toasts: {
+          draftedTitle: "Đã soạn báo cáo",
+          draftedDescription: "Đã thêm một góc nhìn lâm sàng.",
+          errorTitle: "Lỗi",
+          errorDescription: "Vui lòng thử lại.",
+        },
+        display: {
+          draftedAtTemplate: "Soạn lúc {time}",
+          recently: "vừa xong",
+          clinicianOverview: "Tổng quan cho bác sĩ",
+          keyFindings: "Phát hiện chính",
+          concerns: "Mối quan ngại",
+          recommendedActions: "Hành động khuyến nghị",
+          questionsForOncologist: "Câu hỏi dành cho bác sĩ ung bướu",
+          promptedWithPrefix: "Câu hỏi của bạn:",
         },
       },
     },
@@ -5494,6 +6226,11 @@ export const vi: TranslationDictionaryOverride = {
           generic:
             "Có lỗi xảy ra. Vui lòng thử lại hoặc liên hệ hỗ trợ nếu sự cố vẫn tiếp diễn.",
         },
+        progressAriaLabel: "Tiến trình phân tích ý kiến thứ hai",
+      },
+      printHeader: {
+        title: "Báo cáo ý kiến thứ hai Polaris",
+        subtitle: "Đánh giá độc lập bằng AI về chẩn đoán và kế hoạch điều trị",
       },
     },
     marketplace: {
@@ -5508,7 +6245,9 @@ export const vi: TranslationDictionaryOverride = {
           "Các chiến dịch nghiên cứu sẽ xuất hiện tại đây khi hệ thống tìm thấy sự tương thích với dữ liệu hồ sơ của bạn.",
         cta: "Cập nhật hồ sơ",
       },
-      header: { matches: "{count} chiến dịch phù hợp" },
+      header: {
+        matches: "{count} chiến dịch phù hợp",
+      },
       safety: {
         title: "Quy trình bảo mật 3 lớp",
         bullets: {
@@ -5532,6 +6271,19 @@ export const vi: TranslationDictionaryOverride = {
           toastDescription:
             "Trợ lý có thể giúp bạn soạn câu hỏi gửi tới điều phối viên nghiên cứu.",
         },
+        rules: {
+          title: "Quy định chương trình",
+          items: {
+            rndOnly:
+              "Chỉ dành cho R&D được phê duyệt — không dùng cho tiếp thị.",
+            internalTraining:
+              "Không huấn luyện AI bên thứ ba. Cho phép huấn luyện mô hình nội bộ Polaris.",
+            compensation:
+              "Thù lao được nhà tài trợ chi trả theo mỗi lần xuất, có mã tham chiếu theo dõi.",
+            revocation:
+              "Thu hồi bất cứ lúc nào; việc thu hồi sẽ hủy ngay các lệnh xuất đang chờ.",
+          },
+        },
       },
       cohortMatches: {
         title: "Cơ hội tham gia nghiên cứu",
@@ -5552,7 +6304,10 @@ export const vi: TranslationDictionaryOverride = {
         description:
           "Duyệt qua các chương trình phù hợp và quyết định tham gia hoặc ngừng tham gia bất cứ lúc nào.",
         organizationFallback: "Nghiên cứu độc lập",
-        badge: { consented: "Đã tham gia", review: "Xem xét" },
+        badge: {
+          consented: "Đã tham gia",
+          review: "Xem xét",
+        },
         rewardLabel: "Thù lao {amount}",
         descriptionFallback: "Chưa có mô tả.",
       },
@@ -5601,6 +6356,18 @@ export const vi: TranslationDictionaryOverride = {
             dataTypes: "Loại dữ liệu",
             records: "Số lượng bản ghi",
             paymentStatus: "Trạng thái thanh toán",
+            reference: "Mã tham chiếu",
+            download: "Tải xuống",
+          },
+          caption: "Lịch sử xuất dữ liệu cho chiến dịch đã chọn",
+          actions: {
+            generate: "Tạo bản xuất",
+            generating: "Đang tạo…",
+            download: "Tải xuống",
+            downloadAria: "Tải xuống bản xuất {format}",
+            expired: "Liên kết đã hết hạn",
+            unavailable: "Chưa sẵn sàng",
+            expiresLabel: "Liên kết hết hạn {date}",
           },
         },
         batches: {
@@ -5614,6 +6381,36 @@ export const vi: TranslationDictionaryOverride = {
             submitted: "Ngày gửi",
             status: "Trạng thái",
           },
+          description:
+            "Các khoản thanh toán được xử lý qua hàng đợi thanh toán Polaris. Bạn có thể xem các đợt thanh toán gần nhất bên dưới.",
+        },
+        toggleLabel:
+          "Cho phép Polaris chia sẻ dữ liệu đã khử danh cho chiến dịch này.",
+        toggleHelper:
+          "Bạn có thể thu hồi đồng ý ngay lập tức. Thu hồi sẽ dừng các lần xuất trong tương lai và hủy các lệnh xuất đang chờ.",
+        emptyState:
+          "Chọn một chiến dịch để quản lý đồng ý và xem lại các khoản thanh toán.",
+        revocationDialog: {
+          title: "Thu hồi đồng ý",
+          description:
+            "Cho chúng tôi biết lý do bạn thu hồi đồng ý. Chúng tôi ghi nhận thông tin này cùng với lịch sử thanh toán và xuất dữ liệu để đảm bảo tuân thủ.",
+          reasonLabel: "Lý do (không bắt buộc)",
+          reasonPlaceholder: "Chia sẻ lý do thu hồi đồng ý…",
+          recentReferences: "Mã tham chiếu thanh toán gần đây",
+          noReferences:
+            "Chưa có mã tham chiếu thanh toán. Bạn vẫn có thể thu hồi ngay — thay đổi có hiệu lực ngay lập tức.",
+          cancel: "Hủy",
+          submit: "Thu hồi đồng ý",
+          submitting: "Đang thu hồi…",
+        },
+        payoutReferences: {
+          copiedBadge: "Đã sao chép",
+          copyLabel: "Sao chép mã tham chiếu thanh toán {reference}",
+          copyError: "Không thể sao chép mã tham chiếu. Vui lòng thử lại.",
+          title: "Mã tham chiếu thanh toán gần đây",
+          description:
+            "Biên lai xuất dữ liệu kèm mã tham chiếu sẽ hiển thị tại đây sau khi các đợt thanh toán được đối soát.",
+          copied: "Đã sao chép mã tham chiếu vào bộ nhớ tạm.",
         },
       },
       toasts: {
@@ -5662,6 +6459,31 @@ export const vi: TranslationDictionaryOverride = {
             title: "Kiểm soát dữ liệu",
             description:
               "Bạn có thể tải xuống lịch sử xuất dữ liệu hoặc dừng chia sẻ bất cứ lúc nào. Polaris sẽ tự động cập nhật với các đối tác.",
+          },
+        },
+      },
+      summaryCards: {
+        earnings: {
+          title: "Thu nhập trọn đời",
+          helper:
+            "Tổng thù lao từ các khoản thanh toán đã đối soát, được tài trợ bởi đối tác trên tất cả chiến dịch.",
+        },
+        consents: {
+          title: "Đồng ý đang hoạt động",
+          valueTemplate: "{active} / {total}",
+          helper:
+            "Theo dõi số chiến dịch có thể nhận dữ liệu đã khử danh của bạn.",
+          activeLabel: "Đang hoạt động",
+        },
+        privacy: {
+          title: "Cam kết bảo mật",
+          helper:
+            "Bạn luôn nắm quyền kiểm soát với cơ chế đồng ý chủ động, xuất dữ liệu mã hóa và nhật ký kiểm toán vĩnh viễn (HIPAA/GDPR/PDPA).",
+          bullets: {
+            encrypt: "Dữ liệu xuất được mã hóa với liên kết tải có thời hạn.",
+            audit:
+              "Lịch sử đồng ý, thanh toán và xuất dữ liệu được ghi nhận theo từng chiến dịch.",
+            revoke: "Thu hồi đồng ý sẽ dừng chia sẻ dữ liệu ngay lập tức.",
           },
         },
       },
@@ -5773,8 +6595,11 @@ export const vi: TranslationDictionaryOverride = {
         empty: "Chưa có dữ liệu lịch sử",
         close: "Đóng lại",
       },
+      mobileSummary: {
+        text: "Theo dõi kết quả xét nghiệm theo thời gian với phân tích xu hướng và so sánh khoảng tham chiếu.",
+        nextStep: "Thêm kết quả mới",
+      },
     },
-
     deepSearch: {
       breadcrumb: "Tìm kiếm chuyên sâu",
       pageTitle: "Tìm kiếm chuyên sâu",
@@ -5782,6 +6607,9 @@ export const vi: TranslationDictionaryOverride = {
         "Chạy quy trình làm việc lặp lại AI + Google Search để tìm ra các lựa chọn điều trị mới, bằng chứng lâm sàng và trích dẫn phù hợp với hồ sơ của bạn.",
       reportModal: {
         userQuestionLabel: "Câu hỏi của người dùng",
+        reportTitle: "Báo cáo tìm kiếm chuyên sâu Polaris",
+        reportSubtitle: "Tìm kiếm tài liệu chuyên sâu có trích dẫn",
+        clinicalQuestionTitle: "Câu hỏi lâm sàng",
       },
       newSearch: {
         label: "Chúng ta nên nghiên cứu gì?",
@@ -5953,8 +6781,11 @@ export const vi: TranslationDictionaryOverride = {
         publishedPrefix: "Đã xuất bản ",
         accessedPrefix: "Đã truy cập ",
       },
+      mobileSummary: {
+        text: "Tìm kiếm nghiên cứu y khoa và nhận tóm tắt có trích dẫn nguồn dựa trên hồ sơ sức khỏe của bạn.",
+        nextStep: "Bắt đầu nghiên cứu mới",
+      },
     },
-
     settings: {
       menu: {
         account: "Tài khoản",
@@ -5965,6 +6796,7 @@ export const vi: TranslationDictionaryOverride = {
         notifications: "Thông báo",
         sessions: "Phiên đăng nhập",
         password: "Mật khẩu",
+        email: "Email",
       },
       pages: {
         account: {
@@ -5983,6 +6815,16 @@ export const vi: TranslationDictionaryOverride = {
             descriptionTemplate:
               "Hành động này không thể hoàn tác. Để xác nhận, vui lòng nhập địa chỉ email {email}.",
             placeholderTemplate: "Nhập {email} để xác nhận",
+          },
+          errors: {
+            invalidFormData: "Dữ liệu biểu mẫu không hợp lệ.",
+            adminAccountCannotDelete: "Không thể xóa tài khoản quản trị viên.",
+            accountDeleted: "Đã xóa tài khoản.",
+            noAvatarToDelete: "Không có ảnh đại diện để xóa.",
+            avatarDeleted: "Đã xóa ảnh đại diện.",
+            avatarUpdated: "Đã cập nhật ảnh đại diện.",
+            invalidIntent: "Yêu cầu không hợp lệ.",
+            unexpectedError: "Đã xảy ra lỗi không mong muốn.",
           },
         },
         credits: {
@@ -6077,7 +6919,11 @@ export const vi: TranslationDictionaryOverride = {
               weekly: "Hằng tuần",
               monthly: "Hằng tháng",
             },
-            channelNames: { email: "Email", sms: "SMS", push: "Thông báo đẩy" },
+            channelNames: {
+              email: "Email",
+              sms: "SMS",
+              push: "Thông báo đẩy",
+            },
             save: "Lưu tùy chọn",
             saving: "Đang lưu...",
           },
@@ -6102,6 +6948,72 @@ export const vi: TranslationDictionaryOverride = {
                 pending: "Đang chờ",
               },
               notAvailable: "—",
+            },
+          },
+          components: {
+            stats: {
+              errorTitle: "Lỗi",
+              errorDescription: "Không thể tải thống kê thông báo.",
+              cards: {
+                totalTitle: "Tổng đã gửi",
+                totalSubtitle: "Tổng thông báo email từ trước đến nay",
+                deliveredTitle: "Đã gửi thành công",
+                deliveredSubtitle: "Tỷ lệ thành công {rate}%",
+                failedTitle: "Thất bại",
+                failedSubtitle: "Tỷ lệ thất bại {rate}%",
+                pendingTitle: "Đang chờ",
+                pendingSubtitle: "Đang chờ gửi",
+              },
+              activity: {
+                title: "Hoạt động gần đây",
+                description: "Hoạt động thông báo email trong 7 ngày qua",
+                legendDaily: "Hoạt động hàng ngày",
+                legendSent: "Đã gửi",
+                legendFailed: "Thất bại",
+                emptyTitle: "Không có hoạt động gần đây",
+                emptySubtitle:
+                  "Hoạt động thông báo của bạn sẽ hiển thị tại đây",
+              },
+              quick: {
+                title: "Chỉ số hiệu suất",
+                description: "Các chỉ số hiệu suất gửi email",
+                successRate: "Tỷ lệ gửi thành công",
+                avgDaily: "Số email trung bình mỗi ngày",
+                perDaySuffix: "/ngày",
+                systemHealth: "Tình trạng hệ thống",
+                healthGood: "Tốt",
+                healthNeedsAttention: "Cần chú ý",
+              },
+            },
+            history: {
+              errorTitle: "Lỗi",
+              errorDescription: "Không thể tải lịch sử thông báo.",
+              headerTitle: "Lịch sử email",
+              headerDescription:
+                "Xem lịch sử thông báo email và trạng thái gửi",
+              totalTemplate: "{count} thông báo",
+              searchPlaceholder: "Tìm kiếm thông báo...",
+              statusPlaceholder: "Lọc theo trạng thái",
+              filterAll: "Tất cả trạng thái",
+              filterSent: "Đã gửi",
+              filterFailed: "Thất bại",
+              filterPending: "Đang chờ",
+              filterCancelled: "Đã hủy",
+              emptyTitle: "Không tìm thấy thông báo",
+              emptyAdjustFilters: "Thử điều chỉnh bộ lọc của bạn",
+              emptyWillAppear:
+                "Thông báo email của bạn sẽ hiển thị tại đây sau khi được gửi",
+              loadMore: "Tải thêm (Sắp ra mắt)",
+              item: {
+                toPrefix: "Đến: ",
+                sentTemplate: "Đã gửi {date}",
+                createdTemplate: "Tạo lúc {date}",
+                showMore: "Xem thêm",
+                showLess: "Thu gọn",
+                idLabel: "Mã thông báo:",
+                errorLabel: "Lỗi:",
+                templateLabel: "Mẫu:",
+              },
             },
           },
         },
@@ -6186,6 +7098,26 @@ export const vi: TranslationDictionaryOverride = {
           resetDescription:
             "Nếu bạn quên mật khẩu hoặc muốn thiết lập mật khẩu cho tài khoản đăng nhập bằng Google/Github, hãy sử dụng tính năng này.",
           resetCta: "Gửi yêu cầu đặt lại mật khẩu ↗",
+          dialog: {
+            trigger: "Đổi mật khẩu",
+            title: "Đổi mật khẩu",
+            description:
+              "Thay đổi mật khẩu tại đây. Bạn có thể đổi mật khẩu và đặt mật khẩu mới.",
+            fields: {
+              currentPassword: "Mật khẩu hiện tại",
+              newPassword: "Mật khẩu mới",
+              confirmNewPassword: "Xác nhận mật khẩu mới",
+            },
+            actions: {
+              save: "Lưu thay đổi",
+              saving: "Đang lưu...",
+            },
+            toasts: {
+              success:
+                "Đã đổi mật khẩu thành công! Các phiên đăng nhập khác đã bị thu hồi.",
+              error: "Đã xảy ra lỗi không mong muốn.",
+            },
+          },
         },
         sessions: {
           title: "Phiên đăng nhập",
@@ -6315,6 +7247,103 @@ export const vi: TranslationDictionaryOverride = {
           "unsupported-action": "Hành động không được hỗ trợ.",
         },
         relativeFallback: "sắp tới",
+      },
+    },
+  },
+  staticPages: {
+    about: {
+      meta: {
+        title: "Giới thiệu | {app}",
+        description:
+          "Tìm hiểu về Polaris và sứ mệnh hỗ trợ bệnh nhân cùng người chăm sóc bằng các công cụ quản lý sức khỏe ứng dụng AI.",
+      },
+      hero: {
+        title: "Giới thiệu Polaris",
+        description:
+          "Hỗ trợ bệnh nhân và người chăm sóc tự tin trong hành trình chăm sóc sức khỏe.",
+      },
+      mission: {
+        title: "Sứ mệnh của chúng tôi",
+        content:
+          "Polaris được thành lập với một sứ mệnh đơn giản nhưng mạnh mẽ: giúp bệnh nhân và người thân chủ động trong hành trình chăm sóc sức khỏe. Chúng tôi tin rằng mọi người đều xứng đáng được tiếp cận các công cụ giúp việc quản lý thông tin sức khỏe trở nên dễ dàng, có tổ chức và bớt áp lực hơn.",
+      },
+      story: {
+        title: "Câu chuyện của chúng tôi",
+        content:
+          "Xuất phát từ những trải nghiệm thực tế khi phải đối mặt với hệ thống y tế phức tạp, Polaris được tạo ra để thu hẹp khoảng cách giữa bệnh nhân, người chăm sóc và các chuyên gia y tế. Chúng tôi hiểu những thách thức trong việc quản lý hồ sơ bệnh án, phối hợp chăm sóc và đưa ra quyết định đúng đắn trong những thời điểm khó khăn.",
+      },
+      values: {
+        title: "Giá trị cốt lõi",
+      },
+      team: {
+        title: "Đội ngũ của chúng tôi",
+        content:
+          "Polaris được xây dựng bởi đội ngũ tận tâm gồm các chuyên gia y tế, kỹ sư và nhà thiết kế cùng chung niềm đam mê cải thiện kết quả điều trị cho bệnh nhân thông qua công nghệ.",
+      },
+      cta: {
+        title: "Hãy đồng hành cùng chúng tôi",
+        description:
+          "Bắt đầu quản lý thông tin sức khỏe của bạn một cách tự tin ngay hôm nay.",
+        button: "Bắt đầu miễn phí",
+      },
+    },
+    contact: {
+      meta: {
+        title: "Liên hệ | {app}",
+        description:
+          "Liên hệ với đội ngũ Polaris. Chúng tôi sẵn sàng hỗ trợ mọi câu hỏi, phản hồi và yêu cầu hỗ trợ.",
+      },
+      hero: {
+        title: "Liên hệ",
+        description:
+          "Bạn có câu hỏi hoặc phản hồi? Chúng tôi rất mong được lắng nghe từ bạn.",
+      },
+      email: {
+        title: "Hỗ trợ qua email",
+        description: "Dành cho các yêu cầu chung và hỗ trợ",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "Vấn đề bảo mật",
+        description: "Báo cáo lỗ hổng bảo mật",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "Thời gian phản hồi",
+        description:
+          "Chúng tôi thường phản hồi các yêu cầu trong vòng 24-48 giờ làm việc. Đối với các vấn đề khẩn cấp, vui lòng ghi rõ trong tiêu đề email.",
+      },
+      company: {
+        title: "Thông tin công ty",
+        name: "DPATH PTE. LTD.",
+        location: "Singapore",
+      },
+    },
+    help: {
+      meta: {
+        title: "Trung tâm trợ giúp | {app}",
+        description:
+          "Tìm câu trả lời cho các câu hỏi thường gặp về việc sử dụng Polaris để quản lý hồ sơ sức khỏe và phối hợp chăm sóc.",
+      },
+      hero: {
+        title: "Trung tâm trợ giúp",
+        description:
+          "Tìm câu trả lời cho các câu hỏi thường gặp và tìm hiểu cách tận dụng tối đa Polaris.",
+      },
+      categories: {
+        all: "Tất cả",
+        gettingStarted: "Bắt đầu",
+        documents: "Tài liệu & Hồ sơ",
+        caregivers: "Người chăm sóc",
+        aiFeatures: "Tính năng AI",
+        privacy: "Quyền riêng tư & Bảo mật",
+        account: "Quản lý tài khoản",
+      },
+      contact: {
+        title: "Vẫn cần trợ giúp?",
+        description:
+          "Nếu bạn không tìm thấy câu trả lời cần thiết, đội ngũ hỗ trợ của chúng tôi luôn sẵn sàng giúp đỡ.",
+        button: "Liên hệ hỗ trợ",
       },
     },
   },

@@ -2,7 +2,7 @@ import { parseWithZod } from "@conform-to/zod";
 import type { ActionFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { TextSizeSchema } from "~/lib/text-size/components";
 import { serializeTextSize } from "~/lib/text-size/server";

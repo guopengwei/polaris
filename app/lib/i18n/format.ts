@@ -24,3 +24,25 @@ export function formatCountTranslation(
     ...replacements,
   });
 }
+
+export type PluralTranslation = {
+  zero?: string;
+  one: string;
+  two?: string;
+  few?: string;
+  many?: string;
+  other: string;
+};
+
+export function formatPluralTranslation(
+  translation: PluralTranslation,
+  count: number,
+  language: string,
+  replacements: Record<string, string | number> = {},
+): string {
+  const rules = new Intl.PluralRules(language);
+  const category = rules.select(count);
+  const template =
+    translation[category] ?? translation.other ?? translation.one;
+  return formatTranslation(template, { count, ...replacements });
+}

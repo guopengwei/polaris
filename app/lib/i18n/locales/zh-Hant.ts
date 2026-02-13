@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const zh_Hant: TranslationDictionaryOverride = {
@@ -80,6 +79,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
       continue: "繼續",
       back: "返回",
       backToHome: "返回首頁",
+      clear: "清除",
+      goHome: "返回首頁",
+      reloadPage: "重新載入頁面",
+      scrollToTop: "捲動至頂部",
+      scrollToBottom: "捲動至底部",
     },
     languageSwitcher: {
       label: "語言",
@@ -150,6 +154,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       open: "開啟",
       snoozed: "已稍後",
       cleared: "已清除",
+      loadingIndicator: "載入中...",
     },
     priorities: {
       low: "低",
@@ -180,6 +185,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       invalidAction: "無效的操作。",
       invalidColorScheme: "無效的配色方案",
       invalidTextSize: "文字大小偏好無效",
+      failedToLoadImage: "無法載入圖片",
     },
     pageFeedback: {
       ariaLabel: "頁面回饋",
@@ -230,6 +236,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         requestedManageAccess: "請求管理權限",
         approvedManageAccessRequest: "核准管理權限請求",
         deniedManageAccessRequest: "拒絕管理權限請求",
+        adjustedCredits: "已調整點數",
+        adjustedCreditsWithAmount: "已調整點數 {amount}",
       },
       csvHeaders: {
         id: "ID",
@@ -355,6 +363,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       goToPrevious: "前往上一頁",
       goToNext: "前往下一頁",
       morePages: "更多頁面",
+      ariaLabel: "分頁",
+      pageOfTemplate: "第 {page} 頁，共 {total} 頁",
     },
     form: {
       name: "姓名",
@@ -432,6 +442,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       input: {
         placeholder: "向助手詢問摘要、下一步建議或後續追蹤…",
+        placeholderGeneric: "您想了解什麼？",
       },
       toasts: {
         sendFailed: "傳送訊息失敗，請再試一次。",
@@ -476,10 +487,46 @@ export const zh_Hant: TranslationDictionaryOverride = {
         thoughtDuration: "思考了 {seconds} 秒",
         usedSourcesTemplate: "使用了 {count} 個來源",
         send: "發送訊息",
+        previousBranch: "上一個分支",
+        nextBranch: "下一個分支",
+        branchPageTemplate: "{current} / {total}",
       },
       attachments: {
         addPhotosOrFiles: "新增相片或檔案",
+        uploadFiles: "上傳檔案",
+        imageLabel: "圖片",
+        fileLabel: "附件",
+        altFallback: "附件",
+        removeAttachmentAria: "移除附件",
+        errors: {
+          accept: "沒有檔案符合允許的類型。",
+          maxFileSize: "所有檔案均超過大小上限。",
+          maxFiles: "檔案數量過多，部分檔案未加入。",
+        },
       },
+    },
+    a11y: {
+      breadcrumb: "導覽路徑",
+      analysisProgress: "分析進度",
+      secondOpinionAnalysisProgress: "第二意見分析進度",
+    },
+    sidebar: {
+      title: "側邊欄",
+      mobileDescription: "顯示行動版側邊欄。",
+      toggleLabel: "切換側邊欄",
+    },
+    workspace: {
+      viewModeLegend: "工作區檢視模式",
+    },
+    brand: {
+      polarisIconAlt: "Polaris 圖示",
+      polarisWordmarkAlt: "Polaris 文字標誌",
+      google: "Google",
+      github: "GitHub",
+    },
+    search: {
+      quickPlaceholder: "快速搜尋...",
+      recent: "最近搜尋",
     },
   },
   landing: {
@@ -642,7 +689,283 @@ export const zh_Hant: TranslationDictionaryOverride = {
     },
   },
   legal: {
-    documents: legalDocuments["zh-Hant"],
+    documents: {
+      terms: {
+        title: "服務條款",
+        description:
+          "這些條款規範您對 Polaris 平台的存取與使用，包括我們的網頁應用程式、行動介面以及由 AI 驅動的服務。",
+        sections: [
+          {
+            heading: "同意條款",
+            content: [
+              "存取或使用 Polaris 即表示您同意本服務條款及我們的隱私政策。Polaris 是 DPATH PTE. LTD.（一家新加坡公司）的產品。Polaris 是一個用於協調照護與管理健康紀錄的平台，旨在協助患者及其經授權的照護者整理資訊並與臨床及支援團隊合作。如您不同意，請勿使用本服務。",
+            ],
+          },
+          {
+            heading: "資格與遵守當地法律",
+            content: [
+              "您必須年滿 18 歲（或您所在地的法定成年年齡）才能建立帳戶。如為未成年人，須由父母或法定監護人建立並監督帳戶使用。",
+              "您只能在法律允許的司法管轄區使用 Polaris，並須遵守所有適用的當地法律與法規，包括與健康資訊隱私及資料跨境/出口相關的規定。",
+            ],
+          },
+          {
+            heading: "服務使用",
+            content: [
+              "您同意僅出於合法目的並依照本條款使用 Polaris。除非取得對方明確授權，不得上傳或分享他人的健康資訊。您有責任保護受保護健康資訊 (PHI) 的隱私，並尊重照護團隊成員的權利。",
+              "平台使用包括 Google Gemini 人工智慧（由 Google 提供）在內的先進技術來處理文件並提供洞察。AI 產生的內容僅供參考，可能不完整或有誤，必須由您及您的醫療專業人員審閱與核實。",
+              "您不得濫用本服務，例如嘗試存取未獲授權的資料、干擾平台運作，或對軟體進行逆向工程或自動化擷取（法律允許者除外）。",
+            ],
+          },
+          {
+            heading: "使用者帳戶與安全",
+            content: [
+              "您須對帳戶憑證保密，並對帳戶底下的所有活動負責。我們採取嚴格的安全措施，包括明確的標頭式驗證與加密，以保護您的帳戶。",
+              "若發現未經授權的使用或疑似安全漏洞，必須立即通知 Polaris 支援。對於出現可疑活動或違反安全政策的帳戶，我們保留暫停的權利。",
+            ],
+          },
+          {
+            heading: "支援團隊協作",
+            content: [
+              "Polaris 允許您邀請家人、朋友或專業人士加入您的「支援團隊」。您可以為每位成員設定特定權限，例如存取文件、生物標記或訊息功能。",
+              "支援團隊成員在支援工作區內的所有操作，皆會記錄於不可竄改的稽核日誌，以符合法規與安全監控。您負責管理誰能存取您的健康資料。",
+            ],
+          },
+          {
+            heading: "付款與獎勵",
+            content: [
+              "某些高級功能或服務可能透過我們的支付處理方 Stripe 收費。費用、稅費及計費條款將於購買時揭露。除法律另有規定外，所有費用均不予退還。",
+              "Polaris 可能提供獎勵計畫，透過外部供應商 API 發放如 Amazon 禮物卡等激勵。獎勵須遵守各發行方的條款與條件。",
+            ],
+          },
+          {
+            heading: "資料所有權與授權",
+            content: [
+              "您保有上傳至 Polaris 的醫療文件與個人健康資訊的全部所有權。上傳內容即代表您授予我們有限且非專屬的授權，只為向您與指定照護團隊提供 Polaris 服務而進行託管、處理、加密與展示。",
+            ],
+          },
+          {
+            heading: "服務可用性與變更",
+            content: [
+              "我們的平台建置於分散式邊緣架構（Cloudflare Workers）上，以實現高可用性。但我們不保證服務持續不中斷或無錯誤，服務可能因維護、更新或不可控因素而暫時中斷。",
+              "我們可能不時修改、暫停或停止部分服務，或更新本條款。如變更對您的權利造成重大影響，我們將依法律要求提供合理通知。",
+            ],
+          },
+          {
+            heading: "終止",
+            content: [
+              "若您違反條款、濫用平台或因法律要求，我們可隨時暫停或終止您對 Polaris 的存取。您也可隨時在帳戶設定中關閉帳戶。",
+              "終止後，您將無法繼續存取服務。我們將依隱私政策及適用法律保留並刪除相關資料。",
+            ],
+          },
+          {
+            heading: "免責聲明與責任限制",
+            content: [
+              "Polaris 以「現狀」及「可用」方式提供。在適用法律允許的最大範圍內，我們不提供任何明示或默示保證，包括適銷性、特定用途適用性及不侵權保證。",
+              "在適用法律允許的最大範圍內，Polaris 及其關聯方不對任何間接、附帶、特殊、後果性或懲罰性損害承擔責任，也不對資料、利潤或收入的損失負責。我們就本服務相關的任何索賠承擔的總責任不超過您在索賠事件發生前 12 個月內向 Polaris 支付的金額，除非法律要求更高責任。",
+            ],
+          },
+          {
+            heading: "聯絡我們",
+            content: [
+              "若你對本服務條款有任何疑問，請聯絡 support@polaris.dpath.ai。",
+            ],
+          },
+        ],
+      },
+      privacy: {
+        title: "隱私權政策",
+        description:
+          "我們非常重視你的隱私。本政策說明 Polaris 如何蒐集、保護、使用與分享你的敏感健康資料。",
+        sections: [
+          {
+            heading: "我們蒐集的資訊",
+            content: [
+              "我們僅蒐集提供服務所需的資訊，包括：",
+              "• 帳戶資訊：姓名、電子郵件與身分驗證憑證。",
+              "• 健康資料：醫療文件、生物標記讀數、時間軸事件與自行回報的症狀。",
+              "• 使用資料：與平台的互動、AI 助手提問與支援團隊活動（做為稽核記錄）。",
+              "• 裝置資料：例如瀏覽器類型與裝置識別碼等技術資訊，用於安全與分析。",
+            ],
+          },
+          {
+            heading: "我們如何使用你的資訊",
+            content: [
+              "我們使用你的資料以：",
+              "• 提供核心服務：儲存文件、建立健康時間軸並協助照護團隊通訊。",
+              "• AI 處理：我們使用 Google Gemini 人工智慧模型（由 Google 提供）從文件中擷取結構化資料並提供臨床洞察。傳送至這些模型的資料會被安全處理。",
+              "• 改善服務：匯總與匿名化的資料能協助優化平台效能與使用體驗。",
+              "• 合規：滿足包括 HIPAA 稽核記錄在內的法規要求。",
+            ],
+          },
+          {
+            heading: "法律依據與同意",
+            content: [
+              "我們處理你的個人資訊以提供本服務、履行法律義務，並在法律要求時取得你的同意。健康資料僅在你明確同意或適用法律允許的情況下處理。",
+              "你可隨時透過帳戶設定或聯絡我們撤回同意，但這可能限制你使用某些功能。",
+            ],
+          },
+          {
+            heading: "資料分享與揭露",
+            content: [
+              "我們嚴格限制資料分享範圍：",
+              "• 你的照護團隊：資訊僅與你明確邀請與授權的支援團隊成員及臨床人員共享。",
+              "• 服務供應商：我們使用值得信任的第三方處理商（如 Cloudflare、Google、Stripe），他們以商業夥伴身分受契約約束以保護你的 PHI。",
+              "• 法律要求：若法律要求或為保護使用者安全，我們可能揭露資訊。",
+              "• 去識別/彙總資料：我們可能分享或發布無法合理識別你身分的去識別化或彙總資訊。",
+              "我們絕不出售你的個人健康資訊，也不會將其用於行銷用途。",
+            ],
+          },
+          {
+            heading: "資料保留與刪除",
+            content: [
+              "我們會在提供服務及滿足法律與監管要求所需的期間內保留你的個人及健康資料。保留期限會因資料類型與你的所在地而不同。",
+              "當你刪除帳戶時，我們會在合理期限內刪除或去識別化你的資料，但法律、安全或稽核要求我們保留的除外。",
+            ],
+          },
+          {
+            heading: "國際資料傳輸",
+            content: [
+              "Polaris 佈署於全球基礎設施上。若你在伺服器所在國之外使用本服務，你的資料可能會被傳輸至並在其他國家/地區處理。",
+              "我們將依適用法律採取適當的跨境傳輸保障措施（例如對 EEA/英國使用者使用標準合約條款）。",
+            ],
+          },
+          {
+            heading: "資料安全",
+            content: [
+              "Polaris 採用業界領先的安全措施：",
+              "• 加密：資料在傳輸（TLS）與儲存（AES-GCM）時皆經加密，包含快取的 AI 回應。",
+              "• 存取控制：以角色為基礎的控制機制，確保僅有授權使用者能查看特定資料。",
+              "• 基礎設施：平台運行於安全、符合 HIPAA 的邊緣架構，並具備嚴謹的隔離機制。",
+            ],
+          },
+          {
+            heading: "兒童隱私",
+            content: [
+              "Polaris 不面向 13 歲以下兒童（或當地法律規定的其他最低年齡），且未經父母/監護人同意我們不會有意收集其個人資料。",
+              "若你認為兒童在未獲得適當同意下提供了資料，請聯絡我們以便採取相應措施。",
+            ],
+          },
+          {
+            heading: "你的權利與選擇",
+            content: [
+              "你擁有以下權利：",
+              "• 存取並匯出你的健康資料。",
+              "• 更新或更正個人資訊。",
+              "• 隨時撤銷支援團隊成員的存取權限。",
+              "• 刪除帳戶與相關資料，但須遵守法律規定的保留期間。",
+              "• 在當地法律提供的範圍內，要求限制或反對某些處理並要求資料可攜帶。",
+              "• 在適用情況下，向你所在地的資料保護主管機關提出申訴。",
+            ],
+          },
+          {
+            heading: "本政策的變更",
+            content: [
+              "我們可能不時更新本隱私政策。我們將在 Polaris 中公布更新版本，並在適用時更新「生效日期」。若更新對你的權利造成重大影響，我們將依法律要求提供通知。",
+            ],
+          },
+          {
+            heading: "聯絡我們",
+            content: [
+              "若有隱私相關問題或欲行使資料權利，請聯絡 support@polaris.dpath.ai。",
+            ],
+          },
+        ],
+      },
+      medical: {
+        title: "醫療免責聲明",
+        description: "關於 Polaris 提供的醫療資訊與 AI 產生洞察的重要限制。",
+        sections: [
+          {
+            heading: "非醫療建議",
+            content: [
+              "Polaris 是健康管理工具，並非醫療服務提供者。包括 AI 生成的摘要、NCCN 指南比對、臨床試驗建議及時間軸擷取在內的內容，僅供資訊與教育用途。",
+              "使用 Polaris 並不建立醫患關係。提供的資訊無法取代專業的醫療建議、診斷或治療。",
+            ],
+          },
+          {
+            heading: "AI 的限制與準確性",
+            content: [
+              "平台使用先進的人工智慧（AI）處理醫療文件。儘管我們追求準確，AI 模型仍可能出現錯誤（「幻覺」）或誤判複雜臨床資料。",
+              "在根據這些資料採取任何行動前，你必須以原始病歷核實所有 AI 生成的洞察、生物標記與時間軸事件，並諮詢你的醫療專業人員。",
+            ],
+          },
+          {
+            heading: "臨床指引與試驗",
+            content: [
+              "關於 NCCN 指南與臨床試驗的資訊來源複雜。平台提供的配對僅基於可用資料的建議，可能無法反映最新治療方案或你的完整臨床概況。務必與合格的腫瘤科醫師討論這些選項。",
+            ],
+          },
+          {
+            heading: "緊急情況",
+            content: [
+              "Polaris 並非為緊急情況設計，我們也不會監控平台以處理緊急醫療問題。如遇醫療緊急情況，請撥打當地緊急求助電話（例如台灣的 119 或美國的 911）或立即前往最近的急診。",
+            ],
+          },
+          {
+            heading: "諮詢你的醫師",
+            content: [
+              "若對任何醫療狀況有疑問，請務必諮詢你的醫師或其他合格醫療專業人員。切勿因 Polaris 上的資訊而忽視或延誤尋求專業醫療建議。",
+            ],
+          },
+        ],
+      },
+      security: {
+        title: "安全性",
+        description:
+          "Polaris 如何透過業界領先的安全實務與基礎設施保護您的敏感健康資訊。",
+        sections: [
+          {
+            heading: "資料加密",
+            content: [
+              "所有傳輸至 Polaris 及從 Polaris 傳出的資料皆使用 TLS（傳輸層安全）加密。您的健康紀錄與個人資訊使用 AES-GCM 加密進行靜態加密，包括快取的 AI 回應。",
+              "加密金鑰受到安全管理並定期輪換，以維持對您敏感資料的最高保護等級。",
+            ],
+          },
+          {
+            heading: "身分驗證與存取控制",
+            content: [
+              "Polaris 使用明確的標頭式驗證來驗證每個請求。我們支援安全的登入方式，包括電子郵件/密碼與 Google OAuth。",
+              "基於角色的存取控制確保只有獲授權的使用者才能存取特定資料。您可以透過細緻的權限設定控制誰能檢視或管理您的健康資訊。",
+            ],
+          },
+          {
+            heading: "基礎設施安全",
+            content: [
+              "我們的平台運行於 Cloudflare 的全球邊緣網路，提供企業級安全、DDoS 防護與高可用性。資料在安全、隔離的環境中處理。",
+              "我們採用嚴格的網路安全政策、定期安全稽核與持續監控，以偵測並回應潛在威脅。",
+            ],
+          },
+          {
+            heading: "稽核日誌",
+            content: [
+              "所有對病患資料的存取皆記錄於不可竄改的稽核日誌中。這包括誰存取了什麼資料、何時存取以及採取了什麼操作。",
+              "稽核日誌有助於確保問責制，並讓您能夠隨時檢視帳戶上的活動。",
+            ],
+          },
+          {
+            heading: "合規與標準",
+            content: [
+              "Polaris 在設計時考量了醫療合規性。我們實施與 HIPAA 要求一致的安全控制，以保護受保護健康資訊（PHI）。",
+              "我們的安全實務遵循醫療資料保護的產業標準與最佳實務。",
+            ],
+          },
+          {
+            heading: "安全開發",
+            content: [
+              "我們的開發團隊遵循安全編碼實務，包括定期程式碼審查、自動化安全測試與弱點掃描。",
+              "我們對敏感操作使用時間安全比較，並實施針對常見網頁弱點（OWASP Top 10）的防護。",
+            ],
+          },
+          {
+            heading: "事件回應",
+            content: [
+              "我們維護事件回應計畫，以快速處理任何安全事件。在發生資料外洩的極少數情況下，我們將依適用法律要求通知受影響的使用者。",
+              "若您發現安全弱點，請回報至 security@polaris.dpath.ai。",
+            ],
+          },
+        ],
+      },
+    },
   },
   emails: {
     footerCopyright: "© 2025 Polaris。版權所有。",
@@ -910,6 +1233,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
     generic: "發生錯誤",
     operationFailed: "操作失敗",
     serverConfiguration: "伺服器設定錯誤。請再試一次。",
+    boundary: {
+      title: "糟糕！發生了錯誤",
+      notFoundTitle: "找不到頁面。",
+      unexpectedDetail: "發生了意外錯誤，請重試。",
+      stackTrace: "堆疊追蹤",
+    },
   },
   validation: {
     password: {
@@ -978,6 +1307,25 @@ export const zh_Hant: TranslationDictionaryOverride = {
     file: {
       required: "需要檔案。",
     },
+    adminCaregivers: {
+      caregiverNameRequired: "照護者姓名為必填。",
+      caregiverRequired: "照護者為必填。",
+      caregiverIdRequired: "照護者 ID 為必填。",
+      connectionRequired: "關聯為必填。",
+      relationshipIdRequired: "關聯 ID 為必填。",
+      roleRequired: "請選擇角色。",
+      permissionLevelRequired: "請選擇權限等級。",
+      relationshipTooLong: "關係描述須少於 120 個字元。",
+    },
+    adminUsers: {
+      userIdRequired: "使用者 ID 為必填。",
+      amountRequired: "金額為必填。",
+      amountInvalid: "請輸入整數。",
+      amountCannotBeZero: "金額不可為零。",
+      amountTooLarge: "金額過大。",
+      reasonRequired: "原因為必填。",
+      reasonTooLong: "原因請控制在 190 個字元以內。",
+    },
   },
   todos: {
     title: "任務",
@@ -1028,6 +1376,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       notesPlaceholder: "新增更多詳情或說明",
       addTask: "新增任務",
       addingTask: "正在新增...",
+      patient: "患者",
+      selectPatient: "選擇患者",
     },
     item: {
       overdueBy: "逾期",
@@ -1062,6 +1412,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       permissions: "權限",
       settings: "設定",
       cache: "快取管理",
+      auditLog: "稽核日誌",
+      caregivers: "照護者",
     },
     userMenu: {
       accountSettings: "帳戶設定",
@@ -1155,12 +1507,26 @@ export const zh_Hant: TranslationDictionaryOverride = {
         cancel: "取消",
         create: "建立患者",
         creating: "正在建立患者...",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "選填",
+        },
+        toasts: {
+          added: "已新增患者。",
+          saveFailed: "無法儲存患者資料。",
+        },
       },
       edit: {
         title: "編輯患者",
         description: "更新患者資訊",
         save: "儲存變更",
         saving: "正在儲存...",
+        trigger: "編輯個人資料",
+        toasts: {
+          updated: "已更新患者資料。",
+          updateFailed: "無法更新患者資料。",
+        },
       },
       support: {
         table: {
@@ -1182,15 +1548,170 @@ export const zh_Hant: TranslationDictionaryOverride = {
           removed: "支持成員已移除。",
           removeFailed: "無法移除成員。",
         },
+        add: {
+          trigger: "新增支援成員",
+          title: "邀請照護者",
+          description: "將照護者、家屬或臨床醫師與此患者建立關聯。",
+          fields: {
+            relationship: "關係（選填）",
+            permissions: "權限",
+            status: "狀態",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "例如：姊妹、腫瘤科醫師",
+            accessLevel: "選擇等級",
+            status: "選擇狀態",
+          },
+          accessLevels: {
+            view: "僅檢視",
+            edit: "可管理",
+          },
+          statuses: {
+            pending: "待處理",
+            accepted: "已接受",
+            revoked: "已撤銷",
+          },
+          actions: {
+            invite: "邀請支援",
+            inviting: "邀請中...",
+          },
+          toasts: {
+            added: "已新增支援成員。",
+            addFailed: "無法新增支援成員。",
+          },
+        },
+        edit: {
+          title: "編輯存取權限",
+          descriptionTemplate: "調整 {name} 的權限或狀態。",
+          supportMemberFallback: "該支援成員",
+          fields: {
+            relationship: "關係（選填）",
+            permissions: "權限",
+            status: "狀態",
+          },
+          placeholders: {
+            relationship: "例如：姊妹",
+            accessLevel: "選擇等級",
+            status: "選擇狀態",
+          },
+          accessLevels: {
+            view: "僅檢視",
+            edit: "可管理",
+          },
+          statuses: {
+            pending: "待處理",
+            accepted: "已接受",
+            revoked: "已撤銷",
+          },
+          actions: {
+            save: "儲存",
+            saving: "儲存中...",
+          },
+          toasts: {
+            updated: "已更新支援成員。",
+            updateFailed: "無法更新支援成員。",
+          },
+        },
+      },
+      table: {
+        emptyMessage: "尚無患者。",
+        notAvailable: "—",
+        search: {
+          placeholder: "依姓名或電子郵件搜尋",
+          ariaLabel: "搜尋患者",
+          clearFilterAriaLabel: "清除篩選條件",
+        },
+        columns: {
+          patient: "患者",
+          diagnosis: "診斷",
+          supportTeam: "照護者",
+          createdAt: "建立時間",
+          preferredTemplate: "偏好：{name}",
+        },
+        supportTeam: {
+          activeTemplate: "啟用中：{count}",
+          pendingTemplate: "待處理：{count}",
+        },
+        actions: {
+          open: "開啟",
+          remove: "移除",
+        },
+        deleteDialog: {
+          title: "確定要刪除患者紀錄？",
+          description: "此操作將移除該患者、其文件及支援關聯。此操作無法復原。",
+          cancel: "取消",
+          confirm: "刪除",
+        },
       },
     },
     users: {
       table: {
         reservedTemplate: "{count} 已預留",
+        emptyMessage: "找不到使用者。",
+        selection: {
+          selectAllAria: "全選",
+          selectRowAria: "選取此列",
+        },
+        search: {
+          placeholder: "依姓名搜尋",
+          ariaLabel: "依姓名搜尋",
+          clearFilterAriaLabel: "清除篩選條件",
+        },
+        actions: {
+          adjustCredits: "調整點數",
+        },
+        columns: {
+          user: "使用者",
+          id: "ID",
+          role: "角色",
+          status: "狀態",
+          emailVerified: "電子郵件驗證",
+          createdAt: "建立時間",
+          credits: "點數",
+          rowActions: "操作",
+        },
+        roles: {
+          admin: "管理員",
+          user: "使用者",
+        },
+        status: {
+          active: "啟用中",
+          banned: "已停權",
+        },
+        emailVerified: {
+          verified: "已驗證",
+          notVerified: "未驗證",
+        },
+        deleteDialog: {
+          title: "您確定嗎？",
+          descriptionTemplate:
+            "此操作無法復原。這將永久刪除 {count} 位已選取的使用者{suffix}。",
+          suffixPlural: "",
+        },
       },
       credits: {
         dialog: {
           reservedTemplate: "{count} 已預留",
+          titleTemplate: "調整 {name} 的點數",
+          description: "新增或扣除已購買的點數。此操作不影響免費試用點數。",
+          currentBalance: "目前餘額",
+          amountLabel: "調整金額",
+          amountHelper: "輸入正數以新增點數，或輸入負數以扣除點數。",
+          reasonLabel: "原因",
+          reasonPlaceholder: "例如：因服務中斷補償點數",
+          submit: "套用調整",
+          submitting: "套用中…",
+        },
+        toasts: {
+          updated: "已更新點數。",
+          updateFailed: "無法更新點數。",
+        },
+        apiErrors: {
+          forbidden: "禁止存取",
+          userNotFound: "找不到使用者。",
+          insufficientBalance: "點數餘額不足，無法扣除。",
+          unknown: "發生了錯誤。",
         },
       },
     },
@@ -1372,6 +1893,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         resourceType: "資源類型",
         patientId: "患者 ID",
         patientIdPlaceholder: "輸入患者 ID",
+        clear: "清除篩選條件",
       },
       entries: {
         titleTemplate: "審計條目（共 {total} 條）",
@@ -1379,8 +1901,192 @@ export const zh_Hant: TranslationDictionaryOverride = {
         actorSystem: "系統",
         patientTemplate: "患者：{name}（{email}）",
         resourceTemplate: "資源：{resourceId}",
+        headers: {
+          action: "操作",
+          actor: "執行者",
+          patient: "患者",
+          resource: "資源",
+          date: "日期",
+        },
       },
       relativeFallback: "最近",
+    },
+    caregivers: {
+      pageTitle: "照護者",
+      activeRecordsTemplate: {
+        singular: "1 位照護者。",
+        pluralTemplate: "{count} 位照護者。",
+      },
+      toasts: {
+        deleted: "已移除照護者。",
+        deleteFailed: "無法刪除照護者。",
+      },
+      apiErrors: {
+        "email-already-exists": "該電子郵件已有使用者註冊。",
+        "email-already-in-use": "該電子郵件已被其他使用者使用。",
+        "invalid-role": "請選擇有效的照護者角色。",
+        "caregiver-load-failed": "無法載入照護者詳細資料，請重試。",
+        "caregiver-not-found": "找不到照護者。",
+        "patient-email-required": "患者電子郵件為必填。",
+        "patient-not-found": "找不到患者。",
+        "patient-email-not-patient": "該電子郵件屬於非患者帳戶。",
+        "connection-already-exists": "此照護者已與該患者建立關聯。",
+        "connection-load-failed": "無法載入患者關聯。",
+        "connection-not-found": "找不到患者關聯。",
+      },
+      detail: {
+        joinedTemplate: "加入於 {relative}",
+        lastUpdatedTemplate: "最後更新於 {relative}",
+        roleLabel: "角色",
+        statusLabel: "狀態",
+        statusActive: "啟用中",
+        statusBanned: "已停權",
+        patientsDescription: "管理此照護者可存取的患者。",
+        patientsEmpty: "尚無關聯的患者。",
+        deleteAccount: "刪除照護者帳戶",
+      },
+      create: {
+        title: "新增照護者",
+        description: "建立新的照護者帳戶",
+        addCaregiver: "新增照護者",
+        fullName: "全名",
+        email: "電子郵件",
+        role: "角色",
+        create: "建立照護者",
+        creating: "建立照護者中...",
+        placeholders: {
+          name: "Alex Chen",
+          email: "caregiver@example.com",
+          role: "選擇角色",
+        },
+        toasts: {
+          added: "已新增照護者。",
+          saveFailed: "無法儲存照護者。",
+        },
+      },
+      edit: {
+        trigger: "編輯個人資料",
+        title: "編輯照護者",
+        description: "更新照護者資料。變更將套用至所有關聯的患者。",
+        save: "儲存變更",
+        saving: "儲存中...",
+        toasts: {
+          updated: "已更新照護者。",
+          updateFailed: "無法更新照護者。",
+        },
+      },
+      table: {
+        emptyMessage: "尚無照護者。",
+        notAvailable: "—",
+        search: {
+          placeholder: "依姓名或電子郵件搜尋",
+          ariaLabel: "搜尋照護者",
+          clearFilterAriaLabel: "清除篩選條件",
+        },
+        columns: {
+          caregiver: "照護者",
+          patients: "患者",
+          createdAt: "建立時間",
+        },
+        patients: {
+          activeTemplate: "啟用中：{count}",
+          pendingTemplate: "待處理：{count}",
+        },
+        actions: {
+          open: "開啟",
+          remove: "移除",
+        },
+        deleteDialog: {
+          title: "確定要刪除照護者帳戶？",
+          description: "此操作將移除該照護者及其患者關聯。此操作無法復原。",
+          cancel: "取消",
+          confirm: "刪除",
+        },
+      },
+      patients: {
+        table: {
+          headers: {
+            patient: "患者",
+            relationship: "關係",
+            permissions: "權限",
+            status: "狀態",
+            invited: "邀請時間",
+            actions: "操作",
+          },
+        },
+        removeDialog: {
+          title: "確定要移除患者關聯？",
+          description: "該照護者將立即失去對此患者的存取權限。",
+        },
+        toasts: {
+          removed: "已移除患者關聯。",
+          removeFailed: "無法移除關聯。",
+        },
+        add: {
+          trigger: "新增患者",
+          title: "關聯患者",
+          description: "授予此照護者存取患者工作區的權限。",
+          fields: {
+            relationship: "關係（選填）",
+            permissions: "權限",
+            status: "狀態",
+          },
+          placeholders: {
+            email: "patient@example.com",
+            relationship: "例如：主要照護者",
+            accessLevel: "選擇等級",
+            status: "選擇狀態",
+          },
+          accessLevels: {
+            view: "僅檢視",
+            edit: "可管理",
+          },
+          statuses: {
+            pending: "待處理",
+            accepted: "已接受",
+            revoked: "已撤銷",
+          },
+          actions: {
+            connect: "關聯患者",
+            connecting: "關聯中...",
+          },
+          toasts: {
+            added: "已關聯患者。",
+            addFailed: "無法關聯患者。",
+          },
+        },
+        edit: {
+          title: "編輯存取權限",
+          descriptionTemplate: "調整 {name} 的權限或狀態。",
+          fields: {
+            relationship: "關係（選填）",
+            permissions: "權限",
+            status: "狀態",
+          },
+          placeholders: {
+            relationship: "例如：主要照護者",
+            accessLevel: "選擇等級",
+            status: "選擇狀態",
+          },
+          accessLevels: {
+            view: "僅檢視",
+            edit: "可管理",
+          },
+          statuses: {
+            pending: "待處理",
+            accepted: "已接受",
+            revoked: "已撤銷",
+          },
+          actions: {
+            save: "儲存",
+            saving: "儲存中...",
+          },
+          toasts: {
+            updated: "已更新關聯。",
+            updateFailed: "無法更新關聯。",
+          },
+        },
+      },
     },
   },
   supportWorkspace: {
@@ -1495,10 +2201,18 @@ export const zh_Hant: TranslationDictionaryOverride = {
           singular: "1 份新文件",
           pluralTemplate: "{count} 份新文件",
         },
-        manual_review: { label: "人工審核" },
-        pending_invite: { label: "待處理邀請" },
-        guideline_alert: { label: "指南解讀警示" },
-        compliance_audit: { label: "合規稽核" },
+        manual_review: {
+          label: "人工審核",
+        },
+        pending_invite: {
+          label: "待處理邀請",
+        },
+        guideline_alert: {
+          label: "指南解讀警示",
+        },
+        compliance_audit: {
+          label: "合規稽核",
+        },
       },
       attentionReasons: {
         unread_message: "未讀訊息",
@@ -1608,6 +2322,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       statusLabels: {
         read: "已讀",
         sent: "已送出",
+        sending: "傳送中",
+        delivered: "已送達",
       },
       errors: {
         "patient-id-required": "需要患者 ID。",
@@ -1647,6 +2363,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "{distance} 開始",
       noConversationSelected: "選擇對話以查看訊息",
+      statusAriaTemplate: "訊息 {status}",
     },
     guidelines: {
       viewOnlyTitle: "僅限查看",
@@ -1893,6 +2610,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       common: {
         notAvailable: "—",
       },
+      mobileSummary: {
+        text: "您的安全醫療紀錄庫。AI 會自動擷取關鍵資料並摘要每份上傳的文件。",
+        nextStep: "檢視最新摘要",
+      },
     },
     secondOpinion: {
       viewOnly: {
@@ -1996,7 +2717,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         actorFallback: "系統",
         resourceIdLabel: "資源 ID：{id}",
-        actions: {},
+        actions: {
+          showMore: "顯示更多",
+          showLess: "顯示較少",
+        },
         resourceTypes: {
           patient_workspace: "患者工作空間",
           document: "文件",
@@ -2007,6 +2731,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
           audit_log: "稽核日誌",
           data_campaign: "資料活動",
           credits: "積分",
+        },
+        roles: {
+          admin: "管理員",
+          patient: "患者",
+          supportTeam: "照護者",
+          unknown: "未知",
         },
       },
       relationshipStatus: {
@@ -2113,8 +2843,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
           title: "每段癌症旅程的溫柔陪伴。",
           subtitle:
             "Polaris 彙整你的資料，標示需要關注的重點，並讓你的照護團隊保持一致，讓決策更踏實——不再倉促。",
-          primaryCta: { label: "登入" },
-          secondaryCta: { label: "探索旅程" },
+          primaryCta: {
+            label: "登入",
+            to: "/auth/sign-in",
+          },
+          secondaryCta: {
+            label: "探索旅程",
+            to: "#journey",
+          },
           reassurance: "資料歸病患所有 • 符合 HIPAA • 在腫瘤科醫師指導下打造",
         },
         promises: [
@@ -2234,8 +2970,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
         outro: {
           heading: "準備好更從容地面對接下來了嗎？",
           body: "建立安全的工作區，邀請支持你的人，讓 Polaris 幫你把一切整理好。",
-          primaryCta: { label: "建立帳號" },
-          secondaryCta: { label: "登入" },
+          primaryCta: {
+            label: "建立帳號",
+            to: "/auth/sign-up",
+          },
+          secondaryCta: {
+            label: "登入",
+            to: "/auth/sign-in",
+          },
           note: "無需付款。帶上你已有的資料——我們從那裡開始。",
         },
       },
@@ -2287,6 +3029,89 @@ export const zh_Hant: TranslationDictionaryOverride = {
         active: "有效",
         revoked: "已撤回",
       },
+      overview: {
+        title: "研發貢獻管理",
+        descriptionTemplate: "檢視 {name} 的活動邀請、同意狀態及匯出紀錄。",
+        stats: {
+          eligibleCampaigns: "符合資格的活動",
+          eligibleHint: "依據群組篩選條件",
+          activeConsents: "有效同意書",
+          activeHint: "不含待處理或已撤銷的同意書",
+          exportsRecorded: "已記錄的匯出",
+          exportsHint: "包含排隊中及已完成的匯出",
+        },
+      },
+      matches: {
+        title: "群組配對",
+        description:
+          "Polaris 自動化系統每晚更新配對結果。請在啟動匯出前，利用此清單引導照護者對話。",
+        empty: "尚無群組配對。",
+        headers: {
+          campaign: "活動",
+          reason: "原因",
+          matched: "配對時間",
+        },
+        reasonFallback: "符合群組篩選條件",
+      },
+      campaigns: {
+        title: "活動邀請",
+        description:
+          "從患者首頁切換同意狀態。當同意有效時，支援人員可在下方觸發更新的匯出。",
+        empty: "尚未向此患者發出任何活動邀請。",
+        headers: {
+          campaign: "活動",
+          organization: "機構",
+          consent: "同意",
+          reward: "獎勵",
+          updated: "更新時間",
+          actions: "操作",
+        },
+        invitePending: "邀請進行中",
+        independent: "獨立",
+      },
+      exports: {
+        title: "匯出日誌",
+        description: "追蹤每個活動的匿名匯出及付款狀態。",
+        empty: "尚未產生任何匯出。",
+        headers: {
+          campaign: "活動",
+          exported: "匯出時間",
+          sections: "區段",
+          records: "紀錄",
+          payment: "付款",
+          reference: "參考編號",
+          download: "下載",
+        },
+        paymentStatus: {
+          pending: "待處理",
+          processing: "處理中",
+          paid: "已付款",
+          failed: "失敗",
+        },
+        copyReference: "複製付款參考編號",
+        copied: "已複製",
+        download: "下載",
+        expiresLabel: "到期時間 {datetime}",
+        linkExpired: "連結已過期",
+      },
+      actions: {
+        export: "產生匯出",
+        exporting: "匯出中…",
+      },
+      toasts: {
+        exportCreated: "已建立匯出",
+        exportQueued: "匯出工作已排入佇列。請在下方監控完成狀態。",
+        exportQueuedWithCount:
+          "已將 {count} 筆紀錄排入佇列等待交付。請在下方監控完成狀態。",
+        exportFailed: "匯出資料失敗",
+        referenceCopied: "已複製參考編號",
+        referenceCopyFailed: "無法複製參考編號",
+        clipboardUnavailable: "無法存取剪貼簿",
+      },
+      common: {
+        na: "不適用",
+        notAvailable: "無法取得",
+      },
     },
   },
   dashboard: {
@@ -2334,7 +3159,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
         cellTherapy: "細胞治療評估",
         hereditary: "遺傳性癌症風險",
         references: "參考文獻",
-
         patientBottomLine: "以白話說的結論",
         caseFacts: "我們從你的報告讀到的內容（僅事實）",
         keyTakeaways: "關鍵要點（現在最重要的）",
@@ -2352,7 +3176,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
         cellTherapy: "細胞",
         hereditary: "遺傳",
         references: "參考",
-
         patientBottomLine: "結論",
         caseFacts: "事實",
         keyTakeaways: "要點",
@@ -2751,6 +3574,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         newMessage: "新消息",
         viewPatients: "查看患者",
       },
+      recentActivity: "近期活動",
     },
     billing: {
       breadcrumb: "帳務",
@@ -2759,8 +3583,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       stripeProduct: {
         name: "分析點數",
         descriptionTemplate:
-          "用於 AI 驅動的分析服務的點數。" +
-          "{creditsPerAnalysis} 點數 = 1 次分析。",
+          "用於 AI 驅動的分析服務的點數。{creditsPerAnalysis} 點數 = 1 次分析。",
       },
       apiErrors: {
         paymentNotConfigured: "尚未設定付款處理",
@@ -2833,9 +3656,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "購買點數",
         descriptionTemplate:
-          "{creditsPerAnalysis} 點數 = 1 次分析。每點 $" +
-          "{pricePerCredit}（每次分析 $" +
-          "{pricePerAnalysis}）。",
+          "{creditsPerAnalysis} 點數 = 1 次分析。每點 ${pricePerCredit}（每次分析 ${pricePerAnalysis}）。",
         quickSelectLabel: "快速選擇",
         popularBadge: "熱門",
         analysisCount: {
@@ -2848,7 +3669,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         summaryLabel: "{count} 點",
         summaryAnalysisTemplate: "＝ {analysisLabel}",
         submit: {
-          defaultTemplate: "以 $" + "{price} 購買 {credits} 點數",
+          defaultTemplate: "以 ${price} 購買 {credits} 點數",
           processing: "處理中...",
         },
         stripeNote: "由 Stripe 提供安全付款",
@@ -2858,8 +3679,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description: "透明簡單的 AI 服務定價",
         perCredit: "每點",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} 點數 = 1 次分析（每次分析 $" +
-          "{pricePerAnalysis}）",
+          "{creditsPerAnalysis} 點數 = 1 次分析（每次分析 ${pricePerAnalysis}）",
         bullets: {
           cached: "查看已快取結果永遠免費",
           refund: "分析失敗全額退款",
@@ -2894,6 +3714,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           trial_matcher: "臨床試驗配對",
           molecular_tumor_board: "分子病理解讀",
           fallback: "{service}",
+          document_ingestion: "文件上傳與處理",
         },
       },
     },
@@ -2942,6 +3763,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             alreadyUploadedInline: "已上傳。",
             viewDocument: "檢視文件",
           },
+          paymentRequiredToast: "請先加值點數以上傳及處理文件。",
         },
       },
       detail: {
@@ -3271,6 +4093,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         copy: "複製文字",
         delete: "刪除訊息",
         deleteConfirm: "確定要刪除這則訊息嗎？",
+        messageActions: "訊息操作",
       },
       dropdown: {
         viewProfile: "查看個人資料",
@@ -3334,6 +4157,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
         failedToArchiveThread: "無法封存對話。",
         failedToDeleteMessage: "無法刪除訊息。",
       },
+      statusLabels: {
+        sending: "傳送中",
+        sent: "已傳送",
+        delivered: "已送達",
+        read: "已讀",
+      },
+      statusAriaTemplate: "訊息 {status}",
     },
     caregivers: {
       metaTitle: "我的照護團隊",
@@ -3533,7 +4363,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           accepted: "已接受",
           revoked: "已撤銷",
         },
-        meta: { invited: "{time} 邀請", accepted: "{time} 接受" },
+        meta: {
+          invited: "{time} 邀請",
+          accepted: "{time} 接受",
+        },
         actions: {
           message: "傳送訊息",
           acceptInvitation: "接受邀請",
@@ -3591,13 +4424,23 @@ export const zh_Hant: TranslationDictionaryOverride = {
         placeholder: "按事件類型篩選",
         allEvents: "所有事件",
       },
-      views: { enhanced: "增強檢視", classic: "經典檢視" },
+      views: {
+        enhanced: "增強檢視",
+        classic: "經典檢視",
+      },
       showingCount: "顯示 {filtered} / {total} 條事件。",
-      actions: { print: "列印時間軸", exportCsv: "匯出 CSV" },
+      actions: {
+        print: "列印時間軸",
+        exportCsv: "匯出 CSV",
+      },
       empty:
         "沒有事件符合此篩選條件。新增文件及其他健康資訊後，您的時間軸將自動生成。",
-      group: { unscheduled: "未安排" },
-      event: { sourceLinked: "來源：關聯文件" },
+      group: {
+        unscheduled: "未安排",
+      },
+      event: {
+        sourceLinked: "來源：關聯文件",
+      },
       csv: {
         headers: {
           date: "日期",
@@ -3650,6 +4493,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           description: "已更新藥物處方",
         },
       },
+      mobileSummary: {
+        text: "根據您的紀錄自動建立的結構化健康歷程時間軸。",
+        nextStep: "檢視近期事件",
+      },
     },
     selfReports: {
       breadcrumb: "自我報告",
@@ -3672,7 +4519,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         all: "所有類別",
       },
       empty: "沒有符合此篩選條件的自我報告。新增新筆記以讓助手瞭解情況。",
-      list: { symptom: "症狀：{value}", severity: "嚴重程度：{value}" },
+      list: {
+        symptom: "症狀：{value}",
+        severity: "嚴重程度：{value}",
+      },
       dialog: {
         trigger: "新增筆記",
         title: "新增自我報告",
@@ -3714,12 +4564,24 @@ export const zh_Hant: TranslationDictionaryOverride = {
         saveError: "無法儲存該筆記。請重試。",
         invalid: "請檢查標示的欄位並重試。",
       },
+      page: {
+        cardTitle: "患者自我報告",
+        cardDescription: "檢視患者回報的症狀、情緒及經歷。",
+        viewOnlyTitle: "僅供檢視",
+        viewOnlyDescription: "您對此患者的自我報告僅有唯讀權限，無法新增項目。",
+        filterLabel: "類別：",
+        filterPlaceholder: "依類別篩選",
+        filterAll: "所有類別",
+        countTemplate: "找到 {count} 份報告{s}",
+        fallbackTitle: "自我報告",
+        severityLabel: "{value} 嚴重程度",
+      },
     },
     trials: {
       breadcrumb: "臨床試驗",
       pageTitle: "臨床試驗發現",
       pageDescriptionTemplate:
-        "{name}，這些配對結果結合了 Polaris 的智慧推薦與深度研究。您可以查看資格條件，應用篩選，並生成可安心分享的摘要。",
+        "這些配對結果結合了 Polaris 的智慧推薦與深度研究。您可以查看資格條件，應用篩選，並生成可安心分享的摘要。",
       matching: {
         title: "臨床試驗配對引擎",
         statusLabels: {
@@ -3795,6 +4657,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           },
         },
         paymentRequiredToast: "請加值點數以執行試驗配對或評估。",
+        progressLabel: "配對進度",
       },
       empty: {
         title: "正在為您尋找符合的臨床試驗",
@@ -4044,6 +4907,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
           cell: "細胞治療為主",
         },
       },
+      mobileSummary: {
+        text: "根據您的診斷與病史，進階比對目前正在招募的臨床試驗。",
+        nextStep: "開始配對",
+      },
+      printHeader: {
+        title: "Polaris 臨床試驗匯出",
+        subtitle: "精選試驗候選清單",
+      },
     },
     guidelines: {
       versionTemplate: "版本 {version}",
@@ -4099,6 +4970,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           caregiverGuidance: "照護者指導",
           context: "情境",
           doctorDiscussionGuide: "醫師溝通指南",
+          interaction: "交互作用",
         },
       },
       components: {
@@ -4467,7 +5339,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
           emptyNoSuggestions: "目前沒有可用推薦。請先上傳醫療文件。",
           paymentRequiredToast: "請加值點數以繼續使用 AI 推薦。",
           paymentRequiredMessage: "您需要點數才能獲得 AI 推薦。",
-
           snapshotMissingError:
             "我們尚未找到任何已處理的文件。請上傳醫療記錄並等待處理完成。",
           genericError: "無法取得 AI 建議。請再試一次。",
@@ -4475,7 +5346,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "已選擇：{guideline}",
         },
-
         creditsRequired: {
           title: "需要點數",
           descriptionTemplate:
@@ -4570,6 +5440,15 @@ export const zh_Hant: TranslationDictionaryOverride = {
         errors: {
           generic: "分析失敗。請重試或聯繫照護團隊。",
         },
+        progressAriaLabel: "分析進度",
+      },
+      printHeader: {
+        title: "Polaris 指引分析報告",
+        subtitle: "符合 NCCN 標準的治療指引合規性分析",
+      },
+      mobileSummary: {
+        text: "AI 驅動的紀錄分析，對照標準照護指引以找出最佳化路徑。",
+        nextStep: "執行分析",
       },
     },
     secondOpinionPage: {
@@ -5040,6 +5919,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
         errors: {
           generic: "分析失敗。請重試，或若問題持續，請聯絡支援。",
         },
+        progressAriaLabel: "第二意見分析進度",
+      },
+      printHeader: {
+        title: "Polaris 第二意見報告",
+        subtitle: "診斷與治療計畫的獨立 AI 審查",
       },
     },
     deepSearch: {
@@ -5049,6 +5933,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
         "利用 AI 與 Google 搜尋的迭代流程，根據您的健康檔案發現最新治療方案、臨床證據和引文。",
       reportModal: {
         userQuestionLabel: "使用者問題",
+        reportTitle: "Polaris 深度搜尋報告",
+        reportSubtitle: "附引用文獻的深度文獻搜尋",
+        clinicalQuestionTitle: "臨床問題",
       },
       newSearch: {
         label: "您想研究什麼主題？",
@@ -5204,6 +6091,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         publishedPrefix: "發表：",
         accessedPrefix: "存取日期：",
       },
+      mobileSummary: {
+        text: "搜尋醫學研究文獻，並根據您的健康紀錄取得有來源依據的摘要。",
+        nextStep: "開始新研究",
+      },
     },
     marketplace: {
       breadcrumb: "研發貢獻",
@@ -5212,7 +6103,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         "{name}，在您的同意下參與研發貢獻。資料僅用於改進藥物與療法的研發，絕不作為行銷用途。按專案選擇同意，隨時撤銷，並按每次匯出追蹤補償。",
       nameFallback: "病患",
       summaryCards: {
-        earnings: { title: "總收益", helper: "來自所有已完成的專案" },
+        earnings: {
+          title: "總收益",
+          helper: "來自所有已完成的專案",
+        },
         consents: {
           title: "活躍同意書",
           valueTemplate: "{active} / {total}",
@@ -5260,6 +6154,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
           toastTitle: "需要協助？",
           toastDescription: "助手可以為您起草給研究協調員的問題。",
         },
+        rules: {
+          title: "計畫規則",
+          items: {
+            rndOnly: "僅限經核准的研發用途，絕不用於行銷。",
+            internalTraining:
+              "不進行第三方 AI 訓練。允許 Polaris 內部模型訓練。",
+            compensation: "報酬由贊助方按次匯出資助，並以參考編號追蹤。",
+            revocation: "可隨時撤銷；撤銷後將立即取消排隊中的匯出。",
+          },
+        },
       },
       cohortMatches: {
         title: "群組配對",
@@ -5278,7 +6182,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "專案",
         description: "瀏覽符合資格的計畫，隨時切換同意狀態。",
         organizationFallback: "獨立研究",
-        badge: { consented: "已同意", review: "審閱" },
+        badge: {
+          consented: "已同意",
+          review: "審閱",
+        },
         rewardLabel: "報酬 {amount}",
         descriptionFallback: "沒有提供描述。",
       },
@@ -5525,6 +6432,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         empty: "目前沒有可用資料",
         close: "關閉",
       },
+      mobileSummary: {
+        text: "追蹤您的檢驗結果趨勢分析及參考範圍比較。",
+        nextStep: "新增讀數",
+      },
     },
     settings: {
       menu: {
@@ -5536,6 +6447,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         notifications: "通知",
         sessions: "工作階段",
         password: "密碼",
+        email: "電子郵件",
       },
       pages: {
         account: {
@@ -5553,6 +6465,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
             descriptionTemplate:
               "此操作無法復原。為確認，請輸入電子郵件地址 {email}。",
             placeholderTemplate: "輸入 {email} 以確認",
+          },
+          errors: {
+            invalidFormData: "表單資料無效。",
+            adminAccountCannotDelete: "無法刪除管理員帳戶。",
+            accountDeleted: "帳戶已刪除。",
+            noAvatarToDelete: "沒有可刪除的頭像。",
+            avatarDeleted: "頭像已刪除。",
+            avatarUpdated: "頭像已更新。",
+            invalidIntent: "無效的操作意圖。",
+            unexpectedError: "發生了意外錯誤。",
           },
         },
         credits: {
@@ -5637,7 +6559,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
               weekly: "每週",
               monthly: "每月",
             },
-            channelNames: { email: "Email", sms: "簡訊", push: "推播" },
+            channelNames: {
+              email: "Email",
+              sms: "簡訊",
+              push: "推播",
+            },
             save: "儲存偏好",
             saving: "正在儲存...",
           },
@@ -5801,6 +6727,24 @@ export const zh_Hant: TranslationDictionaryOverride = {
           resetDescription:
             "如果您忘記密碼，可以在此重置。或者，如果您是透過 Github / Google 等方式註冊，也可以在此設定密碼。",
           resetCta: "重置密碼 ↗",
+          dialog: {
+            trigger: "變更密碼",
+            title: "變更密碼",
+            description: "在此變更您的密碼。您可以更改密碼並設定新密碼。",
+            fields: {
+              currentPassword: "目前密碼",
+              newPassword: "新密碼",
+              confirmNewPassword: "確認新密碼",
+            },
+            actions: {
+              save: "儲存變更",
+              saving: "儲存中...",
+            },
+            toasts: {
+              success: "密碼已成功變更！其他工作階段已撤銷。",
+              error: "發生了意外錯誤。",
+            },
+          },
         },
         sessions: {
           title: "工作階段",
@@ -5928,6 +6872,132 @@ export const zh_Hant: TranslationDictionaryOverride = {
           "unsupported-action": "不支援的操作。",
         },
         relativeFallback: "很快",
+      },
+    },
+    access: {
+      audit: {
+        title: "近期活動",
+        timeframeLabel: "時間範圍",
+        timeframePlaceholder: "時間範圍",
+        filterLabel: "篩選",
+        filterPlaceholder: "所有活動",
+        timeframes: {
+          all: "所有時間",
+          "24h": "過去 24 小時",
+          "7d": "過去 7 天",
+          "30d": "過去 30 天",
+        },
+        filters: {
+          all: "所有活動",
+        },
+        empty: {
+          none: "尚未記錄任何工作區活動。",
+          filtered: "沒有符合篩選條件的活動。",
+        },
+        actorFallback: "系統",
+        actions: {
+          showMore: "顯示更多",
+          showLess: "顯示較少",
+        },
+        roles: {
+          admin: "管理員",
+          patient: "患者",
+          supportTeam: "照護者",
+          unknown: "未知",
+        },
+      },
+      relativeFallback: "最近",
+    },
+  },
+  staticPages: {
+    about: {
+      meta: {
+        title: "關於我們 | {app}",
+        description:
+          "了解 Polaris 以及我們透過 AI 健康管理工具賦能患者與照護者的使命。",
+      },
+      hero: {
+        title: "關於 Polaris",
+        description: "幫助患者與照護者自信地面對醫療旅程。",
+      },
+      mission: {
+        title: "我們的使命",
+        content:
+          "Polaris 的創立源於一個簡單而有力的使命：幫助患者及其親友掌控自己的醫療旅程。我們相信每個人都應該擁有讓健康資訊管理更輕鬆、更有條理、更不令人焦慮的工具。",
+      },
+      story: {
+        title: "我們的故事",
+        content:
+          "Polaris 誕生於親身經歷複雜醫療體系的過程中，旨在彌合患者、照護者與醫療專業人員之間的鴻溝。我們深知在困難時期管理病歷、協調照護及做出明智決策的挑戰。",
+      },
+      values: {
+        title: "我們的價值觀",
+      },
+      team: {
+        title: "我們的團隊",
+        content:
+          "Polaris 由一群充滿熱忱的醫療專業人員、工程師和設計師共同打造，致力於透過科技改善患者的治療成效。",
+      },
+      cta: {
+        title: "加入我們的旅程",
+        description: "立即開始自信地管理您的健康資訊。",
+        button: "免費開始使用",
+      },
+    },
+    contact: {
+      meta: {
+        title: "聯絡我們 | {app}",
+        description:
+          "與 Polaris 團隊聯繫。我們隨時為您解答問題、接收回饋並提供支援。",
+      },
+      hero: {
+        title: "聯絡我們",
+        description: "有任何問題或建議？我們很樂意聽取您的意見。",
+      },
+      email: {
+        title: "電子郵件支援",
+        description: "一般諮詢與支援",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "安全問題",
+        description: "回報安全漏洞",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "回覆時間",
+        description:
+          "我們通常會在 24 至 48 個工作小時內回覆。如有緊急事項，請在主旨中註明。",
+      },
+      company: {
+        title: "公司資訊",
+        name: "DPATH PTE. LTD.",
+        location: "新加坡",
+      },
+    },
+    help: {
+      meta: {
+        title: "幫助中心 | {app}",
+        description:
+          "尋找有關使用 Polaris 進行健康紀錄管理與照護協調的常見問題解答。",
+      },
+      hero: {
+        title: "幫助中心",
+        description: "尋找常見問題的解答，了解如何充分利用 Polaris。",
+      },
+      categories: {
+        all: "全部",
+        gettingStarted: "入門指南",
+        documents: "文件與紀錄",
+        caregivers: "照護者",
+        aiFeatures: "AI 功能",
+        privacy: "隱私與安全",
+        account: "帳戶管理",
+      },
+      contact: {
+        title: "仍需要幫助？",
+        description: "如果您找不到所需的答案，我們的支援團隊隨時為您服務。",
+        button: "聯絡支援",
       },
     },
   },

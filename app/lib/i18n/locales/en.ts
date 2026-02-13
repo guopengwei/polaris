@@ -803,6 +803,7 @@ export const en = {
           "Find answers to common questions and learn how to get the most out of Polaris.",
       },
       categories: {
+        all: "All",
         gettingStarted: "Getting Started",
         documents: "Documents & Records",
         caregivers: "Caregivers",
@@ -3482,6 +3483,7 @@ export const en = {
         newMessage: "New Message",
         viewPatients: "View Patients",
       },
+      recentActivity: "Recent Activity",
     },
     billing: {
       breadcrumb: "Billing",
@@ -4022,6 +4024,7 @@ export const en = {
       },
       newMessagesDivider: "New messages",
       actions: {
+        messageActions: "Message actions",
         copy: "Copy text",
         delete: "Delete message",
         deleteConfirm: "Are you sure you want to delete this message?",

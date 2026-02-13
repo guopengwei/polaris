@@ -1,5 +1,5 @@
 import { data } from "react-router";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import type { DocumentStatus } from "~/lib/services/patient-dashboard.server";

@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ko: TranslationDictionaryOverride = {
@@ -80,6 +79,11 @@ export const ko: TranslationDictionaryOverride = {
       continue: "계속",
       back: "뒤로",
       backToHome: "홈으로 돌아가기",
+      clear: "지우기",
+      goHome: "홈으로 이동",
+      reloadPage: "페이지 새로고침",
+      scrollToTop: "맨 위로 스크롤",
+      scrollToBottom: "맨 아래로 스크롤",
     },
     languageSwitcher: {
       label: "언어",
@@ -152,6 +156,7 @@ export const ko: TranslationDictionaryOverride = {
       open: "열림",
       snoozed: "다시 알림",
       cleared: "삭제됨",
+      loadingIndicator: "로딩 중...",
     },
     priorities: {
       low: "낮음",
@@ -182,6 +187,7 @@ export const ko: TranslationDictionaryOverride = {
       invalidAction: "잘못된 작업입니다.",
       invalidColorScheme: "잘못된 색상 테마",
       invalidTextSize: "잘못된 텍스트 크기 설정입니다",
+      failedToLoadImage: "이미지를 불러오지 못했습니다",
     },
     pageFeedback: {
       ariaLabel: "페이지 피드백",
@@ -233,6 +239,8 @@ export const ko: TranslationDictionaryOverride = {
         requestedManageAccess: "관리 접근 권한 요청",
         approvedManageAccessRequest: "관리 접근 권한 요청 승인",
         deniedManageAccessRequest: "관리 접근 권한 요청 거부",
+        adjustedCredits: "크레딧 조정됨",
+        adjustedCreditsWithAmount: "크레딧 {amount}만큼 조정됨",
       },
       csvHeaders: {
         id: "ID",
@@ -359,6 +367,8 @@ export const ko: TranslationDictionaryOverride = {
       goToPrevious: "이전 페이지로 이동",
       goToNext: "다음 페이지로 이동",
       morePages: "더 많은 페이지",
+      ariaLabel: "페이지 이동",
+      pageOfTemplate: "{total}페이지 중 {page}페이지",
     },
     form: {
       name: "이름",
@@ -438,6 +448,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       input: {
         placeholder: "요약 요청, 다음 단계, 또는 궁금한 점을 물어보세요...",
+        placeholderGeneric: "무엇을 알고 싶으신가요?",
       },
       toasts: {
         sendFailed: "메시지 전송에 실패했습니다. 다시 시도해 주세요.",
@@ -482,10 +493,46 @@ export const ko: TranslationDictionaryOverride = {
         thoughtDuration: "{seconds}초 동안 생각했습니다",
         usedSourcesTemplate: "출처 {count}개 사용",
         send: "메시지 보내기",
+        previousBranch: "이전 분기",
+        nextBranch: "다음 분기",
+        branchPageTemplate: "{total} 중 {current}",
       },
       attachments: {
         addPhotosOrFiles: "사진 또는 파일 추가",
+        uploadFiles: "파일 업로드",
+        imageLabel: "이미지",
+        fileLabel: "첨부파일",
+        altFallback: "첨부파일",
+        removeAttachmentAria: "첨부파일 제거",
+        errors: {
+          accept: "허용된 형식에 맞는 파일이 없습니다.",
+          maxFileSize: "모든 파일이 최대 크기를 초과합니다.",
+          maxFiles: "파일이 너무 많습니다. 일부 파일이 추가되지 않았습니다.",
+        },
       },
+    },
+    a11y: {
+      breadcrumb: "탐색 경로",
+      analysisProgress: "분석 진행률",
+      secondOpinionAnalysisProgress: "세컨드 오피니언 분석 진행률",
+    },
+    sidebar: {
+      title: "사이드바",
+      mobileDescription: "모바일 사이드바를 표시합니다.",
+      toggleLabel: "사이드바 전환",
+    },
+    workspace: {
+      viewModeLegend: "워크스페이스 보기 모드",
+    },
+    brand: {
+      polarisIconAlt: "Polaris 아이콘",
+      polarisWordmarkAlt: "Polaris 워드마크",
+      google: "Google",
+      github: "GitHub",
+    },
+    search: {
+      quickPlaceholder: "빠른 검색...",
+      recent: "최근",
     },
   },
   landing: {
@@ -650,7 +697,284 @@ export const ko: TranslationDictionaryOverride = {
     },
   },
   legal: {
-    documents: legalDocuments.ko,
+    documents: {
+      terms: {
+        title: "서비스 이용 약관",
+        description:
+          "이 약관은 Polaris 플랫폼(웹 앱, 모바일 인터페이스, AI 기반 서비스 포함)을 이용하고 접근하는 방법을 규정합니다.",
+        sections: [
+          {
+            heading: "약관 동의",
+            content: [
+              "Polaris에 접속하거나 사용함으로써 귀하는 본 서비스 약관과 개인정보 처리방침에 동의합니다. Polaris는 싱가포르 회사인 DPATH PTE. LTD.의 제품입니다. Polaris는 환자와 승인된 보호자가 정보를 정리하고 임상 및 지원 팀과 협업할 수 있도록 돕는 치료 조정 및 건강 기록 관리 플랫폼입니다. 동의하지 않는 경우 서비스를 이용하지 마십시오.",
+            ],
+          },
+          {
+            heading: "자격 요건 및 현지 법률 준수",
+            content: [
+              "계정을 만들려면 만 19세 이상(또는 거주지의 성년 연령)이어야 합니다. 미성년자인 경우 부모 또는 법정 후견인이 계정을 만들고 감독해야 합니다.",
+              "Polaris는 사용이 합법적인 관할 지역에서만 이용할 수 있습니다. 건강 정보의 프라이버시와 데이터 수출/이전에 관한 규정을 포함하여 적용되는 모든 현지 법률과 규정을 준수할 책임은 귀하에게 있습니다.",
+            ],
+          },
+          {
+            heading: "서비스 이용",
+            content: [
+              "귀하는 합법적인 목적을 위해서만, 그리고 본 약관에 따라 Polaris를 사용하기로 동의합니다. 다른 사람의 명시적 허가 없이 그 사람의 건강 정보를 업로드하거나 공유하지 마십시오. 귀하는 보호 건강 정보(PHI)의 프라이버시를 보호하고 진료 팀 구성원의 권리를 존중할 책임이 있습니다.",
+              "플랫폼은 Google이 제공하는 Google Gemini AI 등을 포함한 고급 기술을 사용하여 문서를 처리하고 인사이트를 제공합니다. AI가 생성한 콘텐츠는 참고용이며 불완전하거나 부정확할 수 있으므로 귀하와 의료 전문가가 검토하고 확인해야 합니다.",
+              "허가되지 않은 데이터에 접근하려 하거나, 플랫폼을 방해하거나, 소프트웨어를 역공학 또는 자동으로 수집하는 등 서비스를 오용해서는 안 됩니다(법이 허용하는 경우 제외).",
+            ],
+          },
+          {
+            heading: "사용자 계정 및 보안",
+            content: [
+              "계정 자격 증명을 안전하게 보관하고 계정에서 발생하는 모든 활동에 책임을 져야 합니다. 우리는 명시적인 헤더 기반 인증과 암호화를 포함한 엄격한 보안 조치를 적용해 계정을 보호합니다.",
+              "무단 사용이나 보안 침해가 의심될 경우 즉시 Polaris 지원팀에 알려야 합니다. 의심스러운 활동이나 보안 정책 위반이 발견되면 계정을 일시 중지할 수 있습니다.",
+            ],
+          },
+          {
+            heading: "지원 팀 협업",
+            content: [
+              "Polaris에서는 가족, 친구, 전문가를 ‘지원 팀’으로 초대할 수 있습니다. 문서 접근, 바이오마커 확인, 메시징 등 각 멤버가 가진 권한은 사용자가 직접 제어합니다.",
+              "지원 작업 공간에서 지원 팀 구성원이 수행한 모든 행동은 변경 불가능한 감사 로그에 기록되어 컴플라이언스와 보안을 보장합니다. 건강 데이터에 접근할 수 있는 사람을 관리하는 책임은 사용자에게 있습니다.",
+            ],
+          },
+          {
+            heading: "결제 및 보상",
+            content: [
+              "일부 프리미엄 기능 또는 서비스는 결제 처리업체 Stripe를 통해 청구될 수 있습니다. 요금, 세금 및 청구 조건은 구매 시 안내됩니다. 법에서 달리 요구하지 않는 한 모든 요금은 환불되지 않습니다.",
+              "Polaris는 Amazon 기프트 카드 등 보상을 제공하는 프로그램을 운영할 수 있습니다. 보상은 외부 공급업체 API를 통해 처리되며 각 발급사의 약관을 따릅니다.",
+            ],
+          },
+          {
+            heading: "데이터 소유권 및 라이선스",
+            content: [
+              "Polaris에 업로드한 의료 문서와 개인 건강 정보의 소유권은 전적으로 사용자에게 있습니다. 콘텐츠를 업로드하면 Polaris 서비스 제공을 위해 해당 정보를 호스팅, 처리, 암호화, 표시할 수 있는 제한적이고 비독점적인 라이선스를 당사에 부여하게 됩니다.",
+            ],
+          },
+          {
+            heading: "서비스 가용성 및 변경",
+            content: [
+              "플랫폼은 높은 가용성을 위해 분산형 엣지 아키텍처(Cloudflare Workers) 위에 구축되었지만, 중단 없이 또는 오류 없이 작동함을 보장하지 않습니다. 유지보수, 업데이트 또는 통제할 수 없는 요인으로 인해 일시적으로 중단될 수 있습니다.",
+              "당사는 때때로 서비스의 일부를 수정, 일시 중지 또는 중단하거나 본 약관을 업데이트할 수 있습니다. 변경이 귀하의 권리에 중대한 영향을 미치는 경우, 법에서 요구하는 범위 내에서 합리적인 사전 통지를 제공합니다.",
+            ],
+          },
+          {
+            heading: "서비스 종료",
+            content: [
+              "약관 위반, 플랫폼 남용, 법적 요구 사항 등이 있는 경우 Polaris 접근을 언제든지 중단하거나 종료할 수 있습니다. 계정은 설정에서 언제든지 삭제할 수 있습니다.",
+              "종료 시 귀하의 접근은 중단됩니다. 당사는 개인정보 처리방침 및 적용 법률에 따라 데이터를 보관하고 삭제합니다.",
+            ],
+          },
+          {
+            heading: "보증 부인 및 책임 제한",
+            content: [
+              "Polaris는 '있는 그대로' 및 '제공 가능한 상태로' 제공됩니다. 적용 법률이 허용하는 최대 범위에서 당사는 상품성, 특정 목적 적합성 및 비침해를 포함한 모든 명시적 또는 묵시적 보증을 부인합니다.",
+              "적용 법률이 허용하는 최대 범위에서 Polaris 및 그 계열사는 간접적, 부수적, 특별, 결과적 또는 징벌적 손해, 또는 데이터·이익·수익의 손실에 대해 책임을 지지 않습니다. 서비스와 관련된 어떠한 청구에 대해서도 당사의 총 책임은 해당 사건 이전 12개월 동안 귀하가 Polaris에 지불한 금액을 초과하지 않으며, 법이 더 높은 책임을 요구하는 경우는 제외합니다.",
+            ],
+          },
+          {
+            heading: "문의하기",
+            content: [
+              "본 이용 약관에 대한 문의는 support@polaris.dpath.ai 로 연락해 주십시오.",
+            ],
+          },
+        ],
+      },
+      privacy: {
+        title: "개인정보 처리방침",
+        description:
+          "우리는 사용자의 프라이버시를 최우선으로 생각합니다. 본 방침은 Polaris가 민감한 건강 데이터를 수집·보호·활용·공유하는 방법을 설명합니다.",
+        sections: [
+          {
+            heading: "수집하는 정보",
+            content: [
+              "서비스 제공에 필요한 정보만 수집합니다:",
+              "• 계정 정보: 이름, 이메일, 인증 자격 정보.",
+              "• 건강 데이터: 의료 문서, 바이오마커 측정값, 타임라인 이벤트, 자가 보고된 증상.",
+              "• 이용 데이터: 플랫폼 사용 기록, AI 비서 질문, 지원 팀 활동(감사 목적 기록).",
+              "• 기기 데이터: 보안 및 분석을 위한 브라우저 종류, 기기 식별자 등 기술 정보.",
+            ],
+          },
+          {
+            heading: "정보 활용 방법",
+            content: [
+              "데이터는 다음과 같은 목적에 사용됩니다:",
+              "• 핵심 서비스 제공: 문서 보관, 건강 타임라인 생성, 케어 팀 메시징 지원.",
+              "• AI 처리: Google이 제공하는 Google Gemini AI 모델을 사용해 문서를 구조화된 데이터로 추출하고 임상 통찰을 제공합니다. 이러한 모델에 전달된 데이터는 안전하게 처리됩니다.",
+              "• 서비스 개선: 집계·익명화된 데이터를 통해 플랫폼 성능과 사용자 경험을 최적화합니다.",
+              "• 규정 준수: HIPAA 감사를 포함한 법적 요구 사항을 충족합니다.",
+            ],
+          },
+          {
+            heading: "법적 근거 및 동의",
+            content: [
+              "당사는 서비스 제공, 법적 의무 준수 및 필요한 경우 귀하의 동의에 근거하여 개인정보를 처리합니다. 건강 데이터는 귀하의 명시적 동의가 있거나 적용 법률이 허용하는 경우에만 처리됩니다.",
+              "귀하는 계정 설정 또는 당사에 연락하여 언제든지 동의를 철회할 수 있으나, 이는 일부 기능의 이용을 제한할 수 있습니다.",
+            ],
+          },
+          {
+            heading: "데이터 공유 및 공개",
+            content: [
+              "데이터 공유 범위는 엄격히 제한됩니다:",
+              "• 케어 팀: 사용자가 초대·승인한 지원 팀 구성원과 임상의에게만 정보가 공유됩니다.",
+              "• 서비스 제공업체: Cloudflare, Google, Stripe 등 신뢰할 수 있는 외부 처리업체를 사용하며, 이들은 비즈니스 파트너로서 계약상 PHI를 보호할 의무가 있습니다.",
+              "• 법적 요구: 법률상 필요하거나 사용자 안전을 보호하기 위해 정보 공개가 요구될 수 있습니다.",
+              "• 비식별/집계 데이터: 귀하를 합리적으로 식별할 수 없는 비식별화 또는 집계 정보를 공유하거나 공개할 수 있습니다.",
+              "우리는 개인 건강 정보를 판매하거나 마케팅 목적으로 공유하지 않습니다.",
+            ],
+          },
+          {
+            heading: "데이터 보관 및 삭제",
+            content: [
+              "당사는 서비스 제공 및 법적·규제 요구 사항을 충족하는 데 필요한 기간 동안 귀하의 개인 및 건강 데이터를 보관합니다. 보관 기간은 데이터 유형과 관할 지역에 따라 달라집니다.",
+              "귀하가 계정을 삭제하면 합리적인 기간 내에 데이터를 삭제하거나 비식별화합니다. 다만 법적, 보안 또는 감사 목적상 보관이 필요한 경우는 예외입니다.",
+            ],
+          },
+          {
+            heading: "국제 데이터 이전",
+            content: [
+              "Polaris는 글로벌 인프라에서 호스팅됩니다. 서버가 위치한 국가 외부에서 서비스를 이용하는 경우, 데이터가 다른 국가로 이전되어 처리될 수 있습니다.",
+              "당사는 적용 법률이 요구하는 경우 이러한 이전에 대해 적절한 보호 조치를 사용합니다(예: EEA/영국 사용자를 위한 표준 계약 조항).",
+            ],
+          },
+          {
+            heading: "데이터 보안",
+            content: [
+              "Polaris 는 업계 최고 수준의 보안 대책을 적용합니다:",
+              "• 암호화: 데이터는 전송(TLS) 및 저장(AES-GCM) 시 모두 암호화되며, 캐시된 AI 응답도 보호됩니다.",
+              "• 접근 제어: 역할 기반 접근 제어로 승인된 사용자만 특정 데이터에 접근할 수 있습니다.",
+              "• 인프라: HIPAA 준비가 완료된 안전한 엣지 인프라에서 엄격한 격리를 유지하며 운영합니다.",
+            ],
+          },
+          {
+            heading: "아동 개인정보 보호",
+            content: [
+              "Polaris는 13세 미만 아동(또는 현지 법률에서 정한 다른 최소 연령)을 대상으로 하지 않으며, 부모의 동의 없이 아동의 개인정보를 고의로 수집하지 않습니다.",
+              "아동이 적절한 동의 없이 데이터를 제공했다고 생각되면 연락해 주시면 조치를 취하겠습니다.",
+            ],
+          },
+          {
+            heading: "권리와 선택",
+            content: [
+              "사용자는 다음 권리를 가집니다:",
+              "• 건강 데이터에 접근하고 내보내기.",
+              "• 개인 정보를 업데이트하거나 수정하기.",
+              "• 언제든 지원 팀 구성원의 접근 권한을 취소하기.",
+              "• 법적 보관 기간을 준수하면서 계정과 관련 데이터를 삭제하기.",
+              "• 현지 법률이 허용하는 경우, 특정 처리에 대한 제한 또는 이의 제기 및 데이터 이동성을 요청할 권리.",
+              "• 해당되는 경우, 거주지의 개인정보 보호 감독기관에 불만을 제기할 권리.",
+            ],
+          },
+          {
+            heading: "본 정책의 변경",
+            content: [
+              "당사는 본 개인정보 처리방침을 수시로 업데이트할 수 있습니다. 업데이트된 버전은 Polaris에 게시하고 필요한 경우 '시행일'을 수정합니다. 변경이 귀하의 권리에 중대한 영향을 미치는 경우 법률에 따라 합리적인 사전 통지를 제공합니다.",
+            ],
+          },
+          {
+            heading: "문의",
+            content: [
+              "개인정보 관련 문의 또는 권리 행사를 원하시면 support@polaris.dpath.ai 로 연락해 주세요.",
+            ],
+          },
+        ],
+      },
+      medical: {
+        title: "의료 고지 사항",
+        description:
+          "Polaris 가 제공하는 의료 정보 및 AI 기반 인사이트에 대한 중요한 제한 사항입니다.",
+        sections: [
+          {
+            heading: "의료 조언이 아님",
+            content: [
+              "Polaris 는 건강 관리 도구이며 의료 서비스 제공자가 아닙니다. AI 생성 요약, NCCN 가이드라인 매칭, 임상 시험 제안, 타임라인 추출 등 모든 콘텐츠는 정보 및 교육 목적만을 위해 제공됩니다.",
+              "Polaris 를 사용해도 의사-환자 관계가 형성되지 않습니다. 제공되는 정보는 전문적인 의료 조언, 진단, 치료를 대체하지 않습니다.",
+            ],
+          },
+          {
+            heading: "AI 의 한계와 정확성",
+            content: [
+              "본 플랫폼은 구글 AI와 같은 첨단 AI 로 의료 문서를 처리합니다. 하지만 AI 모델은 오류(“환각”)를 범하거나 복잡한 임상 데이터를 잘못 해석할 수 있습니다.",
+              "모든 AI 인사이트, 추출된 바이오마커, 타임라인 이벤트는 반드시 원본 기록과 대조하고, 의사와 상담한 후에 의사결정을 내려야 합니다.",
+            ],
+          },
+          {
+            heading: "임상 가이드라인 및 시험",
+            content: [
+              "NCCN 가이드라인 및 임상 시험 관련 정보는 복잡한 데이터 소스에서 파생됩니다. 플랫폼의 매칭 결과는 이용 가능한 데이터에 근거한 제안에 불과하며, 최신 프로토콜이나 사용자의 완전한 임상 상황을 반영하지 않을 수 있습니다. 반드시 전문 종양 전문의와 함께 옵션을 검토해 주세요.",
+            ],
+          },
+          {
+            heading: "응급 상황",
+            content: [
+              "Polaris는 응급 상황을 위한 서비스가 아니며, 긴급 의료 문제를 모니터링하지 않습니다. 의료 응급 상황이 발생하면 지역 응급 번호(예: 119 또는 미국의 911)로 전화하거나 가장 가까운 응급실로 즉시 가십시오.",
+            ],
+          },
+          {
+            heading: "의료진과 상담",
+            content: [
+              "건강 문제에 대한 질문이 있으면 항상 의사나 자격 있는 의료 전문가와 상담해야 합니다. Polaris 의 정보를 이유로 전문적인 의료 조언을 무시하거나 치료를 미뤄서는 안 됩니다.",
+            ],
+          },
+        ],
+      },
+      security: {
+        title: "보안",
+        description:
+          "Polaris가 업계 최고 수준의 보안 관행과 인프라를 통해 민감한 건강 정보를 어떻게 보호하는지 설명합니다.",
+        sections: [
+          {
+            heading: "데이터 암호화",
+            content: [
+              "Polaris로 송수신되는 모든 데이터는 TLS(전송 계층 보안)를 사용하여 암호화됩니다. 건강 기록과 개인 정보는 캐시된 AI 응답을 포함하여 AES-GCM 암호화를 사용하여 저장 시 암호화됩니다.",
+              "암호화 키는 안전하게 관리되고 정기적으로 교체되어 민감한 데이터에 대한 최고 수준의 보호를 유지합니다.",
+            ],
+          },
+          {
+            heading: "인증 및 접근 제어",
+            content: [
+              "Polaris는 모든 요청을 검증하기 위해 명시적인 헤더 기반 인증을 사용합니다. 이메일/비밀번호 및 Google OAuth를 포함한 안전한 로그인 방법을 지원합니다.",
+              "역할 기반 접근 제어를 통해 승인된 사용자만 특정 데이터에 접근할 수 있습니다. 세분화된 권한 설정을 통해 누가 건강 정보를 보거나 관리할 수 있는지 제어할 수 있습니다.",
+            ],
+          },
+          {
+            heading: "인프라 보안",
+            content: [
+              "당사 플랫폼은 Cloudflare의 글로벌 엣지 네트워크에서 실행되어 엔터프라이즈급 보안, DDoS 보호 및 고가용성을 제공합니다. 데이터는 안전하고 격리된 환경에서 처리됩니다.",
+              "엄격한 네트워크 보안 정책, 정기적인 보안 감사 및 지속적인 모니터링을 통해 잠재적 위협을 탐지하고 대응합니다.",
+            ],
+          },
+          {
+            heading: "감사 로깅",
+            content: [
+              "환자 데이터에 대한 모든 접근은 변경 불가능한 감사 추적에 기록됩니다. 여기에는 누가 어떤 데이터에 언제 접근했으며 어떤 작업을 수행했는지가 포함됩니다.",
+              "감사 로그는 책임성을 보장하고 언제든지 계정 활동을 검토할 수 있게 합니다.",
+            ],
+          },
+          {
+            heading: "규정 준수 및 표준",
+            content: [
+              "Polaris는 의료 규정 준수를 염두에 두고 설계되었습니다. 보호 대상 건강 정보(PHI)를 보호하기 위한 HIPAA 요구 사항에 맞춘 보안 제어를 구현합니다.",
+              "당사의 보안 관행은 의료 데이터 보호에 대한 업계 표준과 모범 사례를 따릅니다.",
+            ],
+          },
+          {
+            heading: "보안 개발",
+            content: [
+              "개발팀은 정기적인 코드 리뷰, 자동화된 보안 테스트 및 취약점 스캔을 포함한 보안 코딩 관행을 따릅니다.",
+              "민감한 작업에는 타이밍 안전 비교를 사용하고 일반적인 웹 취약점(OWASP Top 10)에 대한 보호를 구현합니다.",
+            ],
+          },
+          {
+            heading: "사고 대응",
+            content: [
+              "보안 이벤트에 신속하게 대응하기 위한 사고 대응 계획을 유지합니다. 만약의 경우 데이터 유출이 발생하면 관련 법률에 따라 영향을 받는 사용자에게 알립니다.",
+              "보안 취약점을 발견하시면 security@polaris.dpath.ai로 신고해 주세요.",
+            ],
+          },
+        ],
+      },
+    },
   },
   emails: {
     footerCopyright: "© 2025 Polaris. All rights reserved.",
@@ -743,7 +1067,7 @@ export const ko: TranslationDictionaryOverride = {
       caregiver_invitation_resent: {
         subject: "알림: {{patientName}}님이 돌봄팀에 초대했습니다",
         html: '<div><p>{{caregiverName}}님, 안녕하세요.</p><p>이것은 {{patientName}}님이 돌봄팀에 참여하도록 초대했다는 알림입니다.</p><p>역할: {{relationship}}</p><p>초대 만료: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">초대 수락하기</a></p><p>감사합니다.<br/>Polaris 팀 드림</p></div>',
-        text: "{{caregiverName}}님, 안녕하세요.\n알림: {{patientName}}님이 돌봄팀에 참여하도록 초대했습니다.\n역할: {{relationship}}\n초대 만료: {{expirationDate}}\n수락: {{acceptInvitationUrl}}\n\n감사합니다.\nPolaris 팀 드림",
+        text: "{{caregiverName}}님, 안녕하세요.\n알림: {{patientName}}님이 돌봄팀에 참여하도록 초대했습니다.\n역할: {{relationship}}\n초대 만료: {{newExpirationDate}}\n수락: {{acceptInvitationUrl}}\n\n감사합니다.\nPolaris 팀 드림",
       },
       caregiver_permission_updated: {
         subject: "{{patientName}}님에 대한 권한이 업데이트되었습니다",
@@ -929,6 +1253,12 @@ export const ko: TranslationDictionaryOverride = {
     generic: "오류가 발생했습니다",
     operationFailed: "작업에 실패했습니다",
     serverConfiguration: "서버 구성 오류입니다. 다시 시도해 주세요.",
+    boundary: {
+      title: "문제가 발생했습니다",
+      notFoundTitle: "페이지를 찾을 수 없습니다.",
+      unexpectedDetail: "예기치 않은 오류가 발생했습니다. 다시 시도해 주세요.",
+      stackTrace: "스택 트레이스",
+    },
   },
   validation: {
     password: {
@@ -998,6 +1328,25 @@ export const ko: TranslationDictionaryOverride = {
     file: {
       required: "파일이 필요합니다.",
     },
+    adminCaregivers: {
+      caregiverNameRequired: "보호자 이름은 필수입니다.",
+      caregiverRequired: "보호자는 필수입니다.",
+      caregiverIdRequired: "보호자 ID는 필수입니다.",
+      connectionRequired: "연결은 필수입니다.",
+      relationshipIdRequired: "연결 ID는 필수입니다.",
+      roleRequired: "역할을 선택해 주세요.",
+      permissionLevelRequired: "권한 수준을 선택해 주세요.",
+      relationshipTooLong: "관계는 120자 이내로 입력해 주세요.",
+    },
+    adminUsers: {
+      userIdRequired: "사용자 ID는 필수입니다.",
+      amountRequired: "금액은 필수입니다.",
+      amountInvalid: "정수를 입력해 주세요.",
+      amountCannotBeZero: "금액은 0이 될 수 없습니다.",
+      amountTooLarge: "금액이 너무 큽니다.",
+      reasonRequired: "사유는 필수입니다.",
+      reasonTooLong: "사유는 190자 이내로 입력해 주세요.",
+    },
   },
   todos: {
     title: "할 일",
@@ -1049,6 +1398,8 @@ export const ko: TranslationDictionaryOverride = {
       notesPlaceholder: "상세 내용이나 참고 사항을 입력하세요",
       addTask: "할 일 추가",
       addingTask: "추가 중...",
+      patient: "환자",
+      selectPatient: "환자 선택",
     },
     item: {
       overdueBy: "지연:",
@@ -1083,6 +1434,8 @@ export const ko: TranslationDictionaryOverride = {
       permissions: "권한",
       settings: "설정",
       cache: "캐시 관리",
+      auditLog: "감사 로그",
+      caregivers: "보호자",
     },
     userMenu: {
       accountSettings: "계정 설정",
@@ -1134,15 +1487,256 @@ export const ko: TranslationDictionaryOverride = {
     caregivers: {
       detail: {
         deleteAccount: "케어기버 계정 삭제",
+        joinedTemplate: "{relative}에 가입",
+        lastUpdatedTemplate: "{relative}에 마지막 업데이트",
+        roleLabel: "역할",
+        statusLabel: "상태",
+        statusActive: "활성",
+        statusBanned: "차단됨",
+        patientsDescription: "이 보호자가 접근할 수 있는 환자를 관리합니다.",
+        patientsEmpty: "아직 연결된 환자가 없습니다.",
+      },
+      pageTitle: "보호자",
+      activeRecordsTemplate: {
+        singular: "보호자 1명.",
+        pluralTemplate: "보호자 {count}명.",
+      },
+      toasts: {
+        deleted: "보호자가 삭제되었습니다.",
+        deleteFailed: "보호자를 삭제할 수 없습니다.",
+      },
+      apiErrors: {
+        "email-already-exists": "해당 이메일의 사용자가 이미 존재합니다.",
+        "email-already-in-use":
+          "다른 사용자가 이미 해당 이메일을 사용하고 있습니다.",
+        "invalid-role": "유효한 보호자 역할을 선택해 주세요.",
+        "caregiver-load-failed":
+          "보호자 정보를 불러올 수 없습니다. 다시 시도해 주세요.",
+        "caregiver-not-found": "보호자를 찾을 수 없습니다.",
+        "patient-email-required": "환자 이메일은 필수입니다.",
+        "patient-not-found": "환자를 찾을 수 없습니다.",
+        "patient-email-not-patient":
+          "해당 이메일은 환자가 아닌 계정에 속해 있습니다.",
+        "connection-already-exists":
+          "이 보호자는 이미 해당 환자에 연결되어 있습니다.",
+        "connection-load-failed": "환자 연결을 불러올 수 없습니다.",
+        "connection-not-found": "환자 연결을 찾을 수 없습니다.",
+      },
+      create: {
+        title: "새 보호자",
+        description: "새 보호자 계정을 생성합니다",
+        addCaregiver: "보호자 추가",
+        fullName: "이름",
+        email: "이메일",
+        role: "역할",
+        create: "보호자 생성",
+        creating: "보호자 생성 중...",
+        placeholders: {
+          name: "Alex Chen",
+          email: "caregiver@example.com",
+          role: "역할 선택",
+        },
+        toasts: {
+          added: "보호자가 추가되었습니다.",
+          saveFailed: "보호자를 저장할 수 없습니다.",
+        },
+      },
+      edit: {
+        trigger: "프로필 수정",
+        title: "보호자 수정",
+        description:
+          "보호자 정보를 업데이트합니다. 변경 사항은 연결된 모든 환자에 적용됩니다.",
+        save: "변경 사항 저장",
+        saving: "저장 중...",
+        toasts: {
+          updated: "보호자가 업데이트되었습니다.",
+          updateFailed: "보호자를 업데이트할 수 없습니다.",
+        },
+      },
+      table: {
+        emptyMessage: "아직 보호자가 없습니다.",
+        notAvailable: "—",
+        search: {
+          placeholder: "이름 또는 이메일로 검색",
+          ariaLabel: "보호자 검색",
+          clearFilterAriaLabel: "필터 지우기",
+        },
+        columns: {
+          caregiver: "보호자",
+          patients: "환자",
+          createdAt: "생성일",
+        },
+        patients: {
+          activeTemplate: "활성: {count}",
+          pendingTemplate: "대기 중: {count}",
+        },
+        actions: {
+          open: "열기",
+          remove: "삭제",
+        },
+        deleteDialog: {
+          title: "보호자 계정을 삭제하시겠습니까?",
+          description:
+            "보호자와 환자 연결이 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+          cancel: "취소",
+          confirm: "삭제",
+        },
+      },
+      patients: {
+        table: {
+          headers: {
+            patient: "환자",
+            relationship: "관계",
+            permissions: "권한",
+            status: "상태",
+            invited: "초대일",
+            actions: "작업",
+          },
+        },
+        removeDialog: {
+          title: "환자 연결을 해제하시겠습니까?",
+          description: "즉시 이 환자에 대한 접근 권한이 해제됩니다.",
+        },
+        toasts: {
+          removed: "환자 연결이 해제되었습니다.",
+          removeFailed: "연결을 해제할 수 없습니다.",
+        },
+        add: {
+          trigger: "환자 추가",
+          title: "환자 연결",
+          description:
+            "이 보호자에게 환자 워크스페이스에 대한 접근 권한을 부여합니다.",
+          fields: {
+            relationship: "관계 (선택사항)",
+            permissions: "권한",
+            status: "상태",
+          },
+          placeholders: {
+            email: "patient@example.com",
+            relationship: "예: 주 보호자",
+            accessLevel: "수준 선택",
+            status: "상태 선택",
+          },
+          accessLevels: {
+            view: "보기 전용",
+            edit: "관리 가능",
+          },
+          statuses: {
+            pending: "대기 중",
+            accepted: "수락됨",
+            revoked: "철회됨",
+          },
+          actions: {
+            connect: "환자 연결",
+            connecting: "연결 중...",
+          },
+          toasts: {
+            added: "환자가 연결되었습니다.",
+            addFailed: "환자를 연결할 수 없습니다.",
+          },
+        },
+        edit: {
+          title: "접근 권한 수정",
+          descriptionTemplate: "{name}의 권한 또는 상태를 조정합니다.",
+          fields: {
+            relationship: "관계 (선택사항)",
+            permissions: "권한",
+            status: "상태",
+          },
+          placeholders: {
+            relationship: "예: 주 보호자",
+            accessLevel: "수준 선택",
+            status: "상태 선택",
+          },
+          accessLevels: {
+            view: "보기 전용",
+            edit: "관리 가능",
+          },
+          statuses: {
+            pending: "대기 중",
+            accepted: "수락됨",
+            revoked: "철회됨",
+          },
+          actions: {
+            save: "저장",
+            saving: "저장 중...",
+          },
+          toasts: {
+            updated: "연결이 업데이트되었습니다.",
+            updateFailed: "연결을 업데이트할 수 없습니다.",
+          },
+        },
       },
     },
     users: {
       table: {
         reservedTemplate: "{count} 예약됨",
+        emptyMessage: "사용자를 찾을 수 없습니다.",
+        selection: {
+          selectAllAria: "전체 선택",
+          selectRowAria: "행 선택",
+        },
+        search: {
+          placeholder: "이름으로 검색",
+          ariaLabel: "이름으로 검색",
+          clearFilterAriaLabel: "필터 지우기",
+        },
+        actions: {
+          adjustCredits: "크레딧 조정",
+        },
+        columns: {
+          user: "사용자",
+          id: "ID",
+          role: "역할",
+          status: "상태",
+          emailVerified: "이메일 인증",
+          createdAt: "생성일",
+          credits: "크레딧",
+          rowActions: "작업",
+        },
+        roles: {
+          admin: "관리자",
+          user: "사용자",
+        },
+        status: {
+          active: "활성",
+          banned: "차단됨",
+        },
+        emailVerified: {
+          verified: "인증됨",
+          notVerified: "미인증",
+        },
+        deleteDialog: {
+          title: "정말로 삭제하시겠습니까?",
+          descriptionTemplate:
+            "이 작업은 되돌릴 수 없습니다. 선택한 사용자 {count}명{suffix}이 영구적으로 삭제됩니다.",
+          suffixPlural: "",
+        },
       },
       credits: {
         dialog: {
           reservedTemplate: "{count} 예약됨",
+          titleTemplate: "{name}의 크레딧 조정",
+          description:
+            "구매 크레딧을 추가하거나 차감합니다. 무료 체험 크레딧에는 영향을 주지 않습니다.",
+          currentBalance: "현재 잔액",
+          amountLabel: "조정 금액",
+          amountHelper:
+            "양수를 입력하면 크레딧이 추가되고, 음수를 입력하면 차감됩니다.",
+          reasonLabel: "사유",
+          reasonPlaceholder: "예: 서비스 장애에 대한 보상 크레딧",
+          submit: "조정 적용",
+          submitting: "적용 중…",
+        },
+        toasts: {
+          updated: "크레딧이 업데이트되었습니다.",
+          updateFailed: "크레딧을 업데이트할 수 없습니다.",
+        },
+        apiErrors: {
+          forbidden: "접근 권한 없음",
+          userNotFound: "사용자를 찾을 수 없습니다.",
+          insufficientBalance: "차감할 크레딧이 부족합니다.",
+          unknown: "문제가 발생했습니다.",
         },
       },
     },
@@ -1194,12 +1788,26 @@ export const ko: TranslationDictionaryOverride = {
         cancel: "취소",
         create: "환자 생성",
         creating: "환자 생성 중...",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "선택사항",
+        },
+        toasts: {
+          added: "환자가 추가되었습니다.",
+          saveFailed: "환자를 저장할 수 없습니다.",
+        },
       },
       edit: {
         title: "환자 수정",
         description: "환자 정보를 업데이트합니다",
         save: "변경 사항 저장",
         saving: "저장 중...",
+        trigger: "프로필 수정",
+        toasts: {
+          updated: "환자 정보가 업데이트되었습니다.",
+          updateFailed: "환자 정보를 업데이트할 수 없습니다.",
+        },
       },
       support: {
         table: {
@@ -1220,6 +1828,102 @@ export const ko: TranslationDictionaryOverride = {
         toasts: {
           removed: "지원 멤버가 제거되었습니다.",
           removeFailed: "멤버를 제거할 수 없습니다.",
+        },
+        add: {
+          trigger: "지원 구성원 추가",
+          title: "보호자 초대",
+          description: "보호자, 가족 또는 의료진을 이 환자에 연결합니다.",
+          fields: {
+            relationship: "관계 (선택사항)",
+            permissions: "권한",
+            status: "상태",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "예: 자매, 종양내과 전문의",
+            accessLevel: "수준 선택",
+            status: "상태 선택",
+          },
+          accessLevels: {
+            view: "보기 전용",
+            edit: "관리 가능",
+          },
+          statuses: {
+            pending: "대기 중",
+            accepted: "수락됨",
+            revoked: "철회됨",
+          },
+          actions: {
+            invite: "지원 구성원 초대",
+            inviting: "초대 중...",
+          },
+          toasts: {
+            added: "지원 구성원이 추가되었습니다.",
+            addFailed: "지원 구성원을 추가할 수 없습니다.",
+          },
+        },
+        edit: {
+          title: "접근 권한 수정",
+          descriptionTemplate: "{name}의 권한 또는 상태를 조정합니다.",
+          supportMemberFallback: "지원 구성원",
+          fields: {
+            relationship: "관계 (선택사항)",
+            permissions: "권한",
+            status: "상태",
+          },
+          placeholders: {
+            relationship: "예: 자매",
+            accessLevel: "수준 선택",
+            status: "상태 선택",
+          },
+          accessLevels: {
+            view: "보기 전용",
+            edit: "관리 가능",
+          },
+          statuses: {
+            pending: "대기 중",
+            accepted: "수락됨",
+            revoked: "철회됨",
+          },
+          actions: {
+            save: "저장",
+            saving: "저장 중...",
+          },
+          toasts: {
+            updated: "지원 구성원이 업데이트되었습니다.",
+            updateFailed: "지원 구성원을 업데이트할 수 없습니다.",
+          },
+        },
+      },
+      table: {
+        emptyMessage: "아직 환자가 없습니다.",
+        notAvailable: "—",
+        search: {
+          placeholder: "이름 또는 이메일로 검색",
+          ariaLabel: "환자 검색",
+          clearFilterAriaLabel: "필터 지우기",
+        },
+        columns: {
+          patient: "환자",
+          diagnosis: "진단",
+          supportTeam: "보호자",
+          createdAt: "생성일",
+          preferredTemplate: "선호: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "활성: {count}",
+          pendingTemplate: "대기 중: {count}",
+        },
+        actions: {
+          open: "열기",
+          remove: "삭제",
+        },
+        deleteDialog: {
+          title: "환자 기록을 삭제하시겠습니까?",
+          description:
+            "환자, 관련 문서 및 지원 연결이 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+          cancel: "취소",
+          confirm: "삭제",
         },
       },
     },
@@ -1403,6 +2107,7 @@ export const ko: TranslationDictionaryOverride = {
         resourceType: "리소스 유형",
         patientId: "환자 ID",
         patientIdPlaceholder: "환자 ID 입력",
+        clear: "필터 지우기",
       },
       entries: {
         titleTemplate: "감사 항목 (총 {total}개)",
@@ -1410,6 +2115,13 @@ export const ko: TranslationDictionaryOverride = {
         actorSystem: "시스템",
         patientTemplate: "환자: {name} ({email})",
         resourceTemplate: "리소스: {resourceId}",
+        headers: {
+          action: "작업",
+          actor: "수행자",
+          patient: "환자",
+          resource: "리소스",
+          date: "날짜",
+        },
       },
       relativeFallback: "최근",
     },
@@ -1528,10 +2240,18 @@ export const ko: TranslationDictionaryOverride = {
           singular: "새 문서 1건",
           pluralTemplate: "새 문서 {count}건",
         },
-        manual_review: { label: "수동 검토" },
-        pending_invite: { label: "대기 중인 초대" },
-        guideline_alert: { label: "가이드라인 해석 알림" },
-        compliance_audit: { label: "컴플라이언스 감사" },
+        manual_review: {
+          label: "수동 검토",
+        },
+        pending_invite: {
+          label: "대기 중인 초대",
+        },
+        guideline_alert: {
+          label: "가이드라인 해석 알림",
+        },
+        compliance_audit: {
+          label: "컴플라이언스 감사",
+        },
       },
       attentionReasons: {
         unread_message: "읽지 않은 메시지",
@@ -1648,6 +2368,8 @@ export const ko: TranslationDictionaryOverride = {
       statusLabels: {
         read: "읽음",
         sent: "전송됨",
+        sending: "전송 중",
+        delivered: "전달됨",
       },
       errors: {
         "patient-id-required": "환자 ID가 필요합니다.",
@@ -1691,6 +2413,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "{distance} 시작",
       noConversationSelected: "메시지를 보려면 대화를 선택하세요",
+      statusAriaTemplate: "메시지 {status}",
     },
     guidelines: {
       viewOnlyTitle: "보기 전용 접근",
@@ -2032,6 +2755,10 @@ export const ko: TranslationDictionaryOverride = {
       common: {
         notAvailable: "—",
       },
+      mobileSummary: {
+        text: "안전한 의료 기록 라이브러리입니다. AI가 업로드된 문서에서 핵심 데이터를 추출하고 자동으로 요약합니다.",
+        nextStep: "최신 요약 확인",
+      },
     },
     secondOpinion: {
       viewOnly: {
@@ -2137,7 +2864,10 @@ export const ko: TranslationDictionaryOverride = {
         },
         actorFallback: "시스템",
         resourceIdLabel: "리소스 ID: {id}",
-        actions: {},
+        actions: {
+          showMore: "더 보기",
+          showLess: "접기",
+        },
         resourceTypes: {
           patient_workspace: "환자 워크스페이스",
           document: "문서",
@@ -2148,6 +2878,12 @@ export const ko: TranslationDictionaryOverride = {
           audit_log: "감사 로그",
           data_campaign: "데이터 캠페인",
           credits: "크레딧",
+        },
+        roles: {
+          admin: "관리자",
+          patient: "환자",
+          supportTeam: "보호자",
+          unknown: "알 수 없음",
         },
       },
       relationshipStatus: {
@@ -2256,8 +2992,14 @@ export const ko: TranslationDictionaryOverride = {
           title: "모든 암 여정에 더 차분한 동반자.",
           subtitle:
             "Polaris는 기록을 모으고, 주의가 필요한 부분을 강조하며, 지원 팀을 한 방향으로 맞춰 결정이 급하지 않고 근거 있게 이루어지도록 돕습니다.",
-          primaryCta: { label: "로그인" },
-          secondaryCta: { label: "여정 살펴보기" },
+          primaryCta: {
+            label: "로그인",
+            to: "/auth/sign-in",
+          },
+          secondaryCta: {
+            label: "여정 살펴보기",
+            to: "#journey",
+          },
           reassurance: "환자 소유 데이터 • HIPAA 준수 • 종양 전문의 자문 기반",
         },
         promises: [
@@ -2384,8 +3126,14 @@ export const ko: TranslationDictionaryOverride = {
         outro: {
           heading: "다음이 무엇이든, 더 차분하게 맞이할 준비가 되셨나요?",
           body: "안전한 워크스페이스를 만들고, 당신을 돕는 사람들을 초대하고, 정리는 Polaris에게 맡기세요.",
-          primaryCta: { label: "계정 만들기" },
-          secondaryCta: { label: "로그인" },
+          primaryCta: {
+            label: "계정 만들기",
+            to: "/auth/sign-up",
+          },
+          secondaryCta: {
+            label: "로그인",
+            to: "/auth/sign-in",
+          },
           note: "결제는 필요 없습니다. 이미 가지고 있는 기록을 가져오세요—그 자리에서 시작합니다.",
         },
       },
@@ -2479,7 +3227,6 @@ export const ko: TranslationDictionaryOverride = {
         cellTherapy: "세포 치료 평가",
         hereditary: "유전성 암 위험",
         references: "참고 문헌",
-
         patientBottomLine: "환자용 핵심 요약",
         caseFacts: "보고서에서 읽은 내용(사실만)",
         keyTakeaways: "핵심 포인트(지금 가장 중요한 것)",
@@ -2497,7 +3244,6 @@ export const ko: TranslationDictionaryOverride = {
         cellTherapy: "세포치료",
         hereditary: "유전",
         references: "참고",
-
         patientBottomLine: "요약",
         caseFacts: "사실",
         keyTakeaways: "핵심",
@@ -2918,6 +3664,7 @@ export const ko: TranslationDictionaryOverride = {
         newMessage: "새 메시지",
         viewPatients: "환자 보기",
       },
+      recentActivity: "최근 활동",
     },
     billing: {
       breadcrumb: "청구",
@@ -2926,8 +3673,7 @@ export const ko: TranslationDictionaryOverride = {
       stripeProduct: {
         name: "분석 크레딧",
         descriptionTemplate:
-          "AI 기반 분석 서비스용 크레딧입니다. " +
-          "{creditsPerAnalysis}크레딧 = 분석 1회.",
+          "AI 기반 분석 서비스용 크레딧입니다. {creditsPerAnalysis}크레딧 = 분석 1회.",
       },
       apiErrors: {
         paymentNotConfigured: "결제 처리가 설정되어 있지 않습니다",
@@ -3001,9 +3747,7 @@ export const ko: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "크레딧 구매",
         descriptionTemplate:
-          "{creditsPerAnalysis} 크레딧 = 1회 분석. 크레딧당 $" +
-          "{pricePerCredit} ($" +
-          "{pricePerAnalysis} / 분석).",
+          "{creditsPerAnalysis} 크레딧 = 1회 분석. 크레딧당 ${pricePerCredit} (${pricePerAnalysis} / 분석).",
         quickSelectLabel: "빠른 선택",
         popularBadge: "인기",
         analysisCount: {
@@ -3016,7 +3760,7 @@ export const ko: TranslationDictionaryOverride = {
         summaryLabel: "{count} 크레딧",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "{credits} 크레딧을 $" + "{price}에 구매",
+          defaultTemplate: "{credits} 크레딧을 ${price}에 구매",
           processing: "처리 중...",
         },
         stripeNote: "Stripe 기반의 안전한 결제",
@@ -3026,8 +3770,7 @@ export const ko: TranslationDictionaryOverride = {
         description: "AI 서비스에 대한 간단하고 투명한 요금",
         perCredit: "크레딧당",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} 크레딧 = 1회 분석 ($" +
-          "{pricePerAnalysis} / 분석)",
+          "{creditsPerAnalysis} 크레딧 = 1회 분석 (${pricePerAnalysis} / 분석)",
         bullets: {
           cached: "캐시된 결과 조회는 항상 무료",
           refund: "분석 실패 시 전액 환불",
@@ -3062,6 +3805,7 @@ export const ko: TranslationDictionaryOverride = {
           trial_matcher: "임상시험 매칭",
           molecular_tumor_board: "분자병리 해석",
           fallback: "{service}",
+          document_ingestion: "문서 업로드 및 처리",
         },
       },
     },
@@ -3111,6 +3855,8 @@ export const ko: TranslationDictionaryOverride = {
             alreadyUploadedInline: "이미 업로드됨.",
             viewDocument: "문서 보기",
           },
+          paymentRequiredToast:
+            "문서를 업로드하고 처리하려면 크레딧을 추가해 주세요.",
         },
       },
       detail: {
@@ -3454,6 +4200,7 @@ export const ko: TranslationDictionaryOverride = {
         copy: "텍스트 복사",
         delete: "메시지 삭제",
         deleteConfirm: "이 메시지를 삭제하시겠습니까?",
+        messageActions: "메시지 작업",
       },
       dropdown: {
         viewProfile: "프로필 보기",
@@ -3519,6 +4266,13 @@ export const ko: TranslationDictionaryOverride = {
         failedToArchiveThread: "대화를 보관하지 못했습니다.",
         failedToDeleteMessage: "메시지를 삭제하지 못했습니다.",
       },
+      statusLabels: {
+        sending: "전송 중",
+        sent: "전송됨",
+        delivered: "전달됨",
+        read: "읽음",
+      },
+      statusAriaTemplate: "메시지 {status}",
     },
     caregivers: {
       metaTitle: "내 돌봄팀",
@@ -3719,7 +4473,10 @@ export const ko: TranslationDictionaryOverride = {
           accepted: "수락됨",
           revoked: "취소됨",
         },
-        meta: { invited: "{time}에 초대됨", accepted: "{time}에 수락됨" },
+        meta: {
+          invited: "{time}에 초대됨",
+          accepted: "{time}에 수락됨",
+        },
         actions: {
           message: "메시지",
           acceptInvitation: "초대 수락",
@@ -3776,13 +4533,23 @@ export const ko: TranslationDictionaryOverride = {
         placeholder: "이벤트 유형 선택",
         allEvents: "모든 이벤트",
       },
-      views: { enhanced: "상세 보기", classic: "기본 보기" },
+      views: {
+        enhanced: "상세 보기",
+        classic: "기본 보기",
+      },
       showingCount: "총 {total}개 중 {filtered}개 표시",
-      actions: { print: "타임라인 인쇄", exportCsv: "CSV 내보내기" },
+      actions: {
+        print: "타임라인 인쇄",
+        exportCsv: "CSV 내보내기",
+      },
       empty:
         "조건에 맞는 이벤트가 없습니다. 문서나 건강 정보를 추가하면 타임라인이 자동으로 생성됩니다.",
-      group: { unscheduled: "일정 미정" },
-      event: { sourceLinked: "출처: 연결된 문서" },
+      group: {
+        unscheduled: "일정 미정",
+      },
+      event: {
+        sourceLinked: "출처: 연결된 문서",
+      },
       csv: {
         headers: {
           date: "날짜",
@@ -3835,6 +4602,10 @@ export const ko: TranslationDictionaryOverride = {
           description: "업데이트된 약 처방",
         },
       },
+      mobileSummary: {
+        text: "의료 기록에서 자동으로 생성되는 건강 여정의 체계적인 타임라인입니다.",
+        nextStep: "최근 이벤트 보기",
+      },
     },
     selfReports: {
       breadcrumb: "자가 보고",
@@ -3858,7 +4629,10 @@ export const ko: TranslationDictionaryOverride = {
       },
       empty:
         "기록된 노트가 없습니다. 새로운 노트를 추가하여 AI에게 상태를 알려주세요.",
-      list: { symptom: "증상: {value}", severity: "심각도: {value}" },
+      list: {
+        symptom: "증상: {value}",
+        severity: "심각도: {value}",
+      },
       dialog: {
         trigger: "노트 추가",
         title: "자가 보고 추가",
@@ -3900,12 +4674,25 @@ export const ko: TranslationDictionaryOverride = {
         saveError: "저장하지 못했습니다. 다시 시도해 주세요.",
         invalid: "입력 내용을 확인해 주세요.",
       },
+      page: {
+        cardTitle: "환자 자가 보고",
+        cardDescription: "환자가 보고한 증상, 기분 및 경험을 확인합니다.",
+        viewOnlyTitle: "읽기 전용 접근",
+        viewOnlyDescription:
+          "이 환자의 자가 보고에 대한 읽기 전용 접근 권한이 있습니다. 새 항목을 추가할 수 없습니다.",
+        filterLabel: "카테고리:",
+        filterPlaceholder: "카테고리별 필터",
+        filterAll: "전체 카테고리",
+        countTemplate: "{count}건의 보고{s} 발견",
+        fallbackTitle: "자가 보고",
+        severityLabel: "심각도 {value}",
+      },
     },
     trials: {
       breadcrumb: "임상 시험",
       pageTitle: "임상 시험 탐색",
       pageDescriptionTemplate:
-        "{name}님, Polaris의 추천과 심층 분석이 결합된 맞춤형 임상 시험입니다. 적합성을 확인하고 필터를 적용하여, 의료진과 상의할 수 있는 요약본을 만들어보세요.",
+        "Polaris의 추천과 심층 분석이 결합된 맞춤형 임상 시험입니다. 적합성을 확인하고 필터를 적용하여, 의료진과 상의할 수 있는 요약본을 만들어보세요.",
       matching: {
         title: "임상시험 매칭 엔진",
         statusLabels: {
@@ -3984,6 +4771,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         paymentRequiredToast:
           "임상시험 매칭 또는 평가를 실행하려면 크레딧을 추가하세요.",
+        progressLabel: "매칭 진행률",
       },
       empty: {
         title: "임상 시험 찾는 중",
@@ -4244,6 +5032,14 @@ export const ko: TranslationDictionaryOverride = {
           immunotherapy: "면역치료 포커스",
           cell: "세포치료 포커스",
         },
+      },
+      mobileSummary: {
+        text: "진단 및 병력을 현재 모집 중인 임상시험과 고급 매칭합니다.",
+        nextStep: "매칭 시작",
+      },
+      printHeader: {
+        title: "Polaris 임상시험 내보내기",
+        subtitle: "선별된 임상시험 목록",
       },
     },
     guidelines: {
@@ -4680,7 +5476,6 @@ export const ko: TranslationDictionaryOverride = {
           paymentRequiredToast:
             "AI 제안을 계속 사용하려면 크레딧을 추가하세요.",
           paymentRequiredMessage: "AI 제안을 받으려면 크레딧이 필요합니다.",
-
           snapshotMissingError:
             "아직 처리된 문서를 찾을 수 없습니다. 의료 기록을 업로드하고 처리가 완료될 때까지 기다려 주세요.",
           genericError: "AI 제안을 가져오지 못했습니다. 다시 시도해 주세요.",
@@ -4688,7 +5483,6 @@ export const ko: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "선택됨: {guideline}",
         },
-
         creditsRequired: {
           title: "크레딧 필요",
           descriptionTemplate:
@@ -4787,6 +5581,15 @@ export const ko: TranslationDictionaryOverride = {
           generic:
             "분석에 실패했습니다. 다시 시도하거나 문제가 계속되면 돌봄팀에 문의하세요.",
         },
+        progressAriaLabel: "분석 진행률",
+      },
+      printHeader: {
+        title: "Polaris 가이드라인 분석 보고서",
+        subtitle: "NCCN 기반 치료 가이드라인 준수 분석",
+      },
+      mobileSummary: {
+        text: "표준 진료 가이드라인에 대한 AI 기반 기록 분석으로 최적화 경로를 파악합니다.",
+        nextStep: "분석 실행",
       },
     },
     secondOpinionPage: {
@@ -4933,7 +5736,7 @@ export const ko: TranslationDictionaryOverride = {
           },
           stats: {
             diagnosticTemplate:
-              "{diffentials}개의 감별 진단, {tests}개의 권장 검사",
+              "{differentials}개의 감별 진단, {tests}개의 권장 검사",
             treatmentTemplate:
               "{alternatives}개의 대체 치료법, {trials}개의 임상 시험 매칭",
             criticalTemplate:
@@ -5274,6 +6077,11 @@ export const ko: TranslationDictionaryOverride = {
           generic:
             "분석이 실패했습니다. 다시 시도하거나 문제가 계속되면 돌봄팀에 문의하세요.",
         },
+        progressAriaLabel: "세컨드 오피니언 분석 진행률",
+      },
+      printHeader: {
+        title: "Polaris 세컨드 오피니언 보고서",
+        subtitle: "진단 및 치료 계획에 대한 독립적 AI 검토",
       },
     },
     deepSearch: {
@@ -5283,6 +6091,9 @@ export const ko: TranslationDictionaryOverride = {
         "AI와 Google 검색을 연동하여 최신 치료 옵션, 임상 근거, 관련 문헌을 귀하의 프로필에 맞춰 심층적으로 조사합니다.",
       reportModal: {
         userQuestionLabel: "사용자 질문",
+        reportTitle: "Polaris 심층 검색 보고서",
+        reportSubtitle: "인용이 포함된 심층 문헌 검색",
+        clinicalQuestionTitle: "임상 질문",
       },
       newSearch: {
         label: "어떤 주제를 조사할까요?",
@@ -5447,6 +6258,10 @@ export const ko: TranslationDictionaryOverride = {
         publishedPrefix: "발행: ",
         accessedPrefix: "접속: ",
       },
+      mobileSummary: {
+        text: "의료 연구를 검색하고 건강 기록을 기반으로 출처가 명시된 요약을 받아보세요.",
+        nextStep: "새 연구 시작",
+      },
     },
     marketplace: {
       breadcrumb: "R&D 기여",
@@ -5460,7 +6275,9 @@ export const ko: TranslationDictionaryOverride = {
           "Polaris가 귀하에게 적합한 연구 캠페인을 찾을 수 있도록 더 많은 데이터가 필요합니다. 문서가 업로드되고 분석되면 여기에 표시됩니다.",
         cta: "문서 검토",
       },
-      header: { matches: "{count}개의 활성 매칭" },
+      header: {
+        matches: "{count}개의 활성 매칭",
+      },
       safety: {
         title: "3단계 안전 장치",
         bullets: {
@@ -5484,6 +6301,19 @@ export const ko: TranslationDictionaryOverride = {
           toastDescription:
             "어시스턴트가 연구 코디네이터에게 물어볼 질문을 작성해 드립니다.",
         },
+        rules: {
+          title: "프로그램 규칙",
+          items: {
+            rndOnly:
+              "승인된 연구개발 목적으로만 사용되며, 마케팅에는 절대 사용되지 않습니다.",
+            internalTraining:
+              "제3자 AI 학습에 사용되지 않습니다. Polaris 내부 모델 학습은 허용됩니다.",
+            compensation:
+              "보상금은 내보내기 건별로 스폰서가 지원하며, 참조 번호로 추적됩니다.",
+            revocation:
+              "언제든지 철회할 수 있으며, 철회 시 대기 중인 내보내기가 즉시 취소됩니다.",
+          },
+        },
       },
       cohortMatches: {
         title: "코호트 매칭",
@@ -5504,7 +6334,10 @@ export const ko: TranslationDictionaryOverride = {
         description:
           "참여 가능한 프로그램을 둘러보고, 원할 때 동의를 켜거나 끌 수 있습니다.",
         organizationFallback: "독립 연구",
-        badge: { consented: "동의됨", review: "검토" },
+        badge: {
+          consented: "동의됨",
+          review: "검토",
+        },
         rewardLabel: "보상 {amount}",
         descriptionFallback: "설명이 없습니다.",
       },
@@ -5553,6 +6386,18 @@ export const ko: TranslationDictionaryOverride = {
             dataTypes: "데이터 유형",
             records: "기록",
             paymentStatus: "지급 상태",
+            reference: "참조 번호",
+            download: "다운로드",
+          },
+          caption: "선택한 캠페인의 내보내기 이력",
+          actions: {
+            generate: "내보내기 생성",
+            generating: "생성 중…",
+            download: "다운로드",
+            downloadAria: "{format} 내보내기 다운로드",
+            expired: "링크 만료됨",
+            unavailable: "아직 사용할 수 없습니다",
+            expiresLabel: "링크 만료일 {date}",
           },
         },
         batches: {
@@ -5566,6 +6411,35 @@ export const ko: TranslationDictionaryOverride = {
             submitted: "제출됨",
             status: "상태",
           },
+          description:
+            "결제는 Polaris 결제 대기열을 통해 처리됩니다. 아래에서 최근 배치를 확인할 수 있습니다.",
+        },
+        toggleLabel:
+          "이 캠페인에 대해 Polaris가 비식별 데이터를 공유하도록 허용합니다.",
+        toggleHelper:
+          "동의는 즉시 철회할 수 있습니다. 철회하면 향후 내보내기가 중단되고 대기 중인 내보내기 작업이 취소됩니다.",
+        emptyState: "캠페인을 선택하여 동의를 관리하고 보상금을 확인하세요.",
+        revocationDialog: {
+          title: "동의 철회",
+          description:
+            "동의를 철회하는 이유를 알려주세요. 규정 준수를 위해 보상금 및 내보내기 이력과 함께 기록됩니다.",
+          reasonLabel: "사유 (선택사항)",
+          reasonPlaceholder: "동의 철회 사유를 입력해 주세요…",
+          recentReferences: "최근 보상금 참조 번호",
+          noReferences:
+            "아직 보상금 참조 번호가 없습니다. 즉시 철회할 수 있으며, 변경 사항은 바로 적용됩니다.",
+          cancel: "취소",
+          submit: "동의 철회",
+          submitting: "철회 중…",
+        },
+        payoutReferences: {
+          title: "최근 보상금 참조 번호",
+          description:
+            "배치 정산 후 참조 번호가 포함된 내보내기 영수증이 여기에 표시됩니다.",
+          copied: "참조 번호가 클립보드에 복사되었습니다.",
+          copiedBadge: "복사됨",
+          copyLabel: "보상금 참조 번호 {reference} 복사",
+          copyError: "참조 번호를 복사할 수 없습니다. 다시 시도해 주세요.",
         },
       },
       toasts: {
@@ -5612,6 +6486,30 @@ export const ko: TranslationDictionaryOverride = {
             title: "내보내기 제어",
             description:
               "언제든지 자신의 내보내기 기록을 다운로드하거나 공유를 철회할 수 있습니다. 철회하면 향후 내보내기가 자동으로 중지됩니다.",
+          },
+        },
+      },
+      summaryCards: {
+        earnings: {
+          title: "누적 수익",
+          helper:
+            "모든 캠페인에서 정산 완료된 파트너 지원 보상금의 총액입니다.",
+        },
+        consents: {
+          title: "활성 동의",
+          valueTemplate: "{active} / {total}",
+          helper: "비식별 데이터를 수신할 수 있는 캠페인 수를 추적합니다.",
+          activeLabel: "활성",
+        },
+        privacy: {
+          title: "개인정보 보호 보장",
+          helper:
+            "옵트인 동의, 암호화된 내보내기, 영구 감사 추적(HIPAA/GDPR/PDPA)으로 항상 통제권을 유지합니다.",
+          bullets: {
+            encrypt:
+              "내보내기는 만료 기한이 있는 다운로드 링크로 암호화됩니다.",
+            audit: "동의, 보상금, 내보내기 이력이 캠페인별로 기록됩니다.",
+            revoke: "동의를 철회하면 향후 데이터 공유가 즉시 중단됩니다.",
           },
         },
       },
@@ -5722,8 +6620,11 @@ export const ko: TranslationDictionaryOverride = {
         empty: "사용 가능한 데이터가 없습니다",
         close: "닫기",
       },
+      mobileSummary: {
+        text: "추세 분석 및 참조 범위 비교를 통해 검사 결과를 시간별로 추적합니다.",
+        nextStep: "새 수치 추가",
+      },
     },
-
     settings: {
       menu: {
         account: "계정",
@@ -5734,6 +6635,7 @@ export const ko: TranslationDictionaryOverride = {
         notifications: "알림",
         sessions: "세션",
         password: "비밀번호",
+        email: "이메일",
       },
       pages: {
         account: {
@@ -5751,6 +6653,16 @@ export const ko: TranslationDictionaryOverride = {
             descriptionTemplate:
               "이 작업은 되돌릴 수 없습니다. 확인하려면 이메일 주소 {email}을(를) 입력하세요.",
             placeholderTemplate: "확인을 위해 {email} 입력",
+          },
+          errors: {
+            invalidFormData: "잘못된 양식 데이터입니다.",
+            adminAccountCannotDelete: "관리자 계정은 삭제할 수 없습니다.",
+            accountDeleted: "계정이 삭제되었습니다.",
+            noAvatarToDelete: "삭제할 아바타가 없습니다.",
+            avatarDeleted: "아바타가 삭제되었습니다.",
+            avatarUpdated: "아바타가 업데이트되었습니다.",
+            invalidIntent: "잘못된 요청입니다.",
+            unexpectedError: "예기치 않은 오류가 발생했습니다.",
           },
         },
         credits: {
@@ -5838,7 +6750,11 @@ export const ko: TranslationDictionaryOverride = {
               weekly: "매주",
               monthly: "매월",
             },
-            channelNames: { email: "이메일", sms: "문자", push: "푸시" },
+            channelNames: {
+              email: "이메일",
+              sms: "문자",
+              push: "푸시",
+            },
             save: "설정 저장",
             saving: "저장 중...",
           },
@@ -6002,6 +6918,25 @@ export const ko: TranslationDictionaryOverride = {
           resetDescription:
             "비밀번호를 잊으셨나요? 여기서 재설정할 수 있습니다. 소셜 로그인으로 가입한 경우에도 여기서 비밀번호를 설정할 수 있습니다.",
           resetCta: "비밀번호 재설정 ↗",
+          dialog: {
+            trigger: "비밀번호 변경",
+            title: "비밀번호 변경",
+            description:
+              "비밀번호를 변경할 수 있습니다. 현재 비밀번호를 확인한 후 새 비밀번호를 설정하세요.",
+            fields: {
+              currentPassword: "현재 비밀번호",
+              newPassword: "새 비밀번호",
+              confirmNewPassword: "새 비밀번호 확인",
+            },
+            actions: {
+              save: "변경 사항 저장",
+              saving: "저장 중...",
+            },
+            toasts: {
+              success: "비밀번호가 변경되었습니다. 다른 세션이 해제되었습니다.",
+              error: "예기치 않은 오류가 발생했습니다.",
+            },
+          },
         },
         sessions: {
           title: "세션",
@@ -6130,6 +7065,135 @@ export const ko: TranslationDictionaryOverride = {
           "unsupported-action": "지원되지 않는 작업입니다.",
         },
         relativeFallback: "곧",
+      },
+    },
+    access: {
+      audit: {
+        title: "최근 활동",
+        timeframeLabel: "기간",
+        timeframePlaceholder: "기간",
+        filterLabel: "필터",
+        filterPlaceholder: "모든 활동",
+        timeframes: {
+          all: "전체 기간",
+          "24h": "최근 24시간",
+          "7d": "최근 7일",
+          "30d": "최근 30일",
+        },
+        filters: {
+          all: "모든 활동",
+        },
+        empty: {
+          none: "아직 워크스페이스 활동이 기록되지 않았습니다.",
+          filtered: "필터 조건에 맞는 활동이 없습니다.",
+        },
+        actorFallback: "시스템",
+        actions: {
+          showMore: "더 보기",
+          showLess: "접기",
+        },
+        roles: {
+          admin: "관리자",
+          patient: "환자",
+          supportTeam: "보호자",
+          unknown: "알 수 없음",
+        },
+      },
+      relativeFallback: "최근",
+    },
+  },
+  staticPages: {
+    about: {
+      meta: {
+        title: "소개 | {app}",
+        description:
+          "AI 기반 건강 관리 도구로 환자와 보호자를 지원하는 Polaris의 미션을 알아보세요.",
+      },
+      hero: {
+        title: "Polaris 소개",
+        description:
+          "환자와 보호자가 자신감을 가지고 의료 여정을 탐색할 수 있도록 지원합니다.",
+      },
+      mission: {
+        title: "우리의 미션",
+        content:
+          "Polaris는 간단하지만 강력한 미션을 가지고 설립되었습니다: 환자와 그 가족이 의료 여정을 주도적으로 관리할 수 있도록 돕는 것입니다. 우리는 모든 사람이 건강 정보를 더 쉽고 체계적으로, 부담 없이 관리할 수 있는 도구에 접근할 수 있어야 한다고 믿습니다.",
+      },
+      story: {
+        title: "우리의 이야기",
+        content:
+          "복잡한 의료 시스템을 직접 경험한 것에서 출발한 Polaris는 환자, 보호자, 의료 전문가 사이의 간극을 해소하기 위해 만들어졌습니다. 우리는 의료 기록 관리, 진료 조율, 어려운 시기에 올바른 결정을 내리는 것이 얼마나 힘든지 잘 알고 있습니다.",
+      },
+      values: {
+        title: "우리의 가치",
+      },
+      team: {
+        title: "우리 팀",
+        content:
+          "Polaris는 기술을 통해 환자 치료 결과를 개선하겠다는 열정을 공유하는 의료 전문가, 엔지니어, 디자이너로 구성된 팀이 만들어가고 있습니다.",
+      },
+      cta: {
+        title: "함께 여정을 시작하세요",
+        description: "오늘부터 자신감을 가지고 건강 정보를 관리하세요.",
+        button: "무료로 시작하기",
+      },
+    },
+    contact: {
+      meta: {
+        title: "문의하기 | {app}",
+        description:
+          "Polaris 팀에 문의하세요. 질문, 피드백, 지원에 대해 도움을 드리겠습니다.",
+      },
+      hero: {
+        title: "문의하기",
+        description: "질문이나 피드백이 있으신가요? 언제든지 연락해 주세요.",
+      },
+      email: {
+        title: "이메일 지원",
+        description: "일반 문의 및 지원",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "보안 관련 문의",
+        description: "보안 취약점 신고",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "응답 시간",
+        description:
+          "일반적으로 영업일 기준 24~48시간 이내에 답변드립니다. 긴급한 사안의 경우 제목에 표시해 주세요.",
+      },
+      company: {
+        title: "회사 정보",
+        name: "DPATH PTE. LTD.",
+        location: "싱가포르",
+      },
+    },
+    help: {
+      meta: {
+        title: "도움말 센터 | {app}",
+        description:
+          "Polaris를 사용한 건강 기록 관리 및 진료 조율에 대한 자주 묻는 질문의 답변을 확인하세요.",
+      },
+      hero: {
+        title: "도움말 센터",
+        description:
+          "자주 묻는 질문의 답변을 확인하고 Polaris를 최대한 활용하는 방법을 알아보세요.",
+      },
+      categories: {
+        all: "전체",
+        gettingStarted: "시작하기",
+        documents: "문서 및 기록",
+        caregivers: "보호자",
+        aiFeatures: "AI 기능",
+        privacy: "개인정보 보호 및 보안",
+        account: "계정 관리",
+      },
+      contact: {
+        title: "아직 도움이 필요하신가요?",
+        description:
+          "원하는 답변을 찾지 못하셨다면, 지원팀이 도와드리겠습니다.",
+        button: "지원팀에 문의하기",
       },
     },
   },

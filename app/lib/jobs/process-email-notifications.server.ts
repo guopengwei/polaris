@@ -4,7 +4,7 @@ import { and, eq, isNull, or } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { sendEmail } from "~/lib/services/email-sender.server";
 import { reportError } from "~/lib/utils/error-reporting.server";

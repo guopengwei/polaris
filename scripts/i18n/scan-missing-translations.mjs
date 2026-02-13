@@ -230,6 +230,8 @@ async function main() {
     }
   }
 
+  const ciMode = process.argv.includes("--ci");
+
   const byFile = new Map();
   for (const row of results) {
     const list = byFile.get(row.file) ?? [];
@@ -256,6 +258,13 @@ async function main() {
       );
     }
     console.log();
+  }
+
+  if (ciMode && results.length > 0) {
+    console.error(
+      `Found ${results.length} hardcoded string(s) across ${files.length} file(s).`,
+    );
+    process.exitCode = 1;
   }
 }
 

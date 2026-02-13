@@ -21,8 +21,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type CaregiverRelationshipWithUsers,
@@ -213,7 +214,7 @@ export default function SupportTeamOverviewRoute({
             <RecentActivity
               entries={recentActivity}
               resourceTypes={auditResourceTypes}
-              title="Recent Activity"
+              title={t.recentActivity}
               initialLimit={5}
             />
           )}
@@ -239,8 +240,16 @@ function PatientSections({
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-semibold text-lg">{t.myPatients}</h2>
         <TabsList className="grid w-[240px] grid-cols-2">
-          <TabsTrigger value="active">Active ({accepted.length})</TabsTrigger>
-          <TabsTrigger value="pending">Pending ({pending.length})</TabsTrigger>
+          <TabsTrigger value="active">
+            {formatTranslation(t.activePatientsCount, {
+              count: accepted.length,
+            })}
+          </TabsTrigger>
+          <TabsTrigger value="pending">
+            {formatTranslation(t.pendingInvitationsCount, {
+              count: pending.length,
+            })}
+          </TabsTrigger>
         </TabsList>
       </div>
 
@@ -318,7 +327,7 @@ function PatientRow({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-3 font-medium text-[10px] text-muted-foreground uppercase">
             <span>
-              Joined{" "}
+              {t.joined}{" "}
               {formatRelativeTime(
                 relationship.acceptedAt ?? relationship.updatedAt,
               ) || t.justNow}
@@ -374,7 +383,8 @@ function PendingRow({
         </div>
         <div className="mt-4 flex items-center justify-between">
           <p className="text-muted-foreground text-xs">
-            Invited {formatRelativeTime(relationship.invitedAt) || t.justNow}
+            {t.invited}{" "}
+            {formatRelativeTime(relationship.invitedAt) || t.justNow}
           </p>
           <Button variant="default" size="sm" className="h-8 text-xs" asChild>
             <Link to={"/dashboard/patients"} prefetch="intent">

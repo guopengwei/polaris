@@ -1,7 +1,7 @@
 import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   DocumentStorageError,
