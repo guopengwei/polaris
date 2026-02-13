@@ -3879,7 +3879,6 @@ export const ko: TranslationDictionaryOverride = {
         uploaded: "업로드 일시",
         updatedTemplate: "{relative} 업데이트",
         source: "출처",
-        assistantQuickTake: "AI 요약본",
         notSummarized:
           "아직 요약되지 않은 문서입니다. 요약을 생성하려면 '재처리'를 시도해 주세요.",
         tokensProcessed: "처리된 토큰: {count}개",
@@ -3896,7 +3895,6 @@ export const ko: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "환자와 어시스턴트에게 표시할 정리된 Markdown 내용을 입력하세요.",
         tabs: {
-          quickTake: "요약",
           fullText: "전체 텍스트",
           original: "원본",
           review: "검토",

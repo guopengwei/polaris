@@ -3958,7 +3958,6 @@ export const ms: TranslationDictionaryOverride = {
         uploaded: "Dimuat naik",
         updatedTemplate: "Dikemas kini {relative}",
         source: "Sumber",
-        assistantQuickTake: "Ringkasan pantas pembantu",
         notSummarized:
           "Dokumen ini belum diringkaskan lagi. Sila cuba proses semula untuk mendapatkan ringkasan naratif.",
         tokensProcessed: "{count} token diproses",
@@ -3975,7 +3974,6 @@ export const ms: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Tambah Markdown yang telah dikemas kini supaya mudah dibaca oleh pesakit dan pembantu.",
         tabs: {
-          quickTake: "Ringkasan",
           fullText: "Teks penuh",
           original: "Asal",
           review: "Semakan",

@@ -3999,7 +3999,6 @@ export const de: TranslationDictionaryOverride = {
         uploaded: "Hochgeladen",
         updatedTemplate: "Aktualisiert {relative}",
         source: "Quelle",
-        assistantQuickTake: "KI-Zusammenfassung",
         notSummarized:
           "Dieses Dokument wurde noch nicht zusammengefasst. Starten Sie die Analyse erneut, um eine Übersicht zu erhalten.",
         tokensProcessed: "{count} Textbausteine verarbeitet",
@@ -4016,7 +4015,6 @@ export const de: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Korrigieren oder ergänzen Sie die Zusammenfassung für Patienten und den Assistenten.",
         tabs: {
-          quickTake: "Kurzüberblick",
           fullText: "Volltext",
           original: "Original",
           review: "Überprüfung",

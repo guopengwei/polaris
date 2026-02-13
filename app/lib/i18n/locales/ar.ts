@@ -4062,7 +4062,6 @@ export const ar: TranslationDictionaryOverride = {
         documentDetail: "تفاصيل المستند",
         uploaded: "تاريخ الرفع",
         source: "المصدر",
-        assistantQuickTake: "ملخص المساعد الذكي",
         notSummarized:
           "لم يتم تلخيص المستند بعد. حاول إعادة المعالجة لإنشاء ملخص نصي.",
         tokensProcessed: "{count} رمز تمت معالجته",
@@ -4079,7 +4078,6 @@ export const ar: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "أضف نسخة Markdown منسقة وسهلة القراءة للمريض والمساعد.",
         tabs: {
-          quickTake: "ملخص سريع",
           fullText: "النص الكامل",
           original: "الأصل",
           review: "المراجعة",

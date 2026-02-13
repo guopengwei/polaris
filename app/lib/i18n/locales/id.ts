@@ -3947,7 +3947,6 @@ export const id: TranslationDictionaryOverride = {
         uploaded: "Diunggah",
         updatedTemplate: "Diperbarui {relative}",
         source: "Sumber",
-        assistantQuickTake: "Ringkasan Cepat Asisten",
         notSummarized:
           "Dokumen ini belum diringkas. Coba proses ulang untuk menghasilkan ringkasan naratif.",
         tokensProcessed: "{count} token diproses",
@@ -3964,7 +3963,6 @@ export const id: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Tambahkan ringkasan yang mudah dibaca untuk pasien dan asisten.",
         tabs: {
-          quickTake: "Ringkasan",
           fullText: "Teks lengkap",
           original: "Asli",
           review: "Tinjauan",

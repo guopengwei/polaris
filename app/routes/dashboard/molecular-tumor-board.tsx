@@ -417,7 +417,7 @@ export default function MolecularTumorBoardRoute() {
     if (nextTasks.some((task) => task.taskId === taskId)) return nextTasks;
 
     const nowIso = new Date().toISOString();
-    nextTasks.unshift({
+    const optimisticTask = {
       taskId,
       status: startFetcher.data.status,
       agent: null,
@@ -430,7 +430,11 @@ export default function MolecularTumorBoardRoute() {
       completedAt: null,
       updatedAt: nowIso,
       reportMarkdown: null,
-    });
+    };
+    const override = taskOverridesById[taskId];
+    nextTasks.unshift(
+      override ? { ...optimisticTask, ...override } : optimisticTask,
+    );
 
     return nextTasks;
   }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);

@@ -1504,7 +1504,6 @@ export const sw: TranslationDictionaryOverride = {
         uploaded: "Imepakiwa",
         updatedTemplate: "Imesasishwa {relative}",
         source: "Chanzo",
-        assistantQuickTake: "Muhtasari wa haraka wa msaidizi wa AI",
         notSummarized:
           "Hati hii bado haijapatiwa muhtasari. Jaribu kuchakata tena ili kuzalisha mwonekano wa simulizi.",
         tokensProcessed: "{count} tokeni zimechakatwa",
@@ -1521,7 +1520,6 @@ export const sw: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Ongeza markdown iliyosafishwa unayotaka wagonjwa na wasaidizi wasome.",
         tabs: {
-          quickTake: "Muhtasari mfupi",
           fullText: "Maandishi kamili",
           original: "Asili",
           review: "Kagua",

@@ -1241,7 +1241,7 @@ async function processTask(
     );
 
   const claimChanges = resolveD1Changes(claimResult);
-  if (claimChanges === 0) {
+  if (!claimChanges) {
     logger.info("Skipping duplicate queue message for in-flight task", {
       taskStatus: task.status,
       recordedAttempts: task.attempts,

@@ -73,8 +73,8 @@ Each AI surface uses the shared layout and reuses existing detailed tabs.
   * Data-quality shows whether newer source docs are available:
     `app/routes/dashboard/molecular-tumor-board.tsx`
 * Document Detail
-  * Simplified layout: Focuses on Summary (formerly "Quick Take") and Full Text.
-  * Secondary panels: Relegates metadata, entities, and job history to a separate "Info" panel to maintain focus.
+  * Simplified layout: Focuses on Summary and Full Text.
+  * Secondary panels: Relegates metadata, entities, and job history to a separate "Info" panel to maintain focus. Legacy "Quick Take" branding and "Highlights" have been removed in favor of a unified "Summary" view.
   * Updated: `app/routes/dashboard/documents.$documentId.tsx`
 
 ### 3.3 Data model / metadata sources

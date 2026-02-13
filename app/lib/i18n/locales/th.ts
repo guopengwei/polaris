@@ -3815,7 +3815,6 @@ export const th: TranslationDictionaryOverride = {
         documentDetail: "รายละเอียดเอกสาร",
         uploaded: "อัปโหลดเมื่อ",
         source: "แหล่งที่มา",
-        assistantQuickTake: "สรุปโดยผู้ช่วย AI",
         notSummarized: "เอกสารนี้ยังไม่มีสรุป ลองนำเข้าใหม่อีกครั้งเพื่อสร้างสรุปแบบเข้าใจง่าย",
         tokensProcessed: "ประมวลผลไปแล้ว {count} โทเค็น",
         highlightedFindings: "ประเด็นสำคัญที่พบ",
@@ -3830,7 +3829,6 @@ export const th: TranslationDictionaryOverride = {
           "แก้ไขสรุป Markdown ด้านล่าง การเปลี่ยนแปลงจะไปแทนที่ผลลัพธ์จาก AI ในแท็บเนื้อหาเต็ม",
         reviewPlaceholder: "เพิ่ม Markdown ที่จัดรูปแบบแล้วเพื่อให้ผู้ป่วยและผู้ช่วยอ่านได้ง่าย",
         tabs: {
-          quickTake: "สรุปย่อ",
           fullText: "เนื้อหาเต็ม",
           original: "ต้นฉบับ",
           review: "ตรวจสอบ",

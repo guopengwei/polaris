@@ -3787,7 +3787,6 @@ export const zh: TranslationDictionaryOverride = {
         uploaded: "已上传",
         updatedTemplate: "更新于 {relative}",
         source: "来源",
-        assistantQuickTake: "AI助手速览",
         notSummarized: "此文档尚未生成摘要。请重试摄入以生成叙述性视图。",
         tokensProcessed: "已处理 {count} 个 token",
         highlightedFindings: "关键发现",
@@ -3802,7 +3801,6 @@ export const zh: TranslationDictionaryOverride = {
           "请在下方编辑 Markdown 摘要。保存后将替换全文选项卡中显示的 AI 输出。",
         reviewPlaceholder: "添加您希望患者和AI助手看到的清晰摘要。",
         tabs: {
-          quickTake: "快速概览",
           fullText: "全文",
           original: "原文",
           review: "审核",
