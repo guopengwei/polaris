@@ -108,6 +108,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
     *   **Explicit:** Auth is handled explicitly in loaders/actions via `requireUser(request.headers)`.
     *   **No Middleware Magic:** Avoid using framework middleware for auth to ensure type safety and clarity.
 *   **Localization (i18n):**
+    *   **Account Preference**: The `user.preferredLanguage` field is the source of truth for all users.
     *   **On-Demand Loading**: Locales are code-split using dynamic imports in `dictionaries.ts`.
     *   **Full Coverage**: All 14 supported languages have 100% translation coverage.
     *   **Pluralization**: Uses `Intl.PluralRules` via the `formatPluralTranslation` helper.

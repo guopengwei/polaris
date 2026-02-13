@@ -2,7 +2,6 @@ import { CircleFadingPlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
-import { LanguageSwitcher } from "~/components/language-switcher";
 import { Breadcrumbs } from "~/components/layout/breadcrumbs";
 import { Container } from "~/components/layout/container";
 import { Button } from "~/components/ui/button";
@@ -73,7 +72,6 @@ export function DashboardTopBar({
                 </Link>
               </Button>
               <ColorSchemeToggle className="hidden sm:flex" />
-              <LanguageSwitcher size="sm" className="hidden sm:flex" />
               <UserNav />
               {afterActions}
             </div>

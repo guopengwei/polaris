@@ -7,7 +7,6 @@ import { Button } from "~/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { AppInfo } from "~/lib/config";
-import { isPatientRole } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
@@ -15,9 +14,9 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import {
-  getPatientLanguage,
-  setPatientLanguage,
-} from "~/lib/services/patient-language.server";
+  getUserLanguagePreference,
+  setUserLanguage,
+} from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/language";
 
@@ -30,12 +29,9 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
 
-  if (!isPatientRole(user.role)) {
-    const { language } = await resolveRequestLanguage(request);
-    return data({ preferredLanguage: language });
-  }
-
-  const preferredLanguage = await getPatientLanguage(user.id);
+  const storedPreference = await getUserLanguagePreference(user.id);
+  const preferredLanguage =
+    storedPreference ?? (await resolveRequestLanguage(request)).language;
   return data({ preferredLanguage });
 }
 
@@ -55,9 +51,7 @@ export async function action({ request }: Route.ActionArgs) {
     return dataWithError(null, toasts.invalidSelection);
   }
 
-  if (isPatientRole(user.role)) {
-    await setPatientLanguage(user.id, result.data);
-  }
+  await setUserLanguage(user.id, result.data);
 
   const updatedToasts = getMergedDictionary(result.data).dashboard.settings
     .pages.language.toasts;

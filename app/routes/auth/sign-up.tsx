@@ -17,7 +17,8 @@ import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
 import { SIGN_UP_ROLE_VALUES } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
@@ -64,6 +65,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
 export default function SignUpRoute() {
   const dictionary = useTranslations();
+  const { language } = useI18n();
   const {
     auth: { common: authCommon, signUp },
   } = dictionary;
@@ -75,6 +77,7 @@ export default function SignUpRoute() {
     [dictionary],
   );
   const [form, fields] = useForm({
+    defaultValue: { preferredLanguage: language },
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: signUpSchema });
     },
@@ -125,6 +128,45 @@ export default function SignUpRoute() {
             })}
           </div>
           <ErrorList errors={fields.role.errors} />
+        </fieldset>
+        <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
+          <legend className="font-semibold text-sm">
+            {dictionary.dashboard.settings.pages.language.title}
+          </legend>
+          <p className="-mt-2 text-muted-foreground text-xs">
+            {dictionary.dashboard.settings.pages.language.description}
+          </p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {SUPPORTED_LANGUAGES.map((lang) => {
+              const inputProps = getInputProps(fields.preferredLanguage, {
+                type: "radio",
+                value: lang.code,
+              });
+              const id = `${inputProps.id}-${lang.code}`;
+
+              return (
+                <label
+                  key={lang.code}
+                  htmlFor={id}
+                  className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
+                >
+                  <input {...inputProps} id={id} className="peer sr-only" />
+                  <div className="flex flex-1 flex-col gap-1">
+                    <span className="font-medium text-sm">
+                      {lang.nativeName}
+                    </span>
+                    <span className="text-muted-foreground text-xs leading-relaxed">
+                      {lang.label}
+                    </span>
+                  </div>
+                  <span className="pointer-events-none mt-1 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
+                    ✓
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <ErrorList errors={fields.preferredLanguage.errors} />
         </fieldset>
         <InputField
           labelProps={{ children: authCommon.nameLabel }}

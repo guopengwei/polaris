@@ -168,7 +168,7 @@ export async function listAdminPatients(): Promise<AdminPatientSummary[]> {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       preferredName: patientProfiles.preferredName,
-      preferredLanguage: patientProfiles.preferredLanguage,
+      preferredLanguage: user.preferredLanguage,
       dateOfBirth: patientProfiles.dateOfBirth,
       primaryDiagnosis: patientProfiles.primaryDiagnosis,
       diagnosisStage: patientProfiles.diagnosisStage,
@@ -231,6 +231,7 @@ export async function createAdminPatient(
     emailVerified: true,
     role: "patient",
     image: null,
+    preferredLanguage: normalizeNullable(input.preferredLanguage),
     banned: false,
     banReason: null,
     banExpires: null,
@@ -283,6 +284,12 @@ export async function updateAdminPatient(
       throw new Error("email-already-in-use");
     }
     userUpdates.email = email;
+  }
+
+  if (input.preferredLanguage !== undefined) {
+    userUpdates.preferredLanguage = resolveOptionalField(
+      input.preferredLanguage,
+    );
   }
 
   if (Object.keys(userUpdates).length > 0) {
@@ -546,7 +553,7 @@ async function fetchPatientRow(patientId: string): Promise<PatientRow | null> {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       preferredName: patientProfiles.preferredName,
-      preferredLanguage: patientProfiles.preferredLanguage,
+      preferredLanguage: user.preferredLanguage,
       dateOfBirth: patientProfiles.dateOfBirth,
       primaryDiagnosis: patientProfiles.primaryDiagnosis,
       diagnosisStage: patientProfiles.diagnosisStage,

@@ -5,9 +5,7 @@ import {
   documentAuditEntries,
   documentInsights,
   documents,
-  patientProfiles,
 } from "~/lib/database/schema";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
@@ -17,6 +15,7 @@ import {
   getPatientDocumentDetail,
   getPatientDocuments,
 } from "~/lib/services/patient-dashboard.server";
+import { getUserLanguage } from "~/lib/services/user-language.server";
 
 export async function getSupportPatientDocuments(
   patientId: string,
@@ -167,13 +166,5 @@ export async function approveSupportDocumentExtraction({
 async function resolvePatientUiLanguage(
   patientId: string,
 ): Promise<LanguageCode> {
-  const profile = await db.query.patientProfiles.findFirst({
-    where: eq(patientProfiles.patientId, patientId),
-    columns: {
-      preferredLanguage: true,
-    },
-  });
-
-  const preferred = profile?.preferredLanguage?.trim() ?? "";
-  return isLanguageCode(preferred) ? preferred : DEFAULT_LANGUAGE;
+  return getUserLanguage(patientId);
 }

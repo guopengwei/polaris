@@ -6,14 +6,17 @@ root loader data, and the UI reads translations through a provider-backed contex
 
 ## Request language resolution
 
-Server-side language selection is handled by `resolveRequestLanguage(request)`:
+The system uses a tiered approach to resolve the UI and AI output language:
 
-1. URL override: `?lang=<supported>`
-2. Cookie: `__polaris_lang`
-3. Header: `Accept-Language` (supported values only)
-4. Default: `en`
+1. **Account Preference**: The `user.preferredLanguage` field in the database (source of truth for authenticated users).
+2. **URL Override**: `?lang=<supported>` (overrides everything for the current request).
+3. **Cookie**: `__polaris_lang` (used for anonymous users or when bootstrapping).
+4. **Header**: `Accept-Language` (browser preference fallback).
+5. **Default**: `en`
 
-Source: `app/lib/i18n/server.ts`
+The `root.tsx` loader ensures the session's `preferredLanguage` is synchronized to the `__polaris_lang` cookie for consistent behavior across all services.
+
+Source: `app/lib/i18n/server.ts`, `app/root.tsx`
 
 ## Dictionaries
 
@@ -25,6 +28,13 @@ Source: `app/lib/i18n/server.ts`
   missing keys fall back to English.
 
 Source: `app/lib/i18n/dictionaries.ts`
+
+## Language Management
+
+- **Sign-up / Onboarding**: Users select their preferred language during registration.
+- **Settings**: Users can update their language preference in the Account Settings page.
+- **Auto-Bootstrap**: For legacy accounts missing a preference, the root loader automatically initializes the field based on the request language.
+- **Service Layer**: The `getUserLanguage` helper in `app/lib/services/user-language.server.ts` handles resolution across the application.
 
 ## Root loader + runtime state
 

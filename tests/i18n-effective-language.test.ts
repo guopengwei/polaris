@@ -1,18 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("~/lib/services/patient-language.server", async () => {
-  const actual = await vi.importActual<
-    typeof import("~/lib/services/patient-language.server")
-  >("~/lib/services/patient-language.server");
-  return {
-    ...actual,
-    getPatientLanguagePreference: vi.fn(),
-  };
-});
+vi.mock("~/lib/services/user-language.server", () => ({
+  getUserLanguagePreference: vi.fn(),
+}));
 
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
-import { getPatientLanguagePreference } from "~/lib/services/patient-language.server";
+import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 
 describe("i18n effective AI language", () => {
   beforeEach(() => {
@@ -64,21 +58,21 @@ describe("i18n effective AI language", () => {
   });
 
   describe("resolveEffectiveAiLanguage", () => {
-    it("patients: url override wins over stored preference", async () => {
-      vi.mocked(getPatientLanguagePreference).mockResolvedValue("fr");
+    it("uses stored preference when available (ignores url override)", async () => {
+      vi.mocked(getUserLanguagePreference).mockResolvedValue("fr");
 
       const request = new Request("https://polaris.test/?lang=es");
       const language = await resolveEffectiveAiLanguage({
         request,
-        user: { id: "patient-1", role: "patient" },
+        user: { id: "user-1", role: "patient" },
       });
 
-      expect(language).toBe("es");
-      expect(getPatientLanguagePreference).not.toHaveBeenCalled();
+      expect(language).toBe("fr");
+      expect(getUserLanguagePreference).toHaveBeenCalledWith("user-1");
     });
 
-    it("patients: cookie override wins over stored preference", async () => {
-      vi.mocked(getPatientLanguagePreference).mockResolvedValue("es");
+    it("uses stored preference when available (ignores cookie override)", async () => {
+      vi.mocked(getUserLanguagePreference).mockResolvedValue("es");
 
       const setCookie = await serializeLanguage("fr");
       const cookieHeader = setCookie.split(";")[0] ?? "";
@@ -88,15 +82,15 @@ describe("i18n effective AI language", () => {
 
       const language = await resolveEffectiveAiLanguage({
         request,
-        user: { id: "patient-1", role: "patient" },
+        user: { id: "user-1", role: "caregiver_support" },
       });
 
-      expect(language).toBe("fr");
-      expect(getPatientLanguagePreference).not.toHaveBeenCalled();
+      expect(language).toBe("es");
+      expect(getUserLanguagePreference).toHaveBeenCalledWith("user-1");
     });
 
-    it("patients: without explicit override uses stored preference", async () => {
-      vi.mocked(getPatientLanguagePreference).mockResolvedValue("fr");
+    it("falls back to request-derived language when no stored preference is set", async () => {
+      vi.mocked(getUserLanguagePreference).mockResolvedValue(null);
 
       const request = new Request("https://polaris.test/", {
         headers: { "accept-language": "es-ES,es;q=0.9" },
@@ -104,39 +98,23 @@ describe("i18n effective AI language", () => {
 
       const language = await resolveEffectiveAiLanguage({
         request,
-        user: { id: "patient-1", role: "patient" },
-      });
-
-      expect(language).toBe("fr");
-      expect(getPatientLanguagePreference).toHaveBeenCalledWith("patient-1");
-    });
-
-    it("patients: without explicit override and no stored preference uses request language", async () => {
-      vi.mocked(getPatientLanguagePreference).mockResolvedValue(null);
-
-      const request = new Request("https://polaris.test/", {
-        headers: { "accept-language": "es-ES,es;q=0.9" },
-      });
-
-      const language = await resolveEffectiveAiLanguage({
-        request,
-        user: { id: "patient-1", role: "patient" },
+        user: { id: "user-1", role: "patient" },
       });
 
       expect(language).toBe("es");
     });
 
-    it("non-patients: always use request language", async () => {
-      vi.mocked(getPatientLanguagePreference).mockResolvedValue("fr");
+    it("falls back to request-derived language when no stored preference is set (url)", async () => {
+      vi.mocked(getUserLanguagePreference).mockResolvedValue(null);
 
       const request = new Request("https://polaris.test/?lang=es");
       const language = await resolveEffectiveAiLanguage({
         request,
-        user: { id: "caregiver-1", role: "caregiver_support" },
+        user: { id: "user-1", role: "caregiver_support" },
       });
 
       expect(language).toBe("es");
-      expect(getPatientLanguagePreference).not.toHaveBeenCalled();
+      expect(getUserLanguagePreference).toHaveBeenCalledWith("user-1");
     });
   });
 });

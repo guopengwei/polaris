@@ -44,7 +44,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     return data({ error: uiCopy.common.messages.forbidden }, { status: 403 });
   }
 
-  // Use the effective AI language for this request (UI override > stored preference > header).
+  // Use the effective AI language for this request (stored preference > request-derived fallback).
   const languageResolution = await resolveEffectiveAiLanguageResolution({
     request,
     user,

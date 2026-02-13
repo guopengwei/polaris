@@ -3,11 +3,10 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import { getPatientLanguage } from "~/lib/services/patient-language.server";
+import { getUserLanguage } from "~/lib/services/user-language.server";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.todos";
@@ -218,7 +217,7 @@ async function handleCreate(
       urgent: "#dc2626",
     };
 
-    const language = (await getPatientLanguage(patientId)) ?? DEFAULT_LANGUAGE;
+    const language = await getUserLanguage(patientId);
     const emailData = {
       language,
       firstName: patient[0].name || "there",

@@ -32,12 +32,11 @@ import {
   user,
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { getPatientLanguage } from "~/lib/services/patient-language.server";
+import { getUserLanguage } from "~/lib/services/user-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -192,8 +191,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           urgent: "#dc2626",
         };
 
-        const language =
-          (await getPatientLanguage(patientId)) ?? DEFAULT_LANGUAGE;
+        const language = await getUserLanguage(patientId);
 
         const emailData = {
           language,

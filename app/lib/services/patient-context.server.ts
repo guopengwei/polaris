@@ -14,6 +14,7 @@ import {
   patientSelfReports,
   timelineEvents,
   todo,
+  user,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
@@ -399,6 +400,15 @@ async function resolveSnapshotLanguage(
 ): Promise<LanguageCode> {
   if (overrideLanguage) {
     return overrideLanguage;
+  }
+
+  const account = await db.query.user.findFirst({
+    where: eq(user.id, patientId),
+    columns: { preferredLanguage: true },
+  });
+  const accountLanguage = account?.preferredLanguage;
+  if (accountLanguage && isLanguageCode(accountLanguage)) {
+    return accountLanguage;
   }
 
   const profile = await db.query.patientProfiles.findFirst({

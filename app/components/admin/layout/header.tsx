@@ -1,5 +1,4 @@
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
-import { LanguageSwitcher } from "~/components/language-switcher";
 import { Container } from "~/components/layout/container";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
@@ -16,7 +15,6 @@ export function AppHeader() {
         </div>
         <div className="flex items-center gap-2">
           <ColorSchemeToggle />
-          <LanguageSwitcher size="sm" />
         </div>
       </Container>
     </header>

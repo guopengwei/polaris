@@ -3,7 +3,6 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { href, Link, Outlet, redirect, useLocation } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
-import { LanguageSwitcher } from "~/components/language-switcher";
 import { Container } from "~/components/layout/container";
 import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
 import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
@@ -143,7 +142,6 @@ export default function AuthenticatedLayout({
                   ) : null}
                   <div className="ml-auto flex items-center gap-2">
                     <ColorSchemeToggle />
-                    <LanguageSwitcher size="sm" />
                   </div>
                 </div>
                 <div className="hidden items-center gap-4 sm:flex">
@@ -159,7 +157,6 @@ export default function AuthenticatedLayout({
                     </Link>
                   </Button>
                   <ColorSchemeToggle />
-                  <LanguageSwitcher size="sm" />
                   <UserNav />
                 </div>
               </Container>
