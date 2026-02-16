@@ -8,12 +8,25 @@
     "nodejs_compat_populate_process_env"
   ],
   "observability": { "enabled": true },
+  "kv_namespaces": [
+    {
+      "binding": "APP_KV",
+      "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+      "preview_id": "app_kv_preview_id"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "polaris-prod-db",
       "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
       "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "polaris-prod-storage",
+      "binding": "R2"
     }
   ],
   "analytics_engine_datasets": [
