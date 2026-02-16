@@ -494,7 +494,10 @@ async function fetchPatientContextData(
     })
     .from(patientSelfReports)
     .where(eq(patientSelfReports.patientId, patientId))
-    .orderBy(desc(patientSelfReports.recordedAt))
+    .orderBy(
+      desc(patientSelfReports.recordedAt),
+      desc(patientSelfReports.createdAt),
+    )
     .limit(25);
 
   const biomarkers = await client.query.biomarkerResults.findMany({

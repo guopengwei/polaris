@@ -105,6 +105,11 @@ const SELF_REPORT_CATEGORY_PRESETS = [
 
 type SelfReportCategoryPreset = (typeof SELF_REPORT_CATEGORY_PRESETS)[number];
 
+function formatLocalDateInputValue(date: Date): string {
+  const offsetMs = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 10);
+}
+
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.selfReports.breadcrumb },
 ];
@@ -423,6 +428,27 @@ function SelfReportEntryDialog() {
   };
 
   const lastDataRef = useRef(fetcher.data);
+
+  useEffect(() => {
+    if (!open) return;
+    if (typeof document === "undefined") return;
+
+    const input = document.getElementById(
+      fields.recordedAt.id,
+    ) as HTMLInputElement | null;
+    if (!input) return;
+
+    const localToday = formatLocalDateInputValue(new Date());
+    const initialValue = fields.recordedAt.initialValue;
+    const shouldOverwrite =
+      input.value === "" ||
+      (typeof initialValue === "string" && input.value === initialValue);
+
+    if (shouldOverwrite && input.value !== localToday) {
+      input.value = localToday;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }, [open, fields.recordedAt.id, fields.recordedAt.initialValue]);
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) {

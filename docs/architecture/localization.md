@@ -36,6 +36,13 @@ Source: `app/lib/i18n/dictionaries.ts`
 - **Auto-Bootstrap**: For legacy accounts missing a preference, the root loader automatically initializes the field based on the request language.
 - **Service Layer**: The `getUserLanguage` helper in `app/lib/services/user-language.server.ts` handles resolution across the application.
 
+## Legal Compliance
+
+Polaris includes jurisdiction-specific legal compliance for all 14 supported locales.
+- **Consolidation**: Legal documents (Terms of Service, Privacy Policy) are consolidated in `app/lib/i18n/legal-documents.ts` to reduce duplication.
+- **Jurisdiction-Specifics**: Includes specific references to local laws (e.g., PDPA 2012 for Singapore, GDPR for Europe, PIPL for China) and local governing law clauses.
+- **Privacy Age Thresholds**: Privacy logic respects locale-specific age thresholds for children (e.g., 16 for FR/DE/ES, 14 for ZH/KO).
+
 ## Root loader + runtime state
 
 The root loader resolves the request language and attaches `{ language, dictionary }`
@@ -66,9 +73,10 @@ current UI language from `useI18n().language`.
 - If `value` is a timestamp string with an explicit offset (e.g. `2025-01-01T00:00:00-08:00`)
   and `format` is `yyyy-MM-dd`, the date portion is preserved relative to the provided
   offset to avoid boundary/DST surprises.
+- **Local Date Preservation**: For date-only values like self-reports and biomarker readings, Polaris parses the YYYY-MM-DD prefix as a local date (ignoring UTC suffixes) to ensure the recorded date remains consistent across different timezones.
 - Invalid inputs fall back to the original string (or `String(date)` for `Date` inputs).
 
-Source: `app/lib/utils.ts`
+Source: `app/lib/utils.ts`, `app/lib/patient-insights/summaries.ts`
 
 ## Adding a new language
 

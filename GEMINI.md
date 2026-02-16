@@ -53,6 +53,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 
 *   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
 *   **Simplified Document Detail**: The document detail view has been refactored to focus on the Summary and Full Text, removing secondary metadata panels (Revision History, Job History, Entities) and legacy "Quick Take" branding from the primary view to reduce cognitive load.
+*   **Timezone-Safe Date Handling**: Date-only values (self-reports, biomarkers) are parsed using the YYYY-MM-DD prefix as a local date to ensure consistency across different timezones and avoid date-shifts.
 *   **Molecular Tumor Board Stability**: Improved the stability of the Molecular Tumor Board UI by ensuring optimistic task updates are preserved during route revalidation.
 *   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (sidebar + conversation view), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
@@ -115,6 +116,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
     *   **On-Demand Loading**: Locales are code-split using dynamic imports in `dictionaries.ts`.
     *   **Full Coverage**: All 14 supported languages have 100% translation coverage.
     *   **Pluralization**: Uses `Intl.PluralRules` via the `formatPluralTranslation` helper.
+    *   **Consolidated Legal**: Jurisdiction-specific legal documents are centralized in `legal-documents.ts`.
 *   **Validation:**
     *   **Zod:** Used extensively for runtime validation of environment variables, API inputs, and database schemas.
 *   **Imports:**

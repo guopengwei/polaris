@@ -15,7 +15,11 @@ const FRIENDLY_DATE_OPTIONS = {
 const DATE_FORMATTER_CACHE = new Map<string, Intl.DateTimeFormat>();
 
 function parseIsoTimestamp(value: string) {
-  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  // Self-reports and biomarker readings are date-like values (not instants).
+  // If we parse an ISO timestamp at `00:00:00Z` and then format it in the
+  // browser's local timezone, users west of UTC can see the previous day.
+  // Treat any ISO-like string as a local date based on its YYYY-MM-DD prefix.
+  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})/.exec(value);
   if (match) {
     const year = Number(match[1]);
     const month = Number(match[2]) - 1;
@@ -319,7 +323,7 @@ export function formatBiomarkerDate(
   observedAt: string,
   options?: { language?: string },
 ) {
-  const timestamp = Date.parse(`${observedAt}T00:00:00Z`);
+  const timestamp = parseIsoTimestamp(observedAt);
   if (Number.isNaN(timestamp)) {
     return observedAt;
   }

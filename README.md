@@ -172,6 +172,11 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**UI/UX & Localization Refinements (Feb 2026)**:
+- **Robust Date Handling**: Implemented local date preservation for date-only values (self-reports, biomarker readings) to prevent timezone-related date shifts, ensuring accuracy across global users.
+- **Improved Self-Reports**: Enhanced the self-report entry experience by defaulting the recording date to the user's local today and ensuring stable chronological sorting (recorded date followed by creation time).
+- **Legal Compliance Consolidation**: Centralized jurisdiction-specific legal documents (Terms of Service, Privacy Policy) into `legal-documents.ts` for all 14 supported locales, including specific references to local data protection laws (e.g., PDPA, GDPR, PIPL).
+
 **Account-Level Language Preference Overhaul (Feb 2026)**:
 - **Unified Source of Truth**: Migrated language preferences from `patientProfiles` to the `user` table, enabling consistent language handling for all roles (Patients, Caregivers, Admins).
 - **Onboarding Integration**: Added language selection to the sign-up and profile completion flows, ensuring users start with their preferred language immediately.
