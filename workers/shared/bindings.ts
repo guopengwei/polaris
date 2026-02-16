@@ -532,7 +532,9 @@ function createRegistry(env: Env): BindingRegistry {
   const registry: BindingRegistry = Object.freeze({
     kv: env.APP_KV,
     db: instrumentD1Database(env.DB, instrumentationMetrics),
-    r2: instrumentR2Bucket(env.R2, instrumentationMetrics),
+    r2: env.R2
+      ? instrumentR2Bucket(env.R2, instrumentationMetrics)
+      : (undefined as unknown as R2Bucket),
     metrics: analytics,
     queues: Object.freeze({
       document: resolveQueueBinding(env, "DOCUMENT_QUEUE"),
