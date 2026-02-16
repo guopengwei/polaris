@@ -155,7 +155,7 @@ export const th: TranslationDictionaryOverride = {
       open: "เปิด",
       snoozed: "เลื่อนออกไป",
       cleared: "ล้างแล้ว",
-      loadingIndicator: "กำลังโหลด...",
+      loadingIndicator: "กำลังโหลด…",
     },
     priorities: {
       low: "ต่ำ",
@@ -182,7 +182,7 @@ export const th: TranslationDictionaryOverride = {
       templateRequired: "ต้องระบุเทมเพลต",
       patientIdRequired: "ต้องระบุรหัสผู้ป่วย",
       validationFailed: "การตรวจสอบไม่ผ่าน",
-      invalidIntent: "intent ไม่ถูกต้อง",
+      invalidIntent: "อินเทนต์ไม่ถูกต้อง",
       invalidAction: "การกระทำไม่ถูกต้อง",
       invalidColorScheme: "โทนสีไม่ถูกต้อง",
       invalidTextSize: "การตั้งค่าขนาดข้อความไม่ถูกต้อง",
@@ -377,7 +377,7 @@ export const th: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "พาเลตคำสั่ง",
-      description: "ค้นหาคำสั่งเพื่อเรียกใช้งาน...",
+      description: "ค้นหาคำสั่งเพื่อเรียกใช้งาน…",
     },
     reportViewMode: {
       legend: "โหมดการดูรายงาน",
@@ -436,7 +436,7 @@ export const th: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "พรอมป์ต์ด่วน",
-        thinking: "กำลังคิด...",
+        thinking: "กำลังคิด…",
         thoughtShort: "คิดอยู่ไม่กี่วินาที",
         thoughtDuration: "คิดอยู่ {seconds} วินาที",
         usedSourcesTemplate: "ใช้แหล่งข้อมูล {count} แห่ง",
@@ -528,7 +528,7 @@ export const th: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "ค้นหาด่วน...",
+      quickPlaceholder: "ค้นหาด่วน…",
       recent: "ล่าสุด",
     },
   },
@@ -689,7 +689,7 @@ export const th: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. สงวนลิขสิทธิ์ บริการนี้จัดทำขึ้นเพื่อให้ข้อมูลเท่านั้น ไม่สามารถทดแทนคำแนะนำ การวินิจฉัย หรือการรักษาทางการแพทย์จากผู้เชี่ยวชาญ หากมีข้อสงสัยเกี่ยวกับอาการหรือสุขภาพ โปรดปรึกษาแพทย์หรือผู้ให้บริการด้านสุขภาพที่มีคุณสมบัติเหมาะสมเสมอ",
+        "© {year} {app}. Polaris เป็นผลิตภัณฑ์ของ DPATH PTE. LTD. ซึ่งเป็นบริษัทในสิงคโปร์ สงวนลิขสิทธิ์ บริการนี้จัดทำขึ้นเพื่อให้ข้อมูลเท่านั้น ไม่สามารถทดแทนคำแนะนำ การวินิจฉัย หรือการรักษาทางการแพทย์จากผู้เชี่ยวชาญ หากมีข้อสงสัยเกี่ยวกับอาการหรือสุขภาพ โปรดปรึกษาแพทย์หรือผู้ให้บริการด้านสุขภาพที่มีคุณสมบัติเหมาะสมเสมอ",
     },
   },
   legal: {
@@ -838,7 +838,7 @@ export const th: TranslationDictionaryOverride = {
       title: "ยินดีต้อนรับกลับมา",
       description: "เข้าสู่ระบบเพื่อใช้งานต่อ",
       button: "เข้าสู่ระบบ",
-      buttonLoading: "กำลังเข้าสู่ระบบ...",
+      buttonLoading: "กำลังเข้าสู่ระบบ…",
       noAccount: "ยังไม่มีบัญชี?",
       noAccountCta: "สมัครสมาชิกเลย",
     },
@@ -860,7 +860,7 @@ export const th: TranslationDictionaryOverride = {
         },
       },
       button: "สมัครสมาชิก",
-      buttonLoading: "กำลังสร้างบัญชี...",
+      buttonLoading: "กำลังสร้างบัญชี…",
       terms: {
         template: "การดำเนินการต่อแสดงว่าคุณยอมรับ {terms} และ {privacy} ของเรา",
         agreement:
@@ -878,7 +878,7 @@ export const th: TranslationDictionaryOverride = {
         "ไม่ต้องกังวล เพียงกรอกอีเมลของคุณด้านล่าง เราจะส่งลิงก์สำหรับรีเซ็ตรหัสผ่านไปให้",
       placeholder: "กรอกอีเมลของคุณ",
       button: "ส่งลิงก์รีเซ็ต",
-      buttonLoading: "กำลังส่ง...",
+      buttonLoading: "กำลังส่ง…",
       successToast: "ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณแล้ว!",
     },
     resetPassword: {
@@ -886,7 +886,7 @@ export const th: TranslationDictionaryOverride = {
       description: "สร้างรหัสผ่านใหม่ที่คาดเดายากสำหรับบัญชีของคุณ (อย่างน้อย 8 ตัวอักษร)",
       emailLabel: "ที่อยู่อีเมล",
       button: "รีเซ็ตรหัสผ่าน",
-      buttonLoading: "กำลังรีเซ็ต...",
+      buttonLoading: "กำลังรีเซ็ต…",
       successToast: "รีเซ็ตรหัสผ่านสำเร็จ! โปรดเข้าสู่ระบบใหม่อีกครั้ง",
     },
     betterError: {
@@ -908,7 +908,7 @@ export const th: TranslationDictionaryOverride = {
       roleLegend: "บทบาทหลักของคุณคืออะไร?",
       roleHelper: "เพื่อให้เราเข้าใจรูปแบบการใช้งานของคุณ (สามารถเปลี่ยนแปลงได้ภายหลัง)",
       button: "บันทึกโปรไฟล์",
-      buttonLoading: "กำลังบันทึก...",
+      buttonLoading: "กำลังบันทึก…",
       errors: {
         agreementRequired: "คุณต้องยอมรับข้อกำหนดและเงื่อนไข",
         saveFailed: "ยังไม่สามารถบันทึกบทบาทของคุณได้ โปรดลองอีกครั้ง",
@@ -934,7 +934,7 @@ export const th: TranslationDictionaryOverride = {
       emailLabel: "อีเมล",
       emailPlaceholder: "email@example.com",
       submit: "ส่งอีเมลยืนยัน",
-      submitting: "กำลังส่ง...",
+      submitting: "กำลังส่ง…",
       tipsTitle: "ยังไม่ได้รับอีเมลใช่ไหม?",
       tips: [
         "ตรวจสอบโฟลเดอร์สแปมหรืออีเมลขยะ",
@@ -1104,7 +1104,7 @@ export const th: TranslationDictionaryOverride = {
       notes: "หมายเหตุ (ไม่ระบุได้)",
       notesPlaceholder: "เพิ่มรายละเอียดหรือคำแนะนำเพิ่มเติม",
       addTask: "เพิ่มงาน",
-      addingTask: "กำลังเพิ่ม...",
+      addingTask: "กำลังเพิ่ม…",
       patient: "ผู้ป่วย",
       selectPatient: "เลือกผู้ป่วย",
     },
@@ -1235,7 +1235,7 @@ export const th: TranslationDictionaryOverride = {
         dateOfBirth: "วันเกิด",
         cancel: "ยกเลิก",
         create: "สร้างผู้ป่วย",
-        creating: "กำลังสร้างผู้ป่วย...",
+        creating: "กำลังสร้างผู้ป่วย…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1250,7 +1250,7 @@ export const th: TranslationDictionaryOverride = {
         title: "แก้ไขผู้ป่วย",
         description: "อัปเดตข้อมูลผู้ป่วย",
         save: "บันทึกการเปลี่ยนแปลง",
-        saving: "กำลังบันทึก...",
+        saving: "กำลังบันทึก…",
         trigger: "แก้ไขโปรไฟล์",
         toasts: {
           updated: "อัปเดตข้อมูลผู้ป่วยแล้ว",
@@ -1303,7 +1303,7 @@ export const th: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "เชิญทีมสนับสนุน",
-            inviting: "กำลังเชิญ...",
+            inviting: "กำลังเชิญ…",
           },
           toasts: {
             added: "เพิ่มสมาชิกทีมสนับสนุนแล้ว",
@@ -1335,7 +1335,7 @@ export const th: TranslationDictionaryOverride = {
           },
           actions: {
             save: "บันทึก",
-            saving: "กำลังบันทึก...",
+            saving: "กำลังบันทึก…",
           },
           toasts: {
             updated: "อัปเดตสมาชิกทีมสนับสนุนแล้ว",
@@ -1496,7 +1496,7 @@ export const th: TranslationDictionaryOverride = {
         },
         queuePayouts: {
           idle: "ส่งเข้าคิวจ่ายเงิน",
-          pending: "กำลังเข้าคิว...",
+          pending: "กำลังเข้าคิว…",
         },
       },
       recentConsents: {
@@ -1515,7 +1515,7 @@ export const th: TranslationDictionaryOverride = {
         emailUnknown: "ไม่มีอีเมล",
         exportButtons: {
           idle: "ขอส่งออกข้อมูล",
-          pending: "กำลังขอ...",
+          pending: "กำลังขอ…",
         },
       },
       audit: {
@@ -1572,7 +1572,7 @@ export const th: TranslationDictionaryOverride = {
       },
       apiErrors: {
         forbidden: "ถูกปฏิเสธ",
-        missingIntent: "ไม่มี intent",
+        missingIntent: "ไม่มีอินเทนต์",
         campaignReferenceMissing: "ไม่มีการอ้างอิงแคมเปญ",
         invalidCampaignStatus: "สถานะของแคมเปญไม่ถูกต้อง",
         campaignNotFound: "ไม่พบแคมเปญ",
@@ -1580,7 +1580,7 @@ export const th: TranslationDictionaryOverride = {
         patientReferenceMissing: "ไม่มีการอ้างอิงผู้ป่วย",
         patientConsentRequired: "ผู้ป่วยไม่มีการยินยอมที่ใช้งานอยู่สำหรับแคมเปญนี้",
         noPendingRewards: "ไม่มีรางวัลที่รอดำเนินการสำหรับแคมเปญนี้",
-        unsupportedIntent: "ไม่รองรับ intent ของผู้ดูแลระบบ",
+        unsupportedIntent: "ไม่รองรับอินเทนต์ของผู้ดูแลระบบ",
         internalServerError: "ข้อผิดพลาดภายในเซิร์ฟเวอร์",
       },
     },
@@ -1684,7 +1684,7 @@ export const th: TranslationDictionaryOverride = {
         email: "อีเมล",
         role: "บทบาท",
         create: "สร้างผู้ดูแล",
-        creating: "กำลังสร้างผู้ดูแล...",
+        creating: "กำลังสร้างผู้ดูแล…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1700,7 +1700,7 @@ export const th: TranslationDictionaryOverride = {
         title: "แก้ไขผู้ดูแล",
         description: "อัปเดตข้อมูลผู้ดูแล การเปลี่ยนแปลงจะมีผลกับผู้ป่วยที่เชื่อมต่อทั้งหมด",
         save: "บันทึกการเปลี่ยนแปลง",
-        saving: "กำลังบันทึก...",
+        saving: "กำลังบันทึก…",
         toasts: {
           updated: "อัปเดตผู้ดูแลแล้ว",
           updateFailed: "ไม่สามารถอัปเดตผู้ดูแลได้",
@@ -1780,7 +1780,7 @@ export const th: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "เชื่อมต่อผู้ป่วย",
-            connecting: "กำลังเชื่อมต่อ...",
+            connecting: "กำลังเชื่อมต่อ…",
           },
           toasts: {
             added: "เชื่อมต่อผู้ป่วยแล้ว",
@@ -1811,7 +1811,7 @@ export const th: TranslationDictionaryOverride = {
           },
           actions: {
             save: "บันทึก",
-            saving: "กำลังบันทึก...",
+            saving: "กำลังบันทึก…",
           },
           toasts: {
             updated: "อัปเดตการเชื่อมต่อแล้ว",
@@ -1874,7 +1874,7 @@ export const th: TranslationDictionaryOverride = {
           name: "ชื่อ A–Z",
         },
         refresh: "รีเฟรชคิว",
-        refreshing: "กำลังรีเฟรช...",
+        refreshing: "กำลังรีเฟรช…",
         configureAlerts: "ตั้งค่าการแจ้งเตือน",
       },
       filters: {
@@ -2070,9 +2070,9 @@ export const th: TranslationDictionaryOverride = {
       selectThreadPrompt: "เลือกบทสนทนาเพื่อดูข้อความ",
       quickRepliesLabel: "ข้อความตอบกลับด่วน:",
       quickRepliesPlaceholder: "เลือกรูปแบบข้อความ",
-      textareaPlaceholder: "พิมพ์ข้อความของคุณ...",
+      textareaPlaceholder: "พิมพ์ข้อความของคุณ…",
       send: "ส่งข้อความ",
-      sending: "กำลังส่ง...",
+      sending: "กำลังส่ง…",
       cannedResponses: {
         followUp: {
           label: "สอบถามเพิ่มเติม",
@@ -2231,7 +2231,7 @@ export const th: TranslationDictionaryOverride = {
         actions: {
           cancel: "ยกเลิก",
           submit: "เพิ่มรายงาน",
-          submitting: "กำลังเพิ่ม...",
+          submitting: "กำลังเพิ่ม…",
         },
       },
       toasts: {
@@ -2314,7 +2314,7 @@ export const th: TranslationDictionaryOverride = {
         title: "สรุปโดย AI",
         pending: "กำลังรอสรุป",
         approve: "อนุมัติการสกัดข้อมูลด้วย AI",
-        approving: "กำลังอนุมัติ...",
+        approving: "กำลังอนุมัติ…",
         helper: "ตรวจสอบและอนุมัติสรุปและไฮไลท์จาก AI ก่อนยืนยันผลลัพธ์",
         approved: "อนุมัติแล้ว",
         reviewedTemplate: "ตรวจสอบเมื่อ {relative} โดย {team}",
@@ -2383,7 +2383,7 @@ export const th: TranslationDictionaryOverride = {
         analysisLabel: "เลือกการวิเคราะห์แนวทาง",
         notAvailable: "N/A",
         questionLabel: "คำถาม (ไม่บังคับ)",
-        questionPlaceholder: "ถามคำถามเฉพาะสำหรับความเห็นที่สอง...",
+        questionPlaceholder: "ถามคำถามเฉพาะสำหรับความเห็นที่สอง…",
       },
       actions: {
         generate: "สร้างความเห็นที่สอง",
@@ -2412,7 +2412,7 @@ export const th: TranslationDictionaryOverride = {
           description: "ขอสิทธิ์จัดการเพื่อให้ผู้ป่วยอนุมัติได้",
           buttons: {
             default: "ขอสิทธิ์จัดการ",
-            requesting: "กำลังขอ...",
+            requesting: "กำลังขอ…",
             sent: "ส่งคำขอแล้ว",
           },
           success: "ส่งคำขอแล้ว ผู้ป่วยจะได้รับการแจ้งเตือนเพื่อพิจารณา",
@@ -2566,7 +2566,7 @@ export const th: TranslationDictionaryOverride = {
         lastRun: "ครั้งล่าสุด",
         completedTemplate: "เสร็จสิ้น {distance}",
         failed: "ครั้งล่าสุดล้มเหลว",
-        processing: "กำลังประมวลผลการทดลอง...",
+        processing: "กำลังประมวลผลการทดลอง…",
       },
       matches: {
         none: "ยังไม่พบการทดลอง",
@@ -2895,7 +2895,7 @@ export const th: TranslationDictionaryOverride = {
           "อัปโหลดรายงานพยาธิวิทยา (หรือระบุประเภทเอกสารว่า “pathology”).",
         missingGenomics:
           "อัปโหลดรายงานจีโนม/การกลายพันธุ์ (หรือระบุประเภทเอกสารว่า “genomic”, “mutation” หรือ “NGS”).",
-        hint: "เคล็ดลับ: หากอัปโหลดรายงานแล้วแต่ไม่ถูกตรวจพบ ให้แก้ไขประเภทเอกสารใน Document Hub เพื่อใส่คำว่า “pathology” และ “genomic”.",
+        hint: "เคล็ดลับ: หากอัปโหลดรายงานแล้วแต่ยังไม่ถูกตรวจพบ ให้เปิดรายละเอียดเอกสาร (เอกสาร → การดำเนินการ → ดูรายละเอียด) แล้วอัปเดตชื่อหรือประเภทเอกสารให้มีคำว่า “pathology” และ “genomic”.",
       },
       sections: {
         executive: "บทสรุปทางคลินิกสำหรับผู้บริหาร",
@@ -2999,7 +2999,7 @@ export const th: TranslationDictionaryOverride = {
         references: {
           openSource: "เปิดแหล่งที่มา",
           empty:
-            "ไม่สามารถแยกรายการอ้างอิงแบบมีหมายเลขได้โดยอัตโนมัติ จะแสดง markdown อ้างอิงดิบด้านล่าง",
+            "ไม่สามารถแยกรายการอ้างอิงแบบมีหมายเลขได้โดยอัตโนมัติ จะแสดง Markdown อ้างอิงดิบด้านล่าง",
         },
       },
       status: {
@@ -3260,7 +3260,7 @@ export const th: TranslationDictionaryOverride = {
               highlights: ["สรุปการรักษา", "คำถามถึงผู้เชี่ยวชาญ"],
             },
             deepSearch: {
-              title: "ค้นหาข้อมูลเชิงลึก (Deep Search)",
+              title: "พื้นที่ทำงานค้นหาข้อมูลเชิงลึก",
               description:
                 "ตั้งคำถามที่ซับซ้อนเกี่ยวกับเอกสาร งานวิจัยล่าสุด หรือข้อมูลอ้างอิง แล้วให้ Polaris หาคำตอบพร้อมแหล่งอ้างอิงที่เชื่อถือได้",
               tag: "วิจัย",
@@ -3431,7 +3431,7 @@ export const th: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "ซื้อ {credits} เครดิต ราคา $" + "{price}",
-          processing: "กำลังประมวลผล...",
+          processing: "กำลังประมวลผล…",
         },
         stripeNote: "ชำระเงินอย่างปลอดภัยด้วย Stripe",
       },
@@ -3558,9 +3558,9 @@ export const th: TranslationDictionaryOverride = {
           review: "ตรวจสอบ",
         },
         validation: {
-          addMarkdownBeforeSave: "เพิ่มเนื้อหา markdown ก่อนบันทึก",
+          addMarkdownBeforeSave: "เพิ่มเนื้อหา Markdown ก่อนบันทึก",
           addMarkdownBeforeReview:
-            "เพิ่มเนื้อหา markdown ก่อนทำเครื่องหมายว่าตรวจสอบแล้ว",
+            "เพิ่มเนื้อหา Markdown ก่อนทำเครื่องหมายว่าตรวจสอบแล้ว",
         },
         updatedTemplate: "อัปเดตเมื่อ {relative}",
         actionMessages: {
@@ -3609,11 +3609,11 @@ export const th: TranslationDictionaryOverride = {
           manualReview: "ตรวจสอบด้วยตนเอง",
           queued: "อยู่ในคิว",
           steps: {
-            contentIngestion: "นำเข้าข้อมูล...",
-            geminiExtraction: "ดึงข้อมูลด้วย AI...",
-            structuredExtraction: "ดึงข้อมูลแบบโครงสร้าง...",
-            entityPersistence: "บันทึกเอนทิตี...",
-            processing: "กำลังประมวลผล...",
+            contentIngestion: "นำเข้าข้อมูล…",
+            geminiExtraction: "ดึงข้อมูลด้วย AI…",
+            structuredExtraction: "ดึงข้อมูลแบบโครงสร้าง…",
+            entityPersistence: "บันทึกเอนทิตี…",
+            processing: "กำลังประมวลผล…",
           },
         },
         markAsReviewed: "ทำเครื่องหมายว่าตรวจสอบแล้ว",
@@ -3622,7 +3622,7 @@ export const th: TranslationDictionaryOverride = {
         reviewStatusNotReviewed: "ยังไม่ตรวจสอบ",
         reviewedByCareTeam: "ตรวจสอบแล้วโดยทีมดูแล",
         reprocessWithGemini: "ประมวลผลใหม่ด้วย AI",
-        reprocessing: "กำลังประมวลผลใหม่...",
+        reprocessing: "กำลังประมวลผลใหม่…",
         extractionDetails: "รายละเอียดการดึงข้อมูล",
         extractionModelLabel: "โมเดล",
         extractionLatencyLabel: "เวลาที่ใช้",
@@ -3633,13 +3633,13 @@ export const th: TranslationDictionaryOverride = {
         geminiPdfLabel: "AI PDF",
         geminiImageLabel: "AI Image",
         downloadOriginal: "ดาวน์โหลดต้นฉบับ",
-        addNotePlaceholder: "เพิ่มบันทึกหรือข้อสังเกต...",
+        addNotePlaceholder: "เพิ่มบันทึกหรือข้อสังเกต…",
         contextOptional: "บริบท (ไม่บังคับ)",
         useSelectedText: "ใช้ข้อความที่เลือก",
         pasteExcerptPlaceholder:
           "วางข้อความที่คัดลอกมา หรือให้ Polaris ช่วยจับใจความสำคัญ",
         maxCharacters: "สูงสุด 500 ตัวอักษร การเลือกจะถูกบันทึกไว้พร้อมกับโน้ตของคุณ",
-        saving: "กำลังบันทึก...",
+        saving: "กำลังบันทึก…",
         saveNote: "บันทึกโน้ต",
         notesAndHighlights: "บันทึกและไฮไลท์",
         noAnnotations:
@@ -3659,7 +3659,7 @@ export const th: TranslationDictionaryOverride = {
         titleLabel: "ชื่อเอกสาร",
         titlePlaceholder: "เช่น ผลตรวจ MRI",
         documentTypeLabel: "ประเภทเอกสาร",
-        documentTypePlaceholder: "ผลแล็บ, ภาพถ่ายรังสี, ใบส่งตัว...",
+        documentTypePlaceholder: "ผลแล็บ, ภาพถ่ายรังสี, ใบส่งตัว…",
         saveChanges: "บันทึกการเปลี่ยนแปลง",
         retryIngestion: "ลองนำเข้าใหม่",
         jobStatus: {
@@ -3668,20 +3668,20 @@ export const th: TranslationDictionaryOverride = {
           canceled: "ยกเลิกแล้ว",
           needsManualReview: "รอการตรวจสอบ",
           queued: "อยู่ในคิว",
-          processing: "กำลังประมวลผล...",
-          contentIngestion: "กำลังนำเข้าเนื้อหา...",
-          geminiExtraction: "กำลังวิเคราะห์ด้วย AI...",
-          structuredExtraction: "กำลังดึงข้อมูลโครงสร้าง...",
-          entityPersistence: "กำลังบันทึกข้อมูล...",
+          processing: "กำลังประมวลผล…",
+          contentIngestion: "กำลังนำเข้าเนื้อหา…",
+          geminiExtraction: "กำลังวิเคราะห์ด้วย AI…",
+          structuredExtraction: "กำลังดึงข้อมูลโครงสร้าง…",
+          entityPersistence: "กำลังบันทึกข้อมูล…",
         },
-        requeuing: "กำลังจัดคิวใหม่...",
+        requeuing: "กำลังจัดคิวใหม่…",
         retryIngestionDescription:
           "ส่งเอกสารนี้กลับเข้าสู่คิวการนำเข้าอีกครั้ง ใช้เมื่อการประมวลผลติดขัดหรือล้มเหลว",
         returnToStandardPriority: "กลับสู่ความสำคัญระดับปกติ",
         escalateToHighPriority: "ปรับเป็นความสำคัญระดับสูง",
         standardPriorityDescription: "ความสำคัญระดับปกติจะส่งเอกสารเข้าสู่คิวแบบทั่วไป",
         highPriorityDescription: "ความสำคัญระดับสูงจะย้ายเอกสารไปอยู่คิวเร่งด่วน",
-        updating: "กำลังอัปเดต...",
+        updating: "กำลังอัปเดต…",
         dangerZone: "พื้นที่อันตราย",
         dangerZoneDescription:
           "การลบจะทำให้เอกสารนี้และข้อมูลเชิงลึกที่เกี่ยวข้องหายไปถาวร",
@@ -3691,7 +3691,7 @@ export const th: TranslationDictionaryOverride = {
           "การดำเนินการนี้ไม่สามารถเรียกคืนได้ ไฟล์ต้นฉบับ บันทึกช่วยจำ และข้อมูลเชิงลึกจาก AI จะถูกลบทั้งหมด",
         cancel: "ยกเลิก",
         delete: "ลบ",
-        deleting: "กำลังลบ...",
+        deleting: "กำลังลบ…",
         aiInsight: "ข้อมูลเชิงลึกจาก AI",
         summariesGenerated: "สรุปเนื้อหาจากเอกสารฉบับสมบูรณ์",
         notProcessed: "เอกสารนี้ยังไม่ได้รับการประมวลผลโดยผู้ช่วย",
@@ -3741,7 +3741,7 @@ export const th: TranslationDictionaryOverride = {
           queueStatusNoJobs: "ไม่มีงานที่รอดำเนินการ",
           queueStatusWaitingTemplate: "รอการวิเคราะห์ตั้งแต่ {time}",
           queueStatusNotAvailable: "ไม่มีข้อมูล",
-          summaryAwaiting: "กำลังรอสรุปจาก AI...",
+          summaryAwaiting: "กำลังรอสรุปจาก AI…",
           aiInsight: "ข้อมูลเชิงลึกจาก AI",
           documentUntitled: "เอกสารไม่มีชื่อ",
           documentUnknownType: "ไม่ระบุประเภท",
@@ -3762,7 +3762,7 @@ export const th: TranslationDictionaryOverride = {
             "การลบเอกสารจะทำให้ข้อมูลทั้งหมดที่เกี่ยวข้อง (เช่น เหตุการณ์ในไทม์ไลน์, ตัวชี้วัด, ข้อมูลจาก AI) ถูกลบถาวรและไม่สามารถกู้คืนได้",
           confirmCancel: "ยกเลิก",
           confirmDelete: "ยืนยันการลบ",
-          confirmDeleting: "กำลังลบ...",
+          confirmDeleting: "กำลังลบ…",
           toastDeleted: "ลบเอกสารเรียบร้อยแล้ว",
         },
         actions: {
@@ -3847,7 +3847,7 @@ export const th: TranslationDictionaryOverride = {
         archived: "เก็บถาวร",
       },
       search: {
-        placeholder: "ค้นหาการสนทนา...",
+        placeholder: "ค้นหาการสนทนา…",
         noMatches: "ไม่พบข้อมูลที่ตรงกัน",
         noConversations: "ยังไม่มีการสนทนา",
       },
@@ -3896,7 +3896,7 @@ export const th: TranslationDictionaryOverride = {
       },
       input: {
         label: "พิมพ์ข้อความของคุณ",
-        placeholder: "พิมพ์ข้อความ... (กด Cmd/Ctrl + Enter เพื่อส่ง)",
+        placeholder: "พิมพ์ข้อความ… (กด Cmd/Ctrl + Enter เพื่อส่ง)",
         shortcutHint: "กด Cmd/Ctrl + Enter เพื่อส่ง",
         sendAria: "ส่งข้อความ",
       },
@@ -4091,7 +4091,7 @@ export const th: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "ยกเลิกการเข้าถึง",
-        sendingInvitation: "กำลังส่งคำเชิญ...",
+        sendingInvitation: "กำลังส่งคำเชิญ…",
         pending: "รอดำเนินการ",
         status: {
           pending: "รอดำเนินการ",
@@ -4323,7 +4323,7 @@ export const th: TranslationDictionaryOverride = {
           notesPlaceholder:
             "เล่าให้ฟังว่าคุณสังเกตเห็นอะไร รู้สึกอย่างไร หรือมีอะไรที่อยากให้ทีมดูแลทราบ",
           saveButton: "บันทึก",
-          saving: "กำลังบันทึก...",
+          saving: "กำลังบันทึก…",
           cancel: "ยกเลิก",
         },
       },
@@ -4391,7 +4391,7 @@ export const th: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "กำลังค้นหา...",
+          running: "กำลังค้นหา…",
           rerun: "ค้นหาใหม่อีกครั้ง",
           start: "ค้นหาการทดลอง",
         },
@@ -4409,7 +4409,7 @@ export const th: TranslationDictionaryOverride = {
             mutationsLabel: "การกลายพันธุ์",
             mutationsPlaceholder: "เช่น KRAS G12C, BRAF V600E",
             keywordsLabel: "คีย์เวิร์ด",
-            keywordsPlaceholder: "คำเพิ่มเติม, คำพ้อง, ข้อมูลระยะโรค...",
+            keywordsPlaceholder: "คำเพิ่มเติม, คำพ้อง, ข้อมูลระยะโรค…",
             commaSeparatedHint: "คั่นด้วยเครื่องหมายจุลภาค",
           },
           therapyFocus: {
@@ -4497,7 +4497,7 @@ export const th: TranslationDictionaryOverride = {
         copySelected: "คัดลอกรายการที่เลือก ({count})",
         showingTemplate: "{count} การทดลอง",
         all: "ทั้งหมด",
-        preparing: "กำลังเตรียม...",
+        preparing: "กำลังเตรียม…",
       },
       grouping: {
         targeted: "การรักษาแบบมุ่งเป้า",
@@ -4513,7 +4513,7 @@ export const th: TranslationDictionaryOverride = {
         analysis: "การวิเคราะห์",
         nctPrefix: "NCT",
         assessNow: "ประเมินทันที",
-        assessing: "กำลังประเมิน...",
+        assessing: "กำลังประเมิน…",
         matchedCriteria: "เกณฑ์ที่ตรงกัน",
         missingInfo: "ข้อมูลที่ขาดหาย",
         moreTemplate: "อีก +{count} รายการ",
@@ -4598,7 +4598,7 @@ export const th: TranslationDictionaryOverride = {
           "เลือกการทดลองที่คุณต้องการเน้น และสร้างสรุปที่พร้อมคัดลอกไปวางเพื่อส่งต่อให้ทีมผู้ดูแลหรือแพทย์ได้ทันที",
         actions: {
           back: "ย้อนกลับ",
-          preparing: "กำลังเตรียม...",
+          preparing: "กำลังเตรียม…",
           copySummary: "คัดลอกสรุป ({count})",
         },
         info: {
@@ -4663,7 +4663,7 @@ export const th: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "ประเมินใหม่",
-          assessing: "กำลังประเมิน...",
+          assessing: "กำลังประเมิน…",
         },
         notes: {
           safety:
@@ -5012,7 +5012,7 @@ export const th: TranslationDictionaryOverride = {
         form: {
           placeholder: "ระบุคำถามหรือข้อกังวลเพิ่มเติม (ไม่บังคับ)",
           generate: "สร้างความเห็นที่สอง",
-          generating: "กำลังสร้างความเห็นที่สอง...",
+          generating: "กำลังสร้างความเห็นที่สอง…",
         },
         toasts: {
           draftedTitle: "สร้างความเห็นที่สองเรียบร้อยแล้ว",
@@ -5056,7 +5056,7 @@ export const th: TranslationDictionaryOverride = {
             "บอกผู้ช่วยว่าต้องการเจาะลึกแนวทางไหน เพื่อร่างประเด็นการสนทนา",
           reviewDocuments: "ดูเอกสารต้นฉบับ",
           restart: "เริ่มวิเคราะห์แนวทางใหม่",
-          restartPending: "กำลังเริ่มใหม่...",
+          restartPending: "กำลังเริ่มใหม่…",
           restartToastTitle: "ส่งคำขอเริ่มใหม่แล้ว",
           restartToastDescription:
             "เรากำลังสร้างคะแนน NCCN ใหม่ กรุณารีเฟรชหน้านี้ในอีกสักครู่เพื่อดูผลลัพธ์",
@@ -5082,10 +5082,10 @@ export const th: TranslationDictionaryOverride = {
         statusPending: "รอดำเนินการ",
         status: {
           analysisFailed: "การวิเคราะห์ล้มเหลว",
-          initializing: "กำลังเริ่มต้น...",
-          loadingContext: "กำลังโหลดข้อมูลผู้ป่วย...",
-          analyzingCompliance: "กำลังวิเคราะห์ความสอดคล้อง...",
-          pending: "รอดำเนินการ...",
+          initializing: "กำลังเริ่มต้น…",
+          loadingContext: "กำลังโหลดข้อมูลผู้ป่วย…",
+          analyzingCompliance: "กำลังวิเคราะห์ความสอดคล้อง…",
+          pending: "รอดำเนินการ…",
         },
         alignmentScore: "คะแนนความสอดคล้อง: {score} / 100",
         noSummary: "ไม่มีสรุป",
@@ -5095,7 +5095,7 @@ export const th: TranslationDictionaryOverride = {
         step1Description:
           "เลือกแนวทางมาตรฐาน NCCN ที่เหมาะสมกับโรคของคุณเพื่อใช้วิเคราะห์",
         getSuggestions: "รับคำแนะนำจาก AI",
-        getSuggestionsLoading: "กำลังค้นหาคำแนะนำ...",
+        getSuggestionsLoading: "กำลังค้นหาคำแนะนำ…",
         dividerLabel: "หรือ",
         browseAllLabelTemplate: "ดูแนวทางทั้งหมด ({count})",
         previousAnalysesTitle: "ประวัติการวิเคราะห์",
@@ -5106,17 +5106,17 @@ export const th: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "เริ่มวิเคราะห์แผนการรักษาของคุณเทียบกับแนวทาง NCCN {guideline}",
         runAnalysis: "▶ เริ่มการวิเคราะห์",
-        runAnalysisLoading: "กำลังเริ่มการวิเคราะห์...",
+        runAnalysisLoading: "กำลังเริ่มการวิเคราะห์…",
         dialog: {
           title: "แนวทางที่ AI แนะนำ",
           description: "ประมวลผลจากเอกสารการรักษาและประวัติสุขภาพของคุณ",
-          analyzing: "กำลังวิเคราะห์ข้อมูล...",
+          analyzing: "กำลังวิเคราะห์ข้อมูล…",
           errorHint: "ลองอัปโหลดเอกสารเพิ่มหรือรอให้การประมวลผลเสร็จสิ้นแล้วลองใหม่อีกครั้ง",
           confidenceLabel: "ความมั่นใจ:",
           select: "เลือก",
           cancel: "ยกเลิก",
           browseAll: "ดูแนวทางทั้งหมด",
-          emptyLoading: "กำลังสร้างคำแนะนำจาก AI...",
+          emptyLoading: "กำลังสร้างคำแนะนำจาก AI…",
           emptyNoSuggestions: "ยังไม่มีคำแนะนำ กรุณาอัปโหลดเอกสารทางการแพทย์ก่อน",
           paymentRequiredToast: "กรุณาเติมเครดิตเพื่อใช้งานคำแนะนำจาก AI",
           paymentRequiredMessage: "คุณต้องมีเครดิตเพื่อรับคำแนะนำจาก AI",
@@ -5140,7 +5140,7 @@ export const th: TranslationDictionaryOverride = {
       },
       analysis: {
         inProgressTitle: "กำลังวิเคราะห์",
-        inProgressDescriptionFallback: "กำลังประมวลผลการวิเคราะห์แนวทางของคุณ...",
+        inProgressDescriptionFallback: "กำลังประมวลผลการวิเคราะห์แนวทางของคุณ…",
         reportTitle: "รายงานกลยุทธ์ 360 องศา",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5195,21 +5195,21 @@ export const th: TranslationDictionaryOverride = {
         stageLabel: "สถานะการทำงาน",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "โดยปกติใช้เวลา 30-60 วินาที",
-        takingLonger: "ใช้เวลานานกว่าปกติเล็กน้อย โปรดรอสักครู่...",
+        takingLonger: "ใช้เวลานานกว่าปกติเล็กน้อย โปรดรอสักครู่…",
         canLeave: "ระบบกำลังทำงาน คุณสามารถออกจากหน้านี้แล้วกลับมาดูภายหลังได้",
         retryAttemptTemplate: "พยายามครั้งที่ {current} จาก {max}",
         stages: {
           queued: {
             title: "รอคิว",
-            description: "การวิเคราะห์ของคุณจะเริ่มในอีกสักครู่...",
+            description: "การวิเคราะห์ของคุณจะเริ่มในอีกสักครู่…",
           },
           preparing: {
             title: "เตรียมข้อมูล",
-            description: "กำลังรวบรวมประวัติการรักษาและข้อมูลผู้ป่วย...",
+            description: "กำลังรวบรวมประวัติการรักษาและข้อมูลผู้ป่วย…",
           },
           analyzing: {
             title: "กำลังวิเคราะห์",
-            description: "กำลังเทียบข้อมูลการรักษากับแนวทางมาตรฐาน NCCN...",
+            description: "กำลังเทียบข้อมูลการรักษากับแนวทางมาตรฐาน NCCN…",
           },
           completed: {
             title: "เสร็จสิ้น",
@@ -5260,7 +5260,7 @@ export const th: TranslationDictionaryOverride = {
         cardTitle: "ความเห็นที่สองอย่างเป็นกลาง",
         noReportData: "ไม่มีข้อมูลรายงาน",
         inProgressTitle: "กำลังสร้างความเห็นที่สอง",
-        inProgressDescriptionFallback: "กำลังประมวลผลความเห็นที่สองของคุณ...",
+        inProgressDescriptionFallback: "กำลังประมวลผลความเห็นที่สองของคุณ…",
         summaryHeading: "สรุปแนวทาง",
         defaultQuestionsHeading: "คำถามทางคลินิกเบื้องต้น",
         defaultQuestionsIntro: "ความเห็นที่สองฉบับสมบูรณ์จะตอบคำถามเหล่านี้ให้อัตโนมัติ:",
@@ -5680,22 +5680,22 @@ export const th: TranslationDictionaryOverride = {
         stageLabel: "ขั้นตอนการทำงาน",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "ปกติใช้เวลา 1–2 นาที",
-        takingLonger: "ใช้เวลานานกว่าปกติเล็กน้อย โปรดรอสักครู่...",
+        takingLonger: "ใช้เวลานานกว่าปกติเล็กน้อย โปรดรอสักครู่…",
         canLeave: "ระบบกำลังประมวลผล คุณสามารถออกจากหน้านี้ได้",
         retryAttemptTemplate: "พยายามครั้งที่ {current} จาก {max}",
         unknownGuideline: "การวิเคราะห์แนวทาง",
         stages: {
           queued: {
             title: "รอคิว",
-            description: "การวิเคราะห์ความเห็นที่สองจะเริ่มในอีกสักครู่...",
+            description: "การวิเคราะห์ความเห็นที่สองจะเริ่มในอีกสักครู่…",
           },
           loadingAnalysis: {
             title: "กำลังโหลดข้อมูล",
-            description: "กำลังดึงข้อมูลการวิเคราะห์แนวทางและบริบทผู้ป่วย...",
+            description: "กำลังดึงข้อมูลการวิเคราะห์แนวทางและบริบทผู้ป่วย…",
           },
           generatingOpinion: {
             title: "กำลังสร้างความเห็น",
-            description: "กำลังวิเคราะห์แผนการรักษาและประเมินทางคลินิกอย่างละเอียด...",
+            description: "กำลังวิเคราะห์แผนการรักษาและประเมินทางคลินิกอย่างละเอียด…",
           },
           completed: {
             title: "เสร็จสมบูรณ์",
@@ -5718,8 +5718,8 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     deepSearch: {
-      breadcrumb: "Deep Search",
-      pageTitle: "Deep Search",
+      breadcrumb: "การค้นหาเชิงลึก",
+      pageTitle: "การค้นหาเชิงลึก",
       pageDescription:
         "รันกระบวนการทำงานซ้ำระหว่าง AI และ Google Search เพื่อค้นหาทางเลือกการรักษาล่าสุด หลักฐานทางคลินิก และเอกสารอ้างอิงที่เกี่ยวข้องกับเคสของคุณ",
       apiErrors: {
@@ -5729,7 +5729,7 @@ export const th: TranslationDictionaryOverride = {
       },
       reportModal: {
         userQuestionLabel: "คำถามของผู้ใช้",
-        reportTitle: "รายงาน Polaris Deep Search",
+        reportTitle: "รายงานการค้นหาเชิงลึกของ Polaris",
         reportSubtitle: "การค้นหาวรรณกรรมเชิงลึกพร้อมการอ้างอิง",
         clinicalQuestionTitle: "คำถามทางคลินิก",
       },
@@ -5739,10 +5739,10 @@ export const th: TranslationDictionaryOverride = {
         description: "อธิบายคำถามทางคลินิกหรือประเด็นการตัดสินใจที่คุณต้องการค้นหาข้อมูล",
         placeholder:
           "ตัวอย่าง: ศึกษาการรักษาแบบมุ่งเป้าและกลยุทธ์การรักษาแบบผสมผสานสำหรับมะเร็งเต้านมระยะลุกลาม ER+/HER2- หลังจากการดื้อต่อ CDK4/6",
-        button: "เริ่ม Deep Search",
-        buttonLoading: "กำลังเริ่ม Deep Search...",
+        button: "เริ่มการค้นหาเชิงลึก",
+        buttonLoading: "กำลังเริ่มการค้นหาเชิงลึก…",
         helper:
-          "เราจะทำการค้นหาเชิงลึก 3 รอบโดยใช้ Google Search Grounding: เริ่มจากภาพกว้าง เจาะลึกในส่วนที่น่าสนใจ และตรวจสอบความถูกต้องด้วยกรณีศึกษาและการทดลองทางคลินิก",
+          "เราจะรันเวิร์กโฟลว์ AI + Google Search แบบ 3 รอบ: เริ่มจากภาพกว้าง เจาะลึกประเด็นที่น่าสนใจ แล้วตรวจสอบความถูกต้องด้วยกรณีศึกษาและการทดลองทางคลินิก",
         suggestionsLabel: "ต้องการแรงบันดาลใจไหม?",
         suggestions: [
           "ตัวเลือกการรักษาล่าสุดสำหรับมะเร็งชนิดและระยะของฉันคืออะไร?",
@@ -5778,7 +5778,7 @@ export const th: TranslationDictionaryOverride = {
       errors: {
         queryTooShort: "บอกเราว่าคุณต้องการให้วิจัยเรื่องอะไร (อย่างน้อย 8 ตัวอักษร)",
         insufficientData:
-          "ต้องมีเอกสารหรือการรายงานด้วยตนเองอย่างน้อย 1 รายการเพื่อทำ Deep Search",
+          "ต้องมีเอกสารหรือการรายงานด้วยตนเองอย่างน้อย 1 รายการเพื่อทำการค้นหาเชิงลึก",
         unknownAction: "การดำเนินการที่ไม่รู้จัก",
         roundSummaryFallback: "ไม่สามารถสร้างสรุปสำหรับรอบนี้ได้",
       },
@@ -5792,7 +5792,7 @@ export const th: TranslationDictionaryOverride = {
       },
       reportViewer: {
         disclaimer:
-          "Deep Search ทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ที่ได้ไม่ใช่คำแนะนำทางการแพทย์",
+          "การค้นหาเชิงลึกทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ที่ได้ไม่ใช่คำแนะนำทางการแพทย์",
         tabs: {
           answer: "คำตอบ",
           sources: "แหล่งอ้างอิง",
@@ -5807,14 +5807,14 @@ export const th: TranslationDictionaryOverride = {
           copyFailed: "คัดลอกรายงานไม่สำเร็จ",
         },
         helpers: {
-          queued: "Deep Search ของคุณอยู่ในคิวและจะเริ่มในไม่ช้า...",
-          processing: "กำลังค้นคว้าและวิเคราะห์แหล่งข้อมูล อาจใช้เวลาสักครู่...",
+          queued: "การค้นหาเชิงลึกของคุณอยู่ในคิวและจะเริ่มในไม่ช้า…",
+          processing: "กำลังค้นคว้าและวิเคราะห์แหล่งข้อมูล อาจใช้เวลาสักครู่…",
           failed: "เกิดข้อผิดพลาดระหว่างการค้นหา โปรดลองอีกครั้ง",
         },
-        emptyTitle: "รายงาน Deep Search",
+        emptyTitle: "รายงานการค้นหาเชิงลึก",
         emptyDescription: "เลือกการค้นหาที่ผ่านมาเพื่อดูผลลัพธ์",
-        emptyHelper: "เริ่ม Deep Search ใหม่เพื่อสร้างรายงานแบบเจาะจงพร้อมการอ้างอิง",
-        headerTitle: "AI Deep Search",
+        emptyHelper: "เริ่มการค้นหาเชิงลึกใหม่เพื่อสร้างรายงานแบบเจาะจงพร้อมการอ้างอิง",
+        headerTitle: "การค้นหาเชิงลึกด้วย AI",
         answer: {
           keySourcesTitle: "แหล่งอ้างอิงสำคัญ",
           keySourcesDescription: "แหล่งอ้างอิงบางส่วนที่สนับสนุนสรุปนี้",
@@ -5828,7 +5828,7 @@ export const th: TranslationDictionaryOverride = {
           round1: "รอบที่ 1: สแกนภาพรวม (กว้าง)",
           round2: "รอบที่ 2: วิเคราะห์เจาะลึก",
           round3: "รอบที่ 3: ตรวจสอบความถูกต้อง",
-          generating: "กำลังสร้างรายงานสรุป...",
+          generating: "กำลังสร้างรายงานสรุป…",
         },
         progressLabel: "ความคืบหน้าของรอบ",
         patientContext: {
@@ -5842,7 +5842,7 @@ export const th: TranslationDictionaryOverride = {
         rounds: {
           title: "รอบการค้นหา",
           description: "แต่ละรอบจะต่อยอดจากรอบก่อนหน้าเพื่อให้ได้ข้อมูลที่มีคุณภาพสูงที่สุด",
-          awaitingFirst: "รอผลลัพธ์จากรอบแรก...",
+          awaitingFirst: "รอผลลัพธ์จากรอบแรก…",
           queuedTemplate: "รออีก {count} รอบ",
           badgeTemplate: "รอบที่ {n}",
           inProgress: "กำลังดำเนินการ",
@@ -6205,7 +6205,7 @@ export const th: TranslationDictionaryOverride = {
           optionalPlaceholder: "ระบุหรือไม่ก็ได้",
           observedLabel: "บันทึกเมื่อ",
           saveButton: "บันทึกค่าการตรวจ",
-          saving: "กำลังบันทึก...",
+          saving: "กำลังบันทึก…",
           cancel: "ยกเลิก",
         },
       },
@@ -6314,7 +6314,7 @@ export const th: TranslationDictionaryOverride = {
           description: "ตั้งค่าภาษาสำหรับเนื้อหาที่ AI สร้างและบทสรุปต่างๆ",
           hint: "การตั้งค่านี้จะกำหนดภาษาที่ใช้แสดงผลเนื้อหาจาก AI",
           save: "บันทึกการตั้งค่า",
-          saving: "กำลังบันทึก...",
+          saving: "กำลังบันทึก…",
           toasts: {
             invalidSelection: "การเลือกภาษาไม่ถูกต้อง",
             updated: "อัปเดตการตั้งค่าภาษาแล้ว",
@@ -6330,8 +6330,8 @@ export const th: TranslationDictionaryOverride = {
           actions: {
             connect: "เชื่อมต่อ",
             disconnect: "ยกเลิกการเชื่อมต่อ",
-            connecting: "กำลังเชื่อมต่อ...",
-            disconnecting: "กำลังยกเลิกการเชื่อมต่อ...",
+            connecting: "กำลังเชื่อมต่อ…",
+            disconnecting: "กำลังยกเลิกการเชื่อมต่อ…",
           },
           toasts: {
             connectFailed: "เชื่อมต่อไม่สำเร็จ",
@@ -6370,7 +6370,7 @@ export const th: TranslationDictionaryOverride = {
               push: "การแจ้งเตือนแบบพุช",
             },
             save: "บันทึกการตั้งค่า",
-            saving: "กำลังบันทึก...",
+            saving: "กำลังบันทึก…",
           },
           upcoming: {
             title: "ตารางการแจ้งเตือนถัดไป",
@@ -6434,7 +6434,7 @@ export const th: TranslationDictionaryOverride = {
               headerTitle: "ประวัติอีเมล",
               headerDescription: "ดูประวัติการแจ้งเตือนทางอีเมลและสถานะการส่ง",
               totalTemplate: "การแจ้งเตือนทั้งหมด {count} รายการ",
-              searchPlaceholder: "ค้นหาการแจ้งเตือน...",
+              searchPlaceholder: "ค้นหาการแจ้งเตือน…",
               statusPlaceholder: "กรองตามสถานะ",
               filterAll: "ทุกสถานะ",
               filterSent: "ส่งแล้ว",
@@ -6464,7 +6464,7 @@ export const th: TranslationDictionaryOverride = {
           cardTitle: "ตั้งค่าอีเมล",
           cardDescription: "กำหนดว่าเมื่อใดและอย่างไรที่คุณต้องการรับการแจ้งเตือนทางอีเมล",
           save: "บันทึกการตั้งค่า",
-          saving: "กำลังบันทึก...",
+          saving: "กำลังบันทึก…",
           unsavedChanges: "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
           toasts: {
             saveSuccess: "อัปเดตการตั้งค่าการแจ้งเตือนเรียบร้อยแล้ว",
@@ -6544,7 +6544,7 @@ export const th: TranslationDictionaryOverride = {
             },
             actions: {
               save: "บันทึกการเปลี่ยนแปลง",
-              saving: "กำลังบันทึก...",
+              saving: "กำลังบันทึก…",
             },
             toasts: {
               success: "เปลี่ยนรหัสผ่านสำเร็จ! เซสชันอื่นถูกเพิกถอนแล้ว",
@@ -6568,7 +6568,7 @@ export const th: TranslationDictionaryOverride = {
               "คุณต้องการออกจากระบบจากเซสชันอื่นทั้งหมดหรือไม่? การทำเช่นนี้จะออกจากระบบทุกเซสชันยกเว้นเซสชันปัจจุบัน",
             cancel: "ยกเลิก",
             confirm: "ออกจากระบบ",
-            confirming: "กำลังออกจากระบบ...",
+            confirming: "กำลังออกจากระบบ…",
           },
           labels: {
             currentDevice: "อุปกรณ์ปัจจุบัน",
@@ -6585,7 +6585,7 @@ export const th: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "เพิ่มงาน",
         addTaskDisabled: "เฉพาะผู้จัดการเท่านั้นที่สามารถเพิ่มงานใหม่ได้",
-        adding: "กำลังเพิ่ม...",
+        adding: "กำลังเพิ่ม…",
         add: "เพิ่มงาน",
         addPlaceholder: "เพิ่มไปที่ {column}",
         viewDetails: "ดูรายละเอียด",
@@ -6652,7 +6652,7 @@ export const th: TranslationDictionaryOverride = {
         },
         activity: {
           title: "ประวัติกิจกรรม",
-          loading: "กำลังโหลดกิจกรรม...",
+          loading: "กำลังโหลดกิจกรรม…",
           empty: "ยังไม่มีประวัติกิจกรรม",
         },
         assignSelf: "มอบหมายให้ฉัน",

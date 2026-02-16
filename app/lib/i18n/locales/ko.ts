@@ -10,7 +10,7 @@ export const ko: TranslationDictionaryOverride = {
       you: "귀하",
     },
     reports: {
-      tagline: "기밀 • AI 생성 • 의료 조언 아님",
+      tagline: "기밀 • AI 생성 • 의료 조언이 아님",
       anonymousPatient: "익명",
       url: "https://polaris.dpath.ai",
       fields: {
@@ -20,7 +20,7 @@ export const ko: TranslationDictionaryOverride = {
         guideline: "가이드라인",
         language: "언어",
         model: "모델",
-        citations: "인용",
+        citations: "출처",
         trials: "임상시험",
         status: "상태",
         agent: "에이전트",
@@ -157,7 +157,7 @@ export const ko: TranslationDictionaryOverride = {
       open: "열림",
       snoozed: "다시 알림",
       cleared: "삭제됨",
-      loadingIndicator: "로딩 중...",
+      loadingIndicator: "로딩 중…",
     },
     priorities: {
       low: "낮음",
@@ -184,7 +184,7 @@ export const ko: TranslationDictionaryOverride = {
       templateRequired: "템플릿이 필요합니다",
       patientIdRequired: "환자 ID가 필요합니다.",
       validationFailed: "유효성 검사 실패",
-      invalidIntent: "잘못된 intent입니다",
+      invalidIntent: "잘못된 인텐트입니다",
       invalidAction: "잘못된 작업입니다.",
       invalidColorScheme: "잘못된 색상 테마",
       invalidTextSize: "잘못된 텍스트 크기 설정입니다",
@@ -321,7 +321,7 @@ export const ko: TranslationDictionaryOverride = {
         dash: "—",
         recent: "최근",
         sourceChat: "어시스턴트 채팅",
-        sourceDeepSearch: "딥 서치",
+        sourceDeepSearch: "심층 검색",
       },
       documentSummaryUnavailableTemplate:
         "문서 {id}의 요약을 아직 사용할 수 없습니다",
@@ -380,7 +380,7 @@ export const ko: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "명령 팔레트",
-      description: "실행할 명령을 검색...",
+      description: "실행할 명령을 검색…",
     },
     reportViewMode: {
       legend: "보고서 보기 모드",
@@ -448,7 +448,7 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
       input: {
-        placeholder: "요약 요청, 다음 단계, 또는 궁금한 점을 물어보세요...",
+        placeholder: "요약 요청, 다음 단계, 또는 궁금한 점을 물어보세요…",
         placeholderGeneric: "무엇을 알고 싶으신가요?",
       },
       toasts: {
@@ -489,7 +489,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "빠른 프롬프트",
-        thinking: "생각 중...",
+        thinking: "생각 중…",
         thoughtShort: "몇 초 동안 생각했습니다",
         thoughtDuration: "{seconds}초 동안 생각했습니다",
         usedSourcesTemplate: "출처 {count}개 사용",
@@ -532,7 +532,7 @@ export const ko: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "빠른 검색...",
+      quickPlaceholder: "빠른 검색…",
       recent: "최근",
     },
   },
@@ -653,7 +653,7 @@ export const ko: TranslationDictionaryOverride = {
           quote:
             "매주 Polaris는 아버지의 상태와 관련된 최신 연구를 제공합니다. 생명을 바꿀 수도 있는 옵션을 놓치지 않고 있다는 사실을 알게 되어 훨씬 더 큰 힘을 얻습니다. 홈 화면은 우리 가족 모두를 같은 페이지로 안내합니다.",
           author: "Jennifer K.",
-          role: "Daughter and Care Coordinator",
+          role: "딸 & 케어 코디네이터",
         },
       },
     },
@@ -694,14 +694,14 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. All Rights Reserved. 본 서비스는 정보 제공을 목적으로 하며, 전문적인 의학적 조언, 진단 또는 치료를 대체할 수 없습니다. 건강 관련 문제는 반드시 전문 의료진과 상의하십시오.",
+        "© {year} {app}. Polaris는 싱가포르 기업 DPATH PTE. LTD.의 제품입니다. 모든 권리 보유. 본 서비스는 정보 제공을 목적으로 하며, 전문적인 의학적 조언, 진단 또는 치료를 대체할 수 없습니다. 건강 관련 문제는 반드시 전문 의료진과 상의하십시오.",
     },
   },
   legal: {
     documents: legalDocuments.ko,
   },
   emails: {
-    footerCopyright: "© 2025 Polaris. All rights reserved.",
+    footerCopyright: "© 2025 Polaris. 모든 권리 보유.",
     verification: {
       subject: "Polaris 계정 인증",
       heroTitle: "Polaris에 오신 것을 환영합니다",
@@ -846,7 +846,7 @@ export const ko: TranslationDictionaryOverride = {
       title: "다시 만나서 반가워요",
       description: "계정에 로그인하여 여정을 계속하세요.",
       button: "로그인",
-      buttonLoading: "로그인 중...",
+      buttonLoading: "로그인 중…",
       noAccount: "계정이 없으신가요?",
       noAccountCta: "지금 만들기",
     },
@@ -869,7 +869,7 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
       button: "계정 만들기",
-      buttonLoading: "계정 생성 중...",
+      buttonLoading: "계정 생성 중…",
       terms: {
         template:
           "계속 진행하면 {terms} 및 {privacy}에 동의하는 것으로 간주됩니다.",
@@ -888,7 +888,7 @@ export const ko: TranslationDictionaryOverride = {
         "문제없습니다. 아래에 이메일 주소를 입력하시면 재설정 링크를 보내드립니다.",
       placeholder: "이메일 주소를 입력하세요",
       button: "재설정 링크 보내기",
-      buttonLoading: "전송 중...",
+      buttonLoading: "전송 중…",
       successToast: "비밀번호 재설정 링크를 이메일로 보냈습니다!",
     },
     resetPassword: {
@@ -897,7 +897,7 @@ export const ko: TranslationDictionaryOverride = {
         "계정을 위한 강력한 새 비밀번호를 만드세요. 8자 이상이어야 합니다.",
       emailLabel: "이메일 주소",
       button: "비밀번호 재설정",
-      buttonLoading: "재설정 중...",
+      buttonLoading: "재설정 중…",
       successToast: "비밀번호가 재설정되었습니다! 다시 로그인해 주세요.",
     },
     betterError: {
@@ -920,7 +920,7 @@ export const ko: TranslationDictionaryOverride = {
       roleHelper:
         "Polaris를 어떻게 활용하실지 이해하는 데 도움이 됩니다. 나중에 언제든 변경할 수 있습니다.",
       button: "프로필 완료",
-      buttonLoading: "저장 중...",
+      buttonLoading: "저장 중…",
       errors: {
         agreementRequired: "약관에 동의해야 합니다.",
         saveFailed: "역할을 저장할 수 없습니다. 잠시 후 다시 시도해 주세요.",
@@ -947,7 +947,7 @@ export const ko: TranslationDictionaryOverride = {
       emailLabel: "이메일 주소",
       emailPlaceholder: "email@example.com",
       submit: "인증 이메일 보내기",
-      submitting: "전송 중...",
+      submitting: "전송 중…",
       tipsTitle: "이메일을 받지 못하셨나요?",
       tips: [
         "스팸(정크) 메일함을 확인해 주세요",
@@ -1121,7 +1121,7 @@ export const ko: TranslationDictionaryOverride = {
       notes: "메모 (선택)",
       notesPlaceholder: "상세 내용이나 참고 사항을 입력하세요",
       addTask: "할 일 추가",
-      addingTask: "추가 중...",
+      addingTask: "추가 중…",
       patient: "환자",
       selectPatient: "환자 선택",
     },
@@ -1254,7 +1254,7 @@ export const ko: TranslationDictionaryOverride = {
         email: "이메일",
         role: "역할",
         create: "보호자 생성",
-        creating: "보호자 생성 중...",
+        creating: "보호자 생성 중…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1271,7 +1271,7 @@ export const ko: TranslationDictionaryOverride = {
         description:
           "보호자 정보를 업데이트합니다. 변경 사항은 연결된 모든 환자에 적용됩니다.",
         save: "변경 사항 저장",
-        saving: "저장 중...",
+        saving: "저장 중…",
         toasts: {
           updated: "보호자가 업데이트되었습니다.",
           updateFailed: "보호자를 업데이트할 수 없습니다.",
@@ -1352,7 +1352,7 @@ export const ko: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "환자 연결",
-            connecting: "연결 중...",
+            connecting: "연결 중…",
           },
           toasts: {
             added: "환자가 연결되었습니다.",
@@ -1383,7 +1383,7 @@ export const ko: TranslationDictionaryOverride = {
           },
           actions: {
             save: "저장",
-            saving: "저장 중...",
+            saving: "저장 중…",
           },
           toasts: {
             updated: "연결이 업데이트되었습니다.",
@@ -1511,7 +1511,7 @@ export const ko: TranslationDictionaryOverride = {
         dateOfBirth: "생년월일",
         cancel: "취소",
         create: "환자 생성",
-        creating: "환자 생성 중...",
+        creating: "환자 생성 중…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1526,7 +1526,7 @@ export const ko: TranslationDictionaryOverride = {
         title: "환자 수정",
         description: "환자 정보를 업데이트합니다",
         save: "변경 사항 저장",
-        saving: "저장 중...",
+        saving: "저장 중…",
         trigger: "프로필 수정",
         toasts: {
           updated: "환자 정보가 업데이트되었습니다.",
@@ -1579,7 +1579,7 @@ export const ko: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "지원 구성원 초대",
-            inviting: "초대 중...",
+            inviting: "초대 중…",
           },
           toasts: {
             added: "지원 구성원이 추가되었습니다.",
@@ -1611,7 +1611,7 @@ export const ko: TranslationDictionaryOverride = {
           },
           actions: {
             save: "저장",
-            saving: "저장 중...",
+            saving: "저장 중…",
           },
           toasts: {
             updated: "지원 구성원이 업데이트되었습니다.",
@@ -1779,7 +1779,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       apiErrors: {
         forbidden: "접근 금지",
-        missingIntent: "intent가 없습니다.",
+        missingIntent: "인텐트가 없습니다.",
         campaignReferenceMissing: "캠페인 참조가 없습니다.",
         invalidCampaignStatus: "잘못된 캠페인 상태입니다.",
         campaignNotFound: "캠페인을 찾을 수 없습니다.",
@@ -1788,7 +1788,7 @@ export const ko: TranslationDictionaryOverride = {
         patientConsentRequired: "이 캠페인에 대해 환자의 활성 동의가 없습니다.",
         noPendingRewards:
           "이 캠페인에 사용할 수 있는 대기 중인 보상이 없습니다.",
-        unsupportedIntent: "지원되지 않는 관리자 intent입니다.",
+        unsupportedIntent: "지원되지 않는 관리자 인텐트입니다.",
         internalServerError: "내부 서버 오류입니다.",
       },
     },
@@ -1903,7 +1903,7 @@ export const ko: TranslationDictionaryOverride = {
           name: "이름 A–Z",
         },
         refresh: "대기열 새로고침",
-        refreshing: "새로고침 중...",
+        refreshing: "새로고침 중…",
         configureAlerts: "알림 설정",
       },
       filters: {
@@ -2042,7 +2042,7 @@ export const ko: TranslationDictionaryOverride = {
         timeline: "타임라인",
         assistant: "AI 어시스턴트",
         "self-reports": "나의 기록",
-        "deep-search": "딥 서치",
+        "deep-search": "심층 검색",
         "second-opinion": "2차 소견",
         "molecular-tumor-board": "분자 병리학적 해석",
       },
@@ -2106,9 +2106,9 @@ export const ko: TranslationDictionaryOverride = {
       selectThreadPrompt: "메시지를 보려면 대화를 선택하세요",
       quickRepliesLabel: "빠른 답장:",
       quickRepliesPlaceholder: "템플릿 선택",
-      textareaPlaceholder: "메시지를 입력하세요...",
+      textareaPlaceholder: "메시지를 입력하세요…",
       send: "보내기",
-      sending: "전송 중...",
+      sending: "전송 중…",
       cannedResponses: {
         followUp: {
           label: "추가 확인 필요",
@@ -2270,7 +2270,7 @@ export const ko: TranslationDictionaryOverride = {
         actions: {
           cancel: "취소",
           submit: "추가",
-          submitting: "추가 중...",
+          submitting: "추가 중…",
         },
       },
       toasts: {
@@ -2282,7 +2282,7 @@ export const ko: TranslationDictionaryOverride = {
       viewOnly: {
         title: "보기 전용 접근",
         description:
-          "이 환자의 딥 서치는 읽기 전용입니다. 새 검색을 실행할 수 없습니다.",
+          "이 환자의 심층 검색은 읽기 전용입니다. 새 검색을 실행할 수 없습니다.",
       },
       cardTitle: "딥 문헌 검색",
       cardDescription: "환자 맞춤 인사이트를 위해 의학 문헌을 검색합니다.",
@@ -2301,7 +2301,7 @@ export const ko: TranslationDictionaryOverride = {
         selectFromHistory: "기록에서 검색을 선택해 결과를 확인하세요.",
       },
       toasts: {
-        started: "딥 서치를 시작했습니다",
+        started: "심층 검색을 시작했습니다",
         failed: "검색을 시작하지 못했습니다",
         permission: "검색을 실행하려면 관리 권한이 필요합니다",
       },
@@ -2444,7 +2444,7 @@ export const ko: TranslationDictionaryOverride = {
         title: "AI 요약",
         pending: "요약 대기 중입니다.",
         approve: "AI 추출 승인",
-        approving: "승인 중...",
+        approving: "승인 중…",
         helper:
           "AI가 생성한 요약과 하이라이트를 최종 확정 전에 검토하고 승인하세요.",
         approved: "승인됨",
@@ -2513,7 +2513,7 @@ export const ko: TranslationDictionaryOverride = {
         analysisLabel: "가이드라인 분석 선택",
         notAvailable: "해당 없음",
         questionLabel: "질문(선택)",
-        questionPlaceholder: "2차 소견에 대한 구체적인 질문을 입력하세요...",
+        questionPlaceholder: "2차 소견에 대한 구체적인 질문을 입력하세요…",
       },
       actions: {
         generate: "2차 소견 생성",
@@ -2542,7 +2542,7 @@ export const ko: TranslationDictionaryOverride = {
           description: "권한 상향을 요청하면 환자가 승인할 수 있습니다.",
           buttons: {
             default: "관리 권한 요청",
-            requesting: "요청 중...",
+            requesting: "요청 중…",
             sent: "요청 전송됨",
           },
           success: "요청을 전송했습니다. 환자가 확인하도록 알림이 전송됩니다.",
@@ -2631,8 +2631,8 @@ export const ko: TranslationDictionaryOverride = {
       clinicalSummary: {
         title: "임상 요약",
         regenerate: "다시 생성",
-        regeneratingToast: "임상 요약을 다시 생성 중...",
-        generating: "생성 중...",
+        regeneratingToast: "임상 요약을 다시 생성 중…",
+        generating: "생성 중…",
         failed: "임상 요약을 생성할 수 없습니다.",
         queueFailed: "임상 요약 작업을 큐에 넣을 수 없습니다.",
         regenerateFailed: "임상 요약을 다시 생성할 수 없습니다.",
@@ -2697,7 +2697,7 @@ export const ko: TranslationDictionaryOverride = {
         lastRun: "마지막 매칭 실행",
         completedTemplate: "{distance} 완료",
         failed: "마지막 시도가 실패했습니다",
-        processing: "임상시험 처리 중...",
+        processing: "임상시험 처리 중…",
       },
       matches: {
         none: "아직 임상시험이 없습니다.",
@@ -2940,7 +2940,7 @@ export const ko: TranslationDictionaryOverride = {
           "병리 보고서를 업로드하세요(또는 문서 유형에 “pathology”라고 표시).",
         missingGenomics:
           "유전체/돌연변이 보고서를 업로드하세요(또는 문서 유형에 “genomic”, “mutation”, “NGS”라고 표시).",
-        hint: "팁: 보고서를 업로드했는데 감지되지 않으면 Document Hub에서 문서 유형에 “pathology”와 “genomic”을 추가하세요.",
+        hint: "팁: 보고서를 업로드했는데 감지되지 않으면 문서 상세(문서 → 작업 → 자세히 보기)에서 제목 또는 문서 유형에 “pathology”와 “genomic”을 포함하도록 업데이트하세요.",
       },
       sections: {
         executive: "핵심 임상 요약",
@@ -3155,7 +3155,7 @@ export const ko: TranslationDictionaryOverride = {
           description: "의사와 상의할 내용을 정리해 주는 구조화된 리뷰입니다.",
         },
         deepSearch: {
-          description: "인용과 함께 의학 연구를 검색하고 요약합니다.",
+          description: "출처와 함께 의학 연구를 검색하고 요약합니다.",
         },
         trials: {
           description: "진단과 병력에 맞을 수 있는 임상시험을 찾아보세요.",
@@ -3323,7 +3323,7 @@ export const ko: TranslationDictionaryOverride = {
               highlights: ["방문 브리프", "전문의 질문"],
             },
             deepSearch: {
-              title: "Deep Search 작업공간",
+              title: "심층 검색 작업공간",
               description:
                 "문서와 최신 연구, 참조 데이터셋 전반에 걸쳐 복잡한 질문을 던지면 Polaris가 모든 답변에 출처를 남깁니다.",
               tag: "리서치",
@@ -3493,7 +3493,7 @@ export const ko: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "{credits} 크레딧을 $" + "{price}에 구매",
-          processing: "처리 중...",
+          processing: "처리 중…",
         },
         stripeNote: "Stripe 기반의 안전한 결제",
       },
@@ -3534,7 +3534,7 @@ export const ko: TranslationDictionaryOverride = {
           guideline_analysis: "가이드라인 해석 분석",
           guideline_recommendation: "가이드라인 해석 추천",
           second_opinion: "2차 소견",
-          deep_search: "딥 서치",
+          deep_search: "심층 검색",
           trial_matcher: "임상시험 매칭",
           molecular_tumor_board: "분자병리 해석",
           fallback: "{service}",
@@ -3624,9 +3624,9 @@ export const ko: TranslationDictionaryOverride = {
           review: "검토",
         },
         validation: {
-          addMarkdownBeforeSave: "저장하기 전에 markdown 내용을 추가해 주세요.",
+          addMarkdownBeforeSave: "저장하기 전에 Markdown 내용을 추가해 주세요.",
           addMarkdownBeforeReview:
-            "검토 완료로 표시하기 전에 markdown 내용을 추가해 주세요.",
+            "검토 완료로 표시하기 전에 Markdown 내용을 추가해 주세요.",
         },
         actionMessages: {
           missingDocumentReference: "문서 참조가 없습니다.",
@@ -3677,11 +3677,11 @@ export const ko: TranslationDictionaryOverride = {
           manualReview: "수동 검토",
           queued: "대기 중",
           steps: {
-            contentIngestion: "콘텐츠 수집...",
-            geminiExtraction: "AI 추출...",
-            structuredExtraction: "구조화 추출...",
-            entityPersistence: "엔티티 저장...",
-            processing: "처리 중...",
+            contentIngestion: "콘텐츠 수집…",
+            geminiExtraction: "AI 추출…",
+            structuredExtraction: "구조화 추출…",
+            entityPersistence: "엔티티 저장…",
+            processing: "처리 중…",
           },
         },
         markAsReviewed: "검토 완료로 표시",
@@ -3690,7 +3690,7 @@ export const ko: TranslationDictionaryOverride = {
         reviewStatusNotReviewed: "미검토",
         reviewedByCareTeam: "케어 팀이 검토함",
         reprocessWithGemini: "AI로 다시 분석",
-        reprocessing: "재처리 중...",
+        reprocessing: "재처리 중…",
         extractionDetails: "추출 정보",
         extractionModelLabel: "모델",
         extractionLatencyLabel: "처리 시간",
@@ -3701,13 +3701,13 @@ export const ko: TranslationDictionaryOverride = {
         geminiPdfLabel: "AI PDF",
         geminiImageLabel: "AI 이미지",
         downloadOriginal: "원본 파일 다운로드",
-        addNotePlaceholder: "메모나 의견 추가...",
+        addNotePlaceholder: "메모나 의견 추가…",
         contextOptional: "상황(선택 사항)",
         useSelectedText: "선택한 텍스트 사용",
         pasteExcerptPlaceholder:
           "관련된 내용을 붙여넣거나 문서에서 중요한 부분을 선택하세요.",
         maxCharacters: "최대 500자. 선택 내용은 메모와 함께 저장됩니다.",
-        saving: "저장 중...",
+        saving: "저장 중…",
         saveNote: "메모 저장",
         notesAndHighlights: "메모 및 강조 표시",
         noAnnotations:
@@ -3736,13 +3736,13 @@ export const ko: TranslationDictionaryOverride = {
           canceled: "취소됨",
           needsManualReview: "검토 필요",
           queued: "대기 중",
-          processing: "처리 중...",
-          contentIngestion: "콘텐츠 수집 중...",
-          geminiExtraction: "AI 추출 중...",
-          structuredExtraction: "구조화된 데이터 추출 중...",
-          entityPersistence: "엔터티 저장 중...",
+          processing: "처리 중…",
+          contentIngestion: "콘텐츠 수집 중…",
+          geminiExtraction: "AI 추출 중…",
+          structuredExtraction: "구조화된 데이터 추출 중…",
+          entityPersistence: "엔터티 저장 중…",
         },
-        requeuing: "재대기열에 추가 중...",
+        requeuing: "재대기열에 추가 중…",
         retryIngestionDescription:
           "문서를 다시 처리 대기열에 등록합니다. 처리가 중단되거나 최근 실패한 경우 사용하세요.",
         returnToStandardPriority: "표준 우선순위로 변경",
@@ -3751,7 +3751,7 @@ export const ko: TranslationDictionaryOverride = {
           "표준 우선순위는 일반 배치 대기열을 통해 문서를 라우팅합니다.",
         highPriorityDescription:
           "높은 우선순위는 문서를 신속 처리 대기열로 이동합니다.",
-        updating: "업데이트 중...",
+        updating: "업데이트 중…",
         dangerZone: "위험 구역",
         dangerZoneDescription:
           "삭제 시 이 문서와 관련된 모든 인사이트가 제거됩니다.",
@@ -3761,7 +3761,7 @@ export const ko: TranslationDictionaryOverride = {
           "이 작업은 되돌릴 수 없습니다. 원본 파일, 주석, AI 인사이트가 제거됩니다.",
         cancel: "취소",
         delete: "삭제",
-        deleting: "삭제 중...",
+        deleting: "삭제 중…",
         aiInsight: "AI 인사이트",
         summariesGenerated: "문서 내용을 바탕으로 생성된 요약입니다.",
         notProcessed: "이 문서는 아직 어시스턴트가 처리하지 않았습니다.",
@@ -3875,7 +3875,7 @@ export const ko: TranslationDictionaryOverride = {
         messagesCount: "메시지 {count}개",
       },
       input: {
-        placeholder: "요약 요청, 다음 단계, 또는 궁금한 점을 물어보세요...",
+        placeholder: "요약 요청, 다음 단계, 또는 궁금한 점을 물어보세요…",
       },
       toasts: {
         sendFailed: "메시지 전송에 실패했습니다. 다시 시도해 주세요.",
@@ -3918,7 +3918,7 @@ export const ko: TranslationDictionaryOverride = {
         archived: "보관됨",
       },
       search: {
-        placeholder: "대화 검색...",
+        placeholder: "대화 검색…",
         noMatches: "일치하는 결과가 없습니다",
         noConversations: "대화가 없습니다",
       },
@@ -3969,7 +3969,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       input: {
         label: "메시지 입력",
-        placeholder: "메시지를 입력하세요... (Cmd/Ctrl + Enter로 전송)",
+        placeholder: "메시지를 입력하세요… (Cmd/Ctrl + Enter로 전송)",
         shortcutHint: "Cmd/Ctrl + Enter로 전송",
         sendAria: "메시지 전송",
       },
@@ -4165,7 +4165,7 @@ export const ko: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "권한 취소",
-        sendingInvitation: "초대장 보내는 중...",
+        sendingInvitation: "초대장 보내는 중…",
         pending: "대기 중",
         status: {
           pending: "대기 중",
@@ -4396,7 +4396,7 @@ export const ko: TranslationDictionaryOverride = {
           notesLabel: "메모",
           notesPlaceholder: "느낀 점이나 특이사항을 자세히 적어주세요.",
           saveButton: "저장하기",
-          saving: "저장 중...",
+          saving: "저장 중…",
           cancel: "취소",
         },
       },
@@ -4466,7 +4466,7 @@ export const ko: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "매칭 진행 중...",
+          running: "매칭 진행 중…",
           rerun: "매칭 다시 실행",
           start: "매칭 시작",
         },
@@ -4484,7 +4484,7 @@ export const ko: TranslationDictionaryOverride = {
             mutationsLabel: "돌연변이",
             mutationsPlaceholder: "예: KRAS G12C, BRAF V600E",
             keywordsLabel: "키워드",
-            keywordsPlaceholder: "추가 용어, 동의어, 병기 정보...",
+            keywordsPlaceholder: "추가 용어, 동의어, 병기 정보…",
             commaSeparatedHint: "쉼표로 구분",
           },
           therapyFocus: {
@@ -4572,7 +4572,7 @@ export const ko: TranslationDictionaryOverride = {
         copySelected: "선택 항목 복사 ({count})",
         showingTemplate: "{count}건의 임상시험",
         all: "전체",
-        preparing: "준비 중...",
+        preparing: "준비 중…",
       },
       grouping: {
         targeted: "표적 치료",
@@ -4588,7 +4588,7 @@ export const ko: TranslationDictionaryOverride = {
         recruiting: "모집 중",
         analysis: "분석",
         assessNow: "지금 평가",
-        assessing: "평가 중...",
+        assessing: "평가 중…",
         matchedCriteria: "일치하는 조건",
         missingInfo: "누락된 정보",
         moreTemplate: "외 +{count}건",
@@ -4678,7 +4678,7 @@ export const ko: TranslationDictionaryOverride = {
           "강조하고 싶은 임상 시험을 선택하여 돌봄팀이나 의료진에게 보여줄 요약본을 생성하세요.",
         actions: {
           back: "뒤로",
-          preparing: "준비 중...",
+          preparing: "준비 중…",
           copySummary: "요약 복사 ({count}개)",
         },
         info: {
@@ -4745,7 +4745,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "재평가 실행",
-          assessing: "평가 중...",
+          assessing: "평가 중…",
         },
         notes: {
           safety:
@@ -5095,7 +5095,7 @@ export const ko: TranslationDictionaryOverride = {
         form: {
           placeholder: "선택 사항: 구체적인 질문이나 우려 사항을 적어주세요",
           generate: "2차 소견 생성",
-          generating: "생성 중...",
+          generating: "생성 중…",
         },
         toasts: {
           draftedTitle: "2차 소견 초안 생성됨",
@@ -5139,7 +5139,7 @@ export const ko: TranslationDictionaryOverride = {
             "어떤 가이드라인을 자세히 볼지 말해주시면 대화 주제를 준비해 드립니다.",
           reviewDocuments: "근거 문서 검토",
           restart: "분석 다시 시작",
-          restartPending: "다시 시작 중...",
+          restartPending: "다시 시작 중…",
           restartToastTitle: "재시작 요청됨",
           restartToastDescription:
             "점수표를 다시 생성하고 있습니다. 잠시 후 페이지를 새로고침해 주세요.",
@@ -5167,10 +5167,10 @@ export const ko: TranslationDictionaryOverride = {
         statusPending: "상태 대기 중",
         status: {
           analysisFailed: "분석 실패",
-          initializing: "초기화 중...",
-          loadingContext: "환자 컨텍스트 로드 중...",
-          analyzingCompliance: "일치도 분석 중...",
-          pending: "대기 중...",
+          initializing: "초기화 중…",
+          loadingContext: "환자 컨텍스트 로드 중…",
+          analyzingCompliance: "일치도 분석 중…",
+          pending: "대기 중…",
         },
         alignmentScore: "일치 점수: {score} / 100",
       },
@@ -5179,7 +5179,7 @@ export const ko: TranslationDictionaryOverride = {
         step1Description:
           "치료 계획을 분석할 NCCN 임상 가이드라인을 선택하세요.",
         getSuggestions: "AI 추천 받기",
-        getSuggestionsLoading: "AI 추천을 불러오는 중...",
+        getSuggestionsLoading: "AI 추천을 불러오는 중…",
         dividerLabel: "또는",
         browseAllLabelTemplate: "모든 가이드라인 보기 ({count})",
         previousAnalysesTitle: "이전 분석",
@@ -5190,18 +5190,18 @@ export const ko: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "치료 계획을 NCCN {guideline} 가이드라인과 비교해 분석합니다.",
         runAnalysis: "▶ 분석 실행",
-        runAnalysisLoading: "분석을 시작하는 중...",
+        runAnalysisLoading: "분석을 시작하는 중…",
         dialog: {
           title: "AI 추천 가이드라인",
           description: "의료 문서와 건강 프로필을 기반으로 합니다",
-          analyzing: "건강 데이터를 분석하는 중...",
+          analyzing: "건강 데이터를 분석하는 중…",
           errorHint:
             "의료 문서를 업로드하거나 처리가 끝날 때까지 기다린 후 다시 시도해 주세요.",
           confidenceLabel: "신뢰도:",
           select: "선택",
           cancel: "취소",
           browseAll: "모든 가이드라인 보기",
-          emptyLoading: "AI 추천을 생성하는 중...",
+          emptyLoading: "AI 추천을 생성하는 중…",
           emptyNoSuggestions:
             "추천 항목이 없습니다. 먼저 의료 문서를 업로드해 주세요.",
           paymentRequiredToast:
@@ -5227,7 +5227,7 @@ export const ko: TranslationDictionaryOverride = {
       },
       analysis: {
         inProgressTitle: "분석 진행 중",
-        inProgressDescriptionFallback: "가이드라인 분석을 처리하는 중입니다...",
+        inProgressDescriptionFallback: "가이드라인 분석을 처리하는 중입니다…",
         reportTitle: "360도 전략 보고서",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5283,21 +5283,21 @@ export const ko: TranslationDictionaryOverride = {
         stageLabel: "단계 진행률",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "일반적으로 30-60초가 소요됩니다.",
-        takingLonger: "평소보다 오래 걸리고 있습니다. 기다려 주세요...",
+        takingLonger: "평소보다 오래 걸리고 있습니다. 기다려 주세요…",
         canLeave: "아직 처리 중입니다. 이 페이지를 안전하게 나가셔도 됩니다.",
         retryAttemptTemplate: "재시도 {current}/{max}",
         stages: {
           queued: {
             title: "대기 중",
-            description: "분석이 곧 시작됩니다...",
+            description: "분석이 곧 시작됩니다…",
           },
           preparing: {
             title: "준비 중",
-            description: "환자 상황과 의료 기록을 불러오는 중...",
+            description: "환자 상황과 의료 기록을 불러오는 중…",
           },
           analyzing: {
             title: "분석 중",
-            description: "치료 계획을 NCCN 가이드라인과 비교 중...",
+            description: "치료 계획을 NCCN 가이드라인과 비교 중…",
           },
           completed: {
             title: "완료",
@@ -5349,7 +5349,7 @@ export const ko: TranslationDictionaryOverride = {
         cardTitle: "독립적인 2차 소견",
         noReportData: "보고서 데이터가 없습니다.",
         inProgressTitle: "2차 소견 생성 중",
-        inProgressDescriptionFallback: "2차 소견을 처리하고 있습니다...",
+        inProgressDescriptionFallback: "2차 소견을 처리하고 있습니다…",
         summaryHeading: "가이드라인 요약",
         defaultQuestionsHeading: "기본 임상 질문",
         defaultQuestionsIntro:
@@ -5777,23 +5777,23 @@ export const ko: TranslationDictionaryOverride = {
         stageLabel: "단계 진행률",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "일반적으로 1~2분 정도 소요됩니다.",
-        takingLonger: "예상보다 오래 걸리고 있습니다. 잠시만 기다려주세요...",
+        takingLonger: "예상보다 오래 걸리고 있습니다. 잠시만 기다려주세요…",
         canLeave: "처리 중입니다. 이 페이지를 안전하게 나갈 수 있습니다.",
         retryAttemptTemplate: "재시도 {current} / {max}",
         unknownGuideline: "가이드라인 분석",
         stages: {
           queued: {
             title: "대기 중",
-            description: "귀하의 2차 소견 분석이 곧 시작될 예정입니다...",
+            description: "귀하의 2차 소견 분석이 곧 시작될 예정입니다…",
           },
           loadingAnalysis: {
             title: "분석 로드 중",
-            description: "가이드라인 분석 및 환자 컨텍스트를 로드 중입니다...",
+            description: "가이드라인 분석 및 환자 컨텍스트를 로드 중입니다…",
           },
           generatingOpinion: {
             title: "소견 생성 중",
             description:
-              "치료 계획을 분석하고 독립적인 임상 평가를 생성 중입니다...",
+              "치료 계획을 분석하고 독립적인 임상 평가를 생성 중입니다…",
           },
           completed: {
             title: "완료",
@@ -5823,7 +5823,7 @@ export const ko: TranslationDictionaryOverride = {
       reportModal: {
         userQuestionLabel: "사용자 질문",
         reportTitle: "Polaris 심층 검색 보고서",
-        reportSubtitle: "인용이 포함된 심층 문헌 검색",
+        reportSubtitle: "출처가 포함된 심층 문헌 검색",
         clinicalQuestionTitle: "임상 질문",
       },
       newSearch: {
@@ -5834,7 +5834,7 @@ export const ko: TranslationDictionaryOverride = {
         placeholder:
           "예: CDK4/6 억제제 내성 후 전이성 유방암(ER+/HER2-)에 대한 표적 치료 및 병용 요법 조사",
         button: "심층 검색 시작",
-        buttonLoading: "시작하는 중...",
+        buttonLoading: "시작하는 중…",
         helper:
           "AI와 Google 검색을 활용하여 3단계 심층 조사를 수행합니다. 광범위한 검색으로 시작하여, 유망한 단서를 깊이 파고들고, 사례 연구와 임상 시험으로 검증합니다.",
         suggestionsLabel: "영감이 필요하신가요?",
@@ -5844,13 +5844,13 @@ export const ko: TranslationDictionaryOverride = {
           "제 바이오마커 결과가 치료 옵션에 어떤 의미가 있나요?",
           "제 상태에서 가능한 면역 요법 옵션을 찾아주세요.",
         ],
-        placeholderTitle: "첫 번째 딥 서치 시작하기",
+        placeholderTitle: "첫 번째 심층 검색 시작하기",
         placeholderDescription:
           "연구하고 싶은 내용을 알려주시면 AI와 Google 검색을 이용한 3단계 워크플로우를 실행해 드립니다.",
         badges: {
           geminiWithSearch: "AI + Google 검색",
           rounds: "3단계 조사",
-          references: "참고 문헌: 인용 + 선별된 출처",
+          references: "참고 문헌: 본문 내 출처 + 선별된 출처",
         },
         toastSuccess:
           "심층 검색이 대기열에 추가되었습니다. 완료되면 알려드리겠습니다.",
@@ -5874,7 +5874,7 @@ export const ko: TranslationDictionaryOverride = {
       errors: {
         queryTooShort: "연구하고 싶은 내용을 알려주세요(최소 8자).",
         insufficientData:
-          "Deep Search를 실행하려면 문서 또는 자가 보고가 하나 이상 필요합니다.",
+          "심층 검색을 실행하려면 문서 또는 자가 보고가 하나 이상 필요합니다.",
         unknownAction: "알 수 없는 작업",
         roundSummaryFallback: "이 라운드의 요약을 생성할 수 없습니다.",
       },
@@ -5886,7 +5886,7 @@ export const ko: TranslationDictionaryOverride = {
       credits: {
         title: "크레딧 필요",
         description:
-          "딥 서치를 실행할 크레딧이 부족합니다. 분석 1회당 {credits} 크레딧이 소요됩니다.",
+          "심층 검색을 실행할 크레딧이 부족합니다. 분석 1회당 {credits} 크레딧이 소요됩니다.",
         available: "{count} 크레딧 사용 가능",
         freeTrial: "무료 체험 {runs}회 남음 ({credits} 무료 체험 크레딧)",
         purchase: "크레딧 구매",
@@ -5908,15 +5908,15 @@ export const ko: TranslationDictionaryOverride = {
           copyFailed: "보고서를 복사하지 못했습니다.",
         },
         helpers: {
-          queued: "딥 서치가 대기열에 있으며 곧 시작됩니다...",
+          queued: "심층 검색이 대기열에 있으며 곧 시작됩니다…",
           processing:
-            "소스를 조사하고 분석하는 중입니다. 몇 분 걸릴 수 있습니다...",
+            "소스를 조사하고 분석하는 중입니다. 몇 분 걸릴 수 있습니다…",
           failed: "검색 중 문제가 발생했습니다. 다시 시도해 주세요.",
         },
         emptyTitle: "심층 검색 보고서",
         emptyDescription: "결과를 보려면 이전 검색을 선택하세요.",
         emptyHelper:
-          "새로운 심층 검색을 시작하여 인용 문헌이 포함된 맞춤형 보고서를 받아보세요.",
+          "새로운 심층 검색을 시작하여 출처가 포함된 맞춤형 보고서를 받아보세요.",
         headerTitle: "AI 심층 검색",
         answer: {
           keySourcesTitle: "주요 출처",
@@ -5931,7 +5931,7 @@ export const ko: TranslationDictionaryOverride = {
           round1: "1단계: 전체 탐색 (광범위)",
           round2: "2단계: 심층 분석",
           round3: "3단계: 검증 및 확인",
-          generating: "최종 보고서 생성 중...",
+          generating: "최종 보고서 생성 중…",
         },
         progressLabel: "진행 상황",
         patientContext: {
@@ -5946,8 +5946,8 @@ export const ko: TranslationDictionaryOverride = {
           title: "조사 단계",
           description:
             "각 단계는 이전 단계의 결과를 바탕으로 더 높은 품질의 근거를 찾아냅니다.",
-          awaitingFirst: "1단계 결과를 기다리는 중...",
-          queuedTemplate: "{count}단계 대기 중...",
+          awaitingFirst: "1단계 결과를 기다리는 중…",
+          queuedTemplate: "{count}단계 대기 중…",
           badgeTemplate: "{n}단계",
           inProgress: "진행 중",
           toggleDetails: "상세 내용 보기/숨기기",
@@ -5979,12 +5979,12 @@ export const ko: TranslationDictionaryOverride = {
           failed: "실패",
         },
         inProgress: "진행 중",
-        citationsLabel: "인용",
+        citationsLabel: "출처",
         readyLabel: "보고서 준비됨",
         roundProgressTemplate: "진행률: {done} / {total} 단계",
       },
       citations: {
-        empty: "최소 한 단계가 완료되면 인용 문헌이 여기에 표시됩니다.",
+        empty: "최소 한 단계가 완료되면 출처 목록이 여기에 표시됩니다.",
         viewSource: "원문 보기",
         publishedPrefix: "발행: ",
         accessedPrefix: "접속: ",
@@ -6321,7 +6321,7 @@ export const ko: TranslationDictionaryOverride = {
           optionalPlaceholder: "선택 사항",
           observedLabel: "측정일",
           saveButton: "저장",
-          saving: "저장 중...",
+          saving: "저장 중…",
           cancel: "취소",
         },
       },
@@ -6432,7 +6432,7 @@ export const ko: TranslationDictionaryOverride = {
           description: "AI 생성 콘텐츠 및 요약의 언어를 설정합니다.",
           hint: "이 설정은 AI 생성 콘텐츠와 요약의 언어를 결정합니다.",
           save: "설정 저장",
-          saving: "저장 중...",
+          saving: "저장 중…",
           toasts: {
             invalidSelection: "유효한 언어를 선택해 주세요.",
             updated: "언어 설정이 업데이트되었습니다.",
@@ -6448,8 +6448,8 @@ export const ko: TranslationDictionaryOverride = {
           actions: {
             connect: "연결",
             disconnect: "연결 해제",
-            connecting: "연결 중...",
-            disconnecting: "연결 해제 중...",
+            connecting: "연결 중…",
+            disconnecting: "연결 해제 중…",
           },
           toasts: {
             connectFailed: "연결에 실패했습니다.",
@@ -6487,7 +6487,7 @@ export const ko: TranslationDictionaryOverride = {
               push: "푸시",
             },
             save: "설정 저장",
-            saving: "저장 중...",
+            saving: "저장 중…",
           },
           upcoming: {
             title: "예정된 알림",
@@ -6551,7 +6551,7 @@ export const ko: TranslationDictionaryOverride = {
               headerTitle: "이메일 기록",
               headerDescription: "이메일 알림 기록 및 상태",
               totalTemplate: "총 {count}건",
-              searchPlaceholder: "검색...",
+              searchPlaceholder: "검색…",
               statusPlaceholder: "상태 필터",
               filterAll: "전체",
               filterSent: "전송됨",
@@ -6581,7 +6581,7 @@ export const ko: TranslationDictionaryOverride = {
           cardTitle: "이메일 설정",
           cardDescription: "어떤 이메일을 언제 받을지 설정하세요.",
           save: "설정 저장",
-          saving: "저장 중...",
+          saving: "저장 중…",
           unsavedChanges: "저장되지 않은 변경 사항이 있습니다",
           toasts: {
             saveSuccess: "알림 설정이 업데이트되었습니다.",
@@ -6661,7 +6661,7 @@ export const ko: TranslationDictionaryOverride = {
             },
             actions: {
               save: "변경 사항 저장",
-              saving: "저장 중...",
+              saving: "저장 중…",
             },
             toasts: {
               success: "비밀번호가 변경되었습니다. 다른 세션이 해제되었습니다.",
@@ -6685,7 +6685,7 @@ export const ko: TranslationDictionaryOverride = {
               "다른 세션에서 로그아웃하시겠습니까? 현재 세션을 제외한 모든 세션에서 로그아웃됩니다.",
             cancel: "취소",
             confirm: "로그아웃",
-            confirming: "로그아웃 중...",
+            confirming: "로그아웃 중…",
           },
           labels: {
             currentDevice: "현재 장치",
@@ -6702,7 +6702,7 @@ export const ko: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "작업 추가",
         addTaskDisabled: "관리자만 새 작업을 추가할 수 있습니다.",
-        adding: "추가 중...",
+        adding: "추가 중…",
         add: "추가",
         addPlaceholder: "{column}에 추가",
         viewDetails: "세부 정보 보기",
@@ -6770,7 +6770,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         activity: {
           title: "활동 기록",
-          loading: "활동을 불러오는 중...",
+          loading: "활동을 불러오는 중…",
           empty: "기록된 활동이 없습니다.",
         },
         assignSelf: "나에게 할당",

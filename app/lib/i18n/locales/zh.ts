@@ -118,9 +118,9 @@ export const zh: TranslationDictionaryOverride = {
     },
     avatarSelector: {
       currentAvatarAlt: "当前头像",
-      fileSizeError: "文件大小必须小于{maxSize}。",
-      fileTypeError: "仅支持.jpg、.jpeg、.png和.webp格式。",
-      changeAvatar: "更改头像",
+      fileSizeError: "文件大小必须小于 {maxSize}。",
+      fileTypeError: "仅支持 .jpg、.jpeg、.png 和 .webp 格式。",
+      changeAvatar: "更换头像",
       deleteAvatar: "删除头像",
       addAvatar: "添加头像",
     },
@@ -152,10 +152,10 @@ export const zh: TranslationDictionaryOverride = {
       ready: "就绪",
       failed: "失败",
       archived: "已归档",
-      open: "开启",
+      open: "未处理",
       snoozed: "已稍后",
       cleared: "已清除",
-      loadingIndicator: "加载中...",
+      loadingIndicator: "加载中…",
     },
     priorities: {
       low: "低",
@@ -376,7 +376,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "命令面板",
-      description: "搜索要运行的命令...",
+      description: "搜索要运行的命令…",
     },
     reportViewMode: {
       legend: "报告查看模式",
@@ -478,12 +478,12 @@ export const zh: TranslationDictionaryOverride = {
         title: "AI助手摘要",
         online: "在线",
         idle: "空闲",
-        updated: "更新于{relative}",
+        updated: "更新于 {relative}",
         updatedFallback: "刚刚更新",
       },
       ui: {
         quickPrompts: "快捷提示",
-        thinking: "思考中...",
+        thinking: "思考中…",
         thoughtShort: "思考了几秒",
         thoughtDuration: "思考了 {seconds} 秒",
         usedSourcesTemplate: "使用了 {count} 个来源",
@@ -526,7 +526,7 @@ export const zh: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "快速搜索...",
+      quickPlaceholder: "快速搜索…",
       recent: "最近",
     },
   },
@@ -686,7 +686,7 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}。Polaris is a product of DPATH PTE. LTD., a Singapore company.保留所有权利。本服务仅供参考，不能替代专业医疗建议、诊断或治疗。如果您对医疗状况有任何疑问，请务必咨询您的医生或其他合格医疗服务提供者。",
+        "© {year} {app}。Polaris 是新加坡公司 DPATH PTE. LTD. 的产品。保留所有权利。本服务仅供参考，不能替代专业医疗建议、诊断或治疗。如果您对医疗状况有任何疑问，请务必咨询您的医生或其他合格医疗服务提供者。",
     },
   },
   legal: { documents: legalDocuments.zh },
@@ -833,7 +833,7 @@ export const zh: TranslationDictionaryOverride = {
       title: "欢迎回来",
       description: "登录账户，继续您的健康旅程。",
       button: "登录",
-      buttonLoading: "登录中...",
+      buttonLoading: "登录中…",
       noAccount: "还没有账户？",
       noAccountCta: "立即创建",
     },
@@ -854,7 +854,7 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       button: "创建账户",
-      buttonLoading: "正在创建账户...",
+      buttonLoading: "正在创建账户…",
       terms: {
         template: "继续即表示您同意我们的{terms}和{privacy}。",
         agreement:
@@ -871,7 +871,7 @@ export const zh: TranslationDictionaryOverride = {
       description: "别担心。请输入您的电子邮箱，我们将发送重置链接给您。",
       placeholder: "请输入您的电子邮箱",
       button: "发送重置链接",
-      buttonLoading: "正在发送...",
+      buttonLoading: "正在发送…",
       successToast: "重置密码链接已发送至您的邮箱！",
     },
     resetPassword: {
@@ -879,7 +879,7 @@ export const zh: TranslationDictionaryOverride = {
       description: "请为您的账户设置一个新的安全密码。长度至少为 8 个字符。",
       emailLabel: "邮箱地址",
       button: "重置密码",
-      buttonLoading: "正在重置...",
+      buttonLoading: "正在重置…",
       successToast: "密码重置成功！请重新登录。",
     },
     betterError: {
@@ -901,7 +901,7 @@ export const zh: TranslationDictionaryOverride = {
       roleLegend: "您的主要角色是什么？",
       roleHelper: "这有助于我们理解您将如何使用 Polaris。您之后可以随时更改。",
       button: "完成个人资料",
-      buttonLoading: "正在保存...",
+      buttonLoading: "正在保存…",
       errors: {
         agreementRequired: "您必须同意条款与条件。",
         saveFailed: "暂时无法保存您的角色。请重试。",
@@ -927,7 +927,7 @@ export const zh: TranslationDictionaryOverride = {
       emailLabel: "邮箱地址",
       emailPlaceholder: "email@example.com",
       submit: "发送验证邮件",
-      submitting: "发送中...",
+      submitting: "发送中…",
       tipsTitle: "没有收到邮件？",
       tips: [
         "检查垃圾邮件或广告邮件",
@@ -1097,7 +1097,7 @@ export const zh: TranslationDictionaryOverride = {
       notes: "备注（可选）",
       notesPlaceholder: "添加额外的详情或说明",
       addTask: "添加任务",
-      addingTask: "添加中...",
+      addingTask: "添加中…",
       patient: "患者",
       selectPatient: "选择患者",
     },
@@ -1228,7 +1228,7 @@ export const zh: TranslationDictionaryOverride = {
         dateOfBirth: "出生日期",
         cancel: "取消",
         create: "创建患者",
-        creating: "正在创建患者...",
+        creating: "正在创建患者…",
         placeholders: {
           name: "张明",
           email: "patient@example.com",
@@ -1243,7 +1243,7 @@ export const zh: TranslationDictionaryOverride = {
         title: "编辑患者",
         description: "更新患者信息",
         save: "保存更改",
-        saving: "正在保存...",
+        saving: "正在保存…",
         trigger: "编辑资料",
         toasts: {
           updated: "患者信息已更新。",
@@ -1296,7 +1296,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "邀请支持成员",
-            inviting: "邀请中...",
+            inviting: "邀请中…",
           },
           toasts: {
             added: "支持成员已添加。",
@@ -1328,7 +1328,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           actions: {
             save: "保存",
-            saving: "保存中...",
+            saving: "保存中…",
           },
           toasts: {
             updated: "支持成员已更新。",
@@ -1675,7 +1675,7 @@ export const zh: TranslationDictionaryOverride = {
         email: "邮箱",
         role: "角色",
         create: "创建照护者",
-        creating: "正在创建照护者...",
+        creating: "正在创建照护者…",
         placeholders: {
           name: "陈明",
           email: "caregiver@example.com",
@@ -1691,7 +1691,7 @@ export const zh: TranslationDictionaryOverride = {
         title: "编辑照护者",
         description: "更新照护者信息。更改将应用于所有关联患者。",
         save: "保存更改",
-        saving: "保存中...",
+        saving: "保存中…",
         toasts: {
           updated: "照护者已更新。",
           updateFailed: "无法更新照护者。",
@@ -1770,7 +1770,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "关联患者",
-            connecting: "关联中...",
+            connecting: "关联中…",
           },
           toasts: {
             added: "患者已关联。",
@@ -1801,7 +1801,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           actions: {
             save: "保存",
-            saving: "保存中...",
+            saving: "保存中…",
           },
           toasts: {
             updated: "关联已更新。",
@@ -1864,7 +1864,7 @@ export const zh: TranslationDictionaryOverride = {
           name: "姓名 A–Z",
         },
         refresh: "刷新队列",
-        refreshing: "刷新中...",
+        refreshing: "刷新中…",
         configureAlerts: "配置提醒",
       },
       filters: {
@@ -2057,9 +2057,9 @@ export const zh: TranslationDictionaryOverride = {
       selectThreadPrompt: "选择会话查看消息",
       quickRepliesLabel: "快捷回复：",
       quickRepliesPlaceholder: "选择模板",
-      textareaPlaceholder: "输入您的消息...",
+      textareaPlaceholder: "输入您的消息…",
       send: "发送",
-      sending: "正在发送...",
+      sending: "正在发送…",
       cannedResponses: {
         followUp: {
           label: "需要跟进",
@@ -2215,7 +2215,7 @@ export const zh: TranslationDictionaryOverride = {
         actions: {
           cancel: "取消",
           submit: "添加",
-          submitting: "添加中...",
+          submitting: "添加中…",
         },
       },
       toasts: {
@@ -2387,7 +2387,7 @@ export const zh: TranslationDictionaryOverride = {
         title: "AI 摘要",
         pending: "摘要待生成。",
         approve: "批准 AI 提取",
-        approving: "批准中...",
+        approving: "批准中…",
         helper: "在最终确认前，请审核并批准 AI 生成的摘要与要点。",
         approved: "已批准",
         reviewedTemplate: "{team} 于 {relative} 审核",
@@ -2453,7 +2453,7 @@ export const zh: TranslationDictionaryOverride = {
         analysisLabel: "选择指南分析",
         notAvailable: "不适用",
         questionLabel: "可选问题",
-        questionPlaceholder: "为第二诊疗意见提出一个具体问题...",
+        questionPlaceholder: "为第二诊疗意见提出一个具体问题…",
       },
       actions: {
         generate: "生成第二诊疗意见",
@@ -2482,7 +2482,7 @@ export const zh: TranslationDictionaryOverride = {
           description: "申请更高权限，由患者审批。",
           buttons: {
             default: "申请管理权限",
-            requesting: "申请中...",
+            requesting: "申请中…",
             sent: "已发送申请",
           },
           success: "申请已提交，患者将收到通知。",
@@ -2636,7 +2636,7 @@ export const zh: TranslationDictionaryOverride = {
         lastRun: "上次匹配",
         completedTemplate: "{distance} 完成",
         failed: "上次尝试失败",
-        processing: "处理中...",
+        processing: "处理中…",
       },
       matches: {
         none: "暂无临床试验结果。",
@@ -3100,7 +3100,7 @@ export const zh: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "购买 {credits} 积分，支付 $" + "{price}",
-          processing: "处理中...",
+          processing: "处理中…",
         },
         stripeNote: "由 Stripe 提供安全支付",
       },
@@ -3378,7 +3378,7 @@ export const zh: TranslationDictionaryOverride = {
               highlights: ["就诊摘要", "专科提问"],
             },
             deepSearch: {
-              title: "Deep Search 工作区",
+              title: "深度搜索工作区",
               description:
                 "围绕文档、最新研究和参考数据集提出复杂问题—Polaris 会为每一个答案提供引用。",
               tag: "研究",
@@ -3529,8 +3529,8 @@ export const zh: TranslationDictionaryOverride = {
           review: "审核",
         },
         validation: {
-          addMarkdownBeforeSave: "保存前请添加 markdown 内容。",
-          addMarkdownBeforeReview: "标记为已审核前请添加 markdown 内容。",
+          addMarkdownBeforeSave: "保存前请添加 Markdown 内容。",
+          addMarkdownBeforeReview: "标记为已审核前请添加 Markdown 内容。",
         },
         actionMessages: {
           missingDocumentReference: "缺少文档引用。",
@@ -3575,11 +3575,11 @@ export const zh: TranslationDictionaryOverride = {
           manualReview: "人工审核",
           queued: "排队中",
           steps: {
-            contentIngestion: "内容摄入...",
-            geminiExtraction: "AI 提取...",
-            structuredExtraction: "结构化提取...",
-            entityPersistence: "实体入库...",
-            processing: "处理中...",
+            contentIngestion: "内容摄入…",
+            geminiExtraction: "AI 提取…",
+            structuredExtraction: "结构化提取…",
+            entityPersistence: "实体入库…",
+            processing: "处理中…",
           },
         },
         markAsReviewed: "标记为已审核",
@@ -3588,7 +3588,7 @@ export const zh: TranslationDictionaryOverride = {
         reviewStatusNotReviewed: "未审核",
         reviewedByCareTeam: "已由照护团队审核",
         reprocessWithGemini: "使用 AI 重新处理",
-        reprocessing: "正在重新处理...",
+        reprocessing: "正在重新处理…",
         extractionDetails: "提取详情",
         extractionModelLabel: "模型",
         extractionLatencyLabel: "耗时",
@@ -3599,12 +3599,12 @@ export const zh: TranslationDictionaryOverride = {
         geminiPdfLabel: "AI PDF",
         geminiImageLabel: "AI 图像",
         downloadOriginal: "下载原件",
-        addNotePlaceholder: "添加笔记或观察...",
+        addNotePlaceholder: "添加笔记或观察…",
         contextOptional: "上下文（可选）",
         useSelectedText: "引用选中文本",
         pasteExcerptPlaceholder: "粘贴相关摘录或让 Polaris 自动捕获高亮部分。",
         maxCharacters: "最多 500 个字符。所选内容将与您的笔记一起保存。",
-        saving: "正在保存...",
+        saving: "正在保存…",
         saveNote: "保存笔记",
         notesAndHighlights: "笔记与高亮",
         noAnnotations: "暂无注释。您可以记录结论或问题，以便与照护团队讨论。",
@@ -3623,7 +3623,7 @@ export const zh: TranslationDictionaryOverride = {
         titleLabel: "标题",
         titlePlaceholder: "例如：MRI 报告",
         documentTypeLabel: "文档类型",
-        documentTypePlaceholder: "实验室结果、影像、转诊...",
+        documentTypePlaceholder: "实验室结果、影像、转诊…",
         saveChanges: "保存更改",
         retryIngestion: "重试摄入",
         jobStatus: {
@@ -3632,20 +3632,20 @@ export const zh: TranslationDictionaryOverride = {
           canceled: "已取消",
           needsManualReview: "需要人工审核",
           queued: "排队中",
-          processing: "处理中...",
-          contentIngestion: "内容摄入中...",
-          geminiExtraction: "AI 提取中...",
-          structuredExtraction: "结构化提取中...",
-          entityPersistence: "实体持久化中...",
+          processing: "处理中…",
+          contentIngestion: "内容摄入中…",
+          geminiExtraction: "AI 提取中…",
+          structuredExtraction: "结构化提取中…",
+          entityPersistence: "实体持久化中…",
         },
-        requeuing: "正在重新排队...",
+        requeuing: "正在重新排队…",
         retryIngestionDescription:
           "将此文档重新发送到摄入队列。如果文档处理卡住或近期失败，请使用此选项。",
         returnToStandardPriority: "恢复标准优先级",
         escalateToHighPriority: "升级为高优先级",
         standardPriorityDescription: "标准优先级文档将进入正常批处理队列。",
         highPriorityDescription: "高优先级文档将进入快速处理队列。",
-        updating: "正在更新...",
+        updating: "正在更新…",
         dangerZone: "危险区域",
         dangerZoneDescription: "删除操作将移除此文档及相关洞察。",
         deleteDocument: "删除文档",
@@ -3654,7 +3654,7 @@ export const zh: TranslationDictionaryOverride = {
           "此操作无法撤销。原始文件、注释和 AI 洞察都将被永久删除。",
         cancel: "取消",
         delete: "删除",
-        deleting: "正在删除...",
+        deleting: "正在删除…",
         aiInsight: "AI 洞察",
         summariesGenerated: "基于文档内容生成的摘要。",
         notProcessed: "AI助手尚未处理此文档。",
@@ -3725,7 +3725,7 @@ export const zh: TranslationDictionaryOverride = {
             "这将删除此文档及所有关联数据，包括时间线事件、生物标志物、AI 洞察、注释以及缓存的摘要。此操作无法撤销。",
           confirmCancel: "取消",
           confirmDelete: "删除",
-          confirmDeleting: "正在删除...",
+          confirmDeleting: "正在删除…",
           toastDeleted: "文档已删除。",
         },
         actions: {
@@ -3810,7 +3810,7 @@ export const zh: TranslationDictionaryOverride = {
         archived: "已归档",
       },
       search: {
-        placeholder: "搜索对话...",
+        placeholder: "搜索对话…",
         noMatches: "未找到匹配项",
         noConversations: "暂无对话",
       },
@@ -3859,7 +3859,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       input: {
         label: "输入您的消息",
-        placeholder: "输入您的消息...（Cmd/Ctrl + Enter 发送）",
+        placeholder: "输入您的消息…（Cmd/Ctrl + Enter 发送）",
         shortcutHint: "按 Cmd/Ctrl + Enter 发送",
         sendAria: "发送消息",
       },
@@ -3937,7 +3937,7 @@ export const zh: TranslationDictionaryOverride = {
           emailLabel: "电子邮箱",
           emailPlaceholder: "support@example.com",
           relationshipLabel: "关系（可选）",
-          relationshipPlaceholder: "母亲、配偶、朋友...",
+          relationshipPlaceholder: "母亲、配偶、朋友…",
           sendButton: "发送邀请",
         },
         validation: {
@@ -4054,7 +4054,7 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "撤销访问",
-        sendingInvitation: "正在发送邀请...",
+        sendingInvitation: "正在发送邀请…",
         pending: "待处理",
         status: {
           pending: "待处理",
@@ -4285,7 +4285,7 @@ export const zh: TranslationDictionaryOverride = {
           notesLabel: "笔记",
           notesPlaceholder: "分享您的观察、感受或任何值得注意的细节。",
           saveButton: "保存笔记",
-          saving: "正在保存...",
+          saving: "正在保存…",
           cancel: "取消",
         },
       },
@@ -4353,7 +4353,7 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "正在匹配...",
+          running: "正在匹配…",
           rerun: "重新运行匹配",
           start: "开始匹配",
         },
@@ -4371,7 +4371,7 @@ export const zh: TranslationDictionaryOverride = {
             mutationsLabel: "突变",
             mutationsPlaceholder: "例如：KRAS G12C，BRAF V600E",
             keywordsLabel: "关键词",
-            keywordsPlaceholder: "其他术语、同义词、分期信息...",
+            keywordsPlaceholder: "其他术语、同义词、分期信息…",
             commaSeparatedHint: "用逗号分隔",
           },
           therapyFocus: {
@@ -4457,7 +4457,7 @@ export const zh: TranslationDictionaryOverride = {
         copySelected: "复制所选 ({count})",
         showingTemplate: "{count} 项临床试验",
         all: "全部",
-        preparing: "准备中...",
+        preparing: "准备中…",
       },
       grouping: {
         targeted: "靶向治疗",
@@ -4473,7 +4473,7 @@ export const zh: TranslationDictionaryOverride = {
         recruiting: "正在招募",
         analysis: "分析",
         assessNow: "立即评估",
-        assessing: "评估中...",
+        assessing: "评估中…",
         matchedCriteria: "匹配标准",
         missingInfo: "缺失信息",
         moreTemplate: "还有 +{count} 项",
@@ -4555,7 +4555,7 @@ export const zh: TranslationDictionaryOverride = {
           "选择需要重点关注的临床试验，并生成一份可复制的摘要，供照护团队成员或医生参考。",
         actions: {
           back: "返回",
-          preparing: "准备中...",
+          preparing: "准备中…",
           copySummary: "复制摘要（{count}）",
         },
         info: {
@@ -4620,7 +4620,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "重新评估",
-          assessing: "评估中...",
+          assessing: "评估中…",
         },
         notes: {
           safety:
@@ -4665,7 +4665,7 @@ export const zh: TranslationDictionaryOverride = {
         placeholder:
           "例如：研究 CDK4/6 抑制剂进展后，ER+/HER2- 转移性乳腺癌的靶向治疗和联合策略。",
         button: "开始深度搜索",
-        buttonLoading: "正在启动深度搜索...",
+        buttonLoading: "正在启动深度搜索…",
         helper:
           "我们将使用 AI 和 Google 搜索进行 3 轮深度搜索：从广泛扫描开始，深入挖掘有希望的线索，最后通过案例研究和临床试验进行验证。",
         suggestionsLabel: "需要灵感？",
@@ -4734,8 +4734,8 @@ export const zh: TranslationDictionaryOverride = {
           copyFailed: "无法复制报告。",
         },
         helpers: {
-          queued: "深度搜索已排队，稍后将开始...",
-          processing: "正在检索并分析来源，可能需要几分钟...",
+          queued: "深度搜索已排队，稍后将开始…",
+          processing: "正在检索并分析来源，可能需要几分钟…",
           failed: "搜索过程中出现问题，请重试。",
         },
         emptyTitle: "深度搜索报告",
@@ -4755,7 +4755,7 @@ export const zh: TranslationDictionaryOverride = {
           round1: "第 1 轮：全景扫描（广泛）",
           round2: "第 2 轮：深度挖掘",
           round3: "第 3 轮：验证",
-          generating: "正在生成最终报告...",
+          generating: "正在生成最终报告…",
         },
         progressLabel: "轮次进度",
         patientContext: {
@@ -4769,7 +4769,7 @@ export const zh: TranslationDictionaryOverride = {
         rounds: {
           title: "研究轮次",
           description: "每一轮都建立在上一轮的基础上，以寻找更高质量的证据。",
-          awaitingFirst: "等待第一轮结果...",
+          awaitingFirst: "等待第一轮结果…",
           queuedTemplate: "{count} 轮仍在排队中。",
           badgeTemplate: "第 {n} 轮",
           inProgress: "进行中",
@@ -5155,7 +5155,7 @@ export const zh: TranslationDictionaryOverride = {
             "告诉AI助手您想深入了解哪条指南解读，它将为您起草沟通要点。",
           reviewDocuments: "查看源文档",
           restart: "重新运行指南解读分析",
-          restartPending: "正在重新开始...",
+          restartPending: "正在重新开始…",
           restartToastTitle: "已请求重新分析",
           restartToastDescription:
             "我们正在重建 NCCN 评分卡。请稍后刷新页面查看更新结果。",
@@ -5182,10 +5182,10 @@ export const zh: TranslationDictionaryOverride = {
         statusPending: "状态待定",
         status: {
           analysisFailed: "分析失败",
-          initializing: "初始化中...",
-          loadingContext: "加载患者背景中...",
-          analyzingCompliance: "分析合规性中...",
-          pending: "待处理...",
+          initializing: "初始化中…",
+          loadingContext: "加载患者背景中…",
+          analyzingCompliance: "分析合规性中…",
+          pending: "待处理…",
         },
         alignmentScore: "匹配度评分：{score} / 100",
       },
@@ -5193,7 +5193,7 @@ export const zh: TranslationDictionaryOverride = {
         step1Title: "第一步：选择指南解读",
         step1Description: "选择一条 NCCN 临床指南解读，用于分析您的治疗方案。",
         getSuggestions: "获取 AI 建议",
-        getSuggestionsLoading: "正在获取 AI 建议...",
+        getSuggestionsLoading: "正在获取 AI 建议…",
         dividerLabel: "或",
         browseAllLabelTemplate: "浏览所有指南解读 ({count})",
         previousAnalysesTitle: "历史分析",
@@ -5204,17 +5204,17 @@ export const zh: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "将您的治疗方案与 NCCN {guideline} 指南解读进行比对分析。",
         runAnalysis: "▶ 运行分析",
-        runAnalysisLoading: "正在启动分析...",
+        runAnalysisLoading: "正在启动分析…",
         dialog: {
           title: "AI 推荐指南解读",
           description: "基于您的医疗文档和健康档案推荐",
-          analyzing: "正在分析您的健康数据...",
+          analyzing: "正在分析您的健康数据…",
           errorHint: "请先上传一份医疗文档，或等待处理完成后再试。",
           confidenceLabel: "置信度：",
           select: "选择",
           cancel: "取消",
           browseAll: "浏览所有指南解读",
-          emptyLoading: "正在生成 AI 建议...",
+          emptyLoading: "正在生成 AI 建议…",
           emptyNoSuggestions: "当前暂无可用建议。请先上传医疗文档。",
           paymentRequiredToast: "请充值点数以继续使用 AI 建议。",
           paymentRequiredMessage: "您需要点数才能获取 AI 建议。",
@@ -5238,7 +5238,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       analysis: {
         inProgressTitle: "分析进行中",
-        inProgressDescriptionFallback: "正在处理您的指南分析结果...",
+        inProgressDescriptionFallback: "正在处理您的指南分析结果…",
         reportTitle: "360 度策略报告",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5291,21 +5291,21 @@ export const zh: TranslationDictionaryOverride = {
         stageLabel: "阶段进度",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常需要 30-60 秒。",
-        takingLonger: "处理时间较长，请耐心等待...",
+        takingLonger: "处理时间较长，请耐心等待…",
         canLeave: "仍在处理中。您可以安全离开此页面。",
         retryAttemptTemplate: "重试第 {current} 次，共 {max} 次",
         stages: {
           queued: {
             title: "已加入队列",
-            description: "您的分析即将开始...",
+            description: "您的分析即将开始…",
           },
           preparing: {
             title: "准备中",
-            description: "正在加载患者背景与医疗记录...",
+            description: "正在加载患者背景与医疗记录…",
           },
           analyzing: {
             title: "分析中",
-            description: "正在比对护理计划与 NCCN 指南...",
+            description: "正在比对护理计划与 NCCN 指南…",
           },
           completed: {
             title: "完成",
@@ -5379,7 +5379,7 @@ export const zh: TranslationDictionaryOverride = {
         cardTitle: "独立第二诊疗意见",
         noReportData: "报告数据不可用。",
         inProgressTitle: "正在生成第二诊疗意见",
-        inProgressDescriptionFallback: "正在处理您的第二诊疗意见...",
+        inProgressDescriptionFallback: "正在处理您的第二诊疗意见…",
         summaryHeading: "指南摘要",
         defaultQuestionsHeading: "默认临床问题",
         defaultQuestionsIntro: "我们的完整第二诊疗意见将自动涵盖以下维度：",
@@ -5792,22 +5792,22 @@ export const zh: TranslationDictionaryOverride = {
         stageLabel: "阶段进度",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常需要 1-2 分钟。",
-        takingLonger: "耗时比预期稍长。请耐心等待...",
+        takingLonger: "耗时比预期稍长。请耐心等待…",
         canLeave: "仍在处理中。您可以安全地离开此页面。",
         retryAttemptTemplate: "重试 {current} / {max}",
         unknownGuideline: "指南分析",
         stages: {
           queued: {
             title: "排队中",
-            description: "您的第二诊疗分析即将开始...",
+            description: "您的第二诊疗分析即将开始…",
           },
           loadingAnalysis: {
             title: "加载分析",
-            description: "正在加载指南分析和患者信息...",
+            description: "正在加载指南分析和患者信息…",
           },
           generatingOpinion: {
             title: "生成诊疗意见",
-            description: "正在分析治疗方案并生成独立的临床评估...",
+            description: "正在分析治疗方案并生成独立的临床评估…",
           },
           completed: {
             title: "完成",
@@ -5954,12 +5954,12 @@ export const zh: TranslationDictionaryOverride = {
           description:
             "请告知我们您撤销授权的原因。我们将记录此原因以及支付和导出历史，以满足合规要求。",
           reasonLabel: "原因（可选）",
-          reasonPlaceholder: "分享撤销授权的原因...",
+          reasonPlaceholder: "分享撤销授权的原因…",
           recentReferences: "最近的支付参考",
           noReferences: "暂无支付参考。您可以立即撤销——更改将即时生效。",
           cancel: "取消",
           submit: "确认撤销",
-          submitting: "正在撤销...",
+          submitting: "正在撤销…",
         },
         rewardLedger: {
           title: "奖励账本",
@@ -5986,7 +5986,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           actions: {
             generate: "生成导出",
-            generating: "正在生成...",
+            generating: "正在生成…",
             download: "下载",
             downloadAria: "下载 {format} 导出文件",
             expired: "链接已过期",
@@ -6137,7 +6137,7 @@ export const zh: TranslationDictionaryOverride = {
           optionalPlaceholder: "可选",
           observedLabel: "检测日期",
           saveButton: "保存读数",
-          saving: "正在保存...",
+          saving: "正在保存…",
           cancel: "取消",
         },
       },
@@ -6245,7 +6245,7 @@ export const zh: TranslationDictionaryOverride = {
           description: "设置 AI 生成内容和摘要的首选语言。",
           hint: "此设置决定了 AI 生成内容和摘要所使用的语言。",
           save: "保存偏好",
-          saving: "正在保存...",
+          saving: "正在保存…",
           toasts: {
             invalidSelection: "请选择有效的语言。",
             updated: "语言偏好已更新。",
@@ -6261,8 +6261,8 @@ export const zh: TranslationDictionaryOverride = {
           actions: {
             connect: "连接",
             disconnect: "断开连接",
-            connecting: "连接中...",
-            disconnecting: "断开连接中...",
+            connecting: "连接中…",
+            disconnecting: "断开连接中…",
           },
           toasts: {
             connectFailed: "连接失败。",
@@ -6300,7 +6300,7 @@ export const zh: TranslationDictionaryOverride = {
               push: "推送",
             },
             save: "保存偏好",
-            saving: "正在保存...",
+            saving: "正在保存…",
           },
           upcoming: {
             title: "即将到来的日程",
@@ -6364,7 +6364,7 @@ export const zh: TranslationDictionaryOverride = {
               headerTitle: "电子邮件历史",
               headerDescription: "查看您的电子邮件通知历史及推送状态",
               totalTemplate: "共 {count} 条通知",
-              searchPlaceholder: "搜索通知...",
+              searchPlaceholder: "搜索通知…",
               statusPlaceholder: "按状态筛选",
               filterAll: "所有状态",
               filterSent: "已发送",
@@ -6394,7 +6394,7 @@ export const zh: TranslationDictionaryOverride = {
           cardTitle: "电子邮件设置",
           cardDescription: "配置接收电子邮件通知的方式和时间。",
           save: "保存偏好",
-          saving: "正在保存...",
+          saving: "正在保存…",
           unsavedChanges: "你有未保存的更改",
           toasts: {
             saveSuccess: "通知偏好已成功更新。",
@@ -6473,7 +6473,7 @@ export const zh: TranslationDictionaryOverride = {
             },
             actions: {
               save: "保存更改",
-              saving: "保存中...",
+              saving: "保存中…",
             },
             toasts: {
               success: "密码修改成功！其他会话已注销。",
@@ -6497,7 +6497,7 @@ export const zh: TranslationDictionaryOverride = {
               "确定要退出其他会话吗？这将退出除当前会话外的所有会话。",
             cancel: "取消",
             confirm: "退出",
-            confirming: "正在退出...",
+            confirming: "正在退出…",
           },
           labels: {
             currentDevice: "当前设备",
@@ -6514,7 +6514,7 @@ export const zh: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "添加任务",
         addTaskDisabled: "仅管理者可以添加新任务。",
-        adding: "添加中...",
+        adding: "添加中…",
         add: "添加任务",
         addPlaceholder: "添加到 {column}",
         viewDetails: "查看详情",
@@ -6581,7 +6581,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         activity: {
           title: "活动记录",
-          loading: "正在加载活动...",
+          loading: "正在加载活动…",
           empty: "暂无活动记录。",
         },
         assignSelf: "分配给我",
