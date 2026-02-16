@@ -22,6 +22,12 @@
       "id": "f1966aed7e5744ddbd8b95f2f8bb65ca"
     }
   ],
+  "r2_buckets": [
+    {
+      "bucket_name": "polaris-prod-storage",
+      "binding": "R2"
+    }
+  ],
   "analytics_engine_datasets": [
     {
       "binding": "METRICS",

@@ -531,7 +531,9 @@ function createRegistry(env: Env): BindingRegistry {
 
   const registry: BindingRegistry = Object.freeze({
     kv: env.APP_KV,
-    db: instrumentD1Database(env.DB, instrumentationMetrics),
+    db: env.DB
+      ? instrumentD1Database(env.DB, instrumentationMetrics)
+      : (undefined as unknown as D1Database),
     r2: env.R2
       ? instrumentR2Bucket(env.R2, instrumentationMetrics)
       : (undefined as unknown as R2Bucket),
