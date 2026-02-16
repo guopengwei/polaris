@@ -149,17 +149,17 @@ export const id: TranslationDictionaryOverride = {
       updating: "Memperbarui…",
       creating: "Membuat…",
       success: "Berhasil",
-      error: "Error",
+      error: "Kesalahan",
       warning: "Peringatan",
       info: "Info",
       pending: "Tertunda",
       ready: "Siap",
       failed: "Gagal",
       archived: "Diarsipkan",
-      open: "Buka",
+      open: "Terbuka",
       snoozed: "Ditunda",
       cleared: "Dibersihkan",
-      loadingIndicator: "Memuat...",
+      loadingIndicator: "Memuat…",
     },
     priorities: {
       low: "Rendah",
@@ -182,11 +182,11 @@ export const id: TranslationDictionaryOverride = {
       internalServerError: "Kesalahan server internal",
       methodNotAllowed: "Metode tidak diizinkan",
       invalidJsonPayload: "Payload JSON tidak valid",
-      invalidJsonBody: "Body JSON tidak valid",
+      invalidJsonBody: "Isi JSON tidak valid",
       templateRequired: "Template wajib diisi",
       patientIdRequired: "ID pasien wajib diisi.",
       validationFailed: "Validasi gagal",
-      invalidIntent: "Intent tidak valid",
+      invalidIntent: "Niat tidak valid",
       invalidAction: "Aksi tidak valid.",
       invalidColorScheme: "Skema warna tidak valid",
       invalidTextSize: "Preferensi ukuran teks tidak valid",
@@ -383,7 +383,7 @@ export const id: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "Palet Perintah",
-      description: "Cari perintah untuk dijalankan...",
+      description: "Cari perintah untuk dijalankan…",
     },
     reportViewMode: {
       legend: "Mode tampilan laporan",
@@ -494,7 +494,7 @@ export const id: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "Instruksi cepat",
-        thinking: "Berpikir...",
+        thinking: "Berpikir…",
         thoughtShort: "Berpikir beberapa detik",
         thoughtDuration: "Berpikir selama {seconds} detik",
         usedSourcesTemplate: "Menggunakan {count} sumber",
@@ -518,14 +518,14 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     a11y: {
-      breadcrumb: "Breadcrumb",
+      breadcrumb: "Jejak navigasi",
       analysisProgress: "Progres analisis",
       secondOpinionAnalysisProgress: "Progres analisis opini kedua",
     },
     sidebar: {
-      title: "Sidebar",
-      mobileDescription: "Menampilkan sidebar untuk perangkat seluler.",
-      toggleLabel: "Tampilkan/Sembunyikan Sidebar",
+      title: "Bilah samping",
+      mobileDescription: "Menampilkan bilah samping untuk perangkat seluler.",
+      toggleLabel: "Tampilkan/sembunyikan bilah samping",
     },
     workspace: {
       viewModeLegend: "Mode tampilan ruang kerja",
@@ -537,7 +537,7 @@ export const id: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "Pencarian cepat...",
+      quickPlaceholder: "Pencarian cepat…",
       recent: "Terbaru",
     },
   },
@@ -658,7 +658,7 @@ export const id: TranslationDictionaryOverride = {
           quote:
             "Setiap minggu, Polaris memberikan riset terbaru yang relevan dengan kondisi ayah saya. Kami merasa jauh lebih berdaya karena tahu bahwa kami tidak melewatkan pilihan yang berpotensi mengubah hidup. Halaman beranda membantu seluruh keluarga tetap berada di halaman yang sama.",
           author: "Jennifer K.",
-          role: "Daughter and Care Coordinator",
+          role: "Putri & Koordinator Perawatan",
         },
       },
     },
@@ -701,7 +701,7 @@ export const id: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. Hak Cipta Dilindungi. Layanan ini hanya untuk tujuan informasi dan bukan pengganti saran, diagnosis, atau perawatan medis profesional. Selalu minta saran dari dokter Anda atau penyedia layanan kesehatan lain yang memenuhi syarat jika Anda memiliki pertanyaan mengenai kondisi medis.",
+        "© {year} {app}. Polaris adalah produk dari DPATH PTE. LTD., sebuah perusahaan Singapura. Hak cipta dilindungi. Layanan ini hanya untuk tujuan informasi dan bukan pengganti saran, diagnosis, atau perawatan medis profesional. Selalu minta saran dari dokter Anda atau penyedia layanan kesehatan lain yang memenuhi syarat jika Anda memiliki pertanyaan mengenai kondisi medis.",
     },
   },
   legal: {
@@ -860,7 +860,7 @@ export const id: TranslationDictionaryOverride = {
       title: "Selamat Datang Kembali",
       description: "Masuk untuk melanjutkan perjalanan kesehatan Anda.",
       button: "Masuk",
-      buttonLoading: "Masuk...",
+      buttonLoading: "Masuk…",
       noAccount: "Belum punya akun?",
       noAccountCta: "Buat sekarang",
     },
@@ -883,7 +883,7 @@ export const id: TranslationDictionaryOverride = {
         },
       },
       button: "Buat Akun",
-      buttonLoading: "Membuat Akun...",
+      buttonLoading: "Membuat Akun…",
       terms: {
         template:
           "Dengan melanjutkan, Anda menyetujui {terms} dan {privacy} kami.",
@@ -902,7 +902,7 @@ export const id: TranslationDictionaryOverride = {
         "Tidak masalah. Masukkan alamat email Anda di bawah ini dan kami akan mengirimkan tautan untuk meresetnya.",
       placeholder: "Masukkan alamat email Anda",
       button: "Kirim Tautan Reset",
-      buttonLoading: "Mengirim...",
+      buttonLoading: "Mengirim…",
       successToast: "Tautan reset kata sandi telah dikirim ke email Anda!",
     },
     resetPassword: {
@@ -911,7 +911,7 @@ export const id: TranslationDictionaryOverride = {
         "Buat kata sandi baru yang kuat untuk akun Anda. Minimal 8 karakter.",
       emailLabel: "Alamat email",
       button: "Reset Kata Sandi",
-      buttonLoading: "Mereset...",
+      buttonLoading: "Mereset…",
       successToast: "Kata sandi berhasil direset! Silakan masuk kembali.",
     },
     betterError: {
@@ -934,7 +934,7 @@ export const id: TranslationDictionaryOverride = {
       roleHelper:
         "Ini membantu kami memahami bagaimana Anda akan menggunakan Polaris. Anda bisa mengubahnya nanti.",
       button: "Lengkapi Profil",
-      buttonLoading: "Menyimpan...",
+      buttonLoading: "Menyimpan…",
       errors: {
         agreementRequired: "Anda harus menyetujui syarat dan ketentuan.",
         saveFailed: "Kami belum dapat menyimpan peran Anda. Silakan coba lagi.",
@@ -963,7 +963,7 @@ export const id: TranslationDictionaryOverride = {
       emailLabel: "Alamat email",
       emailPlaceholder: "email@example.com",
       submit: "Kirim email verifikasi",
-      submitting: "Mengirim...",
+      submitting: "Mengirim…",
       tipsTitle: "Belum menerima email?",
       tips: [
         "Periksa folder spam atau sampah",
@@ -989,7 +989,7 @@ export const id: TranslationDictionaryOverride = {
   errors: {
     unexpected: "Terjadi kesalahan yang tidak terduga.",
     notFound404: "404 Tidak ditemukan",
-    error: "Error",
+    error: "Kesalahan",
     generic: "Terjadi kesalahan",
     operationFailed: "Operasi gagal",
     serverConfiguration: "Kesalahan konfigurasi server. Silakan coba lagi.",
@@ -998,7 +998,7 @@ export const id: TranslationDictionaryOverride = {
       notFoundTitle: "Halaman tidak ditemukan.",
       unexpectedDetail:
         "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
-      stackTrace: "Stack trace",
+      stackTrace: "Jejak stack",
     },
   },
   validation: {
@@ -1140,7 +1140,7 @@ export const id: TranslationDictionaryOverride = {
       notes: "Catatan (Opsional)",
       notesPlaceholder: "Tambahkan detail atau instruksi tambahan",
       addTask: "Tambah Tugas",
-      addingTask: "Menambahkan...",
+      addingTask: "Menambahkan…",
       patient: "Pasien",
       selectPatient: "Pilih pasien",
     },
@@ -1275,7 +1275,7 @@ export const id: TranslationDictionaryOverride = {
         email: "Email",
         role: "Peran",
         create: "Buat pendamping",
-        creating: "Membuat pendamping...",
+        creating: "Membuat pendamping…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1292,7 +1292,7 @@ export const id: TranslationDictionaryOverride = {
         description:
           "Perbarui detail pendamping. Perubahan berlaku untuk semua pasien yang terhubung.",
         save: "Simpan perubahan",
-        saving: "Menyimpan...",
+        saving: "Menyimpan…",
         toasts: {
           updated: "Pendamping diperbarui.",
           updateFailed: "Tidak dapat memperbarui pendamping.",
@@ -1372,7 +1372,7 @@ export const id: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "Hubungkan pasien",
-            connecting: "Menghubungkan...",
+            connecting: "Menghubungkan…",
           },
           toasts: {
             added: "Pasien terhubung.",
@@ -1403,7 +1403,7 @@ export const id: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Simpan",
-            saving: "Menyimpan...",
+            saving: "Menyimpan…",
           },
           toasts: {
             updated: "Koneksi diperbarui.",
@@ -1500,7 +1500,7 @@ export const id: TranslationDictionaryOverride = {
         dateOfBirth: "Tanggal lahir",
         cancel: "Batal",
         create: "Buat pasien",
-        creating: "Membuat pasien...",
+        creating: "Membuat pasien…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1515,7 +1515,7 @@ export const id: TranslationDictionaryOverride = {
         title: "Edit pasien",
         description: "Perbarui informasi pasien",
         save: "Simpan perubahan",
-        saving: "Menyimpan...",
+        saving: "Menyimpan…",
         trigger: "Edit profil",
         toasts: {
           updated: "Pasien diperbarui.",
@@ -1603,7 +1603,7 @@ export const id: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "Undang pendukung",
-            inviting: "Mengundang...",
+            inviting: "Mengundang…",
           },
           toasts: {
             added: "Anggota pendukung ditambahkan.",
@@ -1635,7 +1635,7 @@ export const id: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Simpan",
-            saving: "Menyimpan...",
+            saving: "Menyimpan…",
           },
           toasts: {
             updated: "Anggota pendukung diperbarui.",
@@ -1805,7 +1805,7 @@ export const id: TranslationDictionaryOverride = {
       },
       apiErrors: {
         forbidden: "Dilarang",
-        missingIntent: "Intent tidak ada.",
+        missingIntent: "Niat tidak ada.",
         campaignReferenceMissing: "Referensi kampanye tidak ada.",
         invalidCampaignStatus: "Status kampanye tidak valid.",
         campaignNotFound: "Kampanye tidak ditemukan.",
@@ -1814,7 +1814,7 @@ export const id: TranslationDictionaryOverride = {
         patientConsentRequired:
           "Pasien tidak memiliki persetujuan aktif untuk kampanye ini.",
         noPendingRewards: "Tidak ada hadiah yang tertunda untuk kampanye ini.",
-        unsupportedIntent: "Intent admin tidak didukung.",
+        unsupportedIntent: "Niat admin tidak didukung.",
         internalServerError: "Kesalahan server internal.",
       },
     },
@@ -1931,7 +1931,7 @@ export const id: TranslationDictionaryOverride = {
           name: "Nama A–Z",
         },
         refresh: "Segarkan antrean",
-        refreshing: "Menyegarkan...",
+        refreshing: "Menyegarkan…",
         configureAlerts: "Atur peringatan",
       },
       filters: {
@@ -2074,8 +2074,8 @@ export const id: TranslationDictionaryOverride = {
         timeline: "Linimasa",
         assistant: "Asisten AI",
         "self-reports": "Laporan Mandiri",
-        "deep-search": "Deep Search",
-        "second-opinion": "Second Opinion",
+        "deep-search": "Pencarian Mendalam",
+        "second-opinion": "Opini Kedua",
         "molecular-tumor-board": "Interpretasi Patologi Molekuler",
       },
     },
@@ -2138,9 +2138,9 @@ export const id: TranslationDictionaryOverride = {
       selectThreadPrompt: "Pilih percakapan untuk melihat pesan",
       quickRepliesLabel: "Balasan Cepat:",
       quickRepliesPlaceholder: "Pilih templat",
-      textareaPlaceholder: "Tulis pesan Anda...",
+      textareaPlaceholder: "Tulis pesan Anda…",
       send: "Kirim",
-      sending: "Mengirim...",
+      sending: "Mengirim…",
       cannedResponses: {
         followUp: {
           label: "Perlu tindak lanjut",
@@ -2308,7 +2308,7 @@ export const id: TranslationDictionaryOverride = {
         actions: {
           cancel: "Batal",
           submit: "Tambah laporan",
-          submitting: "Menambahkan...",
+          submitting: "Menambahkan…",
         },
       },
       toasts: {
@@ -2320,10 +2320,11 @@ export const id: TranslationDictionaryOverride = {
       viewOnly: {
         title: "Akses Hanya Lihat",
         description:
-          "Anda memiliki akses baca-saja ke deep search pasien ini. Anda tidak dapat menjalankan pencarian baru.",
+          "Anda memiliki akses baca-saja ke pencarian mendalam pasien ini. Anda tidak dapat menjalankan pencarian baru.",
       },
       cardTitle: "Pencarian Literatur Mendalam",
-      cardDescription: "Cari literatur medis untuk insight spesifik pasien.",
+      cardDescription:
+        "Cari literatur medis untuk wawasan yang spesifik bagi pasien.",
       actions: {
         newSearch: "Pencarian Baru",
       },
@@ -2340,7 +2341,7 @@ export const id: TranslationDictionaryOverride = {
         selectFromHistory: "Pilih pencarian dari riwayat untuk melihat hasil.",
       },
       toasts: {
-        started: "Deep search berhasil dimulai",
+        started: "Pencarian mendalam berhasil dimulai",
         failed: "Gagal memulai pencarian",
         permission: "Anda perlu izin kelola untuk menjalankan pencarian",
       },
@@ -2480,12 +2481,12 @@ export const id: TranslationDictionaryOverride = {
         uploaded: "Diunggah",
         uncategorized: "Tidak dikategorikan",
       },
-      loading: "Memuat insight dokumen…",
+      loading: "Memuat wawasan dokumen…",
       summary: {
         title: "Ringkasan AI",
         pending: "Ringkasan belum tersedia.",
         approve: "Setujui ekstraksi AI",
-        approving: "Menyetujui...",
+        approving: "Menyetujui…",
         helper:
           "Tinjau dan setujui ringkasan serta sorotan yang dibuat AI sebelum difinalisasi.",
         approved: "Disetujui",
@@ -2500,7 +2501,7 @@ export const id: TranslationDictionaryOverride = {
         completedAt: "Selesai",
         queued: "diantrikan",
         inProgress: "Memproses",
-        lastError: "Error terakhir: {error}",
+        lastError: "Kesalahan terakhir: {error}",
       },
       notes: {
         title: "Catatan internal",
@@ -2529,13 +2530,13 @@ export const id: TranslationDictionaryOverride = {
       viewOnly: {
         title: "Akses Hanya Lihat",
         description:
-          "Anda memiliki akses baca-saja ke second opinion pasien ini. Anda tidak dapat membuat laporan baru.",
+          "Anda memiliki akses baca-saja ke opini kedua pasien ini. Anda tidak dapat membuat laporan baru.",
       },
-      cardTitle: "AI Second Opinion",
+      cardTitle: "Opini Kedua AI",
       cardDescription:
-        "Lihat laporan second opinion berbasis AI berdasarkan analisis pedoman pasien.",
+        "Lihat laporan opini kedua berbasis AI berdasarkan analisis pedoman pasien.",
       toasts: {
-        started: "Pembuatan laporan second opinion dimulai",
+        started: "Pembuatan laporan opini kedua dimulai",
         alreadyLatest: "Laporan terbaru sudah sesuai dengan input saat ini.",
         failed: "Gagal membuat laporan",
       },
@@ -2548,22 +2549,21 @@ export const id: TranslationDictionaryOverride = {
       },
       messages: {
         noAnalyses:
-          "Tidak ada analisis pedoman. Jalankan analisis pedoman terlebih dahulu sebelum meminta second opinion.",
+          "Tidak ada analisis pedoman. Jalankan analisis pedoman terlebih dahulu sebelum meminta opini kedua.",
         manageRequired:
-          "Anda perlu izin kelola untuk membuat laporan second opinion baru.",
+          "Anda perlu izin kelola untuk membuat laporan opini kedua baru.",
       },
       form: {
         analysisLabel: "Pilih Analisis Pedoman",
         notAvailable: "N/A",
         questionLabel: "Pertanyaan (opsional)",
-        questionPlaceholder:
-          "Ajukan pertanyaan spesifik untuk second opinion...",
+        questionPlaceholder: "Ajukan pertanyaan spesifik untuk opini kedua…",
       },
       actions: {
-        generate: "Buat Second Opinion",
+        generate: "Buat Opini Kedua",
       },
       report: {
-        title: "Laporan Second Opinion",
+        title: "Laporan Opini Kedua",
         subtitleTemplate: "Berdasarkan analisis {guideline}",
         badge: "Dibuat",
       },
@@ -2587,7 +2587,7 @@ export const id: TranslationDictionaryOverride = {
             "Minta akses kelola agar pasien dapat menyetujui permintaan Anda.",
           buttons: {
             default: "Minta akses kelola",
-            requesting: "Meminta...",
+            requesting: "Meminta…",
             sent: "Permintaan terkirim",
           },
           success:
@@ -2679,8 +2679,8 @@ export const id: TranslationDictionaryOverride = {
       clinicalSummary: {
         title: "Ringkasan Klinis",
         regenerate: "Buat ulang",
-        regeneratingToast: "Membuat ulang ringkasan klinis...",
-        generating: "Membuat...",
+        regeneratingToast: "Membuat ulang ringkasan klinis…",
+        generating: "Membuat…",
         failed: "Tidak dapat membuat ringkasan klinis.",
         queueFailed: "Tidak dapat mengantrikan tugas ringkasan klinis.",
         regenerateFailed: "Tidak dapat membuat ulang ringkasan klinis.",
@@ -2689,13 +2689,13 @@ export const id: TranslationDictionaryOverride = {
       },
       insights: {
         guideline: {
-          title: "Insight pedoman",
+          title: "Wawasan interpretasi pedoman",
           empty: "Belum ada analisis pedoman untuk pasien ini.",
           cta: "Lihat pedoman",
         },
         secondOpinion: {
-          title: "Second opinion",
-          empty: "Belum ada laporan second opinion untuk pasien ini.",
+          title: "Opini kedua",
+          empty: "Belum ada laporan opini kedua untuk pasien ini.",
           cta: "Tinjau laporan",
         },
       },
@@ -2744,7 +2744,7 @@ export const id: TranslationDictionaryOverride = {
         lastRun: "Pencocokan terakhir",
         completedTemplate: "Selesai {distance}",
         failed: "Upaya terakhir gagal",
-        processing: "Memproses uji klinis...",
+        processing: "Memproses uji klinis…",
       },
       matches: {
         none: "Belum ada uji klinis ditemukan.",
@@ -2777,11 +2777,11 @@ export const id: TranslationDictionaryOverride = {
         promises: [
           {
             title: "Pahami setiap dokumen",
-            body: "Insight berbahasa sederhana dan konteks klinis mengubah catatan pulang, laporan patologi, dan hasil lab menjadi langkah berikutnya yang bisa Anda lakukan.",
+            body: "Penjelasan dengan bahasa sederhana dan konteks klinis mengubah catatan pulang, laporan patologi, dan hasil lab menjadi langkah berikutnya yang bisa Anda lakukan.",
           },
           {
             title: "Tetap selangkah di depan bersama",
-            body: "Lihat janji temu, tugas, dan perubahan biomarker sekilas—lalu bagikan briefing kepada orang-orang yang mendukung Anda.",
+            body: "Lihat janji temu, tugas, dan perubahan biomarker sekilas—lalu bagikan ringkasan kunjungan kepada orang-orang yang mendukung Anda.",
           },
           {
             title: "Bertanya dengan percaya diri",
@@ -2812,15 +2812,15 @@ export const id: TranslationDictionaryOverride = {
               stage: "03",
               title: "Siapkan kunjungan",
               description:
-                "Buat briefing kunjungan dengan pertanyaan yang perlu diajukan, perubahan yang perlu disebutkan, dan panduan selaras NCCN untuk ditinjau.",
+                "Buat ringkasan kunjungan dengan pertanyaan yang perlu diajukan, perubahan yang perlu disebutkan, dan panduan selaras NCCN untuk ditinjau.",
               helper:
-                "Unduh atau bagikan briefing secara aman dengan siapa pun yang hadir di janji temu.",
+                "Unduh atau bagikan ringkasan kunjungan secara aman dengan siapa pun yang hadir di janji temu.",
             },
             {
               stage: "04",
               title: "Berbagi & putuskan bersama",
               description:
-                "Undang anggota tim pengasuh ke workspace terkontrol, atau kontribusikan data anonim untuk riset sesuai ketentuan Anda.",
+                "Undang anggota tim pengasuh ke ruang kerja terkontrol, atau kontribusikan data anonim untuk riset sesuai ketentuan Anda.",
               helper:
                 "Anda yang menentukan siapa melihat apa—persetujuan granular, bisa dicabut, dan tercatat.",
             },
@@ -2831,7 +2831,7 @@ export const id: TranslationDictionaryOverride = {
           lead: "Kanker tidak terjadi pada satu orang saja. Polaris membuat semua orang selaras tanpa menambah pekerjaan Anda.",
           points: [
             {
-              title: "Briefing bersama",
+              title: "Ringkasan bersama",
               body: "Kirim ringkasan yang disesuaikan ke keluarga atau teman agar mereka datang dengan informasi dan siap membantu.",
             },
             {
@@ -2852,13 +2852,13 @@ export const id: TranslationDictionaryOverride = {
             value: "1,200+",
           },
           {
-            label: "Anggota tim pengasuh yang diundang ke workspace Polaris",
+            label: "Anggota tim pengasuh yang diundang ke ruang kerja Polaris",
             value: "900+",
           },
         ],
         trust: {
           heading: "Dibangun untuk mendapatkan kepercayaan Anda",
-          lead: "Kami menggabungkan AI modern dengan pengaman klinis agar Anda selalu tahu dari mana insight berasal.",
+          lead: "Kami menggabungkan AI modern dengan pengaman klinis agar Anda selalu tahu dari mana wawasan berasal.",
           badges: [
             {
               label: "Data tetap milik Anda",
@@ -2901,7 +2901,7 @@ export const id: TranslationDictionaryOverride = {
         },
         outro: {
           heading: "Siap merasa lebih tenang menghadapi langkah berikutnya?",
-          body: "Buat workspace aman Anda, undang orang-orang yang mendukung Anda, dan biarkan Polaris menangani organisasinya.",
+          body: "Buat ruang kerja aman Anda, undang orang-orang yang mendukung Anda, dan biarkan Polaris menangani organisasinya.",
           primaryCta: {
             label: "Buat akun",
             to: "/auth/sign-up",
@@ -2992,7 +2992,7 @@ export const id: TranslationDictionaryOverride = {
           "Unggah laporan patologi (atau beri label jenis dokumen dengan “pathology”).",
         missingGenomics:
           "Unggah laporan genomik/mutasi (atau beri label jenis dokumen dengan “genomic”, “mutation”, atau “NGS”).",
-        hint: "Tips: jika laporan sudah diunggah tetapi tidak terdeteksi, edit jenis dokumen di Document Hub untuk menyertakan “pathology” dan “genomic”.",
+        hint: "Tips: jika laporan sudah diunggah tetapi belum terdeteksi, buka detail dokumen (Dokumen → Tindakan → Lihat Detail), lalu perbarui judul atau jenis dokumen agar memuat “pathology” dan “genomic”.",
       },
       sections: {
         executive: "Ringkasan Klinis Eksekutif",
@@ -3341,7 +3341,7 @@ export const id: TranslationDictionaryOverride = {
         "Catatan harian singkat membantu tim perawatan melihat apa yang efektif. Mulailah dengan gejala, suasana hati, atau efek obat.",
       addSelfReport: "Tambah laporan mandiri",
       sharingPatternTip:
-        "Berbagi pola dengan tim pengasuh? Tandai catatan Anda agar mereka menerima pembaruan dalam briefing mereka.",
+        "Berbagi pola dengan tim pengasuh? Tandai catatan Anda agar mereka menerima pembaruan dalam ringkasan mereka.",
       symptom: "Gejala:",
       unableToLoadDashboard: "Tidak dapat memuat beranda",
       unableToLoadDashboardDescription:
@@ -3378,18 +3378,18 @@ export const id: TranslationDictionaryOverride = {
             "Copilot untuk riset lebih mendalam dan perencanaan perawatan.",
           tools: {
             secondOpinion: {
-              title: "Ringkasan second opinion",
+              title: "Ringkasan opini kedua",
               description:
                 "Kemasi catatan Polaris menjadi ringkasan siap klinisi yang menonjolkan biomarker kunci, pertanyaan, dan tindak lanjut yang disarankan.",
               tag: "Tinjauan perawatan",
               highlights: ["Ringkasan kunjungan", "Pertanyaan spesialis"],
             },
             deepSearch: {
-              title: "Ruang kerja Deep Search",
+              title: "Ruang kerja pencarian mendalam",
               description:
-                "Ajukan pertanyaan kompleks di seluruh dokumen, riset terbaru, dan dataset referensi—Polaris mencantumkan sumber untuk setiap jawaban.",
+                "Ajukan pertanyaan kompleks di seluruh dokumen, riset terbaru, dan kumpulan data referensi—Polaris mencantumkan sumber untuk setiap jawaban.",
               tag: "Riset",
-              highlights: ["Jawaban lintas dokumen", "Insight tersimpan"],
+              highlights: ["Jawaban lintas dokumen", "Wawasan tersimpan"],
             },
             trialMatching: {
               title: "Pencocokan uji klinis",
@@ -3558,7 +3558,7 @@ export const id: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Beli {credits} Kredit seharga $" + "{price}",
-          processing: "Memproses...",
+          processing: "Memproses…",
         },
         stripeNote: "Pembayaran aman didukung oleh Stripe",
       },
@@ -3598,8 +3598,8 @@ export const id: TranslationDictionaryOverride = {
         serviceLabels: {
           guideline_analysis: "Analisis Interpretasi Pedoman",
           guideline_recommendation: "Rekomendasi Interpretasi Pedoman",
-          second_opinion: "Second Opinion",
-          deep_search: "Deep Search",
+          second_opinion: "Opini Kedua",
+          deep_search: "Pencarian Mendalam",
           trial_matcher: "Pencocokan Uji Klinis",
           molecular_tumor_board: "Interpretasi Patologi Molekuler",
           fallback: "{service}",
@@ -3692,9 +3692,9 @@ export const id: TranslationDictionaryOverride = {
           review: "Tinjauan",
         },
         validation: {
-          addMarkdownBeforeSave: "Tambahkan konten markdown sebelum menyimpan.",
+          addMarkdownBeforeSave: "Tambahkan konten Markdown sebelum menyimpan.",
           addMarkdownBeforeReview:
-            "Tambahkan konten markdown sebelum menandai sudah ditinjau.",
+            "Tambahkan konten Markdown sebelum menandai sudah ditinjau.",
         },
         status: {
           saving: "Menyimpan…",
@@ -3747,11 +3747,11 @@ export const id: TranslationDictionaryOverride = {
           manualReview: "Tinjauan manual",
           queued: "Dalam antrean",
           steps: {
-            contentIngestion: "Pengambilan konten...",
-            geminiExtraction: "Ekstraksi AI...",
-            structuredExtraction: "Ekstraksi terstruktur...",
-            entityPersistence: "Penyimpanan entitas...",
-            processing: "Memproses...",
+            contentIngestion: "Pengambilan konten…",
+            geminiExtraction: "Ekstraksi AI…",
+            structuredExtraction: "Ekstraksi terstruktur…",
+            entityPersistence: "Penyimpanan entitas…",
+            processing: "Memproses…",
           },
         },
         markAsReviewed: "Tandai Sudah Ditinjau",
@@ -3760,7 +3760,7 @@ export const id: TranslationDictionaryOverride = {
         reviewStatusNotReviewed: "Belum ditinjau",
         reviewedByCareTeam: "Ditinjau oleh tim perawatan",
         reprocessWithGemini: "Proses Ulang dengan AI",
-        reprocessing: "Memproses ulang...",
+        reprocessing: "Memproses ulang…",
         extractionDetails: "Detail Ekstraksi",
         extractionModelLabel: "Model",
         extractionLatencyLabel: "Latensi",
@@ -3771,14 +3771,14 @@ export const id: TranslationDictionaryOverride = {
         geminiPdfLabel: "AI PDF",
         geminiImageLabel: "Gambar AI",
         downloadOriginal: "Unduh Asli",
-        addNotePlaceholder: "Tambahkan catatan atau observasi...",
+        addNotePlaceholder: "Tambahkan catatan atau observasi…",
         contextOptional: "Konteks (opsional)",
         useSelectedText: "Gunakan teks terpilih",
         pasteExcerptPlaceholder:
           "Tempel kutipan relevan atau biarkan Polaris menangkap sorotan.",
         maxCharacters:
           "Maks 500 karakter. Pilihan disimpan bersama catatan Anda.",
-        saving: "Menyimpan...",
+        saving: "Menyimpan…",
         saveNote: "Simpan Catatan",
         notesAndHighlights: "Catatan & Sorotan",
         noAnnotations:
@@ -3798,7 +3798,7 @@ export const id: TranslationDictionaryOverride = {
         titleLabel: "Judul",
         titlePlaceholder: "mis. Laporan MRI",
         documentTypeLabel: "Jenis Dokumen",
-        documentTypePlaceholder: "Hasil lab, pencitraan, rujukan...",
+        documentTypePlaceholder: "Hasil lab, pencitraan, rujukan…",
         saveChanges: "Simpan Perubahan",
         retryIngestion: "Coba Lagi Penyerapan",
         jobStatus: {
@@ -3807,13 +3807,13 @@ export const id: TranslationDictionaryOverride = {
           canceled: "Dibatalkan",
           needsManualReview: "Perlu Tinjauan Manual",
           queued: "Dalam Antrean",
-          processing: "Memproses...",
-          contentIngestion: "Penyerapan Konten...",
-          geminiExtraction: "Ekstraksi AI...",
-          structuredExtraction: "Ekstraksi Terstruktur...",
-          entityPersistence: "Menyimpan Entitas...",
+          processing: "Memproses…",
+          contentIngestion: "Penyerapan Konten…",
+          geminiExtraction: "Ekstraksi AI…",
+          structuredExtraction: "Ekstraksi Terstruktur…",
+          entityPersistence: "Menyimpan Entitas…",
         },
-        requeuing: "Mengantre ulang...",
+        requeuing: "Mengantre ulang…",
         retryIngestionDescription:
           "Kirim ulang dokumen ini ke antrean penyerapan. Gunakan jika pemrosesan macet atau gagal.",
         returnToStandardPriority: "Kembali ke Prioritas Standar",
@@ -3822,7 +3822,7 @@ export const id: TranslationDictionaryOverride = {
           "Prioritas standar merutekan dokumen melalui antrean batch reguler.",
         highPriorityDescription:
           "Prioritas tinggi memindahkan dokumen ke jalur cepat.",
-        updating: "Memperbarui...",
+        updating: "Memperbarui…",
         dangerZone: "Zona Bahaya",
         dangerZoneDescription:
           "Menghapus akan menghilangkan dokumen ini beserta wawasannya secara permanen.",
@@ -3832,7 +3832,7 @@ export const id: TranslationDictionaryOverride = {
           "Tindakan ini tidak dapat dibatalkan. Berkas asli, anotasi, dan wawasan AI akan dihapus selamanya.",
         cancel: "Batal",
         delete: "Hapus",
-        deleting: "Menghapus...",
+        deleting: "Menghapus…",
         aiInsight: "Wawasan AI",
         summariesGenerated:
           "Ringkasan dihasilkan dari konten dokumen yang diperkaya.",
@@ -3993,7 +3993,7 @@ export const id: TranslationDictionaryOverride = {
         archived: "Diarsipkan",
       },
       search: {
-        placeholder: "Cari percakapan...",
+        placeholder: "Cari percakapan…",
         noMatches: "Tidak ada hasil yang ditemukan",
         noConversations: "Belum ada percakapan",
       },
@@ -4044,7 +4044,7 @@ export const id: TranslationDictionaryOverride = {
       },
       input: {
         label: "Ketik pesan Anda",
-        placeholder: "Ketik pesan... (Cmd/Ctrl + Enter untuk mengirim)",
+        placeholder: "Ketik pesan… (Cmd/Ctrl + Enter untuk mengirim)",
         shortcutHint: "Tekan Cmd/Ctrl + Enter untuk mengirim",
         sendAria: "Kirim pesan",
       },
@@ -4248,7 +4248,7 @@ export const id: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "Cabut akses",
-        sendingInvitation: "Mengirim undangan...",
+        sendingInvitation: "Mengirim undangan…",
         pending: "tertunda",
         status: {
           pending: "Tertunda",
@@ -4487,7 +4487,7 @@ export const id: TranslationDictionaryOverride = {
           notesPlaceholder:
             "Ceritakan apa yang Anda rasakan, perubahan yang terlihat, atau hal penting lainnya.",
           saveButton: "Simpan Catatan",
-          saving: "Menyimpan...",
+          saving: "Menyimpan…",
           cancel: "Batal",
         },
       },
@@ -4559,7 +4559,7 @@ export const id: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "Pencocokan sedang berjalan...",
+          running: "Pencocokan sedang berjalan…",
           rerun: "Jalankan Ulang Pencocokan",
           start: "Mulai Pencocokan",
         },
@@ -4578,7 +4578,7 @@ export const id: TranslationDictionaryOverride = {
             mutationsPlaceholder: "mis. KRAS G12C, BRAF V600E",
             keywordsLabel: "Kata kunci",
             keywordsPlaceholder:
-              "Istilah tambahan, sinonim, informasi stadium...",
+              "Istilah tambahan, sinonim, informasi stadium…",
             commaSeparatedHint: "Nilai dipisahkan koma",
           },
           therapyFocus: {
@@ -4668,7 +4668,7 @@ export const id: TranslationDictionaryOverride = {
         copySelected: "Salin Pilihan ({count})",
         showingTemplate: "{count} uji klinis",
         all: "Semua",
-        preparing: "Menyiapkan...",
+        preparing: "Menyiapkan…",
       },
       grouping: {
         targeted: "Terapi Terarah",
@@ -4684,7 +4684,7 @@ export const id: TranslationDictionaryOverride = {
         recruiting: "Merekrut",
         analysis: "Analisis",
         assessNow: "Nilai Sekarang",
-        assessing: "Menilai...",
+        assessing: "Menilai…",
         matchedCriteria: "Kriteria Cocok",
         missingInfo: "Informasi Kurang",
         moreTemplate: "+{count} lagi",
@@ -4844,7 +4844,7 @@ export const id: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "Jalankan Ulang Penilaian",
-          assessing: "Menilai...",
+          assessing: "Menilai…",
         },
         notes: {
           safety:
@@ -5247,7 +5247,7 @@ export const id: TranslationDictionaryOverride = {
             "Beri tahu asisten pedoman mana yang ingin didalami, dan ia akan menyiapkan poin pembicaraan.",
           reviewDocuments: "Tinjau dokumen sumber",
           restart: "Mulai ulang analisis pedoman",
-          restartPending: "Memulai ulang...",
+          restartPending: "Memulai ulang…",
           restartToastTitle: "Permintaan mulai ulang dikirim",
           restartToastDescription:
             "Kami sedang menyusun ulang skor NCCN. Segarkan halaman sebentar lagi untuk melihat hasilnya.",
@@ -5276,10 +5276,10 @@ export const id: TranslationDictionaryOverride = {
         noSummary: "Tidak ada ringkasan tersedia.",
         status: {
           analysisFailed: "Analisis Gagal",
-          initializing: "Menginisialisasi...",
-          loadingContext: "Memuat Konteks Pasien...",
-          analyzingCompliance: "Menganalisis Kepatuhan...",
-          pending: "Menunggu...",
+          initializing: "Menginisialisasi…",
+          loadingContext: "Memuat Konteks Pasien…",
+          analyzingCompliance: "Menganalisis Kepatuhan…",
+          pending: "Menunggu…",
         },
       },
       selection: {
@@ -5287,7 +5287,7 @@ export const id: TranslationDictionaryOverride = {
         step1Description:
           "Pilih pedoman klinis NCCN yang akan digunakan untuk menganalisis rencana perawatan Anda.",
         getSuggestions: "Dapatkan Saran AI",
-        getSuggestionsLoading: "Mengambil saran AI...",
+        getSuggestionsLoading: "Mengambil saran AI…",
         dividerLabel: "atau",
         browseAllLabelTemplate: "Lihat semua pedoman ({count})",
         previousAnalysesTitle: "Analisis Sebelumnya",
@@ -5298,18 +5298,18 @@ export const id: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "Analisis rencana perawatan Anda terhadap pedoman NCCN {guideline}.",
         runAnalysis: "▶ Jalankan Analisis",
-        runAnalysisLoading: "Memulai analisis...",
+        runAnalysisLoading: "Memulai analisis…",
         dialog: {
           title: "Pedoman Saran AI",
           description: "Berdasarkan dokumen medis dan profil kesehatan Anda",
-          analyzing: "Menganalisis data kesehatan Anda...",
+          analyzing: "Menganalisis data kesehatan Anda…",
           errorHint:
             "Unggah dokumen medis atau tunggu hingga pemrosesan selesai, lalu coba lagi.",
           confidenceLabel: "Keyakinan:",
           select: "Pilih",
           cancel: "Batal",
           browseAll: "Lihat Semua Pedoman",
-          emptyLoading: "Membuat saran AI...",
+          emptyLoading: "Membuat saran AI…",
           emptyNoSuggestions:
             "Belum ada saran. Harap unggah dokumen medis terlebih dahulu.",
           paymentRequiredToast:
@@ -5317,27 +5317,26 @@ export const id: TranslationDictionaryOverride = {
           paymentRequiredMessage:
             "Anda membutuhkan kredit untuk mendapatkan saran AI.",
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "Kami belum menemukan dokumen yang sudah diproses. Harap unggah rekam medis dan tunggu hingga pemrosesan selesai.",
+          genericError: "Gagal mendapatkan saran AI. Silakan coba lagi.",
         },
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
         },
         creditsRequired: {
-          title: "Credits Required",
+          title: "Kredit Diperlukan",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "Kredit Anda tidak cukup untuk menjalankan analisis ini. Setiap analisis membutuhkan {credits} kredit.",
+          button: "Beli Kredit",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "Semua Pedoman NCCN",
+          description: "Pilih pedoman yang paling sesuai dengan kondisi Anda",
         },
       },
       analysis: {
         inProgressTitle: "Analisis Sedang Diproses",
-        inProgressDescriptionFallback:
-          "Analisis pedoman Anda sedang diproses...",
+        inProgressDescriptionFallback: "Analisis pedoman Anda sedang diproses…",
         reportTitle: "Laporan Strategi 360 Derajat",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5397,22 +5396,21 @@ export const id: TranslationDictionaryOverride = {
         stageLabel: "Tahapan",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Biasanya memakan waktu 30-60 detik.",
-        takingLonger: "Sedikit lebih lama dari biasanya. Mohon tunggu...",
+        takingLonger: "Sedikit lebih lama dari biasanya. Mohon tunggu…",
         canLeave: "Masih memproses. Anda aman untuk meninggalkan halaman ini.",
         retryAttemptTemplate: "Percobaan ulang {current} dari {max}",
         stages: {
           queued: {
             title: "Dalam Antrean",
-            description: "Analisis Anda akan segera dimulai...",
+            description: "Analisis Anda akan segera dimulai…",
           },
           preparing: {
             title: "Mempersiapkan",
-            description: "Memuat konteks pasien dan catatan medis...",
+            description: "Memuat konteks pasien dan catatan medis…",
           },
           analyzing: {
             title: "Menganalisis",
-            description:
-              "Membandingkan rencana perawatan dengan pedoman NCCN...",
+            description: "Membandingkan rencana perawatan dengan pedoman NCCN…",
           },
           completed: {
             title: "Selesai",
@@ -5467,7 +5465,7 @@ export const id: TranslationDictionaryOverride = {
         cardTitle: "Pendapat Kedua Independen",
         noReportData: "Data laporan tidak tersedia.",
         inProgressTitle: "Pendapat Kedua Sedang Diproses",
-        inProgressDescriptionFallback: "Pendapat kedua Anda sedang diproses...",
+        inProgressDescriptionFallback: "Pendapat kedua Anda sedang diproses…",
         summaryHeading: "Ringkasan Pedoman",
         defaultQuestionsHeading: "Pertanyaan Klinis Bawaan",
         defaultQuestionsIntro:
@@ -5668,7 +5666,7 @@ export const id: TranslationDictionaryOverride = {
           alternativeOptions: {
             calloutTitle: "Memahami Alternatif Pengobatan:",
             calloutDescription:
-              "Ini adalah opsi pengobatan berbasis bukti yang layak dipertimbangkan berdasarkan kasus spesifik Anda. Masing-masing menyertakan tingkat bukti (kekuatan data pendukung) und kategori NCCN jika berlaku. Diskusikan alternatif-alternatif ini dengan onkolog Anda untuk memahami mana yang mungkin sesuai untuk Anda.",
+              "Ini adalah opsi pengobatan berbasis bukti yang layak dipertimbangkan berdasarkan kasus spesifik Anda. Masing-masing menyertakan tingkat bukti (kekuatan data pendukung) dan kategori NCCN jika berlaku. Diskusikan alternatif-alternatif ini dengan onkolog Anda untuk memahami mana yang mungkin sesuai untuk Anda.",
           },
           clinicalTrials: {
             calloutTitle: "Cara Menemukan Uji Klinis yang Relevan:",
@@ -5680,12 +5678,12 @@ export const id: TranslationDictionaryOverride = {
           emergingTherapies: {
             calloutTitle: "Tentang Terapi Baru:",
             calloutDescription:
-              "Ini adalah pengobatan baru yang saat ini sedang dikembangkan und menunjukkan harapan untuk kondisi Anda. Meskipun belum menjadi standar perawatan, terapi ini mungkin tersedia melalui uji klinis atau program penggunaan khusus. Diskusikan dengan onkolog Anda apakah ini mungkin relevan dengan situasi Anda.",
+              "Ini adalah pengobatan baru yang saat ini sedang dikembangkan dan menunjukkan harapan untuk kondisi Anda. Meskipun belum menjadi standar perawatan, terapi ini mungkin tersedia melalui uji klinis atau program penggunaan khusus. Diskusikan dengan onkolog Anda apakah ini mungkin relevan dengan situasi Anda.",
           },
           summary: {
             goodTitle: "✓ Pendekatan Saat Ini Tampak Optimal",
             goodDescription:
-              "Berdasarkan bukti saat ini und kasus spesifik Anda, tidak ada opsi pengobatan alternatif yang signifikan atau peluang uji klinis yang teridentifikasi yang secara jelas akan meningkatkan pendekatan saat ini. Ini menunjukkan bahwa rencana pengobatan selaras dengan praktik terbaik.",
+              "Berdasarkan bukti saat ini dan kasus spesifik Anda, tidak ada opsi pengobatan alternatif yang signifikan atau peluang uji klinis yang teridentifikasi yang secara jelas akan meningkatkan pendekatan saat ini. Ini menunjukkan bahwa rencana pengobatan selaras dengan praktik terbaik.",
           },
         },
         actionPlan: {
@@ -5708,7 +5706,7 @@ export const id: TranslationDictionaryOverride = {
             title: "Pertanyaan untuk Onkolog Anda",
             calloutTitle: "Cara Menggunakan Pertanyaan-pertanyaan Ini:",
             calloutDescription:
-              "Pertanyaan-pertanyaan ini disesuaikan dengan situasi spesifik Anda und diprioritaskan berdasarkan kepentingan klinis. Pertanyaan kritis dapat memengaruhi keputusan pengobatan segera, sementara pertanyaan penting memperjelas strategi und pertanyaan bermanfaat meningkatkan pemahaman. Salin pertanyaan individu atau daftar lengkap untuk dibawa ke janji temu berikutnya.",
+              "Pertanyaan-pertanyaan ini disesuaikan dengan situasi spesifik Anda dan diprioritaskan berdasarkan kepentingan klinis. Pertanyaan kritis dapat memengaruhi keputusan pengobatan segera, sementara pertanyaan penting memperjelas strategi dan pertanyaan bermanfaat meningkatkan pemahaman. Salin pertanyaan individu atau daftar lengkap untuk dibawa ke janji temu berikutnya.",
             copyAll: "Salin Semua Pertanyaan",
             whyThisMatters: "Mengapa ini penting:",
             copyQuestion: "Salin Pertanyaan",
@@ -5768,7 +5766,7 @@ export const id: TranslationDictionaryOverride = {
             steps: {
               reviewTitle: "Tinjau dengan Onkolog Anda:",
               reviewDescription:
-                "Bagikan laporan opini kedua ini dengan tim perawatan Anda. Minta mereka untuk menangani setiap tanda peringatan und celah yang teridentifikasi.",
+                "Bagikan laporan opini kedua ini dengan tim perawatan Anda. Minta mereka untuk menangani setiap tanda peringatan dan celah yang teridentifikasi.",
               prioritizeTitle: "Prioritaskan berdasarkan Keparahan/Urgensi:",
               prioritizeDescription:
                 "Fokuslah terlebih dahulu pada masalah kritis/segera, lalu kerjakan item prioritas tinggi.",
@@ -5785,7 +5783,7 @@ export const id: TranslationDictionaryOverride = {
           title: "Penilaian Jujur",
           calloutTitle: "Apa yang Disediakan Bagian Ini:",
           calloutDescription:
-            "Ini adalah penilaian langsung und jujur tentang situasi Anda, seolah-olah Anda adalah anggota keluarga dari onkolog yang memberikan opini kedua ini. Ini mensintesis semua temuan menjadi panduan praktis und sederhana tentang kekuatan dalam pendekatan Anda saat ini und area yang perlu dikhawatirkan.",
+            "Ini adalah penilaian langsung dan jujur tentang situasi Anda, seolah-olah Anda adalah anggota keluarga dari onkolog yang memberikan opini kedua ini. Ini mensintesis semua temuan menjadi panduan praktis dan sederhana tentang kekuatan dalam pendekatan Anda saat ini dan area yang perlu dikhawatirkan.",
           quickReference: {
             title: "Referensi Cepat: Di Mana Harus Fokus",
             items: {
@@ -5800,19 +5798,19 @@ export const id: TranslationDictionaryOverride = {
                 title: "Jika Anda sedang mempersiapkan kunjungan dokter:",
                 prefix: "Fokuslah pada tab",
                 suffix:
-                  ", yang berisi pertanyaan yang diprioritaskan und fitur salin-ke-papan-klip untuk persiapan yang mudah.",
+                  ", yang berisi pertanyaan yang diprioritaskan dan fitur salin-ke-papan-klip untuk persiapan yang mudah.",
               },
               treatmentOptions: {
                 title: "Jika Anda ingin menjelajahi opsi pengobatan:",
                 prefix: "Tinjau tab",
                 suffix:
-                  "untuk alternatif berbasis bukti, uji klinis, und terapi baru yang relevan dengan kasus Anda.",
+                  "untuk alternatif berbasis bukti, uji klinis, dan terapi baru yang relevan dengan kasus Anda.",
               },
               diagnosisConcerns: {
                 title: "Jika Anda memiliki kekhawatiran tentang diagnosis:",
                 prefix: "Periksa tab",
                 suffix:
-                  "untuk penilaian kepastian diagnostik, diagnosis banding, und tes tambahan yang direkomendasikan.",
+                  "untuk penilaian kepastian diagnostik, diagnosis banding, dan tes tambahan yang direkomendasikan.",
               },
             },
           },
@@ -5821,18 +5819,18 @@ export const id: TranslationDictionaryOverride = {
             disclaimerTitle:
               "Ini adalah opini kedua, bukan pengganti tim perawatan Anda",
             disclaimerDescription:
-              "Analisis ini didasarkan pada dokumentasi yang tersedia und panduan klinis standar. Onkolog Anda memiliki konteks tambahan tentang kasus Anda (status performa, komorbiditas, preferensi pribadi, faktor logistik) yang memengaruhi keputusan pengobatan. Gunakan laporan ini sebagai alat untuk diskusi, bukan sebagai saran medis definitif.",
+              "Analisis ini didasarkan pada dokumentasi yang tersedia dan panduan klinis standar. Onkolog Anda memiliki konteks tambahan tentang kasus Anda (status performa, komorbiditas, preferensi pribadi, faktor logistik) yang memengaruhi keputusan pengobatan. Gunakan laporan ini sebagai alat untuk diskusi, bukan sebagai saran medis definitif.",
             nextSteps: "Langkah Selanjutnya:",
             items: {
               share:
-                "Bagikan laporan ini kepada onkolog und tim perawatan Anda",
+                "Bagikan laporan ini kepada onkolog dan tim perawatan Anda",
               discuss:
-                "Diskusikan setiap perbedaan antara penilaian ini und rencana Anda saat ini",
+                "Diskusikan setiap perbedaan antara penilaian ini dan rencana Anda saat ini",
               ask: "Minta dokter Anda untuk menangani kekhawatiran atau celah spesifik yang teridentifikasi",
               consider:
                 "Jika Anda tetap tidak yakin, pertimbangkan opini kedua secara langsung dengan onkolog lain",
               remember:
-                "Ingat: Adalah hak Anda untuk memahami pengobatan Anda und mengajukan pertanyaan",
+                "Ingat: Adalah hak Anda untuk memahami pengobatan Anda dan mengajukan pertanyaan",
             },
           },
         },
@@ -5907,23 +5905,23 @@ export const id: TranslationDictionaryOverride = {
         stageLabel: "Tahapan",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Biasanya memakan waktu 1–2 menit.",
-        takingLonger: "Sedikit lebih lama dari biasanya. Mohon tunggu...",
+        takingLonger: "Sedikit lebih lama dari biasanya. Mohon tunggu…",
         canLeave: "Masih memproses. Anda aman untuk meninggalkan halaman ini.",
         retryAttemptTemplate: "Percobaan ulang {current} dari {max}",
         unknownGuideline: "Analisis pedoman",
         stages: {
           queued: {
             title: "Dalam Antrean",
-            description: "Analisis pendapat kedua akan segera dimulai...",
+            description: "Analisis pendapat kedua akan segera dimulai…",
           },
           loadingAnalysis: {
             title: "Memuat Analisis",
-            description: "Memuat analisis pedoman dan konteks pasien...",
+            description: "Memuat analisis pedoman dan konteks pasien…",
           },
           generatingOpinion: {
             title: "Membuat Pendapat",
             description:
-              "Menganalisis rencana perawatan dan menyusun penilaian klinis independen...",
+              "Menganalisis rencana perawatan dan menyusun penilaian klinis independen…",
           },
           completed: {
             title: "Selesai",
@@ -5954,7 +5952,7 @@ export const id: TranslationDictionaryOverride = {
         "Jalankan alur kerja AI + Google Search secara berulang untuk menemukan opsi pengobatan, bukti klinis, dan referensi yang disesuaikan dengan profil Anda.",
       reportModal: {
         userQuestionLabel: "Pertanyaan pengguna",
-        reportTitle: "Laporan Deep Search Polaris",
+        reportTitle: "Laporan Pencarian Mendalam Polaris",
         reportSubtitle: "Pencarian literatur mendalam dengan sitasi",
         clinicalQuestionTitle: "Pertanyaan klinis",
       },
@@ -5966,9 +5964,9 @@ export const id: TranslationDictionaryOverride = {
         placeholder:
           "Contoh: Telusuri terapi target dan strategi kombinasi untuk kanker payudara metastatik ER+/HER2- setelah kegagalan CDK4/6",
         button: "Mulai Pencarian Mendalam",
-        buttonLoading: "Memulai pencarian mendalam...",
+        buttonLoading: "Memulai pencarian mendalam…",
         helper:
-          "Kami akan menjalankan 3 putaran pencarian mendalam berbasis AI dengan Google Search Grounding: Mulai luas → Dalami jalur potensial → Validasi dengan kasus dan uji klinis.",
+          "Kami akan menjalankan alur kerja AI + Google Search dalam 3 putaran: mulai luas, dalami temuan yang menjanjikan, lalu validasi dengan studi kasus dan uji klinis.",
         suggestionsLabel: "Butuh inspirasi?",
         suggestions: [
           "Apa pilihan pengobatan terbaru untuk jenis dan stadium kanker saya?",
@@ -6010,7 +6008,7 @@ export const id: TranslationDictionaryOverride = {
         queryTooShort:
           "Beri tahu kami apa yang harus diteliti (minimal 8 karakter).",
         insufficientData:
-          "Kami memerlukan setidaknya satu dokumen atau laporan mandiri untuk menjalankan Deep Search.",
+          "Kami memerlukan setidaknya satu dokumen atau laporan mandiri untuk menjalankan pencarian mendalam.",
         unknownAction: "Tindakan tidak dikenal",
         roundSummaryFallback: "Gagal membuat ringkasan untuk putaran ini.",
       },
@@ -6046,9 +6044,9 @@ export const id: TranslationDictionaryOverride = {
         },
         helpers: {
           queued:
-            "Pencarian mendalam Anda sedang dalam antrean dan akan segera dimulai...",
+            "Pencarian mendalam Anda sedang dalam antrean dan akan segera dimulai…",
           processing:
-            "Meneliti dan menganalisis sumber. Ini mungkin memerlukan beberapa menit...",
+            "Meneliti dan menganalisis sumber. Ini mungkin memerlukan beberapa menit…",
           failed: "Terjadi kesalahan saat pencarian. Silakan coba lagi.",
         },
         emptyTitle: "Laporan Pencarian Mendalam",
@@ -6070,7 +6068,7 @@ export const id: TranslationDictionaryOverride = {
           round1: "Putaran 1: Eksplorasi Luas",
           round2: "Putaran 2: Pendalaman",
           round3: "Putaran 3: Validasi",
-          generating: "Menghasilkan laporan akhir...",
+          generating: "Menghasilkan laporan akhir…",
         },
         progressLabel: "Kemajuan Putaran",
         patientContext: {
@@ -6086,7 +6084,7 @@ export const id: TranslationDictionaryOverride = {
           title: "Putaran Riset",
           description:
             "Setiap putaran dibangun di atas putaran sebelumnya untuk menemukan bukti berkualitas lebih tinggi.",
-          awaitingFirst: "Menunggu hasil putaran pertama...",
+          awaitingFirst: "Menunggu hasil putaran pertama…",
           queuedTemplate: "Masih tertunda {count} putaran",
           badgeTemplate: "Putaran {n}",
           inProgress: "Sedang Berjalan",
@@ -6469,7 +6467,7 @@ export const id: TranslationDictionaryOverride = {
           optionalPlaceholder: "Opsional",
           observedLabel: "Dicatat pada",
           saveButton: "Simpan Catatan",
-          saving: "Menyimpan...",
+          saving: "Menyimpan…",
           cancel: "Batal",
         },
       },
@@ -6542,7 +6540,7 @@ export const id: TranslationDictionaryOverride = {
             noAvatarToDelete: "Tidak ada avatar untuk dihapus.",
             avatarDeleted: "Avatar dihapus.",
             avatarUpdated: "Avatar diperbarui.",
-            invalidIntent: "Intent tidak valid.",
+            invalidIntent: "Niat tidak valid.",
             unexpectedError: "Terjadi kesalahan yang tidak terduga.",
           },
         },
@@ -6584,7 +6582,7 @@ export const id: TranslationDictionaryOverride = {
             "Pilih bahasa preferensi Anda untuk antarmuka dan konten buatan AI.",
           hint: "Pengaturan ini menentukan bahasa untuk konten AI dan ringkasan.",
           save: "Simpan Preferensi",
-          saving: "Menyimpan...",
+          saving: "Menyimpan…",
           toasts: {
             invalidSelection: "Pilihan bahasa tidak valid.",
             updated: "Preferensi bahasa diperbarui.",
@@ -6601,8 +6599,8 @@ export const id: TranslationDictionaryOverride = {
           actions: {
             connect: "Hubungkan",
             disconnect: "Putuskan",
-            connecting: "Menghubungkan...",
-            disconnecting: "Memutuskan...",
+            connecting: "Menghubungkan…",
+            disconnecting: "Memutuskan…",
           },
           toasts: {
             connectFailed: "Gagal menghubungkan.",
@@ -6643,7 +6641,7 @@ export const id: TranslationDictionaryOverride = {
               push: "Push",
             },
             save: "Simpan Pengaturan",
-            saving: "Menyimpan...",
+            saving: "Menyimpan…",
           },
           upcoming: {
             title: "Jadwal Mendatang",
@@ -6710,7 +6708,7 @@ export const id: TranslationDictionaryOverride = {
               headerDescription:
                 "Lihat riwayat notifikasi email dan status pengiriman Anda",
               totalTemplate: "{count} total notifikasi",
-              searchPlaceholder: "Cari notifikasi...",
+              searchPlaceholder: "Cari notifikasi…",
               statusPlaceholder: "Filter berdasarkan status",
               filterAll: "Semua Status",
               filterSent: "Terkirim",
@@ -6742,7 +6740,7 @@ export const id: TranslationDictionaryOverride = {
           cardDescription:
             "Atur bagaimana dan kapan Anda ingin menerima notifikasi melalui email.",
           save: "Simpan Pengaturan",
-          saving: "Menyimpan...",
+          saving: "Menyimpan…",
           unsavedChanges: "Anda memiliki perubahan yang belum disimpan",
           toasts: {
             saveSuccess: "Preferensi notifikasi berhasil diperbarui.",
@@ -6830,7 +6828,7 @@ export const id: TranslationDictionaryOverride = {
             },
             actions: {
               save: "Simpan perubahan",
-              saving: "Menyimpan...",
+              saving: "Menyimpan…",
             },
             toasts: {
               success: "Kata sandi berhasil diubah! Sesi lain telah dicabut.",
@@ -6854,7 +6852,7 @@ export const id: TranslationDictionaryOverride = {
               "Anda yakin ingin keluar dari sesi lain? Ini akan mengeluarkan Anda dari semua sesi kecuali sesi saat ini.",
             cancel: "Batal",
             confirm: "Keluar",
-            confirming: "Mengeluarkan...",
+            confirming: "Mengeluarkan…",
           },
           labels: {
             currentDevice: "Perangkat saat ini",
@@ -6871,7 +6869,7 @@ export const id: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "Tambah tugas",
         addTaskDisabled: "Hanya manajer yang dapat menambah tugas baru.",
-        adding: "Menambahkan...",
+        adding: "Menambahkan…",
         add: "Tambah tugas",
         addPlaceholder: "Tambahkan ke {column}",
         viewDetails: "Lihat detail",
@@ -6941,7 +6939,7 @@ export const id: TranslationDictionaryOverride = {
         },
         activity: {
           title: "Riwayat Aktivitas",
-          loading: "Memuat aktivitas...",
+          loading: "Memuat aktivitas…",
           empty: "Belum ada aktivitas yang tercatat.",
         },
         assignSelf: "Tetapkan ke saya",

@@ -20,7 +20,7 @@ export const de: TranslationDictionaryOverride = {
         guideline: "Leitlinie",
         language: "Sprache",
         model: "Modell",
-        citations: "Zitate",
+        citations: "Quellen",
         trials: "Klinische Studien",
         status: "Status",
         agent: "Agent",
@@ -87,7 +87,7 @@ export const de: TranslationDictionaryOverride = {
       scrollToBottom: "Nach unten scrollen",
     },
     a11y: {
-      breadcrumb: "Breadcrumb",
+      breadcrumb: "Navigationspfad",
       analysisProgress: "Analysefortschritt",
       secondOpinionAnalysisProgress: "Fortschritt der Zweitmeinungsanalyse",
     },
@@ -161,9 +161,9 @@ export const de: TranslationDictionaryOverride = {
       failed: "Fehlgeschlagen",
       archived: "Archiviert",
       open: "Offen",
-      snoozed: "Schlummern",
+      snoozed: "Zurückgestellt",
       cleared: "Gelöscht",
-      loadingIndicator: "Wird geladen...",
+      loadingIndicator: "Wird geladen…",
     },
     priorities: {
       low: "Niedrig",
@@ -175,7 +175,7 @@ export const de: TranslationDictionaryOverride = {
       critical: "Kritisch",
     },
     messages: {
-      pleaseTryAgain: "Bitte versuche es erneut",
+      pleaseTryAgain: "Bitte versuchen Sie es erneut",
       noResultsFound: "Keine Ergebnisse gefunden",
       invalidRequest: "Ungültige Anfrage",
       failedToLoadImage: "Bild konnte nicht geladen werden",
@@ -186,12 +186,12 @@ export const de: TranslationDictionaryOverride = {
       tooManyRequests: "Zu viele Anfragen",
       internalServerError: "Interner Serverfehler",
       methodNotAllowed: "Methode nicht erlaubt",
-      invalidJsonPayload: "Ungültige JSON-Nutzlast",
-      invalidJsonBody: "Ungültiger JSON-Body",
+      invalidJsonPayload: "Ungültige JSON-Daten",
+      invalidJsonBody: "Ungültiger JSON-Inhalt",
       templateRequired: "Vorlage ist erforderlich",
       patientIdRequired: "Patienten-ID ist erforderlich.",
       validationFailed: "Validierung fehlgeschlagen",
-      invalidIntent: "Ungültiger Intent",
+      invalidIntent: "Ungültiger Vorgangstyp",
       invalidAction: "Ungültige Aktion.",
       invalidColorScheme: "Ungültiges Farbschema",
       invalidTextSize: "Ungültige Textgrößen-Einstellung",
@@ -200,7 +200,7 @@ export const de: TranslationDictionaryOverride = {
       ariaLabel: "Seitenfeedback",
       title: "War das hilfreich?",
       description:
-        "Dein Feedback hilft uns, Polaris einfacher zu machen. Bitte teile keine persönlichen medizinischen Details.",
+        "Ihr Feedback hilft uns, Polaris einfacher zu machen. Bitte teilen Sie keine persönlichen medizinischen Details.",
       thanks: "Danke — das hilft uns, besser zu werden.",
       reasonPrompt: "Was war das Problem?",
       actions: {
@@ -328,7 +328,7 @@ export const de: TranslationDictionaryOverride = {
         dash: "—",
         recent: "kürzlich",
         sourceChat: "Assistent-Chat",
-        sourceDeepSearch: "Deep Search",
+        sourceDeepSearch: "Tiefenrecherche",
       },
       documentSummaryUnavailableTemplate:
         "Zusammenfassung für Dokument {id} ist noch nicht verfügbar",
@@ -400,12 +400,12 @@ export const de: TranslationDictionaryOverride = {
       description: "Beschreibung",
     },
     search: {
-      quickPlaceholder: "Schnellsuche...",
+      quickPlaceholder: "Schnellsuche…",
       recent: "Zuletzt",
     },
     commandPalette: {
       title: "Befehlspalette",
-      description: "Nach einem Befehl zum Ausführen suchen...",
+      description: "Nach einem Befehl zum Ausführen suchen…",
     },
     reportViewMode: {
       legend: "Ansicht des Berichts",
@@ -519,7 +519,7 @@ export const de: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "Schnell-Prompts",
-        thinking: "Denke...",
+        thinking: "Denke…",
         thoughtShort: "Ein paar Sekunden nachgedacht",
         thoughtDuration: "{seconds} Sekunden nachgedacht",
         usedSourcesTemplate: "{count} Quellen verwendet",
@@ -703,7 +703,7 @@ export const de: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. Alle Rechte vorbehalten. Dieser Dienst dient nur zur Information und ersetzt keine ärztliche Beratung, Diagnose oder Behandlung. Wenden Sie sich bei gesundheitlichen Fragen immer an qualifiziertes medizinisches Personal.",
+        "© {year} {app}. Polaris ist ein Produkt von DPATH PTE. LTD., einem Unternehmen mit Sitz in Singapur. Alle Rechte vorbehalten. Dieser Dienst dient nur zur Information und ersetzt keine ärztliche Beratung, Diagnose oder Behandlung. Wenden Sie sich bei gesundheitlichen Fragen immer an qualifiziertes medizinisches Personal.",
     },
   },
   legal: {
@@ -867,7 +867,7 @@ export const de: TranslationDictionaryOverride = {
       description:
         "Melden Sie sich an, um dort weiterzumachen, wo Sie aufgehört haben.",
       button: "Anmelden",
-      buttonLoading: "Anmeldung läuft...",
+      buttonLoading: "Anmeldung läuft…",
       noAccount: "Noch kein Konto?",
       noAccountCta: "Jetzt registrieren",
     },
@@ -891,7 +891,7 @@ export const de: TranslationDictionaryOverride = {
         },
       },
       button: "Konto erstellen",
-      buttonLoading: "Konto wird erstellt...",
+      buttonLoading: "Konto wird erstellt…",
       terms: {
         template:
           "Mit der Anmeldung stimmen Sie unseren {terms} und der {privacy} zu.",
@@ -910,7 +910,7 @@ export const de: TranslationDictionaryOverride = {
         "Kein Problem. Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen.",
       placeholder: "Ihre E-Mail-Adresse",
       button: "Link anfordern",
-      buttonLoading: "Wird gesendet...",
+      buttonLoading: "Wird gesendet…",
       successToast:
         "Link zum Zurücksetzen des Passworts wurde per E-Mail gesendet!",
     },
@@ -920,7 +920,7 @@ export const de: TranslationDictionaryOverride = {
         "Bitte wählen Sie ein sicheres Passwort mit mindestens 8 Zeichen.",
       emailLabel: "E-Mail-Adresse",
       button: "Passwort ändern",
-      buttonLoading: "Wird geändert...",
+      buttonLoading: "Wird geändert…",
       successToast:
         "Passwort erfolgreich zurückgesetzt! Bitte melden Sie sich erneut an.",
     },
@@ -944,7 +944,7 @@ export const de: TranslationDictionaryOverride = {
       roleHelper:
         "Das hilft uns zu verstehen, wie Sie Polaris nutzen. Sie können dies später jederzeit ändern.",
       button: "Profil fertigstellen",
-      buttonLoading: "Wird gespeichert...",
+      buttonLoading: "Wird gespeichert…",
       errors: {
         agreementRequired:
           "Sie müssen den Nutzungsbedingungen und Datenschutzbestimmungen zustimmen.",
@@ -955,13 +955,13 @@ export const de: TranslationDictionaryOverride = {
     errors: {
       invalidFormData: "Ungültige Formulardaten.",
       verifyEmailBeforeSignIn:
-        "Bitte bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
+        "Bitte bestätigen Sie Ihre E-Mail-Adresse, bevor Sie sich anmelden.",
       resendEmail: "E-Mail erneut senden",
       signInFailed: "Anmeldung fehlgeschlagen.",
       invalidLoginMethod: "Ungültige Anmeldemethode.",
       unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
       signUpSuccessful:
-        "Registrierung erfolgreich! Bitte prüfe deine E-Mail für den Bestätigungslink.",
+        "Registrierung erfolgreich! Bitte prüfen Sie Ihre E-Mail für den Bestätigungslink.",
       didntReceiveIt: "Nichts erhalten?",
     },
     pageTitles: {
@@ -971,24 +971,24 @@ export const de: TranslationDictionaryOverride = {
     resendVerification: {
       title: "Bestätigungs-E-Mail erneut senden",
       description:
-        "Gib deine E-Mail-Adresse ein, um einen neuen Bestätigungslink zu erhalten",
+        "Geben Sie Ihre E-Mail-Adresse ein, um einen neuen Bestätigungslink zu erhalten",
       emailLabel: "E-Mail-Adresse",
       emailPlaceholder: "email@beispiel.com",
       submit: "Bestätigungs-E-Mail senden",
-      submitting: "Wird gesendet...",
+      submitting: "Wird gesendet…",
       tipsTitle: "Keine E-Mail erhalten?",
       tips: [
-        "Prüfe deinen Spam- oder Junk-Ordner",
-        "Stelle sicher, dass du die richtige E-Mail-Adresse eingegeben hast",
-        "Warte ein paar Minuten, bis die E-Mail ankommt",
+        "Prüfen Sie Ihren Spam- oder Junk-Ordner",
+        "Stellen Sie sicher, dass Sie die richtige E-Mail-Adresse eingegeben haben",
+        "Warten Sie ein paar Minuten, bis die E-Mail ankommt",
       ],
       alreadyVerified: "Bereits bestätigt?",
       signInCta: "Anmelden",
       success:
-        "Bestätigungs-E-Mail gesendet! Bitte prüfe deinen Posteingang und Spam-Ordner.",
-      invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein",
+        "Bestätigungs-E-Mail gesendet! Bitte prüfen Sie Ihren Posteingang und Spam-Ordner.",
+      invalidEmail: "Bitte geben Sie eine gültige E-Mail-Adresse ein",
       failedToSend:
-        "Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es erneut.",
+        "Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     },
   },
   notFound: {
@@ -1155,9 +1155,9 @@ export const de: TranslationDictionaryOverride = {
       selectCategory: "Kategorie wählen",
       dueDate: "Fälligkeit (optional)",
       notes: "Notizen (optional)",
-      notesPlaceholder: "Weitere Details...",
+      notesPlaceholder: "Weitere Details…",
       addTask: "Erstellen",
-      addingTask: "Wird erstellt...",
+      addingTask: "Wird erstellt…",
     },
     item: {
       overdueBy: "Überfällig seit",
@@ -1296,7 +1296,7 @@ export const de: TranslationDictionaryOverride = {
         email: "E-Mail",
         role: "Rolle",
         create: "Betreuungsperson erstellen",
-        creating: "Betreuungsperson wird erstellt...",
+        creating: "Betreuungsperson wird erstellt…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1313,7 +1313,7 @@ export const de: TranslationDictionaryOverride = {
         description:
           "Änderungen an den Details der Betreuungsperson. Änderungen gelten für alle verbundenen Patienten.",
         save: "Änderungen speichern",
-        saving: "Wird gespeichert...",
+        saving: "Wird gespeichert…",
         toasts: {
           updated: "Betreuungsperson aktualisiert.",
           updateFailed: "Betreuungsperson konnte nicht aktualisiert werden.",
@@ -1394,7 +1394,7 @@ export const de: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "Patient verbinden",
-            connecting: "Wird verbunden...",
+            connecting: "Wird verbunden…",
           },
           toasts: {
             added: "Patient verbunden.",
@@ -1426,7 +1426,7 @@ export const de: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Speichern",
-            saving: "Wird gespeichert...",
+            saving: "Wird gespeichert…",
           },
           toasts: {
             updated: "Verbindung aktualisiert.",
@@ -1493,7 +1493,7 @@ export const de: TranslationDictionaryOverride = {
           reasonLabel: "Begründung",
           reasonPlaceholder: "z. B. Kulanzguthaben wegen Ausfallzeit",
           submit: "Guthaben anpassen",
-          submitting: "Wird angepasst...",
+          submitting: "Wird angepasst…",
         },
         toasts: {
           updated: "Guthaben aktualisiert.",
@@ -1523,7 +1523,7 @@ export const de: TranslationDictionaryOverride = {
         dateOfBirth: "Geburtsdatum",
         cancel: "Abbrechen",
         create: "Patient erstellen",
-        creating: "Patient wird erstellt...",
+        creating: "Patient wird erstellt…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1538,7 +1538,7 @@ export const de: TranslationDictionaryOverride = {
         title: "Patient bearbeiten",
         description: "Patientendaten aktualisieren",
         save: "Änderungen speichern",
-        saving: "Speichert...",
+        saving: "Speichert…",
         trigger: "Profil bearbeiten",
         toasts: {
           updated: "Patient aktualisiert.",
@@ -1630,7 +1630,7 @@ export const de: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "Betreuungsperson einladen",
-            inviting: "Wird eingeladen...",
+            inviting: "Wird eingeladen…",
           },
           toasts: {
             added: "Betreuungsperson hinzugefügt.",
@@ -1663,7 +1663,7 @@ export const de: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Speichern",
-            saving: "Wird gespeichert...",
+            saving: "Wird gespeichert…",
           },
           toasts: {
             updated: "Betreuungsperson aktualisiert.",
@@ -1834,7 +1834,7 @@ export const de: TranslationDictionaryOverride = {
       },
       apiErrors: {
         forbidden: "Zugriff verweigert",
-        missingIntent: "Intent fehlt.",
+        missingIntent: "Vorgangstyp fehlt.",
         campaignReferenceMissing: "Kampagnenreferenz fehlt.",
         invalidCampaignStatus: "Ungültiger Kampagnenstatus.",
         campaignNotFound: "Kampagne nicht gefunden.",
@@ -1844,7 +1844,8 @@ export const de: TranslationDictionaryOverride = {
           "Für diese Kampagne liegt keine aktive Einwilligung des Patienten vor.",
         noPendingRewards:
           "Für diese Kampagne sind keine ausstehenden Prämien verfügbar.",
-        unsupportedIntent: "Nicht unterstützter Admin-Intent für Daten-Spende.",
+        unsupportedIntent:
+          "Nicht unterstützter Admin-Vorgangstyp für Datenspende.",
         internalServerError: "Interner Serverfehler.",
       },
     },
@@ -1962,7 +1963,7 @@ export const de: TranslationDictionaryOverride = {
           name: "Name A–Z",
         },
         refresh: "Queue aktualisieren",
-        refreshing: "Aktualisieren...",
+        refreshing: "Aktualisieren…",
         configureAlerts: "Warnungen konfigurieren",
       },
       filters: {
@@ -1999,8 +2000,8 @@ export const de: TranslationDictionaryOverride = {
           tasks: "Aufgaben",
           documents: "Dokumente",
         },
-        openWorkspace: "Workspace öffnen",
-        openWorkspaceAria: "Workspace für {name} öffnen",
+        openWorkspace: "Arbeitsbereich öffnen",
+        openWorkspaceAria: "Arbeitsbereich für {name} öffnen",
       },
       attentionSummary: {
         unread_message: {
@@ -2066,10 +2067,10 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     layout: {
-      metaTitle: "Patienten-Workspace",
+      metaTitle: "Patienten-Arbeitsbereich",
       backToPatients: "Zurück zu Patienten",
       overviewDescription:
-        "Workspace-Überblick und Kollaborationsbereich für diesen Patienten.",
+        "Arbeitsbereichs-Überblick und Kollaborationsbereich für diesen Patienten.",
       fallbackPatientName: "Patient",
       idLabelTemplate: "ID · {id}",
       preferredNameLabel: "Bevorzugter Name",
@@ -2084,13 +2085,13 @@ export const de: TranslationDictionaryOverride = {
         overview: "Übersicht",
         care: "Pflegekoordination",
         clinical: "Klinische Analyse",
-        aiTools: "KI-Intelligenz",
+        aiTools: "KI-Tools",
         settings: "Einstellungen",
         navigation: "Arbeitsbereichsmenü",
         patientWorkspace: "Patienten-Arbeitsbereich",
       },
       shortcuts: {
-        title: "Workspace-Verknüpfungen",
+        title: "Arbeitsbereichs-Verknüpfungen",
         description: "Schnell zu häufig genutzten Tabs und Tools springen.",
       },
       tabs: {
@@ -2174,9 +2175,9 @@ export const de: TranslationDictionaryOverride = {
       selectThreadPrompt: "Bitte wählen Sie eine Konversation aus",
       quickRepliesLabel: "Schnellantworten:",
       quickRepliesPlaceholder: "Vorlage wählen",
-      textareaPlaceholder: "Ihre Nachricht...",
+      textareaPlaceholder: "Ihre Nachricht…",
       send: "Senden",
-      sending: "Senden...",
+      sending: "Senden…",
       cannedResponses: {
         followUp: {
           label: "Nachfrage",
@@ -2343,7 +2344,7 @@ export const de: TranslationDictionaryOverride = {
         actions: {
           cancel: "Abbrechen",
           submit: "Hinzufügen",
-          submitting: "Wird hinzugefügt...",
+          submitting: "Wird hinzugefügt…",
         },
       },
       toasts: {
@@ -2355,9 +2356,9 @@ export const de: TranslationDictionaryOverride = {
       viewOnly: {
         title: "Nur Lesezugriff",
         description:
-          "Sie haben nur Lesezugriff auf Deep Searches dieses Patienten. Sie können keine neuen Suchen starten.",
+          "Sie haben nur Lesezugriff auf die Tiefenrecherchen dieses Patienten. Sie können keine neuen Suchen starten.",
       },
-      cardTitle: "Tiefgehende Literaturrecherche",
+      cardTitle: "Tiefenrecherche",
       cardDescription:
         "Medizinische Literatur nach patientenspezifischen Erkenntnissen durchsuchen.",
       actions: {
@@ -2371,15 +2372,15 @@ export const de: TranslationDictionaryOverride = {
       },
       messages: {
         manageRequired:
-          "Sie benötigen Manage-Rechte, um neue Suchen zu starten.",
+          "Sie benötigen Verwaltungsrechte, um neue Suchen zu starten.",
         empty: "Keine Suchen gefunden. Starten Sie eine neue Suche.",
         selectFromHistory:
           "Wählen Sie eine Suche aus dem Verlauf, um Ergebnisse zu sehen.",
       },
       toasts: {
-        started: "Deep Search erfolgreich gestartet",
-        failed: "Deep Search konnte nicht gestartet werden",
-        permission: "Sie benötigen Manage-Rechte, um Suchen zu starten",
+        started: "Tiefenrecherche erfolgreich gestartet",
+        failed: "Tiefenrecherche konnte nicht gestartet werden",
+        permission: "Sie benötigen Verwaltungsrechte, um Suchen zu starten",
       },
       errors: {
         "query-required": "Eine Anfrage ist erforderlich.",
@@ -2507,7 +2508,7 @@ export const de: TranslationDictionaryOverride = {
       title: "Dokumentenbibliothek",
       empty:
         "Keine Dokumente verfügbar. Bitten Sie den Patienten, Unterlagen hochzuladen.",
-      goToWorkspace: "Zum vollständigen Dokumenten-Workspace",
+      goToWorkspace: "Zum vollständigen Dokumenten-Arbeitsbereich",
       untitled: "Unbenanntes Dokument",
       header: {
         uploadedTemplate: "Hochgeladen {relative} · {type}",
@@ -2520,12 +2521,12 @@ export const de: TranslationDictionaryOverride = {
         uploaded: "Hochgeladen",
         uncategorized: "Nicht kategorisiert",
       },
-      loading: "Dokument-Insights werden geladen…",
+      loading: "Dokument-Erkenntnisse werden geladen…",
       summary: {
         title: "KI-Zusammenfassung",
         pending: "Zusammenfassung ausstehend.",
         approve: "KI-Extraktion freigeben",
-        approving: "Freigeben...",
+        approving: "Freigeben…",
         helper:
           "Prüfen und freigeben, bevor Zusammenfassung und Highlights finalisiert werden.",
         approved: "Freigegeben",
@@ -2591,14 +2592,14 @@ export const de: TranslationDictionaryOverride = {
         noAnalyses:
           "Keine Leitlinienanalysen gefunden. Führen Sie zuerst eine Analyse aus.",
         manageRequired:
-          "Sie benötigen Manage-Rechte, um neue Zweitmeinungen zu generieren.",
+          "Sie benötigen Verwaltungsrechte, um neue Zweitmeinungen zu generieren.",
       },
       form: {
         analysisLabel: "Leitlinienanalyse auswählen",
         notAvailable: "k. A.",
         questionLabel: "Optionale Frage",
         questionPlaceholder:
-          "Stellen Sie eine konkrete Frage für die Zweitmeinung...",
+          "Stellen Sie eine konkrete Frage für die Zweitmeinung…",
       },
       actions: {
         generate: "Zweitmeinung generieren",
@@ -2627,8 +2628,8 @@ export const de: TranslationDictionaryOverride = {
           description:
             "Erhöhten Zugriff anfragen, damit der Patient ihn freigeben kann.",
           buttons: {
-            default: "Manage-Zugriff anfragen",
-            requesting: "Anfrage...",
+            default: "Verwaltungszugriff anfragen",
+            requesting: "Anfrage…",
             sent: "Anfrage gesendet",
           },
           success: "Anfrage gesendet. Der Patient wird benachrichtigt.",
@@ -2636,11 +2637,12 @@ export const de: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Patienten-ID ist erforderlich.",
             "only-caregiver":
-              "Nur Mitglieder des Betreuungsteams können Manage-Zugriff anfragen.",
+              "Nur Mitglieder des Betreuungsteams können Verwaltungszugriff anfragen.",
             "relationship-not-found": "Beziehung zum Betreuer nicht gefunden.",
             "caregiver-not-active":
-              "Nur aktive Betreuer können Manage-Zugriff anfragen.",
-            "already-has-manage-access": "Sie haben bereits Manage-Zugriff.",
+              "Nur aktive Betreuer können Verwaltungszugriff anfragen.",
+            "already-has-manage-access":
+              "Sie haben bereits Verwaltungszugriff.",
             "request-failed": "Anfrage konnte nicht übermittelt werden.",
             "unsupported-action": "Nicht unterstützte Aktion.",
           },
@@ -2719,8 +2721,8 @@ export const de: TranslationDictionaryOverride = {
       clinicalSummary: {
         title: "Klinische Zusammenfassung",
         regenerate: "Neu generieren",
-        regeneratingToast: "Klinische Zusammenfassung wird neu generiert...",
-        generating: "Wird generiert...",
+        regeneratingToast: "Klinische Zusammenfassung wird neu generiert…",
+        generating: "Wird generiert…",
         failed: "Klinische Zusammenfassung konnte nicht generiert werden.",
         queueFailed:
           "Aufgabe für klinische Zusammenfassung konnte nicht in die Warteschlange gestellt werden.",
@@ -2731,7 +2733,7 @@ export const de: TranslationDictionaryOverride = {
       },
       insights: {
         guideline: {
-          title: "Leitlinien-Insights",
+          title: "Leitlinien-Erkenntnisse",
           empty: "Für diesen Patienten wurde noch keine Analyse erstellt.",
           cta: "Leitlinien ansehen",
         },
@@ -2788,7 +2790,7 @@ export const de: TranslationDictionaryOverride = {
         lastRun: "Letzter Lauf",
         completedTemplate: "Abgeschlossen {distance}",
         failed: "Letzter Versuch fehlgeschlagen",
-        processing: "Studien werden verarbeitet...",
+        processing: "Studien werden verarbeitet…",
       },
       matches: {
         none: "Noch keine Studien gefunden.",
@@ -2864,7 +2866,7 @@ export const de: TranslationDictionaryOverride = {
               stage: "04",
               title: "Teilen & gemeinsam entscheiden",
               description:
-                "Laden Sie Ihr Betreuungsteam in einen kontrollierten Workspace ein oder tragen Sie anonymisierte Daten nach Ihren Bedingungen zur Forschung bei.",
+                "Laden Sie Ihr Betreuungsteam in einen kontrollierten Arbeitsbereich ein oder tragen Sie anonymisierte Daten nach Ihren Bedingungen zur Forschung bei.",
               helper:
                 "Sie entscheiden, wer was sieht – Einwilligungen sind granular, widerrufbar und werden protokolliert.",
             },
@@ -2893,7 +2895,8 @@ export const de: TranslationDictionaryOverride = {
           { label: "Minuten gespart vor Terminen", value: "36" },
           { label: "Dokumente in Klartext übersetzt", value: "1,200+" },
           {
-            label: "Betreuungsteam-Mitglieder in Polaris-Workspaces eingeladen",
+            label:
+              "Betreuungsteam-Mitglieder in Polaris-Arbeitsbereiche eingeladen",
             value: "900+",
           },
         ],
@@ -2941,7 +2944,7 @@ export const de: TranslationDictionaryOverride = {
         },
         outro: {
           heading: "Bereit, die nächsten Schritte ruhiger anzugehen?",
-          body: "Erstellen Sie Ihren sicheren Workspace, laden Sie Ihr Betreuungsteam ein und lassen Sie Polaris die Organisation übernehmen.",
+          body: "Erstellen Sie Ihren sicheren Arbeitsbereich, laden Sie Ihr Betreuungsteam ein und lassen Sie Polaris die Organisation übernehmen.",
           primaryCta: {
             label: "Konto erstellen",
             to: "/auth/sign-up",
@@ -3009,7 +3012,7 @@ export const de: TranslationDictionaryOverride = {
       description:
         "Erhalten Sie eine klarere Zusammenfassung Ihrer Pathologie- und Genomikberichte. Nutzen Sie das, wenn Sie Ergebnisse durchgehen oder Fragen für Ihr Behandlungsteam vorbereiten.",
       printHeader: {
-        title: "Polaris Molecular Tumor Board Bericht",
+        title: "Polaris Molekulares Tumorboard – Bericht",
         subtitle:
           "Präzisionsonkologische Interpretation von Pathologie und Genomik",
       },
@@ -3033,7 +3036,7 @@ export const de: TranslationDictionaryOverride = {
           "Laden Sie einen Pathologiebericht hoch (oder kennzeichnen Sie den Dokumenttyp mit „pathology“).",
         missingGenomics:
           "Laden Sie einen Genom-/Mutationsbericht hoch (oder kennzeichnen Sie den Dokumenttyp mit „genomic“, „mutation“ oder „NGS“).",
-        hint: "Tipp: Wenn die Berichte hochgeladen sind, aber nicht erkannt werden, bearbeiten Sie den Dokumenttyp im Document Hub und fügen Sie „pathology“ und „genomic“ hinzu.",
+        hint: "Tipp: Wenn Berichte hochgeladen sind, aber nicht erkannt werden, öffnen Sie die Dokumentdetails (Dokumente → Aktionen → Details ansehen) und ergänzen Sie im Titel oder Dokumenttyp „pathology“ und „genomic“.",
       },
       sections: {
         executive: "Zusammenfassung der klinischen Ergebnisse",
@@ -3142,7 +3145,7 @@ export const de: TranslationDictionaryOverride = {
         emptyDescription:
           "Wählen Sie einen Lauf aus dem Verlauf oder starten Sie eine neue Analyse, um die Ergebnisse hier zu sehen.",
         runCreated: "Erstellt",
-        deepResearchAgent: "KI-Molecular Tumor Board",
+        deepResearchAgent: "KI‑Molekulares Tumorboard",
         processingHint:
           "Die molekulare Analyse läuft. Aktualisieren Sie später, um den Bericht abzurufen.",
         queuedHint:
@@ -3198,7 +3201,7 @@ export const de: TranslationDictionaryOverride = {
       },
       apiErrors: {
         paymentNotConfigured: "Zahlungsabwicklung ist nicht konfiguriert",
-        invalidJsonBody: "Ungültiger JSON-Body",
+        invalidJsonBody: "Ungültiger JSON-Inhalt",
         invalidCreditsTemplate:
           "Credits müssen eine ganze Zahl größer oder gleich {minCredits} sein",
         checkoutFailed: "Checkout konnte nicht erstellt werden",
@@ -3239,9 +3242,9 @@ export const de: TranslationDictionaryOverride = {
         },
         descriptions: {
           expired:
-            "Du hast alle Gratis-Credits aufgebraucht. Kaufe Credits, um {serviceName} weiter zu nutzen.",
+            "Sie haben alle Gratis-Credits aufgebraucht. Kaufen Sie Credits, um {serviceName} weiter zu nutzen.",
           insufficient:
-            "Du hast nicht genug Credits für {serviceName}. Jede Analyse kostet {credits} Credits.",
+            "Sie haben nicht genug Credits für {serviceName}. Jede Analyse kostet {credits} Credits.",
         },
         serviceNameFallback: "diesen Service",
         balanceLabel: {
@@ -3285,7 +3288,7 @@ export const de: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "{credits} Credits für $" + "{price} kaufen",
-          processing: "Wird verarbeitet...",
+          processing: "Wird verarbeitet…",
         },
         stripeNote: "Sichere Zahlung über Stripe",
       },
@@ -3305,7 +3308,7 @@ export const de: TranslationDictionaryOverride = {
       },
       transactions: {
         title: "Transaktionsverlauf",
-        description: "Deine letzten Credit-Transaktionen",
+        description: "Ihre letzten Credit-Transaktionen",
         empty: "Noch keine Transaktionen",
         headers: {
           date: "Datum",
@@ -3326,7 +3329,7 @@ export const de: TranslationDictionaryOverride = {
           guideline_analysis: "Leitlinien-Interpretationsanalyse",
           guideline_recommendation: "Leitlinien-Interpretationsempfehlung",
           second_opinion: "Zweitmeinung",
-          deep_search: "Deep Search",
+          deep_search: "Tiefenrecherche",
           trial_matcher: "Matching klinischer Studien",
           molecular_tumor_board: "Interpretationen der Molekularpathologie",
           fallback: "{service}",
@@ -3745,9 +3748,9 @@ export const de: TranslationDictionaryOverride = {
         },
         validation: {
           addMarkdownBeforeSave:
-            "Füge Markdown-Inhalt hinzu, bevor du speicherst.",
+            "Fügen Sie Markdown-Inhalt hinzu, bevor Sie speichern.",
           addMarkdownBeforeReview:
-            "Füge Markdown-Inhalt hinzu, bevor du als geprüft markierst.",
+            "Fügen Sie Markdown-Inhalt hinzu, bevor Sie als geprüft markieren.",
         },
         status: {
           saving: "Speichern…",
@@ -3799,11 +3802,11 @@ export const de: TranslationDictionaryOverride = {
           manualReview: "Manuelle Prüfung",
           queued: "In Warteschlange",
           steps: {
-            contentIngestion: "Inhalte werden gelesen...",
-            geminiExtraction: "KI-Extraktion...",
-            structuredExtraction: "Datenstrukturierung...",
-            entityPersistence: "Speicherung...",
-            processing: "Verarbeitung läuft...",
+            contentIngestion: "Inhalte werden gelesen…",
+            geminiExtraction: "KI-Extraktion…",
+            structuredExtraction: "Datenstrukturierung…",
+            entityPersistence: "Speicherung…",
+            processing: "Verarbeitung läuft…",
           },
         },
         markAsReviewed: "Als geprüft markieren",
@@ -3823,14 +3826,14 @@ export const de: TranslationDictionaryOverride = {
         geminiPdfLabel: "KI-PDF-Analyse",
         geminiImageLabel: "KI-Bild-Analyse",
         downloadOriginal: "Original laden",
-        addNotePlaceholder: "Notiz oder Beobachtung hinzufügen...",
+        addNotePlaceholder: "Notiz oder Beobachtung hinzufügen…",
         contextOptional: "Kontext (optional)",
         useSelectedText: "Textauswahl übernehmen",
         pasteExcerptPlaceholder:
           "Fügen Sie ein Zitat ein oder lassen Sie Polaris eine Stelle markieren.",
         maxCharacters:
           "Max. 500 Zeichen. Die Auswahl wird mit Ihrer Notiz gespeichert.",
-        saving: "Speichern...",
+        saving: "Speichern…",
         saveNote: "Notiz speichern",
         notesAndHighlights: "Notizen & Markierungen",
         noAnnotations:
@@ -3850,7 +3853,7 @@ export const de: TranslationDictionaryOverride = {
         titleLabel: "Titel",
         titlePlaceholder: "z. B. MRT-Bericht Knie",
         documentTypeLabel: "Art des Dokuments",
-        documentTypePlaceholder: "Labor, Bildgebung, Arztbrief...",
+        documentTypePlaceholder: "Labor, Bildgebung, Arztbrief…",
         saveChanges: "Speichern",
         retryIngestion: "Verarbeitung wiederholen",
         jobStatus: {
@@ -3859,13 +3862,13 @@ export const de: TranslationDictionaryOverride = {
           canceled: "Abgebrochen",
           needsManualReview: "Prüfung erforderlich",
           queued: "Wartet",
-          processing: "Verarbeitung läuft...",
-          contentIngestion: "Inhalte werden gelesen...",
-          geminiExtraction: "KI-Extraktion...",
-          structuredExtraction: "Datenstrukturierung...",
-          entityPersistence: "Speicherung...",
+          processing: "Verarbeitung läuft…",
+          contentIngestion: "Inhalte werden gelesen…",
+          geminiExtraction: "KI-Extraktion…",
+          structuredExtraction: "Datenstrukturierung…",
+          entityPersistence: "Speicherung…",
         },
-        requeuing: "Wird eingereiht...",
+        requeuing: "Wird eingereiht…",
         retryIngestionDescription:
           "Startet die Verarbeitung neu. Hilfreich, wenn ein Dokument hängt oder ein Fehler auftrat.",
         returnToStandardPriority: "Standard-Priorität",
@@ -3874,7 +3877,7 @@ export const de: TranslationDictionaryOverride = {
           "Das Dokument wird in der normalen Warteschlange verarbeitet.",
         highPriorityDescription:
           "Das Dokument wird bevorzugt behandelt (Express-Warteschlange).",
-        updating: "Wird aktualisiert...",
+        updating: "Wird aktualisiert…",
         dangerZone: "Gefahrenzone",
         dangerZoneDescription:
           "Löschen entfernt das Dokument und alle daraus gewonnenen Erkenntnisse endgültig.",
@@ -3884,7 +3887,7 @@ export const de: TranslationDictionaryOverride = {
           "Das kann nicht rückgängig gemacht werden. Datei, Anmerkungen und KI-Daten werden unwiderruflich gelöscht.",
         cancel: "Abbrechen",
         delete: "Löschen",
-        deleting: "Lösche...",
+        deleting: "Lösche…",
         aiInsight: "KI-Einblick",
         summariesGenerated:
           "Automatisch generierte Zusammenfassungen aus den Dokumenteninhalten.",
@@ -3937,7 +3940,7 @@ export const de: TranslationDictionaryOverride = {
           queueStatusNoJobs: "Keine Aufträge",
           queueStatusWaitingTemplate: "Wartet seit {time}",
           queueStatusNotAvailable: "–",
-          summaryAwaiting: "Wartet auf KI...",
+          summaryAwaiting: "Wartet auf KI…",
           aiInsight: "KI-Einblick",
           documentUntitled: "Unbenannt",
           documentUnknownType: "Unbekannter Typ",
@@ -4049,7 +4052,7 @@ export const de: TranslationDictionaryOverride = {
         archived: "Archiviert",
       },
       search: {
-        placeholder: "Unterhaltungen suchen...",
+        placeholder: "Unterhaltungen suchen…",
         noMatches: "Keine Treffer gefunden",
         noConversations: "Noch keine Unterhaltungen",
       },
@@ -4216,7 +4219,7 @@ export const de: TranslationDictionaryOverride = {
           "Ihr Betreuungsteam hat noch nicht auf Ihren Arbeitsbereich zugegriffen.",
       },
       manageRequests: {
-        title: "Manage-Zugriffsanfragen",
+        title: "Anfragen zum Verwaltungszugriff",
         description:
           "Mitglieder des Betreuungsteams können über den Support-Arbeitsbereich Berechtigungen auf Verwaltungsebene anfordern. Genehmigen Sie diese Anfragen unten oder lehnen Sie sie ab.",
         caregiverNameFallback: "Mitglied des Betreuungsteams",
@@ -4305,7 +4308,7 @@ export const de: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "Zugriff entfernen",
-        sendingInvitation: "Sende...",
+        sendingInvitation: "Sende…",
         pending: "offen",
         status: {
           pending: "Offen",
@@ -4611,7 +4614,7 @@ export const de: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "Suche läuft...",
+          running: "Suche läuft…",
           rerun: "Suche neu starten",
           start: "Suche starten",
         },
@@ -4630,7 +4633,7 @@ export const de: TranslationDictionaryOverride = {
             mutationsPlaceholder: "z. B. KRAS G12C, BRAF V600E",
             keywordsLabel: "Schlüsselwörter",
             keywordsPlaceholder:
-              "Zusätzliche Begriffe, Synonyme, Stadium-Infos...",
+              "Zusätzliche Begriffe, Synonyme, Stadium-Infos…",
             commaSeparatedHint: "Kommagetrennte Werte",
           },
           therapyFocus: {
@@ -4720,7 +4723,7 @@ export const de: TranslationDictionaryOverride = {
         copySelected: "Auswahl kopieren ({count})",
         showingTemplate: "{count} Studien",
         all: "Alle",
-        preparing: "Bereite vor...",
+        preparing: "Bereite vor…",
       },
       grouping: {
         targeted: "Zielgerichtete Therapie",
@@ -4736,7 +4739,7 @@ export const de: TranslationDictionaryOverride = {
         recruiting: "Rekrutiert",
         analysis: "Analyse",
         assessNow: "Jetzt prüfen",
-        assessing: "Prüfe...",
+        assessing: "Prüfe…",
         matchedCriteria: "Erfüllte Kriterien",
         missingInfo: "Fehlende Infos",
         moreTemplate: "+{count} weitere",
@@ -4827,7 +4830,7 @@ export const de: TranslationDictionaryOverride = {
           "Hier ist Ihre persönliche Auswahl. Kopieren Sie die Übersicht, um sie mit Ihrem Arzt oder Team zu besprechen.",
         actions: {
           back: "Zurück",
-          preparing: "Erstelle Übersicht...",
+          preparing: "Erstelle Übersicht…",
           copySummary: "Kopieren ({count})",
         },
         info: {
@@ -4893,7 +4896,7 @@ export const de: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "Neu bewerten",
-          assessing: "Bewerte...",
+          assessing: "Bewerte…",
         },
         notes: {
           safety:
@@ -4902,7 +4905,7 @@ export const de: TranslationDictionaryOverride = {
             "Wir priorisieren moderne Therapieansätze. Sobald neue Dokumente vorliegen, können Sie die Suche aktualisieren.",
         },
         fallbacks: {
-          rationale: "Die Bewertung wird gerade erstellt...",
+          rationale: "Die Bewertung wird gerade erstellt…",
           noMissing:
             "Keine offensichtlichen Lücken. Ihr Arzt kann die finale Eignung prüfen.",
         },
@@ -5318,13 +5321,13 @@ export const de: TranslationDictionaryOverride = {
           gaps: "Lücken",
           education: "Hintergrund",
         },
-        statusPending: "Wartet...",
+        statusPending: "Wartet…",
         status: {
           analysisFailed: "Analyse fehlgeschlagen",
-          initializing: "Vorbereitung...",
-          loadingContext: "Lade Daten...",
-          analyzingCompliance: "Prüfe Leitlinien...",
-          pending: "Ausstehend...",
+          initializing: "Vorbereitung…",
+          loadingContext: "Lade Daten…",
+          analyzingCompliance: "Prüfe Leitlinien…",
+          pending: "Ausstehend…",
         },
         alignmentScore: "Score: {score} / 100",
         noSummary: "Keine Zusammenfassung verfügbar.",
@@ -5334,7 +5337,7 @@ export const de: TranslationDictionaryOverride = {
         step1Description:
           "Wählen Sie die NCCN-Leitlinie, die wir für den Vergleich nutzen sollen.",
         getSuggestions: "Vorschläge laden",
-        getSuggestionsLoading: "Lade Vorschläge...",
+        getSuggestionsLoading: "Lade Vorschläge…",
         dividerLabel: "oder",
         browseAllLabelTemplate: "Alle anzeigen ({count})",
         previousAnalysesTitle: "Frühere Analysen",
@@ -5345,19 +5348,19 @@ export const de: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "Vergleichen Sie Ihren Plan mit der Leitlinie {guideline}.",
         runAnalysis: "▶ Analyse starten",
-        runAnalysisLoading: "Starte...",
+        runAnalysisLoading: "Starte…",
         dialog: {
           title: "Vorschläge für Sie",
           description:
             "Basierend auf Ihren medizinischen Unterlagen empfehlen wir diese Leitlinien.",
-          analyzing: "Analysiere Daten...",
+          analyzing: "Analysiere Daten…",
           errorHint:
             "Bitte laden Sie zuerst ein Dokument hoch oder warten Sie die Verarbeitung ab.",
           confidenceLabel: "Sicherheit:",
           select: "Wählen",
           cancel: "Abbrechen",
           browseAll: "Alle Leitlinien",
-          emptyLoading: "Suche Vorschläge...",
+          emptyLoading: "Suche Vorschläge…",
           emptyNoSuggestions:
             "Keine Vorschläge. Bitte laden Sie Dokumente hoch.",
           paymentRequiredToast: "Bitte laden Sie Ihr Guthaben auf.",
@@ -5384,8 +5387,8 @@ export const de: TranslationDictionaryOverride = {
       },
       analysis: {
         inProgressTitle: "Analyse läuft",
-        inProgressDescriptionFallback: "Wir gleichen Ihre Daten gerade ab...",
-        reportTitle: "360° Strategie-Report",
+        inProgressDescriptionFallback: "Wir gleichen Ihre Daten gerade ab…",
+        reportTitle: "360°-Strategiebericht",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
           disclaimerTitle: "Keine medizinische Beratung",
@@ -5435,7 +5438,7 @@ export const de: TranslationDictionaryOverride = {
         },
         legacyBannerTitle: "Veraltetes Format",
         legacyBannerDescription:
-          "Diese Analyse ist älter. Aktualisieren Sie sie, um den neuen 360°-Report zu erhalten.",
+          "Diese Analyse ist älter. Aktualisieren Sie sie, um den neuen 360°-Strategiebericht zu erhalten.",
         legacyBannerUpgradeButton: "Jetzt aktualisieren",
       },
       progress: {
@@ -5443,26 +5446,26 @@ export const de: TranslationDictionaryOverride = {
         stageLabel: "Status",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Dauert ca. 30–60 Sekunden.",
-        takingLonger: "Dauert etwas länger, bitte warten...",
+        takingLonger: "Dauert etwas länger, bitte warten…",
         canLeave:
           "Sie können die Seite verlassen, wir machen im Hintergrund weiter.",
         retryAttemptTemplate: "Versuch {current} von {max}",
         stages: {
           queued: {
             title: "Wartet",
-            description: "Geht gleich los...",
+            description: "Geht gleich los…",
           },
           preparing: {
             title: "Vorbereitung",
-            description: "Lade Patientendaten...",
+            description: "Lade Patientendaten…",
           },
           analyzing: {
             title: "Analyse",
-            description: "Vergleiche mit NCCN-Leitlinien...",
+            description: "Vergleiche mit NCCN-Leitlinien…",
           },
           completed: {
             title: "Fertig",
-            description: "Report ist bereit.",
+            description: "Bericht ist bereit.",
           },
           failed: {
             title: "Fehler",
@@ -5513,7 +5516,7 @@ export const de: TranslationDictionaryOverride = {
         cardTitle: "Unabhängige Zweitmeinung",
         noReportData: "Keine Berichtsdaten verfügbar.",
         inProgressTitle: "Erstelle Zweitmeinung",
-        inProgressDescriptionFallback: "Bitte warten...",
+        inProgressDescriptionFallback: "Bitte warten…",
         summaryHeading: "Zusammenfassung",
         defaultQuestionsHeading: "Wir prüfen automatisch:",
         defaultQuestionsIntro: "Unser Bericht deckt folgende Bereiche ab:",
@@ -5948,22 +5951,22 @@ export const de: TranslationDictionaryOverride = {
         stageLabel: "Status",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Dauert ca. 1–2 Minuten.",
-        takingLonger: "Dauert etwas länger...",
+        takingLonger: "Dauert etwas länger…",
         canLeave: "Läuft im Hintergrund weiter.",
         retryAttemptTemplate: "Versuch {current} von {max}",
         unknownGuideline: "Leitlinie",
         stages: {
           queued: {
             title: "Wartet",
-            description: "Startet gleich...",
+            description: "Startet gleich…",
           },
           loadingAnalysis: {
             title: "Lade Daten",
-            description: "Hole Leitlinien-Infos...",
+            description: "Hole Leitlinien-Infos…",
           },
           generatingOpinion: {
             title: "Erstelle Meinung",
-            description: "Analysiere und schreibe Bericht...",
+            description: "Analysiere und schreibe Bericht…",
           },
           completed: {
             title: "Fertig",
@@ -5992,7 +5995,7 @@ export const de: TranslationDictionaryOverride = {
         "Suchen Sie medizinische Forschung und erhalten Sie eine Zusammenfassung mit Quellen, basierend auf Ihrer Frage und Ihren Unterlagen. Nutzen Sie das, wenn Sie Quellen für das Gespräch mit Ihrem Behandlungsteam möchten.",
       reportModal: {
         userQuestionLabel: "Frage des Nutzers",
-        reportTitle: "Polaris Deep-Search-Bericht",
+        reportTitle: "Polaris-Tiefenrecherche-Bericht",
         reportSubtitle: "Umfassende Literaturrecherche mit Quellenangaben",
         clinicalQuestionTitle: "Klinische Fragestellung",
       },
@@ -6004,7 +6007,7 @@ export const de: TranslationDictionaryOverride = {
         placeholder:
           "z. B.: Neue Therapieoptionen bei metastasiertem Brustkrebs nach CDK4/6-Progress.",
         button: "Recherche starten",
-        buttonLoading: "Starte...",
+        buttonLoading: "Starte…",
         helper:
           "Wir führen eine mehrstufige Suche durch: Erst ein breiter Überblick, dann eine Vertiefung vielversprechender Ansätze und schließlich eine Validierung durch Studien.",
         suggestionsLabel: "Brauchen Sie Inspiration?",
@@ -6016,15 +6019,16 @@ export const de: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Starten Sie Ihre erste Tiefenrecherche",
         placeholderDescription:
-          "Sagen Sie uns, was wir recherchieren sollen, und wir starten einen 3-stufigen Prozess mit KI und Google Suche.",
+          "Sagen Sie uns, was wir recherchieren sollen, und wir starten einen 3-stufigen Prozess mit KI und Google-Suche.",
         badges: {
-          geminiWithSearch: "KI + Google Suche",
+          geminiWithSearch: "KI + Google-Suche",
           rounds: "3 Runden",
           references: "Mit Quellenangaben",
         },
         toastSuccess:
           "Recherche gestartet. Wir benachrichtigen Sie, wenn der Bericht fertig ist.",
-        toastError: "Start fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        toastError:
+          "Recherche konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
         paymentRequiredToast: "Bitte laden Sie Ihr Guthaben auf.",
       },
       previousSearches: {
@@ -6045,7 +6049,7 @@ export const de: TranslationDictionaryOverride = {
         queryTooShort:
           "Bitte beschreiben Sie genauer, was wir recherchieren sollen (mind. 8 Zeichen).",
         insufficientData:
-          "Für eine Deep Search benötigen wir mindestens ein Dokument oder einen Selbstbericht.",
+          "Für eine Tiefenrecherche benötigen wir mindestens ein Dokument oder einen Selbstbericht.",
         unknownAction: "Unbekannte Aktion",
         roundSummaryFallback:
           "Für diese Runde konnte keine Zusammenfassung erstellt werden.",
@@ -6082,9 +6086,9 @@ export const de: TranslationDictionaryOverride = {
         },
         helpers: {
           queued:
-            "Ihre Tiefenrecherche ist in der Warteschlange und startet in Kürze...",
+            "Ihre Tiefenrecherche ist in der Warteschlange und startet in Kürze…",
           processing:
-            "Quellen werden recherchiert und analysiert. Das kann ein paar Minuten dauern...",
+            "Quellen werden recherchiert und analysiert. Das kann ein paar Minuten dauern…",
           failed:
             "Während der Suche ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
         },
@@ -6102,12 +6106,12 @@ export const de: TranslationDictionaryOverride = {
         status: {
           completed: "Abgeschlossen",
           failed: "Fehlgeschlagen",
-          researching: "Recherchiere...",
-          queued: "Wartet...",
+          researching: "Recherchiere…",
+          queued: "Wartet…",
           round1: "Runde 1: Überblick",
           round2: "Runde 2: Vertiefung",
           round3: "Runde 3: Validierung",
-          generating: "Erstelle Bericht...",
+          generating: "Erstelle Bericht…",
         },
         progressLabel: "Fortschritt",
         patientContext: {
@@ -6122,10 +6126,10 @@ export const de: TranslationDictionaryOverride = {
           title: "Recherche-Schritte",
           description:
             "Jeder Schritt baut auf dem vorherigen auf, um die Qualität der Ergebnisse zu erhöhen.",
-          awaitingFirst: "Warte auf erste Ergebnisse...",
+          awaitingFirst: "Warten auf erste Ergebnisse…",
           queuedTemplate: "{count} Runde(n) ausstehend.",
           badgeTemplate: "Runde {n}",
-          inProgress: "Läuft...",
+          inProgress: "Läuft…",
           toggleDetails: "Details anzeigen",
           queryPrefix: "Suchanfrage:",
           keyFindings: "Wichtige Erkenntnisse",
@@ -6597,7 +6601,7 @@ export const de: TranslationDictionaryOverride = {
           },
           history: {
             title: "Letzte Transaktionen",
-            description: "Deine letzten 10 Guthaben-Updates.",
+            description: "Ihre letzten 10 Guthaben-Updates.",
             empty: "Noch keine Transaktionen erfasst.",
             headers: {
               date: "Datum",
@@ -6622,7 +6626,7 @@ export const de: TranslationDictionaryOverride = {
             "Wählen Sie die Sprache für die Benutzeroberfläche und KI-Antworten.",
           hint: "Dies beeinflusst auch die Sprache der KI-Zusammenfassungen.",
           save: "Speichern",
-          saving: "Speichert...",
+          saving: "Speichert…",
           toasts: {
             invalidSelection: "Ungültige Sprachauswahl.",
             updated: "Spracheinstellung aktualisiert.",
@@ -6639,8 +6643,8 @@ export const de: TranslationDictionaryOverride = {
           actions: {
             connect: "Verbinden",
             disconnect: "Trennen",
-            connecting: "Wird verbunden...",
-            disconnecting: "Wird getrennt...",
+            connecting: "Wird verbunden…",
+            disconnecting: "Wird getrennt…",
           },
           toasts: {
             connectFailed: "Verbindung konnte nicht hergestellt werden.",
@@ -6857,7 +6861,7 @@ export const de: TranslationDictionaryOverride = {
             },
             actions: {
               save: "Änderungen speichern",
-              saving: "Speichert...",
+              saving: "Speichert…",
             },
             toasts: {
               success:
@@ -6869,7 +6873,7 @@ export const de: TranslationDictionaryOverride = {
         sessions: {
           title: "Sitzungen",
           description:
-            "Falls nötig, kannst du dich von allen anderen Browser-Sitzungen abmelden. Einige deiner letzten Sitzungen werden unten angezeigt, aber diese Liste ist möglicherweise nicht vollständig. Wenn du glaubst, dass dein Konto kompromittiert wurde, solltest du auch dein Passwort ändern.",
+            "Bei Bedarf können Sie sich von allen anderen Browser-Sitzungen abmelden. Einige Ihrer letzten Sitzungen werden unten angezeigt, aber diese Liste ist möglicherweise nicht vollständig. Wenn Sie den Verdacht haben, dass Ihr Konto kompromittiert wurde, sollten Sie auch Ihr Passwort ändern.",
           errorLoading: "Fehler beim Laden der Sitzungen.",
           refresh: "Aktualisieren",
           empty: "Keine Sitzungen gefunden.",
@@ -6877,12 +6881,12 @@ export const de: TranslationDictionaryOverride = {
           toastError: "Ein unerwarteter Fehler ist aufgetreten.",
           revoke: {
             trigger: "Andere Sitzungen abmelden",
-            title: "Bist du sicher?",
+            title: "Sind Sie sicher?",
             description:
-              "Möchtest du dich von anderen Sitzungen abmelden? Du bleibst nur in der aktuellen Sitzung angemeldet.",
+              "Möchten Sie sich von anderen Sitzungen abmelden? Sie bleiben nur in der aktuellen Sitzung angemeldet.",
             cancel: "Abbrechen",
             confirm: "Abmelden",
-            confirming: "Wird abgemeldet...",
+            confirming: "Wird abgemeldet…",
           },
           labels: {
             currentDevice: "Aktuelles Gerät",
@@ -6898,8 +6902,9 @@ export const de: TranslationDictionaryOverride = {
     support: {
       taskBoard: {
         addTask: "Aufgabe hinzufügen",
-        addTaskDisabled: "Nur Manager können neue Aufgaben hinzufügen.",
-        adding: "Wird hinzugefügt...",
+        addTaskDisabled:
+          "Nur Personen mit Verwaltungszugriff können neue Aufgaben hinzufügen.",
+        adding: "Wird hinzugefügt…",
         add: "Aufgabe hinzufügen",
         addPlaceholder: "Zu {column} hinzufügen",
         viewDetails: "Details ansehen",
@@ -6914,7 +6919,7 @@ export const de: TranslationDictionaryOverride = {
         due: "Fällig {date}",
         empty: {
           manage:
-            "Noch keine Aufgaben. Füge eine hinzu, um Arbeit sichtbar zu machen.",
+            "Noch keine Aufgaben. Fügen Sie eine hinzu, um Arbeit sichtbar zu machen.",
           view: "Keine Aufgaben in dieser Spalte.",
         },
         reorderAriaLabel: "Aufgabe {title} neu anordnen",
@@ -6968,7 +6973,7 @@ export const de: TranslationDictionaryOverride = {
         },
         activity: {
           title: "Aktivitätsverlauf",
-          loading: "Aktivität wird geladen...",
+          loading: "Aktivität wird geladen…",
           empty: "Noch keine Aktivität aufgezeichnet.",
         },
         assignSelf: "Mir zuweisen",
@@ -6978,12 +6983,12 @@ export const de: TranslationDictionaryOverride = {
           descriptionLabel: "Beschreibung",
           noDetails: "Noch keine weiteren Details.",
           notice:
-            "Sie können diese Aufgabe ansehen, aber nur Mitglieder des Betreuungsteams mit Manage-Zugriff können sie bearbeiten.",
+            "Sie können diese Aufgabe ansehen, aber nur Mitglieder des Betreuungsteams mit Verwaltungszugriff können sie bearbeiten.",
         },
         errors: {
           "patient-id-required": "Patienten-ID ist erforderlich.",
           "permission-denied":
-            "Du hast keine Berechtigung, Aufgaben zu verwalten.",
+            "Sie haben keine Berechtigung, Aufgaben zu verwalten.",
           "title-required": "Aufgabentitel ist erforderlich.",
           "invalid-column": "Ungültige Spalte.",
           "invalid-due-date": "Ungültiges Fälligkeitsdatum.",

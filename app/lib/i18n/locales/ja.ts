@@ -159,7 +159,7 @@ export const ja: TranslationDictionaryOverride = {
       open: "オープン",
       snoozed: "スヌーズ済み",
       cleared: "クリア済み",
-      loadingIndicator: "読み込み中...",
+      loadingIndicator: "読み込み中…",
     },
     priorities: {
       low: "低",
@@ -186,7 +186,7 @@ export const ja: TranslationDictionaryOverride = {
       templateRequired: "テンプレートが必要です",
       patientIdRequired: "患者IDが必要です。",
       validationFailed: "検証に失敗しました",
-      invalidIntent: "無効なIntent",
+      invalidIntent: "無効なインテント",
       invalidAction: "無効なアクション。",
       invalidColorScheme: "無効な配色",
       invalidTextSize: "無効な文字サイズの設定",
@@ -382,7 +382,7 @@ export const ja: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "コマンドパレット",
-      description: "実行するコマンドを検索...",
+      description: "実行するコマンドを検索…",
     },
     reportViewMode: {
       legend: "レポート表示モード",
@@ -451,7 +451,7 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
       input: {
-        placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください...",
+        placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください…",
         placeholderGeneric: "何についてお知りになりたいですか？",
       },
       toasts: {
@@ -493,7 +493,7 @@ export const ja: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "クイックプロンプト",
-        thinking: "考え中...",
+        thinking: "考え中…",
         thoughtShort: "数秒考えました",
         thoughtDuration: "{seconds} 秒考えました",
         usedSourcesTemplate: "{count} 件のソースを使用",
@@ -537,7 +537,7 @@ export const ja: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "クイック検索...",
+      quickPlaceholder: "クイック検索…",
       recent: "最近の検索",
     },
   },
@@ -700,14 +700,14 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. All rights reserved. 本サービスは情報提供を目的としたもので、医療上の助言・診断・治療に代わるものではありません。ご自身の健康については、必ず医師または資格を持つ医療従事者にご相談ください。",
+        "© {year} {app}。Polaris はシンガポール法人 DPATH PTE. LTD. の製品です。無断転載を禁じます。本サービスは情報提供を目的としたもので、医療上の助言・診断・治療に代わるものではありません。ご自身の健康については、必ず医師または資格を持つ医療従事者にご相談ください。",
     },
   },
   legal: {
     documents: legalDocuments.ja,
   },
   emails: {
-    footerCopyright: "© 2025 Polaris. All rights reserved.",
+    footerCopyright: "© 2025 Polaris. 無断転載を禁じます。",
     verification: {
       subject: "Polaris アカウントの確認",
       heroTitle: "Polaris へようこそ",
@@ -858,7 +858,7 @@ export const ja: TranslationDictionaryOverride = {
       title: "おかえりなさい",
       description: "ログインして、続きを始めましょう。",
       button: "ログイン",
-      buttonLoading: "ログイン中...",
+      buttonLoading: "ログイン中…",
       noAccount: "アカウントをお持ちでない方は",
       noAccountCta: "新規登録",
     },
@@ -880,7 +880,7 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
       button: "アカウント作成",
-      buttonLoading: "作成中...",
+      buttonLoading: "作成中…",
       terms: {
         template:
           "登録することで、当社の{terms}および{privacy}に同意したものとみなされます。",
@@ -899,7 +899,7 @@ export const ja: TranslationDictionaryOverride = {
         "ご登録のメールアドレスを入力してください。再設定用のリンクをお送りします。",
       placeholder: "メールアドレス",
       button: "再設定リンクを送信",
-      buttonLoading: "送信中...",
+      buttonLoading: "送信中…",
       successToast: "パスワード再設定リンクをメールに送信しました！",
     },
     resetPassword: {
@@ -908,7 +908,7 @@ export const ja: TranslationDictionaryOverride = {
         "8文字以上の新しいパスワードを入力してください。できるだけ強力なパスワードをおすすめします。",
       emailLabel: "メールアドレス",
       button: "パスワードを変更",
-      buttonLoading: "変更中...",
+      buttonLoading: "変更中…",
       successToast:
         "パスワードを再設定しました。もう一度サインインしてください。",
     },
@@ -932,7 +932,7 @@ export const ja: TranslationDictionaryOverride = {
       roleHelper:
         "この情報は、Polarisの体験を最適化するために使用されます。あとから変更することも可能です。",
       button: "プロフィールを保存",
-      buttonLoading: "保存中...",
+      buttonLoading: "保存中…",
       errors: {
         agreementRequired: "利用規約とプライバシーポリシーに同意してください。",
         saveFailed: "役割を保存できませんでした。もう一度お試しください。",
@@ -960,7 +960,7 @@ export const ja: TranslationDictionaryOverride = {
       emailLabel: "メールアドレス",
       emailPlaceholder: "email@example.com",
       submit: "確認メールを送信",
-      submitting: "送信中...",
+      submitting: "送信中…",
       tipsTitle: "メールが届きませんか？",
       tips: [
         "迷惑メール（Spam）フォルダをご確認ください",
@@ -1134,7 +1134,7 @@ export const ja: TranslationDictionaryOverride = {
       notes: "メモ（任意）",
       notesPlaceholder: "詳細やメモを入力",
       addTask: "タスクを追加",
-      addingTask: "追加中...",
+      addingTask: "追加中…",
       patient: "患者",
       selectPatient: "患者を選択",
     },
@@ -1270,7 +1270,7 @@ export const ja: TranslationDictionaryOverride = {
         email: "メールアドレス",
         role: "役割",
         create: "介護者を作成",
-        creating: "介護者を作成中...",
+        creating: "介護者を作成中…",
         placeholders: {
           name: "山田 花子",
           email: "caregiver@example.com",
@@ -1287,7 +1287,7 @@ export const ja: TranslationDictionaryOverride = {
         description:
           "介護者の詳細を更新します。変更はすべての接続患者に適用されます。",
         save: "変更を保存",
-        saving: "保存中...",
+        saving: "保存中…",
         toasts: {
           updated: "介護者を更新しました。",
           updateFailed: "介護者を更新できませんでした。",
@@ -1368,7 +1368,7 @@ export const ja: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "患者を接続",
-            connecting: "接続中...",
+            connecting: "接続中…",
           },
           toasts: {
             added: "患者を接続しました。",
@@ -1399,7 +1399,7 @@ export const ja: TranslationDictionaryOverride = {
           },
           actions: {
             save: "保存",
-            saving: "保存中...",
+            saving: "保存中…",
           },
           toasts: {
             updated: "接続を更新しました。",
@@ -1496,7 +1496,7 @@ export const ja: TranslationDictionaryOverride = {
         dateOfBirth: "生年月日",
         cancel: "キャンセル",
         create: "患者を作成",
-        creating: "患者を作成中...",
+        creating: "患者を作成中…",
         placeholders: {
           name: "山田 太郎",
           email: "patient@example.com",
@@ -1511,7 +1511,7 @@ export const ja: TranslationDictionaryOverride = {
         title: "患者を編集",
         description: "患者情報を更新します",
         save: "変更を保存",
-        saving: "保存中...",
+        saving: "保存中…",
         trigger: "プロフィールを編集",
         toasts: {
           updated: "患者情報を更新しました。",
@@ -1600,7 +1600,7 @@ export const ja: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "サポートを招待",
-            inviting: "招待中...",
+            inviting: "招待中…",
           },
           toasts: {
             added: "サポートメンバーを追加しました。",
@@ -1632,7 +1632,7 @@ export const ja: TranslationDictionaryOverride = {
           },
           actions: {
             save: "保存",
-            saving: "保存中...",
+            saving: "保存中…",
           },
           toasts: {
             updated: "サポートメンバーを更新しました。",
@@ -1803,7 +1803,7 @@ export const ja: TranslationDictionaryOverride = {
       },
       apiErrors: {
         forbidden: "アクセス拒否",
-        missingIntent: "Intentがありません。",
+        missingIntent: "インテントがありません。",
         campaignReferenceMissing: "キャンペーン参照がありません。",
         invalidCampaignStatus: "キャンペーンのステータスが無効です。",
         campaignNotFound: "キャンペーンが見つかりません。",
@@ -1813,7 +1813,7 @@ export const ja: TranslationDictionaryOverride = {
           "このキャンペーンに対する患者の有効な同意がありません。",
         noPendingRewards:
           "このキャンペーンに利用可能な保留中の報酬はありません。",
-        unsupportedIntent: "サポートされていない管理者Intentです。",
+        unsupportedIntent: "サポートされていない管理者インテントです。",
         internalServerError: "サーバー内部エラー。",
       },
     },
@@ -1928,7 +1928,7 @@ export const ja: TranslationDictionaryOverride = {
           name: "名前 A–Z",
         },
         refresh: "キューを更新",
-        refreshing: "更新中...",
+        refreshing: "更新中…",
         configureAlerts: "アラートを設定",
       },
       filters: {
@@ -2134,9 +2134,9 @@ export const ja: TranslationDictionaryOverride = {
       selectThreadPrompt: "会話を選択してメッセージを表示",
       quickRepliesLabel: "定型文:",
       quickRepliesPlaceholder: "テンプレートを選択",
-      textareaPlaceholder: "メッセージを入力してください...",
+      textareaPlaceholder: "メッセージを入力してください…",
       send: "送信",
-      sending: "送信中...",
+      sending: "送信中…",
       cannedResponses: {
         followUp: {
           label: "フォローアップ",
@@ -2299,7 +2299,7 @@ export const ja: TranslationDictionaryOverride = {
         actions: {
           cancel: "キャンセル",
           submit: "追加",
-          submitting: "追加中...",
+          submitting: "追加中…",
         },
       },
       toasts: {
@@ -2476,7 +2476,7 @@ export const ja: TranslationDictionaryOverride = {
         title: "AI要約",
         pending: "要約を準備中です。",
         approve: "AI抽出を承認",
-        approving: "承認中...",
+        approving: "承認中…",
         helper:
           "AIが生成した要約とハイライトを、確定前にレビューして承認してください。",
         approved: "承認済み",
@@ -2547,7 +2547,7 @@ export const ja: TranslationDictionaryOverride = {
         analysisLabel: "ガイドライン分析を選択",
         notAvailable: "N/A",
         questionLabel: "質問（任意）",
-        questionPlaceholder: "セカンドオピニオンへの質問を入力...",
+        questionPlaceholder: "セカンドオピニオンへの質問を入力…",
       },
       actions: {
         generate: "セカンドオピニオンを生成",
@@ -2576,7 +2576,7 @@ export const ja: TranslationDictionaryOverride = {
           description: "権限の引き上げを申請し、患者様に承認してもらいます。",
           buttons: {
             default: "管理権限を申請",
-            requesting: "申請中...",
+            requesting: "申請中…",
             sent: "申請済み",
           },
           success: "申請を送信しました。患者様に通知され、確認されます。",
@@ -2666,8 +2666,8 @@ export const ja: TranslationDictionaryOverride = {
       clinicalSummary: {
         title: "臨床サマリー",
         regenerate: "再生成",
-        regeneratingToast: "臨床サマリーを再生成しています...",
-        generating: "生成中...",
+        regeneratingToast: "臨床サマリーを再生成しています…",
+        generating: "生成中…",
         failed: "臨床サマリーを生成できませんでした。",
         queueFailed: "臨床サマリーのタスクをキューに追加できませんでした。",
         regenerateFailed: "臨床サマリーを再生成できませんでした。",
@@ -2732,7 +2732,7 @@ export const ja: TranslationDictionaryOverride = {
         lastRun: "前回のマッチング",
         completedTemplate: "{distance}に完了",
         failed: "前回の実行に失敗しました",
-        processing: "治験を処理中...",
+        processing: "治験を処理中…",
       },
       matches: {
         none: "まだ治験は見つかっていません。",
@@ -2973,10 +2973,10 @@ export const ja: TranslationDictionaryOverride = {
         missing: "未検出",
         updatedLabel: "更新済み",
         missingPathology:
-          "病理レポートをアップロードする（または文書タイプに「pathology」とラベルを付ける）。",
+          "病理レポートをアップロードしてください（または種類を「pathology」に設定してください）。",
         missingGenomics:
-          "ゲノム/変異レポートをアップロードする（または文書タイプに「genomic」「mutation」「NGS」とラベルを付ける）。",
-        hint: "ヒント: レポートをアップロードしているのに検出されない場合は、Document Hub で文書タイプに「pathology」と「genomic」を追加してください。",
+          "遺伝子/変異レポートをアップロードしてください（または種類を「genomic」「mutation」「NGS」に設定してください）。",
+        hint: "ヒント: レポートをアップロードしているのに検出されない場合は、ドキュメントの詳細（ドキュメント → 操作 → 詳細を見る）を開き、タイトルまたは種類に「pathology」と「genomic」を含めてください。",
       },
       sections: {
         executive: "エグゼクティブ臨床サマリー",
@@ -3525,7 +3525,7 @@ export const ja: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "＝ {analysisLabel}",
         submit: {
           defaultTemplate: "{credits} クレジットを $" + "{price} で購入",
-          processing: "処理中...",
+          processing: "処理中…",
         },
         stripeNote: "Stripeによる安全な決済",
       },
@@ -3714,11 +3714,11 @@ export const ja: TranslationDictionaryOverride = {
           manualReview: "手動確認",
           queued: "待機中",
           steps: {
-            contentIngestion: "コンテンツ取り込み...",
-            geminiExtraction: "AI抽出...",
-            structuredExtraction: "構造化抽出...",
-            entityPersistence: "エンティティ保存...",
-            processing: "処理中...",
+            contentIngestion: "コンテンツ取り込み…",
+            geminiExtraction: "AI抽出…",
+            structuredExtraction: "構造化抽出…",
+            entityPersistence: "エンティティ保存…",
+            processing: "処理中…",
           },
         },
         markAsReviewed: "確認済みにする",
@@ -3727,7 +3727,7 @@ export const ja: TranslationDictionaryOverride = {
         reviewStatusNotReviewed: "未確認",
         reviewedByCareTeam: "介護チーム確認済み",
         reprocessWithGemini: "AIで再処理",
-        reprocessing: "処理中...",
+        reprocessing: "処理中…",
         extractionDetails: "抽出データの詳細",
         extractionModelLabel: "モデル",
         extractionLatencyLabel: "処理時間",
@@ -3738,13 +3738,13 @@ export const ja: TranslationDictionaryOverride = {
         geminiPdfLabel: "AI PDF",
         geminiImageLabel: "AI 画像",
         downloadOriginal: "原本をダウンロード",
-        addNotePlaceholder: "メモや気づいた点を入力...",
+        addNotePlaceholder: "メモや気づいた点を入力…",
         contextOptional: "コンテキスト（任意）",
         useSelectedText: "選択範囲を引用",
         pasteExcerptPlaceholder:
           "関連する抜粋を貼り付けるか、テキストを選択して引用してください。",
         maxCharacters: "最大500文字",
-        saving: "保存中...",
+        saving: "保存中…",
         saveNote: "メモを保存",
         notesAndHighlights: "メモとハイライト",
         noAnnotations:
@@ -3773,20 +3773,20 @@ export const ja: TranslationDictionaryOverride = {
           canceled: "キャンセル",
           needsManualReview: "要確認",
           queued: "待機中",
-          processing: "処理中...",
-          contentIngestion: "読み込み中...",
-          geminiExtraction: "AI解析中...",
-          structuredExtraction: "データ抽出中...",
-          entityPersistence: "保存中...",
+          processing: "処理中…",
+          contentIngestion: "読み込み中…",
+          geminiExtraction: "AI解析中…",
+          structuredExtraction: "データ抽出中…",
+          entityPersistence: "保存中…",
         },
-        requeuing: "再登録中...",
+        requeuing: "再登録中…",
         retryIngestionDescription:
           "ドキュメントの処理を最初からやり直します。処理が止まっている場合などに使用してください。",
         returnToStandardPriority: "通常優先度に戻す",
         escalateToHighPriority: "優先度を上げる",
         standardPriorityDescription: "通常のキューで順次処理されます。",
         highPriorityDescription: "優先キューに移動し、早めに処理されます。",
-        updating: "更新中...",
+        updating: "更新中…",
         dangerZone: "注意が必要な操作",
         dangerZoneDescription:
           "ドキュメントと関連データを完全に削除します。慎重に行ってください。",
@@ -3796,7 +3796,7 @@ export const ja: TranslationDictionaryOverride = {
           "この操作は取り消せません。原本ファイル、注釈、AIによる分析結果など、すべてのデータが削除されます。",
         cancel: "キャンセル",
         delete: "削除",
-        deleting: "削除中...",
+        deleting: "削除中…",
         aiInsight: "AIインサイト",
         summariesGenerated: "ドキュメントから生成された要約です。",
         notProcessed: "まだAIによる処理が行われていません。",
@@ -3846,7 +3846,7 @@ export const ja: TranslationDictionaryOverride = {
           queueStatusNoJobs: "待機中のジョブなし",
           queueStatusWaitingTemplate: "{time}から待機中",
           queueStatusNotAvailable: "-",
-          summaryAwaiting: "要約を作成中...",
+          summaryAwaiting: "要約を作成中…",
           aiInsight: "AIインサイト",
           documentUntitled: "無題のドキュメント",
           documentUnknownType: "種類不明",
@@ -3867,7 +3867,7 @@ export const ja: TranslationDictionaryOverride = {
             "このドキュメントと、関連するすべてのデータ（タイムライン、バイオマーカー、AI分析結果など）が完全に削除されます。よろしいですか？",
           confirmCancel: "キャンセル",
           confirmDelete: "削除",
-          confirmDeleting: "削除中...",
+          confirmDeleting: "削除中…",
           toastDeleted: "ドキュメントを削除しました。",
         },
         actions: {
@@ -3912,7 +3912,7 @@ export const ja: TranslationDictionaryOverride = {
         messagesCount: "{count}件のメッセージ",
       },
       input: {
-        placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください...",
+        placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください…",
       },
       toasts: {
         sendFailed:
@@ -3958,7 +3958,7 @@ export const ja: TranslationDictionaryOverride = {
         archived: "アーカイブ済み",
       },
       search: {
-        placeholder: "会話を検索...",
+        placeholder: "会話を検索…",
         noMatches: "一致する結果が見つかりません",
         noConversations: "会話はまだありません",
       },
@@ -4008,7 +4008,7 @@ export const ja: TranslationDictionaryOverride = {
       },
       input: {
         label: "メッセージを入力",
-        placeholder: "メッセージを入力... (Cmd/Ctrl + Enter で送信)",
+        placeholder: "メッセージを入力… (Cmd/Ctrl + Enter で送信)",
         shortcutHint: "Cmd/Ctrl + Enter で送信",
         sendAria: "送信",
       },
@@ -4205,7 +4205,7 @@ export const ja: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "アクセスを停止",
-        sendingInvitation: "送信中...",
+        sendingInvitation: "送信中…",
         pending: "保留中",
         status: {
           pending: "保留中",
@@ -4439,7 +4439,7 @@ export const ja: TranslationDictionaryOverride = {
           notesPlaceholder:
             "気になったこと、伝えたいことなどを自由に入力してください。",
           saveButton: "保存",
-          saving: "保存中...",
+          saving: "保存中…",
           cancel: "キャンセル",
         },
       },
@@ -4509,7 +4509,7 @@ export const ja: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "マッチングを実行中...",
+          running: "マッチングを実行中…",
           rerun: "マッチングを再実行",
           start: "マッチングを開始",
         },
@@ -4527,7 +4527,7 @@ export const ja: TranslationDictionaryOverride = {
             mutationsLabel: "遺伝子変異",
             mutationsPlaceholder: "例: KRAS G12C、BRAF V600E",
             keywordsLabel: "キーワード",
-            keywordsPlaceholder: "追加の用語、同義語、病期情報...",
+            keywordsPlaceholder: "追加の用語、同義語、病期情報…",
             commaSeparatedHint: "カンマ区切り",
           },
           therapyFocus: {
@@ -4615,7 +4615,7 @@ export const ja: TranslationDictionaryOverride = {
         copySelected: "選択をコピー（{count}）",
         showingTemplate: "{count}件の治験",
         all: "すべて",
-        preparing: "準備中...",
+        preparing: "準備中…",
       },
       grouping: {
         targeted: "標的療法",
@@ -4631,7 +4631,7 @@ export const ja: TranslationDictionaryOverride = {
         recruiting: "募集中",
         analysis: "分析",
         assessNow: "今すぐ評価",
-        assessing: "評価中...",
+        assessing: "評価中…",
         matchedCriteria: "一致した条件",
         missingInfo: "不足情報",
         moreTemplate: "他 +{count} 件",
@@ -4789,7 +4789,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "再評価を実行",
-          assessing: "評価中...",
+          assessing: "評価中…",
         },
         notes: {
           safety:
@@ -5214,10 +5214,10 @@ export const ja: TranslationDictionaryOverride = {
         statusPending: "ステータス: 保留中",
         status: {
           analysisFailed: "分析に失敗",
-          initializing: "初期化中...",
-          loadingContext: "患者情報を読み込み中...",
-          analyzingCompliance: "整合性を分析中...",
-          pending: "保留中...",
+          initializing: "初期化中…",
+          loadingContext: "患者情報を読み込み中…",
+          analyzingCompliance: "整合性を分析中…",
+          pending: "保留中…",
         },
         alignmentScore: "整合度: {score}/100",
       },
@@ -5226,7 +5226,7 @@ export const ja: TranslationDictionaryOverride = {
         step1Description:
           "治療計画を分析するため、NCCNの臨床ガイドラインを選択してください。",
         getSuggestions: "AIから候補を取得",
-        getSuggestionsLoading: "AIの候補を取得中...",
+        getSuggestionsLoading: "AIの候補を取得中…",
         dividerLabel: "または",
         browseAllLabelTemplate: "すべてのガイドラインを表示（{count}件）",
         previousAnalysesTitle: "過去の分析",
@@ -5237,44 +5237,45 @@ export const ja: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "治療計画をNCCN {guideline}ガイドラインと比較して分析します。",
         runAnalysis: "▶ 分析を実行",
-        runAnalysisLoading: "分析を開始しています...",
+        runAnalysisLoading: "分析を開始しています…",
         dialog: {
           title: "AIが提案するガイドライン",
           description: "医療文書と健康プロフィールに基づいています",
-          analyzing: "健康データを分析しています...",
+          analyzing: "健康データを分析しています…",
           errorHint:
             "医療文書をアップロードするか、処理が完了してからもう一度お試しください。",
           confidenceLabel: "信頼度:",
           select: "選択",
           cancel: "キャンセル",
           browseAll: "すべてのガイドラインを表示",
-          emptyLoading: "AIの提案を生成しています...",
+          emptyLoading: "AIの提案を生成しています…",
           emptyNoSuggestions:
             "提案がありません。先に医療文書をアップロードしてください。",
           paymentRequiredToast:
             "AI提案を使い続けるには、クレジットを追加してください。",
           paymentRequiredMessage: "AI提案を取得するにはクレジットが必要です。",
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "処理済みの文書がまだ見つかりません。医療記録をアップロードし、処理完了までお待ちください。",
+          genericError:
+            "AIの提案を取得できませんでした。もう一度お試しください。",
         },
         toasts: {
           guidelineSelectedTemplate: "選択しました: {guideline}",
         },
         creditsRequired: {
-          title: "Credits Required",
+          title: "クレジットが必要です",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "この分析を実行するにはクレジットが不足しています。各分析には {credits} クレジットが必要です。",
+          button: "クレジットを購入",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "すべてのNCCNガイドライン",
+          description: "現在の状態に最も合うガイドラインを選択してください",
         },
       },
       analysis: {
         inProgressTitle: "分析を実行しています",
-        inProgressDescriptionFallback: "ガイドライン分析を処理しています...",
+        inProgressDescriptionFallback: "ガイドライン分析を処理しています…",
         reportTitle: "360度戦略レポート",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5331,21 +5332,21 @@ export const ja: TranslationDictionaryOverride = {
         stageLabel: "段階の進捗",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常は30〜60秒ほどかかります。",
-        takingLonger: "通常より時間がかかっています。お待ちください...",
+        takingLonger: "通常より時間がかかっています。お待ちください…",
         canLeave: "処理は続いています。このページを閉じても大丈夫です。",
         retryAttemptTemplate: "再試行 {current}/{max}",
         stages: {
           queued: {
             title: "待機中",
-            description: "分析はまもなく開始されます...",
+            description: "分析はまもなく開始されます…",
           },
           preparing: {
             title: "準備中",
-            description: "患者様の状況と医療記録を読み込んでいます...",
+            description: "患者様の状況と医療記録を読み込んでいます…",
           },
           analyzing: {
             title: "分析中",
-            description: "治療計画をNCCNガイドラインと比較しています...",
+            description: "治療計画をNCCNガイドラインと比較しています…",
           },
           completed: {
             title: "完了",
@@ -5398,7 +5399,7 @@ export const ja: TranslationDictionaryOverride = {
         cardTitle: "独立したセカンドオピニオン",
         noReportData: "レポートデータがありません。",
         inProgressTitle: "セカンドオピニオンを生成中",
-        inProgressDescriptionFallback: "セカンドオピニオンを処理しています...",
+        inProgressDescriptionFallback: "セカンドオピニオンを処理しています…",
         summaryHeading: "ガイドライン要約",
         defaultQuestionsHeading: "基本の臨床質問",
         defaultQuestionsIntro:
@@ -5828,23 +5829,22 @@ export const ja: TranslationDictionaryOverride = {
         stageLabel: "ステージの進行状況",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常は1〜2分ほどかかります。",
-        takingLonger: "いつもより時間がかかっています。お待ちください...",
+        takingLonger: "いつもより時間がかかっています。お待ちください…",
         canLeave: "処理は続いています。このページを閉じても大丈夫です。",
         retryAttemptTemplate: "再試行 {current}/{max}",
         unknownGuideline: "ガイドライン分析",
         stages: {
           queued: {
             title: "キュー待機",
-            description: "セカンドオピニオン分析はもうすぐ開始されます...",
+            description: "セカンドオピニオン分析はもうすぐ開始されます…",
           },
           loadingAnalysis: {
             title: "分析を読み込み中",
-            description: "ガイドライン分析と患者情報を読み込んでいます...",
+            description: "ガイドライン分析と患者情報を読み込んでいます…",
           },
           generatingOpinion: {
             title: "オピニオンを生成中",
-            description:
-              "治療計画を分析し、独立した臨床評価を生成しています...",
+            description: "治療計画を分析し、独立した臨床評価を生成しています…",
           },
           completed: {
             title: "完了",
@@ -5887,7 +5887,7 @@ export const ja: TranslationDictionaryOverride = {
         button: "ディープサーチを開始",
         buttonLoading: "ディープサーチを開始中…",
         helper:
-          "Google Search Groundingを使った3ラウンドのAIディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
+          "AIとGoogle検索を組み合わせた3ラウンドのディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
         suggestionsLabel: "ヒントが必要ですか？",
         suggestions: [
           "私の癌の種類とステージにおける最新の治療選択肢は何ですか？",
@@ -5926,7 +5926,7 @@ export const ja: TranslationDictionaryOverride = {
       errors: {
         queryTooShort: "調査したい内容を教えてください（8文字以上）。",
         insufficientData:
-          "Deep Search を実行するには、少なくとも1つのドキュメントまたは自己報告が必要です。",
+          "ディープサーチを実行するには、少なくとも1つのドキュメントまたは自己報告が必要です。",
         unknownAction: "不明なアクション",
         roundSummaryFallback: "このラウンドの要約を生成できません。",
       },
@@ -5961,9 +5961,8 @@ export const ja: TranslationDictionaryOverride = {
           copyFailed: "レポートをコピーできませんでした。",
         },
         helpers: {
-          queued: "ディープサーチはキューに入り、まもなく開始します...",
-          processing:
-            "ソースを調査・分析しています。数分かかる場合があります...",
+          queued: "ディープサーチはキューに入り、まもなく開始します…",
+          processing: "ソースを調査・分析しています。数分かかる場合があります…",
           failed: "検索中に問題が発生しました。もう一度お試しください。",
         },
         emptyTitle: "ディープサーチレポート",
@@ -5984,7 +5983,7 @@ export const ja: TranslationDictionaryOverride = {
           round1: "ラウンド1: 全体スキャン（広範囲）",
           round2: "ラウンド2: 深掘り",
           round3: "ラウンド3: 検証",
-          generating: "最終レポートを生成中...",
+          generating: "最終レポートを生成中…",
         },
         progressLabel: "ラウンド進捗",
         patientContext: {
@@ -6382,7 +6381,7 @@ export const ja: TranslationDictionaryOverride = {
           optionalPlaceholder: "任意",
           observedLabel: "測定日",
           saveButton: "測定値を保存",
-          saving: "保存中...",
+          saving: "保存中…",
           cancel: "キャンセル",
         },
       },
@@ -6493,7 +6492,7 @@ export const ja: TranslationDictionaryOverride = {
           description: "AI生成コンテンツと要約の言語を設定します。",
           hint: "この設定はAI生成コンテンツと要約の言語を決定します。",
           save: "設定を保存",
-          saving: "保存中...",
+          saving: "保存中…",
           toasts: {
             invalidSelection: "言語の選択が無効です。",
             updated: "言語設定を更新しました。",
@@ -6509,8 +6508,8 @@ export const ja: TranslationDictionaryOverride = {
           actions: {
             connect: "接続",
             disconnect: "切断",
-            connecting: "接続中...",
-            disconnecting: "切断中...",
+            connecting: "接続中…",
+            disconnecting: "切断中…",
           },
           toasts: {
             connectFailed: "接続に失敗しました。",
@@ -6551,7 +6550,7 @@ export const ja: TranslationDictionaryOverride = {
               push: "プッシュ通知",
             },
             save: "設定を保存",
-            saving: "保存中...",
+            saving: "保存中…",
           },
           upcoming: {
             title: "今後のスケジュール",
@@ -6646,7 +6645,7 @@ export const ja: TranslationDictionaryOverride = {
           cardDescription:
             "どのような内容を、いつメールで受け取るかを細かく調整できます。",
           save: "設定を保存",
-          saving: "保存中...",
+          saving: "保存中…",
           unsavedChanges: "未保存の変更があります",
           toasts: {
             saveSuccess: "通知設定を更新しました。",
@@ -6732,7 +6731,7 @@ export const ja: TranslationDictionaryOverride = {
             },
             actions: {
               save: "変更を保存",
-              saving: "保存中...",
+              saving: "保存中…",
             },
             toasts: {
               success:
@@ -6757,7 +6756,7 @@ export const ja: TranslationDictionaryOverride = {
               "他のセッションからサインアウトしますか？現在のセッション以外のすべてからサインアウトされます。",
             cancel: "キャンセル",
             confirm: "サインアウト",
-            confirming: "サインアウト中...",
+            confirming: "サインアウト中…",
           },
           labels: {
             currentDevice: "現在のデバイス",
@@ -6774,7 +6773,7 @@ export const ja: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "タスクを追加",
         addTaskDisabled: "新しいタスクを追加できるのは管理者のみです。",
-        adding: "追加中...",
+        adding: "追加中…",
         add: "追加",
         addPlaceholder: "{column}に追加",
         viewDetails: "詳細を見る",
@@ -6842,7 +6841,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         activity: {
           title: "アクティビティ履歴",
-          loading: "アクティビティを読み込み中...",
+          loading: "アクティビティを読み込み中…",
           empty: "まだアクティビティはありません。",
         },
         assignSelf: "自分に割り当て",

@@ -143,7 +143,7 @@ export const en = {
     },
     status: {
       loading: "Loading…",
-      loadingIndicator: "Loading...",
+      loadingIndicator: "Loading…",
       saving: "Saving…",
       deleting: "Deleting…",
       signingOut: "Signing out…",
@@ -438,12 +438,12 @@ export const en = {
       description: "Description",
     },
     search: {
-      quickPlaceholder: "Quick search...",
+      quickPlaceholder: "Quick search…",
       recent: "Recent",
     },
     commandPalette: {
       title: "Command Palette",
-      description: "Search for a command to run...",
+      description: "Search for a command to run…",
     },
     assistant: {
       breadcrumb: "Assistant",
@@ -512,7 +512,7 @@ export const en = {
       },
       ui: {
         quickPrompts: "Quick Prompts",
-        thinking: "Thinking...",
+        thinking: "Thinking…",
         thoughtShort: "Thought for a few seconds",
         thoughtDuration: "Thought for {seconds} seconds",
         usedSourcesTemplate: "Used {count} sources",
@@ -1048,7 +1048,7 @@ export const en = {
       title: "Welcome Back",
       description: "Sign in to your account to continue your journey.",
       button: "Sign In",
-      buttonLoading: "Signing In...",
+      buttonLoading: "Signing In…",
       noAccount: "Don't have an account?",
       noAccountCta: "Create one now",
     },
@@ -1071,7 +1071,7 @@ export const en = {
         },
       },
       button: "Create Account",
-      buttonLoading: "Creating Account...",
+      buttonLoading: "Creating Account…",
       terms: {
         template: "By continuing, you agree to our {terms} and {privacy}.",
         agreement:
@@ -1089,7 +1089,7 @@ export const en = {
         "No problem. Enter your email address below and we'll send you a link to reset it.",
       placeholder: "Enter your email address",
       button: "Send Reset Link",
-      buttonLoading: "Sending...",
+      buttonLoading: "Sending…",
       successToast: "Password reset link sent to your email!",
     },
     resetPassword: {
@@ -1098,7 +1098,7 @@ export const en = {
         "Create a new, strong password for your account. It must be at least 8 characters long.",
       emailLabel: "Email address",
       button: "Reset Password",
-      buttonLoading: "Resetting...",
+      buttonLoading: "Resetting…",
       successToast: "Password reset successfully! Please sign in again.",
     },
     betterError: {
@@ -1121,7 +1121,7 @@ export const en = {
       roleHelper:
         "This helps us understand how you'll be using Polaris. You can always change this later.",
       button: "Complete Profile",
-      buttonLoading: "Saving...",
+      buttonLoading: "Saving…",
       errors: {
         agreementRequired: "You must agree to the terms and conditions.",
         saveFailed: "We couldn't save your role just yet. Please try again.",
@@ -1150,7 +1150,7 @@ export const en = {
       emailLabel: "Email address",
       emailPlaceholder: "email@example.com",
       submit: "Send Verification Email",
-      submitting: "Sending...",
+      submitting: "Sending…",
       tipsTitle: "Didn't receive the email?",
       tips: [
         "Check your spam or junk folder",
@@ -1326,7 +1326,7 @@ export const en = {
       notes: "Notes (Optional)",
       notesPlaceholder: "Add additional details or instructions",
       addTask: "Add Task",
-      addingTask: "Adding...",
+      addingTask: "Adding…",
     },
     item: {
       overdueBy: "Overdue by",
@@ -1459,7 +1459,7 @@ export const en = {
         dateOfBirth: "Date of birth",
         cancel: "Cancel",
         create: "Create patient",
-        creating: "Creating patient...",
+        creating: "Creating patient…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1476,7 +1476,7 @@ export const en = {
         description:
           "Update patient details. Changes will be visible to their caregivers immediately.",
         save: "Save changes",
-        saving: "Saving...",
+        saving: "Saving…",
         toasts: {
           updated: "Patient updated.",
           updateFailed: "Unable to update patient.",
@@ -1560,7 +1560,7 @@ export const en = {
           },
           actions: {
             invite: "Invite support",
-            inviting: "Inviting...",
+            inviting: "Inviting…",
           },
           toasts: {
             added: "Support member added.",
@@ -1592,7 +1592,7 @@ export const en = {
           },
           actions: {
             save: "Save",
-            saving: "Saving...",
+            saving: "Saving…",
           },
           toasts: {
             updated: "Support member updated.",
@@ -1646,7 +1646,7 @@ export const en = {
         email: "Email",
         role: "Role",
         create: "Create caregiver",
-        creating: "Creating caregiver...",
+        creating: "Creating caregiver…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1663,7 +1663,7 @@ export const en = {
         description:
           "Update caregiver details. Changes apply to all connected patients.",
         save: "Save changes",
-        saving: "Saving...",
+        saving: "Saving…",
         toasts: {
           updated: "Caregiver updated.",
           updateFailed: "Unable to update caregiver.",
@@ -1743,7 +1743,7 @@ export const en = {
           },
           actions: {
             connect: "Connect patient",
-            connecting: "Connecting...",
+            connecting: "Connecting…",
           },
           toasts: {
             added: "Patient connected.",
@@ -1774,7 +1774,7 @@ export const en = {
           },
           actions: {
             save: "Save",
-            saving: "Saving...",
+            saving: "Saving…",
           },
           toasts: {
             updated: "Connection updated.",
@@ -2112,7 +2112,7 @@ export const en = {
           name: "Name A–Z",
         },
         refresh: "Refresh queue",
-        refreshing: "Refreshing...",
+        refreshing: "Refreshing…",
         configureAlerts: "Configure alerts",
       },
       filters: {
@@ -2321,9 +2321,9 @@ export const en = {
       selectThreadPrompt: "Select a conversation to view messages",
       quickRepliesLabel: "Quick replies:",
       quickRepliesPlaceholder: "Select template",
-      textareaPlaceholder: "Type your message...",
+      textareaPlaceholder: "Type your message…",
       send: "Send",
-      sending: "Sending...",
+      sending: "Sending…",
       cannedResponses: {
         followUp: {
           label: "Follow-up needed",
@@ -2489,7 +2489,7 @@ export const en = {
         actions: {
           cancel: "Cancel",
           submit: "Add Report",
-          submitting: "Adding...",
+          submitting: "Adding…",
         },
       },
       toasts: {
@@ -2670,7 +2670,7 @@ export const en = {
         title: "AI summary",
         pending: "Summary pending.",
         approve: "Approve AI extraction",
-        approving: "Approving...",
+        approving: "Approving…",
         helper:
           "Review and approve the AI-generated summary and highlights before they're finalized.",
         approved: "Approved",
@@ -2737,8 +2737,7 @@ export const en = {
         analysisLabel: "Select Guideline Interpretation Analysis",
         notAvailable: "N/A",
         questionLabel: "Optional Question",
-        questionPlaceholder:
-          "Ask a specific question for the second opinion...",
+        questionPlaceholder: "Ask a specific question for the second opinion…",
       },
       actions: {
         generate: "Generate Second Opinion",
@@ -2767,7 +2766,7 @@ export const en = {
           description: "Request elevated access so the patient can approve it.",
           buttons: {
             default: "Request manage access",
-            requesting: "Requesting...",
+            requesting: "Requesting…",
             sent: "Request sent",
           },
           success:
@@ -2925,7 +2924,7 @@ export const en = {
         lastRun: "Last Matching Run",
         completedTemplate: "Completed {distance}",
         failed: "Last attempt failed",
-        processing: "Processing trials...",
+        processing: "Processing trials…",
       },
       matches: {
         none: "No trials found yet.",
@@ -3591,7 +3590,7 @@ export const en = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Purchase {credits} Credits for $" + "{price}",
-          processing: "Processing...",
+          processing: "Processing…",
         },
         stripeNote: "Secure payment powered by Stripe",
       },
@@ -3713,9 +3712,9 @@ export const en = {
           "Structured text is not yet available for this document. Retry ingestion once OCR has completed.",
         reviewTab: "Review",
         reviewInstructions:
-          "Edit the markdown summary below. Changes will replace the AI output shown in the Full Text tab.",
+          "Edit the Markdown summary below. Changes will replace the AI output shown in the Full Text tab.",
         reviewPlaceholder:
-          "Add the cleaned-up markdown you want patients and assistants to read.",
+          "Add the cleaned-up Markdown you want patients and assistants to read.",
         tabs: {
           summary: "Summary",
           fullText: "Full Text",
@@ -3723,9 +3722,9 @@ export const en = {
           review: "Review",
         },
         validation: {
-          addMarkdownBeforeSave: "Add markdown content before saving.",
+          addMarkdownBeforeSave: "Add Markdown content before saving.",
           addMarkdownBeforeReview:
-            "Add markdown content before marking as reviewed.",
+            "Add Markdown content before marking as reviewed.",
         },
         actionMessages: {
           missingDocumentReference: "Missing document reference.",
@@ -3744,7 +3743,7 @@ export const en = {
           documentRemoved: "Document removed.",
           onlyPatientsCanEditDocuments: "Only patients can edit documents.",
           markdownContentRequired: "Markdown content is required.",
-          documentMarkdownUpdated: "Document markdown updated.",
+          documentMarkdownUpdated: "Document Markdown updated.",
           onlyPatientsCanReprocessDocuments:
             "Only patients can reprocess documents.",
           documentReprocessingRequested: "Document reprocessing requested.",
@@ -3758,7 +3757,7 @@ export const en = {
           documentNotProcessedYet:
             "Document has not been processed yet. Please retry later.",
           structuredDataUpdateFailed:
-            "We saved your markdown, but couldn't update structured data. Please try again.",
+            "We saved your Markdown, but couldn't update structured data. Please try again.",
           unsupportedExportFormat: "Unsupported export format.",
         },
         status: {
@@ -3774,11 +3773,11 @@ export const en = {
           manualReview: "Manual Review",
           queued: "Queued",
           steps: {
-            contentIngestion: "Content Ingestion...",
-            geminiExtraction: "AI Extraction...",
-            structuredExtraction: "Structured Extraction...",
-            entityPersistence: "Entity Persistence...",
-            processing: "Processing...",
+            contentIngestion: "Content Ingestion…",
+            geminiExtraction: "AI Extraction…",
+            structuredExtraction: "Structured Extraction…",
+            entityPersistence: "Entity Persistence…",
+            processing: "Processing…",
           },
         },
         markAsReviewed: "Mark as reviewed",
@@ -3833,11 +3832,11 @@ export const en = {
           canceled: "Canceled",
           needsManualReview: "Manual Review",
           queued: "Queued",
-          processing: "Processing...",
-          contentIngestion: "Content Ingestion...",
-          geminiExtraction: "AI Extraction...",
-          structuredExtraction: "Structured Extraction...",
-          entityPersistence: "Entity Persistence...",
+          processing: "Processing…",
+          contentIngestion: "Content Ingestion…",
+          geminiExtraction: "AI Extraction…",
+          structuredExtraction: "Structured Extraction…",
+          entityPersistence: "Entity Persistence…",
         },
         requeuing: "Re-queuing…",
         retryIngestionDescription:
@@ -4019,7 +4018,7 @@ export const en = {
         archived: "Archived",
       },
       search: {
-        placeholder: "Search conversations...",
+        placeholder: "Search conversations…",
         noMatches: "No matches found",
         noConversations: "No conversations yet",
       },
@@ -4076,7 +4075,7 @@ export const en = {
       statusAriaTemplate: "Message {status}",
       input: {
         label: "Type your message",
-        placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+        placeholder: "Type your message… (Cmd/Ctrl + Enter to send)",
         shortcutHint: "Press Cmd/Ctrl + Enter to send",
         sendAria: "Send message",
       },
@@ -4267,7 +4266,7 @@ export const en = {
           },
         },
         revokeButton: "Revoke Access",
-        sendingInvitation: "Sending invitation...",
+        sendingInvitation: "Sending invitation…",
         pending: "pending",
         status: {
           pending: "Pending",
@@ -4502,7 +4501,7 @@ export const en = {
           notesPlaceholder:
             "Share what you noticed, how you feel, or anything worth flagging.",
           saveButton: "Save note",
-          saving: "Saving...",
+          saving: "Saving…",
           cancel: "Cancel",
         },
       },
@@ -4566,7 +4565,7 @@ export const en = {
           },
         },
         buttons: {
-          running: "Matching in progress...",
+          running: "Matching in progress…",
           rerun: "Re-run matching",
           start: "Start matching",
         },
@@ -4584,7 +4583,7 @@ export const en = {
             mutationsLabel: "Mutations",
             mutationsPlaceholder: "e.g. KRAS G12C, BRAF V600E",
             keywordsLabel: "Keywords",
-            keywordsPlaceholder: "Additional terms, synonyms, staging info...",
+            keywordsPlaceholder: "Additional terms, synonyms, staging info…",
             commaSeparatedHint: "Comma-separated values",
           },
           therapyFocus: {
@@ -4717,7 +4716,7 @@ export const en = {
         exportCsv: "Export CSV",
         exportPdf: "Export PDF",
         copySelected: "Copy selected ({count})",
-        preparing: "Preparing...",
+        preparing: "Preparing…",
         showingTemplate: "{count} clinical trials",
         all: "All",
       },
@@ -4735,7 +4734,7 @@ export const en = {
         recruiting: "Recruiting",
         analysis: "Analysis",
         assessNow: "Assess Now",
-        assessing: "Assessing...",
+        assessing: "Assessing…",
         matchedCriteria: "Matched Criteria",
         missingInfo: "Missing Information",
         moreTemplate: "+{count} more",
@@ -4851,7 +4850,7 @@ export const en = {
         },
         buttons: {
           rerun: "Re-run assessment",
-          assessing: "Assessing...",
+          assessing: "Assessing…",
         },
         notes: {
           safety:
@@ -4967,9 +4966,9 @@ export const en = {
           copyFailed: "Failed to copy report.",
         },
         helpers: {
-          queued: "Your deep search is queued and will start shortly...",
+          queued: "Your deep search is queued and will start shortly…",
           processing:
-            "Researching and analyzing sources. This may take a few minutes...",
+            "Researching and analyzing sources. This may take a few minutes…",
           failed: "Something went wrong during the search. Please try again.",
         },
         emptyTitle: "Deep Search report",
@@ -4990,7 +4989,7 @@ export const en = {
           round1: "Round 1: Landscape Scan (Broad)",
           round2: "Round 2: Deep Dive",
           round3: "Round 3: Validation",
-          generating: "Generating final report...",
+          generating: "Generating final report…",
         },
         progressLabel: "Round progress",
         patientContext: {
@@ -5202,7 +5201,7 @@ export const en = {
         references: {
           openSource: "Open source",
           empty:
-            "Couldn't parse numbered references automatically. Raw reference markdown is shown below.",
+            "Couldn't parse numbered references automatically. Raw reference Markdown is shown below.",
         },
       },
       status: {
@@ -5608,7 +5607,7 @@ export const en = {
             "Tell the AI assistant which guideline interpretation to deep dive and it will draft talking points.",
           reviewDocuments: "Review source documents",
           restart: "Restart guideline interpretation analysis",
-          restartPending: "Restarting...",
+          restartPending: "Restarting…",
           restartToastTitle: "Restart requested",
           restartToastDescription:
             "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
@@ -5635,10 +5634,10 @@ export const en = {
         statusPending: "status pending",
         status: {
           analysisFailed: "Analysis Failed",
-          initializing: "Initializing...",
-          loadingContext: "Loading Patient Context...",
-          analyzingCompliance: "Analyzing Compliance...",
-          pending: "Pending...",
+          initializing: "Initializing…",
+          loadingContext: "Loading Patient Context…",
+          analyzingCompliance: "Analyzing Compliance…",
+          pending: "Pending…",
         },
         alignmentScore: "Alignment Score: {score} / 100",
       },
@@ -5647,7 +5646,7 @@ export const en = {
         step1Description:
           "Choose an NCCN clinical guideline interpretation to analyze your care plan against.",
         getSuggestions: "Get AI Suggestions",
-        getSuggestionsLoading: "Getting AI Suggestions...",
+        getSuggestionsLoading: "Getting AI Suggestions…",
         dividerLabel: "or",
         browseAllLabelTemplate:
           "Browse All Guideline Interpretations ({count})",
@@ -5659,18 +5658,18 @@ export const en = {
         step2DescriptionTemplate:
           "Analyze your care plan against the NCCN {guideline} guideline interpretation.",
         runAnalysis: "▶ Run Analysis",
-        runAnalysisLoading: "Starting Analysis...",
+        runAnalysisLoading: "Starting Analysis…",
         dialog: {
           title: "AI-Suggested Guideline Interpretations",
           description: "Based on your medical documents and health profile",
-          analyzing: "Analyzing your health data...",
+          analyzing: "Analyzing your health data…",
           errorHint:
             "Upload a medical document or wait for processing to finish, then try again.",
           confidenceLabel: "Confidence:",
           select: "Select",
           cancel: "Cancel",
           browseAll: "Browse All Guideline Interpretations",
-          emptyLoading: "Generating AI suggestions...",
+          emptyLoading: "Generating AI suggestions…",
           emptyNoSuggestions:
             "No suggestions available. Please upload medical documents first.",
           paymentRequiredToast: "Add credits to continue using AI suggestions.",
@@ -5699,7 +5698,7 @@ export const en = {
       analysis: {
         inProgressTitle: "Analysis in Progress",
         inProgressDescriptionFallback:
-          "Processing your guideline interpretation analysis...",
+          "Processing your guideline interpretation analysis…",
         reportTitle: "360-Degree Strategy Report",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5758,21 +5757,21 @@ export const en = {
         stageCounterTemplate: "{current}/{total}",
         progressAriaLabel: "Analysis progress",
         estimatedTime: "This typically takes 30-60 seconds.",
-        takingLonger: "This is taking longer than usual. Please wait...",
+        takingLonger: "This is taking longer than usual. Please wait…",
         canLeave: "Still processing. You can safely leave this page.",
         retryAttemptTemplate: "Retry attempt {current} of {max}",
         stages: {
           queued: {
             title: "Queued",
-            description: "Your analysis will start shortly...",
+            description: "Your analysis will start shortly…",
           },
           preparing: {
             title: "Preparing",
-            description: "Loading patient context and medical records...",
+            description: "Loading patient context and medical records…",
           },
           analyzing: {
             title: "Analyzing",
-            description: "Comparing care plan against NCCN guidelines...",
+            description: "Comparing care plan against NCCN guidelines…",
           },
           completed: {
             title: "Complete",
@@ -5821,7 +5820,7 @@ export const en = {
         cardTitle: "Independent Second Opinion",
         noReportData: "Report data unavailable.",
         inProgressTitle: "Second Opinion in Progress",
-        inProgressDescriptionFallback: "Processing your second opinion...",
+        inProgressDescriptionFallback: "Processing your second opinion…",
         summaryHeading: "Guideline Summary",
         defaultQuestionsHeading: "Default Clinical Questions",
         defaultQuestionsIntro:
@@ -6256,24 +6255,24 @@ export const en = {
         stageCounterTemplate: "{current}/{total}",
         progressAriaLabel: "Second opinion analysis progress",
         estimatedTime: "This typically takes 1-2 minutes.",
-        takingLonger: "This is taking longer than usual. Please wait...",
+        takingLonger: "This is taking longer than usual. Please wait…",
         canLeave: "Still processing. You can safely leave this page.",
         retryAttemptTemplate: "Retry attempt {current} of {max}",
         unknownGuideline: "Guideline interpretation analysis",
         stages: {
           queued: {
             title: "Queued",
-            description: "Your second opinion analysis will start shortly...",
+            description: "Your second opinion analysis will start shortly…",
           },
           loadingAnalysis: {
             title: "Loading Analysis",
             description:
-              "Loading guideline interpretation analysis and patient context...",
+              "Loading guideline interpretation analysis and patient context…",
           },
           generatingOpinion: {
             title: "Generating Opinion",
             description:
-              "Analyzing care plan and generating independent clinical assessment...",
+              "Analyzing care plan and generating independent clinical assessment…",
           },
           completed: {
             title: "Complete",
@@ -6617,7 +6616,7 @@ export const en = {
           optionalPlaceholder: "Optional",
           observedLabel: "Observed on",
           saveButton: "Save reading",
-          saving: "Saving...",
+          saving: "Saving…",
           cancel: "Cancel",
         },
       },
@@ -6727,7 +6726,7 @@ export const en = {
             "Set your preferred language for AI-generated content and summaries.",
           hint: "This setting determines the language for AI-generated content and summaries.",
           save: "Save preference",
-          saving: "Saving...",
+          saving: "Saving…",
           toasts: {
             invalidSelection: "Invalid language selection.",
             updated: "Language preference updated.",
@@ -6744,8 +6743,8 @@ export const en = {
           actions: {
             connect: "Connect",
             disconnect: "Disconnect",
-            connecting: "Connecting...",
-            disconnecting: "Disconnecting...",
+            connecting: "Connecting…",
+            disconnecting: "Disconnecting…",
           },
           toasts: {
             connectFailed: "Failed to connect.",
@@ -6782,7 +6781,7 @@ export const en = {
             },
             channelNames: { email: "Email", sms: "SMS", push: "Push" },
             save: "Save preferences",
-            saving: "Saving...",
+            saving: "Saving…",
           },
           upcoming: {
             title: "Upcoming schedule",
@@ -6847,7 +6846,7 @@ export const en = {
               headerDescription:
                 "View your email notification history and delivery status",
               totalTemplate: "{count} total notifications",
-              searchPlaceholder: "Search notifications...",
+              searchPlaceholder: "Search notifications…",
               statusPlaceholder: "Filter by status",
               filterAll: "All Status",
               filterSent: "Sent",
@@ -6880,7 +6879,7 @@ export const en = {
           cardDescription:
             "Configure how and when you receive email notifications.",
           save: "Save Preferences",
-          saving: "Saving...",
+          saving: "Saving…",
           unsavedChanges: "You have unsaved changes",
           toasts: {
             saveSuccess: "Notification preferences updated successfully.",
@@ -6898,7 +6897,7 @@ export const en = {
             "Choose which types of notifications you want to receive.",
           testEmail: {
             button: "Test Email",
-            sendingLabel: "Sending...",
+            sendingLabel: "Sending…",
             firstNameFallback: "Test User",
             successToast: "Test email sent successfully.",
             errorToast: "Failed to send test email.",
@@ -6961,7 +6960,7 @@ export const en = {
             },
             actions: {
               save: "Save changes",
-              saving: "Saving...",
+              saving: "Saving…",
             },
             toasts: {
               success: "Password changed successfully! Other sessions revoked.",
@@ -6985,7 +6984,7 @@ export const en = {
               "Are you sure you want to sign out of other sessions? This will sign you out of all sessions except the current one.",
             cancel: "Cancel",
             confirm: "Sign out",
-            confirming: "Signing out...",
+            confirming: "Signing out…",
           },
           labels: {
             currentDevice: "Current device",
@@ -7002,7 +7001,7 @@ export const en = {
       taskBoard: {
         addTask: "Add task",
         addTaskDisabled: "Only managers can add new tasks.",
-        adding: "Adding...",
+        adding: "Adding…",
         add: "Add task",
         addPlaceholder: "Add to {column}",
         viewDetails: "View details",
@@ -7070,7 +7069,7 @@ export const en = {
         },
         activity: {
           title: "Activity History",
-          loading: "Loading activity...",
+          loading: "Loading activity…",
           empty: "No activity recorded yet.",
         },
         assignSelf: "Assign to me",

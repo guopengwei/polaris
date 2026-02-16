@@ -138,7 +138,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     status: {
       loading: "جارٍ التحميل…",
-      loadingIndicator: "جار التحميل...",
+      loadingIndicator: "جارٍ التحميل…",
       deleting: "جارٍ الحذف…",
       signingOut: "جارٍ تسجيل الخروج…",
       processing: "جارٍ المعالجة…",
@@ -380,7 +380,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "لوحة الأوامر",
-      description: "ابحث عن أمر لتشغيله...",
+      description: "ابحث عن أمر لتشغيله…",
     },
     reportViewMode: {
       legend: "وضع عرض التقرير",
@@ -439,7 +439,7 @@ export const ar: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "اقتراحات سريعة",
-        thinking: "يفكّر...",
+        thinking: "يفكّر…",
         thoughtShort: "فكّر لبضع ثوانٍ",
         thoughtDuration: "فكّر لمدة {seconds} ثانية",
         usedSourcesTemplate: "تم استخدام {count} مصدر",
@@ -533,7 +533,7 @@ export const ar: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "بحث سريع...",
+      quickPlaceholder: "بحث سريع…",
       recent: "الأخيرة",
     },
   },
@@ -695,7 +695,7 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. جميع الحقوق محفوظة. هذه الخدمة لأغراض إعلامية فقط وليست بديلًا عن المشورة الطبية المتخصصة أو التشخيص أو العلاج. استشر دائمًا طبيبك أو مقدم الرعاية الصحية المؤهل بشأن أي تساؤلات طبية.",
+        "© {year} {app}. Polaris هو منتج لشركة DPATH PTE. LTD.، وهي شركة سنغافورية. جميع الحقوق محفوظة. هذه الخدمة لأغراض إعلامية فقط وليست بديلًا عن المشورة الطبية المتخصصة أو التشخيص أو العلاج. استشر دائمًا طبيبك أو مقدم الرعاية الصحية المؤهل بشأن أي تساؤلات طبية.",
     },
   },
   legal: {
@@ -850,7 +850,7 @@ export const ar: TranslationDictionaryOverride = {
       title: "أهلاً بك من جديد",
       description: "سجل دخولك لتكمل مشوارك الصحي معنا.",
       button: "تسجيل الدخول",
-      buttonLoading: "جارٍ تسجيل الدخول...",
+      buttonLoading: "جارٍ تسجيل الدخول…",
       noAccount: "ليس لديك حساب؟",
       noAccountCta: "أنشئ حسابك الآن",
     },
@@ -873,7 +873,7 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       button: "إنشاء حساب",
-      buttonLoading: "جارٍ إنشاء الحساب...",
+      buttonLoading: "جارٍ إنشاء الحساب…",
       terms: {
         template:
           "من خلال المتابعة، فإنك توافق على {terms} و {privacy} الخاصة بنا.",
@@ -892,7 +892,7 @@ export const ar: TranslationDictionaryOverride = {
         "لا تقلق. أدخل بريدك الإلكتروني أدناه وسنرسل لك رابطًا لإعادة تعيينها.",
       placeholder: "أدخل عنوان بريدك الإلكتروني",
       button: "إرسال رابط إعادة التعيين",
-      buttonLoading: "جارٍ الإرسال...",
+      buttonLoading: "جارٍ الإرسال…",
       successToast:
         "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني!",
     },
@@ -902,7 +902,7 @@ export const ar: TranslationDictionaryOverride = {
         "أنشئ كلمة مرور قوية وجديدة لحسابك. يجب أن تتكون من 8 خانات على الأقل.",
       emailLabel: "عنوان البريد الإلكتروني",
       button: "إعادة تعيين كلمة المرور",
-      buttonLoading: "جارٍ إعادة التعيين...",
+      buttonLoading: "جارٍ إعادة التعيين…",
       successToast:
         "تمت إعادة تعيين كلمة المرور بنجاح! يرجى تسجيل الدخول مرة أخرى.",
     },
@@ -926,7 +926,7 @@ export const ar: TranslationDictionaryOverride = {
       roleHelper:
         "يساعدنا هذا في فهم كيفية استخدامك لـ Polaris. ويمكنك تغيير هذا لاحقًا.",
       button: "إكمال الملف الشخصي",
-      buttonLoading: "جارٍ الحفظ...",
+      buttonLoading: "جارٍ الحفظ…",
       errors: {
         agreementRequired: "يجب عليك الموافقة على الشروط والأحكام.",
         saveFailed: "لم نتمكن من حفظ دورك بعد. يرجى المحاولة مرة أخرى.",
@@ -953,7 +953,7 @@ export const ar: TranslationDictionaryOverride = {
       emailLabel: "عنوان البريد الإلكتروني",
       emailPlaceholder: "email@example.com",
       submit: "إرسال بريد التحقق",
-      submitting: "جارٍ الإرسال...",
+      submitting: "جارٍ الإرسال…",
       tipsTitle: "لم يصلك البريد؟",
       tips: [
         "تحقق من مجلد الرسائل غير المرغوب فيها (Spam)",
@@ -1127,7 +1127,7 @@ export const ar: TranslationDictionaryOverride = {
       notes: "ملاحظات (اختياري)",
       notesPlaceholder: "أضف تفاصيل أو تعليمات إضافية",
       addTask: "إضافة مهمة",
-      addingTask: "جارٍ الإضافة...",
+      addingTask: "جارٍ الإضافة…",
       patient: "المريض",
       selectPatient: "اختر مريضاً",
     },
@@ -1231,7 +1231,7 @@ export const ar: TranslationDictionaryOverride = {
         dateOfBirth: "تاريخ الميلاد",
         cancel: "إلغاء",
         create: "إنشاء مريض",
-        creating: "جارٍ إنشاء المريض...",
+        creating: "جارٍ إنشاء المريض…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1246,7 +1246,7 @@ export const ar: TranslationDictionaryOverride = {
         title: "تعديل بيانات المريض",
         description: "تحديث معلومات المريض",
         save: "حفظ التغييرات",
-        saving: "جارٍ الحفظ...",
+        saving: "جارٍ الحفظ…",
         trigger: "تعديل الملف الشخصي",
         toasts: {
           updated: "تم تحديث بيانات المريض.",
@@ -1333,7 +1333,7 @@ export const ar: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "دعوة عضو دعم",
-            inviting: "جارٍ الدعوة...",
+            inviting: "جارٍ الدعوة…",
           },
           toasts: {
             added: "تمت إضافة عضو الدعم.",
@@ -1365,7 +1365,7 @@ export const ar: TranslationDictionaryOverride = {
           },
           actions: {
             save: "حفظ",
-            saving: "جارٍ الحفظ...",
+            saving: "جارٍ الحفظ…",
           },
           toasts: {
             updated: "تم تحديث عضو الدعم.",
@@ -1648,7 +1648,7 @@ export const ar: TranslationDictionaryOverride = {
         email: "البريد الإلكتروني",
         role: "الدور",
         create: "إنشاء مقدم رعاية",
-        creating: "جارٍ إنشاء مقدم الرعاية...",
+        creating: "جارٍ إنشاء مقدم الرعاية…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1665,7 +1665,7 @@ export const ar: TranslationDictionaryOverride = {
         description:
           "تحديث تفاصيل مقدم الرعاية. تُطبَّق التغييرات على جميع المرضى المرتبطين.",
         save: "حفظ التغييرات",
-        saving: "جارٍ الحفظ...",
+        saving: "جارٍ الحفظ…",
         toasts: {
           updated: "تم تحديث مقدم الرعاية.",
           updateFailed: "تعذر تحديث مقدم الرعاية.",
@@ -1745,7 +1745,7 @@ export const ar: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "ربط المريض",
-            connecting: "جارٍ الربط...",
+            connecting: "جارٍ الربط…",
           },
           toasts: {
             added: "تم ربط المريض.",
@@ -1776,7 +1776,7 @@ export const ar: TranslationDictionaryOverride = {
           },
           actions: {
             save: "حفظ",
-            saving: "جارٍ الحفظ...",
+            saving: "جارٍ الحفظ…",
           },
           toasts: {
             updated: "تم تحديث الربط.",
@@ -1910,7 +1910,7 @@ export const ar: TranslationDictionaryOverride = {
           name: "الاسم A–Z",
         },
         refresh: "تحديث القائمة",
-        refreshing: "جارٍ التحديث...",
+        refreshing: "جارٍ التحديث…",
         configureAlerts: "إعداد التنبيهات",
       },
       filters: {
@@ -2112,9 +2112,9 @@ export const ar: TranslationDictionaryOverride = {
       selectThreadPrompt: "اختر محادثة لعرض الرسائل",
       quickRepliesLabel: "ردود سريعة:",
       quickRepliesPlaceholder: "اختر القالب",
-      textareaPlaceholder: "اكتب رسالتك...",
+      textareaPlaceholder: "اكتب رسالتك…",
       send: "إرسال",
-      sending: "جارٍ الإرسال...",
+      sending: "جارٍ الإرسال…",
       cannedResponses: {
         followUp: {
           label: "بحاجة لمتابعة",
@@ -2274,7 +2274,7 @@ export const ar: TranslationDictionaryOverride = {
         actions: {
           cancel: "إلغاء",
           submit: "إضافة",
-          submitting: "جارٍ الإضافة...",
+          submitting: "جارٍ الإضافة…",
         },
       },
       toasts: {
@@ -2449,7 +2449,7 @@ export const ar: TranslationDictionaryOverride = {
         title: "ملخص الذكاء الاصطناعي",
         pending: "الملخص قيد الانتظار.",
         approve: "اعتماد الاستخراج",
-        approving: "جارٍ الاعتماد...",
+        approving: "جارٍ الاعتماد…",
         helper: "راجع واعتمد الملخص والنقاط البارزة قبل اعتمادها نهائيًا.",
         approved: "تم الاعتماد",
         reviewedTemplate: "تمت المراجعة {relative} بواسطة {team}",
@@ -2518,7 +2518,7 @@ export const ar: TranslationDictionaryOverride = {
         analysisLabel: "اختر تحليل الإرشادات",
         notAvailable: "غير متاح",
         questionLabel: "سؤال اختياري",
-        questionPlaceholder: "اطرح سؤالًا محددًا للرأي الثاني...",
+        questionPlaceholder: "اطرح سؤالًا محددًا للرأي الثاني…",
       },
       actions: {
         generate: "إنشاء رأي ثان",
@@ -2547,7 +2547,7 @@ export const ar: TranslationDictionaryOverride = {
           description: "اطلب صلاحية أعلى ليوافق عليها المريض.",
           buttons: {
             default: "طلب صلاحية الإدارة",
-            requesting: "جارٍ الطلب...",
+            requesting: "جارٍ الطلب…",
             sent: "تم إرسال الطلب",
           },
           success: "تم إرسال الطلب. سيُخطر المريض لمراجعته.",
@@ -2702,7 +2702,7 @@ export const ar: TranslationDictionaryOverride = {
         lastRun: "آخر تشغيل",
         completedTemplate: "اكتملت {distance}",
         failed: "فشلت المحاولة الأخيرة",
-        processing: "جارٍ معالجة التجارب...",
+        processing: "جارٍ معالجة التجارب…",
       },
       matches: {
         none: "لم يتم العثور على تجارب بعد.",
@@ -3279,8 +3279,8 @@ export const ar: TranslationDictionaryOverride = {
           copyFailed: "تعذر نسخ التقرير.",
         },
         helpers: {
-          queued: "تمت إضافة البحث العميق إلى قائمة الانتظار وسيبدأ قريبًا...",
-          processing: "جارٍ البحث وتحليل المصادر. قد يستغرق ذلك بضع دقائق...",
+          queued: "تمت إضافة البحث العميق إلى قائمة الانتظار وسيبدأ قريبًا…",
+          processing: "جارٍ البحث وتحليل المصادر. قد يستغرق ذلك بضع دقائق…",
           failed: "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.",
         },
         emptyTitle: "تقرير البحث المتعمّق",
@@ -3677,7 +3677,7 @@ export const ar: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "اشترِ {credits} رصيدًا مقابل $" + "{price}",
-          processing: "جارٍ المعالجة...",
+          processing: "جارٍ المعالجة…",
         },
         stripeNote: "دفع آمن عبر Stripe",
       },
@@ -3859,11 +3859,11 @@ export const ar: TranslationDictionaryOverride = {
           manualReview: "مراجعة يدوية",
           queued: "في الانتظار",
           steps: {
-            contentIngestion: "إدخال المحتوى...",
-            geminiExtraction: "استخراج بالذكاء الاصطناعي...",
-            structuredExtraction: "استخراج منظم...",
-            entityPersistence: "حفظ الكيانات...",
-            processing: "جارٍ المعالجة...",
+            contentIngestion: "إدخال المحتوى…",
+            geminiExtraction: "استخراج بالذكاء الاصطناعي…",
+            structuredExtraction: "استخراج منظم…",
+            entityPersistence: "حفظ الكيانات…",
+            processing: "جارٍ المعالجة…",
           },
         },
         markAsReviewed: "تأكيد المراجعة",
@@ -3872,7 +3872,7 @@ export const ar: TranslationDictionaryOverride = {
         reviewStatusNotReviewed: "غير مُراجع",
         reviewedByCareTeam: "تمت مراجعته من الفريق الطبي",
         reprocessWithGemini: "إعادة المعالجة باستخدام الذكاء الاصطناعي",
-        reprocessing: "جارٍ إعادة المعالجة...",
+        reprocessing: "جارٍ إعادة المعالجة…",
         extractionDetails: "تفاصيل الاستخراج",
         extractionModelLabel: "النموذج المستخدم",
         extractionLatencyLabel: "زمن الاستجابة",
@@ -3883,13 +3883,13 @@ export const ar: TranslationDictionaryOverride = {
         geminiPdfLabel: "PDF بالذكاء الاصطناعي",
         geminiImageLabel: "صور بالذكاء الاصطناعي",
         downloadOriginal: "تنزيل الملف الأصلي",
-        addNotePlaceholder: "أضف ملاحظة...",
+        addNotePlaceholder: "أضف ملاحظة…",
         contextOptional: "سياق إضافي (اختياري)",
         useSelectedText: "اقتباس النص المحدد",
         pasteExcerptPlaceholder:
           "الصق جزءًا من النص أو دع Polaris يلتقط التحديد تلقائيًا.",
         maxCharacters: "الحد الأقصى 500 حرف. سيتم حفظ التحديد مع ملاحظتك.",
-        saving: "جارٍ الحفظ...",
+        saving: "جارٍ الحفظ…",
         saveNote: "حفظ الملاحظة",
         notesAndHighlights: "ملاحظات وإبرازات",
         noAnnotations:
@@ -3909,7 +3909,7 @@ export const ar: TranslationDictionaryOverride = {
         titleLabel: "العنوان",
         titlePlaceholder: "مثال: تقرير الرنين المغناطيسي",
         documentTypeLabel: "نوع المستند",
-        documentTypePlaceholder: "تحليل مختبر، أشعة، تقرير خروج...",
+        documentTypePlaceholder: "تحليل مختبر، أشعة، تقرير خروج…",
         saveChanges: "حفظ التغييرات",
         retryIngestion: "إعادة محاولة المعالجة",
         jobStatus: {
@@ -3918,13 +3918,13 @@ export const ar: TranslationDictionaryOverride = {
           canceled: "ملغى",
           needsManualReview: "يحتاج مراجعة يدوية",
           queued: "قيد الانتظار",
-          processing: "جارٍ المعالجة...",
-          contentIngestion: "جارٍ استيعاب المحتوى...",
-          geminiExtraction: "جارٍ استخراج البيانات بالذكاء الاصطناعي...",
-          structuredExtraction: "جارٍ تنظيم البيانات...",
-          entityPersistence: "جارٍ حفظ الكيانات...",
+          processing: "جارٍ المعالجة…",
+          contentIngestion: "جارٍ استيعاب المحتوى…",
+          geminiExtraction: "جارٍ استخراج البيانات بالذكاء الاصطناعي…",
+          structuredExtraction: "جارٍ تنظيم البيانات…",
+          entityPersistence: "جارٍ حفظ الكيانات…",
         },
-        requeuing: "إعادة الإرسال للطابور...",
+        requeuing: "إعادة الإرسال للطابور…",
         retryIngestionDescription:
           "يعيد إرسال المستند للمعالجة من جديد. مفيد في حال توقف المعالجة أو حدوث خطأ.",
         returnToStandardPriority: "عودة للأولوية العادية",
@@ -3933,7 +3933,7 @@ export const ar: TranslationDictionaryOverride = {
           "الأولوية العادية تضع المستند في طابور المعالجة القياسي.",
         highPriorityDescription:
           "الأولوية القصوى تنقل المستند إلى مسار معالجة سريع.",
-        updating: "جارٍ التحديث...",
+        updating: "جارٍ التحديث…",
         dangerZone: "منطقة الخطر",
         dangerZoneDescription:
           "حذف المستند سيؤدي لإزالة جميع الرؤى والبيانات المستخلصة منه.",
@@ -3943,7 +3943,7 @@ export const ar: TranslationDictionaryOverride = {
           "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف الملف الأصلي وكل الملاحظات والرؤى المرتبطة به.",
         cancel: "إلغاء",
         delete: "حذف نهائي",
-        deleting: "جارٍ الحذف...",
+        deleting: "جارٍ الحذف…",
         aiInsight: "رؤى الذكاء الاصطناعي",
         summariesGenerated: "ملخصات تم إنشاؤها بناءً على محتوى المستند.",
         notProcessed: "لم تتم معالجة هذا المستند بعد.",
@@ -3993,7 +3993,7 @@ export const ar: TranslationDictionaryOverride = {
           queueStatusNoJobs: "لا توجد مهام في الطابور",
           queueStatusWaitingTemplate: "بانتظار التحليل منذ {time}",
           queueStatusNotAvailable: "غير متوفر",
-          summaryAwaiting: "جارٍ إعداد الملخص الذكي...",
+          summaryAwaiting: "جارٍ إعداد الملخص الذكي…",
           aiInsight: "رؤى الذكاء الاصطناعي",
           documentUntitled: "مستند بدون عنوان",
           documentUnknownType: "نوع غير معروف",
@@ -4014,7 +4014,7 @@ export const ar: TranslationDictionaryOverride = {
             "سيتم حذف المستند وجميع البيانات المرتبطة به نهائيًا، بما في ذلك الأحداث الزمنية والمؤشرات الحيوية والرؤى والملاحظات. هذا الإجراء لا رجعة فيه.",
           confirmCancel: "إلغاء",
           confirmDelete: "حذف نهائي",
-          confirmDeleting: "جارٍ الحذف...",
+          confirmDeleting: "جارٍ الحذف…",
           toastDeleted: "تم حذف المستند بنجاح.",
         },
         actions: {
@@ -4052,12 +4052,12 @@ export const ar: TranslationDictionaryOverride = {
       header: {
         newConversation: "محادثة جديدة",
         updatedAgo: "آخر تحديث {distance}",
-        readyFirstMessage: "نحن في انتظار رسالتك الأولى...",
+        readyFirstMessage: "نحن في انتظار رسالتك الأولى…",
         messagesCount: "{count} رسالة",
       },
       input: {
         placeholder:
-          "اسأل عن ملخص لحالتك، نصائح للخطوة القادمة، أو شرح لتقرير طبي...",
+          "اسأل عن ملخص لحالتك، نصائح للخطوة القادمة، أو شرح لتقرير طبي…",
       },
       toasts: {
         sendFailed: "واجهنا مشكلة في إرسال الرسالة. حاول مرة أخرى.",
@@ -4101,7 +4101,7 @@ export const ar: TranslationDictionaryOverride = {
         archived: "المؤرشفة",
       },
       search: {
-        placeholder: "البحث في المحادثات...",
+        placeholder: "البحث في المحادثات…",
         noMatches: "لم يتم العثور على نتائج",
         noConversations: "لا توجد محادثات بعد",
       },
@@ -4152,7 +4152,7 @@ export const ar: TranslationDictionaryOverride = {
       },
       input: {
         label: "نص الرسالة",
-        placeholder: "اكتب هنا... (اضغط Cmd/Ctrl + Enter للإرسال)",
+        placeholder: "اكتب هنا… (اضغط Cmd/Ctrl + Enter للإرسال)",
         shortcutHint: "اختصار: Cmd/Ctrl + Enter للإرسال",
         sendAria: "إرسال",
       },
@@ -4348,7 +4348,7 @@ export const ar: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "إلغاء الوصول",
-        sendingInvitation: "جارٍ الإرسال...",
+        sendingInvitation: "جارٍ الإرسال…",
         pending: "بانتظار القبول",
         status: {
           pending: "معلق",
@@ -4556,7 +4556,7 @@ export const ar: TranslationDictionaryOverride = {
           "سجل كيف تشعر الآن. هذه التحديثات الصغيرة تساعد فريقك الطبي على متابعة حالتك بين المواعيد.",
         form: {
           categoryLabel: "نوع الملاحظة",
-          categoryPlaceholder: "مثال: ألم، تحسن، قلق...",
+          categoryPlaceholder: "مثال: ألم، تحسن، قلق…",
           categorySuggestionsLabel: "اقتراحات شائعة",
           categorySuggestions: {
             symptom: "عَرَض جسدي",
@@ -4568,7 +4568,7 @@ export const ar: TranslationDictionaryOverride = {
           },
           recordedLabel: "تاريخ التسجيل",
           symptomLabel: "تفاصيل العَرَض (اختياري)",
-          symptomPlaceholder: "صف ما تشعر به...",
+          symptomPlaceholder: "صف ما تشعر به…",
           severityLabel: "شدة العَرَض",
           severityPlaceholder: "اختر المستوى",
           severityOptions: {
@@ -4581,7 +4581,7 @@ export const ar: TranslationDictionaryOverride = {
           notesLabel: "تفاصيل إضافية",
           notesPlaceholder: "اكتب أي شيء آخر تود مشاركته أو تذكره لاحقًا.",
           saveButton: "حفظ",
-          saving: "جارٍ الحفظ...",
+          saving: "جارٍ الحفظ…",
           cancel: "تراجع",
         },
       },
@@ -4650,7 +4650,7 @@ export const ar: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "جارٍ العمل...",
+          running: "جارٍ العمل…",
           rerun: "تحديث النتائج",
           start: "بدء البحث",
         },
@@ -4668,7 +4668,7 @@ export const ar: TranslationDictionaryOverride = {
             mutationsLabel: "الطفرات",
             mutationsPlaceholder: "مثل: KRAS G12C، BRAF V600E",
             keywordsLabel: "الكلمات المفتاحية",
-            keywordsPlaceholder: "مصطلحات إضافية، مرادفات، معلومات المرحلة...",
+            keywordsPlaceholder: "مصطلحات إضافية، مرادفات، معلومات المرحلة…",
             commaSeparatedHint: "قيم مفصولة بفواصل",
           },
           therapyFocus: {
@@ -4754,7 +4754,7 @@ export const ar: TranslationDictionaryOverride = {
         copySelected: "نسخ ({count})",
         showingTemplate: "{count} تجربة",
         all: "الكل",
-        preparing: "جارٍ التجهيز...",
+        preparing: "جارٍ التجهيز…",
       },
       grouping: {
         targeted: "العلاج الموجه",
@@ -4770,7 +4770,7 @@ export const ar: TranslationDictionaryOverride = {
         analysis: "تحليل",
         nctPrefix: "NCT",
         assessNow: "قيّم الآن",
-        assessing: "جارٍ التقييم...",
+        assessing: "جارٍ التقييم…",
         matchedCriteria: "معايير متطابقة",
         missingInfo: "معلومات ناقصة",
         moreTemplate: "+{count} أخرى",
@@ -4855,7 +4855,7 @@ export const ar: TranslationDictionaryOverride = {
           "قائمة مختصرة بأفضل الخيارات، جاهزة للمشاركة مع طبيبك.",
         actions: {
           back: "عودة",
-          preparing: "جارٍ التجهيز...",
+          preparing: "جارٍ التجهيز…",
           copySummary: "نسخ الملخص ({count})",
         },
         info: {
@@ -4920,7 +4920,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "إعادة التقييم",
-          assessing: "جارٍ التقييم...",
+          assessing: "جارٍ التقييم…",
         },
         notes: {
           safety:
@@ -5293,7 +5293,7 @@ export const ar: TranslationDictionaryOverride = {
             "أخبر المساعد عن الإرشاد الذي تريد تفصيله وسيقوم بصياغة نقاط للنقاش.",
           reviewDocuments: "مراجعة المصادر",
           restart: "تحديث التحليل",
-          restartPending: "جارٍ التحديث...",
+          restartPending: "جارٍ التحديث…",
           restartToastTitle: "تم طلب التحديث",
           restartToastDescription:
             "نقوم بإعادة بناء بطاقات التقييم وفقًا لأحدث البيانات. يرجى التحديث بعد قليل.",
@@ -5320,10 +5320,10 @@ export const ar: TranslationDictionaryOverride = {
         statusPending: "قيد الانتظار",
         status: {
           analysisFailed: "تعذر إكمال التحليل",
-          initializing: "تجهيز البيانات...",
-          loadingContext: "قراءة الملف الصحي...",
-          analyzingCompliance: "مقارنة المعايير...",
-          pending: "في الانتظار...",
+          initializing: "تجهيز البيانات…",
+          loadingContext: "قراءة الملف الصحي…",
+          analyzingCompliance: "مقارنة المعايير…",
+          pending: "في الانتظار…",
         },
         alignmentScore: "درجة التوافق: {score} / 100",
         noSummary: "لا يوجد ملخص متاح.",
@@ -5333,7 +5333,7 @@ export const ar: TranslationDictionaryOverride = {
         step1Description:
           "حدد الإرشاد السريري (NCCN) الذي تريد استخدامه كمعيار للمقارنة.",
         getSuggestions: "اقتراحات ذكية",
-        getSuggestionsLoading: "نبحث عن الأنسب...",
+        getSuggestionsLoading: "نبحث عن الأنسب…",
         dividerLabel: "أو",
         browseAllLabelTemplate: "تصفح الكل ({count})",
         previousAnalysesTitle: "تحليلات سابقة",
@@ -5344,45 +5344,46 @@ export const ar: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "مقارنة خطة الرعاية الحالية مع إرشادات {guideline}.",
         runAnalysis: "▶ ابدأ التحليل",
-        runAnalysisLoading: "جارٍ البدء...",
+        runAnalysisLoading: "جارٍ البدء…",
         dialog: {
           title: "اقتراحات بناءً على ملفك",
           description: "اخترنا هذه الإرشادات لأنها تتوافق مع تشخيصك ومستنداتك.",
-          analyzing: "نحلل بياناتك...",
+          analyzing: "نحلل بياناتك…",
           errorHint:
             "تأكد من وجود مستندات طبية واضحة في ملفك ثم حاول مرة أخرى.",
           confidenceLabel: "دقة المطابقة:",
           select: "اعتماد",
           cancel: "إلغاء",
           browseAll: "عرض كل الإرشادات",
-          emptyLoading: "تجهيز الاقتراحات...",
+          emptyLoading: "تجهيز الاقتراحات…",
           emptyNoSuggestions:
             "لم نجد اقتراحات دقيقة حاليًا. يرجى رفع المزيد من التقارير الطبية.",
           paymentRequiredToast: "يرجى شحن الرصيد لاستخدام الميزة الذكية.",
           paymentRequiredMessage:
             "تحتاج لرصيد إضافي للحصول على الاقتراحات التلقائية.",
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "لم نعثر بعد على أي مستندات تمت معالجتها. يرجى رفع سجل طبي والانتظار حتى يكتمل التحليل.",
+          genericError:
+            "تعذر الحصول على اقتراحات الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.",
         },
         toasts: {
           guidelineSelectedTemplate: "تم اختيار: {guideline}",
         },
         creditsRequired: {
-          title: "Credits Required",
+          title: "رصيد مطلوب",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "ليس لديك رصيد كافٍ لتشغيل هذا التحليل. كل تحليل يتطلب {credits} من الرصيد.",
+          button: "شراء رصيد",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "جميع إرشادات NCCN",
+          description: "اختر الإرشاد الأنسب لحالتك",
         },
       },
       analysis: {
         inProgressTitle: "التحليل جارٍ",
         inProgressDescriptionFallback:
-          "يقوم النظام الآن بمقارنة بياناتك مع الإرشادات الطبية...",
+          "يقوم النظام الآن بمقارنة بياناتك مع الإرشادات الطبية…",
         reportTitle: "تقرير استراتيجي شامل",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5440,21 +5441,21 @@ export const ar: TranslationDictionaryOverride = {
         stageLabel: "المرحلة الحالية",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "يستغرق الأمر عادةً 30-60 ثانية.",
-        takingLonger: "يستغرق وقتًا أطول من المعتاد، شكرًا لصبرك...",
+        takingLonger: "يستغرق وقتًا أطول من المعتاد، شكرًا لصبرك…",
         canLeave: "يمكنك مغادرة الصفحة، سنخطرك عند الانتهاء.",
         retryAttemptTemplate: "محاولة {current} من {max}",
         stages: {
           queued: {
             title: "في الطابور",
-            description: "سيبدأ التحليل قريبًا...",
+            description: "سيبدأ التحليل قريبًا…",
           },
           preparing: {
             title: "التحضير",
-            description: "جمع البيانات والسياق الطبي...",
+            description: "جمع البيانات والسياق الطبي…",
           },
           analyzing: {
             title: "التحليل والمقارنة",
-            description: "تطبيق قواعد NCCN على حالتك...",
+            description: "تطبيق قواعد NCCN على حالتك…",
           },
           completed: {
             title: "اكتمل",
@@ -5531,7 +5532,7 @@ export const ar: TranslationDictionaryOverride = {
         noReportData: "بيانات التقرير غير متوفرة.",
         inProgressTitle: "جارٍ إعداد التقرير",
         inProgressDescriptionFallback:
-          "فريقنا الذكي يعمل الآن على صياغة الرأي الثاني...",
+          "فريقنا الذكي يعمل الآن على صياغة الرأي الثاني…",
         summaryHeading: "النقاط الرئيسية",
         defaultQuestionsHeading: "ماذا يغطي تقرير الرأي الثاني؟",
         defaultQuestionsIntro:
@@ -5959,22 +5960,22 @@ export const ar: TranslationDictionaryOverride = {
         stageLabel: "المرحلة الحالية",
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "الوقت المتوقع: 1-2 دقيقة.",
-        takingLonger: "يستغرق وقتًا أطول قليلًا من المعتاد...",
+        takingLonger: "يستغرق وقتًا أطول قليلًا من المعتاد…",
         canLeave: "يمكنك متابعة التصفح، سننبهك عند الانتهاء.",
         retryAttemptTemplate: "إعادة المحاولة {current} من {max}",
         unknownGuideline: "تحليل عام",
         stages: {
           queued: {
             title: "في الطابور",
-            description: "سيتم البدء قريبًا...",
+            description: "سيتم البدء قريبًا…",
           },
           loadingAnalysis: {
             title: "جمع البيانات",
-            description: "مراجعة السياق الطبي والتقارير السابقة...",
+            description: "مراجعة السياق الطبي والتقارير السابقة…",
           },
           generatingOpinion: {
             title: "صياغة الرأي",
-            description: "تقييم الخطة العلاجية وكتابة التوصيات المستقلة...",
+            description: "تقييم الخطة العلاجية وكتابة التوصيات المستقلة…",
           },
           completed: {
             title: "اكتمل",
@@ -6315,7 +6316,7 @@ export const ar: TranslationDictionaryOverride = {
           optionalPlaceholder: "اختياري",
           observedLabel: "تاريخ الفحص",
           saveButton: "حفظ",
-          saving: "جارٍ الحفظ...",
+          saving: "جارٍ الحفظ…",
           cancel: "إلغاء",
         },
       },
@@ -6427,7 +6428,7 @@ export const ar: TranslationDictionaryOverride = {
             "اختر اللغة التي تفضل أن يتحدث بها Polaris معك في التقارير والملخصات.",
           hint: "سيتم إنشاء جميع التقارير الجديدة باللغة المختارة.",
           save: "حفظ التغييرات",
-          saving: "جارٍ الحفظ...",
+          saving: "جارٍ الحفظ…",
           toasts: {
             invalidSelection: "اختيار اللغة غير صالح.",
             updated: "تم تحديث تفضيل اللغة.",
@@ -6443,8 +6444,8 @@ export const ar: TranslationDictionaryOverride = {
           actions: {
             connect: "اتصل",
             disconnect: "قطع الاتصال",
-            connecting: "جارٍ الاتصال...",
-            disconnecting: "جارٍ قطع الاتصال...",
+            connecting: "جارٍ الاتصال…",
+            disconnecting: "جارٍ قطع الاتصال…",
           },
           toasts: {
             connectFailed: "فشل الاتصال.",
@@ -6482,7 +6483,7 @@ export const ar: TranslationDictionaryOverride = {
               push: "إشعارات التطبيق",
             },
             save: "حفظ التفضيلات",
-            saving: "جارٍ الحفظ...",
+            saving: "جارٍ الحفظ…",
           },
           upcoming: {
             title: "الجدول القادم",
@@ -6547,7 +6548,7 @@ export const ar: TranslationDictionaryOverride = {
               headerDescription:
                 "عرض سجل إشعارات البريد الإلكتروني وحالة التسليم",
               totalTemplate: "{count} إشعار إجمالاً",
-              searchPlaceholder: "البحث في الإشعارات...",
+              searchPlaceholder: "البحث في الإشعارات…",
               statusPlaceholder: "تصفية حسب الحالة",
               filterAll: "جميع الحالات",
               filterSent: "مُرسَل",
@@ -6578,7 +6579,7 @@ export const ar: TranslationDictionaryOverride = {
           cardTitle: "إدارة الاشتراكات",
           cardDescription: "خصص نوعية الرسائل وتوقيتها.",
           save: "حفظ الإعدادات",
-          saving: "جارٍ الحفظ...",
+          saving: "جارٍ الحفظ…",
           unsavedChanges: "لديك تغييرات غير محفوظة",
           toasts: {
             saveSuccess: "تم تحديث تفضيلات الإشعارات بنجاح.",
@@ -6659,7 +6660,7 @@ export const ar: TranslationDictionaryOverride = {
             },
             actions: {
               save: "حفظ التغييرات",
-              saving: "جارٍ الحفظ...",
+              saving: "جارٍ الحفظ…",
             },
             toasts: {
               success: "تم تغيير كلمة المرور بنجاح! تم إلغاء الجلسات الأخرى.",
@@ -6683,7 +6684,7 @@ export const ar: TranslationDictionaryOverride = {
               "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟ سيؤدي ذلك إلى تسجيل الخروج من كل الجلسات باستثناء الجلسة الحالية.",
             cancel: "إلغاء",
             confirm: "تسجيل الخروج",
-            confirming: "جارٍ تسجيل الخروج...",
+            confirming: "جارٍ تسجيل الخروج…",
           },
           labels: {
             currentDevice: "الجهاز الحالي",
@@ -6700,7 +6701,7 @@ export const ar: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "إضافة مهمة",
         addTaskDisabled: "يمكن للمديرين فقط إضافة مهام جديدة.",
-        adding: "جارٍ الإضافة...",
+        adding: "جارٍ الإضافة…",
         add: "إضافة مهمة",
         addPlaceholder: "أضف إلى {column}",
         viewDetails: "عرض التفاصيل",
@@ -6768,7 +6769,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         activity: {
           title: "سجل النشاط",
-          loading: "جارٍ تحميل النشاط...",
+          loading: "جارٍ تحميل النشاط…",
           empty: "لا يوجد نشاط مسجل بعد.",
         },
         assignSelf: "تعيين لي",

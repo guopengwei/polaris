@@ -19,8 +19,8 @@ export const sw: TranslationDictionaryOverride = {
         reference: "Rejea",
         guideline: "Mwongozo",
         language: "Lugha",
-        model: "Muundo",
-        citations: "Nukuu",
+        model: "Modeli",
+        citations: "Marejeo",
         trials: "Majaribio ya kliniki",
         status: "Hali",
         agent: "Wakala",
@@ -87,7 +87,7 @@ export const sw: TranslationDictionaryOverride = {
       scrollToBottom: "Sogeza chini",
     },
     a11y: {
-      breadcrumb: "Mwendo wa kurasa",
+      breadcrumb: "Njia ya urambazaji",
       analysisProgress: "Maendeleo ya uchambuzi",
       secondOpinionAnalysisProgress: "Maendeleo ya uchambuzi wa maoni ya pili",
     },
@@ -143,7 +143,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     status: {
       loading: "Inapakia…",
-      loadingIndicator: "Inapakia...",
+      loadingIndicator: "Inapakia…",
       saving: "Inahifadhi…",
       deleting: "Inafuta…",
       signingOut: "Inaondoka…",
@@ -289,7 +289,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "Paleti ya Amri",
-      description: "Tafuta amri ya kuendesha...",
+      description: "Tafuta amri ya kuendesha…",
     },
     reportViewMode: {
       legend: "Hali ya mwonekano wa ripoti",
@@ -333,7 +333,7 @@ export const sw: TranslationDictionaryOverride = {
         "Si ushauri wa kitabibu. AI inaweza kukosea. Tumia hili kama mwanzo na thibitisha na timu yako ya huduma.",
     },
     search: {
-      quickPlaceholder: "Tafuta haraka...",
+      quickPlaceholder: "Tafuta haraka…",
       recent: "Za hivi karibuni",
     },
     patientContextSnapshot: {
@@ -399,8 +399,8 @@ export const sw: TranslationDictionaryOverride = {
         untitledTask: "Kazi isiyo na kichwa",
         dash: "—",
         recent: "hivi karibuni",
-        sourceChat: "assistant-chat",
-        sourceDeepSearch: "deep-search",
+        sourceChat: "Mazungumzo ya msaidizi",
+        sourceDeepSearch: "Utafutaji wa kina",
       },
       documentSummaryUnavailableTemplate:
         "Muhtasari bado haujapatikana kwa hati {id}",
@@ -516,7 +516,7 @@ export const sw: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "Vidokezo vya haraka",
-        thinking: "Inafikiri...",
+        thinking: "Inafikiri…",
         thoughtShort: "Ilifikiri kwa sekunde chache",
         thoughtDuration: "Ilifikiri kwa sekunde {seconds}",
         usedSourcesTemplate: "Imetumia vyanzo {count}",
@@ -561,7 +561,7 @@ export const sw: TranslationDictionaryOverride = {
       title: "Karibu tena",
       description: "Ingia kwenye akaunti yako ili kuendelea na safari yako.",
       button: "Ingia",
-      buttonLoading: "Inaingia...",
+      buttonLoading: "Inaingia…",
       noAccount: "Huna akaunti?",
       noAccountCta: "Fungua sasa",
     },
@@ -583,7 +583,7 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
       button: "Fungua akaunti",
-      buttonLoading: "Inaunda akaunti...",
+      buttonLoading: "Inaunda akaunti…",
       terms: {
         template: "Kwa kuendelea, unakubali {terms} na {privacy}.",
         agreement:
@@ -601,7 +601,7 @@ export const sw: TranslationDictionaryOverride = {
         "Hakuna tatizo. Weka barua pepe yako hapa chini na tutakutumia kiungo cha kulibadilisha.",
       placeholder: "Weka barua pepe yako",
       button: "Tuma kiungo cha kurejesha",
-      buttonLoading: "Inatuma...",
+      buttonLoading: "Inatuma…",
       successToast:
         "Kiungo cha kurejesha nenosiri kimetumwa kwenye barua pepe!",
     },
@@ -611,7 +611,7 @@ export const sw: TranslationDictionaryOverride = {
         "Tengeneza nenosiri jipya, imara. Lazima liwe na angalau herufi 8.",
       emailLabel: "Anuani ya barua pepe",
       button: "Badilisha nenosiri",
-      buttonLoading: "Inabadilisha...",
+      buttonLoading: "Inabadilisha…",
       successToast: "Nenosiri limebadilishwa! Tafadhali ingia tena.",
     },
     betterError: {
@@ -634,7 +634,7 @@ export const sw: TranslationDictionaryOverride = {
       roleHelper:
         "Hii hutusaidia kuelewa jinsi utakavyotumia Polaris. Unaweza kubadilisha hili baadaye.",
       button: "Kamilisha wasifu",
-      buttonLoading: "Inahifadhi...",
+      buttonLoading: "Inahifadhi…",
       errors: {
         agreementRequired: "Lazima ukubali masharti na vigezo.",
         saveFailed:
@@ -664,7 +664,7 @@ export const sw: TranslationDictionaryOverride = {
       emailLabel: "Anuani ya barua pepe",
       emailPlaceholder: "email@example.com",
       submit: "Tuma barua pepe ya uthibitishaji",
-      submitting: "Inatuma...",
+      submitting: "Inatuma…",
       tipsTitle: "Hujaipokea barua pepe?",
       tips: [
         "Angalia folda ya spam au junk",
@@ -839,7 +839,7 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. Haki zote zimehifadhiwa. Huduma hii ni kwa madhumuni ya taarifa tu na si mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Daima tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyehitimu kwa maswali yoyote kuhusu hali ya matibabu.",
+        "© {year} {app}. Polaris ni bidhaa ya DPATH PTE. LTD., kampuni ya Singapore. Haki zote zimehifadhiwa. Huduma hii ni kwa madhumuni ya taarifa tu na si mbadala wa ushauri wa kitaalamu wa matibabu, utambuzi, au matibabu. Daima tafuta ushauri wa daktari wako au mtoa huduma mwingine wa afya aliyehitimu kwa maswali yoyote kuhusu hali ya matibabu.",
     },
   },
   staticPages: {
@@ -1012,7 +1012,8 @@ export const sw: TranslationDictionaryOverride = {
             "Mapitio yaliyoandaliwa yanayoonyesha mambo ya kujadili na daktari wako.",
         },
         deepSearch: {
-          description: "Tafuta na ufupishe utafiti wa kitabibu ukiwa na nukuu.",
+          description:
+            "Tafuta na ufupishe utafiti wa kitabibu ukiwa na marejeo.",
         },
         trials: {
           description:
@@ -1184,7 +1185,7 @@ export const sw: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Nunua krediti {credits} kwa $ {price}",
-          processing: "Inachakata...",
+          processing: "Inachakata…",
         },
         stripeNote: "Malipo salama yanayoendeshwa na Stripe",
       },
@@ -1225,7 +1226,7 @@ export const sw: TranslationDictionaryOverride = {
           guideline_analysis: "Uchanganuzi wa tafsiri ya mwongozo",
           guideline_recommendation: "Mapendekezo ya tafsiri ya mwongozo",
           second_opinion: "Maoni ya pili",
-          deep_search: "Deep Search",
+          deep_search: "Utafutaji wa Kina",
           trial_matcher: "Ulinganishaji wa majaribio ya kliniki",
           molecular_tumor_board: "Tafsiri za patholojia ya molekuli",
           fallback: "{service}",
@@ -1368,7 +1369,7 @@ export const sw: TranslationDictionaryOverride = {
             deepSearch: {
               title: "Eneo la kazi la Utafutaji wa Kina",
               description:
-                "Uliza maswali magumu kuhusu hati zako, utafiti wa hivi karibuni, na seti za data za marejeo—Polaris hunukuu kila jibu.",
+                "Uliza maswali magumu kuhusu hati zako, utafiti wa hivi karibuni, na seti za data za marejeo—Polaris hutaja vyanzo kwa kila jibu.",
               tag: "Utafiti",
               highlights: ["Majibu ya hati nyingi", "Maarifa yaliyohifadhiwa"],
             },
@@ -1517,9 +1518,9 @@ export const sw: TranslationDictionaryOverride = {
           "Maandishi yaliyopangwa bado hayapatikani kwa hati hii. Jaribu kuchakata tena baada ya OCR kukamilika.",
         reviewTab: "Kagua",
         reviewInstructions:
-          "Hariri muhtasari wa markdown hapa chini. Mabadiliko yatachukua nafasi ya matokeo ya AI yanayoonekana kwenye kichupo cha Maandishi kamili.",
+          "Hariri muhtasari wa Markdown hapa chini. Mabadiliko yatachukua nafasi ya matokeo ya AI yanayoonekana kwenye kichupo cha Maandishi kamili.",
         reviewPlaceholder:
-          "Ongeza markdown iliyosafishwa unayotaka wagonjwa na wasaidizi wasome.",
+          "Ongeza Markdown iliyosafishwa unayotaka wagonjwa na wasaidizi wasome.",
         tabs: {
           fullText: "Maandishi kamili",
           original: "Asili",
@@ -1527,9 +1528,9 @@ export const sw: TranslationDictionaryOverride = {
         },
         validation: {
           addMarkdownBeforeSave:
-            "Ongeza maudhui ya markdown kabla ya kuhifadhi.",
+            "Ongeza maudhui ya Markdown kabla ya kuhifadhi.",
           addMarkdownBeforeReview:
-            "Ongeza maudhui ya markdown kabla ya kuweka kuwa imekaguliwa.",
+            "Ongeza maudhui ya Markdown kabla ya kuweka kuwa imekaguliwa.",
         },
         actionMessages: {
           missingDocumentReference: "Rejea ya hati haipo.",
@@ -1549,7 +1550,7 @@ export const sw: TranslationDictionaryOverride = {
           documentRemoved: "Hati imeondolewa.",
           onlyPatientsCanEditDocuments:
             "Wagonjwa pekee ndio wanaoweza kuhariri hati.",
-          markdownContentRequired: "Maudhui ya markdown yanahitajika.",
+          markdownContentRequired: "Maudhui ya Markdown yanahitajika.",
           documentMarkdownUpdated: "Markdown ya hati imesasishwa.",
           onlyPatientsCanReprocessDocuments:
             "Wagonjwa pekee ndio wanaoweza kuchakata tena hati.",
@@ -1582,11 +1583,11 @@ export const sw: TranslationDictionaryOverride = {
           manualReview: "Ukaguzi wa mkono",
           queued: "Imepangwa kwenye foleni",
           steps: {
-            contentIngestion: "Inachukua maudhui...",
-            geminiExtraction: "Uchimbaji wa AI...",
-            structuredExtraction: "Uchimbaji uliopangwa...",
-            entityPersistence: "Inahifadhi miundo...",
-            processing: "Inachakata...",
+            contentIngestion: "Inachukua maudhui…",
+            geminiExtraction: "Uchimbaji wa AI…",
+            structuredExtraction: "Uchimbaji uliopangwa…",
+            entityPersistence: "Inahifadhi miundo…",
+            processing: "Inachakata…",
           },
         },
         markAsReviewed: "Weka kuwa imekaguliwa",
@@ -1598,7 +1599,7 @@ export const sw: TranslationDictionaryOverride = {
         reprocessWithGemini: "Chakata tena kwa AI",
         reprocessing: "Inachakata tena…",
         extractionDetails: "Maelezo ya uchimbaji",
-        extractionModelLabel: "Muundo",
+        extractionModelLabel: "Modeli",
         extractionLatencyLabel: "Muda wa kusubiri",
         extractionFileSizeLabel: "Ukubwa wa faili",
         extractionStrategyLabel: "Mkakati",
@@ -1611,7 +1612,7 @@ export const sw: TranslationDictionaryOverride = {
         contextOptional: "Muktadha (si lazima)",
         useSelectedText: "Tumia maandishi yaliyochaguliwa",
         pasteExcerptPlaceholder:
-          "Bandika dondoo husika au acha Polaris ishike nukuu iliyoangaziwa.",
+          "Bandika dondoo husika au acha Polaris inakili maandishi yaliyoangaziwa.",
         maxCharacters:
           "Upeo herufi 500. Uchaguzi huwekwa pamoja na dokezo lako.",
         saving: "Inahifadhi…",
@@ -1642,11 +1643,11 @@ export const sw: TranslationDictionaryOverride = {
           canceled: "Imeghairiwa",
           needsManualReview: "Ukaguzi wa mkono",
           queued: "Imepangwa kwenye foleni",
-          processing: "Inachakata...",
-          contentIngestion: "Inachukua maudhui...",
-          geminiExtraction: "Uchimbaji wa AI...",
-          structuredExtraction: "Uchimbaji uliopangwa...",
-          entityPersistence: "Inahifadhi miundo...",
+          processing: "Inachakata…",
+          contentIngestion: "Inachukua maudhui…",
+          geminiExtraction: "Uchimbaji wa AI…",
+          structuredExtraction: "Uchimbaji uliopangwa…",
+          entityPersistence: "Inahifadhi miundo…",
         },
         requeuing: "Inaweka kwenye foleni tena…",
         retryIngestionDescription:
@@ -1830,7 +1831,7 @@ export const sw: TranslationDictionaryOverride = {
         archived: "Zilizohifadhiwa",
       },
       search: {
-        placeholder: "Tafuta mazungumzo...",
+        placeholder: "Tafuta mazungumzo…",
         noMatches: "Hakuna mechi zilizopatikana",
         noConversations: "Bado hakuna mazungumzo",
       },
@@ -1888,7 +1889,7 @@ export const sw: TranslationDictionaryOverride = {
       statusAriaTemplate: "Ujumbe {status}",
       input: {
         label: "Andika ujumbe wako",
-        placeholder: "Andika ujumbe wako... (Cmd/Ctrl + Enter kutuma)",
+        placeholder: "Andika ujumbe wako… (Cmd/Ctrl + Enter kutuma)",
         shortcutHint: "Bonyeza Cmd/Ctrl + Enter kutuma",
         sendAria: "Tuma ujumbe",
       },
@@ -2087,7 +2088,7 @@ export const sw: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "Ondoa ufikiaji",
-        sendingInvitation: "Inatuma mwaliko...",
+        sendingInvitation: "Inatuma mwaliko…",
         pending: "inasubiri",
         status: {
           pending: "Inasubiri",
@@ -2336,7 +2337,7 @@ export const sw: TranslationDictionaryOverride = {
           notesPlaceholder:
             "Shiriki ulichogundua, unavyojisikia, au jambo lolote muhimu kuashiria.",
           saveButton: "Hifadhi dokezo",
-          saving: "Inahifadhi...",
+          saving: "Inahifadhi…",
           cancel: "Ghairi",
         },
       },
@@ -2426,7 +2427,7 @@ export const sw: TranslationDictionaryOverride = {
           optionalPlaceholder: "Si lazima",
           observedLabel: "Imechukuliwa tarehe",
           saveButton: "Hifadhi usomaji",
-          saving: "Inahifadhi...",
+          saving: "Inahifadhi…",
           cancel: "Ghairi",
         },
       },
@@ -2490,7 +2491,7 @@ export const sw: TranslationDictionaryOverride = {
         cardTitle: "Maoni ya pili huru",
         noReportData: "Data ya ripoti haipatikani.",
         inProgressTitle: "Maoni ya pili yanaendelea",
-        inProgressDescriptionFallback: "Inachakata maoni yako ya pili...",
+        inProgressDescriptionFallback: "Inachakata maoni yako ya pili…",
         summaryHeading: "Muhtasari wa mwongozo",
         defaultQuestionsHeading: "Maswali ya kliniki chaguo-msingi",
         defaultQuestionsIntro:
@@ -2514,7 +2515,7 @@ export const sw: TranslationDictionaryOverride = {
           biomarkers: {
             title: "Fursa zinazoongozwa na biomarker:",
             description:
-              "Kwa kuzingatia biomarkers zinazopatikana, je, kuna targeted therapies au mbinu za precision medicine za kuzingatia?",
+              "Kwa kuzingatia vihashiria vya kibayolojia vilivyopo, je, kuna tiba lengwa au mbinu za tiba sahihi zinazofaa kuzingatiwa?",
           },
           gaps: {
             title: "Mapengo muhimu:",
@@ -2933,8 +2934,7 @@ export const sw: TranslationDictionaryOverride = {
         stageCounterTemplate: "{current}/{total}",
         progressAriaLabel: "Maendeleo ya uchambuzi wa maoni ya pili",
         estimatedTime: "Hii kwa kawaida huchukua dakika 1–2.",
-        takingLonger:
-          "Inachukua muda mrefu kuliko kawaida. Tafadhali subiri...",
+        takingLonger: "Inachukua muda mrefu kuliko kawaida. Tafadhali subiri…",
         canLeave: "Bado inachakata. Unaweza kuondoka ukurasa huu salama.",
         retryAttemptTemplate: "Jaribio la kurudia {current} kati ya {max}",
         unknownGuideline: "Uchambuzi wa tafsiri ya mwongozo",
@@ -2942,17 +2942,17 @@ export const sw: TranslationDictionaryOverride = {
           queued: {
             title: "Imepangwa kwenye foleni",
             description:
-              "Uchambuzi wako wa maoni ya pili utaanza hivi karibuni...",
+              "Uchambuzi wako wa maoni ya pili utaanza hivi karibuni…",
           },
           loadingAnalysis: {
             title: "Inapakia uchambuzi",
             description:
-              "Inapakia uchambuzi wa tafsiri ya mwongozo na muktadha wa mgonjwa...",
+              "Inapakia uchambuzi wa tafsiri ya mwongozo na muktadha wa mgonjwa…",
           },
           generatingOpinion: {
             title: "Inazalisha maoni",
             description:
-              "Inachambua mpango wa utunzaji na kuzalisha tathmini huru ya kliniki...",
+              "Inachambua mpango wa utunzaji na kuzalisha tathmini huru ya kliniki…",
           },
           completed: {
             title: "Imekamilika",
@@ -2979,10 +2979,10 @@ export const sw: TranslationDictionaryOverride = {
       },
       title: "Msaada wa ripoti ya jenomu",
       description:
-        "Pata muhtasari ulio wazi zaidi wa ripoti zako za pathology na genomics. Tumia hili unapokagua matokeo au kuandaa maswali kwa timu yako ya huduma.",
+        "Pata muhtasari ulio wazi zaidi wa ripoti zako za patholojia na jenomiki. Tumia hili unapokagua matokeo au kuandaa maswali kwa timu yako ya huduma.",
       printHeader: {
-        title: "Ripoti ya Polaris Molecular Tumor Board",
-        subtitle: "Tafsiri ya precision oncology ya pathology na genomics",
+        title: "Ripoti ya Kamati ya Uvimbe ya Molekuli ya Polaris",
+        subtitle: "Tafsiri ya onkolojia sahihi ya patholojia na jenomiki",
       },
       actions: {
         generate: "Zalisha ripoti",
@@ -2995,41 +2995,41 @@ export const sw: TranslationDictionaryOverride = {
         print: "Chapisha ripoti",
       },
       requirements: {
-        pathology: "Ripoti ya pathology",
-        genomics: "Ripoti ya genomic/mutation",
+        pathology: "Ripoti ya patholojia",
+        genomics: "Ripoti ya jenomiki/mabadiliko ya kijeni",
         found: "Imepatikana",
         missing: "Haipo",
         updatedLabel: "Imesasishwa",
         missingPathology:
-          "Pakia ripoti ya pathology (au weka aina ya hati ijumuishe “pathology”).",
+          "Pakia ripoti ya patholojia (au weka aina ya hati ijumuishe “pathology”).",
         missingGenomics:
-          "Pakia ripoti ya genomic/mutation (au weka aina ya hati ijumuishe “genomic”, “mutation”, au “NGS”).",
+          "Pakia ripoti ya jenomiki/mabadiliko ya kijeni (au weka aina ya hati ijumuishe “genomic”, “mutation”, au “NGS”).",
         hint: "Kidokezo: Ikiwa ripoti zimepakiwa lakini hazitambuliki, fungua maelezo ya hati (Hati → Vitendo → Tazama maelezo) kisha sasisha kichwa au aina ya hati ijumuishe “pathology” na “genomic”.",
       },
       sections: {
         executive: "Muhtasari wa Kliniki",
-        variants: "Uchambuzi wa Variants na Umuhimu wa Kibiolojia",
-        pathway: "Uchambuzi wa Pathway",
+        variants: "Uchambuzi wa mabadiliko ya kijeni na umuhimu wa kibaolojia",
+        pathway: "Uchambuzi wa njia za kibiolojia",
         therapeutic: "Maana ya Matibabu",
-        immunotherapy: "Tathmini ya Immunotherapy",
-        cellTherapy: "Tathmini ya Cell Therapy",
+        immunotherapy: "Tathmini ya tiba ya kinga mwilini",
+        cellTherapy: "Tathmini ya tiba ya seli",
         hereditary: "Hatari ya Saratani ya Kurithi",
         references: "Marejeo",
         patientBottomLine: "Hitimisho kwa lugha rahisi",
         caseFacts: "Tulichosoma kwenye ripoti zako (ukweli tu)",
         keyTakeaways: "Mambo muhimu (kinacho muhimu zaidi sasa)",
-        variantInterpretation: "Tafsiri ya kila variant (kwa kila mabadiliko)",
+        variantInterpretation: "Tafsiri ya kila mabadiliko (variant)",
         trials: "Majaribio ya kliniki",
         nextSteps: "Hatua zinazofuata + maswali kwa timu yako ya huduma",
         uncertainty: "Data inayokosekana / kutokuwa na uhakika",
       },
       sectionsShort: {
         executive: "Muhtasari",
-        variants: "Variants",
-        pathway: "Pathways",
+        variants: "Mabadiliko",
+        pathway: "Njia",
         therapeutic: "Tiba",
-        immunotherapy: "Immunotherapy",
-        cellTherapy: "Cell Therapy",
+        immunotherapy: "Tiba ya kinga",
+        cellTherapy: "Tiba ya seli",
         hereditary: "Kurithi",
         references: "Marejeo",
         patientBottomLine: "Hitimisho",
@@ -3047,12 +3047,12 @@ export const sw: TranslationDictionaryOverride = {
           "Ripoti hii ni ya taarifa na huenda isiwe kamili. Tafadhali thibitisha maelezo katika ripoti zako za asili na uyajadili na timu yako ya huduma.",
         summaryTitle: "Kwa maneno rahisi",
         summaryDescription:
-          "Muhtasari mfupi unaotokana na ripoti zako za pathology na genomics.",
+          "Muhtasari mfupi unaotokana na ripoti zako za patholojia na jenomiki.",
         summaryEmpty:
           "Hatukupata sehemu ya muhtasari mfupi katika ripoti hii. Fungua ripoti kamili kukagua maelezo.",
         factsTitle: "Tulichosoma kwenye ripoti zako",
         factsDescription:
-          "Matokeo yaliyotolewa moja kwa moja kutoka maandishi ya pathology/genomics uliyopakia.",
+          "Matokeo yaliyotolewa moja kwa moja kutoka maandishi ya patholojia/jenomiki uliyopakia.",
         factsEmpty:
           'Hakuna sehemu ya "ukweli tu" iliyopatikana. Fungua ripoti kamili kukagua maelezo.',
         keyTakeawaysTitle: "Kinacho muhimu zaidi sasa",
@@ -3062,7 +3062,7 @@ export const sw: TranslationDictionaryOverride = {
           "Hakuna sehemu ya mambo muhimu iliyopatikana. Fungua ripoti kamili kukagua maelezo.",
         variantsTitle: "Mabadiliko muhimu ya jeni yaliyotajwa",
         variantsDescription:
-          "Ikiwa kuna jambo lolote linaonekana si sahihi, tegemea ripoti ya asili ya genomics (OCR inaweza kuwa na makosa).",
+          "Ikiwa kuna jambo lolote linaonekana si sahihi, tegemea ripoti ya asili ya jenomiki (OCR inaweza kuwa na makosa).",
         variantsEmpty:
           "Fungua ripoti kamili ili kuona uchambuzi kamili wa jeni/variant.",
         openVariantDetails: "Fungua maelezo ya jeni/variant",
@@ -3110,7 +3110,7 @@ export const sw: TranslationDictionaryOverride = {
         emptyDescription:
           "Chagua mzunguko kutoka kwenye historia au anza uchambuzi mpya ili kuona matokeo hapa.",
         runCreated: "Imeundwa",
-        deepResearchAgent: "AI Molecular Tumor Board",
+        deepResearchAgent: "AI ya Kamati ya Uvimbe ya Molekuli",
         processingHint:
           "Uchambuzi wa molekuli unaendelea. Sasisha baada ya muda mfupi kupata ripoti.",
         queuedHint:
@@ -3134,7 +3134,7 @@ export const sw: TranslationDictionaryOverride = {
       errors: {
         unknown_intent: "Kitendo kisichojulikana.",
         missing_sources:
-          "Tafadhali pakia ripoti ya pathology na ripoti ya genomic/mutation.",
+          "Tafadhali pakia ripoti ya patholojia na ripoti ya jenomiki/mutation.",
         task_id_required: "Kitambulisho cha kazi kinahitajika.",
         payment_required: "Ongeza krediti ili kuzalisha ripoti.",
         unknown_error: "Hitilafu isiyojulikana imetokea.",
@@ -3158,11 +3158,11 @@ export const sw: TranslationDictionaryOverride = {
       breadcrumb: "Utafutaji wa Kina",
       pageTitle: "Utafutaji wa Kina",
       pageDescription:
-        "Endesha mchakato wa hatua kwa hatua wa AI + Google Search ili kupata chaguo jipya za matibabu, ushahidi wa kliniki, na nukuu zinazolingana na wasifu wako.",
+        "Endesha mchakato wa hatua kwa hatua wa AI + Google Search ili kupata chaguo mpya za matibabu, ushahidi wa kliniki na marejeo yanayolingana na wasifu wako.",
       reportModal: {
         userQuestionLabel: "Swali la mtumiaji",
         reportTitle: "Ripoti ya Utafutaji wa Kina ya Polaris",
-        reportSubtitle: "Utafutaji wa fasihi kwa nukuu",
+        reportSubtitle: "Utafutaji wa fasihi wenye marejeo",
         clinicalQuestionTitle: "Swali la kliniki",
       },
       newSearch: {
@@ -3170,17 +3170,17 @@ export const sw: TranslationDictionaryOverride = {
         title: "Anza utafutaji mpya",
         description: "Eleza swali au uamuzi wa kliniki unaochunguza.",
         placeholder:
-          "Mfano: Chunguza targeted therapies na mikakati ya mchanganyiko kwa metastatic ER+/HER2- breast cancer baada ya CDK4/6 progression.",
+          "Mfano: Chunguza tiba lengwa na mikakati ya mchanganyiko kwa saratani ya matiti ya metastatiki ER+/HER2- baada ya kuendelea kwa ugonjwa chini ya CDK4/6.",
         button: "Anza Utafutaji wa Kina",
         buttonLoading: "Inaaanzisha Utafutaji wa Kina…",
         helper:
-          "Tutaendesha utafutaji wa kina wa mizunguko 3 kwa AI tukitumia Google Search grounding: anza kwa upana, chunguza kwa kina, kisha thibitisha kwa masomo ya visa na majaribio.",
+          "Tutaendesha mtiririko wa AI + Google Search wa mizunguko 3: anza kwa upana, chunguza kwa kina dalili zenye matumaini, kisha thibitisha kwa masomo ya visa na majaribio.",
         suggestionsLabel: "Unahitaji wazo?",
         suggestions: [
           "Ni chaguo gani za hivi karibuni za matibabu kwa aina na hatua ya saratani yangu?",
           "Linganisha madhara na ufanisi wa mbadala wa matibabu yangu ya sasa.",
           "Matokeo ya biomarker yangu yanamaanisha nini kwa chaguo zangu za matibabu?",
-          "Chunguza chaguo za immunotherapy zinazopatikana kwa hali yangu.",
+          "Chunguza chaguo za tiba ya kinga mwilini zinazopatikana kwa hali yangu.",
         ],
         placeholderTitle: "Anzisha Utafutaji wako wa Kina wa kwanza",
         placeholderDescription:
@@ -3189,7 +3189,7 @@ export const sw: TranslationDictionaryOverride = {
           geminiWithSearch: "AI + Google Search",
           rounds: "Mizunguko: 3",
           references:
-            "Marejeo: nukuu ndani ya maandishi + vyanzo vilivyochaguliwa",
+            "Marejeo: marejeo ya ndani ya maandishi + vyanzo vilivyochaguliwa",
         },
         toastSuccess:
           "Utafutaji wa Kina umewekwa kwenye foleni. Tutakutaarifu ukikamilika.",
@@ -3248,16 +3248,16 @@ export const sw: TranslationDictionaryOverride = {
         },
         helpers: {
           queued:
-            "Utafutaji wako wa kina uko kwenye foleni na utaanza hivi karibuni...",
+            "Utafutaji wako wa kina uko kwenye foleni na utaanza hivi karibuni…",
           processing:
-            "Inatafiti na kuchambua vyanzo. Huenda ikachukua dakika chache...",
+            "Inatafiti na kuchambua vyanzo. Huenda ikachukua dakika chache…",
           failed: "Kitu kimekosea wakati wa utafutaji. Tafadhali jaribu tena.",
         },
         emptyTitle: "Ripoti ya Utafutaji wa Kina",
         emptyDescription: "Chagua utafutaji uliopita ili kukagua matokeo.",
         emptyHelper:
-          "Anza utafutaji mpya ili kuzalisha ripoti ya utafiti yenye nukuu ndani ya maandishi.",
-        headerTitle: "AI Deep Search",
+          "Anza utafutaji mpya ili kuzalisha ripoti ya utafiti yenye marejeo ya ndani ya maandishi.",
+        headerTitle: "Utafutaji wa Kina wa AI",
         answer: {
           keySourcesTitle: "Vyanzo muhimu",
           keySourcesDescription:
@@ -3272,7 +3272,7 @@ export const sw: TranslationDictionaryOverride = {
           round1: "Mzunguko 1: Upekuzi wa mazingira (mpana)",
           round2: "Mzunguko 2: Uchunguzi wa kina",
           round3: "Mzunguko 3: Uthibitishaji",
-          generating: "Inazalisha ripoti ya mwisho...",
+          generating: "Inazalisha ripoti ya mwisho…",
         },
         progressLabel: "Maendeleo ya mizunguko",
         patientContext: {
@@ -3313,7 +3313,7 @@ export const sw: TranslationDictionaryOverride = {
         references: {
           title: "Marejeo",
           description:
-            "Nukuu ndani ya maandishi huonyesha orodha ya vyanzo hapa chini.",
+            "Marejeo ndani ya maandishi huonyesha orodha ya vyanzo hapa chini.",
         },
       },
       reportCard: {
@@ -3324,13 +3324,13 @@ export const sw: TranslationDictionaryOverride = {
           failed: "Imeshindwa",
         },
         inProgress: "Inaendelea",
-        citationsLabel: "nukuu",
+        citationsLabel: "marejeo",
         readyLabel: "Ripoti iko tayari",
         roundProgressTemplate: "Maendeleo ya mzunguko {done} / {total}",
       },
       citations: {
         empty:
-          "Nukuu zitaonekana hapa mara angalau mzunguko mmoja utakapokamilika.",
+          "Marejeo yataonekana hapa mara angalau mzunguko mmoja utakapokamilika.",
         viewSource: "Tazama chanzo",
         publishedPrefix: "Imechapishwa ",
         accessedPrefix: "Imefikiwa ",
@@ -3648,7 +3648,7 @@ export const sw: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "Ulinganishaji unaendelea...",
+          running: "Ulinganishaji unaendelea…",
           rerun: "Endesha tena ulinganishaji",
           start: "Anza ulinganishaji",
         },
@@ -3658,15 +3658,15 @@ export const sw: TranslationDictionaryOverride = {
           title: "Utafutaji wa Kina",
           fields: {
             conditionLabel: "Hali",
-            conditionPlaceholder: "mf. Metastatic melanoma",
+            conditionPlaceholder: "mf. melanoma iliyosambaa",
             locationLabel: "Eneo",
             locationPlaceholder: "Jiji/Jimbo/Nchi",
-            biomarkersLabel: "Biomarkers",
-            biomarkersPlaceholder: "mf. PD-L1 positive, TMB-high, MSI-H",
+            biomarkersLabel: "Vihashiria vya kibaolojia",
+            biomarkersPlaceholder: "mf. PD-L1 chanya, TMB ya juu, MSI-H",
             mutationsLabel: "Mabadiliko ya kijeni",
             mutationsPlaceholder: "mf. KRAS G12C, BRAF V600E",
             keywordsLabel: "Maneno ya utafutaji",
-            keywordsPlaceholder: "Maneno ya ziada, visawe, maelezo ya hatua...",
+            keywordsPlaceholder: "Maneno ya ziada, visawe, maelezo ya hatua…",
             commaSeparatedHint: "Thamani zilizotenganishwa kwa koma",
           },
           therapyFocus: {
@@ -3726,7 +3726,7 @@ export const sw: TranslationDictionaryOverride = {
         exportCsv: "Hamisha CSV",
         exportPdf: "Hamisha PDF",
         copySelected: "Nakili yaliyochaguliwa ({count})",
-        preparing: "Inaandaa...",
+        preparing: "Inaandaa…",
         showingTemplate: "Majaribio ya kliniki {count}",
         all: "Zote",
       },
@@ -3875,7 +3875,7 @@ export const sw: TranslationDictionaryOverride = {
         recruiting: "Inapokea washiriki",
         analysis: "Uchambuzi",
         assessNow: "Tathmini sasa",
-        assessing: "Inatathmini...",
+        assessing: "Inatathmini…",
         matchedCriteria: "Vigezo vilivyolingana",
         missingInfo: "Taarifa zinazokosekana",
         moreTemplate: "+{count} zaidi",
@@ -3925,13 +3925,13 @@ export const sw: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "Tathmini tena",
-          assessing: "Inatathmini...",
+          assessing: "Inatathmini…",
         },
         notes: {
           safety:
             "Maelezo haya ni ya taarifa. Thibitisha uhalali na mambo ya uendeshaji na timu yako ya utunzaji na mratibu wa jaribio la kliniki.",
           focus:
-            "Tunazingatia majaribio ya targeted therapy, immunotherapy, na cell therapy kwanza. Endesha ulinganishaji tena ikiwa rekodi au biomarkers mpya zinapatikana.",
+            "Tunazingatia majaribio ya tiba lengwa, tiba ya kinga mwilini, na tiba ya seli kwanza. Endesha ulinganishaji tena ikiwa rekodi au vihashiria vipya vya kibayolojia vinapatikana.",
         },
         fallbacks: {
           rationale: "Muhtasari wa uhalali utaonekana hapa baada ya tathmini.",
@@ -3939,9 +3939,9 @@ export const sw: TranslationDictionaryOverride = {
             "Hakuna mapengo yaliyowekwa alama. Timu yako ya utunzaji inaweza kuthibitisha uhalali wa mwisho.",
         },
         therapyFocus: {
-          targeted: "Mwelekeo wa targeted therapy",
-          immunotherapy: "Mwelekeo wa immunotherapy",
-          cell: "Mwelekeo wa cell therapy",
+          targeted: "Mwelekeo wa tiba lengwa",
+          immunotherapy: "Mwelekeo wa tiba ya kinga mwilini",
+          cell: "Mwelekeo wa tiba ya seli",
         },
       },
       toasts: {
@@ -4338,7 +4338,7 @@ export const sw: TranslationDictionaryOverride = {
             "Mwambie msaidizi wa AI achunguze kwa kina tafsiri ya mwongozo na ataandaa hoja za kujadili.",
           reviewDocuments: "Kagua hati za chanzo",
           restart: "Anzisha upya uchambuzi wa tafsiri ya mwongozo",
-          restartPending: "Inaaanzisha upya...",
+          restartPending: "Inaaanzisha upya…",
           restartToastTitle: "Ombi la kuanzisha upya limewasilishwa",
           restartToastDescription:
             "Tunajenga upya kadi za alama za NCCN. Sasisha ukurasa huu baada ya muda mfupi ili kuona matokeo yaliyoboreshwa.",
@@ -4358,7 +4358,7 @@ export const sw: TranslationDictionaryOverride = {
         step1Description:
           "Chagua tafsiri ya mwongozo wa kliniki wa NCCN ili kuchambua mpango wako wa utunzaji dhidi yake.",
         getSuggestions: "Pata mapendekezo ya AI",
-        getSuggestionsLoading: "Inapata mapendekezo ya AI...",
+        getSuggestionsLoading: "Inapata mapendekezo ya AI…",
         dividerLabel: "au",
         browseAllLabelTemplate: "Vinjari tafsiri zote za miongozo ({count})",
         previousAnalysesTitle: "Uchambuzi uliopita",
@@ -4369,18 +4369,18 @@ export const sw: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "Chambua mpango wako wa utunzaji dhidi ya tafsiri ya mwongozo wa NCCN {guideline}.",
         runAnalysis: "▶ Endesha uchambuzi",
-        runAnalysisLoading: "Inaaanza uchambuzi...",
+        runAnalysisLoading: "Inaaanza uchambuzi…",
         dialog: {
           title: "Mapendekezo ya AI ya tafsiri za miongozo",
           description: "Kulingana na hati zako za matibabu na wasifu wa afya",
-          analyzing: "Inachambua data yako ya afya...",
+          analyzing: "Inachambua data yako ya afya…",
           errorHint:
             "Pakia hati ya matibabu au subiri uchakataji ukamilike, kisha jaribu tena.",
           confidenceLabel: "Uhakika:",
           select: "Chagua",
           cancel: "Ghairi",
           browseAll: "Vinjari tafsiri zote za miongozo",
-          emptyLoading: "Inazalisha mapendekezo ya AI...",
+          emptyLoading: "Inazalisha mapendekezo ya AI…",
           emptyNoSuggestions:
             "Hakuna mapendekezo yanayopatikana. Tafadhali pakia hati za matibabu kwanza.",
           paymentRequiredToast:
@@ -4413,24 +4413,22 @@ export const sw: TranslationDictionaryOverride = {
         stageCounterTemplate: "{current}/{total}",
         progressAriaLabel: "Maendeleo ya uchambuzi",
         estimatedTime: "Hii kwa kawaida huchukua sekunde 30–60.",
-        takingLonger:
-          "Inachukua muda mrefu kuliko kawaida. Tafadhali subiri...",
+        takingLonger: "Inachukua muda mrefu kuliko kawaida. Tafadhali subiri…",
         canLeave: "Bado inachakata. Unaweza kuondoka ukurasa huu salama.",
         retryAttemptTemplate: "Jaribio la kurudia {current} kati ya {max}",
         stages: {
           queued: {
             title: "Imepangwa kwenye foleni",
-            description: "Uchambuzi wako utaanza hivi karibuni...",
+            description: "Uchambuzi wako utaanza hivi karibuni…",
           },
           preparing: {
             title: "Inaandaa",
-            description:
-              "Inapakia muktadha wa mgonjwa na rekodi za matibabu...",
+            description: "Inapakia muktadha wa mgonjwa na rekodi za matibabu…",
           },
           analyzing: {
             title: "Inachambua",
             description:
-              "Inalinganisha mpango wa utunzaji dhidi ya miongozo ya NCCN...",
+              "Inalinganisha mpango wa utunzaji dhidi ya miongozo ya NCCN…",
           },
           completed: {
             title: "Imekamilika",
@@ -4460,17 +4458,17 @@ export const sw: TranslationDictionaryOverride = {
         statusPending: "hali inasubiri",
         status: {
           analysisFailed: "Uchambuzi umeshindwa",
-          initializing: "Inaandaa...",
-          loadingContext: "Inapakia muktadha wa mgonjwa...",
-          analyzingCompliance: "Inachambua ufuasi...",
-          pending: "Inasubiri...",
+          initializing: "Inaandaa…",
+          loadingContext: "Inapakia muktadha wa mgonjwa…",
+          analyzingCompliance: "Inachambua ufuasi…",
+          pending: "Inasubiri…",
         },
         alignmentScore: "Alama ya ulinganifu: {score} / 100",
       },
       analysis: {
         inProgressTitle: "Uchambuzi unaendelea",
         inProgressDescriptionFallback:
-          "Inachakata uchambuzi wako wa tafsiri ya mwongozo...",
+          "Inachakata uchambuzi wako wa tafsiri ya mwongozo…",
         reportTitle: "Ripoti ya mkakati wa pande 360",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -4606,7 +4604,7 @@ export const sw: TranslationDictionaryOverride = {
             "Weka lugha unayopendelea kwa maudhui na muhtasari unaozalishwa na AI.",
           hint: "Mpangilio huu huamua lugha ya maudhui na muhtasari unaozalishwa na AI.",
           save: "Hifadhi upendeleo",
-          saving: "Inahifadhi...",
+          saving: "Inahifadhi…",
           toasts: {
             invalidSelection: "Uteuzi wa lugha si sahihi.",
             updated: "Upendeleo wa lugha umesasishwa.",
@@ -4623,8 +4621,8 @@ export const sw: TranslationDictionaryOverride = {
           actions: {
             connect: "Unganisha",
             disconnect: "Tenganisha",
-            connecting: "Inaunganisha...",
-            disconnecting: "Inatenganisha...",
+            connecting: "Inaunganisha…",
+            disconnecting: "Inatenganisha…",
           },
           toasts: {
             connectFailed: "Imeshindwa kuunganisha.",
@@ -4665,7 +4663,7 @@ export const sw: TranslationDictionaryOverride = {
               push: "Push",
             },
             save: "Hifadhi mapendeleo",
-            saving: "Inahifadhi...",
+            saving: "Inahifadhi…",
           },
           upcoming: {
             title: "Ratiba ijayo",
@@ -4733,7 +4731,7 @@ export const sw: TranslationDictionaryOverride = {
               headerDescription:
                 "Tazama historia ya arifa zako za barua pepe na hali ya uwasilishaji",
               totalTemplate: "Jumla ya arifa {count}",
-              searchPlaceholder: "Tafuta arifa...",
+              searchPlaceholder: "Tafuta arifa…",
               statusPlaceholder: "Chuja kwa hali",
               filterAll: "Hali zote",
               filterSent: "Imetumwa",
@@ -4766,7 +4764,7 @@ export const sw: TranslationDictionaryOverride = {
           cardDescription:
             "Sanidi jinsi na lini unavyopokea arifa za barua pepe.",
           save: "Hifadhi mapendeleo",
-          saving: "Inahifadhi...",
+          saving: "Inahifadhi…",
           unsavedChanges: "Una mabadiliko ambayo hayajahifadhiwa",
           toasts: {
             saveSuccess: "Mapendeleo ya arifa yamesasishwa kwa mafanikio.",
@@ -4783,7 +4781,7 @@ export const sw: TranslationDictionaryOverride = {
           categoriesDescription: "Chagua aina za arifa unazotaka kupokea.",
           testEmail: {
             button: "Jaribu barua pepe",
-            sendingLabel: "Inatuma...",
+            sendingLabel: "Inatuma…",
             firstNameFallback: "Mtumiaji wa majaribio",
             successToast: "Barua pepe ya majaribio imetumwa kwa mafanikio.",
             errorToast: "Imeshindwa kutuma barua pepe ya majaribio.",
@@ -4847,7 +4845,7 @@ export const sw: TranslationDictionaryOverride = {
             },
             actions: {
               save: "Hifadhi mabadiliko",
-              saving: "Inahifadhi...",
+              saving: "Inahifadhi…",
             },
             toasts: {
               success: "Nenosiri limebadilishwa! Vikao vingine vimeondolewa.",
@@ -4871,7 +4869,7 @@ export const sw: TranslationDictionaryOverride = {
               "Una uhakika unataka kutoka kwenye vikao vingine? Hii itakutoa kwenye vikao vyote isipokuwa hiki cha sasa.",
             cancel: "Ghairi",
             confirm: "Toka",
-            confirming: "Inatoka...",
+            confirming: "Inatoka…",
           },
           labels: {
             currentDevice: "Kifaa cha sasa",
@@ -4888,7 +4886,7 @@ export const sw: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "Ongeza kazi",
         addTaskDisabled: "Wasimamizi pekee ndio wanaoweza kuongeza kazi mpya.",
-        adding: "Inaongeza...",
+        adding: "Inaongeza…",
         add: "Ongeza kazi",
         addPlaceholder: "Ongeza kwenye {column}",
         viewDetails: "Tazama maelezo",
@@ -4956,7 +4954,7 @@ export const sw: TranslationDictionaryOverride = {
         },
         activity: {
           title: "Historia ya shughuli",
-          loading: "Inapakia shughuli...",
+          loading: "Inapakia shughuli…",
           empty: "Bado hakuna shughuli iliyorekodiwa.",
         },
         assignSelf: "Jipangie",
@@ -5296,7 +5294,7 @@ export const sw: TranslationDictionaryOverride = {
         email: "Barua pepe",
         role: "Jukumu",
         create: "Unda mwanachama",
-        creating: "Inaunda mwanachama...",
+        creating: "Inaunda mwanachama…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -5313,7 +5311,7 @@ export const sw: TranslationDictionaryOverride = {
         description:
           "Sasisha maelezo ya mwanachama. Mabadiliko yatatumika kwa wagonjwa wote waliounganishwa.",
         save: "Hifadhi mabadiliko",
-        saving: "Inahifadhi...",
+        saving: "Inahifadhi…",
         toasts: {
           updated: "Mwanachama amesasishwa.",
           updateFailed: "Imeshindwa kusasisha mwanachama.",
@@ -5394,7 +5392,7 @@ export const sw: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "Unganisha mgonjwa",
-            connecting: "Inaunganisha...",
+            connecting: "Inaunganisha…",
           },
           toasts: {
             added: "Mgonjwa ameunganishwa.",
@@ -5425,7 +5423,7 @@ export const sw: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Hifadhi",
-            saving: "Inahifadhi...",
+            saving: "Inahifadhi…",
           },
           toasts: {
             updated: "Muunganisho umesasishwa.",
@@ -5487,7 +5485,7 @@ export const sw: TranslationDictionaryOverride = {
         dateOfBirth: "Tarehe ya kuzaliwa",
         cancel: "Ghairi",
         create: "Unda mgonjwa",
-        creating: "Inaunda mgonjwa...",
+        creating: "Inaunda mgonjwa…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -5504,7 +5502,7 @@ export const sw: TranslationDictionaryOverride = {
         description:
           "Sasisha maelezo ya mgonjwa. Mabadiliko yataonekana kwa timu yake ya watunzaji mara moja.",
         save: "Hifadhi mabadiliko",
-        saving: "Inahifadhi...",
+        saving: "Inahifadhi…",
         toasts: {
           updated: "Mgonjwa amesasishwa.",
           updateFailed: "Imeshindwa kusasisha mgonjwa.",
@@ -5587,7 +5585,7 @@ export const sw: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "Tuma mwaliko",
-            inviting: "Inatuma...",
+            inviting: "Inatuma…",
           },
           toasts: {
             added: "Mwanachama ameongezwa.",
@@ -5618,7 +5616,7 @@ export const sw: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Hifadhi",
-            saving: "Inahifadhi...",
+            saving: "Inahifadhi…",
           },
           toasts: {
             updated: "Mwanachama wa timu ya watunzaji amesasishwa.",
@@ -5756,7 +5754,7 @@ export const sw: TranslationDictionaryOverride = {
           name: "Jina A–Z",
         },
         refresh: "Sasisha foleni",
-        refreshing: "Inasasisha...",
+        refreshing: "Inasasisha…",
         configureAlerts: "Sanidi tahadhari",
       },
       filters: {
@@ -5964,9 +5962,9 @@ export const sw: TranslationDictionaryOverride = {
       selectThreadPrompt: "Chagua mazungumzo ili kuona ujumbe",
       quickRepliesLabel: "Majibu ya haraka:",
       quickRepliesPlaceholder: "Chagua kiolezo",
-      textareaPlaceholder: "Andika ujumbe wako...",
+      textareaPlaceholder: "Andika ujumbe wako…",
       send: "Tuma",
-      sending: "Inatuma...",
+      sending: "Inatuma…",
       cannedResponses: {
         followUp: {
           label: "Ufuatiliaji unahitajika",
@@ -6132,7 +6130,7 @@ export const sw: TranslationDictionaryOverride = {
             "Omba ufikiaji wa juu zaidi ili mgonjwa aweze kuidhinisha.",
           buttons: {
             default: "Omba ufikiaji wa kusimamia",
-            requesting: "Inaomba...",
+            requesting: "Inaomba…",
             sent: "Ombi limetumwa",
           },
           success: "Ombi limewasilishwa. Mgonjwa ataarifiwa kuliangalia.",
@@ -6325,7 +6323,7 @@ export const sw: TranslationDictionaryOverride = {
         title: "Muhtasari wa AI",
         pending: "Muhtasari unasubiri.",
         approve: "Idhinisha uchimbaji wa AI",
-        approving: "Inaidhinisha...",
+        approving: "Inaidhinisha…",
         helper:
           "Kagua na uidhinishe muhtasari na mambo muhimu yanayotolewa na AI kabla hayajakamilishwa.",
         approved: "Imeidhinishwa",
@@ -6397,7 +6395,7 @@ export const sw: TranslationDictionaryOverride = {
         analysisLabel: "Chagua uchambuzi wa tafsiri ya mwongozo",
         notAvailable: "N/A",
         questionLabel: "Swali (si lazima)",
-        questionPlaceholder: "Uliza swali maalum kwa maoni ya pili...",
+        questionPlaceholder: "Uliza swali maalum kwa maoni ya pili…",
       },
       actions: {
         generate: "Zalisha maoni ya pili",
@@ -6490,7 +6488,7 @@ export const sw: TranslationDictionaryOverride = {
         lastRun: "Uendeshaji wa mwisho wa ulinganishaji",
         completedTemplate: "Imekamilika {distance}",
         failed: "Jaribio la mwisho lilishindwa",
-        processing: "Inachakata majaribio...",
+        processing: "Inachakata majaribio…",
       },
       matches: {
         none: "Bado hakuna majaribio yaliyopatikana.",
@@ -6523,11 +6521,11 @@ export const sw: TranslationDictionaryOverride = {
         promises: [
           {
             title: "Elewa kila hati",
-            body: "Maarifa ya lugha rahisi na muktadha wa kliniki hubadilisha discharge notes, ripoti za pathology, na karatasi za maabara kuwa hatua zinazofuata unazoweza kuchukua.",
+            body: "Maarifa ya lugha rahisi na muktadha wa kliniki hubadilisha maelezo ya kutoka hospitalini, ripoti za patholojia, na karatasi za maabara kuwa hatua zinazofuata unazoweza kuchukua.",
           },
           {
             title: "Bakini mbele pamoja",
-            body: "Ona miadi ijayo, kazi, na mabadiliko ya biomarker kwa muhtasari—kisha shiriki briefing na watu wanaokusaidia.",
+            body: "Ona miadi ijayo, kazi, na mabadiliko ya biomarker kwa muhtasari—kisha shiriki muhtasari na watu wanaokusaidia.",
           },
           {
             title: "Uliza kwa ujasiri",
@@ -6558,9 +6556,9 @@ export const sw: TranslationDictionaryOverride = {
               stage: "03",
               title: "Jitayarishe kwa miadi",
               description:
-                "Zalisha briefing za miadi zenye maswali ya kuuliza, mabadiliko ya kutaja, na mwongozo unaolingana na NCCN wa kukagua.",
+                "Tengeneza muhtasari wa miadi wenye maswali ya kuuliza, mabadiliko ya kutaja, na mwongozo unaolingana na NCCN wa kukagua.",
               helper:
-                "Pakua au shiriki briefing kwa usalama na yeyote anayehudhuria miadi.",
+                "Pakua au shiriki muhtasari kwa usalama na yeyote anayehudhuria miadi.",
             },
             {
               stage: "04",
@@ -6780,7 +6778,7 @@ export const sw: TranslationDictionaryOverride = {
         actions: {
           cancel: "Ghairi",
           submit: "Ongeza ripoti",
-          submitting: "Inaongeza...",
+          submitting: "Inaongeza…",
         },
       },
       toasts: {
@@ -6809,7 +6807,7 @@ export const sw: TranslationDictionaryOverride = {
       notFoundTitle: "Ukurasa haukupatikana.",
       unexpectedDetail:
         "Hitilafu isiyotarajiwa imetokea. Tafadhali jaribu tena.",
-      stackTrace: "Stack trace",
+      stackTrace: "Mfuatano wa hitilafu",
     },
   },
   validation: {
@@ -6951,7 +6949,7 @@ export const sw: TranslationDictionaryOverride = {
       notes: "Madokezo (si lazima)",
       notesPlaceholder: "Ongeza maelezo ya ziada au maelekezo",
       addTask: "Ongeza kazi",
-      addingTask: "Inaongeza...",
+      addingTask: "Inaongeza…",
     },
     item: {
       overdueBy: "Imechelewa kwa",

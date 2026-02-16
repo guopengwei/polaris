@@ -139,7 +139,7 @@ export const vi: TranslationDictionaryOverride = {
     },
     status: {
       loading: "Đang tải…",
-      loadingIndicator: "Đang tải...",
+      loadingIndicator: "Đang tải…",
       saving: "Đang lưu…",
       deleting: "Đang xóa…",
       signingOut: "Đang đăng xuất…",
@@ -381,7 +381,7 @@ export const vi: TranslationDictionaryOverride = {
     },
     commandPalette: {
       title: "Bảng lệnh",
-      description: "Tìm lệnh để chạy...",
+      description: "Tìm lệnh để chạy…",
     },
     reportViewMode: {
       legend: "Chế độ xem báo cáo",
@@ -444,7 +444,7 @@ export const vi: TranslationDictionaryOverride = {
       github: "GitHub",
     },
     search: {
-      quickPlaceholder: "Tìm kiếm nhanh...",
+      quickPlaceholder: "Tìm kiếm nhanh…",
       recent: "Gần đây",
     },
     assistant: {
@@ -473,7 +473,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       input: {
         placeholder:
-          "Hãy hỏi tôi về tóm tắt hồ sơ, gợi ý bước tiếp theo, hoặc bất kỳ thắc mắc nào...",
+          "Hãy hỏi tôi về tóm tắt hồ sơ, gợi ý bước tiếp theo, hoặc bất kỳ thắc mắc nào…",
         placeholderGeneric: "Bạn muốn biết gì?",
       },
       toasts: {
@@ -515,7 +515,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       ui: {
         quickPrompts: "Gợi ý nhanh",
-        thinking: "Đang suy nghĩ...",
+        thinking: "Đang suy nghĩ…",
         thoughtShort: "Suy nghĩ trong vài giây",
         thoughtDuration: "Suy nghĩ trong {seconds} giây",
         usedSourcesTemplate: "Đã sử dụng {count} nguồn",
@@ -702,7 +702,7 @@ export const vi: TranslationDictionaryOverride = {
         },
       },
       legal:
-        "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. Bảo lưu mọi quyền. Dịch vụ này chỉ dành cho mục đích thông tin và không thay thế cho lời khuyên, chẩn đoán hoặc điều trị y tế chuyên nghiệp. Luôn tìm kiếm lời khuyên của bác sĩ hoặc chuyên gia y tế nếu có bất kỳ câu hỏi nào liên quan đến tình trạng sức khỏe.",
+        "© {year} {app}. Polaris là sản phẩm của DPATH PTE. LTD., một công ty tại Singapore. Bảo lưu mọi quyền. Dịch vụ này chỉ dành cho mục đích thông tin và không thay thế cho lời khuyên, chẩn đoán hoặc điều trị y tế chuyên nghiệp. Luôn tìm kiếm lời khuyên của bác sĩ hoặc chuyên gia y tế nếu có bất kỳ câu hỏi nào liên quan đến tình trạng sức khỏe.",
     },
   },
   legal: {
@@ -863,7 +863,7 @@ export const vi: TranslationDictionaryOverride = {
       description:
         "Đăng nhập để tiếp tục hành trình chăm sóc sức khỏe của bạn.",
       button: "Đăng nhập",
-      buttonLoading: "Đang đăng nhập...",
+      buttonLoading: "Đang đăng nhập…",
       noAccount: "Chưa có tài khoản?",
       noAccountCta: "Tạo tài khoản mới",
     },
@@ -886,7 +886,7 @@ export const vi: TranslationDictionaryOverride = {
         },
       },
       button: "Tạo tài khoản",
-      buttonLoading: "Đang tạo tài khoản...",
+      buttonLoading: "Đang tạo tài khoản…",
       terms: {
         template:
           "Khi tiếp tục, bạn đồng ý với {terms} và {privacy} của chúng tôi.",
@@ -905,7 +905,7 @@ export const vi: TranslationDictionaryOverride = {
         "Đừng lo. Hãy nhập địa chỉ email của bạn và chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
       placeholder: "Nhập địa chỉ email",
       button: "Gửi liên kết đặt lại",
-      buttonLoading: "Đang gửi...",
+      buttonLoading: "Đang gửi…",
       successToast: "Đã gửi liên kết đặt lại mật khẩu đến email của bạn!",
     },
     resetPassword: {
@@ -914,7 +914,7 @@ export const vi: TranslationDictionaryOverride = {
         "Tạo mật khẩu mới đủ mạnh cho tài khoản của bạn. Mật khẩu phải có ít nhất 8 ký tự.",
       emailLabel: "Địa chỉ email",
       button: "Đặt lại mật khẩu",
-      buttonLoading: "Đang đặt lại...",
+      buttonLoading: "Đang đặt lại…",
       successToast: "Đặt lại mật khẩu thành công! Vui lòng đăng nhập lại.",
     },
     betterError: {
@@ -937,7 +937,7 @@ export const vi: TranslationDictionaryOverride = {
       roleHelper:
         "Điều này giúp chúng tôi hiểu cách bạn sẽ sử dụng Polaris. Bạn có thể thay đổi sau.",
       button: "Hoàn tất hồ sơ",
-      buttonLoading: "Đang lưu...",
+      buttonLoading: "Đang lưu…",
       errors: {
         agreementRequired: "Bạn phải đồng ý với các điều khoản và điều kiện.",
         saveFailed: "Chúng tôi chưa thể lưu vai trò của bạn. Vui lòng thử lại.",
@@ -965,7 +965,7 @@ export const vi: TranslationDictionaryOverride = {
       emailLabel: "Địa chỉ email",
       emailPlaceholder: "email@example.com",
       submit: "Gửi email xác minh",
-      submitting: "Đang gửi...",
+      submitting: "Đang gửi…",
       tipsTitle: "Chưa nhận được email?",
       tips: [
         "Kiểm tra thư mục spam/rác",
@@ -1139,7 +1139,7 @@ export const vi: TranslationDictionaryOverride = {
       notes: "Ghi chú (Tùy chọn)",
       notesPlaceholder: "Thêm chi tiết hoặc hướng dẫn",
       addTask: "Thêm công việc",
-      addingTask: "Đang thêm...",
+      addingTask: "Đang thêm…",
       patient: "Bệnh nhân",
       selectPatient: "Chọn bệnh nhân",
     },
@@ -1243,7 +1243,7 @@ export const vi: TranslationDictionaryOverride = {
         dateOfBirth: "Ngày sinh",
         cancel: "Hủy",
         create: "Tạo bệnh nhân",
-        creating: "Đang tạo bệnh nhân...",
+        creating: "Đang tạo bệnh nhân…",
         placeholders: {
           name: "Jordan Matthews",
           email: "patient@example.com",
@@ -1258,7 +1258,7 @@ export const vi: TranslationDictionaryOverride = {
         title: "Chỉnh sửa bệnh nhân",
         description: "Cập nhật thông tin bệnh nhân",
         save: "Lưu thay đổi",
-        saving: "Đang lưu...",
+        saving: "Đang lưu…",
         trigger: "Chỉnh sửa hồ sơ",
         toasts: {
           updated: "Đã cập nhật bệnh nhân.",
@@ -1346,7 +1346,7 @@ export const vi: TranslationDictionaryOverride = {
           },
           actions: {
             invite: "Mời hỗ trợ",
-            inviting: "Đang mời...",
+            inviting: "Đang mời…",
           },
           toasts: {
             added: "Đã thêm thành viên hỗ trợ.",
@@ -1378,7 +1378,7 @@ export const vi: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Lưu",
-            saving: "Đang lưu...",
+            saving: "Đang lưu…",
           },
           toasts: {
             updated: "Đã cập nhật thành viên hỗ trợ.",
@@ -1620,7 +1620,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       apiErrors: {
         forbidden: "Không có quyền",
-        missingIntent: "Thiếu intent.",
+        missingIntent: "Thiếu ý định.",
         campaignReferenceMissing: "Thiếu tham chiếu chiến dịch.",
         invalidCampaignStatus: "Trạng thái chiến dịch không hợp lệ.",
         campaignNotFound: "Không tìm thấy chiến dịch.",
@@ -1630,7 +1630,7 @@ export const vi: TranslationDictionaryOverride = {
           "Bệnh nhân không có sự đồng ý đang hoạt động cho chiến dịch này.",
         noPendingRewards:
           "Không có phần thưởng đang chờ xử lý cho chiến dịch này.",
-        unsupportedIntent: "Intent quản trị không được hỗ trợ.",
+        unsupportedIntent: "Ý định quản trị không được hỗ trợ.",
         internalServerError: "Lỗi máy chủ nội bộ.",
       },
     },
@@ -1737,7 +1737,7 @@ export const vi: TranslationDictionaryOverride = {
         email: "Email",
         role: "Vai trò",
         create: "Tạo người chăm sóc",
-        creating: "Đang tạo người chăm sóc...",
+        creating: "Đang tạo người chăm sóc…",
         placeholders: {
           name: "Alex Chen",
           email: "caregiver@example.com",
@@ -1754,7 +1754,7 @@ export const vi: TranslationDictionaryOverride = {
         description:
           "Cập nhật thông tin người chăm sóc. Thay đổi sẽ áp dụng cho tất cả bệnh nhân được kết nối.",
         save: "Lưu thay đổi",
-        saving: "Đang lưu...",
+        saving: "Đang lưu…",
         toasts: {
           updated: "Đã cập nhật người chăm sóc.",
           updateFailed: "Không thể cập nhật người chăm sóc.",
@@ -1835,7 +1835,7 @@ export const vi: TranslationDictionaryOverride = {
           },
           actions: {
             connect: "Kết nối bệnh nhân",
-            connecting: "Đang kết nối...",
+            connecting: "Đang kết nối…",
           },
           toasts: {
             added: "Đã kết nối bệnh nhân.",
@@ -1866,7 +1866,7 @@ export const vi: TranslationDictionaryOverride = {
           },
           actions: {
             save: "Lưu",
-            saving: "Đang lưu...",
+            saving: "Đang lưu…",
           },
           toasts: {
             updated: "Đã cập nhật kết nối.",
@@ -1929,7 +1929,7 @@ export const vi: TranslationDictionaryOverride = {
           name: "Tên A–Z",
         },
         refresh: "Làm mới hàng đợi",
-        refreshing: "Đang làm mới...",
+        refreshing: "Đang làm mới…",
         configureAlerts: "Cấu hình cảnh báo",
       },
       filters: {
@@ -2133,9 +2133,9 @@ export const vi: TranslationDictionaryOverride = {
       selectThreadPrompt: "Chọn hội thoại để xem tin nhắn",
       quickRepliesLabel: "Trả lời nhanh:",
       quickRepliesPlaceholder: "Chọn mẫu",
-      textareaPlaceholder: "Nhập tin nhắn...",
+      textareaPlaceholder: "Nhập tin nhắn…",
       send: "Gửi",
-      sending: "Đang gửi...",
+      sending: "Đang gửi…",
       cannedResponses: {
         followUp: {
           label: "Cần theo dõi",
@@ -2300,7 +2300,7 @@ export const vi: TranslationDictionaryOverride = {
         actions: {
           cancel: "Hủy",
           submit: "Thêm báo cáo",
-          submitting: "Đang thêm...",
+          submitting: "Đang thêm…",
         },
       },
       toasts: {
@@ -2479,7 +2479,7 @@ export const vi: TranslationDictionaryOverride = {
         title: "Tóm tắt AI",
         pending: "Đang chờ tóm tắt.",
         approve: "Phê duyệt trích xuất AI",
-        approving: "Đang phê duyệt...",
+        approving: "Đang phê duyệt…",
         helper:
           "Xem lại và phê duyệt tóm tắt và điểm nổi bật do AI tạo trước khi hoàn tất.",
         approved: "Đã phê duyệt",
@@ -2550,7 +2550,7 @@ export const vi: TranslationDictionaryOverride = {
         analysisLabel: "Chọn phân tích hướng dẫn",
         notAvailable: "N/A",
         questionLabel: "Câu hỏi (tùy chọn)",
-        questionPlaceholder: "Nhập câu hỏi cụ thể cho ý kiến thứ hai...",
+        questionPlaceholder: "Nhập câu hỏi cụ thể cho ý kiến thứ hai…",
       },
       actions: {
         generate: "Tạo ý kiến thứ hai",
@@ -2579,7 +2579,7 @@ export const vi: TranslationDictionaryOverride = {
           description: "Yêu cầu nâng quyền để bệnh nhân phê duyệt.",
           buttons: {
             default: "Yêu cầu quyền quản lý",
-            requesting: "Đang yêu cầu...",
+            requesting: "Đang yêu cầu…",
             sent: "Đã gửi yêu cầu",
           },
           success:
@@ -2682,7 +2682,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       insights: {
         guideline: {
-          title: "Thông tin hướng dẫn",
+          title: "Nhận định từ hướng dẫn",
           empty: "Chưa có phân tích hướng dẫn cho bệnh nhân này.",
           cta: "Xem hướng dẫn",
         },
@@ -2737,7 +2737,7 @@ export const vi: TranslationDictionaryOverride = {
         lastRun: "Lần chạy gần nhất",
         completedTemplate: "Hoàn tất {distance}",
         failed: "Lần chạy gần nhất thất bại",
-        processing: "Đang xử lý thử nghiệm...",
+        processing: "Đang xử lý thử nghiệm…",
       },
       matches: {
         none: "Chưa có thử nghiệm nào.",
@@ -2771,7 +2771,7 @@ export const vi: TranslationDictionaryOverride = {
         promises: [
           {
             title: "Hiểu mọi tài liệu",
-            body: "Insight ngôn ngữ dễ hiểu và bối cảnh lâm sàng biến ghi chú xuất viện, báo cáo bệnh lý và phiếu xét nghiệm thành những bước tiếp theo bạn có thể thực hiện.",
+            body: "Các giải thích bằng ngôn ngữ dễ hiểu cùng bối cảnh lâm sàng biến ghi chú xuất viện, báo cáo bệnh lý và phiếu xét nghiệm thành những bước tiếp theo bạn có thể thực hiện.",
           },
           {
             title: "Đi trước cùng nhau",
@@ -2814,7 +2814,7 @@ export const vi: TranslationDictionaryOverride = {
               stage: "04",
               title: "Chia sẻ & quyết định cùng nhau",
               description:
-                "Mời thành viên đội hỗ trợ vào workspace kiểm soát hoặc đóng góp dữ liệu ẩn danh cho nghiên cứu theo điều kiện của bạn.",
+                "Mời thành viên đội hỗ trợ vào không gian làm việc được kiểm soát hoặc đóng góp dữ liệu ẩn danh cho nghiên cứu theo điều kiện của bạn.",
               helper:
                 "Bạn quyết định ai thấy gì—đồng ý chi tiết, có thể thu hồi và được ghi lại.",
             },
@@ -2846,13 +2846,14 @@ export const vi: TranslationDictionaryOverride = {
             value: "1,200+",
           },
           {
-            label: "Thành viên đội hỗ trợ được mời vào workspace Polaris",
+            label:
+              "Thành viên đội hỗ trợ được mời vào không gian làm việc Polaris",
             value: "900+",
           },
         ],
         trust: {
           heading: "Được xây dựng để xứng đáng với niềm tin của bạn",
-          lead: "Chúng tôi kết hợp AI hiện đại với các biện pháp bảo vệ lâm sàng để bạn luôn biết insight đến từ đâu.",
+          lead: "Chúng tôi kết hợp AI hiện đại với các biện pháp bảo vệ lâm sàng để bạn luôn biết thông tin chuyên sâu đến từ đâu.",
           badges: [
             {
               label: "Dữ liệu vẫn là của bạn",
@@ -2895,7 +2896,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         outro: {
           heading: "Sẵn sàng cảm thấy bình tĩnh hơn về những gì sắp tới?",
-          body: "Tạo workspace an toàn, mời những người hỗ trợ bạn và để Polaris lo phần sắp xếp.",
+          body: "Tạo không gian làm việc an toàn, mời những người hỗ trợ bạn và để Polaris lo phần sắp xếp.",
           primaryCta: {
             label: "Tạo tài khoản",
             to: "/auth/sign-up",
@@ -2965,7 +2966,7 @@ export const vi: TranslationDictionaryOverride = {
       printHeader: {
         title: "Báo cáo Hội đồng U bướu Phân tử Polaris",
         subtitle:
-          "Diễn giải ung thư học chính xác từ giải phẫu bệnh và genomics",
+          "Diễn giải ung thư học chính xác dựa trên giải phẫu bệnh và báo cáo gen",
       },
       actions: {
         generate: "Tạo báo cáo",
@@ -2987,7 +2988,7 @@ export const vi: TranslationDictionaryOverride = {
           "Tải lên báo cáo giải phẫu bệnh (hoặc gắn nhãn loại tài liệu là “pathology”).",
         missingGenomics:
           "Tải lên báo cáo gen/đột biến (hoặc gắn nhãn loại tài liệu là “genomic”, “mutation” hoặc “NGS”).",
-        hint: "Mẹo: nếu báo cáo đã tải lên nhưng không được nhận diện, hãy chỉnh sửa loại tài liệu trong Document Hub để bao gồm “pathology” và “genomic”.",
+        hint: "Mẹo: nếu báo cáo đã tải lên nhưng không được nhận diện, hãy mở chi tiết tài liệu (Tài liệu → Thao tác → Xem chi tiết) rồi cập nhật tiêu đề hoặc loại tài liệu để bao gồm “pathology” và “genomic”.",
       },
       sections: {
         executive: "Tóm tắt lâm sàng điều hành",
@@ -3030,12 +3031,12 @@ export const vi: TranslationDictionaryOverride = {
           "Báo cáo này chỉ mang tính tham khảo và có thể không đầy đủ. Vui lòng xác nhận chi tiết trong các báo cáo gốc và thảo luận với đội ngũ chăm sóc của bạn.",
         summaryTitle: "Nói đơn giản",
         summaryDescription:
-          "Tóm tắt ngắn dựa trên báo cáo bệnh lý và genomics của bạn.",
+          "Tóm tắt ngắn dựa trên báo cáo giải phẫu bệnh và báo cáo gen của bạn.",
         summaryEmpty:
           "Chúng tôi không tìm thấy phần tóm tắt ngắn trong báo cáo này. Hãy mở báo cáo đầy đủ để xem chi tiết.",
         factsTitle: "Những gì chúng tôi đọc trong báo cáo của bạn",
         factsDescription:
-          "Các phát hiện được trích trực tiếp từ văn bản giải phẫu bệnh/genomics bạn tải lên.",
+          "Các phát hiện được trích trực tiếp từ văn bản giải phẫu bệnh/báo cáo gen bạn tải lên.",
         factsEmpty:
           "Không tìm thấy phần chỉ sự thật. Hãy mở báo cáo đầy đủ để xem chi tiết.",
         keyTakeawaysTitle: "Điều quan trọng nhất lúc này",
@@ -3045,7 +3046,7 @@ export const vi: TranslationDictionaryOverride = {
           "Không tìm thấy phần điểm chính. Hãy mở báo cáo đầy đủ để xem chi tiết.",
         variantsTitle: "Các thay đổi gen chính được đề cập",
         variantsDescription:
-          "Nếu có gì không đúng, hãy dựa vào báo cáo genomics gốc (OCR có thể có lỗi).",
+          "Nếu có gì không đúng, hãy dựa vào báo cáo gen gốc (OCR có thể có lỗi).",
         variantsEmpty:
           "Mở báo cáo đầy đủ để xem phân tích gen/biến thể đầy đủ.",
         openVariantDetails: "Mở chi tiết gen/biến thể",
@@ -3413,11 +3414,11 @@ export const vi: TranslationDictionaryOverride = {
               highlights: ["Tóm tắt buổi khám", "Câu hỏi cho chuyên gia"],
             },
             deepSearch: {
-              title: "Không gian làm việc Deep Search",
+              title: "Không gian làm việc Tìm kiếm chuyên sâu",
               description:
-                "Đặt câu hỏi phức tạp trên tài liệu, nghiên cứu mới nhất và bộ dữ liệu tham chiếu—Polaris trích dẫn mọi câu trả lời.",
+                "Đặt câu hỏi phức tạp trên tài liệu, nghiên cứu mới nhất và bộ dữ liệu tham chiếu—Polaris trích dẫn nguồn cho mọi câu trả lời.",
               tag: "Nghiên cứu",
-              highlights: ["Câu trả lời xuyên tài liệu", "Insight đã lưu"],
+              highlights: ["Câu trả lời xuyên tài liệu", "Thông tin đã lưu"],
             },
             trialMatching: {
               title: "Ghép thử nghiệm",
@@ -3581,7 +3582,7 @@ export const vi: TranslationDictionaryOverride = {
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Mua {credits} tín dụng với $" + "{price}",
-          processing: "Đang xử lý...",
+          processing: "Đang xử lý…",
         },
         stripeNote: "Thanh toán an toàn qua Stripe",
       },
@@ -3722,9 +3723,9 @@ export const vi: TranslationDictionaryOverride = {
           review: "Xem lại",
         },
         validation: {
-          addMarkdownBeforeSave: "Thêm nội dung markdown trước khi lưu.",
+          addMarkdownBeforeSave: "Thêm nội dung Markdown trước khi lưu.",
           addMarkdownBeforeReview:
-            "Thêm nội dung markdown trước khi đánh dấu đã xem.",
+            "Thêm nội dung Markdown trước khi đánh dấu đã xem.",
         },
         actionMessages: {
           missingDocumentReference: "Thiếu tham chiếu tài liệu.",
@@ -3759,7 +3760,7 @@ export const vi: TranslationDictionaryOverride = {
           documentNotProcessedYet:
             "Tài liệu chưa được xử lý. Vui lòng thử lại sau.",
           structuredDataUpdateFailed:
-            "Chúng tôi đã lưu markdown của bạn, nhưng không thể cập nhật dữ liệu có cấu trúc. Vui lòng thử lại.",
+            "Chúng tôi đã lưu Markdown của bạn, nhưng không thể cập nhật dữ liệu có cấu trúc. Vui lòng thử lại.",
           unsupportedExportFormat: "Định dạng xuất không được hỗ trợ.",
         },
         status: {
@@ -3775,11 +3776,11 @@ export const vi: TranslationDictionaryOverride = {
           manualReview: "Xem lại thủ công",
           queued: "Trong hàng đợi",
           steps: {
-            contentIngestion: "Nhập nội dung...",
-            geminiExtraction: "Trích xuất AI...",
-            structuredExtraction: "Trích xuất có cấu trúc...",
-            entityPersistence: "Lưu thực thể...",
-            processing: "Đang xử lý...",
+            contentIngestion: "Nhập nội dung…",
+            geminiExtraction: "Trích xuất AI…",
+            structuredExtraction: "Trích xuất có cấu trúc…",
+            entityPersistence: "Lưu thực thể…",
+            processing: "Đang xử lý…",
           },
         },
         markAsReviewed: "Đánh dấu đã xem",
@@ -3799,14 +3800,14 @@ export const vi: TranslationDictionaryOverride = {
         geminiPdfLabel: "PDF AI",
         geminiImageLabel: "Hình ảnh AI",
         downloadOriginal: "Tải xuống bản gốc",
-        addNotePlaceholder: "Thêm ghi chú hoặc quan sát...",
+        addNotePlaceholder: "Thêm ghi chú hoặc quan sát…",
         contextOptional: "Bối cảnh (tùy chọn)",
         useSelectedText: "Sử dụng văn bản đã chọn",
         pasteExcerptPlaceholder:
           "Dán đoạn trích liên quan hoặc để Polaris ghi lại một điểm nổi bật.",
         maxCharacters:
           "Tối đa 500 ký tự. Lựa chọn được lưu cùng với ghi chú của bạn.",
-        saving: "Đang lưu...",
+        saving: "Đang lưu…",
         saveNote: "Lưu ghi chú",
         notesAndHighlights: "Ghi chú & điểm nổi bật",
         noAnnotations:
@@ -3827,7 +3828,7 @@ export const vi: TranslationDictionaryOverride = {
         titlePlaceholder: "ví dụ: báo cáo MRI",
         documentTypeLabel: "Loại tài liệu",
         documentTypePlaceholder:
-          "Kết quả xét nghiệm, hình ảnh, giấy giới thiệu...",
+          "Kết quả xét nghiệm, hình ảnh, giấy giới thiệu…",
         saveChanges: "Lưu thay đổi",
         retryIngestion: "Thử lại quá trình nhập liệu",
         jobStatus: {
@@ -3836,13 +3837,13 @@ export const vi: TranslationDictionaryOverride = {
           canceled: "Đã hủy",
           needsManualReview: "Cần xem xét thủ công",
           queued: "Đang chờ trong hàng đợi",
-          processing: "Đang xử lý...",
-          contentIngestion: "Đang nhập nội dung...",
-          geminiExtraction: "Đang trích xuất AI...",
-          structuredExtraction: "Đang trích xuất có cấu trúc...",
-          entityPersistence: "Đang lưu trữ thực thể...",
+          processing: "Đang xử lý…",
+          contentIngestion: "Đang nhập nội dung…",
+          geminiExtraction: "Đang trích xuất AI…",
+          structuredExtraction: "Đang trích xuất có cấu trúc…",
+          entityPersistence: "Đang lưu trữ thực thể…",
         },
-        requeuing: "Đang xếp hàng lại...",
+        requeuing: "Đang xếp hàng lại…",
         retryIngestionDescription:
           "Gửi lại tài liệu này vào hàng đợi nhập liệu. Sử dụng nếu nó bị kẹt trong quá trình xử lý hoặc gần đây đã thất bại.",
         returnToStandardPriority: "Quay lại mức độ ưu tiên tiêu chuẩn",
@@ -3851,7 +3852,7 @@ export const vi: TranslationDictionaryOverride = {
           "Mức độ ưu tiên tiêu chuẩn định tuyến tài liệu qua hàng đợi xử lý hàng loạt thông thường.",
         highPriorityDescription:
           "Mức độ ưu tiên cao sẽ chuyển tài liệu đến hàng đợi ưu tiên.",
-        updating: "Đang cập nhật...",
+        updating: "Đang cập nhật…",
         dangerZone: "Vùng nguy hiểm",
         dangerZoneDescription:
           "Xóa sẽ xóa tài liệu này và các thông tin chi tiết liên quan.",
@@ -3861,7 +3862,7 @@ export const vi: TranslationDictionaryOverride = {
           "Hành động này không thể hoàn tác. Tệp gốc, chú thích và thông tin chi tiết của AI sẽ bị xóa.",
         cancel: "Hủy",
         delete: "Xóa",
-        deleting: "Đang xóa...",
+        deleting: "Đang xóa…",
         aiInsight: "Thông tin chi tiết của AI",
         summariesGenerated:
           "Tóm tắt được tạo từ nội dung tài liệu được làm phong phú.",
@@ -3916,7 +3917,7 @@ export const vi: TranslationDictionaryOverride = {
           queueStatusWaitingTemplate: "Đang chờ phân tích từ {time}",
           queueStatusNotAvailable: "không có",
           summaryAwaiting: "Đang chờ tóm tắt từ AI",
-          aiInsight: "Thông tin AI",
+          aiInsight: "Thông tin chi tiết AI",
           documentUntitled: "Tài liệu chưa có tiêu đề",
           documentUnknownType: "Loại không xác định",
           mobileViewDetails: "Xem chi tiết",
@@ -3981,7 +3982,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       input: {
         placeholder:
-          "Hãy hỏi tôi về tóm tắt hồ sơ, gợi ý bước tiếp theo, hoặc bất kỳ thắc mắc nào...",
+          "Hãy hỏi tôi về tóm tắt hồ sơ, gợi ý bước tiếp theo, hoặc bất kỳ thắc mắc nào…",
       },
       toasts: {
         sendFailed: "Không thể gửi tin nhắn. Vui lòng thử lại.",
@@ -4027,7 +4028,7 @@ export const vi: TranslationDictionaryOverride = {
         archived: "Đã lưu trữ",
       },
       search: {
-        placeholder: "Tìm kiếm cuộc trò chuyện...",
+        placeholder: "Tìm kiếm cuộc trò chuyện…",
         noMatches: "Không tìm thấy kết quả phù hợp",
         noConversations: "Chưa có cuộc trò chuyện nào",
       },
@@ -4085,7 +4086,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       input: {
         label: "Nhập tin nhắn",
-        placeholder: "Nhập tin nhắn... (Nhấn Cmd/Ctrl + Enter để gửi)",
+        placeholder: "Nhập tin nhắn… (Nhấn Cmd/Ctrl + Enter để gửi)",
         shortcutHint: "Nhấn Cmd/Ctrl + Enter để gửi",
         sendAria: "Gửi tin nhắn",
       },
@@ -4160,7 +4161,7 @@ export const vi: TranslationDictionaryOverride = {
           emailLabel: "Email",
           emailPlaceholder: "nguoi.than@example.com",
           relationshipLabel: "Mối quan hệ (tùy chọn)",
-          relationshipPlaceholder: "Mẹ, vợ/chồng, bạn thân...",
+          relationshipPlaceholder: "Mẹ, vợ/chồng, bạn thân…",
           sendButton: "Gửi lời mời",
         },
         validation: {
@@ -4283,7 +4284,7 @@ export const vi: TranslationDictionaryOverride = {
           },
         },
         revokeButton: "Dừng chia sẻ",
-        sendingInvitation: "Đang gửi lời mời...",
+        sendingInvitation: "Đang gửi lời mời…",
         pending: "đang chờ",
         status: {
           pending: "Đang chờ",
@@ -4508,7 +4509,7 @@ export const vi: TranslationDictionaryOverride = {
           "Những ghi chép nhỏ hàng ngày sẽ giúp bác sĩ và người thân hiểu rõ hơn về tình trạng của bạn giữa các lần thăm khám.",
         form: {
           categoryLabel: "Danh mục",
-          categoryPlaceholder: "ví dụ: Triệu chứng, Cảm xúc...",
+          categoryPlaceholder: "ví dụ: Triệu chứng, Cảm xúc…",
           categorySuggestionsLabel: "Gợi ý nhanh",
           categorySuggestions: {
             symptom: "Triệu chứng",
@@ -4532,9 +4533,9 @@ export const vi: TranslationDictionaryOverride = {
           },
           notesLabel: "Chi tiết",
           notesPlaceholder:
-            "Hôm nay bạn cảm thấy thế nào? Hãy chia sẻ bất cứ điều gì bạn đang nghĩ...",
+            "Hôm nay bạn cảm thấy thế nào? Hãy chia sẻ bất cứ điều gì bạn đang nghĩ…",
           saveButton: "Lưu nhật ký",
-          saving: "Đang lưu...",
+          saving: "Đang lưu…",
           cancel: "Hủy bỏ",
         },
       },
@@ -4590,7 +4591,7 @@ export const vi: TranslationDictionaryOverride = {
           },
         },
         buttons: {
-          running: "Đang tìm kiếm...",
+          running: "Đang tìm kiếm…",
           rerun: "Tìm kiếm lại",
           start: "Bắt đầu tìm kiếm",
         },
@@ -4609,7 +4610,7 @@ export const vi: TranslationDictionaryOverride = {
             mutationsPlaceholder: "vd: KRAS G12C, BRAF V600E",
             keywordsLabel: "Từ khóa",
             keywordsPlaceholder:
-              "Thuật ngữ bổ sung, từ đồng nghĩa, thông tin giai đoạn...",
+              "Thuật ngữ bổ sung, từ đồng nghĩa, thông tin giai đoạn…",
             commaSeparatedHint: "Giá trị ngăn cách bằng dấu phẩy",
           },
           therapyFocus: {
@@ -4699,7 +4700,7 @@ export const vi: TranslationDictionaryOverride = {
         copySelected: "Sao chép ({count} mục)",
         showingTemplate: "{count} thử nghiệm lâm sàng",
         all: "Tất cả",
-        preparing: "Đang chuẩn bị...",
+        preparing: "Đang chuẩn bị…",
       },
       grouping: {
         targeted: "Liệu pháp nhắm trúng đích",
@@ -4715,7 +4716,7 @@ export const vi: TranslationDictionaryOverride = {
         recruiting: "Đang tuyển",
         analysis: "Phân tích",
         assessNow: "Đánh giá ngay",
-        assessing: "Đang đánh giá...",
+        assessing: "Đang đánh giá…",
         matchedCriteria: "Tiêu chí phù hợp",
         missingInfo: "Thông tin thiếu",
         moreTemplate: "+{count} khác",
@@ -4807,7 +4808,7 @@ export const vi: TranslationDictionaryOverride = {
           "Chọn các thử nghiệm nổi bật nhất để tạo một bản tóm tắt ngắn gọn, dễ dàng gửi cho bác sĩ hoặc người thân.",
         actions: {
           back: "Quay lại",
-          preparing: "Đang tạo bản tóm tắt...",
+          preparing: "Đang tạo bản tóm tắt…",
           copySummary: "Sao chép tóm tắt ({count})",
         },
         info: {
@@ -4874,7 +4875,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         buttons: {
           rerun: "Đánh giá lại",
-          assessing: "Đang đánh giá...",
+          assessing: "Đang đánh giá…",
         },
         notes: {
           safety:
@@ -5249,7 +5250,7 @@ export const vi: TranslationDictionaryOverride = {
             "Bạn có thể yêu cầu trợ lý giải thích sâu hơn về bất kỳ phần nào của phác đồ.",
           reviewDocuments: "Xem tài liệu gốc",
           restart: "Phân tích lại",
-          restartPending: "Đang phân tích lại...",
+          restartPending: "Đang phân tích lại…",
           restartToastTitle: "Đã yêu cầu phân tích lại",
           restartToastDescription:
             "Hệ thống đang xây dựng lại bảng điểm. Vui lòng đợi trong giây lát.",
@@ -5274,10 +5275,10 @@ export const vi: TranslationDictionaryOverride = {
         statusPending: "đang chờ xử lý",
         status: {
           analysisFailed: "Phân tích thất bại",
-          initializing: "Đang khởi tạo...",
-          loadingContext: "Đang tải dữ liệu bệnh nhân...",
-          analyzingCompliance: "Đang phân tích độ phù hợp với phác đồ...",
-          pending: "Đang chờ xử lý...",
+          initializing: "Đang khởi tạo…",
+          loadingContext: "Đang tải dữ liệu bệnh nhân…",
+          analyzingCompliance: "Đang phân tích độ phù hợp với phác đồ…",
+          pending: "Đang chờ xử lý…",
         },
         alignmentScore: "Điểm phù hợp: {score} / 100",
         noSummary: "Không có bản tóm tắt.",
@@ -5287,7 +5288,7 @@ export const vi: TranslationDictionaryOverride = {
         step1Description:
           "Chọn một hướng dẫn lâm sàng NCCN để phân tích kế hoạch chăm sóc của bạn.",
         getSuggestions: "Nhận gợi ý từ AI",
-        getSuggestionsLoading: "Đang lấy gợi ý từ AI...",
+        getSuggestionsLoading: "Đang lấy gợi ý từ AI…",
         dividerLabel: "hoặc",
         browseAllLabelTemplate: "Xem tất cả phác đồ ({count})",
         previousAnalysesTitle: "Các lần phân tích trước",
@@ -5298,18 +5299,18 @@ export const vi: TranslationDictionaryOverride = {
         step2DescriptionTemplate:
           "Phân tích kế hoạch chăm sóc của bạn so với phác đồ NCCN {guideline}.",
         runAnalysis: "▶ Chạy phân tích",
-        runAnalysisLoading: "Đang bắt đầu phân tích...",
+        runAnalysisLoading: "Đang bắt đầu phân tích…",
         dialog: {
           title: "Phác đồ được AI gợi ý",
           description: "Dựa trên tài liệu y khoa và hồ sơ sức khỏe của bạn",
-          analyzing: "Đang phân tích dữ liệu sức khỏe của bạn...",
+          analyzing: "Đang phân tích dữ liệu sức khỏe của bạn…",
           errorHint:
             "Hãy tải lên tài liệu y khoa hoặc đợi xử lý xong rồi thử lại.",
           confidenceLabel: "Độ tin cậy:",
           select: "Chọn",
           cancel: "Hủy",
           browseAll: "Xem tất cả phác đồ",
-          emptyLoading: "Đang tạo gợi ý từ AI...",
+          emptyLoading: "Đang tạo gợi ý từ AI…",
           emptyNoSuggestions:
             "Chưa có gợi ý nào. Vui lòng tải lên tài liệu y khoa trước.",
           paymentRequiredToast:
@@ -5335,8 +5336,7 @@ export const vi: TranslationDictionaryOverride = {
       },
       analysis: {
         inProgressTitle: "Đang phân tích",
-        inProgressDescriptionFallback:
-          "Đang xử lý phân tích phác đồ của bạn...",
+        inProgressDescriptionFallback: "Đang xử lý phân tích phác đồ của bạn…",
         reportTitle: "Báo cáo chiến lược 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
         patientOverview: {
@@ -5395,22 +5395,22 @@ export const vi: TranslationDictionaryOverride = {
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Thường mất khoảng 30-60 giây.",
         takingLonger:
-          "Việc này đang mất nhiều thời gian hơn bình thường. Vui lòng đợi...",
+          "Việc này đang mất nhiều thời gian hơn bình thường. Vui lòng đợi…",
         canLeave:
           "Vẫn đang xử lý. Bạn có thể rời khỏi trang này một cách an toàn.",
         retryAttemptTemplate: "Thử lại lần {current} / {max}",
         stages: {
           queued: {
             title: "Đang trong hàng chờ",
-            description: "Phân tích của bạn sẽ bắt đầu sớm...",
+            description: "Phân tích của bạn sẽ bắt đầu sớm…",
           },
           preparing: {
             title: "Đang chuẩn bị",
-            description: "Đang tải bối cảnh bệnh nhân và hồ sơ y tế...",
+            description: "Đang tải bối cảnh bệnh nhân và hồ sơ y tế…",
           },
           analyzing: {
             title: "Đang phân tích",
-            description: "Đang so sánh kế hoạch chăm sóc với hướng dẫn NCCN...",
+            description: "Đang so sánh kế hoạch chăm sóc với hướng dẫn NCCN…",
           },
           completed: {
             title: "Hoàn thành",
@@ -5488,7 +5488,7 @@ export const vi: TranslationDictionaryOverride = {
         noReportData: "Dữ liệu báo cáo không có sẵn.",
         inProgressTitle: "Đang xử lý yêu cầu",
         inProgressDescriptionFallback:
-          "Hệ thống đang tổng hợp ý kiến thứ hai cho bạn...",
+          "Hệ thống đang tổng hợp ý kiến thứ hai cho bạn…",
         summaryHeading: "Tóm tắt phác đồ",
         defaultQuestionsHeading: "Nội dung đánh giá mặc định",
         defaultQuestionsIntro:
@@ -5926,7 +5926,7 @@ export const vi: TranslationDictionaryOverride = {
         stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Quá trình này thường mất 1–2 phút.",
         takingLonger:
-          "Hệ thống đang xử lý kỹ hơn dự kiến. Vui lòng đợi thêm chút...",
+          "Hệ thống đang xử lý kỹ hơn dự kiến. Vui lòng đợi thêm chút…",
         canLeave:
           "Bạn có thể rời trang này, chúng tôi sẽ thông báo khi hoàn tất.",
         retryAttemptTemplate: "Thử lại lần {current} / {max}",
@@ -5934,16 +5934,15 @@ export const vi: TranslationDictionaryOverride = {
         stages: {
           queued: {
             title: "Trong hàng đợi",
-            description: "Yêu cầu của bạn sắp được xử lý...",
+            description: "Yêu cầu của bạn sắp được xử lý…",
           },
           loadingAnalysis: {
             title: "Đang tải dữ liệu",
-            description: "Đang tổng hợp thông tin phác đồ và hồ sơ bệnh án...",
+            description: "Đang tổng hợp thông tin phác đồ và hồ sơ bệnh án…",
           },
           generatingOpinion: {
             title: "Đang tạo đánh giá",
-            description:
-              "Đang phân tích chi tiết và xây dựng báo cáo độc lập...",
+            description: "Đang phân tích chi tiết và xây dựng báo cáo độc lập…",
           },
           completed: {
             title: "Hoàn tất",
@@ -6287,7 +6286,7 @@ export const vi: TranslationDictionaryOverride = {
           "Cập nhật kết quả xét nghiệm mới nhất để theo dõi biến động và so sánh ngay với ngưỡng an toàn.",
         form: {
           biomarkerLabel: "Tên chỉ số",
-          biomarkerPlaceholder: "Ví dụ: CA‑125, Glucose...",
+          biomarkerPlaceholder: "Ví dụ: CA‑125, Glucose…",
           valueLabel: "Kết quả",
           unitLabel: "Đơn vị",
           unitPlaceholder: "mg/dL",
@@ -6296,7 +6295,7 @@ export const vi: TranslationDictionaryOverride = {
           optionalPlaceholder: "Không bắt buộc",
           observedLabel: "Thời gian đo",
           saveButton: "Lưu kết quả",
-          saving: "Đang lưu...",
+          saving: "Đang lưu…",
           cancel: "Hủy bỏ",
         },
       },
@@ -6351,9 +6350,9 @@ export const vi: TranslationDictionaryOverride = {
         placeholder:
           "Ví dụ: Điều tra các liệu pháp nhắm mục tiêu và chiến lược kết hợp cho ung thư vú di căn ER+/HER2- sau khi tiến triển với CDK4/6.",
         button: "Bắt đầu Tìm kiếm chuyên sâu",
-        buttonLoading: "Đang bắt đầu...",
+        buttonLoading: "Đang bắt đầu…",
         helper:
-          "Chúng tôi sẽ chạy tìm kiếm sâu AI 3 vòng sử dụng Google Search grounding: bắt đầu rộng, đi sâu vào các manh mối hứa hẹn, sau đó xác thực bằng các nghiên cứu điển hình và thử nghiệm.",
+          "Chúng tôi sẽ chạy quy trình AI + Google Search trong 3 vòng: bắt đầu rộng, đi sâu vào các manh mối hứa hẹn, sau đó xác thực bằng các nghiên cứu điển hình và thử nghiệm.",
         suggestionsLabel: "Cần cảm hứng?",
         suggestions: [
           "Các lựa chọn điều trị mới nhất cho loại ung thư và giai đoạn của tôi là gì?",
@@ -6392,7 +6391,7 @@ export const vi: TranslationDictionaryOverride = {
         queryTooShort:
           "Hãy cho chúng tôi biết bạn muốn nghiên cứu gì (ít nhất 8 ký tự).",
         insufficientData:
-          "Cần ít nhất một tài liệu hoặc tự báo cáo để chạy Deep Search.",
+          "Cần ít nhất một tài liệu hoặc tự báo cáo để chạy Tìm kiếm chuyên sâu.",
         unknownAction: "Hành động không xác định",
         roundSummaryFallback: "Không thể tạo tóm tắt cho vòng này.",
       },
@@ -6427,16 +6426,16 @@ export const vi: TranslationDictionaryOverride = {
           copyFailed: "Không thể sao chép báo cáo.",
         },
         helpers: {
-          queued: "Tìm kiếm chuyên sâu của bạn đang chờ và sẽ bắt đầu ngay...",
+          queued: "Tìm kiếm chuyên sâu của bạn đang chờ và sẽ bắt đầu ngay…",
           processing:
-            "Đang nghiên cứu và phân tích nguồn. Quá trình này có thể mất vài phút...",
+            "Đang nghiên cứu và phân tích nguồn. Quá trình này có thể mất vài phút…",
           failed: "Đã xảy ra lỗi trong quá trình tìm kiếm. Vui lòng thử lại.",
         },
         emptyTitle: "Báo cáo Tìm kiếm chuyên sâu",
         emptyDescription: "Chọn một tìm kiếm trước đó để xem kết quả.",
         emptyHelper:
           "Bắt đầu một tìm kiếm chuyên sâu mới để tạo báo cáo nghiên cứu tùy chỉnh với các trích dẫn nội tuyến.",
-        headerTitle: "AI Deep Search",
+        headerTitle: "Tìm kiếm chuyên sâu bằng AI",
         answer: {
           keySourcesTitle: "Nguồn chính",
           keySourcesDescription: "Một vài nguồn hỗ trợ cho bản tóm tắt này.",
@@ -6450,7 +6449,7 @@ export const vi: TranslationDictionaryOverride = {
           round1: "Vòng 1: Quét toàn cảnh (Rộng)",
           round2: "Vòng 2: Đi sâu",
           round3: "Vòng 3: Xác thực",
-          generating: "Đang tạo báo cáo cuối cùng...",
+          generating: "Đang tạo báo cáo cuối cùng…",
         },
         progressLabel: "Tiến độ vòng",
         patientContext: {
@@ -6466,7 +6465,7 @@ export const vi: TranslationDictionaryOverride = {
           title: "Các vòng nghiên cứu",
           description:
             "Mỗi vòng xây dựng dựa trên vòng trước để đưa ra bằng chứng chất lượng cao hơn.",
-          awaitingFirst: "Đang chờ kết quả vòng đầu tiên...",
+          awaitingFirst: "Đang chờ kết quả vòng đầu tiên…",
           queuedTemplate: "{count} vòng vẫn đang chờ.",
           badgeTemplate: "Vòng {n}",
           inProgress: "Đang tiến hành",
@@ -6598,7 +6597,7 @@ export const vi: TranslationDictionaryOverride = {
             "Lựa chọn ngôn ngữ bạn muốn sử dụng cho giao diện và các nội dung do AI tạo ra.",
           hint: "Cài đặt này sẽ áp dụng cho cả giao diện người dùng và nội dung tóm tắt từ AI.",
           save: "Lưu tùy chọn",
-          saving: "Đang lưu...",
+          saving: "Đang lưu…",
           toasts: {
             invalidSelection: "Lựa chọn ngôn ngữ không hợp lệ.",
             updated: "Đã cập nhật tùy chọn ngôn ngữ.",
@@ -6615,8 +6614,8 @@ export const vi: TranslationDictionaryOverride = {
           actions: {
             connect: "Kết nối",
             disconnect: "Ngắt kết nối",
-            connecting: "Đang kết nối...",
-            disconnecting: "Đang ngắt kết nối...",
+            connecting: "Đang kết nối…",
+            disconnecting: "Đang ngắt kết nối…",
           },
           toasts: {
             connectFailed: "Không thể kết nối.",
@@ -6657,7 +6656,7 @@ export const vi: TranslationDictionaryOverride = {
               push: "Thông báo đẩy",
             },
             save: "Lưu tùy chọn",
-            saving: "Đang lưu...",
+            saving: "Đang lưu…",
           },
           upcoming: {
             title: "Lịch gửi sắp tới",
@@ -6724,7 +6723,7 @@ export const vi: TranslationDictionaryOverride = {
               headerDescription:
                 "Xem lịch sử thông báo email và trạng thái gửi",
               totalTemplate: "{count} thông báo",
-              searchPlaceholder: "Tìm kiếm thông báo...",
+              searchPlaceholder: "Tìm kiếm thông báo…",
               statusPlaceholder: "Lọc theo trạng thái",
               filterAll: "Tất cả trạng thái",
               filterSent: "Đã gửi",
@@ -6756,7 +6755,7 @@ export const vi: TranslationDictionaryOverride = {
           cardTitle: "Cài đặt email",
           cardDescription: "Thiết lập loại email và tần suất bạn muốn nhận.",
           save: "Lưu cài đặt",
-          saving: "Đang lưu...",
+          saving: "Đang lưu…",
           unsavedChanges: "Bạn có thay đổi chưa được lưu",
           toasts: {
             saveSuccess: "Đã cập nhật tùy chọn thông báo.",
@@ -6842,7 +6841,7 @@ export const vi: TranslationDictionaryOverride = {
             },
             actions: {
               save: "Lưu thay đổi",
-              saving: "Đang lưu...",
+              saving: "Đang lưu…",
             },
             toasts: {
               success:
@@ -6867,7 +6866,7 @@ export const vi: TranslationDictionaryOverride = {
               "Bạn có chắc muốn đăng xuất các phiên khác không? Thao tác này sẽ đăng xuất khỏi tất cả phiên trừ phiên hiện tại.",
             cancel: "Hủy",
             confirm: "Đăng xuất",
-            confirming: "Đang đăng xuất...",
+            confirming: "Đang đăng xuất…",
           },
           labels: {
             currentDevice: "Thiết bị hiện tại",
@@ -6884,7 +6883,7 @@ export const vi: TranslationDictionaryOverride = {
       taskBoard: {
         addTask: "Thêm công việc",
         addTaskDisabled: "Chỉ quản lý mới có thể thêm công việc mới.",
-        adding: "Đang thêm...",
+        adding: "Đang thêm…",
         add: "Thêm",
         addPlaceholder: "Thêm vào {column}",
         viewDetails: "Xem chi tiết",
@@ -6953,7 +6952,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         activity: {
           title: "Lịch sử hoạt động",
-          loading: "Đang tải hoạt động...",
+          loading: "Đang tải hoạt động…",
           empty: "Chưa có hoạt động nào được ghi lại.",
         },
         assignSelf: "Gán cho tôi",
