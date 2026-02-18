@@ -86,15 +86,15 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     requireManage: false,
   });
 
-  // Log workspace view
-  await logWorkspaceView({
-    actorId: context.user.id,
-    patientId,
-    tab: "trials",
-  });
-
-  const allTrials = await getPatientTrialMatches(patientId);
-  const job = await getLatestTrialMatchingJob(patientId);
+  const [allTrials, job] = await Promise.all([
+    getPatientTrialMatches(patientId),
+    getLatestTrialMatchingJob(patientId),
+    logWorkspaceView({
+      actorId: context.user.id,
+      patientId,
+      tab: "trials",
+    }),
+  ]);
 
   // Extract unique countries, decisions, and phases for filters
   const countries = Array.from(

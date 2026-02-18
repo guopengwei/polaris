@@ -361,7 +361,7 @@ function TimelineSkeleton() {
   return (
     <div className="space-y-4">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="space-y-3">
+        <div key={`skeleton-${i}`} className="space-y-3">
           <Skeleton className="h-7 w-32" />
           <div className="space-y-2">
             <Skeleton className="h-24 w-full" />

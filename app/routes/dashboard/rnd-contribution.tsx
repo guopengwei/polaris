@@ -495,14 +495,6 @@ export default function RndContributionRoute({
   const [copiedReceiptHash, setCopiedReceiptHash] = useState(false);
   const patientTableHeadClassName = "normal-case tracking-normal text-sm";
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset revocation state whenever the selected campaign changes
-  useEffect(() => {
-    setRevocationReason("");
-    setRevocationTargetId(null);
-    setRevocationDialogOpen(false);
-    setCopiedReceiptHash(false);
-  }, [selectedCampaignId]);
-
   const campaignMap = useMemo(
     () => new Map(campaigns.map((campaign) => [campaign.id, campaign])),
     [campaigns],
@@ -569,10 +561,10 @@ export default function RndContributionRoute({
       maximumFractionDigits: 2,
     }).format(lifetimeEarningsCents / 100);
   }, [lifetimeCurrency, lifetimeEarningsCents]);
-  const activeConsentCount = useMemo(
-    () => consents.filter((consent) => consent.consentGiven).length,
-    [consents],
-  );
+  // Simple filter operation - no need for useMemo
+  const activeConsentCount = consents.filter(
+    (consent) => consent.consentGiven,
+  ).length;
   const selectedCampaign = selectedCampaignId
     ? (campaignMap.get(selectedCampaignId) ?? null)
     : null;
@@ -668,6 +660,7 @@ export default function RndContributionRoute({
           },
         );
         if (consentFetcher.data.consent.consentGiven === false) {
+          // Batch state updates for revocation dialog
           setRevocationDialogOpen(false);
           setRevocationReason("");
           setRevocationTargetId(null);
@@ -814,17 +807,52 @@ export default function RndContributionRoute({
     },
     [payoutReferencesCopy.copyError, payoutReferencesCopy.copied],
   );
-  const renderDownloadAction = (entry: DataExportRecord) => {
-    const { canDownload, expired, expiresAt } = getDownloadState(entry);
-    if (!canDownload) {
-      const message = expired
-        ? exportCopy.actions.expired
-        : exportCopy.actions.unavailable;
+
+  const renderDownloadAction = useCallback(
+    (entry: DataExportRecord) => {
+      const { canDownload, expired, expiresAt } = getDownloadState(entry);
+      if (!canDownload) {
+        const message = expired
+          ? exportCopy.actions.expired
+          : exportCopy.actions.unavailable;
+        return (
+          <div className="flex flex-col gap-1 text-muted-foreground text-xs">
+            <span>{message}</span>
+            {expiresAt ? (
+              <span>
+                {exportCopy.actions.expiresLabel.replace(
+                  "{date}",
+                  expiresAt.toLocaleString(),
+                )}
+              </span>
+            ) : null}
+          </div>
+        );
+      }
       return (
-        <div className="flex flex-col gap-1 text-muted-foreground text-xs">
-          <span>{message}</span>
+        <div className="flex flex-col gap-1">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="justify-start px-2"
+          >
+            <a
+              href={entry.downloadUrl ?? undefined}
+              target="_blank"
+              rel="noreferrer"
+              download
+              aria-label={exportCopy.actions.downloadAria.replace(
+                "{format}",
+                entry.exportFormat,
+              )}
+            >
+              <DownloadIcon className="mr-1 size-4" aria-hidden />
+              {exportCopy.actions.download}
+            </a>
+          </Button>
           {expiresAt ? (
-            <span>
+            <span className="text-[11px] text-muted-foreground">
               {exportCopy.actions.expiresLabel.replace(
                 "{date}",
                 expiresAt.toLocaleString(),
@@ -833,40 +861,9 @@ export default function RndContributionRoute({
           ) : null}
         </div>
       );
-    }
-    return (
-      <div className="flex flex-col gap-1">
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="justify-start px-2"
-        >
-          <a
-            href={entry.downloadUrl ?? undefined}
-            target="_blank"
-            rel="noreferrer"
-            download
-            aria-label={exportCopy.actions.downloadAria.replace(
-              "{format}",
-              entry.exportFormat,
-            )}
-          >
-            <DownloadIcon className="mr-1 size-4" aria-hidden />
-            {exportCopy.actions.download}
-          </a>
-        </Button>
-        {expiresAt ? (
-          <span className="text-[11px] text-muted-foreground">
-            {exportCopy.actions.expiresLabel.replace(
-              "{date}",
-              expiresAt.toLocaleString(),
-            )}
-          </span>
-        ) : null}
-      </div>
-    );
-  };
+    },
+    [exportCopy, getDownloadState],
+  );
 
   if (campaigns.length === 0) {
     return (
@@ -1725,6 +1722,7 @@ export default function RndContributionRoute({
       </div>
 
       <AlertDialog
+        key={selectedCampaignId} // Reset dialog state when campaign changes
         open={revocationDialogOpen}
         onOpenChange={(open) => {
           setRevocationDialogOpen(open);

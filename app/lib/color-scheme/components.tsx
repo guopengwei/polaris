@@ -9,7 +9,7 @@
  * - Responds to system theme changes
  */
 
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect } from "react";
 import {
   useLocation,
   useNavigation,
@@ -73,40 +73,35 @@ export function useSetColorScheme() {
 export function ColorSchemeScript({ nonce }: { nonce: string }) {
   const colorScheme = useColorScheme();
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: false positive
-  const script = useMemo(
-    () =>
-      `let colorScheme = ${JSON.stringify(colorScheme)}; if (colorScheme === "system") { let media = window.matchMedia("(prefers-color-scheme: dark)"); if (media.matches) document.documentElement.classList.add("dark"); }`,
-    [],
-    // we don't want this script to ever change
-  );
+  // Simple template string - no need for useMemo
+  const script = `let colorScheme = ${JSON.stringify(colorScheme)}; if (colorScheme === "system") { let media = window.matchMedia("(prefers-color-scheme: dark)"); if (media.matches) document.documentElement.classList.add("dark"); }`;
 
-  if (typeof document !== "undefined") {
-    // biome-ignore lint/correctness/useHookAtTopLevel: false positive
-    useLayoutEffect(() => {
-      if (colorScheme === "light") {
-        document.documentElement.classList.remove("dark");
-      } else if (colorScheme === "dark") {
-        document.documentElement.classList.add("dark");
-      } else if (colorScheme === "system") {
-        function check(media: MediaQueryList | MediaQueryListEvent) {
-          if (media.matches) {
-            document.documentElement.classList.add("dark");
-          } else {
-            document.documentElement.classList.remove("dark");
-          }
+  // Move condition inside hook to avoid conditional hook call
+  useLayoutEffect(() => {
+    if (typeof document === "undefined") return;
+
+    if (colorScheme === "light") {
+      document.documentElement.classList.remove("dark");
+    } else if (colorScheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else if (colorScheme === "system") {
+      function check(media: MediaQueryList | MediaQueryListEvent) {
+        if (media.matches) {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
         }
-
-        const media = window.matchMedia("(prefers-color-scheme: dark)");
-        check(media);
-
-        media.addEventListener("change", check);
-        return () => media.removeEventListener("change", check);
-      } else {
-        console.error("Impossible color scheme state:", colorScheme);
       }
-    }, [colorScheme]);
-  }
+
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      check(media);
+
+      media.addEventListener("change", check);
+      return () => media.removeEventListener("change", check);
+    } else {
+      console.error("Impossible color scheme state:", colorScheme);
+    }
+  }, [colorScheme]);
 
   return (
     <>

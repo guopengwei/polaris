@@ -57,14 +57,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     requireManage: false,
   });
 
-  // Log workspace view
-  await logWorkspaceView({
-    actorId: context.user.id,
-    patientId,
-    tab: "assistant",
-  });
-
-  const { language } = await resolveRequestLanguage(request);
+  const [, { language }] = await Promise.all([
+    logWorkspaceView({
+      actorId: context.user.id,
+      patientId,
+      tab: "assistant",
+    }),
+    resolveRequestLanguage(request),
+  ]);
   const assistantCopy = getMergedDictionary(language).dashboard.assistant;
   const threads = await listAssistantThreads(patientId, {
     language,

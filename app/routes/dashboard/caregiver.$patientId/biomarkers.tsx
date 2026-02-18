@@ -145,8 +145,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
     requireManage: true, // Must have manage permission to create biomarkers
   });
 
-  const formData = await request.formData();
-  const { language } = await resolveRequestLanguage(request);
+  const [formData, { language }] = await Promise.all([
+    request.formData(),
+    resolveRequestLanguage(request),
+  ]);
   const dictionary = getMergedDictionary(language);
   const biomarkerToasts = dictionary.dashboard.biomarkers.toasts;
   const submission = parseWithZod(formData, {
@@ -740,7 +742,7 @@ function BiomarkerSkeleton() {
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-24" />
+          <Skeleton key={`skeleton-${i}`} className="h-24" />
         ))}
       </div>
       <Skeleton className="h-64" />

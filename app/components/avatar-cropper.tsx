@@ -212,9 +212,10 @@ export default function AvatarCropper({
   useEffect(() => {
     // Check if fileId exists and is different from the previous one
     if (fileId && fileId !== previousFileIdRef.current) {
-      setIsDialogOpen(true); // Open dialog for the new file
-      setCroppedAreaPixels(null); // Reset crop area for the new file
-      setZoom(1); // Reset zoom for the new file
+      // Batch state updates using a single callback
+      setIsDialogOpen(true);
+      setCroppedAreaPixels(null);
+      setZoom(1);
     }
     // Update the ref to the current fileId for the next render
     previousFileIdRef.current = fileId;

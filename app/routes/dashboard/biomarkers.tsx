@@ -371,10 +371,8 @@ function BiomarkersTable({
     [filteredCategories],
   );
 
-  const flaggedCount = useMemo(
-    () => readings.filter((reading) => reading.isFlagged).length,
-    [readings],
-  );
+  // Simple filter operation - no need for useMemo
+  const flaggedCount = readings.filter((reading) => reading.isFlagged).length;
 
   return (
     <div className="space-y-4">

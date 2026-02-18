@@ -46,7 +46,7 @@ admin console at `/admin`.
   - List all caregivers, create new caregiver accounts, and delete records.
   - Manage patient connections for specific caregivers via their detail view.
 - `/admin/users`: List of user accounts with credit management.
-  - **Credit Adjustments**: Click the "Adjust Credits" action on a user row to manually grant or deduct credits (e.g., for refunds or support). All adjustments are audit-logged.
+  - **Credit Adjustments**: Click the "Adjust Credits" action on a user row to manually grant or deduct credits (e.g., for refunds or support). All adjustments are audit-logged and include the reason and balance after update.
 - `/admin/audit-log`: View system-wide events in a filterable table.
   - Click any row to open a detailed Dialog view of the event metadata.
   - Filter by action, resource type, actor, patient, or date window. Export matching events to CSV or JSON.

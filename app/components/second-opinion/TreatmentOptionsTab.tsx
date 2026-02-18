@@ -66,9 +66,9 @@ export function TreatmentOptionsTab({
           </InfoCallout>
 
           <div className="grid min-w-0 gap-4 md:grid-cols-1 lg:grid-cols-2">
-            {report.treatmentReview.alternativeOptions.map((option, idx) => (
+            {report.treatmentReview.alternativeOptions.map((option) => (
               <TreatmentOptionCard
-                key={`${option.name}-${option.confidence}-${idx}`}
+                key={`${option.name}-${option.confidence}`}
                 treatment={option}
               />
             ))}
@@ -101,11 +101,8 @@ export function TreatmentOptionsTab({
           </InfoCallout>
 
           <div className="grid min-w-0 gap-4 md:grid-cols-1 lg:grid-cols-2">
-            {report.treatmentReview.clinicalTrialMatching.map((trial, idx) => (
-              <ClinicalTrialCard
-                key={`${trial.indication}-${idx}`}
-                trial={trial}
-              />
+            {report.treatmentReview.clinicalTrialMatching.map((trial) => (
+              <ClinicalTrialCard key={trial.indication} trial={trial} />
             ))}
           </div>
         </SectionCard>
@@ -127,9 +124,9 @@ export function TreatmentOptionsTab({
           </InfoCallout>
 
           <div className="space-y-4">
-            {report.treatmentReview.emergingTherapies.map((therapy, idx) => (
+            {report.treatmentReview.emergingTherapies.map((therapy) => (
               <div
-                key={`${therapy.therapy}-${therapy.status}-${idx}`}
+                key={`${therapy.therapy}-${therapy.status}`}
                 className="space-y-2 rounded-lg border bg-card p-4"
               >
                 <div className="flex items-center gap-2">

@@ -110,6 +110,7 @@ export default function SupportQueueRoute() {
   const navigate = useNavigate();
   const location = useLocation();
   const revalidator = useRevalidator();
+  // Initialize from URL param but don't sync (controlled input for immediate feedback)
   const [searchValue, setSearchValue] = useState(search);
   const [sortBy, setSortBy] = useState<QueueSortOption>("attention");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -137,10 +138,6 @@ export default function SupportQueueRoute() {
     },
     [],
   );
-
-  useEffect(() => {
-    setSearchValue(search);
-  }, [search]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

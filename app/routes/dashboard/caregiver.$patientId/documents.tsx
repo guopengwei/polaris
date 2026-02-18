@@ -51,14 +51,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     requireManage: false,
   });
 
-  const documents = await getSupportPatientDocuments(patientId, { limit: 20 });
-
-  // Log workspace view
-  await logWorkspaceView({
-    actorId: context.user.id,
-    patientId,
-    tab: "documents",
-  });
+  const [documents] = await Promise.all([
+    getSupportPatientDocuments(patientId, { limit: 20 }),
+    logWorkspaceView({
+      actorId: context.user.id,
+      patientId,
+      tab: "documents",
+    }),
+  ]);
 
   return data<LoaderData>({ documents, canManage: context.canManage });
 }
@@ -95,7 +95,8 @@ function DocumentsTab({
     if (previewPath) {
       detailFetcher.load(previewPath);
     }
-  }, [previewPath, detailFetcher]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewPath, detailFetcher.load]);
 
   const previewDetail = detailFetcher.data?.detail ?? null;
   const previewManage = detailFetcher.data?.canManage ?? canManage;

@@ -14,16 +14,17 @@
 - `pnpm check` (Biome lint/format check) and `pnpm format` to write fixes; `pnpm typecheck` for TS; `pnpm typegen` regenerates worker types and route definitions.
 - `pnpm i18n:scan` to find hardcoded strings; must pass before merge.
 - `pnpm test`, `pnpm test:watch`, `pnpm test:coverage` for Vitest; `pnpm queue:process` and `pnpm queue:process-stuck` smoke-test queue pipelines.
-- `pnpm wrangler dev --config wrangler.analytics-smoke.jsonc --env development` to run a synthetic smoke probe of the analytics path.
 
 ## Coding Style & Naming
 - Biome enforces 2-space indent, LF endings, 80-char lines, double quotes, semicolons, organized imports, and sorted `className` entries.
 - Use `import type` for types, prefer `as const`, and avoid unused imports/variables; keep TypeScript strict-friendly.
 - Components are PascalCase; helpers/utilities camelCase; route files mirror paths (e.g., `routes/patients.$id.tsx`).
-- **Localization**: Use dynamic imports in `dictionaries.ts` for on-demand locale loading. All UI strings must be localized via `useTranslations()` or `formatTranslation()`. The `user.preferredLanguage` field is the source of truth for both UI and AI output language; preferences are set during sign-up or in Settings. Historical reports generated in a different language are hidden with a prompt to regenerate (Mismatch Protection). Caregivers can translate AI reports on-the-fly to their own preferred language. Note: Use "Summary" instead of "Quick Take" for patient-facing AI summaries. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view. Jurisdiction-specific legal documents are centralized in `legal-documents.ts`. Date-only values (self-reports, biomarkers) must be parsed as local dates (YYYY-MM-DD prefix) to prevent timezone-related shifts.
+- **Localization**: Use dynamic imports in `dictionaries.ts` for on-demand locale loading. All UI strings must be localized via `useTranslations()` or `formatTranslation()`. The `user.preferredLanguage` field is the source of truth for both UI and AI output language; resolution is centralized in `user-language.server.ts`. Historical reports generated in a different language are hidden with a prompt to regenerate (Mismatch Protection). Caregivers can translate AI reports on-the-fly to their own preferred language. Note: Use "Summary" instead of "Quick Take" for patient-facing AI summaries. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view. Jurisdiction-specific legal documents are centralized in `legal-documents.ts`. Date-only values (self-reports, biomarkers) must be parsed as local dates (YYYY-MM-DD prefix) to prevent timezone-related shifts.
 - **Authentication**: Use explicit header-based auth checks in all protected routes. Social sign-in redirects use `redirectDocument` with manual cookie preservation. Auth errors are routed to `/api/auth/error`.
 - **Mobile UI**: Ensure all interactive elements meet 44px minimum touch targets. Use `ResponsiveDataTable` for mobile-optimized data views.
-- Messaging logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views.
+- **Messaging**: Logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views.
+- **Caregiver Workspace**: The `SupportQueueRoute` features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.
+- **Admin Tools**: Includes comprehensive caregiver management and manual user credit adjustments with audit logging.
 
 ## Testing Guidelines
 - Vitest + jsdom for unit/integration tests; add new cases in `tests/` or alongside features as `*.test.ts(x)`.

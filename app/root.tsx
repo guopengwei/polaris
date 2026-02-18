@@ -52,10 +52,12 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requestMiddleware(request);
-  const colorScheme = await parseColorScheme(request);
-  const textSize = await parseTextSize(request);
-  const { toast, headers } = await getToast(request);
+  const [, colorScheme, textSize, { toast, headers }] = await Promise.all([
+    requestMiddleware(request),
+    parseColorScheme(request),
+    parseTextSize(request),
+    getToast(request),
+  ]);
   const {
     language: requestLanguage,
     setCookie,

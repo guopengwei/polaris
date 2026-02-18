@@ -183,7 +183,6 @@ Polaris employs a microservices architecture with specialized workers:
 - **On-the-fly AI Translation**: Added a specialized API for caregivers to translate patient-facing AI reports into their own preferred language within the workspace, improving collaborative review.
 - **Onboarding Integration**: Added language selection to the sign-up and profile completion flows, ensuring users start with their preferred language immediately.
 - **Session Syncing**: Implemented automatic synchronization in the root loader to keep the `__polaris_lang` cookie aligned with the account preference, eliminating the need for manual toggles in the dashboard.
-- **Legacy Migration**: Added a one-time bootstrap in the root loader to migrate legacy patient preferences to the new account-level field.
 - **Service Refactoring**: Introduced `user-language.server.ts` to centralize language resolution across the app and workers, deprecating the role-specific `patient-language.server.ts`.
 
 **Authentication & OAuth Refinement (Feb 2026)**:
@@ -196,43 +195,18 @@ Polaris employs a microservices architecture with specialized workers:
 - **Improved Workspace Navigation**: Replaced the Sheet-based mobile navigation in the caregiver workspace with a horizontally scrollable pill-based tab bar for faster access.
 - **Smooth UI Transitions**: Implemented CSS transform-based transitions for the messaging sidebar to eliminate layout shifts during navigation.
 - **i18n Code Splitting**: Overhauled the localization system to use dynamic imports, ensuring only the active locale is loaded at runtime, reducing initial bundle size.
-- **Pluralization & Full Coverage**: Added support for `Intl.PluralRules` and achieved 100% translation coverage across all 14 supported languages.
-- **Automated i18n Audits**: Integrated hardcoded string scanning into the CI pipeline to prevent future localization regressions.
 
 **Clinical Decision Support & Localization (Feb 2026)**:
 - **Document Detail UI Refactor**: Simplified the document detail page to focus on high-value content (Summary, Full Text, Original) while relegating technical metadata and job history to a secondary "Info" panel. Removed legacy "Quick Take" branding and secondary "Highlighted Findings" to reduce cognitive load for patients.
-- **Markdown Rendering Improvements**: Enhanced the `Markdown` component with improved paragraph spacing and container layout. Strengthened the `looksLikeMarkdown` detection logic to better handle tables, italics, and multi-paragraph summaries.
-- **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`ConversationLayout`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling and email notifications.
+- **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`app/components/messaging/redesign/`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling (20s) and email notifications.
 - **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.
 - **Horizontal Sticky Navigation**: Replaced the clinical view sidebar with a space-efficient horizontal sticky tab bar that responds to manual clicks, ensuring the navigation is always accessible without taking up vertical real estate or causing unnecessary URL tracking during scrolling.
-- **Enhanced Page Stability**: Optimized `shouldRevalidate` and effect dependencies to eliminate page flashing and jumping during report navigation and URL synchronization.
-- **Expanded Report Layout**: Eliminated internal scrolling within report cards, allowing them to expand to full content height for better readability.
-- **Molecular Tumor Board Viewer V2**: Launched a redesigned report viewer with URL-based state tracking, improved component-based architecture, and a dedicated "Patient-Friendly Bottom Line".
-- **Two-Pass MTB Generation**: Implemented a two-pass architecture for Molecular Tumor Board reports (structured extraction + narrative generation) to ensure clinical accuracy and consistency.
 - **AI Report Quality Enforcement**: Added an automated quality layer that checks word count, inline citations, and reference counts, with automatic regeneration if thresholds aren't met.
-- **MTB Multi-language Refresh**: Comprehensive translation updates for MTB terminology across all 14 supported languages, ensuring a localized patient experience.
 
-**Patient + Family UX Refresh (Jan 2026)**:
-- Simplified patient navigation with a focused core menu and an "Explore" hub for advanced tools, plus friendlier labels across locales.
-- Reworked Home into task-based "Next steps" with a first-time checklist and calmer visual hierarchy.
-- Standardized AI result pages with patient-first summaries, clear "what to do next", and collapsible clinical details, plus a shared data-quality card.
-- Added comfort settings (large text toggle, reduced motion support) and toned down high-gloss dashboard styling for readability.
-- Introduced patient-safe feedback and UX analytics endpoints with route-level tests.
-
-**Clinical Decision Support & Localization (Dec 2025 - Jan 2026)**:
-- **Molecular Tumor Board - Pathway Analysis**: Enhanced the report generation to include a dedicated "Pathway Analysis" section. This maps reported alterations to key oncogenic pathways (e.g., RTK/RAS/MAPK, PI3K/AKT/mTOR) with narrative explanations and functional effect tables to guide therapeutic decisions.
-- **Molecular Tumor Board Upgrade**: Switched the underlying engine to **Gemini 3 Pro** (`gemini-3-pro-preview`) with Google Search grounding for faster, higher-quality reasoning. Reduced credit cost from 18 to **9 credits** per run.
-- **Visual Branding Refresh**: Updated the `PolarisIcon` and `PolarisWordmark` assets, including a new white wordmark for dark mode/sidebar headers, and refined the sidebar collapsing behavior in admin/patient layouts.
-- Launched the **Molecular Tumor Board** feature and worker to synthesize paired pathology and genomics documents into board-style reports.
-- Hardened document type inference (inline `Document Type:` parsing plus pathology/genomics/radiology heuristics) to improve pairing and ingestion accuracy.
-- Rebranded Gemini-facing UI copy to a generic "AI" label and refreshed clinical terminology (roles, recommendations, statuses, priorities) across all locales.
-
-**Admin & Support Suite Overhaul (Jan 2026)**:
+**Admin & Support Suite Overhaul (Jan-Feb 2026)**:
 - **Caregiver Management**: Full admin capabilities to list, create, and delete caregiver accounts (`/admin/caregivers`), including managing patient connections.
 - **User Credit Adjustments**: Admins can now manually adjust user credit balances (e.g., for refunds or bonuses) directly from the Users table, with full audit logging.
-- **Admin UI Refinement**: Switched Audit Log to a cleaner Table/Dialog layout with improved filtering; added "Refresh" and clear iconography to the Cache management page.
-- **Caregiver Dashboard**: Redesigned the caregivers dashboard with a tabbed interface for "Active" vs. "Pending" patients and a prominent "Go to Queue" action for better workflow efficiency.
-- **Queue UX**: Refactored the caregiver queue controls into a compact toolbar to maximize screen real estate for tickets.
+- **Support Queue UX**: The caregiver queue features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.
 
 **System Optimizations (Jan 2026)**:
 - **Biomarker Extraction**: Enhanced prompt engineering to explicitly preserve negative/normal results (e.g., wild-type, not detected) and germline findings, ensuring comprehensive structured data for tumor board analysis.

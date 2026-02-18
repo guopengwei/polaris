@@ -135,7 +135,7 @@ export function SecondOpinionPatientOverview({
           {topQuestions.length > 0 ? (
             <ol className="space-y-3 text-sm">
               {topQuestions.map((question, index) => (
-                <li key={`${question.question}-${index}`} className="space-y-1">
+                <li key={question.question} className="space-y-1">
                   <p className="font-medium">
                     {index + 1}. {question.question}
                   </p>

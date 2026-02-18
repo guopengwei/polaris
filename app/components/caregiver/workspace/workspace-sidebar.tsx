@@ -41,29 +41,22 @@ const TAB_ICONS: Record<PatientWorkspaceTab, LucideIcon> = {
   marketplace: Globe,
 };
 
-type WorkspaceSidebarProps = {
-  patientId: string;
-  currentTab: PatientWorkspaceTab;
-  tabs: PatientWorkspaceTab[];
-  unreadCounts?: {
-    messages?: number;
-    tasks?: number;
-  };
-  onSelect?: () => void;
-};
-
-export function WorkspaceSidebar({
+// Extract nav item to separate component for proper reconciliation
+function WorkspaceNavItem({
+  tab,
   patientId,
   currentTab,
-  tabs,
+  labels,
   unreadCounts,
   onSelect,
-}: WorkspaceSidebarProps) {
-  const translations = useTranslations();
-  const t = translations.supportWorkspace.layout;
-  const labels = t.tabs;
-  const categories = t.categories;
-
+}: {
+  tab: PatientWorkspaceTab;
+  patientId: string;
+  currentTab: PatientWorkspaceTab;
+  labels: Record<PatientWorkspaceTab, string>;
+  unreadCounts?: { messages?: number; tasks?: number };
+  onSelect?: () => void;
+}) {
   const buildPath = (tab: PatientWorkspaceTab) => {
     const segments: Record<PatientWorkspaceTab, string | null> = {
       summary: null,
@@ -86,73 +79,245 @@ export function WorkspaceSidebar({
     return `/dashboard/caregiver/${patientId}${segment ? `/${segment}` : ""}`;
   };
 
-  const renderNavItem = (tab: PatientWorkspaceTab) => {
-    if (!tabs.includes(tab)) return null;
-    const Icon = TAB_ICONS[tab];
-    const isActive = currentTab === tab;
-    const unreadCount =
-      tab === "messages"
-        ? unreadCounts?.messages
-        : tab === "tasks"
-          ? unreadCounts?.tasks
-          : undefined;
+  const Icon = TAB_ICONS[tab];
+  const isActive = currentTab === tab;
+  const unreadCount =
+    tab === "messages"
+      ? unreadCounts?.messages
+      : tab === "tasks"
+        ? unreadCounts?.tasks
+        : undefined;
 
-    return (
-      <Link
-        key={tab}
-        to={buildPath(tab)}
-        onClick={onSelect}
-        className={cn(
-          "flex items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
-          isActive
-            ? "bg-primary/10 text-primary"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground",
-        )}
-      >
-        <Icon className="size-4 shrink-0" />
-        <span className="flex-1 truncate">{labels[tab]}</span>
-        {typeof unreadCount === "number" && unreadCount > 0 && (
-          <Badge
-            variant="default"
-            className="flex size-4 items-center justify-center p-0 text-[8px]"
-          >
-            {unreadCount}
-          </Badge>
-        )}
-      </Link>
-    );
+  return (
+    <Link
+      key={tab}
+      to={buildPath(tab)}
+      onClick={onSelect}
+      className={cn(
+        "flex items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
+        isActive
+          ? "bg-primary/10 text-primary"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      <Icon className="size-4 shrink-0" />
+      <span className="flex-1 truncate">{labels[tab]}</span>
+      {typeof unreadCount === "number" && unreadCount > 0 && (
+        <Badge
+          variant="default"
+          className="flex size-4 items-center justify-center p-0 text-[8px]"
+        >
+          {unreadCount}
+        </Badge>
+      )}
+    </Link>
+  );
+}
+
+type WorkspaceSidebarProps = {
+  patientId: string;
+  currentTab: PatientWorkspaceTab;
+  tabs: PatientWorkspaceTab[];
+  unreadCounts?: {
+    messages?: number;
+    tasks?: number;
   };
+  onSelect?: () => void;
+};
+
+function ConditionalNavItem({
+  tab,
+  tabs,
+  patientId,
+  currentTab,
+  labels,
+  unreadCounts,
+  onSelect,
+}: {
+  tab: PatientWorkspaceTab;
+  tabs: PatientWorkspaceTab[];
+  patientId: string;
+  currentTab: PatientWorkspaceTab;
+  labels: Record<PatientWorkspaceTab, string>;
+  unreadCounts?: { messages?: number; tasks?: number };
+  onSelect?: () => void;
+}) {
+  if (!tabs.includes(tab)) return null;
+  return (
+    <WorkspaceNavItem
+      key={tab}
+      tab={tab}
+      patientId={patientId}
+      currentTab={currentTab}
+      labels={labels}
+      unreadCounts={unreadCounts}
+      onSelect={onSelect}
+    />
+  );
+}
+
+export function WorkspaceSidebar({
+  patientId,
+  currentTab,
+  tabs,
+  unreadCounts,
+  onSelect,
+}: WorkspaceSidebarProps) {
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.layout;
+  const labels = t.tabs;
+  const categories = t.categories;
 
   return (
     <div className="flex w-full max-w-[240px] shrink-0 flex-col gap-6">
       <WorkspaceNavCategory label={categories?.overview ?? "Overview"}>
-        {renderNavItem("summary")}
+        <ConditionalNavItem
+          tab="summary"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
       </WorkspaceNavCategory>
 
       <WorkspaceNavCategory label={categories?.care ?? "Care"}>
-        {renderNavItem("documents")}
-        {renderNavItem("messages")}
-        {renderNavItem("tasks")}
-        {renderNavItem("self-reports")}
-        {renderNavItem("timeline")}
+        <ConditionalNavItem
+          tab="documents"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="messages"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="tasks"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="self-reports"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="timeline"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
       </WorkspaceNavCategory>
 
       <WorkspaceNavCategory label={categories?.clinical ?? "Clinical"}>
-        {renderNavItem("guidelines")}
-        {renderNavItem("biomarkers")}
-        {renderNavItem("trials")}
-        {renderNavItem("molecular-tumor-board")}
+        <ConditionalNavItem
+          tab="guidelines"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="biomarkers"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="trials"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="molecular-tumor-board"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
       </WorkspaceNavCategory>
 
       <WorkspaceNavCategory label={categories?.aiTools ?? "AI Tools"}>
-        {renderNavItem("assistant")}
-        {renderNavItem("deep-search")}
-        {renderNavItem("second-opinion")}
+        <ConditionalNavItem
+          tab="assistant"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="deep-search"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="second-opinion"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
       </WorkspaceNavCategory>
 
       <WorkspaceNavCategory label={categories?.settings ?? "Settings"}>
-        {renderNavItem("access")}
-        {renderNavItem("marketplace")}
+        <ConditionalNavItem
+          tab="access"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
+        <ConditionalNavItem
+          tab="marketplace"
+          tabs={tabs}
+          patientId={patientId}
+          currentTab={currentTab}
+          labels={labels}
+          unreadCounts={unreadCounts}
+          onSelect={onSelect}
+        />
       </WorkspaceNavCategory>
     </div>
   );

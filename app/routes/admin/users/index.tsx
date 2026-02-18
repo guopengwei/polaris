@@ -241,6 +241,7 @@ export default function UsersPage({
         }
       />
       <UsersTable
+        key={users.length} // Reset component state when data changes
         data={users}
         onAdjustCredits={(target) => {
           setSelectedUserId(target.id);

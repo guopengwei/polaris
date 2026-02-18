@@ -169,9 +169,9 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
 
   return (
     <div className="space-y-4">
-      {markers.map((marker, idx) => (
+      {markers.map((marker) => (
         <div
-          key={`${marker.biomarker}-${marker.result}-${idx}`}
+          key={`${marker.biomarker}-${marker.result}-${marker.markerType}`}
           className="space-y-4 rounded-lg border bg-card/40 p-4"
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -217,9 +217,9 @@ export function DataGapsAlert({ gaps }: { gaps: DataGap[] }) {
 
   return (
     <div className="space-y-3">
-      {gaps.map((gap, idx) => (
+      {gaps.map((gap) => (
         <div
-          key={`${gap.missingTest}-${gap.urgency}-${idx}`}
+          key={`${gap.missingTest}-${gap.urgency}-${gap.rationale.slice(0, 50)}`}
           className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950"
         >
           <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -360,9 +360,9 @@ export function SideEffectMatrix({
 
   return (
     <div className="space-y-4">
-      {profiles.map((profile, idx) => (
+      {profiles.map((profile) => (
         <div
-          key={`${profile.drug}-${idx}`}
+          key={profile.drug}
           className="space-y-3 rounded-lg border bg-card p-4"
         >
           <div className="break-words font-semibold">{profile.drug}</div>
@@ -423,11 +423,8 @@ export function PrehabChecklist({ actions }: { actions: PrehabAction[] }) {
 
   return (
     <div className="space-y-3">
-      {actions.map((action, idx) => (
-        <div
-          key={`${action.action.slice(0, 30)}-${idx}`}
-          className="flex gap-3 rounded-lg border p-4"
-        >
+      {actions.map((action) => (
+        <div key={action.action} className="flex gap-3 rounded-lg border p-4">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
           <div className="flex-1 space-y-1">
             <p className="break-words font-semibold text-sm">{action.action}</p>

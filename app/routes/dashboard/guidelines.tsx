@@ -822,27 +822,17 @@ export default function GuidelinesPage() {
 
   useEffect(() => {
     if (!optimisticSuggestionsPending) return;
-    if (suggestionsPaymentRequired) {
-      setOptimisticSuggestionsPending(false);
-      return;
-    }
-    if (!showSuggestionsDialog) {
-      setOptimisticSuggestionsPending(false);
-      return;
-    }
-    if (pendingRecommendationJob) {
-      setOptimisticSuggestionsPending(false);
-      return;
-    }
-    if (directRecommendations.length > 0 || jobRecommendations.length > 0) {
-      setOptimisticSuggestionsPending(false);
-      return;
-    }
-    if (latestRecommendationJob?.status === "completed") {
-      setOptimisticSuggestionsPending(false);
-      return;
-    }
-    if (suggestionError) {
+
+    const shouldClearPending =
+      suggestionsPaymentRequired ||
+      !showSuggestionsDialog ||
+      pendingRecommendationJob ||
+      directRecommendations.length > 0 ||
+      jobRecommendations.length > 0 ||
+      latestRecommendationJob?.status === "completed" ||
+      suggestionError;
+
+    if (shouldClearPending) {
       setOptimisticSuggestionsPending(false);
     }
   }, [
@@ -860,25 +850,16 @@ export default function GuidelinesPage() {
     if (!optimisticAnalysisPending) return;
 
     const payload = analysisFetcher.data;
-    if (
-      payload?.success === true &&
-      payload.intent === "run-analysis" &&
-      payload.cached
-    ) {
-      setOptimisticAnalysisPending(false);
-      return;
-    }
-
-    if (pendingSelectedAnalysisJob) {
-      setOptimisticAnalysisPending(false);
-      return;
-    }
-
-    if (
+    const shouldClearPending =
+      (payload?.success === true &&
+        payload.intent === "run-analysis" &&
+        payload.cached) ||
+      pendingSelectedAnalysisJob ||
       payload?.success === false ||
       selectedAnalysisJob?.status === "failed" ||
-      currentAnalysis?.status === "failed"
-    ) {
+      currentAnalysis?.status === "failed";
+
+    if (shouldClearPending) {
       setOptimisticAnalysisPending(false);
     }
   }, [

@@ -157,7 +157,7 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 
 ### Localization
 - 14 languages supported; `en` locale (`app/lib/i18n/locales/en.ts`) is the canonical type source
-- **Account Preference**: The `user.preferredLanguage` field is the source of truth for all roles. Preferences are initialized during sign-up/complete-profile and can be changed in Settings.
+- **Account Preference**: The `user.preferredLanguage` field is the source of truth for all roles. Resolution is centralized in `user-language.server.ts`.
 - **Mismatch Protection**: UI detects and hides reports (Guidelines, Second Opinion) generated in a language different from the current account preference, offering a regeneration option.
 - **Caregiver Workspace**: Support team can translate AI reports on-the-fly to their own preferred language without affecting the patient's record.
 - **Syncing**: The `root.tsx` loader syncs the session user's `preferredLanguage` to the `__polaris_lang` cookie to ensure consistent UI and AI output.
@@ -169,14 +169,8 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`
 
-### Testing Patterns
-Tests use `createTestContext()` from `tests/utils/test-env.ts` which provides:
-- In-memory SQLite (via `sql.js`) implementing the D1 interface
-- Mock KV, R2, Queues, and Analytics Engine bindings
-- Sets `globalThis.__CLOUDFLARE_ENV__` so `cloudflare:workers` module resolves correctly
-- Queues expose `.drain()` to inspect enqueued messages
-
-Vitest config aliases `cloudflare:workers` → `tests/mocks/cloudflare-workers.ts`.
+### Messaging
+Logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views. Secure real-time polling (20s) ensures responsiveness across devices.
 
 ## Security & PHI Handling
 

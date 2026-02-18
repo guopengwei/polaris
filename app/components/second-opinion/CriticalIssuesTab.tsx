@@ -94,11 +94,11 @@ export function CriticalIssuesTab({
               </InfoCallout>
 
               <div className="space-y-4">
-                {sortedRedFlags.map((flag, idx) => {
+                {sortedRedFlags.map((flag) => {
                   const severityConfig = getSeverityConfig(flag.severity);
                   return (
                     <div
-                      key={`${flag.flag.slice(0, 40)}-${flag.severity}-${idx}`}
+                      key={`${flag.flag}-${flag.severity}`}
                       className="rounded-lg border-red-500 border-l-4 bg-red-50 p-4 dark:bg-red-950"
                     >
                       <div className="flex items-center justify-between gap-4">
@@ -136,9 +136,9 @@ export function CriticalIssuesTab({
               </InfoCallout>
 
               <div className="space-y-4">
-                {sortedGaps.map((gap, idx) => (
+                {sortedGaps.map((gap) => (
                   <div
-                    key={`${gap.gap.slice(0, 40)}-${gap.urgency}-${idx}`}
+                    key={`${gap.gap}-${gap.urgency}`}
                     className="space-y-3 rounded-lg border bg-card p-4"
                   >
                     <div className="flex items-start justify-between gap-4">

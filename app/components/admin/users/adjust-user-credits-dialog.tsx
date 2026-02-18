@@ -1,7 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { CoinsIcon } from "lucide-react";
-import { useMemo } from "react";
 import type { FetcherWithComponents } from "react-router";
 import { ErrorList } from "~/components/forms";
 import { Badge } from "~/components/ui/badge";
@@ -38,9 +37,8 @@ export function AdjustUserCreditsDialog({
   const isSubmitting = fetcher.state !== "idle";
   const t = useTranslations();
   const dialogT = t.admin.users.credits.dialog;
-  const schema = useMemo(() => {
-    return createAdminUserSchemas(t).adminUserCreditAdjustmentSchema;
-  }, [t]);
+  // Simple property access - no need for useMemo
+  const schema = createAdminUserSchemas(t).adminUserCreditAdjustmentSchema;
 
   const resolvedTitleTemplate = titleTemplate ?? dialogT.titleTemplate;
   const resolvedTitle = user

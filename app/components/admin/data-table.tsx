@@ -43,8 +43,9 @@ export function DataTable<TData, TValue>({
                   className="relative h-9 select-none border-border border-y bg-sidebar first:rounded-l-lg first:border-l last:rounded-r-lg last:border-r"
                 >
                   {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                    // biome-ignore lint/a11y/noStaticElementInteractions: false positive
-                    <div
+                    <button
+                      type="button"
+                      aria-label="Sort column"
                       className={cn(
                         header.column.getCanSort() &&
                           "flex h-full cursor-pointer select-none items-center gap-2",
@@ -60,7 +61,6 @@ export function DataTable<TData, TValue>({
                           header.column.getToggleSortingHandler()?.(e);
                         }
                       }}
-                      tabIndex={header.column.getCanSort() ? 0 : undefined}
                     >
                       {flexRender(
                         header.column.columnDef.header,
@@ -82,7 +82,7 @@ export function DataTable<TData, TValue>({
                           />
                         ),
                       }[header.column.getIsSorted() as string] ?? null}
-                    </div>
+                    </button>
                   ) : (
                     flexRender(
                       header.column.columnDef.header,
