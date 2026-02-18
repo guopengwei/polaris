@@ -2092,6 +2092,17 @@ export const zh: TranslationDictionaryOverride = {
         "您对该患者的指南解读内容只有只读权限，无法触发新的分析或选择指南解读。",
       cardTitle: "NCCN 指南解读分析",
       cardDescription: "查看基于 NCCN 临床实践指南解读的分析结果。",
+      languageToggle: {
+        legend: "显示语言",
+        modes: {
+          patient: "患者语言",
+          my: "我的语言",
+        },
+        translating: "正在翻译…",
+        errors: {
+          translationFailed: "无法翻译报告。请重试。",
+        },
+      },
       noReport: "暂无完整报告数据。",
       toasts: {
         analysisStarted: "已开始指南解读分析。",
@@ -2433,6 +2444,17 @@ export const zh: TranslationDictionaryOverride = {
       },
       cardTitle: "第二诊疗意见",
       cardDescription: "查看基于指南分析生成的第二诊疗意见报告。",
+      languageToggle: {
+        legend: "显示语言",
+        modes: {
+          patient: "患者语言",
+          my: "我的语言",
+        },
+        translating: "正在翻译…",
+        errors: {
+          translationFailed: "无法翻译报告。请重试。",
+        },
+      },
       toasts: {
         started: "第二诊疗意见报告生成已开始",
         alreadyLatest: "最新报告已与当前输入匹配。",
@@ -5225,6 +5247,14 @@ export const zh: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "已选择：{guideline}",
         },
+        languageMismatch: {
+          title: "历史分析语言已不再与您的账户语言一致",
+          description:
+            "账户语言是唯一可信来源。部分旧的指南分析/任务是用其他语言生成的，因此这里会隐藏。",
+          regenerateButton: "按账户语言重新生成",
+          selectHint:
+            "请选择一个指南，然后运行新的分析，以按您当前的账户语言刷新结果。",
+        },
         creditsRequired: {
           title: "积分不足",
           descriptionTemplate:
@@ -5360,6 +5390,12 @@ export const zh: TranslationDictionaryOverride = {
       title: "独立第二诊疗意见",
       description:
         "申请一份以 NCCN 指南为依据、坦诚客观的第二诊疗意见，帮助评估诊断的确定性、找出治疗中的缺口，并梳理最适合您情况的下一步计划。",
+      languageMismatch: {
+        title: "历史分析语言已不再与您的账户语言一致",
+        description:
+          "账户语言是唯一可信来源。部分旧的指南分析/第二意见是用其他语言生成的，因此这里会隐藏。",
+        regenerateButton: "前往指南页重新生成",
+      },
       reportActions: {
         copyFullReport: "复制完整报告",
         printReport: "打印报告",

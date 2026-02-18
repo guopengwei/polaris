@@ -1,3 +1,4 @@
+import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
@@ -13,6 +14,7 @@ import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
+import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -32,9 +34,13 @@ import type {
 } from "~/lib/guidelines/nccn-data";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
-import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import {
+  type EffectiveAiLanguageResolution,
+  resolveEffectiveAiLanguageResolution,
+} from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -50,9 +56,16 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+import {
+  getUserLanguage,
+  getUserLanguagePreference,
+} from "~/lib/services/user-language.server";
+import type { SupportAiReportTranslationResponse } from "~/routes/api/support.translate-ai-report";
 
 type LoaderData = {
   patientId: string;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
   selectedGuidelineId: string | null;
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
@@ -120,6 +133,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     tab: "guidelines",
   });
 
+  const [patientLanguageResolution, supportLanguageResolution] =
+    await Promise.all([
+      resolveSupportPatientAiLanguage(request, patientId),
+      resolveEffectiveAiLanguageResolution({ request, user: context.user }),
+    ]);
+  const patientAiLanguage = patientLanguageResolution.language;
+  const supportAiLanguage = supportLanguageResolution.language;
+
   // Get patient's selected guideline
   const selection = await db
     .select()
@@ -130,8 +151,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const selectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
 
   // Get all analyses and jobs for this patient
-  const allAnalyses = await fetchGuidelineAnalyses(patientId);
-  const jobs = await fetchGuidelineJobs(patientId);
+  const allAnalyses = await fetchGuidelineAnalyses(patientId, {
+    language: patientAiLanguage,
+  });
+  const jobs = await fetchGuidelineJobs(patientId, {
+    language: patientAiLanguage,
+  });
 
   // Get current analysis for selected guideline
   const currentAnalysis = selectedGuidelineId
@@ -148,6 +173,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   return data<LoaderData>({
     patientId,
+    patientAiLanguage,
+    supportAiLanguage,
     selectedGuidelineId,
     selectedGuidelineReference,
     currentAnalysis,
@@ -188,10 +215,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
       });
 
       try {
-        const languageResolution = await resolveEffectiveAiLanguageResolution({
+        const languageResolution = await resolveSupportPatientAiLanguage(
           request,
-          user: context.user,
-        });
+          patientId,
+        );
         recordAiLanguageResolution({
           env,
           feature: "guidelines.recommendation.support",
@@ -331,10 +358,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
         );
       }
 
-      const languageResolution = await resolveEffectiveAiLanguageResolution({
+      const languageResolution = await resolveSupportPatientAiLanguage(
         request,
-        user: context.user,
-      });
+        patientId,
+      );
       recordAiLanguageResolution({
         env,
         feature: "guidelines.analysis.support",
@@ -395,6 +422,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientGuidelinesRoute() {
   const {
+    patientId,
+    patientAiLanguage,
+    supportAiLanguage,
     selectedGuidelineId,
     selectedGuidelineReference,
     currentAnalysis,
@@ -429,6 +459,9 @@ export default function SupportPatientGuidelinesRoute() {
       <Card>
         <CardContent>
           <GuidelinesContent
+            patientId={patientId}
+            patientAiLanguage={patientAiLanguage}
+            supportAiLanguage={supportAiLanguage}
             selectedGuidelineId={selectedGuidelineId}
             selectedGuidelineReference={selectedGuidelineReference}
             currentAnalysis={currentAnalysis}
@@ -443,6 +476,9 @@ export default function SupportPatientGuidelinesRoute() {
 }
 
 function GuidelinesContent({
+  patientId,
+  patientAiLanguage,
+  supportAiLanguage,
   selectedGuidelineId,
   selectedGuidelineReference,
   currentAnalysis,
@@ -450,6 +486,9 @@ function GuidelinesContent({
   canManage,
   guidelineSummaries,
 }: {
+  patientId: string;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
   selectedGuidelineId: string | null;
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
@@ -570,6 +609,9 @@ function GuidelinesContent({
 
   return (
     <GuidelineAnalysisViewComponent
+      patientId={patientId}
+      patientAiLanguage={patientAiLanguage}
+      supportAiLanguage={supportAiLanguage}
       analysis={currentAnalysis}
       guidelineReference={selectedGuidelineReference}
     />
@@ -577,90 +619,193 @@ function GuidelinesContent({
 }
 
 function GuidelineAnalysisViewComponent({
+  patientId,
+  patientAiLanguage,
+  supportAiLanguage,
   analysis,
   guidelineReference,
 }: {
+  patientId: string;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
   analysis: GuidelineAnalysisView;
   guidelineReference: NccnGuidelineView | null;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [displayLanguageMode, setDisplayLanguageMode] = useState<
+    "patient" | "my"
+  >("patient");
+  const translationFetcher = useFetcher<SupportAiReportTranslationResponse>();
+  const [translatedByRunId, setTranslatedByRunId] = useState<
+    Record<string, GuidelineAnalysisPayload>
+  >({});
   const { dashboard, supportWorkspace } = useTranslations();
   const tabsT = dashboard.guidelines.analysis.tabs;
   const t = supportWorkspace.guidelines;
+  const baseReport = analysis.comprehensiveReport;
 
-  if (!analysis.comprehensiveReport) {
+  const canTranslateForDisplay = patientAiLanguage !== supportAiLanguage;
+  const translatedReport = translatedByRunId[analysis.id];
+  const shouldUseTranslated =
+    displayLanguageMode === "my" && canTranslateForDisplay;
+
+  useEffect(() => {
+    const payload = translationFetcher.data;
+    if (!payload) return;
+
+    if (!payload.ok) {
+      toast.error(t.languageToggle.errors.translationFailed);
+      setDisplayLanguageMode("patient");
+      return;
+    }
+
+    if (payload.artifactType !== "guideline_analysis") {
+      return;
+    }
+
+    setTranslatedByRunId((prev) => ({
+      ...prev,
+      [payload.artifactId]: payload.translated as GuidelineAnalysisPayload,
+    }));
+  }, [translationFetcher.data, t.languageToggle.errors.translationFailed]);
+
+  useEffect(() => {
+    if (!baseReport) return;
+    if (!shouldUseTranslated) return;
+    if (translatedReport) return;
+    if (translationFetcher.state !== "idle") return;
+
+    translationFetcher.submit(
+      JSON.stringify({
+        patientId,
+        artifactType: "guideline_analysis",
+        artifactId: analysis.id,
+      }),
+      {
+        method: "POST",
+        action: "/api/support/translate-ai-report",
+        encType: "application/json",
+      },
+    );
+  }, [
+    analysis.id,
+    patientId,
+    shouldUseTranslated,
+    translatedReport,
+    translationFetcher,
+    baseReport,
+  ]);
+
+  if (!baseReport) {
     return <div className="text-muted-foreground">{t.noReport}</div>;
   }
 
-  const report = analysis.comprehensiveReport;
+  const report = shouldUseTranslated
+    ? (translatedReport ?? baseReport)
+    : baseReport;
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab}>
-      <div className="border-b bg-muted/5 px-4 py-3">
-        <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
-          <TabsTrigger
-            value="overview"
-            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-          >
-            {tabsT.overview}
-          </TabsTrigger>
-          <TabsTrigger
-            value="diagnosis"
-            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-          >
-            {tabsT.diagnosis}
-          </TabsTrigger>
-          <TabsTrigger
-            value="treatment"
-            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-          >
-            {tabsT.treatment}
-          </TabsTrigger>
-          <TabsTrigger
-            value="toxicity"
-            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-          >
-            {tabsT.toxicity}
-          </TabsTrigger>
-          <TabsTrigger
-            value="holistic"
-            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-          >
-            {tabsT.holistic}
-          </TabsTrigger>
-          <TabsTrigger
-            value="questions"
-            className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-          >
-            {tabsT.questions}
-          </TabsTrigger>
-        </TabsList>
-      </div>
-      <TabsContent value="overview" className="mt-4">
-        <ExecutiveSummaryTab
-          report={report}
-          guidelineReference={guidelineReference}
-        />
-      </TabsContent>
-      <TabsContent value="diagnosis" className="mt-4">
-        <DiagnosisTab diagnosis={report.diagnosis} />
-      </TabsContent>
-      <TabsContent value="treatment" className="mt-4">
-        <TreatmentStrategyTab strategy={report.treatmentStrategy} />
-      </TabsContent>
-      <TabsContent value="toxicity" className="mt-4">
-        <ToxicityTab toxicity={report.toxicityManagement} />
-      </TabsContent>
-      <TabsContent value="holistic" className="mt-4">
-        <HolisticCareTab holistic={report.holisticCare} />
-      </TabsContent>
-      <TabsContent value="questions" className="mt-4">
-        <DoctorQuestionsTab
-          questions={report.questionsForDoctor || []}
-          guidelineReference={guidelineReference}
-        />
-      </TabsContent>
-    </Tabs>
+    <div className="space-y-4">
+      {canTranslateForDisplay ? (
+        <div className="flex items-center justify-end gap-3">
+          {translationFetcher.state !== "idle" && shouldUseTranslated ? (
+            <span className="text-muted-foreground text-xs">
+              {t.languageToggle.translating}
+            </span>
+          ) : null}
+          <WorkspaceViewToggle
+            value={displayLanguageMode}
+            onChange={(mode) =>
+              setDisplayLanguageMode(mode as "patient" | "my")
+            }
+            legend={t.languageToggle.legend}
+            modes={[
+              {
+                id: "patient",
+                label: t.languageToggle.modes.patient,
+              },
+              {
+                id: "my",
+                label: t.languageToggle.modes.my,
+              },
+            ]}
+          />
+        </div>
+      ) : null}
+
+      {shouldUseTranslated && !translatedReport ? (
+        <div className="text-muted-foreground text-sm">
+          {t.languageToggle.translating}
+        </div>
+      ) : (
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <div className="border-b bg-muted/5 px-4 py-3">
+            <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
+              <TabsTrigger
+                value="overview"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabsT.overview}
+              </TabsTrigger>
+              <TabsTrigger
+                value="diagnosis"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabsT.diagnosis}
+              </TabsTrigger>
+              <TabsTrigger
+                value="treatment"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabsT.treatment}
+              </TabsTrigger>
+              <TabsTrigger
+                value="toxicity"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabsT.toxicity}
+              </TabsTrigger>
+              <TabsTrigger
+                value="holistic"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabsT.holistic}
+              </TabsTrigger>
+              <TabsTrigger
+                value="questions"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabsT.questions}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="overview" className="mt-4">
+            <ExecutiveSummaryTab
+              report={report}
+              guidelineReference={guidelineReference}
+            />
+          </TabsContent>
+          <TabsContent value="diagnosis" className="mt-4">
+            <DiagnosisTab diagnosis={report.diagnosis} />
+          </TabsContent>
+          <TabsContent value="treatment" className="mt-4">
+            <TreatmentStrategyTab strategy={report.treatmentStrategy} />
+          </TabsContent>
+          <TabsContent value="toxicity" className="mt-4">
+            <ToxicityTab toxicity={report.toxicityManagement} />
+          </TabsContent>
+          <TabsContent value="holistic" className="mt-4">
+            <HolisticCareTab holistic={report.holisticCare} />
+          </TabsContent>
+          <TabsContent value="questions" className="mt-4">
+            <DoctorQuestionsTab
+              questions={report.questionsForDoctor || []}
+              guidelineReference={guidelineReference}
+            />
+          </TabsContent>
+        </Tabs>
+      )}
+    </div>
   );
 }
 
@@ -725,6 +870,25 @@ function GuidelineSelectorDialog({
 function parseString(value: FormDataEntryValue | null): string | null {
   if (typeof value === "string") return value;
   return null;
+}
+
+async function resolveSupportPatientAiLanguage(
+  request: Request,
+  patientId: string,
+): Promise<EffectiveAiLanguageResolution> {
+  const [requestResolution, storedPreference, language] = await Promise.all([
+    resolveRequestLanguage(request),
+    getUserLanguagePreference(patientId),
+    getUserLanguage(patientId),
+  ]);
+
+  return {
+    language,
+    requestLanguage: requestResolution.language,
+    requestSource: requestResolution.source,
+    storedPreference,
+    effectiveSource: storedPreference ? "stored" : "default",
+  };
 }
 
 function extractRecommendationResultsFromPayload(

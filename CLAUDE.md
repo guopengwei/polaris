@@ -158,6 +158,8 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 ### Localization
 - 14 languages supported; `en` locale (`app/lib/i18n/locales/en.ts`) is the canonical type source
 - **Account Preference**: The `user.preferredLanguage` field is the source of truth for all roles. Preferences are initialized during sign-up/complete-profile and can be changed in Settings.
+- **Mismatch Protection**: UI detects and hides reports (Guidelines, Second Opinion) generated in a language different from the current account preference, offering a regeneration option.
+- **Caregiver Workspace**: Support team can translate AI reports on-the-fly to their own preferred language without affecting the patient's record.
 - **Syncing**: The `root.tsx` loader syncs the session user's `preferredLanguage` to the `__polaris_lang` cookie to ensure consistent UI and AI output.
 - **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts` for minimal initial bundle size.
 - **Legal Compliance**: Jurisdiction-specific legal documents are centralized in `app/lib/i18n/legal-documents.ts`.

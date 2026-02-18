@@ -2465,6 +2465,12 @@ export const sw: TranslationDictionaryOverride = {
       title: "Maoni ya pili huru",
       description:
         "Omba maoni ya pili ya wazi yanayoongozwa na NCCN ambayo hukagua uhakika wa utambuzi, hubaini mapengo ya matibabu, na kuweka hatua zinazofuata zinazolingana na hali yako.",
+      languageMismatch: {
+        title: "Lugha ya uchambuzi wa awali haiendani tena na akaunti yako",
+        description:
+          "Lugha ya akaunti ndiyo chanzo pekee cha kweli. Baadhi ya uchambuzi wa mwongozo/maoni ya pili wa zamani ziliundwa kwa lugha tofauti, hivyo zimefichwa hapa.",
+        regenerateButton: "Nenda kwenye Miongozo kutengeneza upya",
+      },
       printHeader: {
         title: "Ripoti ya Maoni ya Pili ya Polaris",
         subtitle: "Uhakiki huru wa AI wa utambuzi na mpango wa matibabu",
@@ -4395,6 +4401,14 @@ export const sw: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Imechaguliwa: {guideline}",
         },
+        languageMismatch: {
+          title: "Lugha ya uchambuzi wa awali haiendani tena na akaunti yako",
+          description:
+            "Lugha ya akaunti ndiyo chanzo pekee cha kweli. Baadhi ya uchambuzi/kazi za mwongozo za zamani ziliundwa kwa lugha tofauti, hivyo zimefichwa hapa.",
+          regenerateButton: "Tengeneza upya kwa lugha ya akaunti",
+          selectHint:
+            "Chagua mwongozo, kisha endesha uchambuzi mpya ili kusasisha matokeo kwa lugha ya sasa ya akaunti yako.",
+        },
         creditsRequired: {
           title: "Krediti zinahitajika",
           descriptionTemplate:
@@ -6001,6 +6015,18 @@ export const sw: TranslationDictionaryOverride = {
       cardTitle: "Uchambuzi wa Tafsiri ya Mwongozo wa NCCN",
       cardDescription:
         "Tazama uchambuzi wa tafsiri ya mwongozo wa mgonjwa kulingana na miongozo ya kliniki ya NCCN.",
+      languageToggle: {
+        legend: "Lugha ya onyesho",
+        modes: {
+          patient: "Lugha ya mgonjwa",
+          my: "Lugha yangu",
+        },
+        translating: "Inatafsiri…",
+        errors: {
+          translationFailed:
+            "Imeshindikana kutafsiri ripoti. Tafadhali jaribu tena.",
+        },
+      },
       noReport: "Hakuna data ya ripoti ya kina inayopatikana.",
       toasts: {
         analysisStarted: "Uchambuzi wa tafsiri ya mwongozo umeanza.",
@@ -6372,6 +6398,18 @@ export const sw: TranslationDictionaryOverride = {
       cardTitle: "Maoni ya pili ya AI",
       cardDescription:
         "Tazama ripoti za maoni ya pili zinazoendeshwa na AI kulingana na uchambuzi wa tafsiri ya mwongozo wa mgonjwa.",
+      languageToggle: {
+        legend: "Lugha ya onyesho",
+        modes: {
+          patient: "Lugha ya mgonjwa",
+          my: "Lugha yangu",
+        },
+        translating: "Inatafsiri…",
+        errors: {
+          translationFailed:
+            "Imeshindikana kutafsiri ripoti. Tafadhali jaribu tena.",
+        },
+      },
       toasts: {
         started: "Uzalishaji wa ripoti ya maoni ya pili umeanza",
         alreadyLatest:

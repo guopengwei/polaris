@@ -1,6 +1,6 @@
 import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   AlertCircleIcon,
   CopyIcon,
@@ -15,6 +15,7 @@ import type {
 } from "react-router";
 import {
   data,
+  Link,
   redirect,
   useFetcher,
   useLoaderData,
@@ -59,8 +60,14 @@ import {
 } from "~/lib/constants/credits";
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import { patientContextSnapshots } from "~/lib/database/schema";
+import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
+  patientContextSnapshots,
+  secondOpinionReports,
+} from "~/lib/database/schema";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -86,6 +93,7 @@ type LoaderData = {
   patient: { name: string | null };
   analyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
+  hasLanguageMismatchData: boolean;
   metaTitle: string;
   latestSnapshotHash: string | null;
   latestSnapshotDataHash: string | null;
@@ -169,10 +177,66 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard/caregiver/overview");
   }
 
-  const [analyses, jobs] = await Promise.all([
-    fetchGuidelineAnalyses(user.id),
-    fetchGuidelineJobs(user.id),
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  const aiLanguage = languageResolution.language;
+
+  const [
+    analyses,
+    jobs,
+    hasMismatchRuns,
+    hasMismatchSecondOpinions,
+    hasMismatchJobs,
+  ] = await Promise.all([
+    fetchGuidelineAnalyses(user.id, { language: aiLanguage }),
+    fetchGuidelineJobs(user.id, { language: aiLanguage }),
+    db
+      .select({ one: sql<number>`1` })
+      .from(guidelineAnalysisRuns)
+      .where(
+        and(
+          eq(guidelineAnalysisRuns.patientId, user.id),
+          ne(
+            sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
+            aiLanguage,
+          ),
+        ),
+      )
+      .limit(1)
+      .then((rows) => rows.length > 0),
+    db
+      .select({ one: sql<number>`1` })
+      .from(secondOpinionReports)
+      .where(
+        and(
+          eq(secondOpinionReports.patientId, user.id),
+          ne(
+            sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
+            aiLanguage,
+          ),
+        ),
+      )
+      .limit(1)
+      .then((rows) => rows.length > 0),
+    db
+      .select({ one: sql<number>`1` })
+      .from(guidelineJobs)
+      .where(
+        and(
+          eq(guidelineJobs.patientId, user.id),
+          ne(
+            sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+            aiLanguage,
+          ),
+        ),
+      )
+      .limit(1)
+      .then((rows) => rows.length > 0),
   ]);
+  const hasLanguageMismatchData =
+    hasMismatchRuns || hasMismatchSecondOpinions || hasMismatchJobs;
 
   const contextHashes = Array.from(
     new Set(
@@ -279,6 +343,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     patient: { name: user.name ?? null },
     analyses: redactedAnalyses,
     jobs: redactedJobs,
+    hasLanguageMismatchData,
     metaTitle,
     latestSnapshotHash,
     latestSnapshotDataHash,
@@ -388,7 +453,8 @@ export async function action({
 }
 
 export default function SecondOpinionPage() {
-  const { analyses, jobs, patient } = useLoaderData<typeof loader>();
+  const { analyses, jobs, patient, hasLanguageMismatchData } =
+    useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.secondOpinionPage;
   const latestAnalyses = useMemo(() => {
@@ -449,6 +515,22 @@ export default function SecondOpinionPage() {
 
   return (
     <div className="space-y-8">
+      {hasLanguageMismatchData &&
+        analyses.length === 0 &&
+        jobs.length === 0 && (
+          <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+            <AlertCircleIcon className="h-4 w-4" />
+            <AlertTitle>{t.languageMismatch.title}</AlertTitle>
+            <AlertDescription className="space-y-3">
+              <p>{t.languageMismatch.description}</p>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/dashboard/guidelines">
+                  {t.languageMismatch.regenerateButton}
+                </Link>
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
       <SecondOpinionHero
         analysis={primaryAnalysis}
         jobs={secondOpinionJobs}

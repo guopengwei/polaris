@@ -2173,6 +2173,17 @@ export const vi: TranslationDictionaryOverride = {
       cardTitle: "Phân tích hướng dẫn NCCN",
       cardDescription:
         "Xem phân tích hướng dẫn dựa trên hướng dẫn thực hành lâm sàng NCCN.",
+      languageToggle: {
+        legend: "Ngôn ngữ hiển thị",
+        modes: {
+          patient: "Ngôn ngữ bệnh nhân",
+          my: "Ngôn ngữ của tôi",
+        },
+        translating: "Đang dịch…",
+        errors: {
+          translationFailed: "Không thể dịch báo cáo. Vui lòng thử lại.",
+        },
+      },
       noReport: "Không có dữ liệu báo cáo tổng hợp.",
       toasts: {
         analysisStarted: "Đã bắt đầu phân tích hướng dẫn.",
@@ -2528,6 +2539,17 @@ export const vi: TranslationDictionaryOverride = {
       cardTitle: "Ý kiến thứ hai AI",
       cardDescription:
         "Xem báo cáo ý kiến thứ hai do AI tạo dựa trên phân tích hướng dẫn của bệnh nhân.",
+      languageToggle: {
+        legend: "Ngôn ngữ hiển thị",
+        modes: {
+          patient: "Ngôn ngữ bệnh nhân",
+          my: "Ngôn ngữ của tôi",
+        },
+        translating: "Đang dịch…",
+        errors: {
+          translationFailed: "Không thể dịch báo cáo. Vui lòng thử lại.",
+        },
+      },
       toasts: {
         started: "Đã bắt đầu tạo báo cáo ý kiến thứ hai",
         alreadyLatest: "Báo cáo mới nhất đã khớp với dữ liệu đầu vào hiện tại.",
@@ -5323,6 +5345,15 @@ export const vi: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Đã chọn: {guideline}",
         },
+        languageMismatch: {
+          title:
+            "Ngôn ngữ phân tích trước đây không còn khớp với tài khoản của bạn",
+          description:
+            "Ngôn ngữ tài khoản là nguồn sự thật duy nhất. Một số phân tích/tác vụ hướng dẫn cũ được tạo bằng ngôn ngữ khác nên bị ẩn tại đây.",
+          regenerateButton: "Tạo lại theo ngôn ngữ tài khoản",
+          selectHint:
+            "Chọn hướng dẫn, rồi chạy phân tích mới để làm mới kết quả theo ngôn ngữ tài khoản hiện tại của bạn.",
+        },
         creditsRequired: {
           title: "Yêu cầu tín dụng",
           descriptionTemplate:
@@ -5466,6 +5497,13 @@ export const vi: TranslationDictionaryOverride = {
       title: "Ý kiến thứ hai độc lập",
       description:
         "Yêu cầu một bản đánh giá độc lập dựa trên chuẩn NCCN để xác nhận độ chính xác của chẩn đoán, phát hiện những điểm chưa hợp lý trong điều trị và đề xuất các bước đi tiếp theo.",
+      languageMismatch: {
+        title:
+          "Ngôn ngữ phân tích trước đây không còn khớp với tài khoản của bạn",
+        description:
+          "Ngôn ngữ tài khoản là nguồn sự thật duy nhất. Một số phân tích hướng dẫn/ý kiến thứ hai cũ được tạo bằng ngôn ngữ khác nên bị ẩn tại đây.",
+        regenerateButton: "Đến Hướng dẫn để tạo lại",
+      },
       reportActions: {
         copyFullReport: "Sao chép toàn bộ báo cáo",
         printReport: "In báo cáo",

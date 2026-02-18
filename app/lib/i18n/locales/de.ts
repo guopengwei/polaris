@@ -2215,6 +2215,18 @@ export const de: TranslationDictionaryOverride = {
       cardTitle: "NCCN-Leitlinienanalyse",
       cardDescription:
         "Leitlinienanalyse basierend auf NCCN Clinical Practice Guidelines.",
+      languageToggle: {
+        legend: "Anzeigesprache",
+        modes: {
+          patient: "Patientensprache",
+          my: "Meine Sprache",
+        },
+        translating: "Übersetzen…",
+        errors: {
+          translationFailed:
+            "Bericht konnte nicht übersetzt werden. Bitte erneut versuchen.",
+        },
+      },
       noReport: "Keine vollständigen Berichtsdaten verfügbar.",
       toasts: {
         analysisStarted: "Leitlinienanalyse gestartet.",
@@ -2575,6 +2587,18 @@ export const de: TranslationDictionaryOverride = {
       cardTitle: "KI-Zweitmeinung",
       cardDescription:
         "Zweitmeinungsberichte basierend auf Leitlinienanalysen ansehen.",
+      languageToggle: {
+        legend: "Anzeigesprache",
+        modes: {
+          patient: "Patientensprache",
+          my: "Meine Sprache",
+        },
+        translating: "Übersetzen…",
+        errors: {
+          translationFailed:
+            "Bericht konnte nicht übersetzt werden. Bitte erneut versuchen.",
+        },
+      },
       toasts: {
         started: "Zweitmeinung gestartet",
         alreadyLatest: "Der aktuelle Bericht entspricht bereits den Eingaben.",
@@ -5373,6 +5397,15 @@ export const de: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Ausgewählt: {guideline}",
         },
+        languageMismatch: {
+          title:
+            "Die Sprache früherer Analysen passt nicht mehr zu Ihrem Konto",
+          description:
+            "Die Kontosprache ist die einzige verbindliche Quelle. Einige ältere Leitlinien-Analysen/-Jobs wurden in einer anderen Sprache erstellt und werden hier ausgeblendet.",
+          regenerateButton: "In Kontosprache neu erzeugen",
+          selectHint:
+            "Wählen Sie eine Leitlinie und starten Sie dann eine neue Analyse, um Ergebnisse in Ihrer aktuellen Kontosprache zu aktualisieren.",
+        },
         creditsRequired: {
           title: "Guthaben erforderlich",
           descriptionTemplate:
@@ -5494,6 +5527,12 @@ export const de: TranslationDictionaryOverride = {
       title: "Unabhängige Zweitmeinung",
       description:
         "Erhalten Sie eine strukturierte Durchsicht Ihrer Unterlagen mit Fragen und Punkten zum Nachprüfen. Nutzen Sie das, wenn Sie vor dem nächsten Termin eine zweite Einschätzung möchten.",
+      languageMismatch: {
+        title: "Die Sprache früherer Analysen passt nicht mehr zu Ihrem Konto",
+        description:
+          "Die Kontosprache ist die einzige verbindliche Quelle. Einige ältere Leitlinien-Analysen/Zweitmeinungen wurden in einer anderen Sprache erstellt und werden hier ausgeblendet.",
+        regenerateButton: "Zu Leitlinien wechseln und neu erzeugen",
+      },
       reportActions: {
         copyFullReport: "Gesamten Bericht kopieren",
         printReport: "Bericht drucken",

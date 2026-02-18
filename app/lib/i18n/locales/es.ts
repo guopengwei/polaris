@@ -2196,6 +2196,18 @@ export const es: TranslationDictionaryOverride = {
       cardTitle: "Análisis de interpretación de guías NCCN",
       cardDescription:
         "Consulta el análisis del paciente basado en interpretaciones de guías clínicas NCCN.",
+      languageToggle: {
+        legend: "Idioma de visualización",
+        modes: {
+          patient: "Idioma del paciente",
+          my: "Mi idioma",
+        },
+        translating: "Traduciendo…",
+        errors: {
+          translationFailed:
+            "No se pudo traducir el informe. Inténtalo de nuevo.",
+        },
+      },
       noReport: "No hay datos de informe completo disponibles.",
       toasts: {
         analysisStarted: "Análisis de interpretación de guías iniciado.",
@@ -2557,6 +2569,18 @@ export const es: TranslationDictionaryOverride = {
       cardTitle: "Segunda opinión de IA",
       cardDescription:
         "Consulta informes de segunda opinión basados en análisis de guías.",
+      languageToggle: {
+        legend: "Idioma de visualización",
+        modes: {
+          patient: "Idioma del paciente",
+          my: "Mi idioma",
+        },
+        translating: "Traduciendo…",
+        errors: {
+          translationFailed:
+            "No se pudo traducir el informe. Inténtalo de nuevo.",
+        },
+      },
       toasts: {
         started: "Generación de segunda opinión iniciada",
         alreadyLatest: "El último informe ya coincide con los datos actuales.",
@@ -5565,6 +5589,15 @@ export const es: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Seleccionado: {guideline}",
         },
+        languageMismatch: {
+          title:
+            "El idioma de análisis anteriores ya no coincide con tu cuenta",
+          description:
+            "El idioma de la cuenta es la única fuente de verdad. Algunos análisis/trabajos de guías antiguos se crearon en otro idioma, por eso se ocultan aquí.",
+          regenerateButton: "Volver a generar en el idioma de la cuenta",
+          selectHint:
+            "Selecciona una guía y luego ejecuta un análisis nuevo para actualizar los resultados en el idioma actual de tu cuenta.",
+        },
         creditsRequired: {
           title: "Créditos Requeridos",
           descriptionTemplate:
@@ -5688,6 +5721,12 @@ export const es: TranslationDictionaryOverride = {
       title: "Segunda Opinión Independiente",
       description:
         "Solicita una revisión objetiva basada en NCCN. Analizaremos la certeza de tu diagnóstico, identificaremos posibles brechas en el tratamiento y te propondremos los siguientes pasos específicos para tu caso.",
+      languageMismatch: {
+        title: "El idioma de análisis anteriores ya no coincide con tu cuenta",
+        description:
+          "El idioma de la cuenta es la única fuente de verdad. Algunos análisis de guías/segundas opiniones antiguos se crearon en otro idioma, por eso se ocultan aquí.",
+        regenerateButton: "Ir a Guías para volver a generar",
+      },
       reportActions: {
         copyFullReport: "Copiar informe completo",
         printReport: "Imprimir informe",

@@ -2173,6 +2173,18 @@ export const ja: TranslationDictionaryOverride = {
       cardTitle: "NCCN ガイドライン分析",
       cardDescription:
         "NCCNの臨床実践ガイドラインに基づく患者様の分析を表示します。",
+      languageToggle: {
+        legend: "表示言語",
+        modes: {
+          patient: "患者の言語",
+          my: "自分の言語",
+        },
+        translating: "翻訳中…",
+        errors: {
+          translationFailed:
+            "レポートを翻訳できませんでした。もう一度お試しください。",
+        },
+      },
       noReport: "包括的レポートのデータはありません。",
       toasts: {
         analysisStarted: "ガイドライン分析を開始しました。",
@@ -2525,6 +2537,18 @@ export const ja: TranslationDictionaryOverride = {
       cardTitle: "AIセカンドオピニオン",
       cardDescription:
         "ガイドライン分析に基づくAIセカンドオピニオンレポートを表示します。",
+      languageToggle: {
+        legend: "表示言語",
+        modes: {
+          patient: "患者の言語",
+          my: "自分の言語",
+        },
+        translating: "翻訳中…",
+        errors: {
+          translationFailed:
+            "レポートを翻訳できませんでした。もう一度お試しください。",
+        },
+      },
       toasts: {
         started: "セカンドオピニオンレポートの生成を開始しました",
         alreadyLatest: "最新のレポートは現在の入力内容と一致しています。",
@@ -5262,6 +5286,14 @@ export const ja: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "選択しました: {guideline}",
         },
+        languageMismatch: {
+          title: "過去の分析言語がアカウント言語と一致しなくなりました",
+          description:
+            "アカウント言語が唯一の基準です。過去のガイドライン分析/ジョブの一部は別言語で作成されているため、ここでは非表示です。",
+          regenerateButton: "アカウント言語で再生成",
+          selectHint:
+            "ガイドラインを選択してから新しい分析を実行し、現在のアカウント言語で結果を更新してください。",
+        },
         creditsRequired: {
           title: "クレジットが必要です",
           descriptionTemplate:
@@ -5378,6 +5410,12 @@ export const ja: TranslationDictionaryOverride = {
       title: "独立したセカンドオピニオン",
       description:
         "診断の確かさを確認し、治療の抜け漏れがないか整理し、あなたの状況に合った次の一手を示すNCCNガイドラインに基づく率直なセカンドオピニオンを依頼できます。",
+      languageMismatch: {
+        title: "過去の分析言語がアカウント言語と一致しなくなりました",
+        description:
+          "アカウント言語が唯一の基準です。過去のガイドライン分析/セカンドオピニオンの一部は別言語で作成されているため、ここでは非表示です。",
+        regenerateButton: "ガイドラインへ移動して再生成",
+      },
       reportActions: {
         copyFullReport: "レポート全文をコピー",
         printReport: "レポートを印刷",

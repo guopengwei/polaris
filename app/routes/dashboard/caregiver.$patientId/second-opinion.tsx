@@ -7,6 +7,7 @@ import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
+import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -22,9 +23,13 @@ import { Textarea } from "~/components/ui/textarea";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
-import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import {
+  type EffectiveAiLanguageResolution,
+  resolveEffectiveAiLanguageResolution,
+} from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -38,10 +43,17 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+import {
+  getUserLanguage,
+  getUserLanguagePreference,
+} from "~/lib/services/user-language.server";
 import { parseFormString } from "~/lib/utils";
+import type { SupportAiReportTranslationResponse } from "~/routes/api/support.translate-ai-report";
 
 type LoaderData = {
   patientId: string;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
   analyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   canManage: boolean;
@@ -88,13 +100,23 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     tab: "second-opinion",
   });
 
+  const [patientLanguageResolution, supportLanguageResolution] =
+    await Promise.all([
+      resolveSupportPatientAiLanguage(request, patientId),
+      resolveEffectiveAiLanguageResolution({ request, user: context.user }),
+    ]);
+  const patientAiLanguage = patientLanguageResolution.language;
+  const supportAiLanguage = supportLanguageResolution.language;
+
   const [analyses, jobs] = await Promise.all([
-    fetchGuidelineAnalyses(patientId),
-    fetchGuidelineJobs(patientId),
+    fetchGuidelineAnalyses(patientId, { language: patientAiLanguage }),
+    fetchGuidelineJobs(patientId, { language: patientAiLanguage }),
   ]);
 
   return data<LoaderData>({
     patientId,
+    patientAiLanguage,
+    supportAiLanguage,
     analyses,
     jobs,
     canManage: context.canManage,
@@ -113,6 +135,25 @@ function parseIsoDateTime(value: string) {
 
   const timestamp = Date.parse(value);
   return Number.isNaN(timestamp) ? null : new Date(timestamp);
+}
+
+async function resolveSupportPatientAiLanguage(
+  request: Request,
+  patientId: string,
+): Promise<EffectiveAiLanguageResolution> {
+  const [requestResolution, storedPreference, language] = await Promise.all([
+    resolveRequestLanguage(request),
+    getUserLanguagePreference(patientId),
+    getUserLanguage(patientId),
+  ]);
+
+  return {
+    language,
+    requestLanguage: requestResolution.language,
+    requestSource: requestResolution.source,
+    storedPreference,
+    effectiveSource: storedPreference ? "stored" : "default",
+  };
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -152,10 +193,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
 
-    const languageResolution = await resolveEffectiveAiLanguageResolution({
+    const languageResolution = await resolveSupportPatientAiLanguage(
       request,
-      user: context.user,
-    });
+      patientId,
+    );
     recordAiLanguageResolution({
       env,
       feature: "second-opinion.support",
@@ -256,7 +297,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientSecondOpinionRoute() {
-  const { analyses, jobs, canManage } = useLoaderData<typeof loader>();
+  const {
+    analyses,
+    jobs,
+    canManage,
+    patientId,
+    patientAiLanguage,
+    supportAiLanguage,
+  } = useLoaderData<typeof loader>();
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
 
@@ -284,6 +332,9 @@ export default function SupportPatientSecondOpinionRoute() {
       <Card>
         <CardContent>
           <SecondOpinionContent
+            patientId={patientId}
+            patientAiLanguage={patientAiLanguage}
+            supportAiLanguage={supportAiLanguage}
             analyses={analyses}
             jobs={jobs}
             canManage={canManage}
@@ -295,10 +346,16 @@ export default function SupportPatientSecondOpinionRoute() {
 }
 
 function SecondOpinionContent({
+  patientId,
+  patientAiLanguage,
+  supportAiLanguage,
   analyses,
   jobs,
   canManage,
 }: {
+  patientId: string;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
   analyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   canManage: boolean;
@@ -335,11 +392,8 @@ function SecondOpinionContent({
 
   const latestOpinion = useMemo(() => {
     if (!selectedAnalysis) return null;
-    const match = selectedAnalysis.secondOpinions.find(
-      (opinion) => (opinion.language ?? "en") === language,
-    );
-    return match ?? selectedAnalysis.secondOpinions[0] ?? null;
-  }, [language, selectedAnalysis]);
+    return selectedAnalysis.secondOpinions[0] ?? null;
+  }, [selectedAnalysis]);
 
   // Find active or most recent second opinion job for selected analysis
   const relevantJob = useMemo(() => {
@@ -449,8 +503,13 @@ function SecondOpinionContent({
       reportPayload,
       translations.dashboard.secondOpinionPage.report.fallback,
     );
+    const reportId = latestOpinion?.id ?? null;
     return (
       <SecondOpinionReport
+        patientId={patientId}
+        patientAiLanguage={patientAiLanguage}
+        supportAiLanguage={supportAiLanguage}
+        reportId={reportId}
         report={normalizedReport}
         analysis={selectedAnalysis}
       />
@@ -527,16 +586,90 @@ function SecondOpinionContent({
 }
 
 function SecondOpinionReport({
+  patientId,
+  patientAiLanguage,
+  supportAiLanguage,
+  reportId,
   report,
   analysis,
 }: {
+  patientId: string;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
+  reportId: string | null;
   report: SecondOpinionPayload;
   analysis: GuidelineAnalysisView;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [displayLanguageMode, setDisplayLanguageMode] = useState<
+    "patient" | "my"
+  >("patient");
+  const translationFetcher = useFetcher<SupportAiReportTranslationResponse>();
+  const [translatedByReportId, setTranslatedByReportId] = useState<
+    Record<string, SecondOpinionPayload>
+  >({});
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
   const tabs = translations.dashboard.secondOpinionPage.tabs;
+
+  const canTranslateForDisplay =
+    Boolean(reportId) && patientAiLanguage !== supportAiLanguage;
+  const translatedReport = reportId
+    ? translatedByReportId[reportId]
+    : undefined;
+  const shouldUseTranslated =
+    displayLanguageMode === "my" && canTranslateForDisplay;
+
+  useEffect(() => {
+    const payload = translationFetcher.data;
+    if (!payload) return;
+
+    if (!payload.ok) {
+      toast.error(t.languageToggle.errors.translationFailed);
+      setDisplayLanguageMode("patient");
+      return;
+    }
+
+    if (payload.artifactType !== "second_opinion") {
+      return;
+    }
+
+    setTranslatedByReportId((prev) => ({
+      ...prev,
+      [payload.artifactId]: payload.translated as SecondOpinionPayload,
+    }));
+  }, [translationFetcher.data, t.languageToggle.errors.translationFailed]);
+
+  useEffect(() => {
+    if (!shouldUseTranslated) return;
+    if (!reportId) return;
+    if (translatedReport) return;
+    if (translationFetcher.state !== "idle") return;
+
+    translationFetcher.submit(
+      JSON.stringify({
+        patientId,
+        artifactType: "second_opinion",
+        artifactId: reportId,
+      }),
+      {
+        method: "POST",
+        action: "/api/support/translate-ai-report",
+        encType: "application/json",
+      },
+    );
+  }, [
+    patientId,
+    reportId,
+    shouldUseTranslated,
+    translatedReport,
+    translationFetcher,
+  ]);
+
+  const resolvedReport = normalizeSecondOpinionReport(
+    shouldUseTranslated ? (translatedReport ?? report) : report,
+    translations.dashboard.secondOpinionPage.report.fallback,
+  );
 
   return (
     <div className="space-y-4">
@@ -550,69 +683,96 @@ function SecondOpinionReport({
             )}
           </p>
         </div>
-        <Badge>{t.report.badge}</Badge>
+        <div className="flex items-center gap-3">
+          {canTranslateForDisplay ? (
+            <WorkspaceViewToggle
+              value={displayLanguageMode}
+              onChange={(mode) =>
+                setDisplayLanguageMode(mode as "patient" | "my")
+              }
+              legend={t.languageToggle.legend}
+              modes={[
+                {
+                  id: "patient",
+                  label: t.languageToggle.modes.patient,
+                },
+                {
+                  id: "my",
+                  label: t.languageToggle.modes.my,
+                },
+              ]}
+            />
+          ) : null}
+          <Badge>{t.report.badge}</Badge>
+        </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="border-b bg-muted/5 px-4 py-3">
-          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
-            <TabsTrigger
-              value="overview"
-              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {tabs.overview}
-            </TabsTrigger>
-            <TabsTrigger
-              value="critical"
-              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {tabs.critical}
-            </TabsTrigger>
-            <TabsTrigger
-              value="diagnosis"
-              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {tabs.diagnosis}
-            </TabsTrigger>
-            <TabsTrigger
-              value="treatment"
-              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {tabs.treatment}
-            </TabsTrigger>
-            <TabsTrigger
-              value="candid"
-              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {tabs.candid}
-            </TabsTrigger>
-            <TabsTrigger
-              value="actions"
-              className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-            >
-              {tabs.actions}
-            </TabsTrigger>
-          </TabsList>
+      {shouldUseTranslated && !translatedReport ? (
+        <div className="text-muted-foreground text-sm">
+          {t.languageToggle.translating}
         </div>
-        <TabsContent value="overview" className="mt-4">
-          <ExecutiveSummaryTab report={report} />
-        </TabsContent>
-        <TabsContent value="critical" className="mt-4">
-          <CriticalIssuesTab report={report} />
-        </TabsContent>
-        <TabsContent value="diagnosis" className="mt-4">
-          <DiagnosticReviewTab report={report} />
-        </TabsContent>
-        <TabsContent value="treatment" className="mt-4">
-          <TreatmentOptionsTab report={report} />
-        </TabsContent>
-        <TabsContent value="candid" className="mt-4">
-          <CandidAssessmentTab report={report} />
-        </TabsContent>
-        <TabsContent value="actions" className="mt-4">
-          <ActionPlanTab report={report} />
-        </TabsContent>
-      </Tabs>
+      ) : (
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <div className="border-b bg-muted/5 px-4 py-3">
+            <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
+              <TabsTrigger
+                value="overview"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabs.overview}
+              </TabsTrigger>
+              <TabsTrigger
+                value="critical"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabs.critical}
+              </TabsTrigger>
+              <TabsTrigger
+                value="diagnosis"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabs.diagnosis}
+              </TabsTrigger>
+              <TabsTrigger
+                value="treatment"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabs.treatment}
+              </TabsTrigger>
+              <TabsTrigger
+                value="candid"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabs.candid}
+              </TabsTrigger>
+              <TabsTrigger
+                value="actions"
+                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+              >
+                {tabs.actions}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="overview" className="mt-4">
+            <ExecutiveSummaryTab report={resolvedReport} />
+          </TabsContent>
+          <TabsContent value="critical" className="mt-4">
+            <CriticalIssuesTab report={resolvedReport} />
+          </TabsContent>
+          <TabsContent value="diagnosis" className="mt-4">
+            <DiagnosticReviewTab report={resolvedReport} />
+          </TabsContent>
+          <TabsContent value="treatment" className="mt-4">
+            <TreatmentOptionsTab report={resolvedReport} />
+          </TabsContent>
+          <TabsContent value="candid" className="mt-4">
+            <CandidAssessmentTab report={resolvedReport} />
+          </TabsContent>
+          <TabsContent value="actions" className="mt-4">
+            <ActionPlanTab report={resolvedReport} />
+          </TabsContent>
+        </Tabs>
+      )}
     </div>
   );
 }

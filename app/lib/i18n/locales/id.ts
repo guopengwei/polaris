@@ -2178,6 +2178,18 @@ export const id: TranslationDictionaryOverride = {
       cardTitle: "Analisis Pedoman NCCN",
       cardDescription:
         "Lihat analisis pedoman pasien berdasarkan pedoman praktik klinis NCCN.",
+      languageToggle: {
+        legend: "Bahasa tampilan",
+        modes: {
+          patient: "Bahasa pasien",
+          my: "Bahasa saya",
+        },
+        translating: "Menerjemahkan…",
+        errors: {
+          translationFailed:
+            "Tidak dapat menerjemahkan laporan. Silakan coba lagi.",
+        },
+      },
       noReport: "Tidak ada data laporan komprehensif yang tersedia.",
       toasts: {
         analysisStarted: "Analisis pedoman dimulai.",
@@ -2535,6 +2547,18 @@ export const id: TranslationDictionaryOverride = {
       cardTitle: "Opini Kedua AI",
       cardDescription:
         "Lihat laporan opini kedua berbasis AI berdasarkan analisis pedoman pasien.",
+      languageToggle: {
+        legend: "Bahasa tampilan",
+        modes: {
+          patient: "Bahasa pasien",
+          my: "Bahasa saya",
+        },
+        translating: "Menerjemahkan…",
+        errors: {
+          translationFailed:
+            "Tidak dapat menerjemahkan laporan. Silakan coba lagi.",
+        },
+      },
       toasts: {
         started: "Pembuatan laporan opini kedua dimulai",
         alreadyLatest: "Laporan terbaru sudah sesuai dengan input saat ini.",
@@ -5323,6 +5347,14 @@ export const id: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
         },
+        languageMismatch: {
+          title: "Bahasa analisis sebelumnya tidak lagi cocok dengan akun Anda",
+          description:
+            "Bahasa akun adalah satu-satunya sumber kebenaran. Beberapa analisis/pekerjaan panduan lama dibuat dalam bahasa lain, jadi disembunyikan di sini.",
+          regenerateButton: "Buat ulang dalam bahasa akun",
+          selectHint:
+            "Pilih panduan, lalu jalankan analisis baru untuk menyegarkan hasil dalam bahasa akun Anda saat ini.",
+        },
         creditsRequired: {
           title: "Kredit Diperlukan",
           descriptionTemplate:
@@ -5443,6 +5475,12 @@ export const id: TranslationDictionaryOverride = {
       title: "Pendapat Kedua Independen",
       description:
         "Minta pendapat kedua yang jujur dan sesuai pedoman NCCN untuk meninjau kepastian diagnosis, menemukan celah pengobatan, dan merangkum langkah terbaik berikutnya untuk kasus Anda.",
+      languageMismatch: {
+        title: "Bahasa analisis sebelumnya tidak lagi cocok dengan akun Anda",
+        description:
+          "Bahasa akun adalah satu-satunya sumber kebenaran. Beberapa analisis panduan/opini kedua lama dibuat dalam bahasa lain, jadi disembunyikan di sini.",
+        regenerateButton: "Ke Panduan untuk buat ulang",
+      },
       reportActions: {
         copyFullReport: "Salin laporan lengkap",
         printReport: "Cetak laporan",

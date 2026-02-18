@@ -19,6 +19,8 @@ import {
   timelineEvents,
   todo,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
 
 type DocumentJobStatus = (typeof documentProcessingJobs.$inferSelect)["status"];
@@ -229,20 +231,43 @@ function determineGuidelineStatus(
   };
 }
 
-export async function getPatientGuidelineStatus(patientId: string) {
+export async function getPatientGuidelineStatus(
+  patientId: string,
+  language?: LanguageCode,
+) {
+  const runWhere = language
+    ? and(
+        eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(
+          sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
+          language,
+        ),
+      )
+    : eq(guidelineAnalysisRuns.patientId, patientId);
+  const jobWhere = language
+    ? and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.type, "analysis"),
+        eq(
+          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+          language,
+        ),
+      )
+    : and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.type, "analysis"),
+      );
+
   const [latestGuidelineRun, latestGuidelineJob] = await Promise.all([
     db.query.guidelineAnalysisRuns.findFirst({
-      where: eq(guidelineAnalysisRuns.patientId, patientId),
+      where: runWhere,
       orderBy: (run, { desc: orderDesc }) => [
         orderDesc(run.generatedAt),
         orderDesc(run.createdAt),
       ],
     }),
     db.query.guidelineJobs.findFirst({
-      where: and(
-        eq(guidelineJobs.patientId, patientId),
-        eq(guidelineJobs.type, "analysis"),
-      ),
+      where: jobWhere,
       orderBy: (job, { desc: orderDesc }) => [orderDesc(job.queuedAt)],
     }),
   ]);

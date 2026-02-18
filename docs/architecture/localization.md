@@ -34,6 +34,8 @@ Source: `app/lib/i18n/dictionaries.ts`
 - **Sign-up / Onboarding**: Users select their preferred language during registration.
 - **Settings**: Users can update their language preference in the Account Settings page.
 - **Auto-Bootstrap**: For legacy accounts missing a preference, the root loader automatically initializes the field based on the request language.
+- **Language Mismatch Protection**: Polaris prevents "language drift" by hiding AI reports (Guidelines, Second Opinion) generated in a language different from the current account preference. A prominent alert informs the user and provides a CTA to regenerate the report in their current language.
+- **Support Workspace Translation**: Caregivers can translate AI reports on-the-fly to their own preferred language. These translations are cached in KV with a permanent TTL (null) to avoid redundant AI calls, while the original report remains in the patient's preferred language.
 - **Service Layer**: The `getUserLanguage` helper in `app/lib/services/user-language.server.ts` handles resolution across the application.
 
 ## Legal Compliance

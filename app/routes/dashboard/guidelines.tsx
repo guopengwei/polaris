@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import {
   AlertCircleIcon,
   BookOpenCheckIcon,
@@ -61,6 +61,8 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
   patientContextSnapshots,
   userGuidelineSelections,
 } from "~/lib/database/schema";
@@ -69,6 +71,7 @@ import type {
   NccnGuidelineView,
 } from "~/lib/guidelines/nccn-data";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -97,6 +100,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   patient: { name: string | null };
+  hasLanguageMismatchData: boolean;
   snapshotHash: string | null;
   latestSnapshotDataHash: string | null;
   latestSnapshotDocumentCount: number | null;
@@ -184,6 +188,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  const aiLanguage = languageResolution.language;
 
   const { getNccnGuidelineReference, getNccnGuidelineSummaries } = await import(
     "~/lib/guidelines/nccn.server"
@@ -204,11 +213,41 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   // Compute the latest snapshot hash used for guideline jobs so the UI can
   // associate pending jobs with the correct context.
-  const [allAnalyses, jobs, snapshot] = await Promise.all([
-    fetchGuidelineAnalyses(user.id),
-    fetchGuidelineJobs(user.id),
-    ensureLatestSnapshot(db, user.id),
-  ]);
+  const [allAnalyses, jobs, snapshot, hasMismatchRuns, hasMismatchJobs] =
+    await Promise.all([
+      fetchGuidelineAnalyses(user.id, { language: aiLanguage }),
+      fetchGuidelineJobs(user.id, { language: aiLanguage }),
+      ensureLatestSnapshot(db, user.id, { language: aiLanguage }),
+      db
+        .select({ one: sql<number>`1` })
+        .from(guidelineAnalysisRuns)
+        .where(
+          and(
+            eq(guidelineAnalysisRuns.patientId, user.id),
+            ne(
+              sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
+              aiLanguage,
+            ),
+          ),
+        )
+        .limit(1)
+        .then((rows) => rows.length > 0),
+      db
+        .select({ one: sql<number>`1` })
+        .from(guidelineJobs)
+        .where(
+          and(
+            eq(guidelineJobs.patientId, user.id),
+            ne(
+              sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+              aiLanguage,
+            ),
+          ),
+        )
+        .limit(1)
+        .then((rows) => rows.length > 0),
+    ]);
+  const hasLanguageMismatchData = hasMismatchRuns || hasMismatchJobs;
   const snapshotHash = snapshot?.inputHash ?? null;
   const latestSnapshotDataHash = getSnapshotDataHash(
     snapshot?.metadata ?? null,
@@ -244,6 +283,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data<LoaderData>({
     patient: { name: user.name ?? null },
+    hasLanguageMismatchData,
     snapshotHash,
     latestSnapshotDataHash,
     latestSnapshotDocumentCount,
@@ -493,6 +533,7 @@ export async function action({
 export default function GuidelinesPage() {
   const loaderData = useLoaderData<typeof loader>();
   const {
+    hasLanguageMismatchData,
     snapshotHash,
     latestSnapshotDataHash,
     latestSnapshotDocumentCount,
@@ -751,6 +792,8 @@ export default function GuidelinesPage() {
     analysisFetcher.state !== "idle" ||
     pendingSelectedAnalysisJob ||
     optimisticAnalysisPending;
+  const shouldShowLanguageMismatchNotice =
+    hasLanguageMismatchData && allAnalyses.length === 0 && jobs.length === 0;
 
   const handleGetSuggestions = () => {
     setOptimisticSuggestionsPending(true);
@@ -869,6 +912,38 @@ export default function GuidelinesPage() {
         title={t.pageTitle}
         description={t.pageDescription}
       />
+
+      {shouldShowLanguageMismatchNotice && (
+        <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+          <AlertCircleIcon className="h-4 w-4" />
+          <AlertTitle>{selection.languageMismatch.title}</AlertTitle>
+          <AlertDescription className="space-y-3">
+            <p>{selection.languageMismatch.description}</p>
+            {selectedGuidelineId ? (
+              <analysisFetcher.Form method="post">
+                <input type="hidden" name="intent" value="run-analysis" />
+                <input
+                  type="hidden"
+                  name="guidelineId"
+                  value={selectedGuidelineId}
+                />
+                <input type="hidden" name="force" value="1" />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={isRunningAnalysis}
+                  className="border-amber-300 bg-white/90 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/40"
+                >
+                  {selection.languageMismatch.regenerateButton}
+                </Button>
+              </analysisFetcher.Form>
+            ) : (
+              <p className="text-sm">{selection.languageMismatch.selectHint}</p>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Step 1: Guideline Selection */}
       {!selectedGuidelineId ? (
