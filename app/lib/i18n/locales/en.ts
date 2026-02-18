@@ -2360,6 +2360,17 @@ export const en = {
       cardTitle: "NCCN Guideline Interpretation Analysis",
       cardDescription:
         "View the patient's guideline interpretation analysis based on NCCN clinical practice guidelines.",
+      languageToggle: {
+        legend: "Display language",
+        modes: {
+          patient: "Patient language",
+          my: "My language",
+        },
+        translating: "Translating…",
+        errors: {
+          translationFailed: "Couldn't translate report. Please try again.",
+        },
+      },
       noReport: "No comprehensive report data available.",
       toasts: {
         analysisStarted: "Guideline interpretation analysis started.",
@@ -2715,6 +2726,17 @@ export const en = {
       cardTitle: "AI Second Opinion",
       cardDescription:
         "View AI-powered second opinion reports based on patient's guideline interpretation analyses.",
+      languageToggle: {
+        legend: "Display language",
+        modes: {
+          patient: "Patient language",
+          my: "My language",
+        },
+        translating: "Translating…",
+        errors: {
+          translationFailed: "Couldn't translate report. Please try again.",
+        },
+      },
       toasts: {
         started: "Second opinion report generation started",
         alreadyLatest: "Latest report already matches the current inputs.",
@@ -5682,6 +5704,14 @@ export const en = {
         toasts: {
           guidelineSelectedTemplate: "Selected: {guideline}",
         },
+        languageMismatch: {
+          title: "Previous analysis language no longer matches your account",
+          description:
+            "Your account language is the source of truth. Some older guideline analyses/jobs were created in a different language, so they are hidden here.",
+          regenerateButton: "Re-generate in account language",
+          selectHint:
+            "Select a guideline, then run a new analysis to refresh results in your current account language.",
+        },
 
         creditsRequired: {
           title: "Credits Required",
@@ -5794,6 +5824,12 @@ export const en = {
       title: "Independent Second Opinion",
       description:
         "Get a structured review of your records that highlights questions to ask and things to double-check. Use this when you want a second look before your next visit.",
+      languageMismatch: {
+        title: "Previous analysis language no longer matches your account",
+        description:
+          "Your account language is the source of truth. Some older guideline analyses/second opinions were created in a different language, so they are hidden here.",
+        regenerateButton: "Go to Guidelines to re-generate",
+      },
       printHeader: {
         title: "Polaris Second Opinion Report",
         subtitle: "Independent AI review of diagnosis and treatment plan",

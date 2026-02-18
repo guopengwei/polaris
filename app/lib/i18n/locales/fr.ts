@@ -2205,6 +2205,18 @@ export const fr: TranslationDictionaryOverride = {
       cardTitle: "Analyse des recommandations NCCN",
       cardDescription:
         "Consultez l’analyse des recommandations basée sur les guides cliniques NCCN.",
+      languageToggle: {
+        legend: "Langue d’affichage",
+        modes: {
+          patient: "Langue du patient",
+          my: "Ma langue",
+        },
+        translating: "Traduction…",
+        errors: {
+          translationFailed:
+            "Impossible de traduire le rapport. Veuillez réessayer.",
+        },
+      },
       noReport: "Aucune donnée de rapport complet disponible.",
       toasts: {
         analysisStarted: "Analyse des recommandations lancée.",
@@ -2565,6 +2577,18 @@ export const fr: TranslationDictionaryOverride = {
       cardTitle: "Second avis IA",
       cardDescription:
         "Consultez les rapports de second avis IA basés sur les analyses de recommandations.",
+      languageToggle: {
+        legend: "Langue d’affichage",
+        modes: {
+          patient: "Langue du patient",
+          my: "Ma langue",
+        },
+        translating: "Traduction…",
+        errors: {
+          translationFailed:
+            "Impossible de traduire le rapport. Veuillez réessayer.",
+        },
+      },
       toasts: {
         started: "Génération du second avis lancée",
         alreadyLatest:
@@ -5532,6 +5556,15 @@ export const fr: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Sélection : {guideline}",
         },
+        languageMismatch: {
+          title:
+            "La langue des analyses précédentes ne correspond plus à votre compte",
+          description:
+            "La langue du compte est la seule source de vérité. Certaines anciennes analyses/tâches de recommandations ont été créées dans une autre langue, elles sont donc masquées ici.",
+          regenerateButton: "Régénérer dans la langue du compte",
+          selectHint:
+            "Sélectionnez une recommandation, puis lancez une nouvelle analyse pour actualiser les résultats dans la langue actuelle de votre compte.",
+        },
         creditsRequired: {
           title: "Crédits requis",
           descriptionTemplate:
@@ -5652,6 +5685,13 @@ export const fr: TranslationDictionaryOverride = {
       title: "Second Avis Indépendant",
       description:
         "Obtenez un éclairage objectif basé sur les standards NCCN : évaluation du diagnostic, analyse du traitement, identification des écarts et recommandations pour la suite.",
+      languageMismatch: {
+        title:
+          "La langue des analyses précédentes ne correspond plus à votre compte",
+        description:
+          "La langue du compte est la seule source de vérité. Certaines anciennes analyses de recommandations/deuxièmes avis ont été créées dans une autre langue, elles sont donc masquées ici.",
+        regenerateButton: "Aller aux Recommandations pour régénérer",
+      },
       reportActions: {
         copyFullReport: "Copier le rapport complet",
         printReport: "Imprimer le rapport",

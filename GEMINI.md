@@ -46,7 +46,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 4.  **Data Layer:**
     *   **D1 (SQLite):** Primary relational database.
     *   **R2 (Object Storage):** Document binaries and large assets.
-    *   **KV (Key-Value):** Caching (encrypted LLM responses).
+    *   **KV (Key-Value):** Caching (encrypted LLM responses, supports permanent storage via TTL=null).
     *   **Queues:** Async job processing (critical for document ingestion and AI tasks).
 
 ## UI & UX Conventions
@@ -59,6 +59,8 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (sidebar + conversation view), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
 *   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.
 *   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
+*   **Language Mismatch Protection**: AI features (Guidelines, Second Opinion) now detect when historical reports were generated in a different language than the current account preference, offering a clear path to regenerate and hiding inconsistent data.
+*   **On-the-fly AI Translation**: Caregivers can translate patient AI reports into their own preferred language within the workspace without re-running analysis, using a dedicated translation API.
 
 ## Development Workflow
 

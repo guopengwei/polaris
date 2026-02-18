@@ -2145,6 +2145,17 @@ export const ko: TranslationDictionaryOverride = {
         "이 환자의 가이드라인은 읽기 전용입니다. 새 분석을 실행하거나 가이드라인을 선택할 수 없습니다.",
       cardTitle: "NCCN 가이드라인 분석",
       cardDescription: "NCCN 임상 가이드라인 기반 분석을 확인하세요.",
+      languageToggle: {
+        legend: "표시 언어",
+        modes: {
+          patient: "환자 언어",
+          my: "내 언어",
+        },
+        translating: "번역 중…",
+        errors: {
+          translationFailed: "보고서를 번역할 수 없습니다. 다시 시도해 주세요.",
+        },
+      },
       noReport: "종합 보고서 데이터가 없습니다.",
       toasts: {
         analysisStarted: "가이드라인 분석을 시작했습니다.",
@@ -2493,6 +2504,17 @@ export const ko: TranslationDictionaryOverride = {
       cardTitle: "AI 2차 소견",
       cardDescription:
         "가이드라인 분석을 기반으로 생성된 2차 소견 보고서를 확인하세요.",
+      languageToggle: {
+        legend: "표시 언어",
+        modes: {
+          patient: "환자 언어",
+          my: "내 언어",
+        },
+        translating: "번역 중…",
+        errors: {
+          translationFailed: "보고서를 번역할 수 없습니다. 다시 시도해 주세요.",
+        },
+      },
       toasts: {
         started: "2차 소견 보고서 생성을 시작했습니다",
         alreadyLatest: "최신 보고서가 이미 현재 입력 내용과 일치합니다.",
@@ -5214,6 +5236,14 @@ export const ko: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "선택됨: {guideline}",
         },
+        languageMismatch: {
+          title: "이전 분석 언어가 계정 언어와 더 이상 일치하지 않습니다",
+          description:
+            "계정 언어가 유일한 기준입니다. 일부 이전 가이드라인 분석/작업이 다른 언어로 생성되어 여기서는 숨겨집니다.",
+          regenerateButton: "계정 언어로 다시 생성",
+          selectHint:
+            "가이드라인을 선택한 뒤 새 분석을 실행해 현재 계정 언어로 결과를 새로 고치세요.",
+        },
         creditsRequired: {
           title: "크레딧 필요",
           descriptionTemplate:
@@ -5329,6 +5359,12 @@ export const ko: TranslationDictionaryOverride = {
       title: "독립적인 2차 소견",
       description:
         "NCCN 가이드라인을 기반으로 진단의 확실성을 검토하고, 치료의 빈틈을 찾아내며, 사례에 맞는 다음 단계까지 제시하는 솔직한 2차 소견을 요청할 수 있습니다.",
+      languageMismatch: {
+        title: "이전 분석 언어가 계정 언어와 더 이상 일치하지 않습니다",
+        description:
+          "계정 언어가 유일한 기준입니다. 일부 이전 가이드라인 분석/세컨드 오피니언이 다른 언어로 생성되어 여기서는 숨겨집니다.",
+        regenerateButton: "가이드라인으로 이동해 다시 생성",
+      },
       reportActions: {
         copyFullReport: "전체 보고서 복사",
         printReport: "보고서 인쇄",

@@ -1,7 +1,7 @@
 // Import comprehensive report types from worker
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   guidelineAnalysisRuns,
@@ -9,6 +9,8 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 // Legacy format (for backward compatibility)
 export type GuidelineSections = {
@@ -73,19 +75,44 @@ export type GuidelineJobView = {
   completedAt: string | null;
 };
 
+type GuidelineQueryFilters = {
+  language?: LanguageCode;
+};
+
 export async function fetchGuidelineAnalyses(
   patientId: string,
+  filters: GuidelineQueryFilters = {},
 ): Promise<GuidelineAnalysisView[]> {
+  const language = filters.language;
+  const runWhere = language
+    ? and(
+        eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(
+          sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
+          language,
+        ),
+      )
+    : eq(guidelineAnalysisRuns.patientId, patientId);
+  const opinionWhere = language
+    ? and(
+        eq(secondOpinionReports.patientId, patientId),
+        eq(
+          sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
+          language,
+        ),
+      )
+    : eq(secondOpinionReports.patientId, patientId);
+
   const [runs, opinions] = await Promise.all([
     db
       .select()
       .from(guidelineAnalysisRuns)
-      .where(eq(guidelineAnalysisRuns.patientId, patientId))
+      .where(runWhere)
       .orderBy(desc(guidelineAnalysisRuns.generatedAt)),
     db
       .select()
       .from(secondOpinionReports)
-      .where(eq(secondOpinionReports.patientId, patientId))
+      .where(opinionWhere)
       .orderBy(desc(secondOpinionReports.generatedAt)),
   ]);
 
@@ -103,7 +130,7 @@ export async function fetchGuidelineAnalyses(
       id: run.id,
       guidelineId: run.guidelineId,
       contextHash: run.contextHash,
-      language: run.language ?? "en",
+      language: run.language ?? DEFAULT_LANGUAGE,
       comprehensiveReport,
       executiveSummary: comprehensiveReport?.executiveSummary ?? null,
       overallAssessment: comprehensiveReport?.overallAssessment ?? null,
@@ -116,7 +143,7 @@ export async function fetchGuidelineAnalyses(
         report: safeParseJson<SecondOpinionPayload>(op.report),
         questions: safeParseJson<string[]>(op.questions) ?? [],
         generatedAt: toIsoString(op.generatedAt),
-        language: op.language ?? "en",
+        language: op.language ?? DEFAULT_LANGUAGE,
       })),
     };
   });
@@ -124,7 +151,19 @@ export async function fetchGuidelineAnalyses(
 
 export async function fetchGuidelineJobs(
   patientId: string,
+  filters: GuidelineQueryFilters = {},
 ): Promise<GuidelineJobView[]> {
+  const language = filters.language;
+  const jobsWhere = language
+    ? and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(
+          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+          language,
+        ),
+      )
+    : eq(guidelineJobs.patientId, patientId);
+
   const rows = await db
     .select({
       job: guidelineJobs,
@@ -138,7 +177,10 @@ export async function fetchGuidelineJobs(
         eq(guidelineJobs.patientId, guidelineAnalysisRuns.patientId),
         eq(guidelineJobs.guidelineId, guidelineAnalysisRuns.guidelineId),
         eq(guidelineJobs.contextHash, guidelineAnalysisRuns.contextHash),
-        eq(guidelineJobs.language, guidelineAnalysisRuns.language),
+        eq(
+          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+          sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
+        ),
       ),
     )
     .leftJoin(
@@ -148,10 +190,13 @@ export async function fetchGuidelineJobs(
         eq(guidelineJobs.guidelineId, secondOpinionReports.guidelineId),
         eq(guidelineJobs.contextHash, secondOpinionReports.contextHash),
         eq(guidelineJobs.questionHash, secondOpinionReports.questionHash),
-        eq(guidelineJobs.language, secondOpinionReports.language),
+        eq(
+          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+          sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
+        ),
       ),
     )
-    .where(eq(guidelineJobs.patientId, patientId))
+    .where(jobsWhere)
     .orderBy(desc(guidelineJobs.queuedAt))
     .limit(25);
   return rows.map((row) => {

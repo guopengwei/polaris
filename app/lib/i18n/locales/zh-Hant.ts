@@ -2094,6 +2094,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
         "你僅能查看此患者的指南內容，無法執行新的分析或選擇指南。",
       cardTitle: "NCCN 指南分析",
       cardDescription: "查看基於 NCCN 臨床實務指南的分析結果。",
+      languageToggle: {
+        legend: "顯示語言",
+        modes: {
+          patient: "患者語言",
+          my: "我的語言",
+        },
+        translating: "正在翻譯…",
+        errors: {
+          translationFailed: "無法翻譯報告。請再試一次。",
+        },
+      },
       noReport: "沒有可用的完整報告資料。",
       toasts: {
         analysisStarted: "已開始指南分析。",
@@ -2345,6 +2356,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       cardTitle: "AI 第二診療意見",
       cardDescription: "查看基於患者指南分析生成的第二診療意見報告。",
+      languageToggle: {
+        legend: "顯示語言",
+        modes: {
+          patient: "患者語言",
+          my: "我的語言",
+        },
+        translating: "正在翻譯…",
+        errors: {
+          translationFailed: "無法翻譯報告。請再試一次。",
+        },
+      },
       toasts: {
         started: "第二診療意見報告生成已開始",
         alreadyLatest: "最新的報告已經符合目前的輸入內容。",
@@ -5076,6 +5098,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "已選擇：{guideline}",
         },
+        languageMismatch: {
+          title: "先前分析語言已不再與您的帳戶語言一致",
+          description:
+            "帳戶語言是唯一可信來源。部分舊的指南分析/任務是以其他語言產生，因此這裡會隱藏。",
+          regenerateButton: "以帳戶語言重新產生",
+          selectHint:
+            "請先選擇一個指南，再執行新的分析，以目前帳戶語言更新結果。",
+        },
         creditsRequired: {
           title: "需要點數",
           descriptionTemplate:
@@ -5187,6 +5217,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
       title: "獨立第二診療意見",
       description:
         "申請一份以 NCCN 指南為依據、坦誠客觀的第二診療意見，協助評估診斷的確定性、找出治療中的缺口，並整理出最適合您情況的下一步計畫。",
+      languageMismatch: {
+        title: "先前分析語言已不再與您的帳戶語言一致",
+        description:
+          "帳戶語言是唯一可信來源。部分舊的指南分析/第二意見是以其他語言產生，因此這裡會隱藏。",
+        regenerateButton: "前往指南頁重新產生",
+      },
       reportActions: {
         copyFullReport: "複製完整報告",
         printReport: "列印報告",

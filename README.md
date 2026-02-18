@@ -179,6 +179,8 @@ Polaris employs a microservices architecture with specialized workers:
 
 **Account-Level Language Preference Overhaul (Feb 2026)**:
 - **Unified Source of Truth**: Migrated language preferences from `patientProfiles` to the `user` table, enabling consistent language handling for all roles (Patients, Caregivers, Admins).
+- **Language Mismatch Protection**: Implemented UI-level guards that detect and hide guideline analyses or second opinions generated in a language different from the user's current account preference, providing a clear path for regeneration.
+- **On-the-fly AI Translation**: Added a specialized API for caregivers to translate patient-facing AI reports into their own preferred language within the workspace, improving collaborative review.
 - **Onboarding Integration**: Added language selection to the sign-up and profile completion flows, ensuring users start with their preferred language immediately.
 - **Session Syncing**: Implemented automatic synchronization in the root loader to keep the `__polaris_lang` cookie aligned with the account preference, eliminating the need for manual toggles in the dashboard.
 - **Legacy Migration**: Added a one-time bootstrap in the root loader to migrate legacy patient preferences to the new account-level field.

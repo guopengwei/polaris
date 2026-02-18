@@ -35,7 +35,11 @@ truth for the "effective AI language" across all roles.
 4. Implement automatic session language syncing in `root.tsx` to align the
    `__polaris_lang` cookie with the account preference.
 5. Provide a legacy bootstrap mechanism to migrate existing patient preferences.
-6. Centralize resolution in `user-language.server.ts` and deprecate
+6. Implement **Language Mismatch Protection**: filter AI reports by the current
+   account language and show alerts for mismatched legacy data.
+7. Implement **On-the-fly Translation**: allow caregivers to translate AI reports
+   into their own language within the support workspace.
+8. Centralize resolution in `user-language.server.ts` and deprecate
    `patient-language.server.ts`.
 
 ## 3. Detailed Design
@@ -52,7 +56,17 @@ The `root.tsx` loader performs the following on every authenticated request:
 * If missing (legacy), it initializes the field from the request language and
   then sets the cookie.
 
-### 3.3 Data Model Changes
+### 3.3 Mismatch Protection
+* Loaders for Guideline and Second Opinion pages filter results by `coalesce(language, 'en') = aiLanguage`.
+* If data exists in `ne(language, aiLanguage)`, a `hasLanguageMismatchData` flag is sent to the UI.
+* The UI displays a warning alert if mismatching data exists but no current-language data is found.
+
+### 3.4 Support Workspace Translation
+* New API `/api/support/translate-ai-report` handles on-demand translation for caregivers.
+* Uses `EncryptedLlmCache` with `ttlSeconds: null` to store canonical translations permanently.
+* Caregivers can toggle between "Patient Language" and "My Language" in the report viewer.
+
+### 3.5 Data Model Changes
 * `user.preferredLanguage`: Added to the core user table (SQLite `TEXT`).
 * `patientProfiles.preferredLanguage`: Deprecated (legacy fallback retained in
   service layer).

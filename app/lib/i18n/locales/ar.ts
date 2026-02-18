@@ -2149,6 +2149,17 @@ export const ar: TranslationDictionaryOverride = {
       cardTitle: "تحليل إرشادات NCCN",
       cardDescription:
         "اعرض تحليل الإرشادات اعتمادًا على إرشادات الممارسة السريرية NCCN.",
+      languageToggle: {
+        legend: "لغة العرض",
+        modes: {
+          patient: "لغة المريض",
+          my: "لغتي",
+        },
+        translating: "جارٍ الترجمة…",
+        errors: {
+          translationFailed: "تعذرت ترجمة التقرير. يُرجى المحاولة مرة أخرى.",
+        },
+      },
       noReport: "لا تتوفر بيانات تقرير شامل.",
       toasts: {
         analysisStarted: "بدأ تحليل الإرشادات.",
@@ -2497,6 +2508,17 @@ export const ar: TranslationDictionaryOverride = {
       cardTitle: "رأي ثان بالذكاء الاصطناعي",
       cardDescription:
         "اعرض تقارير الرأي الثاني المبنية على تحليلات الإرشادات.",
+      languageToggle: {
+        legend: "لغة العرض",
+        modes: {
+          patient: "لغة المريض",
+          my: "لغتي",
+        },
+        translating: "جارٍ الترجمة…",
+        errors: {
+          translationFailed: "تعذرت ترجمة التقرير. يُرجى المحاولة مرة أخرى.",
+        },
+      },
       toasts: {
         started: "تم بدء إنشاء تقرير رأي ثان",
         alreadyLatest: "التقرير الأخير يطابق المدخلات الحالية بالفعل.",
@@ -5369,6 +5391,14 @@ export const ar: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "تم اختيار: {guideline}",
         },
+        languageMismatch: {
+          title: "لغة التحليلات السابقة لم تعد تطابق لغة حسابك",
+          description:
+            "لغة الحساب هي المصدر الوحيد المعتمد. تم إنشاء بعض تحليلات/مهام الإرشادات القديمة بلغة مختلفة، لذلك تم إخفاؤها هنا.",
+          regenerateButton: "إعادة الإنشاء بلغة الحساب",
+          selectHint:
+            "اختر إرشادًا، ثم شغّل تحليلًا جديدًا لتحديث النتائج بلغة حسابك الحالية.",
+        },
         creditsRequired: {
           title: "رصيد مطلوب",
           descriptionTemplate:
@@ -5511,6 +5541,12 @@ export const ar: TranslationDictionaryOverride = {
       title: "رأي ثانٍ مستقل",
       description:
         "احصل على مراجعة منظمة لسجلاتك تُبرز أسئلة لطرحها ونقاطًا للتحقق منها. استخدمه عندما تريد نظرة ثانية قبل زيارتك القادمة.",
+      languageMismatch: {
+        title: "لغة التحليلات السابقة لم تعد تطابق لغة حسابك",
+        description:
+          "لغة الحساب هي المصدر الوحيد المعتمد. تم إنشاء بعض تحليلات الإرشادات/الآراء الثانية القديمة بلغة مختلفة، لذلك تم إخفاؤها هنا.",
+        regenerateButton: "الانتقال إلى الإرشادات لإعادة الإنشاء",
+      },
       reportActions: {
         copyFullReport: "نسخ التقرير بالكامل",
         printReport: "طباعة التقرير",

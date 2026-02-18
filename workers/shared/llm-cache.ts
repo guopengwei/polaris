@@ -22,7 +22,7 @@ export interface LlmCacheWriteInput {
   readonly fingerprint: string;
   readonly response: string;
   readonly metadata?: Record<string, unknown>;
-  readonly ttlSeconds?: number;
+  readonly ttlSeconds?: number | null;
 }
 
 interface CacheEnvelope {
@@ -141,9 +141,15 @@ export class EncryptedLlmCache {
   }
 
   async write(input: LlmCacheWriteInput): Promise<void> {
-    const ttlSeconds = input.ttlSeconds ?? this.config.defaultTtlSeconds;
-    if (!Number.isFinite(ttlSeconds) || ttlSeconds <= 0) {
-      throw new Error("Cache TTL must be a positive integer");
+    const shouldPersistForever = input.ttlSeconds === null;
+    const ttlSeconds = shouldPersistForever
+      ? null
+      : (input.ttlSeconds ?? this.config.defaultTtlSeconds);
+    if (
+      !shouldPersistForever &&
+      (!Number.isFinite(ttlSeconds) || (ttlSeconds ?? 0) <= 0)
+    ) {
+      throw new Error("Cache TTL must be a positive integer or null");
     }
 
     const cacheKey = buildPrimaryKey(input.namespace, input.fingerprint);
@@ -162,7 +168,8 @@ export class EncryptedLlmCache {
     );
 
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + ttlSeconds * 1000);
+    const expiresAt =
+      ttlSeconds == null ? null : new Date(now.getTime() + ttlSeconds * 1000);
 
     const db = getWorkerDb(this.env);
     await db

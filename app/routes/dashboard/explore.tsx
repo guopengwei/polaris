@@ -35,7 +35,9 @@ import {
   guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
@@ -157,6 +159,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  const aiLanguage = languageResolution.language;
 
   const [
     guidelineStatus,
@@ -167,7 +174,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     latestSecondOpinionJob,
     latestSecondOpinionReport,
   ] = await Promise.all([
-    getPatientGuidelineStatus(user.id),
+    getPatientGuidelineStatus(user.id, aiLanguage),
     listDeepSearchReports(user.id, { limit: 1 }),
     db
       .select({ total: sql<number>`count(*)` })
@@ -179,11 +186,21 @@ export async function loader({ request }: LoaderFunctionArgs) {
       where: and(
         eq(guidelineJobs.patientId, user.id),
         eq(guidelineJobs.type, "second-opinion"),
+        eq(
+          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+          aiLanguage,
+        ),
       ),
       orderBy: (job, { desc: orderDesc }) => [orderDesc(job.queuedAt)],
     }),
     db.query.secondOpinionReports.findFirst({
-      where: eq(secondOpinionReports.patientId, user.id),
+      where: and(
+        eq(secondOpinionReports.patientId, user.id),
+        eq(
+          sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
+          aiLanguage,
+        ),
+      ),
       orderBy: (report, { desc: orderDesc }) => [orderDesc(report.generatedAt)],
     }),
   ]);

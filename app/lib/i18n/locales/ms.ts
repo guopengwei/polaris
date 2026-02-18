@@ -2186,6 +2186,17 @@ export const ms: TranslationDictionaryOverride = {
       cardTitle: "Analisis Garis Panduan NCCN",
       cardDescription:
         "Lihat analisis garis panduan pesakit berdasarkan garis panduan klinikal NCCN.",
+      languageToggle: {
+        legend: "Bahasa paparan",
+        modes: {
+          patient: "Bahasa pesakit",
+          my: "Bahasa saya",
+        },
+        translating: "Menterjemah…",
+        errors: {
+          translationFailed: "Tidak dapat menterjemah laporan. Sila cuba lagi.",
+        },
+      },
       noReport: "Tiada data laporan komprehensif tersedia.",
       toasts: {
         analysisStarted: "Analisis garis panduan bermula.",
@@ -2451,6 +2462,17 @@ export const ms: TranslationDictionaryOverride = {
       cardTitle: "Pendapat Kedua AI",
       cardDescription:
         "Lihat laporan pendapat kedua berkuasa AI berdasarkan analisis garis panduan pesakit.",
+      languageToggle: {
+        legend: "Bahasa paparan",
+        modes: {
+          patient: "Bahasa pesakit",
+          my: "Bahasa saya",
+        },
+        translating: "Menterjemah…",
+        errors: {
+          translationFailed: "Tidak dapat menterjemah laporan. Sila cuba lagi.",
+        },
+      },
       toasts: {
         started: "Penjanaan laporan pendapat kedua dimulakan",
         alreadyLatest: "Laporan terkini sudah sepadan dengan input semasa.",
@@ -5335,6 +5357,15 @@ export const ms: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
         },
+        languageMismatch: {
+          title:
+            "Bahasa analisis terdahulu tidak lagi sepadan dengan akaun anda",
+          description:
+            "Bahasa akaun ialah satu-satunya sumber kebenaran. Sebahagian analisis/tugasan garis panduan lama dijana dalam bahasa lain, jadi ia disembunyikan di sini.",
+          regenerateButton: "Jana semula dalam bahasa akaun",
+          selectHint:
+            "Pilih garis panduan, kemudian jalankan analisis baharu untuk memuat semula hasil dalam bahasa akaun semasa anda.",
+        },
         creditsRequired: {
           title: "Kredit Diperlukan",
           descriptionTemplate:
@@ -5458,6 +5489,12 @@ export const ms: TranslationDictionaryOverride = {
       title: "Pendapat kedua yang bebas",
       description:
         "Minta pendapat kedua yang telus berasaskan garis panduan NCCN untuk menilai kepastian diagnosis, mengenal pasti jurang rawatan, dan menggariskan langkah seterusnya yang paling sesuai untuk kes anda.",
+      languageMismatch: {
+        title: "Bahasa analisis terdahulu tidak lagi sepadan dengan akaun anda",
+        description:
+          "Bahasa akaun ialah satu-satunya sumber kebenaran. Sebahagian analisis garis panduan/pendapat kedua lama dijana dalam bahasa lain, jadi ia disembunyikan di sini.",
+        regenerateButton: "Pergi ke Garis Panduan untuk jana semula",
+      },
       reportActions: {
         copyFullReport: "Salin laporan penuh",
         printReport: "Cetak laporan",

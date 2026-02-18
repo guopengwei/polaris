@@ -2108,6 +2108,17 @@ export const th: TranslationDictionaryOverride = {
         "คุณมีสิทธิ์ดูแนวทางของผู้ป่วยรายนี้เท่านั้น ไม่สามารถเริ่มการวิเคราะห์ใหม่หรือเลือกแนวทางได้",
       cardTitle: "การวิเคราะห์แนวทาง NCCN",
       cardDescription: "ดูการวิเคราะห์แนวทางของผู้ป่วยตามแนวทางเวชปฏิบัติของ NCCN",
+      languageToggle: {
+        legend: "ภาษาที่แสดง",
+        modes: {
+          patient: "ภาษาของผู้ป่วย",
+          my: "ภาษาของฉัน",
+        },
+        translating: "กำลังแปล…",
+        errors: {
+          translationFailed: "ไม่สามารถแปลรายงานได้ โปรดลองอีกครั้ง",
+        },
+      },
       noReport: "ไม่มีข้อมูลรายงานแบบสรุปครบถ้วน",
       toasts: {
         analysisStarted: "เริ่มการวิเคราะห์แนวทางแล้ว",
@@ -2362,6 +2373,17 @@ export const th: TranslationDictionaryOverride = {
       cardTitle: "ความเห็นที่สองด้วย AI",
       cardDescription:
         "ดูรายงานความเห็นที่สองที่สร้างจาก AI โดยอ้างอิงการวิเคราะห์แนวทางของผู้ป่วย",
+      languageToggle: {
+        legend: "ภาษาที่แสดง",
+        modes: {
+          patient: "ภาษาของผู้ป่วย",
+          my: "ภาษาของฉัน",
+        },
+        translating: "กำลังแปล…",
+        errors: {
+          translationFailed: "ไม่สามารถแปลรายงานได้ โปรดลองอีกครั้ง",
+        },
+      },
       toasts: {
         started: "เริ่มสร้างรายงานความเห็นที่สองแล้ว",
         alreadyLatest: "รายงานล่าสุดตรงกับข้อมูลปัจจุบันแล้ว",
@@ -5127,6 +5149,14 @@ export const th: TranslationDictionaryOverride = {
         toasts: {
           guidelineSelectedTemplate: "เลือก: {guideline}",
         },
+        languageMismatch: {
+          title: "ภาษาการวิเคราะห์ก่อนหน้าไม่ตรงกับบัญชีของคุณอีกต่อไป",
+          description:
+            "ภาษาบัญชีคือแหล่งข้อมูลจริงเพียงแหล่งเดียว งาน/การวิเคราะห์แนวทางเดิมบางรายการถูกสร้างด้วยภาษาอื่น จึงถูกซ่อนไว้ที่นี่",
+          regenerateButton: "สร้างใหม่ด้วยภาษาบัญชี",
+          selectHint:
+            "เลือกแนวทาง แล้วรันวิเคราะห์ใหม่เพื่ออัปเดตผลลัพธ์เป็นภาษาบัญชีปัจจุบันของคุณ",
+        },
         creditsRequired: {
           title: "ต้องใช้เครดิต",
           descriptionTemplate:
@@ -5241,6 +5271,12 @@ export const th: TranslationDictionaryOverride = {
       title: "ความเห็นที่สองอย่างเป็นกลาง",
       description:
         "ขอรับความเห็นที่สองที่ตรงไปตรงมาโดยอิงจากแนวทาง NCCN เพื่อประเมินความแม่นยำของการวินิจฉัย ค้นหา 'ช่องว่าง' ของการรักษา และสรุปขั้นตอนถัดไปที่เหมาะสมที่สุดสำหรับคุณ",
+      languageMismatch: {
+        title: "ภาษาการวิเคราะห์ก่อนหน้าไม่ตรงกับบัญชีของคุณอีกต่อไป",
+        description:
+          "ภาษาบัญชีคือแหล่งข้อมูลจริงเพียงแหล่งเดียว การวิเคราะห์แนวทาง/ความเห็นที่สองเดิมบางรายการถูกสร้างด้วยภาษาอื่น จึงถูกซ่อนไว้ที่นี่",
+        regenerateButton: "ไปที่แนวทางเพื่อสร้างใหม่",
+      },
       reportActions: {
         copyFullReport: "คัดลอกรายงานทั้งหมด",
         printReport: "พิมพ์รายงาน",
