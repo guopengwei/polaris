@@ -423,8 +423,7 @@ AUTH_BEARER_TOKEN=your-token pnpm loadtest
 scripts/
 ├── README.md                           # This file
 ├── deploy-all-workers.mjs              # Multi-worker deployment orchestrator
-├── process-queue-local.ts              # Queue processing utility
-├── process-queue-local.test.ts         # Queue processing test wrapper
+├── process-queue-local.test.ts         # Queue processing utility (Vitest)
 ├── process-stuck-document.test.ts      # Stuck document recovery
 ├── db/
 │   └── create-admin.mjs                # Admin user creation

@@ -295,8 +295,10 @@ export default function AssistantWorkspaceRoute({
   const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = null;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
     setStatus("idle");
     setMessages(convertedInitialMessages);
     setInput("");

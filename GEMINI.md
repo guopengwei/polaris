@@ -56,11 +56,13 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Timezone-Safe Date Handling**: Date-only values (self-reports, biomarkers) are parsed using the YYYY-MM-DD prefix as a local date to ensure consistency across different timezones and avoid date-shifts.
 *   **Molecular Tumor Board Stability**: Improved the stability of the Molecular Tumor Board UI by ensuring optimistic task updates are preserved during route revalidation.
 *   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
-*   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (sidebar + conversation view), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
+*   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (`app/components/messaging/redesign/`), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
+*   **Caregiver Workspace**: The patient queue features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.
 *   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.
 *   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
 *   **Language Mismatch Protection**: AI features (Guidelines, Second Opinion) now detect when historical reports were generated in a different language than the current account preference, offering a clear path to regenerate and hiding inconsistent data.
 *   **On-the-fly AI Translation**: Caregivers can translate patient AI reports into their own preferred language within the workspace without re-running analysis, using a dedicated translation API.
+*   **Admin Tools**: Includes comprehensive caregiver management and manual user credit adjustments with audit logging.
 
 ## Development Workflow
 

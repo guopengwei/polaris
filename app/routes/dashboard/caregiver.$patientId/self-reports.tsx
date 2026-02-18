@@ -510,7 +510,7 @@ function SelfReportsSkeleton() {
   return (
     <div className="space-y-3">
       {[1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-32" />
+        <Skeleton key={`skeleton-${i}`} className="h-32" />
       ))}
     </div>
   );

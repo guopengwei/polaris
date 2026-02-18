@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -47,9 +47,9 @@ export function EditCaregiverDialog({
   const [open, setOpen] = useState(false);
   const translations = useTranslations();
   const t = translations.admin.caregivers;
-  const schema = useMemo(() => {
-    return createAdminCaregiverSchemas(translations).adminCaregiverUpdateSchema;
-  }, [translations]);
+  // Simple property access - no need for useMemo
+  const schema =
+    createAdminCaregiverSchemas(translations).adminCaregiverUpdateSchema;
   const fetcher = useFetcher<AdminCaregiverActionResponse>({
     key: `edit-caregiver-${caregiver.id}`,
   });

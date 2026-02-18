@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useReducer, useState } from "react";
 import { useLocation } from "react-router";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { cn } from "~/lib/utils";
@@ -10,6 +10,41 @@ interface PageTransitionProps {
   type?: "fade" | "slide" | "scale" | "slide-up";
 }
 
+type TransitionState = {
+  isTransitioning: boolean;
+  displayChildren: ReactNode;
+  currentKey: string;
+};
+
+type TransitionAction =
+  | { type: "START_TRANSITION" }
+  | { type: "COMPLETE_TRANSITION"; children: ReactNode; key: string }
+  | { type: "RESET"; children: ReactNode; key: string };
+
+function transitionReducer(
+  state: TransitionState,
+  action: TransitionAction,
+): TransitionState {
+  switch (action.type) {
+    case "START_TRANSITION":
+      return { ...state, isTransitioning: true };
+    case "COMPLETE_TRANSITION":
+      return {
+        isTransitioning: false,
+        displayChildren: action.children,
+        currentKey: action.key,
+      };
+    case "RESET":
+      return {
+        isTransitioning: false,
+        displayChildren: action.children,
+        currentKey: action.key,
+      };
+    default:
+      return state;
+  }
+}
+
 export function PageTransition({
   children,
   className,
@@ -18,32 +53,30 @@ export function PageTransition({
 }: PageTransitionProps) {
   const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [displayChildren, setDisplayChildren] = useState(children);
-  const [currentKey, setCurrentKey] = useState(location.key);
+  const [state, dispatch] = useReducer(transitionReducer, {
+    isTransitioning: false,
+    displayChildren: children,
+    currentKey: location.key,
+  });
 
   useEffect(() => {
     if (prefersReducedMotion) {
-      setDisplayChildren(children);
-      setCurrentKey(location.key);
-      setIsTransitioning(false);
+      dispatch({ type: "RESET", children, key: location.key });
       return;
     }
 
-    if (location.key !== currentKey) {
-      setIsTransitioning(true);
+    if (location.key !== state.currentKey) {
+      dispatch({ type: "START_TRANSITION" });
 
       const timer = setTimeout(() => {
-        setDisplayChildren(children);
-        setCurrentKey(location.key);
-        setIsTransitioning(false);
+        dispatch({ type: "COMPLETE_TRANSITION", children, key: location.key });
       }, duration / 2);
 
       return () => clearTimeout(timer);
     } else {
-      setDisplayChildren(children);
+      dispatch({ type: "RESET", children, key: location.key });
     }
-  }, [children, location.key, currentKey, duration, prefersReducedMotion]);
+  }, [children, location.key, state.currentKey, duration, prefersReducedMotion]);
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
@@ -54,21 +87,21 @@ export function PageTransition({
       case "slide":
         return cn(
           "transition-all ease-in-out",
-          isTransitioning
+          state.isTransitioning
             ? "opacity-0 -translate-x-4"
             : "opacity-100 translate-x-0"
         );
       case "slide-up":
         return cn(
           "transition-all ease-in-out",
-          isTransitioning
+          state.isTransitioning
             ? "opacity-0 translate-y-4"
             : "opacity-100 translate-y-0"
         );
       case "scale":
         return cn(
           "transition-all ease-in-out",
-          isTransitioning
+          state.isTransitioning
             ? "opacity-0 scale-95"
             : "opacity-100 scale-100"
         );
@@ -76,7 +109,7 @@ export function PageTransition({
       default:
         return cn(
           "transition-opacity ease-in-out",
-          isTransitioning ? "opacity-0" : "opacity-100"
+          state.isTransitioning ? "opacity-0" : "opacity-100"
         );
     }
   };
@@ -86,7 +119,7 @@ export function PageTransition({
       className={cn(getTransitionClasses(), className)}
       style={{ transitionDuration: `${duration}ms` }}
     >
-      {displayChildren}
+      {state.displayChildren}
     </div>
   );
 }
@@ -154,6 +187,7 @@ export function StaggerTransition({
   return (
     <div className={className}>
       {children.map((child, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: index is stable and used for stagger delay
         <div
           key={index}
           className={getItemClasses(index)}

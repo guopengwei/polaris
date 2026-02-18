@@ -127,9 +127,9 @@ export default function HelpRoute() {
           <div className="mx-auto max-w-3xl">
             <ScrollReveal>
               <div className="rounded-xl border border-border/60 bg-background">
-                {filteredFaqs.map((faq, index) => (
+                {filteredFaqs.map((faq) => (
                   <FAQItem
-                    key={`${faq.category}-${index}`}
+                    key={`${faq.category}-${faq.question}`}
                     question={faq.question}
                     answer={faq.answer}
                   />

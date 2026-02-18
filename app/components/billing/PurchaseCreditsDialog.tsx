@@ -1,5 +1,5 @@
 import { CheckIcon, LoaderIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useReducer } from "react";
 import { useFetcher, useRouteLoaderData } from "react-router";
 
 import { Button } from "~/components/ui/button";
@@ -57,57 +57,98 @@ export function PurchaseCreditsDialog({
     [basePriceCents, localeTag],
   );
 
-  const [selectedPreset, setSelectedPreset] = useState<number | null>(
-    CREDIT_PACKAGE_OPTIONS[1]?.credits ?? 45,
-  );
-  const [customCredits, setCustomCredits] = useState<string>("");
-  const [useCustom, setUseCustom] = useState(false);
+  // Use reducer for related state management
+  type CreditState = {
+    selectedPreset: number | null;
+    customCredits: string;
+    useCustom: boolean;
+  };
+
+  type CreditAction =
+    | { type: "RESET"; defaultPreset: number }
+    | { type: "SELECT_PRESET"; credits: number }
+    | { type: "FOCUS_CUSTOM" }
+    | { type: "SET_CUSTOM"; value: string };
+
+  const creditReducer = (
+    state: CreditState,
+    action: CreditAction,
+  ): CreditState => {
+    switch (action.type) {
+      case "RESET":
+        return {
+          selectedPreset: action.defaultPreset,
+          customCredits: "",
+          useCustom: false,
+        };
+      case "SELECT_PRESET":
+        return {
+          selectedPreset: action.credits,
+          customCredits: "",
+          useCustom: false,
+        };
+      case "FOCUS_CUSTOM":
+        return {
+          ...state,
+          useCustom: true,
+          selectedPreset: null,
+        };
+      case "SET_CUSTOM":
+        return {
+          ...state,
+          customCredits: action.value,
+        };
+      default:
+        return state;
+    }
+  };
+
+  const [creditState, dispatch] = useReducer(creditReducer, {
+    selectedPreset: CREDIT_PACKAGE_OPTIONS[1]?.credits ?? 45,
+    customCredits: "",
+    useCustom: false,
+  });
 
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state !== "idle";
 
-  const parsedCustomCredits = Number.parseInt(customCredits, 10);
+  const parsedCustomCredits = Number.parseInt(creditState.customCredits, 10);
   const customCreditsValue = Number.isNaN(parsedCustomCredits)
     ? 0
     : parsedCustomCredits;
 
   // Calculate the effective credits to purchase
-  const effectiveCredits = useCustom
+  const effectiveCredits = creditState.useCustom
     ? customCreditsValue
-    : (selectedPreset ?? MIN_CREDITS);
+    : (creditState.selectedPreset ?? MIN_CREDITS);
 
   const totalPriceCents = effectiveCredits * basePriceCents;
   const analysisCount = Math.floor(effectiveCredits / CREDITS_PER_ANALYSIS);
   const analysisLabel = formatCountTranslation(t.analysisCount, analysisCount);
 
-  // Reset state when dialog opens
-  useEffect(() => {
-    if (open) {
-      setSelectedPreset(CREDIT_PACKAGE_OPTIONS[1]?.credits ?? 45);
-      setCustomCredits("");
-      setUseCustom(false);
-    }
-  }, [open]);
-
   const handlePresetSelect = (credits: number) => {
-    setSelectedPreset(credits);
-    setUseCustom(false);
-    setCustomCredits("");
+    dispatch({ type: "SELECT_PRESET", credits });
   };
 
   const handleCustomFocus = () => {
-    setUseCustom(true);
-    setSelectedPreset(null);
+    dispatch({ type: "FOCUS_CUSTOM" });
   };
 
   const handleCustomChange = (value: string) => {
     // Only allow numbers
     const numericValue = value.replace(/\D/g, "");
-    setCustomCredits(numericValue);
-    if (numericValue) {
-      setUseCustom(true);
-      setSelectedPreset(null);
+    dispatch({ type: "SET_CUSTOM", value: numericValue });
+  };
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (newOpen) {
+      // Reset state when dialog opens
+      dispatch({
+        type: "RESET",
+        defaultPreset: CREDIT_PACKAGE_OPTIONS[1]?.credits ?? 45,
+      });
     }
+    onOpenChange(newOpen);
   };
 
   const handlePurchase = () => {
@@ -128,7 +169,7 @@ export function PurchaseCreditsDialog({
   const isValidPurchase = effectiveCredits >= MIN_CREDITS;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -161,7 +202,8 @@ export function PurchaseCreditsDialog({
                     onClick={() => handlePresetSelect(pkg.credits)}
                     className={cn(
                       "relative rounded-lg border-2 p-3 text-center transition-all",
-                      selectedPreset === pkg.credits && !useCustom
+                      creditState.selectedPreset === pkg.credits &&
+                        !creditState.useCustom
                         ? "border-primary bg-primary/5"
                         : "border-border hover:border-primary/50",
                     )}
@@ -178,9 +220,10 @@ export function PurchaseCreditsDialog({
                         pkgAnalysisCount,
                       )}
                     </p>
-                    {selectedPreset === pkg.credits && !useCustom && (
-                      <CheckIcon className="absolute top-2 right-2 h-4 w-4 text-primary" />
-                    )}
+                    {creditState.selectedPreset === pkg.credits &&
+                      !creditState.useCustom && (
+                        <CheckIcon className="absolute top-2 right-2 h-4 w-4 text-primary" />
+                      )}
                   </button>
                 );
               })}
@@ -199,13 +242,13 @@ export function PurchaseCreditsDialog({
               placeholder={formatTranslation(t.customAmountPlaceholder, {
                 minCredits: MIN_CREDITS,
               })}
-              value={customCredits}
+              value={creditState.customCredits}
               onChange={(e) => handleCustomChange(e.target.value)}
               onFocus={handleCustomFocus}
-              className={cn(useCustom && "ring-2 ring-primary")}
+              className={cn(creditState.useCustom && "ring-2 ring-primary")}
             />
-            {useCustom &&
-              customCredits &&
+            {creditState.useCustom &&
+              creditState.customCredits &&
               customCreditsValue > 0 &&
               customCreditsValue < MIN_CREDITS && (
                 <p className="text-destructive text-xs">

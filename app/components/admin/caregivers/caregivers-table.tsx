@@ -10,7 +10,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { DataTable } from "~/components/admin/data-table";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
@@ -30,7 +30,6 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
   const translations = useTranslations();
   const t = translations.admin.caregivers.table;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
-  const [tableData, setTableData] = useState<CaregiverTableData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([
     { id: "createdAt", desc: true },
@@ -40,9 +39,8 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
     pageSize: 10,
   });
 
-  useEffect(() => {
-    setTableData(data);
-  }, [data]);
+  // Derive tableData directly from props instead of syncing via useEffect
+  const tableData = data;
 
   const formatCreatedAt = useCallback(
     (value: Date) => {

@@ -170,9 +170,9 @@ export function DifferentialDiagnosisTable({
 
   return (
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
-      {diagnoses.map((diagnosis, idx) => (
+      {diagnoses.map((diagnosis) => (
         <article
-          key={`${diagnosis.condition}-${diagnosis.likelihood}-${idx}`}
+          key={`${diagnosis.condition}-${diagnosis.likelihood}-${diagnosis.rationale.slice(0, 30)}`}
           className="flex flex-col gap-3 rounded-lg border bg-card p-4"
         >
           <div className="flex items-start justify-between gap-4">
@@ -214,9 +214,9 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
 
   return (
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
-      {tests.map((test, idx) => (
+      {tests.map((test) => (
         <article
-          key={`${test.test}-${test.urgency}-${idx}`}
+          key={`${test.test}-${test.urgency}-${test.rationale.slice(0, 30)}`}
           className="flex flex-col gap-3 rounded-lg border bg-card p-4"
         >
           <div className="flex items-start justify-between gap-4">

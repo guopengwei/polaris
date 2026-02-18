@@ -11,7 +11,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTable } from "~/components/admin/data-table";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
 import { useTranslations } from "~/lib/i18n/context";
@@ -29,6 +29,7 @@ export function UsersTable({
   onAdjustCredits?: (user: UserItem) => void;
 }) {
   const t = useTranslations().admin.users.table;
+  // Use local state for optimistic updates (delete rows)
   const [tableData, setTableData] = useState<UsersData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -43,10 +44,6 @@ export function UsersTable({
       desc: false,
     },
   ]);
-
-  useEffect(() => {
-    setTableData(data);
-  }, [data]);
 
   const columns = useMemo(
     () => getUsersTableColumns(t, { onAdjustCredits }),

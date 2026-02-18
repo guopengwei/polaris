@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -33,10 +33,9 @@ export function EditPatientDialog({
   const [open, setOpen] = useState(false);
   const dictionary = useTranslations();
   const t = dictionary.admin.patients;
-  const adminPatientUpdateSchema = useMemo(
-    () => createAdminPatientSchemas(dictionary).adminPatientUpdateSchema,
-    [dictionary],
-  );
+  // Simple property access - no need for useMemo
+  const adminPatientUpdateSchema =
+    createAdminPatientSchemas(dictionary).adminPatientUpdateSchema;
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `edit-patient-${patient.id}`,
   });

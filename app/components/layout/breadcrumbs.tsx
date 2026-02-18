@@ -91,7 +91,7 @@ export const Breadcrumbs: React.FC<{ mobileOnly?: boolean }> = ({
     <Breadcrumb>
       <BreadcrumbList>
         {items.map((item, idx) => (
-          <React.Fragment key={`${item.label}-${idx}`}>
+          <React.Fragment key={item.to || `${item.label}-${idx}`}>
             {idx > 0 && <BreadcrumbSeparator />}
             <BreadcrumbItem>
               {item.to && !item.isCurrentPage ? (

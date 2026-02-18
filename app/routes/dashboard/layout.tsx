@@ -42,8 +42,10 @@ export const handle = {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
-  const requestLanguageResolution = await resolveRequestLanguage(request);
-  const accountLanguage = await getUserLanguagePreference(user.id);
+  const [requestLanguageResolution, accountLanguage] = await Promise.all([
+    resolveRequestLanguage(request),
+    getUserLanguagePreference(user.id),
+  ]);
 
   const responseHeaders = new Headers();
   if (accountLanguage) {

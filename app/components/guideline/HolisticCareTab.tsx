@@ -90,9 +90,9 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
 
                 <div className="space-y-3">
                   {holistic.nutritionalStrategy.supplementInteractions.map(
-                    (interaction, idx) => (
+                    (interaction) => (
                       <div
-                        key={`${interaction.supplement}-${interaction.recommendation}-${idx}`}
+                        key={`${interaction.supplement}-${interaction.recommendation}`}
                         className="rounded-lg border bg-card p-4"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">

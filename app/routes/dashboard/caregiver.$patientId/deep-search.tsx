@@ -64,14 +64,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     requireManage: false,
   });
 
-  // Log workspace view
-  await logWorkspaceView({
-    actorId: context.user.id,
-    patientId,
-    tab: "deep-search",
-  });
-
-  const reports = await listDeepSearchReports(patientId);
+  const [reports] = await Promise.all([
+    listDeepSearchReports(patientId),
+    logWorkspaceView({
+      actorId: context.user.id,
+      patientId,
+      tab: "deep-search",
+    }),
+  ]);
 
   return data<LoaderData>({
     patientId,

@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { VirtualScroll, type VirtualScrollItem } from "./virtual-scroll";
 import { cn } from "~/lib/utils";
 
@@ -143,6 +143,14 @@ function VirtualTableRow<T extends Record<string, any>>({
         gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
       }}
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
     >
       {columns.map((column, idx) => {
         const value = item[column.key];
@@ -206,6 +214,13 @@ export function VirtualCardView<T>({
     [data, itemHeight]
   );
 
+  // Extract inline render function to avoid recreation on every render
+  const renderVirtualItem = useCallback(({ data: item, index }: { data: T; index?: number }) => (
+    <div className="w-full">
+      {renderItem(item, index || 0)}
+    </div>
+  ), [renderItem]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
@@ -228,11 +243,7 @@ export function VirtualCardView<T>({
       itemHeight={itemHeight}
       height={height}
       className={cn("space-y-3 p-4", className)}
-      renderItem={({ data: item, index }) => (
-        <div className="w-full">
-          {renderItem(item, index || 0)}
-        </div>
-      )}
+      renderItem={renderVirtualItem}
     />
   );
 }

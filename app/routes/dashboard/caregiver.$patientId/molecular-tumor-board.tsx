@@ -56,15 +56,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     requireManage: false,
   });
 
-  await logWorkspaceView({
-    actorId: context.user.id,
-    patientId,
-    tab: "molecular-tumor-board",
-  });
-
   const [sources, tasks] = await Promise.all([
     getTumorBoardSources(patientId),
     listMolecularTumorBoardTasks(patientId),
+    logWorkspaceView({
+      actorId: context.user.id,
+      patientId,
+      tab: "molecular-tumor-board",
+    }),
   ]);
 
   return data<LoaderData>({

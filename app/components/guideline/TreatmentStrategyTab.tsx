@@ -41,9 +41,9 @@ export function TreatmentStrategyTab({
             </InfoCallout>
 
             <div className="grid min-w-0 gap-4 md:grid-cols-1 lg:grid-cols-2">
-              {strategy.decisionTree.map((path, idx) => (
+              {strategy.decisionTree.map((path) => (
                 <TreatmentPathCard
-                  key={`${path.pathName}-${path.nccnCategory}-${idx}`}
+                  key={`${path.pathName}-${path.nccnCategory}`}
                   path={path}
                 />
               ))}
@@ -100,9 +100,9 @@ export function TreatmentStrategyTab({
           </InfoCallout>
 
           <div className="space-y-4">
-            {strategy.clinicalTrialKeywords.map((trial, idx) => (
+            {strategy.clinicalTrialKeywords.map((trial) => (
               <div
-                key={`${trial.mutation}-${trial.phase}-${idx}`}
+                key={`${trial.mutation}-${trial.phase}`}
                 className="space-y-3 rounded-lg border bg-card p-4"
               >
                 <div className="flex items-center gap-2">

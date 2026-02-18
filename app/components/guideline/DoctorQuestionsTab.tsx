@@ -93,13 +93,15 @@ export function DoctorQuestionsTab({
           </p>
 
           <div className="space-y-4">
-            {criticalQuestions.map((q, idx) => (
+            {criticalQuestions.map((q) => (
               <QuestionCard
-                key={`${q.question.slice(0, 50)}-${idx}`}
+                key={q.question}
                 question={q}
-                index={idx}
-                isCopied={copiedIndex === idx}
-                onCopy={() => handleCopyQuestion(q.question, idx)}
+                index={criticalQuestions.indexOf(q)}
+                isCopied={copiedIndex === criticalQuestions.indexOf(q)}
+                onCopy={() =>
+                  handleCopyQuestion(q.question, criticalQuestions.indexOf(q))
+                }
                 t={t}
               />
             ))}
@@ -125,18 +127,20 @@ export function DoctorQuestionsTab({
           </p>
 
           <div className="space-y-4">
-            {importantQuestions.map((q, idx) => (
-              <QuestionCard
-                key={`${q.question.slice(0, 50)}-${idx}`}
-                question={q}
-                index={criticalQuestions.length + idx}
-                isCopied={copiedIndex === criticalQuestions.length + idx}
-                onCopy={() =>
-                  handleCopyQuestion(q.question, criticalQuestions.length + idx)
-                }
-                t={t}
-              />
-            ))}
+            {importantQuestions.map((q) => {
+              const globalIndex =
+                criticalQuestions.length + importantQuestions.indexOf(q);
+              return (
+                <QuestionCard
+                  key={q.question}
+                  question={q}
+                  index={globalIndex}
+                  isCopied={copiedIndex === globalIndex}
+                  onCopy={() => handleCopyQuestion(q.question, globalIndex)}
+                  t={t}
+                />
+              );
+            })}
           </div>
         </div>
       )}
@@ -158,26 +162,22 @@ export function DoctorQuestionsTab({
           </p>
 
           <div className="space-y-4">
-            {helpfulQuestions.map((q, idx) => (
-              <QuestionCard
-                key={`${q.question.slice(0, 50)}-${idx}`}
-                question={q}
-                index={
-                  criticalQuestions.length + importantQuestions.length + idx
-                }
-                isCopied={
-                  copiedIndex ===
-                  criticalQuestions.length + importantQuestions.length + idx
-                }
-                onCopy={() =>
-                  handleCopyQuestion(
-                    q.question,
-                    criticalQuestions.length + importantQuestions.length + idx,
-                  )
-                }
-                t={t}
-              />
-            ))}
+            {helpfulQuestions.map((q) => {
+              const globalIndex =
+                criticalQuestions.length +
+                importantQuestions.length +
+                helpfulQuestions.indexOf(q);
+              return (
+                <QuestionCard
+                  key={q.question}
+                  question={q}
+                  index={globalIndex}
+                  isCopied={copiedIndex === globalIndex}
+                  onCopy={() => handleCopyQuestion(q.question, globalIndex)}
+                  t={t}
+                />
+              );
+            })}
           </div>
         </div>
       )}

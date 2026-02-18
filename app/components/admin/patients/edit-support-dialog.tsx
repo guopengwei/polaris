@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -45,9 +45,9 @@ export function EditSupportDialog({
   const translations = useTranslations();
   const t = translations.admin.patients.support.edit;
   const common = translations.common;
-  const adminSupportUpdateSchema = useMemo(() => {
-    return createAdminPatientSchemas(translations).adminSupportUpdateSchema;
-  }, [translations]);
+  // Simple property access - no need for useMemo
+  const adminSupportUpdateSchema =
+    createAdminPatientSchemas(translations).adminSupportUpdateSchema;
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `support-update-${connection.id}`,

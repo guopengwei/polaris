@@ -12,7 +12,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { MoreVerticalIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
 import { ResponsiveDataTable } from "~/components/admin/mobile-data-cards";
@@ -56,7 +56,6 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
   const emailVerifiedT = translations.admin.users.table.emailVerified;
   const commonActions = translations.common.actions;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
-  const [tableData, setTableData] = useState<PatientTableData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([
     { id: "createdAt", desc: true },
@@ -66,9 +65,8 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
     pageSize: 10,
   });
 
-  useEffect(() => {
-    setTableData(data);
-  }, [data]);
+  // Derive tableData directly from props instead of syncing via useEffect
+  const tableData = data;
 
   const formatCreatedAt = useCallback(
     (value: Date) => {
@@ -105,6 +103,21 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
+  const renderCard = useCallback(
+    (row: Row<AdminPatientSummary>) => (
+      <PatientMobileCard
+        row={row}
+        onDelete={onDelete}
+        formatRelativeTime={formatRelativeTime}
+        t={t}
+        detailT={detailT}
+        emailVerifiedT={emailVerifiedT}
+        commonActions={commonActions}
+      />
+    ),
+    [onDelete, formatRelativeTime, t, detailT, emailVerifiedT, commonActions],
+  );
+
   return (
     <div className="space-y-4">
       <PatientsTableToolbar table={table} />
@@ -113,17 +126,7 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
         data={tableData}
         table={table}
         emptyMessage={t.emptyMessage}
-        renderCard={(row) => (
-          <PatientMobileCard
-            row={row}
-            onDelete={onDelete}
-            formatRelativeTime={formatRelativeTime}
-            t={t}
-            detailT={detailT}
-            emailVerifiedT={emailVerifiedT}
-            commonActions={commonActions}
-          />
-        )}
+        renderCard={renderCard}
       />
       <DataTablePagination table={table} />
     </div>

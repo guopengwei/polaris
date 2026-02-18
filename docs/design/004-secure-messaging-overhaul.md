@@ -22,7 +22,7 @@ The messaging system in Polaris provides a secure, HIPAA-compliant way for patie
 
 ## 2. Proposed Solution
 1. **Lightweight Polling**: Implement a dedicated API endpoint (`/api/messages?poll=true`) that returns updated thread IDs and total unread counts since a given timestamp.
-2. **Modular Components**: Refactor the messaging UI into specialized components in `app/components/messaging/`.
+2. **Modular Components**: Refactor the messaging UI into specialized components in `app/components/messaging/redesign/`.
 3. **Enhanced Backend Services**: Add server-side support for archiving, deletion, and email notification triggers.
 4. **Chronological Sorting**: Update queries and UI to display messages from oldest to newest.
 
