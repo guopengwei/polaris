@@ -35,6 +35,8 @@ export type StructuredNumericBiomarker = {
   value: number;
   unit: string;
   observedAt: string;
+  referenceMin?: number;
+  referenceMax?: number;
 };
 
 export type StructuredQualitativeBiomarker = {
@@ -75,6 +77,8 @@ type GeminiStructuredPayload = {
     unit?: string;
     date?: string;
     qualitativeValue?: string;
+    referenceMin?: number;
+    referenceMax?: number;
   }>;
   timelineEvents?: Array<{
     eventType?: string;
@@ -147,35 +151,35 @@ Document Body:
 ${text}
 
 Rules:
-- timelineEvents MUST contain exactly one primary event summarising what this document represents (e.g., pathology report, infusion visit, scan).
+- timelineEvents MUST contain one or more events. Always include a primary event summarising what this document represents (e.g., pathology report, infusion visit, scan). Additionally, include any other significant clinical events explicitly described in the document (e.g., new diagnoses, treatment decisions, procedures performed, medication changes). Do not fabricate events not explicitly stated in the document.
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
 - Use the document/report issue date for eventDate when available; otherwise fall back to the best explicit date mentioned.
 - Biomarkers can be numeric (blood markers), IHC (protein expression), or genetic (mutations/variants).
-- For numeric biomarkers, provide a 'value'.
+- For numeric biomarkers, provide a 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges.
 - For IHC/genetic biomarkers, provide a 'qualitativeValue' with the finding (e.g., "Positive", "Mutated", "Not Detected").
 - IMPORTANT: Include explicitly stated negative/normal biomarker results (e.g., "No somatic mutation detected", "Wild-type", "Negative", "Retained/intact expression", "MMR proficient", "MSI stable") - do NOT omit a biomarker just because it is negative/normal.
 - IMPORTANT: If the report includes germline testing results, include them even when negative (e.g., BRCA1/BRCA2: no pathogenic variant detected) and clearly label germline vs somatic in the qualitativeValue when the document states it.
 - If the report contains a very large gene panel, do not output hundreds of individual negative genes; summarize long negative lists, but still include any clinically important genes explicitly called out in the report interpretation/summary (e.g., KRAS, BRCA1/BRCA2) with their stated status.
 - Standardize biomarker names: use the canonical analyte name only (no specimen/method qualifiers like "serum", "plasma", "whole blood", "IHC") and prefer common tumor marker spellings (e.g., "CA 19-9", "CA 125", "CEA", "PSA", "LDH", "AFP", "BETA-HCG").
 - Examples:
-  - Numeric: {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"}
+  - Numeric: {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "referenceMin": 0, "referenceMax": 37, "date": "2025-01-15"}
   - IHC: {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
   - Genetic: {"name": "BRAF V600E", "qualitativeValue": "Somatic mutation detected", "date": "2025-01-15"}
   - Genetic: {"name": "KRAS", "qualitativeValue": "No somatic mutation detected (wild-type)", "date": "2025-01-15"}
   - Genetic: {"name": "BRCA1", "qualitativeValue": "Germline: no pathogenic variant detected", "date": "2025-01-15"}
   - Genetic: {"name": "NTRK", "qualitativeValue": "Fusion", "date": "2025-01-15"}
-- Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-4 bullet points covering findings, treatments, and next steps.
+- Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
 
 Return ONLY JSON with this exact shape (no prose):
 {
-  "clinicalImplications": "Markdown (<=200 words) summarising key takeaways for the patient/care team.",
+  "clinicalImplications": "Markdown (200-300 words) summarising key takeaways for the patient/care team.",
   "entities": {
     "diagnoses": ["confirmed diagnoses"],
     "treatments": ["specific therapies administered or planned"],
     "medications": ["active medications named in this document"]
   },
   "biomarkers": [
-    {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"},
+    {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "referenceMin": 0, "referenceMax": 37, "date": "2025-01-15"},
     {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
   ],
   "timelineEvents": [
@@ -242,12 +246,25 @@ function normaliseStructuredPayload(
               : Number.parseFloat(String(entry.value ?? ""));
           if (!Number.isFinite(numericValue)) return null;
 
+          const referenceMin =
+            typeof entry.referenceMin === "number" &&
+            Number.isFinite(entry.referenceMin)
+              ? entry.referenceMin
+              : undefined;
+          const referenceMax =
+            typeof entry.referenceMax === "number" &&
+            Number.isFinite(entry.referenceMax)
+              ? entry.referenceMax
+              : undefined;
+
           return {
             type: "numeric",
             name,
             value: numericValue,
             unit: (entry.unit ?? "").trim(),
             observedAt,
+            referenceMin,
+            referenceMax,
           };
         })
         .filter((entry): entry is StructuredBiomarker => Boolean(entry))

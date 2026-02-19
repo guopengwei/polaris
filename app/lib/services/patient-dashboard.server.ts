@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import { db } from "~/lib/database/db.server";
 import {
   assistantSessions,
@@ -622,60 +623,230 @@ export async function getPatientBiomarkers(
   }));
 }
 
-export async function createBiomarkerReading({
-  patientId,
-  biomarker,
-  value,
-  unit,
-  referenceMin,
-  referenceMax,
-  observedAt,
-}: {
+export async function createBiomarkerReading(params: {
   patientId: string;
   biomarker: string;
-  value: number;
+  resultType: "numeric" | "qualitative";
+  value?: number;
+  stringValue?: string;
   unit?: string;
-  referenceMin: number | null;
-  referenceMax: number | null;
+  referenceMin?: number | null;
+  referenceMax?: number | null;
   observedAt: Date;
 }): Promise<PatientBiomarkerReading> {
+  const {
+    patientId,
+    biomarker,
+    resultType,
+    value,
+    stringValue,
+    unit,
+    referenceMin,
+    referenceMax,
+    observedAt,
+  } = params;
+
   const now = new Date();
   const observedAtKey = observedAt.toISOString().slice(0, 10);
   const entryId = crypto.randomUUID();
-  const normalizedUnit = unit?.trim() ?? "";
-  const isFlagged =
-    (referenceMin != null && value < referenceMin) ||
-    (referenceMax != null && value > referenceMax);
+
+  let finalValue: number | null = null;
+  let finalStringValue: string | null = null;
+  let finalUnit = "";
+  let finalReferenceMin: number | null = null;
+  let finalReferenceMax: number | null = null;
+  let isFlagged = false;
+
+  if (resultType === "qualitative") {
+    // Qualitative biomarkers - no standardization
+    finalStringValue = stringValue ?? null;
+    finalUnit = unit?.trim() ?? "";
+  } else if (resultType === "numeric" && typeof value === "number") {
+    // Numeric biomarkers - apply unit standardization
+    const standardized = standardizeBiomarker(
+      biomarker,
+      value,
+      unit?.trim() ?? "",
+      referenceMin ?? null,
+      referenceMax ?? null,
+    );
+
+    finalValue = standardized.value;
+    finalUnit = standardized.unit;
+    finalReferenceMin = standardized.referenceMin;
+    finalReferenceMax = standardized.referenceMax;
+
+    // Check if flagged
+    isFlagged =
+      finalReferenceMin != null &&
+      finalReferenceMax != null &&
+      (finalValue < finalReferenceMin || finalValue > finalReferenceMax);
+  }
 
   await db.insert(biomarkerResults).values({
     id: entryId,
     patientId,
     biomarker,
-    resultType: "numeric",
-    value,
-    stringValue: null,
-    unit: normalizedUnit,
-    referenceMin,
-    referenceMax,
+    resultType,
+    value: finalValue,
+    stringValue: finalStringValue,
+    unit: finalUnit,
+    referenceMin: finalReferenceMin,
+    referenceMax: finalReferenceMax,
     isFlagged,
     observedAt: observedAtKey,
     createdAt: now,
     updatedAt: now,
   });
 
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after biomarker reading",
+      {
+        patientId,
+        biomarkerId: entryId,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
+
   return {
     id: entryId,
     biomarker,
-    resultType: "numeric",
-    value,
-    stringValue: null,
-    unit: normalizedUnit,
-    referenceMin,
-    referenceMax,
+    resultType,
+    value: finalValue,
+    stringValue: finalStringValue,
+    unit: finalUnit,
+    referenceMin: finalReferenceMin,
+    referenceMax: finalReferenceMax,
     isFlagged,
     observedAt: observedAtKey,
     documentId: null,
   };
+}
+
+export async function updateBiomarkerReading(params: {
+  id: string;
+  patientId: string;
+  biomarker: string;
+  resultType: "numeric" | "qualitative";
+  value?: number;
+  stringValue?: string;
+  unit?: string;
+  referenceMin?: number | null;
+  referenceMax?: number | null;
+  observedAt: Date;
+}): Promise<void> {
+  const {
+    id,
+    patientId,
+    biomarker,
+    resultType,
+    value,
+    stringValue,
+    unit,
+    referenceMin,
+    referenceMax,
+    observedAt,
+  } = params;
+
+  const now = new Date();
+  const observedAtKey = observedAt.toISOString().slice(0, 10);
+
+  let finalValue: number | null = null;
+  let finalStringValue: string | null = null;
+  let finalUnit = "";
+  let finalReferenceMin: number | null = null;
+  let finalReferenceMax: number | null = null;
+  let isFlagged = false;
+
+  if (resultType === "qualitative") {
+    finalStringValue = stringValue ?? null;
+    finalUnit = unit?.trim() ?? "";
+  } else if (resultType === "numeric" && typeof value === "number") {
+    const standardized = standardizeBiomarker(
+      biomarker,
+      value,
+      unit?.trim() ?? "",
+      referenceMin ?? null,
+      referenceMax ?? null,
+    );
+
+    finalValue = standardized.value;
+    finalUnit = standardized.unit;
+    finalReferenceMin = standardized.referenceMin;
+    finalReferenceMax = standardized.referenceMax;
+
+    isFlagged =
+      finalReferenceMin != null &&
+      finalReferenceMax != null &&
+      (finalValue < finalReferenceMin || finalValue > finalReferenceMax);
+  }
+
+  await db
+    .update(biomarkerResults)
+    .set({
+      biomarker,
+      resultType,
+      value: finalValue,
+      stringValue: finalStringValue,
+      unit: finalUnit,
+      referenceMin: finalReferenceMin,
+      referenceMax: finalReferenceMax,
+      isFlagged,
+      observedAt: observedAtKey,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(biomarkerResults.id, id),
+        eq(biomarkerResults.patientId, patientId),
+        isNull(biomarkerResults.documentId),
+      ),
+    );
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after biomarker update",
+      {
+        patientId,
+        biomarkerId: id,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
+}
+
+export async function deleteBiomarkerReading(
+  id: string,
+  patientId: string,
+): Promise<void> {
+  await db
+    .delete(biomarkerResults)
+    .where(
+      and(
+        eq(biomarkerResults.id, id),
+        eq(biomarkerResults.patientId, patientId),
+        isNull(biomarkerResults.documentId),
+      ),
+    );
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after biomarker deletion",
+      {
+        patientId,
+        biomarkerId: id,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
 }
 
 export async function createSelfReportEntry({
@@ -737,6 +908,163 @@ export async function createSelfReportEntry({
     severity,
     notes,
   };
+}
+
+export async function updateSelfReportEntry(params: {
+  id: string;
+  patientId: string;
+  category: string;
+  recordedAt: Date;
+  symptom: string | null;
+  severity: string | null;
+  notes: string | null;
+}): Promise<void> {
+  const { id, patientId, category, recordedAt, symptom, severity, notes } =
+    params;
+
+  const now = new Date();
+  const recordedAtIso = new Date(
+    Date.UTC(
+      recordedAt.getUTCFullYear(),
+      recordedAt.getUTCMonth(),
+      recordedAt.getUTCDate(),
+    ),
+  ).toISOString();
+
+  await db
+    .update(patientSelfReports)
+    .set({
+      category,
+      symptom,
+      severity,
+      notes,
+      recordedAt: recordedAtIso,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(patientSelfReports.id, id),
+        eq(patientSelfReports.patientId, patientId),
+      ),
+    );
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after self-report update",
+      {
+        patientId,
+        selfReportId: id,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
+}
+
+export async function deleteSelfReportEntry(
+  id: string,
+  patientId: string,
+): Promise<void> {
+  await db
+    .delete(patientSelfReports)
+    .where(
+      and(
+        eq(patientSelfReports.id, id),
+        eq(patientSelfReports.patientId, patientId),
+      ),
+    );
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after self-report deletion",
+      {
+        patientId,
+        selfReportId: id,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
+}
+
+export async function createTimelineEvent(params: {
+  patientId: string;
+  eventType: string;
+  eventDate: Date;
+  title: string;
+  description: string;
+}): Promise<PatientTimelineEvent> {
+  const { patientId, eventType, eventDate, title, description } = params;
+
+  const now = new Date();
+  const entryId = crypto.randomUUID();
+  const eventDateKey = eventDate.toISOString().slice(0, 10);
+
+  await db.insert(timelineEvents).values({
+    id: entryId,
+    patientId,
+    eventType,
+    eventDate: eventDateKey,
+    title,
+    description,
+    documentId: null,
+    sourceJobId: null,
+    metadata: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after timeline event",
+      {
+        patientId,
+        timelineEventId: entryId,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
+
+  return {
+    id: entryId,
+    eventType,
+    eventDate: eventDateKey,
+    title,
+    description,
+    documentId: null,
+  };
+}
+
+export async function deleteTimelineEvent(
+  id: string,
+  patientId: string,
+): Promise<void> {
+  await db
+    .delete(timelineEvents)
+    .where(
+      and(
+        eq(timelineEvents.id, id),
+        eq(timelineEvents.patientId, patientId),
+        isNull(timelineEvents.documentId),
+      ),
+    );
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after timeline event deletion",
+      {
+        patientId,
+        timelineEventId: id,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
 }
 
 export async function getPatientSelfReports(

@@ -122,34 +122,231 @@ export const BIOMARKER_REFERENCE_RANGES: Record<
   string,
   BiomarkerReferenceRange
 > = {
+  // Tumor Markers - Prostate
   PSA: { min: 0, max: 4.0, unit: "ng/mL" },
   "FREE PSA": { min: 0, max: 4.0, unit: "ng/mL" },
   FPSA: { min: 0, max: 4.0, unit: "ng/mL" },
+
+  // Tumor Markers - Gastrointestinal
   CEA: { min: 0, max: 3.0, unit: "ng/mL" },
   "CA 19-9": { min: 0, max: 37, unit: "U/mL" },
+  "CA 72-4": { min: 0, max: 6.9, unit: "U/mL" },
+  DCP: { min: 0, max: 40, unit: "mAU/mL" },
+  "PIVKA-II": { min: 0, max: 40, unit: "mAU/mL" },
+
+  // Tumor Markers - Gynecologic
   "CA 125": { min: 0, max: 35, unit: "U/mL" },
+  HE4: { min: 0, max: 150, unit: "pmol/L" },
+
+  // Tumor Markers - Breast
+  "CA 15-3": { min: 0, max: 30, unit: "U/mL" },
+  "CA 27-29": { min: 0, max: 38, unit: "U/mL" },
+
+  // Tumor Markers - Germ Cell
   AFP: { min: 0, max: 10, unit: "ng/mL" },
   HCG: { min: 0, max: 5, unit: "mIU/mL" },
   "BETA-HCG": { min: 0, max: 5, unit: "mIU/mL" },
-  LDH: { min: 140, max: 280, unit: "U/L" },
-  "CA 15-3": { min: 0, max: 30, unit: "U/mL" },
-  "CA 27-29": { min: 0, max: 38, unit: "U/mL" },
+
+  // Tumor Markers - Lung
   "CYFRA 21-1": { min: 0, max: 3.3, unit: "ng/mL" },
   NSE: { min: 0, max: 16.3, unit: "ng/mL" },
   SCC: { min: 0, max: 1.5, unit: "ng/mL" },
   "SCC-AG": { min: 0, max: 1.5, unit: "ng/mL" },
   PROGRP: { min: 0, max: 50, unit: "pg/mL" },
-  HE4: { min: 0, max: 150, unit: "pmol/L" },
-  THYROGLOBULIN: { min: 1.4, max: 78, unit: "ng/mL" },
-  CALCITONIN: { min: 0, max: 10, unit: "pg/mL" },
+
+  // Tumor Markers - Neuroendocrine
   "CHROMOGRANIN A": { min: 0, max: 100, unit: "ng/mL" },
+  "5-HIAA": { min: 2, max: 8, unit: "mg/24h" },
+  CALCITONIN: { min: 0, max: 10, unit: "pg/mL" },
+
+  // Tumor Markers - Thyroid
+  THYROGLOBULIN: { min: 1.4, max: 78, unit: "ng/mL" },
+  TG: { min: 1.4, max: 78, unit: "ng/mL" },
+
+  // Tumor Markers - Hematologic
   B2M: { min: 0, max: 2.5, unit: "mg/L" },
   "BETA-2 MICROGLOBULIN": { min: 0, max: 2.5, unit: "mg/L" },
-  "CA 72-4": { min: 0, max: 6.9, unit: "U/mL" },
-  DCP: { min: 0, max: 40, unit: "mAU/mL" },
-  "PIVKA-II": { min: 0, max: 40, unit: "mAU/mL" },
-  "5-HIAA": { min: 2, max: 8, unit: "mg/24h" },
-  TG: { min: 1.4, max: 78, unit: "ng/mL" },
+  LDH: { min: 140, max: 280, unit: "U/L" },
+
+  // Complete Blood Count (CBC)
+  WBC: { min: 4.5, max: 11.0, unit: "×10⁹/L" },
+  "WHITE BLOOD CELL COUNT": { min: 4.5, max: 11.0, unit: "×10⁹/L" },
+  RBC: { min: 4.5, max: 5.9, unit: "×10¹²/L" }, // Male range
+  "RED BLOOD CELL COUNT": { min: 4.5, max: 5.9, unit: "×10¹²/L" },
+  HEMOGLOBIN: { min: 130, max: 170, unit: "g/L" }, // Male range
+  HGB: { min: 130, max: 170, unit: "g/L" },
+  HB: { min: 130, max: 170, unit: "g/L" },
+  HEMATOCRIT: { min: 40, max: 52, unit: "%" }, // Male range
+  HCT: { min: 40, max: 52, unit: "%" },
+  MCV: { min: 80, max: 100, unit: "fL" },
+  MCH: { min: 27, max: 33, unit: "pg" },
+  MCHC: { min: 320, max: 360, unit: "g/L" },
+  RDW: { min: 11.5, max: 14.5, unit: "%" },
+  PLATELET: { min: 150, max: 400, unit: "×10⁹/L" },
+  "PLATELET COUNT": { min: 150, max: 400, unit: "×10⁹/L" },
+  PLT: { min: 150, max: 400, unit: "×10⁹/L" },
+  MPV: { min: 7.5, max: 11.5, unit: "fL" },
+
+  // White Blood Cell Differential
+  NEUTROPHILS: { min: 2.0, max: 7.5, unit: "×10⁹/L" },
+  "NEUTROPHIL COUNT": { min: 2.0, max: 7.5, unit: "×10⁹/L" },
+  LYMPHOCYTES: { min: 1.0, max: 4.0, unit: "×10⁹/L" },
+  "LYMPHOCYTE COUNT": { min: 1.0, max: 4.0, unit: "×10⁹/L" },
+  MONOCYTES: { min: 0.2, max: 1.0, unit: "×10⁹/L" },
+  "MONOCYTE COUNT": { min: 0.2, max: 1.0, unit: "×10⁹/L" },
+  EOSINOPHILS: { min: 0.0, max: 0.5, unit: "×10⁹/L" },
+  "EOSINOPHIL COUNT": { min: 0.0, max: 0.5, unit: "×10⁹/L" },
+  BASOPHILS: { min: 0.0, max: 0.2, unit: "×10⁹/L" },
+  "BASOPHIL COUNT": { min: 0.0, max: 0.2, unit: "×10⁹/L" },
+  ANC: { min: 1.5, max: 7.5, unit: "×10⁹/L" },
+  "ABSOLUTE NEUTROPHIL COUNT": { min: 1.5, max: 7.5, unit: "×10⁹/L" },
+
+  // Metabolic Panel - Electrolytes
+  SODIUM: { min: 136, max: 145, unit: "mmol/L" },
+  NA: { min: 136, max: 145, unit: "mmol/L" },
+  POTASSIUM: { min: 3.5, max: 5.0, unit: "mmol/L" },
+  K: { min: 3.5, max: 5.0, unit: "mmol/L" },
+  CHLORIDE: { min: 98, max: 107, unit: "mmol/L" },
+  CL: { min: 98, max: 107, unit: "mmol/L" },
+  BICARBONATE: { min: 22, max: 29, unit: "mmol/L" },
+  CO2: { min: 22, max: 29, unit: "mmol/L" },
+  CALCIUM: { min: 2.2, max: 2.6, unit: "mmol/L" },
+  CA: { min: 2.2, max: 2.6, unit: "mmol/L" },
+  MAGNESIUM: { min: 0.7, max: 1.0, unit: "mmol/L" },
+  MG: { min: 0.7, max: 1.0, unit: "mmol/L" },
+  PHOSPHATE: { min: 0.8, max: 1.5, unit: "mmol/L" },
+  PHOSPHORUS: { min: 0.8, max: 1.5, unit: "mmol/L" },
+
+  // Metabolic Panel - Kidney Function
+  CREATININE: { min: 62, max: 106, unit: "µmol/L" }, // Male range
+  BUN: { min: 2.5, max: 7.1, unit: "mmol/L" },
+  UREA: { min: 2.5, max: 7.1, unit: "mmol/L" },
+  "UREA NITROGEN": { min: 2.5, max: 7.1, unit: "mmol/L" },
+  "BUN/CREATININE RATIO": { min: 10, max: 20, unit: "" },
+  EGFR: { min: 90, max: 999, unit: "mL/min/1.73m²" },
+  "ESTIMATED GFR": { min: 90, max: 999, unit: "mL/min/1.73m²" },
+
+  // Metabolic Panel - Liver Function
+  ALT: { min: 7, max: 56, unit: "U/L" },
+  "ALANINE AMINOTRANSFERASE": { min: 7, max: 56, unit: "U/L" },
+  SGPT: { min: 7, max: 56, unit: "U/L" },
+  AST: { min: 10, max: 40, unit: "U/L" },
+  "ASPARTATE AMINOTRANSFERASE": { min: 10, max: 40, unit: "U/L" },
+  SGOT: { min: 10, max: 40, unit: "U/L" },
+  ALP: { min: 40, max: 130, unit: "U/L" },
+  "ALKALINE PHOSPHATASE": { min: 40, max: 130, unit: "U/L" },
+  GGT: { min: 8, max: 61, unit: "U/L" },
+  "GAMMA-GLUTAMYL TRANSFERASE": { min: 8, max: 61, unit: "U/L" },
+  BILIRUBIN: { min: 0, max: 21, unit: "µmol/L" },
+  "TOTAL BILIRUBIN": { min: 0, max: 21, unit: "µmol/L" },
+  "DIRECT BILIRUBIN": { min: 0, max: 5, unit: "µmol/L" },
+  "INDIRECT BILIRUBIN": { min: 0, max: 16, unit: "µmol/L" },
+  ALBUMIN: { min: 35, max: 50, unit: "g/L" },
+  "TOTAL PROTEIN": { min: 60, max: 80, unit: "g/L" },
+  PROTEIN: { min: 60, max: 80, unit: "g/L" },
+  GLOBULIN: { min: 20, max: 35, unit: "g/L" },
+  "A/G RATIO": { min: 1.0, max: 2.5, unit: "" },
+
+  // Metabolic Panel - Glucose & Diabetes
+  GLUCOSE: { min: 3.9, max: 5.6, unit: "mmol/L" },
+  "FASTING GLUCOSE": { min: 3.9, max: 5.6, unit: "mmol/L" },
+  "RANDOM GLUCOSE": { min: 3.9, max: 7.8, unit: "mmol/L" },
+  HBA1C: { min: 4.0, max: 5.6, unit: "%" },
+  "HEMOGLOBIN A1C": { min: 4.0, max: 5.6, unit: "%" },
+  "GLYCATED HEMOGLOBIN": { min: 4.0, max: 5.6, unit: "%" },
+
+  // Lipid Panel
+  CHOLESTEROL: { min: 0, max: 5.2, unit: "mmol/L" },
+  "TOTAL CHOLESTEROL": { min: 0, max: 5.2, unit: "mmol/L" },
+  LDL: { min: 0, max: 3.4, unit: "mmol/L" },
+  "LDL CHOLESTEROL": { min: 0, max: 3.4, unit: "mmol/L" },
+  HDL: { min: 1.0, max: 999, unit: "mmol/L" }, // Higher is better
+  "HDL CHOLESTEROL": { min: 1.0, max: 999, unit: "mmol/L" },
+  TRIGLYCERIDES: { min: 0, max: 1.7, unit: "mmol/L" },
+  "CHOLESTEROL/HDL RATIO": { min: 0, max: 5.0, unit: "" },
+  "LDL/HDL RATIO": { min: 0, max: 3.5, unit: "" },
+
+  // Coagulation
+  PT: { min: 11, max: 13.5, unit: "seconds" },
+  "PROTHROMBIN TIME": { min: 11, max: 13.5, unit: "seconds" },
+  INR: { min: 0.8, max: 1.2, unit: "" },
+  PTT: { min: 25, max: 35, unit: "seconds" },
+  APTT: { min: 25, max: 35, unit: "seconds" },
+  "ACTIVATED PARTIAL THROMBOPLASTIN TIME": {
+    min: 25,
+    max: 35,
+    unit: "seconds",
+  },
+  FIBRINOGEN: { min: 2.0, max: 4.0, unit: "g/L" },
+  "D-DIMER": { min: 0, max: 0.5, unit: "mg/L" },
+
+  // Thyroid Function
+  TSH: { min: 0.4, max: 4.0, unit: "mIU/L" },
+  "THYROID STIMULATING HORMONE": { min: 0.4, max: 4.0, unit: "mIU/L" },
+  "FREE T4": { min: 12, max: 22, unit: "pmol/L" },
+  FT4: { min: 12, max: 22, unit: "pmol/L" },
+  "FREE T3": { min: 3.1, max: 6.8, unit: "pmol/L" },
+  FT3: { min: 3.1, max: 6.8, unit: "pmol/L" },
+  "TOTAL T4": { min: 66, max: 181, unit: "nmol/L" },
+  "TOTAL T3": { min: 1.3, max: 3.1, unit: "nmol/L" },
+
+  // Iron Studies
+  IRON: { min: 10, max: 30, unit: "µmol/L" },
+  "SERUM IRON": { min: 10, max: 30, unit: "µmol/L" },
+  FERRITIN: { min: 30, max: 400, unit: "µg/L" }, // Male range
+  TIBC: { min: 45, max: 72, unit: "µmol/L" },
+  "TOTAL IRON BINDING CAPACITY": { min: 45, max: 72, unit: "µmol/L" },
+  "TRANSFERRIN SATURATION": { min: 20, max: 50, unit: "%" },
+  TRANSFERRIN: { min: 2.0, max: 3.6, unit: "g/L" },
+
+  // Vitamins
+  "VITAMIN B12": { min: 200, max: 900, unit: "pmol/L" },
+  B12: { min: 200, max: 900, unit: "pmol/L" },
+  FOLATE: { min: 7, max: 45, unit: "nmol/L" },
+  "FOLIC ACID": { min: 7, max: 45, unit: "nmol/L" },
+  "VITAMIN D": { min: 50, max: 250, unit: "nmol/L" },
+  "25-OH VITAMIN D": { min: 50, max: 250, unit: "nmol/L" },
+  "VITAMIN D3": { min: 50, max: 250, unit: "nmol/L" },
+
+  // Cardiac Markers
+  TROPONIN: { min: 0, max: 0.04, unit: "µg/L" },
+  "TROPONIN I": { min: 0, max: 0.04, unit: "µg/L" },
+  "TROPONIN T": { min: 0, max: 0.01, unit: "µg/L" },
+  CK: { min: 40, max: 200, unit: "U/L" },
+  "CREATINE KINASE": { min: 40, max: 200, unit: "U/L" },
+  "CK-MB": { min: 0, max: 25, unit: "U/L" },
+  BNP: { min: 0, max: 100, unit: "pg/mL" },
+  "NT-PROBNP": { min: 0, max: 125, unit: "pg/mL" },
+
+  // Inflammatory Markers
+  CRP: { min: 0, max: 10, unit: "mg/L" },
+  "C-REACTIVE PROTEIN": { min: 0, max: 10, unit: "mg/L" },
+  "HS-CRP": { min: 0, max: 3, unit: "mg/L" },
+  ESR: { min: 0, max: 20, unit: "mm/hr" }, // Male range
+  "ERYTHROCYTE SEDIMENTATION RATE": { min: 0, max: 20, unit: "mm/hr" },
+
+  // Immunoglobulins
+  IGG: { min: 7.0, max: 16.0, unit: "g/L" },
+  IGA: { min: 0.7, max: 4.0, unit: "g/L" },
+  IGM: { min: 0.4, max: 2.3, unit: "g/L" },
+  IGE: { min: 0, max: 100, unit: "IU/mL" },
+
+  // Hormones
+  CORTISOL: { min: 140, max: 690, unit: "nmol/L" }, // Morning
+  TESTOSTERONE: { min: 10, max: 35, unit: "nmol/L" }, // Male
+  "FREE TESTOSTERONE": { min: 0.2, max: 0.6, unit: "nmol/L" }, // Male
+  ESTRADIOL: { min: 40, max: 160, unit: "pmol/L" }, // Male
+  PROLACTIN: { min: 86, max: 324, unit: "mIU/L" }, // Male
+  FSH: { min: 1.5, max: 12.4, unit: "IU/L" }, // Male
+  LH: { min: 1.7, max: 8.6, unit: "IU/L" }, // Male
+  DHEA: { min: 2.2, max: 15.2, unit: "µmol/L" },
+  "DHEA-S": { min: 2.2, max: 15.2, unit: "µmol/L" },
+
+  // Urinalysis
+  "URINE PROTEIN": { min: 0, max: 0.15, unit: "g/24h" },
+  "URINE ALBUMIN": { min: 0, max: 30, unit: "mg/24h" },
+  "URINE CREATININE": { min: 8.8, max: 17.7, unit: "mmol/24h" },
+  "ALBUMIN/CREATININE RATIO": { min: 0, max: 3.0, unit: "mg/mmol" },
 };
 
 export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {

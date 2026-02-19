@@ -409,7 +409,10 @@ async function buildPatientContext(
 
   const rawSummary = summarySections.join("\n").trim();
   const rawDataSummary = dataSummarySections.join("\n").trim();
-  const summary = rawSummary.slice(0, 18_000);
+
+  // Smart truncation with 24k char budget
+  const summary = smartTruncateSummary(rawSummary, 24_000);
+
   const hash = await sha256Hex(
     JSON.stringify({ summary: rawSummary, documentIds }),
   );
@@ -417,6 +420,41 @@ async function buildPatientContext(
     JSON.stringify({ summary: rawDataSummary, documentIds }),
   );
   return { summary, documentIds, hash, dataHash };
+}
+
+function smartTruncateSummary(text: string, maxChars: number): string {
+  if (text.length <= maxChars) {
+    return text;
+  }
+
+  // Find the last complete section that fits within the budget
+  const lines = text.split("\n");
+  let accumulated = "";
+  let lastSectionEnd = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line) continue;
+
+    const testLength = accumulated.length + line.length + 1; // +1 for newline
+
+    if (testLength > maxChars) {
+      break;
+    }
+
+    accumulated += (accumulated ? "\n" : "") + line;
+
+    // Track section boundaries (markdown headers or empty lines after tables)
+    const prevLine = i > 0 ? lines[i - 1] : null;
+    if (line.startsWith("##") || (line === "" && prevLine?.startsWith("|"))) {
+      lastSectionEnd = accumulated.length;
+    }
+  }
+
+  // Truncate at last complete section if we found one, otherwise hard truncate
+  return lastSectionEnd > 0
+    ? accumulated.slice(0, lastSectionEnd)
+    : accumulated;
 }
 
 type PatientContextSnapshotCopy = typeof en.common.patientContextSnapshot;
@@ -695,18 +733,31 @@ function aggregateClinicalEntities(
 function dedupeBiomarkersByName(
   rows: (typeof biomarkerResults.$inferSelect)[],
 ): (typeof biomarkerResults.$inferSelect)[] {
-  const deduped: (typeof biomarkerResults.$inferSelect)[] = [];
-  const seen = new Set<string>();
+  const MAX_READINGS_PER_BIOMARKER = 3;
+  const MAX_TOTAL_ROWS = 80;
 
+  const byName = new Map<string, (typeof biomarkerResults.$inferSelect)[]>();
+
+  // Group by biomarker name (case-insensitive)
   for (const row of rows) {
     const key = sanitizeMarkdownText(row.biomarker).toLocaleLowerCase("en-US");
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(row);
-    if (deduped.length >= 50) break;
+    if (!key) continue;
+
+    if (!byName.has(key)) {
+      byName.set(key, []);
+    }
+    byName.get(key)?.push(row);
   }
 
-  return deduped;
+  // Take up to 3 most recent readings per biomarker
+  const deduped: (typeof biomarkerResults.$inferSelect)[] = [];
+  for (const readings of byName.values()) {
+    const recent = readings.slice(0, MAX_READINGS_PER_BIOMARKER);
+    deduped.push(...recent);
+    if (deduped.length >= MAX_TOTAL_ROWS) break;
+  }
+
+  return deduped.slice(0, MAX_TOTAL_ROWS);
 }
 
 async function upsertContextSnapshot(
@@ -1266,7 +1317,7 @@ function formatSnapshotDate(
 
 function truncateForSnapshot(
   value: string | null | undefined,
-  max = 180,
+  max = 300,
 ): string {
   const text = sanitizeMarkdownText(value ?? "");
   if (text.length <= max) {

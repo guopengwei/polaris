@@ -177,15 +177,27 @@ export async function action({ request, params }: ActionFunctionArgs) {
         metadata: { biomarker: entry.biomarker },
       },
       async () => {
-        await createBiomarkerReading({
-          patientId,
-          biomarker: entry.biomarker,
-          value: entry.value,
-          unit: entry.unit,
-          referenceMin: entry.referenceMin,
-          referenceMax: entry.referenceMax,
-          observedAt: entry.observedAt,
-        });
+        if (entry.resultType === "numeric") {
+          await createBiomarkerReading({
+            patientId,
+            biomarker: entry.biomarker,
+            resultType: "numeric",
+            value: entry.value,
+            unit: entry.unit,
+            referenceMin: entry.referenceMin,
+            referenceMax: entry.referenceMax,
+            observedAt: entry.observedAt,
+          });
+        } else {
+          await createBiomarkerReading({
+            patientId,
+            biomarker: entry.biomarker,
+            resultType: "qualitative",
+            stringValue: entry.stringValue,
+            unit: entry.unit,
+            observedAt: entry.observedAt,
+          });
+        }
       },
     );
 

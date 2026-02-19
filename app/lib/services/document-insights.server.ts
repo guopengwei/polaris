@@ -155,6 +155,12 @@ export async function updateDocumentMarkdown({
     actorId,
     jobId: insight.jobId,
   });
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch {
+    // Non-critical; snapshot will be rebuilt on next access
+  }
 }
 
 function safeParseJson<T>(value: string | null | undefined): T | null {
