@@ -23,7 +23,7 @@ function createOptionalNumericField(
     });
 }
 
-function createRequiredNumericField(
+function _createRequiredNumericField(
   messages: TranslationDictionary["validation"]["patientInsights"],
 ) {
   return z
@@ -53,10 +53,9 @@ function createObservationDateField(
 export function createBiomarkerEntrySchema(dictionary: TranslationDictionary) {
   const messages = dictionary.validation.patientInsights;
   const optionalNumericField = createOptionalNumericField(messages);
-  const requiredNumericField = createRequiredNumericField(messages);
   const observationDateField = createObservationDateField(messages);
 
-  return z
+  const numericSchema = z
     .object({
       intent: z.literal("biomarker:create"),
       biomarker: z
@@ -64,7 +63,15 @@ export function createBiomarkerEntrySchema(dictionary: TranslationDictionary) {
         .trim()
         .min(2, messages.biomarkerNameRequired)
         .max(120, messages.biomarkerNameTooLong),
-      value: requiredNumericField,
+      resultType: z.literal("numeric"),
+      value: z
+        .string()
+        .trim()
+        .min(1, messages.valueRequired)
+        .refine((value) => !Number.isNaN(Number.parseFloat(value)), {
+          message: messages.numberInvalid,
+        })
+        .transform((value) => Number.parseFloat(value)),
       unit: z
         .string()
         .trim()
@@ -85,6 +92,30 @@ export function createBiomarkerEntrySchema(dictionary: TranslationDictionary) {
         path: ["referenceMax"],
       },
     );
+
+  const qualitativeSchema = z.object({
+    intent: z.literal("biomarker:create"),
+    biomarker: z
+      .string()
+      .trim()
+      .min(2, messages.biomarkerNameRequired)
+      .max(120, messages.biomarkerNameTooLong),
+    resultType: z.literal("qualitative"),
+    stringValue: z
+      .string()
+      .trim()
+      .min(1, messages.valueRequired)
+      .max(500, messages.valueTooLong),
+    unit: z
+      .string()
+      .trim()
+      .max(24, messages.unitTooLong)
+      .optional()
+      .transform((value) => value ?? ""),
+    observedAt: observationDateField,
+  });
+
+  return z.union([numericSchema, qualitativeSchema]);
 }
 type BiomarkerEntrySchema = ReturnType<typeof createBiomarkerEntrySchema>;
 export type BiomarkerEntrySubmission = z.infer<BiomarkerEntrySchema>;
@@ -149,3 +180,208 @@ export function createSelfReportEntrySchema(dictionary: TranslationDictionary) {
 type SelfReportEntrySchema = ReturnType<typeof createSelfReportEntrySchema>;
 export type SelfReportEntrySubmission = z.infer<SelfReportEntrySchema>;
 export type SelfReportEntryInput = z.input<SelfReportEntrySchema>;
+
+// Delete schemas
+export function createBiomarkerDeleteSchema(dictionary: TranslationDictionary) {
+  const messages = dictionary.validation.patientInsights;
+  return z.object({
+    intent: z.literal("biomarker:delete"),
+    id: z.string().trim().min(1, messages.idRequired),
+  });
+}
+export type BiomarkerDeleteSubmission = z.infer<
+  ReturnType<typeof createBiomarkerDeleteSchema>
+>;
+
+export function createSelfReportDeleteSchema(
+  dictionary: TranslationDictionary,
+) {
+  const messages = dictionary.validation.patientInsights;
+  return z.object({
+    intent: z.literal("self-report:delete"),
+    id: z.string().trim().min(1, messages.idRequired),
+  });
+}
+export type SelfReportDeleteSubmission = z.infer<
+  ReturnType<typeof createSelfReportDeleteSchema>
+>;
+
+// Update schemas
+export function createBiomarkerUpdateSchema(dictionary: TranslationDictionary) {
+  const messages = dictionary.validation.patientInsights;
+  const optionalNumericField = createOptionalNumericField(messages);
+  const observationDateField = createObservationDateField(messages);
+
+  const numericSchema = z
+    .object({
+      intent: z.literal("biomarker:update"),
+      id: z.string().trim().min(1, messages.idRequired),
+      biomarker: z
+        .string()
+        .trim()
+        .min(2, messages.biomarkerNameRequired)
+        .max(120, messages.biomarkerNameTooLong),
+      resultType: z.literal("numeric"),
+      value: z
+        .string()
+        .trim()
+        .min(1, messages.valueRequired)
+        .refine((value) => !Number.isNaN(Number.parseFloat(value)), {
+          message: messages.numberInvalid,
+        })
+        .transform((value) => Number.parseFloat(value)),
+      unit: z
+        .string()
+        .trim()
+        .max(24, messages.unitTooLong)
+        .optional()
+        .transform((value) => value ?? ""),
+      referenceMin: optionalNumericField,
+      referenceMax: optionalNumericField,
+      observedAt: observationDateField,
+    })
+    .refine(
+      (data) =>
+        data.referenceMin == null ||
+        data.referenceMax == null ||
+        data.referenceMin <= data.referenceMax,
+      {
+        message: messages.minCannotExceedMax,
+        path: ["referenceMax"],
+      },
+    );
+
+  const qualitativeSchema = z.object({
+    intent: z.literal("biomarker:update"),
+    id: z.string().trim().min(1, messages.idRequired),
+    biomarker: z
+      .string()
+      .trim()
+      .min(2, messages.biomarkerNameRequired)
+      .max(120, messages.biomarkerNameTooLong),
+    resultType: z.literal("qualitative"),
+    stringValue: z
+      .string()
+      .trim()
+      .min(1, messages.valueRequired)
+      .max(500, messages.valueTooLong),
+    unit: z
+      .string()
+      .trim()
+      .max(24, messages.unitTooLong)
+      .optional()
+      .transform((value) => value ?? ""),
+    observedAt: observationDateField,
+  });
+
+  return z.union([numericSchema, qualitativeSchema]);
+}
+export type BiomarkerUpdateSubmission = z.infer<
+  ReturnType<typeof createBiomarkerUpdateSchema>
+>;
+
+export function createSelfReportUpdateSchema(
+  dictionary: TranslationDictionary,
+) {
+  const messages = dictionary.validation.patientInsights;
+  const observationDateField = createObservationDateField(messages);
+
+  return z
+    .object({
+      intent: z.literal("self-report:update"),
+      id: z.string().trim().min(1, messages.idRequired),
+      category: z
+        .string()
+        .trim()
+        .min(2, messages.categoryRequired)
+        .max(120, messages.categoryTooLong),
+      symptom: z
+        .string()
+        .trim()
+        .max(120, messages.symptomTooLong)
+        .optional()
+        .transform((value) => (value ? value : null)),
+      severity: z
+        .string()
+        .trim()
+        .optional()
+        .transform((value) => (value ? value : null))
+        .refine(
+          (value) =>
+            value == null ||
+            SELF_REPORT_SEVERITY_OPTIONS.includes(
+              value.toLowerCase() as (typeof SELF_REPORT_SEVERITY_OPTIONS)[number],
+            ),
+          { message: messages.severityInvalid },
+        )
+        .transform((value) => value?.toLowerCase() ?? null),
+      notes: z
+        .string()
+        .trim()
+        .optional()
+        .transform((value) => (value ? value : null))
+        .refine(
+          (value) => value == null || value.length <= 2000,
+          messages.noteTooLong,
+        ),
+      recordedAt: observationDateField,
+    })
+    .refine((data) => data.symptom || data.notes, {
+      message: messages.noteOrSymptomRequired,
+      path: ["notes"],
+    });
+}
+export type SelfReportUpdateSubmission = z.infer<
+  ReturnType<typeof createSelfReportUpdateSchema>
+>;
+
+// Timeline event schemas
+export const ALLOWED_EVENT_TYPES = [
+  "diagnosis",
+  "treatment",
+  "test",
+  "scan",
+  "consultation",
+  "surgery",
+  "medication",
+] as const;
+
+export function createTimelineEventSchema(dictionary: TranslationDictionary) {
+  const messages = dictionary.validation.patientInsights;
+  const observationDateField = createObservationDateField(messages);
+
+  return z.object({
+    intent: z.literal("timeline:create"),
+    eventType: z.enum(ALLOWED_EVENT_TYPES, {
+      errorMap: () => ({ message: messages.eventTypeInvalid }),
+    }),
+    eventDate: observationDateField,
+    title: z
+      .string()
+      .trim()
+      .min(2, messages.titleRequired)
+      .max(200, messages.titleTooLong),
+    description: z
+      .string()
+      .trim()
+      .max(1000, messages.descriptionTooLong)
+      .optional()
+      .transform((value) => value ?? ""),
+  });
+}
+export type TimelineEventSubmission = z.infer<
+  ReturnType<typeof createTimelineEventSchema>
+>;
+
+export function createTimelineEventDeleteSchema(
+  dictionary: TranslationDictionary,
+) {
+  const messages = dictionary.validation.patientInsights;
+  return z.object({
+    intent: z.literal("timeline:delete"),
+    id: z.string().trim().min(1, messages.idRequired),
+  });
+}
+export type TimelineEventDeleteSubmission = z.infer<
+  ReturnType<typeof createTimelineEventDeleteSchema>
+>;

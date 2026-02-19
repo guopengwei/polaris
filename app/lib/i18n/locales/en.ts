@@ -1245,6 +1245,7 @@ export const en = {
     patientInsights: {
       numberInvalid: "Enter a valid number.",
       valueRequired: "Value is required.",
+      valueTooLong: "Value is too long (max 500 characters).",
       observationDateRequired: "Observation date is required.",
       dateInvalid: "Enter a valid date.",
       biomarkerNameRequired: "Enter a biomarker name.",
@@ -1257,6 +1258,11 @@ export const en = {
       severityInvalid: "Select a severity level.",
       noteTooLong: "Keep the note under 2000 characters.",
       noteOrSymptomRequired: "Please include a note or symptom to record.",
+      idRequired: "ID is required.",
+      eventTypeInvalid: "Select a valid event type.",
+      titleRequired: "Title is required.",
+      titleTooLong: "Title is too long (max 200 characters).",
+      descriptionTooLong: "Description is too long (max 1000 characters).",
     },
     adminPatients: {
       patientNameRequired: "Patient name is required.",

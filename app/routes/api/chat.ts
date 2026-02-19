@@ -113,9 +113,30 @@ export async function action({ request, context }: ActionFunctionArgs) {
       language,
     );
 
-    // Use snapshot summary as context (includes docs, biomarkers, timeline, todos, queries)
+    // Use snapshot summary as context with interpretation guidance
     const contextPrompt = snapshot?.summary
-      ? `## Current Patient Context\n\n${snapshot.summary}`
+      ? `## Current Patient Context
+
+The following is a structured snapshot of the patient's clinical data. Use this to answer questions accurately.
+
+### How to interpret this context:
+- **Patient Demographics**: Basic profile information including diagnosis and stage
+- **Clinical Entities**: Aggregated diagnoses, treatments, and medications from all documents
+- **Document Summaries**: Key findings from uploaded medical documents, ordered by recency
+- **Self-Reported Symptoms**: Patient-reported symptoms with severity and dates
+- **Biomarkers**: Lab results and genetic markers. Multiple readings per biomarker show trends over time. "Flagged" indicates out-of-range values.
+- **Timeline**: Clinical events in chronological order
+- **Care Tasks**: Upcoming appointments and action items
+- **Patient Questions**: Recent questions the patient has asked, showing their concerns and information needs
+
+### Guidelines for using this context:
+- When discussing biomarker trends, compare multiple readings if available (e.g., "Your CA 19-9 has increased from 45 to 120 to 350")
+- Flagged biomarkers warrant attention but avoid alarming language - explain what it means and suggest follow-up
+- Cross-reference information across sections (e.g., connect symptoms to recent treatments or biomarker changes)
+- If data is missing or incomplete, say so rather than speculating
+- Always cite specific dates when discussing clinical events or test results
+
+${snapshot.summary}`
       : "";
 
     const lastClientMessage = messages[messages.length - 1];

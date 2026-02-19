@@ -173,9 +173,11 @@ Polaris employs a microservices architecture with specialized workers:
 ## Recent Updates
 
 **Clinical Insights & Enhanced Context (Feb 2026)**:
+- **Biomarker Unit Standardization**: Implemented an automated conversion system that normalizes lab results from various units (e.g., mg/dL to mmol/L) to international standard units (SI), ensuring consistent trending across different lab providers.
+- **Enhanced Patient Context Snapshot**: Significantly improved the system-wide patient context aggregation. Snapshots now include smart truncation (24k char budget), expanded reference ranges, and up to 3 historical readings per biomarker to surface clinical trends to AI features.
 - **Clinical Implications**: Introduced a specialized `clinicalImplications` field for medical documents, surfacing key medical takeaways directly in the Summary tab for patients and caregivers.
-- **Enhanced Patient Context Snapshot**: Significantly improved the system-wide patient context aggregation. Snapshots now include patient demographics (diagnosis, stage, DOB) and aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents, providing richer context for AI analysis.
-- **Improved Biomarker Tracking**: Added reference ranges and improved de-duplication to the biomarker tracking system, ensuring more accurate trending.
+- **Improved Biomarker Tracking**: Added support for qualitative biomarkers (e.g., genomic variants, IHC results) alongside standardized numeric results.
+- **Robust Date Handling**: Implemented local date preservation for date-only values (self-reports, biomarker readings) to prevent timezone-related date shifts.
 
 **UI/UX & Localization Refinements (Feb 2026)**:
 - **Robust Date Handling**: Implemented local date preservation for date-only values (self-reports, biomarker readings) to prevent timezone-related date shifts, ensuring accuracy across global users.

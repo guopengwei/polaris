@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
+import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import type * as schema from "~/lib/database/schema";
 import {
   biomarkerResults,
@@ -96,56 +96,72 @@ export async function persistStructuredData({
   const biomarkerRows =
     structured.biomarkers.length > 0
       ? structured.biomarkers.map((biomarker) => {
-          const range = getBiomarkerReferenceRange(biomarker.name);
-          const referenceMin = range?.min ?? null;
-          const referenceMax = range?.max ?? null;
-          let isFlagged = false;
-          if (
-            biomarker.type === "numeric" &&
-            referenceMin != null &&
-            referenceMax != null
-          ) {
-            isFlagged =
-              biomarker.value < referenceMin || biomarker.value > referenceMax;
-          }
           if (biomarker.type === "qualitative") {
+            // Qualitative biomarkers - no unit conversion
             const value = biomarker.value.toLowerCase();
             const negativePhrase =
               /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent)/i;
             const positiveSignal =
               /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
-            if (!negativePhrase.test(value) && positiveSignal.test(value)) {
-              isFlagged = true;
-            }
+            const isFlagged =
+              !negativePhrase.test(value) && positiveSignal.test(value);
+
+            return {
+              id: crypto.randomUUID(),
+              patientId,
+              documentId,
+              sourceJobId: jobId,
+              biomarker: biomarker.name,
+              resultType: "qualitative" as const,
+              value: null,
+              stringValue: biomarker.value,
+              unit: "",
+              referenceMin: null,
+              referenceMax: null,
+              isFlagged,
+              observedAt: biomarker.observedAt,
+              createdAt: now,
+              updatedAt: now,
+            };
           }
-          const base = {
+
+          // Numeric biomarkers - apply unit standardization
+          const extractedMin = biomarker.referenceMin;
+          const extractedMax = biomarker.referenceMax;
+          const extractedUnit = biomarker.unit ?? "";
+
+          // Standardize the value and unit
+          const standardized = standardizeBiomarker(
+            biomarker.name,
+            biomarker.value,
+            extractedUnit,
+            extractedMin ?? null,
+            extractedMax ?? null,
+          );
+
+          // Check if value is flagged
+          const isFlagged =
+            standardized.referenceMin != null &&
+            standardized.referenceMax != null &&
+            (standardized.value < standardized.referenceMin ||
+              standardized.value > standardized.referenceMax);
+
+          return {
             id: crypto.randomUUID(),
             patientId,
             documentId,
             sourceJobId: jobId,
             biomarker: biomarker.name,
-            referenceMin,
-            referenceMax,
+            resultType: "numeric" as const,
+            value: standardized.value,
+            stringValue: null,
+            unit: standardized.unit,
+            referenceMin: standardized.referenceMin,
+            referenceMax: standardized.referenceMax,
             isFlagged,
             observedAt: biomarker.observedAt,
             createdAt: now,
             updatedAt: now,
-          };
-          if (biomarker.type === "numeric") {
-            return {
-              ...base,
-              resultType: "numeric" as const,
-              value: biomarker.value,
-              stringValue: null,
-              unit: biomarker.unit ?? "",
-            };
-          }
-          return {
-            ...base,
-            resultType: "qualitative" as const,
-            value: null,
-            stringValue: biomarker.value,
-            unit: "",
           };
         })
       : [];

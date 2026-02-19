@@ -165,15 +165,28 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 
   try {
     const entry = submission.value;
-    await createBiomarkerReading({
-      patientId: user.id,
-      biomarker: entry.biomarker,
-      value: entry.value,
-      unit: entry.unit,
-      referenceMin: entry.referenceMin,
-      referenceMax: entry.referenceMax,
-      observedAt: entry.observedAt,
-    });
+
+    if (entry.resultType === "numeric") {
+      await createBiomarkerReading({
+        patientId: user.id,
+        biomarker: entry.biomarker,
+        resultType: "numeric",
+        value: entry.value,
+        unit: entry.unit,
+        referenceMin: entry.referenceMin,
+        referenceMax: entry.referenceMax,
+        observedAt: entry.observedAt,
+      });
+    } else {
+      await createBiomarkerReading({
+        patientId: user.id,
+        biomarker: entry.biomarker,
+        resultType: "qualitative",
+        stringValue: entry.stringValue,
+        unit: entry.unit,
+        observedAt: entry.observedAt,
+      });
+    }
 
     return data<BiomarkerActionResponse>(
       {
