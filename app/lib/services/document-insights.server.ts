@@ -104,7 +104,11 @@ export async function updateDocumentMarkdown({
   const existingExtraction =
     safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ?? {};
 
-  const updatedMetadata = {
+  const clinicalImplications = normalizeClinicalImplications(
+    structured?.clinicalImplications,
+  );
+
+  const updatedMetadata: Record<string, unknown> = {
     ...existingMetadata,
     chunkManifest,
     chunkCount: chunkManifest.length,
@@ -112,6 +116,11 @@ export async function updateDocumentMarkdown({
     manualOverride: true,
     needsManualReview: false,
   };
+  if (clinicalImplications) {
+    updatedMetadata.clinicalImplications = clinicalImplications;
+  } else {
+    delete updatedMetadata.clinicalImplications;
+  }
 
   const updatedExtraction = {
     ...existingExtraction,
@@ -133,6 +142,7 @@ export async function updateDocumentMarkdown({
       insightMetadata: JSON.stringify(updatedMetadata),
       extractionMetadata: JSON.stringify(updatedExtraction),
       extractionMethod: structured ? "manual_review" : insight.extractionMethod,
+      clinicalImplications,
       reviewedAt: now,
       reviewedBy: actorId,
       updatedAt: now,
@@ -154,6 +164,19 @@ function safeParseJson<T>(value: string | null | undefined): T | null {
   } catch {
     return null;
   }
+}
+
+function normalizeClinicalImplications(
+  value: string | null | undefined,
+): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const normalized = value.trim();
+  if (!normalized) {
+    return null;
+  }
+  return normalized.slice(0, 10_000);
 }
 
 async function rebuildStructuredDataFromManualReview({

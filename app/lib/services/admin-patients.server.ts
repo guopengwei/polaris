@@ -12,6 +12,8 @@ import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { logger } from "~/lib/utils/logger.server";
 
 const SUPPORT_INVITE_DAYS = 14;
 
@@ -314,6 +316,8 @@ export async function updateAdminPatient(
 
   const sanitizedProfileUpdates = pruneUndefined(profileUpdates);
   const hasProfileUpdate = Object.keys(sanitizedProfileUpdates).length > 0;
+  const shouldRefreshSnapshot =
+    hasProfileUpdate || userUpdates.preferredLanguage !== undefined;
 
   if (hasProfileUpdate) {
     const existingProfile = await db.query.patientProfiles.findFirst({
@@ -343,6 +347,20 @@ export async function updateAdminPatient(
         updatedAt: now,
         ...sanitizedProfileUpdates,
       });
+    }
+  }
+
+  if (shouldRefreshSnapshot) {
+    try {
+      await updatePatientContextSnapshot(db, input.patientId);
+    } catch (error) {
+      logger.warn(
+        "Failed to refresh patient context snapshot after admin patient update",
+        {
+          patientId: input.patientId,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      );
     }
   }
 

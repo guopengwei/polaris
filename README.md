@@ -62,7 +62,7 @@ Polaris employs a microservices architecture with specialized workers:
    - Asynchronous document processing pipeline
    - R2 binary retrieval with checksum validation (MD5/SHA-256)
    - Gemini-powered text extraction from PDFs and images
-   - Structured data extraction (diagnoses, treatments, biomarkers, timeline events)
+   - Structured data extraction (diagnoses, treatments, biomarkers, timeline events, clinical implications)
    - Prepares patient context snapshots; NCCN guideline analysis is triggered manually from the Guidelines page
 
 4. **AI Worker** (`workers/ai/index.ts`)
@@ -171,6 +171,11 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Clinical Insights & Enhanced Context (Feb 2026)**:
+- **Clinical Implications**: Introduced a specialized `clinicalImplications` field for medical documents, surfacing key medical takeaways directly in the Summary tab for patients and caregivers.
+- **Enhanced Patient Context Snapshot**: Significantly improved the system-wide patient context aggregation. Snapshots now include patient demographics (diagnosis, stage, DOB) and aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents, providing richer context for AI analysis.
+- **Improved Biomarker Tracking**: Added reference ranges and improved de-duplication to the biomarker tracking system, ensuring more accurate trending.
 
 **UI/UX & Localization Refinements (Feb 2026)**:
 - **Robust Date Handling**: Implemented local date preservation for date-only values (self-reports, biomarker readings) to prevent timezone-related date shifts, ensuring accuracy across global users.
@@ -380,7 +385,7 @@ Polaris now extracts structured insights for every document as part of the doc-w
 1. **Ingestion (`workers/doc/index.ts`)**
    - Fetches the binary from R2, validates checksums, and stores markdown/summary chunks in `document_insights`.
    - Infers document type using inline `Document Type:` cues and pathology/genomics/radiology heuristics to guide downstream pairing (e.g., tumor board).
-   - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events. Results are persisted to `timeline_events`, `biomarker_results`, and `document_entities`.
+   - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events and clinical implications. Results are persisted to `timeline_events`, `biomarker_results`, `document_entities`, and `document_insights`.
    - Updates the patient context snapshot used by guideline analysis; guideline runs are initiated manually from the Guidelines page (no automatic post-ingestion analysis).
 
 2. **UI Surfaces**

@@ -1,10 +1,11 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import type * as schema from "~/lib/database/schema";
 import {
   biomarkerResults,
   documentEntities,
+  documentInsights,
   documentProcessingJobs,
   patientProfiles,
   timelineEvents,
@@ -71,6 +72,9 @@ export async function persistStructuredData({
 
   const now = new Date();
   const metadata = JSON.stringify({ source: "structured_extraction" });
+  const clinicalImplications = normalizeClinicalImplications(
+    structured.clinicalImplications,
+  );
 
   const timelineRows =
     structured.timelineEvents.length > 0
@@ -261,6 +265,20 @@ export async function persistStructuredData({
       }
     }
 
+    await client
+      .update(documentInsights)
+      .set({
+        clinicalImplications,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(documentInsights.jobId, jobId),
+          eq(documentInsights.documentId, documentId),
+          eq(documentInsights.patientId, patientId),
+        ),
+      );
+
     await syncPatientProfileFromStructuredData({
       db: client,
       patientId,
@@ -338,6 +356,7 @@ export async function persistStructuredData({
     timelineEvents: structured.timelineEvents.length,
     biomarkers: structured.biomarkers.length,
     entities: entityRows.length,
+    hasClinicalImplications: Boolean(clinicalImplications),
   });
 }
 
@@ -473,6 +492,19 @@ function describeCause(error: Error): string | undefined {
     return error.cause;
   }
   return undefined;
+}
+
+function normalizeClinicalImplications(
+  value: string | null | undefined,
+): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const normalized = value.trim();
+  if (!normalized) {
+    return null;
+  }
+  return normalized.slice(0, 10_000);
 }
 
 async function isLatestJobForDocument(

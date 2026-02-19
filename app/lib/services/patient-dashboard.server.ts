@@ -22,6 +22,8 @@ import {
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { logger } from "~/lib/utils/logger.server";
 
 type DocumentJobStatus = (typeof documentProcessingJobs.$inferSelect)["status"];
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
@@ -191,6 +193,19 @@ function safeParseJson<T>(value: string | null | undefined): T | null {
     console.warn("Failed to parse JSON payload", { error });
     return null;
   }
+}
+
+function normalizeClinicalImplications(
+  value: string | null | undefined,
+): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const normalized = value.trim();
+  if (!normalized) {
+    return null;
+  }
+  return normalized.slice(0, 10_000);
 }
 
 function determineGuidelineStatus(
@@ -445,6 +460,7 @@ export async function getPatientDocumentDetail(
         .select({
           documentId: documentInsights.documentId,
           summary: documentInsights.summary,
+          clinicalImplications: documentInsights.clinicalImplications,
           highlights: documentInsights.highlights,
           tokenCount: documentInsights.tokenCount,
           extractedText: documentInsights.extractedText,
@@ -494,9 +510,12 @@ export async function getPatientDocumentDetail(
     ? (safeParseJson<Record<string, unknown>>(insight.insightMetadata) ?? null)
     : null;
   const clinicalImplications =
-    typeof insightMetadata?.clinicalImplications === "string"
-      ? insightMetadata.clinicalImplications
-      : null;
+    normalizeClinicalImplications(insight?.clinicalImplications) ??
+    normalizeClinicalImplications(
+      typeof insightMetadata?.clinicalImplications === "string"
+        ? insightMetadata.clinicalImplications
+        : null,
+    );
 
   const normalizedDocument = {
     ...document,
@@ -696,6 +715,19 @@ export async function createSelfReportEntry({
     createdAt: now,
     updatedAt: now,
   });
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    logger.warn(
+      "Failed to refresh patient context snapshot after self-report",
+      {
+        patientId,
+        selfReportId: entryId,
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
+  }
 
   return {
     id: entryId,

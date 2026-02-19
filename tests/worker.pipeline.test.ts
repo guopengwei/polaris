@@ -275,6 +275,7 @@ describe("worker mesh integration", () => {
     expect(insight?.summary).toBe(
       "Assistant Quick Take: therapy stable, monitor labs.",
     );
+    expect(insight?.clinicalImplications).toBe("Key findings summarised.");
     expect(insight?.markdown).toContain("# Oncology Report");
     expect(insight?.tokenCount).toBeGreaterThan(0);
     const insightMeta = JSON.parse(insight?.insightMetadata ?? "{}") as {

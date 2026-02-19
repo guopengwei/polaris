@@ -109,9 +109,9 @@ describe("assistant workspace services", () => {
         "Generated at: 2024-03-01T00:00:00.000Z",
         "",
         "## Biomarkers",
-        "| Biomarker | Value | Flagged | Observed |",
-        "| --- | --- | --- | --- |",
-        "| WBC | 14.2 k/µL | yes | 2024-03-01 |",
+        "| Biomarker | Value | Range | Flagged | Observed |",
+        "| --- | --- | --- | --- | --- |",
+        "| WBC | 14.2 k/µL | 4.0-11.0 k/µL | yes | 2024-03-01 |",
       ].join("\n"),
     };
 
