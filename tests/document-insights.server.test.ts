@@ -43,10 +43,12 @@ vi.mock("~/lib/env.server", () => ({
   },
 }));
 
+import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 import {
   DocumentInsightError,
   updateDocumentMarkdown,
 } from "~/lib/services/document-insights.server";
+import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
 import { createTestContext } from "./utils/test-env";
 
 vi.mock("~/lib/documents/structured-extraction", async () => {
@@ -75,6 +77,8 @@ vi.mock("~/lib/documents/structured-extraction", async () => {
   };
 });
 
+const mockedExtractStructuredInsights = vi.mocked(extractStructuredInsights);
+
 describe("document insights service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
 
@@ -92,6 +96,7 @@ describe("document insights service", () => {
   });
 
   beforeEach(async () => {
+    mockedExtractStructuredInsights.mockClear();
     await context.db.delete(documentInsights).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
@@ -116,6 +121,7 @@ describe("document insights service", () => {
     expect(updated?.markdown).toContain("Heading");
     expect(updated?.extractionMethod).toBe("manual_review");
     expect(updated?.summary).toBe("Assistant Quick Take: updated summary.");
+    expect(updated?.clinicalImplications).toBe("Manual implications");
     expect(updated?.reviewedBy).toBe(patientId);
     expect(updated?.reviewedAt).toBeTruthy();
     expect(updated?.tokenCount).toBeGreaterThan(0);
@@ -196,6 +202,7 @@ describe("document insights service", () => {
       .from(patientContextSnapshots)
       .where(eq(patientContextSnapshots.patientId, patientId));
     expect(snapshots.length).toBeGreaterThan(0);
+    expect(snapshots[0]?.summary).toContain("Clinical implications");
   });
 
   it("throws when markdown is empty", async () => {
@@ -224,10 +231,57 @@ describe("document insights service", () => {
     ).rejects.toBeInstanceOf(DocumentInsightError);
   });
 
+  it("clears stale clinical implications when extraction fails", async () => {
+    const staleImplications = "Legacy clinical implications";
+    const { patientId, documentId } = await seedDocument({
+      insightOverrides: {
+        clinicalImplications: staleImplications,
+        insightMetadata: JSON.stringify({
+          chunkCount: 1,
+          chunkManifest: [],
+          textual: true,
+          clinicalImplications: staleImplications,
+        }),
+      },
+    });
+    mockedExtractStructuredInsights.mockRejectedValueOnce(
+      new Error("Gemini unavailable"),
+    );
+
+    await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "Reviewed markdown with fallback-safe content.",
+    });
+
+    const updated = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.documentId, documentId),
+    });
+    expect(updated?.clinicalImplications).toBeNull();
+
+    const metadata = safeParseJson<Record<string, unknown>>(
+      updated?.insightMetadata ?? "",
+    );
+    expect(metadata?.clinicalImplications).toBeUndefined();
+
+    const detail = await getPatientDocumentDetail(patientId, documentId);
+    expect(detail?.insight?.clinicalImplications).toBeNull();
+
+    const snapshots = await context.db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.patientId, patientId));
+    expect(snapshots.length).toBeGreaterThan(0);
+    expect(snapshots[0]?.summary ?? "").not.toContain(staleImplications);
+  });
+
   async function seedDocument({
     createInsight = true,
+    insightOverrides,
   }: {
     createInsight?: boolean;
+    insightOverrides?: Partial<typeof documentInsights.$inferInsert>;
   } = {}) {
     const now = new Date();
     const patientId = randomUUID();
@@ -310,6 +364,7 @@ describe("document insights service", () => {
         tokenCount: 10,
         createdAt: now,
         updatedAt: now,
+        ...insightOverrides,
       });
     }
 

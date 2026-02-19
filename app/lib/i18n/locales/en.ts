@@ -264,6 +264,8 @@ export const en = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# Patient Context Snapshot",
+        patientDemographics: "## Patient Demographics",
+        clinicalEntities: "## Clinical Entities (from documents)",
         documentSummaries: "## Document Summaries",
         selfReports: "## Self Reports",
         biomarkers: "## Biomarkers",
@@ -285,6 +287,7 @@ export const en = {
           headers: {
             biomarker: "Biomarker",
             value: "Value",
+            range: "Range",
             flagged: "Flagged",
             observed: "Observed",
           },
@@ -326,6 +329,21 @@ export const en = {
         recent: "recent",
         sourceChat: "assistant-chat",
         sourceDeepSearch: "deep-search",
+      },
+      profile: {
+        primaryDiagnosis: "Primary Diagnosis",
+        stage: "Stage",
+        dateOfBirth: "Date of Birth",
+        careFacility: "Care Facility",
+        oncologyLead: "Oncology Lead",
+      },
+      entities: {
+        diagnoses: "Diagnoses",
+        treatments: "Treatments",
+        medications: "Medications",
+      },
+      labels: {
+        clinicalImplications: "Clinical implications",
       },
       documentSummaryUnavailableTemplate:
         "Summary not available yet for document {id}",

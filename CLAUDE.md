@@ -164,7 +164,8 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 - **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts` for minimal initial bundle size.
 - **Legal Compliance**: Jurisdiction-specific legal documents are centralized in `app/lib/i18n/legal-documents.ts`.
 - **Date Handling**: Date-only values (self-reports, biomarkers) must be parsed as local dates (YYYY-MM-DD prefix) to avoid timezone-related shifts.
-- **Terminology**: Use "Summary" instead of "Quick Take" for patient-facing AI results. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view to simplify the patient experience.
+- **Terminology**: Use "Summary" instead of "Quick Take" for patient-facing AI results. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view to simplify the patient experience. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary.
+- **Enhanced Patient Context**: The system-wide patient context snapshot (used by AI features) now includes aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents and patient demographics (diagnosis, stage, date of birth) from the profile.
 - Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation; `formatPluralTranslation()` for pluralization.
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`

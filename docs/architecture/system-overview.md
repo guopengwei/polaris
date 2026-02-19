@@ -14,7 +14,7 @@ The backend logic is distributed across several micro-workers:
 
 *   **`app`**: The primary entry point. Handles server-side rendering (SSR) of the React Router frontend and user-facing API routes.
 *   **`api`**: A dedicated REST API worker for external integrations.
-*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR via Gemini, and extracts structured data.
+*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR via Gemini, and extracts structured data (biomarkers, timeline events, clinical implications).
 *   **`ai`**: Processes background AI tasks like summarization and deep search.
 *   **`molecular-tumor-board`**: Runs comprehensive analysis across paired pathology and genomics reports using **Gemini 3 Pro** with Google Search grounding. Uses a two-pass generation strategy (structured extraction + narrative) and enforces automated quality checks before finalizing reports.
 *   **`notification`**: Manages email delivery and push notifications.

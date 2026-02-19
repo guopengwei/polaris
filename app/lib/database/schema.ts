@@ -556,6 +556,7 @@ export const documentInsights = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     summary: text("summary"),
+    clinicalImplications: text("clinical_implications"),
     highlights: text("highlights"),
     extractedText: text("extracted_text"),
     markdown: text("markdown"),

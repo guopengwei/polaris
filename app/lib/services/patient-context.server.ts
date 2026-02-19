@@ -6,6 +6,7 @@ import {
   assistantMessages,
   biomarkerResults,
   deepSearchReports,
+  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
@@ -37,42 +38,62 @@ type SnapshotMetadataRecord = Record<string, unknown> & {
   dataHash?: string;
 };
 
-type PatientContextData = readonly [
-  Array<{
-    documentId: string;
-    summary: string | null;
-    updatedAt: Date | string | number | null;
-  }>,
-  Array<{
+type PatientProfileSnapshotData = {
+  primaryDiagnosis: string | null;
+  diagnosisStage: string | null;
+  dateOfBirth: string | null;
+  careFacility: string | null;
+  oncologyLead: string | null;
+};
+
+type ContextDocumentInsight = {
+  documentId: string;
+  summary: string | null;
+  clinicalImplications: string | null;
+  updatedAt: Date | string | number | null;
+  documentType: string | null;
+};
+
+type ClinicalEntitiesSnapshotData = {
+  diagnoses: string[];
+  treatments: string[];
+  medications: string[];
+};
+
+type PatientContextData = {
+  profile: PatientProfileSnapshotData | null;
+  insights: ContextDocumentInsight[];
+  clinicalEntities: ClinicalEntitiesSnapshotData;
+  reports: Array<{
     recordedAt: Date | string | null;
     category: string | null;
     symptom: string | null;
     severity: string | null;
     notes: string | null;
-  }>,
-  (typeof biomarkerResults.$inferSelect)[],
-  Array<{
+  }>;
+  biomarkers: (typeof biomarkerResults.$inferSelect)[];
+  events: Array<{
     eventType: string | null;
     eventDate: string | null;
     title: string | null;
     description: string | null;
-  }>,
-  Array<{
+  }>;
+  todos: Array<{
     title: string | null;
     category: string | null;
     priority: string | null;
     dueDate: Date | string | null;
     completed: number | boolean | null;
-  }>,
-  Array<{
+  }>;
+  chatQueries: Array<{
     content: string;
     createdAt: Date | string;
-  }>,
-  Array<{
+  }>;
+  searchQueries: Array<{
     userQuery: string;
     createdAt: Date | string;
-  }>,
-];
+  }>;
+};
 
 /**
  * Updates the patient context snapshot by aggregating recent documents and self-reports.
@@ -80,8 +101,10 @@ type PatientContextData = readonly [
  *
  * Called when:
  * - Documents are uploaded
+ * - Self-reports are created/updated
  * - Timeline events are created/updated
  * - Biomarkers are created/updated
+ * - Patient profile fields are updated
  *
  * Does NOT trigger automatic guideline analysis.
  */
@@ -293,15 +316,7 @@ async function buildPatientContext(
   },
 ): Promise<ContextSnapshot | null> {
   const logger = options?.logger;
-  const [
-    insights,
-    reports,
-    biomarkers,
-    events,
-    todos,
-    chatQueries,
-    searchQueries,
-  ] = await (async () => {
+  const contextData = await (async () => {
     try {
       return await db.transaction((tx) =>
         fetchPatientContextData(tx, patientId),
@@ -319,6 +334,17 @@ async function buildPatientContext(
       return fetchPatientContextData(db, patientId);
     }
   })();
+  const {
+    profile,
+    insights,
+    clinicalEntities,
+    reports,
+    biomarkers,
+    events,
+    todos,
+    chatQueries,
+    searchQueries,
+  } = contextData;
 
   const language = await resolveSnapshotLanguage(
     db,
@@ -346,6 +372,8 @@ async function buildPatientContext(
   };
 
   const uniqueInsights = dedupeInsightsByDocument(insights, 25);
+  appendSection(buildProfileSection(profile, copy));
+  appendSection(buildEntitiesSection(clinicalEntities, copy));
   appendSection(buildDocumentSummarySection(uniqueInsights, documentIds, copy));
   appendSection(buildSelfReportSection(reports, copy));
   appendSection(buildBiomarkerSection(biomarkers, copy));
@@ -428,19 +456,44 @@ async function fetchPatientContextData(
   client: ContextQueryClient,
   patientId: string,
 ): Promise<PatientContextData> {
-  const rawInsights = await client
-    .select({
-      documentId: documentInsights.documentId,
-      jobId: documentInsights.jobId,
-      summary: documentInsights.summary,
-      updatedAt: documentInsights.updatedAt,
-    })
-    .from(documentInsights)
-    .where(eq(documentInsights.patientId, patientId))
-    .orderBy(desc(documentInsights.updatedAt))
-    .limit(50);
-
-  const [latestJobs, documentStatuses] = await Promise.all([
+  const [
+    rawInsights,
+    rawEntities,
+    latestJobs,
+    documentRows,
+    profile,
+    reports,
+    biomarkerRows,
+    events,
+    todos,
+    chatQueries,
+    searchQueries,
+  ] = await Promise.all([
+    client
+      .select({
+        documentId: documentInsights.documentId,
+        jobId: documentInsights.jobId,
+        summary: documentInsights.summary,
+        clinicalImplications: documentInsights.clinicalImplications,
+        insightMetadata: documentInsights.insightMetadata,
+        updatedAt: documentInsights.updatedAt,
+      })
+      .from(documentInsights)
+      .where(eq(documentInsights.patientId, patientId))
+      .orderBy(desc(documentInsights.updatedAt))
+      .limit(50),
+    client
+      .select({
+        documentId: documentEntities.documentId,
+        jobId: documentEntities.jobId,
+        entityType: documentEntities.entityType,
+        value: documentEntities.value,
+        updatedAt: documentEntities.updatedAt,
+      })
+      .from(documentEntities)
+      .where(eq(documentEntities.patientId, patientId))
+      .orderBy(desc(documentEntities.updatedAt))
+      .limit(500),
     client
       .select({
         documentId: documentProcessingJobs.documentId,
@@ -454,9 +507,89 @@ async function fetchPatientContextData(
       .select({
         id: documents.id,
         status: documents.status,
+        documentType: documents.documentType,
       })
       .from(documents)
       .where(eq(documents.patientId, patientId)),
+    client.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, patientId),
+      columns: {
+        primaryDiagnosis: true,
+        diagnosisStage: true,
+        dateOfBirth: true,
+        careFacility: true,
+        oncologyLead: true,
+      },
+    }),
+    client
+      .select({
+        recordedAt: patientSelfReports.recordedAt,
+        category: patientSelfReports.category,
+        symptom: patientSelfReports.symptom,
+        severity: patientSelfReports.severity,
+        notes: patientSelfReports.notes,
+      })
+      .from(patientSelfReports)
+      .where(eq(patientSelfReports.patientId, patientId))
+      .orderBy(
+        desc(patientSelfReports.recordedAt),
+        desc(patientSelfReports.createdAt),
+      )
+      .limit(25),
+    client.query.biomarkerResults.findMany({
+      where: eq(biomarkerResults.patientId, patientId),
+      orderBy: (result, { desc: orderDesc }) => [
+        orderDesc(result.observedAt),
+        orderDesc(result.createdAt),
+      ],
+      limit: 50,
+    }),
+    client
+      .select({
+        eventType: timelineEvents.eventType,
+        eventDate: timelineEvents.eventDate,
+        title: timelineEvents.title,
+        description: timelineEvents.description,
+      })
+      .from(timelineEvents)
+      .where(eq(timelineEvents.patientId, patientId))
+      .orderBy(desc(timelineEvents.eventDate))
+      .limit(25),
+    client
+      .select({
+        title: todo.title,
+        category: todo.category,
+        priority: todo.priority,
+        dueDate: todo.dueDate,
+        completed: todo.completed,
+      })
+      .from(todo)
+      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
+      .orderBy(desc(todo.updatedAt))
+      .limit(25),
+    client
+      .select({
+        content: assistantMessages.content,
+        createdAt: assistantMessages.createdAt,
+      })
+      .from(assistantMessages)
+      .where(
+        and(
+          eq(assistantMessages.patientId, patientId),
+          eq(assistantMessages.role, "user"),
+        ),
+      )
+      .orderBy(desc(assistantMessages.createdAt))
+      .limit(25),
+    client
+      .select({
+        userQuery: deepSearchReports.userQuery,
+        createdAt: deepSearchReports.createdAt,
+      })
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.patientId, patientId))
+      .orderBy(desc(deepSearchReports.createdAt))
+      .limit(10),
   ]);
 
   const latestJobByDocument = new Map<string, string>();
@@ -466,108 +599,114 @@ async function fetchPatientContextData(
     }
   }
 
-  const documentStatusMap = new Map(
-    documentStatuses.map((row) => [row.id, row.status]),
-  );
+  const documentMap = new Map(documentRows.map((row) => [row.id, row]));
 
   const insights = rawInsights
     .filter((insight) => {
+      const document = documentMap.get(insight.documentId);
+      if (!document || document.status !== "ready") return false;
       const latestJobId = latestJobByDocument.get(insight.documentId);
       if (latestJobId && latestJobId !== insight.jobId) return false;
-      const docStatus = documentStatusMap.get(insight.documentId);
-      return docStatus === "ready";
+      return true;
     })
     .map((insight) => ({
       documentId: insight.documentId,
       summary: insight.summary,
+      clinicalImplications: resolveClinicalImplications(
+        insight.clinicalImplications,
+        insight.insightMetadata,
+      ),
       updatedAt: insight.updatedAt,
+      documentType: documentMap.get(insight.documentId)?.documentType ?? null,
     }))
     .slice(0, 25);
 
-  const reports = await client
-    .select({
-      recordedAt: patientSelfReports.recordedAt,
-      category: patientSelfReports.category,
-      symptom: patientSelfReports.symptom,
-      severity: patientSelfReports.severity,
-      notes: patientSelfReports.notes,
-    })
-    .from(patientSelfReports)
-    .where(eq(patientSelfReports.patientId, patientId))
-    .orderBy(
-      desc(patientSelfReports.recordedAt),
-      desc(patientSelfReports.createdAt),
-    )
-    .limit(25);
-
-  const biomarkers = await client.query.biomarkerResults.findMany({
-    where: eq(biomarkerResults.patientId, patientId),
-    orderBy: (result, { desc: orderDesc }) => [
-      orderDesc(result.observedAt),
-      orderDesc(result.createdAt),
-    ],
-    limit: 12,
-  });
-
-  const events = await client
-    .select({
-      eventType: timelineEvents.eventType,
-      eventDate: timelineEvents.eventDate,
-      title: timelineEvents.title,
-      description: timelineEvents.description,
-    })
-    .from(timelineEvents)
-    .where(eq(timelineEvents.patientId, patientId))
-    .orderBy(desc(timelineEvents.eventDate))
-    .limit(25);
-
-  const todos = await client
-    .select({
-      title: todo.title,
-      category: todo.category,
-      priority: todo.priority,
-      dueDate: todo.dueDate,
-      completed: todo.completed,
-    })
-    .from(todo)
-    .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
-    .orderBy(desc(todo.updatedAt))
-    .limit(25);
-
-  const chatQueries = await client
-    .select({
-      content: assistantMessages.content,
-      createdAt: assistantMessages.createdAt,
-    })
-    .from(assistantMessages)
-    .where(
-      and(
-        eq(assistantMessages.patientId, patientId),
-        eq(assistantMessages.role, "user"),
-      ),
-    )
-    .orderBy(desc(assistantMessages.createdAt))
-    .limit(25);
-
-  const searchQueries = await client
-    .select({
-      userQuery: deepSearchReports.userQuery,
-      createdAt: deepSearchReports.createdAt,
-    })
-    .from(deepSearchReports)
-    .where(eq(deepSearchReports.patientId, patientId))
-    .orderBy(desc(deepSearchReports.createdAt))
-    .limit(10);
-
-  return [
+  return {
+    profile: profile ?? null,
     insights,
+    clinicalEntities: aggregateClinicalEntities(
+      rawEntities,
+      latestJobByDocument,
+      documentMap,
+    ),
     reports,
-    biomarkers,
+    biomarkers: dedupeBiomarkersByName(biomarkerRows),
     events,
     todos,
     chatQueries,
     searchQueries,
-  ] as const;
+  };
+}
+
+function aggregateClinicalEntities(
+  rows: Array<{
+    documentId: string;
+    jobId: string;
+    entityType: string;
+    value: string;
+  }>,
+  latestJobByDocument: Map<string, string>,
+  documentMap: Map<
+    string,
+    {
+      status: string;
+    }
+  >,
+): ClinicalEntitiesSnapshotData {
+  const buckets = {
+    diagnosis: [] as string[],
+    treatment: [] as string[],
+    medication: [] as string[],
+  };
+  const seenByType = {
+    diagnosis: new Set<string>(),
+    treatment: new Set<string>(),
+    medication: new Set<string>(),
+  };
+
+  for (const row of rows) {
+    const document = documentMap.get(row.documentId);
+    if (!document || document.status !== "ready") continue;
+    const latestJobId = latestJobByDocument.get(row.documentId);
+    if (latestJobId && latestJobId !== row.jobId) continue;
+    if (
+      row.entityType !== "diagnosis" &&
+      row.entityType !== "treatment" &&
+      row.entityType !== "medication"
+    ) {
+      continue;
+    }
+
+    const normalizedValue = sanitizeMarkdownText(row.value);
+    if (!normalizedValue) continue;
+    const dedupeKey = normalizedValue.toLocaleLowerCase("en-US");
+    if (seenByType[row.entityType].has(dedupeKey)) continue;
+    seenByType[row.entityType].add(dedupeKey);
+    buckets[row.entityType].push(normalizedValue);
+  }
+
+  return {
+    diagnoses: buckets.diagnosis.slice(0, 30),
+    treatments: buckets.treatment.slice(0, 30),
+    medications: buckets.medication.slice(0, 30),
+  };
+}
+
+function dedupeBiomarkersByName(
+  rows: (typeof biomarkerResults.$inferSelect)[],
+): (typeof biomarkerResults.$inferSelect)[] {
+  const deduped: (typeof biomarkerResults.$inferSelect)[] = [];
+  const seen = new Set<string>();
+
+  for (const row of rows) {
+    const key = sanitizeMarkdownText(row.biomarker).toLocaleLowerCase("en-US");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(row);
+    if (deduped.length >= 50) break;
+  }
+
+  return deduped;
 }
 
 async function upsertContextSnapshot(
@@ -646,7 +785,10 @@ function describeBiomarkerValue(
   notReported: string,
 ): string {
   if (row.resultType === "qualitative") {
-    return row.stringValue?.trim() || notReported;
+    const value = row.stringValue?.trim() || notReported;
+    if (value === notReported) return value;
+    const unit = row.unit?.trim();
+    return unit ? `${value} ${unit}` : value;
   }
   if (typeof row.value === "number" && Number.isFinite(row.value)) {
     const unit = row.unit?.trim() ? ` ${row.unit.trim()}` : "";
@@ -695,23 +837,11 @@ function describeCause(error: Error): string | undefined {
 }
 
 function dedupeInsightsByDocument(
-  records: Array<{
-    documentId: string;
-    summary: string | null;
-    updatedAt: Date | string | number | null;
-  }>,
+  records: ContextDocumentInsight[],
   limit: number,
-): Array<{
-  documentId: string;
-  summary: string | null;
-  updatedAt: Date | string | number | null;
-}> {
+): ContextDocumentInsight[] {
   const seen = new Set<string>();
-  const result: Array<{
-    documentId: string;
-    summary: string | null;
-    updatedAt: Date | string | number | null;
-  }> = [];
+  const result: ContextDocumentInsight[] = [];
   for (const record of records) {
     if (seen.has(record.documentId)) continue;
     seen.add(record.documentId);
@@ -721,12 +851,154 @@ function dedupeInsightsByDocument(
   return result;
 }
 
+function buildProfileSection(
+  profile: PatientProfileSnapshotData | null,
+  copy: PatientContextSnapshotCopy,
+): string[] | null {
+  if (!profile) {
+    return null;
+  }
+
+  const fields = [
+    {
+      label: copy.profile.primaryDiagnosis,
+      value: profile.primaryDiagnosis,
+    },
+    {
+      label: copy.profile.stage,
+      value: profile.diagnosisStage,
+    },
+    {
+      label: copy.profile.dateOfBirth,
+      value: formatDateOnly(profile.dateOfBirth),
+    },
+    {
+      label: copy.profile.careFacility,
+      value: profile.careFacility,
+    },
+    {
+      label: copy.profile.oncologyLead,
+      value: profile.oncologyLead,
+    },
+  ];
+
+  const hasValue = fields.some((field) => sanitizeMarkdownText(field.value));
+  if (!hasValue) {
+    return null;
+  }
+
+  return [
+    copy.headings.patientDemographics,
+    ...fields.map((field) => {
+      const value =
+        sanitizeMarkdownText(field.value) || copy.defaults.notReported;
+      return `- ${sanitizeMarkdownText(field.label)}: ${value}`;
+    }),
+    "",
+  ];
+}
+
+function buildEntitiesSection(
+  entities: ClinicalEntitiesSnapshotData,
+  copy: PatientContextSnapshotCopy,
+): string[] | null {
+  const hasContent =
+    entities.diagnoses.length > 0 ||
+    entities.treatments.length > 0 ||
+    entities.medications.length > 0;
+
+  if (!hasContent) {
+    return null;
+  }
+
+  const renderValues = (values: string[]) =>
+    values.length > 0
+      ? values.map((value) => sanitizeMarkdownText(value)).join(", ")
+      : copy.defaults.notReported;
+
+  return [
+    copy.headings.clinicalEntities,
+    `- ${copy.entities.diagnoses}: ${renderValues(entities.diagnoses)}`,
+    `- ${copy.entities.treatments}: ${renderValues(entities.treatments)}`,
+    `- ${copy.entities.medications}: ${renderValues(entities.medications)}`,
+    "",
+  ];
+}
+
+function formatDateOnly(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const dateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+  if (dateMatch?.[1]) {
+    return dateMatch[1];
+  }
+  return trimmed;
+}
+
+function formatBiomarkerRange(
+  row: typeof biomarkerResults.$inferSelect,
+  notReported: string,
+): string {
+  const hasMin =
+    typeof row.referenceMin === "number" && Number.isFinite(row.referenceMin);
+  const hasMax =
+    typeof row.referenceMax === "number" && Number.isFinite(row.referenceMax);
+  if (!hasMin && !hasMax) {
+    return notReported;
+  }
+  const unit = row.unit?.trim() ? ` ${row.unit.trim()}` : "";
+  if (hasMin && hasMax) {
+    return `${row.referenceMin}-${row.referenceMax}${unit}`;
+  }
+  if (hasMin) {
+    return `>= ${row.referenceMin}${unit}`;
+  }
+  return `<= ${row.referenceMax}${unit}`;
+}
+
+function resolveClinicalImplications(
+  columnValue: string | null,
+  metadata: string | null,
+): string | null {
+  const direct = normalizeClinicalImplications(columnValue);
+  if (direct) {
+    return direct;
+  }
+  if (!metadata) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(metadata) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const value = (parsed as Record<string, unknown>).clinicalImplications;
+    return normalizeClinicalImplications(
+      typeof value === "string" ? value : null,
+    );
+  } catch {
+    return null;
+  }
+}
+
+function normalizeClinicalImplications(value: string | null): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const normalized = value.trim();
+  if (!normalized) {
+    return null;
+  }
+  return normalized.slice(0, 10_000);
+}
+
 function buildDocumentSummarySection(
-  insights: Array<{
-    documentId: string;
-    summary: string | null;
-    updatedAt: Date | string | number | null;
-  }>,
+  insights: ContextDocumentInsight[],
   documentIds: string[],
   copy: PatientContextSnapshotCopy,
 ): string[] | null {
@@ -742,11 +1014,20 @@ function buildDocumentSummarySection(
       sanitizeMarkdownText(baseSummary),
       600,
     );
+    const normalizedType = sanitizeMarkdownText(insight.documentType);
+    const typePrefix = normalizedType ? `[${normalizedType}] ` : "";
     const updatedAt = formatSnapshotDate(insight.updatedAt);
     const metadata = updatedAt
       ? formatTranslation(copy.updatedTemplate, { date: updatedAt })
       : "";
-    lines.push(`${index + 1}. ${normalizedSummary}${metadata}`);
+    lines.push(`${index + 1}. ${typePrefix}${normalizedSummary}${metadata}`);
+    if (insight.clinicalImplications) {
+      const implications = truncateForSnapshot(
+        sanitizeMarkdownText(insight.clinicalImplications),
+        300,
+      );
+      lines.push(`   - ${copy.labels.clinicalImplications}: ${implications}`);
+    }
     documentIds.push(insight.documentId);
   });
   if (lines.length === 0) {
@@ -804,6 +1085,9 @@ function buildBiomarkerSection(
     sanitizeMarkdownText(
       describeBiomarkerValue(biomarker, copy.defaults.notReported),
     ),
+    sanitizeMarkdownText(
+      formatBiomarkerRange(biomarker, copy.defaults.notReported),
+    ),
     biomarker.isFlagged ? copy.defaults.yes : copy.defaults.no,
     formatObservedDate(biomarker.observedAt, copy.defaults.unknownDate),
   ]);
@@ -813,6 +1097,7 @@ function buildBiomarkerSection(
       [
         copy.tables.biomarkers.headers.biomarker,
         copy.tables.biomarkers.headers.value,
+        copy.tables.biomarkers.headers.range,
         copy.tables.biomarkers.headers.flagged,
         copy.tables.biomarkers.headers.observed,
       ],

@@ -745,6 +745,8 @@ async function upsertDocumentInsight(
 ): Promise<InsertDocumentInsight> {
   const db = getWorkerDb(env);
   const now = new Date();
+  const clinicalImplications =
+    structured?.clinicalImplications?.trim()?.slice(0, 10_000) ?? null;
 
   const isLatest = await isLatestJobForDocument(
     db,
@@ -762,6 +764,7 @@ async function upsertDocumentInsight(
       documentId: message.documentId,
       patientId: message.patientId,
       summary: ingestion.summary,
+      clinicalImplications,
       highlights: null,
       extractedText: ingestion.extractedText,
       markdown: ingestion.markdown,
@@ -815,6 +818,7 @@ async function upsertDocumentInsight(
     documentId: message.documentId,
     patientId: message.patientId,
     summary: ingestion.summary,
+    clinicalImplications,
     highlights: null,
     extractedText: ingestion.extractedText,
     markdown: ingestion.markdown,
@@ -835,6 +839,7 @@ async function upsertDocumentInsight(
       target: [documentInsights.jobId],
       set: {
         summary: insight.summary,
+        clinicalImplications: insight.clinicalImplications,
         insightMetadata: insight.insightMetadata,
         extractedText: insight.extractedText,
         markdown: insight.markdown,
