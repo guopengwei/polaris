@@ -18,6 +18,7 @@ import {
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
 import { and, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { ZodError } from "zod";
 import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
@@ -32,6 +33,8 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
 };
 
 const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
+const MAX_QUEUE_ATTEMPTS = 5;
+const RETRY_DELAY_SECONDS = 120;
 
 const THERAPY_FOCUS_NOTE =
   "Trial matcher scope:\n" +
@@ -43,6 +46,71 @@ const THERAPY_FOCUS_NOTE =
   "- Prefer trials matching the patient's cancer type.\n" +
   "- Treat basket 'solid tumor' trials as relevant only when a matching " +
   "biomarker/target is present.";
+
+function computeRetryDelaySeconds(attempts: number): number {
+  const exponent = Math.max(attempts - 1, 0);
+  const baseDelay = RETRY_DELAY_SECONDS * 2 ** exponent;
+  const capped = Math.min(baseDelay, 15 * 60);
+  // Add small jitter to avoid synchronized retry spikes.
+  const jittered = Math.round(capped * (0.9 + Math.random() * 0.2));
+  return Math.max(1, jittered);
+}
+
+function parseStatusCodeFromError(message: string): number | null {
+  const match = message.match(/(?:^|[\s(=:])([1-5]\d{2})(?=$|[\s),.:;\]])/);
+  const codeSegment = match?.[1];
+  if (!codeSegment) return null;
+  const code = Number.parseInt(codeSegment, 10);
+  return Number.isNaN(code) ? null : code;
+}
+
+function isTerminalTrialMatcherError(error: Error): boolean {
+  if (error instanceof ZodError) {
+    return true;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("trial matching job not found") ||
+    message.includes("no patient context snapshot available") ||
+    message.includes("gemini_api_key is not configured") ||
+    message.includes("binding is not configured")
+  );
+}
+
+function isRetryableTrialMatcherError(error: Error): boolean {
+  if (isTerminalTrialMatcherError(error)) {
+    return false;
+  }
+
+  const isRetryableStatusCode = (code: number) =>
+    code >= 500 || code === 429 || code === 408 || code === 499;
+
+  if (error instanceof TypeError) {
+    return true;
+  }
+
+  const statusCode = parseStatusCodeFromError(error.message);
+  if (typeof statusCode === "number") {
+    return isRetryableStatusCode(statusCode);
+  }
+
+  const message = error.message.toLowerCase();
+  if (
+    message.includes("timeout") ||
+    message.includes("timed out") ||
+    message.includes("network") ||
+    message.includes("connection") ||
+    message.includes("fetch failed") ||
+    message.includes("temporarily unavailable")
+  ) {
+    return true;
+  }
+
+  // Unknown failures are treated as retryable to avoid dropping jobs that may
+  // recover on the next attempt.
+  return true;
+}
 
 export default {
   async fetch(
@@ -126,7 +194,8 @@ export default {
       const body = msg.body as Record<string, unknown>;
       const isSingleTrialAssessment =
         "trialId" in body && typeof body.trialId === "string";
-      let traceId: string | undefined;
+      let traceId: string | undefined =
+        typeof body.traceId === "string" ? body.traceId : undefined;
       const jobType = isSingleTrialAssessment
         ? "single-trial-assessment"
         : "trial-matching";
@@ -154,22 +223,76 @@ export default {
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
+        const retryable = isRetryableTrialMatcherError(failure);
+        const shouldRetry = retryable && msg.attempts < MAX_QUEUE_ATTEMPTS;
+        const status = shouldRetry ? "processing" : "failed";
+        const jobId = typeof body.jobId === "string" ? body.jobId : null;
+
         context.logger.error("Trial matching job failed", {
           jobId: body.jobId,
           patientId: body.patientId,
           error: failure.message,
+          retryable,
+          attempts: msg.attempts,
         });
         metrics.queueJob({
           queue: TRIAL_MATCHING_QUEUE_NAME,
           jobType,
-          status: "failed",
+          status,
           durationMs: Date.now() - startedAt,
           attempts: msg.attempts,
           traceId,
           requestId: context.requestId,
           error: failure.message,
         });
-        msg.retry({ delaySeconds: 120 });
+
+        if (shouldRetry) {
+          const delaySeconds = computeRetryDelaySeconds(msg.attempts);
+          msg.retry({ delaySeconds });
+          context.logger.warn("Retrying trial matcher job", {
+            jobId,
+            patientId: body.patientId,
+            attempts: msg.attempts,
+            delaySeconds,
+            error: failure.message,
+          });
+          continue;
+        }
+
+        if (jobId) {
+          try {
+            const db = getWorkerDb(context.env);
+            await finalizeJobPayment(db, jobId, "trial_matcher", false);
+            await db
+              .update(trialMatchingJobs)
+              .set({
+                status: "failed",
+                lastError: failure.message.substring(0, 500),
+                updatedAt: new Date(),
+              })
+              .where(eq(trialMatchingJobs.id, jobId));
+          } catch (finalizationError) {
+            context.logger.error("Failed to finalize trial matcher payment", {
+              jobId,
+              error:
+                finalizationError instanceof Error
+                  ? finalizationError.message
+                  : String(finalizationError),
+            });
+          }
+        }
+
+        msg.ack();
+        context.logger.error(
+          "Trial matcher job failed permanently; message acknowledged",
+          {
+            jobId,
+            patientId: body.patientId,
+            attempts: msg.attempts,
+            retryable,
+            error: failure.message,
+          },
+        );
       }
     }
   },
@@ -239,102 +362,86 @@ async function processTrialMatchingJob(
     globalRateLimiter,
     cache,
   );
-  try {
-    const focusedSummary = applyTherapyFocus(snapshot.summary);
-    const language = normalizeQueueLanguage(message.language);
-    const searchOverrides =
-      message.metadata && "searchOverrides" in message.metadata
-        ? (message.metadata.searchOverrides as Record<string, unknown>)
-        : undefined;
-    const strictLocation =
-      typeof message.metadata?.strictLocation === "boolean"
-        ? message.metadata.strictLocation
-        : false;
-    const matchCount = await engine.matchTrials({
-      patientId: message.patientId,
-      contextSummary: focusedSummary,
-      contextHash: message.contextHash,
-      language,
-      searchOverrides: searchOverrides
-        ? {
-            condition:
-              typeof searchOverrides.condition === "string"
-                ? searchOverrides.condition
-                : undefined,
-            biomarkers: Array.isArray(searchOverrides.biomarkers)
-              ? searchOverrides.biomarkers
-                  .map((entry) => (typeof entry === "string" ? entry : ""))
-                  .filter(Boolean)
-              : undefined,
-            mutationKeywords: Array.isArray(searchOverrides.mutationKeywords)
-              ? searchOverrides.mutationKeywords
-                  .map((entry) => (typeof entry === "string" ? entry : ""))
-                  .filter(Boolean)
-              : undefined,
-            keywords: Array.isArray(searchOverrides.keywords)
-              ? searchOverrides.keywords
-                  .map((entry) => (typeof entry === "string" ? entry : ""))
-                  .filter(Boolean)
-              : undefined,
-            negativeKeywords: Array.isArray(searchOverrides.negativeKeywords)
-              ? searchOverrides.negativeKeywords
-                  .map((entry) => (typeof entry === "string" ? entry : ""))
-                  .filter(Boolean)
-              : undefined,
-            cancerSubtype:
-              typeof searchOverrides.cancerSubtype === "string"
-                ? searchOverrides.cancerSubtype
-                : undefined,
-            treatmentStatus:
-              typeof searchOverrides.treatmentStatus === "string"
-                ? searchOverrides.treatmentStatus
-                : undefined,
-            location:
-              typeof searchOverrides.location === "string"
-                ? searchOverrides.location
-                : undefined,
-            therapyFocus:
-              searchOverrides.therapyFocus === "targeted" ||
-              searchOverrides.therapyFocus === "immunotherapy" ||
-              searchOverrides.therapyFocus === "cell" ||
-              searchOverrides.therapyFocus === "any"
-                ? searchOverrides.therapyFocus
-                : undefined,
-          }
-        : undefined,
-      strictLocation,
-      assessmentLimit: message.assessmentLimit,
-    });
 
-    const completedAt = new Date();
-    await db
-      .update(trialMatchingJobs)
-      .set({
-        status: "completed",
-        matchCount,
-        completedAt,
-        updatedAt: completedAt,
-      })
-      .where(eq(trialMatchingJobs.id, message.jobId));
+  const focusedSummary = applyTherapyFocus(snapshot.summary);
+  const language = normalizeQueueLanguage(message.language);
+  const searchOverrides =
+    message.metadata && "searchOverrides" in message.metadata
+      ? (message.metadata.searchOverrides as Record<string, unknown>)
+      : undefined;
+  const strictLocation =
+    typeof message.metadata?.strictLocation === "boolean"
+      ? message.metadata.strictLocation
+      : false;
+  const matchCount = await engine.matchTrials({
+    patientId: message.patientId,
+    contextSummary: focusedSummary,
+    contextHash: message.contextHash,
+    language,
+    searchOverrides: searchOverrides
+      ? {
+          condition:
+            typeof searchOverrides.condition === "string"
+              ? searchOverrides.condition
+              : undefined,
+          biomarkers: Array.isArray(searchOverrides.biomarkers)
+            ? searchOverrides.biomarkers
+                .map((entry) => (typeof entry === "string" ? entry : ""))
+                .filter(Boolean)
+            : undefined,
+          mutationKeywords: Array.isArray(searchOverrides.mutationKeywords)
+            ? searchOverrides.mutationKeywords
+                .map((entry) => (typeof entry === "string" ? entry : ""))
+                .filter(Boolean)
+            : undefined,
+          keywords: Array.isArray(searchOverrides.keywords)
+            ? searchOverrides.keywords
+                .map((entry) => (typeof entry === "string" ? entry : ""))
+                .filter(Boolean)
+            : undefined,
+          negativeKeywords: Array.isArray(searchOverrides.negativeKeywords)
+            ? searchOverrides.negativeKeywords
+                .map((entry) => (typeof entry === "string" ? entry : ""))
+                .filter(Boolean)
+            : undefined,
+          cancerSubtype:
+            typeof searchOverrides.cancerSubtype === "string"
+              ? searchOverrides.cancerSubtype
+              : undefined,
+          treatmentStatus:
+            typeof searchOverrides.treatmentStatus === "string"
+              ? searchOverrides.treatmentStatus
+              : undefined,
+          location:
+            typeof searchOverrides.location === "string"
+              ? searchOverrides.location
+              : undefined,
+          therapyFocus:
+            searchOverrides.therapyFocus === "targeted" ||
+            searchOverrides.therapyFocus === "immunotherapy" ||
+            searchOverrides.therapyFocus === "cell" ||
+            searchOverrides.therapyFocus === "any"
+              ? searchOverrides.therapyFocus
+              : undefined,
+        }
+      : undefined,
+    strictLocation,
+    assessmentLimit: message.assessmentLimit,
+  });
 
-    // Finalize payment - confirm credit usage on success
-    await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
-  } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
-    await db
-      .update(trialMatchingJobs)
-      .set({
-        status: "failed",
-        lastError: failure.message.substring(0, 500),
-        updatedAt: new Date(),
-      })
-      .where(eq(trialMatchingJobs.id, message.jobId));
+  const completedAt = new Date();
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      status: "completed",
+      matchCount,
+      completedAt,
+      updatedAt: completedAt,
+    })
+    .where(eq(trialMatchingJobs.id, message.jobId));
 
-    // Finalize payment - refund credit on failure
-    await finalizeJobPayment(db, message.jobId, "trial_matcher", false);
-
-    throw failure;
-  }
+  // Finalize payment - confirm credit usage on success
+  await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 }
 
 async function processSingleTrialAssessment(
@@ -391,6 +498,8 @@ async function processSingleTrialAssessment(
         eq(clinicalTrialMatches.patientId, message.patientId),
       ),
     );
+
+  await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 
   logger.info("Single trial assessment completed", {
     decision: result.decision,

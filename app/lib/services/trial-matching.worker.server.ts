@@ -4,7 +4,7 @@ import {
   enqueueSingleTrialAssessmentMessage,
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
@@ -25,6 +25,7 @@ import {
 
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
+const ACTIVE_TRIAL_JOB_STATUSES = ["pending", "queued", "processing"] as const;
 
 export type TrialMatchingJobSummary = {
   id: string;
@@ -79,6 +80,9 @@ export async function triggerTrialMatchingJob(
       biomarkers?: string[];
       mutationKeywords?: string[];
       keywords?: string[];
+      negativeKeywords?: string[];
+      cancerSubtype?: string;
+      treatmentStatus?: string;
       location?: string;
       therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
     };
@@ -94,6 +98,11 @@ export async function triggerTrialMatchingJob(
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  const activeJob = await findActiveTrialMatchingJob(input.patientId);
+  if (activeJob) {
+    return { jobId: activeJob.id, paymentRecordId: null };
   }
 
   const limit = clampTrialAssessmentLimit(input.assessmentLimit);
@@ -126,20 +135,36 @@ export async function triggerTrialMatchingJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    await db.insert(trialMatchingJobs).values({
-      id: jobId,
-      patientId: input.patientId,
-      requestedBy: input.requestedBy,
-      snapshotId: snapshot.id,
-      contextHash: snapshot.inputHash,
-      assessmentLimit: limit,
-      matchCount: 0,
-      status: "queued",
-      queuedAt: now,
-      traceId,
-      createdAt: now,
-      updatedAt: now,
-    });
+    try {
+      await db.insert(trialMatchingJobs).values({
+        id: jobId,
+        patientId: input.patientId,
+        requestedBy: input.requestedBy,
+        snapshotId: snapshot.id,
+        contextHash: snapshot.inputHash,
+        assessmentLimit: limit,
+        matchCount: 0,
+        status: "queued",
+        queuedAt: now,
+        traceId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } catch (error) {
+      if (paymentRecordId && isActiveJobUniqueConstraintError(error)) {
+        const activeConflict = await findActiveTrialMatchingJob(
+          input.patientId,
+        );
+        if (activeConflict) {
+          await refundPaymentRecord(
+            paymentRecordId,
+            "trial_matching_duplicate_active_job",
+          );
+          return { jobId: activeConflict.id, paymentRecordId: null };
+        }
+      }
+      throw error;
+    }
 
     const message = createTrialMatchingQueueMessage({
       jobId,
@@ -290,6 +315,33 @@ async function resolveSnapshot(
   });
 
   return snapshot ?? null;
+}
+
+async function findActiveTrialMatchingJob(
+  patientId: string,
+): Promise<TrialMatchingJobRecord | null> {
+  const job = await db.query.trialMatchingJobs.findFirst({
+    where: and(
+      eq(trialMatchingJobs.patientId, patientId),
+      inArray(trialMatchingJobs.status, Array.from(ACTIVE_TRIAL_JOB_STATUSES)),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [
+      orderDesc(table.createdAt),
+      orderDesc(table.updatedAt),
+    ],
+  });
+  return job ?? null;
+}
+
+function isActiveJobUniqueConstraintError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("trial_matching_jobs_active_patient_unique") ||
+    message.includes("unique constraint failed: trial_matching_jobs.patient_id")
+  );
 }
 
 function mapJobRecord(job: TrialMatchingJobRecord): TrialMatchingJobSummary {

@@ -1176,6 +1176,10 @@ export const clinicalTrialMatches = sqliteTable(
     index("clinical_trial_matches_patient_idx").on(table.patientId),
     index("clinical_trial_matches_decision_idx").on(table.decision),
     index("clinical_trial_matches_ranking_idx").on(table.rankingScore),
+    uniqueIndex("clinical_trial_matches_patient_nct_unique").on(
+      table.patientId,
+      table.nctId,
+    ),
   ],
 );
 
@@ -1212,6 +1216,9 @@ export const trialMatchingJobs = sqliteTable(
   (table) => [
     index("trial_matching_jobs_patient_idx").on(table.patientId),
     index("trial_matching_jobs_status_idx").on(table.status),
+    uniqueIndex("trial_matching_jobs_active_patient_unique")
+      .on(table.patientId)
+      .where(sql`${table.status} in ('pending', 'queued', 'processing')`),
   ],
 );
 

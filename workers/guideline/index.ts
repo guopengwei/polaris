@@ -1515,13 +1515,13 @@ Important:
 
   try {
     const response = await client.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: MODEL_NAME,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         maxOutputTokens: 65536,
         responseMimeType: "application/json",
         thinkingConfig: {
-          thinkingLevel: ThinkingLevel.HIGH,
+          thinkingLevel: ThinkingLevel.MEDIUM,
         },
       },
     });

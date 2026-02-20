@@ -79,6 +79,13 @@ import {
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
+  extractCountryFromLocation,
+  formatTrialPhaseLabel,
+  getTrialMatchingJobProgress,
+  normalizeTrialPhase,
+  phaseComparator,
+} from "~/lib/services/trial-matching/view-utils";
+import {
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerSingleTrialAssessment,
@@ -148,7 +155,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const countries = Array.from(
     new Set(
       trials
-        .map((trial) => extractCountry(trial.location))
+        .map((trial) => extractCountryFromLocation(trial.location))
         .filter((value): value is string => Boolean(value)),
     ),
   ).sort((a, b) => a.localeCompare(b));
@@ -165,7 +172,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const phases = Array.from(
     new Set(
       trials
-        .map((trial) => normalizePhase(trial.phase))
+        .map((trial) => normalizeTrialPhase(trial.phase))
         .filter((value): value is string => Boolean(value)),
     ),
   ).sort(phaseComparator);
@@ -272,6 +279,15 @@ export async function action({
     const overrideBiomarkers = parseList(formData.get("overrideBiomarkers"));
     const overrideMutations = parseList(formData.get("overrideMutations"));
     const overrideKeywords = parseList(formData.get("overrideKeywords"));
+    const overrideNegativeKeywords = parseList(
+      formData.get("overrideNegativeKeywords"),
+    );
+    const overrideCancerSubtype = stringOrNull(
+      formData.get("overrideCancerSubtype"),
+    );
+    const overrideTreatmentStatus = stringOrNull(
+      formData.get("overrideTreatmentStatus"),
+    );
     const overrideLocation = stringOrNull(formData.get("overrideLocation"));
     type TherapyFocus =
       | "targeted"
@@ -293,6 +309,9 @@ export async function action({
       overrideBiomarkers.length ||
       overrideMutations.length ||
       overrideKeywords.length ||
+      overrideNegativeKeywords.length ||
+      overrideCancerSubtype ||
+      overrideTreatmentStatus ||
       overrideLocation ||
       therapyFocus
         ? {
@@ -304,6 +323,11 @@ export async function action({
               ? overrideMutations
               : undefined,
             keywords: overrideKeywords.length ? overrideKeywords : undefined,
+            negativeKeywords: overrideNegativeKeywords.length
+              ? overrideNegativeKeywords
+              : undefined,
+            cancerSubtype: overrideCancerSubtype ?? undefined,
+            treatmentStatus: overrideTreatmentStatus ?? undefined,
             location: overrideLocation ?? undefined,
             therapyFocus,
           }
@@ -503,7 +527,7 @@ export default function TrialsRoute({
     return trials
       .filter((trial) => {
         // Country filter
-        const trialCountry = extractCountry(trial.location);
+        const trialCountry = extractCountryFromLocation(trial.location);
         const countryMatches =
           countryFilter === "all" ||
           trialCountry?.toLowerCase() === countryFilter.toLowerCase();
@@ -514,7 +538,7 @@ export default function TrialsRoute({
           trial.decision?.toLowerCase() === decisionFilter.toLowerCase();
 
         // Phase filter
-        const trialPhase = normalizePhase(trial.phase);
+        const trialPhase = normalizeTrialPhase(trial.phase);
         const phaseMatches =
           phaseFilter === "all" ||
           trialPhase?.toLowerCase() === phaseFilter.toLowerCase();
@@ -841,7 +865,7 @@ export default function TrialsRoute({
     job?.status === "processing" ||
     job?.status === "pending";
   const jobProgress =
-    showJobProgress && job ? getTrialJobProgress(job.status) : null;
+    showJobProgress && job ? getTrialMatchingJobProgress(job.status) : null;
   const jobStatusLabel = job ? statusLabels[job.status] : statusLabels.idle;
   const jobTimingSource =
     job?.completedAt ?? job?.updatedAt ?? job?.createdAt ?? null;
@@ -1570,7 +1594,7 @@ function TrialsFilterBar({
               <SelectItem value="all">{allLabel}</SelectItem>
               {filters.phases.map((phase) => (
                 <SelectItem key={phase} value={phase}>
-                  {formatPhaseLabel(phase, t.filters.card.phasePrefix)}
+                  {formatTrialPhaseLabel(phase, t.filters.card.phasePrefix)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -1643,23 +1667,6 @@ function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-function getTrialJobProgress(
-  status: TrialMatchingJobSummary["status"],
-): number {
-  switch (status) {
-    case "pending":
-      return 5;
-    case "queued":
-      return 15;
-    case "processing":
-      return 65;
-    case "completed":
-      return 100;
-    default:
-      return 0;
-  }
-}
-
 function TrialCard({
   trial,
   isSelected,
@@ -1680,9 +1687,9 @@ function TrialCard({
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
   const needsAssessment = trial.needsAssessment;
-  const normalizedPhase = trial.phase ? normalizePhase(trial.phase) : null;
+  const normalizedPhase = trial.phase ? normalizeTrialPhase(trial.phase) : null;
   const phaseLabel = normalizedPhase
-    ? formatPhaseLabel(normalizedPhase, t.filters.card.phasePrefix)
+    ? formatTrialPhaseLabel(normalizedPhase, t.filters.card.phasePrefix)
     : null;
 
   return (
@@ -1752,7 +1759,8 @@ function TrialCard({
                   <span className="text-slate-300 dark:text-slate-700">•</span>
                   <span className="flex items-center gap-1">
                     <MapPin className="size-3" />
-                    {extractCountry(trial.location) || trial.location}
+                    {extractCountryFromLocation(trial.location) ||
+                      trial.location}
                   </span>
                 </>
               )}
@@ -2067,79 +2075,6 @@ function deriveTherapyCategory(
   }
 
   return "other";
-}
-
-/**
- * Extracts country from location string.
- * Locations are typically formatted as "City, State, Country" or "City, Country"
- */
-function extractCountry(location: string | null): string | null {
-  if (!location) return null;
-  const parts = location.split(",").map((p) => p.trim());
-  // Return the last non-empty part as country
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const part = parts[i];
-    if (part) return part;
-  }
-  return null;
-}
-
-/**
- * Normalizes phase strings to consistent format
- */
-function normalizePhase(phase: string | null | undefined): string | null {
-  if (!phase) return null;
-  const lower = phase.toLowerCase().trim();
-
-  // Handle "Phase X" or just "X" formats
-  const cleaned = lower.replace(/^phase\s*/i, "");
-
-  // Map to standard format
-  if (cleaned === "1" || cleaned === "i") return "I";
-  if (cleaned === "2" || cleaned === "ii") return "II";
-  if (cleaned === "3" || cleaned === "iii") return "III";
-  if (cleaned === "4" || cleaned === "iv") return "IV";
-  if (/1.*2|i.*ii/i.test(cleaned)) return "I/II";
-  if (/2.*3|ii.*iii/i.test(cleaned)) return "II/III";
-  if (/3.*4|iii.*iv/i.test(cleaned)) return "III/IV";
-
-  // Return original with proper casing if no match
-  return phase;
-}
-
-const PHASE_SORT_ORDER = [
-  "I",
-  "I/II",
-  "II",
-  "II/III",
-  "III",
-  "III/IV",
-  "IV",
-] as const;
-
-type NormalizedPhase = (typeof PHASE_SORT_ORDER)[number];
-
-function isNormalizedPhase(value: string): value is NormalizedPhase {
-  return (PHASE_SORT_ORDER as readonly string[]).includes(value);
-}
-
-/**
- * Comparator for sorting phases in order I, I/II, II, II/III, III, III/IV, IV
- */
-function phaseComparator(a: string, b: string): number {
-  const aIndex = PHASE_SORT_ORDER.indexOf(a as NormalizedPhase);
-  const bIndex = PHASE_SORT_ORDER.indexOf(b as NormalizedPhase);
-  if (aIndex === -1 && bIndex === -1) return a.localeCompare(b);
-  if (aIndex === -1) return 1;
-  if (bIndex === -1) return -1;
-  return aIndex - bIndex;
-}
-
-function formatPhaseLabel(phase: string, phasePrefixTemplate: string): string {
-  if (!isNormalizedPhase(phase)) {
-    return phase;
-  }
-  return formatTemplate(phasePrefixTemplate, { phase });
 }
 
 function areSetsEqual<T>(a: Set<T>, b: Set<T>) {

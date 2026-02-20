@@ -8,7 +8,7 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   data,
   href,
@@ -19,6 +19,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
+import { PurchaseCreditsDialog } from "~/components/billing";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -43,6 +44,7 @@ import {
   getPatientTrialDetail,
   getPatientTrialMatchById,
 } from "~/lib/services/clinical-trials.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
 import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -161,6 +163,14 @@ export async function action({
       });
       return data({ success: true, jobId });
     } catch (error) {
+      if (error instanceof PaymentRequiredError) {
+        return data({
+          success: false,
+          error: "payment_required",
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+        });
+      }
       console.error("Failed to trigger single trial assessment", error);
       return data(
         {
@@ -190,12 +200,21 @@ export default function TrialDetailRoute({
     success?: boolean;
     error?: string;
     jobId?: string;
+    creditBalance?: number;
+    freeTrialRemaining?: number;
   }>();
   const isAssessing = assessFetcher.state !== "idle";
   const wasAssessing = useRef(false);
   const revalidator = useRevalidator();
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
 
   const needsAssessment = trial.needsAssessment;
+  const paymentRequiredData =
+    assessFetcher.data?.error === "payment_required" &&
+    typeof assessFetcher.data.creditBalance === "number" &&
+    typeof assessFetcher.data.freeTrialRemaining === "number"
+      ? assessFetcher.data
+      : null;
 
   useEffect(() => {
     const submitting = assessFetcher.state !== "idle";
@@ -204,7 +223,11 @@ export default function TrialDetailRoute({
         toast.success(t.toasts.assessmentStarted);
         revalidator.revalidate();
       } else if (assessFetcher.data?.error) {
-        toast.error(assessFetcher.data.error);
+        toast.error(
+          assessFetcher.data.error === "payment_required"
+            ? t.matching.paymentRequiredToast
+            : assessFetcher.data.error,
+        );
       }
     }
     wasAssessing.current = submitting;
@@ -212,8 +235,15 @@ export default function TrialDetailRoute({
     assessFetcher.data,
     assessFetcher.state,
     revalidator.revalidate,
+    t.matching.paymentRequiredToast,
     t.toasts.assessmentStarted,
   ]);
+
+  useEffect(() => {
+    if (paymentRequiredData) {
+      setShowPurchaseDialog(true);
+    }
+  }, [paymentRequiredData]);
 
   const therapyCategory = deriveTherapyCategory(trial);
   const matchedDistance = trial.matchedAt
@@ -232,271 +262,282 @@ export default function TrialDetailRoute({
       : t.eligibility.badge.research);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to={href("/dashboard/trials")} prefetch="intent">
-            <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
-            {commonT.actions.back}
-          </Link>
-        </Button>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="capitalize">
-            {trial.source === "match"
-              ? t.eligibility.badge.recommendation
-              : t.eligibility.badge.research}
-          </Badge>
-          <Badge
-            variant={trial.isRecruiting ? "default" : "outline"}
-            className={
-              trial.isRecruiting ? "bg-emerald-600 text-emerald-50" : ""
-            }
-          >
-            {statusLabel}
-          </Badge>
-        </div>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Card className="h-full">
-          <CardHeader className="space-y-3">
-            <PageHeader
-              size="lg"
-              title={
-                <span className="inline-flex items-center gap-2">
-                  <BeakerIcon className="size-5" aria-hidden />
-                  {trial.title}
-                </span>
+    <>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to={href("/dashboard/trials")} prefetch="intent">
+              <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
+              {commonT.actions.back}
+            </Link>
+          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary" className="capitalize">
+              {trial.source === "match"
+                ? t.eligibility.badge.recommendation
+                : t.eligibility.badge.research}
+            </Badge>
+            <Badge
+              variant={trial.isRecruiting ? "default" : "outline"}
+              className={
+                trial.isRecruiting ? "bg-emerald-600 text-emerald-50" : ""
               }
-              description={
-                <span className="flex flex-wrap items-center gap-2">
+            >
+              {statusLabel}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Card className="h-full">
+            <CardHeader className="space-y-3">
+              <PageHeader
+                size="lg"
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <BeakerIcon className="size-5" aria-hidden />
+                    {trial.title}
+                  </span>
+                }
+                description={
+                  <span className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={ctgovUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                    >
+                      {t.card.nctPrefix} {trial.nctId}
+                      <ExternalLinkIcon className="size-3" aria-hidden />
+                    </a>
+                    <span aria-hidden>·</span>
+                    <span>{phaseLabel}</span>
+                  </span>
+                }
+                actions={
+                  groupLabel ? (
+                    <Badge variant="outline" className="capitalize">
+                      {groupLabel}
+                    </Badge>
+                  ) : null
+                }
+              />
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="secondary" className="capitalize">
+                  {trial.decision}
+                </Badge>
+                <Badge variant="outline">
+                  {detailT.labels.score}{" "}
+                  {formatTranslation(detailT.labels.scoreValueTemplate, {
+                    score: Math.round(trial.rankingScore),
+                  })}
+                </Badge>
+                <Badge variant="outline">
+                  {matchedDistance
+                    ? formatTranslation(t.eligibility.labels.matchedOn, {
+                        time: matchedDistance,
+                      })
+                    : detailT.labels.matchedUnknown}
+                </Badge>
+              </div>
+              <Progress
+                value={Math.min(Math.max(trial.rankingScore, 0), 100)}
+                className="h-2"
+                aria-label={detailT.labels.matchStrength}
+              />
+            </CardHeader>
+            <CardContent className="space-y-8">
+              <DetailSection
+                title={detailT.sections.whyFit}
+                icon={<ShieldCheckIcon className="size-4 text-emerald-600" />}
+                body={
+                  <>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {trial.rationale ?? detailT.fallbacks.rationale}
+                    </p>
+                    {trial.matchedCriteria.length > 0 && (
+                      <PillList
+                        items={trial.matchedCriteria}
+                        label={detailT.labels.matchedCriteria}
+                        badgeVariant="outline"
+                      />
+                    )}
+                  </>
+                }
+              />
+
+              <DetailSection
+                title={detailT.sections.doubleCheck}
+                icon={<SparklesIcon className="size-4 text-amber-600" />}
+                body={
+                  trial.missingInformation.length > 0 ? (
+                    <PillList
+                      items={trial.missingInformation}
+                      label={detailT.sections.missingInfo}
+                      badgeVariant="outline"
+                      badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
+                    />
+                  ) : (
+                    <p className="text-muted-foreground text-sm">
+                      {detailT.fallbacks.noMissing}
+                    </p>
+                  )
+                }
+              />
+
+              <DetailSection
+                title={detailT.sections.participation}
+                icon={<MapPinIcon className="size-4 text-sky-600" />}
+                body={
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <DetailRow
+                      label={detailT.labels.location}
+                      value={trial.location ?? notProvided}
+                    />
+                    <DetailRow
+                      label={detailT.labels.sponsor}
+                      value={trial.sponsor ?? notProvided}
+                    />
+                    <DetailRow
+                      label={detailT.labels.status}
+                      value={statusLabel}
+                    />
+                    <DetailRow
+                      label={detailT.labels.phase}
+                      value={phaseLabel}
+                    />
+                    <DetailRow
+                      label={detailT.labels.origin}
+                      value={originLabel}
+                    />
+                    <DetailRow
+                      label={detailT.labels.matchedOn}
+                      value={matchedDistance ?? notProvided}
+                    />
+                  </div>
+                }
+              />
+
+              <DetailSection
+                title={detailT.sections.nextSteps}
+                icon={<Building2Icon className="size-4 text-indigo-600" />}
+                body={
+                  <div className="flex flex-wrap gap-3">
+                    <Button asChild variant="default">
+                      <a
+                        href={ctgovUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2"
+                      >
+                        <ExternalLinkIcon className="size-4" aria-hidden />
+                        {detailT.viewOnCtGov}
+                      </a>
+                    </Button>
+
+                    {needsAssessment && (
+                      <assessFetcher.Form method="post">
+                        <input
+                          type="hidden"
+                          name="_intent"
+                          value="assess-trial"
+                        />
+                        <input type="hidden" name="trialId" value={trial.id} />
+                        <input type="hidden" name="language" value={language} />
+                        <Button
+                          type="submit"
+                          variant="outline"
+                          disabled={isAssessing}
+                          className="gap-2"
+                        >
+                          {isAssessing ? (
+                            <Loader2Icon
+                              className="size-4 animate-spin motion-reduce:animate-none"
+                              aria-hidden
+                            />
+                          ) : (
+                            <SparklesIcon className="size-4" aria-hidden />
+                          )}
+                          {isAssessing
+                            ? detailT.buttons.assessing
+                            : detailT.buttons.rerun}
+                        </Button>
+                      </assessFetcher.Form>
+                    )}
+                  </div>
+                }
+                footer={
+                  <p className="text-muted-foreground text-xs leading-relaxed">
+                    {detailT.notes.safety}
+                  </p>
+                }
+              />
+            </CardContent>
+          </Card>
+
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <SparklesIcon className="size-4" />
+                {detailT.summary.title}
+              </CardTitle>
+              <CardDescription>{detailT.summary.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <DetailRow
+                label={detailT.labels.nctId}
+                value={
                   <a
                     href={ctgovUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
                   >
-                    {t.card.nctPrefix} {trial.nctId}
+                    {trial.nctId}
                     <ExternalLinkIcon className="size-3" aria-hidden />
                   </a>
-                  <span aria-hidden>·</span>
-                  <span>{phaseLabel}</span>
-                </span>
-              }
-              actions={
-                groupLabel ? (
-                  <Badge variant="outline" className="capitalize">
-                    {groupLabel}
-                  </Badge>
-                ) : null
-              }
-            />
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary" className="capitalize">
-                {trial.decision}
-              </Badge>
-              <Badge variant="outline">
-                {detailT.labels.score}{" "}
-                {formatTranslation(detailT.labels.scoreValueTemplate, {
+                }
+              />
+              <DetailRow
+                label={detailT.labels.therapyFocus}
+                value={
+                  groupLabel ??
+                  detailT.labels.therapyFocusUnknown ??
+                  notProvided
+                }
+              />
+              <DetailRow label={detailT.labels.status} value={statusLabel} />
+              <DetailRow
+                label={detailT.labels.score}
+                value={formatTranslation(detailT.labels.scoreValueTemplate, {
                   score: Math.round(trial.rankingScore),
                 })}
-              </Badge>
-              <Badge variant="outline">
-                {matchedDistance
-                  ? formatTranslation(t.eligibility.labels.matchedOn, {
-                      time: matchedDistance,
-                    })
-                  : detailT.labels.matchedUnknown}
-              </Badge>
-            </div>
-            <Progress
-              value={Math.min(Math.max(trial.rankingScore, 0), 100)}
-              className="h-2"
-              aria-label={detailT.labels.matchStrength}
-            />
-          </CardHeader>
-          <CardContent className="space-y-8">
-            <DetailSection
-              title={detailT.sections.whyFit}
-              icon={<ShieldCheckIcon className="size-4 text-emerald-600" />}
-              body={
-                <>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {trial.rationale ?? detailT.fallbacks.rationale}
-                  </p>
-                  {trial.matchedCriteria.length > 0 && (
-                    <PillList
-                      items={trial.matchedCriteria}
-                      label={detailT.labels.matchedCriteria}
-                      badgeVariant="outline"
-                    />
-                  )}
-                </>
-              }
-            />
-
-            <DetailSection
-              title={detailT.sections.doubleCheck}
-              icon={<SparklesIcon className="size-4 text-amber-600" />}
-              body={
-                trial.missingInformation.length > 0 ? (
-                  <PillList
-                    items={trial.missingInformation}
-                    label={detailT.sections.missingInfo}
-                    badgeVariant="outline"
-                    badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
-                  />
-                ) : (
-                  <p className="text-muted-foreground text-sm">
-                    {detailT.fallbacks.noMissing}
-                  </p>
-                )
-              }
-            />
-
-            <DetailSection
-              title={detailT.sections.participation}
-              icon={<MapPinIcon className="size-4 text-sky-600" />}
-              body={
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <DetailRow
-                    label={detailT.labels.location}
-                    value={trial.location ?? notProvided}
-                  />
-                  <DetailRow
-                    label={detailT.labels.sponsor}
-                    value={trial.sponsor ?? notProvided}
-                  />
-                  <DetailRow
-                    label={detailT.labels.status}
-                    value={statusLabel}
-                  />
-                  <DetailRow label={detailT.labels.phase} value={phaseLabel} />
-                  <DetailRow
-                    label={detailT.labels.origin}
-                    value={originLabel}
-                  />
-                  <DetailRow
-                    label={detailT.labels.matchedOn}
-                    value={matchedDistance ?? notProvided}
-                  />
-                </div>
-              }
-            />
-
-            <DetailSection
-              title={detailT.sections.nextSteps}
-              icon={<Building2Icon className="size-4 text-indigo-600" />}
-              body={
-                <div className="flex flex-wrap gap-3">
-                  <Button asChild variant="default">
-                    <a
-                      href={ctgovUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2"
-                    >
-                      <ExternalLinkIcon className="size-4" aria-hidden />
-                      {detailT.viewOnCtGov}
-                    </a>
-                  </Button>
-
-                  {needsAssessment && (
-                    <assessFetcher.Form method="post">
-                      <input
-                        type="hidden"
-                        name="_intent"
-                        value="assess-trial"
-                      />
-                      <input type="hidden" name="trialId" value={trial.id} />
-                      <input type="hidden" name="language" value={language} />
-                      <Button
-                        type="submit"
-                        variant="outline"
-                        disabled={isAssessing}
-                        className="gap-2"
-                      >
-                        {isAssessing ? (
-                          <Loader2Icon
-                            className="size-4 animate-spin motion-reduce:animate-none"
-                            aria-hidden
-                          />
-                        ) : (
-                          <SparklesIcon className="size-4" aria-hidden />
-                        )}
-                        {isAssessing
-                          ? detailT.buttons.assessing
-                          : detailT.buttons.rerun}
-                      </Button>
-                    </assessFetcher.Form>
-                  )}
-                </div>
-              }
-              footer={
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  {detailT.notes.safety}
-                </p>
-              }
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <SparklesIcon className="size-4" />
-              {detailT.summary.title}
-            </CardTitle>
-            <CardDescription>{detailT.summary.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <DetailRow
-              label={detailT.labels.nctId}
-              value={
-                <a
-                  href={ctgovUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
-                >
-                  {trial.nctId}
-                  <ExternalLinkIcon className="size-3" aria-hidden />
-                </a>
-              }
-            />
-            <DetailRow
-              label={detailT.labels.therapyFocus}
-              value={
-                groupLabel ?? detailT.labels.therapyFocusUnknown ?? notProvided
-              }
-            />
-            <DetailRow label={detailT.labels.status} value={statusLabel} />
-            <DetailRow
-              label={detailT.labels.score}
-              value={formatTranslation(detailT.labels.scoreValueTemplate, {
-                score: Math.round(trial.rankingScore),
-              })}
-            />
-            <DetailRow
-              label={detailT.labels.location}
-              value={trial.location ?? notProvided}
-            />
-            {trial.missingInformation.length > 0 && (
-              <PillList
-                items={trial.missingInformation.slice(0, 5)}
-                label={detailT.labels.needsClarification}
-                badgeVariant="outline"
-                badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
               />
-            )}
-            <Separator />
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              {detailT.notes.focus}
-            </p>
-          </CardContent>
-        </Card>
+              <DetailRow
+                label={detailT.labels.location}
+                value={trial.location ?? notProvided}
+              />
+              {trial.missingInformation.length > 0 && (
+                <PillList
+                  items={trial.missingInformation.slice(0, 5)}
+                  label={detailT.labels.needsClarification}
+                  badgeVariant="outline"
+                  badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
+                />
+              )}
+              <Separator />
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                {detailT.notes.focus}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </div>
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
+      />
+    </>
   );
 }
 

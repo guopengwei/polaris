@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -96,13 +96,46 @@ export async function getPatientTrialDetail(
   patientId: string,
   nctId: string,
 ): Promise<TrialMatch | null> {
-  const trials = await getPatientTrialMatches(patientId);
   const normalizedNctId = nctId.trim().toUpperCase();
-  return (
-    trials.find(
-      (trial) => trial.nctId.trim().toUpperCase() === normalizedNctId,
-    ) ?? null
-  );
+
+  const match = await db.query.clinicalTrialMatches.findFirst({
+    where: and(
+      eq(clinicalTrialMatches.patientId, patientId),
+      sql`upper(${clinicalTrialMatches.nctId}) = ${normalizedNctId}`,
+    ),
+    orderBy: (table, { desc: orderDesc }) => [
+      orderDesc(table.rankingScore),
+      orderDesc(table.matchedAt),
+    ],
+  });
+  if (match) {
+    return normalizeMatch(match);
+  }
+
+  const deepResearchTrial = await db
+    .select({
+      trial: deepResearchTrials,
+      request: deepResearchRequests,
+    })
+    .from(deepResearchTrials)
+    .innerJoin(
+      deepResearchRequests,
+      eq(deepResearchTrials.requestId, deepResearchRequests.id),
+    )
+    .where(
+      and(
+        eq(deepResearchRequests.patientId, patientId),
+        sql`upper(${deepResearchTrials.nctId}) = ${normalizedNctId}`,
+      ),
+    )
+    .orderBy(desc(deepResearchTrials.createdAt))
+    .limit(1);
+
+  const candidate = deepResearchTrial[0];
+  if (!candidate) {
+    return null;
+  }
+  return normalizeResearchTrial(candidate.trial, candidate.request);
 }
 
 export function computeTrialEligibilityStats(

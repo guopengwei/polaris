@@ -1,9 +1,9 @@
-import {
-  type GenerateContentResponse,
-  type GoogleGenAI,
-  ThinkingLevel,
-  type ToolListUnion,
+import type {
+  GenerateContentResponse,
+  GoogleGenAI,
+  ToolListUnion,
 } from "@google/genai";
+import { ThinkingLevel } from "@google/genai";
 
 import {
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -204,7 +204,7 @@ export async function generateDeepSearchReport(
         topP: 0.95,
         maxOutputTokens: 65536,
         thinkingConfig: {
-          thinkingLevel: ThinkingLevel.HIGH,
+          thinkingLevel: ThinkingLevel.MEDIUM,
         },
       },
     });
@@ -357,7 +357,7 @@ async function callGeminiGroundedRound(
         maxOutputTokens: options.maxTokens,
         tools: options.tools,
         thinkingConfig: {
-          thinkingLevel: ThinkingLevel.HIGH,
+          thinkingLevel: ThinkingLevel.MEDIUM,
         },
       },
     });

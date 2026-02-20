@@ -1,0 +1,647 @@
+import { randomUUID } from "node:crypto";
+import {
+  createSingleTrialAssessmentQueueMessage,
+  createTrialMatchingQueueMessage,
+  type SingleTrialAssessmentQueueMessage,
+  type TrialMatchingQueueMessage,
+} from "@workers/shared/queues";
+import trialMatcherWorker from "@workers/trial-matcher";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
+import {
+  clinicalTrialMatches,
+  creditBalances,
+  creditTransactions,
+  jobPaymentRecords,
+  patientContextSnapshots,
+  trialMatchingJobs,
+  user,
+} from "~/lib/database/schema";
+import { processJobPayment } from "~/lib/services/payment-gate.server";
+
+import { createTestContext } from "./utils/test-env";
+
+function createExecutionContext() {
+  const tasks: Promise<unknown>[] = [];
+  const execution: ExecutionContext & { flush(): Promise<void> } = {
+    waitUntil(promise: Promise<unknown>) {
+      tasks.push(promise);
+    },
+    passThroughOnException() {
+      // no-op for tests
+    },
+    async flush() {
+      await Promise.all(tasks);
+    },
+  } as ExecutionContext & { flush(): Promise<void> };
+  return execution;
+}
+
+function createMessageBatch(
+  body: TrialMatchingQueueMessage | SingleTrialAssessmentQueueMessage,
+  options: { attempts: number; ack: () => void; retry: () => void },
+): MessageBatch<TrialMatchingQueueMessage | SingleTrialAssessmentQueueMessage> {
+  return {
+    queue: "test-trial-matching",
+    messages: [
+      {
+        id: randomUUID(),
+        timestamp: new Date(),
+        attempts: options.attempts,
+        body,
+        ack: options.ack,
+        retry: options.retry,
+      },
+    ],
+    ackAll() {},
+    retryAll() {},
+  } as MessageBatch<
+    TrialMatchingQueueMessage | SingleTrialAssessmentQueueMessage
+  >;
+}
+
+describe("trial matcher worker payment settlement", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    const { db } = context;
+    await db.delete(jobPaymentRecords).run();
+    await db.delete(creditTransactions).run();
+    await db.delete(creditBalances).run();
+    await db.delete(clinicalTrialMatches).run();
+    await db.delete(trialMatchingJobs).run();
+    await db.delete(patientContextSnapshots).run();
+    await db.delete(user).run();
+    context.queues.trialMatching.drain();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function seedPatient(): Promise<string> {
+    const patientId = randomUUID();
+    const now = new Date();
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Trial Worker Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return patientId;
+  }
+
+  async function seedTrialMatch(input: {
+    trialId: string;
+    patientId: string;
+    nctId: string;
+  }): Promise<void> {
+    const now = new Date();
+    await context.db.insert(clinicalTrialMatches).values({
+      id: input.trialId,
+      patientId: input.patientId,
+      nctId: input.nctId,
+      trialTitle: "Mock Trial",
+      trialStatus: "Recruiting",
+      location: "Boston, Massachusetts, United States",
+      decision: "Potential Fit",
+      rankingScore: 70,
+      rationale: "Initial rationale",
+      matchedCriteria: JSON.stringify(["Initial criterion"]),
+      missingInformation: JSON.stringify(["Initial missing data"]),
+      contextHash: "ctx-initial",
+      matchedAt: now,
+      createdAt: now,
+    });
+  }
+
+  async function seedSnapshot(input: {
+    snapshotId: string;
+    patientId: string;
+    contextHash: string;
+  }): Promise<void> {
+    const now = new Date();
+    await context.db.insert(patientContextSnapshots).values({
+      id: input.snapshotId,
+      patientId: input.patientId,
+      snapshotLevel: "patient",
+      summary: "Patient summary with EGFR mutation and stage II disease.",
+      documentIds: JSON.stringify([]),
+      documentCount: 0,
+      inputHash: input.contextHash,
+      metadata: null,
+      tokenCount: null,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+  }
+
+  async function seedTrialMatchingJob(input: {
+    jobId: string;
+    patientId: string;
+    contextHash: string;
+    snapshotId?: string | null;
+    status?: (typeof trialMatchingJobs.$inferInsert)["status"];
+  }): Promise<void> {
+    const now = new Date();
+    await context.db.insert(trialMatchingJobs).values({
+      id: input.jobId,
+      patientId: input.patientId,
+      requestedBy: input.patientId,
+      snapshotId: input.snapshotId ?? null,
+      contextHash: input.contextHash,
+      assessmentLimit: 5,
+      matchCount: 0,
+      status: input.status ?? "queued",
+      queuedAt: now,
+      traceId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  it("marks payment charged after successful single-trial assessment", async () => {
+    const patientId = await seedPatient();
+    const trialId = randomUUID();
+    const nctId = "NCT00000001";
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-success";
+    const jobId = randomUUID();
+
+    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const assessSpy = vi
+      .spyOn(TrialMatcherEngine.prototype, "assessSingleTrial")
+      .mockResolvedValue({
+        decision: "Likely Eligible",
+        rationale: "Meets key criteria.",
+        matchedCriteria: ["EGFR mutation"],
+        missingInformation: [],
+        rankingScore: 94,
+      });
+
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId,
+      trialId,
+      nctId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(assessSpy).toHaveBeenCalledOnce();
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("charged");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: (table, { eq }) => eq(table.userId, patientId),
+    });
+    expect(balance?.freeTrialUsed).toBe(CREDITS_PER_ANALYSIS);
+
+    const updatedMatch = await context.db.query.clinicalTrialMatches.findFirst({
+      where: (table, { eq }) => eq(table.id, trialId),
+    });
+    expect(updatedMatch?.decision).toBe("Likely Eligible");
+    expect(updatedMatch?.rankingScore).toBe(94);
+  });
+
+  it("retries and keeps payment reserved on retryable single-trial failures", async () => {
+    const patientId = await seedPatient();
+    const trialId = randomUUID();
+    const nctId = "NCT00000002";
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-failure";
+    const jobId = randomUUID();
+
+    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(
+      TrialMatcherEngine.prototype,
+      "assessSingleTrial",
+    ).mockRejectedValue(new TypeError("fetch failed"));
+
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId,
+      trialId,
+      nctId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("free_trial");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: (table, { eq }) => eq(table.userId, patientId),
+    });
+    expect(balance?.freeTrialUsed).toBe(CREDITS_PER_ANALYSIS);
+
+    const persistedMatch =
+      await context.db.query.clinicalTrialMatches.findFirst({
+        where: (table, { eq }) => eq(table.id, trialId),
+      });
+    expect(persistedMatch?.decision).toBe("Potential Fit");
+    expect(persistedMatch?.rankingScore).toBe(70);
+  });
+
+  it("does not mark trial-matching jobs failed before retrying", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-retry-processing";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(TrialMatcherEngine.prototype, "matchTrials").mockRejectedValue(
+      new TypeError("fetch failed"),
+    );
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("free_trial");
+
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("processing");
+    expect(job?.lastError).toBeNull();
+  });
+
+  it("does not retry trailing ClinicalTrials.gov 404 errors", async () => {
+    const patientId = await seedPatient();
+    const trialId = randomUUID();
+    const nctId = "NCT00000004";
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-terminal-404";
+    const jobId = randomUUID();
+
+    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(
+      TrialMatcherEngine.prototype,
+      "assessSingleTrial",
+    ).mockRejectedValue(new Error("ClinicalTrials.gov responded with 404"));
+
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId,
+      trialId,
+      nctId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: (table, { eq }) => eq(table.userId, patientId),
+    });
+    expect(balance?.freeTrialUsed).toBe(0);
+  });
+
+  it("acknowledges invalid queue payloads without retrying", async () => {
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const invalidPayload = {
+      version: 1,
+      jobId: randomUUID(),
+    } as unknown as TrialMatchingQueueMessage;
+    const batch = createMessageBatch(invalidPayload, {
+      attempts: 1,
+      ack,
+      retry,
+    });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+  });
+
+  it("refunds malformed payloads with job IDs and marks jobs failed", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-malformed-payload";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const invalidPayload = {
+      version: 1,
+      jobId,
+      patientId,
+      traceId: randomUUID(),
+    } as unknown as TrialMatchingQueueMessage;
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(invalidPayload, {
+      attempts: 1,
+      ack,
+      retry,
+    });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("failed");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: (table, { eq }) => eq(table.userId, patientId),
+    });
+    expect(balance?.freeTrialUsed).toBe(0);
+  });
+
+  it("refunds and stops retrying on terminal trial-matching failures", async () => {
+    const patientId = await seedPatient();
+    const jobId = randomUUID();
+    const contextHash = "missing-snapshot-hash";
+    const now = new Date();
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    await context.db.insert(trialMatchingJobs).values({
+      id: jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId: null,
+      contextHash,
+      assessmentLimit: 5,
+      matchCount: 0,
+      status: "queued",
+      queuedAt: now,
+      traceId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: (table, { eq }) => eq(table.userId, patientId),
+    });
+    expect(balance?.freeTrialUsed).toBe(0);
+
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("failed");
+    expect(job?.lastError).toContain("No patient context snapshot available");
+  });
+
+  it("refunds and acknowledges retryable failures after max attempts", async () => {
+    const patientId = await seedPatient();
+    const trialId = randomUUID();
+    const nctId = "NCT00000003";
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-max-attempts";
+    const jobId = randomUUID();
+
+    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(
+      TrialMatcherEngine.prototype,
+      "assessSingleTrial",
+    ).mockRejectedValue(new TypeError("fetch failed"));
+
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId,
+      trialId,
+      nctId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 5, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+  });
+});

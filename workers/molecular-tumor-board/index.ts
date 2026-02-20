@@ -36,7 +36,7 @@ import type { MolecularTumorBoardQueueMessage } from "./types";
 
 const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
-const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3-pro-preview" as const;
+const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.1-pro-preview" as const;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 const PROMPT_VERSION = 5;
 const LEGACY_PROMPT_VERSION = 4;
@@ -326,7 +326,7 @@ async function generateMolecularTumorBoardReport(
         maxOutputTokens: 65536,
         tools,
         thinkingConfig: {
-          thinkingLevel: ThinkingLevel.HIGH,
+          thinkingLevel: ThinkingLevel.MEDIUM,
         },
       },
     });
@@ -883,13 +883,13 @@ async function translateMarkdownReport(
   ].join("\n");
 
   const response = await client.google.models.generateContent({
-    model: "gemini-3-flash-preview",
+    model: "gemini-3.1-pro-preview",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       topP: 0.95,
       maxOutputTokens: 65536,
       thinkingConfig: {
-        thinkingLevel: ThinkingLevel.HIGH,
+        thinkingLevel: ThinkingLevel.MEDIUM,
       },
     },
   });

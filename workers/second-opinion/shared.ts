@@ -1,8 +1,5 @@
-import {
-  type GoogleGenAI,
-  ThinkingLevel,
-  type ToolListUnion,
-} from "@google/genai";
+import type { GoogleGenAI, ToolListUnion } from "@google/genai";
+import { ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import {
@@ -53,7 +50,7 @@ type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
 
-export const SECOND_OPINION_MODEL = "gemini-3-flash-preview";
+export const SECOND_OPINION_MODEL = "gemini-3.1-pro-preview";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
 export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays
@@ -686,7 +683,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
       maxOutputTokens: 65536,
       tools,
       thinkingConfig: {
-        thinkingLevel: ThinkingLevel.HIGH,
+        thinkingLevel: ThinkingLevel.MEDIUM,
       },
     },
   });

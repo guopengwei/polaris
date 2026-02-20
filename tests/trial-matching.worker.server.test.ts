@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  jobPaymentRecords,
   patientContextSnapshots,
   patientSelfReports,
   trialMatchingJobs,
@@ -29,6 +30,7 @@ describe("trial matching worker service", () => {
 
   beforeEach(async () => {
     const { db } = context;
+    await db.delete(jobPaymentRecords).run();
     await db.delete(trialMatchingJobs).run();
     await db.delete(patientContextSnapshots).run();
     await db.delete(user).run();
@@ -116,5 +118,132 @@ describe("trial matching worker service", () => {
     expect(job?.contextHash).toBe(message.contextHash);
     expect(job?.assessmentLimit).toBe(3);
     expect(job?.status).toBe("queued");
+  });
+
+  it("preserves advanced search overrides in queue metadata", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Override Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const searchOverrides = {
+      condition: "Lung Cancer",
+      biomarkers: ["EGFR"],
+      mutationKeywords: ["L858R"],
+      keywords: ["targeted therapy"],
+      negativeKeywords: ["small cell"],
+      cancerSubtype: "Non-small cell lung cancer",
+      treatmentStatus: "refractory",
+      location: "Toronto, Canada",
+      therapyFocus: "targeted" as const,
+    };
+
+    await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "admin",
+      assessmentLimit: 5,
+      searchOverrides,
+      strictLocation: true,
+    });
+
+    const queuedMessages = context.queues.trialMatching.drain();
+    expect(queuedMessages).toHaveLength(1);
+    const message = queuedMessages[0] as {
+      metadata?: {
+        strictLocation?: boolean;
+        searchOverrides?: Record<string, unknown>;
+      };
+    };
+
+    expect(message.metadata?.strictLocation).toBe(true);
+    expect(message.metadata?.searchOverrides).toEqual(searchOverrides);
+  });
+
+  it("returns the existing active job without creating payment or queueing", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Active Job Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(trialMatchingJobs).values({
+      id: jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId: null,
+      contextHash: "ctx-active",
+      assessmentLimit: 4,
+      matchCount: 0,
+      status: "queued",
+      queuedAt: now,
+      traceId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const result = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "admin",
+      assessmentLimit: 8,
+    });
+
+    expect(result).toEqual({
+      jobId,
+      paymentRecordId: null,
+    });
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+
+    const jobs = await db.query.trialMatchingJobs.findMany({
+      where: (table, { eq }) => eq(table.patientId, patientId),
+    });
+    expect(jobs).toHaveLength(1);
+
+    const paymentRecords = await db.query.jobPaymentRecords.findMany({
+      where: (table, { and, eq }) =>
+        and(
+          eq(table.userId, patientId),
+          eq(table.serviceType, "trial_matcher"),
+        ),
+    });
+    expect(paymentRecords).toHaveLength(0);
   });
 });

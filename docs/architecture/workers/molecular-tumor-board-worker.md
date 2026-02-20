@@ -4,7 +4,7 @@
 
 ## Overview
 Generates tumor board-style reports by combining pathology and genomics
-documents via Gemini 3 Pro with Google Search grounding, with PHI anonymization
+documents via Gemini 3.1 Pro with Google Search grounding, with PHI anonymization
 and credit gating.
 
 ## Workflow
@@ -18,7 +18,7 @@ and credit gating.
     `polaris-molecular-tumor-board`.
 4.  **Two-Pass Analysis Execution:**
     - **Extraction Pass**: Invokes Gemini to extract structured facts (JSON) from OCR text (tumor context, specimen, assay, biomarkers, alterations).
-    - **Narrative Pass**: Invokes `gemini-3-pro-preview` with the `googleSearch` tool enabled, using the structured JSON as a guide. The prompt includes a dedicated **Pathway Analysis** section and a **Patient-Friendly Bottom Line**.
+    - **Narrative Pass**: Invokes `gemini-3.1-pro-preview` with the `googleSearch` tool enabled, using the structured JSON as a guide. The prompt includes a dedicated **Pathway Analysis** section and a **Patient-Friendly Bottom Line**.
     - **PHI Anonymization**: All patient identifiers are scrubbed before sending to Gemini.
 5.  **Quality Enforcement**:
     - Assesses report quality (word count, inline citations, reference counts). The `countReferences` helper supports multiple formats (e.g., `1.`, `1)`, `1-`).

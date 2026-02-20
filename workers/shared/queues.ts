@@ -163,6 +163,9 @@ export const trialMatchingQueueMessageSchema = z.object({
           biomarkers: z.array(z.string()).optional(),
           mutationKeywords: z.array(z.string()).optional(),
           keywords: z.array(z.string()).optional(),
+          negativeKeywords: z.array(z.string()).optional(),
+          cancerSubtype: z.string().optional(),
+          treatmentStatus: z.string().optional(),
           location: z.string().optional(),
           therapyFocus: z
             .enum(["targeted", "immunotherapy", "cell", "any"])

@@ -8,7 +8,7 @@ Analyzes patient data against NCCN (National Comprehensive Cancer Network) guide
 ## Workflow
 1.  **Snapshot Loading:** Loads the latest patient context (staging, biomarkers, history).
 2.  **Guideline Retrieval:** Fetches relevant NCCN markdown structures.
-3.  **Matching:** Uses Google Gemini (`gemini-3-flash-preview`) to evaluate patient criteria against guideline logic.
+3.  **Matching:** Uses Google Gemini (`gemini-3.1-pro-preview`) to evaluate patient criteria against guideline logic.
 4.  **Scoring:** Assigns a match score and generates a "scorecard".
 
 ## Queues
