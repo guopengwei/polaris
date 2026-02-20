@@ -7,7 +7,7 @@ Polaris is composed of multiple specialized Cloudflare Workers. Each worker hand
 - **[API Worker](./api-worker.md)**: External REST API.
 
 ## Data Processing
-- **[Document Worker](./doc-worker.md)**: Ingestion and OCR pipeline.
+- **[Document Worker](./doc-worker.md)**: Ingestion and OCR pipeline with context-aware de-duplication and PHI redaction.
 - **[Exports Worker](./exports-worker.md)**: Bulk data export jobs.
 - **[Cleanup Worker](./cleanup-worker.md)**: Maintenance and garbage collection.
 

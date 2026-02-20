@@ -31,7 +31,6 @@ import {
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { desc, eq, sql } from "drizzle-orm";
-import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import {
   aiTasks,
   biomarkerResults,
@@ -48,6 +47,7 @@ import {
 } from "~/lib/documents/ingest-strategy";
 import {
   extractStructuredInsights,
+  type PatientExtractionContext,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
 import {
@@ -344,16 +344,6 @@ function normaliseContentType(contentType: string): string {
   return contentType.split(";")[0]?.trim().toLowerCase() ?? "";
 }
 
-function sanitizeExtractedContent(
-  content: string | null | undefined,
-  anonymizer: PhiAnonymizer,
-): string | null {
-  if (!content) return null;
-  const trimmed = content.trim();
-  if (!trimmed) return null;
-  return anonymizer.anonymize(trimmed);
-}
-
 async function runWithConcurrencyLimit<T>(
   values: readonly T[],
   limit: number,
@@ -421,6 +411,45 @@ async function hasExistingStructuredData(
   );
 }
 
+async function fetchPatientExtractionContext(
+  db: ReturnType<typeof getWorkerDb>,
+  patientId: string,
+): Promise<PatientExtractionContext> {
+  const [existingBiomarkers, existingTimeline] = await Promise.all([
+    db
+      .select({
+        biomarker: biomarkerResults.biomarker,
+        observedAt: biomarkerResults.observedAt,
+      })
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.patientId, patientId))
+      .orderBy(desc(biomarkerResults.observedAt))
+      .limit(100),
+    db
+      .select({
+        eventType: timelineEvents.eventType,
+        eventDate: timelineEvents.eventDate,
+        title: timelineEvents.title,
+      })
+      .from(timelineEvents)
+      .where(eq(timelineEvents.patientId, patientId))
+      .orderBy(desc(timelineEvents.eventDate))
+      .limit(50),
+  ]);
+
+  return {
+    biomarkerSignatures: existingBiomarkers.map((b) => ({
+      name: b.biomarker,
+      date: b.observedAt,
+    })),
+    timelineSignatures: existingTimeline.map((t) => ({
+      type: t.eventType,
+      date: t.eventDate,
+      title: t.title,
+    })),
+  };
+}
+
 async function extractStructuredInsightsWithRetry(
   params: {
     apiKey: string;
@@ -428,6 +457,7 @@ async function extractStructuredInsightsWithRetry(
     documentText: string;
     language?: string;
     fallbackDate?: string | null;
+    existingContext?: PatientExtractionContext | null;
   },
   logger: QueueLogger,
   retryOptions: { attempts: number; baseDelay: number; maxDelay: number },
@@ -514,7 +544,6 @@ async function ingestDocumentContent(
   documentTitle: string | null,
   logger: QueueLogger,
 ): Promise<DocumentIngestionResult> {
-  const anonymizer = new PhiAnonymizer();
   const language = normalizeQueueLanguage(message.language);
   const object = await getR2Binding(env).get(message.storageKey);
   if (!object) {
@@ -573,12 +602,9 @@ async function ingestDocumentContent(
         : undefined,
     });
     const markdown = gemini.markdown?.trim() ?? "";
-    const sanitizedMarkdown = sanitizeExtractedContent(markdown, anonymizer);
-    const sanitizedSummary =
-      sanitizeExtractedContent(gemini.summary, anonymizer) ?? "";
-    const sanitizedDocumentType = gemini.documentType?.trim()
-      ? sanitizeExtractedContent(gemini.documentType, anonymizer)
-      : null;
+    const sanitizedMarkdown = markdown || null;
+    const sanitizedSummary = gemini.summary?.trim() ?? "";
+    const sanitizedDocumentType = gemini.documentType?.trim() || null;
     const chunkManifest = sanitizedMarkdown
       ? await createChunkManifest(message.documentId, sanitizedMarkdown)
       : [];
@@ -610,8 +636,7 @@ async function ingestDocumentContent(
   } catch (error) {
     if (error instanceof GeminiExtractionError) {
       const label = documentTitle ?? "Document";
-      const safeLabel =
-        sanitizeExtractedContent(label, anonymizer) ?? "Document";
+      const safeLabel = label.trim() || "Document";
       const summary = `${safeLabel}: automatic extraction requires manual review.`;
       return {
         summary,
@@ -1250,6 +1275,11 @@ async function processDocumentMessage(
               })
               .where(eq(documentProcessingJobs.id, message.jobId));
 
+            const existingContext = await fetchPatientExtractionContext(
+              db,
+              message.patientId,
+            );
+
             structured = await extractStructuredInsightsWithRetry(
               {
                 apiKey,
@@ -1257,6 +1287,7 @@ async function processDocumentMessage(
                 documentText: structuredInput,
                 language: jobLanguage,
                 fallbackDate: fallbackObservedAt,
+                existingContext,
               },
               jobLogger,
               {

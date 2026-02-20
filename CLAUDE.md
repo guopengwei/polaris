@@ -64,7 +64,7 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 ### Worker Services
 1. **App Worker** (`wrangler.jsonc`) - Main React Router SSR application
 2. **API Worker** (`wrangler.api.jsonc`) - RESTful API for external integrations
-3. **Document Worker** (`wrangler.doc.jsonc`) - Async document processing (OCR, extraction)
+3. **Document Worker** (`wrangler.doc.jsonc`) - Async document processing (OCR, extraction). Includes intelligent cross-document de-duplication and on-the-fly PHI redaction during AI extraction.
 4. **AI Worker** (`wrangler.ai.jsonc`) - Background AI task processing
 5. **Guideline Worker** (`wrangler.guideline.jsonc`) - NCCN guideline analysis
 6. **Deep Search Worker** (`wrangler.deep-search.jsonc`) - Research workflow orchestration
@@ -177,6 +177,7 @@ Logic follows a modular split-pane pattern in `app/components/messaging/redesign
 ## Security & PHI Handling
 
 - Treat all patient data as Protected Health Information (PHI)
+- AI models (Gemini) are instructed to redact PHI during document extraction while preserving clinical accuracy.
 - Never log patient identifiers; use existing redaction helpers
 - All user inputs validated with Zod schemas
 - AES-GCM encryption for cached LLM responses

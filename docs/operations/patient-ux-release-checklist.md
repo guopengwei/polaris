@@ -19,8 +19,8 @@ Use this checklist when shipping patient-facing UX changes.
 
 ## Data Safety (PHI) & Correctness
 - No free-text feedback fields on patient surfaces.
-- Analytics/feedback payloads contain no patient identifiers, document IDs, or
-  clinical content.
+- **Document extraction**: AI models are instructed to redact PHI (names, addresses, etc.) during extraction while preserving clinical accuracy.
+- Analytics/feedback payloads contain no patient identifiers, document IDs, or clinical content.
 - Logs do not include prompts, report excerpts, or user-entered questions.
 - **Date correctness**: date-only values (self-reports, lab results) are parsed as local dates to avoid timezone shifts.
 

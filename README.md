@@ -174,6 +174,11 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Intelligent Document Extraction & Privacy (Feb 2026)**:
+- **Cross-Document De-duplication**: Improved the document extraction pipeline to be context-aware. It now fetches existing patient findings (timeline, biomarkers) and instructs the AI to avoid re-extracting previously recorded data or historical results referenced for comparison.
+- **On-the-fly PHI Redaction**: Gemini-based extraction now includes explicit instructions for PHI redaction (names, addresses, etc.) directly in the prompt, reducing the need for post-processing while maintaining clinical accuracy.
+- **Improved Biomarker Flagging**: Refined the flagging logic to trigger if a value is outside *either* the minimum or maximum reference bound, providing more robust alerts for lab results.
+
 **Clinical Insights & Enhanced Context (Feb 2026)**:
 - **Biomarker Unit Standardization**: Implemented an automated conversion system that normalizes lab results from various units (e.g., mg/dL to mmol/L) to international standard units (SI), ensuring consistent trending across different lab providers.
 - **Enhanced Patient Context Snapshot**: Significantly improved the system-wide patient context aggregation. Snapshots now include smart truncation (24k char budget), expanded reference ranges, and up to 3 historical readings per biomarker to surface clinical trends to AI features.
@@ -391,7 +396,9 @@ Polaris now extracts structured insights for every document as part of the doc-w
 
 1. **Ingestion (`workers/doc/index.ts`)**
    - Fetches the binary from R2, validates checksums, and stores markdown/summary chunks in `document_insights`.
+   - AI models are instructed to redact PHI (names, addresses, etc.) during extraction while preserving clinical accuracy and terminology.
    - Infers document type using inline `Document Type:` cues and pathology/genomics/radiology heuristics to guide downstream pairing (e.g., tumor board).
+   - Performs intelligent cross-document de-duplication by injecting existing patient context into the AI prompt to avoid re-extracting previously recorded findings.
    - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events and clinical implications. Results are persisted to `timeline_events`, `biomarker_results`, `document_entities`, and `document_insights`.
    - Updates the patient context snapshot used by guideline analysis; guideline runs are initiated manually from the Guidelines page (no automatic post-ingestion analysis).
 

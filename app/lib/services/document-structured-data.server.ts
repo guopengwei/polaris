@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import type * as schema from "~/lib/database/schema";
@@ -139,11 +139,11 @@ export async function persistStructuredData({
             extractedMax ?? null,
           );
 
-          // Check if value is flagged
+          // Check if value is outside either reference bound
           const isFlagged =
-            standardized.referenceMin != null &&
-            standardized.referenceMax != null &&
-            (standardized.value < standardized.referenceMin ||
+            (standardized.referenceMin != null &&
+              standardized.value < standardized.referenceMin) ||
+            (standardized.referenceMax != null &&
               standardized.value > standardized.referenceMax);
 
           return {
@@ -192,6 +192,71 @@ export async function persistStructuredData({
     updatedAt: now,
   }));
 
+  // -----------------------------------------------------------------------
+  // Cross-document dedup: remove biomarkers and timeline events that
+  // already exist from other documents for this patient.
+  // -----------------------------------------------------------------------
+  const [existingBioSigs, existingTimelineSigs] = await Promise.all([
+    db
+      .select({
+        biomarker: biomarkerResults.biomarker,
+        observedAt: biomarkerResults.observedAt,
+      })
+      .from(biomarkerResults)
+      .where(
+        and(
+          eq(biomarkerResults.patientId, patientId),
+          ne(biomarkerResults.documentId, documentId),
+        ),
+      ),
+    db
+      .select({
+        eventType: timelineEvents.eventType,
+        eventDate: timelineEvents.eventDate,
+        title: timelineEvents.title,
+      })
+      .from(timelineEvents)
+      .where(
+        and(
+          eq(timelineEvents.patientId, patientId),
+          ne(timelineEvents.documentId, documentId),
+        ),
+      ),
+  ]);
+
+  const existingBioKeys = new Set(
+    existingBioSigs.map((b) => `${b.biomarker.toUpperCase()}::${b.observedAt}`),
+  );
+  const existingTimelineKeys = new Set(
+    existingTimelineSigs.map(
+      (t) => `${t.eventType}::${t.eventDate}::${t.title.toUpperCase()}`,
+    ),
+  );
+
+  const dedupedBiomarkerRows = biomarkerRows.filter(
+    (row) =>
+      !existingBioKeys.has(`${row.biomarker.toUpperCase()}::${row.observedAt}`),
+  );
+  const dedupedTimelineRows = timelineRows.filter(
+    (row) =>
+      !existingTimelineKeys.has(
+        `${row.eventType}::${row.eventDate}::${row.title.toUpperCase()}`,
+      ),
+  );
+
+  if (
+    dedupedBiomarkerRows.length < biomarkerRows.length ||
+    dedupedTimelineRows.length < timelineRows.length
+  ) {
+    logger?.info?.("Cross-document dedup filtered existing rows", {
+      documentId,
+      biomarkersOriginal: biomarkerRows.length,
+      biomarkersAfterDedup: dedupedBiomarkerRows.length,
+      timelineOriginal: timelineRows.length,
+      timelineAfterDedup: dedupedTimelineRows.length,
+    });
+  }
+
   const persistRows = async (
     client: Pick<PolarisDb, "delete" | "insert" | "select" | "update">,
   ) => {
@@ -199,22 +264,22 @@ export async function persistStructuredData({
       .delete(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
 
-    if (timelineRows.length > 0) {
-      await client.insert(timelineEvents).values(timelineRows);
+    if (dedupedTimelineRows.length > 0) {
+      await client.insert(timelineEvents).values(dedupedTimelineRows);
     }
 
     await client
       .delete(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
 
-    if (biomarkerRows.length > 0) {
+    if (dedupedBiomarkerRows.length > 0) {
       const BATCH_SIZE = 2;
       for (
         let offset = 0;
-        offset < biomarkerRows.length;
+        offset < dedupedBiomarkerRows.length;
         offset += BATCH_SIZE
       ) {
-        const chunk = biomarkerRows.slice(offset, offset + BATCH_SIZE);
+        const chunk = dedupedBiomarkerRows.slice(offset, offset + BATCH_SIZE);
         try {
           await client.insert(biomarkerResults).values(chunk);
         } catch (error) {
@@ -226,7 +291,7 @@ export async function persistStructuredData({
           logger?.error?.("Failed to persist biomarker results", {
             error: failure.message,
             cause: causeMessage,
-            biomarkerCount: biomarkerRows.length,
+            biomarkerCount: dedupedBiomarkerRows.length,
             chunkSize: chunk.length,
             chunkOffset: offset,
             documentId,
