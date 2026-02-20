@@ -19,6 +19,7 @@ The backend logic is distributed across several micro-workers:
 *   **`molecular-tumor-board`**: Runs comprehensive analysis across paired pathology and genomics reports using **Gemini 3.1 Pro** with Google Search grounding. Uses a two-pass generation strategy (structured extraction + narrative) and enforces automated quality checks before finalizing reports.
 *   **`notification`**: Manages email delivery and push notifications.
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
+*   **`trial-matcher`**: Matches patients to clinical trials using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and progress tracking.
 *   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
 
 ### 2. Data Storage
@@ -52,6 +53,7 @@ graph TD
     Queue --> DocWorker[Doc Worker]
     Queue --> AIWorker[AI Worker]
     Queue --> TumorBoardWorker[Molecular Tumor Board Worker]
+    Queue --> TrialMatcherWorker[Trial Matcher Worker]
     
     DocWorker --> R2[(R2 Storage)]
     DocWorker --> D1
@@ -62,6 +64,11 @@ graph TD
     
     TumorBoardWorker --> D1
     TumorBoardWorker --> GeminiPro[Gemini (gemini-3.1-pro-preview)]
+    
+    TrialMatcherWorker --> D1
+    TrialMatcherWorker --> KV
+    TrialMatcherWorker --> GeminiFlash[Gemini (gemini-3-flash-preview)]
+    TrialMatcherWorker --> GeminiPro[Gemini (gemini-3.1-pro-preview)]
 
     %% Observability
     AppWorker -.-> AE[(Analytics Engine)]

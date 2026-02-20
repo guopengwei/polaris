@@ -4,7 +4,7 @@ import {
   enqueueSingleTrialAssessmentMessage,
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
@@ -35,6 +35,7 @@ export type TrialMatchingJobSummary = {
   contextHash: string;
   assessmentLimit: number;
   matchCount: number;
+  liveMatchCount: number;
   lastError: string | null;
   queuedAt: string | null;
   startedAt: string | null;
@@ -59,7 +60,10 @@ export async function getLatestTrialMatchingJob(
     return null;
   }
 
-  return mapJobRecord(job);
+  // The worker updates matchCount incrementally per assess batch.
+  // Use the job column directly instead of counting rows — row count
+  // inflates to 100% immediately after provisional matches are written.
+  return mapJobRecord(job, job.matchCount);
 }
 
 export type TrialMatchingJobResult = {
@@ -109,6 +113,19 @@ export async function triggerTrialMatchingJob(
   const snapshot = await resolveSnapshot(input.patientId);
   if (!snapshot) {
     throw new Error(actionsT.insufficientData);
+  }
+
+  // Cache check: if the last completed job used the same patient context
+  // and search overrides, return it directly — no need to re-run.
+  const cachedJob = await findCachedCompletedJob(
+    input.patientId,
+    snapshot.inputHash,
+    input.searchOverrides,
+    input.strictLocation,
+    limit,
+  );
+  if (cachedJob) {
+    return { jobId: cachedJob.id, paymentRecordId: null };
   }
 
   const now = new Date();
@@ -176,6 +193,7 @@ export async function triggerTrialMatchingJob(
       language: input.language,
       traceId,
       metadata: {
+        phase: "search",
         assessmentLimit: limit,
         snapshotGeneratedAt: snapshot.generatedAt,
         searchOverrides: input.searchOverrides,
@@ -333,6 +351,59 @@ async function findActiveTrialMatchingJob(
   return job ?? null;
 }
 
+/**
+ * Find a recent completed job whose inputs match the current request.
+ * Compares contextHash (patient medical context). When search overrides
+ * are present we skip the cache because the job table doesn't store them
+ * and results may differ.
+ */
+async function findCachedCompletedJob(
+  patientId: string,
+  contextHash: string,
+  searchOverrides?: Record<string, unknown>,
+  strictLocation?: boolean,
+  assessmentLimit?: number,
+): Promise<TrialMatchingJobRecord | null> {
+  // If the user customized search parameters, skip cache — we can't
+  // verify the previous run used the same overrides.
+  const hasOverrides =
+    searchOverrides && Object.keys(searchOverrides).length > 0;
+  if (hasOverrides || strictLocation) {
+    return null;
+  }
+
+  const job = await db.query.trialMatchingJobs.findFirst({
+    where: and(
+      eq(trialMatchingJobs.patientId, patientId),
+      eq(trialMatchingJobs.contextHash, contextHash),
+      eq(trialMatchingJobs.status, "completed"),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.completedAt)],
+  });
+  if (!job || job.matchCount === 0) {
+    return null;
+  }
+
+  // Check assessment limit matches (default runs use the same limit)
+  if (
+    typeof assessmentLimit === "number" &&
+    job.assessmentLimit !== assessmentLimit
+  ) {
+    return null;
+  }
+
+  // Verify trial matches still exist in D1
+  const [row] = await db
+    .select({ value: count() })
+    .from(clinicalTrialMatches)
+    .where(eq(clinicalTrialMatches.patientId, patientId));
+  if (!row || row.value === 0) {
+    return null;
+  }
+
+  return job;
+}
+
 function isActiveJobUniqueConstraintError(error: unknown): boolean {
   if (!(error instanceof Error)) {
     return false;
@@ -344,7 +415,10 @@ function isActiveJobUniqueConstraintError(error: unknown): boolean {
   );
 }
 
-function mapJobRecord(job: TrialMatchingJobRecord): TrialMatchingJobSummary {
+function mapJobRecord(
+  job: TrialMatchingJobRecord,
+  liveMatchCount?: number,
+): TrialMatchingJobSummary {
   return {
     id: job.id,
     status: job.status,
@@ -353,6 +427,7 @@ function mapJobRecord(job: TrialMatchingJobRecord): TrialMatchingJobSummary {
     contextHash: job.contextHash,
     assessmentLimit: job.assessmentLimit,
     matchCount: job.matchCount,
+    liveMatchCount: liveMatchCount ?? job.matchCount,
     lastError: job.lastError ?? null,
     queuedAt: toIso(job.queuedAt),
     startedAt: toIso(job.startedAt),

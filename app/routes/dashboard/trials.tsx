@@ -81,7 +81,7 @@ import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/co
 import {
   extractCountryFromLocation,
   formatTrialPhaseLabel,
-  getTrialMatchingJobProgress,
+  getTrialMatchingProgress,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -435,7 +435,10 @@ export default function TrialsRoute({
 }: {
   loaderData: LoaderData;
 }) {
-  const { trials, filters, job, patientName } = loaderData;
+  const { trials: rawTrials, filters, job, patientName } = loaderData;
+  const isJobRunning = job?.status === "queued" || job?.status === "processing";
+  // Hide stale results while a new matching run is in progress
+  const trials = isJobRunning ? [] : rawTrials;
   const t = useTrialsTranslations();
   const reportCopy = useTranslations().common.reports;
   const { language } = useI18n();
@@ -859,13 +862,28 @@ export default function TrialsRoute({
     toast.error(t.matching.paymentRequiredToast);
   }, [paymentRequired, t.matching.paymentRequiredToast]);
 
-  const isJobRunning = job?.status === "queued" || job?.status === "processing";
   const showJobProgress =
     job?.status === "queued" ||
     job?.status === "processing" ||
     job?.status === "pending";
-  const jobProgress =
-    showJobProgress && job ? getTrialMatchingJobProgress(job.status) : null;
+  const progressInfo =
+    showJobProgress && job
+      ? getTrialMatchingProgress(
+          job.status,
+          job.liveMatchCount,
+          job.assessmentLimit,
+        )
+      : null;
+  const jobProgress = progressInfo?.percent ?? null;
+  const progressPhaseKey = progressInfo?.phase ?? null;
+  const progressPhaseCopy = t.matching.progressPhases;
+  const progressMessage = progressPhaseKey
+    ? progressPhaseKey === "analyzing"
+      ? formatTemplate(progressPhaseCopy.analyzing, {
+          count: String(job?.liveMatchCount ?? 0),
+        })
+      : progressPhaseCopy[progressPhaseKey]
+    : null;
   const jobStatusLabel = job ? statusLabels[job.status] : statusLabels.idle;
   const jobTimingSource =
     job?.completedAt ?? job?.updatedAt ?? job?.createdAt ?? null;
@@ -912,6 +930,7 @@ export default function TrialsRoute({
             updatedLabelTemplate={updatedLabelTemplate}
             showJobProgress={showJobProgress}
             jobProgress={jobProgress}
+            progressMessage={progressMessage}
             matchingButtonDisabled={matchingButtonDisabled}
             isJobRunning={isJobRunning}
             isMatchSubmitting={isMatchSubmitting}
@@ -1084,6 +1103,7 @@ export default function TrialsRoute({
           updatedLabelTemplate={updatedLabelTemplate}
           showJobProgress={showJobProgress}
           jobProgress={jobProgress}
+          progressMessage={progressMessage}
           matchingButtonDisabled={matchingButtonDisabled}
           isJobRunning={isJobRunning}
           isMatchSubmitting={isMatchSubmitting}
@@ -1092,6 +1112,7 @@ export default function TrialsRoute({
           onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
           language={language}
           matchFetcher={matchFetcher}
+          hideFormOnMobile
         />
 
         {paymentAlert}
@@ -1192,6 +1213,7 @@ function TrialsHero({
   updatedLabelTemplate,
   showJobProgress,
   jobProgress,
+  progressMessage,
   matchingButtonDisabled,
   isJobRunning,
   isMatchSubmitting,
@@ -1200,6 +1222,7 @@ function TrialsHero({
   onToggleAdvanced,
   language,
   matchFetcher,
+  hideFormOnMobile,
 }: {
   t: ReturnType<typeof useTrialsTranslations>;
   job: TrialMatchingJobSummary | null;
@@ -1211,6 +1234,7 @@ function TrialsHero({
   updatedLabelTemplate: string;
   showJobProgress: boolean;
   jobProgress: number | null;
+  progressMessage: string | null;
   matchingButtonDisabled: boolean;
   isJobRunning: boolean;
   isMatchSubmitting: boolean;
@@ -1219,6 +1243,7 @@ function TrialsHero({
   onToggleAdvanced: () => void;
   language: string;
   matchFetcher: ReturnType<typeof useFetcher>;
+  hideFormOnMobile?: boolean;
 }) {
   const [therapyFocusValue, setTherapyFocusValue] = useState<string>("auto");
   const [strictLocation, setStrictLocation] = useState<boolean>(false);
@@ -1254,7 +1279,7 @@ function TrialsHero({
             <p className="font-medium text-slate-900 dark:text-slate-100">
               {jobMatchesDescription}
             </p>
-            {jobTiming ? (
+            {jobTiming && !showJobProgress ? (
               <p className="text-xs">
                 {formatTemplate(updatedLabelTemplate, {
                   time: jobTiming,
@@ -1262,10 +1287,15 @@ function TrialsHero({
               </p>
             ) : null}
             {showJobProgress && jobProgress !== null && (
-              <div className="mt-3 space-y-1">
-                <p className="font-medium text-muted-foreground text-xs">
-                  {t.matching.progressLabel}
-                </p>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <p className="font-medium text-muted-foreground text-xs">
+                    {progressMessage ?? t.matching.progressLabel}
+                  </p>
+                  <p className="text-muted-foreground text-xs tabular-nums">
+                    {jobProgress}%
+                  </p>
+                </div>
                 <Progress
                   value={jobProgress}
                   className="h-2"
@@ -1274,15 +1304,17 @@ function TrialsHero({
                   aria-valuemin={0}
                   aria-valuemax={100}
                 />
-                <p className="text-right text-muted-foreground text-xs">
-                  {jobProgress}%
-                </p>
               </div>
             )}
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-border/60 bg-background/60 p-4 shadow-sm sm:p-5 lg:min-w-[400px] dark:bg-background/40">
+        <div
+          className={cn(
+            "space-y-4 rounded-xl border border-border/60 bg-background/60 p-4 shadow-sm sm:p-5 lg:min-w-[400px] dark:bg-background/40",
+            hideFormOnMobile && "hidden md:block",
+          )}
+        >
           <div className="flex flex-col gap-4">
             <matchFetcher.Form method="post" className="w-full space-y-4">
               <input

@@ -7,7 +7,7 @@ import {
 import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
-import { and, eq, notInArray, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
@@ -20,7 +20,7 @@ import {
   MAX_TRIAL_ASSESSMENT_LIMIT,
 } from "~/lib/services/trial-matching/constants";
 
-const SEARCH_MODEL = "gemini-3.1-pro-preview";
+const SEARCH_MODEL = "gemini-3-flash-preview";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
 const MAX_CONTEXT_CHARS = 50_000;
@@ -248,7 +248,7 @@ export interface TrialSearchTerms {
   };
 }
 
-interface TrialAssessment {
+export interface TrialAssessment {
   decision: keyof typeof DECISION_ORDER;
   rationale: string;
   matched_criteria: string[];
@@ -320,7 +320,7 @@ type PendingTrialAssessment = {
   trialKey: string;
 };
 
-type TrialAssessmentRequest = {
+export type TrialAssessmentRequest = {
   trialKey: string;
   trialTitle: string;
   nctId: string;
@@ -586,6 +586,265 @@ export class TrialMatcherEngine {
       recruiting: limitedTrials.filter((trial) =>
         this.isRecruitingStatus(trial.statusKey),
       ).length,
+    });
+
+    return pendingRecords.length;
+  }
+
+  /**
+   * Phase 1: Extract search terms, search ClinicalTrials.gov, pre-assess,
+   * store provisional matches, and return data needed for assess batches.
+   */
+  async runSearchPhase(input: MatchTrialsInput): Promise<{
+    searchTerms: TrialSearchTerms;
+    trials: ClinicalTrial[];
+    pendingAssessments: { index: number; trialKey: string }[];
+    assessmentBatches: TrialAssessmentRequest[][];
+    provisionalCount: number;
+    preAssessmentReasons: Record<number, string[]>;
+  }> {
+    const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
+    const searchCacheKey = this.buildSearchTermsCacheKey(
+      contextHash,
+      input.language,
+      input.searchOverrides,
+    );
+    const cachedTerms = this.searchTermsCache.get(searchCacheKey);
+    const searchTerms =
+      cachedTerms ??
+      this.applySearchOverrides(
+        await this.extractSearchTerms(input.contextSummary, input.language),
+        input.searchOverrides,
+      );
+    if (!cachedTerms) {
+      this.setSearchTermsCache(searchCacheKey, searchTerms);
+    }
+
+    const trials = await this.searchClinicalTrials(
+      searchTerms,
+      input.searchOverrides?.therapyFocus,
+    );
+    if (trials.length === 0) {
+      await this.replaceTrialMatches(input.patientId, []);
+      this.logger.warn("Trial search returned no studies", {
+        patientId: input.patientId,
+      });
+      return {
+        searchTerms,
+        trials: [],
+        pendingAssessments: [],
+        assessmentBatches: [],
+        provisionalCount: 0,
+        preAssessmentReasons: {},
+      };
+    }
+
+    const assessmentLimit = this.resolveAssessmentLimit(input.assessmentLimit);
+    const limitedTrials = trials.slice(0, assessmentLimit);
+    const pendingAssessments: PendingTrialAssessment[] = [];
+    const preAssessmentReasons = new Map<number, string[]>();
+
+    for (let index = 0; index < limitedTrials.length; index += 1) {
+      const trial = limitedTrials[index];
+      if (!trial) continue;
+
+      const preAssessment = this.evaluatePreAssessment(
+        trial,
+        searchTerms,
+        Boolean(input.strictLocation),
+      );
+      preAssessmentReasons.set(index, preAssessment.reasons);
+
+      if (preAssessment.allowAssessment) {
+        const trialKey = `${trial.nct_id || "unknown"}-${index}`;
+        pendingAssessments.push({ index, trial, trialKey });
+      }
+    }
+
+    // Store provisional heuristic matches
+    const provisionalRecords: InsertClinicalTrialMatch[] = limitedTrials.map(
+      (trial, index) => {
+        const deferred = this.createDeferredAssessment(
+          trial,
+          preAssessmentReasons.get(index) ?? [],
+        );
+        const rankingScore = this.computeRankingScore(
+          deferred.decision,
+          trial.fitScore,
+          deferred.relevanceScore,
+          trial.diseaseMatchFactor,
+        );
+        return this.createTrialMatchRecord({
+          patientId: input.patientId,
+          trial,
+          assessment: deferred,
+          rankingScore,
+          contextHash,
+        });
+      },
+    );
+    if (provisionalRecords.length > 0) {
+      await this.replaceTrialMatches(input.patientId, provisionalRecords);
+    }
+
+    // Build assessment batches for pending trials
+    const batchRequests: TrialAssessmentRequest[] = pendingAssessments.map(
+      (pending) => ({
+        trialKey: pending.trialKey,
+        trialTitle: pending.trial.title,
+        nctId: pending.trial.nct_id,
+        eligibilityCriteria: pending.trial.eligibility_criteria,
+      }),
+    );
+
+    const safeContext = this.truncateWithWarning(
+      input.contextSummary,
+      MAX_CONTEXT_CHARS,
+      "Patient context for batch assessments",
+    );
+    const searchSignalText = this.formatSearchSignals(searchTerms);
+    const assessmentBatches = this.buildAssessmentBatches(batchRequests, {
+      safeContext,
+      searchSignalText,
+    });
+
+    // Convert Map to plain object for serialization
+    const reasonsObj: Record<number, string[]> = {};
+    for (const [key, value] of preAssessmentReasons) {
+      reasonsObj[key] = value;
+    }
+
+    return {
+      searchTerms,
+      trials: limitedTrials,
+      pendingAssessments: pendingAssessments.map((p) => ({
+        index: p.index,
+        trialKey: p.trialKey,
+      })),
+      assessmentBatches: assessmentBatches.map((batch) =>
+        batch.map((item) => ({
+          trialKey: item.trialKey,
+          trialTitle: item.trialTitle,
+          nctId: item.nctId,
+          eligibilityCriteria: item.eligibilityCriteria,
+        })),
+      ),
+      provisionalCount: provisionalRecords.length,
+      preAssessmentReasons: reasonsObj,
+    };
+  }
+
+  /**
+   * Phase 2: Assess a single batch of trials via LLM.
+   * Returns a map of trialKey → TrialAssessment.
+   */
+  async runAssessBatch(
+    batch: TrialAssessmentRequest[],
+    contextSummary: string,
+    searchTerms: TrialSearchTerms,
+    language?: string,
+  ): Promise<Record<string, TrialAssessment>> {
+    const results = await this.assessTrialsWithLlm(
+      contextSummary,
+      batch,
+      searchTerms,
+      language,
+    );
+    // Convert Map to plain object for KV serialization
+    const obj: Record<string, TrialAssessment> = {};
+    for (const [key, value] of results) {
+      obj[key] = value;
+    }
+    return obj;
+  }
+
+  /**
+   * Phase 3: Build final enriched records and replace trial matches in D1.
+   * Returns the final match count.
+   */
+  async runFinalizePhase(
+    input: MatchTrialsInput,
+    trials: ClinicalTrial[],
+    allAssessments: Record<string, TrialAssessment>,
+    pendingAssessments: { index: number; trialKey: string }[],
+    preAssessmentReasons: Record<number, string[]>,
+  ): Promise<number> {
+    const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
+    const assessmentsByIndex = new Map<number, TrialAssessment>();
+
+    // Map deferred assessments for non-pending trials
+    for (let index = 0; index < trials.length; index += 1) {
+      const trial = trials[index];
+      if (!trial) continue;
+      const isPending = pendingAssessments.some((p) => p.index === index);
+      if (!isPending) {
+        assessmentsByIndex.set(
+          index,
+          this.createDeferredAssessment(
+            trial,
+            preAssessmentReasons[index] ?? [],
+          ),
+        );
+      }
+    }
+
+    // Map LLM assessments for pending trials
+    let fallbackAssessments = 0;
+    for (const pending of pendingAssessments) {
+      const assessment =
+        allAssessments[pending.trialKey] ?? this.createAssessmentFallback();
+      if (!allAssessments[pending.trialKey]) {
+        fallbackAssessments += 1;
+      }
+      assessmentsByIndex.set(pending.index, assessment);
+    }
+
+    if (fallbackAssessments > 0) {
+      this.logger.warn(
+        "Some trials fell back to manual review; LLM results were missing",
+        {
+          patientId: input.patientId,
+          missingAssessments: fallbackAssessments,
+          requestedAssessments: pendingAssessments.length,
+        },
+      );
+    }
+
+    const pendingRecords: InsertClinicalTrialMatch[] = [];
+    for (let index = 0; index < trials.length; index += 1) {
+      const trial = trials[index];
+      if (!trial) continue;
+
+      const assessment =
+        assessmentsByIndex.get(index) ?? this.createAssessmentFallback();
+      const enriched = this.enrichAssessmentWithSignals(
+        assessment,
+        trial,
+        preAssessmentReasons[index] ?? [],
+      );
+      const rankingScore = this.computeRankingScore(
+        enriched.decision,
+        trial.fitScore,
+        enriched.relevanceScore,
+        trial.diseaseMatchFactor,
+      );
+
+      pendingRecords.push(
+        this.createTrialMatchRecord({
+          patientId: input.patientId,
+          trial,
+          assessment: enriched,
+          rankingScore,
+          contextHash,
+        }),
+      );
+    }
+
+    await this.replaceTrialMatches(input.patientId, pendingRecords);
+
+    this.logger.info("Stored final trial matches", {
+      patientId: input.patientId,
+      stored: pendingRecords.length,
     });
 
     return pendingRecords.length;
@@ -2010,51 +2269,41 @@ Return ONLY a JSON object:
     }
 
     const dedupedRecords = Array.from(dedupedByNct.values());
-    const currentNctIds = dedupedRecords.map((record) => record.nctId);
 
-    await this.db.transaction(async (tx) => {
-      if (dedupedRecords.length === 0) {
-        await tx
-          .delete(clinicalTrialMatches)
-          .where(eq(clinicalTrialMatches.patientId, patientId));
-        return;
-      }
+    // Delete all existing matches for this patient first, then re-insert.
+    // This avoids D1's 100-parameter limit that a large NOT IN clause hits.
+    await this.db
+      .delete(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
 
-      for (let i = 0; i < dedupedRecords.length; i += D1_BATCH_SIZE) {
-        const batch = dedupedRecords.slice(i, i + D1_BATCH_SIZE);
-        await tx
-          .insert(clinicalTrialMatches)
-          .values(batch)
-          .onConflictDoUpdate({
-            target: [
-              clinicalTrialMatches.patientId,
-              clinicalTrialMatches.nctId,
-            ],
-            set: {
-              trialTitle: sql`excluded.trial_title`,
-              trialStatus: sql`excluded.trial_status`,
-              location: sql`excluded.location`,
-              decision: sql`excluded.decision`,
-              rankingScore: sql`excluded.ranking_score`,
-              rationale: sql`excluded.rationale`,
-              matchedCriteria: sql`excluded.matched_criteria`,
-              missingInformation: sql`excluded.missing_information`,
-              contextHash: sql`excluded.context_hash`,
-              matchedAt: sql`excluded.matched_at`,
-              createdAt: sql`excluded.created_at`,
-            },
-          });
-      }
+    if (dedupedRecords.length === 0) {
+      return;
+    }
 
-      await tx
-        .delete(clinicalTrialMatches)
-        .where(
-          and(
-            eq(clinicalTrialMatches.patientId, patientId),
-            notInArray(clinicalTrialMatches.nctId, currentNctIds),
-          ),
-        );
-    });
+    // Upsert in small sequential batches — no transaction needed since
+    // each upsert is idempotent via the (patient_id, nct_id) unique index.
+    for (let i = 0; i < dedupedRecords.length; i += D1_BATCH_SIZE) {
+      const batch = dedupedRecords.slice(i, i + D1_BATCH_SIZE);
+      await this.db
+        .insert(clinicalTrialMatches)
+        .values(batch)
+        .onConflictDoUpdate({
+          target: [clinicalTrialMatches.patientId, clinicalTrialMatches.nctId],
+          set: {
+            trialTitle: sql`excluded.trial_title`,
+            trialStatus: sql`excluded.trial_status`,
+            location: sql`excluded.location`,
+            decision: sql`excluded.decision`,
+            rankingScore: sql`excluded.ranking_score`,
+            rationale: sql`excluded.rationale`,
+            matchedCriteria: sql`excluded.matched_criteria`,
+            missingInformation: sql`excluded.missing_information`,
+            contextHash: sql`excluded.context_hash`,
+            matchedAt: sql`excluded.matched_at`,
+            createdAt: sql`excluded.created_at`,
+          },
+        });
+    }
   }
 
   private normalizeSearchTerms(

@@ -541,6 +541,51 @@ export function createTrialMatchingQueueMessage(
   });
 }
 
+export type TrialMatchingPhase = "search" | "assess" | "finalize";
+
+export type TrialMatchingContinuation = {
+  phase: TrialMatchingPhase;
+  kvCheckpointKey: string;
+  assessBatchIndex?: number;
+  totalBatches?: number;
+};
+
+export function createTrialMatchingContinuationMessage(
+  base: TrialMatchingQueueMessage,
+  continuation: TrialMatchingContinuation,
+): TrialMatchingQueueMessage {
+  return trialMatchingQueueMessageSchema.parse({
+    ...base,
+    queuedAt: Date.now(),
+    metadata: {
+      ...base.metadata,
+      ...continuation,
+    },
+  });
+}
+
+export function extractContinuation(
+  message: TrialMatchingQueueMessage,
+): TrialMatchingContinuation | null {
+  const meta = message.metadata;
+  if (!meta || typeof meta.phase !== "string") return null;
+  const phase = meta.phase as string;
+  if (phase !== "search" && phase !== "assess" && phase !== "finalize") {
+    return null;
+  }
+  return {
+    phase,
+    kvCheckpointKey:
+      typeof meta.kvCheckpointKey === "string" ? meta.kvCheckpointKey : "",
+    assessBatchIndex:
+      typeof meta.assessBatchIndex === "number"
+        ? meta.assessBatchIndex
+        : undefined,
+    totalBatches:
+      typeof meta.totalBatches === "number" ? meta.totalBatches : undefined,
+  };
+}
+
 export function createSingleTrialAssessmentQueueMessage(
   input: Omit<
     SingleTrialAssessmentQueueMessage,

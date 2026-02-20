@@ -5,6 +5,60 @@ export type TrialMatchingJobStatus =
   | "completed"
   | "failed";
 
+export type TrialMatchingProgress = {
+  percent: number;
+  phase: "waiting" | "searching" | "analyzing" | "saving" | "done" | "error";
+};
+
+/**
+ * Compute real progress from job state.
+ *
+ * Layout:  0-10 waiting  |  10-40 searching  |  40-95 analyzing  |  95-100 saving
+ *
+ * During "processing", liveMatchCount tracks how many trial records have been
+ * written so far. The first batch (provisional heuristic matches) lands quickly
+ * at ~10-40%. The LLM assessment phase then rewrites them, which we approximate
+ * by comparing liveMatchCount against assessmentLimit.
+ */
+export function getTrialMatchingProgress(
+  status: TrialMatchingJobStatus,
+  liveMatchCount = 0,
+  assessmentLimit = 100,
+): TrialMatchingProgress {
+  switch (status) {
+    case "pending":
+      return { percent: 3, phase: "waiting" };
+    case "queued":
+      return { percent: 8, phase: "waiting" };
+    case "processing": {
+      if (liveMatchCount === 0) {
+        return { percent: 12, phase: "searching" };
+      }
+      const limit = Math.max(assessmentLimit, 1);
+      const ratio = Math.min(liveMatchCount / limit, 1);
+      // Map ratio 0→40, 1→95
+      const percent = Math.round(40 + ratio * 55);
+      return {
+        percent: Math.min(percent, 95),
+        phase: ratio < 1 ? "analyzing" : "saving",
+      };
+    }
+    case "completed":
+      return { percent: 100, phase: "done" };
+    case "failed":
+      return { percent: 0, phase: "error" };
+    default:
+      return { percent: 0, phase: "waiting" };
+  }
+}
+
+/** @deprecated Use getTrialMatchingProgress instead */
+export function getTrialMatchingJobProgress(
+  status: TrialMatchingJobStatus,
+): number {
+  return getTrialMatchingProgress(status).percent;
+}
+
 const PHASE_SORT_ORDER = [
   "I",
   "I/II",
@@ -16,23 +70,6 @@ const PHASE_SORT_ORDER = [
 ] as const;
 
 type NormalizedPhase = (typeof PHASE_SORT_ORDER)[number];
-
-export function getTrialMatchingJobProgress(
-  status: TrialMatchingJobStatus,
-): number {
-  switch (status) {
-    case "pending":
-      return 5;
-    case "queued":
-      return 15;
-    case "processing":
-      return 65;
-    case "completed":
-      return 100;
-    default:
-      return 0;
-  }
-}
 
 export function extractCountryFromLocation(
   location: string | null,

@@ -6,17 +6,21 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSingleTrialAssessmentMessage,
   assertTrialMatchingMessage,
+  createTrialMatchingContinuationMessage,
+  enqueueTrialMatchingMessage,
+  extractContinuation,
   normalizeQueueLanguage,
   type SingleTrialAssessmentQueueMessage,
   type TrialMatchingQueueMessage,
 } from "@workers/shared/queues";
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { ZodError } from "zod";
 import type * as schema from "~/lib/database/schema";
@@ -26,6 +30,7 @@ import {
   trialMatchingJobs,
 } from "~/lib/database/schema";
 
+import { deleteCheckpoint, loadCheckpoint, saveCheckpoint } from "./checkpoint";
 import { TrialMatcherEngine } from "./engine";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
@@ -260,24 +265,47 @@ export default {
         }
 
         if (jobId) {
+          const db = getWorkerDb(context.env);
+          // Mark job as failed first — this is the critical write that
+          // prevents the job from being stuck in "processing" forever.
           try {
-            const db = getWorkerDb(context.env);
-            await finalizeJobPayment(db, jobId, "trial_matcher", false);
             await db
               .update(trialMatchingJobs)
               .set({
                 status: "failed",
                 lastError: failure.message.substring(0, 500),
+                completedAt: new Date(),
                 updatedAt: new Date(),
               })
-              .where(eq(trialMatchingJobs.id, jobId));
-          } catch (finalizationError) {
+              .where(
+                and(
+                  eq(trialMatchingJobs.id, jobId),
+                  inArray(trialMatchingJobs.status, [
+                    "pending",
+                    "queued",
+                    "processing",
+                  ]),
+                ),
+              );
+          } catch (statusError) {
+            context.logger.error("Failed to mark trial matcher job as failed", {
+              jobId,
+              error:
+                statusError instanceof Error
+                  ? statusError.message
+                  : String(statusError),
+            });
+          }
+          // Refund credits separately — non-critical, best-effort.
+          try {
+            await finalizeJobPayment(db, jobId, "trial_matcher", false);
+          } catch (paymentError) {
             context.logger.error("Failed to finalize trial matcher payment", {
               jobId,
               error:
-                finalizationError instanceof Error
-                  ? finalizationError.message
-                  : String(finalizationError),
+                paymentError instanceof Error
+                  ? paymentError.message
+                  : String(paymentError),
             });
           }
         }
@@ -318,53 +346,42 @@ async function processTrialMatchingJob(
     throw new Error("Trial matching job not found");
   }
 
-  const snapshot = await loadSnapshot(db, message);
-  if (!snapshot || !snapshot.summary) {
-    throw new Error("No patient context snapshot available for trial matching");
+  if (job.status === "failed" || job.status === "completed") {
+    logger.warn("Skipping trial matching job already in terminal state", {
+      currentStatus: job.status,
+    });
+    return;
   }
 
-  const startedAt = new Date();
-  await db
-    .update(trialMatchingJobs)
-    .set({
-      status: "processing",
-      startedAt,
-      updatedAt: startedAt,
-      lastError: null,
-      matchCount: 0,
-    })
-    .where(eq(trialMatchingJobs.id, message.jobId));
+  const continuation = extractContinuation(message);
+  const queue = context.env.TRIAL_MATCHING_QUEUE;
 
-  const client = createGeminiClient(context.env);
-  const cache = await (async () => {
-    try {
-      return await EncryptedLlmCache.fromEnv(context.env);
-    } catch (error) {
-      context.logger.warn("LLM cache unavailable, proceeding without cache", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return undefined;
-    }
-  })();
-  const globalRateLimiter = new GlobalApiRateLimiter(
-    context.env.DB,
-    logger.child({ scope: "ctgov-rate-limit" }),
-    {
-      bucketKey: "trial-matcher:ctgov",
-      minIntervalMs: 1000,
-      maxSleepChunkMs: 300,
-    },
-  );
-  const engine = new TrialMatcherEngine(
-    client.google,
-    db,
-    logger,
-    globalRateLimiter,
-    cache,
-  );
+  // If no queue binding or no phase metadata, fall back to legacy single-phase
+  if (!queue || !continuation) {
+    await processTrialMatchingLegacy(context, message);
+    return;
+  }
 
-  const focusedSummary = applyTherapyFocus(snapshot.summary);
-  const language = normalizeQueueLanguage(message.language);
+  const phase = continuation.phase;
+  logger.info("Processing trial matching phase", { phase });
+
+  if (phase === "search") {
+    await processSearchPhase(context, message, queue);
+  } else if (phase === "assess") {
+    await processAssessPhase(context, message, continuation, queue);
+  } else if (phase === "finalize") {
+    await processFinalizePhase(context, message);
+  } else {
+    // Unknown phase — fall back to legacy
+    await processTrialMatchingLegacy(context, message);
+  }
+}
+
+function buildMatchTrialsInput(
+  message: TrialMatchingQueueMessage,
+  focusedSummary: string,
+  language: string,
+) {
   const searchOverrides =
     message.metadata && "searchOverrides" in message.metadata
       ? (message.metadata.searchOverrides as Record<string, unknown>)
@@ -373,7 +390,8 @@ async function processTrialMatchingJob(
     typeof message.metadata?.strictLocation === "boolean"
       ? message.metadata.strictLocation
       : false;
-  const matchCount = await engine.matchTrials({
+
+  return {
     patientId: message.patientId,
     contextSummary: focusedSummary,
     contextHash: message.contextHash,
@@ -421,13 +439,323 @@ async function processTrialMatchingJob(
             searchOverrides.therapyFocus === "immunotherapy" ||
             searchOverrides.therapyFocus === "cell" ||
             searchOverrides.therapyFocus === "any"
-              ? searchOverrides.therapyFocus
+              ? (searchOverrides.therapyFocus as
+                  | "targeted"
+                  | "immunotherapy"
+                  | "cell"
+                  | "any")
               : undefined,
         }
       : undefined,
     strictLocation,
     assessmentLimit: message.assessmentLimit,
+  };
+}
+
+function createEngine(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  db: ReturnType<typeof getWorkerDb>,
+  logger: WorkerLogger,
+  cache?: EncryptedLlmCache,
+) {
+  const client = createGeminiClient(context.env);
+  const globalRateLimiter = new GlobalApiRateLimiter(
+    context.env.DB,
+    logger.child({ scope: "ctgov-rate-limit" }),
+    {
+      bucketKey: "trial-matcher:ctgov",
+      minIntervalMs: 1000,
+      maxSleepChunkMs: 300,
+    },
+  );
+  return new TrialMatcherEngine(
+    client.google,
+    db,
+    logger,
+    globalRateLimiter,
+    cache,
+  );
+}
+
+async function resolveCache(context: WorkerContext<TrialMatcherWorkerEnv>) {
+  try {
+    return await EncryptedLlmCache.fromEnv(context.env);
+  } catch (error) {
+    context.logger.warn("LLM cache unavailable, proceeding without cache", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return undefined;
+  }
+}
+
+async function processSearchPhase(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  message: TrialMatchingQueueMessage,
+  queue: Queue,
+) {
+  const db = getWorkerDb(context.env);
+  const logger = context.logger.child({
+    jobId: message.jobId,
+    patientId: message.patientId,
   });
+
+  const snapshot = await loadSnapshot(db, message);
+  if (!snapshot || !snapshot.summary) {
+    throw new Error("No patient context snapshot available for trial matching");
+  }
+
+  const startedAt = new Date();
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      status: "processing",
+      startedAt,
+      updatedAt: startedAt,
+      lastError: null,
+      matchCount: 0,
+    })
+    .where(eq(trialMatchingJobs.id, message.jobId));
+
+  const cache = await resolveCache(context);
+  const engine = createEngine(context, db, logger, cache);
+
+  const focusedSummary = applyTherapyFocus(snapshot.summary);
+  const language = normalizeQueueLanguage(message.language);
+  const input = buildMatchTrialsInput(message, focusedSummary, language);
+
+  const result = await engine.runSearchPhase(input);
+
+  if (result.trials.length === 0 || result.assessmentBatches.length === 0) {
+    // No trials or nothing to assess — complete immediately
+    const completedAt = new Date();
+    await db
+      .update(trialMatchingJobs)
+      .set({
+        status: "completed",
+        matchCount: result.provisionalCount,
+        completedAt,
+        updatedAt: completedAt,
+      })
+      .where(eq(trialMatchingJobs.id, message.jobId));
+    await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+    return;
+  }
+
+  // Save checkpoint to KV
+  const kv = context.env.APP_KV;
+  const kvKey = `trial-checkpoint:${message.jobId}`;
+  await saveCheckpoint(kv, message.jobId, {
+    searchTerms: result.searchTerms,
+    trials: result.trials,
+    pendingAssessments: result.pendingAssessments,
+    assessmentBatches: result.assessmentBatches,
+    assessedResults: {},
+    currentBatchIndex: 0,
+    contextSummary: focusedSummary,
+    contextHash: message.contextHash,
+    language,
+    patientId: message.patientId,
+    searchOverrides: message.metadata?.searchOverrides as
+      | Record<string, unknown>
+      | undefined,
+    strictLocation:
+      typeof message.metadata?.strictLocation === "boolean"
+        ? message.metadata.strictLocation
+        : undefined,
+    assessmentLimit: message.assessmentLimit,
+    preAssessmentReasons: result.preAssessmentReasons,
+  });
+
+  // Enqueue first assess batch
+  const continuation = createTrialMatchingContinuationMessage(message, {
+    phase: "assess",
+    kvCheckpointKey: kvKey,
+    assessBatchIndex: 0,
+    totalBatches: result.assessmentBatches.length,
+  });
+  await enqueueTrialMatchingMessage(queue, continuation);
+
+  logger.info("Search phase complete, enqueued assess:0", {
+    trials: result.trials.length,
+    batches: result.assessmentBatches.length,
+    provisional: result.provisionalCount,
+  });
+}
+
+async function processAssessPhase(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  message: TrialMatchingQueueMessage,
+  cont: { assessBatchIndex?: number; totalBatches?: number },
+  queue: Queue,
+) {
+  const db = getWorkerDb(context.env);
+  const logger = context.logger.child({
+    jobId: message.jobId,
+    patientId: message.patientId,
+  });
+
+  const kv = context.env.APP_KV;
+  const checkpoint = await loadCheckpoint(kv, message.jobId);
+  if (!checkpoint) {
+    throw new Error(
+      "Checkpoint not found in KV — may have expired. Marking job failed.",
+    );
+  }
+
+  const batchIndex = cont.assessBatchIndex ?? checkpoint.currentBatchIndex;
+  const batch = checkpoint.assessmentBatches[batchIndex];
+  if (!batch || batch.length === 0) {
+    logger.warn("Empty assessment batch, skipping to next", { batchIndex });
+  } else {
+    const cache = await resolveCache(context);
+    const engine = createEngine(context, db, logger, cache);
+
+    const batchResults = await engine.runAssessBatch(
+      batch,
+      checkpoint.contextSummary,
+      checkpoint.searchTerms,
+      checkpoint.language,
+    );
+
+    // Merge results into checkpoint
+    for (const [key, value] of Object.entries(batchResults)) {
+      checkpoint.assessedResults[key] = value;
+    }
+  }
+
+  checkpoint.currentBatchIndex = batchIndex + 1;
+  await saveCheckpoint(kv, message.jobId, checkpoint);
+
+  // Update matchCount with assessed-so-far count
+  const assessedCount = Object.keys(checkpoint.assessedResults).length;
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      matchCount: assessedCount,
+      updatedAt: new Date(),
+    })
+    .where(eq(trialMatchingJobs.id, message.jobId));
+
+  const totalBatches = checkpoint.assessmentBatches.length;
+  if (checkpoint.currentBatchIndex < totalBatches) {
+    // More batches to process
+    const next = createTrialMatchingContinuationMessage(message, {
+      phase: "assess",
+      kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
+      assessBatchIndex: checkpoint.currentBatchIndex,
+      totalBatches,
+    });
+    await enqueueTrialMatchingMessage(queue, next);
+    logger.info("Assess batch complete, enqueued next", {
+      completedBatch: batchIndex,
+      nextBatch: checkpoint.currentBatchIndex,
+      totalBatches,
+      assessedSoFar: assessedCount,
+    });
+  } else {
+    // All batches done — enqueue finalize
+    const finalize = createTrialMatchingContinuationMessage(message, {
+      phase: "finalize",
+      kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
+    });
+    await enqueueTrialMatchingMessage(queue, finalize);
+    logger.info("All assess batches complete, enqueued finalize", {
+      totalBatches,
+      totalAssessed: assessedCount,
+    });
+  }
+}
+
+async function processFinalizePhase(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  message: TrialMatchingQueueMessage,
+) {
+  const db = getWorkerDb(context.env);
+  const logger = context.logger.child({
+    jobId: message.jobId,
+    patientId: message.patientId,
+  });
+
+  const kv = context.env.APP_KV;
+  const checkpoint = await loadCheckpoint(kv, message.jobId);
+  if (!checkpoint) {
+    throw new Error(
+      "Checkpoint not found in KV — may have expired. Marking job failed.",
+    );
+  }
+
+  const cache = await resolveCache(context);
+  const engine = createEngine(context, db, logger, cache);
+
+  const input = buildMatchTrialsInput(
+    message,
+    checkpoint.contextSummary,
+    checkpoint.language,
+  );
+
+  const matchCount = await engine.runFinalizePhase(
+    input,
+    checkpoint.trials,
+    checkpoint.assessedResults,
+    checkpoint.pendingAssessments,
+    checkpoint.preAssessmentReasons,
+  );
+
+  const completedAt = new Date();
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      status: "completed",
+      matchCount,
+      completedAt,
+      updatedAt: completedAt,
+    })
+    .where(eq(trialMatchingJobs.id, message.jobId));
+
+  await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+  await deleteCheckpoint(kv, message.jobId);
+
+  logger.info("Finalize phase complete", { matchCount });
+}
+
+/**
+ * Legacy single-phase processing — used when no queue producer binding
+ * is available or when the message has no phase metadata.
+ */
+async function processTrialMatchingLegacy(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  message: TrialMatchingQueueMessage,
+) {
+  const db = getWorkerDb(context.env);
+  const logger = context.logger.child({
+    jobId: message.jobId,
+    patientId: message.patientId,
+  });
+
+  const snapshot = await loadSnapshot(db, message);
+  if (!snapshot || !snapshot.summary) {
+    throw new Error("No patient context snapshot available for trial matching");
+  }
+
+  const startedAt = new Date();
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      status: "processing",
+      startedAt,
+      updatedAt: startedAt,
+      lastError: null,
+      matchCount: 0,
+    })
+    .where(eq(trialMatchingJobs.id, message.jobId));
+
+  const cache = await resolveCache(context);
+  const engine = createEngine(context, db, logger, cache);
+
+  const focusedSummary = applyTherapyFocus(snapshot.summary);
+  const language = normalizeQueueLanguage(message.language);
+  const input = buildMatchTrialsInput(message, focusedSummary, language);
+  const matchCount = await engine.matchTrials(input);
 
   const completedAt = new Date();
   await db

@@ -1457,7 +1457,7 @@ describe("TrialMatcherEngine", () => {
 
     const upsertedMatch = matches.find((match) => match.nctId === "NCTUPSERT");
     expect(upsertedMatch).toBeDefined();
-    expect(upsertedMatch?.id).toBe("existing-upsert-id");
+    expect(upsertedMatch?.id).toBe("incoming-high-id");
     expect(upsertedMatch?.trialTitle).toBe("Incoming High Trial");
     expect(upsertedMatch?.rankingScore).toBe(95);
     expect(upsertedMatch?.contextHash).toBe("ctx-new");

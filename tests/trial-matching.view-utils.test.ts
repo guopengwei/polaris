@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractCountryFromLocation,
   formatTrialPhaseLabel,
-  getTrialMatchingJobProgress,
+  getTrialMatchingProgress,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -30,11 +30,44 @@ describe("trial matching view utils", () => {
     expect(formatTrialPhaseLabel("II", "Phase {phase}")).toBe("Phase II");
   });
 
-  it("maps job status to a stable progress estimate", () => {
-    expect(getTrialMatchingJobProgress("pending")).toBe(5);
-    expect(getTrialMatchingJobProgress("queued")).toBe(15);
-    expect(getTrialMatchingJobProgress("processing")).toBe(65);
-    expect(getTrialMatchingJobProgress("completed")).toBe(100);
-    expect(getTrialMatchingJobProgress("failed")).toBe(0);
+  it("returns waiting phase for pending and queued statuses", () => {
+    expect(getTrialMatchingProgress("pending")).toEqual({
+      percent: 3,
+      phase: "waiting",
+    });
+    expect(getTrialMatchingProgress("queued")).toEqual({
+      percent: 8,
+      phase: "waiting",
+    });
+  });
+
+  it("returns searching phase when processing with no matches", () => {
+    expect(getTrialMatchingProgress("processing", 0, 100)).toEqual({
+      percent: 12,
+      phase: "searching",
+    });
+  });
+
+  it("computes analyzing progress from live match count", () => {
+    const result = getTrialMatchingProgress("processing", 50, 100);
+    expect(result.phase).toBe("analyzing");
+    expect(result.percent).toBe(68);
+  });
+
+  it("caps progress at 95 when all matches are written", () => {
+    const result = getTrialMatchingProgress("processing", 100, 100);
+    expect(result.phase).toBe("saving");
+    expect(result.percent).toBe(95);
+  });
+
+  it("returns done for completed and error for failed", () => {
+    expect(getTrialMatchingProgress("completed")).toEqual({
+      percent: 100,
+      phase: "done",
+    });
+    expect(getTrialMatchingProgress("failed")).toEqual({
+      percent: 0,
+      phase: "error",
+    });
   });
 });

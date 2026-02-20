@@ -206,6 +206,7 @@ Polaris employs a microservices architecture with specialized workers:
 - **i18n Code Splitting**: Overhauled the localization system to use dynamic imports, ensuring only the active locale is loaded at runtime, reducing initial bundle size.
 
 **Clinical Decision Support & Localization (Feb 2026)**:
+- **Trial Matcher Overhaul**: Refactored the matching engine into a multi-phase asynchronous pipeline (`search` → `assess` → `finalize`) using Cloudflare Queues and KV checkpointing. This improves reliability for large matching sets and provides granular 0-100% progress tracking for users. Added a caching layer to avoid redundant runs for the same patient context.
 - **Trial Matcher Hardening**: Implemented hardened concurrency (one active job per patient) and unique NCT ID constraints to prevent duplicate assessments. Added robust retry logic with exponential backoff and improved location matching with tiered city/region/country resolution.
 - **AI Model Upgrade**: Migrated high-reasoning tasks (Guidelines, Second Opinion, Deep Search, Molecular Tumor Board) to Google Gemini (`gemini-3.1-pro-preview`) for improved analytical precision and grounded reasoning.
 - **Document Detail UI Refactor**: Simplified the document detail page to focus on high-value content (Summary, Full Text, Original) while relegating technical metadata and job history to a secondary "Info" panel. Removed legacy "Quick Take" branding and secondary "Highlighted Findings" to reduce cognitive load for patients.

@@ -42,7 +42,7 @@ import {
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
   extractCountryFromLocation,
-  getTrialMatchingJobProgress,
+  getTrialMatchingProgress,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -205,9 +205,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientTrialsRoute() {
-  const { trials, filters, job, canManage } = useLoaderData<typeof loader>();
+  const {
+    trials: rawTrials,
+    filters,
+    job,
+    canManage,
+  } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
+  const isRunning =
+    job?.status === "pending" ||
+    job?.status === "queued" ||
+    job?.status === "processing";
+  // Hide stale results while a new matching run is in progress
+  const trials = isRunning ? [] : rawTrials;
 
   return (
     <div className="space-y-6">
@@ -268,7 +279,14 @@ function TrialMatchingSection({
     job?.status === "pending" ||
     job?.status === "queued" ||
     job?.status === "processing";
-  const jobProgress = job ? getTrialMatchingJobProgress(job.status) : 0;
+  const progressInfo = job
+    ? getTrialMatchingProgress(
+        job.status,
+        job.liveMatchCount,
+        job.assessmentLimit,
+      )
+    : null;
+  const jobProgress = progressInfo?.percent ?? 0;
 
   const lastDataRef = useRef(fetcher.data);
 
