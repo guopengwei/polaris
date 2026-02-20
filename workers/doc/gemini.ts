@@ -765,6 +765,7 @@ function buildPrompt(title: string | null, language?: string) {
       "If germline testing results are present, include them even when negative (e.g., BRCA1/BRCA2: no pathogenic variant detected) and label germline vs somatic when the document states it.",
       "Use concise sentences and bullet lists for findings.",
       'At the end of the response, add a single line exactly in the format: "Document Type: <concise clinical label>" (e.g., "Pathology report", "Genomic sequencing report", "MRI radiology report").',
+      "PRIVACY: Redact Protected Health Information (PHI) from your output. Replace patient names with [NAME], addresses with [ADDRESS], phone/fax numbers with [PHONE], emails with [EMAIL], SSNs/MRNs/account numbers with [REDACTED]. PRESERVE all clinical terms, biomarker names, lab values, medication names, diagnoses, dates, and medical terminology exactly as written. PRESERVE clinician names in their professional capacity.",
     ],
   );
 

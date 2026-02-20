@@ -13,7 +13,8 @@ When documents are processed, the extraction pipeline (`document-structured-data
 - Checks if a conversion rule exists for that biomarker/unit combination
 - Converts the value to the standard unit
 - Adjusts reference ranges to match the standard unit
-- Stores the standardized value in the database
+- Flags the result if it falls outside *either* of the reference bounds (minimum or maximum)
+- Stores the standardized value and flagging status in the database
 
 ### 2. Automatic Conversion During Manual Entry
 

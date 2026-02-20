@@ -88,12 +88,22 @@ type GeminiStructuredPayload = {
   }>;
 };
 
+type PatientExtractionContext = {
+  biomarkerSignatures: Array<{ name: string; date: string }>;
+  timelineSignatures: Array<{
+    type: string;
+    date: string;
+    title: string;
+  }>;
+};
+
 type ExtractionOptions = {
   apiKey: string;
   documentTitle: string | null;
   documentText: string;
   language?: string;
   fallbackDate?: string | Date | number | null;
+  existingContext?: PatientExtractionContext | null;
 };
 
 export async function extractStructuredInsights(
@@ -108,6 +118,7 @@ export async function extractStructuredInsights(
     options.documentTitle,
     text.slice(0, MAX_CONTEXT_LENGTH),
     options.language,
+    options.existingContext,
   );
 
   const client = new GoogleGenAI({ apiKey: options.apiKey });
@@ -133,20 +144,59 @@ export async function extractStructuredInsights(
   return normaliseStructuredPayload(parsed, options.fallbackDate);
 }
 
+function buildContextHeader(context?: PatientExtractionContext | null): string {
+  if (!context) return "";
+  const { biomarkerSignatures, timelineSignatures } = context;
+  if (biomarkerSignatures.length === 0 && timelineSignatures.length === 0) {
+    return "";
+  }
+
+  const lines: string[] = [
+    "",
+    "Already recorded for this patient (do NOT re-extract these):",
+  ];
+
+  if (timelineSignatures.length > 0) {
+    const items = timelineSignatures
+      .map((s) => `${s.type} ${s.date} "${s.title}"`)
+      .join(" | ");
+    lines.push(`Timeline: ${items}`);
+  }
+
+  if (biomarkerSignatures.length > 0) {
+    const items = biomarkerSignatures
+      .map((s) => `${s.name} @ ${s.date}`)
+      .join(" | ");
+    lines.push(`Biomarkers: ${items}`);
+  }
+
+  lines.push(
+    "Extract ONLY new findings from this document." +
+      " If the document references a prior event or result" +
+      " that matches an entry above, skip it.",
+    "",
+  );
+
+  return lines.join("\n");
+}
+
 function buildStructuredPrompt(
   title: string | null,
   text: string,
   language?: string,
+  existingContext?: PatientExtractionContext | null,
 ): string {
   const languageInstruction =
     language && language !== "en"
       ? `IMPORTANT: Provide ALL text content (clinicalImplications, title, description) in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses) in English for clinical accuracy.\n\n`
       : "";
 
+  const contextHeader = buildContextHeader(existingContext);
+
   return `${languageInstruction}You are a clinical documentation AI assistant. Read the medical document below and return structured JSON describing ONLY what this specific document confirms.
 
 Document Title: ${title ?? "Untitled Medical Document"}
-
+${contextHeader}
 Document Body:
 ${text}
 
@@ -154,6 +204,8 @@ Rules:
 - timelineEvents MUST contain one or more events. Always include a primary event summarising what this document represents (e.g., pathology report, infusion visit, scan). Additionally, include any other significant clinical events explicitly described in the document (e.g., new diagnoses, treatment decisions, procedures performed, medication changes). Do not fabricate events not explicitly stated in the document.
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
 - Use the document/report issue date for eventDate when available; otherwise fall back to the best explicit date mentioned.
+- If the document contains only images (scans, photos) without any textual dates, use the fallback date from the document title or upload metadata. Do NOT fabricate or guess dates.
+- Do NOT create timeline events or biomarkers for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
 - Biomarkers can be numeric (blood markers), IHC (protein expression), or genetic (mutations/variants).
 - For numeric biomarkers, provide a 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges.
 - For IHC/genetic biomarkers, provide a 'qualitativeValue' with the finding (e.g., "Positive", "Mutated", "Not Detected").
@@ -374,8 +426,11 @@ function normaliseStructuredPayloadForTests(
   );
 }
 
+export type { PatientExtractionContext };
+
 export const __private__ = {
   buildStructuredPrompt,
+  buildContextHeader,
   normaliseStructuredPayload: normaliseStructuredPayloadForTests,
   isStrictNumericString,
 };

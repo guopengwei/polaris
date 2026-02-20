@@ -1,0 +1,247 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+
+import {
+  biomarkerResults,
+  documentProcessingJobs,
+  documents,
+  user,
+} from "~/lib/database/schema";
+
+vi.mock("~/lib/env.server", () => ({
+  env: {
+    ENVIRONMENT: "test",
+    BETTER_AUTH_SECRET: "secret",
+    BETTER_AUTH_URL: "http://localhost",
+    APP_BASE_URL: "http://localhost",
+    GOOGLE_CLIENT_ID: "client",
+    GOOGLE_CLIENT_SECRET: "secret",
+    GEMINI_API_KEY: "test-key",
+    GEMINI_MODEL: "gemini-3-flash-preview",
+    LLM_CACHE_ENCRYPTION_KEYS: "cache-key",
+    LLM_CACHE_ACTIVE_KEY_VERSION: 1,
+    LLM_CACHE_DEFAULT_TTL_SECONDS: 86400,
+    ADMIN_USER_IDS: [],
+    SESSION_MAX_AGE_SECONDS: 1200,
+    SESSION_UPDATE_AGE_SECONDS: 600,
+    SESSION_FRESH_AGE_SECONDS: 300,
+    SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: 300,
+  },
+}));
+
+import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
+import { persistStructuredData } from "~/lib/services/document-structured-data.server";
+import { createTestContext } from "./utils/test-env";
+
+describe("biomarker is_flagged logic", () => {
+  let ctx: Awaited<ReturnType<typeof createTestContext>>;
+  const patientId = randomUUID();
+  const documentId = randomUUID();
+  const jobId = randomUUID();
+  const now = new Date();
+
+  beforeAll(async () => {
+    ctx = await createTestContext();
+  });
+
+  afterAll(() => {
+    ctx.dispose();
+  });
+
+  beforeEach(async () => {
+    // Seed user, document, and processing job
+    await ctx.db.delete(biomarkerResults);
+    await ctx.db.delete(documentProcessingJobs);
+    await ctx.db.delete(documents);
+    await ctx.db.delete(user);
+
+    await ctx.db.insert(user).values({
+      id: patientId,
+      name: "Test Patient",
+      email: `${patientId}@test.com`,
+      emailVerified: true,
+      role: "patient",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await ctx.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      storageKey: `test/${documentId}`,
+      checksum: "abc123",
+      contentType: "application/pdf",
+      sizeBytes: 1000,
+      status: "ready",
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await ctx.db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+  });
+
+  function makeStructured(
+    biomarkers: StructuredExtractionResult["biomarkers"],
+  ): StructuredExtractionResult {
+    return {
+      clinicalImplications: null,
+      entities: { diagnoses: [], treatments: [], medications: [] },
+      biomarkers,
+      timelineEvents: [],
+    };
+  }
+
+  it("flags numeric biomarker above referenceMax when referenceMin is null", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "CA 19-9",
+          value: 1161,
+          unit: "U/mL",
+          observedAt: "2025-08-25",
+          referenceMax: 34.1,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.isFlagged).toBe(true);
+  });
+
+  it("flags numeric biomarker below referenceMin when referenceMax is null", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "CKD-EPI EGFR",
+          value: 45,
+          unit: "mL/min/1.73m2",
+          observedAt: "2025-08-25",
+          referenceMin: 60,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.isFlagged).toBe(true);
+  });
+
+  it("does not flag numeric biomarker within both bounds", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "SODIUM",
+          value: 140,
+          unit: "mmol/L",
+          observedAt: "2025-08-25",
+          referenceMin: 136,
+          referenceMax: 145,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.isFlagged).toBe(false);
+  });
+
+  it("does not flag when both reference bounds are null", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "ALBUMIN",
+          value: 31,
+          unit: "g/L",
+          observedAt: "2025-08-25",
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.isFlagged).toBe(false);
+  });
+
+  it("flags numeric biomarker above referenceMax with both bounds present", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "GLUCOSE",
+          value: 12.2,
+          unit: "mmol/L",
+          observedAt: "2025-08-25",
+          referenceMin: 3.9,
+          referenceMax: 5.6,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.isFlagged).toBe(true);
+  });
+});

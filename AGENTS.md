@@ -40,5 +40,5 @@
 
 ## Security & Configuration
 - Generate `.dev.vars.example` from the manifest with `pnpm env:generate`, copy to `.dev.vars`, and validate with `pnpm env:check`; never commit real credentials.
-- Treat all patient/support-team data as PHI: avoid logging identifiers, prefer existing redaction helpers, and scrub outputs before sharing.
+- Treat all patient/support-team data as PHI: AI models are instructed to redact PHI during document extraction; avoid logging identifiers, prefer existing redaction helpers, and scrub outputs before sharing.
 - **Observability & Analytics**: Operational metrics are written to Cloudflare Analytics Engine. D1 and R2 bindings are automatically instrumented via `workers/shared/bindings.ts`. PHI is redacted from metrics before write.
