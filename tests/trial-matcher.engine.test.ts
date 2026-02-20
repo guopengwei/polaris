@@ -1048,6 +1048,181 @@ describe("TrialMatcherEngine", () => {
     expect(missingInformation).toContain("Location preference: New York");
   });
 
+  it("does not enforce a US fallback when no location preference is available", async () => {
+    const patientId = "patient-no-location-fallback";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "no-location-fallback@example.com",
+      name: "No Location Fallback User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          condition: "Lung Cancer",
+          conditionKeywords: [],
+          biomarkers: [],
+          location: "",
+          keywords: [],
+          mutationKeywords: [],
+          demographics: {},
+        }),
+      })
+      .mockResolvedValueOnce({ text: "[]" });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTGERMANY",
+                officialTitle: "Trial in Germany",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              eligibilityModule: { eligibilityCriteria: "Criteria" },
+              conditionsModule: { conditions: ["Lung Cancer"] },
+              contactsLocationsModule: {
+                locations: [{ city: "Berlin", country: "Germany" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient summary without explicit geography.",
+      language: "en",
+      strictLocation: true,
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches).toHaveLength(1);
+    const missingInformation = JSON.parse(
+      matches[0]?.missingInformation ?? "[]",
+    ) as string[];
+    expect(
+      missingInformation.some((item) => item.startsWith("Location preference")),
+    ).toBe(false);
+  });
+
+  it("supports non-US country location preferences", async () => {
+    const patientId = "patient-country-location-preference";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "country-location@example.com",
+      name: "Country Location User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          condition: "Lung Cancer",
+          conditionKeywords: [],
+          biomarkers: [],
+          location: "",
+          keywords: [],
+          mutationKeywords: [],
+          demographics: {},
+        }),
+      })
+      .mockResolvedValueOnce({ text: "[]" });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTCANADA",
+                officialTitle: "Trial in Toronto",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              eligibilityModule: { eligibilityCriteria: "Criteria" },
+              conditionsModule: { conditions: ["Lung Cancer"] },
+              contactsLocationsModule: {
+                locations: [
+                  { city: "Toronto", state: "Ontario", country: "Canada" },
+                ],
+              },
+            },
+          },
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTUNITEDSTATES",
+                officialTitle: "Trial in California",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              eligibilityModule: { eligibilityCriteria: "Criteria" },
+              conditionsModule: { conditions: ["Lung Cancer"] },
+              contactsLocationsModule: {
+                locations: [
+                  {
+                    city: "Los Angeles",
+                    state: "California",
+                    country: "United States",
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient summary",
+      language: "en",
+      searchOverrides: { location: "Canada" },
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches).toHaveLength(2);
+    const canadaMatch = matches.find((match) => match.nctId === "NCTCANADA");
+    const usMatch = matches.find((match) => match.nctId === "NCTUNITEDSTATES");
+    expect(canadaMatch).toBeDefined();
+    expect(usMatch).toBeDefined();
+
+    const canadaMissing = JSON.parse(
+      canadaMatch?.missingInformation ?? "[]",
+    ) as string[];
+    const usMissing = JSON.parse(
+      usMatch?.missingInformation ?? "[]",
+    ) as string[];
+
+    expect(
+      canadaMissing.some((item) => item.startsWith("Location preference")),
+    ).toBe(false);
+    expect(usMissing).toContain("Location preference: Canada");
+    expect(canadaMatch?.rankingScore ?? 0).toBeGreaterThan(
+      usMatch?.rankingScore ?? 0,
+    );
+  });
+
   it("caches search terms per override combination", async () => {
     const patientId = "patient-override-cache";
 
@@ -1157,6 +1332,139 @@ describe("TrialMatcherEngine", () => {
 
     expect(cache.read).toHaveBeenCalled();
     expect(cache.write).toHaveBeenCalled();
+  });
+
+  it("upserts duplicate NCT entries and removes stale matches", async () => {
+    const patientId = "patient-nct-upsert";
+    const now = new Date();
+    type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "nct-upsert@example.com",
+      name: "NCT Upsert User",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+      role: "patient",
+    });
+
+    await context.db.insert(clinicalTrialMatches).values([
+      {
+        id: "existing-upsert-id",
+        patientId,
+        nctId: "NCTUPSERT",
+        trialTitle: "Existing Trial",
+        trialStatus: "Recruiting",
+        location: "United States",
+        decision: "Potential Fit",
+        rankingScore: 40,
+        rationale: "old rationale",
+        matchedCriteria: "[]",
+        missingInformation: "[]",
+        contextHash: "ctx-old",
+        matchedAt: new Date(now.getTime() - 60_000),
+        createdAt: new Date(now.getTime() - 60_000),
+      },
+      {
+        id: "stale-trial-id",
+        patientId,
+        nctId: "NCTSTALE",
+        trialTitle: "Stale Trial",
+        trialStatus: "Recruiting",
+        location: "United States",
+        decision: "Potential Fit",
+        rankingScore: 35,
+        rationale: "stale rationale",
+        matchedCriteria: "[]",
+        missingInformation: "[]",
+        contextHash: "ctx-old",
+        matchedAt: new Date(now.getTime() - 120_000),
+        createdAt: new Date(now.getTime() - 120_000),
+      },
+    ]);
+
+    const replaceMatches = (
+      engine as unknown as {
+        replaceTrialMatches: (
+          patientId: string,
+          records: InsertClinicalTrialMatch[],
+        ) => Promise<void>;
+      }
+    ).replaceTrialMatches;
+
+    await replaceMatches.call(engine, patientId, [
+      {
+        id: "incoming-low-id",
+        patientId,
+        nctId: "nctupsert",
+        trialTitle: "Incoming Lower Trial",
+        trialStatus: "Recruiting",
+        location: "United States",
+        decision: "Likely Eligible",
+        rankingScore: 60,
+        rationale: "lower score duplicate",
+        matchedCriteria: "[]",
+        missingInformation: "[]",
+        contextHash: "ctx-lower",
+        matchedAt: new Date(now.getTime() - 10_000),
+        createdAt: new Date(now.getTime() - 10_000),
+      },
+      {
+        id: "incoming-high-id",
+        patientId,
+        nctId: "NCTUPSERT",
+        trialTitle: "Incoming High Trial",
+        trialStatus: "Recruiting",
+        location: "United States",
+        decision: "Likely Eligible",
+        rankingScore: 95,
+        rationale: "higher score duplicate",
+        matchedCriteria: '["EGFR mutation"]',
+        missingInformation: "[]",
+        contextHash: "ctx-new",
+        matchedAt: now,
+        createdAt: now,
+      },
+      {
+        id: "incoming-keep-id",
+        patientId,
+        nctId: "NCTKEEP",
+        trialTitle: "Incoming Keep Trial",
+        trialStatus: "Recruiting",
+        location: "United States",
+        decision: "Potential Fit",
+        rankingScore: 70,
+        rationale: "keep this trial",
+        matchedCriteria: "[]",
+        missingInformation: "[]",
+        contextHash: "ctx-new",
+        matchedAt: now,
+        createdAt: now,
+      },
+    ]);
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches).toHaveLength(2);
+    expect(
+      matches.every((match) => match.nctId === match.nctId.toUpperCase()),
+    ).toBe(true);
+    expect(matches.some((match) => match.nctId === "NCTSTALE")).toBe(false);
+
+    const upsertedMatch = matches.find((match) => match.nctId === "NCTUPSERT");
+    expect(upsertedMatch).toBeDefined();
+    expect(upsertedMatch?.id).toBe("existing-upsert-id");
+    expect(upsertedMatch?.trialTitle).toBe("Incoming High Trial");
+    expect(upsertedMatch?.rankingScore).toBe(95);
+    expect(upsertedMatch?.contextHash).toBe("ctx-new");
+
+    const keptMatch = matches.find((match) => match.nctId === "NCTKEEP");
+    expect(keptMatch).toBeDefined();
+    expect(keptMatch?.id).toBe("incoming-keep-id");
   });
 
   it("replaces large match sets without exceeding SQLite variable limits", async () => {

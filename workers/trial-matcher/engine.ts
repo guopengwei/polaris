@@ -1,4 +1,5 @@
-import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
+import type { GoogleGenAI } from "@google/genai";
+import { ThinkingLevel } from "@google/genai";
 import {
   type EncryptedLlmCache,
   hashFingerprint,
@@ -6,7 +7,7 @@ import {
 import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, notInArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
@@ -19,7 +20,7 @@ import {
   MAX_TRIAL_ASSESSMENT_LIMIT,
 } from "~/lib/services/trial-matching/constants";
 
-const SEARCH_MODEL = "gemini-3-flash-preview";
+const SEARCH_MODEL = "gemini-3.1-pro-preview";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
 const MAX_CONTEXT_CHARS = 50_000;
@@ -33,8 +34,62 @@ const TARGET_BATCH_CONTEXT_CHARS = 120_000;
 const MAX_QUERY_PLANS = 12;
 const DECISION_SCORE_WEIGHT = 0.7;
 const FIT_SCORE_WEIGHT = 0.3;
-const DEFAULT_LOCATION_FALLBACK = "United States";
+const DEFAULT_LOCATION_FALLBACK = "Any location";
 const DEFAULT_LOCATION_KEY = DEFAULT_LOCATION_FALLBACK.toLowerCase();
+const NO_LOCATION_PREFERENCE_TOKENS = new Set(
+  [
+    DEFAULT_LOCATION_KEY,
+    "any",
+    "global",
+    "worldwide",
+    "anywhere",
+    "all",
+    "not specified",
+  ].map((value) => value.toLowerCase()),
+);
+const COUNTRY_ALIAS_TO_CANONICAL = new Map<string, string>([
+  ["united states", "united states"],
+  ["us", "united states"],
+  ["u.s.", "united states"],
+  ["u.s.a.", "united states"],
+  ["usa", "united states"],
+  ["united states of america", "united states"],
+  ["america", "united states"],
+  ["canada", "canada"],
+  ["mexico", "mexico"],
+  ["brazil", "brazil"],
+  ["argentina", "argentina"],
+  ["united kingdom", "united kingdom"],
+  ["uk", "united kingdom"],
+  ["u.k.", "united kingdom"],
+  ["great britain", "united kingdom"],
+  ["england", "united kingdom"],
+  ["ireland", "ireland"],
+  ["france", "france"],
+  ["germany", "germany"],
+  ["italy", "italy"],
+  ["spain", "spain"],
+  ["portugal", "portugal"],
+  ["netherlands", "netherlands"],
+  ["belgium", "belgium"],
+  ["switzerland", "switzerland"],
+  ["austria", "austria"],
+  ["poland", "poland"],
+  ["sweden", "sweden"],
+  ["norway", "norway"],
+  ["denmark", "denmark"],
+  ["finland", "finland"],
+  ["japan", "japan"],
+  ["china", "china"],
+  ["india", "india"],
+  ["singapore", "singapore"],
+  ["south korea", "south korea"],
+  ["korea", "south korea"],
+  ["taiwan", "taiwan"],
+  ["hong kong", "hong kong"],
+  ["australia", "australia"],
+  ["new zealand", "new zealand"],
+]);
 const STATUS_FILTER_PARAMS = [
   "RECRUITING",
   "ENROLLING_BY_INVITATION",
@@ -142,6 +197,12 @@ const WEIGHTS = {
   targetedTherapyContext: 4,
 } as const;
 
+const LOCATION_TIER_SCORE = {
+  city: WEIGHTS.location,
+  region: Math.max(WEIGHTS.location - 1, 1),
+  country: Math.max(WEIGHTS.location - 2, 1),
+} as const;
+
 const THERAPY_THEMES: {
   key: "targeted" | "immunotherapy" | "cell";
   label: string;
@@ -241,6 +302,16 @@ type TrialInclusionOutcome = {
 type QueryPlan = {
   url: string;
   originTag: string;
+};
+
+type LocationMatchTier = "none" | "country" | "region" | "city";
+
+type ParsedLocation = {
+  normalized: string;
+  parts: string[];
+  countryParts: Set<string>;
+  nonCountryParts: Set<string>;
+  hasPreference: boolean;
 };
 
 type PendingTrialAssessment = {
@@ -1018,17 +1089,24 @@ Return ONLY a JSON object with:
       }
     }
 
-    const preferredLocation = searchTerms.location?.trim().toLowerCase();
-    if (
-      preferredLocation &&
-      trial.location.toLowerCase().includes(preferredLocation)
-    ) {
-      score += WEIGHTS.location;
-      matches.add(`Location near ${searchTerms.location}`);
-    } else if (
-      preferredLocation &&
-      preferredLocation !== DEFAULT_LOCATION_KEY
-    ) {
+    const hasLocationPreference = this.hasLocationPreference(
+      searchTerms.location,
+    );
+    const locationMatchTier = this.resolveLocationMatchTier(
+      searchTerms.location,
+      trial.location,
+    );
+
+    if (locationMatchTier !== "none") {
+      score += LOCATION_TIER_SCORE[locationMatchTier];
+      matches.add(
+        locationMatchTier === "city"
+          ? `Location closely matches ${searchTerms.location}`
+          : locationMatchTier === "region"
+            ? `Location matches ${searchTerms.location}`
+            : `Country matches ${searchTerms.location}`,
+      );
+    } else if (hasLocationPreference) {
       warnings.add(`Preferred location ${searchTerms.location}`);
     }
 
@@ -1118,28 +1196,17 @@ Return ONLY a JSON object with:
     }
 
     const preferredLocation = searchTerms.location?.trim();
-    const normalizedLocation = preferredLocation?.toLowerCase();
-    const hasLocationPreference =
-      normalizedLocation && normalizedLocation !== DEFAULT_LOCATION_KEY;
+    const hasLocationPreference = this.hasLocationPreference(preferredLocation);
+    const locationMatchTier = this.resolveLocationMatchTier(
+      preferredLocation,
+      trial.location,
+    );
 
-    if (hasLocationPreference) {
-      const matchesPreferred = trial.location
-        .toLowerCase()
-        .includes(normalizedLocation);
-      if (!matchesPreferred) {
-        reasons.push(`Location preference: ${preferredLocation}`);
-      }
-    } else if (strictLocation && normalizedLocation) {
-      const matchesFallback = trial.location
-        .toLowerCase()
-        .includes(normalizedLocation);
-      if (!matchesFallback) {
-        reasons.push(
-          `Location preference: ${
-            preferredLocation ?? DEFAULT_LOCATION_FALLBACK
-          }`,
-        );
-      }
+    if (hasLocationPreference && locationMatchTier === "none") {
+      reasons.push(`Location preference: ${preferredLocation}`);
+    } else if (strictLocation && !hasLocationPreference) {
+      // No-op by design: strict location only applies when users set a
+      // specific location preference.
     }
 
     return {
@@ -1903,7 +1970,7 @@ Return ONLY a JSON object:
     return {
       id: crypto.randomUUID(),
       patientId,
-      nctId: trial.nct_id,
+      nctId: trial.nct_id.trim().toUpperCase(),
       trialTitle: trial.title,
       trialStatus: trial.status,
       location: trial.location,
@@ -1923,40 +1990,71 @@ Return ONLY a JSON object:
     records: InsertClinicalTrialMatch[],
   ): Promise<void> {
     const D1_BATCH_SIZE = 5;
-    const DELETE_BATCH_SIZE = 5;
+    const dedupedByNct = new Map<string, InsertClinicalTrialMatch>();
 
-    if (records.length > 0) {
-      const idsToKeep = new Set(records.map((record) => record.id));
-      const existingIds = await this.db
-        .select({ id: clinicalTrialMatches.id })
-        .from(clinicalTrialMatches)
-        .where(eq(clinicalTrialMatches.patientId, patientId));
-
-      for (let i = 0; i < records.length; i += D1_BATCH_SIZE) {
-        const batch = records.slice(i, i + D1_BATCH_SIZE);
-        await this.db.insert(clinicalTrialMatches).values(batch);
+    for (const record of records) {
+      const normalizedNctId = record.nctId.trim().toUpperCase();
+      const normalizedRecord = {
+        ...record,
+        nctId: normalizedNctId,
+      };
+      const existing = dedupedByNct.get(normalizedNctId);
+      if (
+        !existing ||
+        normalizedRecord.rankingScore > existing.rankingScore ||
+        (normalizedRecord.rankingScore === existing.rankingScore &&
+          normalizedRecord.matchedAt > existing.matchedAt)
+      ) {
+        dedupedByNct.set(normalizedNctId, normalizedRecord);
       }
-
-      const idsToDelete = existingIds
-        .map((record) => record.id)
-        .filter((id) => !idsToKeep.has(id));
-
-      for (let i = 0; i < idsToDelete.length; i += DELETE_BATCH_SIZE) {
-        const deleteBatch = idsToDelete.slice(i, i + DELETE_BATCH_SIZE);
-        await this.db
-          .delete(clinicalTrialMatches)
-          .where(
-            and(
-              eq(clinicalTrialMatches.patientId, patientId),
-              inArray(clinicalTrialMatches.id, deleteBatch),
-            ),
-          );
-      }
-    } else {
-      await this.db
-        .delete(clinicalTrialMatches)
-        .where(eq(clinicalTrialMatches.patientId, patientId));
     }
+
+    const dedupedRecords = Array.from(dedupedByNct.values());
+    const currentNctIds = dedupedRecords.map((record) => record.nctId);
+
+    await this.db.transaction(async (tx) => {
+      if (dedupedRecords.length === 0) {
+        await tx
+          .delete(clinicalTrialMatches)
+          .where(eq(clinicalTrialMatches.patientId, patientId));
+        return;
+      }
+
+      for (let i = 0; i < dedupedRecords.length; i += D1_BATCH_SIZE) {
+        const batch = dedupedRecords.slice(i, i + D1_BATCH_SIZE);
+        await tx
+          .insert(clinicalTrialMatches)
+          .values(batch)
+          .onConflictDoUpdate({
+            target: [
+              clinicalTrialMatches.patientId,
+              clinicalTrialMatches.nctId,
+            ],
+            set: {
+              trialTitle: sql`excluded.trial_title`,
+              trialStatus: sql`excluded.trial_status`,
+              location: sql`excluded.location`,
+              decision: sql`excluded.decision`,
+              rankingScore: sql`excluded.ranking_score`,
+              rationale: sql`excluded.rationale`,
+              matchedCriteria: sql`excluded.matched_criteria`,
+              missingInformation: sql`excluded.missing_information`,
+              contextHash: sql`excluded.context_hash`,
+              matchedAt: sql`excluded.matched_at`,
+              createdAt: sql`excluded.created_at`,
+            },
+          });
+      }
+
+      await tx
+        .delete(clinicalTrialMatches)
+        .where(
+          and(
+            eq(clinicalTrialMatches.patientId, patientId),
+            notInArray(clinicalTrialMatches.nctId, currentNctIds),
+          ),
+        );
+    });
   }
 
   private normalizeSearchTerms(
@@ -2139,6 +2237,175 @@ Return ONLY a JSON object:
     };
   }
 
+  private hasLocationPreference(location: string | null | undefined): boolean {
+    if (typeof location !== "string") {
+      return false;
+    }
+    const normalized = this.normalizeLocationText(location);
+    if (!normalized) {
+      return false;
+    }
+    return !NO_LOCATION_PREFERENCE_TOKENS.has(normalized);
+  }
+
+  private resolveLocationMatchTier(
+    preferredLocation: string | null | undefined,
+    trialLocation: string | null | undefined,
+  ): LocationMatchTier {
+    const preferred = this.parseLocation(preferredLocation ?? "", "preferred");
+    if (!preferred.hasPreference) {
+      return "none";
+    }
+
+    const trial = this.parseLocation(trialLocation ?? "", "trial");
+    if (!trial.normalized || trial.normalized === "not specified") {
+      return "none";
+    }
+
+    if (
+      preferred.normalized &&
+      (trial.normalized.includes(preferred.normalized) ||
+        preferred.normalized.includes(trial.normalized))
+    ) {
+      if (preferred.nonCountryParts.size >= 2) {
+        return "city";
+      }
+      if (preferred.nonCountryParts.size === 1) {
+        return "region";
+      }
+      return "country";
+    }
+
+    const nonCountryMatches = this.countSetIntersection(
+      preferred.nonCountryParts,
+      trial.nonCountryParts,
+    );
+    if (nonCountryMatches >= 2) {
+      return "city";
+    }
+    if (nonCountryMatches === 1) {
+      return "region";
+    }
+
+    const countryMatches = this.countSetIntersection(
+      preferred.countryParts,
+      trial.countryParts,
+    );
+    if (
+      countryMatches > 0 &&
+      (preferred.nonCountryParts.size === 0 || preferred.parts.length === 1)
+    ) {
+      return "country";
+    }
+
+    return "none";
+  }
+
+  private parseLocation(
+    value: string,
+    role: "preferred" | "trial",
+  ): ParsedLocation {
+    const normalized = this.normalizeLocationText(value);
+    if (!normalized) {
+      return {
+        normalized: "",
+        parts: [],
+        countryParts: new Set<string>(),
+        nonCountryParts: new Set<string>(),
+        hasPreference: false,
+      };
+    }
+
+    if (role === "preferred" && NO_LOCATION_PREFERENCE_TOKENS.has(normalized)) {
+      return {
+        normalized,
+        parts: [],
+        countryParts: new Set<string>(),
+        nonCountryParts: new Set<string>(),
+        hasPreference: false,
+      };
+    }
+
+    const rawParts = normalized
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const coreParts = rawParts.length > 3 ? rawParts.slice(-3) : rawParts;
+    const countryParts = new Set<string>();
+    const nonCountryParts = new Set<string>();
+
+    if (coreParts.length > 0) {
+      const lastPart = coreParts.at(-1);
+      if (lastPart) {
+        const canonicalLast = this.canonicalizeCountry(lastPart);
+        const lastIsCountry =
+          role === "trial"
+            ? coreParts.length >= 3 || Boolean(canonicalLast)
+            : coreParts.length === 1 || Boolean(canonicalLast);
+        if (lastIsCountry) {
+          countryParts.add(canonicalLast ?? lastPart);
+        } else {
+          nonCountryParts.add(lastPart);
+        }
+      }
+
+      for (let i = 0; i < coreParts.length - 1; i += 1) {
+        const part = coreParts[i];
+        if (!part) continue;
+        nonCountryParts.add(part);
+        const canonicalCountry = this.canonicalizeCountry(part);
+        if (role === "preferred" && canonicalCountry) {
+          countryParts.add(canonicalCountry);
+        }
+      }
+
+      if (coreParts.length === 1) {
+        const onlyPart = coreParts[0];
+        if (onlyPart) {
+          nonCountryParts.add(onlyPart);
+          const canonicalOnly = this.canonicalizeCountry(onlyPart);
+          if (canonicalOnly) {
+            countryParts.add(canonicalOnly);
+          }
+        }
+      }
+    }
+
+    return {
+      normalized,
+      parts: coreParts,
+      countryParts,
+      nonCountryParts,
+      hasPreference: true,
+    };
+  }
+
+  private canonicalizeCountry(value: string): string | null {
+    const normalized = this.normalizeLocationText(value);
+    if (!normalized) {
+      return null;
+    }
+    const canonical = COUNTRY_ALIAS_TO_CANONICAL.get(normalized);
+    return canonical ?? null;
+  }
+
+  private normalizeLocationText(value: string): string {
+    return value.toLowerCase().replace(/[.]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  private countSetIntersection(left: Set<string>, right: Set<string>): number {
+    if (left.size === 0 || right.size === 0) {
+      return 0;
+    }
+    let matches = 0;
+    for (const value of left) {
+      if (right.has(value)) {
+        matches += 1;
+      }
+    }
+    return matches;
+  }
+
   private deriveConditionFromContext(context: string): string | null {
     const normalized = context.toLowerCase();
     if (
@@ -2154,6 +2421,13 @@ Return ONLY a JSON object:
   }
 
   private deriveLocationFromContext(context: string): string | null {
+    const countryMatch = context.match(
+      /\b(United States|USA|Canada|United Kingdom|UK|France|Germany|Italy|Spain|Australia|Japan|China|India|Singapore|Brazil|Mexico)\b/i,
+    );
+    if (countryMatch?.[0]) {
+      return countryMatch[0];
+    }
+
     const match = context.match(
       /(New York|California|Texas|Florida|Illinois|Washington|Massachusetts)/i,
     );
@@ -2675,7 +2949,7 @@ Return ONLY a JSON object:
             ? { responseMimeType: config.responseMimeType }
             : {}),
           thinkingConfig: {
-            thinkingLevel: ThinkingLevel.HIGH,
+            thinkingLevel: ThinkingLevel.MEDIUM,
           },
         },
       });

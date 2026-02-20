@@ -1,0 +1,88 @@
+export type TrialMatchingJobStatus =
+  | "pending"
+  | "queued"
+  | "processing"
+  | "completed"
+  | "failed";
+
+const PHASE_SORT_ORDER = [
+  "I",
+  "I/II",
+  "II",
+  "II/III",
+  "III",
+  "III/IV",
+  "IV",
+] as const;
+
+type NormalizedPhase = (typeof PHASE_SORT_ORDER)[number];
+
+export function getTrialMatchingJobProgress(
+  status: TrialMatchingJobStatus,
+): number {
+  switch (status) {
+    case "pending":
+      return 5;
+    case "queued":
+      return 15;
+    case "processing":
+      return 65;
+    case "completed":
+      return 100;
+    default:
+      return 0;
+  }
+}
+
+export function extractCountryFromLocation(
+  location: string | null,
+): string | null {
+  if (!location) return null;
+  const parts = location.split(",").map((part) => part.trim());
+  for (let i = parts.length - 1; i >= 0; i -= 1) {
+    const part = parts[i];
+    if (part) return part;
+  }
+  return null;
+}
+
+export function normalizeTrialPhase(
+  phase: string | null | undefined,
+): string | null {
+  if (!phase) return null;
+  const lower = phase.toLowerCase().trim();
+  const cleaned = lower.replace(/^phase\s*/i, "");
+
+  if (cleaned === "1" || cleaned === "i") return "I";
+  if (cleaned === "2" || cleaned === "ii") return "II";
+  if (cleaned === "3" || cleaned === "iii") return "III";
+  if (cleaned === "4" || cleaned === "iv") return "IV";
+  if (/1.*2|i.*ii/i.test(cleaned)) return "I/II";
+  if (/2.*3|ii.*iii/i.test(cleaned)) return "II/III";
+  if (/3.*4|iii.*iv/i.test(cleaned)) return "III/IV";
+
+  return phase;
+}
+
+export function phaseComparator(a: string, b: string): number {
+  const aIndex = PHASE_SORT_ORDER.indexOf(a as NormalizedPhase);
+  const bIndex = PHASE_SORT_ORDER.indexOf(b as NormalizedPhase);
+  if (aIndex === -1 && bIndex === -1) return a.localeCompare(b);
+  if (aIndex === -1) return 1;
+  if (bIndex === -1) return -1;
+  return aIndex - bIndex;
+}
+
+function isNormalizedPhase(value: string): value is NormalizedPhase {
+  return (PHASE_SORT_ORDER as readonly string[]).includes(value);
+}
+
+export function formatTrialPhaseLabel(
+  phase: string,
+  phasePrefixTemplate: string,
+): string {
+  if (!isNormalizedPhase(phase)) {
+    return phase;
+  }
+  return phasePrefixTemplate.replace(/\{phase\}/g, phase);
+}

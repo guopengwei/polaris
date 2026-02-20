@@ -22,7 +22,7 @@ export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
 const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 
 export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL =
-  "gemini-3-pro-preview" as const;
+  "gemini-3.1-pro-preview" as const;
 
 const PROMPT_VERSION = 5 as const;
 const LEGACY_PROMPT_VERSION = 4 as const;

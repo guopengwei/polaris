@@ -30,7 +30,7 @@ The platform leverages a multi-worker edge architecture for scalability, with qu
 - **Language**: TypeScript with strict mode enabled
 - **Validation**: Zod schemas for all inputs and API boundaries
 - **Authentication**: Better Auth with Google OAuth, email/password, and session management
-- **AI/ML**: Google Gemini (`gemini-3-flash-preview`) via `@google/genai` for document processing and reasoning
+- **AI/ML**: Google Gemini (`gemini-3.1-pro-preview`) via `@google/genai` for document processing and reasoning
 - **Payment Integration**: Stripe for service billing; external provider API for Amazon gift card rewards
 - **Development & Quality**: Biome linting, Vitest testing, GitHub Actions CI/CD
 
@@ -108,7 +108,7 @@ Polaris employs a microservices architecture with specialized workers:
     - Manages campaign enrollment opportunities
 
 12. **Molecular Tumor Board Worker** (`workers/molecular-tumor-board/index.ts`)
-    - Runs deep research across paired pathology and genomics reports using Gemini 3 Pro with Google Search grounding.
+    - Runs deep research across paired pathology and genomics reports using Gemini 3.1 Pro with Google Search grounding.
     - Employs a two-pass architecture: structured JSON extraction followed by comprehensive narrative generation.
     - Implements automated quality enforcement (word count, citations, references) with one-time regeneration retry.
     - Persists AI board reports to `molecular_tumor_board_reports` with PHI redaction.
@@ -117,6 +117,8 @@ Polaris employs a microservices architecture with specialized workers:
 13. **Trial Matcher Worker** (`workers/trials/index.ts`)
     - Matches patients to clinical trials from ClinicalTrials.gov.
     - Uses batch screening and chain-of-thought assessment for high precision.
+    - Implements hardened concurrency (one active job per patient) and robust retry logic with exponential backoff (up to 5 attempts).
+    - Features tiered location matching (city/region/country) and de-duplication of matches via patient/NCT unique constraints.
 
 14. **Second Opinion Worker** (`workers/second-opinion/index.ts`)
     - Generates AI-powered second opinions based on the latest patient context.
@@ -204,6 +206,8 @@ Polaris employs a microservices architecture with specialized workers:
 - **i18n Code Splitting**: Overhauled the localization system to use dynamic imports, ensuring only the active locale is loaded at runtime, reducing initial bundle size.
 
 **Clinical Decision Support & Localization (Feb 2026)**:
+- **Trial Matcher Hardening**: Implemented hardened concurrency (one active job per patient) and unique NCT ID constraints to prevent duplicate assessments. Added robust retry logic with exponential backoff and improved location matching with tiered city/region/country resolution.
+- **AI Model Upgrade**: Migrated high-reasoning tasks (Guidelines, Second Opinion, Deep Search, Molecular Tumor Board) to Google Gemini (`gemini-3.1-pro-preview`) for improved analytical precision and grounded reasoning.
 - **Document Detail UI Refactor**: Simplified the document detail page to focus on high-value content (Summary, Full Text, Original) while relegating technical metadata and job history to a secondary "Info" panel. Removed legacy "Quick Take" branding and secondary "Highlighted Findings" to reduce cognitive load for patients.
 - **Secure Messaging Redesign**: Overhauled the messaging UI with a responsive split-pane layout (`app/components/messaging/redesign/`), persistent sidebar, and avatar support. Introduced `ConversationSidebar` and `ConversationView` for a native-app feel, retaining real-time polling (20s) and email notifications.
 - **MTB UI/UX Refactor**: Redesigned the Molecular Tumor Board interface to match the Deep Search layout, featuring a 360px sidebar, gradient report cards, and a simplified "Latest Report" view.
@@ -332,8 +336,8 @@ A comprehensive patient workspace for caregivers with permission-based access co
 - **Timeline Generation**: Chronological health event reconstruction from documents
 - **Biomarker Tracking**: Automated parsing and trending of lab results
 - **Guideline Matching**: NCCN protocol analysis with personalized recommendations
-- **Molecular Tumor Board**: Pairs pathology and genomics reports using Gemini 3 Pro + Search grounding to generate multidisciplinary summaries, pathway analysis, and therapy considerations (paywall-gated credits).
-- **Deep Search**: Multi-step research workflows with question refinement
+- **Molecular Tumor Board**: Pairs pathology and genomics reports using Gemini 3.1 Pro + Search grounding to generate multidisciplinary summaries, pathway analysis, and therapy considerations (paywall-gated credits).
+- **Deep Search**: Multi-step research workflows with question refinement using Gemini 3.1 Pro.
 - **Context Aggregation**: Patient health summaries from distributed document corpus
 - **Encrypted Caching**: AES-GCM encrypted LLM responses with 24-hour TTL
 

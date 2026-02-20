@@ -58,7 +58,7 @@ export type {
   TreatmentStrategySection,
 };
 
-export const MODEL_NAME = "gemini-3-flash-preview";
+export const MODEL_NAME = "gemini-3.1-pro-preview";
 export const MAX_GUIDELINE_CONTENT_CHARS = 20_000;
 
 export function createGeminiClient(context: GuidelineRouteContext) {
@@ -356,7 +356,7 @@ Return ONLY the JSON object, no additional text.`;
       maxOutputTokens: 65536,
       responseMimeType: "application/json",
       thinkingConfig: {
-        thinkingLevel: ThinkingLevel.HIGH,
+        thinkingLevel: ThinkingLevel.MEDIUM,
       },
     },
   });

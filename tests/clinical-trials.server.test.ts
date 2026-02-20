@@ -13,6 +13,7 @@ import { createTestContext } from "./utils/test-env";
 describe("clinical trials service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let getPatientTrialMatches: typeof import("~/lib/services/clinical-trials.server").getPatientTrialMatches;
+  let getPatientTrialDetail: typeof import("~/lib/services/clinical-trials.server").getPatientTrialDetail;
   let computeTrialEligibilityStats: typeof import("~/lib/services/clinical-trials.server").computeTrialEligibilityStats;
   let buildTrialShareSummary: typeof import("~/lib/services/clinical-trials.server").buildTrialShareSummary;
 
@@ -23,6 +24,7 @@ describe("clinical trials service", () => {
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/clinical-trials.server");
     getPatientTrialMatches = module.getPatientTrialMatches;
+    getPatientTrialDetail = module.getPatientTrialDetail;
     computeTrialEligibilityStats = module.computeTrialEligibilityStats;
     buildTrialShareSummary = module.buildTrialShareSummary;
   });
@@ -176,6 +178,77 @@ describe("clinical trials service", () => {
     expect(summary).toContain("Targeted Trial");
     expect(summary).toContain("Supportive Study");
     expect(summary).toContain("Score 90/100");
+  });
+
+  it("resolves trial detail from direct match rows using case-insensitive NCT", async () => {
+    const { db } = context;
+    const patientId = await seedPatient();
+    const now = new Date();
+
+    await db.insert(clinicalTrialMatches).values({
+      id: "trial-match-detail-1",
+      patientId,
+      nctId: "nct-direct-1",
+      trialTitle: "Direct Match Trial",
+      trialStatus: "Recruiting",
+      location: "Boston, Massachusetts, United States",
+      decision: "reviewing",
+      rankingScore: 90,
+      rationale: "Strong direct match.",
+      matchedCriteria: JSON.stringify(["EGFR"]),
+      missingInformation: JSON.stringify([]),
+      contextHash: "ctx-detail",
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const detail = await getPatientTrialDetail(patientId, "NCT-DIRECT-1");
+    expect(detail).not.toBeNull();
+    expect(detail?.source).toBe("match");
+    expect(detail?.title).toBe("Direct Match Trial");
+  });
+
+  it("falls back to deep-research trial detail when no direct match exists", async () => {
+    const { db } = context;
+    const patientId = await seedPatient();
+    const now = new Date();
+
+    await db.insert(deepResearchRequests).values({
+      id: "research-detail-req-1",
+      patientId,
+      requestedBy: patientId,
+      documentId: null,
+      topic: "Deep search detail",
+      status: "completed",
+      priority: "standard",
+      metadata: null,
+      traceId: "trace-detail",
+      error: null,
+      createdAt: now,
+      updatedAt: now,
+      startedAt: now,
+      completedAt: now,
+    });
+
+    await db.insert(deepResearchTrials).values({
+      id: "research-detail-trial-1",
+      requestId: "research-detail-req-1",
+      nctId: "nct-research-9",
+      title: "Research Detail Trial",
+      phase: "II",
+      status: "Recruiting",
+      sponsor: "Research Labs",
+      location: "Toronto, Ontario, Canada",
+      rationale: "Promising for marker profile.",
+      matchLevel: "high",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const detail = await getPatientTrialDetail(patientId, "NCT-RESEARCH-9");
+    expect(detail).not.toBeNull();
+    expect(detail?.source).toBe("deep_research");
+    expect(detail?.title).toBe("Research Detail Trial");
   });
 
   it("throws when attempting to build a summary without selections", () => {

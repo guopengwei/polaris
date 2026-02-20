@@ -74,7 +74,7 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 10. **Export Worker** (`wrangler.exports.jsonc`) - Data export jobs
 11. **Cohorts Worker** (`wrangler.cohorts.jsonc`) - Cohort management
 12. **Trial Matcher Worker** (`wrangler.trials.jsonc`) - Clinical trial matching
-13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis using Gemini 3 Pro with two-pass extraction (JSON + Narrative) and automated quality checks.
+13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis using Gemini 3.1 Pro with two-pass extraction (JSON + Narrative) and automated quality checks.
 14. **Second Opinion Worker** (`wrangler.second-opinion.jsonc`) - Second opinion workflows
 15. **Analytics Monitors** (`wrangler.analytics-*.jsonc`) - Specialized monitor workers for Cost, Streaming, Doc Ingestion, and Queue Reliability.
 
@@ -92,7 +92,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 - **Backend**: Cloudflare Workers, D1 (SQLite), R2 (storage), KV (cache), Queues
 - **Observability**: Cloudflare Analytics Engine with automated instrumentation for D1/R2 and specialized monitor workers.
 - **ORM**: Drizzle ORM with type-safe queries
-- **AI**: Google Gemini (`gemini-3-flash-preview`, `gemini-3-pro-preview`)
+- **AI**: Google Gemini (`gemini-3-flash-preview`, `gemini-3.1-pro-preview`)
 - **Auth**: Better Auth with Google OAuth
 - **Forms**: Conform (`@conform-to/react`, `@conform-to/zod`) with Zod schemas
 - **Validation**: Zod schemas on all boundaries

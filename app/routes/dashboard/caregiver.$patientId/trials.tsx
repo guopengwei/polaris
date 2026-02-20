@@ -41,6 +41,12 @@ import {
 } from "~/lib/services/support-workspace-features.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
+  extractCountryFromLocation,
+  getTrialMatchingJobProgress,
+  normalizeTrialPhase,
+  phaseComparator,
+} from "~/lib/services/trial-matching/view-utils";
+import {
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerTrialMatchingJob,
@@ -100,16 +106,20 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const countries = Array.from(
     new Set(
       allTrials
-        .map((t) => t.location)
-        .filter((location): location is string => location !== null),
+        .map((trial) => extractCountryFromLocation(trial.location))
+        .filter((country): country is string => Boolean(country)),
     ),
   ).sort();
   const decisions = Array.from(
     new Set(allTrials.map((t) => t.decision).filter(Boolean)),
   ).sort() as string[];
   const phases = Array.from(
-    new Set(allTrials.map((t) => t.phase).filter(Boolean)),
-  ).sort() as string[];
+    new Set(
+      allTrials
+        .map((trial) => normalizeTrialPhase(trial.phase))
+        .filter((phase): phase is string => Boolean(phase)),
+    ),
+  ).sort(phaseComparator);
 
   return data<LoaderData>({
     patientId,
@@ -258,6 +268,7 @@ function TrialMatchingSection({
     job?.status === "pending" ||
     job?.status === "queued" ||
     job?.status === "processing";
+  const jobProgress = job ? getTrialMatchingJobProgress(job.status) : 0;
 
   const lastDataRef = useRef(fetcher.data);
 
@@ -326,7 +337,7 @@ function TrialMatchingSection({
               {statusLabels[job.status]}
             </Badge>
           </div>
-          {isRunning && <Progress value={50} className="mt-3" />}
+          {isRunning && <Progress value={jobProgress} className="mt-3" />}
         </div>
       )}
 
@@ -407,13 +418,21 @@ function TrialsList({
 
   const filteredTrials = useMemo(() => {
     return trials.filter((trial) => {
-      if (countryFilter !== "all" && trial.location !== countryFilter) {
+      const trialCountry = extractCountryFromLocation(trial.location);
+      const countryMatches =
+        countryFilter === "all" ||
+        trialCountry?.toLowerCase() === countryFilter.toLowerCase();
+      if (!countryMatches) {
         return false;
       }
       if (decisionFilter !== "all" && trial.decision !== decisionFilter) {
         return false;
       }
-      if (phaseFilter !== "all" && trial.phase !== phaseFilter) {
+      const trialPhase = normalizeTrialPhase(trial.phase);
+      if (
+        phaseFilter !== "all" &&
+        trialPhase?.toLowerCase() !== phaseFilter.toLowerCase()
+      ) {
         return false;
       }
       return true;
@@ -501,6 +520,8 @@ function TrialsList({
 }
 
 function TrialCard({ trial }: { trial: TrialMatch }) {
+  const normalizedPhase = normalizeTrialPhase(trial.phase);
+
   return (
     <Card>
       <CardHeader>
@@ -510,7 +531,9 @@ function TrialCard({ trial }: { trial: TrialMatch }) {
             <div className="text-muted-foreground text-sm">{trial.nctId}</div>
           </div>
           <div className="flex gap-2">
-            {trial.phase && <Badge variant="outline">{trial.phase}</Badge>}
+            {normalizedPhase && (
+              <Badge variant="outline">{normalizedPhase}</Badge>
+            )}
             {trial.decision && (
               <Badge
                 variant={trial.decision === "match" ? "default" : "secondary"}

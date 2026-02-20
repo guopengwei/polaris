@@ -812,7 +812,7 @@ async function translateMarkdownReport(
       topP: 0.95,
       maxOutputTokens: 65536,
       thinkingConfig: {
-        thinkingLevel: ThinkingLevel.HIGH,
+        thinkingLevel: ThinkingLevel.MEDIUM,
       },
     },
   });
