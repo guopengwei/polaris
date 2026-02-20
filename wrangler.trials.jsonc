@@ -35,6 +35,12 @@
     }
   ],
   "queues": {
+    "producers": [
+      {
+        "queue": "polaris-trial-matching",
+        "binding": "TRIAL_MATCHING_QUEUE"
+      }
+    ],
     "consumers": [
       {
         "queue": "polaris-trial-matching",

@@ -56,6 +56,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Biomarker Unit Standardization**: Automated conversion of lab values to SI units (mmol/L, µmol/L, g/L) occurs during ingestion and manual entry via `standardizeBiomarker`.
 *   **Timezone-Safe Date Handling**: Date-only values (self-reports, biomarkers) are parsed using the YYYY-MM-DD prefix as a local date to ensure consistency across different timezones and avoid date-shifts.
 *   **Trial Matcher Stability**: Implemented hardened concurrency (one active job per patient) and NCT ID uniqueness to prevent duplicate assessments. Features tiered location matching and robust retry logic.
+*   **Trial Matcher Overhaul**: The matching engine uses a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing to handle large trial sets without timeouts, providing granular progress tracking.
 *   **Molecular Tumor Board Stability**: Improved the stability of the Molecular Tumor Board UI by ensuring optimistic task updates are preserved during route revalidation.
 *   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (`app/components/messaging/redesign/`), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.

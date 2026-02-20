@@ -354,10 +354,8 @@ async function handleCreateDocument(context: ApiContext) {
   }
 
   try {
-    await db.transaction(async (tx) => {
-      await tx.insert(documents).values(documentRecord);
-      await tx.insert(documentProcessingJobs).values(jobRecord);
-    });
+    await db.insert(documents).values(documentRecord);
+    await db.insert(documentProcessingJobs).values(jobRecord);
   } catch (error) {
     if (isDuplicateDocumentError(error)) {
       throw new HttpError(409, "Document already exists. Check your uploads.", {
@@ -408,20 +406,18 @@ async function handleCreateDocument(context: ApiContext) {
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     const failureTime = new Date();
-    await db.transaction(async (tx) => {
-      await tx
-        .update(documentProcessingJobs)
-        .set({
-          status: "failed",
-          lastError: failure.message,
-          updatedAt: failureTime,
-        })
-        .where(eq(documentProcessingJobs.id, jobId));
-      await tx
-        .update(documents)
-        .set({ status: "failed", updatedAt: failureTime })
-        .where(eq(documents.id, documentId));
-    });
+    await db
+      .update(documentProcessingJobs)
+      .set({
+        status: "failed",
+        lastError: failure.message,
+        updatedAt: failureTime,
+      })
+      .where(eq(documentProcessingJobs.id, jobId));
+    await db
+      .update(documents)
+      .set({ status: "failed", updatedAt: failureTime })
+      .where(eq(documents.id, documentId));
     context.logger.error("Failed to enqueue document ingestion job", {
       documentId,
       jobId,
@@ -603,30 +599,37 @@ async function handleAggregateAssistant(context: ApiContext) {
     completedAt: null,
   };
 
-  const decision = await db.transaction(async (tx) => {
-    if (payload.idempotencyKey) {
-      const [existing] = await tx
-        .select({ id: aiTasks.id, status: aiTasks.status })
-        .from(aiTasks)
-        .where(
-          and(
-            eq(aiTasks.idempotencyKey, payload.idempotencyKey),
-            eq(aiTasks.patientId, payload.patientId),
-          ),
-        )
-        .limit(1);
-      if (existing) {
-        return {
-          taskId: existing.id,
-          status: existing.status,
-          inserted: false,
-        } as const;
-      }
-    }
+  let decision: {
+    taskId: string;
+    status: string;
+    inserted: boolean;
+  };
 
-    await tx.insert(aiTasks).values(taskRecord);
-    return { taskId, status: "queued" as const, inserted: true } as const;
-  });
+  if (payload.idempotencyKey) {
+    const [existing] = await db
+      .select({ id: aiTasks.id, status: aiTasks.status })
+      .from(aiTasks)
+      .where(
+        and(
+          eq(aiTasks.idempotencyKey, payload.idempotencyKey),
+          eq(aiTasks.patientId, payload.patientId),
+        ),
+      )
+      .limit(1);
+    if (existing) {
+      decision = {
+        taskId: existing.id,
+        status: existing.status,
+        inserted: false,
+      };
+    } else {
+      await db.insert(aiTasks).values(taskRecord);
+      decision = { taskId, status: "queued", inserted: true };
+    }
+  } else {
+    await db.insert(aiTasks).values(taskRecord);
+    decision = { taskId, status: "queued", inserted: true };
+  }
 
   if (!decision.inserted) {
     context.logger.info("Reused existing AI aggregate task", {

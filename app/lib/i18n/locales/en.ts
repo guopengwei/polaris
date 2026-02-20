@@ -4590,6 +4590,14 @@ export const en = {
           queued: "Waiting for the queue to run the latest matching request.",
           idle: "Run clinical trial matching to generate recommendations.",
         },
+        progressPhases: {
+          waiting: "Preparing your matching request…",
+          searching: "Searching ClinicalTrials.gov for relevant studies…",
+          analyzing: "Analyzing {count} trials against your profile…",
+          saving: "Finalizing results…",
+          done: "Matching complete.",
+          error: "Matching encountered an error.",
+        },
         matches: {
           singular: "{count} clinical trial saved from the last run.",
           plural: "{count} clinical trials saved from the last run.",

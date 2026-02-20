@@ -32,9 +32,8 @@
 - Vitest + jsdom for unit/integration tests; add new cases in `tests/` or alongside features as `*.test.ts(x)`.
 - Reuse `tests/mocks` instead of hitting live services; keep PHI out of fixtures and logs.
 - Aim for happy-path and failure coverage on loaders/actions; use `pnpm test:coverage` before PRs touching critical flows.
-- For AI workers (e.g., Molecular Tumor Board), verify two-pass extraction and quality enforcement logic via integration tests using Gemini 3.1 Pro. The MTB UI uses optimistic task updates with override preservation to ensure a stable experience during revalidation.
-
-## Commit & PR Guidelines
+- For AI workers (e.g., Molecular Tumor Board, Trial Matcher), verify extraction, assessment, and multi-phase continuation logic via integration tests. The Trial Matcher uses a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing and provides granular progress tracking (percent/phase).
+- Commit & PR Guidelines
 - Conventional commits enforced by commitlint (`feat`, `fix`, `chore`, `docs`, etc.); install git hooks via `pnpm prepare`.
 - Pre-commit hooks (Lefthook) run Biome and `pnpm typecheck`; fix locally before pushing.
 - PRs should include intent, linked issues, screenshots for UI changes, and call out migrations/env/feature-flag impacts; ensure `pnpm check && pnpm typecheck && pnpm test` pass.

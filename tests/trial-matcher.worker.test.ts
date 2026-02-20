@@ -644,4 +644,337 @@ describe("trial matcher worker payment settlement", () => {
     });
     expect(paymentRecord?.paymentStatus).toBe("refunded");
   });
+
+  it("search phase stores checkpoint and enqueues assess:0", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-multiphase-search";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const mockSearchResult = {
+      searchTerms: {
+        condition: "Lung Cancer",
+        biomarkers: ["EGFR"],
+        location: "Any location",
+        conditionKeywords: ["lung cancer"],
+        keywords: [],
+        mutationKeywords: ["EGFR"],
+        negativeKeywords: [],
+        demographics: {},
+      },
+      trials: [
+        {
+          nct_id: "NCT00000001",
+          title: "Test Trial",
+          status: "Recruiting",
+          statusKey: "RECRUITING",
+          location: "Boston, MA",
+          eligibility_criteria: "EGFR mutation required",
+          fitScore: 80,
+        },
+      ],
+      pendingAssessments: [{ index: 0, trialKey: "NCT00000001-0" }],
+      assessmentBatches: [
+        [
+          {
+            trialKey: "NCT00000001-0",
+            trialTitle: "Test Trial",
+            nctId: "NCT00000001",
+            eligibilityCriteria: "EGFR mutation required",
+          },
+        ],
+      ],
+      provisionalCount: 1,
+      preAssessmentReasons: { 0: [] },
+    };
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue(
+      mockSearchResult,
+    );
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      metadata: { phase: "search" },
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    // Verify continuation message was enqueued
+    const queued = context.queues.trialMatching.drain();
+    expect(queued.length).toBe(1);
+    const continuation = queued[0] as Record<string, unknown>;
+    const meta = continuation.metadata as Record<string, unknown>;
+    expect(meta.phase).toBe("assess");
+    expect(meta.assessBatchIndex).toBe(0);
+    expect(meta.totalBatches).toBe(1);
+
+    // Verify job is still processing — matchCount stays 0 until assess batches
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("processing");
+    expect(job?.matchCount).toBe(0);
+  });
+
+  it("assess phase processes batch and enqueues finalize", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-multiphase-assess";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+      status: "processing",
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    // Pre-populate KV checkpoint
+    const { saveCheckpoint } = await import(
+      "~/../workers/trial-matcher/checkpoint"
+    );
+    await saveCheckpoint(context.env.APP_KV, jobId, {
+      searchTerms: {
+        condition: "Lung Cancer",
+        biomarkers: ["EGFR"],
+        location: "Any location",
+        conditionKeywords: ["lung cancer"],
+        keywords: [],
+        mutationKeywords: ["EGFR"],
+        negativeKeywords: [],
+        demographics: {},
+      },
+      trials: [
+        {
+          nct_id: "NCT00000001",
+          title: "Test Trial",
+          status: "Recruiting",
+          statusKey: "RECRUITING",
+          location: "Boston, MA",
+          eligibility_criteria: "EGFR mutation required",
+        },
+      ],
+      pendingAssessments: [{ index: 0, trialKey: "NCT00000001-0" }],
+      assessmentBatches: [
+        [
+          {
+            trialKey: "NCT00000001-0",
+            trialTitle: "Test Trial",
+            nctId: "NCT00000001",
+            eligibilityCriteria: "EGFR mutation required",
+          },
+        ],
+      ],
+      assessedResults: {},
+      currentBatchIndex: 0,
+      contextSummary: "Patient with EGFR mutation",
+      contextHash,
+      language: "en",
+      patientId,
+      preAssessmentReasons: { 0: [] },
+    });
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runAssessBatch").mockResolvedValue({
+      "NCT00000001-0": {
+        decision: "Likely Eligible",
+        rationale: "Patient meets criteria",
+        matched_criteria: ["EGFR mutation"],
+        missing_information: [],
+        relevanceScore: 90,
+      },
+    });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      metadata: {
+        phase: "assess",
+        kvCheckpointKey: `trial-checkpoint:${jobId}`,
+        assessBatchIndex: 0,
+        totalBatches: 1,
+      },
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+
+    // Should enqueue finalize since this was the only batch
+    const queued = context.queues.trialMatching.drain();
+    expect(queued.length).toBe(1);
+    const continuation = queued[0] as Record<string, unknown>;
+    const meta = continuation.metadata as Record<string, unknown>;
+    expect(meta.phase).toBe("finalize");
+  });
+
+  it("finalize phase completes job and cleans up checkpoint", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-multiphase-finalize";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+      status: "processing",
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    // Pre-populate KV checkpoint with assessed results
+    const { saveCheckpoint, loadCheckpoint } = await import(
+      "~/../workers/trial-matcher/checkpoint"
+    );
+    await saveCheckpoint(context.env.APP_KV, jobId, {
+      searchTerms: {
+        condition: "Lung Cancer",
+        biomarkers: ["EGFR"],
+        location: "Any location",
+        conditionKeywords: ["lung cancer"],
+        keywords: [],
+        mutationKeywords: ["EGFR"],
+        negativeKeywords: [],
+        demographics: {},
+      },
+      trials: [
+        {
+          nct_id: "NCT00000001",
+          title: "Test Trial",
+          status: "Recruiting",
+          statusKey: "RECRUITING",
+          location: "Boston, MA",
+          eligibility_criteria: "EGFR mutation required",
+        },
+      ],
+      pendingAssessments: [{ index: 0, trialKey: "NCT00000001-0" }],
+      assessmentBatches: [
+        [
+          {
+            trialKey: "NCT00000001-0",
+            trialTitle: "Test Trial",
+            nctId: "NCT00000001",
+            eligibilityCriteria: "EGFR mutation required",
+          },
+        ],
+      ],
+      assessedResults: {
+        "NCT00000001-0": {
+          decision: "Likely Eligible",
+          rationale: "Patient meets criteria",
+          matched_criteria: ["EGFR mutation"],
+          missing_information: [],
+          relevanceScore: 90,
+        },
+      },
+      currentBatchIndex: 1,
+      contextSummary: "Patient with EGFR mutation",
+      contextHash,
+      language: "en",
+      patientId,
+      preAssessmentReasons: { 0: [] },
+    });
+
+    vi.spyOn(
+      TrialMatcherEngine.prototype,
+      "runFinalizePhase",
+    ).mockResolvedValue(1);
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      metadata: {
+        phase: "finalize",
+        kvCheckpointKey: `trial-checkpoint:${jobId}`,
+      },
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+
+    // Verify job is completed
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("completed");
+    expect(job?.matchCount).toBe(1);
+
+    // Verify checkpoint was cleaned up
+    const checkpoint = await loadCheckpoint(context.env.APP_KV, jobId);
+    expect(checkpoint).toBeNull();
+
+    // Verify payment was finalized
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("charged");
+  });
 });
