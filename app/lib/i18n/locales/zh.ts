@@ -8,6 +8,8 @@ export const zh: TranslationDictionaryOverride = {
     labels: {
       patient: "患者",
       you: "您",
+      features: "功能",
+      security: "安全",
     },
     reports: {
       tagline: "机密 • AI 生成 • 非医疗建议",
@@ -54,6 +56,7 @@ export const zh: TranslationDictionaryOverride = {
       acceptable: "可接受",
     },
     actions: {
+      contactSupport: "联系支持",
       signIn: "登录",
       signUp: "注册",
       getStarted: "免费开启",
@@ -6876,6 +6879,131 @@ export const zh: TranslationDictionaryOverride = {
         description:
           "如果您没有找到所需的答案，我们的支持团队随时为您提供帮助。",
         button: "联系支持",
+      },
+    },
+    features: {
+      meta: {
+        title: "平台功能 | {app}",
+        description:
+          "探索 Polaris 的先进医疗管理功能，从 AI 驱动的病历提取到临床试验匹配。",
+      },
+      hero: {
+        title: "助力健康管理的强大工具",
+        description:
+          "Polaris 将尖端 AI 与直观设计相结合，帮助您和您的照护者管理医疗旅程的方方面面。",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "智能健康档案",
+          description: "将零散的医疗文件转化为结构化、可搜索的健康历史。",
+          items: [
+            {
+              title: "智能 AI 提取",
+              description:
+                "以高准确度自动从 PDF 和图像中提取诊断、治疗和报告日期。",
+            },
+            {
+              title: "生物标志物追踪",
+              description:
+                "通过自动化的单位标准化和参考范围标记，可视化实验室结果随时间的变化。",
+            },
+            {
+              title: "统一时间线",
+              description:
+                "从您的记录中重建单一、按时间顺序排列的完整医疗历史视图。",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "临床决策支持",
+          description: "利用先进的 AI 了解您的诊断并探索治疗方案。",
+          items: [
+            {
+              title: "NCCN 指南匹配",
+              description:
+                "查看您的档案如何与美国国家综合癌症网络的标准治疗方案保持一致。",
+            },
+            {
+              title: "分子肿瘤委员会",
+              description:
+                "结合谷歌搜索接地，对病理和基因报告进行深度分析，获取最新研究成果。",
+            },
+            {
+              title: "AI 第二意见",
+              description:
+                "对您的记录进行全面审查，以识别被忽视的见解或替代方案。",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "护理团队协作",
+          description: "在您的医疗旅程中，与最关心您的人保持联系。",
+          items: [
+            {
+              title: "安全消息传递",
+              description:
+                "符合 HIPAA 标准的线程化对话，与您的护理圈及专业照护者沟通。",
+            },
+            {
+              title: "护理圈",
+              description: "邀请家人和朋友实时查看记录、管理任务并协调护理。",
+            },
+            {
+              title: "任务协调",
+              description: "共享用药提醒、预约追踪和协调一致的护理计划。",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "研究与试验",
+          description: "获取最新的医疗进展和临床研究机会。",
+          items: [
+            {
+              title: "试验匹配",
+              description:
+                "自动筛查 ClinicalTrials.gov，为您找到相关的研究匹配方案。",
+            },
+            {
+              title: "深度搜索",
+              description:
+                "利用代理式研究工作流合成医学文献，解答复杂的健康问题。",
+            },
+            {
+              title: "奖励计划",
+              description:
+                "向研究贡献去标识化的数据，在助力医学进步的同时赚取奖励。",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "值得信赖的安全保障",
+        description: "您的健康数据非常敏感，我们以最高标准对其进行保护。",
+        items: [
+          {
+            title: "PHI 脱敏",
+            description: "在 AI 处理过程中自动脱敏个人标识符，以保护您的隐私。",
+          },
+          {
+            title: "加密技术",
+            description:
+              "对所有存储数据采用行业标准的 AES-GCM 加密，并使用安全传输协议。",
+          },
+          {
+            title: "完整审计日志",
+            description: "透明地追踪对您健康记录的每一次访问和修改。",
+          },
+        ],
+      },
+      cta: {
+        title: "准备好掌控全局了吗？",
+        description:
+          "加入成千上万使用 Polaris 自信应对医疗旅程的患者和照护者行列。",
+        button: "立即开始",
       },
     },
   },

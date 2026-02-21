@@ -8,6 +8,8 @@ export const vi: TranslationDictionaryOverride = {
     labels: {
       patient: "Bệnh nhân",
       you: "Bạn",
+      features: "Tính năng",
+      security: "Bảo mật",
     },
     reports: {
       tagline: "Bảo mật • Tạo bởi AI • Không phải lời khuyên y khoa",
@@ -54,6 +56,7 @@ export const vi: TranslationDictionaryOverride = {
       acceptable: "Có thể chấp nhận",
     },
     actions: {
+      contactSupport: "Liên hệ hỗ trợ",
       signIn: "Đăng nhập",
       signUp: "Đăng ký",
       getStarted: "Bắt đầu miễn phí",
@@ -7219,6 +7222,140 @@ export const vi: TranslationDictionaryOverride = {
         description:
           "Nếu bạn không tìm thấy câu trả lời cần thiết, đội ngũ hỗ trợ của chúng tôi luôn sẵn sàng giúp đỡ.",
         button: "Liên hệ hỗ trợ",
+      },
+    },
+    features: {
+      meta: {
+        title: "Tính năng Nền tảng | {app}",
+        description:
+          "Khám phá các tính năng quản lý sức khỏe tiên tiến của Polaris, từ trích xuất hồ sơ bằng AI đến đối soát thử nghiệm lâm sàng.",
+      },
+      hero: {
+        title: "Công cụ mạnh mẽ cho sức khỏe tốt hơn",
+        description:
+          "Polaris kết hợp AI tiên tiến với thiết kế trực quan để giúp bạn và người chăm sóc quản lý mọi khía cạnh trong hành trình chăm sóc sức khỏe.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Hồ sơ sức khỏe thông minh",
+          description:
+            "Chuyển đổi các tài liệu y tế rải rác thành lịch sử sức khỏe có cấu trúc và có thể tìm kiếm.",
+          items: [
+            {
+              title: "Trích xuất AI thông minh",
+              description:
+                "Tự động trích xuất các chẩn đoán, phương pháp điều trị và ngày báo cáo từ tệp PDF và hình ảnh với độ chính xác cao.",
+            },
+            {
+              title: "Theo dõi chỉ số sinh học",
+              description:
+                "Trực quan hóa kết quả xét nghiệm theo thời gian với tính năng chuẩn hóa đơn vị tự động và gắn cờ phạm vi tham chiếu.",
+            },
+            {
+              title: "Dòng thời gian hợp nhất",
+              description:
+                "Xem toàn bộ lịch sử y tế của bạn trong một chế độ xem trình tự thời gian duy nhất được xây dựng lại từ hồ sơ của bạn.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Hỗ trợ quyết định lâm sàng",
+          description:
+            "Tận dụng AI tiên tiến để hiểu chẩn đoán của bạn và khám phá các lựa chọn điều trị.",
+          items: [
+            {
+              title: "Đối soát hướng dẫn NCCN",
+              description:
+                "Xem hồ sơ của bạn phù hợp như thế nào với các phác đồ chăm sóc tiêu chuẩn từ Mạng lưới Ung thư Toàn diện Quốc gia (NCCN).",
+            },
+            {
+              title: "Hội đồng khối u phân tử",
+              description:
+                "Phân tích sâu các báo cáo bệnh lý và di truyền kết hợp với Google Search để cập nhật các nghiên cứu mới nhất.",
+            },
+            {
+              title: "Ý kiến thứ hai từ AI",
+              description:
+                "Nhận bản đánh giá toàn diện về hồ sơ của bạn để xác định các thông tin bị bỏ sót hoặc các lựa chọn thay thế.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Hợp tác đội ngũ chăm sóc",
+          description:
+            "Giữ kết nối với những người quan trọng nhất trong hành trình chăm sóc sức khỏe của bạn.",
+          items: [
+            {
+              title: "Nhắn tin an toàn",
+              description:
+                "Trò chuyện theo luồng tuân thủ HIPAA với vòng kết nối chăm sóc và những người chăm sóc chuyên nghiệp của bạn.",
+            },
+            {
+              title: "Vòng kết nối chăm sóc",
+              description:
+                "Mời gia đình và bạn bè xem hồ sơ, quản lý công việc và phối hợp chăm sóc trong thời gian thực.",
+            },
+            {
+              title: "Phối hợp công việc",
+              description:
+                "Chia sẻ lời nhắc thuốc, theo dõi cuộc hẹn và các kế hoạch chăm sóc được phối hợp.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Nghiên cứu & Thử nghiệm",
+          description:
+            "Tiếp cận những tiến bộ y tế mới nhất và các cơ hội nghiên cứu lâm sàng.",
+          items: [
+            {
+              title: "Đối soát thử nghiệm",
+              description:
+                "Sàng lọc tự động với ClinicalTrials.gov để tìm các thử nghiệm nghiên cứu phù hợp với hồ sơ của bạn.",
+            },
+            {
+              title: "Tìm kiếm chuyên sâu",
+              description:
+                "Quy trình nghiên cứu dựa trên tác nhân giúp tổng hợp các tài liệu y khoa để trả lời các câu hỏi sức khỏe phức tạp.",
+            },
+            {
+              title: "Chương trình phần thưởng",
+              description:
+                "Đóng góp dữ liệu đã ẩn danh cho nghiên cứu và nhận phần thưởng trong khi giúp thúc đẩy khoa học y tế.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Bảo mật bạn có thể tin tưởng",
+        description:
+          "Dữ liệu sức khỏe của bạn rất nhạy cảm và chúng tôi xử lý chúng với các tiêu chuẩn bảo vệ cao nhất.",
+        items: [
+          {
+            title: "Loại bỏ PHI",
+            description:
+              "Tự động loại bỏ các thông tin nhận dạng cá nhân trong quá trình xử lý bằng AI để bảo vệ quyền riêng tư của bạn.",
+          },
+          {
+            title: "Mã hóa",
+            description:
+              "Sử dụng mã hóa AES-GCM tiêu chuẩn ngành cho tất cả dữ liệu được lưu trữ và các giao thức truyền tải an toàn.",
+          },
+          {
+            title: "Nhật ký kiểm tra đầy đủ",
+            description:
+              "Theo dõi minh bạch mọi lần truy cập và sửa đổi đối với hồ sơ sức khỏe của bạn.",
+          },
+        ],
+      },
+      cta: {
+        title: "Sẵn sàng để làm chủ sức khỏe?",
+        description:
+          "Tham gia cùng hàng ngàn bệnh nhân và người chăm sóc đang sử dụng Polaris để tự tin định hướng hành trình y tế.",
+        button: "Bắt đầu ngay",
       },
     },
   },

@@ -8,6 +8,8 @@ export const es: TranslationDictionaryOverride = {
     labels: {
       patient: "Paciente",
       you: "Tú",
+      features: "Funcionalidades",
+      security: "Seguridad",
     },
     reports: {
       tagline:
@@ -55,6 +57,7 @@ export const es: TranslationDictionaryOverride = {
       acceptable: "Aceptable",
     },
     actions: {
+      contactSupport: "Contactar con soporte",
       signIn: "Iniciar sesión",
       signUp: "Crear cuenta",
       getStarted: "Comenzar gratis",
@@ -7301,6 +7304,140 @@ export const es: TranslationDictionaryOverride = {
         description:
           "Si no encontraste la respuesta que buscas, nuestro equipo de soporte está aquí para ayudarte.",
         button: "Contactar soporte",
+      },
+    },
+    features: {
+      meta: {
+        title: "Funcionalidades de la plataforma | {app}",
+        description:
+          "Explore las funciones avanzadas de gestión de salud de Polaris, desde la extracción de registros con IA hasta el emparejamiento con ensayos clínicos.",
+      },
+      hero: {
+        title: "Herramientas poderosas para una mejor salud",
+        description:
+          "Polaris combina IA de vanguardia con un diseño intuitivo para ayudarlo a usted y a sus cuidadores a gestionar cada aspecto de su trayectoria de salud.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Registros de salud inteligentes",
+          description:
+            "Transforme documentos médicos dispersos en un historial de salud estructurado y fácil de buscar.",
+          items: [
+            {
+              title: "Extracción inteligente con IA",
+              description:
+                "Extraiga automáticamente diagnósticos, tratamientos y fechas de informes de archivos PDF e imágenes con alta precisión.",
+            },
+            {
+              title: "Seguimiento de biomarcadores",
+              description:
+                "Visualice los resultados de laboratorio a lo largo del tiempo con estandarización automática de unidades y alertas de rangos de referencia.",
+            },
+            {
+              title: "Línea de tiempo unificada",
+              description:
+                "Vea todo su historial médico en una vista única y cronológica reconstruida a partir de sus registros.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Apoyo a la decisión clínica",
+          description:
+            "Aproveche la IA avanzada para comprender su diagnóstico y explorar opciones de tratamiento.",
+          items: [
+            {
+              title: "Emparejamiento con guías NCCN",
+              description:
+                "Vea cómo su perfil se alinea con los protocolos de tratamiento estándar de la National Comprehensive Cancer Network.",
+            },
+            {
+              title: "Junta de tumores molecular",
+              description:
+                "Análisis profundo de informes de patología y genómica con fundamentación en Google Search para las últimas investigaciones.",
+            },
+            {
+              title: "Segunda opinión por IA",
+              description:
+                "Obtenga una revisión exhaustiva de sus registros para identificar perspectivas pasadas por alto u opciones alternativas.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Colaboración del equipo de cuidado",
+          description:
+            "Manténgase conectado con quienes más importan en su trayectoria de atención médica.",
+          items: [
+            {
+              title: "Mensajería segura",
+              description:
+                "Conversaciones hilos que cumplen con HIPAA con su círculo de cuidado y cuidadores profesionales.",
+            },
+            {
+              title: "Círculo de cuidado",
+              description:
+                "Invite a familiares y amigos para ver registros, gestionar tareas y coordinar la atención en tiempo real.",
+            },
+            {
+              title: "Coordinación de tareas",
+              description:
+                "Recordatorios de medicación compartidos, seguimiento de citas y planes de cuidado coordinados.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Investigación y ensayos",
+          description:
+            "Acceda a los últimos avances médicos y oportunidades de investigación clínica.",
+          items: [
+            {
+              title: "Emparejamiento de ensayos",
+              description:
+                "Cribado automático contra ClinicalTrials.gov para encontrar ensayos relevantes para su perfil.",
+            },
+            {
+              title: "Búsqueda profunda",
+              description:
+                "Flujos de trabajo de investigación agénticos que sintetizan literatura médica para responder preguntas de salud complejas.",
+            },
+            {
+              title: "Programas de recompensas",
+              description:
+                "Contribuya con datos anonimizados a la investigación y gane recompensas mientras ayuda a avanzar la ciencia médica.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Seguridad en la que puede confiar",
+        description:
+          "Sus datos de salud son sensibles y los tratamos con los más altos estándares de protección.",
+        items: [
+          {
+            title: "Redacción de PHI",
+            description:
+              "Redacción automática de identificadores personales durante el procesamiento con IA para proteger su privacidad.",
+          },
+          {
+            title: "Cifrado",
+            description:
+              "Cifrado AES-GCM estándar de la industria para todos los datos almacenados y protocolos de tránsito seguros.",
+          },
+          {
+            title: "Registros de auditoría completos",
+            description:
+              "Seguimiento transparente de cada acceso y modificación a sus registros de salud.",
+          },
+        ],
+      },
+      cta: {
+        title: "¿Listo para tomar el control?",
+        description:
+          "Únase a miles de pacientes y cuidadores que utilizan Polaris para navegar el sistema de salud con confianza.",
+        button: "Comenzar ahora",
       },
     },
   },

@@ -8,6 +8,8 @@ export const ms: TranslationDictionaryOverride = {
     labels: {
       patient: "Pesakit",
       you: "Anda",
+      features: "Ciri",
+      security: "Keselamatan",
     },
     reports: {
       tagline: "Sulit • Dijana oleh AI • Bukan nasihat perubatan",
@@ -54,6 +56,7 @@ export const ms: TranslationDictionaryOverride = {
       acceptable: "Boleh diterima",
     },
     actions: {
+      contactSupport: "Hubungi Sokongan",
       signIn: "Log masuk",
       signUp: "Daftar",
       getStarted: "Mulakan secara percuma",
@@ -7260,6 +7263,140 @@ export const ms: TranslationDictionaryOverride = {
         description:
           "Jika anda tidak menemui jawapan yang dicari, pasukan sokongan kami sedia membantu.",
         button: "Hubungi Sokongan",
+      },
+    },
+    features: {
+      meta: {
+        title: "Ciri Platform | {app}",
+        description:
+          "Terokai ciri pengurusan penjagaan kesihatan lanjutan Polaris, daripada pengekstrakan rekod berkuasa AI kepada pemadanan percubaan klinikal.",
+      },
+      hero: {
+        title: "Alatan Berkuasa untuk Kesihatan yang Lebih Baik",
+        description:
+          "Polaris menggabungkan AI termaju dengan reka bentuk intuitif untuk membantu anda dan penjaga anda menguruskan setiap aspek perjalanan penjagaan kesihatan anda.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Rekod Kesihatan Pintar",
+          description:
+            "Tukarkan dokumen perubatan yang bersepah kepada sejarah kesihatan yang tersusun dan boleh dicari.",
+          items: [
+            {
+              title: "Pengekstrakan AI Pintar",
+              description:
+                "Ekstrak diagnosis, rawatan dan tarikh laporan secara automatik daripada PDF dan imej dengan ketepatan tinggi.",
+            },
+            {
+              title: "Penjejakan Biomarker",
+              description:
+                "Visualisasikan keputusan makmal dari semasa ke semasa dengan penstandardan unit automatik dan penandaan julat rujukan.",
+            },
+            {
+              title: "Garis Masa Bersepadu",
+              description:
+                "Lihat keseluruhan sejarah perubatan anda dalam paparan kronologi tunggal yang dibina semula daripada rekod anda.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Sokongan Keputusan Klinikal",
+          description:
+            "Manfaatkan AI lanjutan untuk memahami diagnosis anda dan meneroka pilihan rawatan.",
+          items: [
+            {
+              title: "Pemadanan Garis Panduan NCCN",
+              description:
+                "Lihat bagaimana profil anda sejajar dengan protokol penjagaan standard daripada Rangkaian Kanser Komprehensif Kebangsaan (NCCN).",
+            },
+            {
+              title: "Lembaga Tumor Molekul",
+              description:
+                "Analisis mendalam laporan patologi dan genomik dengan rujukan Carian Google untuk penyelidikan terkini.",
+            },
+            {
+              title: "Pendapat Kedua AI",
+              description:
+                "Dapatkan semakan komprehensif rekod anda untuk mengenal pasti pandangan yang terlepas pandang atau pilihan alternatif.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Kolaborasi Pasukan Penjagaan",
+          description:
+            "Kekal berhubung dengan orang yang paling penting dalam perjalanan kesihatan anda.",
+          items: [
+            {
+              title: "Mesej Selamat",
+              description:
+                "Perbualan berulir yang mematuhi HIPAA dengan bulatan penjagaan dan penjaga profesional anda.",
+            },
+            {
+              title: "Bulatan Penjagaan",
+              description:
+                "Jemput keluarga dan rakan untuk melihat rekod, mengurus tugas dan menyelaraskan penjagaan dalam masa nyata.",
+            },
+            {
+              title: "Penyelarasan Tugas",
+              description:
+                "Peringatan ubat bersama, penjejakan janji temu dan rancangan penjagaan yang diselaraskan.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Penyelidikan & Percubaan",
+          description:
+            "Akses kemajuan perubatan terkini dan peluang penyelidikan klinikal.",
+          items: [
+            {
+              title: "Pemadanan Percubaan",
+              description:
+                "Penapisan automatik terhadap ClinicalTrials.gov untuk mencari padanan penyelidikan yang relevan untuk profil anda.",
+            },
+            {
+              title: "Carian Mendalam",
+              description:
+                "Aliran kerja penyelidikan ejen yang mensintesis literatur perubatan untuk menjawab soalan kesihatan yang kompleks.",
+            },
+            {
+              title: "Program Ganjaran",
+              description:
+                "Sumbangkan data yang telah dinyahkenal pasti kepada penyelidikan dan peroleh ganjaran sambil membantu memajukan sains perubatan.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Keselamatan yang Anda Boleh Percayai",
+        description:
+          "Data kesihatan anda adalah sensitif, dan kami mengendalikannya dengan piawaian perlindungan tertinggi.",
+        items: [
+          {
+            title: "Redaksi PHI",
+            description:
+              "Pemadaman automatik pengecam peribadi semasa pemprosesan AI untuk melindungi privasi anda.",
+          },
+          {
+            title: "Penyulitan",
+            description:
+              "Penyulitan AES-GCM standard industri untuk semua data yang disimpan dan protokol transit yang selamat.",
+          },
+          {
+            title: "Log Audit Penuh",
+            description:
+              "Penjejakan telus setiap akses dan pengubahsuaian pada rekod kesihatan anda.",
+          },
+        ],
+      },
+      cta: {
+        title: "Bersedia untuk mengambil alih kawalan?",
+        description:
+          "Sertai beribu-ribu pesakit dan penjaga yang menggunakan Polaris untuk menavigasi penjagaan kesihatan dengan yakin.",
+        button: "Mulakan Sekarang",
       },
     },
   },

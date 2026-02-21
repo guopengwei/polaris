@@ -8,6 +8,8 @@ export const de: TranslationDictionaryOverride = {
     labels: {
       patient: "Patient",
       you: "Sie",
+      features: "Funktionen",
+      security: "Sicherheit",
     },
     reports: {
       tagline: "Vertraulich • KI-generiert • Keine medizinische Beratung",
@@ -54,6 +56,7 @@ export const de: TranslationDictionaryOverride = {
       acceptable: "Akzeptabel",
     },
     actions: {
+      contactSupport: "Support kontaktieren",
       signIn: "Anmelden",
       signUp: "Registrieren",
       getStarted: "Kostenlos starten",
@@ -7276,6 +7279,140 @@ export const de: TranslationDictionaryOverride = {
         description:
           "Wenn Sie die gesuchte Antwort nicht finden konnten, hilft Ihnen unser Support-Team gerne weiter.",
         button: "Support kontaktieren",
+      },
+    },
+    features: {
+      meta: {
+        title: "Plattformfunktionen | {app}",
+        description:
+          "Entdecken Sie die fortschrittlichen Gesundheitsmanagement-Funktionen von Polaris, von der KI-gestützten Aktenextraktion bis zum Abgleich klinischer Studien.",
+      },
+      hero: {
+        title: "Leistungsstarke Tools für eine bessere Gesundheit",
+        description:
+          "Polaris kombiniert modernste KI mit intuitivem Design, um Sie und Ihre Betreuer bei der Verwaltung aller Aspekte Ihrer Gesundheitsreise zu unterstützen.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Intelligente Gesundheitsakten",
+          description:
+            "Verwandeln Sie verstreute medizinische Dokumente in eine strukturierte, durchsuchbare Gesundheitshistorie.",
+          items: [
+            {
+              title: "Smarte KI-Extraktion",
+              description:
+                "Extrahieren Sie Diagnosen, Behandlungen und Berichtsdaten mit hoher Genauigkeit automatisch aus PDFs und Bildern.",
+            },
+            {
+              title: "Biomarker-Tracking",
+              description:
+                "Visualisieren Sie Laborergebnisse im Zeitverlauf mit automatischer Einheitenstandardisierung und Kennzeichnung von Referenzbereichen.",
+            },
+            {
+              title: "Einheitliche Zeitachse",
+              description:
+                "Sehen Sie Ihre gesamte Krankengeschichte in einer einzigen, chronologischen Ansicht, die aus Ihren Unterlagen rekonstruiert wurde.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Klinische Entscheidungsunterstützung",
+          description:
+            "Nutzen Sie fortschrittliche KI, um Ihre Diagnose zu verstehen und Behandlungsoptionen zu erkunden.",
+          items: [
+            {
+              title: "NCCN-Leitlinien-Abgleich",
+              description:
+                "Sehen Sie, wie Ihr Profil mit den Standardprotokollen des National Comprehensive Cancer Network übereinstimmt.",
+            },
+            {
+              title: "Molekulares Tumorboard",
+              description:
+                "Tiefgehende Analyse von Pathologie- und Genomikberichten mit Google Search Grounding für neueste Forschungsergebnisse.",
+            },
+            {
+              title: "KI-Zweitmeinung",
+              description:
+                "Erhalten Sie eine umfassende Überprüfung Ihrer Unterlagen, um übersehene Erkenntnisse oder alternative Optionen zu identifizieren.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Zusammenarbeit im Pflegeteam",
+          description:
+            "Bleiben Sie mit den Menschen in Verbindung, die auf Ihrer Gesundheitsreise am wichtigsten sind.",
+          items: [
+            {
+              title: "Sicheres Messaging",
+              description:
+                "HIPAA-konforme, threaded Unterhaltungen mit Ihrem Pflegekreis und professionellen Betreuern.",
+            },
+            {
+              title: "Pflegekreis",
+              description:
+                "Laden Sie Familie und Freunde ein, um Unterlagen einzusehen, Aufgaben zu verwalten und die Pflege in Echtzeit zu koordinieren.",
+            },
+            {
+              title: "Aufgabenkoordination",
+              description:
+                "Gemeinsame Medikamentenerinnerungen, Terminverfolgung und koordinierte Pflegepläne.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Forschung & Studien",
+          description:
+            "Erhalten Sie Zugang zu den neuesten medizinischen Fortschritten und Möglichkeiten der klinischen Forschung.",
+          items: [
+            {
+              title: "Studien-Matching",
+              description:
+                "Automatisches Screening gegen ClinicalTrials.gov, um relevante Forschungsstudien für Ihr Profil zu finden.",
+            },
+            {
+              title: "Deep Search",
+              description:
+                "Agentenbasierte Forschungs-Workflows, die medizinische Literatur synthetisieren, um komplexe Gesundheitsfragen zu beantworten.",
+            },
+            {
+              title: "Belohnungsprogramme",
+              description:
+                "Tragen Sie mit de-identifizierten Daten zur Forschung bei und verdienen Sie Belohnungen, während Sie den medizinischen Fortschritt unterstützen.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Sicherheit, der Sie vertrauen können",
+        description:
+          "Ihre Gesundheitsdaten sind sensibel, und wir behandeln sie mit den höchsten Sicherheitsstandards.",
+        items: [
+          {
+            title: "PHI-Redaktion",
+            description:
+              "Automatisierte Schwärzung persönlicher Identifikatoren während der KI-Verarbeitung zum Schutz Ihrer Privatsphäre.",
+          },
+          {
+            title: "Verschlüsselung",
+            description:
+              "Branchenübliche AES-GCM-Verschlüsselung für alle gespeicherten Daten und sichere Übertragungsprotokolle.",
+          },
+          {
+            title: "Vollständige Audit-Logs",
+            description:
+              "Transparente Verfolgung jedes Zugriffs und jeder Änderung an Ihren Gesundheitsakten.",
+          },
+        ],
+      },
+      cta: {
+        title: "Bereit, die Kontrolle zu übernehmen?",
+        description:
+          "Schließen Sie sich Tausenden von Patienten und Betreuern an, die Polaris nutzen, um sich sicher im Gesundheitssystem zu bewegen.",
+        button: "Jetzt starten",
       },
     },
   },

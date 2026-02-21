@@ -8,6 +8,8 @@ export const ko: TranslationDictionaryOverride = {
     labels: {
       patient: "환자",
       you: "귀하",
+      features: "기능",
+      security: "보안",
     },
     reports: {
       tagline: "기밀 • AI 생성 • 의료 조언이 아님",
@@ -54,6 +56,7 @@ export const ko: TranslationDictionaryOverride = {
       acceptable: "허용 가능",
     },
     actions: {
+      contactSupport: "고객지원 문의",
       signIn: "로그인",
       signUp: "회원가입",
       getStarted: "무료로 시작하기",
@@ -7067,6 +7070,139 @@ export const ko: TranslationDictionaryOverride = {
         description:
           "원하는 답변을 찾지 못하셨다면, 지원팀이 도와드리겠습니다.",
         button: "지원팀에 문의하기",
+      },
+    },
+    features: {
+      meta: {
+        title: "플랫폼 기능 | {app}",
+        description:
+          "AI 기반 기록 추출부터 임상시험 매칭까지 Polaris의 고급 건강 관리 기능을 살펴보세요.",
+      },
+      hero: {
+        title: "더 나은 건강을 위한 강력한 도구",
+        description:
+          "Polaris는 최첨단 AI와 직관적인 디자인을 결합하여 귀하와 보호자가 건강 관리 여정의 모든 측면을 관리할 수 있도록 돕습니다.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "지능형 건강 기록",
+          description:
+            "흩어져 있는 의료 문서를 구조화되고 검색 가능한 건강 이력으로 변환합니다.",
+          items: [
+            {
+              title: "스마트 AI 추출",
+              description:
+                "PDF 및 이미지에서 진단, 치료 및 보고서 날짜를 높은 정확도로 자동 추출합니다.",
+            },
+            {
+              title: "생체표지자(Biomarker) 추적",
+              description:
+                "자동 단위 표준화 및 기준 범위 표시를 통해 시간 경과에 따른 검사 결과를 시각화합니다.",
+            },
+            {
+              title: "통합 타임라인",
+              description:
+                "귀하의 기록에서 재구성된 단일 시계열 뷰로 전체 의료 이력을 확인하세요.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "임상 의사 결정 지원",
+          description:
+            "고급 AI를 활용하여 진단을 이해하고 치료 옵션을 탐색하세요.",
+          items: [
+            {
+              title: "NCCN 가이드라인 매칭",
+              description:
+                "귀하의 프로필이 미국 국립종합암네트워크(NCCN)의 표준 치료 프로토콜과 어떻게 일치하는지 확인하세요.",
+            },
+            {
+              title: "분자 종양 위원회(Molecular Tumor Board)",
+              description:
+                "병리 및 유전체 보고서를 구글 검색 기반 분석과 결합하여 최신 연구 결과를 제공합니다.",
+            },
+            {
+              title: "AI 세컨드 오피니언",
+              description:
+                "귀하의 기록을 포괄적으로 검토하여 간과된 통찰이나 대안적 옵션을 식별합니다.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "케어팀 협업",
+          description:
+            "건강 관리 여정에서 가장 중요한 사람들과 연결을 유지하세요.",
+          items: [
+            {
+              title: "보안 메시징",
+              description:
+                "귀하의 케어 서클 및 전문 보호자와 HIPAA 준수 스레드형 대화를 나누세요.",
+            },
+            {
+              title: "케어 서클",
+              description:
+                "가족과 친구를 초대하여 기록을 확인하고, 작업을 관리하며, 실시간으로 치료를 조정하세요.",
+            },
+            {
+              title: "작업 조정",
+              description:
+                "복약 알림, 진료 예약 추적 및 조정된 케어 플랜을 공유하세요.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "연구 및 임상시험",
+          description: "최신 의료 기술 발전과 임상 연구 기회에 접근하세요.",
+          items: [
+            {
+              title: "임상시험 매칭",
+              description:
+                "ClinicalTrials.gov 자동 스크리닝을 통해 귀하의 프로필에 적합한 연구를 찾습니다.",
+            },
+            {
+              title: "심층 검색(Deep Search)",
+              description:
+                "의학 문헌을 종합하여 복잡한 건강 관련 질문에 답하는 에이전트형 연구 워크플로우입니다.",
+            },
+            {
+              title: "리워드 프로그램",
+              description:
+                "비식별화된 데이터를 연구에 기여하고 의학 발전을 도우며 리워드를 받으세요.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "신뢰할 수 있는 보안",
+        description:
+          "귀하의 건강 데이터는 매우 민감하며, 당사는 이를 최고 수준의 표준으로 보호합니다.",
+        items: [
+          {
+            title: "PHI 비식별화",
+            description:
+              "프라이버시 보호를 위해 AI 처리 과정에서 개인 식별 정보를 자동으로 비식별화합니다.",
+          },
+          {
+            title: "암호화",
+            description:
+              "저장된 모든 데이터에 업계 표준 AES-GCM 암호화를 적용하고 보안 전송 프로토콜을 사용합니다.",
+          },
+          {
+            title: "전체 감사 로그",
+            description:
+              "귀하의 건강 기록에 대한 모든 접근 및 수정 내역을 투명하게 추적합니다.",
+          },
+        ],
+      },
+      cta: {
+        title: "스스로 건강을 관리할 준비가 되셨나요?",
+        description:
+          "Polaris를 통해 자신 있게 의료 여정을 헤쳐나가는 수천 명의 환자 및 보호자와 함께하세요.",
+        button: "지금 시작하기",
       },
     },
   },

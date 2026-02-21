@@ -8,6 +8,8 @@ export const ja: TranslationDictionaryOverride = {
     labels: {
       patient: "患者",
       you: "あなた",
+      features: "機能",
+      security: "セキュリティ",
     },
     reports: {
       tagline: "機密 • AI生成 • 医療助言ではありません",
@@ -54,6 +56,7 @@ export const ja: TranslationDictionaryOverride = {
       acceptable: "許容可能",
     },
     actions: {
+      contactSupport: "サポートに連絡",
       signIn: "ログイン",
       signUp: "新規登録",
       getStarted: "無料で始める",
@@ -7140,6 +7143,139 @@ export const ja: TranslationDictionaryOverride = {
         description:
           "お探しの回答が見つからない場合は、サポートチームがお手伝いいたします。",
         button: "サポートに問い合わせる",
+      },
+    },
+    features: {
+      meta: {
+        title: "プラットフォーム機能 | {app}",
+        description:
+          "AIによる記録抽出から治験マッチングまで、Polarisの高度なヘルスケア管理機能を探索してください。",
+      },
+      hero: {
+        title: "より良い健康のための強力なツール",
+        description:
+          "Polarisは最先端のAIと直感的なデザインを組み合わせ、患者様とケアギバーが医療の道のりのあらゆる側面を管理できるようサポートします。",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "インテリジェントな健康記録",
+          description:
+            "散在する医療ドキュメントを、構造化され検索可能な健康履歴に変換します。",
+          items: [
+            {
+              title: "スマートAI抽出",
+              description:
+                "PDFや画像から、診断、治療、レポート作成日を高い精度で自動的に抽出します。",
+            },
+            {
+              title: "バイオマーカー追跡",
+              description:
+                "単位の標準化と基準値フラグ設定により、検査結果の経時変化を可視化します。",
+            },
+            {
+              title: "統合タイムライン",
+              description:
+                "記録から再構成された、単一の時系列ビューで医療履歴全体を確認できます。",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "臨床意思決定支援",
+          description:
+            "高度なAIを活用して診断を理解し、治療の選択肢を探索します。",
+          items: [
+            {
+              title: "NCCNガイドラインマッチング",
+              description:
+                "あなたのプロフィールが全米総合がん情報ネットワーク（NCCN）の標準治療プロトコルとどのように一致するかを確認します。",
+            },
+            {
+              title: "分子腫瘍ボード",
+              description:
+                "病理レポートとゲノムレポートをGoogle検索グラウンディングを組み合わせて深く分析し、最新の研究結果を提供します。",
+            },
+            {
+              title: "AIセカンドオピニオン",
+              description:
+                "記録を包括的にレビューし、見落とされている洞察や代替案を特定します。",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "ケアチームの連携",
+          description:
+            "医療の道のりにおいて、最も大切な人々とつながりを保ちます。",
+          items: [
+            {
+              title: "安全なメッセージング",
+              description:
+                "HIPAA準拠のスレッド形式の会話で、ケアサークルや専門のケアギバーと連絡を取り合えます。",
+            },
+            {
+              title: "ケアサークル",
+              description:
+                "家族や友人を招待して、記録の閲覧、タスクの管理、ケアの調整をリアルタイムで行えます。",
+            },
+            {
+              title: "タスクの調整",
+              description:
+                "服薬リマインダー、通院予約の追跡、調整されたケアプランを共有できます。",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "研究と治験",
+          description: "最新の医療の進歩や臨床研究の機会にアクセスできます。",
+          items: [
+            {
+              title: "治験マッチング",
+              description:
+                "ClinicalTrials.govとの自動照合により、あなたのプロフィールに関連する研究を見つけます。",
+            },
+            {
+              title: "ディープサーチ",
+              description:
+                "医学文献を統合し、複雑な健康に関する質問に答えるエージェント型の調査ワークフローです。",
+            },
+            {
+              title: "リワードプログラム",
+              description:
+                "匿名化されたデータを研究に提供することで、医学の進歩に貢献しながら特典を獲得できます。",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "信頼できるセキュリティ",
+        description:
+          "健康データは非常に機密性の高いものであり、最高水準の保護を提供します。",
+        items: [
+          {
+            title: "PHIの匿名化",
+            description:
+              "プライバシー保護のため、AI処理中に個人識別情報を自動的に匿名化します。",
+          },
+          {
+            title: "暗号化",
+            description:
+              "すべての保存データに業界標準のAES-GCM暗号化を採用し、安全な転送プロトコルを使用しています。",
+          },
+          {
+            title: "完全な監査ログ",
+            description:
+              "健康記録へのすべてのアクセスと変更を透明性をもって追跡します。",
+          },
+        ],
+      },
+      cta: {
+        title: "健康管理を自分自身の手で始めませんか？",
+        description:
+          "Polarisを使用して自信を持って医療を進めている、何千人もの患者様やケアギバーの仲間に加わりましょう。",
+        button: "今すぐ始める",
       },
     },
   },
