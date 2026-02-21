@@ -459,66 +459,68 @@ export async function updatePatientDocumentMetadata({
   }
 
   const now = new Date();
-  const updatedRecord = await db.transaction(async (tx) => {
-    const result = await tx
-      .update(documents)
-      .set({
-        ...(titleChanged ? { title: normalizedTitle } : null),
-        ...(typeChanged
-          ? {
-              documentType: normalizedType,
-            }
-          : null),
-        ...(dateChanged ? { documentDate: normalizedDate } : null),
-        updatedAt: now,
-      })
-      .where(
-        and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      )
-      .returning();
+  const documentUpdateQuery = db
+    .update(documents)
+    .set({
+      ...(titleChanged ? { title: normalizedTitle } : null),
+      ...(typeChanged
+        ? {
+            documentType: normalizedType,
+          }
+        : null),
+      ...(dateChanged ? { documentDate: normalizedDate } : null),
+      updatedAt: now,
+    })
+    .where(
+      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    )
+    .returning();
 
-    const updated = result.at(0);
-    if (!updated) {
-      throw new DocumentStorageError(messages.documentNotFound, 404);
-    }
+  const changeSummary = [
+    titleChanged ? `title -> ${normalizedTitle ?? "untitled"}` : null,
+    typeChanged ? `type -> ${normalizedType ?? "unspecified"}` : null,
+    dateChanged ? `documentDate -> ${normalizedDate ?? "unset"}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
-    if (dateChanged && typeof normalizedDate === "string") {
-      await tx
-        .update(timelineEvents)
-        .set({
-          eventDate: normalizedDate,
-          updatedAt: now,
-        })
-        .where(eq(timelineEvents.documentId, documentId));
-
-      await tx
-        .update(biomarkerResults)
-        .set({
-          observedAt: normalizedDate,
-          updatedAt: now,
-        })
-        .where(eq(biomarkerResults.documentId, documentId));
-    }
-
-    const changeSummary = [
-      titleChanged ? `title -> ${normalizedTitle ?? "untitled"}` : null,
-      typeChanged ? `type -> ${normalizedType ?? "unspecified"}` : null,
-      dateChanged ? `documentDate -> ${normalizedDate ?? "unset"}` : null,
-    ]
-      .filter(Boolean)
-      .join(", ");
-
-    await tx.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: "metadata_update",
-      actorId,
-      notes: changeSummary || "Metadata updated",
-      createdAt: now,
-    });
-
-    return updated;
+  const auditInsertQuery = db.insert(documentAuditEntries).values({
+    id: crypto.randomUUID(),
+    documentId,
+    action: "metadata_update",
+    actorId,
+    notes: changeSummary || "Metadata updated",
+    createdAt: now,
   });
+
+  const updatedRows =
+    dateChanged && typeof normalizedDate === "string"
+      ? (
+          await db.batch([
+            documentUpdateQuery,
+            db
+              .update(timelineEvents)
+              .set({
+                eventDate: normalizedDate,
+                updatedAt: now,
+              })
+              .where(eq(timelineEvents.documentId, documentId)),
+            db
+              .update(biomarkerResults)
+              .set({
+                observedAt: normalizedDate,
+                updatedAt: now,
+              })
+              .where(eq(biomarkerResults.documentId, documentId)),
+            auditInsertQuery,
+          ] as const)
+        )[0]
+      : (await db.batch([documentUpdateQuery, auditInsertQuery] as const))[0];
+
+  const updatedRecord = updatedRows.at(0);
+  if (!updatedRecord) {
+    throw new DocumentStorageError(messages.documentNotFound, 404);
+  }
 
   if (dateChanged && typeof normalizedDate === "string") {
     try {

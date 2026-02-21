@@ -105,7 +105,7 @@ export function InlineDocumentDate({
 
   if (isEditing) {
     return (
-      <div className={cn("min-h-11", className)}>
+      <div className={cn("min-h-11 w-full min-w-0", className)}>
         <Input
           type="date"
           name="documentDate"
@@ -120,7 +120,7 @@ export function InlineDocumentDate({
           onBlur={() => {
             submitDate(draftDate);
           }}
-          className="h-11 w-full min-w-[8.5rem] rounded-md border-dashed bg-background/95 px-3 text-sm shadow-none sm:w-auto"
+          className="h-11 w-full min-w-0 max-w-full rounded-md border-dashed bg-background/95 px-2 text-sm shadow-none"
         />
       </div>
     );
