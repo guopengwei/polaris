@@ -799,19 +799,24 @@ function DocumentInfoPanel({
   metadataFetcher: FetcherWithComponents<DocumentMutationResponse>;
   deleteFetcher: FetcherWithComponents<DocumentMutationResponse>;
 }) {
-  const { detail: t } = useTranslations().dashboard.documents;
+  const { detail: t, list } = useTranslations().dashboard.documents;
   const isSavingMetadata = metadataFetcher.state !== "idle";
   const isDeletingDocument = deleteFetcher.state !== "idle";
   const [titleValue, setTitleValue] = useState(document.title ?? "");
   const [typeValue, setTypeValue] = useState(document.documentType ?? "");
+  const [documentDateValue, setDocumentDateValue] = useState(
+    document.documentDate ?? "",
+  );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const titleInputId = useId();
   const typeInputId = useId();
+  const dateInputId = useId();
 
   useEffect(() => {
     setTitleValue(document.title ?? "");
     setTypeValue(document.documentType ?? "");
-  }, [document.documentType, document.title]);
+    setDocumentDateValue(document.documentDate ?? "");
+  }, [document.documentDate, document.documentType, document.title]);
 
   useEffect(() => {
     if (
@@ -842,6 +847,7 @@ function DocumentInfoPanel({
                 value={titleValue ?? ""}
                 onChange={(event) => setTitleValue(event.target.value)}
                 placeholder={t.titlePlaceholder}
+                className="h-11"
               />
             </div>
             <div className="space-y-1">
@@ -854,6 +860,20 @@ function DocumentInfoPanel({
                 value={typeValue ?? ""}
                 onChange={(event) => setTypeValue(event.target.value)}
                 placeholder={t.documentTypePlaceholder}
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={dateInputId} className="font-medium text-xs">
+                {list.table.documentDate}
+              </Label>
+              <Input
+                id={dateInputId}
+                type="date"
+                name="documentDate"
+                value={documentDateValue}
+                onChange={(event) => setDocumentDateValue(event.target.value)}
+                className="h-11"
               />
             </div>
             <Button type="submit" size="sm" disabled={isSavingMetadata}>

@@ -189,6 +189,12 @@ html.text-size-large {
   body {
     @apply bg-background text-foreground text-sm antialiased font-sans;
   }
+  input[type="date"] {
+    color-scheme: light;
+  }
+  .dark input[type="date"] {
+    color-scheme: dark;
+  }
   button,
   [role="button"] {
     cursor: pointer;

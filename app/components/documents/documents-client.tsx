@@ -287,7 +287,7 @@ function DocumentsTable({
       {
         key: "documentDate",
         header: listStrings.table.documentDate,
-        width: "180px",
+        width: "200px",
         render: (_value, doc) => (
           <InlineDocumentDate
             documentId={doc.id}
