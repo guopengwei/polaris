@@ -59,6 +59,7 @@ export type StructuredTimelineEvent = {
 
 export type StructuredExtractionResult = {
   clinicalImplications: string | null;
+  documentDate: string | null;
   entities: StructuredEntitySet;
   biomarkers: StructuredBiomarker[];
   timelineEvents: StructuredTimelineEvent[];
@@ -66,6 +67,7 @@ export type StructuredExtractionResult = {
 
 type GeminiStructuredPayload = {
   clinicalImplications?: string | null;
+  documentDate?: string | null;
   entities?: {
     diagnoses?: string[];
     treatments?: string[];
@@ -221,10 +223,12 @@ Rules:
   - Genetic: {"name": "BRCA1", "qualitativeValue": "Germline: no pathogenic variant detected", "date": "2025-01-15"}
   - Genetic: {"name": "NTRK", "qualitativeValue": "Fusion", "date": "2025-01-15"}
 - Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
+- Extract the document/report date as "documentDate" in YYYY-MM-DD format. Use the report issue date, specimen collection date, or the most prominent clinical date. If no date can be determined, set "documentDate" to null.
 
 Return ONLY JSON with this exact shape (no prose):
 {
   "clinicalImplications": "Markdown (200-300 words) summarising key takeaways for the patient/care team.",
+  "documentDate": "2025-01-15",
   "entities": {
     "diagnoses": ["confirmed diagnoses"],
     "treatments": ["specific therapies administered or planned"],
@@ -255,6 +259,7 @@ function normaliseStructuredPayload(
     payload.clinicalImplications.trim().length > 0
       ? payload.clinicalImplications.trim()
       : null;
+  const documentDate = normaliseDateOnly(payload.documentDate);
 
   const entities: StructuredEntitySet = {
     diagnoses: normaliseStringArray(payload.entities?.diagnoses),
@@ -351,6 +356,7 @@ function normaliseStructuredPayload(
 
   return {
     clinicalImplications,
+    documentDate,
     entities,
     biomarkers,
     timelineEvents,
@@ -371,6 +377,7 @@ function normaliseStringArray(value: unknown): string[] {
 function emptyStructuredResult(): StructuredExtractionResult {
   return {
     clinicalImplications: null,
+    documentDate: null,
     entities: { diagnoses: [], treatments: [], medications: [] },
     biomarkers: [],
     timelineEvents: [],
@@ -414,6 +421,29 @@ function isStrictNumericString(value: string): boolean {
   // Allow plain numeric strings (incl. decimals/exponents). Anything with
   // qualifiers like "%" or "<" is treated as qualitative to avoid bad casts.
   return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim());
+}
+
+function normaliseDateOnly(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return formatIsoDate(date);
 }
 
 function normaliseStructuredPayloadForTests(

@@ -11,7 +11,7 @@ Polaris is a comprehensive healthcare patient management platform designed to em
 *   **Database:** Cloudflare D1 (SQLite) with Drizzle ORM
 *   **AI:** Google Gemini (`gemini-3.1-pro-preview`) via `@google/genai`
 *   **Analytics:** Cloudflare Analytics Engine with automated monitor workers for cost, streaming, and queue reliability.
-*   **Pipeline:** Automated OCR, structured extraction, and candidate snapshot synthesis (timeline, biomarkers, clinical entities, and demographics) via `refresh_candidate_snapshot`. Includes intelligent cross-document de-duplication and on-the-fly PHI redaction during AI extraction.
+*   **Pipeline:** Automated OCR, structured extraction (including report date), and candidate snapshot synthesis (timeline, biomarkers, clinical entities, and demographics) via `refresh_candidate_snapshot`. Includes intelligent cross-document de-duplication and on-the-fly PHI redaction during AI extraction.
 *   **Auth:** Robust OAuth handling with manual cookie preservation and centralized error routing to `/api/auth/error`.
 
 ## Key Directories
@@ -52,6 +52,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 
 *   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
 *   **Simplified Document Detail**: The document detail view has been refactored to focus on the Summary and Full Text, removing secondary metadata panels (Revision History, Job History, Entities) and legacy "Quick Take" branding from the primary view to reduce cognitive load. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary.
+*   **Inline Document Date**: Introduced inline document date editing for all records. Updating the document date automatically cascades to all associated timeline events and biomarker readings, ensuring chronological accuracy across the patient record.
 *   **Enhanced Patient Context**: The system-wide patient context snapshot (used by AI features) now includes aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents and patient demographics (diagnosis, stage, date of birth, lead oncologist) from the profile. Snapshots use smart truncation (24k char budget) and include up to 3 historical readings per biomarker to improve AI trend analysis.
 *   **Biomarker Unit Standardization**: Automated conversion of lab values to SI units (mmol/L, µmol/L, g/L) occurs during ingestion and manual entry via `standardizeBiomarker`.
 *   **Timezone-Safe Date Handling**: Date-only values (self-reports, biomarkers) are parsed using the YYYY-MM-DD prefix as a local date to ensure consistency across different timezones and avoid date-shifts.

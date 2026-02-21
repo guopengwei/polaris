@@ -65,6 +65,7 @@ describe("document worker binary ingest", () => {
     structuredExtractionMock.mockReset();
     structuredExtractionMock.mockResolvedValue({
       clinicalImplications: null,
+      documentDate: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
       biomarkers: [],
       timelineEvents: [],

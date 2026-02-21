@@ -3,9 +3,11 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  biomarkerResults,
   documentAuditEntries,
   documentProcessingJobs,
   documents,
+  timelineEvents,
   user,
 } from "~/lib/database/schema";
 import type * as DocumentStorageModule from "~/lib/services/document-storage.server";
@@ -122,6 +124,96 @@ describe("document storage service", () => {
     expect(
       auditEntries.some((entry) => entry.action === "metadata_update"),
     ).toBe(true);
+  });
+
+  it("updates document date and cascades to timeline/biomarkers", async () => {
+    const { env, db } = context;
+    const patientId = await seedPatient();
+    const file = createPdfFile("dated.pdf");
+    const { documentId } = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file,
+    });
+
+    const now = new Date();
+    await db.insert(timelineEvents).values({
+      id: randomUUID(),
+      patientId,
+      documentId,
+      sourceJobId: null,
+      eventType: "test",
+      eventDate: "2024-12-01",
+      title: "Prior date event",
+      description: "",
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(biomarkerResults).values({
+      id: randomUUID(),
+      patientId,
+      documentId,
+      sourceJobId: null,
+      biomarker: "CA 19-9",
+      resultType: "numeric",
+      value: 20,
+      stringValue: null,
+      unit: "U/mL",
+      referenceMin: null,
+      referenceMax: null,
+      isFlagged: false,
+      observedAt: "2024-12-01",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await updatePatientDocumentMetadata({
+      patientId,
+      documentId,
+      actorId: patientId,
+      documentDate: "2025-02-14",
+    });
+
+    const updatedDocument = await db.query.documents.findFirst({
+      where: (fields, { eq }) => eq(fields.id, documentId),
+    });
+    expect(updatedDocument?.documentDate).toBe("2025-02-14");
+
+    const timeline = await db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline[0]?.eventDate).toBe("2025-02-14");
+
+    const biomarkers = await db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers[0]?.observedAt).toBe("2025-02-14");
+  });
+
+  it("rejects invalid document date format", async () => {
+    const { env } = context;
+    const patientId = await seedPatient();
+    const file = createPdfFile("invalid-date.pdf");
+    const { documentId } = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file,
+    });
+
+    await expect(
+      updatePatientDocumentMetadata({
+        patientId,
+        documentId,
+        actorId: patientId,
+        documentDate: "02/14/2025",
+      }),
+    ).rejects.toBeInstanceOf(DocumentStorageError);
   });
 
   it("deletes document and removes binary", async () => {

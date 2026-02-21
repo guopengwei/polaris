@@ -44,6 +44,11 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           typeof payload.documentType === "string"
             ? payload.documentType
             : undefined,
+        documentDate:
+          typeof payload.documentDate === "string" ||
+          payload.documentDate === null
+            ? payload.documentDate
+            : undefined,
         uiLanguage: language,
       });
 

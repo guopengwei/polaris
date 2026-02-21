@@ -3,6 +3,22 @@ import { describe, expect, it } from "vitest";
 import { __private__ } from "~/lib/documents/structured-extraction";
 
 describe("structured extraction normalization", () => {
+  it("normalizes valid documentDate values", () => {
+    const result = __private__.normaliseStructuredPayload({
+      documentDate: "2025-01-15",
+    });
+
+    expect(result.documentDate).toBe("2025-01-15");
+  });
+
+  it("drops invalid documentDate values", () => {
+    const result = __private__.normaliseStructuredPayload({
+      documentDate: "15-01-2025",
+    });
+
+    expect(result.documentDate).toBeNull();
+  });
+
   it("keeps qualitative biomarker results when the model returns them in `value`", () => {
     const result = __private__.normaliseStructuredPayload(
       {

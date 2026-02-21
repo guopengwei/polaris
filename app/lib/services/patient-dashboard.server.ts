@@ -42,6 +42,7 @@ export type PatientDocumentSummary = {
   id: string;
   title: string | null;
   documentType: string | null;
+  documentDate: string | null;
   sourceType: string;
   status: DocumentStatus;
   priority: DocumentPriority;
@@ -405,6 +406,7 @@ export async function getPatientDocuments(
     id: row.id,
     title: row.title,
     documentType: row.documentType,
+    documentDate: row.documentDate ?? null,
     sourceType: row.sourceType,
     status: row.status,
     priority: row.priority,

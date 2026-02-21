@@ -462,6 +462,7 @@ export const documents = sqliteTable(
     }),
     uploadedAt: integer("uploaded_at", { mode: "timestamp" }).notNull(),
     archivedAt: integer("archived_at", { mode: "timestamp" }),
+    documentDate: text("document_date"),
     metadata: text("metadata"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),

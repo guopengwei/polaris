@@ -4,13 +4,16 @@ import {
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
 import { and, eq, like } from "drizzle-orm";
+import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
+  biomarkerResults,
   documentAuditEntries,
   documentProcessingJobs,
   documents,
   patientContextSnapshots,
+  timelineEvents,
 } from "~/lib/database/schema";
 import {
   resolveGeminiIngestStrategy,
@@ -20,6 +23,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import {
   checkPaymentEligibility,
   PaymentRequiredError,
@@ -404,6 +408,7 @@ export type UpdatePatientDocumentOptions = {
   actorId: string;
   title?: string | null;
   documentType?: string | null;
+  documentDate?: string | null;
   uiLanguage?: LanguageCode;
 };
 
@@ -413,62 +418,122 @@ export async function updatePatientDocumentMetadata({
   actorId,
   title,
   documentType,
+  documentDate,
   uiLanguage,
 }: UpdatePatientDocumentOptions) {
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const normalizedTitle = normalizeOptionalField(title, 200);
   const normalizedType = normalizeOptionalField(documentType, 120);
-  if (
-    typeof normalizedTitle === "undefined" &&
-    typeof normalizedType === "undefined"
-  ) {
+  const normalizedDate = normalizeOptionalDateField(documentDate);
+  if (normalizedDate === INVALID_DATE_VALUE) {
+    throw new DocumentStorageError(
+      uiCopy.validation.adminPatients.dateFormatYyyyMmDd,
+      400,
+    );
+  }
+
+  const existingRecord = await db.query.documents.findFirst({
+    where: and(
+      eq(documents.id, documentId),
+      eq(documents.patientId, patientId),
+    ),
+  });
+
+  if (!existingRecord) {
+    throw new DocumentStorageError(messages.documentNotFound, 404);
+  }
+
+  const titleChanged =
+    typeof normalizedTitle !== "undefined" &&
+    normalizedTitle !== existingRecord.title;
+  const typeChanged =
+    typeof normalizedType !== "undefined" &&
+    normalizedType !== existingRecord.documentType;
+  const dateChanged =
+    typeof normalizedDate !== "undefined" &&
+    normalizedDate !== existingRecord.documentDate;
+
+  if (!titleChanged && !typeChanged && !dateChanged) {
     throw new DocumentStorageError(messages.noMetadataChangesDetected, 400);
   }
 
   const now = new Date();
-  const result = await db
-    .update(documents)
-    .set({
-      ...(typeof normalizedTitle !== "undefined"
-        ? { title: normalizedTitle }
-        : null),
-      ...(typeof normalizedType !== "undefined"
-        ? {
-            documentType: normalizedType,
-          }
-        : null),
-      updatedAt: now,
-    })
-    .where(
-      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-    )
-    .returning();
+  const updatedRecord = await db.transaction(async (tx) => {
+    const result = await tx
+      .update(documents)
+      .set({
+        ...(titleChanged ? { title: normalizedTitle } : null),
+        ...(typeChanged
+          ? {
+              documentType: normalizedType,
+            }
+          : null),
+        ...(dateChanged ? { documentDate: normalizedDate } : null),
+        updatedAt: now,
+      })
+      .where(
+        and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+      )
+      .returning();
 
-  const updatedRecord = result.at(0);
-  if (!updatedRecord) {
-    throw new DocumentStorageError(messages.documentNotFound, 404);
-  }
+    const updated = result.at(0);
+    if (!updated) {
+      throw new DocumentStorageError(messages.documentNotFound, 404);
+    }
 
-  const changeSummary = [
-    typeof normalizedTitle !== "undefined"
-      ? `title → ${normalizedTitle ?? "untitled"}`
-      : null,
-    typeof normalizedType !== "undefined"
-      ? `type → ${normalizedType ?? "unspecified"}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
+    if (dateChanged && typeof normalizedDate === "string") {
+      await tx
+        .update(timelineEvents)
+        .set({
+          eventDate: normalizedDate,
+          updatedAt: now,
+        })
+        .where(eq(timelineEvents.documentId, documentId));
 
-  await db.insert(documentAuditEntries).values({
-    id: crypto.randomUUID(),
-    documentId,
-    action: "metadata_update",
-    actorId,
-    notes: changeSummary || "Metadata updated",
-    createdAt: now,
+      await tx
+        .update(biomarkerResults)
+        .set({
+          observedAt: normalizedDate,
+          updatedAt: now,
+        })
+        .where(eq(biomarkerResults.documentId, documentId));
+    }
+
+    const changeSummary = [
+      titleChanged ? `title -> ${normalizedTitle ?? "untitled"}` : null,
+      typeChanged ? `type -> ${normalizedType ?? "unspecified"}` : null,
+      dateChanged ? `documentDate -> ${normalizedDate ?? "unset"}` : null,
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    await tx.insert(documentAuditEntries).values({
+      id: crypto.randomUUID(),
+      documentId,
+      action: "metadata_update",
+      actorId,
+      notes: changeSummary || "Metadata updated",
+      createdAt: now,
+    });
+
+    return updated;
   });
+
+  if (dateChanged && typeof normalizedDate === "string") {
+    try {
+      await updatePatientContextSnapshot(db, patientId);
+    } catch (error) {
+      logger.warn(
+        "Failed to refresh patient context snapshot after document date update",
+        {
+          documentId,
+          patientId,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      );
+    }
+  }
 
   return updatedRecord;
 }
@@ -750,6 +815,43 @@ function normalizeOptionalField(
     return null;
   }
   return trimmed.slice(0, maxLength);
+}
+
+const INVALID_DATE_VALUE = "__invalid_date__" as const;
+
+function normalizeOptionalDateField(
+  value: string | null | undefined,
+): string | null | undefined | typeof INVALID_DATE_VALUE {
+  if (typeof value === "undefined") {
+    return undefined;
+  }
+  if (value === null) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (!isValidDateString(trimmed)) {
+    return INVALID_DATE_VALUE;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return INVALID_DATE_VALUE;
+  }
+
+  const [yearText, monthText, dayText] = trimmed.split("-");
+  const year = Number.parseInt(yearText ?? "", 10);
+  const month = Number.parseInt(monthText ?? "", 10);
+  const day = Number.parseInt(dayText ?? "", 10);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return INVALID_DATE_VALUE;
+  }
+  return `${yearText}-${monthText}-${dayText}`;
 }
 
 async function readFileBuffer(file: File) {
