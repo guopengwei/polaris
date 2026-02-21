@@ -45,7 +45,7 @@ export function DataTable<TData, TValue>({
                   {header.isPlaceholder ? null : header.column.getCanSort() ? (
                     <button
                       type="button"
-                      aria-label="Sort column"
+                      aria-label={common.actions.sort}
                       className={cn(
                         header.column.getCanSort() &&
                           "flex h-full cursor-pointer select-none items-center gap-2",

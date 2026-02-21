@@ -866,6 +866,28 @@ export const sw: TranslationDictionaryOverride = {
       },
       values: {
         title: "Maadili Yetu",
+        items: [
+          {
+            title: "Mgonjwa Kwanza",
+            description:
+              "Kila kitu tunachojenga huanza na mgonjwa. Mahitaji yako, faragha yako, na hali yako njema ziko moyoni mwa kila uamuzi tunaofanya.",
+          },
+          {
+            title: "Faragha Kwanza",
+            description:
+              "Data yako ya afya ni takatifu. Tunatumia hatua za usalama zinazoongoza katika sekta hii na kamwe hatuuzi au kushiriki maelezo yako ya kibinafsi.",
+          },
+          {
+            title: "Uvumbuzi Unaofikika",
+            description:
+              "Tunatumia teknolojia ya kisasa ya AI kufanya taarifa tata za afya kueleweka na kutekelezeka kwa kila mtu.",
+          },
+          {
+            title: "Msaada wa Huruma",
+            description:
+              "Tunajua huduma ya afya inaweza kulemea. Jukwaa letu limeundwa ili kupunguza msongo wa mawazo na kutoa ufafanuzi unapouhitaji zaidi.",
+          },
+        ],
       },
       team: {
         title: "Timu Yetu",
@@ -929,6 +951,86 @@ export const sw: TranslationDictionaryOverride = {
         privacy: "Faragha na Usalama",
         account: "Usimamizi wa Akaunti",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Polaris ni nini?",
+          answer:
+            "Polaris ni jukwaa la usimamizi wa huduma ya afya ambalo husaidia wagonjwa na watunzaji kupanga rekodi za matibabu, kuratibu huduma, na kupata ufahamu kutoka kwa hati za afya kwa kutumia teknolojia ya AI.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Ninawezaje kuunda akaunti?",
+          answer:
+            "Bofya 'Anza Bila Malipo' kwenye ukurasa wetu wa nyumbani, kisha ujiandikishe kwa kutumia anwani yako ya barua pepe au akaunti ya Google. Utahitaji kuthibitisha barua pepe yako na kukamilisha wasifu wako ili kuanza.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Je, Polaris ni bure kutumia?",
+          answer:
+            "Polaris hutoa kiwango cha bure chenye vipengele muhimu. Vipengele vya kulipia na mikopo ya ziada ya uchambuzi wa AI vinapatikana kupitia mipango yetu ya kulipia.",
+        },
+        {
+          category: "documents",
+          question: "Ninaweza kupakia aina gani za hati?",
+          answer:
+            "Unaweza kupakia hati mbalimbali za matibabu ikiwa ni pamoja na matokeo ya maabara, ripoti za picha, ripoti za ugonjwa, maelezo ya kliniki, na zaidi. Tunatumia PDF, picha (JPG, PNG), na aina za kawaida za hati.",
+        },
+        {
+          category: "documents",
+          question: "Polaris huchakataje hati zangu?",
+          answer:
+            "AI yetu huchambua hati ulizopakia ili kutoa taarifa muhimu kama vile alama za kibayolojia, utambuzi, na maelezo ya matibabu. Taarifa hii hupangwa katika mstari wa muda wa afya yako kwa marejeleo rahisi.",
+        },
+        {
+          category: "caregivers",
+          question: "Ninawezaje kualika watunzaji kwenye akaunti yangu?",
+          answer:
+            "Nenda kwenye dashibodi yako, nenda kwenye sehemu ya Watunzaji, na ubofye 'Alika Mtunzaji'. Ingiza anwani yao ya barua pepe na uchague kiwango chao cha ruhusa. Watapokea mwaliko wa kujiunga na timu yako ya huduma.",
+        },
+        {
+          category: "caregivers",
+          question: "Ni ruhusa gani ninaweza kuwapa watunzaji?",
+          answer:
+            "Unaweza kutoa ufikiaji wa kutazama tu (kuona rekodi zako) au ufikiaji wa usimamizi (kupakia hati na kusimamia kazi). Unadhibiti kikamilifu kile ambacho kila mtunzaji anaweza kuona na kufanya.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris inatoa vipengele gani vya AI?",
+          answer:
+            "Polaris hutumia AI kutoa taarifa kutoka kwa hati, kulinganisha miongozo ya kliniki, kupata majaribio ya kliniki yanayofaa, kutoa maoni ya pili, na kujibu maswali kuhusu rekodi zako za afya kupitia msaidizi wetu wa AI.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Uchambuzi wa AI una usahihi gani?",
+          answer:
+            "Ingawa AI yetu ina uwezo mkubwa, imeundwa kusaidia—si kuchukua nafasi—ya wataalamu wa matibabu. Kila mara thibitisha maarifa yanayotolewa na AI na mtoa huduma wako wa afya na rekodi asili za matibabu.",
+        },
+        {
+          category: "privacy",
+          question: "Data yangu ya afya inalindwaje?",
+          answer:
+            "Tunatumia hatua za usalama zinazoongoza katika sekta hii zikiwemo usimbaji fiche unapopumzika na unaposafirishwa, udhibiti wa ufikiaji kulingana na majukumu, na ukataji wa kina wa ukaguzi. Data yako haiuzwi kamwe au kushirikiwa kwa madhumuni ya uuzaji.",
+        },
+        {
+          category: "privacy",
+          question: "Ni nani anayeweza kuona taarifa zangu za afya?",
+          answer:
+            "Ni wewe tu na watunzaji unaowaalika kwa uwazi ndio wanaoweza kufikia taarifa zako za afya. Una udhibiti kamili juu ya ruhusa na unaweza kubatilisha ufikiaji wakati wowote.",
+        },
+        {
+          category: "account",
+          question: "Ninawezaje kufuta akaunti yangu?",
+          answer:
+            "Unaweza kufuta akaunti yako kutoka kwa ukurasa wa Mipangilio. Hii itaondoa data yako kabisa kutoka kwa mifumo yetu, kulingana na mahitaji yoyote ya kisheria ya uhifadhi.",
+        },
+        {
+          category: "account",
+          question: "Je, ninaweza kutoa data yangu?",
+          answer:
+            "Ndiyo, unaweza kutoa rekodi zako za afya na data kutoka kwa ukurasa wa Mipangilio. Tunatumia aina mbalimbali za utoaji ili kuhakikisha unakuwa na ufikiaji wa taarifa zako kila wakati.",
+        },
+      ],
       contact: {
         title: "Bado unahitaji msaada?",
         description:
@@ -1805,7 +1907,7 @@ export const sw: TranslationDictionaryOverride = {
         responses: "Majibu",
         thisWeek: "wiki hii",
         flagged: "Imebainishwa",
-        biomarkers: "biomarkers",
+        biomarkers: "vihashiria vya kibiolojia",
         latestDoc: "Hati ya hivi karibuni:",
         untitled: "Isiyo na jina",
         nextEvent: "Tukio lijalo:",
@@ -2169,7 +2271,7 @@ export const sw: TranslationDictionaryOverride = {
       eventTypes: {
         milestone: "Hatua",
         document: "Hati",
-        biomarker: "Biomarker",
+        biomarker: "Kihashiria cha kibiolojia",
         appointment: "Miadi",
         treatment: "Matibabu",
         alert: "Tahadhari",
@@ -2370,7 +2472,7 @@ export const sw: TranslationDictionaryOverride = {
       empty:
         "Hakuna matokeo kwa kichujio hiki. Hati za hivi karibuni zitajaza jedwali hili kiotomatiki—weka usomaji kwa mkono ikiwa unahitaji mapema.",
       table: {
-        biomarker: "Biomarker",
+        biomarker: "Kihashiria cha kibiolojia",
         trend: "Mwelekeo",
         latestValue: "Thamani ya hivi karibuni",
         referenceRange: "Kiwango rejea",
@@ -2421,7 +2523,7 @@ export const sw: TranslationDictionaryOverride = {
         description:
           "Rekodi matokeo mapya ya maabara ili kusasisha mwelekeo wako na kupata mrejesho wa haraka ukilinganisha na viwango rejea.",
         form: {
-          biomarkerLabel: "Biomarker",
+          biomarkerLabel: "Kihashiria cha kibiolojia",
           biomarkerPlaceholder: "mf. CA-125",
           valueLabel: "Thamani",
           unitLabel: "Kipimo",
@@ -4015,7 +4117,7 @@ export const sw: TranslationDictionaryOverride = {
           rationale: "Sababu",
           dietaryApproach: "Mbinu ya lishe",
           recommendations: "Mapendekezo",
-          biomarker: "Biomarker",
+          biomarker: "Kihashiria cha kibiolojia",
           result: "Matokeo",
           type: "Aina",
           significance: "Umuhimu",
@@ -4264,7 +4366,7 @@ export const sw: TranslationDictionaryOverride = {
           },
           biomarkerTable: {
             empty: "Hakuna alama za molekuli zilizotambuliwa",
-            biomarker: "Biomarker",
+            biomarker: "Kihashiria cha kibiolojia",
             result: "Matokeo",
             significance: "Umuhimu wa kliniki",
           },
@@ -4825,7 +4927,7 @@ export const sw: TranslationDictionaryOverride = {
                 "Tahadhari za ujumbe mpya kutoka kwa timu yako ya utunzaji",
             },
             biomarkers: {
-              name: "Biomarkers",
+              name: "Vihashiria vya kibaolojia",
               description: "Arifa za matokeo na tahadhari za biomarker",
             },
             tasks: {
@@ -5687,7 +5789,7 @@ export const sw: TranslationDictionaryOverride = {
           title: "Una uhakika kabisa?",
           descriptionTemplate:
             "Kitendo hiki hakiwezi kutenduliwa. Hii itafuta kabisa mtumiaji {count} uliyochagua{suffix}.",
-          suffixPlural: "s",
+          suffixPlural: "",
         },
       },
       credits: {
@@ -5910,7 +6012,7 @@ export const sw: TranslationDictionaryOverride = {
         marketplace: "Mchango wa R&D",
         guidelines: "Tafsiri za Miongozo",
         trials: "Majaribio ya Kliniki",
-        biomarkers: "Biomarkers",
+        biomarkers: "Vihashiria vya kibaolojia",
         timeline: "Ratiba",
         assistant: "Msaidizi wa AI",
         "self-reports": "Ripoti Binafsi",
@@ -6261,7 +6363,7 @@ export const sw: TranslationDictionaryOverride = {
       table: {
         empty: "Hakuna vipimo vinavyopatikana.",
         headers: {
-          biomarker: "Biomarker",
+          biomarker: "Kihashiria cha kibiolojia",
           value: "Thamani",
           referenceRange: "Kiwango rejea",
           date: "Tarehe",

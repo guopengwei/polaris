@@ -2690,7 +2690,7 @@ export const ko: TranslationDictionaryOverride = {
       messages: {
         title: "메시지",
         unreadTemplate: "응답을 기다리는 미확인 메시지 {count}건",
-        unreadSuffixPlural: "s",
+        unreadSuffixPlural: "",
         caughtUp: "모두 확인 완료 — 미확인 메시지가 없습니다.",
         recentEmpty:
           "아직 대화가 없습니다. 메시지 탭에서 스레드를 시작하 세요.",
@@ -6897,6 +6897,28 @@ export const ko: TranslationDictionaryOverride = {
       },
       values: {
         title: "우리의 가치",
+        items: [
+          {
+            title: "환자 중심",
+            description:
+              "우리가 만드는 모든 것은 환자로부터 시작됩니다. 귀하의 필요, 개인 정보 및 웰빙은 우리가 내리는 모든 결정의 중심에 있습니다.",
+          },
+          {
+            title: "개인 정보 우선",
+            description:
+              "귀하의 건강 데이터는 신성합니다. 당사는 업계 최고의 보안 조치를 채택하고 있으며 귀하의 개인 정보를 판매하거나 공유하지 않습니다.",
+          },
+          {
+            title: "접근 가능한 혁신",
+            description:
+              "당사는 최첨단 AI 기술을 활용하여 복잡한 건강 정보를 누구나 이해하고 실행할 수 있도록 만듭니다.",
+          },
+          {
+            title: "따뜻한 지원",
+            description:
+              "의료 과정이 힘들 수 있다는 것을 잘 알고 있습니다. 당사의 플랫폼은 가장 필요할 때 스트레스를 줄이고 명확성을 제공하도록 설계되었습니다.",
+          },
+        ],
       },
       team: {
         title: "우리 팀",
@@ -6960,6 +6982,86 @@ export const ko: TranslationDictionaryOverride = {
         privacy: "개인정보 보호 및 보안",
         account: "계정 관리",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Polaris란 무엇인가요?",
+          answer:
+            "Polaris는 환자와 보호자가 의료 기록을 정리하고, 치료를 조율하며, AI 기술을 사용하여 건강 문서에서 통찰력을 얻을 수 있도록 돕는 건강 관리 플랫폼입니다.",
+        },
+        {
+          category: "gettingStarted",
+          question: "계정을 어떻게 만드나요?",
+          answer:
+            "홈페이지에서 '무료로 시작하기'를 클릭한 다음, 이메일 주소나 Google 계정을 사용하여 가입하세요. 시작하려면 이메일을 인증하고 프로필을 작성해야 합니다.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Polaris는 무료로 사용할 수 있나요?",
+          answer:
+            "Polaris는 필수 기능을 포함한 무료 버전을 제공합니다. 유료 플랜을 통해 프리미엄 기능과 추가 AI 분석 크레딧을 이용할 수 있습니다.",
+        },
+        {
+          category: "documents",
+          question: "어떤 종류의 문서를 업로드할 수 있나요?",
+          answer:
+            "검사 결과, 영상 판독 보고서, 병리 보고서, 진료 메모 등 다양한 의료 문서를 업로드할 수 있습니다. PDF, 이미지(JPG, PNG) 및 일반적인 문서 형식을 지원합니다.",
+        },
+        {
+          category: "documents",
+          question: "Polaris는 문서를 어떻게 처리하나요?",
+          answer:
+            "당사의 AI는 업로드된 문서를 분석하여 바이오마커, 진단 및 치료 세부 사항과 같은 주요 정보를 추출합니다. 이 정보는 쉽게 참조할 수 있도록 건강 타임라인으로 정리됩니다.",
+        },
+        {
+          category: "caregivers",
+          question: "보호자를 내 계정에 어떻게 초대하나요?",
+          answer:
+            "대시보드에서 보호자 섹션으로 이동하여 '보호자 초대'를 클릭하세요. 이메일 주소를 입력하고 권한 수준을 선택하세요. 보호자는 케어 팀에 합류하라는 초대장을 받게 됩니다.",
+        },
+        {
+          category: "caregivers",
+          question: "보호자에게 어떤 권한을 줄 수 있나요?",
+          answer:
+            "조회 전용 권한(기록 보기) 또는 관리 권한(문서 업로드 및 작업 관리)을 부여할 수 있습니다. 각 보호자가 보고 수행할 수 있는 작업을 정확하게 제어할 수 있습니다.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris는 어떤 AI 기능을 제공하나요?",
+          answer:
+            "Polaris는 AI를 사용하여 문서에서 정보를 추출하고, 임상 가이드라인을 일치시키고, 관련 임상 시험을 찾고, 2차 소견을 제공하며, AI 도우미를 통해 건강 기록에 대한 질문에 답변합니다.",
+        },
+        {
+          category: "aiFeatures",
+          question: "AI 분석은 얼마나 정확한가요?",
+          answer:
+            "당사의 AI는 매우 유능하지만, 의료 전문가를 대신하는 것이 아니라 지원하도록 설계되었습니다. AI가 생성한 통찰력은 항상 의료 제공자 및 원본 의료 기록을 통해 확인하십시오.",
+        },
+        {
+          category: "privacy",
+          question: "내 건강 데이터는 어떻게 보호되나요?",
+          answer:
+            "당사는 암호화, 역할 기반 액세스 제어 및 포괄적인 감사 로깅을 포함한 업계 최고의 보안 조치를 사용합니다. 귀하의 데이터는 마케팅 목적으로 판매되거나 공유되지 않습니다.",
+        },
+        {
+          category: "privacy",
+          question: "누가 내 건강 정보를 볼 수 있나요?",
+          answer:
+            "귀하와 귀하가 명시적으로 초대한 보호자만이 귀하의 건강 정보에 액세스할 수 있습니다. 귀하는 권한을 완전히 제어할 수 있으며 언제든지 액세스 권한을 철회할 수 있습니다.",
+        },
+        {
+          category: "account",
+          question: "계정을 어떻게 삭제하나요?",
+          answer:
+            "설정 페이지에서 계정을 삭제할 수 있습니다. 이렇게 하면 법적 보존 요건에 따라 당사 시스템에서 귀하의 데이터가 영구적으로 삭제됩니다.",
+        },
+        {
+          category: "account",
+          question: "데이터를 내보낼 수 있나요?",
+          answer:
+            "예, 설정 페이지에서 건강 기록과 데이터를 내보낼 수 있습니다. 항상 귀하의 정보에 액세스할 수 있도록 다양한 내보내기 형식을 지원합니다.",
+        },
+      ],
       contact: {
         title: "아직 도움이 필요하신가요?",
         description:

@@ -1,0 +1,645 @@
+#!/usr/bin/env node
+
+import { readdir, readFile } from "node:fs/promises";
+import { dirname, extname, join, relative, resolve } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+
+const __filename = fileURLToPath(import.meta.url);
+const projectRoot = dirname(dirname(dirname(__filename)));
+
+const SCAN_ROOT = join(projectRoot, "app");
+
+const SUPPORTED_EXTENSIONS = new Set([".tsx", ".jsx"]);
+
+const IGNORE_COMMENT = "i18n-scan-ignore";
+const IGNORE_NEXT_LINE_COMMENT = "i18n-scan-ignore-next-line";
+
+const USER_FACING_JSX_ATTRIBUTES = new Set([
+  "aria-label",
+  "aria-description",
+  "aria-roledescription",
+  "title",
+  "placeholder",
+  "alt",
+]);
+
+const USER_FACING_CALLS = new Set([
+  "alert",
+  "confirm",
+  "prompt",
+  "toast",
+  "toast.custom",
+  "toast.error",
+  "toast.info",
+  "toast.loading",
+  "toast.message",
+  "toast.promise",
+  "toast.success",
+  "toast.warning",
+  "window.alert",
+  "window.confirm",
+  "window.prompt",
+]);
+
+const USER_FACING_META_KEYS = new Set(["title", "description"]);
+
+const CODE_LIKE_LITERAL_PATTERNS = [
+  /^https?:\/\//i,
+  /^mailto:/i,
+  /^tel:/i,
+  /^\/?[a-z0-9._-]+(?:\/[a-z0-9._-]+)+$/i,
+  /^\.?\.\//,
+  /^#[0-9a-f]{3,8}$/i,
+  /^[A-Z0-9_]{2,}$/,
+  /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/,
+];
+
+function normalizeText(text) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function truncate(text, max = 120) {
+  if (text.length <= max) {
+    return text;
+  }
+  return `${text.slice(0, max - 3)}...`;
+}
+
+function getPropertyNameText(nameNode, sourceFile) {
+  if (ts.isIdentifier(nameNode) || ts.isStringLiteral(nameNode)) {
+    return nameNode.text;
+  }
+
+  if (ts.isComputedPropertyName(nameNode)) {
+    return nameNode.getText(sourceFile);
+  }
+
+  return nameNode.getText(sourceFile);
+}
+
+function getCalleeText(expression) {
+  if (ts.isIdentifier(expression)) {
+    return expression.text;
+  }
+
+  if (ts.isPropertyAccessExpression(expression)) {
+    const left = getCalleeText(expression.expression);
+    if (!left) {
+      return expression.name.text;
+    }
+    return `${left}.${expression.name.text}`;
+  }
+
+  return "";
+}
+
+function findAncestor(node, matcher) {
+  let current = node.parent;
+
+  while (current) {
+    if (matcher(current)) {
+      return current;
+    }
+    current = current.parent;
+  }
+
+  return null;
+}
+
+function isNodeWithin(node, container) {
+  return node.pos >= container.pos && node.end <= container.end;
+}
+
+function isInsideJsxAttribute(node) {
+  return findAncestor(node, (ancestor) => ts.isJsxAttribute(ancestor));
+}
+
+function unwrapParenthesized(expression) {
+  if (ts.isParenthesizedExpression(expression)) {
+    return unwrapParenthesized(expression.expression);
+  }
+  return expression;
+}
+
+function isStringLikeNode(node) {
+  return (
+    ts.isStringLiteral(node) ||
+    ts.isNoSubstitutionTemplateLiteral(node) ||
+    ts.isTemplateExpression(node)
+  );
+}
+
+function isScriptOrStyleJsxExpression(node) {
+  const jsxElement = findAncestor(node, (ancestor) =>
+    ts.isJsxElement(ancestor),
+  );
+  if (!jsxElement) {
+    return false;
+  }
+
+  const tagName = jsxElement.openingElement.tagName.getText();
+  return tagName === "script" || tagName === "style";
+}
+
+function isInsideMetaFunction(node) {
+  const declaration = findAncestor(node, (ancestor) => {
+    if (ts.isFunctionDeclaration(ancestor)) {
+      return ancestor.name?.text === "meta";
+    }
+
+    if (ts.isVariableDeclaration(ancestor)) {
+      if (!ts.isIdentifier(ancestor.name)) {
+        return false;
+      }
+      return ancestor.name.text === "meta";
+    }
+
+    return false;
+  });
+
+  if (!declaration) {
+    return false;
+  }
+
+  const exportAncestor = findAncestor(declaration, (ancestor) => {
+    if (ts.isVariableStatement(ancestor)) {
+      return (
+        (ts.getCombinedModifierFlags(ancestor) & ts.ModifierFlags.Export) > 0
+      );
+    }
+    if (ts.isFunctionDeclaration(ancestor)) {
+      return (
+        (ts.getCombinedModifierFlags(ancestor) & ts.ModifierFlags.Export) > 0
+      );
+    }
+    return false;
+  });
+
+  return Boolean(exportAncestor);
+}
+
+function hasLetters(text) {
+  return /\p{L}/u.test(text);
+}
+
+function looksLikeTailwindClassList(text) {
+  if (text.includes("{") || text.includes("}")) {
+    return false;
+  }
+
+  const tokens = text.split(" ").filter(Boolean);
+  if (tokens.length === 0) {
+    return false;
+  }
+
+  const isClassToken = (token) => /^[a-z0-9:[\]().%_/-]+$/i.test(token);
+  if (!tokens.every(isClassToken)) {
+    return false;
+  }
+
+  return tokens.some((token) => token.includes("-") || token.includes(":"));
+}
+
+function isLikelyUserFacingText(rawText) {
+  const text = normalizeText(rawText);
+
+  if (!text || text.length < 2) {
+    return false;
+  }
+
+  if (!hasLetters(text)) {
+    return false;
+  }
+
+  const withoutPlaceholders = text
+    .replaceAll(/\{[a-zA-Z0-9_]+\}/g, "")
+    .replaceAll("{}", "")
+    .trim();
+
+  if (!hasLetters(withoutPlaceholders)) {
+    return false;
+  }
+
+  if (looksLikeTailwindClassList(text)) {
+    return false;
+  }
+
+  for (const pattern of CODE_LIKE_LITERAL_PATTERNS) {
+    if (pattern.test(text)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function getIgnoredLines(sourceText) {
+  const ignoredLines = new Set();
+  const lines = sourceText.split(/\r?\n/u);
+
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index] ?? "";
+
+    if (line.includes(IGNORE_NEXT_LINE_COMMENT)) {
+      ignoredLines.add(index + 2);
+      continue;
+    }
+
+    if (line.includes(IGNORE_COMMENT)) {
+      ignoredLines.add(index + 1);
+    }
+  }
+
+  return ignoredLines;
+}
+
+function shouldSkipSourceFile(filePath) {
+  const extension = extname(filePath);
+  if (!SUPPORTED_EXTENSIONS.has(extension)) {
+    return true;
+  }
+
+  const relativePath = relative(projectRoot, filePath).replaceAll("\\", "/");
+
+  if (relativePath.startsWith("app/lib/i18n/locales/")) {
+    return true;
+  }
+
+  if (relativePath === "app/lib/i18n/context.tsx") {
+    return true;
+  }
+
+  return false;
+}
+
+async function collectSourceFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+
+  for (const entry of entries) {
+    const fullPath = join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      files.push(...(await collectSourceFiles(fullPath)));
+      continue;
+    }
+
+    if (!entry.isFile()) {
+      continue;
+    }
+
+    if (shouldSkipSourceFile(fullPath)) {
+      continue;
+    }
+
+    files.push(fullPath);
+  }
+
+  return files;
+}
+
+function classifyLiteralNode(node, sourceFile) {
+  const jsxAttribute = isInsideJsxAttribute(node);
+  if (jsxAttribute) {
+    const attributeName = jsxAttribute.name.getText(sourceFile);
+
+    if (!USER_FACING_JSX_ATTRIBUTES.has(attributeName)) {
+      return null;
+    }
+
+    const initializer = jsxAttribute.initializer;
+    if (!initializer) {
+      return null;
+    }
+
+    if (initializer === node) {
+      return {
+        context: "jsx-attribute",
+        detail: attributeName,
+      };
+    }
+
+    if (ts.isJsxExpression(initializer) && initializer.expression === node) {
+      return {
+        context: "jsx-attribute",
+        detail: attributeName,
+      };
+    }
+
+    return null;
+  }
+
+  const callExpression = findAncestor(node, (ancestor) =>
+    ts.isCallExpression(ancestor),
+  );
+
+  if (callExpression) {
+    const callee = getCalleeText(callExpression.expression);
+    if (USER_FACING_CALLS.has(callee)) {
+      for (const argument of callExpression.arguments) {
+        const unwrappedArgument = unwrapParenthesized(argument);
+        if (unwrappedArgument === node) {
+          return {
+            context: "call-expression",
+            detail: callee,
+          };
+        }
+
+        if (ts.isConditionalExpression(unwrappedArgument)) {
+          const whenTrue = unwrapParenthesized(unwrappedArgument.whenTrue);
+          const whenFalse = unwrapParenthesized(unwrappedArgument.whenFalse);
+          if (whenTrue === node || whenFalse === node) {
+            return {
+              context: "call-expression",
+              detail: callee,
+            };
+          }
+        }
+      }
+
+      return null;
+    }
+  }
+
+  const jsxExpression = findAncestor(node, (ancestor) =>
+    ts.isJsxExpression(ancestor),
+  );
+
+  if (jsxExpression) {
+    if (isScriptOrStyleJsxExpression(jsxExpression)) {
+      return null;
+    }
+
+    const expression = jsxExpression.expression;
+    if (!expression) {
+      return null;
+    }
+
+    const unwrappedExpression = unwrapParenthesized(expression);
+
+    if (unwrappedExpression === node) {
+      if (isStringLikeNode(unwrappedExpression)) {
+        return {
+          context: "jsx-expression",
+          detail: "text",
+        };
+      }
+      return null;
+    }
+
+    if (ts.isConditionalExpression(unwrappedExpression)) {
+      const whenTrue = unwrapParenthesized(unwrappedExpression.whenTrue);
+      const whenFalse = unwrapParenthesized(unwrappedExpression.whenFalse);
+      if (whenTrue === node || whenFalse === node) {
+        if (isStringLikeNode(node)) {
+          return {
+            context: "jsx-expression",
+            detail: "conditional",
+          };
+        }
+      }
+    }
+  }
+
+  const propertyAssignment = findAncestor(node, (ancestor) =>
+    ts.isPropertyAssignment(ancestor),
+  );
+
+  if (propertyAssignment) {
+    if (!isNodeWithin(node, propertyAssignment.initializer)) {
+      return null;
+    }
+
+    const key = getPropertyNameText(propertyAssignment.name, sourceFile);
+
+    if (!USER_FACING_META_KEYS.has(key)) {
+      return null;
+    }
+
+    if (isInsideMetaFunction(node)) {
+      return {
+        context: "meta",
+        detail: key,
+      };
+    }
+  }
+
+  return null;
+}
+
+function extractTemplateText(node) {
+  const parts = [node.head.text];
+  for (const span of node.templateSpans) {
+    parts.push("{}");
+    parts.push(span.literal.text);
+  }
+  return parts.join("");
+}
+
+function getFindingPosition(sourceFile, node) {
+  const start = node.getStart(sourceFile);
+  const { line, character } = sourceFile.getLineAndCharacterOfPosition(start);
+  return {
+    line: line + 1,
+    column: character + 1,
+  };
+}
+
+export function scanSourceText({
+  sourceText,
+  sourceFilePath,
+  projectRelativePath,
+}) {
+  const sourceFile = ts.createSourceFile(
+    sourceFilePath,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+
+  const ignoredLines = getIgnoredLines(sourceText);
+  const findings = [];
+  const dedupe = new Set();
+
+  function pushFinding({ node, rawText, context, detail }) {
+    const text = normalizeText(rawText);
+    if (!isLikelyUserFacingText(text)) {
+      return;
+    }
+
+    const { line, column } = getFindingPosition(sourceFile, node);
+
+    if (ignoredLines.has(line)) {
+      return;
+    }
+
+    const key = `${line}:${column}:${text}`;
+    if (dedupe.has(key)) {
+      return;
+    }
+    dedupe.add(key);
+
+    findings.push({
+      filePath: projectRelativePath,
+      line,
+      column,
+      context,
+      detail,
+      text,
+    });
+  }
+
+  function visit(node) {
+    if (ts.isJsxText(node)) {
+      pushFinding({
+        node,
+        rawText: node.getText(sourceFile),
+        context: "jsx-text",
+        detail: "children",
+      });
+    }
+
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const classification = classifyLiteralNode(node, sourceFile);
+      if (classification) {
+        pushFinding({
+          node,
+          rawText: node.text,
+          context: classification.context,
+          detail: classification.detail,
+        });
+      }
+    }
+
+    if (ts.isTemplateExpression(node)) {
+      const classification = classifyLiteralNode(node, sourceFile);
+      if (classification) {
+        pushFinding({
+          node,
+          rawText: extractTemplateText(node),
+          context: classification.context,
+          detail: classification.detail,
+        });
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+
+  return findings;
+}
+
+function parseCliOptions(argv) {
+  const options = {
+    json: false,
+    maxFindings: Number.POSITIVE_INFINITY,
+  };
+
+  for (const argument of argv) {
+    if (argument === "--json") {
+      options.json = true;
+      continue;
+    }
+
+    if (argument.startsWith("--max-findings=")) {
+      const value = Number(argument.split("=")[1]);
+      if (Number.isFinite(value) && value > 0) {
+        options.maxFindings = value;
+      }
+    }
+  }
+
+  return options;
+}
+
+export async function runI18nScan(
+  cliOptions = parseCliOptions(process.argv.slice(2)),
+) {
+  const sourceFiles = await collectSourceFiles(SCAN_ROOT);
+  const findings = [];
+
+  for (const sourceFilePath of sourceFiles) {
+    const sourceText = await readFile(sourceFilePath, "utf8");
+    const projectRelativePath = relative(
+      projectRoot,
+      sourceFilePath,
+    ).replaceAll("\\", "/");
+
+    const fileFindings = scanSourceText({
+      sourceText,
+      sourceFilePath,
+      projectRelativePath,
+    });
+
+    findings.push(...fileFindings);
+
+    if (findings.length >= cliOptions.maxFindings) {
+      break;
+    }
+  }
+
+  findings.sort((a, b) => {
+    if (a.filePath !== b.filePath) {
+      return a.filePath.localeCompare(b.filePath);
+    }
+    if (a.line !== b.line) {
+      return a.line - b.line;
+    }
+    return a.column - b.column;
+  });
+
+  if (cliOptions.json) {
+    process.stdout.write(`${JSON.stringify(findings, null, 2)}\n`);
+  } else if (findings.length === 0) {
+    console.log("✅ i18n scan passed. No hardcoded user-facing strings found.");
+  } else {
+    console.error(
+      `❌ i18n scan found ${findings.length} hardcoded string${findings.length === 1 ? "" : "s"}.`,
+    );
+    console.error("");
+
+    for (const finding of findings) {
+      const location = `${finding.filePath}:${finding.line}:${finding.column}`;
+      const label = `${finding.context}${finding.detail ? `/${finding.detail}` : ""}`;
+      console.error(`- ${location} [${label}]`);
+      console.error(`  "${truncate(finding.text)}"`);
+      console.error("");
+    }
+
+    console.error("Use useTranslations()/formatTranslation() for UI copy.");
+    console.error(
+      `Add // ${IGNORE_COMMENT} on the same line or // ${IGNORE_NEXT_LINE_COMMENT} on the previous line to suppress intentional literals.`,
+    );
+  }
+
+  return {
+    findings,
+    passed: findings.length === 0,
+  };
+}
+
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  return resolve(entry) === __filename;
+}
+
+if (isMainModule()) {
+  runI18nScan()
+    .then(({ passed }) => {
+      if (!passed) {
+        process.exitCode = 1;
+      }
+    })
+    .catch((error) => {
+      console.error("Failed to run i18n scan", error);
+      process.exitCode = 1;
+    });
+}

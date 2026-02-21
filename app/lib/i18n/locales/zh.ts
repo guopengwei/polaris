@@ -6707,6 +6707,28 @@ export const zh: TranslationDictionaryOverride = {
       },
       values: {
         title: "我们的价值观",
+        items: [
+          {
+            title: "以患者为中心",
+            description:
+              "我们构建的一切都以患者为核心。您的需求、您的隐私和您的福祉是我们做出每一个决定的核心。",
+          },
+          {
+            title: "隐私第一",
+            description:
+              "您的健康数据是神圣不可侵犯的。我们采用行业领先的安全措施，绝不出售或共享您的个人信息。",
+          },
+          {
+            title: "触手可及的创新",
+            description:
+              "我们利用尖端的 AI 技术，让复杂的健康信息对每个人来说都易于理解且可付诸行动。",
+          },
+          {
+            title: "富有同情心的支持",
+            description:
+              "我们深知医疗过程可能会让人不堪重负。我们的平台旨在减轻压力，并在您最需要的时候提供清晰的指引。",
+          },
+        ],
       },
       team: {
         title: "我们的团队",
@@ -6769,6 +6791,86 @@ export const zh: TranslationDictionaryOverride = {
         privacy: "隐私与安全",
         account: "账户管理",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "什么是 Polaris？",
+          answer:
+            "Polaris 是一个医疗管理平台，利用 AI 技术帮助患者和照护者整理医疗记录、协调护理并从健康文档中获取洞察。",
+        },
+        {
+          category: "gettingStarted",
+          question: "如何创建账户？",
+          answer:
+            "点击首页的“免费开启”，然后使用您的电子邮箱或 Google 账号进行注册。您需要验证邮箱并完善个人资料后即可开始使用。",
+        },
+        {
+          category: "gettingStarted",
+          question: "Polaris 是免费使用的吗？",
+          answer:
+            "Polaris 提供包含核心功能的免费版本。高级功能和额外的 AI 分析积分可通过我们的付费计划获得。",
+        },
+        {
+          category: "documents",
+          question: "我可以上传哪些类型的文档？",
+          answer:
+            "您可以上传各种医疗文档，包括化验结果、影像报告、病理报告、临床记录等。我们支持 PDF、图片（JPG、PNG）和常见的文档格式。",
+        },
+        {
+          category: "documents",
+          question: "Polaris 如何处理我的文档？",
+          answer:
+            "我们的 AI 会分析您上传的文档，提取生物标志物、诊断和治疗详情等关键信息。这些信息会被整理到您的健康时间线中，方便查阅。",
+        },
+        {
+          category: "caregivers",
+          question: "如何邀请照护者加入我的账户？",
+          answer:
+            "进入您的控制面板，导航到“照护者”部分，点击“邀请照护者”。输入他们的邮箱地址并选择权限级别。他们将收到加入您的护理团队的邀请。",
+        },
+        {
+          category: "caregivers",
+          question: "我可以给照护者哪些权限？",
+          answer:
+            "您可以授予“仅查看”权限（查看您的记录）或“管理”权限（上传文档和管理任务）。您可以精确控制每位照护者的查看和操作权限。",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris 提供哪些 AI 功能？",
+          answer:
+            "Polaris 利用 AI 从文档中提取信息、匹配临床指南、寻找相关的临床试验、提供第二意见，并通过我们的 AI 助手回答有关您健康记录的问题。",
+        },
+        {
+          category: "aiFeatures",
+          question: "AI 分析的准确性如何？",
+          answer:
+            "虽然我们的 AI 能力强大，但它的设计初衷是辅助而非替代医疗专业人员。请务必与您的医疗服务提供者核实 AI 生成的见解，并参考原始医疗记录。",
+        },
+        {
+          category: "privacy",
+          question: "我的健康数据如何受到保护？",
+          answer:
+            "我们采用行业领先的安全措施，包括静态和传输中数据的加密、基于角色的访问控制以及完善的审计日志。您的数据绝不会被出售或用于营销目的。",
+        },
+        {
+          category: "privacy",
+          question: "谁可以看到我的健康信息？",
+          answer:
+            "只有您本人以及您明确邀请的照护者可以访问您的健康信息。您拥有对权限的完全控制权，并可以随时撤销访问权限。",
+        },
+        {
+          category: "account",
+          question: "如何删除我的账户？",
+          answer:
+            "您可以在“设置”页面删除您的账户。这将从我们的系统中永久删除您的数据，但需符合法律规定的保留要求。",
+        },
+        {
+          category: "account",
+          question: "我可以导出我的数据吗？",
+          answer:
+            "是的，您可以从“设置”页面导出您的健康记录和数据。我们支持多种导出格式，确保您始终可以访问自己的信息。",
+        },
+      ],
       contact: {
         title: "仍需帮助？",
         description:

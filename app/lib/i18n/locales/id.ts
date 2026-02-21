@@ -829,8 +829,8 @@ export const id: TranslationDictionaryOverride = {
       },
       manage_access_request_patient: {
         subject: "{{caregiverName}} meminta akses pengelolaan",
-        html: '<div><p>Halo {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tingkat pengelolaan untuk membantu memilah dokumen dan tugas.</p><p><a href="{{dashboardUrl}}">Tinjau permintaan</a></p><p>If you\'ve already responded, you can ignore this email.</p><p>Salam hangat,<br/>Tim Polaris</p></div>',
-        text: "Halo {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tingkat pengelolaan untuk membantu memilah dokumen dan tugas.\nTinjau permintaan: {{dashboardUrl}}\nIf you've already responded, you can ignore this email.\n\nSalam hangat,\nTim Polaris",
+        html: '<div><p>Halo {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tingkat pengelolaan untuk membantu memilah dokumen dan tugas.</p><p><a href="{{dashboardUrl}}">Tinjau permintaan</a></p><p>Jika Anda sudah merespons, Anda dapat mengabaikan email ini.</p><p>Salam hangat,<br/>Tim Polaris</p></div>',
+        text: "Halo {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tingkat pengelolaan untuk membantu memilah dokumen dan tugas.\nTinjau permintaan: {{dashboardUrl}}\nJika Anda sudah merespons, Anda dapat mengabaikan email ini.\n\nSalam hangat,\nTim Polaris",
       },
       manage_access_request_decision: {
         subject: "Permintaan akses pengelolaan Anda telah {{decision}}",
@@ -2740,7 +2740,7 @@ export const id: TranslationDictionaryOverride = {
       messages: {
         title: "Pesan",
         unreadTemplate: "{count} pesan belum dibaca menunggu respons Anda.",
-        unreadSuffixPlural: "s",
+        unreadSuffixPlural: "",
         caughtUp: "Semua terkendali—tidak ada pesan belum dibaca.",
         recentEmpty: "Belum ada percakapan. Mulai percakapan dari tab Pesan.",
         viewAll: "Lihat semua pesan",
@@ -6960,7 +6960,7 @@ export const id: TranslationDictionaryOverride = {
         },
         lanes: {
           tasks: "Tugas",
-          todo: "To Do",
+          todo: "Harus dilakukan",
           inProgress: "Sedang dikerjakan",
           review: "Tinjauan",
           done: "Selesai",
@@ -7069,6 +7069,28 @@ export const id: TranslationDictionaryOverride = {
       },
       values: {
         title: "Nilai-Nilai Kami",
+        items: [
+          {
+            title: "Berpusat pada Pasien",
+            description:
+              "Segala sesuatu yang kami bangun dimulai dari pasien. Kebutuhan Anda, privasi Anda, dan kesejahteraan Anda berada di jantung setiap keputusan yang kami buat.",
+          },
+          {
+            title: "Privasi Utama",
+            description:
+              "Data kesehatan Anda adalah suci. Kami menerapkan langkah-langkah keamanan terkemuka di industri dan tidak pernah menjual atau membagikan informasi pribadi Anda.",
+          },
+          {
+            title: "Inovasi yang Dapat Diakses",
+            description:
+              "Kami memanfaatkan teknologi AI mutakhir untuk membuat informasi kesehatan yang kompleks menjadi mudah dipahami dan dapat ditindaklanjuti bagi semua orang.",
+          },
+          {
+            title: "Dukungan Penuh Empati",
+            description:
+              "Kami tahu bahwa perawatan kesehatan bisa sangat melelahkan. Platform kami dirancang untuk mengurangi stres dan memberikan kejelasan saat Anda sangat membutuhkannya.",
+          },
+        ],
       },
       team: {
         title: "Tim Kami",
@@ -7134,6 +7156,86 @@ export const id: TranslationDictionaryOverride = {
         privacy: "Privasi & Keamanan",
         account: "Manajemen Akun",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Apa itu Polaris?",
+          answer:
+            "Polaris adalah platform manajemen kesehatan yang membantu pasien dan pendamping menyusun rekam medis, mengoordinasikan perawatan, dan mendapatkan wawasan dari dokumen kesehatan menggunakan teknologi AI.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Bagaimana cara membuat akun?",
+          answer:
+            "Klik 'Mulai Gratis' di halaman beranda kami, lalu daftar menggunakan alamat email atau akun Google Anda. Anda harus memverifikasi email dan melengkapi profil untuk mulai menggunakannya.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Apakah Polaris gratis untuk digunakan?",
+          answer:
+            "Polaris menawarkan tingkat gratis dengan fitur-fitur esensial. Fitur premium dan kredit analisis AI tambahan tersedia melalui rencana berbayar kami.",
+        },
+        {
+          category: "documents",
+          question: "Jenis dokumen apa yang bisa saya unggah?",
+          answer:
+            "Anda bisa mengunggah berbagai dokumen medis termasuk hasil lab, laporan pencitraan, laporan patologi, catatan klinis, dan banyak lagi. Kami mendukung PDF, gambar (JPG, PNG), dan format dokumen umum.",
+        },
+        {
+          category: "documents",
+          question: "Bagaimana Polaris memproses dokumen saya?",
+          answer:
+            "AI kami menganalisis dokumen yang Anda unggah untuk mengekstrak informasi kunci seperti biomarker, diagnosis, dan detail perawatan. Informasi ini disusun ke dalam garis waktu kesehatan Anda untuk referensi yang mudah.",
+        },
+        {
+          category: "caregivers",
+          question: "Bagaimana cara mengundang pendamping ke akun saya?",
+          answer:
+            "Buka dasbor Anda, navigasikan ke bagian Pendamping, dan klik 'Undang Pendamping'. Masukkan alamat email mereka dan pilih tingkat izin mereka. Mereka akan menerima undangan untuk bergabung dengan tim perawatan Anda.",
+        },
+        {
+          category: "caregivers",
+          question: "Izin apa yang bisa saya berikan kepada pendamping?",
+          answer:
+            "Anda dapat memberikan akses lihat saja (untuk melihat rekam medis Anda) atau akses manajemen (untuk mengunggah dokumen dan mengelola tugas). Anda mengontrol sepenuhnya apa yang dapat dilihat dan dilakukan oleh setiap pendamping.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Fitur AI apa yang ditawarkan Polaris?",
+          answer:
+            "Polaris menggunakan AI untuk mengekstrak informasi dari dokumen, mencocokkan pedoman klinis, menemukan uji klinis yang relevan, memberikan opini kedua, dan menjawab pertanyaan tentang rekam kesehatan Anda melalui asisten AI kami.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Seberapa akurat analisis AI tersebut?",
+          answer:
+            "Meskipun AI kami sangat mumpuni, AI ini dirancang untuk membantu—bukan menggantikan—tenaga profesional medis. Selalu verifikasi wawasan yang dihasilkan AI dengan penyedia layanan kesehatan Anda dan rekam medis asli.",
+        },
+        {
+          category: "privacy",
+          question: "Bagaimana data kesehatan saya dilindungi?",
+          answer:
+            "Kami menggunakan langkah-langkah keamanan terkemuka di industri termasuk enkripsi saat istirahat dan saat transit, kontrol akses berbasis peran, dan pencatatan audit yang komprehensif. Data Anda tidak pernah dijual atau dibagikan untuk tujuan pemasaran.",
+        },
+        {
+          category: "privacy",
+          question: "Siapa yang bisa melihat informasi kesehatan saya?",
+          answer:
+            "Hanya Anda dan pendamping yang Anda undang secara eksplisit yang dapat mengakses informasi kesehatan Anda. Anda memiliki kontrol penuh atas izin dan dapat mencabut akses kapan saja.",
+        },
+        {
+          category: "account",
+          question: "Bagaimana cara menghapus akun saya?",
+          answer:
+            "Anda dapat menghapus akun Anda dari halaman Pengaturan. Ini akan menghapus data Anda secara permanen dari sistem kami, tunduk pada persyaratan retensi hukum apa pun.",
+        },
+        {
+          category: "account",
+          question: "Bisakah saya mengekspor data saya?",
+          answer:
+            "Ya, Anda dapat mengekspor rekam kesehatan dan data Anda dari halaman Pengaturan. Kami mendukung berbagai format ekspor untuk memastikan Anda selalu memiliki akses ke informasi Anda.",
+        },
+      ],
       contact: {
         title: "Masih butuh bantuan?",
         description:
