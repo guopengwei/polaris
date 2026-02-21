@@ -120,6 +120,6 @@
     "STRIPE_PUBLISHABLE_KEY": "pk_live_51Sa70M2dmgAsRO6Ehwuigb101snfabMzoz6lGPyjjG61irMjmeu5kaDBbZ7Qs5PWkAaTWmshzsrfgvEiaBZV9npy00iP05QpaU",
     "STRIPE_PRODUCT_ID": "prod_TXEyRqSnBv07Ox",
     "CREDIT_PRICE_CENTS": "100",
-    "FREE_TRIAL_CREDITS": "90"
+    "FREE_TRIAL_CREDITS": "200"
   }
 }

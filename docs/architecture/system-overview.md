@@ -12,7 +12,7 @@ Google Gemini (via `@google/genai`) for model execution.
 ### 1. Cloudflare Workers
 The backend logic is distributed across several micro-workers:
 
-*   **`app`**: The primary entry point. Handles server-side rendering (SSR) of the React Router frontend and user-facing API routes.
+*   **`app`**: The primary entry point. Handles server-side rendering (SSR) of the React Router frontend, user-facing API routes, and pricing/credit management (dedicated `/pricing` route).
 *   **`api`**: A dedicated REST API worker for external integrations.
 *   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR via Gemini, and extracts structured data (biomarkers, timeline events, clinical implications, and report dates) using an intelligent, context-aware de-duplication strategy and on-the-fly PHI redaction.
 *   **`ai`**: Processes background AI tasks like summarization and deep search. Uses **Gemini 3.1 Pro** with tuned thinking levels for optimal reasoning balance.

@@ -94,7 +94,7 @@ export function StaticPageLayout({ children }: StaticPageLayoutProps) {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/#cta" className="hover:text-foreground">
+                  <Link to="/pricing" className="hover:text-foreground">
                     {footer.product.links.pricing}
                   </Link>
                 </li>

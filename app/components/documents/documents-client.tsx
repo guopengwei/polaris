@@ -63,12 +63,14 @@ interface DocumentsClientProps {
   patientId: string;
   initialStatus?: string;
   onPaymentRequired?: () => void;
+  onUploadComplete?: () => void;
 }
 
 export function DocumentsClient({
   patientId,
   initialStatus,
   onPaymentRequired,
+  onUploadComplete,
 }: DocumentsClientProps) {
   const translations = useTranslations();
   const listStrings = translations.dashboard.documents.list;
@@ -126,6 +128,10 @@ export function DocumentsClient({
     refetchDocuments();
     refetchStatusSummary();
   }, [refetchDocuments, refetchStatusSummary]);
+  const handleUploadComplete = useCallback(() => {
+    handleDocumentsChanged();
+    onUploadComplete?.();
+  }, [handleDocumentsChanged, onUploadComplete]);
 
   const handleRefresh = useCallback(async () => {
     await Promise.all([refetchDocuments(), refetchStatusSummary()]);
@@ -150,7 +156,7 @@ export function DocumentsClient({
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="space-y-6">
         <DocumentUploadPanel
-          onUploadComplete={handleDocumentsChanged}
+          onUploadComplete={handleUploadComplete}
           onPaymentRequired={onPaymentRequired}
         />
         {/* Status Filters */}

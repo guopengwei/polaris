@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { data, href, redirect } from "react-router";
+import { data, href, redirect, useRevalidator } from "react-router";
 import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import { PageHeader } from "~/components/layout/page-header";
@@ -40,10 +40,15 @@ export default function DocumentsRoute({
   loaderData: { patientId, initialStatus },
 }: Route.ComponentProps) {
   const { documents: t } = useTranslations().dashboard;
+  const revalidator = useRevalidator();
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const handlePaymentRequired = useCallback(() => {
     setShowPurchaseDialog(true);
   }, []);
+  const handleUploadComplete = useCallback(() => {
+    revalidator.revalidate();
+  }, [revalidator]);
+
   return (
     <div className="space-y-6">
       <MobilePageSummary
@@ -62,6 +67,7 @@ export default function DocumentsRoute({
         patientId={patientId}
         initialStatus={initialStatus}
         onPaymentRequired={handlePaymentRequired}
+        onUploadComplete={handleUploadComplete}
       />
       <ScrollToTop />
       <PurchaseCreditsDialog

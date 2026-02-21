@@ -227,6 +227,7 @@ export default [
   route("terms", "routes/terms.tsx"),
   route("security", "routes/security.tsx"),
   route("contact", "routes/contact.tsx"),
+  route("pricing", "routes/pricing.tsx"),
   route("help", "routes/help.tsx"),
 
   authenticatedRoutes,

@@ -174,6 +174,11 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Pricing Transparency & Credits (Feb 2026)**:
+- **New Pricing Page**: Introduced a dedicated `/pricing` page that provides a clear breakdown of credit costs for all basic and advanced AI features.
+- **Increased Free Trial Credits**: Boosted the sign-up bonus from 90 to 200 free credits, allowing new users to explore more advanced AI features (like Deep Search and Tumor Board) before needing to purchase credits.
+- **Animated Credit Balance**: Added real-time animations and toast notifications when credits are deducted or balances change, improving user awareness of credit consumption.
+
 **Document Date Extraction & Management (Feb 2026)**:
 - **Automated Date Extraction**: The document processing pipeline now extracts the report issue date or specimen collection date from medical records, ensuring chronological accuracy without manual entry.
 - **Inline Date Editing**: Users and caregivers can now edit the document date directly from the document list.

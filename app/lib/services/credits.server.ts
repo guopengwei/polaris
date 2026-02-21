@@ -8,7 +8,7 @@ import {
 } from "~/lib/database/schema";
 
 // Default value for free trial credits - can be overridden via env
-const DEFAULT_FREE_TRIAL_CREDITS = 10 * CREDITS_PER_ANALYSIS;
+const DEFAULT_FREE_TRIAL_CREDITS = 200;
 
 function getFreeTrialCreditsLimit(): number {
   const configured = readFreeTrialCreditsFromEnv();

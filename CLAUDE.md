@@ -87,6 +87,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 
 ### Tech Stack
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
+- **Pricing & Credits**: Dedicated `/pricing` route for credit cost transparency. 200 free trial credits on signup. Real-time animated credit balance in the UI.
 - **Mobile UI**: Standardized 44px touch targets. `ResponsiveDataTable` (`app/components/admin/mobile-data-cards.tsx`) for automatic card-based layout on mobile.
 - **Messaging**: Secure real-time polling (20s) with responsive split-pane layout in `app/components/messaging/redesign/`, chronological sorting, and email notification triggers.
 - **Backend**: Cloudflare Workers, D1 (SQLite), R2 (storage), KV (cache), Queues
