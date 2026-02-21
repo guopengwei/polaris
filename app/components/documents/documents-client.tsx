@@ -1,9 +1,9 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { href, Link } from "react-router";
-
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
+import { InlineDocumentDate } from "~/components/documents/inline-document-date";
 import { Button } from "~/components/ui/button";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
 import {
@@ -162,7 +162,7 @@ export function DocumentsClient({
         {/* Documents Table */}
         <DocumentsTable
           documents={documents}
-          onDocumentDeleted={handleDocumentsChanged}
+          onDocumentsChanged={handleDocumentsChanged}
           isLoading={documentsLoading}
           hasMore={hasMore}
           onLoadMore={loadMore}
@@ -224,14 +224,14 @@ function DocumentStatusFilters({
 
 function DocumentsTable({
   documents,
-  onDocumentDeleted,
+  onDocumentsChanged,
   isLoading,
   hasMore,
   onLoadMore,
   isLoadingMore,
 }: {
   documents: PatientDocumentSummary[];
-  onDocumentDeleted: () => void;
+  onDocumentsChanged: () => void;
   isLoading: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
@@ -285,19 +285,16 @@ function DocumentsTable({
         },
       },
       {
-        key: "priority",
-        header: listStrings.table.priority,
-        width: "100px",
-        render: (value) => <span className="text-xs capitalize">{value}</span>,
-      },
-      {
-        key: "uploadedAt",
-        header: listStrings.table.uploaded,
-        width: "120px",
-        render: (value) => (
-          <span className="text-muted-foreground text-xs">
-            {formatRelativeTime(value as string)}
-          </span>
+        key: "documentDate",
+        header: listStrings.table.documentDate,
+        width: "180px",
+        render: (_value, doc) => (
+          <InlineDocumentDate
+            documentId={doc.id}
+            documentDate={doc.documentDate}
+            onUpdated={onDocumentsChanged}
+            className="w-full justify-start"
+          />
         ),
       },
       {
@@ -350,13 +347,13 @@ function DocumentsTable({
           <div className="text-right">
             <DocumentRowActions
               documentId={doc.id}
-              onDeleted={onDocumentDeleted}
+              onDeleted={onDocumentsChanged}
             />
           </div>
         ),
       },
     ],
-    [formatRelativeTime, listStrings, onDocumentDeleted],
+    [listStrings, onDocumentsChanged],
   );
 
   const emptyState = (
@@ -392,12 +389,16 @@ function DocumentsTable({
         </div>
 
         <CardField
-          label={listStrings.table.priority}
-          value={<span className="capitalize">{doc.priority}</span>}
-        />
-        <CardField
-          label={listStrings.table.uploaded}
-          value={formatRelativeTime(doc.uploadedAt)}
+          label={listStrings.table.documentDate}
+          className="items-center"
+          value={
+            <InlineDocumentDate
+              documentId={doc.id}
+              documentDate={doc.documentDate}
+              onUpdated={onDocumentsChanged}
+              className="w-full justify-end"
+            />
+          }
         />
         {doc.latestJob && (
           <CardField

@@ -1,4 +1,4 @@
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import type * as schema from "~/lib/database/schema";
@@ -7,6 +7,7 @@ import {
   documentEntities,
   documentInsights,
   documentProcessingJobs,
+  documents,
   patientProfiles,
   timelineEvents,
 } from "~/lib/database/schema";
@@ -70,11 +71,42 @@ export async function persistStructuredData({
     return;
   }
 
+  const [documentRecord] = await db
+    .select({
+      documentDate: documents.documentDate,
+    })
+    .from(documents)
+    .where(
+      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    )
+    .limit(1);
+
+  if (!documentRecord) {
+    throw new StructuredPersistenceError("Document not found", {
+      status: 404,
+      code: "document_not_found",
+    });
+  }
+
   const now = new Date();
   const metadata = JSON.stringify({ source: "structured_extraction" });
   const clinicalImplications = normalizeClinicalImplications(
     structured.clinicalImplications,
   );
+  const currentDocumentDate =
+    typeof documentRecord.documentDate === "string" &&
+    documentRecord.documentDate.trim().length > 0
+      ? documentRecord.documentDate.trim()
+      : null;
+  const extractedDocumentDate =
+    typeof structured.documentDate === "string"
+      ? structured.documentDate.trim()
+      : "";
+  const shouldBackfillDocumentDate =
+    currentDocumentDate === null && extractedDocumentDate.length > 0;
+  const authoritativeDocumentDate =
+    currentDocumentDate ??
+    (shouldBackfillDocumentDate ? extractedDocumentDate : null);
 
   const timelineRows =
     structured.timelineEvents.length > 0
@@ -84,7 +116,7 @@ export async function persistStructuredData({
           documentId,
           sourceJobId: jobId,
           eventType: event.eventType,
-          eventDate: event.eventDate,
+          eventDate: authoritativeDocumentDate ?? event.eventDate,
           title: event.title,
           description: event.description ?? "",
           metadata,
@@ -119,7 +151,7 @@ export async function persistStructuredData({
               referenceMin: null,
               referenceMax: null,
               isFlagged,
-              observedAt: biomarker.observedAt,
+              observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
               createdAt: now,
               updatedAt: now,
             };
@@ -159,7 +191,7 @@ export async function persistStructuredData({
             referenceMin: standardized.referenceMin,
             referenceMax: standardized.referenceMax,
             isFlagged,
-            observedAt: biomarker.observedAt,
+            observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
             createdAt: now,
             updatedAt: now,
           };
@@ -366,6 +398,22 @@ export async function persistStructuredData({
       diagnoses: structured.entities.diagnoses,
       now,
     });
+
+    if (shouldBackfillDocumentDate) {
+      await client
+        .update(documents)
+        .set({
+          documentDate: extractedDocumentDate,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(documents.id, documentId),
+            eq(documents.patientId, patientId),
+            isNull(documents.documentDate),
+          ),
+        );
+    }
   };
 
   const runWithTransaction = async () => {
@@ -438,6 +486,8 @@ export async function persistStructuredData({
     biomarkers: structured.biomarkers.length,
     entities: entityRows.length,
     hasClinicalImplications: Boolean(clinicalImplications),
+    documentDatePersisted: shouldBackfillDocumentDate,
+    authoritativeDocumentDate,
   });
 }
 

@@ -62,7 +62,7 @@ Polaris employs a microservices architecture with specialized workers:
    - Asynchronous document processing pipeline
    - R2 binary retrieval with checksum validation (MD5/SHA-256)
    - Gemini-powered text extraction from PDFs and images
-   - Structured data extraction (diagnoses, treatments, biomarkers, timeline events, clinical implications)
+   - Structured data extraction (diagnoses, treatments, biomarkers, timeline events, clinical implications, and report dates)
    - Prepares patient context snapshots; NCCN guideline analysis is triggered manually from the Guidelines page
 
 4. **AI Worker** (`workers/ai/index.ts`)
@@ -173,6 +173,11 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Document Date Extraction & Management (Feb 2026)**:
+- **Automated Date Extraction**: The document processing pipeline now extracts the report issue date or specimen collection date from medical records, ensuring chronological accuracy without manual entry.
+- **Inline Date Editing**: Users and caregivers can now edit the document date directly from the document list.
+- **Cascading Date Updates**: Updating a document's date automatically updates the associated timeline events and biomarker readings, maintaining data integrity across the entire patient record.
 
 **Intelligent Document Extraction & Privacy (Feb 2026)**:
 - **Cross-Document De-duplication**: Improved the document extraction pipeline to be context-aware. It now fetches existing patient findings (timeline, biomarkers) and instructs the AI to avoid re-extracting previously recorded data or historical results referenced for comparison.
@@ -399,9 +404,8 @@ Polaris now extracts structured insights for every document as part of the doc-w
    - AI models are instructed to redact PHI (names, addresses, etc.) during extraction while preserving clinical accuracy and terminology.
    - Infers document type using inline `Document Type:` cues and pathology/genomics/radiology heuristics to guide downstream pairing (e.g., tumor board).
    - Performs intelligent cross-document de-duplication by injecting existing patient context into the AI prompt to avoid re-extracting previously recorded findings.
-   - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events and clinical implications. Results are persisted to `timeline_events`, `biomarker_results`, `document_entities`, and `document_insights`.
+   - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events, clinical implications, and report dates. Results are persisted to `timeline_events`, `biomarker_results`, `document_entities`, `document_insights`, and `documents.documentDate`.
    - Updates the patient context snapshot used by guideline analysis; guideline runs are initiated manually from the Guidelines page (no automatic post-ingestion analysis).
-
 2. **UI Surfaces**
    - **Documents**: The Summary tab now shows “Clinical notes” using the structured implications, and the full text tab reflects reviewer edits.
    - **Timeline & Biomarkers**: Empty-state copy explains that uploads auto-populate these views, while manual entry remains available.

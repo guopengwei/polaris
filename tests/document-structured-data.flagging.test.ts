@@ -14,6 +14,7 @@ import {
   biomarkerResults,
   documentProcessingJobs,
   documents,
+  timelineEvents,
   user,
 } from "~/lib/database/schema";
 
@@ -103,6 +104,7 @@ describe("biomarker is_flagged logic", () => {
   ): StructuredExtractionResult {
     return {
       clinicalImplications: null,
+      documentDate: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
       biomarkers,
       timelineEvents: [],
@@ -243,5 +245,133 @@ describe("biomarker is_flagged logic", () => {
 
     expect(rows).toHaveLength(1);
     expect(rows[0]?.isFlagged).toBe(true);
+  });
+
+  it("sets document date when extracted and keeps manual value on re-run", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        documentDate: "2025-08-25",
+      },
+    });
+
+    const afterFirstRun = await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(afterFirstRun?.documentDate).toBe("2025-08-25");
+
+    await ctx.db
+      .update(documents)
+      .set({ documentDate: "2025-09-01" })
+      .where(eq(documents.id, documentId));
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        documentDate: "2025-10-15",
+      },
+    });
+
+    const afterSecondRun = await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(afterSecondRun?.documentDate).toBe("2025-09-01");
+  });
+
+  it("keeps timeline and biomarker dates aligned with stored document date", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 400,
+            unit: "U/mL",
+            observedAt: "2025-08-24",
+          },
+        ]),
+        documentDate: "2025-08-25",
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-08-24",
+            title: "Lab panel",
+            description: "Baseline biomarkers",
+          },
+        ],
+      },
+    });
+
+    const firstTimelineRows = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(firstTimelineRows).toHaveLength(1);
+    expect(firstTimelineRows[0]?.eventDate).toBe("2025-08-25");
+
+    const firstBiomarkerRows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(firstBiomarkerRows).toHaveLength(1);
+    expect(firstBiomarkerRows[0]?.observedAt).toBe("2025-08-25");
+
+    await ctx.db
+      .update(documents)
+      .set({ documentDate: "2025-09-01" })
+      .where(eq(documents.id, documentId));
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 380,
+            unit: "U/mL",
+            observedAt: "2025-10-10",
+          },
+        ]),
+        documentDate: "2025-10-15",
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-10-10",
+            title: "Lab panel",
+            description: "Follow-up biomarkers",
+          },
+        ],
+      },
+    });
+
+    const secondTimelineRows = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(secondTimelineRows).toHaveLength(1);
+    expect(secondTimelineRows[0]?.eventDate).toBe("2025-09-01");
+
+    const secondBiomarkerRows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(secondBiomarkerRows).toHaveLength(1);
+    expect(secondBiomarkerRows[0]?.observedAt).toBe("2025-09-01");
   });
 });

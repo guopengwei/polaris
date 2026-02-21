@@ -22,7 +22,7 @@ Use this checklist when shipping patient-facing UX changes.
 - **Document extraction**: AI models are instructed to redact PHI (names, addresses, etc.) during extraction while preserving clinical accuracy.
 - Analytics/feedback payloads contain no patient identifiers, document IDs, or clinical content.
 - Logs do not include prompts, report excerpts, or user-entered questions.
-- **Date correctness**: date-only values (self-reports, lab results) are parsed as local dates to avoid timezone shifts.
+- **Date correctness**: date-only values (self-reports, lab results, report dates) are parsed as local dates to avoid timezone shifts. Updating a document date correctly cascades to associated findings.
 
 ## Performance
 - `pnpm build` completes without warnings/regressions.

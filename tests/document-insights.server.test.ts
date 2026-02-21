@@ -59,6 +59,7 @@ vi.mock("~/lib/documents/structured-extraction", async () => {
     ...actual,
     extractStructuredInsights: vi.fn().mockResolvedValue({
       clinicalImplications: "Manual implications",
+      documentDate: "2024-01-01",
       entities: {
         diagnoses: ["Manual diagnosis"],
         treatments: [],

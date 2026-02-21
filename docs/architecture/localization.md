@@ -76,7 +76,7 @@ current UI language from `useI18n().language`.
 - If `value` is a timestamp string with an explicit offset (e.g. `2025-01-01T00:00:00-08:00`)
   and `format` is `yyyy-MM-dd`, the date portion is preserved relative to the provided
   offset to avoid boundary/DST surprises.
-- **Local Date Preservation**: For date-only values like self-reports and biomarker readings, Polaris parses the YYYY-MM-DD prefix as a local date (ignoring UTC suffixes) to ensure the recorded date remains consistent across different timezones, preventing shifts due to offset calculation.
+- **Local Date Preservation**: For date-only values like self-reports, biomarker readings, and report dates, Polaris parses the YYYY-MM-DD prefix as a local date (ignoring UTC suffixes) to ensure the recorded date remains consistent across different timezones, preventing shifts due to offset calculation. Document dates automatically cascade to associated findings when updated.
 - Invalid inputs fall back to the original string (or `String(date)` for `Date` inputs).
 
 Source: `app/lib/utils.ts`, `app/lib/patient-insights/summaries.ts`

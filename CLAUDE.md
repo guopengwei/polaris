@@ -64,7 +64,7 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 ### Worker Services
 1. **App Worker** (`wrangler.jsonc`) - Main React Router SSR application
 2. **API Worker** (`wrangler.api.jsonc`) - RESTful API for external integrations
-3. **Document Worker** (`wrangler.doc.jsonc`) - Async document processing (OCR, extraction). Includes intelligent cross-document de-duplication and on-the-fly PHI redaction during AI extraction.
+3. **Document Worker** (`wrangler.doc.jsonc`) - Async document processing (OCR, extraction). Includes report date extraction, intelligent cross-document de-duplication and on-the-fly PHI redaction during AI extraction.
 4. **AI Worker** (`wrangler.ai.jsonc`) - Background AI task processing
 5. **Guideline Worker** (`wrangler.guideline.jsonc`) - NCCN guideline analysis
 6. **Deep Search Worker** (`wrangler.deep-search.jsonc`) - Research workflow orchestration
@@ -164,8 +164,8 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 - **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts` for minimal initial bundle size.
 - **Legal Compliance**: Jurisdiction-specific legal documents are centralized in `app/lib/i18n/legal-documents.ts`.
 - **Biomarker Unit Standardization**: Automated conversion of lab values to SI units (mmol/L, µmol/L, g/L) occurs during ingestion and manual entry via `standardizeBiomarker`.
-- **Date Handling**: Date-only values (self-reports, biomarkers) must be parsed as local dates (YYYY-MM-DD prefix) to avoid timezone-related shifts.
-- **Terminology**: Use "Summary" instead of "Quick Take" for patient-facing AI results. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view to simplify the patient experience. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary.
+- **Date Handling**: Date-only values (self-reports, biomarkers, report dates) must be parsed as local dates (YYYY-MM-DD prefix) to avoid timezone-related shifts. Document dates cascade to associated findings when updated.
+- **Terminology**: Use "Summary" instead of "Quick Take" for patient-facing AI results. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view to simplify the patient experience. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary. Inline document date editing allows manual correction and ensures chronological alignment of associated structured data.
 - **Enhanced Patient Context**: The system-wide patient context snapshot (used by AI features) now includes aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents and patient demographics (diagnosis, stage, date of birth) from the profile. Snapshots use smart truncation (24k char budget) and include up to 3 historical readings per biomarker.
 - Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation; `formatPluralTranslation()` for pluralization.
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
