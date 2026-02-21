@@ -469,7 +469,7 @@ export const fr: TranslationDictionaryOverride = {
       stats: {
         online: "En ligne & disponible",
         idle: "Inactif",
-        prompts: "Prompts",
+        prompts: "Questions",
         responses: "Réponses",
         thisWeek: "cette semaine",
         flagged: "Signalés",
@@ -3361,8 +3361,8 @@ export const fr: TranslationDictionaryOverride = {
         ready: "Assistant IA prêt",
         inactive: "Assistant IA inactif",
         lastSessionTemplate: "Dernière session {timestamp}",
-        promptsTemplate: "Prompts {count}",
-        promptsThisWeekLabel: "Prompts cette semaine",
+        promptsTemplate: "Questions {count}",
+        promptsThisWeekLabel: "Questions cette semaine",
         repliesTemplate: "Réponses {count}",
       },
       careCircle: {
@@ -3852,7 +3852,7 @@ export const fr: TranslationDictionaryOverride = {
         priority: "priorité",
         version: "v{version}",
         uploadedLabel: "Ajouté le",
-        checksum: "Checksum",
+        checksum: "Somme de contrôle",
         lastUpdate: "MAJ",
         archived: "Archivé",
         downloadOriginalButton: "Télécharger l'original",
@@ -7082,6 +7082,28 @@ export const fr: TranslationDictionaryOverride = {
       },
       values: {
         title: "Nos valeurs",
+        items: [
+          {
+            title: "Centré sur le patient",
+            description:
+              "Tout ce que nous construisons commence par le patient. Vos besoins, votre vie privée et votre bien-être sont au cœur de chaque décision que nous prenons.",
+          },
+          {
+            title: "La confidentialité d'abord",
+            description:
+              "Vos données de santé sont sacrées. Nous employons des mesures de sécurité de pointe et ne vendons ni ne partageons jamais vos informations personnelles.",
+          },
+          {
+            title: "Innovation accessible",
+            description:
+              "Nous exploitons la technologie d'IA de pointe pour rendre les informations de santé complexes compréhensibles et exploitables par tous.",
+          },
+          {
+            title: "Soutien compatissant",
+            description:
+              "Nous savons que les soins de santé peuvent être accablants. Notre plateforme est conçue pour réduire le stress et apporter de la clarté quand vous en avez le plus besoin.",
+          },
+        ],
       },
       team: {
         title: "Notre équipe",
@@ -7147,6 +7169,86 @@ export const fr: TranslationDictionaryOverride = {
         privacy: "Confidentialité et sécurité",
         account: "Gestion du compte",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Qu'est-ce que Polaris ?",
+          answer:
+            "Polaris est une plateforme de gestion de la santé qui aide les patients et les aidants à organiser les dossiers médicaux, à coordonner les soins et à tirer des enseignements des documents de santé grâce à la technologie de l'IA.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Comment créer un compte ?",
+          answer:
+            "Cliquez sur 'Commencer gratuitement' sur notre page d'accueil, puis inscrivez-vous en utilisant votre adresse e-mail ou votre compte Google. Vous devrez vérifier votre e-mail et compléter votre profil pour commencer.",
+        },
+        {
+          category: "gettingStarted",
+          question: "L'utilisation de Polaris est-elle gratuite ?",
+          answer:
+            "Polaris propose une version gratuite avec les fonctionnalités essentielles. Des fonctionnalités premium et des crédits d'analyse IA supplémentaires sont disponibles via nos plans payants.",
+        },
+        {
+          category: "documents",
+          question: "Quels types de documents puis-je télécharger ?",
+          answer:
+            "Vous pouvez télécharger divers documents médicaux, notamment des résultats de laboratoire, des rapports d'imagerie, des rapports de pathologie, des notes cliniques, etc. Nous prenons en charge les formats PDF, les images (JPG, PNG) et les formats de documents courants.",
+        },
+        {
+          category: "documents",
+          question: "Comment Polaris traite-t-il mes documents ?",
+          answer:
+            "Notre IA analyse vos documents téléchargés pour extraire des informations clés telles que les biomarqueurs, les diagnostics et les détails du traitement. Ces informations sont organisées dans votre chronologie de santé pour une consultation facile.",
+        },
+        {
+          category: "caregivers",
+          question: "Comment puis-je inviter des aidants sur mon compte ?",
+          answer:
+            "Allez sur votre tableau de bord, accédez à la section Aidants et cliquez sur 'Inviter un aidant'. Saisissez leur adresse e-mail et sélectionnez leur niveau de permission. Ils recevront une invitation à rejoindre votre équipe de soins.",
+        },
+        {
+          category: "caregivers",
+          question: "Quelles autorisations puis-je donner aux aidants ?",
+          answer:
+            "Vous pouvez accorder un accès en lecture seule (pour voir vos dossiers) ou un accès de gestion (pour télécharger des documents et gérer les tâches). Vous contrôlez exactement ce que chaque aidant peut voir et faire.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Quelles fonctionnalités d'IA Polaris propose-t-il ?",
+          answer:
+            "Polaris utilise l'IA pour extraire des informations des documents, faire correspondre les directives cliniques, trouver des essais cliniques pertinents, fournir des deuxièmes avis et répondre aux questions sur vos dossiers de santé via notre assistant IA.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Quelle est la précision de l'analyse par l'IA ?",
+          answer:
+            "Bien que notre IA soit très performante, elle est conçue pour assister, et non remplacer, les professionnels de la santé. Vérifiez toujours les informations générées par l'IA auprès de votre professionnel de santé et de vos dossiers médicaux originaux.",
+        },
+        {
+          category: "privacy",
+          question: "Comment mes données de santé sont-elles protégées ?",
+          answer:
+            "Nous utilisons des mesures de sécurité de pointe, notamment le cryptage au repos et en transit, des contrôles d'accès basés sur les rôles et des journaux d'audit complets. Vos données ne sont jamais vendues ou partagées à des fins de marketing.",
+        },
+        {
+          category: "privacy",
+          question: "Qui peut voir mes informations de santé ?",
+          answer:
+            "Seuls vous et les aidants que vous invitez explicitement pouvez accéder à vos informations de santé. Vous avez un contrôle total sur les autorisations et pouvez révoquer l'accès à tout moment.",
+        },
+        {
+          category: "account",
+          question: "Comment supprimer mon compte ?",
+          answer:
+            "Vous pouvez supprimer votre compte à partir de la page Paramètres. Cela supprimera définitivement vos données de nos systèmes, sous réserve de toute obligation légale de conservation.",
+        },
+        {
+          category: "account",
+          question: "Puis-je exporter mes données ?",
+          answer:
+            "Oui, vous pouvez exporter vos dossiers médicaux et vos données à partir de la page Paramètres. Nous prenons en charge divers formats d'exportation pour vous garantir un accès permanent à vos informations.",
+        },
+      ],
       contact: {
         title: "Besoin d'aide supplémentaire ?",
         description:

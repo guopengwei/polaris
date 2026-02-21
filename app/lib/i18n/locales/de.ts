@@ -1812,7 +1812,7 @@ export const de: TranslationDictionaryOverride = {
         title: "Zahlungsläufe",
         description: "Zuletzt eingereichte Auszahlungen",
         empty: "Keine Batches vorhanden.",
-        batchLabelTemplate: "Batch {id}",
+        batchLabelTemplate: "Charge {id}",
         itemCountTemplate: "{count} Posten",
         submitted: "Übermittelt",
         notes: "Notizen",
@@ -2464,7 +2464,7 @@ export const de: TranslationDictionaryOverride = {
           records: "Datensätze",
           payment: "Zahlung",
           reference: "Referenz",
-          download: "Download",
+          download: "Herunterladen",
         },
         paymentStatus: {
           pending: "Ausstehend",
@@ -2474,7 +2474,7 @@ export const de: TranslationDictionaryOverride = {
         },
         copyReference: "Auszahlungsreferenz kopieren",
         copied: "Kopiert",
-        download: "Download",
+        download: "Herunterladen",
         expiresLabel: "Läuft ab {datetime}",
         linkExpired: "Link abgelaufen",
       },
@@ -2715,7 +2715,7 @@ export const de: TranslationDictionaryOverride = {
           caregiver_access: "Betreuer-Zugriff",
           audit_log: "Audit-Log",
           data_campaign: "Datenkampagne",
-          credits: "Credits",
+          credits: "Guthaben",
         },
         roles: {
           admin: "Administrator",
@@ -4716,7 +4716,7 @@ export const de: TranslationDictionaryOverride = {
         continueToFilters: "Filter anzeigen",
         labels: {
           location: "Standort",
-          score: "Score",
+          score: "Punktzahl",
           matchedCriteria: "Erfüllte Kriterien",
           noCriteria: "Keine Angaben",
           nextSteps: "Nächste Schritte / Offene Punkte",
@@ -4725,7 +4725,7 @@ export const de: TranslationDictionaryOverride = {
         },
         infoTitle: "Wie wir bewerten",
         infoDescription:
-          "Der Score basiert auf Biomarkern, Krankheitsstadium, bisherigen Therapien und Standort. Ein hoher Score bedeutet eine gute Übereinstimmung.",
+          "Die Punktzahl basiert auf Biomarkern, Krankheitsstadium, bisherigen Therapien und Standort. Eine hohe Punktzahl bedeutet eine gute Übereinstimmung.",
         badge: {
           recommendation: "Empfehlung",
           research: "Recherche",
@@ -4739,7 +4739,7 @@ export const de: TranslationDictionaryOverride = {
         location: "Ort",
         decision: "Entscheidung",
         rationale: "Begründung",
-        score: "Score",
+        score: "Punktzahl",
       },
       filterBar: {
         country: "Land",
@@ -4763,7 +4763,7 @@ export const de: TranslationDictionaryOverride = {
       card: {
         selectAria: "{title} auswählen",
         nctPrefix: "NCT",
-        score: "Score {score}",
+        score: "Punktzahl {score}",
         recruiting: "Rekrutiert",
         analysis: "Analyse",
         assessNow: "Jetzt prüfen",
@@ -4794,7 +4794,7 @@ export const de: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "Klinische Studienauswahl für {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Score {score}/100",
+        scoreTemplate: "Punktzahl {score}/100",
         statusTemplate: "Status: {status}.",
         locationTemplate: "Ort: {location}.",
         sponsorTemplate: "Sponsor: {sponsor}.",
@@ -4843,7 +4843,7 @@ export const de: TranslationDictionaryOverride = {
           statusUnknown: "Unbekannt",
           phasePrefix: "Phase {phase}",
           remote: "Auch Remote",
-          scoreLabel: "Score {score}",
+          scoreLabel: "Punktzahl {score}",
           lastAssessed: "Geprüft: {time}",
           origin: "Quelle: {origin}",
           includeInSummary: "Merken",
@@ -4904,7 +4904,7 @@ export const de: TranslationDictionaryOverride = {
           decision: "Entscheidung",
           rationale: "Begründung",
           matchLevel: "Übereinstimmung",
-          score: "Score",
+          score: "Punktzahl",
           scoreValueTemplate: "{score}/100",
           matchedOn: "Gefunden am",
           source: "Quelle",
@@ -4965,7 +4965,7 @@ export const de: TranslationDictionaryOverride = {
         treatmentStrategy: "Behandlungsstrategie",
         treatmentPaths: "Behandlungspfade",
         suggestedTimeline: "Vorgeschlagener Zeitplan",
-        clinicalTrialKeywords: "Keywords für klinische Studien",
+        clinicalTrialKeywords: "Schlüsselwörter für klinische Studien",
         toxicitySafety: "Toxizität & Sicherheitsmanagement",
         sideEffectMatrix: "Nebenwirkungsmatrix",
         prehabilitationPlan: "Prähabilitationsplan",
@@ -4989,7 +4989,7 @@ export const de: TranslationDictionaryOverride = {
           estimatedDuration: "Geschätzte Dauer",
           description: "Beschreibung",
           phase: "Phase",
-          keywords: "Keywords",
+          keywords: "Schlüsselwörter",
           acute: "Akut",
           cumulative: "Kumulativ",
           longTerm: "Langfristig",
@@ -5089,10 +5089,10 @@ export const de: TranslationDictionaryOverride = {
             title: "Gesamtbewertung",
             statusLabel: "NCCN-Konformitätsstatus:",
             scoreLabel: "Konformitäts-Score:",
-            scoreVisualization: "Score-Visualisierung:",
+            scoreVisualization: "Punktzahl-Visualisierung:",
           },
           summary: {
-            title: "Executive Summary",
+            title: "Zusammenfassung",
           },
           insights: {
             title: "Was dieser Bericht enthält",
@@ -7104,6 +7104,28 @@ export const de: TranslationDictionaryOverride = {
       },
       values: {
         title: "Unsere Werte",
+        items: [
+          {
+            title: "Patientenzentriert",
+            description:
+              "Alles, was wir bauen, beginnt beim Patienten. Ihre Bedürfnisse, Ihre Privatsphäre und Ihr Wohlbefinden stehen im Mittelpunkt jeder Entscheidung, die wir treffen.",
+          },
+          {
+            title: "Privatsphäre zuerst",
+            description:
+              "Ihre Gesundheitsdaten sind heilig. Wir setzen branchenführende Sicherheitsmaßnahmen ein und verkaufen oder teilen Ihre persönlichen Informationen niemals.",
+          },
+          {
+            title: "Barrierefreie Innovation",
+            description:
+              "Wir nutzen modernste KI-Technologie, um komplexe Gesundheitsinformationen für jeden verständlich und nutzbar zu machen.",
+          },
+          {
+            title: "Mitfühlende Unterstützung",
+            description:
+              "Wir wissen, dass das Gesundheitswesen überwältigend sein kann. Unsere Plattform wurde entwickelt, um Stress zu reduzieren und Klarheit zu schaffen, wenn Sie sie am meisten brauchen.",
+          },
+        ],
       },
       team: {
         title: "Unser Team",
@@ -7169,6 +7191,86 @@ export const de: TranslationDictionaryOverride = {
         privacy: "Datenschutz & Sicherheit",
         account: "Kontoverwaltung",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Was ist Polaris?",
+          answer:
+            "Polaris ist eine Plattform für die Verwaltung der Gesundheitsversorgung, die Patienten und Betreuungspersonen dabei hilft, medizinische Unterlagen zu organisieren, die Pflege zu koordinieren und mithilfe von KI-Technologie Erkenntnisse aus Gesundheitsdokumenten zu gewinnen.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Wie erstelle ich ein Konto?",
+          answer:
+            "Klicken Sie auf unserer Homepage auf 'Kostenlos starten' und melden Sie sich mit Ihrer E-Mail-Adresse oder Ihrem Google-Konto an. Sie müssen Ihre E-Mail-Adresse bestätigen und Ihr Profil vervollständigen, um loslegen zu können.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Ist die Nutzung von Polaris kostenlos?",
+          answer:
+            "Polaris bietet eine kostenlose Version mit wesentlichen Funktionen an. Premium-Funktionen und zusätzliche KI-Analyse-Credits sind über unsere kostenpflichtigen Pläne verfügbar.",
+        },
+        {
+          category: "documents",
+          question: "Welche Arten von Dokumenten kann ich hochladen?",
+          answer:
+            "Sie können verschiedene medizinische Dokumente hochladen, darunter Laborergebnisse, Bildgebungsberichte, Pathologieberichte, klinische Notizen und mehr. Wir unterstützen PDF, Bilder (JPG, PNG) und gängige Dokumentformate.",
+        },
+        {
+          category: "documents",
+          question: "Wie verarbeitet Polaris meine Dokumente?",
+          answer:
+            "Unsere KI analysiert Ihre hochgeladenen Dokumente, um wichtige Informationen wie Biomarker, Diagnosen und Behandlungsdetails zu extrahieren. Diese Informationen werden für einen einfachen Zugriff in Ihrer Gesundheitszeitleiste organisiert.",
+        },
+        {
+          category: "caregivers",
+          question: "Wie lade ich Betreuungspersonen zu meinem Konto ein?",
+          answer:
+            "Gehen Sie zu Ihrem Dashboard, navigieren Sie zum Abschnitt Betreuungspersonen und klicken Sie auf 'Betreuungsperson einladen'. Geben Sie deren E-Mail-Adresse ein und wählen Sie deren Berechtigungsstufe aus. Diese erhalten eine Einladung, sich Ihrem Pflegeteam anzuschließen.",
+        },
+        {
+          category: "caregivers",
+          question: "Welche Berechtigungen kann ich Betreuungspersonen geben?",
+          answer:
+            "Sie können Nur-Lese-Zugriff (um Ihre Unterlagen zu sehen) oder Verwaltungszugriff (um Dokumente hochzuladen und Aufgaben zu verwalten) gewähren. Sie kontrollieren genau, was jede Betreuungsperson sehen und tun kann.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Welche KI-Funktionen bietet Polaris?",
+          answer:
+            "Polaris nutzt KI, um Informationen aus Dokumenten zu extrahieren, klinische Richtlinien abzugleichen, relevante klinische Studien zu finden, Zweitmeinungen bereitzustellen und über unseren KI-Assistenten Fragen zu Ihren Gesundheitsakten zu beantworten.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Wie genau ist die KI-Analyse?",
+          answer:
+            "Obwohl unsere KI sehr leistungsfähig ist, wurde sie entwickelt, um medizinisches Fachpersonal zu unterstützen – nicht um es zu ersetzen. Überprüfen Sie KI-generierte Erkenntnisse immer mit Ihrem Gesundheitsdienstleister und den medizinischen Originalunterlagen.",
+        },
+        {
+          category: "privacy",
+          question: "Wie werden meine Gesundheitsdaten geschützt?",
+          answer:
+            "Wir verwenden branchenführende Sicherheitsmaßnahmen, einschließlich Verschlüsselung im Ruhezustand und bei der Übertragung, rollenbasierte Zugriffskontrollen und umfassende Audit-Protokollierung. Ihre Daten werden niemals für Marketingzwecke verkauft oder weitergegeben.",
+        },
+        {
+          category: "privacy",
+          question: "Wer kann meine Gesundheitsinformationen sehen?",
+          answer:
+            "Nur Sie und die Betreuungspersonen, die Sie ausdrücklich einladen, können auf Ihre Gesundheitsinformationen zugreifen. Sie haben die volle Kontrolle über die Berechtigungen und können den Zugriff jederzeit widerrufen.",
+        },
+        {
+          category: "account",
+          question: "Wie lösche ich mein Konto?",
+          answer:
+            "Sie können Ihr Konto auf der Einstellungsseite löschen. Dadurch werden Ihre Daten dauerhaft aus unseren Systemen entfernt, vorbehaltlich etwaiger gesetzlicher Aufbewahrungspflichten.",
+        },
+        {
+          category: "account",
+          question: "Kann ich meine Daten exportieren?",
+          answer:
+            "Ja, Sie können Ihre Gesundheitsakten und Daten auf der Einstellungsseite exportieren. Wir unterstützen verschiedene Exportformate, um sicherzustellen, dass Sie immer Zugriff auf Ihre Informationen haben.",
+        },
+      ],
       contact: {
         title: "Noch Fragen?",
         description:

@@ -161,7 +161,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     priorities: {
       low: "Rendah",
-      normal: "Normal",
+      normal: "Biasa",
       standard: "Standard",
       medium: "Sederhana",
       high: "Tinggi",
@@ -2301,7 +2301,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         status: {
           outOfRange: "Di luar julat",
-          normal: "Normal",
+          normal: "Biasa",
         },
         referenceRangeNa: "N/A",
       },
@@ -2653,7 +2653,7 @@ export const ms: TranslationDictionaryOverride = {
       messages: {
         title: "Mesej",
         unreadTemplate: "{count} mesej belum dibaca menunggu respons anda.",
-        unreadSuffixPlural: "s",
+        unreadSuffixPlural: "",
         caughtUp: "Semua terkini—tiada mesej belum dibaca.",
         recentEmpty: "Belum ada perbualan. Mulakan utas dari tab Mesej.",
         viewAll: "Lihat semua mesej",
@@ -7088,6 +7088,28 @@ export const ms: TranslationDictionaryOverride = {
       },
       values: {
         title: "Nilai Kami",
+        items: [
+          {
+            title: "Berpusatkan Pesakit",
+            description:
+              "Segala yang kami bina bermula dengan pesakit. Keperluan anda, privasi anda, dan kesejahteraan anda berada di tengah-tengah setiap keputusan yang kami buat.",
+          },
+          {
+            title: "Privasi Utama",
+            description:
+              "Data kesihatan anda adalah suci. Kami menggunakan langkah keselamatan yang menerajui industri dan tidak pernah menjual atau berkongsi maklumat peribadi anda.",
+          },
+          {
+            title: "Inovasi Boleh Diakses",
+            description:
+              "Kami memanfaatkan teknologi AI yang canggih untuk menjadikan maklumat kesihatan yang kompleks dapat difahami dan diambil tindakan oleh semua orang.",
+          },
+          {
+            title: "Sokongan Berempati",
+            description:
+              "Kami tahu penjagaan kesihatan boleh menjadi sangat membebankan. Platform kami direka untuk mengurangkan tekanan dan memberikan kejelasan apabila anda amat memerlukannya.",
+          },
+        ],
       },
       team: {
         title: "Pasukan Kami",
@@ -7153,6 +7175,86 @@ export const ms: TranslationDictionaryOverride = {
         privacy: "Privasi & Keselamatan",
         account: "Pengurusan Akaun",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Apakah itu Polaris?",
+          answer:
+            "Polaris ialah platform pengurusan penjagaan kesihatan yang membantu pesakit dan penjaga menyusun rekod perubatan, menyelaraskan penjagaan dan mendapatkan pandangan daripada dokumen kesihatan menggunakan teknologi AI.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Bagaimanakah cara saya membuat akaun?",
+          answer:
+            "Klik 'Mula Percuma' di halaman utama kami, kemudian daftar menggunakan alamat e-mel atau akaun Google anda. Anda perlu mengesahkan e-mel anda dan melengkapkan profil anda untuk bermula.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Adakah Polaris percuma untuk digunakan?",
+          answer:
+            "Polaris menawarkan pelan percuma dengan ciri-ciri penting. Ciri premium dan kredit analisis AI tambahan tersedia melalui pelan berbayar kami.",
+        },
+        {
+          category: "documents",
+          question: "Apakah jenis dokumen yang boleh saya muat naik?",
+          answer:
+            "Anda boleh memuat naik pelbagai dokumen perubatan termasuk keputusan makmal, laporan pengimejan, laporan patologi, nota klinikal dan banyak lagi. Kami menyokong PDF, imej (JPG, PNG) dan format dokumen biasa.",
+        },
+        {
+          category: "documents",
+          question: "Bagaimanakah Polaris memproses dokumen saya?",
+          answer:
+            "AI kami menganalisis dokumen yang anda muat naik untuk mengekstrak maklumat penting seperti penanda biologi, diagnosis dan butiran rawatan. Maklumat ini disusun ke dalam garis masa kesihatan anda untuk rujukan mudah.",
+        },
+        {
+          category: "caregivers",
+          question: "Bagaimanakah cara saya menjemput penjaga ke akaun saya?",
+          answer:
+            "Pergi ke papan pemuka anda, navigasi ke bahagian Penjaga, dan klik 'Jemput Penjaga'. Masukkan alamat e-mel mereka dan pilih tahap kebenaran mereka. Mereka akan menerima jemputan untuk menyertai pasukan penjagaan anda.",
+        },
+        {
+          category: "caregivers",
+          question: "Apakah kebenaran yang boleh saya berikan kepada penjaga?",
+          answer:
+            "Anda boleh memberikan akses lihat sahaja (untuk melihat rekod anda) atau akses pengurusan (untuk memuat naik dokumen dan mengurus tugas). Anda mengawal sepenuhnya apa yang boleh dilihat undan dilakukan oleh setiap penjaga.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Apakah ciri AI yang ditawarkan oleh Polaris?",
+          answer:
+            "Polaris menggunakan AI untuk mengekstrak maklumat daripada dokumen, memadankan garis panduan klinikal, mencari ujian klinikal yang berkaitan, memberikan pendapat kedua dan menjawab soalan tentang rekod kesihatan anda melalui pembantu AI kami.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Sejauh manakah ketepatan analisis AI?",
+          answer:
+            "Walaupun AI kami sangat berkemampuan, ia direka untuk membantu—bukan menggantikan—profesional perubatan. Sentiasa sahkan pandangan yang dijana AI dengan penyedia penjagaan kesihatan anda dan rekod perubatan asal.",
+        },
+        {
+          category: "privacy",
+          question: "Bagaimanakah data kesihatan saya dilindungi?",
+          answer:
+            "Kami menggunakan langkah keselamatan yang menerajui industri termasuk penyulitan semasa rehat dan semasa transit, kawalan akses berasaskan peranan dan pengelogan audit yang komprehensif. Data anda tidak pernah dijual atau dikongsi untuk tujuan pemasaran.",
+        },
+        {
+          category: "privacy",
+          question: "Siapa yang boleh melihat maklumat kesihatan saya?",
+          answer:
+            "Hanya anda dan penjaga yang anda jemput secara jelas boleh mengakses maklumat kesihatan anda. Anda mempunyai kawalan penuh ke atas kebenaran dan boleh membatalkan akses pada bila-bila masa.",
+        },
+        {
+          category: "account",
+          question: "Bagaimanakah cara saya memadam akaun saya?",
+          answer:
+            "Anda boleh memadam akaun anda daripada halaman Tetapan. Ini akan memadamkan data anda secara kekal daripada sistem kami, tertakluk kepada sebarang keperluan penahanan undang-undang.",
+        },
+        {
+          category: "account",
+          question: "Bolehkah saya mengeksport data saya?",
+          answer:
+            "Ya, anda boleh mengeksport rekod kesihatan dan data anda daripada halaman Tetapan. Kami menyokong pelbagai format eksport untuk memastikan anda sentiasa mempunyai akses kepada maklumat anda.",
+        },
+      ],
       contact: {
         title: "Masih perlukan bantuan?",
         description:

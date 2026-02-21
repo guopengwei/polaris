@@ -355,6 +355,27 @@ pnpm queue:process-stuck
 
 ## AI & Analysis Scripts
 
+### `i18n:scan`
+
+Scans React UI files for hardcoded user-facing strings that should be
+localized.
+
+```bash
+pnpm i18n:scan
+```
+
+**Purpose:** Prevents untranslated UI copy from entering the codebase.
+
+**Notes:**
+- Scans `app/**/*.tsx` and `app/**/*.jsx` with a TypeScript AST walker.
+- Flags likely user-facing literals in JSX text, accessibility attributes, and
+  toast/alert calls.
+- Supports targeted suppression comments:
+  - `// i18n-scan-ignore` (same line)
+  - `// i18n-scan-ignore-next-line` (line above)
+
+---
+
 ### `gemini:scan-pdf`
 
 Analyzes PDF documents using Google Gemini AI.

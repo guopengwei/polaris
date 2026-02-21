@@ -2542,7 +2542,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       messages: {
         title: "訊息",
         unreadTemplate: "有 {count} 則未讀訊息等待你回覆。",
-        unreadSuffixPlural: "s",
+        unreadSuffixPlural: "",
         caughtUp: "全部處理完畢—沒有未讀訊息。",
         recentEmpty: "尚無對話，請從「訊息」分頁開始。",
         viewAll: "查看所有訊息",
@@ -6330,7 +6330,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
               monthly: "每月",
             },
             channelNames: {
-              email: "Email",
+              email: "電子郵件",
               sms: "簡訊",
               push: "推播",
             },
@@ -6702,6 +6702,28 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       values: {
         title: "我們的價值觀",
+        items: [
+          {
+            title: "以患者為中心",
+            description:
+              "我們構建的一切都以患者為核心。您的需求、您的隱私和您的福祉是我們做出每一個決定的核心。",
+          },
+          {
+            title: "隱私第一",
+            description:
+              "您的健康數據是神聖不可侵犯的。我們採用行業領先的安全措施，絕不出售或共享您的個人資訊。",
+          },
+          {
+            title: "觸手可及的創新",
+            description:
+              "我們利用尖端的 AI 技術，讓複雜的健康資訊對每個人來說都易於理解且可付諸行動。",
+          },
+          {
+            title: "富有同情心的支持",
+            description:
+              "我們深知醫療過程可能會讓人不堪重負。我們的平台旨在減輕壓力，並在您最需要的時候提供清晰的指引。",
+          },
+        ],
       },
       team: {
         title: "我們的團隊",
@@ -6764,6 +6786,86 @@ export const zh_Hant: TranslationDictionaryOverride = {
         privacy: "隱私與安全",
         account: "帳戶管理",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "什麼是 Polaris？",
+          answer:
+            "Polaris 是一個醫療管理平台，利用 AI 技術幫助患者和照護者整理醫療紀錄、協調照護並從健康文件中獲取洞見。",
+        },
+        {
+          category: "gettingStarted",
+          question: "如何建立帳戶？",
+          answer:
+            "點擊首頁的「免費開始使用」，然後使用您的電子郵件地址或 Google 帳戶進行註冊。您需要驗證郵件並完善個人資料後即可開始使用。",
+        },
+        {
+          category: "gettingStarted",
+          question: "Polaris 是免費使用的嗎？",
+          answer:
+            "Polaris 提供包含核心功能的免費版本。高級功能和額外的 AI 分析積分可透過我們的付費計劃獲得。",
+        },
+        {
+          category: "documents",
+          question: "我可以上傳哪些類型的文件？",
+          answer:
+            "您可以上傳各種醫療文件，包括化驗結果、影像報告、病理報告、臨床筆記等。我們支援 PDF、圖片（JPG、PNG）及常見的文件格式。",
+        },
+        {
+          category: "documents",
+          question: "Polaris 如何處理我的文件？",
+          answer:
+            "我們的 AI 會分析您上傳的文件，提取生物標誌物、診斷和治療詳情等關鍵資訊。這些資訊會被整理到您的健康時間線中，方便查閱。",
+        },
+        {
+          category: "caregivers",
+          question: "如何邀請照護者加入我的帳戶？",
+          answer:
+            "進入您的儀表板，導航到「照護者」部分，點擊「邀請照護者」。輸入他們的電子郵件地址並選擇權限級別。他們將收到加入您的護理團隊的邀請。",
+        },
+        {
+          category: "caregivers",
+          question: "我可以給照護者哪些權限？",
+          answer:
+            "您可以授予「僅查看」權限（查看您的紀錄）或「管理」權限（上傳文件和管理任務）。您可以精確控制每位照護者的查看和操作權限。",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris 提供哪些 AI 功能？",
+          answer:
+            "Polaris 利用 AI 從文件中提取資訊、匹配臨床指南、尋找相關的臨床試驗、提供第二意見，並透過我們的 AI 助手回答有關您健康紀錄的問題。",
+        },
+        {
+          category: "aiFeatures",
+          question: "AI 分析的準確性如何？",
+          answer:
+            "雖然我們的 AI 能力強大，但它的設計初衷是輔助而非替代醫療專業人員。請務必與您的醫療服務提供者核實 AI 生成的見解，並參考原始醫療紀錄。",
+        },
+        {
+          category: "privacy",
+          question: "我的健康數據如何受到保護？",
+          answer:
+            "我們採用產業領先的安全措施，包括靜態和傳輸中數據的加密、基於角色的存取控制以及完善的審計日誌。您的數據絕不會被出售或用於行銷目的。",
+        },
+        {
+          category: "privacy",
+          question: "誰可以看到我的健康資訊？",
+          answer:
+            "只有您本人以及您明確邀請的照護者可以存取您的健康資訊。您擁有對權限的完全控制權，並可以隨時撤銷存取權限。",
+        },
+        {
+          category: "account",
+          question: "如何刪除我的帳戶？",
+          answer:
+            "您可以在「設定」頁面刪除您的帳戶。這將從我們的系統中永久刪除您的數據，但需符合法律規定的保留要求。",
+        },
+        {
+          category: "account",
+          question: "我可以導出我的數據嗎？",
+          answer:
+            "是的，您可以從「設定」頁面導出您的健康紀錄和數據。我們支援多種導出格式，確保您始終可以存取自己的資訊。",
+        },
+      ],
       contact: {
         title: "仍需要幫助？",
         description: "如果您找不到所需的答案，我們的支援團隊隨時為您服務。",

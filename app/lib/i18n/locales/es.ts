@@ -3072,7 +3072,7 @@ export const es: TranslationDictionaryOverride = {
         immunotherapy: "Inmunoterapia",
         cellTherapy: "Terapia celular",
         hereditary: "Hereditario",
-        references: "Refs",
+        references: "Referencias",
         patientBottomLine: "Conclusión",
         caseFacts: "Hechos",
         keyTakeaways: "Claves",
@@ -7129,6 +7129,28 @@ export const es: TranslationDictionaryOverride = {
       },
       values: {
         title: "Nuestros valores",
+        items: [
+          {
+            title: "Centrado en el paciente",
+            description:
+              "Todo lo que construimos comienza con el paciente. Sus necesidades, su privacidad y su bienestar están en el centro de cada decisión que tomamos.",
+          },
+          {
+            title: "La privacidad es lo primero",
+            description:
+              "Sus datos de salud son sagrados. Empleamos medidas de seguridad líderes en la industria y nunca vendemos ni compartimos su información personal.",
+          },
+          {
+            title: "Innovación accesible",
+            description:
+              "Aprovechamos la tecnología de IA de vanguardia para que la información de salud compleja sea comprensible y procesable para todos.",
+          },
+          {
+            title: "Soporte compasivo",
+            description:
+              "Sabemos que la atención médica puede ser abrumadora. Nuestra plataforma está diseñada para reducir el estrés y brindar claridad cuando más lo necesita.",
+          },
+        ],
       },
       team: {
         title: "Nuestro equipo",
@@ -7194,6 +7216,86 @@ export const es: TranslationDictionaryOverride = {
         privacy: "Privacidad y seguridad",
         account: "Gestión de cuenta",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "¿Qué es Polaris?",
+          answer:
+            "Polaris es una plataforma de gestión de la salud que ayuda a los pacientes y cuidadores a organizar registros médicos, coordinar la atención y obtener información de los documentos de salud utilizando tecnología de IA.",
+        },
+        {
+          category: "gettingStarted",
+          question: "¿Cómo creo una cuenta?",
+          answer:
+            "Haz clic en 'Comenzar gratis' en nuestra página de inicio, luego regístrate usando tu dirección de correo electrónico o tu cuenta de Google. Deberás verificar tu correo electrónico y completar tu perfil para comenzar.",
+        },
+        {
+          category: "gettingStarted",
+          question: "¿Polaris es de uso gratuito?",
+          answer:
+            "Polaris ofrece un nivel gratuito con funciones esenciales. Las funciones premium y los créditos de análisis de IA adicionales están disponibles a través de nuestros planes de pago.",
+        },
+        {
+          category: "documents",
+          question: "¿Qué tipo de documentos puedo subir?",
+          answer:
+            "Puedes subir varios documentos médicos, incluidos resultados de laboratorio, informes de imágenes, informes de patología, notas clínicas y más. Admitimos PDF, imágenes (JPG, PNG) y formatos de documentos comunes.",
+        },
+        {
+          category: "documents",
+          question: "¿Cómo procesa Polaris mi documentación?",
+          answer:
+            "Nuestra IA analiza tus documentos subidos para extraer información clave como biomarcadores, diagnósticos y detalles del tratamiento. Esta información se organiza en tu cronograma de salud para una fácil referencia.",
+        },
+        {
+          category: "caregivers",
+          question: "¿Cómo invito a cuidadores a mi cuenta?",
+          answer:
+            "Ve a tu panel de control, navega a la sección de Cuidadores y haz clic en 'Invitar cuidador'. Ingresa su dirección de correo electrónico y selecciona su nivel de permiso. Recibirán una invitación para unirse a tu equipo de atención.",
+        },
+        {
+          category: "caregivers",
+          question: "¿Qué permisos puedo dar a los cuidadores?",
+          answer:
+            "Puedes otorgar acceso de solo lectura (para ver tus registros) o acceso de gestión (para subir documentos y gestionar tareas). Tú controlas exactamente lo que cada cuidador puede ver y hacer.",
+        },
+        {
+          category: "aiFeatures",
+          question: "¿Qué funciones de IA ofrece Polaris?",
+          answer:
+            "Polaris utiliza IA para extraer información de documentos, buscar guías clínicas, encontrar ensayos clínicos relevantes, proporcionar segundas opiniones y responder preguntas sobre tus registros de salud a través de nuestro asistente de IA.",
+        },
+        {
+          category: "aiFeatures",
+          question: "¿Qué tan preciso es el análisis de la IA?",
+          answer:
+            "Si bien nuestra IA es altamente capaz, está diseñada para ayudar, no para reemplazar, a los profesionales médicos. Siempre verifica la información generada por la IA con tu proveedor de atención médica y los registros médicos originales.",
+        },
+        {
+          category: "privacy",
+          question: "¿Cómo se protegen mis datos de salud?",
+          answer:
+            "Utilizamos medidas de seguridad líderes en la industria, incluyendo cifrado en reposo y en tránsito, controles de acceso basados en roles y registros de auditoría completos. Tus datos nunca se venden ni se comparten con fines de marketing.",
+        },
+        {
+          category: "privacy",
+          question: "¿Quién puede ver mi información de salud?",
+          answer:
+            "Solo tú y los cuidadores que invites explícitamente pueden acceder a tu información de salud. Tienes control total sobre los permisos y puedes revocar el acceso en cualquier momento.",
+        },
+        {
+          category: "account",
+          question: "¿Cómo elimino mi cuenta?",
+          answer:
+            "Puedes eliminar tu cuenta desde la página de Configuración. Esto eliminará permanentemente tus datos de nuestros sistemas, sujeto a cualquier requisito legal de retención.",
+        },
+        {
+          category: "account",
+          question: "¿Puedo exportar mi información?",
+          answer:
+            "Sí, puedes exportar tus registros y datos de salud desde la página de Configuración. Admitimos varios formatos de exportación para garantizar que siempre tengas acceso a tu información.",
+        },
+      ],
       contact: {
         title: "¿Aún necesitas ayuda?",
         description:

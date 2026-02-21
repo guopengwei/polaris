@@ -281,7 +281,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         biomarkers: {
           headers: {
-            biomarker: "Biomarker",
+            biomarker: "Tên chỉ số",
             value: "Giá trị",
             flagged: "Đánh dấu",
             observed: "Ngày quan sát",
@@ -2731,7 +2731,7 @@ export const vi: TranslationDictionaryOverride = {
       messages: {
         title: "Tin nhắn",
         unreadTemplate: "{count} tin nhắn chưa đọc đang chờ phản hồi.",
-        unreadSuffixPlural: "s",
+        unreadSuffixPlural: "",
         caughtUp: "Đã theo kịp—không có tin nhắn chưa đọc.",
         recentEmpty: "Chưa có hội thoại nào. Bắt đầu luồng từ tab Tin nhắn.",
         viewAll: "Xem tất cả tin nhắn",
@@ -5212,7 +5212,7 @@ export const vi: TranslationDictionaryOverride = {
           },
           biomarkerTable: {
             empty: "Không xác định được dấu ấn phân tử",
-            biomarker: "Biomarker",
+            biomarker: "Tên chỉ số",
             result: "Kết quả",
             significance: "Ý nghĩa lâm sàng",
           },
@@ -7047,6 +7047,28 @@ export const vi: TranslationDictionaryOverride = {
       },
       values: {
         title: "Giá trị cốt lõi",
+        items: [
+          {
+            title: "Lấy bệnh nhân làm trung tâm",
+            description:
+              "Mọi thứ chúng tôi xây dựng đều bắt đầu từ bệnh nhân. Nhu cầu, quyền riêng tư và hạnh phúc của bạn là trọng tâm của mọi quyết định chúng tôi đưa ra.",
+          },
+          {
+            title: "Quyền riêng tư là trên hết",
+            description:
+              "Dữ liệu sức khỏe của bạn là thiêng liêng. Chúng tôi áp dụng các biện pháp bảo mật hàng đầu trong ngành và không bao giờ bán hoặc chia sẻ thông tin cá nhân của bạn.",
+          },
+          {
+            title: "Đổi mới dễ tiếp cận",
+            description:
+              "Chúng tôi tận dụng công nghệ AI tiên tiến để làm cho thông tin sức khỏe phức tạp trở nên dễ hiểu và có thể thực hiện được cho tất cả mọi người.",
+          },
+          {
+            title: "Hỗ trợ tận tâm",
+            description:
+              "Chúng tôi biết chăm sóc sức khỏe có thể gây choáng ngợp. Nền tảng của chúng tôi được thiết kế để giảm căng thẳng và mang lại sự rõ ràng khi bạn cần nhất.",
+          },
+        ],
       },
       team: {
         title: "Đội ngũ của chúng tôi",
@@ -7112,6 +7134,86 @@ export const vi: TranslationDictionaryOverride = {
         privacy: "Quyền riêng tư & Bảo mật",
         account: "Quản lý tài khoản",
       },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Polaris là gì?",
+          answer:
+            "Polaris là một nền tảng quản lý chăm sóc sức khỏe giúp bệnh nhân và người chăm sóc sắp xếp hồ sơ y tế, phối hợp chăm sóc và thu thập thông tin từ các tài liệu sức khỏe bằng công nghệ AI.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Làm cách nào để tạo tài khoản?",
+          answer:
+            "Nhấp vào 'Bắt đầu miễn phí' trên trang chủ của chúng tôi, sau đó đăng ký bằng địa chỉ email hoặc tài khoản Google của bạn. Bạn sẽ cần xác minh email và hoàn thiện hồ sơ để bắt đầu.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Sử dụng Polaris có miễn phí không?",
+          answer:
+            "Polaris cung cấp một gói miễn phí với các tính năng thiết yếu. Các tính năng cao cấp và tín dụng phân tích AI bổ sung có sẵn thông qua các gói trả phí của chúng tôi.",
+        },
+        {
+          category: "documents",
+          question: "Tôi có thể tải lên những loại tài liệu nào?",
+          answer:
+            "Bạn có thể tải lên nhiều loại tài liệu y tế khác nhau bao gồm kết quả xét nghiệm, báo cáo hình ảnh, báo cáo bệnh lý, ghi chú lâm sàng, v.v. Chúng tôi hỗ trợ PDF, hình ảnh (JPG, PNG) và các định dạng tài liệu phổ biến.",
+        },
+        {
+          category: "documents",
+          question: "Polaris xử lý tài liệu của tôi như thế nào?",
+          answer:
+            "AI của chúng tôi phân tích các tài liệu bạn đã tải lên để trích xuất thông tin quan trọng như dấu ấn sinh học, chẩn đoán và chi tiết điều trị. Thông tin này được sắp xếp vào dòng thời gian sức khỏe của bạn để dễ dàng tham khảo.",
+        },
+        {
+          category: "caregivers",
+          question: "Làm cách nào để mời người chăm sóc vào tài khoản của tôi?",
+          answer:
+            "Truy cập bảng điều khiển của bạn, chuyển đến phần Người chăm sóc và nhấp vào 'Mời người chăm sóc'. Nhập địa chỉ email của họ và chọn cấp độ quyền của họ. Họ sẽ nhận được một lời mời tham gia nhóm chăm sóc của bạn.",
+        },
+        {
+          category: "caregivers",
+          question: "Tôi có thể cấp những quyền nào cho người chăm sóc?",
+          answer:
+            "Bạn có thể cấp quyền truy cập chỉ xem (để xem hồ sơ của bạn) sau hoặc quyền quản lý (để tải tài liệu lên và quản lý nhiệm vụ). Bạn kiểm soát chính xác những gì mỗi người chăm sóc có thể xem và thực hiện.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris cung cấp những tính năng AI nào?",
+          answer:
+            "Polaris sử dụng AI để trích xuất thông tin từ tài liệu, khớp các hướng dẫn lâm sàng, tìm các thử nghiệm lâm sàng có liên quan, cung cấp ý kiến thứ hai và trả lời các câu hỏi về hồ sơ sức khỏe của bạn thông qua trợ lý AI của chúng tôi.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Phân tích AI chính xác đến mức nào?",
+          answer:
+            "Mặc dù AI của chúng tôi có khả năng rất cao, nhưng nó được thiết kế để hỗ trợ chứ không thay thế các chuyên gia y tế. Luôn xác minh các thông tin chi tiết do AI tạo ra với nhà cung cấp dịch vụ chăm sóc sức khỏe của bạn và hồ sơ y tế gốc.",
+        },
+        {
+          category: "privacy",
+          question: "Dữ liệu sức khỏe của tôi được bảo vệ như thế nào?",
+          answer:
+            "Chúng tôi sử dụng các biện pháp bảo mật hàng đầu trong ngành bao gồm mã hóa khi lưu trữ và khi truyền tải, kiểm soát truy cập dựa trên vai trò và ghi nhật ký kiểm tra toàn diện. Dữ liệu của bạn không bao giờ được bán hoặc chia sẻ cho mục đích tiếp thị.",
+        },
+        {
+          category: "privacy",
+          question: "Who can see my health information?",
+          answer:
+            "Chỉ bạn và những người chăm sóc mà bạn mời rõ ràng mới có thể truy cập thông tin sức khỏe của mình. Bạn có toàn quyền kiểm soát các quyền và có thể thu hồi quyền truy cập bất cứ lúc nào.",
+        },
+        {
+          category: "account",
+          question: "Làm cách nào để xóa tài khoản của tôi?",
+          answer:
+            "Bạn có thể xóa tài khoản của mình từ trang Cài đặt. Thao tác này sẽ xóa vĩnh viễn dữ liệu của bạn khỏi hệ thống của chúng tôi, tùy thuộc vào bất kỳ yêu cầu lưu giữ pháp lý nào.",
+        },
+        {
+          category: "account",
+          question: "Tôi có thể xuất dữ liệu của mình không?",
+          answer:
+            "Có, bạn có thể xuất hồ sơ và dữ liệu sức khỏe của mình từ trang Cài đặt. Chúng tôi hỗ trợ nhiều định dạng xuất khác nhau để đảm bảo bạn luôn có quyền truy cập vào thông tin của mình.",
+        },
+      ],
       contact: {
         title: "Vẫn cần trợ giúp?",
         description:

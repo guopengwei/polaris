@@ -69,6 +69,7 @@ export const en = {
       upload: "Upload",
       search: "Search",
       filter: "Filter",
+      sort: "Sort",
       addFilter: "Add Filter",
       export: "Export",
       remove: "Remove",
