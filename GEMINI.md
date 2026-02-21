@@ -66,6 +66,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
 *   **Language Mismatch Protection**: AI features (Guidelines, Second Opinion) now detect when historical reports were generated in a different language than the current account preference, offering a clear path to regenerate and hiding inconsistent data.
 *   **On-the-fly AI Translation**: Caregivers can translate patient AI reports into their own preferred language within the workspace without re-running analysis, using a dedicated translation API.
+*   **Pricing Transparency**: Introduced a dedicated `/pricing` route and locale-specific pricing overrides to clearly communicate credit costs for AI features. Users receive 200 free trial credits upon signup, and credit balance changes are animated in the UI with toast notifications.
 *   **Admin Tools**: Includes comprehensive caregiver management and manual user credit adjustments with audit logging.
 
 ## Development Workflow

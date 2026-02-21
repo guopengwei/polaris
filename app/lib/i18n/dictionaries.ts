@@ -1,4 +1,5 @@
 import { mergeDictionaries } from "./merge";
+import { localePricingOverrides } from "./pricing-locales";
 import type {
   LanguageCode,
   TranslationDictionary,
@@ -46,5 +47,10 @@ export async function loadMergedDictionary(
   }
   const mod = await loaders[language]();
   const override = Object.values(mod)[0] as TranslationDictionaryOverride;
-  return mergeDictionaries(fallbackDictionary, override);
+  const merged = mergeDictionaries(fallbackDictionary, override);
+  const pricingOverride = localePricingOverrides[language];
+  if (!pricingOverride) {
+    return merged;
+  }
+  return mergeDictionaries(merged, pricingOverride);
 }

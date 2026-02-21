@@ -174,8 +174,12 @@ export function shouldRevalidate({
   nextUrl,
   defaultShouldRevalidate,
 }: ShouldRevalidateFunctionArgs) {
-  if (formData?.get("intent") === "refresh") {
+  const intent = formData?.get("intent");
+  if (intent === "refresh") {
     return false;
+  }
+  if (intent === "start") {
+    return defaultShouldRevalidate;
   }
 
   // If only search params changed (like 'run' or 'section'), don't revalidate the loader

@@ -1,6 +1,7 @@
 import { CircleFadingPlusIcon } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { href, Link, Outlet, redirect, useLocation } from "react-router";
+import { toast } from "sonner";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { Container } from "~/components/layout/container";
@@ -12,6 +13,7 @@ import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import { formatCountTranslation } from "~/lib/i18n/format";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -54,6 +56,7 @@ export default function AuthenticatedLayout({
   const freeTrialCredits = loaderData.creditSummary?.freeTrialRemaining ?? 0;
   const layoutRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const previousCreditTotalRef = useRef<number | null>(null);
   const defaultHeaderHeight = isFullShellRoute
     ? "env(safe-area-inset-top)"
     : "calc(env(safe-area-inset-top) + 4rem)";
@@ -95,6 +98,36 @@ export default function AuthenticatedLayout({
       observer.disconnect();
     };
   }, [isFullShellRoute]);
+
+  useEffect(() => {
+    if (!showCreditBalance) {
+      previousCreditTotalRef.current = null;
+      return;
+    }
+
+    const totalCredits = paidCredits + freeTrialCredits;
+    const previousTotal = previousCreditTotalRef.current;
+    previousCreditTotalRef.current = totalCredits;
+
+    if (previousTotal === null || previousTotal <= totalCredits) {
+      return;
+    }
+
+    const deductedCredits = previousTotal - totalCredits;
+    const balanceT = dashboardT.billing.balance;
+    toast.info(balanceT.creditDeductedToastTitle, {
+      description: formatCountTranslation(
+        balanceT.creditDeductedToastMessage,
+        deductedCredits,
+      ),
+      id: "credit-deduction-toast",
+    });
+  }, [
+    dashboardT.billing.balance,
+    freeTrialCredits,
+    paidCredits,
+    showCreditBalance,
+  ]);
 
   const todosLabel = dashboardT.bottomNav.items.todos;
 

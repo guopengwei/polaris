@@ -64,7 +64,7 @@ const serverEnvSchema = z.object({
   STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
   STRIPE_PRODUCT_ID: z.string().min(1).optional(),
   CREDIT_PRICE_CENTS: z.coerce.number().int().positive().default(100), // $1 per credit
-  FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(90), // 90 free = 10 analyses
+  FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(200), // 200 free credits on signup
 
   // Add other server-only variables here...
 });

@@ -1054,6 +1054,101 @@ export const en = {
         button: "Get Started Now",
       },
     },
+    pricing: {
+      meta: {
+        title: "Pricing | {app}",
+        description:
+          "See exactly how many credits Polaris charges for basic and advanced AI features.",
+      },
+      hero: {
+        badge: "Credits Pricing",
+        title: "Clear credit costs for every feature",
+        description:
+          "Know what you will be charged before you run basic or advanced AI workflows.",
+      },
+      summary: {
+        title: "Credit value",
+        pricePerCreditTemplate: "1 credit = {price}",
+        advancedRunTemplate: "{credits} credits (advanced run) = {price}",
+        bullets: {
+          cached: "Viewing cached results is always free",
+          refund: "Full refund if analysis fails",
+          neverExpire: "Purchased credits never expire",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 credit",
+          pluralTemplate: "{count} credits",
+        },
+        estimatedCostTemplate: "Estimated cost: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Basic features",
+          description:
+            "Core ingestion workflows that organize your records for analysis.",
+          items: {
+            documentUpload: {
+              title: "Document upload and processing",
+              description:
+                "Charged once per uploaded document that enters AI extraction.",
+              unit: "per document",
+            },
+          },
+        },
+        advanced: {
+          title: "Advanced features",
+          description:
+            "Higher-context AI services for care planning and research decisions.",
+          items: {
+            guidelineAnalysis: {
+              title: "Guideline analysis",
+              description:
+                "Runs a guideline interpretation from your latest records.",
+              unit: "per run",
+            },
+            guidelineSuggestions: {
+              title: "Guideline suggestions",
+              description:
+                "Generates AI-powered next-step suggestions from your profile.",
+              unit: "per run",
+            },
+            secondOpinion: {
+              title: "Second opinion",
+              description:
+                "Creates a second-opinion brief for your current care plan.",
+              unit: "per report",
+            },
+            trialMatching: {
+              title: "Clinical trial matching or assessment",
+              description:
+                "Matches trials and assesses fit for a selected trial.",
+              unit: "per run",
+            },
+            deepSearch: {
+              title: "Deep Search",
+              description:
+                "Runs multi-step medical research across records and evidence.",
+              unit: "per report",
+            },
+            molecularTumorBoard: {
+              title: "Molecular Tumor Board",
+              description:
+                "Generates a molecular-pathology interpretation report.",
+              unit: "per report",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Ready to start?",
+        description:
+          "Create an account to use trial credits first, then add more anytime.",
+        primary: "Get started",
+        secondary: "Contact support",
+      },
+    },
   },
   emails: {
     footerCopyright: "© 2025 Polaris. All rights reserved.",
@@ -3718,6 +3813,11 @@ export const en = {
         freeTrialBadge: {
           singular: "1 free credit",
           pluralTemplate: "{count} free credits",
+        },
+        creditDeductedToastTitle: "Credits used",
+        creditDeductedToastMessage: {
+          singular: "1 credit was deducted",
+          pluralTemplate: "{count} credits were deducted",
         },
       },
       paymentRequired: {
