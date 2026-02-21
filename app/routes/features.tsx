@@ -218,20 +218,20 @@ export default function FeaturesRoute() {
       {/* Final CTA */}
       <section className="bg-background py-20 sm:py-32">
         <Container maxWidth="7xl">
-          <ScrollReveal className="relative overflow-hidden rounded-[2.5rem] bg-foreground px-8 py-20 text-center text-primary-foreground sm:px-16 sm:py-28">
-            <div className="-z-10 absolute inset-0 bg-[radial-gradient(circle_at_top_right,theme(colors.primary.900),transparent)] opacity-50" />
+          <ScrollReveal className="relative overflow-hidden rounded-[2.5rem] border border-primary/20 bg-gradient-to-br from-primary via-primary/95 to-primary/80 px-8 py-20 text-center text-primary-foreground shadow-2xl sm:px-16 sm:py-28">
+            <div className="-z-10 absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.28),transparent_60%)]" />
             <div className="mx-auto max-w-2xl">
               <h2 className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl">
                 {features.cta.title}
               </h2>
-              <p className="mb-10 text-lg text-primary-foreground/80 sm:text-xl">
+              <p className="mb-10 text-lg text-primary-foreground/90 sm:text-xl">
                 {features.cta.description}
               </p>
               <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Button
                   size="xl"
                   variant="default"
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
+                  className="w-full bg-white text-primary hover:bg-white/90 sm:w-auto"
                   asChild
                 >
                   <Link to={href("/auth/sign-up")}>
@@ -242,7 +242,7 @@ export default function FeaturesRoute() {
                 <Button
                   size="xl"
                   variant="outline"
-                  className="w-full border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 sm:w-auto"
+                  className="w-full border-white/35 bg-white/10 text-primary-foreground hover:bg-white/20 sm:w-auto"
                   asChild
                 >
                   <Link to={href("/contact")}>
