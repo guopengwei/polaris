@@ -51,11 +51,6 @@ function useNavItems(): NavItem[] {
       end: true,
     },
     {
-      label: t.assistant,
-      to: "/dashboard/assistant",
-      icon: SparklesIcon,
-    },
-    {
       label: t.documents,
       to: href("/dashboard/documents"),
       icon: FileTextIcon,
@@ -64,16 +59,6 @@ function useNavItems(): NavItem[] {
       label: t.selfReports,
       to: href("/dashboard/self-reports"),
       icon: NotebookPenIcon,
-    },
-    {
-      label: t.todos,
-      to: href("/dashboard/todos"),
-      icon: ListTodoIcon,
-    },
-    {
-      label: t.messages,
-      to: href("/dashboard/messages"),
-      icon: MessageSquareIcon,
     },
     {
       label: t.timeline,
@@ -86,6 +71,16 @@ function useNavItems(): NavItem[] {
       icon: ActivityIcon,
     },
     {
+      label: t.todos,
+      to: href("/dashboard/todos"),
+      icon: ListTodoIcon,
+    },
+    {
+      label: t.messages,
+      to: href("/dashboard/messages"),
+      icon: MessageSquareIcon,
+    },
+    {
       label: t.supportTeam,
       to: href("/dashboard/caregivers"),
       icon: UsersIcon,
@@ -94,6 +89,11 @@ function useNavItems(): NavItem[] {
       label: t.explore,
       to: "/dashboard/explore",
       icon: CompassIcon,
+    },
+    {
+      label: t.assistant,
+      to: "/dashboard/assistant",
+      icon: SparklesIcon,
     },
   ];
 }
