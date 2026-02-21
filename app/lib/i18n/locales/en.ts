@@ -7,6 +7,8 @@ export const en = {
     labels: {
       patient: "Patient",
       you: "You",
+      features: "Features",
+      security: "Security",
     },
     reports: {
       tagline: "Confidential • AI-generated • Not medical advice",
@@ -53,6 +55,7 @@ export const en = {
       acceptable: "Acceptable",
     },
     actions: {
+      contactSupport: "Contact Support",
       signIn: "Sign In",
       signUp: "Sign Up",
       getStarted: "Get Started Free",
@@ -915,6 +918,140 @@ export const en = {
         description:
           "If you couldn't find the answer you're looking for, our support team is here to help.",
         button: "Contact Support",
+      },
+    },
+    features: {
+      meta: {
+        title: "Platform Features | {app}",
+        description:
+          "Explore the advanced healthcare management features of Polaris, from AI-powered record extraction to clinical trial matching.",
+      },
+      hero: {
+        title: "Powerful Tools for Better Health",
+        description:
+          "Polaris combines cutting-edge AI with intuitive design to help you and your caregivers manage every aspect of your healthcare journey.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Intelligent Health Records",
+          description:
+            "Transform scattered medical documents into a structured, searchable health history.",
+          items: [
+            {
+              title: "Smart AI Extraction",
+              description:
+                "Automatically extract diagnoses, treatments, and report dates from PDFs and images with high accuracy.",
+            },
+            {
+              title: "Biomarker Tracking",
+              description:
+                "Visualize lab results over time with automated unit standardization and reference range flagging.",
+            },
+            {
+              title: "Unified Timeline",
+              description:
+                "See your entire medical history in a single, chronological view reconstructed from your records.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Clinical Decision Support",
+          description:
+            "Leverage advanced AI to understand your diagnosis and explore treatment options.",
+          items: [
+            {
+              title: "NCCN Guideline Matching",
+              description:
+                "See how your profile aligns with standard-of-care protocols from the National Comprehensive Cancer Network.",
+            },
+            {
+              title: "Molecular Tumor Board",
+              description:
+                "Deep-dive analysis of pathology and genomics reports with Google Search grounding for latest research.",
+            },
+            {
+              title: "AI Second Opinion",
+              description:
+                "Get a comprehensive review of your records to identify overlooked insights or alternative options.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Care Team Collaboration",
+          description:
+            "Stay connected with those who matter most in your healthcare journey.",
+          items: [
+            {
+              title: "Secure Messaging",
+              description:
+                "HIPAA-compliant, threaded conversations with your care circle and professional caregivers.",
+            },
+            {
+              title: "Care Circle",
+              description:
+                "Invite family and friends to view records, manage tasks, and coordinate care in real-time.",
+            },
+            {
+              title: "Task Coordination",
+              description:
+                "Shared medication reminders, appointment tracking, and coordinated care plans.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Research & Trials",
+          description:
+            "Access the latest medical advancements and clinical research opportunities.",
+          items: [
+            {
+              title: "Trial Matching",
+              description:
+                "Automated screening against ClinicalTrials.gov to find relevant research matches for your profile.",
+            },
+            {
+              title: "Deep Search",
+              description:
+                "Agentic research workflows that synthesize medical literature to answer complex health questions.",
+            },
+            {
+              title: "Reward Programs",
+              description:
+                "Contribute de-identified data to research and earn rewards while helping advance medical science.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Security You Can Trust",
+        description:
+          "Your health data is sensitive, and we treat it with the highest standards of protection.",
+        items: [
+          {
+            title: "PHI Redaction",
+            description:
+              "Automated redaction of personal identifiers during AI processing to protect your privacy.",
+          },
+          {
+            title: "Encryption",
+            description:
+              "Industry-standard AES-GCM encryption for all stored data and secure transit protocols.",
+          },
+          {
+            title: "Full Audit Logs",
+            description:
+              "Transparent tracking of every access and modification to your health records.",
+          },
+        ],
+      },
+      cta: {
+        title: "Ready to take control?",
+        description:
+          "Join thousands of patients and caregivers using Polaris to navigate healthcare with confidence.",
+        button: "Get Started Now",
       },
     },
   },

@@ -8,6 +8,8 @@ export const sw: TranslationDictionaryOverride = {
     labels: {
       patient: "Mgonjwa",
       you: "Wewe",
+      features: "Vipengele",
+      security: "Usalama",
     },
     reports: {
       tagline: "Siri • Imetolewa na AI • Si ushauri wa matibabu",
@@ -54,6 +56,7 @@ export const sw: TranslationDictionaryOverride = {
       acceptable: "Inakubalika",
     },
     actions: {
+      contactSupport: "Wasiliana na Huduma",
       signIn: "Ingia",
       signUp: "Jisajili",
       getStarted: "Anza bila malipo",
@@ -1036,6 +1039,140 @@ export const sw: TranslationDictionaryOverride = {
         description:
           "Ikiwa hukupata jibu unalotafuta, timu yetu ya msaada iko hapa kukusaidia.",
         button: "Wasiliana na Msaada",
+      },
+    },
+    features: {
+      meta: {
+        title: "Vipengele vya Jukwaa | {app}",
+        description:
+          "Chunguza vipengele vya juu vya usimamizi wa afya vya Polaris, kuanzia uchimbaji wa rekodi kwa kutumia AI hadi ulinganishaji wa majaribio ya kliniki.",
+      },
+      hero: {
+        title: "Zana Zenye Nguvu kwa Afya Bora",
+        description:
+          "Polaris inaunganisha AI ya kisasa na muundo angavu ili kukusaidia wewe na wale wanaokuhudumia kusimamia kila nyanja ya safari yako ya afya.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Rekodi za Afya za Akili",
+          description:
+            "Badilisha nyaraka za matibabu zilizotawanyika kuwa historia ya afya iliyopangwa na inayoweza kutafutwa.",
+          items: [
+            {
+              title: "Uchimbaji wa AI Mahiri",
+              description:
+                "Chimba utambuzi, matibabu, na tarehe za ripoti kiotomatiki kutoka kwa PDF na picha kwa usahihi wa juu.",
+            },
+            {
+              title: "Ufuatiliaji wa Viashiria vya Kibaiolojia",
+              description:
+                "Onyesha matokeo ya maabara kwa muda na ulinganishaji wa vitengo kiotomatiki na uwekaji alama wa viwango vya marejeleo.",
+            },
+            {
+              title: "Mpangilio wa Muda Uliounganishwa",
+              description:
+                "Tazama historia yako yote ya matibabu katika mwonekano mmoja wa mpangilio wa muda ulioundwa upya kutoka kwa rekodi zako.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Usaidizi wa Uamuzi wa Kliniki",
+          description:
+            "Tumia AI ya juu kuelewa utambuzi wako na kuchunguza chaguzi za matibabu.",
+          items: [
+            {
+              title: "Ulinganishaji wa Mwongozo wa NCCN",
+              description:
+                "Angalia jinsi wasifu wako unavyoendana na itifaki za kiwango cha huduma kutoka Mtandao wa Kitaifa wa Saratani Comprehensive (NCCN).",
+            },
+            {
+              title: "Bodi ya Uvimbe ya Molekuli",
+              description:
+                "Uchambuzi wa kina wa ripoti za patholojia na genomiki ukiwa na msingi wa utafutaji wa Google kwa utafiti wa hivi karibuni.",
+            },
+            {
+              title: "Maoni ya Pili ya AI",
+              description:
+                "Pata ukaguzi wa kina wa rekodi zako ili kutambua maarifa yaliyosahaulika au chaguzi mbadala.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Ushirikiano wa Timu ya Huduma",
+          description:
+            "Kaa na uhusiano na wale ambao ni muhimu zaidi katika safari yako ya afya.",
+          items: [
+            {
+              title: "Ujumbe Salama",
+              description:
+                "Mazungumzo yanayozingatia HIPAA na mzunguko wako vya huduma na wahudumu wa kitaalamu.",
+            },
+            {
+              title: "Mzunguko wa Huduma",
+              description:
+                "Alika familia na marafiki kuona rekodi, kusimamia majukumu, na kuratibu huduma kwa wakati halisi.",
+            },
+            {
+              title: "Uratibu wa Majukumu",
+              description:
+                "Vikumbusho vya dawa vilivyoshirikiwa, ufuatiliaji wa miadi, na mipango ya huduma iliyoratibiwa.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Utafiti na Majaribio",
+          description:
+            "Fikia maendeleo ya hivi karibuni ya matibabu na fursa za utafiti wa kliniki.",
+          items: [
+            {
+              title: "Ulinganishaji wa Majaribio",
+              description:
+                "Uchunguzi wa kiotomatiki dhidi ya ClinicalTrials.gov ili kupata mechi za utafiti zinazohusiana na wasifu wako.",
+            },
+            {
+              title: "Utafutaji wa Kina",
+              description:
+                "Mchakato wa utafiti wa wakala ambao unaunganisha fasihi ya matibabu ili kujibu maswali tata ya afya.",
+            },
+            {
+              title: "Programu za Tuzo",
+              description:
+                "Changia data isiyoweza kutambulika kwa utafiti na upate tuzo wakati unasaidia kuendeleza sayansi ya matibabu.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Usalama Unaoweza Kuuamini",
+        description:
+          "Data yako ya afya ni nyeti, na tunaishughulikia kwa viwango vya juu zaidi vya ulinzi.",
+        items: [
+          {
+            title: "Uhariri wa PHI",
+            description:
+              "Uhariri wa kiotomatiki wa vitambulisho vya kibinafsi wakati wa usindikaji wa AI ili kulinda faragha yako.",
+          },
+          {
+            title: "Usimbaji fiche",
+            description:
+              "Usimbaji fiche wa kiwango cha sekta wa AES-GCM kwa data zote zilizohifadhiwa na itifaki salama za usafirishaji.",
+          },
+          {
+            title: "Logi Kamili za Ukaguzi",
+            description:
+              "Ufuatiliaji wa uwazi wa kila ufikiaji na mabadiliko kwenye rekodi zako za afya.",
+          },
+        ],
+      },
+      cta: {
+        title: "Uko tayari kuchukua udhibiti?",
+        description:
+          "Jiunge na maelfu ya wagonjwa na wahudumu wanaotumia Polaris kusafiri katika mfumo wa afya kwa kujiamini.",
+        button: "Anza Sasa",
       },
     },
   },

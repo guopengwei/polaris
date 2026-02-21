@@ -8,6 +8,8 @@ export const id: TranslationDictionaryOverride = {
     labels: {
       patient: "Pasien",
       you: "Anda",
+      features: "Fitur",
+      security: "Keamanan",
     },
     reports: {
       tagline: "Rahasia • Dihasilkan oleh AI • Bukan saran medis",
@@ -54,6 +56,7 @@ export const id: TranslationDictionaryOverride = {
       acceptable: "Dapat diterima",
     },
     actions: {
+      contactSupport: "Hubungi Dukungan",
       signIn: "Masuk",
       signUp: "Daftar",
       getStarted: "Mulai Gratis",
@@ -7241,6 +7244,140 @@ export const id: TranslationDictionaryOverride = {
         description:
           "Jika Anda tidak menemukan jawaban yang dicari, tim dukungan kami siap membantu.",
         button: "Hubungi Dukungan",
+      },
+    },
+    features: {
+      meta: {
+        title: "Fitur Platform | {app}",
+        description:
+          "Jelajahi fitur manajemen kesehatan canggih dari Polaris, mulai dari ekstraksi catatan bertenaga AI hingga pencocokan uji klinis.",
+      },
+      hero: {
+        title: "Alat Canggih untuk Kesehatan yang Lebih Baik",
+        description:
+          "Polaris menggabungkan AI mutakhir dengan desain intuitif untuk membantu Anda dan pengasuh Anda mengelola setiap aspek perjalanan perawatan kesehatan Anda.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Catatan Kesehatan Cerdas",
+          description:
+            "Ubah dokumen medis yang tersebar menjadi riwayat kesehatan yang terstruktur dan dapat dicari.",
+          items: [
+            {
+              title: "Ekstraksi AI Cerdas",
+              description:
+                "Ekstrak diagnosis, perawatan, dan tanggal laporan secara otomatis dari PDF dan gambar dengan akurasi tinggi.",
+            },
+            {
+              title: "Pelacakan Biomarker",
+              description:
+                "Visualisasikan hasil lab dari waktu ke waktu dengan standarisasi unit otomatis dan penandaan rentang referensi.",
+            },
+            {
+              title: "Garis Waktu Terpadu",
+              description:
+                "Lihat seluruh riwayat medis Anda dalam satu tampilan kronologis yang disusun kembali dari catatan Anda.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Dukungan Keputusan Klinis",
+          description:
+            "Manfaatkan AI canggih untuk memahami diagnosis Anda dan menjelajahi opsi perawatan.",
+          items: [
+            {
+              title: "Pencocokan Panduan NCCN",
+              description:
+                "Lihat bagaimana profil Anda selaras dengan protokol standar perawatan dari National Comprehensive Cancer Network.",
+            },
+            {
+              title: "Dewan Tumor Molekuler",
+              description:
+                "Analisis mendalam terhadap laporan patologi dan genomik dengan referensi Google Search untuk penelitian terbaru.",
+            },
+            {
+              title: "Opini Kedua AI",
+              description:
+                "Dapatkan tinjauan komprehensif atas catatan Anda untuk mengidentifikasi wawasan yang terlewatkan atau opsi alternatif.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Kolaborasi Tim Perawatan",
+          description:
+            "Tetap terhubung dengan orang-orang yang paling berarti dalam perjalanan kesehatan Anda.",
+          items: [
+            {
+              title: "Pesan Aman",
+              description:
+                "Percakapan berulir yang sesuai dengan HIPAA dengan lingkaran perawatan dan pengasuh profesional Anda.",
+            },
+            {
+              title: "Lingkaran Perawatan",
+              description:
+                "Undang keluarga dan teman untuk melihat catatan, mengelola tugas, dan mengoordinasikan perawatan secara real-time.",
+            },
+            {
+              title: "Koordinasi Tugas",
+              description:
+                "Pengingat pengobatan bersama, pelacakan janji temu, dan rencana perawatan yang terkoordinasi.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Penelitian & Uji Klinis",
+          description:
+            "Akses kemajuan medis terbaru dan peluang penelitian klinis.",
+          items: [
+            {
+              title: "Pencocokan Uji Klinis",
+              description:
+                "Penyaringan otomatis terhadap ClinicalTrials.gov untuk menemukan kecocokan penelitian yang relevan dengan profil Anda.",
+            },
+            {
+              title: "Pencarian Mendalam",
+              description:
+                "Alur kerja penelitian berbasis agen yang menyintesis literatur medis untuk menjawab pertanyaan kesehatan yang kompleks.",
+            },
+            {
+              title: "Program Imbalan",
+              description:
+                "Kontribusikan data yang telah dianonimkan untuk penelitian dan dapatkan imbalan sambil membantu memajukan ilmu kedokteran.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Keamanan yang Dapat Anda Percayai",
+        description:
+          "Data kesehatan Anda sensitif, dan kami menanganinya dengan standar perlindungan tertinggi.",
+        items: [
+          {
+            title: "Redaksi PHI",
+            description:
+              "Penghapusan otomatis pengidentifikasi pribadi selama pemrosesan AI untuk melindungi privasi Anda.",
+          },
+          {
+            title: "Enkripsi",
+            description:
+              "Enkripsi AES-GCM standar industri untuk semua data yang disimpan dan protokol transit yang aman.",
+          },
+          {
+            title: "Log Audit Lengkap",
+            description:
+              "Pelacakan transparan atas setiap akses dan modifikasi pada catatan kesehatan Anda.",
+          },
+        ],
+      },
+      cta: {
+        title: "Siap untuk memegang kendali?",
+        description:
+          "Bergabunglah dengan ribuan pasien dan pengasuh yang menggunakan Polaris untuk menavigasi perawatan kesehatan dengan percaya diri.",
+        button: "Mulai Sekarang",
       },
     },
   },
