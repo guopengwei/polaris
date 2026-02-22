@@ -5,16 +5,22 @@ export function PrintMedicalDisclaimer({ className }: { className?: string }) {
   const t = useTranslations().common.reports;
 
   return (
-    <div
+    <section
       className={cn(
-        "print-avoid-break hidden space-y-3 border-t pt-4 print:block",
+        "print-avoid-break hidden rounded-xl border border-amber-200 bg-amber-50/85 p-4 text-amber-950 print:block",
         className,
       )}
     >
-      <p className="text-justify font-serif text-gray-500 text-xs leading-relaxed">
-        <strong>{t.medicalDisclaimer.label}</strong> {t.medicalDisclaimer.text}
+      <p className="font-semibold text-[11px] text-amber-900 uppercase tracking-wide">
+        {t.medicalDisclaimer.label}
       </p>
-      <p className="text-center text-gray-400 text-xs">{t.url}</p>
-    </div>
+      <p className="mt-2 text-justify font-serif text-xs leading-relaxed">
+        {t.medicalDisclaimer.text}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-amber-200 border-t pt-3">
+        <p className="font-medium text-[11px] text-amber-900">{t.tagline}</p>
+        <p className="text-[11px] text-amber-900">{t.url}</p>
+      </div>
+    </section>
   );
 }

@@ -25,6 +25,7 @@ import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchFor
 import { PageFeedback } from "~/components/patient/page-feedback";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -91,7 +92,7 @@ const parseCitationIndex = (citationKey: string) => {
 };
 
 const printMarkdownClassName =
-  "text-sm [&_*]:overflow-wrap-anywhere [&_a]:break-all";
+  "report-rich-text text-sm [&_*]:overflow-wrap-anywhere [&_a]:break-all";
 
 const printMarkdownComponents = {
   table: ({ className, ...props }) => (
@@ -651,7 +652,7 @@ export default function DeepSearchDashboardPage() {
 
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
-    window.print();
+    window.setTimeout(() => window.print(), 0);
   };
 
   return (
@@ -793,7 +794,7 @@ export default function DeepSearchDashboardPage() {
 
           <div className="space-y-4" ref={reportPanelRef}>
             {reportSummary ? (
-              <Card className="border-border/60 bg-gradient-to-br from-background via-background to-muted/30 shadow-sm">
+              <Card className="report-surface">
                 <CardHeader className="space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-2">
@@ -889,9 +890,7 @@ export default function DeepSearchDashboardPage() {
         </div>
 
         <Separator />
-        <p className="text-muted-foreground text-xs">
-          {t.reportViewer.disclaimer}
-        </p>
+        <ReportMedicalNotice />
 
         <PageFeedback page="dashboard_deep_search" />
       </div>

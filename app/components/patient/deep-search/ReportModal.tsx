@@ -3,6 +3,7 @@ import type { Components } from "react-markdown";
 import { toast } from "sonner";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import {
@@ -37,7 +38,7 @@ type DeepSearchReportModalProps = {
 };
 
 const printMarkdownClassName =
-  "text-sm [&_*]:overflow-wrap-anywhere [&_a]:break-all";
+  "report-rich-text text-sm [&_*]:overflow-wrap-anywhere [&_a]:break-all";
 
 const printMarkdownComponents = {
   table: ({ className, ...props }) => (
@@ -262,6 +263,7 @@ export function DeepSearchReportModal({
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 print:overflow-visible print:px-8 print:pt-6 print:pb-8">
           <div className="print:hidden">
             <DeepSearchReportViewer report={report} citations={citations} />
+            <ReportMedicalNotice className="mt-4" />
           </div>
 
           <div className="hidden space-y-10 print:block">

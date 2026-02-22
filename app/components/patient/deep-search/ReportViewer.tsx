@@ -102,7 +102,7 @@ export function DeepSearchReportViewer({
                 </p>
               </div>
             ) : (
-              <Markdown className="[&>*]:overflow-wrap-anywhere">
+              <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere">
                 {report.fullReport ?? ""}
               </Markdown>
             )}
