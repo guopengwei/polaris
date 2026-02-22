@@ -5,6 +5,9 @@ import { data, Link, useLoaderData, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { PageHeader } from "~/components/layout/page-header";
+import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
+import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -30,6 +33,7 @@ import {
   type TumorBoardSources,
 } from "~/lib/services/molecular-tumor-board.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
+import { formatDate } from "~/lib/utils";
 
 type LoaderData = {
   sources: TumorBoardSources;
@@ -80,9 +84,24 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const translations = useTranslations();
   const t = translations.supportWorkspace.molecularTumorBoard;
   const boardT = translations.dashboard.molecularTumorBoard;
+  const reportCopy = translations.common.reports;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
 
   const selectedTask = tasks[0] ?? null;
+  const selectedTaskStatusLabel = selectedTask
+    ? selectedTask.status === "queued"
+      ? boardT.status.queued
+      : selectedTask.status === "processing"
+        ? boardT.status.processing
+        : selectedTask.status === "failed"
+          ? boardT.status.failed
+          : boardT.status.completed
+    : null;
+  const reportGeneratedAt =
+    selectedTask?.completedAt ?? selectedTask?.updatedAt;
+  const printDateLabel = reportGeneratedAt
+    ? formatDate(reportGeneratedAt, "yyyy-MM-dd")
+    : "";
 
   const handleCopyReport = useCallback(async () => {
     if (!selectedTask?.reportMarkdown) return;
@@ -100,19 +119,20 @@ export default function SupportPatientMolecularTumorBoardRoute() {
 
   const handlePrintReport = useCallback(() => {
     if (typeof window === "undefined") return;
-    window.print();
+    window.setTimeout(() => window.print(), 0);
   }, []);
 
   return (
     <div className="space-y-6">
       {!canManage && (
-        <Alert>
+        <Alert className="print:hidden">
           <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
           <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
         </Alert>
       )}
 
       <PageHeader
+        className="print:hidden"
         as="h2"
         size="md"
         title={
@@ -124,7 +144,7 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         description={t.cardDescription}
       />
 
-      <Card>
+      <Card className="print:hidden">
         <CardHeader>
           <CardTitle className="text-lg">{t.sourcesTitle}</CardTitle>
           <CardDescription>{t.sourcesDescription}</CardDescription>
@@ -152,20 +172,49 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         </CardContent>
       </Card>
 
-      <Card className="flex min-h-0 flex-col">
-        <CardHeader className="space-y-2">
+      <Card className="print-report-root report-surface flex min-h-0 flex-col print:border-none print:shadow-none">
+        {selectedTask?.reportMarkdown ? (
+          <div className="hidden print:block print:p-8 print:pb-0">
+            <PrintReportHeader
+              title={t.reportTitle}
+              subtitle={t.reportDescription}
+              tagline={reportCopy.tagline}
+              rows={[
+                {
+                  label: reportCopy.fields.patient,
+                  value: reportCopy.anonymousPatient,
+                },
+                {
+                  label: reportCopy.fields.generated,
+                  value: printDateLabel,
+                },
+                ...(selectedTaskStatusLabel
+                  ? [
+                      {
+                        label: reportCopy.fields.status,
+                        value: selectedTaskStatusLabel,
+                      },
+                    ]
+                  : []),
+                ...(selectedTask.agent
+                  ? [
+                      {
+                        label: reportCopy.fields.agent,
+                        value: selectedTask.agent,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </div>
+        ) : null}
+        <CardHeader className="space-y-2 print:hidden">
           <CardTitle className="text-lg">{t.reportTitle}</CardTitle>
           <CardDescription>{t.reportDescription}</CardDescription>
           {selectedTask ? (
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={selectedTask.status}>
-                {selectedTask.status === "queued"
-                  ? boardT.status.queued
-                  : selectedTask.status === "processing"
-                    ? boardT.status.processing
-                    : selectedTask.status === "failed"
-                      ? boardT.status.failed
-                      : boardT.status.completed}
+                {selectedTaskStatusLabel}
               </StatusBadge>
               {selectedTask.reportMarkdown ? (
                 <>
@@ -195,11 +244,20 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         <CardContent className="min-h-0 flex-1">
           {selectedTask ? (
             selectedTask.reportMarkdown ? (
-              <ScrollArea className="h-full">
-                <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
-                  {selectedTask.reportMarkdown}
-                </Markdown>
-              </ScrollArea>
+              <>
+                <ScrollArea className="h-full print:hidden">
+                  <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
+                    {selectedTask.reportMarkdown}
+                  </Markdown>
+                </ScrollArea>
+                <ReportMedicalNotice className="mt-6" />
+                <div className="hidden space-y-6 print:block print:p-8 print:pt-6">
+                  <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
+                    {selectedTask.reportMarkdown}
+                  </Markdown>
+                  <PrintMedicalDisclaimer className="print:mt-8" />
+                </div>
+              </>
             ) : (
               <div className="space-y-2 text-muted-foreground text-sm">
                 <p>{boardT.viewer.emptyReportHint}</p>

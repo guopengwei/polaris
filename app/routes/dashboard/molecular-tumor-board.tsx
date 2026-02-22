@@ -36,6 +36,7 @@ import {
   ReportViewModeToggle,
 } from "~/components/patient/report-view-mode-toggle";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -91,7 +92,8 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
 
-const reportMarkdownClassName = "[&>*]:overflow-wrap-anywhere text-sm";
+const reportMarkdownClassName =
+  "report-rich-text [&>*]:overflow-wrap-anywhere text-sm";
 
 const reportMarkdownComponents = {
   table: ({ className, ...props }) => (
@@ -673,10 +675,7 @@ export default function MolecularTumorBoardRoute() {
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
     void trackUxEvent("molecular_tumor_board_print_clicked");
-    const cleanup = () => document.body.classList.remove("is-print-report");
-    document.body.classList.add("is-print-report");
-    window.addEventListener("afterprint", cleanup, { once: true });
-    window.print();
+    window.setTimeout(() => window.print(), 0);
   };
 
   const resolvedActiveReportTab = reportTabs.some(
@@ -812,14 +811,16 @@ export default function MolecularTumorBoardRoute() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-8 print:hidden">
+      <div className="flex flex-col gap-8">
         <MobilePageSummary
+          className="print:hidden"
           summary={boardT.mobileSummary.text}
           nextStepLabel={boardT.mobileSummary.nextStep}
           nextStepOnClick={() => scrollToGenerationPanel()}
         />
 
         <PageHeader
+          className="print:hidden"
           size="lg"
           title={boardT.pageTitle}
           description={boardT.description}
@@ -832,7 +833,7 @@ export default function MolecularTumorBoardRoute() {
         />
 
         <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
-          <div className="space-y-6" ref={generationPanelRef}>
+          <div className="space-y-6 print:hidden" ref={generationPanelRef}>
             <MtbGenerationCard
               title={boardT.actions.generate}
               description={boardT.description}
@@ -862,7 +863,7 @@ export default function MolecularTumorBoardRoute() {
 
           <div className="min-w-0 space-y-4">
             {!selectedTask ? (
-              <Card className="flex min-h-[min(60svh,25rem)] flex-col items-center justify-center border-dashed bg-muted/20 p-12 text-center">
+              <Card className="flex min-h-[min(60svh,25rem)] flex-col items-center justify-center border-dashed bg-muted/20 p-12 text-center print:hidden">
                 <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />
                 <CardTitle className="text-lg">
                   {boardT.history.empty}
@@ -872,7 +873,7 @@ export default function MolecularTumorBoardRoute() {
                 </CardDescription>
               </Card>
             ) : (
-              <Card className="print-report-root flex flex-col border-border/60 bg-gradient-to-br from-background via-background to-muted/30 shadow-sm print:h-auto print:min-h-0 print:border-none print:shadow-none">
+              <Card className="print-report-root report-surface flex flex-col print:h-auto print:min-h-0 print:border-none print:shadow-none">
                 <div className="hidden print:block print:p-8 print:pb-0">
                   <PrintReportHeader
                     title={boardT.printHeader.title}
@@ -1024,12 +1025,13 @@ export default function MolecularTumorBoardRoute() {
           </div>
         </div>
 
-        <Separator />
-        <p className="text-muted-foreground text-xs">
-          {boardT.patientOverview.disclaimerDescription}
-        </p>
+        <Separator className="print:hidden" />
+        <ReportMedicalNotice />
 
-        <PageFeedback page="dashboard_molecular_tumor_board" />
+        <PageFeedback
+          page="dashboard_molecular_tumor_board"
+          className="print:hidden"
+        />
       </div>
     </div>
   );

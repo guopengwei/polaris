@@ -503,8 +503,6 @@ export default function TrialsRoute({
     if (!pdfExportTrialIds) return;
     if (typeof window === "undefined") return;
 
-    document.body.classList.add("is-print-report");
-
     const previousTitle = document.title;
     const dateLabel = new Date().toISOString().slice(0, 10);
     document.title = `clinical-trials-export-${dateLabel}`;
@@ -521,7 +519,6 @@ export default function TrialsRoute({
       window.clearTimeout(timeout);
       window.removeEventListener("afterprint", handleAfterPrint);
       window.removeEventListener("focus", handleAfterPrint);
-      document.body.classList.remove("is-print-report");
       document.title = previousTitle;
     };
   }, [pdfExportTrialIds]);
@@ -1076,7 +1073,12 @@ export default function TrialsRoute({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-8">
+      <div
+        className={cn(
+          "flex flex-col gap-8",
+          pdfExportTrialIds ? "print:hidden" : undefined,
+        )}
+      >
         <MobilePageSummary
           summary={t.mobileSummary.text}
           nextStepLabel={t.mobileSummary.nextStep}

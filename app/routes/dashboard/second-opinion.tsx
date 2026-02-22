@@ -34,6 +34,7 @@ import { SecondOpinionPatientOverview } from "~/components/patient/second-opinio
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -558,7 +559,7 @@ export default function SecondOpinionPage() {
         />
       ))}
 
-      <PageFeedback page="dashboard_second_opinion" />
+      <PageFeedback page="dashboard_second_opinion" className="print:hidden" />
     </div>
   );
 }
@@ -1180,10 +1181,7 @@ function SecondOpinionDisplay({
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
     void trackUxEvent("second_opinion_print_clicked");
-    const cleanup = () => document.body.classList.remove("is-print-report");
-    document.body.classList.add("is-print-report");
-    window.addEventListener("afterprint", cleanup, { once: true });
-    window.print();
+    window.setTimeout(() => window.print(), 0);
   };
 
   const openClinicalDetails = (tab?: string) => {
@@ -1216,7 +1214,7 @@ function SecondOpinionDisplay({
   };
 
   return (
-    <Card className="print:border-none print:shadow-none">
+    <Card className="report-surface print:border-none print:shadow-none">
       <CardHeader className="print:hidden">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -1384,6 +1382,8 @@ function SecondOpinionDisplay({
                 </div>
               </div>
             ) : null}
+
+            <ReportMedicalNotice />
           </div>
         </div>
 

@@ -39,6 +39,7 @@ import {
 } from "~/components/patient/report-view-mode-toggle";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -1288,7 +1289,7 @@ export default function GuidelinesPage() {
         </ResponsiveDialogContent>
       </ResponsiveDialog>
 
-      <PageFeedback page="dashboard_guidelines" />
+      <PageFeedback page="dashboard_guidelines" className="print:hidden" />
     </div>
   );
 }
@@ -1416,10 +1417,9 @@ function GuidelineAnalysisCard({
 
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
-    const cleanup = () => document.body.classList.remove("is-print-report");
-    document.body.classList.add("is-print-report");
-    window.addEventListener("afterprint", cleanup, { once: true });
-    window.print();
+    // This report is rendered in-page; toggling `is-print-report` hides
+    // `#app-main-content` and can produce a blank PDF.
+    window.setTimeout(() => window.print(), 0);
   };
 
   const openClinicalDetails = (tab?: string) => {
@@ -1513,7 +1513,7 @@ function GuidelineAnalysisCard({
         />
       </div>
 
-      <Card className="print:border-none print:shadow-none">
+      <Card className="report-surface print:border-none print:shadow-none">
         <CardHeader className="print:hidden">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -1718,6 +1718,8 @@ function GuidelineAnalysisCard({
                     </div>
                   </div>
                 ) : null}
+
+                <ReportMedicalNotice />
               </div>
             </div>
 
@@ -1806,6 +1808,7 @@ function GuidelineAnalysisCard({
                 </Button>
               </analysisFetcher.Form>
             </div>
+            <ReportMedicalNotice className="mt-6" />
           </CardContent>
         )}
       </Card>
