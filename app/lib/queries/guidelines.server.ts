@@ -1,13 +1,7 @@
-// Import comprehensive report types from worker
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
-import {
-  guidelineAnalysisRuns,
-  guidelineJobs,
-  secondOpinionReports,
-} from "~/lib/database/schema";
+import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -21,33 +15,21 @@ export type GuidelineSections = {
   education?: string[];
 };
 
-export type SecondOpinionView = {
-  id: string;
-  report: SecondOpinionPayload | null;
-  questions: string[];
-  generatedAt: string | null;
-  language: string;
-};
-
 export type GuidelineAnalysisView = {
   id: string;
   guidelineId: string;
   contextHash: string;
   language: string;
-  // New comprehensive format
   comprehensiveReport: GuidelineAnalysisPayload | null;
-  // Quick access fields from the report
   executiveSummary: string | null;
   overallAssessment: string | null;
   complianceScore: number | null;
-  // Metadata
   status: string;
   currentStage: string | null;
   generatedAt: string | null;
-  secondOpinions: SecondOpinionView[];
 };
 
-export type GuidelineJobType = "recommendation" | "analysis" | "second-opinion";
+export type GuidelineJobType = "recommendation" | "analysis";
 
 export type GuidelineJobView = {
   id: string;
@@ -61,8 +43,6 @@ export type GuidelineJobView = {
     | "initializing"
     | "loading_context"
     | "analyzing_compliance"
-    | "loading_analysis"
-    | "generating_opinion"
     | "completed"
     | null;
   attempts: number;
@@ -84,7 +64,7 @@ export async function fetchGuidelineAnalyses(
   filters: GuidelineQueryFilters = {},
 ): Promise<GuidelineAnalysisView[]> {
   const language = filters.language;
-  const runWhere = language
+  const whereClause = language
     ? and(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(
@@ -93,37 +73,16 @@ export async function fetchGuidelineAnalyses(
         ),
       )
     : eq(guidelineAnalysisRuns.patientId, patientId);
-  const opinionWhere = language
-    ? and(
-        eq(secondOpinionReports.patientId, patientId),
-        eq(
-          sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
-          language,
-        ),
-      )
-    : eq(secondOpinionReports.patientId, patientId);
 
-  const [runs, opinions] = await Promise.all([
-    db
-      .select()
-      .from(guidelineAnalysisRuns)
-      .where(runWhere)
-      .orderBy(desc(guidelineAnalysisRuns.generatedAt)),
-    db
-      .select()
-      .from(secondOpinionReports)
-      .where(opinionWhere)
-      .orderBy(desc(secondOpinionReports.generatedAt)),
-  ]);
+  const rows = await db
+    .select()
+    .from(guidelineAnalysisRuns)
+    .where(whereClause)
+    .orderBy(desc(guidelineAnalysisRuns.generatedAt));
 
-  return runs.map((run) => {
-    // Parse the comprehensive report from the 'analysis' field
+  return rows.map((run) => {
     const comprehensiveReport = normalizeGuidelineAnalysisPayload(
       safeParseJson(run.analysis),
-    );
-
-    const relatedOpinions = opinions.filter(
-      (op) => op.status === "completed" && op.analysisRunId === run.id,
     );
 
     return {
@@ -138,13 +97,6 @@ export async function fetchGuidelineAnalyses(
       status: run.status,
       currentStage: run.currentStage,
       generatedAt: toIsoString(run.generatedAt),
-      secondOpinions: relatedOpinions.map((op) => ({
-        id: op.id,
-        report: safeParseJson<SecondOpinionPayload>(op.report),
-        questions: safeParseJson<string[]>(op.questions) ?? [],
-        generatedAt: toIsoString(op.generatedAt),
-        language: op.language ?? DEFAULT_LANGUAGE,
-      })),
     };
   });
 }
@@ -154,21 +106,24 @@ export async function fetchGuidelineJobs(
   filters: GuidelineQueryFilters = {},
 ): Promise<GuidelineJobView[]> {
   const language = filters.language;
-  const jobsWhere = language
+  const whereClause = language
     ? and(
         eq(guidelineJobs.patientId, patientId),
+        inArray(guidelineJobs.type, ["analysis", "recommendation"]),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
           language,
         ),
       )
-    : eq(guidelineJobs.patientId, patientId);
+    : and(
+        eq(guidelineJobs.patientId, patientId),
+        inArray(guidelineJobs.type, ["analysis", "recommendation"]),
+      );
 
   const rows = await db
     .select({
       job: guidelineJobs,
       analysisStage: guidelineAnalysisRuns.currentStage,
-      opinionStage: secondOpinionReports.currentStage,
     })
     .from(guidelineJobs)
     .leftJoin(
@@ -183,46 +138,28 @@ export async function fetchGuidelineJobs(
         ),
       ),
     )
-    .leftJoin(
-      secondOpinionReports,
-      and(
-        eq(guidelineJobs.patientId, secondOpinionReports.patientId),
-        eq(guidelineJobs.guidelineId, secondOpinionReports.guidelineId),
-        eq(guidelineJobs.contextHash, secondOpinionReports.contextHash),
-        eq(guidelineJobs.questionHash, secondOpinionReports.questionHash),
-        eq(
-          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
-          sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
-        ),
-      ),
-    )
-    .where(jobsWhere)
+    .where(whereClause)
     .orderBy(desc(guidelineJobs.queuedAt))
     .limit(25);
-  return rows.map((row) => {
-    // Use opinionStage for second-opinion jobs, analysisStage for others
-    const currentStage =
-      row.job.type === "second-opinion" ? row.opinionStage : row.analysisStage;
 
-    return {
-      id: row.job.id,
-      type: row.job.type as GuidelineJobType,
-      guidelineId: row.job.guidelineId,
-      contextHash: row.job.contextHash,
-      questionHash: row.job.questionHash,
-      language: row.job.language,
-      status: row.job.status as GuidelineJobView["status"],
-      currentStage: currentStage as GuidelineJobView["currentStage"],
-      attempts: row.job.attempts ?? 0,
-      maxAttempts: row.job.maxAttempts ?? 5,
-      lastError: row.job.lastError,
-      payload: safeParseJson<Record<string, unknown>>(row.job.payload),
-      result: safeParseJson(row.job.result),
-      queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
-      startedAt: toIsoString(row.job.startedAt),
-      completedAt: toIsoString(row.job.completedAt),
-    };
-  });
+  return rows.map((row) => ({
+    id: row.job.id,
+    type: row.job.type as GuidelineJobType,
+    guidelineId: row.job.guidelineId,
+    contextHash: row.job.contextHash,
+    questionHash: row.job.questionHash,
+    language: row.job.language,
+    status: row.job.status as GuidelineJobView["status"],
+    currentStage: row.analysisStage as GuidelineJobView["currentStage"],
+    attempts: row.job.attempts ?? 0,
+    maxAttempts: row.job.maxAttempts ?? 5,
+    lastError: row.job.lastError,
+    payload: safeParseJson<Record<string, unknown>>(row.job.payload),
+    result: safeParseJson(row.job.result),
+    queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
+    startedAt: toIsoString(row.job.startedAt),
+    completedAt: toIsoString(row.job.completedAt),
+  }));
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

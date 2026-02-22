@@ -2,10 +2,16 @@ import type { GoogleGenAI, ToolListUnion } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import { createGeminiClient } from "@workers/shared/gemini";
+import {
+  loadLatestSnapshot,
+  loadSnapshotByHash,
+} from "@workers/shared/patient-snapshot";
 import {
   createSecondOpinionQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
+import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   guidelineAnalysisRuns,
@@ -16,16 +22,6 @@ import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
-import {
-  createGeminiClient,
-  type GuidelineAnalysisRow,
-  type GuidelineRouteContext,
-  type GuidelineWorkerEnv,
-  loadAnalysisRun,
-  loadLatestSnapshot,
-  loadSnapshotByHash,
-  type SnapshotRecord,
-} from "../guideline/shared";
 import {
   type AlternativeTreatment,
   type ClinicalTrialMatch,
@@ -43,12 +39,13 @@ import {
   type Urgency,
 } from "./types";
 
-export type SecondOpinionWorkerEnv = GuidelineWorkerEnv;
-export type SecondOpinionRouteContext = GuidelineRouteContext;
+export type SecondOpinionWorkerEnv = Env;
+export type SecondOpinionRouteContext = RouteContext<SecondOpinionWorkerEnv>;
 export type SecondOpinionClient = { google: GoogleGenAI };
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
+type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
 export const SECOND_OPINION_MODEL = "gemini-3.1-pro-preview";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
@@ -191,60 +188,36 @@ async function loadLatestInFlightSecondOpinionJob(
   return job;
 }
 
-export async function ensureSecondOpinionAnalysis(
+export async function findAnalysisRun(
   context: SecondOpinionRouteContext,
   input: {
     patientId: string;
     guidelineId: string;
-    snapshot: SnapshotRecord;
+    contextHash?: string;
     language: string;
   },
-): Promise<GuidelineAnalysisRow> {
-  const language = normaliseSecondOpinionLanguage(input.language);
-  const existing = await loadAnalysisRun(
-    context,
-    input.patientId,
-    input.guidelineId,
-    input.snapshot.inputHash,
-    language,
-  );
-  if (existing) {
-    return existing;
-  }
-
+): Promise<GuidelineAnalysisRow | null> {
   const db = getWorkerDb(context.env);
-  const now = new Date();
-  const analysisPayload = JSON.stringify({
-    source: "patient_context_snapshot",
-    focus: "current_diagnosis_and_treatment",
-    summary: input.snapshot.summary ?? "",
-  });
-
-  const record: GuidelineAnalysisRow = {
-    id: crypto.randomUUID(),
-    patientId: input.patientId,
-    guidelineId: input.guidelineId,
-    snapshotId: input.snapshot.id,
-    contextHash: input.snapshot.inputHash,
-    language,
-    summary: input.snapshot.summary ?? null,
-    sections: null,
-    analysis: analysisPayload,
-    status: "completed",
-    currentStage: "completed",
-    model: SECOND_OPINION_MODEL,
-    latencyMs: 0,
-    metadata: JSON.stringify({
-      source: "second_opinion_context",
-      language,
-    }),
-    generatedAt: now,
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  await db.insert(guidelineAnalysisRuns).values(record);
-  return record;
+  const language = normaliseSecondOpinionLanguage(input.language);
+  const whereClause = input.contextHash
+    ? and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, language),
+      )
+    : and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.language, language),
+      );
+  const records = await db
+    .select()
+    .from(guidelineAnalysisRuns)
+    .where(whereClause)
+    .orderBy(desc(guidelineAnalysisRuns.generatedAt))
+    .limit(1);
+  return records[0] ?? null;
 }
 
 export async function upsertSecondOpinion(
@@ -252,9 +225,10 @@ export async function upsertSecondOpinion(
   input: {
     patientId: string;
     guidelineId: string;
+    contextHash: string;
     questionHash: string;
     questions: string[];
-    analysis: GuidelineAnalysisRow;
+    analysisRunId?: string | null;
     payload: SecondOpinionPayload;
     latencyMs: number;
     language: string;
@@ -272,10 +246,10 @@ export async function upsertSecondOpinion(
   const currentStage = input.currentStage ?? "completed";
   const record = {
     id: crypto.randomUUID(),
-    analysisRunId: input.analysis.id,
+    analysisRunId: input.analysisRunId ?? null,
     patientId: input.patientId,
     guidelineId: input.guidelineId,
-    contextHash: input.analysis.contextHash,
+    contextHash: input.contextHash,
     questionHash: input.questionHash,
     language,
     questions:
@@ -285,7 +259,9 @@ export async function upsertSecondOpinion(
     currentStage,
     model: SECOND_OPINION_MODEL,
     latencyMs: input.latencyMs,
-    metadata: JSON.stringify({ fromAnalysisId: input.analysis.id }),
+    metadata: input.analysisRunId
+      ? JSON.stringify({ fromAnalysisId: input.analysisRunId })
+      : null,
     generatedAt: now,
     createdAt: now,
     updatedAt: now,
@@ -323,7 +299,7 @@ export async function upsertSecondOpinion(
     context,
     input.patientId,
     input.guidelineId,
-    input.analysis.contextHash,
+    input.contextHash,
     input.questionHash,
     language,
   );
@@ -976,7 +952,6 @@ export async function updateSecondOpinionStage(
     contextHash: string;
     questionHash: string;
     language: string;
-    analysisRunId: string;
     currentStage:
       | "initializing"
       | "loading_analysis"
@@ -1017,17 +992,17 @@ export async function updateSecondOpinionStage(
       })
       .where(eq(secondOpinionReports.id, existing[0].id));
   } else {
-    // Create record for progress tracking with valid analysisRunId
     await db.insert(secondOpinionReports).values({
       id: crypto.randomUUID(),
-      analysisRunId: input.analysisRunId,
+      analysisRunId: null,
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       contextHash: input.contextHash,
       questionHash: input.questionHash,
       language,
       questions: null,
-      report: JSON.stringify({}),
+      // NOT NULL column — store JSON-encoded null so safeParseJson returns null
+      report: JSON.stringify(null),
       status: "pending",
       currentStage: input.currentStage,
       model: SECOND_OPINION_MODEL,

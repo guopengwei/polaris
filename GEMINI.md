@@ -59,6 +59,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Trial Matcher Stability**: Implemented hardened concurrency (one active job per patient) and NCT ID uniqueness to prevent duplicate assessments. Features tiered location matching and robust retry logic.
 *   **Trial Matcher Overhaul**: The matching engine uses a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing to handle large trial sets without timeouts, providing granular progress tracking.
 *   **Molecular Tumor Board Stability**: Improved the stability of the Molecular Tumor Board UI by ensuring optimistic task updates are preserved during route revalidation.
+*   **Second Opinion 2.0**: The Second Opinion feature has been decoupled from the Guideline Analysis pipeline. It can now be triggered independently based on the latest patient context snapshot, significantly reducing the time-to-value for patients.
 *   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (`app/components/messaging/redesign/`), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
 *   **Caregiver Workspace**: The patient queue features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.

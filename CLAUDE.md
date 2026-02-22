@@ -75,7 +75,7 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 11. **Cohorts Worker** (`wrangler.cohorts.jsonc`) - Cohort management
 12. **Trial Matcher Worker** (`wrangler.trials.jsonc`) - Clinical trial matching engine using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and detailed progress tracking.
 13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis using Gemini 3.1 Pro with two-pass extraction (JSON + Narrative) and automated quality checks.
-14. **Second Opinion Worker** (`wrangler.second-opinion.jsonc`) - Second opinion workflows
+14. **Second Opinion Worker** (`wrangler.second-opinion.jsonc`) - Second opinion workflows using standalone AI analysis based on the latest patient context snapshot, allowing for custom focus questions.
 15. **Analytics Monitors** (`wrangler.analytics-*.jsonc`) - Specialized monitor workers for Cost, Streaming, Doc Ingestion, and Queue Reliability.
 
 ### Worker Communication

@@ -20,6 +20,7 @@ The backend logic is distributed across several micro-workers:
 *   **`notification`**: Manages email delivery and push notifications.
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
 *   **`trial-matcher`**: Matches patients to clinical trials using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and progress tracking.
+*   **`second-opinion`**: Generates AI-powered second opinions based on the latest patient data snapshot, supporting custom focus questions and standalone execution (decoupled from baseline guideline runs).
 *   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
 
 ### 2. Data Storage

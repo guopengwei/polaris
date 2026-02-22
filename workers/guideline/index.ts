@@ -3,6 +3,8 @@ import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import { createGeminiClient } from "@workers/shared/gemini";
+import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import {
@@ -15,6 +17,11 @@ import {
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
+import {
+  loadLatestSnapshot,
+  loadSnapshotByHash,
+  type SnapshotRecord,
+} from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertGuidelineMessage,
@@ -34,17 +41,12 @@ import { getResponseText } from "~/lib/gemini/response";
 import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
-  createGeminiClient,
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
   type GuidelineWorkerEnv,
   loadAnalysisRun,
-  loadLatestSnapshot,
-  loadSnapshotByHash,
   MODEL_NAME,
   performGuidelineAnalysis,
-  resolveGuidelineContent,
-  type SnapshotRecord,
   upsertAnalysisRun,
 } from "./shared";
 

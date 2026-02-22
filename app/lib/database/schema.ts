@@ -1275,9 +1275,10 @@ export const secondOpinionReports = sqliteTable(
   "second_opinion_reports",
   {
     id: text("id").primaryKey(),
-    analysisRunId: text("analysis_run_id")
-      .notNull()
-      .references(() => guidelineAnalysisRuns.id, { onDelete: "cascade" }),
+    analysisRunId: text("analysis_run_id").references(
+      () => guidelineAnalysisRuns.id,
+      { onDelete: "set null" },
+    ),
     patientId: text("patient_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

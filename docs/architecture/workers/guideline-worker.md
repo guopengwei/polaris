@@ -13,3 +13,9 @@ Analyzes patient data against NCCN (National Comprehensive Cancer Network) guide
 
 ## Queues
 - **Consumer:** `polaris-guideline`
+- **Telemetry**: Records `queue.job` metrics for analysis runs.
+
+## Key Bindings
+- `DB**: Reads patient snapshots and persists analysis results.
+- `GEMINI_API_KEY**: Required for Gemini API.
+- `GUIDELINE_QUEUE**: For background analysis.
