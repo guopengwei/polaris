@@ -1,4 +1,3 @@
-import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
@@ -62,14 +61,13 @@ import {
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
-  guidelineAnalysisRuns,
   guidelineJobs,
   patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
@@ -77,11 +75,12 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import {
-  fetchGuidelineAnalyses,
-  fetchGuidelineJobs,
-  type GuidelineAnalysisView,
-  type GuidelineJobView,
-} from "~/lib/queries/guidelines.server";
+  fetchSecondOpinionJobs,
+  fetchSecondOpinionReports,
+  fetchSelectedGuidelineId,
+  type SecondOpinionJobView,
+  type SecondOpinionReportView,
+} from "~/lib/queries/second-opinion.server";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -92,8 +91,9 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   patient: { name: string | null };
-  analyses: GuidelineAnalysisView[];
-  jobs: GuidelineJobView[];
+  reports: SecondOpinionReportView[];
+  jobs: SecondOpinionJobView[];
+  selectedGuidelineId: string | null;
   hasLanguageMismatchData: boolean;
   metaTitle: string;
   latestSnapshotHash: string | null;
@@ -142,20 +142,6 @@ type RouteLoaderContext = {
 };
 
 const ROUTE_PATH = "/dashboard/second-opinion" as const;
-const CURRENT_PLAN_PLACEHOLDER: GuidelineAnalysisView = {
-  id: "current-care-plan-placeholder",
-  guidelineId: SECOND_OPINION_BASELINE_GUIDELINE_ID,
-  contextHash: "",
-  language: "en",
-  comprehensiveReport: null,
-  executiveSummary: null,
-  overallAssessment: null,
-  complianceScore: null,
-  status: "completed",
-  currentStage: null,
-  generatedAt: null,
-  secondOpinions: [],
-};
 
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => [
   {
@@ -185,28 +171,21 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const aiLanguage = languageResolution.language;
 
   const [
-    analyses,
+    reports,
     jobs,
-    hasMismatchRuns,
-    hasMismatchSecondOpinions,
+    selectedGuidelineId,
+    hasMismatchReports,
     hasMismatchJobs,
   ] = await Promise.all([
-    fetchGuidelineAnalyses(user.id, { language: aiLanguage }),
-    fetchGuidelineJobs(user.id, { language: aiLanguage }),
-    db
-      .select({ one: sql<number>`1` })
-      .from(guidelineAnalysisRuns)
-      .where(
-        and(
-          eq(guidelineAnalysisRuns.patientId, user.id),
-          ne(
-            sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
-            aiLanguage,
-          ),
-        ),
-      )
-      .limit(1)
-      .then((rows) => rows.length > 0),
+    fetchSecondOpinionReports(user.id, {
+      language: aiLanguage,
+      includeCandidAssessment: false,
+    }),
+    fetchSecondOpinionJobs(user.id, {
+      language: aiLanguage,
+      includeCandidAssessment: false,
+    }),
+    fetchSelectedGuidelineId(user.id),
     db
       .select({ one: sql<number>`1` })
       .from(secondOpinionReports)
@@ -226,6 +205,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       .from(guidelineJobs)
       .where(
         and(
+          eq(guidelineJobs.type, "second-opinion"),
           eq(guidelineJobs.patientId, user.id),
           ne(
             sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
@@ -236,13 +216,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
       .limit(1)
       .then((rows) => rows.length > 0),
   ]);
-  const hasLanguageMismatchData =
-    hasMismatchRuns || hasMismatchSecondOpinions || hasMismatchJobs;
+  const hasLanguageMismatchData = hasMismatchReports || hasMismatchJobs;
 
   const contextHashes = Array.from(
     new Set(
-      analyses
-        .map((analysis) => analysis.contextHash)
+      reports
+        .map((report) => report.contextHash)
         .filter((hash): hash is string => Boolean(hash?.trim())),
     ),
   );
@@ -289,61 +268,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     latestSnapshot?.metadata ?? null,
   );
 
-  const redactedAnalyses = analyses.map((analysis) => ({
-    ...analysis,
-    secondOpinions: analysis.secondOpinions.map((opinion) => ({
-      ...opinion,
-      report: opinion.report
-        ? ({
-            ...opinion.report,
-            candidAssessment: undefined,
-          } as unknown as NonNullable<typeof opinion.report>)
-        : opinion.report,
-    })),
-  }));
-  const redactedJobs = jobs.map((job) => {
-    if (job.type !== "second-opinion") {
-      return job;
-    }
-
-    if (!job.result || typeof job.result !== "object") {
-      return job;
-    }
-
-    if (Array.isArray(job.result)) {
-      return job;
-    }
-
-    const result = job.result as Record<string, unknown>;
-    if ("candidAssessment" in result) {
-      const { candidAssessment: _candidAssessment, ...rest } = result;
-      return { ...job, result: rest };
-    }
-
-    if (
-      "report" in result &&
-      result.report &&
-      typeof result.report === "object" &&
-      !Array.isArray(result.report)
-    ) {
-      const report = result.report as Record<string, unknown>;
-      if ("candidAssessment" in report) {
-        const { candidAssessment: _candidAssessment, ...rest } = report;
-        return { ...job, result: { ...result, report: rest } };
-      }
-    }
-
-    return job;
-  });
-
   const { language } = await resolveRequestLanguage(request);
   const metaTitle =
     getMergedDictionary(language).dashboard.secondOpinionPage.metaTitle;
 
   return data<LoaderData>({
     patient: { name: user.name ?? null },
-    analyses: redactedAnalyses,
-    jobs: redactedJobs,
+    reports,
+    jobs,
+    selectedGuidelineId,
     hasLanguageMismatchData,
     metaTitle,
     latestSnapshotHash,
@@ -454,38 +387,27 @@ export async function action({
 }
 
 export default function SecondOpinionPage() {
-  const { analyses, jobs, patient, hasLanguageMismatchData } =
-    useLoaderData<typeof loader>();
+  const {
+    reports,
+    jobs,
+    patient,
+    selectedGuidelineId,
+    hasLanguageMismatchData,
+    latestSnapshotHash,
+  } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.secondOpinionPage;
-  const latestAnalyses = useMemo(() => {
-    const sortedAnalyses = [...analyses].sort((a, b) => {
+  const latestReport = useMemo(() => {
+    const sortedReports = [...reports].sort((a, b) => {
       const aTime = a.generatedAt ? new Date(a.generatedAt).getTime() : 0;
       const bTime = b.generatedAt ? new Date(b.generatedAt).getTime() : 0;
       return bTime - aTime;
     });
-    const seenGuidelines = new Set<string>();
-    return sortedAnalyses.filter((analysis) => {
-      if (seenGuidelines.has(analysis.guidelineId)) {
-        return false;
-      }
-      seenGuidelines.add(analysis.guidelineId);
-      return true;
-    });
-  }, [analyses]);
-  const primaryAnalysis = useMemo(() => {
-    return (
-      latestAnalyses.find(
-        (analysis) =>
-          analysis.guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID,
-      ) ??
-      latestAnalyses[0] ??
-      CURRENT_PLAN_PLACEHOLDER
-    );
-  }, [latestAnalyses]);
-  const displayedAnalyses = useMemo(() => {
-    return primaryAnalysis ? [primaryAnalysis] : [];
-  }, [primaryAnalysis]);
+    return sortedReports[0] ?? null;
+  }, [reports]);
+  const displayedReports = useMemo(() => {
+    return latestReport ? [latestReport] : [];
+  }, [latestReport]);
   const jobAcksRef = useRef<Set<string>>(new Set());
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
@@ -497,13 +419,10 @@ export default function SecondOpinionPage() {
     [revalidator],
   );
 
-  const secondOpinionJobs = useMemo(
-    () => jobs.filter((job) => job.type === "second-opinion"),
-    [jobs],
-  );
+  const secondOpinionJobs = jobs;
 
   const pendingJobs = secondOpinionJobs.filter((job) =>
-    isGuidelineJobPending(job),
+    isSecondOpinionJobPending(job),
   );
 
   const hasPendingJobs = pendingJobs.length > 0;
@@ -516,25 +435,25 @@ export default function SecondOpinionPage() {
 
   return (
     <div className="space-y-8">
-      {hasLanguageMismatchData &&
-        analyses.length === 0 &&
-        jobs.length === 0 && (
-          <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-            <AlertCircleIcon className="h-4 w-4" />
-            <AlertTitle>{t.languageMismatch.title}</AlertTitle>
-            <AlertDescription className="space-y-3">
-              <p>{t.languageMismatch.description}</p>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/dashboard/guidelines">
-                  {t.languageMismatch.regenerateButton}
-                </Link>
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
+      {hasLanguageMismatchData && reports.length === 0 && jobs.length === 0 && (
+        <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+          <AlertCircleIcon className="h-4 w-4" />
+          <AlertTitle>{t.languageMismatch.title}</AlertTitle>
+          <AlertDescription className="space-y-3">
+            <p>{t.languageMismatch.description}</p>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/dashboard/guidelines">
+                {t.languageMismatch.regenerateButton}
+              </Link>
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
       <SecondOpinionHero
-        analysis={primaryAnalysis}
+        report={latestReport}
         jobs={secondOpinionJobs}
+        selectedGuidelineId={selectedGuidelineId}
+        latestSnapshotHash={latestSnapshotHash}
         onJobQueued={notifyJobQueued}
       />
 
@@ -550,10 +469,10 @@ export default function SecondOpinionPage() {
         </div>
       )}
 
-      {displayedAnalyses.map((analysis) => (
+      {displayedReports.map((report) => (
         <SecondOpinionSection
-          key={analysis.id}
-          analysis={analysis}
+          key={report.id}
+          report={report}
           jobs={secondOpinionJobs}
           patientName={patient.name}
         />
@@ -565,24 +484,27 @@ export default function SecondOpinionPage() {
 }
 
 function SecondOpinionHero({
-  analysis,
+  report,
   jobs,
+  selectedGuidelineId,
+  latestSnapshotHash,
   onJobQueued,
 }: {
-  analysis: GuidelineAnalysisView;
-  jobs: GuidelineJobView[];
+  report: SecondOpinionReportView | null;
+  jobs: SecondOpinionJobView[];
+  selectedGuidelineId: string | null;
+  latestSnapshotHash: string | null;
   onJobQueued: (jobId?: string | null) => void;
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
-  const { language: uiLanguage } = useI18n();
   const formatRelativeTime = useRelativeTimeFormatter();
   const opinionFetcher = useFetcher<ActionData>();
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const guidelineLabel = t.section.carePlanLabel;
-  const latestOpinion = useMemo(
-    () => getLatestSecondOpinion(analysis, uiLanguage),
-    [analysis, uiLanguage],
-  );
+  const latestOpinion = report;
+  const targetGuidelineId = selectedGuidelineId ?? latestOpinion?.guidelineId;
+  const targetContextHash =
+    latestSnapshotHash ?? latestOpinion?.contextHash ?? null;
   const paymentRequired =
     opinionFetcher.data?.success === false &&
     opinionFetcher.data.error === "payment_required";
@@ -608,27 +530,22 @@ function SecondOpinionHero({
   const shouldPromptForPayment = paymentRequired || paymentRecordError;
 
   const latestRelevantJob = useMemo(() => {
-    const matchByHash = jobs.find(
-      (job) =>
-        job.guidelineId === analysis.guidelineId &&
-        (job.language ?? "en") === uiLanguage &&
-        job.contextHash === analysis.contextHash,
-    );
-    if (matchByHash) return matchByHash;
-    if (!analysis.contextHash) {
-      return (
-        jobs.find(
-          (job) =>
-            job.guidelineId === analysis.guidelineId &&
-            (job.language ?? "en") === uiLanguage,
-        ) ?? null
-      );
+    if (!targetGuidelineId) {
+      return jobs[0] ?? null;
     }
-    return null;
-  }, [jobs, analysis, uiLanguage]);
+    if (targetContextHash) {
+      const matchByHash = jobs.find(
+        (job) =>
+          job.guidelineId === targetGuidelineId &&
+          job.contextHash === targetContextHash,
+      );
+      if (matchByHash) return matchByHash;
+    }
+    return jobs.find((job) => job.guidelineId === targetGuidelineId) ?? null;
+  }, [jobs, targetContextHash, targetGuidelineId]);
 
   const pendingJob =
-    latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
+    latestRelevantJob && isSecondOpinionJobPending(latestRelevantJob)
       ? latestRelevantJob
       : null;
   const failedJob =
@@ -687,7 +604,10 @@ function SecondOpinionHero({
   }, [paymentRequired, shouldPromptForPayment, t, opinionFetcher.data]);
 
   const latestAnalysisTimestamp =
-    latestOpinion?.generatedAt ?? analysis.generatedAt;
+    latestOpinion?.generatedAt ??
+    latestRelevantJob?.completedAt ??
+    latestRelevantJob?.queuedAt ??
+    null;
 
   return (
     <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10 print:hidden">
@@ -817,13 +737,13 @@ function SecondOpinionHero({
             <input
               type="hidden"
               name="guidelineId"
-              value={analysis.guidelineId}
+              value={targetGuidelineId ?? ""}
             />
-            {analysis.contextHash ? (
+            {targetContextHash ? (
               <input
                 type="hidden"
                 name="contextHash"
-                value={analysis.contextHash}
+                value={targetContextHash}
               />
             ) : null}
 
@@ -839,7 +759,11 @@ function SecondOpinionHero({
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Button
                 type="submit"
-                disabled={opinionFetcher.state !== "idle" || !!pendingJob}
+                disabled={
+                  opinionFetcher.state !== "idle" ||
+                  !!pendingJob ||
+                  !targetGuidelineId
+                }
                 className="w-full sm:w-auto"
               >
                 <SparklesIcon className="mr-2 h-4 w-4" />
@@ -847,6 +771,11 @@ function SecondOpinionHero({
                   ? formatGuidelineJobStatus(pendingJob, t.statuses)
                   : t.form.submitLabel}
               </Button>
+              {!targetGuidelineId && (
+                <p className="text-muted-foreground text-xs">
+                  {t.errors.missingGuideline}
+                </p>
+              )}
               {pendingJob && (
                 <p className="text-muted-foreground text-xs" aria-live="polite">
                   {t.form.queuedHelper}
@@ -958,44 +887,30 @@ function QuestionListItem({
 }
 
 function SecondOpinionSection({
-  analysis,
+  report,
   jobs,
   patientName,
 }: {
-  analysis: GuidelineAnalysisView;
-  jobs: GuidelineJobView[];
+  report: SecondOpinionReportView;
+  jobs: SecondOpinionJobView[];
   patientName: string | null;
 }) {
   const dictionary = useTranslations();
   const t = dictionary.dashboard.secondOpinionPage;
   const reportCopy = dictionary.common.reports;
-  const { language: uiLanguage } = useI18n();
   const formatRelativeTime = useRelativeTimeFormatter();
-  const latestOpinion = useMemo(
-    () => getLatestSecondOpinion(analysis, uiLanguage),
-    [analysis, uiLanguage],
-  );
+  const latestOpinion = report;
   const latestRelevantJob = useMemo(() => {
     const matchByHash = jobs.find(
       (job) =>
-        job.guidelineId === analysis.guidelineId &&
-        (job.language ?? "en") === uiLanguage &&
-        job.contextHash === analysis.contextHash,
+        job.guidelineId === report.guidelineId &&
+        job.contextHash === report.contextHash,
     );
     if (matchByHash) return matchByHash;
-    if (!analysis.contextHash) {
-      return (
-        jobs.find(
-          (job) =>
-            job.guidelineId === analysis.guidelineId &&
-            (job.language ?? "en") === uiLanguage,
-        ) ?? null
-      );
-    }
-    return null;
-  }, [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage]);
+    return jobs.find((job) => job.guidelineId === report.guidelineId) ?? null;
+  }, [jobs, report.contextHash, report.guidelineId]);
   const pendingJob =
-    latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
+    latestRelevantJob && isSecondOpinionJobPending(latestRelevantJob)
       ? latestRelevantJob
       : null;
   const failedJob =
@@ -1003,13 +918,15 @@ function SecondOpinionSection({
 
   const hasPendingJob = Boolean(pendingJob);
   const isRefreshingOpinion = hasPendingJob;
-  const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
-  const latestAnalysisTimestamp =
-    latestOpinion?.generatedAt ?? analysis.generatedAt;
+  const shouldShowOpinion =
+    latestOpinion.status === "completed" &&
+    Boolean(latestOpinion.report) &&
+    !isRefreshingOpinion;
+  const latestAnalysisTimestamp = latestOpinion.generatedAt;
   const printDateLabel = latestAnalysisTimestamp
     ? formatDate(latestAnalysisTimestamp, "yyyy-MM-dd")
     : "";
-  const printLanguageLabel = latestOpinion?.language ?? uiLanguage;
+  const printLanguageLabel = latestOpinion.language;
 
   return (
     <div className="print-report-root space-y-6 print:p-8 print:pt-0">
@@ -1029,7 +946,7 @@ function SecondOpinionSection({
             },
             {
               label: reportCopy.fields.guideline,
-              value: analysis.guidelineId,
+              value: report.guidelineId,
             },
             {
               label: reportCopy.fields.language,
@@ -1039,11 +956,10 @@ function SecondOpinionSection({
         />
       </div>
 
-      {shouldShowOpinion && latestOpinion ? (
+      {shouldShowOpinion ? (
         <SecondOpinionDisplay
-          opinion={latestOpinion}
+          reportEntry={latestOpinion}
           patientName={patientName}
-          analysisContextHash={analysis.contextHash}
         />
       ) : (
         <Card className="print:border-none print:shadow-none">
@@ -1104,13 +1020,11 @@ function SecondOpinionSection({
 }
 
 function SecondOpinionDisplay({
-  opinion,
+  reportEntry,
   patientName,
-  analysisContextHash,
 }: {
-  opinion: GuidelineAnalysisView["secondOpinions"][number];
+  reportEntry: SecondOpinionReportView;
   patientName: string | null;
-  analysisContextHash: string;
 }) {
   const [detailsTab, setDetailsTab] = useState("overview");
   const [reportViewMode, setReportViewMode] =
@@ -1123,7 +1037,7 @@ function SecondOpinionDisplay({
   const formatRelativeTime = useRelativeTimeFormatter();
   const canViewCandid = isCaregiverRole(user.role) || user.role === "admin";
   const loaderData = useLoaderData<typeof loader>();
-  const snapshotMeta = loaderData.snapshotMetaByHash[analysisContextHash];
+  const snapshotMeta = loaderData.snapshotMetaByHash[reportEntry.contextHash];
   const snapshotDocumentCount = snapshotMeta?.documentCount ?? null;
   const analysisSnapshotDataHash = snapshotMeta?.dataHash ?? null;
   const hasNewerData =
@@ -1131,11 +1045,11 @@ function SecondOpinionDisplay({
       ? loaderData.latestSnapshotDataHash !== analysisSnapshotDataHash
       : Boolean(
           loaderData.latestSnapshotHash &&
-            analysisContextHash &&
-            loaderData.latestSnapshotHash !== analysisContextHash,
+            reportEntry.contextHash &&
+            loaderData.latestSnapshotHash !== reportEntry.contextHash,
         );
 
-  if (!opinion.report) {
+  if (!reportEntry.report) {
     return (
       <Card>
         <CardHeader>
@@ -1149,7 +1063,7 @@ function SecondOpinionDisplay({
   }
 
   const report = normalizeSecondOpinionReport(
-    opinion.report,
+    reportEntry.report,
     t.report.fallback,
   );
   const diagnosticQualityNote = report.diagnosticCertainty.diagnosticQuality
@@ -1163,10 +1077,10 @@ function SecondOpinionDisplay({
   const handleCopyReport = async () => {
     const markdown = formatSecondOpinionReportMarkdown({
       report,
-      referenceId: opinion.id,
+      referenceId: reportEntry.id,
       patientName,
-      generatedAt: opinion.generatedAt,
-      language: opinion.language,
+      generatedAt: reportEntry.generatedAt,
+      language: reportEntry.language,
       reportTitle: t.printHeader.title,
       reportCopy: dictionary.common.reports,
     });
@@ -1225,7 +1139,7 @@ function SecondOpinionDisplay({
               {t.section.generatedTemplate.replace(
                 "{time}",
                 formatRelative(
-                  opinion.generatedAt,
+                  reportEntry.generatedAt,
                   t.section.unknownTime,
                   formatRelativeTime,
                 ),
@@ -1263,7 +1177,7 @@ function SecondOpinionDisplay({
             />
 
             <AiDataQualityCard
-              updatedAt={opinion.generatedAt}
+              updatedAt={reportEntry.generatedAt}
               documentCount={snapshotDocumentCount}
               confidence={
                 <ConfidenceBadge confidence={report.overallConfidence} />
@@ -1681,32 +1595,24 @@ function parseString(value: FormDataEntryValue | null): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
+function isSecondOpinionJobPending(
+  job: SecondOpinionJobView | null | undefined,
+) {
   if (!job) return false;
   return job.status === "queued" || job.status === "processing";
 }
 
 function resolveGuidelineJobDisplayStatus(
-  job: GuidelineJobView,
-): GuidelineJobView["status"] {
+  job: SecondOpinionJobView,
+): SecondOpinionJobView["status"] {
   if (job.status !== "queued") return job.status;
   if (job.completedAt) return "completed";
   if (job.startedAt || job.currentStage) return "processing";
   return "queued";
 }
 
-function getLatestSecondOpinion(
-  analysis: GuidelineAnalysisView,
-  language: string,
-) {
-  const latestMatch = analysis.secondOpinions.find(
-    (opinion) => (opinion.language ?? "en") === language,
-  );
-  return latestMatch ?? analysis.secondOpinions[0] ?? null;
-}
-
 function formatGuidelineJobStatus(
-  job: GuidelineJobView,
+  job: SecondOpinionJobView,
   t: ReturnType<
     typeof useTranslations
   >["dashboard"]["secondOpinionPage"]["statuses"],

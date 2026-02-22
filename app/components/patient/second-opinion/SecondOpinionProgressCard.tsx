@@ -9,10 +9,10 @@ import {
 import { Progress } from "~/components/ui/progress";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
-import type { GuidelineJobView } from "~/lib/queries/guidelines.server";
+import type { SecondOpinionJobView } from "~/lib/queries/second-opinion.server";
 
 export type SecondOpinionProgressCardProps = {
-  job: GuidelineJobView;
+  job: SecondOpinionJobView;
   guidelineId: string;
 };
 
@@ -40,8 +40,8 @@ function calculateProgress(stage: string | null, status: string): number {
 }
 
 function resolveEffectiveStatus(
-  job: GuidelineJobView,
-): GuidelineJobView["status"] {
+  job: SecondOpinionJobView,
+): SecondOpinionJobView["status"] {
   if (job.status !== "queued") return job.status;
   if (job.completedAt) return "completed";
   if (job.startedAt || job.currentStage) return "processing";

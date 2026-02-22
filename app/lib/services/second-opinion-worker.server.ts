@@ -13,7 +13,7 @@ type SecondOpinionWorkerResponse = {
 
 type SecondOpinionWorkerSecondOpinion = {
   id: string;
-  analysisRunId: string;
+  analysisRunId: string | null;
   patientId: string;
   guidelineId: string;
   contextHash: string;

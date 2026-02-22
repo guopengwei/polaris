@@ -31,11 +31,12 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
-  fetchGuidelineAnalyses,
-  fetchGuidelineJobs,
-  type GuidelineAnalysisView,
-  type GuidelineJobView,
-} from "~/lib/queries/guidelines.server";
+  fetchSecondOpinionJobs,
+  fetchSecondOpinionReports,
+  fetchSelectedGuidelineId,
+  type SecondOpinionJobView,
+  type SecondOpinionReportView,
+} from "~/lib/queries/second-opinion.server";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
@@ -54,8 +55,9 @@ type LoaderData = {
   patientId: string;
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
-  analyses: GuidelineAnalysisView[];
-  jobs: GuidelineJobView[];
+  reports: SecondOpinionReportView[];
+  jobs: SecondOpinionJobView[];
+  selectedGuidelineId: string | null;
   canManage: boolean;
 };
 
@@ -108,17 +110,25 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientAiLanguage = patientLanguageResolution.language;
   const supportAiLanguage = supportLanguageResolution.language;
 
-  const [analyses, jobs] = await Promise.all([
-    fetchGuidelineAnalyses(patientId, { language: patientAiLanguage }),
-    fetchGuidelineJobs(patientId, { language: patientAiLanguage }),
+  const [reports, jobs, selectedGuidelineId] = await Promise.all([
+    fetchSecondOpinionReports(patientId, {
+      language: patientAiLanguage,
+      includeCandidAssessment: true,
+    }),
+    fetchSecondOpinionJobs(patientId, {
+      language: patientAiLanguage,
+      includeCandidAssessment: true,
+    }),
+    fetchSelectedGuidelineId(patientId),
   ]);
 
   return data<LoaderData>({
     patientId,
     patientAiLanguage,
     supportAiLanguage,
-    analyses,
+    reports,
     jobs,
+    selectedGuidelineId,
     canManage: context.canManage,
   });
 }
@@ -227,16 +237,6 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
 
     const contextHash = parseFormString(formData.get("contextHash"));
-    if (!contextHash) {
-      return data<ActionData>(
-        {
-          success: false,
-          intent: "second-opinion",
-          error: "missing_analysis_context",
-        },
-        { status: 400 },
-      );
-    }
 
     const question = parseFormString(formData.get("question"));
     const questions = question ? [question] : undefined;
@@ -257,7 +257,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
         action: "trigger_second_opinion",
         resourceType: "second_opinion",
         resourceId: guidelineId,
-        metadata: { contextHash, hasQuestion: !!question },
+        metadata: {
+          contextHash: contextHash ?? null,
+          hasQuestion: !!question,
+        },
       },
       async () => {
         return await scheduleSecondOpinionJob(env, {
@@ -265,7 +268,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
           guidelineId,
           userId: context.user.id,
           userRole: context.user.role,
-          contextHash,
+          contextHash: contextHash ?? undefined,
           questions,
           force: formData.get("force") === "1",
           language: requestLanguage,
@@ -298,8 +301,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientSecondOpinionRoute() {
   const {
-    analyses,
+    reports,
     jobs,
+    selectedGuidelineId,
     canManage,
     patientId,
     patientAiLanguage,
@@ -335,8 +339,9 @@ export default function SupportPatientSecondOpinionRoute() {
             patientId={patientId}
             patientAiLanguage={patientAiLanguage}
             supportAiLanguage={supportAiLanguage}
-            analyses={analyses}
+            reports={reports}
             jobs={jobs}
+            selectedGuidelineId={selectedGuidelineId}
             canManage={canManage}
           />
         </CardContent>
@@ -349,15 +354,17 @@ function SecondOpinionContent({
   patientId,
   patientAiLanguage,
   supportAiLanguage,
-  analyses,
+  reports,
   jobs,
+  selectedGuidelineId,
   canManage,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
-  analyses: GuidelineAnalysisView[];
-  jobs: GuidelineJobView[];
+  reports: SecondOpinionReportView[];
+  jobs: SecondOpinionJobView[];
+  selectedGuidelineId: string | null;
   canManage: boolean;
 }) {
   const fetcher = useFetcher<ActionData>();
@@ -365,10 +372,28 @@ function SecondOpinionContent({
   const { language } = useI18n();
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
-  const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(
-    analyses[0]?.id ?? null,
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(
+    reports[0]?.id ?? null,
   );
   const [question, setQuestion] = useState("");
+
+  useEffect(() => {
+    if (reports.length === 0) {
+      if (selectedReportId !== null) {
+        setSelectedReportId(null);
+      }
+      return;
+    }
+
+    const hasSelection = selectedReportId
+      ? reports.some((entry) => entry.id === selectedReportId)
+      : false;
+
+    if (!hasSelection) {
+      setSelectedReportId(reports[0]?.id ?? null);
+    }
+  }, [reports, selectedReportId]);
+
   const analysisDateFormatter = useMemo(() => {
     try {
       return new Intl.DateTimeFormat(language, {
@@ -385,27 +410,24 @@ function SecondOpinionContent({
     }
   }, [language]);
 
-  const selectedAnalysis = useMemo(
-    () => analyses.find((a) => a.id === selectedAnalysisId) ?? null,
-    [analyses, selectedAnalysisId],
+  const selectedReport = useMemo(
+    () => reports.find((entry) => entry.id === selectedReportId) ?? null,
+    [reports, selectedReportId],
   );
 
-  const latestOpinion = useMemo(() => {
-    if (!selectedAnalysis) return null;
-    return selectedAnalysis.secondOpinions[0] ?? null;
-  }, [selectedAnalysis]);
+  const targetGuidelineId = selectedReport?.guidelineId ?? selectedGuidelineId;
+  const targetContextHash = selectedReport?.contextHash ?? null;
+  const latestOpinion =
+    selectedReport?.status === "completed" ? selectedReport : null;
 
-  // Find active or most recent second opinion job for selected analysis
+  // Find active or most recent second opinion job for selected report context.
   const relevantJob = useMemo(() => {
-    if (!selectedAnalysis) return null;
+    if (!targetGuidelineId) {
+      return jobs[0] ?? null;
+    }
     const filtered = jobs.filter((j) => {
-      if (j.type !== "second-opinion") return false;
-      if (j.guidelineId !== selectedAnalysis.guidelineId) return false;
-      // Scope jobs to the selected analysis snapshot when available.
-      if (
-        selectedAnalysis.contextHash &&
-        j.contextHash !== selectedAnalysis.contextHash
-      ) {
+      if (j.guidelineId !== targetGuidelineId) return false;
+      if (targetContextHash && j.contextHash !== targetContextHash) {
         return false;
       }
       return true;
@@ -419,7 +441,7 @@ function SecondOpinionContent({
     return (
       filtered.find((j) => j.status === "completed") ?? filtered.at(0) ?? null
     );
-  }, [jobs, selectedAnalysis]);
+  }, [jobs, targetContextHash, targetGuidelineId]);
 
   const pendingJobs = useMemo(() => {
     if (!relevantJob) return [];
@@ -459,16 +481,14 @@ function SecondOpinionContent({
     }
   }, [fetcher.state, fetcher.data, revalidator, t]);
 
-  if (analyses.length === 0) {
-    return <div className="text-muted-foreground">{t.messages.noAnalyses}</div>;
-  }
-
   const handleGenerate = () => {
-    if (!selectedAnalysis || !canManage) return;
+    if (!targetGuidelineId || !canManage) return;
     const formData = new FormData();
     formData.append("intent", "second-opinion");
-    formData.append("guidelineId", selectedAnalysis.guidelineId);
-    formData.append("contextHash", selectedAnalysis.contextHash);
+    formData.append("guidelineId", targetGuidelineId);
+    if (targetContextHash) {
+      formData.append("contextHash", targetContextHash);
+    }
     if (question.trim()) {
       formData.append("question", question.trim());
     }
@@ -478,22 +498,20 @@ function SecondOpinionContent({
   // Show progress if there's an active job
   if (
     relevantJob &&
-    selectedAnalysis &&
     (relevantJob.status === "queued" || relevantJob.status === "processing")
   ) {
     return (
       <SecondOpinionProgressCard
         job={relevantJob}
-        guidelineId={selectedAnalysis.guidelineId}
+        guidelineId={
+          targetGuidelineId ?? relevantJob.guidelineId ?? t.form.notAvailable
+        }
       />
     );
   }
 
   // Show completed report
-  if (
-    selectedAnalysis &&
-    (latestOpinion || relevantJob?.status === "completed")
-  ) {
+  if (selectedReport && selectedReport.status === "completed") {
     const jobPayload = extractSecondOpinionPayloadFromJobResult(
       relevantJob?.result,
     );
@@ -511,7 +529,7 @@ function SecondOpinionContent({
         supportAiLanguage={supportAiLanguage}
         reportId={reportId}
         report={normalizedReport}
-        analysis={selectedAnalysis}
+        reportRecord={selectedReport}
       />
     );
   }
@@ -520,34 +538,40 @@ function SecondOpinionContent({
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <div>
-          <label
-            htmlFor="guideline-analysis-select"
-            className="mb-2 block font-medium text-sm"
-          >
-            {t.form.analysisLabel}
-          </label>
-          <select
-            id="guideline-analysis-select"
-            className="w-full rounded-md border border-input bg-background px-3 py-2"
-            value={selectedAnalysisId ?? ""}
-            onChange={(e) => setSelectedAnalysisId(e.target.value)}
-          >
-            {analyses.map((analysis) => (
-              <option key={analysis.id} value={analysis.id}>
-                {analysis.guidelineId} -{" "}
-                {analysis.generatedAt
-                  ? (() => {
-                      const parsed = parseIsoDateTime(analysis.generatedAt);
-                      return parsed
-                        ? analysisDateFormatter.format(parsed)
-                        : analysis.generatedAt;
-                    })()
-                  : t.form.notAvailable}
-              </option>
-            ))}
-          </select>
-        </div>
+        {reports.length > 0 ? (
+          <div>
+            <label
+              htmlFor="guideline-analysis-select"
+              className="mb-2 block font-medium text-sm"
+            >
+              {t.form.analysisLabel}
+            </label>
+            <select
+              id="guideline-analysis-select"
+              className="w-full rounded-md border border-input bg-background px-3 py-2"
+              value={selectedReportId ?? ""}
+              onChange={(e) => setSelectedReportId(e.target.value)}
+            >
+              {reports.map((report) => (
+                <option key={report.id} value={report.id}>
+                  {report.guidelineId} -{" "}
+                  {report.generatedAt
+                    ? (() => {
+                        const parsed = parseIsoDateTime(report.generatedAt);
+                        return parsed
+                          ? analysisDateFormatter.format(parsed)
+                          : report.generatedAt;
+                      })()
+                    : t.form.notAvailable}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {t.messages.noAnalyses}
+          </p>
+        )}
 
         <div>
           <label
@@ -569,10 +593,16 @@ function SecondOpinionContent({
         {canManage && (
           <Button
             onClick={handleGenerate}
-            disabled={!selectedAnalysis || fetcher.state !== "idle"}
+            disabled={!targetGuidelineId || fetcher.state !== "idle"}
           >
             {t.actions.generate}
           </Button>
+        )}
+
+        {!targetGuidelineId && (
+          <p className="text-muted-foreground text-sm">
+            {t.errors.missing_guideline}
+          </p>
         )}
       </div>
 
@@ -591,14 +621,14 @@ function SecondOpinionReport({
   supportAiLanguage,
   reportId,
   report,
-  analysis,
+  reportRecord,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
   reportId: string | null;
   report: SecondOpinionPayload;
-  analysis: GuidelineAnalysisView;
+  reportRecord: SecondOpinionReportView;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [displayLanguageMode, setDisplayLanguageMode] = useState<
@@ -679,7 +709,7 @@ function SecondOpinionReport({
           <p className="text-muted-foreground text-sm">
             {t.report.subtitleTemplate.replace(
               "{guideline}",
-              analysis.guidelineId,
+              reportRecord.guidelineId,
             )}
           </p>
         </div>

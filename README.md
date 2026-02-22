@@ -174,6 +174,11 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Second Opinion 2.0 (Feb 2026)**:
+- **Standalone Functionality**: Decoupled the Second Opinion feature from the Guideline Analysis pipeline. It can now be triggered independently based on the latest patient context snapshot, significantly reducing the time-to-value for patients.
+- **Improved UI/UX**: Overhauled the Second Opinion dashboard with a new "Hero" section, simplified history, and support for custom focus questions without requiring a baseline guideline run.
+- **Optimized Backend**: Refactored the `second-opinion` worker and queries to support independent execution and improved state management during the multi-stage generation process.
+
 **Pricing Transparency & Credits (Feb 2026)**:
 - **New Pricing Page**: Introduced a dedicated `/pricing` page that provides a clear breakdown of credit costs for all basic and advanced AI features.
 - **Increased Free Trial Credits**: Boosted the sign-up bonus from 90 to 200 free credits, allowing new users to explore more advanced AI features (like Deep Search and Tumor Board) before needing to purchase credits.

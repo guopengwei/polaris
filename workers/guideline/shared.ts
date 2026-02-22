@@ -1,19 +1,15 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
-import { HttpError } from "@workers/shared/errors";
+import { createGeminiClient } from "@workers/shared/gemini";
+import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq } from "drizzle-orm";
-import {
-  guidelineAnalysisRuns,
-  patientContextSnapshots,
-} from "~/lib/database/schema";
+import { guidelineAnalysisRuns } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
-import { resolveGuidelinePromptContext } from "~/lib/guidelines/nccn-data";
 import { getLanguageName } from "~/lib/i18n/language-names";
-import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import type {
   ClinicalTrialMatch,
   ComprehensiveDiagnosisSection,
@@ -36,8 +32,6 @@ export type GuidelineWorkerEnv = Env;
 
 export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv>;
 
-export type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
-
 export type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
 export type {
@@ -59,59 +53,6 @@ export type {
 };
 
 export const MODEL_NAME = "gemini-3.1-pro-preview";
-export const MAX_GUIDELINE_CONTENT_CHARS = 20_000;
-
-export function createGeminiClient(context: GuidelineRouteContext) {
-  const apiKey = (context.env as Env & { GEMINI_API_KEY?: string })
-    .GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new HttpError(500, "GEMINI_API_KEY is not configured", {
-      code: "gemini_key_missing",
-    });
-  }
-  return new GoogleGenAI({ apiKey });
-}
-
-export function resolveGuidelineContent(guidelineId: string): string | null {
-  return resolveGuidelinePromptContext(
-    guidelineId,
-    MAX_GUIDELINE_CONTENT_CHARS,
-  );
-}
-
-export async function loadLatestSnapshot(
-  context: GuidelineRouteContext,
-  patientId: string,
-): Promise<SnapshotRecord | null> {
-  const db = getWorkerDb(context.env);
-  // Use ensureLatestSnapshot to get/create the most up-to-date snapshot
-  return ensureLatestSnapshot(db, patientId);
-}
-
-export async function loadSnapshotByHash(
-  context: GuidelineRouteContext,
-  patientId: string,
-  contextHash: string,
-): Promise<SnapshotRecord | null> {
-  const db = getWorkerDb(context.env);
-  // First try to find existing snapshot with this hash
-  const records = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, patientId),
-        eq(patientContextSnapshots.inputHash, contextHash),
-      ),
-    )
-    .limit(1);
-
-  if (records[0]) {
-    return records[0];
-  }
-
-  return null;
-}
 
 export async function loadAnalysisRun(
   context: GuidelineRouteContext,

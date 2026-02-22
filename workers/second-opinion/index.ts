@@ -2,6 +2,7 @@ import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import {
@@ -14,6 +15,10 @@ import {
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
+import {
+  loadLatestSnapshot,
+  loadSnapshotByHash,
+} from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSecondOpinionMessage,
@@ -28,15 +33,10 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import {
-  loadLatestSnapshot,
-  loadSnapshotByHash,
-  resolveGuidelineContent,
-} from "../guideline/shared";
-import {
   createSecondOpinionClient,
   createSecondOpinionJobImpl,
   DEFAULT_SECOND_OPINION_HASH,
-  ensureSecondOpinionAnalysis,
+  findAnalysisRun,
   loadJob,
   loadSecondOpinion,
   MAX_JOB_LATENCY_MS,
@@ -132,10 +132,10 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
 
-  const analysis = await ensureSecondOpinionAnalysis(context, {
+  const analysis = await findAnalysisRun(context, {
     patientId,
     guidelineId,
-    snapshot,
+    contextHash: snapshot.inputHash,
     language: resolvedLanguage,
   });
 
@@ -151,7 +151,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
   const payload = await performSecondOpinion(
     gemini,
     snapshot.summary ?? "",
-    resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
+    resolveAnalysisPayload(analysis ?? null, snapshot.summary ?? ""),
     guidelineId,
     guidelineContent,
     resolvedLanguage,
@@ -163,9 +163,10 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     {
       patientId,
       guidelineId,
+      contextHash: snapshot.inputHash,
       questionHash,
       questions: questionSet,
-      analysis,
+      analysisRunId: analysis?.id ?? null,
       payload,
       latencyMs,
       language: resolvedLanguage,
@@ -584,21 +585,18 @@ async function runSecondOpinionJob(
     throw new Error("No context snapshot available for second opinion");
   }
 
-  // Load or create context-backed analysis record (needed for FK)
-  const analysis = await ensureSecondOpinionAnalysis(context, {
+  const analysis = await findAnalysisRun(context, {
     patientId: job.patientId,
     guidelineId,
-    snapshot,
+    contextHash,
     language: jobLanguage,
   });
 
-  // Now we have a valid analysisRunId, track stage: loading_analysis
   await updateSecondOpinionStage(context, {
     patientId: job.patientId,
     guidelineId,
     contextHash,
     questionHash,
-    analysisRunId: analysis.id,
     currentStage: "loading_analysis",
     language: jobLanguage,
   });
@@ -611,7 +609,6 @@ async function runSecondOpinionJob(
     guidelineId,
     contextHash,
     questionHash,
-    analysisRunId: analysis.id,
     currentStage: "generating_opinion",
     language: jobLanguage,
   });
@@ -621,7 +618,7 @@ async function runSecondOpinionJob(
   let secondOpinion = await performSecondOpinion(
     gemini,
     snapshot.summary ?? "",
-    resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
+    resolveAnalysisPayload(analysis ?? null, snapshot.summary ?? ""),
     guidelineId,
     guidelineContent,
     jobLanguage,
@@ -655,7 +652,7 @@ async function runSecondOpinionJob(
     const retried = await performSecondOpinion(
       gemini,
       snapshot.summary ?? "",
-      resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
+      resolveAnalysisPayload(analysis ?? null, snapshot.summary ?? ""),
       guidelineId,
       guidelineContent,
       jobLanguage,
@@ -716,9 +713,10 @@ async function runSecondOpinionJob(
     {
       patientId: job.patientId,
       guidelineId,
+      contextHash,
       questionHash,
       questions: questionSet,
-      analysis,
+      analysisRunId: analysis?.id ?? null,
       payload: secondOpinion,
       latencyMs,
       currentStage: "completed",
@@ -955,11 +953,11 @@ function resolveAnalysisPayload(
   analysis: {
     analysis: string | null;
     sections: string | null;
-  },
+  } | null,
   snapshotSummary?: string | null,
 ): string {
-  if (analysis.analysis) return analysis.analysis;
-  if (analysis.sections) return analysis.sections;
+  if (analysis?.analysis) return analysis.analysis;
+  if (analysis?.sections) return analysis.sections;
   if (snapshotSummary) {
     return JSON.stringify({
       source: "patient_context_snapshot",
