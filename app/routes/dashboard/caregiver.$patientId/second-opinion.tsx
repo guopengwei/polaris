@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
   type EffectiveAiLanguageResolution,
   resolveEffectiveAiLanguageResolution,

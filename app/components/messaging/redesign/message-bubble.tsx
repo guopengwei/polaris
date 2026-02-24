@@ -1,4 +1,5 @@
 import { CheckCheckIcon, CheckIcon, MoreHorizontalIcon } from "lucide-react";
+import { memo } from "react";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
@@ -16,7 +17,7 @@ interface MessageBubbleProps {
   showTimestamp?: boolean;
 }
 
-export function MessageBubble({
+function MessageBubbleComponent({
   message,
   isOwn,
   userRole,
@@ -136,3 +137,20 @@ export function MessageBubble({
     </div>
   );
 }
+
+export const MessageBubble = memo(
+  MessageBubbleComponent,
+  (prevProps, nextProps) =>
+    prevProps.isOwn === nextProps.isOwn &&
+    prevProps.userRole === nextProps.userRole &&
+    prevProps.isOptimistic === nextProps.isOptimistic &&
+    prevProps.isGrouped === nextProps.isGrouped &&
+    prevProps.isLastInGroup === nextProps.isLastInGroup &&
+    prevProps.showTimestamp === nextProps.showTimestamp &&
+    prevProps.message.id === nextProps.message.id &&
+    prevProps.message.content === nextProps.message.content &&
+    prevProps.message.readByPatient === nextProps.message.readByPatient &&
+    prevProps.message.readByCaregiver === nextProps.message.readByCaregiver &&
+    prevProps.message.createdAt.getTime() ===
+      nextProps.message.createdAt.getTime(),
+);

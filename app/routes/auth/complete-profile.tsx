@@ -24,7 +24,7 @@ import {
 } from "~/lib/constants/roles";
 import { isLanguageCode, SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";

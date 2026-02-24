@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { dictionaries, fallbackDictionary } from "~/lib/i18n/dictionaries.sync";
+import {
+  dictionaries,
+  fallbackDictionary,
+} from "~/lib/i18n/dictionaries.sync.server";
 import type {
   TranslationDictionary,
   TranslationDictionaryOverride,

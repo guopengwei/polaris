@@ -6,7 +6,7 @@ import {
   documentInsights,
   documents,
 } from "~/lib/database/schema";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
 import { createDocumentAnnotation } from "~/lib/services/document-annotations.server";

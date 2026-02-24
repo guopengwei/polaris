@@ -18,7 +18,7 @@ function ReadI18n({ onRead }: { onRead: (value: I18nContextValue) => void }) {
 }
 
 describe("i18n context", () => {
-  it("falls back to English when the provider is missing", () => {
+  it("falls back to default metadata when the provider is missing", () => {
     let seen!: I18nContextValue;
 
     act(() => {
@@ -33,7 +33,7 @@ describe("i18n context", () => {
 
     expect(seen.language).toBe("en");
     expect(seen.direction).toBe("ltr");
-    expect(seen.dictionary.common.home).toBe("Home");
+    expect(seen.dictionary).toEqual({});
   });
 
   it("uses the provider language and direction when mounted", () => {

@@ -22,7 +22,7 @@ import { ConversationView } from "~/components/messaging/redesign/conversation-v
 import { useMessagePolling } from "~/components/messaging/use-message-polling";
 import { toCareRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type {

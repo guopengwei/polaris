@@ -1,6 +1,4 @@
-import type { TranslationDictionary } from "~/lib/i18n/types";
-
-type LegalDocumentsContent = TranslationDictionary["legal"]["documents"];
+import type { LegalDocumentsContent } from "~/lib/i18n/legal-documents";
 
 export type LegalDocumentKey = keyof LegalDocumentsContent;
 
@@ -9,14 +7,14 @@ export type LegalDocument = LegalDocumentsContent[LegalDocumentKey];
 export type LegalDocumentSection = LegalDocument["sections"][number];
 
 export function getLegalDocuments(
-  dictionary: TranslationDictionary,
+  documents: LegalDocumentsContent,
 ): LegalDocumentsContent {
-  return dictionary.legal.documents;
+  return documents;
 }
 
 export function getLegalDocument(
-  dictionary: TranslationDictionary,
+  documents: LegalDocumentsContent,
   key: LegalDocumentKey,
 ): LegalDocument {
-  return dictionary.legal.documents[key];
+  return documents[key];
 }

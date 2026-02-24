@@ -2,7 +2,7 @@ import { parseWithZod } from "@conform-to/zod";
 import { data, redirect } from "react-router";
 import { ColorSchemeSchema } from "~/lib/color-scheme/components";
 import { serializeColorScheme } from "~/lib/color-scheme/server";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { safeRedirect } from "~/lib/utils/redirect.server";
 import type { Route } from "./+types/color-scheme";

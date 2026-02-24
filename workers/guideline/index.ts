@@ -38,7 +38,7 @@ import {
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
-import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data";
+import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
   type GuidelineAnalysisRow,

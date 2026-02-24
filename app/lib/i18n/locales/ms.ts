@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ms: TranslationDictionaryOverride = {
@@ -708,9 +707,6 @@ export const ms: TranslationDictionaryOverride = {
       legal:
         "© {year} {app}. Polaris ialah produk DPATH PTE. LTD., sebuah syarikat Singapura. Hak cipta terpelihara. Perkhidmatan ini disediakan untuk tujuan maklumat sahaja dan tidak menggantikan nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa rujuk doktor anda atau penyedia kesihatan yang berkelayakan jika anda mempunyai sebarang soalan tentang keadaan perubatan anda.",
     },
-  },
-  legal: {
-    documents: legalDocuments.ms,
   },
   emails: {
     footerCopyright: "© 2025 Polaris. Hak cipta terpelihara.",

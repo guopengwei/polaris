@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ko: TranslationDictionaryOverride = {
@@ -699,9 +698,6 @@ export const ko: TranslationDictionaryOverride = {
       legal:
         "© {year} {app}. Polaris는 싱가포르 기업 DPATH PTE. LTD.의 제품입니다. 모든 권리 보유. 본 서비스는 정보 제공을 목적으로 하며, 전문적인 의학적 조언, 진단 또는 치료를 대체할 수 없습니다. 건강 관련 문제는 반드시 전문 의료진과 상의하십시오.",
     },
-  },
-  legal: {
-    documents: legalDocuments.ko,
   },
   emails: {
     footerCopyright: "© 2025 Polaris. 모든 권리 보유.",

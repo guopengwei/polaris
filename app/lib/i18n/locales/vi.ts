@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const vi: TranslationDictionaryOverride = {
@@ -707,9 +706,6 @@ export const vi: TranslationDictionaryOverride = {
       legal:
         "© {year} {app}. Polaris là sản phẩm của DPATH PTE. LTD., một công ty tại Singapore. Bảo lưu mọi quyền. Dịch vụ này chỉ dành cho mục đích thông tin và không thay thế cho lời khuyên, chẩn đoán hoặc điều trị y tế chuyên nghiệp. Luôn tìm kiếm lời khuyên của bác sĩ hoặc chuyên gia y tế nếu có bất kỳ câu hỏi nào liên quan đến tình trạng sức khỏe.",
     },
-  },
-  legal: {
-    documents: legalDocuments.vi,
   },
   emails: {
     footerCopyright: "© 2025 Polaris. Bảo lưu mọi quyền.",

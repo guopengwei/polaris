@@ -7,6 +7,7 @@ Documentation for the Polaris API.
 The API is split into internal (React Router) and external (Worker) endpoints.
 
 *   **Internal**: `app/routes/api/*` - Used by the frontend.
+    *   **Polling**: `/api/poll/*` - Lightweight status endpoints for targeted polling (Documents, Guidelines, Second Opinion, Trials).
 *   **External**: `workers/api/*` - Used by 3rd party integrations.
 
 *(TODO: Add Swagger/OpenAPI spec link here)*

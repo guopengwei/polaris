@@ -50,7 +50,8 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 
 ## UI & UX Conventions
 
-*   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
+*   **Standardized AI Results**: AI-heavy pages (Deep Search, Molecular Tumor Board, Guidelines, Second Opinion, Trials) follow a consistent Deep Search-inspired layout with a 360px sidebar and full-height expanding report cards (internal scrolling disabled for better readability).
+*   **Targeted Polling**: Use `useTargetedPolling` for AI-heavy pages to trigger revalidations based on state signatures from lightweight `/api/poll/*` endpoints, reducing unnecessary server load.
 *   **Simplified Document Detail**: The document detail view has been refactored to focus on the Summary and Full Text, removing secondary metadata panels (Revision History, Job History, Entities) and legacy "Quick Take" branding from the primary view to reduce cognitive load. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary.
 *   **Inline Document Date**: Introduced inline document date editing for all records. Updating the document date automatically cascades to all associated timeline events and biomarker readings, ensuring chronological accuracy across the patient record.
 *   **Enhanced Patient Context**: The system-wide patient context snapshot (used by AI features) now includes aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents and patient demographics (diagnosis, stage, date of birth, lead oncologist) from the profile. Snapshots use smart truncation (24k char budget) and include up to 3 historical readings per biomarker to improve AI trend analysis.
@@ -69,6 +70,7 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **On-the-fly AI Translation**: Caregivers can translate patient AI reports into their own preferred language within the workspace without re-running analysis, using a dedicated translation API.
 *   **Pricing Transparency**: Introduced a dedicated `/pricing` route and locale-specific pricing overrides to clearly communicate credit costs for AI features. Users receive 200 free trial credits upon signup, and credit balance changes are animated in the UI with toast notifications.
 *   **Admin Tools**: Includes comprehensive caregiver management and manual user credit adjustments with audit logging.
+*   **Server-Side i18n Sync**: Use `dictionaries.sync.server.ts` for synchronous dictionary access in server-side code (loaders/tests) to prevent client-side bloat.
 
 ## Development Workflow
 

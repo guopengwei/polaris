@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const sw: TranslationDictionaryOverride = {
@@ -7386,8 +7385,5 @@ export const sw: TranslationDictionaryOverride = {
         text: "Habari {{caregiverName}},\nOmbi lako la ufikiaji wa kusimamia kwa {{patientName}} {{decision}}.\nFungua eneo la kazi: {{dashboardUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
     },
-  },
-  legal: {
-    documents: legalDocuments.sw,
   },
 };

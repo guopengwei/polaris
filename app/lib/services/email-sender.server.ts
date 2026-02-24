@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import type { Env } from "@workers/shared/bindings";
 import { Resend } from "resend";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 type EmailWorkerEnv = Env & {

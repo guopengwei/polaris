@@ -64,8 +64,9 @@ import {
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -493,6 +494,14 @@ export default function TrialsRoute({
   const wasMatchSubmitting = useRef(false);
   const [assessingTrialId, setAssessingTrialId] = useState<string | null>(null);
   const wasAssessing = useRef(false);
+  const pollingSignatureRef = useRef<string | null>(null);
+  const pendingJobs = useMemo(
+    () =>
+      job && (job.status === "queued" || job.status === "processing")
+        ? [job]
+        : [],
+    [job],
+  );
   const pdfExportTrials = useMemo(() => {
     if (!pdfExportTrialIds) return [];
     const selectedSet = new Set(pdfExportTrialIds);
@@ -770,14 +779,31 @@ export default function TrialsRoute({
   ]);
 
   useEffect(() => {
-    if (job?.status === "queued" || job?.status === "processing") {
-      const interval = setInterval(() => {
-        revalidator.revalidate();
-      }, 5000);
-      return () => clearInterval(interval);
+    if (pendingJobs.length === 0) {
+      pollingSignatureRef.current = null;
     }
-    return undefined;
-  }, [job?.status, revalidator]);
+  }, [pendingJobs.length]);
+
+  useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
+    url: pendingJobs.length > 0 ? "/api/poll/trial-jobs" : null,
+    isEnabled: pendingJobs.length > 0,
+    pendingItems: pendingJobs,
+    getQueuedAt: (currentJob) => currentJob.startedAt ?? currentJob.queuedAt,
+    intervals: { shortMs: 5000, mediumMs: 5000, longMs: 5000 },
+    onData: (payload) => {
+      if (!payload?.signature) {
+        return;
+      }
+      if (pollingSignatureRef.current === null) {
+        pollingSignatureRef.current = payload.signature;
+        return;
+      }
+      if (pollingSignatureRef.current !== payload.signature) {
+        pollingSignatureRef.current = payload.signature;
+        revalidator.revalidate();
+      }
+    },
+  });
 
   // Payment required state
   const paymentRequired =

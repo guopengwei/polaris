@@ -23,12 +23,12 @@ Source: `app/lib/i18n/server.ts`, `app/root.tsx`
 - Base (fallback) dictionary: English (`app/lib/i18n/locales/en.ts`)
 - Other locales provide overrides (`app/lib/i18n/locales/*.ts`)
 - **Code Splitting**: Locales are loaded on-demand using dynamic imports in `app/lib/i18n/dictionaries.ts`. Each non-English locale is bundled into its own chunk.
-- **Synchronous Access**: For tests and audit scripts, `app/lib/i18n/dictionaries.sync.ts` provides static imports of all locales.
+- **Synchronous Access**: For server-side tests and loaders, `app/lib/i18n/dictionaries.sync.server.ts` provides static imports of all locales.
 - **Pricing Overrides**: Feature-specific pricing translations (e.g., currency symbols, local price points) are managed in `app/lib/i18n/pricing-locales.ts` and merged after the main locale dictionary is loaded.
 - A merged dictionary is produced by overlaying overrides on top of the fallback so
   missing keys fall back to English.
 
-Source: `app/lib/i18n/dictionaries.ts`
+Source: `app/lib/i18n/dictionaries.ts`, `app/lib/i18n/dictionaries.sync.server.ts`
 
 ## Language Management
 
@@ -44,6 +44,7 @@ Source: `app/lib/i18n/dictionaries.ts`
 
 Polaris includes jurisdiction-specific legal compliance for all 14 supported locales.
 - **Consolidation**: Legal documents (Terms of Service, Privacy Policy) are consolidated in `app/lib/i18n/legal-documents.ts` to reduce duplication.
+- **Loading**: Documents are loaded asynchronously via `app/lib/i18n/legal-documents-loader.ts` to ensure clean localization handling in static pages.
 - **Jurisdiction-Specifics**: Includes specific references to local laws (e.g., PDPA 2012 for Singapore, GDPR for Europe, PIPL for China) and local governing law clauses.
 - **Privacy Age Thresholds**: Privacy logic respects locale-specific age thresholds for children (e.g., 16 for FR/DE/ES, 14 for ZH/KO).
 

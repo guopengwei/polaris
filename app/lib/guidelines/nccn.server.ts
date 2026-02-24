@@ -3,7 +3,7 @@ import {
   listNccnGuidelines,
   type NccnGuidelineSummary,
   type NccnGuidelineView,
-} from "./nccn-data";
+} from "./nccn-data.server";
 
 let cachedGuidelineIds: string[] | null = null;
 let cachedSummaries: NccnGuidelineSummary[] | null = null;

@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ja: TranslationDictionaryOverride = {
@@ -705,9 +704,6 @@ export const ja: TranslationDictionaryOverride = {
       legal:
         "© {year} {app}。Polaris はシンガポール法人 DPATH PTE. LTD. の製品です。無断転載を禁じます。本サービスは情報提供を目的としたもので、医療上の助言・診断・治療に代わるものではありません。ご自身の健康については、必ず医師または資格を持つ医療従事者にご相談ください。",
     },
-  },
-  legal: {
-    documents: legalDocuments.ja,
   },
   emails: {
     footerCopyright: "© 2025 Polaris. 無断転載を禁じます。",

@@ -1,6 +1,6 @@
 /**
- * Static (synchronous) dictionary imports — used only by tests and audit scripts.
- * Production code should use the async `loadMergedDictionary` from `dictionaries.ts`.
+ * Static (synchronous) dictionary imports for server code paths.
+ * Client-facing code should use async loaders to keep bundles lean.
  */
 import { mergeDictionaries } from "./merge";
 import type {

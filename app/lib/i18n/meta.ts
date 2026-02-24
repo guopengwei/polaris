@@ -1,10 +1,12 @@
-import { en as fallbackDictionary } from "./locales/en";
 import type { TranslationDictionary } from "./types";
 
 type RouteMatchLike = {
   id: string;
   data?: unknown;
 };
+
+const fallbackDictionary = {} as TranslationDictionary;
+let hasLoggedMetaFallback = false;
 
 export function getMetaDictionary(
   matches: ReadonlyArray<RouteMatchLike | undefined>,
@@ -16,6 +18,13 @@ export function getMetaDictionary(
   const dictionary = rootData?.dictionary;
   if (dictionary && typeof dictionary === "object") {
     return dictionary as TranslationDictionary;
+  }
+
+  if (import.meta.env.DEV && !hasLoggedMetaFallback) {
+    hasLoggedMetaFallback = true;
+    console.warn(
+      "getMetaDictionary fell back to an empty dictionary. Root loader data was unavailable.",
+    );
   }
 
   return fallbackDictionary;
