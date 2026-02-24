@@ -18,7 +18,7 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {

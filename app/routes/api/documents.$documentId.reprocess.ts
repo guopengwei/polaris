@@ -1,7 +1,7 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";

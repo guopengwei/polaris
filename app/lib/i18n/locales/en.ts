@@ -1,5 +1,3 @@
-import { legalDocuments } from "../legal-documents";
-
 export const en = {
   languageName: "English",
   common: {
@@ -719,9 +717,6 @@ export const en = {
       legal:
         "© {year} {app}. Polaris is a product of DPATH PTE. LTD., a Singapore company. All rights reserved. This service is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.",
     },
-  },
-  legal: {
-    documents: legalDocuments.en,
   },
   staticPages: {
     about: {

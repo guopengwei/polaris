@@ -1,0 +1,74 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { LoaderFunctionArgs } from "react-router";
+import { data } from "react-router";
+import { db } from "~/lib/database/db.server";
+import { documentProcessingJobs, documents } from "~/lib/database/schema";
+import { requireUser } from "~/middlewares/auth-guard";
+
+function toIsoString(value: Date | null) {
+  return value ? value.toISOString() : "";
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request);
+  const url = new URL(request.url);
+  const documentId = url.searchParams.get("documentId");
+
+  if (!documentId) {
+    return data({ error: "documentId is required" }, { status: 400 });
+  }
+
+  const document = await db.query.documents.findFirst({
+    where: and(eq(documents.id, documentId), eq(documents.patientId, user.id)),
+    columns: {
+      id: true,
+      status: true,
+      updatedAt: true,
+    },
+  });
+
+  if (!document) {
+    return data({ error: "Document not found" }, { status: 404 });
+  }
+
+  const jobs = await db
+    .select({
+      id: documentProcessingJobs.id,
+      status: documentProcessingJobs.status,
+      currentStage: documentProcessingJobs.currentStage,
+      updatedAt: documentProcessingJobs.updatedAt,
+      completedAt: documentProcessingJobs.completedAt,
+      lastError: documentProcessingJobs.lastError,
+    })
+    .from(documentProcessingJobs)
+    .where(
+      and(
+        eq(documentProcessingJobs.documentId, documentId),
+        eq(documentProcessingJobs.patientId, user.id),
+      ),
+    )
+    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .limit(10);
+
+  const signature = [
+    document.status,
+    toIsoString(document.updatedAt),
+    ...jobs.map((job) =>
+      [
+        job.id,
+        job.status,
+        job.currentStage ?? "",
+        toIsoString(job.updatedAt),
+        toIsoString(job.completedAt),
+        job.lastError ?? "",
+      ].join("|"),
+    ),
+  ].join("~");
+
+  return data({
+    signature,
+    hasPendingJobs: jobs.some(
+      (job) => job.status === "queued" || job.status === "processing",
+    ),
+  });
+}

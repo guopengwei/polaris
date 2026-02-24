@@ -6,7 +6,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { SupportTaskBoardView } from "~/components/support/task-board";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";

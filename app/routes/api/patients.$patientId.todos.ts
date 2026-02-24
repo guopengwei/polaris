@@ -3,7 +3,7 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";

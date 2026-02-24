@@ -51,7 +51,7 @@ import { useAuthAdmin } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAdminMarketplaceDashboard } from "~/lib/services/admin-rnd-contribution.server";

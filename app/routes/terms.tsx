@@ -1,15 +1,31 @@
+import { data, useLoaderData } from "react-router";
 import { Container } from "~/components/layout/container";
 import { StaticPageLayout } from "~/components/static-page-layout";
 import { ScrollReveal } from "~/components/ui/reveal";
 import { AppInfo } from "~/lib/config";
-import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { loadLegalDocuments } from "~/lib/i18n/legal-documents-loader";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getLegalDocument } from "~/lib/legal/documents";
 import type { Route } from "./+types/terms";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const dictionary = getMetaDictionary(matches);
-  const document = getLegalDocument(dictionary, "terms");
+type LoaderData = {
+  documents: Awaited<ReturnType<typeof loadLegalDocuments>>;
+};
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const documents = await loadLegalDocuments(language);
+  return data<LoaderData>({ documents });
+}
+
+export const meta: Route.MetaFunction = ({ data }) => {
+  const loaderData = data as LoaderData | undefined;
+  const document = loaderData?.documents
+    ? getLegalDocument(loaderData.documents, "terms")
+    : {
+        title: "Terms of Service",
+        description: "Terms and conditions for using Polaris.",
+      };
   const title = `${document.title} | ${AppInfo.name}`;
   const description = document.description;
   const url = "https://polaris.dpath.ai/terms";
@@ -29,8 +45,8 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export default function TermsRoute() {
-  const dictionary = useTranslations();
-  const document = getLegalDocument(dictionary, "terms");
+  const { documents } = useLoaderData<typeof loader>();
+  const document = getLegalDocument(documents, "terms");
 
   return (
     <StaticPageLayout>

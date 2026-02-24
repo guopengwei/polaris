@@ -12,7 +12,7 @@ import {
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
 

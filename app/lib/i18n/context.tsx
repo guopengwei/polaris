@@ -1,6 +1,5 @@
 import { createContext, useContext, useMemo } from "react";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./config";
-import { en as fallbackDictionary } from "./locales/en";
 import type {
   LanguageCode,
   LanguageDirection,
@@ -15,6 +14,7 @@ export type I18nContextValue = {
 
 const fallbackLanguage = DEFAULT_LANGUAGE;
 const fallbackDirection = getLanguageMetadata(fallbackLanguage).direction;
+const fallbackDictionary = {} as TranslationDictionary;
 
 const fallbackI18nContextValue: I18nContextValue = {
   language: fallbackLanguage,

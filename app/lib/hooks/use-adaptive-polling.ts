@@ -60,12 +60,43 @@ export function useAdaptivePolling<T>({
           ? mediumIntervalMs
           : longIntervalMs;
 
-    const timer = setInterval(() => {
-      if (!isEnabled) return;
-      poll();
-    }, interval);
+    let timer: ReturnType<typeof setInterval> | null = null;
 
-    return () => clearInterval(timer);
+    const start = () => {
+      if (timer || document.hidden) {
+        return;
+      }
+
+      timer = setInterval(() => {
+        if (!isEnabled || document.hidden) return;
+        poll();
+      }, interval);
+    };
+
+    const stop = () => {
+      if (!timer) {
+        return;
+      }
+      clearInterval(timer);
+      timer = null;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stop();
+        return;
+      }
+      poll();
+      start();
+    };
+
+    start();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [
     getQueuedAt,
     isEnabled,

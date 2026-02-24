@@ -61,7 +61,7 @@ import {
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";

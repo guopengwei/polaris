@@ -10,7 +10,7 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {

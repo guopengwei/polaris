@@ -174,6 +174,12 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Targeted Polling & Admin Enhancements (Feb 2026)**:
+- **Targeted Polling**: Replaced adaptive polling with a more efficient "targeted" mechanism. Pages now poll lightweight `/api/poll/*` endpoints for state signatures, triggering a full revalidation only when the underlying job state actually changes.
+- **Admin Caregiver Management**: Introduced a dedicated `/admin/caregivers` section for listing, creating, and deleting caregiver accounts, along with patient connection management.
+- **Manual Credit Adjustments**: Admins can now manually adjust user credit balances from the Users table with mandatory reason logging and full audit trail support.
+- **Improved Legal Loading**: Refactored static legal pages (Privacy, Terms, Security) to use an asynchronous document loader, ensuring cleaner localization handling.
+
 **Second Opinion 2.0 (Feb 2026)**:
 - **Standalone Functionality**: Decoupled the Second Opinion feature from the Guideline Analysis pipeline. It can now be triggered independently based on the latest patient context snapshot, significantly reducing the time-to-value for patients.
 - **Improved UI/UX**: Overhauled the Second Opinion dashboard with a new "Hero" section, simplified history, and support for custom focus questions without requiring a baseline guideline run.

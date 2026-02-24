@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -5,7 +6,11 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n } from "~/lib/i18n/context";
+import {
+  type LegalDocumentsContent,
+  loadLegalDocuments,
+} from "~/lib/i18n/legal-documents-loader";
 import type {
   LegalDocumentKey,
   LegalDocumentSection,
@@ -23,10 +28,34 @@ export function LegalModal({
   open,
   onOpenChange,
 }: LegalModalProps) {
-  const translations = useTranslations();
-  const document = documentKey
-    ? getLegalDocument(translations, documentKey)
-    : null;
+  const { language } = useI18n();
+  const [documents, setDocuments] = useState<LegalDocumentsContent | null>(
+    null,
+  );
+  const document =
+    documentKey && documents ? getLegalDocument(documents, documentKey) : null;
+
+  useEffect(() => {
+    if (!open || !documentKey) {
+      return;
+    }
+    let cancelled = false;
+    loadLegalDocuments(language)
+      .then((loadedDocuments) => {
+        if (!cancelled) {
+          setDocuments(loadedDocuments);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDocuments(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [documentKey, language, open]);
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>

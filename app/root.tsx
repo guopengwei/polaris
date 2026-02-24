@@ -13,6 +13,7 @@ import { toast as notify, Toaster } from "sonner";
 import type { Route } from "./+types/root";
 import { GeneralErrorBoundary } from "./components/error-boundary";
 import { ProgressBar } from "./components/progress-bar";
+import { TooltipProvider } from "./components/ui/tooltip";
 import { useNonce } from "./hooks/use-nonce";
 import {
   ColorSchemeScript,
@@ -178,11 +179,13 @@ export function Layout({
           initialLanguage={language}
           initialDictionary={dictionary}
         >
-          <ProgressBar />
-          <div id="app-main-content">{children}</div>
-          <ScrollRestoration nonce={nonce} />
-          <Scripts nonce={nonce} />
-          <Toaster position="top-center" theme={colorScheme} />
+          <TooltipProvider delayDuration={0}>
+            <ProgressBar />
+            <div id="app-main-content">{children}</div>
+            <ScrollRestoration nonce={nonce} />
+            <Scripts nonce={nonce} />
+            <Toaster position="top-center" theme={colorScheme} />
+          </TooltipProvider>
         </I18nProviderWithSync>
       </body>
     </html>

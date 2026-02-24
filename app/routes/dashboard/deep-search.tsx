@@ -59,9 +59,9 @@ import {
   DEFAULT_DEEP_SEARCH_ROUNDS,
 } from "~/lib/constants/deep-search";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -128,6 +128,7 @@ type RouteContext = {
 };
 
 type LoaderData = {
+  patientId: string;
   reports: DeepSearchReportSummary[];
   activeReport: DeepSearchReportView | null;
   startNewSearch: boolean;
@@ -199,6 +200,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     : null;
 
   return data<LoaderData>({
+    patientId: user.id,
     reports,
     activeReport,
     startNewSearch,
@@ -321,7 +323,7 @@ export async function action({
 }
 
 export default function DeepSearchDashboardPage() {
-  const { reports, activeReport, startNewSearch, patientName } =
+  const { patientId, reports, activeReport, startNewSearch, patientName } =
     useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const navigate = useNavigate();
@@ -335,6 +337,7 @@ export default function DeepSearchDashboardPage() {
   const wasSubmitting = useRef(false);
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const reportPanelRef = useRef<HTMLDivElement | null>(null);
+  const pollingSignatureRef = useRef<string | null>(null);
   const [historyFilter, setHistoryFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState("");
   const filteredReports = useMemo(() => {
@@ -422,12 +425,44 @@ export default function DeepSearchDashboardPage() {
     return [activeReport.report];
   }, [activeReport]);
 
-  useAdaptivePolling({
-    pendingItems: pendingReports,
-    poll: () => revalidator.revalidate(),
+  useEffect(() => {
+    if (pendingReports.length === 0) {
+      pollingSignatureRef.current = null;
+    }
+  }, [pendingReports.length]);
+
+  useTargetedPolling<DeepSearchReportView, (typeof pendingReports)[number]>({
+    url:
+      pendingReports.length > 0
+        ? `/api/deep-search/reports/${pendingReports[0]?.id}?patientId=${patientId}`
+        : null,
     isEnabled: pendingReports.length > 0,
+    pendingItems: pendingReports,
     getQueuedAt: (report) => report.startedAt ?? report.createdAt,
     intervals: { shortMs: 5000, mediumMs: 7000, longMs: 10_000 },
+    onData: (payload) => {
+      const signature = payload?.report
+        ? [
+            payload.report.id,
+            payload.report.status,
+            payload.report.currentRound,
+            payload.report.citationCount,
+            payload.report.updatedAt,
+          ].join("|")
+        : null;
+
+      if (!signature) {
+        return;
+      }
+      if (pollingSignatureRef.current === null) {
+        pollingSignatureRef.current = signature;
+        return;
+      }
+      if (pollingSignatureRef.current !== signature) {
+        pollingSignatureRef.current = signature;
+        revalidator.revalidate();
+      }
+    },
   });
 
   useEffect(() => {

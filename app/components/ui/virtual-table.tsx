@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { memo, useCallback, useMemo, type ReactNode } from "react";
 import { VirtualScroll, type VirtualScrollItem } from "./virtual-scroll";
 import { cn } from "~/lib/utils";
 
@@ -51,6 +51,22 @@ export function VirtualTable<T extends Record<string, any>>({
     })),
     [data, itemHeight]
   );
+  const gridTemplateColumns = useMemo(
+    () => columns.map((col) => col.width || "1fr").join(" "),
+    [columns],
+  );
+  const renderVirtualRow = useCallback(
+    ({ data: item, index }: VirtualScrollItem) => (
+      <MemoizedVirtualTableRow
+        item={item as T}
+        columns={columns}
+        index={index || 0}
+        onClick={onRowClick}
+        gridTemplateColumns={gridTemplateColumns}
+      />
+    ),
+    [columns, gridTemplateColumns, onRowClick],
+  );
 
   if (loading) {
     return (
@@ -72,9 +88,7 @@ export function VirtualTable<T extends Record<string, any>>({
     <div className={cn("border rounded-lg overflow-hidden", className)}>
       {/* Header */}
       <div className="bg-muted/50 border-b">
-        <div className="grid" style={{
-          gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
-        }}>
+        <div className="grid" style={{ gridTemplateColumns }}>
           {columns.map((column, idx) => (
             <div
               key={String(column.key)}
@@ -86,7 +100,7 @@ export function VirtualTable<T extends Record<string, any>>({
               )}
               style={{
                 minWidth: column.minWidth,
-                maxWidth: column.width || 'auto'
+                maxWidth: column.width || "auto"
               }}
               title={column.header}
             >
@@ -102,14 +116,7 @@ export function VirtualTable<T extends Record<string, any>>({
         itemHeight={itemHeight}
         estimatedItemHeight={estimatedItemHeight}
         height={height}
-        renderItem={({ data: item, index }) => (
-          <VirtualTableRow
-            item={item}
-            columns={columns}
-            index={index || 0}
-            onClick={onRowClick}
-          />
-        )}
+        renderItem={renderVirtualRow}
       />
     </div>
   );
@@ -120,13 +127,15 @@ interface VirtualTableRowProps<T> {
   columns: Column<T>[];
   index: number;
   onClick?: (item: T, index: number) => void;
+  gridTemplateColumns: string;
 }
 
 function VirtualTableRow<T extends Record<string, any>>({
   item,
   columns,
   index,
-  onClick
+  onClick,
+  gridTemplateColumns,
 }: VirtualTableRowProps<T>) {
   const handleClick = () => {
     onClick?.(item, index);
@@ -139,9 +148,7 @@ function VirtualTableRow<T extends Record<string, any>>({
         "grid group",
         onClick ? "cursor-pointer" : "cursor-default"
       )}
-      style={{
-        gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
-      }}
+      style={{ gridTemplateColumns }}
       onClick={handleClick}
       onKeyDown={(e) => {
         if (onClick && (e.key === "Enter" || e.key === " ")) {
@@ -169,7 +176,7 @@ function VirtualTableRow<T extends Record<string, any>>({
             )}
             style={{
               minWidth: column.minWidth,
-              maxWidth: column.width || 'auto'
+              maxWidth: column.width || "auto"
             }}
           >
             <div
@@ -184,6 +191,16 @@ function VirtualTableRow<T extends Record<string, any>>({
     </div>
   );
 }
+
+const MemoizedVirtualTableRow = memo(
+  VirtualTableRow,
+  (prevProps, nextProps) =>
+    prevProps.item === nextProps.item &&
+    prevProps.columns === nextProps.columns &&
+    prevProps.index === nextProps.index &&
+    prevProps.onClick === nextProps.onClick &&
+    prevProps.gridTemplateColumns === nextProps.gridTemplateColumns,
+) as typeof VirtualTableRow;
 
 // Mobile-optimized virtual card view for responsive design
 interface VirtualCardViewProps<T> {

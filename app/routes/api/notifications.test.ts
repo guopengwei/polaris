@@ -1,6 +1,6 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { queueTestEmailForUser } from "~/lib/services/email-notifications.server";
 import { requireUser } from "~/middlewares/auth-guard";

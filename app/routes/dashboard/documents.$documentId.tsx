@@ -39,6 +39,7 @@ import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
@@ -62,7 +63,7 @@ type DocumentDetailData = Exclude<DocumentDetail, null>;
 
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 
@@ -349,20 +350,43 @@ export default function DocumentDetailRoute({
   const metadataWasSubmitting = useRef(false);
   const deleteWasSubmitting = useRef(false);
   const optimisticAnnotationId = useRef<string | null>(null);
+  const pollingSignatureRef = useRef<string | null>(null);
+  const pendingJobs = useMemo(
+    () =>
+      jobs.filter(
+        (job) => job.status === "processing" || job.status === "queued",
+      ),
+    [jobs],
+  );
+  const hasPendingJobs = pendingJobs.length > 0;
 
-  // Auto-revalidate when document is processing
   useEffect(() => {
-    const latestJob = jobs[0];
-    if (
-      latestJob &&
-      (latestJob.status === "processing" || latestJob.status === "queued")
-    ) {
-      const interval = setInterval(() => {
-        revalidator.revalidate();
-      }, 3000);
-      return () => clearInterval(interval);
+    if (!hasPendingJobs) {
+      pollingSignatureRef.current = null;
     }
-  }, [jobs, revalidator]);
+  }, [hasPendingJobs]);
+
+  useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
+    url: hasPendingJobs
+      ? `/api/poll/document-jobs?documentId=${document.id}`
+      : null,
+    isEnabled: hasPendingJobs,
+    pendingItems: pendingJobs,
+    intervals: { shortMs: 3000, mediumMs: 4000, longMs: 6000 },
+    onData: (payload) => {
+      if (!payload?.signature) {
+        return;
+      }
+      if (pollingSignatureRef.current === null) {
+        pollingSignatureRef.current = payload.signature;
+        return;
+      }
+      if (pollingSignatureRef.current !== payload.signature) {
+        pollingSignatureRef.current = payload.signature;
+        revalidator.revalidate();
+      }
+    },
+  });
 
   useEffect(() => {
     setAnnotationList(annotations);

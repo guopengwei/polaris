@@ -70,11 +70,11 @@ import {
 import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
-} from "~/lib/guidelines/nccn-data";
-import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+} from "~/lib/guidelines/nccn-data.server";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -557,6 +557,7 @@ export default function GuidelinesPage() {
   const analysisFetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
   const jobAcksRef = useRef<Set<string>>(new Set());
+  const pollingSignatureRef = useRef<string | null>(null);
   const suggestionsPaywallToastAckRef = useRef(false);
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
@@ -609,6 +610,12 @@ export default function GuidelinesPage() {
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
   );
+
+  useEffect(() => {
+    if (pendingJobs.length === 0) {
+      pollingSignatureRef.current = null;
+    }
+  }, [pendingJobs.length]);
   const selectedAnalysisJob = useMemo(
     () =>
       selectedGuidelineId
@@ -722,10 +729,21 @@ export default function GuidelinesPage() {
     selectionFetcher.data,
   ]);
 
-  useAdaptivePolling({
-    pendingItems: pendingJobs,
-    poll: () => revalidator.revalidate(),
+  useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
+    url: pendingJobs.length > 0 ? "/api/poll/guideline-jobs" : null,
     isEnabled: pendingJobs.length > 0,
+    pendingItems: pendingJobs,
+    onData: (payload) => {
+      if (!payload?.signature) return;
+      if (pollingSignatureRef.current === null) {
+        pollingSignatureRef.current = payload.signature;
+        return;
+      }
+      if (pollingSignatureRef.current !== payload.signature) {
+        pollingSignatureRef.current = payload.signature;
+        revalidator.revalidate();
+      }
+    },
   });
 
   const directRecommendations =

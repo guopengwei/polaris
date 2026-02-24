@@ -1,7 +1,7 @@
 import { parseWithZod } from "@conform-to/zod";
 import type { ActionFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { languageFormSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import { safeRedirect } from "~/lib/utils/redirect.server";

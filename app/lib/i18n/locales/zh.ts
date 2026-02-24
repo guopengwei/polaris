@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const zh: TranslationDictionaryOverride = {
@@ -692,7 +691,6 @@ export const zh: TranslationDictionaryOverride = {
         "© {year} {app}。Polaris 是新加坡公司 DPATH PTE. LTD. 的产品。保留所有权利。本服务仅供参考，不能替代专业医疗建议、诊断或治疗。如果您对医疗状况有任何疑问，请务必咨询您的医生或其他合格医疗服务提供者。",
     },
   },
-  legal: { documents: legalDocuments.zh },
   emails: {
     footerCopyright: "© 2025 Polaris。保留所有权利。",
     verification: {

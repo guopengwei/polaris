@@ -33,7 +33,7 @@ import {
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getUserLanguage } from "~/lib/services/user-language.server";

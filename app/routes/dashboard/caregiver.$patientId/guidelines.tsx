@@ -31,9 +31,9 @@ import { userGuidelineSelections } from "~/lib/database/schema";
 import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
-} from "~/lib/guidelines/nccn-data";
+} from "~/lib/guidelines/nccn-data.server";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
   type EffectiveAiLanguageResolution,
   resolveEffectiveAiLanguageResolution,

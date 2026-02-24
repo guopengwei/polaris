@@ -1,5 +1,5 @@
 import { Loader2Icon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import type { Message } from "~/lib/services/messaging.server";
 import {
@@ -64,30 +64,37 @@ export function MessageList({
   // Logic for grouping and dividers
   const newMessagesDividerIndex =
     unreadCount > 0 ? messages.length - unreadCount : -1;
+  const metadataByIndex = useMemo(
+    () =>
+      messages.map((message, index) => {
+        const previousMessage = messages[index - 1];
+        const nextMessage = messages[index + 1];
 
-  const isGroupedWithPrevious = (index: number): boolean => {
-    if (index === 0) return false;
-    const prev = messages[index - 1];
-    const curr = messages[index];
-    if (!prev || !curr) return false;
-    if (prev.senderId !== curr.senderId) return false;
-    const diffMs = curr.createdAt.getTime() - prev.createdAt.getTime();
-    return diffMs < 120_000;
-  };
+        const isGroupedWithPrevious =
+          Boolean(previousMessage) &&
+          previousMessage?.senderId === message.senderId &&
+          message.createdAt.getTime() - previousMessage.createdAt.getTime() <
+            120_000;
 
-  const isLastInGroup = (index: number): boolean => {
-    const curr = messages[index];
-    if (!curr) return true;
-    const next = messages[index + 1];
-    if (!next) return true;
-    if (next.senderId !== curr.senderId) return true;
-    const diffMs = next.createdAt.getTime() - curr.createdAt.getTime();
-    return diffMs >= 120_000;
-  };
+        const isLastInGroup =
+          !nextMessage ||
+          nextMessage.senderId !== message.senderId ||
+          nextMessage.createdAt.getTime() - message.createdAt.getTime() >=
+            120_000;
 
-  const shouldShowTimestamp = (index: number): boolean => {
-    return isLastInGroup(index); // Simplify: only show timestamp for last in group or if hovered (handled in bubble)
-  };
+        return {
+          showDateSeparator:
+            index === 0 ||
+            (previousMessage &&
+              isDifferentDay(previousMessage.createdAt, message.createdAt)),
+          showNewMessagesDivider: index === newMessagesDividerIndex,
+          isGroupedWithPrevious,
+          isLastInGroup,
+          showTimestamp: isLastInGroup,
+        };
+      }),
+    [messages, newMessagesDividerIndex],
+  );
 
   return (
     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-4 py-4">
@@ -100,25 +107,21 @@ export function MessageList({
       )}
 
       {messages.map((message, index) => {
-        const prevMessage = messages[index - 1];
-        const showDateSep =
-          index === 0 ||
-          (prevMessage &&
-            isDifferentDay(prevMessage.createdAt, message.createdAt));
-
-        const showNewDivider = index === newMessagesDividerIndex;
+        const metadata = metadataByIndex[index];
 
         return (
           <div key={message.id}>
-            {showDateSep && <MessageDateSeparator date={message.createdAt} />}
-            {showNewDivider && <NewMessagesDivider />}
+            {metadata?.showDateSeparator && (
+              <MessageDateSeparator date={message.createdAt} />
+            )}
+            {metadata?.showNewMessagesDivider && <NewMessagesDivider />}
             <MessageBubble
               message={message}
               isOwn={message.senderId === userId}
               userRole={userRole}
-              isGrouped={isGroupedWithPrevious(index)}
-              isLastInGroup={isLastInGroup(index)}
-              showTimestamp={shouldShowTimestamp(index)}
+              isGrouped={metadata?.isGroupedWithPrevious}
+              isLastInGroup={metadata?.isLastInGroup}
+              showTimestamp={metadata?.showTimestamp}
             />
           </div>
         );

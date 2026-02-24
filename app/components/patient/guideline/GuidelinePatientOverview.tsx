@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
-import type { NccnGuidelineView } from "~/lib/guidelines/nccn-data";
+import type { NccnGuidelineView } from "~/lib/guidelines/nccn-data.server";
 import { useTranslations } from "~/lib/i18n/context";
 
 type GuidelinePatientOverviewProps = {

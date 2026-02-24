@@ -2,7 +2,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { redirect } from "react-router";
 
 import { toCareRole } from "~/lib/constants/roles";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getUserThreads } from "~/lib/services/messaging.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";

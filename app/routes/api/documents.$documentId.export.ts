@@ -1,7 +1,7 @@
 import { formatISO } from "date-fns";
 import { data, type LoaderFunctionArgs } from "react-router";
 
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";

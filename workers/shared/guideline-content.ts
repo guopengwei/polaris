@@ -1,4 +1,4 @@
-import { resolveGuidelinePromptContext } from "~/lib/guidelines/nccn-data";
+import { resolveGuidelinePromptContext } from "~/lib/guidelines/nccn-data.server";
 
 export const MAX_GUIDELINE_CONTENT_CHARS = 20_000;
 

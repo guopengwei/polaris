@@ -1,12 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { en } from "~/lib/i18n/locales/en";
 import { es } from "~/lib/i18n/locales/es";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 
 describe("getMetaDictionary", () => {
-  it("falls back to English when the root dictionary is missing", () => {
-    expect(getMetaDictionary([])).toBe(en);
+  it("falls back to an empty dictionary when the root dictionary is missing", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fallback = getMetaDictionary([]);
+    expect(fallback).toEqual({});
+    warnSpy.mockRestore();
   });
 
   it("returns the root dictionary when present", () => {
@@ -22,7 +24,8 @@ describe("getMetaDictionary", () => {
     ).toBe(es);
   });
 
-  it("falls back to English when the root dictionary is invalid", () => {
+  it("falls back to an empty dictionary when the root dictionary is invalid", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(
       getMetaDictionary([
         {
@@ -32,6 +35,7 @@ describe("getMetaDictionary", () => {
           },
         },
       ]),
-    ).toBe(en);
+    ).toEqual({});
+    warnSpy.mockRestore();
   });
 });

@@ -1,4 +1,3 @@
-import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
 export const de: TranslationDictionaryOverride = {
@@ -708,9 +707,6 @@ export const de: TranslationDictionaryOverride = {
       legal:
         "© {year} {app}. Polaris ist ein Produkt von DPATH PTE. LTD., einem Unternehmen mit Sitz in Singapur. Alle Rechte vorbehalten. Dieser Dienst dient nur zur Information und ersetzt keine ärztliche Beratung, Diagnose oder Behandlung. Wenden Sie sich bei gesundheitlichen Fragen immer an qualifiziertes medizinisches Personal.",
     },
-  },
-  legal: {
-    documents: legalDocuments.de,
   },
   emails: {
     footerCopyright: "© 2025 Polaris. Alle Rechte vorbehalten.",
