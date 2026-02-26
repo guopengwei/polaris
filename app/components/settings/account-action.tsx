@@ -28,7 +28,7 @@ export function DeleteAccount({ email }: { email: string }) {
   return (
     <ResponsiveDialog>
       <ResponsiveDialogTrigger asChild>
-        <Button variant="destructive" size="sm">
+        <Button variant="destructive" size="sm" className="min-h-10 px-4">
           {common.actions.delete}
         </Button>
       </ResponsiveDialogTrigger>
@@ -65,7 +65,11 @@ export function DeleteAccount({ email }: { email: string }) {
           </div>
           <ResponsiveDialogFooter>
             <ResponsiveDialogClose asChild>
-              <Button type="button" variant="outline" className="flex-1">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-10 flex-1 px-4"
+              >
                 {common.actions.cancel}
               </Button>
             </ResponsiveDialogClose>
@@ -74,7 +78,7 @@ export function DeleteAccount({ email }: { email: string }) {
               loadingText={common.status.deleting}
               isPending={isPending}
               variant="destructive"
-              className="flex-1"
+              className="min-h-10 flex-1 px-4"
               disabled={inputValue !== email || isPending}
             />
           </ResponsiveDialogFooter>
@@ -96,6 +100,7 @@ export function SignOut() {
       isPending={signOutIsPending}
       variant="outline"
       size="sm"
+      className="min-h-10 px-4"
       onClick={() =>
         signOutFetcher.submit(null, {
           method: "POST",

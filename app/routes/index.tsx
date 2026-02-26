@@ -5,10 +5,10 @@ import {
   FileTextIcon,
   HeartHandshakeIcon,
   MessageSquareIcon,
+  StarIcon,
   UsersIcon,
 } from "lucide-react";
 import type React from "react";
-import { useId } from "react";
 import { href, Link } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
@@ -52,6 +52,7 @@ const CAREGIVER_FEATURES: Array<{
 
 const TESTIMONIALS: TestimonialKey[] = ["sarah", "david", "jennifer"];
 const HOW_IT_WORKS_STEPS: HowItWorksKey[] = ["create", "connect", "manage"];
+const HOW_IT_WORKS_ID = "how-it-works" as const;
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const metaT = getMetaDictionary(matches).landing.meta;
@@ -87,7 +88,6 @@ export async function loader() {
 }
 
 export default function LandingRoute() {
-  const howItWorksId = useId();
   const { landing, common } = useTranslations();
   const { language } = useI18n();
   const { hero, patients, caregivers, howItWorks, testimonials, cta, footer } =
@@ -96,6 +96,15 @@ export default function LandingRoute() {
   const legalText = footer.legal
     .replace("{year}", currentYear)
     .replace("{app}", AppInfo.name);
+  const topNavLinkClassName =
+    "rounded-full px-3 py-2 text-muted-foreground text-sm transition-colors " +
+    "duration-200 hover:text-foreground focus-visible:outline-none " +
+    "focus-visible:ring-2 focus-visible:ring-ring " +
+    "focus-visible:ring-offset-2";
+  const footerLinkClassName =
+    "rounded-sm text-muted-foreground transition-colors duration-200 " +
+    "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 " +
+    "focus-visible:ring-ring focus-visible:ring-offset-2";
 
   // Structured Data (JSON-LD)
   const jsonLd = {
@@ -125,48 +134,74 @@ export default function LandingRoute() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       {/* Header */}
-      <header className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-sm">
-        <Container
-          maxWidth="7xl"
-          className="grid grid-cols-2 items-center gap-x-3 gap-y-2 py-3 sm:flex sm:justify-between sm:gap-3 sm:py-4"
-        >
-          <Link to="/">
-            <AppLogo compact />
-          </Link>
-          <div className="justify-self-end sm:hidden">
-            <Button asChild size="sm">
-              <Link to={href("/auth/sign-up")}>
-                {common.actions.getStarted}
-              </Link>
-            </Button>
-          </div>
-          <div className="col-span-2 flex items-center justify-between gap-2 sm:col-span-1 sm:justify-end sm:gap-3">
-            <div className="flex items-center gap-2">
-              <ColorSchemeToggle />
-              <LanguageSwitcher size="sm" />
-            </div>
-            <div className="flex items-center gap-2">
-              <Button asChild size="sm" variant="ghost">
-                <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
+      <header className="sticky top-0 z-app-header pt-safe">
+        <Container maxWidth="7xl" className="py-3 sm:py-4">
+          <div className="grid grid-cols-2 items-center gap-x-3 gap-y-3 rounded-2xl border border-border/60 bg-background/95 px-3 py-3 shadow-sm backdrop-blur-sm sm:px-4 sm:py-3.5 xl:grid-cols-[auto_1fr_auto]">
+            <Link
+              to="/"
+              className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <AppLogo compact />
+            </Link>
+            <div className="justify-self-end sm:hidden">
+              <Button asChild size="sm" className="min-h-11 px-4">
+                <Link to={href("/auth/sign-up")}>
+                  {common.actions.getStarted}
+                </Link>
               </Button>
-              <div className="hidden sm:block">
-                <Button asChild size="sm">
-                  <Link to={href("/auth/sign-up")}>
-                    {common.actions.getStarted}
+            </div>
+            <nav
+              className="col-span-2 hidden items-center justify-center gap-1 xl:flex"
+              aria-label={footer.product.title}
+            >
+              <Link to="#patients" className={topNavLinkClassName}>
+                {footer.product.links.patients}
+              </Link>
+              <Link to="#caregivers" className={topNavLinkClassName}>
+                {footer.product.links.support}
+              </Link>
+              <Link to={`#${HOW_IT_WORKS_ID}`} className={topNavLinkClassName}>
+                {hero.secondaryCta}
+              </Link>
+              <Link to="/pricing" className={topNavLinkClassName}>
+                {footer.product.links.pricing}
+              </Link>
+            </nav>
+            <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:justify-end xl:gap-3">
+              <div className="flex items-center gap-2">
+                <ColorSchemeToggle />
+                <LanguageSwitcher size="sm" />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  asChild
+                  size="sm"
+                  variant="ghost"
+                  className="min-h-11 px-4"
+                >
+                  <Link to={href("/auth/sign-in")}>
+                    {common.actions.signIn}
                   </Link>
                 </Button>
+                <div className="hidden sm:block">
+                  <Button asChild size="sm" className="min-h-11 px-4">
+                    <Link to={href("/auth/sign-up")}>
+                      {common.actions.getStarted}
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
         </Container>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden pt-10 pb-20 sm:pt-20 sm:pb-28">
-          <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
+        <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
+          <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-30 dark:opacity-20" />
           <Container maxWidth="7xl">
-            <div className="mx-auto max-w-3xl text-center">
+            <div className="mx-auto max-w-4xl rounded-3xl border border-border/60 bg-background/85 p-6 text-center shadow-sm backdrop-blur-sm sm:p-10 lg:p-12">
               <FadeIn delay={0.1}>
                 <Badge
                   variant="outline"
@@ -191,35 +226,35 @@ export default function LandingRoute() {
               </ScrollReveal>
               <ScrollReveal delay={0.4}>
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
-                    <Button size="lg" asChild className="w-full">
-                      <Link to={href("/auth/sign-up")}>
-                        {hero.primaryCta}
-                        <ArrowRightIcon className="ml-2 size-5" />
-                      </Link>
-                    </Button>
-                  </div>
-                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      asChild
-                      className="w-full"
-                    >
-                      <Link to={`#${howItWorksId}`}>{hero.secondaryCta}</Link>
-                    </Button>
-                  </div>
+                  <Button
+                    size="lg"
+                    asChild
+                    className="min-h-11 w-full sm:w-auto"
+                  >
+                    <Link to={href("/auth/sign-up")}>
+                      {hero.primaryCta}
+                      <ArrowRightIcon className="ml-2 size-5" />
+                    </Link>
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    asChild
+                    className="min-h-11 w-full sm:w-auto"
+                  >
+                    <Link to={`#${HOW_IT_WORKS_ID}`}>{hero.secondaryCta}</Link>
+                  </Button>
                 </div>
               </ScrollReveal>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-muted-foreground text-sm">
+              <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {hero.trustBadges.map((badge: string, index: number) => (
                   <ScrollReveal
                     key={badge}
                     delay={0.5 + index * 0.1}
-                    className="flex items-center gap-2"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/15 bg-background/70 px-3 py-2.5 text-foreground text-sm shadow-sm"
                   >
                     <CheckCircleIcon
-                      className="size-5 text-primary"
+                      className="size-4 text-primary"
                       aria-hidden
                     />
                     <span>{badge}</span>
@@ -231,7 +266,7 @@ export default function LandingRoute() {
         </section>
 
         {/* For Patients Section */}
-        <section id="patients" className="bg-muted/30 py-20">
+        <section id="patients" className="scroll-mt-28 bg-muted/30 py-20">
           <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
@@ -256,7 +291,7 @@ export default function LandingRoute() {
                 return (
                   <div
                     key={feature.key}
-                    className="hover:-translate-y-0.5 flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-transform duration-200 hover:shadow-md"
+                    className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
                   >
                     <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
                       <Icon className="size-6 text-primary" />
@@ -272,20 +307,18 @@ export default function LandingRoute() {
               })}
             </StaggerGrid>
             <ScrollReveal delay={0.3} className="mt-12 text-center">
-              <div className="hover:-translate-y-0.5 inline-block transition-transform duration-200">
-                <Button size="lg" asChild>
-                  <Link to={href("/auth/sign-up")}>
-                    {patients.cta}
-                    <ArrowRightIcon className="ml-2 size-4" />
-                  </Link>
-                </Button>
-              </div>
+              <Button size="lg" asChild className="min-h-11 shadow-sm">
+                <Link to={href("/auth/sign-up")}>
+                  {patients.cta}
+                  <ArrowRightIcon className="ml-2 size-4" />
+                </Link>
+              </Button>
             </ScrollReveal>
           </Container>
         </section>
 
         {/* For Caregivers Section */}
-        <section id="caregivers" className="py-20">
+        <section id="caregivers" className="scroll-mt-28 py-20">
           <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
@@ -309,7 +342,7 @@ export default function LandingRoute() {
                 return (
                   <div
                     key={feature.key}
-                    className="hover:-translate-y-0.5 flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-transform duration-200 hover:shadow-md"
+                    className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
                   >
                     <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
                       <Icon className="size-6 text-primary" />
@@ -325,20 +358,26 @@ export default function LandingRoute() {
               })}
             </StaggerGrid>
             <ScrollReveal delay={0.3} className="mt-12 text-center">
-              <div className="hover:-translate-y-0.5 inline-block transition-transform duration-200">
-                <Button size="lg" variant="outline" asChild>
-                  <Link to={href("/auth/sign-up")}>
-                    {caregivers.cta}
-                    <ArrowRightIcon className="ml-2 size-4" />
-                  </Link>
-                </Button>
-              </div>
+              <Button
+                size="lg"
+                variant="outline"
+                asChild
+                className="min-h-11 shadow-sm"
+              >
+                <Link to={href("/auth/sign-up")}>
+                  {caregivers.cta}
+                  <ArrowRightIcon className="ml-2 size-4" />
+                </Link>
+              </Button>
             </ScrollReveal>
           </Container>
         </section>
 
         {/* How It Works */}
-        <section id={howItWorksId} className="bg-muted/30 py-20">
+        <section
+          id={HOW_IT_WORKS_ID}
+          className="scroll-mt-28 bg-muted/30 py-20"
+        >
           <Container maxWidth="7xl">
             <ScrollReveal className="mb-16 text-center">
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
@@ -357,7 +396,7 @@ export default function LandingRoute() {
                 const copy = howItWorks.steps[stepKey];
                 return (
                   <div key={stepKey} className="relative">
-                    <div className="flex flex-col items-center text-center">
+                    <div className="flex h-full flex-col items-center rounded-2xl border border-border/60 bg-background p-6 text-center shadow-sm">
                       <ScaleIn delay={0.2 * index}>
                         <div className="mb-6 flex size-16 items-center justify-center rounded-full border-4 border-primary/20 bg-primary font-bold text-3xl text-primary-foreground">
                           {copy.step}
@@ -401,16 +440,15 @@ export default function LandingRoute() {
                 return (
                   <div
                     key={key}
-                    className="hover:-translate-y-0.5 flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-transform duration-200 hover:shadow-md"
+                    className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
                   >
                     <div className="flex gap-1">
                       {[0, 1, 2, 3, 4].map((star) => (
-                        <span
+                        <StarIcon
                           key={`star-${key}-${star}`}
-                          className="text-lg text-primary"
-                        >
-                          ★
-                        </span>
+                          className="size-4 fill-primary text-primary"
+                          aria-hidden
+                        />
                       ))}
                     </div>
                     <p className="text-foreground leading-relaxed">
@@ -434,7 +472,7 @@ export default function LandingRoute() {
         {/* CTA Section */}
         <section
           id="cta"
-          className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 py-20"
+          className="scroll-mt-28 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 py-20"
         >
           <Container maxWidth="7xl">
             <div className="mx-auto max-w-4xl text-center">
@@ -450,24 +488,24 @@ export default function LandingRoute() {
               </ScrollReveal>
               <ScrollReveal delay={0.3}>
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
-                    <Button size="lg" asChild className="w-full">
-                      <Link to={href("/auth/sign-up")}>
-                        {cta.primaryCta}
-                        <ArrowRightIcon className="ml-2 size-5" />
-                      </Link>
-                    </Button>
-                  </div>
-                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      asChild
-                      className="w-full"
-                    >
-                      <Link to={href("/auth/sign-in")}>{cta.secondaryCta}</Link>
-                    </Button>
-                  </div>
+                  <Button
+                    size="lg"
+                    asChild
+                    className="min-h-11 w-full sm:w-auto"
+                  >
+                    <Link to={href("/auth/sign-up")}>
+                      {cta.primaryCta}
+                      <ArrowRightIcon className="ml-2 size-5" />
+                    </Link>
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    asChild
+                    className="min-h-11 w-full sm:w-auto"
+                  >
+                    <Link to={href("/auth/sign-in")}>{cta.secondaryCta}</Link>
+                  </Button>
                 </div>
               </ScrollReveal>
               <ScrollReveal delay={0.4}>
@@ -498,22 +536,22 @@ export default function LandingRoute() {
               </h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <Link to="#patients" className="hover:text-foreground">
+                  <Link to="#patients" className={footerLinkClassName}>
                     {footer.product.links.patients}
                   </Link>
                 </li>
                 <li>
-                  <Link to="#caregivers" className="hover:text-foreground">
+                  <Link to="#caregivers" className={footerLinkClassName}>
                     {footer.product.links.support}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/features" className="hover:text-foreground">
+                  <Link to="/features" className={footerLinkClassName}>
                     {footer.product.links.features}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/pricing" className="hover:text-foreground">
+                  <Link to="/pricing" className={footerLinkClassName}>
                     {footer.product.links.pricing}
                   </Link>
                 </li>
@@ -525,22 +563,22 @@ export default function LandingRoute() {
               </h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <Link to="/about" className="hover:text-foreground">
+                  <Link to="/about" className={footerLinkClassName}>
                     {footer.company.links.about}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/privacy" className="hover:text-foreground">
+                  <Link to="/privacy" className={footerLinkClassName}>
                     {footer.company.links.privacy}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/terms" className="hover:text-foreground">
+                  <Link to="/terms" className={footerLinkClassName}>
                     {footer.company.links.terms}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/security" className="hover:text-foreground">
+                  <Link to="/security" className={footerLinkClassName}>
                     {footer.company.links.security}
                   </Link>
                 </li>
@@ -552,12 +590,12 @@ export default function LandingRoute() {
               </h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
-                  <Link to="/help" className="hover:text-foreground">
+                  <Link to="/help" className={footerLinkClassName}>
                     {footer.support.links.help}
                   </Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="hover:text-foreground">
+                  <Link to="/contact" className={footerLinkClassName}>
                     {footer.support.links.contact}
                   </Link>
                 </li>

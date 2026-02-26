@@ -80,20 +80,27 @@ function useMenuItems(): MenuItem[] {
 
 export function Menu() {
   const menuItems = useMenuItems();
+  const settingsT = useTranslations().dashboard.settings.menu;
   return (
-    <div className="-mx-4 sm:-mx-6 lg:-mx-8 sticky top-[var(--app-header-height)] z-app-header mb-8 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <div className="relative flex gap-6 overflow-x-auto sm:gap-8">
+    <div className="-mx-4 sm:-mx-6 lg:-mx-8 sticky top-[var(--app-header-height)] z-app-header mb-8 px-4 pt-2 sm:px-6 lg:px-8">
+      <div className="rounded-2xl border border-border/60 bg-background/95 px-2 py-2 shadow-sm backdrop-blur-sm">
+        <nav
+          className="flex gap-2 overflow-x-auto"
+          aria-label={settingsT.title}
+        >
           {menuItems.map((item) => (
             <NavLink
               key={item.title}
               to={item.url}
+              prefetch="intent"
               className={({ isActive }) =>
                 cn(
-                  "relative flex items-center justify-start gap-1.5 py-4 text-muted-foreground",
+                  "inline-flex min-h-11 items-center justify-start gap-2 rounded-full border border-transparent px-3 py-2 text-muted-foreground text-sm transition-colors duration-200",
                   {
-                    "font-medium text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground after:content-['']":
+                    "border-border/70 bg-background font-medium text-foreground shadow-sm":
                       isActive,
+                    "hover:border-border/60 hover:bg-background/70 hover:text-foreground":
+                      !isActive,
                   },
                 )
               }
@@ -102,8 +109,7 @@ export function Menu() {
               <span>{item.title}</span>
             </NavLink>
           ))}
-          <div className="-z-10 absolute inset-x-0 bottom-0 h-0.5 bg-muted" />
-        </div>
+        </nav>
       </div>
     </div>
   );

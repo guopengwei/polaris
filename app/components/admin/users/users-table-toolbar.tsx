@@ -33,17 +33,18 @@ export function UsersTableToolbar({
   const t = translations.admin.users.table;
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectedCount = table.getSelectedRowModel().rows.length;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {/* Left side - Search */}
-      <div className="flex items-center gap-3">
-        <div className="relative">
+      <div className="flex w-full items-center gap-3 sm:w-auto">
+        <div className="relative w-full sm:w-auto">
           <Input
             id={`${id}-input`}
             ref={inputRef}
             className={cn(
-              "peer min-w-60 bg-background bg-gradient-to-br from-accent/60 to-accent ps-9",
+              "peer h-11 w-full min-w-0 bg-background bg-gradient-to-br from-accent/60 to-accent ps-10 sm:min-w-60 md:h-9",
               Boolean(table.getColumn("name")?.getFilterValue()) && "pe-9",
             )}
             value={(table.getColumn("name")?.getFilterValue() ?? "") as string}
@@ -60,7 +61,7 @@ export function UsersTableToolbar({
           {Boolean(table.getColumn("name")?.getFilterValue()) && (
             <button
               type="button"
-              className="absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="absolute inset-y-0 end-0 flex h-full w-11 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:w-9"
               aria-label={t.search.clearFilterAriaLabel}
               onClick={() => {
                 table.getColumn("name")?.setFilterValue("");
@@ -76,63 +77,78 @@ export function UsersTableToolbar({
       </div>
 
       {/* Right side - Actions and Filters */}
-      <div className="flex items-center gap-3">
+      <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
         {/* Delete button */}
-        {table.getSelectedRowModel().rows.length > 0 && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button className="ml-auto" variant="outline">
-                <TrashIcon
-                  className="-ms-1 opacity-60"
-                  size={16}
-                  aria-hidden="true"
-                />
-                {common.actions.delete}
-                <span className="-me-1 ms-1 inline-flex h-5 max-h-full items-center rounded border border-border bg-background px-1 font-[inherit] font-medium text-[0.625rem] text-muted-foreground/70">
-                  {table.getSelectedRowModel().rows.length}
-                </span>
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <div className="flex flex-col gap-2 max-sm:items-center sm:flex-row sm:gap-4">
-                <div
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border"
-                  aria-hidden="true"
+        {selectedCount > 0 && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-11 w-full px-4 md:min-h-9 md:w-auto md:px-3"
+              onClick={() => table.resetRowSelection()}
+            >
+              <XIcon
+                className="-ms-1 opacity-60"
+                size={16}
+                aria-hidden="true"
+              />
+              {common.actions.clear}
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  className="min-h-11 w-full px-4 md:min-h-9 md:w-auto md:px-3"
+                  variant="outline"
                 >
-                  <AlertCircleIcon className="opacity-80" size={16} />
-                </div>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>{t.deleteDialog.title}</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    {t.deleteDialog.descriptionTemplate
-                      .replace(
-                        "{count}",
-                        String(table.getSelectedRowModel().rows.length),
-                      )
-                      .replace(
-                        "{suffix}",
-                        table.getSelectedRowModel().rows.length === 1
-                          ? ""
-                          : t.deleteDialog.suffixPlural,
-                      )}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-              </div>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{common.actions.cancel}</AlertDialogCancel>
-                <AlertDialogAction
-                  className={cn(buttonVariants({ variant: "destructive" }))}
-                  onClick={onDeleteRows}
-                >
+                  <TrashIcon
+                    className="-ms-1 opacity-60"
+                    size={16}
+                    aria-hidden="true"
+                  />
                   {common.actions.delete}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  <span className="-me-1 ms-1 inline-flex h-5 max-h-full items-center rounded border border-border bg-background px-1 font-[inherit] font-medium text-[0.625rem] text-muted-foreground/70">
+                    {selectedCount}
+                  </span>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <div className="flex flex-col gap-2 max-sm:items-center sm:flex-row sm:gap-4">
+                  <div
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border"
+                    aria-hidden="true"
+                  >
+                    <AlertCircleIcon className="opacity-80" size={16} />
+                  </div>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t.deleteDialog.title}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t.deleteDialog.descriptionTemplate
+                        .replace("{count}", String(selectedCount))
+                        .replace(
+                          "{suffix}",
+                          selectedCount === 1
+                            ? ""
+                            : t.deleteDialog.suffixPlural,
+                        )}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{common.actions.cancel}</AlertDialogCancel>
+                  <AlertDialogAction
+                    className={cn(buttonVariants({ variant: "destructive" }))}
+                    onClick={onDeleteRows}
+                  >
+                    {common.actions.delete}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </>
         )}
 
         {/* Filter */}
-        <UserStatusFilter table={table} />
+        <UserStatusFilter table={table} triggerClassName="w-full sm:w-auto" />
       </div>
     </div>
   );

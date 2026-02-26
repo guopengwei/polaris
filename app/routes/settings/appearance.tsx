@@ -61,69 +61,79 @@ export default function AppearanceRoute() {
 
   return (
     <SettingsLayout title={t.title} description={t.description}>
-      <RadioGroup
-        className="grid grid-cols-3 gap-4 py-4 sm:gap-6"
-        name="colorScheme"
-        value={colorScheme}
-        defaultValue={colorScheme}
-        onValueChange={(value: ColorScheme) => setColorScheme(value)}
-      >
-        {ColorSchemeSchema.shape.colorScheme.options.map((value) => (
-          <label key={value} htmlFor={value} className="relative">
-            <RadioGroupItem id={value} value={value} className="peer sr-only" />
-            <div
-              aria-hidden
-              className={`relative h-40 w-full cursor-pointer overflow-hidden rounded-lg border border-input shadow-xs outline-none transition-[color,box-shadow] peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-ring peer-data-[state=checked]:bg-accent peer-data-disabled:opacity-50 ${THEME_PREVIEWS[value].container}`}
-            >
-              <div className="flex h-full flex-col gap-3 p-4 text-muted-foreground text-xs">
-                <div
-                  className={`h-3 w-16 rounded-full ${THEME_PREVIEWS[value].pill}`}
-                />
-                <div
-                  className={`h-6 w-4/5 rounded-md ${THEME_PREVIEWS[value].card}`}
-                />
-                <div className="mt-auto flex gap-2">
+      <div className="px-4 py-6 sm:px-6">
+        <RadioGroup
+          className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5"
+          name="colorScheme"
+          value={colorScheme}
+          defaultValue={colorScheme}
+          onValueChange={(value: ColorScheme) => setColorScheme(value)}
+        >
+          {ColorSchemeSchema.shape.colorScheme.options.map((value) => (
+            <label key={value} htmlFor={value} className="relative">
+              <RadioGroupItem
+                id={value}
+                value={value}
+                className="peer sr-only"
+              />
+              <div
+                aria-hidden
+                className={`relative h-40 w-full cursor-pointer overflow-hidden rounded-xl border border-input shadow-xs outline-none transition-[color,box-shadow,border-color] duration-200 peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-primary/70 peer-data-[state=checked]:bg-accent peer-data-disabled:opacity-50 ${THEME_PREVIEWS[value].container}`}
+              >
+                <div className="flex h-full flex-col gap-3 p-4 text-muted-foreground text-xs">
                   <div
-                    className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].card}`}
+                    className={`h-3 w-16 rounded-full ${THEME_PREVIEWS[value].pill}`}
                   />
                   <div
-                    className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].accent}`}
+                    className={`h-6 w-4/5 rounded-md ${THEME_PREVIEWS[value].card}`}
                   />
+                  <div className="mt-auto flex gap-2">
+                    <div
+                      className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].card}`}
+                    />
+                    <div
+                      className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].accent}`}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-            <span className="group mt-2 flex items-center gap-1 peer-data-[state=unchecked]:text-muted-foreground/70">
-              <CheckIcon
-                size={16}
-                className="group-peer-data-[state=unchecked]:hidden"
-                aria-hidden="true"
-              />
-              <MinusIcon
-                size={16}
-                className="group-peer-data-[state=checked]:hidden"
-                aria-hidden="true"
-              />
-              <span className="font-medium text-xs">{themeLabels[value]}</span>
-            </span>
-          </label>
-        ))}
-      </RadioGroup>
+              <span className="group mt-2 inline-flex min-h-10 items-center gap-1 rounded-full border border-border/60 bg-background px-3 peer-data-[state=unchecked]:text-muted-foreground/70">
+                <CheckIcon
+                  size={16}
+                  className="group-peer-data-[state=unchecked]:hidden"
+                  aria-hidden="true"
+                />
+                <MinusIcon
+                  size={16}
+                  className="group-peer-data-[state=checked]:hidden"
+                  aria-hidden="true"
+                />
+                <span className="font-medium text-xs">
+                  {themeLabels[value]}
+                </span>
+              </span>
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
 
-      <div className="border-border/60 border-t pt-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <p className="font-medium">{t.largeText.title}</p>
-            <p className="text-muted-foreground text-sm">
-              {t.largeText.description}
-            </p>
+      <div className="border-border/60 border-t px-4 py-6 sm:px-6">
+        <div className="rounded-xl border border-border/60 bg-background/70 p-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="font-medium">{t.largeText.title}</p>
+              <p className="text-muted-foreground text-sm">
+                {t.largeText.description}
+              </p>
+            </div>
+            <Switch
+              checked={textSize === "large"}
+              onCheckedChange={(checked) =>
+                setTextSize(checked ? "large" : "default")
+              }
+              aria-label={t.largeText.title}
+            />
           </div>
-          <Switch
-            checked={textSize === "large"}
-            onCheckedChange={(checked) =>
-              setTextSize(checked ? "large" : "default")
-            }
-            aria-label={t.largeText.title}
-          />
         </div>
       </div>
     </SettingsLayout>

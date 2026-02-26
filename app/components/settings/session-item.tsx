@@ -26,7 +26,7 @@ export function SessionItem({
   });
 
   return (
-    <div className="flex w-full items-center justify-between gap-4 px-4 py-3">
+    <div className="flex min-h-16 w-full items-center justify-between gap-4 px-4 py-3 sm:px-5">
       <div className="flex-shrink-0">
         {isMobile ? (
           <SmartphoneIcon className="size-4 text-muted-foreground" />
@@ -42,7 +42,7 @@ export function SessionItem({
             {browserLabel}
           </span>
           {isCurrentSession && (
-            <span className="flex h-3 flex-shrink-0 items-center gap-1 rounded-md border border-primary px-0.5 text-primary text-xs sm:h-auto sm:px-1.5">
+            <span className="flex h-5 flex-shrink-0 items-center gap-1 rounded-full border border-primary/60 bg-primary/10 px-2 text-primary text-xs">
               <span className="size-1.5 rounded-full bg-primary" />
               <span className="hidden sm:inline">{t.labels.currentDevice}</span>
             </span>

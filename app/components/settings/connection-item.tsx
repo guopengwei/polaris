@@ -17,13 +17,15 @@ export function ConnectionItem({
 }) {
   const t = useTranslations().dashboard.settings.pages.connections.status;
   return (
-    <div className="flex flex-col gap-2 px-4 py-3 hover:bg-accent">
+    <div className="flex min-h-16 flex-col gap-2 px-4 py-3 transition-colors duration-200 hover:bg-accent/60 sm:px-5">
       <div className="flex items-center gap-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-muted">
           <connection.icon className="size-5" />
         </div>
         <div className="flex flex-col gap-0.5">
-          <p className="font-medium text-sm">{connection.displayName}</p>
+          <p className="font-medium text-sm leading-tight">
+            {connection.displayName}
+          </p>
           <p className="text-muted-foreground text-xs">
             {connection.isConnected && connection.createdAt
               ? t.connectedOnTemplate.replace("{date}", connection.createdAt)

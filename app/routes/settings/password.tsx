@@ -99,7 +99,10 @@ export default function ChangePasswordRoute() {
           <Link
             target="_blank"
             to={href("/auth/forget-password")}
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "min-h-10 px-4",
+            )}
           >
             {t.resetCta}
           </Link>

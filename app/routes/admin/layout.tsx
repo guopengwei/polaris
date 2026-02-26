@@ -15,10 +15,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function AuthenticatedLayout(_: Route.ComponentProps) {
   return (
     <SidebarProvider
-      defaultOpen={true}
+      defaultOpen
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 56)",
+          "--sidebar-width-icon": "3.5rem",
         } as React.CSSProperties
       }
     >
@@ -26,7 +27,11 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
       <SidebarInset>
         <AppHeader />
         <div className="flex flex-1 flex-col bg-muted/10">
-          <Container className="flex flex-1 flex-col gap-4 py-6">
+          <Container
+            maxWidth="120rem"
+            align="start"
+            className="flex min-w-0 flex-1 flex-col gap-6 py-6 md:gap-8 md:py-8"
+          >
             <Outlet />
           </Container>
         </div>

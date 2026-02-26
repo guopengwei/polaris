@@ -32,19 +32,19 @@ export function DashboardTopBar({
     <>
       <header
         className={cn(
-          "sticky top-0 z-app-header border-border/60 border-b bg-background/60 px-4 pt-safe backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6 lg:px-8 print:hidden",
+          "sticky top-0 z-app-header px-4 pt-safe pb-2 sm:px-6 lg:px-8 print:hidden",
           className,
         )}
       >
         <Container maxWidth="120rem" align="start" padding="none">
-          <div className="flex h-12 items-center justify-between gap-3 md:h-14">
+          <div className="relative flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background/95 px-2 py-2 shadow-sm backdrop-blur-sm sm:px-3">
             <div className="flex flex-1 items-center gap-3 text-sm">
               {!isDashboardRoot ? (
-                <MobileBackButton className="md:hidden" />
+                <MobileBackButton className="size-10 md:hidden" />
               ) : (
-                <SidebarTrigger className="-ml-1.5 md:hidden" />
+                <SidebarTrigger className="size-10 md:hidden" />
               )}
-              <SidebarTrigger className="-ml-1.5 hidden md:flex" />
+              <SidebarTrigger className="hidden size-9 md:inline-flex" />
               <Separator
                 orientation="vertical"
                 className="hidden h-5 md:block"
@@ -55,7 +55,7 @@ export function DashboardTopBar({
             </div>
 
             {/* Mobile Title */}
-            <div className="-translate-x-1/2 absolute left-1/2 truncate font-semibold text-sm md:hidden">
+            <div className="-translate-x-1/2 absolute left-1/2 max-w-[42%] truncate font-semibold text-sm md:hidden">
               <Breadcrumbs mobileOnly />
             </div>
 
@@ -65,13 +65,13 @@ export function DashboardTopBar({
                 variant="ghost"
                 size="icon"
                 asChild
-                className="hidden sm:inline-flex"
+                className="hidden sm:inline-flex sm:size-10"
               >
                 <Link to="/dashboard/todos" aria-label={todosLabel}>
                   <CircleFadingPlusIcon />
                 </Link>
               </Button>
-              <ColorSchemeToggle className="hidden sm:flex" />
+              <ColorSchemeToggle className="hidden sm:inline-flex sm:size-10" />
               <UserNav />
               {afterActions}
             </div>
@@ -79,9 +79,11 @@ export function DashboardTopBar({
         </Container>
       </header>
       {children ? (
-        <div className="border-border/60 border-b bg-background/40 px-4 py-2 sm:px-6 md:py-3 lg:px-8 print:hidden">
+        <div className="px-4 pb-3 sm:px-6 md:pb-4 lg:px-8 print:hidden">
           <Container maxWidth="120rem" align="start" padding="none">
-            <div className="flex flex-col gap-3">{children}</div>
+            <div className="rounded-2xl border border-border/60 bg-background/70 px-3 py-3 shadow-sm backdrop-blur-sm sm:px-4">
+              <div className="flex flex-col gap-3">{children}</div>
+            </div>
           </Container>
         </div>
       ) : null}

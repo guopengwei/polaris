@@ -33,11 +33,13 @@ export const PatientHeader = memo(function PatientHeader({
 
   return (
     <DashboardTopBar>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="text-sm">
-          <span className="font-medium text-muted-foreground">{greeting}</span>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="inline-flex min-h-11 max-w-full items-center rounded-full border border-primary/20 bg-primary/5 px-4 py-2">
+          <span className="truncate font-semibold text-foreground text-sm">
+            {greeting}
+          </span>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2">
           <CareTeamSummaryPill summary={careTeamSummary} />
           {showCreditBalance ? (
             <CreditBalanceBadge
@@ -70,7 +72,7 @@ function CareTeamSummaryPill({
       : t.careCircle.membersPlural.replace("{count}", String(memberCount));
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-4 py-1.5 text-muted-foreground text-xs">
+    <div className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/70 bg-background px-4 py-2 text-muted-foreground text-xs shadow-sm">
       <UsersIcon className="size-3.5" aria-hidden />
       <span className="font-medium text-foreground">{t.careCircle.label}</span>
       <span className="text-foreground">{memberLabel}</span>
@@ -87,16 +89,16 @@ function QuickActionsRow({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex items-center gap-2 font-medium text-muted-foreground text-sm">
+      <div className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border/60 bg-background px-3 text-muted-foreground text-sm shadow-sm">
         <CalendarCheck2Icon className="size-3.5" aria-hidden />
-        {t.quickActions}
+        <span className="font-medium">{t.quickActions}</span>
       </div>
       {actions.map((action) => (
         <Button
           key={action.to}
           variant="outline"
           size="sm"
-          className="gap-2"
+          className="min-h-10 gap-2 shadow-sm"
           asChild
         >
           <Link to={action.to} prefetch="intent">

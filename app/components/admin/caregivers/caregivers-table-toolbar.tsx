@@ -19,12 +19,12 @@ export function CaregiversTableToolbar({ table }: CaregiversTableToolbarProps) {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="relative">
+      <div className="relative w-full sm:w-auto">
         <Input
           id={`${id}-search`}
           ref={inputRef}
           className={cn(
-            "peer min-w-64 bg-background ps-9",
+            "peer h-11 w-full min-w-0 bg-background bg-gradient-to-br from-accent/60 to-accent ps-10 sm:min-w-64 md:h-9",
             filterValue && "pe-9",
           )}
           value={filterValue}
@@ -39,7 +39,7 @@ export function CaregiversTableToolbar({ table }: CaregiversTableToolbarProps) {
         {filterValue ? (
           <button
             type="button"
-            className="absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70"
+            className="absolute inset-y-0 end-0 flex h-full w-11 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:w-9"
             aria-label={t.clearFilterAriaLabel}
             onClick={() => {
               nameColumn?.setFilterValue("");

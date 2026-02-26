@@ -61,15 +61,10 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Trial Matcher Overhaul**: The matching engine uses a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing to handle large trial sets without timeouts, providing granular progress tracking.
 *   **Molecular Tumor Board Stability**: Improved the stability of the Molecular Tumor Board UI by ensuring optimistic task updates are preserved during route revalidation.
 *   **Second Opinion 2.0**: The Second Opinion feature has been decoupled from the Guideline Analysis pipeline. It can now be triggered independently based on the latest patient context snapshot, significantly reducing the time-to-value for patients.
-*   **Mobile-First Accessibility**: Interactive elements are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
+*   **Admin & Support Suite Overhaul**: Includes comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments from the Users table with mandatory reason logging and audit trails. Admin tables are wrapped in shadow-sm cards with standardized padding for consistency across all management views.
+*   **Settings Refinement**: Settings pages (Appearance, Language, Notifications, Credits, Connections, Sessions) have been redesigned with a consistent card-based layout, improved grouping, and touch-optimized interactive elements (min-h-11) for better mobile accessibility.
+*   **Mobile-First Accessibility**: Interactive elements (buttons, inputs, select triggers) are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (`app/components/messaging/redesign/`), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
-*   **Caregiver Workspace**: The patient queue features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.
-*   **Latest-First Strategy**: The Molecular Tumor Board feature has been simplified to always show the most recent report, eliminating the manual history selection card.
-*   **Horizontal Navigation**: Technical/clinical mode includes a horizontal sticky navigation bar to maintain context and allow manual switching between report sections without aggressive URL tracking during scrolling.
-*   **Language Mismatch Protection**: AI features (Guidelines, Second Opinion) now detect when historical reports were generated in a different language than the current account preference, offering a clear path to regenerate and hiding inconsistent data.
-*   **On-the-fly AI Translation**: Caregivers can translate patient AI reports into their own preferred language within the workspace without re-running analysis, using a dedicated translation API.
-*   **Pricing Transparency**: Introduced a dedicated `/pricing` route and locale-specific pricing overrides to clearly communicate credit costs for AI features. Users receive 200 free trial credits upon signup, and credit balance changes are animated in the UI with toast notifications.
-*   **Admin Tools**: Includes comprehensive caregiver management and manual user credit adjustments with audit logging.
 *   **Server-Side i18n Sync**: Use `dictionaries.sync.server.ts` for synchronous dictionary access in server-side code (loaders/tests) to prevent client-side bloat.
 
 ## Development Workflow

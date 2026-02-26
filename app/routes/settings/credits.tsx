@@ -10,6 +10,7 @@ import {
 
 import { CreditBalance, PurchaseCreditsDialog } from "~/components/billing";
 import { SettingsLayout } from "~/components/settings/settings-layout";
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
@@ -119,7 +120,7 @@ export default function CreditSettingsRoute() {
 
   return (
     <SettingsLayout title={settingsT.title} description={settingsT.description}>
-      <div className="space-y-6 py-6">
+      <div className="space-y-6 px-4 py-6 sm:px-6">
         <div className="grid gap-4 lg:grid-cols-2">
           <CreditBalance
             data={balance}
@@ -140,13 +141,13 @@ export default function CreditSettingsRoute() {
             </CardHeader>
             <CardContent className="space-y-3 text-muted-foreground text-sm">
               <p>{settingsT.addCredits.helper}</p>
-              <button
+              <Button
                 type="button"
                 onClick={() => setPurchaseDialogOpen(true)}
-                className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground shadow-xs transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="min-h-11"
               >
                 {settingsT.addCredits.cta}
-              </button>
+              </Button>
             </CardContent>
           </Card>
         </div>

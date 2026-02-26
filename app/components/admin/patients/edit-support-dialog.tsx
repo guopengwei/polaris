@@ -25,6 +25,7 @@ import {
 } from "~/components/ui/select";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminSupportConnection } from "~/lib/services/admin-patients.server";
+import { cn } from "~/lib/utils";
 import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
@@ -32,6 +33,7 @@ type EditSupportDialogProps = {
   patientId: string;
   connection: AdminSupportConnection;
   onSuccess?: () => void;
+  triggerClassName?: string;
 };
 
 const ACCESS_LEVEL_OPTIONS = ["view", "edit"] as const;
@@ -41,6 +43,7 @@ export function EditSupportDialog({
   patientId,
   connection,
   onSuccess,
+  triggerClassName,
 }: EditSupportDialogProps) {
   const translations = useTranslations();
   const t = translations.admin.patients.support.edit;
@@ -99,7 +102,11 @@ export function EditSupportDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn("min-h-11 px-4 md:min-h-9 md:px-3", triggerClassName)}
+        >
           {common.actions.edit}
         </Button>
       </ResponsiveDialogTrigger>
@@ -191,7 +198,11 @@ export function EditSupportDialog({
             </div>
           </div>
           <ResponsiveDialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-h-11 px-4 md:min-h-9 md:px-3"
+            >
               {isSubmitting ? t.actions.saving : t.actions.save}
             </Button>
           </ResponsiveDialogFooter>

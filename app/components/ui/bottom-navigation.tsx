@@ -7,10 +7,10 @@ import {
   MoreHorizontalIcon,
   UsersIcon,
 } from "lucide-react";
+import { useMemo } from "react";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { useSidebar } from "./sidebar";
-import { useMemo } from "react";
 
 type NavItem = {
   id: string;
@@ -19,6 +19,9 @@ type NavItem = {
   match?: string | string[];
   onClick?: () => void;
 };
+
+const isPathMatch = (pathname: string, match: string) =>
+  pathname === match || pathname.startsWith(`${match}/`);
 
 interface BottomNavigationProps {
   userRole?: "patient" | "caregiver";
@@ -99,18 +102,14 @@ export function BottomNavigation({
     ];
   }, [setOpenMobile, userRole]);
 
-  const isPathMatch = (pathname: string, match: string) =>
-    pathname === match || pathname.startsWith(`${match}/`);
-
   const isActive = (item: NavItem): boolean => {
     if (!item.match) return false;
     const matches = Array.isArray(item.match) ? item.match : [item.match];
     return matches.some((match) => {
-        if (Array.isArray(item.match)) {
-             // If it's an array of exact matches
-             return location.pathname === match;
-        }
-        return isPathMatch(location.pathname, match);
+      if (Array.isArray(item.match)) {
+        return location.pathname === match;
+      }
+      return isPathMatch(location.pathname, match);
     });
   };
 
@@ -146,10 +145,10 @@ export function BottomNavigation({
           );
 
           const className = cn(
-            "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border border-transparent px-2 py-2.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             active
-              ? "text-primary"
-              : "text-muted-foreground hover:text-foreground",
+              ? "border-primary/30 bg-primary/10 text-primary shadow-sm"
+              : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
           );
 
           if (item.href) {

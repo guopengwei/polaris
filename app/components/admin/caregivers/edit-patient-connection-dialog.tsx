@@ -25,6 +25,7 @@ import {
 } from "~/components/ui/select";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminCaregiverConnection } from "~/lib/services/admin-caregivers.server";
+import { cn } from "~/lib/utils";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
 import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
 
@@ -32,6 +33,7 @@ type EditPatientConnectionDialogProps = {
   caregiverId: string;
   connection: AdminCaregiverConnection;
   onSuccess?: () => void;
+  triggerClassName?: string;
 };
 
 const ACCESS_LEVEL_OPTIONS = ["view", "edit"] as const;
@@ -41,6 +43,7 @@ export function EditPatientConnectionDialog({
   caregiverId,
   connection,
   onSuccess,
+  triggerClassName,
 }: EditPatientConnectionDialogProps) {
   const translations = useTranslations();
   const t = translations.admin.caregivers.patients.edit;
@@ -98,7 +101,11 @@ export function EditPatientConnectionDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn("min-h-11 px-4 md:min-h-8 md:px-3", triggerClassName)}
+        >
           {translations.common.actions.edit}
         </Button>
       </ResponsiveDialogTrigger>
@@ -187,7 +194,11 @@ export function EditPatientConnectionDialog({
             </div>
           </div>
           <ResponsiveDialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-h-11 px-4 md:min-h-9 md:px-3"
+            >
               {isSubmitting ? t.actions.saving : t.actions.save}
             </Button>
           </ResponsiveDialogFooter>

@@ -126,7 +126,7 @@ export const getUsersTableColumns = (
     cell: ({ row }) => (
       <Badge
         variant={row.original.role === "admin" ? "default" : "secondary"}
-        className="gap-1 px-1.5 capitalize"
+        className="h-6 gap-1 px-2 text-[11px] capitalize"
       >
         {row.original.role === "admin" ? (
           <ShieldUserIcon className="size-3" />
@@ -145,12 +145,15 @@ export const getUsersTableColumns = (
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
         {row.original.banned ? (
-          <Badge variant="destructive" className="gap-1">
+          <Badge variant="destructive" className="h-6 gap-1 px-2 text-[11px]">
             <AlertTriangleIcon className="h-3 w-3" />
             {t.status.banned}
           </Badge>
         ) : (
-          <Badge variant="outline" className="gap-1 text-emerald-600">
+          <Badge
+            variant="outline"
+            className="h-6 gap-1 px-2 text-[11px] text-emerald-600"
+          >
             <CheckIcon className="h-3 w-3" />
             {t.status.active}
           </Badge>
@@ -211,7 +214,7 @@ export const getUsersTableColumns = (
     cell: ({ row }) => (
       <div className="flex items-center gap-1 text-muted-foreground text-sm">
         <CalendarIcon className="h-3 w-3" />
-        {new Date(row.original.createdAt).toLocaleDateString()}
+        {new Date(row.original.createdAt).toLocaleDateString("en-US")}
       </div>
     ),
     size: 100,
@@ -223,6 +226,7 @@ export const getUsersTableColumns = (
       <Button
         size="sm"
         variant="outline"
+        className="min-h-11 px-4 md:min-h-8 md:px-2.5"
         onClick={() => options?.onAdjustCredits?.(row.original)}
         disabled={!options?.onAdjustCredits}
       >

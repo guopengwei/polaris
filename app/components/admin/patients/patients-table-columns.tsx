@@ -70,13 +70,13 @@ export function getPatientColumns({
           <div className="flex flex-wrap gap-2 text-xs">
             <Badge
               variant="outline"
-              className="border-emerald-200 text-emerald-700"
+              className="h-6 border-emerald-200 px-2 text-[11px] text-emerald-700"
             >
               {t.supportTeam.activeTemplate.replace("{count}", String(active))}
             </Badge>
             <Badge
               variant="outline"
-              className="border-amber-200 text-amber-700"
+              className="h-6 border-amber-200 px-2 text-[11px] text-amber-700"
             >
               {t.supportTeam.pendingTemplate.replace(
                 "{count}",
@@ -103,8 +103,13 @@ export function getPatientColumns({
       size: 200,
       cell: ({ row }) => (
         <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link to={`/admin/patients/${row.original.id}`}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-11 px-4 md:min-h-8 md:px-2.5"
+            asChild
+          >
+            <Link to={`/admin/patients/${row.original.id}`} prefetch="intent">
               {t.actions.open}
             </Link>
           </Button>
@@ -112,7 +117,7 @@ export function getPatientColumns({
             <AlertDialogTrigger
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "text-destructive hover:text-destructive",
+                "min-h-11 px-4 text-destructive hover:text-destructive md:min-h-8 md:px-2.5",
               )}
             >
               {t.actions.remove}

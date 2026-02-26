@@ -91,7 +91,11 @@ export function EditPatientDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-h-11 px-4 md:min-h-9 md:px-3"
+        >
           {t.edit.trigger}
         </Button>
       </ResponsiveDialogTrigger>
@@ -207,7 +211,11 @@ export function EditPatientDialog({
             </div>
           </div>
           <ResponsiveDialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-h-11 px-4 md:min-h-9 md:px-3"
+            >
               {isSubmitting ? t.edit.saving : t.edit.save}
             </Button>
           </ResponsiveDialogFooter>

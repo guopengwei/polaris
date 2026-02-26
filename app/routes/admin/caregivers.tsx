@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { CaregiversTable } from "~/components/admin/caregivers/caregivers-table";
 import { CreateCaregiverDialog } from "~/components/admin/caregivers/create-caregiver-dialog";
 import { PageHeader } from "~/components/layout/page-header";
+import { Card, CardContent } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
@@ -163,22 +164,28 @@ export default function AdminCaregiversRoute() {
           t.activeRecordsTemplate,
           caregivers.length,
         )}
+        actionsClassName="w-full sm:w-auto"
         actions={
           <CreateCaregiverDialog
             fetcher={createFetcher}
             onSuccess={() => revalidator.revalidate()}
+            triggerClassName="w-full sm:w-auto"
           />
         }
       />
-      <CaregiversTable
-        data={caregivers}
-        onDelete={(caregiver) => {
-          const formData = new FormData();
-          formData.append("intent", "admin:caregiver:delete");
-          formData.append("caregiverId", caregiver.id);
-          deleteFetcher.submit(formData, { method: "post" });
-        }}
-      />
+      <Card className="border-border/60 shadow-sm">
+        <CardContent className="p-4 sm:p-5">
+          <CaregiversTable
+            data={caregivers}
+            onDelete={(caregiver) => {
+              const formData = new FormData();
+              formData.append("intent", "admin:caregiver:delete");
+              formData.append("caregiverId", caregiver.id);
+              deleteFetcher.submit(formData, { method: "post" });
+            }}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

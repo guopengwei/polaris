@@ -42,8 +42,8 @@ export default function ConnectionsRoute({
 
   return (
     <SettingsLayout title={t.title} description={t.description}>
-      <div className="py-4">
-        <div className="divide-y overflow-hidden rounded-lg border shadow-xs">
+      <div className="px-4 py-6 sm:px-6">
+        <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/60 bg-background/70 shadow-sm">
           {connections.map((connection) => (
             <ConnectionItem key={connection.provider} connection={connection} />
           ))}

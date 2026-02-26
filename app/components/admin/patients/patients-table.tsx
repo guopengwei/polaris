@@ -123,7 +123,6 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
       <PatientsTableToolbar table={table} />
       <ResponsiveDataTable
         columns={columns}
-        data={tableData}
         table={table}
         emptyMessage={t.emptyMessage}
         renderCard={renderCard}

@@ -48,6 +48,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -101,8 +102,10 @@ export default function AdminIndexRoute({
   const translations = useTranslations();
   const t = translations.admin.dashboard;
   const commonActions = translations.common.actions;
+  const commonMessages = translations.common.messages;
   const metricsCopy = t.metrics;
   const numberLocale = language === "en" ? "en-US" : language;
+  const isMobile = useIsMobile();
   const revalidator = useRevalidator();
   const statusFetcher = useFetcher<IntentResponse>();
   const payoutFetcher = useFetcher<IntentResponse>();
@@ -171,6 +174,49 @@ export default function AdminIndexRoute({
   const exportJobsCopy = t.exportJobs;
   const paymentCopy = t.paymentBatches;
 
+  const handleCampaignStatusChange = (campaignId: string, value: string) => {
+    setPendingStatusCampaignId(campaignId);
+    setPendingStatusValue(value);
+    const formData = new FormData();
+    formData.append("intent", "update-campaign-status");
+    formData.append("campaignId", campaignId);
+    formData.append("status", value);
+    statusFetcher.submit(formData, {
+      method: "post",
+      action: ADMIN_API_ROUTE,
+    });
+  };
+
+  const handleQueuePayout = (campaignId: string) => {
+    setPendingPayoutCampaignId(campaignId);
+    const formData = new FormData();
+    formData.append("intent", "queue-payout");
+    formData.append("campaignId", campaignId);
+    payoutFetcher.submit(formData, {
+      method: "post",
+      action: ADMIN_API_ROUTE,
+    });
+  };
+
+  const handleRequestExport = (
+    campaignId: string,
+    patientId: string,
+    exportKey: string,
+  ) => {
+    setPendingExportKey(exportKey);
+    const formData = new FormData();
+    formData.append("intent", "request-export");
+    formData.append("campaignId", campaignId);
+    formData.append("patientId", patientId);
+    formData.append("includeDocuments", "true");
+    formData.append("includeBiomarkers", "true");
+    formData.append("includeTimeline", "true");
+    exportFetcher.submit(formData, {
+      method: "post",
+      action: ADMIN_API_ROUTE,
+    });
+  };
+
   return (
     <div className="space-y-8">
       <PageHeader size="lg" title={greeting} description={pageDescription} />
@@ -209,29 +255,20 @@ export default function AdminIndexRoute({
       </section>
 
       <section>
-        <Card>
+        <Card className="border-border/60 shadow-sm">
           <CardHeader className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <CardTitle>{campaignCopy.title}</CardTitle>
               <CardDescription>{campaignCopy.description}</CardDescription>
             </div>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{campaignCopy.headers.campaign}</TableHead>
-                  <TableHead>{campaignCopy.headers.reward}</TableHead>
-                  <TableHead>{campaignCopy.headers.consents}</TableHead>
-                  <TableHead>{campaignCopy.headers.pending}</TableHead>
-                  <TableHead>{campaignCopy.headers.lastExport}</TableHead>
-                  <TableHead>{campaignCopy.headers.status}</TableHead>
-                  <TableHead className="text-right">
-                    {campaignCopy.headers.actions}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+          <CardContent className="pt-0">
+            {dashboard.campaigns.length === 0 ? (
+              <div className="rounded-xl border border-border/60 bg-muted/20 p-6 text-center text-muted-foreground text-sm">
+                {commonMessages.noResultsFound}
+              </div>
+            ) : isMobile ? (
+              <div className="space-y-3">
                 {dashboard.campaigns.map((campaign) => {
                   const pendingExports = campaign.pendingExports;
                   const pendingRewards = campaign.pendingRewards;
@@ -241,145 +278,304 @@ export default function AdminIndexRoute({
                   const payoutPending =
                     pendingPayoutCampaignId === campaign.id &&
                     payoutFetcher.state !== "idle";
+                  const selectedStatus =
+                    pendingStatusCampaignId === campaign.id &&
+                    pendingStatusValue
+                      ? pendingStatusValue
+                      : campaign.status;
+                  const statusLabel =
+                    campaignCopy.statuses[
+                      selectedStatus as keyof typeof campaignCopy.statuses
+                    ] || selectedStatus;
+
                   return (
-                    <TableRow key={campaign.id}>
-                      <TableCell className="min-w-[160px] align-top">
-                        <div className="font-medium">{campaign.title}</div>
-                        <div className="text-muted-foreground text-sm">
-                          {campaign.organizationName}
+                    <div
+                      key={campaign.id}
+                      className="rounded-xl border border-border/60 bg-muted/20 p-3.5 text-sm"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-medium">{campaign.title}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {campaign.organizationName}
+                          </p>
                         </div>
-                      </TableCell>
-                      <TableCell className="align-top">
-                        <div className="font-medium">
-                          {formatCurrency(
-                            campaign.rewardAmountCents,
-                            campaign.rewardCurrency,
-                            numberLocale,
-                          )}
-                        </div>
-                        <div className="text-muted-foreground text-sm">
-                          {campaign.rewardType ??
-                            campaignCopy.rewardTypeFallback}
-                        </div>
-                      </TableCell>
-                      <TableCell className="align-top">
-                        <div className="font-semibold">
-                          {campaign.activeConsents.toLocaleString(numberLocale)}{" "}
-                          {campaignCopy.consentsActive}
-                        </div>
-                        <div className="text-muted-foreground text-sm">
-                          {campaign.revokedConsents.toLocaleString(
-                            numberLocale,
-                          )}{" "}
-                          {campaignCopy.consentsRevoked}
-                        </div>
-                      </TableCell>
-                      <TableCell className="space-y-1 align-top">
-                        <StatusPill
-                          label={campaignCopy.pendingExportsLabel}
-                          value={pendingExports}
-                          locale={numberLocale}
-                        />
-                        <StatusPill
-                          label={campaignCopy.pendingRewardsLabel}
-                          value={pendingRewards}
-                          locale={numberLocale}
-                        />
-                      </TableCell>
-                      <TableCell className="align-top text-sm">
-                        {campaign.lastExportedAt
-                          ? formatRelative(campaign.lastExportedAt)
-                          : campaignCopy.lastExportEmpty}
-                      </TableCell>
-                      <TableCell className="align-top">
-                        <Select
-                          value={
-                            pendingStatusCampaignId === campaign.id &&
-                            pendingStatusValue
-                              ? pendingStatusValue
-                              : campaign.status
-                          }
-                          disabled={statusPending}
-                          onValueChange={(value) => {
-                            setPendingStatusCampaignId(campaign.id);
-                            setPendingStatusValue(value);
-                            const formData = new FormData();
-                            formData.append("intent", "update-campaign-status");
-                            formData.append("campaignId", campaign.id);
-                            formData.append("status", value);
-                            statusFetcher.submit(formData, {
-                              method: "post",
-                              action: ADMIN_API_ROUTE,
-                            });
-                          }}
-                        >
-                          <SelectTrigger
-                            aria-label={campaignCopy.statusSelectLabel}
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {campaignStatusOptions.map((option) => (
-                              <SelectItem
-                                key={option.value}
-                                value={option.value}
-                              >
-                                {option.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
-                      <TableCell className="text-right align-top">
-                        <Button
+                        <Badge
                           variant="outline"
-                          size="sm"
-                          disabled={payoutPending || pendingRewards === 0}
-                          onClick={() => {
-                            setPendingPayoutCampaignId(campaign.id);
-                            const formData = new FormData();
-                            formData.append("intent", "queue-payout");
-                            formData.append("campaignId", campaign.id);
-                            payoutFetcher.submit(formData, {
-                              method: "post",
-                              action: ADMIN_API_ROUTE,
-                            });
-                          }}
+                          className="h-6 w-fit px-2 text-[11px] capitalize"
                         >
-                          {payoutPending
-                            ? campaignCopy.queuePayouts.pending
-                            : campaignCopy.queuePayouts.idle}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                          {statusLabel}
+                        </Badge>
+                      </div>
+
+                      <div className="mt-3 grid gap-3 text-sm">
+                        <div>
+                          <p className="text-muted-foreground text-xs">
+                            {campaignCopy.headers.reward}
+                          </p>
+                          <p className="font-medium">
+                            {formatCurrency(
+                              campaign.rewardAmountCents,
+                              campaign.rewardCurrency,
+                              numberLocale,
+                            )}
+                          </p>
+                          <p className="text-muted-foreground text-xs">
+                            {campaign.rewardType ??
+                              campaignCopy.rewardTypeFallback}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground text-xs">
+                            {campaignCopy.headers.consents}
+                          </p>
+                          <p className="font-medium">
+                            {campaign.activeConsents.toLocaleString(
+                              numberLocale,
+                            )}{" "}
+                            {campaignCopy.consentsActive}
+                          </p>
+                          <p className="text-muted-foreground text-xs">
+                            {campaign.revokedConsents.toLocaleString(
+                              numberLocale,
+                            )}{" "}
+                            {campaignCopy.consentsRevoked}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground text-xs">
+                            {campaignCopy.headers.pending}
+                          </p>
+                          <div className="mt-1 flex flex-wrap gap-2">
+                            <StatusPill
+                              label={campaignCopy.pendingExportsLabel}
+                              value={pendingExports}
+                              locale={numberLocale}
+                            />
+                            <StatusPill
+                              label={campaignCopy.pendingRewardsLabel}
+                              value={pendingRewards}
+                              locale={numberLocale}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground text-xs">
+                            {campaignCopy.headers.lastExport}
+                          </p>
+                          <p className="font-medium text-sm">
+                            {campaign.lastExportedAt
+                              ? formatRelative(campaign.lastExportedAt)
+                              : campaignCopy.lastExportEmpty}
+                          </p>
+                        </div>
+                        <div className="space-y-2">
+                          <Select
+                            value={selectedStatus}
+                            disabled={statusPending}
+                            onValueChange={(value) =>
+                              handleCampaignStatusChange(campaign.id, value)
+                            }
+                          >
+                            <SelectTrigger
+                              aria-label={campaignCopy.statusSelectLabel}
+                              className="w-full"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {campaignStatusOptions.map((option) => (
+                                <SelectItem
+                                  key={option.value}
+                                  value={option.value}
+                                >
+                                  {option.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="min-h-11 w-full px-4 md:min-h-9 md:px-3"
+                            disabled={payoutPending || pendingRewards === 0}
+                            onClick={() => handleQueuePayout(campaign.id)}
+                          >
+                            {payoutPending
+                              ? campaignCopy.queuePayouts.pending
+                              : campaignCopy.queuePayouts.idle}
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
                   );
                 })}
-              </TableBody>
-            </Table>
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-border/60">
+                <div className="overflow-x-auto">
+                  <Table className="min-w-[980px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {campaignCopy.headers.campaign}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {campaignCopy.headers.reward}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {campaignCopy.headers.consents}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {campaignCopy.headers.pending}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {campaignCopy.headers.lastExport}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {campaignCopy.headers.status}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 text-right md:h-9">
+                          {campaignCopy.headers.actions}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {dashboard.campaigns.map((campaign) => {
+                        const pendingExports = campaign.pendingExports;
+                        const pendingRewards = campaign.pendingRewards;
+                        const statusPending =
+                          pendingStatusCampaignId === campaign.id &&
+                          statusFetcher.state !== "idle";
+                        const payoutPending =
+                          pendingPayoutCampaignId === campaign.id &&
+                          payoutFetcher.state !== "idle";
+                        return (
+                          <TableRow
+                            key={campaign.id}
+                            className="hover:bg-accent/40"
+                          >
+                            <TableCell className="min-w-[160px] align-top">
+                              <div className="font-medium">
+                                {campaign.title}
+                              </div>
+                              <div className="text-muted-foreground text-sm">
+                                {campaign.organizationName}
+                              </div>
+                            </TableCell>
+                            <TableCell className="align-top">
+                              <div className="font-medium">
+                                {formatCurrency(
+                                  campaign.rewardAmountCents,
+                                  campaign.rewardCurrency,
+                                  numberLocale,
+                                )}
+                              </div>
+                              <div className="text-muted-foreground text-sm">
+                                {campaign.rewardType ??
+                                  campaignCopy.rewardTypeFallback}
+                              </div>
+                            </TableCell>
+                            <TableCell className="align-top">
+                              <div className="font-semibold">
+                                {campaign.activeConsents.toLocaleString(
+                                  numberLocale,
+                                )}{" "}
+                                {campaignCopy.consentsActive}
+                              </div>
+                              <div className="text-muted-foreground text-sm">
+                                {campaign.revokedConsents.toLocaleString(
+                                  numberLocale,
+                                )}{" "}
+                                {campaignCopy.consentsRevoked}
+                              </div>
+                            </TableCell>
+                            <TableCell className="space-y-1 align-top">
+                              <StatusPill
+                                label={campaignCopy.pendingExportsLabel}
+                                value={pendingExports}
+                                locale={numberLocale}
+                              />
+                              <StatusPill
+                                label={campaignCopy.pendingRewardsLabel}
+                                value={pendingRewards}
+                                locale={numberLocale}
+                              />
+                            </TableCell>
+                            <TableCell className="align-top text-sm">
+                              {campaign.lastExportedAt
+                                ? formatRelative(campaign.lastExportedAt)
+                                : campaignCopy.lastExportEmpty}
+                            </TableCell>
+                            <TableCell className="align-top">
+                              <Select
+                                value={
+                                  pendingStatusCampaignId === campaign.id &&
+                                  pendingStatusValue
+                                    ? pendingStatusValue
+                                    : campaign.status
+                                }
+                                disabled={statusPending}
+                                onValueChange={(value) =>
+                                  handleCampaignStatusChange(campaign.id, value)
+                                }
+                              >
+                                <SelectTrigger
+                                  aria-label={campaignCopy.statusSelectLabel}
+                                  className="min-w-[10.5rem]"
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {campaignStatusOptions.map((option) => (
+                                    <SelectItem
+                                      key={option.value}
+                                      value={option.value}
+                                    >
+                                      {option.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </TableCell>
+                            <TableCell className="text-right align-top">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="min-h-11 px-4 md:min-h-9 md:px-3"
+                                disabled={payoutPending || pendingRewards === 0}
+                                onClick={() => handleQueuePayout(campaign.id)}
+                              >
+                                {payoutPending
+                                  ? campaignCopy.queuePayouts.pending
+                                  : campaignCopy.queuePayouts.idle}
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="border-border/60 shadow-sm lg:col-span-2">
           <CardHeader>
             <CardTitle>{recentConsentsCopy.title}</CardTitle>
             <CardDescription>{recentConsentsCopy.description}</CardDescription>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{recentConsentsCopy.headers.patient}</TableHead>
-                  <TableHead>{recentConsentsCopy.headers.campaign}</TableHead>
-                  <TableHead>{recentConsentsCopy.headers.status}</TableHead>
-                  <TableHead>{recentConsentsCopy.headers.updated}</TableHead>
-                  <TableHead className="text-right">
-                    {recentConsentsCopy.headers.export}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+          <CardContent className="pt-0">
+            {dashboard.recentConsents.length === 0 ? (
+              <div className="rounded-xl border border-border/60 bg-muted/20 p-6 text-center text-muted-foreground text-sm">
+                {commonMessages.noResultsFound}
+              </div>
+            ) : isMobile ? (
+              <div className="space-y-3">
                 {dashboard.recentConsents.map((consent) => {
                   const statusLabel = consent.consentGiven
                     ? recentConsentsCopy.statusActive
@@ -388,142 +584,282 @@ export default function AdminIndexRoute({
                   const exportPending =
                     pendingExportKey === exportKey &&
                     exportFetcher.state !== "idle";
+
                   return (
-                    <TableRow key={consent.id}>
-                      <TableCell>
-                        <div className="font-medium">
-                          {consent.patientName ??
-                            recentConsentsCopy.patientUnknown}
+                    <div
+                      key={consent.id}
+                      className="rounded-xl border border-border/60 bg-muted/20 p-3.5 text-sm"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-medium">
+                            {consent.patientName ??
+                              recentConsentsCopy.patientUnknown}
+                          </p>
+                          <p className="text-muted-foreground text-xs">
+                            {consent.patientEmail ??
+                              recentConsentsCopy.emailUnknown}
+                          </p>
                         </div>
-                        <div className="text-muted-foreground text-sm">
-                          {consent.patientEmail ??
-                            recentConsentsCopy.emailUnknown}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-medium">
-                          {consent.campaignTitle}
-                        </div>
-                      </TableCell>
-                      <TableCell>
                         <Badge
                           variant={
                             consent.consentGiven ? "outline" : "destructive"
                           }
+                          className="h-6 w-fit px-2 text-[11px]"
                         >
                           {statusLabel}
                         </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {formatRelative(consent.lastUpdatedAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button asChild size="sm" variant="outline">
-                            <Link to={`/admin/consents/${consent.id}/receipt`}>
+                      </div>
+                      <div className="mt-3 grid gap-3 text-sm">
+                        <div>
+                          <p className="text-muted-foreground text-xs">
+                            {recentConsentsCopy.headers.campaign}
+                          </p>
+                          <p className="font-medium">{consent.campaignTitle}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground text-xs">
+                            {recentConsentsCopy.headers.updated}
+                          </p>
+                          <p className="font-medium text-sm">
+                            {formatRelative(consent.lastUpdatedAt)}
+                          </p>
+                        </div>
+                        <div className="grid gap-2">
+                          <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="min-h-11 w-full px-4 md:min-h-9 md:px-3"
+                          >
+                            <Link
+                              to={`/admin/consents/${consent.id}/receipt`}
+                              prefetch="intent"
+                            >
                               {commonActions.view}
                             </Link>
                           </Button>
                           <Button
                             size="sm"
                             variant="secondary"
+                            className="min-h-11 w-full px-4 md:min-h-9 md:px-3"
                             disabled={!consent.consentGiven || exportPending}
-                            onClick={() => {
-                              setPendingExportKey(exportKey);
-                              const formData = new FormData();
-                              formData.append("intent", "request-export");
-                              formData.append("campaignId", consent.campaignId);
-                              formData.append("patientId", consent.patientId);
-                              formData.append("includeDocuments", "true");
-                              formData.append("includeBiomarkers", "true");
-                              formData.append("includeTimeline", "true");
-                              exportFetcher.submit(formData, {
-                                method: "post",
-                                action: ADMIN_API_ROUTE,
-                              });
-                            }}
+                            onClick={() =>
+                              handleRequestExport(
+                                consent.campaignId,
+                                consent.patientId,
+                                exportKey,
+                              )
+                            }
                           >
                             {exportPending
                               ? recentConsentsCopy.exportButtons.pending
                               : recentConsentsCopy.exportButtons.idle}
                           </Button>
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+                    </div>
                   );
                 })}
-              </TableBody>
-            </Table>
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-border/60">
+                <div className="overflow-x-auto">
+                  <Table className="min-w-[860px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {recentConsentsCopy.headers.patient}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {recentConsentsCopy.headers.campaign}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {recentConsentsCopy.headers.status}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 md:h-9">
+                          {recentConsentsCopy.headers.updated}
+                        </TableHead>
+                        <TableHead className="h-11 bg-muted/40 text-right md:h-9">
+                          {recentConsentsCopy.headers.export}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {dashboard.recentConsents.map((consent) => {
+                        const statusLabel = consent.consentGiven
+                          ? recentConsentsCopy.statusActive
+                          : recentConsentsCopy.statusRevoked;
+                        const exportKey = `${consent.campaignId}:${consent.patientId}`;
+                        const exportPending =
+                          pendingExportKey === exportKey &&
+                          exportFetcher.state !== "idle";
+                        return (
+                          <TableRow
+                            key={consent.id}
+                            className="hover:bg-accent/40"
+                          >
+                            <TableCell>
+                              <div className="font-medium">
+                                {consent.patientName ??
+                                  recentConsentsCopy.patientUnknown}
+                              </div>
+                              <div className="text-muted-foreground text-sm">
+                                {consent.patientEmail ??
+                                  recentConsentsCopy.emailUnknown}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="font-medium">
+                                {consent.campaignTitle}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant={
+                                  consent.consentGiven
+                                    ? "outline"
+                                    : "destructive"
+                                }
+                              >
+                                {statusLabel}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              {formatRelative(consent.lastUpdatedAt)}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex justify-end gap-2">
+                                <Button
+                                  asChild
+                                  size="sm"
+                                  variant="outline"
+                                  className="min-h-11 px-4 md:min-h-9 md:px-3"
+                                >
+                                  <Link
+                                    to={`/admin/consents/${consent.id}/receipt`}
+                                    prefetch="intent"
+                                  >
+                                    {commonActions.view}
+                                  </Link>
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="min-h-11 px-4 md:min-h-9 md:px-3"
+                                  disabled={
+                                    !consent.consentGiven || exportPending
+                                  }
+                                  onClick={() =>
+                                    handleRequestExport(
+                                      consent.campaignId,
+                                      consent.patientId,
+                                      exportKey,
+                                    )
+                                  }
+                                >
+                                  {exportPending
+                                    ? recentConsentsCopy.exportButtons.pending
+                                    : recentConsentsCopy.exportButtons.idle}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between">
+        <Card className="border-border/60 shadow-sm">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle>{auditCopy.title}</CardTitle>
               <CardDescription>{auditCopy.description}</CardDescription>
             </div>
-            <Badge variant="outline" className="flex items-center gap-1">
+            <Badge
+              variant="outline"
+              className="flex h-6 items-center gap-1 px-2 text-[11px]"
+            >
               <ActivityIcon className="size-3" />
               {auditCopy.realtime}
             </Badge>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-4">
-              {dashboard.auditEntries.length === 0 && (
-                <li className="text-muted-foreground text-sm">
-                  {auditCopy.empty}
-                </li>
-              )}
-              {dashboard.auditEntries.map((entry) => (
-                <li key={entry.id} className="border-border border-l pl-3">
-                  <p className="font-medium text-sm">{entry.description}</p>
-                  <p className="text-muted-foreground text-xs">
-                    {formatRelative(entry.createdAt)} ·{" "}
-                    {entry.actorName ?? auditCopy.actorSystem}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            {dashboard.auditEntries.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{auditCopy.empty}</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {dashboard.auditEntries.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="rounded-lg border border-border/60 bg-muted/20 p-3"
+                  >
+                    <p className="font-medium text-sm">{entry.description}</p>
+                    <p className="mt-1 text-muted-foreground text-xs">
+                      {formatRelative(entry.createdAt)} ·{" "}
+                      {entry.actorName ?? auditCopy.actorSystem}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
-          <CardFooter>
-            <Button asChild variant="link" className="p-0 text-sm">
-              <Link to="/admin/audit-log">{auditCopy.viewFullLog}</Link>
+          <CardFooter className="pt-0">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="min-h-11 w-full px-4 md:min-h-9 md:w-auto md:px-3"
+            >
+              <Link to="/admin/audit-log" prefetch="intent">
+                {auditCopy.viewFullLog}
+              </Link>
             </Button>
           </CardFooter>
         </Card>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="border-border/60 shadow-sm">
           <CardHeader>
             <CardTitle>{exportJobsCopy.title}</CardTitle>
             <CardDescription>{exportJobsCopy.description}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             {dashboard.exportJobs.length === 0 && (
               <p className="text-muted-foreground text-sm">
                 {exportJobsCopy.empty}
               </p>
             )}
             {dashboard.exportJobs.map((job) => (
-              <div key={job.id} className="rounded-lg border p-3 text-sm">
-                <div className="flex items-center justify-between">
+              <div
+                key={job.id}
+                className="rounded-xl border border-border/60 bg-muted/20 p-3.5 text-sm transition-colors hover:bg-muted/30"
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <p className="font-medium">{job.campaignTitle}</p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="break-words text-muted-foreground text-xs">
                       {exportJobsCopy.requestedByTemplate.replace(
                         "{name}",
                         job.requestedBy.name ?? exportJobsCopy.notAvailable,
                       )}
                     </p>
                   </div>
-                  <Badge variant="outline" className="capitalize">
+                  <Badge
+                    variant="outline"
+                    className="h-6 w-fit px-2 text-[11px] capitalize"
+                  >
                     {exportJobsCopy.statuses[
                       job.status as keyof typeof exportJobsCopy.statuses
                     ] || job.status}
                   </Badge>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-muted-foreground text-xs">
+                <dl className="mt-3 grid grid-cols-1 gap-2 text-muted-foreground text-xs sm:grid-cols-2 [&_dd]:mt-0.5 [&_dd]:font-medium [&_dd]:text-foreground [&_dt]:uppercase [&_dt]:tracking-wide">
                   <div>
                     <dt>{exportJobsCopy.created}</dt>
                     <dd>{formatRelative(job.createdAt)}</dd>
@@ -538,7 +874,7 @@ export default function AdminIndexRoute({
                   </div>
                 </dl>
                 {(job.errorMessage || job.errorCode) && (
-                  <p className="mt-2 text-destructive text-xs">
+                  <p className="mt-2 break-words rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-destructive text-xs">
                     {(job.errorCode &&
                       exportJobsCopy.errors?.[
                         job.errorCode as keyof typeof exportJobsCopy.errors
@@ -551,20 +887,23 @@ export default function AdminIndexRoute({
             ))}
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-border/60 shadow-sm">
           <CardHeader>
             <CardTitle>{paymentCopy.title}</CardTitle>
             <CardDescription>{paymentCopy.description}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             {dashboard.paymentBatches.length === 0 && (
               <p className="text-muted-foreground text-sm">
                 {paymentCopy.empty}
               </p>
             )}
             {dashboard.paymentBatches.map((batch) => (
-              <div key={batch.id} className="rounded-lg border p-3 text-sm">
-                <div className="flex items-center justify-between">
+              <div
+                key={batch.id}
+                className="rounded-xl border border-border/60 bg-muted/20 p-3.5 text-sm transition-colors hover:bg-muted/30"
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <p className="font-medium">
                       {paymentCopy.batchLabelTemplate.replace(
@@ -584,21 +923,23 @@ export default function AdminIndexRoute({
                     variant={
                       batch.status === "failed" ? "destructive" : "outline"
                     }
-                    className="capitalize"
+                    className="h-6 w-fit px-2 text-[11px] capitalize"
                   >
                     {paymentCopy.statuses[
                       batch.status as keyof typeof paymentCopy.statuses
                     ] || batch.status}
                   </Badge>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-muted-foreground text-xs">
+                <dl className="mt-3 grid grid-cols-1 gap-2 text-muted-foreground text-xs sm:grid-cols-2 [&_dd]:mt-0.5 [&_dd]:font-medium [&_dd]:text-foreground [&_dt]:uppercase [&_dt]:tracking-wide">
                   <div>
                     <dt>{paymentCopy.submitted}</dt>
                     <dd>{formatRelative(batch.submittedAt)}</dd>
                   </div>
                   <div>
                     <dt>{paymentCopy.notes}</dt>
-                    <dd>{batch.notes ?? paymentCopy.noNotes}</dd>
+                    <dd className="break-words">
+                      {batch.notes ?? paymentCopy.noNotes}
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -624,13 +965,17 @@ function MetricCard({
   locale?: string;
 }) {
   return (
-    <Card>
+    <Card className="border-border/60 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="font-medium text-sm">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <div className="rounded-md bg-muted p-1.5">
+          <Icon className="h-4 w-4 text-muted-foreground" />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="font-bold text-2xl">{value.toLocaleString(locale)}</div>
+        <div className="font-bold text-2xl sm:text-3xl">
+          {value.toLocaleString(locale)}
+        </div>
         <p className="text-muted-foreground text-xs">{helper}</p>
       </CardContent>
     </Card>
@@ -648,7 +993,7 @@ function StatusPill({
 }) {
   const variant = value > 0 ? "default" : "outline";
   return (
-    <Badge variant={variant} className="w-fit text-xs">
+    <Badge variant={variant} className="h-6 w-fit px-2 text-[11px]">
       {label}: {value.toLocaleString(locale)}
     </Badge>
   );

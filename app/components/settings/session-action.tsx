@@ -39,7 +39,9 @@ export function SignOutOfOtherSessions() {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">{t.revoke.trigger}</Button>
+        <Button variant="outline" className="min-h-10 px-4">
+          {t.revoke.trigger}
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="sm:max-w-md">
         <div className="flex flex-col gap-2 max-sm:items-center sm:flex-row sm:gap-4">
@@ -58,13 +60,14 @@ export function SignOutOfOtherSessions() {
         </div>
         <fetcher.Form method="post" action=".">
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>
+            <AlertDialogCancel className="min-h-10 px-4" disabled={isPending}>
               {t.revoke.cancel}
             </AlertDialogCancel>
             <LoadingButton
               buttonText={t.revoke.confirm}
               loadingText={t.revoke.confirming}
               isPending={isPending}
+              className="min-h-10 px-4"
             />
           </AlertDialogFooter>
         </fetcher.Form>
