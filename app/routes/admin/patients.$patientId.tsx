@@ -13,7 +13,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { type ComponentType, useEffect, useRef } from "react";
-import { data, href, useFetcher, useRevalidator } from "react-router";
+import { data, href, Link, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { AddSupportDialog } from "~/components/admin/patients/add-support-dialog";
 import { EditPatientDialog } from "~/components/admin/patients/edit-patient-dialog";
@@ -49,6 +49,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
 import { aiTasks, patientContextSnapshots } from "~/lib/database/schema";
@@ -642,6 +643,7 @@ export default function AdminPatientDetailRoute({
   const patientsT = t.admin.patients;
   const clinicalSummaryT = t.supportWorkspace.summary.clinicalSummary;
   const { patient, clinicalSummary, clinicalSummaryTask } = loaderData;
+  const isMobile = useIsMobile();
   const revalidator = useRevalidator();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const deleteFetcher = useFetcher<AdminPatientActionResponse>({
@@ -727,7 +729,7 @@ export default function AdminPatientDetailRoute({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <Card className="lg:w-1/3">
+        <Card className="border-border/60 shadow-sm lg:w-1/3">
           <CardHeader>
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
@@ -741,7 +743,7 @@ export default function AdminPatientDetailRoute({
                 </CardDescription>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
-                <Badge variant="outline">
+                <Badge variant="outline" className="h-6 px-2 text-[11px]">
                   {formatTranslation(patientsT.detail.joinedTemplate, {
                     relative: joinedRelative,
                   })}
@@ -778,7 +780,7 @@ export default function AdminPatientDetailRoute({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full text-destructive hover:text-destructive"
+                    className="min-h-11 w-full px-4 text-destructive hover:text-destructive md:min-h-9 md:px-3"
                   >
                     <Trash2Icon className="mr-2 h-4 w-4" />
                     {patientsT.detail.deleteRecord}
@@ -823,8 +825,8 @@ export default function AdminPatientDetailRoute({
         </Card>
 
         <div className="flex-1 space-y-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <Card className="border-border/60 shadow-sm">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle className="flex items-center gap-2">
                 <StethoscopeIcon className="h-5 w-5 text-muted-foreground" />
                 {clinicalSummaryT.title}
@@ -840,6 +842,7 @@ export default function AdminPatientDetailRoute({
                   type="submit"
                   variant="outline"
                   size="sm"
+                  className="min-h-11 px-4 md:min-h-9 md:px-3"
                   disabled={
                     clinicalSummaryFetcher.state !== "idle" ||
                     clinicalSummaryTask?.status === "queued" ||
@@ -877,8 +880,8 @@ export default function AdminPatientDetailRoute({
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <Card className="border-border/60 shadow-sm">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2">
                   <UsersIcon className="h-5 w-5 text-muted-foreground" />
@@ -891,11 +894,12 @@ export default function AdminPatientDetailRoute({
               <AddSupportDialog
                 patientId={patient.id}
                 onSuccess={() => revalidator.revalidate()}
+                triggerClassName="w-full sm:w-auto"
               />
             </CardHeader>
             <CardContent>
               <div className="mb-4 flex flex-wrap gap-2">
-                <Badge variant="secondary" className="font-normal">
+                <Badge variant="secondary" className="h-6 px-2 text-[11px]">
                   {formatTranslation(
                     patientsT.table.supportTeam.activeTemplate,
                     {
@@ -903,7 +907,7 @@ export default function AdminPatientDetailRoute({
                     },
                   )}
                 </Badge>
-                <Badge variant="outline" className="font-normal">
+                <Badge variant="outline" className="h-6 px-2 text-[11px]">
                   {formatTranslation(
                     patientsT.table.supportTeam.pendingTemplate,
                     {
@@ -919,13 +923,23 @@ export default function AdminPatientDetailRoute({
                     {patientsT.detail.supportTeamEmpty}
                   </p>
                 </div>
+              ) : isMobile ? (
+                <SupportConnectionsTable
+                  patientId={patient.id}
+                  connections={patient.supportTeamConnections}
+                  onChange={() => revalidator.revalidate()}
+                  isMobile
+                />
               ) : (
-                <div className="rounded-md border">
-                  <SupportConnectionsTable
-                    patientId={patient.id}
-                    connections={patient.supportTeamConnections}
-                    onChange={() => revalidator.revalidate()}
-                  />
+                <div className="overflow-hidden rounded-xl border border-border/60">
+                  <div className="overflow-x-auto">
+                    <SupportConnectionsTable
+                      patientId={patient.id}
+                      connections={patient.supportTeamConnections}
+                      onChange={() => revalidator.revalidate()}
+                      isMobile={false}
+                    />
+                  </div>
                 </div>
               )}
             </CardContent>
@@ -969,10 +983,12 @@ function SupportConnectionsTable({
   patientId,
   connections,
   onChange,
+  isMobile,
 }: {
   patientId: string;
   connections: AdminSupportConnection[];
   onChange: () => void;
+  isMobile: boolean;
 }) {
   const translations = useTranslations();
   const t = translations.admin.patients;
@@ -1004,22 +1020,176 @@ function SupportConnectionsTable({
     t.support.toasts.removeFailed,
   ]);
 
+  if (isMobile) {
+    return (
+      <div className="space-y-3">
+        {connections.map((connection) => {
+          const supportMemberName =
+            connection.caregiverName ?? t.support.table.fallbackSupportMember;
+          const invitedAtLabel =
+            formatRelativeTime(connection.invitedAt) || t.table.notAvailable;
+          const relationshipLabel =
+            connection.relationship ?? t.table.notAvailable;
+          const accessLabel =
+            connection.accessLevel === "edit"
+              ? t.support.add.accessLevels.edit
+              : t.support.add.accessLevels.view;
+          const statusLabel =
+            connection.status === "accepted"
+              ? t.support.add.statuses.accepted
+              : connection.status === "pending"
+                ? t.support.add.statuses.pending
+                : t.support.add.statuses.revoked;
+          const statusVariant =
+            connection.status === "accepted"
+              ? "secondary"
+              : connection.status === "pending"
+                ? "outline"
+                : "destructive";
+
+          return (
+            <Card
+              key={connection.id}
+              className="border-border/60 bg-muted/20 shadow-sm"
+            >
+              <CardContent className="space-y-3 p-4">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-sm">
+                    {supportMemberName}
+                  </p>
+                  <p className="truncate text-muted-foreground text-xs">
+                    {connection.caregiverEmail}
+                  </p>
+                </div>
+
+                <dl className="grid gap-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">
+                      {t.support.table.headers.relationship}
+                    </dt>
+                    <dd className="text-right font-medium">
+                      {relationshipLabel}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">
+                      {t.support.table.headers.invited}
+                    </dt>
+                    <dd className="text-right font-medium">{invitedAtLabel}</dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2">
+                  <Badge
+                    variant="secondary"
+                    className="h-6 px-2 text-[11px] capitalize"
+                  >
+                    {accessLabel}
+                  </Badge>
+                  <Badge
+                    variant={statusVariant}
+                    className="h-6 px-2 text-[11px] capitalize"
+                  >
+                    {statusLabel}
+                  </Badge>
+                </div>
+
+                <div className="grid gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11 w-full px-4 md:min-h-9 md:px-3"
+                    asChild
+                  >
+                    <Link
+                      to={`/admin/caregivers/${connection.caregiverId}`}
+                      prefetch="intent"
+                    >
+                      <UserIcon className="h-4 w-4" />
+                      {commonT.actions.view}
+                    </Link>
+                  </Button>
+                  <EditSupportDialog
+                    patientId={patientId}
+                    connection={connection}
+                    onSuccess={onChange}
+                    triggerClassName="w-full justify-start"
+                  />
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 w-full px-4 text-destructive hover:text-destructive md:min-h-9 md:px-3"
+                      >
+                        <Trash2Icon className="h-4 w-4" />
+                        {commonT.actions.remove}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>
+                          {t.support.removeDialog.title}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {t.support.removeDialog.description}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>
+                          {commonT.actions.cancel}
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          className={buttonVariants({ variant: "destructive" })}
+                          onClick={() => {
+                            const formData = new FormData();
+                            formData.append(
+                              "intent",
+                              "admin:patient.support:remove",
+                            );
+                            formData.append("patientId", patientId);
+                            formData.append("relationshipId", connection.id);
+                            removeFetcher.submit(formData, { method: "post" });
+                          }}
+                        >
+                          {commonT.actions.remove}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
-    <Table>
+    <Table className="min-w-[760px]">
       <TableHeader>
         <TableRow>
-          <TableHead>{t.support.table.headers.supportMember}</TableHead>
-          <TableHead>{t.support.table.headers.relationship}</TableHead>
-          <TableHead>{t.support.table.headers.permissions}</TableHead>
-          <TableHead>{t.support.table.headers.status}</TableHead>
-          <TableHead className="text-right">
+          <TableHead className="h-11 bg-muted/40 md:h-9">
+            {t.support.table.headers.supportMember}
+          </TableHead>
+          <TableHead className="h-11 bg-muted/40 md:h-9">
+            {t.support.table.headers.relationship}
+          </TableHead>
+          <TableHead className="h-11 bg-muted/40 md:h-9">
+            {t.support.table.headers.permissions}
+          </TableHead>
+          <TableHead className="h-11 bg-muted/40 md:h-9">
+            {t.support.table.headers.status}
+          </TableHead>
+          <TableHead className="h-11 bg-muted/40 text-right md:h-9">
             {t.support.table.headers.actions}
           </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {connections.map((connection) => (
-          <TableRow key={connection.id}>
+          <TableRow key={connection.id} className="hover:bg-accent/40">
             <TableCell>
               <div className="flex flex-col">
                 <span className="font-medium text-sm">
@@ -1066,6 +1236,20 @@ function SupportConnectionsTable({
             </TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-11 w-11 md:h-8 md:w-8"
+                  asChild
+                >
+                  <Link
+                    to={`/admin/caregivers/${connection.caregiverId}`}
+                    prefetch="intent"
+                  >
+                    <UserIcon className="h-4 w-4" />
+                    <span className="sr-only">{commonT.actions.view}</span>
+                  </Link>
+                </Button>
                 <EditSupportDialog
                   patientId={patientId}
                   connection={connection}
@@ -1076,7 +1260,7 @@ function SupportConnectionsTable({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-destructive"
+                      className="h-11 w-11 text-destructive md:h-8 md:w-8"
                     >
                       <Trash2Icon className="h-4 w-4" />
                       <span className="sr-only">{commonT.actions.remove}</span>

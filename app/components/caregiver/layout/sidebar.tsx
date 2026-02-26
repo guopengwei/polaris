@@ -130,14 +130,18 @@ export function SupportTeamSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarHeader className="pb-4">
+      <SidebarHeader className="border-sidebar-border/60 border-b pb-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <Link to="/dashboard" prefetch="intent">
+              <Link
+                to="/dashboard"
+                prefetch="intent"
+                className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+              >
                 <AppLogo />
               </Link>
             </SidebarMenuButton>
@@ -150,10 +154,10 @@ export function SupportTeamSidebar({
             <Button
               variant="outline"
               size="sm"
-              className="h-auto flex-col gap-1 py-2 text-[10px]"
+              className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/documents">
+              <Link to="/dashboard/documents" prefetch="intent">
                 <PlusIcon className="size-4" />
                 <span>{t.uploadDocument}</span>
               </Link>
@@ -161,10 +165,10 @@ export function SupportTeamSidebar({
             <Button
               variant="outline"
               size="sm"
-              className="h-auto flex-col gap-1 py-2 text-[10px]"
+              className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/patients">
+              <Link to="/dashboard/patients" prefetch="intent">
                 <UserPlusIcon className="size-4" />
                 <span>{t.sidebarCaregiver.items.myPatients}</span>
               </Link>
@@ -172,10 +176,10 @@ export function SupportTeamSidebar({
             <Button
               variant="outline"
               size="sm"
-              className="h-auto flex-col gap-1 py-2 text-[10px]"
+              className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/messages">
+              <Link to="/dashboard/messages" prefetch="intent">
                 <MessageSquareIcon className="size-4" />
                 <span>{t.sidebarCaregiver.items.messages}</span>
               </Link>
@@ -203,7 +207,8 @@ export function SupportTeamSidebar({
                   <SidebarMenuButton asChild tooltip={patient.name}>
                     <Link
                       to={`/dashboard/caregiver/${patient.id}`}
-                      className="flex h-auto flex-col items-start gap-0 py-2"
+                      className="flex h-auto min-h-11 flex-col items-start gap-0 py-2"
+                      prefetch="intent"
                     >
                       <div className="flex w-full items-center gap-2">
                         <UserCircleIcon className="size-3.5 shrink-0 text-muted-foreground" />

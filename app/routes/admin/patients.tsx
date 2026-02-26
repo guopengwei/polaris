@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CreatePatientDialog } from "~/components/admin/patients/create-patient-dialog";
 import { PatientsTable } from "~/components/admin/patients/patients-table";
 import { PageHeader } from "~/components/layout/page-header";
+import { Card, CardContent } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
@@ -177,14 +178,20 @@ export default function AdminPatientsRoute({
           t.activeRecordsTemplate,
           patients.length,
         )}
+        actionsClassName="w-full sm:w-auto"
         actions={
           <CreatePatientDialog
             fetcher={createFetcher}
             onSuccess={() => revalidator.revalidate()}
+            triggerClassName="w-full sm:w-auto"
           />
         }
       />
-      <PatientsTable data={patients} onDelete={handleDelete} />
+      <Card className="border-border/60 shadow-sm">
+        <CardContent className="p-4 sm:p-5">
+          <PatientsTable data={patients} onDelete={handleDelete} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,7 +1,3 @@
-/**
- * The users page is currently just a sample and will be improved in the future.
- */
-
 import { parseWithZod } from "@conform-to/zod";
 import { desc, eq } from "drizzle-orm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +6,7 @@ import { toast } from "sonner";
 import { AdjustUserCreditsDialog } from "~/components/admin/users/adjust-user-credits-dialog";
 import { UsersTable } from "~/components/admin/users/users-table";
 import { PageHeader } from "~/components/layout/page-header";
+import { Card, CardContent } from "~/components/ui/card";
 import { db } from "~/lib/database/db.server";
 import { creditBalances, user as users } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
@@ -230,7 +227,7 @@ export default function UsersPage({
   ]);
 
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
         size="lg"
         title={
@@ -240,14 +237,18 @@ export default function UsersPage({
           </>
         }
       />
-      <UsersTable
-        key={users.length} // Reset component state when data changes
-        data={users}
-        onAdjustCredits={(target) => {
-          setSelectedUserId(target.id);
-          setDialogOpen(true);
-        }}
-      />
+      <Card className="border-border/60 shadow-sm">
+        <CardContent className="p-4 sm:p-5">
+          <UsersTable
+            key={users.length} // Reset component state when data changes
+            data={users}
+            onAdjustCredits={(target) => {
+              setSelectedUserId(target.id);
+              setDialogOpen(true);
+            }}
+          />
+        </CardContent>
+      </Card>
       <AdjustUserCreditsDialog
         open={dialogOpen}
         onOpenChange={(next) => {
@@ -258,6 +259,6 @@ export default function UsersPage({
         user={selectedUser}
         titleTemplate={dialogT.titleTemplate}
       />
-    </>
+    </div>
   );
 }

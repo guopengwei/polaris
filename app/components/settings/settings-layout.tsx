@@ -12,9 +12,11 @@ export function SettingsLayout({
   children,
 }: SettingsLayoutProps) {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-4 pb-6">
       <PageHeader size="md" title={title} description={description} />
-      <div className="divide-y divide-border/50">{children}</div>
+      <div className="overflow-hidden rounded-2xl border border-border/60 bg-background shadow-sm">
+        <div className="divide-y divide-border/50">{children}</div>
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import {
   RefreshCwIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type ComponentType, useEffect, useRef } from "react";
+import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -39,6 +39,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { formatBytes } from "~/hooks/use-file-upload";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -244,6 +245,7 @@ export default function AdminCacheRoute() {
   const fetcher = useFetcher<CacheActionResponse>();
   const lastDataRef = useRef(fetcher.data);
   const isBusy = fetcher.state !== "idle" || revalidator.state !== "idle";
+  const isMobile = useIsMobile();
   const localeTag = getIntlLocaleTag(language);
   const formattedTotalBytes = formatBytes(totals.totalBytes, {
     locale: localeTag,
@@ -279,6 +281,12 @@ export default function AdminCacheRoute() {
     fetcher.submit(formData, { method: "post" });
   };
 
+  const handleClearNamespace = (namespace: string) => {
+    const formData = new FormData();
+    formData.set("namespace", namespace);
+    submitIntent("purge-namespace", formData);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -286,10 +294,11 @@ export default function AdminCacheRoute() {
         title={adminNavT.cache}
         description={cacheT.description}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
             <Button
               variant="outline"
               size="sm"
+              className="min-h-11 w-full px-4 md:min-h-9 md:w-auto md:px-3"
               onClick={() => revalidator.revalidate()}
               disabled={isBusy}
             >
@@ -301,7 +310,12 @@ export default function AdminCacheRoute() {
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" disabled={isBusy}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11 w-full px-4 md:min-h-9 md:w-auto md:px-3"
+                  disabled={isBusy}
+                >
                   {cacheT.actions.clearExpired}
                 </Button>
               </AlertDialogTrigger>
@@ -329,7 +343,12 @@ export default function AdminCacheRoute() {
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" disabled={isBusy}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="min-h-11 w-full px-4 md:min-h-9 md:w-auto md:px-3"
+                  disabled={isBusy}
+                >
                   <Trash2Icon className="mr-2 size-4" />
                   {cacheT.actions.clearAll}
                 </Button>
@@ -384,150 +403,215 @@ export default function AdminCacheRoute() {
         />
       </div>
 
-      <Card>
+      <Card className="border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DatabaseIcon className="size-4 text-muted-foreground" />
             {cacheT.table.title}
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{cacheT.table.headers.namespace}</TableHead>
-                  <TableHead className="text-right">
-                    {cacheT.table.headers.entries}
-                  </TableHead>
-                  <TableHead className="text-right">
-                    {cacheT.table.headers.expired}
-                  </TableHead>
-                  <TableHead className="text-right">
-                    {cacheT.table.headers.size}
-                  </TableHead>
-                  <TableHead>{cacheT.table.headers.lastUpdated}</TableHead>
-                  <TableHead>{cacheT.table.headers.nextExpiry}</TableHead>
-                  <TableHead className="text-right">
-                    {cacheT.table.headers.actions}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {namespaces.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="h-24 text-center">
-                      <p className="text-muted-foreground text-sm">
-                        {cacheT.table.empty}
-                      </p>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  namespaces.map((entry) => {
-                    const lastUpdatedValue = entry.lastUpdatedAt
-                      ? formatRelativeTime(entry.lastUpdatedAt)
-                      : "";
-                    const lastUpdated = lastUpdatedValue || "—";
-                    const nextExpiryValue = entry.nextExpiryAt
-                      ? formatRelativeTime(entry.nextExpiryAt)
-                      : "";
-                    const nextExpiry = nextExpiryValue || "—";
-                    const size = formatBytes(entry.totalBytes, {
-                      locale: localeTag,
-                    });
+        <CardContent className="pt-0">
+          {isMobile ? (
+            namespaces.length === 0 ? (
+              <div className="rounded-xl border border-border/60 px-4 py-10 text-center text-muted-foreground text-sm">
+                {cacheT.table.empty}
+              </div>
+            ) : (
+              <div className="space-y-3 pb-1">
+                {namespaces.map((entry) => {
+                  const lastUpdatedValue = entry.lastUpdatedAt
+                    ? formatRelativeTime(entry.lastUpdatedAt)
+                    : "";
+                  const lastUpdated = lastUpdatedValue || "—";
+                  const nextExpiryValue = entry.nextExpiryAt
+                    ? formatRelativeTime(entry.nextExpiryAt)
+                    : "";
+                  const nextExpiry = nextExpiryValue || "—";
+                  const size = formatBytes(entry.totalBytes, {
+                    locale: localeTag,
+                  });
 
-                    return (
-                      <TableRow key={entry.namespace}>
-                        <TableCell className="font-mono text-xs">
-                          {entry.namespace}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {entry.entryCount.toLocaleString(language)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {entry.expiredCount > 0 ? (
-                            <Badge variant="destructive">
-                              {entry.expiredCount.toLocaleString(language)}
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground">
-                              {entry.expiredCount.toLocaleString(language)}
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right text-muted-foreground">
-                          {size}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {lastUpdated}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {nextExpiry}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={isBusy}
-                              >
-                                {commonT.actions.clear}
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                  {cacheT.dialogs.clearNamespace.title}
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  {(() => {
-                                    const template =
-                                      cacheT.dialogs.clearNamespace
-                                        .descriptionTemplate;
-                                    const parts = template.split("{namespace}");
-                                    if (parts.length !== 2) {
-                                      return template.replace(
-                                        "{namespace}",
-                                        entry.namespace,
-                                      );
-                                    }
-                                    return (
-                                      <>
-                                        {parts[0]}
-                                        <span className="font-mono">
-                                          {entry.namespace}
-                                        </span>
-                                        {parts[1]}
-                                      </>
-                                    );
-                                  })()}
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>
-                                  {commonT.actions.cancel}
-                                </AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => {
-                                    const formData = new FormData();
-                                    formData.set("namespace", entry.namespace);
-                                    submitIntent("purge-namespace", formData);
-                                  }}
-                                >
-                                  {commonT.actions.clear}
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                  return (
+                    <Card
+                      key={entry.namespace}
+                      className="border-border/60 bg-muted/20 shadow-sm"
+                    >
+                      <CardContent className="space-y-3 p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <code className="block max-w-[60vw] truncate rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
+                            {entry.namespace}
+                          </code>
+                          <ClearNamespaceDialog
+                            namespace={entry.namespace}
+                            isBusy={isBusy}
+                            title={cacheT.dialogs.clearNamespace.title}
+                            descriptionTemplate={
+                              cacheT.dialogs.clearNamespace.descriptionTemplate
+                            }
+                            clearLabel={commonT.actions.clear}
+                            cancelLabel={commonT.actions.cancel}
+                            onConfirm={handleClearNamespace}
+                            buttonClassName="min-h-11 px-4 md:min-h-9 md:px-3"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 text-sm">
+                          <div>
+                            <p className="text-muted-foreground text-xs">
+                              {cacheT.table.headers.entries}
+                            </p>
+                            <p className="font-medium">
+                              {entry.entryCount.toLocaleString(language)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground text-xs">
+                              {cacheT.table.headers.expired}
+                            </p>
+                            {entry.expiredCount > 0 ? (
+                              <Badge variant="destructive" className="h-6 px-2">
+                                {entry.expiredCount.toLocaleString(language)}
+                              </Badge>
+                            ) : (
+                              <p className="font-medium text-muted-foreground">
+                                {entry.expiredCount.toLocaleString(language)}
+                              </p>
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground text-xs">
+                              {cacheT.table.headers.size}
+                            </p>
+                            <p className="font-medium">{size}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground text-xs">
+                              {cacheT.table.headers.lastUpdated}
+                            </p>
+                            <p className="font-medium">{lastUpdated}</p>
+                          </div>
+                          <div className="col-span-2">
+                            <p className="text-muted-foreground text-xs">
+                              {cacheT.table.headers.nextExpiry}
+                            </p>
+                            <p className="font-medium">{nextExpiry}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )
+          ) : (
+            <div className="overflow-hidden rounded-xl border border-border/60">
+              <div className="overflow-x-auto">
+                <Table className="min-w-[980px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="h-11 bg-muted/40 md:h-9">
+                        {cacheT.table.headers.namespace}
+                      </TableHead>
+                      <TableHead className="h-11 bg-muted/40 text-right md:h-9">
+                        {cacheT.table.headers.entries}
+                      </TableHead>
+                      <TableHead className="h-11 bg-muted/40 text-right md:h-9">
+                        {cacheT.table.headers.expired}
+                      </TableHead>
+                      <TableHead className="h-11 bg-muted/40 text-right md:h-9">
+                        {cacheT.table.headers.size}
+                      </TableHead>
+                      <TableHead className="h-11 bg-muted/40 md:h-9">
+                        {cacheT.table.headers.lastUpdated}
+                      </TableHead>
+                      <TableHead className="h-11 bg-muted/40 md:h-9">
+                        {cacheT.table.headers.nextExpiry}
+                      </TableHead>
+                      <TableHead className="h-11 bg-muted/40 text-right md:h-9">
+                        {cacheT.table.headers.actions}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {namespaces.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="h-24 text-center">
+                          <p className="text-muted-foreground text-sm">
+                            {cacheT.table.empty}
+                          </p>
                         </TableCell>
                       </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                    ) : (
+                      namespaces.map((entry) => {
+                        const lastUpdatedValue = entry.lastUpdatedAt
+                          ? formatRelativeTime(entry.lastUpdatedAt)
+                          : "";
+                        const lastUpdated = lastUpdatedValue || "—";
+                        const nextExpiryValue = entry.nextExpiryAt
+                          ? formatRelativeTime(entry.nextExpiryAt)
+                          : "";
+                        const nextExpiry = nextExpiryValue || "—";
+                        const size = formatBytes(entry.totalBytes, {
+                          locale: localeTag,
+                        });
+
+                        return (
+                          <TableRow
+                            key={entry.namespace}
+                            className="hover:bg-accent/40"
+                          >
+                            <TableCell className="max-w-[320px] font-mono text-xs">
+                              {entry.namespace}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {entry.entryCount.toLocaleString(language)}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {entry.expiredCount > 0 ? (
+                                <Badge
+                                  variant="destructive"
+                                  className="h-6 px-2"
+                                >
+                                  {entry.expiredCount.toLocaleString(language)}
+                                </Badge>
+                              ) : (
+                                <span className="text-muted-foreground">
+                                  {entry.expiredCount.toLocaleString(language)}
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right text-muted-foreground">
+                              {size}
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {lastUpdated}
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {nextExpiry}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <ClearNamespaceDialog
+                                namespace={entry.namespace}
+                                isBusy={isBusy}
+                                title={cacheT.dialogs.clearNamespace.title}
+                                descriptionTemplate={
+                                  cacheT.dialogs.clearNamespace
+                                    .descriptionTemplate
+                                }
+                                clearLabel={commonT.actions.clear}
+                                cancelLabel={commonT.actions.cancel}
+                                onConfirm={handleClearNamespace}
+                                buttonClassName="min-h-11 px-4 md:min-h-9 md:px-3"
+                              />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -546,18 +630,87 @@ function MetricCard({
   trend?: "neutral" | "destructive" | "success";
 }) {
   return (
-    <Card>
+    <Card className="border-border/60 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="font-medium text-sm">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <div className="rounded-md bg-muted p-1.5">
+          <Icon className="h-4 w-4 text-muted-foreground" />
+        </div>
       </CardHeader>
       <CardContent>
         <div
-          className={`font-bold text-2xl ${trend === "destructive" ? "text-destructive" : ""}`}
+          className={`font-bold text-2xl sm:text-3xl ${trend === "destructive" ? "text-destructive" : ""}`}
         >
           {value}
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function ClearNamespaceDialog({
+  namespace,
+  isBusy,
+  title,
+  descriptionTemplate,
+  clearLabel,
+  cancelLabel,
+  onConfirm,
+  buttonClassName,
+}: {
+  namespace: string;
+  isBusy: boolean;
+  title: string;
+  descriptionTemplate: string;
+  clearLabel: string;
+  cancelLabel: string;
+  onConfirm: (namespace: string) => void;
+  buttonClassName?: string;
+}) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className={buttonClassName ?? "min-h-11 px-4 md:min-h-9 md:px-3"}
+          disabled={isBusy}
+        >
+          {clearLabel}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {renderNamespaceDescription(descriptionTemplate, namespace)}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => onConfirm(namespace)}>
+            {clearLabel}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function renderNamespaceDescription(
+  template: string,
+  namespace: string,
+): ReactNode {
+  const parts = template.split("{namespace}");
+  if (parts.length !== 2) {
+    return template.replace("{namespace}", namespace);
+  }
+
+  return (
+    <>
+      {parts[0]}
+      <span className="font-mono">{namespace}</span>
+      {parts[1]}
+    </>
   );
 }

@@ -71,9 +71,9 @@ export default function LanguageSettingsRoute() {
 
   return (
     <SettingsLayout title={t.title} description={t.description}>
-      <Form method="POST" className="py-6">
+      <Form method="POST" className="space-y-6 px-4 py-6 sm:px-6">
         <RadioGroup
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
           name="language"
           defaultValue={preferredLanguage}
         >
@@ -86,7 +86,7 @@ export default function LanguageSettingsRoute() {
               />
               <div
                 aria-hidden
-                className="flex h-full cursor-pointer items-center gap-3 rounded-lg border border-input p-3 shadow-xs outline-none transition-[color,box-shadow] peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-ring peer-data-[state=checked]:bg-accent peer-data-disabled:opacity-50"
+                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-input bg-background px-4 py-3 shadow-xs outline-none transition-[color,box-shadow,border-color] duration-200 peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-primary/70 peer-data-[state=checked]:bg-primary/5 peer-data-disabled:opacity-50"
               >
                 <div className="flex flex-1 flex-col gap-0.5">
                   <span className="font-medium text-sm">{lang.nativeName}</span>
@@ -96,20 +96,21 @@ export default function LanguageSettingsRoute() {
                   className="shrink-0 text-primary opacity-0 peer-data-[state=checked]:opacity-100"
                 />
               </div>
-              <span className="absolute top-3 right-3 peer-data-[state=unchecked]:hidden">
-                <CheckIcon size={16} className="text-primary" />
-              </span>
             </label>
           ))}
         </RadioGroup>
 
         <StickyFormFooter>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-muted-foreground text-xs md:text-sm">
-              <GlobeIcon className="size-4" />
-              {t.hint}
+              <GlobeIcon className="size-4 shrink-0" />
+              <span>{t.hint}</span>
             </p>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="min-h-11 px-5"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? t.saving : t.save}
             </Button>
           </div>

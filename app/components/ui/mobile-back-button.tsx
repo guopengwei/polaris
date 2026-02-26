@@ -36,7 +36,7 @@ export function MobileBackButton({
     <Button
       variant="ghost"
       size="icon"
-      className={cn("size-8 md:hidden", className)}
+      className={cn("size-10 md:hidden", className)}
       onClick={handleBack}
       aria-label={t.back}
     >

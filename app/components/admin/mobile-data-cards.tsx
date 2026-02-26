@@ -9,7 +9,6 @@ type RenderCard<TData> = (row: Row<TData>) => ReactNode;
 
 interface ResponsiveDataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
-  data: TData[];
   table: Table<TData>;
   emptyMessage?: string;
   renderCard?: RenderCard<TData>;
@@ -18,7 +17,6 @@ interface ResponsiveDataTableProps<TData, TValue> {
 
 export function ResponsiveDataTable<TData, TValue>({
   columns,
-  data,
   table,
   emptyMessage,
   renderCard,
@@ -53,12 +51,7 @@ export function ResponsiveDataTable<TData, TValue>({
 
   return (
     <div className={className}>
-      <DataTable
-        columns={columns}
-        data={data}
-        table={table}
-        emptyMessage={emptyMessage}
-      />
+      <DataTable columns={columns} table={table} emptyMessage={emptyMessage} />
     </div>
   );
 }

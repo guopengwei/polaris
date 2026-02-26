@@ -152,6 +152,11 @@ export default function NotificationSettingsRoute() {
 
   const { settings, deliveries } = reminders as ReminderState;
   const defaultTime = minutesToTimeString(settings.sendMinutes);
+  const nativeSelectClassName =
+    "w-full rounded-md border border-border bg-background px-3 py-2 text-sm " +
+    "shadow-xs outline-none transition-colors focus-visible:ring-2 " +
+    "focus-visible:ring-ring/50 focus-visible:ring-offset-2 " +
+    "focus-visible:ring-offset-background min-h-11";
 
   const dateTimeFormatter = useMemo(() => {
     try {
@@ -176,8 +181,8 @@ export default function NotificationSettingsRoute() {
 
   return (
     <SettingsLayout title={t.title} description={t.description}>
-      <div className="space-y-6 py-6">
-        <Card>
+      <div className="space-y-6 px-4 py-6 sm:px-6">
+        <Card className="border-border/60 bg-background/70 shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BellIcon className="size-4" /> {t.form.cardTitle}
@@ -187,14 +192,22 @@ export default function NotificationSettingsRoute() {
           <CardContent>
             <Form method="POST" className="space-y-6">
               <input type="hidden" name="intent" value="update-preferences" />
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2">
-                  <Checkbox name="enabled" defaultChecked={settings.enabled} />
-                  {t.form.enableLabel}
+              <div className="rounded-xl border border-border/60 bg-background/70 p-3 sm:p-4">
+                <Label className="flex min-h-11 items-start gap-3">
+                  <Checkbox
+                    name="enabled"
+                    className="mt-0.5 size-5"
+                    defaultChecked={settings.enabled}
+                  />
+                  <span className="space-y-1">
+                    <span className="font-medium text-sm">
+                      {t.form.enableLabel}
+                    </span>
+                    <span className="block text-muted-foreground text-xs leading-relaxed">
+                      {t.form.enableDescription}
+                    </span>
+                  </span>
                 </Label>
-                <p className="text-muted-foreground text-xs">
-                  {t.form.enableDescription}
-                </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -204,7 +217,7 @@ export default function NotificationSettingsRoute() {
                     id={cadenceId}
                     name="cadence"
                     defaultValue={settings.cadence}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                    className={nativeSelectClassName}
                   >
                     {REMINDER_CADENCES.map((value) => (
                       <option key={value} value={value}>
@@ -224,6 +237,7 @@ export default function NotificationSettingsRoute() {
                     type="time"
                     id={sendTimeId}
                     name="sendTime"
+                    className="min-h-11"
                     defaultValue={defaultTime}
                   />
                 </div>
@@ -234,7 +248,7 @@ export default function NotificationSettingsRoute() {
                     id={timezoneId}
                     name="timezone"
                     defaultValue={settings.timezone}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                    className={nativeSelectClassName}
                   >
                     {timezoneOptions.map((option) => (
                       <option key={option} value={option}>
@@ -249,17 +263,23 @@ export default function NotificationSettingsRoute() {
 
                 <div className="space-y-2">
                   <Label>{t.form.channelsLabel}</Label>
-                  <div className="flex flex-col gap-2">
+                  <div className="grid gap-2 sm:grid-cols-2">
                     {REMINDER_CHANNELS.map((channel) => (
-                      <Label key={channel} className="flex items-center gap-2">
+                      <Label
+                        key={channel}
+                        className="flex min-h-11 items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 transition-colors duration-200 hover:border-border"
+                      >
                         <Checkbox
                           name="channels"
                           value={channel}
+                          className="size-5"
                           defaultChecked={settings.channels.includes(channel)}
                         />
-                        {channel === "email" && t.form.channelNames.email}
-                        {channel === "sms" && t.form.channelNames.sms}
-                        {channel === "push" && t.form.channelNames.push}
+                        <span className="font-medium text-sm">
+                          {channel === "email" && t.form.channelNames.email}
+                          {channel === "sms" && t.form.channelNames.sms}
+                          {channel === "push" && t.form.channelNames.push}
+                        </span>
                       </Label>
                     ))}
                   </div>
@@ -269,7 +289,7 @@ export default function NotificationSettingsRoute() {
                 <div className="flex justify-end">
                   <Button
                     type="submit"
-                    className="w-full md:w-auto"
+                    className="min-h-11 w-full px-5 md:w-auto"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? t.form.saving : t.form.save}
@@ -280,7 +300,7 @@ export default function NotificationSettingsRoute() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-border/60 bg-background/70 shadow-sm">
           <CardHeader>
             <CardTitle className="text-base">{t.upcoming.title}</CardTitle>
             <CardDescription>{t.upcoming.description}</CardDescription>

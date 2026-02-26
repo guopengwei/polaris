@@ -25,12 +25,14 @@ import {
 } from "~/components/ui/select";
 import { DEFAULT_CAREGIVER_USER_ROLE } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import { cn } from "~/lib/utils";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
 import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
 
 type CreateCaregiverDialogProps = {
   fetcher: FetcherWithComponents<AdminCaregiverActionResponse>;
   onSuccess?: () => void;
+  triggerClassName?: string;
 };
 
 const ROLE_OPTIONS = [
@@ -42,6 +44,7 @@ const ROLE_OPTIONS = [
 export function CreateCaregiverDialog({
   fetcher,
   onSuccess,
+  triggerClassName,
 }: CreateCaregiverDialogProps) {
   const [open, setOpen] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
@@ -93,7 +96,12 @@ export function CreateCaregiverDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm">{t.addCaregiver}</Button>
+        <Button
+          size="sm"
+          className={cn("min-h-11 px-4 md:min-h-9 md:px-3", triggerClassName)}
+        >
+          {t.addCaregiver}
+        </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-lg">
         <ResponsiveDialogHeader>
@@ -155,7 +163,11 @@ export function CreateCaregiverDialog({
             <ErrorList errors={fields.role.errors} />
           </div>
           <ResponsiveDialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-h-11 px-4 md:min-h-9 md:px-3"
+            >
               {isSubmitting ? t.creating : t.create}
             </Button>
           </ResponsiveDialogFooter>

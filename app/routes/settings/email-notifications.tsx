@@ -74,8 +74,8 @@ export default function EmailNotificationSettingsRoute({
 
   return (
     <SettingsLayout title={t.title} description={t.description}>
-      <div className="space-y-6 py-6">
-        <Card>
+      <div className="space-y-6 px-4 py-6 sm:px-6">
+        <Card className="border-border/60 bg-background/70 shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Mail className="size-4" /> {t.cardTitle}
@@ -84,7 +84,7 @@ export default function EmailNotificationSettingsRoute({
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex min-h-16 items-center justify-between rounded-xl border border-border/60 bg-background/70 px-4 py-3">
                 <div className="space-y-0.5">
                   <Label className="font-medium text-base">
                     {t.enableLabel}
@@ -95,6 +95,7 @@ export default function EmailNotificationSettingsRoute({
                 </div>
                 <Checkbox
                   checked={enabled}
+                  className="size-5"
                   onCheckedChange={(checked) => setEnabled(Boolean(checked))}
                 />
               </div>
@@ -111,7 +112,7 @@ export default function EmailNotificationSettingsRoute({
                         )
                       }
                     >
-                      <SelectTrigger id={frequencyId}>
+                      <SelectTrigger id={frequencyId} className="min-h-11">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -140,9 +141,9 @@ export default function EmailNotificationSettingsRoute({
                       <Input
                         id={digestTimeId}
                         type="time"
+                        className="min-h-11 max-w-[220px]"
                         value={digestTime}
                         onChange={(e) => setDigestTime(e.target.value)}
-                        className="max-w-[200px]"
                       />
                       <p className="text-muted-foreground text-xs">
                         {t.digestTimeHelp}
@@ -156,7 +157,7 @@ export default function EmailNotificationSettingsRoute({
         </Card>
 
         {enabled && (
-          <Card>
+          <Card className="border-border/60 bg-background/70 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <BellIcon className="size-4" /> {t.categoriesLabel}
@@ -171,7 +172,7 @@ export default function EmailNotificationSettingsRoute({
                   return (
                     <div
                       key={key}
-                      className="flex items-start justify-between space-x-4"
+                      className="flex min-h-16 items-start justify-between space-x-4 rounded-xl border border-border/60 bg-background/70 px-4 py-3"
                     >
                       <div className="space-y-0.5">
                         <Label className="font-medium">
@@ -183,6 +184,7 @@ export default function EmailNotificationSettingsRoute({
                       </div>
                       <Checkbox
                         checked={Boolean(value)}
+                        className="size-5"
                         onCheckedChange={(checked) =>
                           setCategories({
                             ...categories,
@@ -199,7 +201,11 @@ export default function EmailNotificationSettingsRoute({
         )}
 
         <div className="flex justify-end">
-          <Button onClick={handleSave} disabled={isSaving}>
+          <Button
+            onClick={handleSave}
+            className="min-h-11 px-5"
+            disabled={isSaving}
+          >
             {isSaving ? t.saving : t.save}
           </Button>
         </div>

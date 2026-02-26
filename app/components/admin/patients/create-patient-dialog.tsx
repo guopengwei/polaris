@@ -17,17 +17,20 @@ import {
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
 import { useTranslations } from "~/lib/i18n/context";
+import { cn } from "~/lib/utils";
 import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
 type CreatePatientDialogProps = {
   fetcher: FetcherWithComponents<AdminPatientActionResponse>;
   onSuccess?: () => void;
+  triggerClassName?: string;
 };
 
 export function CreatePatientDialog({
   fetcher,
   onSuccess,
+  triggerClassName,
 }: CreatePatientDialogProps) {
   const [open, setOpen] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
@@ -76,7 +79,12 @@ export function CreatePatientDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm">{patientT.addPatient}</Button>
+        <Button
+          size="sm"
+          className={cn("min-h-11 px-4 md:min-h-9 md:px-3", triggerClassName)}
+        >
+          {patientT.addPatient}
+        </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-xl">
         <ResponsiveDialogHeader>
@@ -192,7 +200,11 @@ export function CreatePatientDialog({
             </div>
           </div>
           <ResponsiveDialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-h-11 px-4 md:min-h-9 md:px-3"
+            >
               {isSubmitting ? patientT.creating : patientT.create}
             </Button>
           </ResponsiveDialogFooter>

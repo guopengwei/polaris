@@ -17,6 +17,7 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
+import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
 import { useTranslations } from "~/lib/i18n/context";
 import { getAvatarUrl } from "~/lib/utils";
 
@@ -26,6 +27,7 @@ export function NavUser() {
   const { isMobile } = useSidebar();
   const { user } = useAuthAdmin();
   const { admin } = useTranslations();
+  const scrollToTopOnOpen = useScrollToTopOnOpen();
   const userMenuTranslations = admin.userMenu;
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
   const initials = user?.name?.slice(0, 2);
@@ -35,13 +37,13 @@ export function NavUser() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
+        <DropdownMenu onOpenChange={scrollToTopOnOpen}>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-xl px-2 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="size-8 rounded-lg">
+              <Avatar className="size-9 rounded-lg">
                 <AvatarImage src={avatar} alt={alt} />
                 <AvatarFallback className="rounded-lg font-bold text-xs uppercase">
                   {initials}
@@ -59,7 +61,7 @@ export function NavUser() {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-60 rounded-xl"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}

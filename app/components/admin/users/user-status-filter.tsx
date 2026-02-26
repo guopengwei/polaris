@@ -9,16 +9,23 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { useTranslations } from "~/lib/i18n/context";
+import { cn } from "~/lib/utils";
 import type { UserItem } from "./users-table";
 
 interface UserStatusFilterProps {
   table: Table<UserItem>;
+  triggerClassName?: string;
 }
 
-export function UserStatusFilter({ table }: UserStatusFilterProps) {
+export function UserStatusFilter({
+  table,
+  triggerClassName,
+}: UserStatusFilterProps) {
   const id = useId();
   const { admin, common } = useTranslations();
+  const isMobile = useIsMobile();
 
   // Role filter
   const roleColumn = table.getColumn("role");
@@ -92,7 +99,10 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline">
+        <Button
+          variant="outline"
+          className={cn("min-h-11 px-4 md:min-h-9 md:px-3", triggerClassName)}
+        >
           <FilterIcon
             className="-ms-1.5 size-4 text-muted-foreground/60"
             size={16}
@@ -106,7 +116,10 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto min-w-48 p-3" align="end">
+      <PopoverContent
+        className="max-h-[70vh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
+        align={isMobile ? "start" : "end"}
+      >
         <div className="space-y-4">
           {/* Role Filter */}
           <div className="space-y-3">
@@ -115,7 +128,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
             </div>
             <div className="space-y-2">
               {uniqueRoleValues.map((value, i) => (
-                <div key={value} className="flex items-center gap-2">
+                <div key={value} className="flex min-h-11 items-center gap-2">
                   <Checkbox
                     id={`${id}-role-${i}`}
                     checked={selectedRoles.includes(value)}
@@ -144,7 +157,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
             </div>
             <div className="space-y-2">
               {["active", "banned"].map((value, i) => (
-                <div key={value} className="flex items-center gap-2">
+                <div key={value} className="flex min-h-11 items-center gap-2">
                   <Checkbox
                     id={`${id}-status-${i}`}
                     checked={selectedStatuses.includes(value)}

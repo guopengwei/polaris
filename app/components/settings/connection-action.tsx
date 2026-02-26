@@ -51,6 +51,7 @@ export function ConnectionAction({
     <LoadingButton
       size="sm"
       variant={variant}
+      className="min-h-10 px-4"
       buttonText={label}
       loadingText={loadingText}
       isPending={isConnecting}

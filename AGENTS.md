@@ -27,7 +27,7 @@
 - **Mobile UI**: Ensure all interactive elements meet 44px minimum touch targets. Use `ResponsiveDataTable` for mobile-optimized data views.
 - **Messaging**: Logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views.
 - **Caregiver Workspace**: The `SupportQueueRoute` features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.
-- **Admin Tools**: Includes comprehensive caregiver management and manual user credit adjustments with audit logging.
+- **Admin Tools**: Includes comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments with audit logging.
 - **Pricing & Credits**: The `/pricing` route provides transparency on credit costs for AI features. Users receive 200 free credits upon signup. Credit balance changes (deductions and updates) are animated in the UI with toast notifications for better user awareness.
 
 ## Testing Guidelines

@@ -6956,6 +6956,7 @@ export const en = {
 
     settings: {
       menu: {
+        title: "Settings",
         account: "Account",
         credits: "Credits",
         appearance: "Appearance",

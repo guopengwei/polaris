@@ -25,19 +25,19 @@ export function DataTablePagination<TData>({
     .replace("{total}", String(table.getPageCount()));
 
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p
-        className="flex-1 whitespace-nowrap text-muted-foreground text-sm"
+        className="flex-1 whitespace-nowrap text-center text-muted-foreground text-sm sm:text-left"
         aria-live="polite"
       >
         {pageLabel}
       </p>
-      <Pagination className="w-auto">
-        <PaginationContent className="gap-3">
+      <Pagination className="w-full sm:w-auto">
+        <PaginationContent className="w-full justify-center gap-3 sm:w-auto sm:justify-end">
           <PaginationItem>
             <Button
               variant="outline"
-              className="min-h-11 min-w-11 aria-disabled:pointer-events-none aria-disabled:opacity-50 md:min-h-9 md:min-w-9"
+              className="min-h-11 min-w-11 px-4 aria-disabled:pointer-events-none aria-disabled:opacity-50 md:min-h-9 md:min-w-9 md:px-3"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
               aria-label={t.goToPrevious}
@@ -48,7 +48,7 @@ export function DataTablePagination<TData>({
           <PaginationItem>
             <Button
               variant="outline"
-              className="min-h-11 min-w-11 aria-disabled:pointer-events-none aria-disabled:opacity-50 md:min-h-9 md:min-w-9"
+              className="min-h-11 min-w-11 px-4 aria-disabled:pointer-events-none aria-disabled:opacity-50 md:min-h-9 md:min-w-9 md:px-3"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
               aria-label={t.goToNext}

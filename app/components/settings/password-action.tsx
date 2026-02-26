@@ -56,7 +56,7 @@ export function ChangePassword() {
   return (
     <ResponsiveDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" className="min-h-10 px-4">
           {t.trigger}
         </Button>
       </ResponsiveDialogTrigger>
@@ -102,7 +102,12 @@ export function ChangePassword() {
           />
           <ResponsiveDialogFooter>
             <ResponsiveDialogClose asChild>
-              <Button type="button" variant="outline" disabled={isPending}>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-10 px-4"
+                disabled={isPending}
+              >
                 {common.actions.cancel}
               </Button>
             </ResponsiveDialogClose>
@@ -110,6 +115,7 @@ export function ChangePassword() {
               buttonText={t.actions.save}
               loadingText={t.actions.saving}
               isPending={isPending}
+              className="min-h-10 px-4"
             />
           </ResponsiveDialogFooter>
         </fetcher.Form>

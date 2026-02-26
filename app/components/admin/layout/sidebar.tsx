@@ -15,25 +15,29 @@ import { NavUser } from "./nav-user";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar className="group-data-[side=left]:border-border/50" {...props}>
-      <SidebarHeader className="pb-4">
+    <Sidebar className="group-data-[side=left]:border-border/40" {...props}>
+      <SidebarHeader className="border-sidebar-border/60 border-b pb-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <Link to="/">
+              <Link
+                to="/admin"
+                prefetch="intent"
+                className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+              >
                 <AppLogo />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="overflow-y-auto px-2 pb-4">
         <NavMain />
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="border-sidebar-border/60 border-t pt-3">
         <NavUser />
       </SidebarFooter>
     </Sidebar>
