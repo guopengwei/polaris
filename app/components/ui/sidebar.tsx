@@ -581,24 +581,30 @@ function SidebarMenuButton({
         "relative overflow-hidden",
         className,
       )}
-      onPointerDown={handlePointerDown}
+      onPointerDown={asChild ? undefined : handlePointerDown}
       {...props}
     >
-      {props.children}
-      {ripples.map((ripple) => (
-        <span
-          key={ripple.id}
-          aria-hidden="true"
-          className="pointer-events-none absolute animate-ripple rounded-full bg-current/10"
-          style={{
-            left: ripple.x,
-            top: ripple.y,
-            width: "max(150%, 120px)",
-            aspectRatio: "1",
-            transform: "translate(-50%, -50%)",
-          }}
-        />
-      ))}
+      {asChild ? (
+        props.children
+      ) : (
+        <>
+          {props.children}
+          {ripples.map((ripple) => (
+            <span
+              key={ripple.id}
+              aria-hidden="true"
+              className="pointer-events-none absolute animate-ripple rounded-full bg-current/10"
+              style={{
+                left: ripple.x,
+                top: ripple.y,
+                width: "max(150%, 120px)",
+                aspectRatio: "1",
+                transform: "translate(-50%, -50%)",
+              }}
+            />
+          ))}
+        </>
+      )}
     </Comp>
   );
 
