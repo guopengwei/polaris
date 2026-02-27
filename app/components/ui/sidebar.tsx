@@ -2,6 +2,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 import * as React from "react";
+import { useNavigation } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Separator } from "~/components/ui/separator";
@@ -84,6 +85,16 @@ function SidebarProvider({
     },
     [setOpenProp, open],
   );
+
+  // Auto-close the mobile sidebar when React Router starts navigating.
+  // This covers every link in every sidebar variant (patient, caregiver, admin)
+  // without requiring changes to individual sidebar files.
+  const navigation = useNavigation();
+  React.useEffect(() => {
+    if (isMobile && navigation.state === "loading") {
+      setOpenMobile(false);
+    }
+  }, [isMobile, navigation.state]);
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
