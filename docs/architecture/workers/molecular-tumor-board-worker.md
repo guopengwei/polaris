@@ -26,6 +26,7 @@ and credit gating.
     - Selects the best attempt based on a weighted quality score.
 6.  **Finalization:** Marks the task/report as completed or failed, finalizes the
     payment record, emits metrics (`report.quality`), and caches the run by input hash.
+    For **Proxy Patients**, credit charges are redirected to the owning caregiver via `resolveBillingUserId`.
 
 ## Viewer V2
 The frontend features an upgraded report viewer (`MTB_VIEWER_V2`) that:

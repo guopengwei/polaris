@@ -36,6 +36,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { createTodoSchema } from "~/lib/validations/todo";
@@ -176,14 +177,11 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
         updatedAt: now,
       });
 
-      // Queue email notification
-      const patient = await db
-        .select({ email: user.email, name: user.name })
-        .from(user)
-        .where(eq(user.id, patientId))
-        .limit(1);
+      // Queue email notification (proxy patients notify the owning caregiver).
+      const notificationRecipient =
+        await resolveNotificationRecipientUser(patientId);
 
-      if (patient.length > 0 && patient[0]) {
+      if (notificationRecipient) {
         const priorityColors: Record<string, string> = {
           low: "#64748b",
           normal: "#0891b2",
@@ -191,11 +189,14 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           urgent: "#dc2626",
         };
 
-        const language = await getUserLanguage(patientId);
+        const language = await getUserLanguage(notificationRecipient.userId);
+        const todosUrl = notificationRecipient.isProxyTarget
+          ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${patientId}/tasks`
+          : `${appEnv.APP_BASE_URL}/dashboard/todos`;
 
         const emailData = {
           language,
-          firstName: patient[0].name || "there",
+          firstName: notificationRecipient.name || "there",
           title: submission.value.title,
           dueDate: dueDateValue
             ? new Intl.DateTimeFormat(language, {
@@ -210,13 +211,13 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           category: (submission.value.category || "other").replace("_", " "),
           notes: submission.value.notes || undefined,
           createdByName: currentUser.name,
-          todosUrl: `${appEnv.APP_BASE_URL}/dashboard/todos`,
+          todosUrl,
           todoId,
         };
 
         await db.insert(emailNotifications).values({
           id: crypto.randomUUID(),
-          to: patient[0].email,
+          to: notificationRecipient.email,
           subject: "",
           template: "todo_created",
           priority: "normal",

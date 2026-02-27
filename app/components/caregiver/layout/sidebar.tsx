@@ -110,11 +110,13 @@ function SidebarNavItem({ item }: { item: NavItem }) {
 
 export function SupportTeamSidebar({
   patientCount: _patientCount = 0,
+  proxyCount = 0,
   recentPatients = [],
   unreadCounts,
   ...props
 }: SidebarProps & {
   patientCount?: number;
+  proxyCount?: number;
   recentPatients?: RecentPatient[];
   unreadCounts?: { messages: number; todos: number };
 }) {
@@ -194,6 +196,34 @@ export function SupportTeamSidebar({
             ))}
           </SidebarMenu>
         </div>
+
+        {!isCollapsed && (
+          <div className="space-y-2 px-2">
+            <SidebarSeparator className="mx-0" />
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={t.sidebarCaregiver.proxyPatients}
+                >
+                  <Link
+                    to="/dashboard/caregiver/overview"
+                    className="flex w-full items-center gap-3 text-sm"
+                    prefetch="intent"
+                  >
+                    <UsersIcon className="size-4 shrink-0" aria-hidden />
+                    <span className="truncate font-medium">
+                      {t.sidebarCaregiver.proxyPatientsCountTemplate.replace(
+                        "{count}",
+                        String(proxyCount),
+                      )}
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </div>
+        )}
 
         {recentPatients.length > 0 && !isCollapsed && (
           <div className="space-y-3 px-2">

@@ -39,7 +39,9 @@ export function UsersTable({
   // Use local state for optimistic updates (delete rows)
   const [tableData, setTableData] = useState<UsersData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    isProxy: false,
+  });
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
@@ -196,6 +198,9 @@ function UserMobileCard({
           <Badge variant={user.role === "admin" ? "default" : "secondary"}>
             {roleLabel}
           </Badge>
+          {user.isProxy ? (
+            <Badge variant="outline">{t.proxy.badge}</Badge>
+          ) : null}
           <Badge variant={user.banned ? "destructive" : "outline"}>
             {statusLabel}
           </Badge>
@@ -203,6 +208,20 @@ function UserMobileCard({
             {emailStatusLabel}
           </Badge>
         </div>
+
+        {user.isProxy ? (
+          <div className="rounded-md border border-border/70 bg-muted/30 px-3 py-2">
+            <p className="text-muted-foreground text-xs">
+              {t.proxy.ownerLabel}
+            </p>
+            <p className="font-medium text-sm">
+              {user.proxyOwnerName ?? t.proxy.noOwner}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {user.proxyOwnerEmail ?? t.proxy.noOwner}
+            </p>
+          </div>
+        ) : null}
 
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>

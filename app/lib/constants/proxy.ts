@@ -1,0 +1,1 @@
+export const MAX_PROXY_PATIENTS_PER_CAREGIVER = 20;

@@ -12,6 +12,7 @@ import {
   NavLink,
   redirect,
   useNavigate,
+  useParams,
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
@@ -103,9 +104,20 @@ type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
 
 const ASSISTANT_ROUTE = "/dashboard/assistant" as const;
 
-function getAssistantSessionPath(sessionId?: string | null) {
-  if (!sessionId) return ASSISTANT_ROUTE;
-  return `${ASSISTANT_ROUTE}?sessionId=${sessionId}`;
+function getAssistantBasePath(proxyPatientId?: string | null) {
+  return proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/assistant`
+    : ASSISTANT_ROUTE;
+}
+
+function getAssistantSessionPath(
+  sessionId?: string | null,
+  options?: { proxyPatientId?: string | null; basePath?: string },
+) {
+  const basePath =
+    options?.basePath ?? getAssistantBasePath(options?.proxyPatientId);
+  if (!sessionId) return basePath;
+  return `${basePath}?sessionId=${sessionId}`;
 }
 
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
@@ -244,6 +256,8 @@ type AssistantRouteComponentProps = {
 export default function AssistantWorkspaceRoute({
   loaderData,
 }: AssistantRouteComponentProps) {
+  const { proxyPatientId } = useParams();
+  const basePath = getAssistantBasePath(proxyPatientId);
   const {
     threads,
     activeSessionId,
@@ -311,12 +325,17 @@ export default function AssistantWorkspaceRoute({
     if (!activeThread && threads.length > 0) {
       const fallbackId = threads[0]?.id;
       if (fallbackId) {
-        navigate(getAssistantSessionPath(fallbackId), {
-          replace: true,
-        });
+        navigate(
+          getAssistantSessionPath(fallbackId, {
+            proxyPatientId,
+          }),
+          {
+            replace: true,
+          },
+        );
       }
     }
-  }, [activeThread, navigate, threads]);
+  }, [activeThread, navigate, proxyPatientId, threads]);
 
   const assistantStats = layoutData?.assistant ?? null;
   const isStreaming = status === "streaming";
@@ -389,6 +408,7 @@ export default function AssistantWorkspaceRoute({
                 parts: [{ type: "text", text: trimmed }],
               },
             ],
+            patientId: proxyPatientId ?? undefined,
           }),
           signal: controller.signal,
         });
@@ -526,6 +546,7 @@ export default function AssistantWorkspaceRoute({
     [
       activeSessionId,
       status,
+      proxyPatientId,
       t.toasts.selectConversation,
       t.toasts.sendFailed,
       t.toasts.waitStreaming,
@@ -624,6 +645,7 @@ export default function AssistantWorkspaceRoute({
                     key={thread.id}
                     thread={thread}
                     isActive={thread.id === activeSessionId}
+                    basePath={basePath}
                   />
                 ))}
               </div>
@@ -945,9 +967,11 @@ function AssistantStats({
 function ThreadLink({
   thread,
   isActive,
+  basePath,
 }: {
   thread: AssistantThreadSummary;
   isActive: boolean;
+  basePath: string;
 }) {
   const t = useTranslations().dashboard.assistant;
   const formatRelativeTime = useRelativeTimeFormatter();
@@ -957,7 +981,7 @@ function ThreadLink({
   }
   return (
     <NavLink
-      to={getAssistantSessionPath(thread.id)}
+      to={getAssistantSessionPath(thread.id, { basePath })}
       prefetch="intent"
       className={({ isPending }) =>
         cn(

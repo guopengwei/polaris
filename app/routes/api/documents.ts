@@ -1,6 +1,6 @@
 import { data } from "react-router";
 
-import { isPatientRole } from "~/lib/constants/roles";
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
@@ -10,6 +10,7 @@ import {
   uploadPatientDocument,
 } from "~/lib/services/document-storage.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents";
@@ -27,16 +28,6 @@ export async function action({ request, context }: Route.ActionArgs) {
     );
   }
 
-  if (!isPatientRole(user.role)) {
-    return data<DocumentMutationResponse>(
-      {
-        status: "error",
-        message: uploadMessages.onlyPatientsCanUploadDocuments,
-      },
-      { status: 403 },
-    );
-  }
-
   const formData = await request.formData();
   const fileEntry = formData.get("file");
   if (!(fileEntry instanceof File)) {
@@ -48,10 +39,45 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   const title = formData.get("title");
   const documentType = formData.get("documentType");
+  const requestedPatientId = formData.get("patientId");
   const traceId = crypto.randomUUID();
+
+  let patientId = user.id;
+  let billingUserId = user.id;
+  let languageUser: { id: string; role: unknown } = user;
+
+  if (isPatientRole(user.role)) {
+    patientId = user.id;
+    billingUserId = user.id;
+  } else if (isCaregiverRole(user.role)) {
+    if (typeof requestedPatientId !== "string" || !requestedPatientId.trim()) {
+      return data<DocumentMutationResponse>(
+        {
+          status: "error",
+          message: uiCopy.common.messages.patientIdRequired,
+        },
+        { status: 400 },
+      );
+    }
+
+    const { proxyPatient, billingUserId: proxyBillingUserId } =
+      await resolveProxyContext(user.id, requestedPatientId.trim());
+    patientId = proxyPatient.id;
+    billingUserId = proxyBillingUserId;
+    languageUser = proxyPatient;
+  } else {
+    return data<DocumentMutationResponse>(
+      {
+        status: "error",
+        message: uploadMessages.onlyPatientsCanUploadDocuments,
+      },
+      { status: 403 },
+    );
+  }
+
   const effectiveLanguage = await resolveEffectiveAiLanguageResolution({
     request,
-    user,
+    user: languageUser,
   });
   recordAiLanguageResolution({
     env: context.cloudflare.env,
@@ -63,7 +89,8 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   try {
     const result = await uploadPatientDocument({
-      patientId: user.id,
+      patientId,
+      billingUserId,
       actorId: user.id,
       userRole: user.role,
       env: context.cloudflare.env,

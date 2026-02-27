@@ -2054,6 +2054,8 @@ export const en = {
           user: "User",
           id: "ID",
           role: "Role",
+          proxyOwner: "Proxy Owner",
+          proxyStatus: "Proxy Status",
           status: "Status",
           emailVerified: "Email Verified",
           createdAt: "Created At",
@@ -2067,6 +2069,15 @@ export const en = {
         status: {
           active: "Active",
           banned: "Banned",
+        },
+        proxy: {
+          badge: "Proxy",
+          ownerLabel: "Owner",
+          noOwner: "No owner",
+          status: {
+            proxy: "Proxy",
+            regular: "Regular",
+          },
         },
         emailVerified: {
           verified: "Verified",
@@ -3508,6 +3519,8 @@ export const en = {
       sidebarTitle: "Support Team",
       recentPatients: "Recent Patients",
       supportHub: "Support hub",
+      proxyPatients: "Proxy Patients",
+      proxyPatientsCountTemplate: "Proxy Patients ({count})",
       patientsCountTemplate: "People I support ({count})",
       items: {
         overview: "Home",
@@ -3761,6 +3774,31 @@ export const en = {
         openQueue: "Open Queue",
         newMessage: "New Message",
         viewPatients: "View Patients",
+      },
+      proxy: {
+        sectionTitle: "Proxy Patients",
+        createButton: "Create Proxy Patient",
+        createTitle: "Create Proxy Patient",
+        createDescription:
+          "Create a patient account that you manage on their behalf.",
+        creating: "Creating…",
+        nameLabel: "Full name",
+        dateOfBirthLabel: "Date of birth",
+        primaryDiagnosisLabel: "Primary diagnosis",
+        diagnosisStageLabel: "Diagnosis stage",
+        namePlaceholder: "Full name",
+        diagnosisPlaceholder: "e.g., Breast Cancer",
+        stagePlaceholder: "e.g., Stage II",
+        emptyState:
+          "No proxy patients yet. Create one to manage a patient's records on their behalf.",
+        managingBanner: "Managing on behalf of {patientName}",
+        backToOverview: "Back to overview",
+        deleteConfirm:
+          "Are you sure you want to delete this proxy patient? Their data will no longer be accessible.",
+        deleteButton: "Delete Proxy Patient",
+        settings: "Open dashboard",
+        settingsTitle: "Patient Settings",
+        maxReached: "You've reached the maximum of {max} proxy patients.",
       },
       recentActivity: "Recent Activity",
     },

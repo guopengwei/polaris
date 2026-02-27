@@ -7,6 +7,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  jobPaymentRecords,
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
@@ -34,6 +35,7 @@ describe("molecular tumor board service", () => {
 
   beforeEach(async () => {
     const { db } = context;
+    await db.delete(jobPaymentRecords).run();
     await db.delete(molecularTumorBoardReports).run();
     await db.delete(aiTasks).run();
     await db.delete(documentInsights).run();
@@ -62,6 +64,28 @@ describe("molecular tumor board service", () => {
     });
 
     return patientId;
+  }
+
+  async function seedCaregiver() {
+    const { db } = context;
+    const caregiverId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: caregiverId,
+      email: `${caregiverId}@example.com`,
+      name: "Tumor Board Caregiver",
+      emailVerified: true,
+      image: null,
+      role: "caregiver_support",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return caregiverId;
   }
 
   async function seedDocuments(patientId: string) {
@@ -177,6 +201,28 @@ describe("molecular tumor board service", () => {
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { action: string }).action).toBe("start");
+  });
+
+  it("charges the billing user when provided", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+    const sources = await seedDocuments(patientId);
+
+    const result = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      sources,
+      language: "en",
+    });
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, result.taskId),
+    });
+
+    expect(paymentRecord).toBeTruthy();
+    expect(paymentRecord?.userId).toBe(caregiverId);
+    expect(paymentRecord?.userId).not.toBe(patientId);
   });
 
   it("retries a failed task by reusing it instead of failing with unique constraint", async () => {

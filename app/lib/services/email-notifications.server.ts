@@ -739,6 +739,66 @@ function mapPreferenceRow(
   };
 }
 
+export type NotificationRecipient = {
+  userId: string;
+  email: string;
+  name: string | null;
+  isProxyTarget: boolean;
+};
+
+export async function resolveNotificationRecipientUser(
+  patientId: string,
+): Promise<NotificationRecipient | null> {
+  const patient = await db.query.user.findFirst({
+    where: eq(user.id, patientId),
+    columns: {
+      id: true,
+      email: true,
+      name: true,
+      isProxy: true,
+      proxyOwnerId: true,
+    },
+  });
+
+  if (!patient) {
+    return null;
+  }
+
+  if (patient.isProxy && patient.proxyOwnerId) {
+    const owner = await db.query.user.findFirst({
+      where: eq(user.id, patient.proxyOwnerId),
+      columns: {
+        id: true,
+        email: true,
+        name: true,
+      },
+    });
+    if (!owner) {
+      return null;
+    }
+    return {
+      userId: owner.id,
+      email: owner.email,
+      name: owner.name,
+      isProxyTarget: true,
+    };
+  }
+
+  return {
+    userId: patient.id,
+    email: patient.email,
+    name: patient.name,
+    isProxyTarget: false,
+  };
+}
+
+export async function resolveNotificationRecipient(
+  patientId: string,
+): Promise<string | null> {
+  const recipient = await resolveNotificationRecipientUser(patientId);
+  return recipient?.email ?? null;
+}
+
 async function resolveUserEmail(userId: string): Promise<string> {
   const account = await db.query.user.findFirst({
     where: eq(user.id, userId),

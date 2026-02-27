@@ -1,0 +1,173 @@
+import { parseWithZod } from "@conform-to/zod";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { data } from "react-router";
+import { AppInfo } from "~/lib/config";
+import { db } from "~/lib/database/db.server";
+import { type SelectTodo, todo } from "~/lib/database/schema";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { createTodoSchema } from "~/lib/validations/todo";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { Route } from "./+types/tasks";
+
+type DashboardTodo = SelectTodo & { patientName?: string };
+
+type PatientOption = { id: string; name: string };
+
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).todos.title;
+  return [{ title: `${title} · ${AppInfo.name}` }];
+};
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireUser(request);
+  const proxyPatientId = params.proxyPatientId;
+  if (!proxyPatientId) {
+    throw new Response("Proxy patient id is required", { status: 400 });
+  }
+
+  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const todos: DashboardTodo[] = await db.query.todo.findMany({
+    where: and(eq(todo.patientId, proxyPatientId), isNull(todo.deletedAt)),
+    orderBy: [desc(todo.createdAt)],
+  });
+
+  const patientOptions: PatientOption[] = [];
+
+  return data({
+    todos,
+    currentUserId: proxyPatientId,
+    isPatient: true,
+    patientOptions,
+  });
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const { user } = await requireUser(request);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorsT = uiCopy.todos.errors;
+
+  const proxyPatientId = params.proxyPatientId;
+  if (!proxyPatientId) {
+    throw new Response("Proxy patient id is required", { status: 400 });
+  }
+
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+
+  const formData = await request.formData();
+  const submission = parseWithZod(formData, {
+    schema: createTodoSchema(uiCopy),
+  });
+
+  if (submission.status !== "success") {
+    return data(submission.reply(), { status: 400 });
+  }
+
+  const now = new Date();
+
+  switch (submission.value.intent) {
+    case "create": {
+      const todoId = crypto.randomUUID();
+      const dueDateValue = submission.value.dueDate
+        ? new Date(submission.value.dueDate)
+        : null;
+
+      await db.insert(todo).values({
+        id: todoId,
+        title: submission.value.title,
+        userId: proxyPatient.id,
+        patientId: proxyPatient.id,
+        createdBy: user.id,
+        dueDate: dueDateValue,
+        priority: submission.value.priority || "normal",
+        category: submission.value.category || "other",
+        notes: submission.value.notes || null,
+        completed: false,
+        createdAt: now,
+        updatedAt: now,
+      });
+      break;
+    }
+
+    case "delete": {
+      const ownership = await getTodoOwnership(submission.value.id);
+      if (!ownership || ownership.patientId !== proxyPatient.id) {
+        return data(
+          submission.reply({
+            formErrors: [errorsT.todoNotFound],
+          }),
+          { status: 404 },
+        );
+      }
+
+      await db
+        .update(todo)
+        .set({
+          deletedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(todo.id, submission.value.id),
+            eq(todo.patientId, proxyPatient.id),
+          ),
+        );
+      break;
+    }
+
+    case "toggle": {
+      const ownership = await getTodoOwnership(submission.value.id);
+      if (!ownership || ownership.patientId !== proxyPatient.id) {
+        return data(
+          submission.reply({
+            formErrors: [errorsT.todoNotFound],
+          }),
+          { status: 404 },
+        );
+      }
+
+      await db
+        .update(todo)
+        .set({
+          completed: sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(todo.id, submission.value.id),
+            eq(todo.patientId, proxyPatient.id),
+          ),
+        );
+      break;
+    }
+
+    default: {
+      return data(
+        submission.reply({
+          formErrors: [uiCopy.common.messages.invalidAction],
+        }),
+        { status: 400 },
+      );
+    }
+  }
+
+  return data(submission.reply({ resetForm: true }));
+}
+
+async function getTodoOwnership(todoId: string) {
+  const record = await db
+    .select({
+      id: todo.id,
+      patientId: todo.patientId,
+    })
+    .from(todo)
+    .where(eq(todo.id, todoId))
+    .limit(1);
+
+  return record.at(0) ?? null;
+}
+
+export { default } from "~/routes/dashboard/todos";

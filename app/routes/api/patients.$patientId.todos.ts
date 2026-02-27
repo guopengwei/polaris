@@ -5,6 +5,7 @@ import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { createTodoSchema } from "~/lib/validations/todo";
@@ -201,15 +202,11 @@ async function handleCreate(
 
   const creatorName = creator.length > 0 ? creator[0]?.name : undefined;
 
-  // Queue email notification for todo_created
-  // Get patient email
-  const patient = await db
-    .select({ email: user.email, name: user.name })
-    .from(user)
-    .where(eq(user.id, patientId))
-    .limit(1);
+  // Queue email notification (proxy patients notify the owning caregiver).
+  const notificationRecipient =
+    await resolveNotificationRecipientUser(patientId);
 
-  if (patient.length > 0 && patient[0]) {
+  if (notificationRecipient) {
     const priorityColors: Record<string, string> = {
       low: "#64748b",
       normal: "#0891b2",
@@ -217,10 +214,13 @@ async function handleCreate(
       urgent: "#dc2626",
     };
 
-    const language = await getUserLanguage(patientId);
+    const language = await getUserLanguage(notificationRecipient.userId);
+    const todosUrl = notificationRecipient.isProxyTarget
+      ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${patientId}/tasks`
+      : `${appEnv.APP_BASE_URL}/todos`;
     const emailData = {
       language,
-      firstName: patient[0].name || "there",
+      firstName: notificationRecipient.name || "there",
       title,
       dueDate: dueDateValue
         ? new Intl.DateTimeFormat(language, {
@@ -234,13 +234,13 @@ async function handleCreate(
       category: (category || "other").replace("_", " "),
       notes: notes || undefined,
       createdByName: creatorName,
-      todosUrl: `${appEnv.APP_BASE_URL}/todos`,
+      todosUrl,
       todoId,
     };
 
     await db.insert(emailNotifications).values({
       id: crypto.randomUUID(),
-      to: patient[0].email,
+      to: notificationRecipient.email,
       subject: "",
       template: "todo_created",
       priority: "normal",

@@ -62,72 +62,85 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   // If user is in the caregivers role, load support-team-specific data
   if (isCaregiverRole(user.role)) {
-    const [patientCount, recentPatients, globalUnread] = await Promise.all([
-      db.query.patientCaregivers.findMany({
-        where: eq(patientCaregivers.caregiverId, user.id),
-      }),
-      db
-        .select({
-          id: userTable.id,
-          name: userTable.name,
-          email: userTable.email,
-          diagnosis: patientProfiles.primaryDiagnosis,
-          unreadMessages: messageThreads.unreadCountCaregiver,
-        })
-        .from(patientCaregivers)
-        .innerJoin(userTable, eq(patientCaregivers.patientId, userTable.id))
-        .leftJoin(
-          patientProfiles,
-          eq(patientCaregivers.patientId, patientProfiles.patientId),
-        )
-        .leftJoin(
-          messageThreads,
-          and(
-            eq(patientCaregivers.patientId, messageThreads.patientId),
-            eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
-          ),
-        )
-        .where(
-          and(
-            eq(patientCaregivers.caregiverId, user.id),
-            eq(patientCaregivers.status, "accepted"),
-          ),
-        )
-        .orderBy(desc(patientCaregivers.lastAccessedAt))
-        .limit(5),
-      db
-        .select({
-          messages: sql<number>`SUM(${messageThreads.unreadCountCaregiver})`,
-          todos: sql<number>`COUNT(${todo.id})`,
-        })
-        .from(patientCaregivers)
-        .leftJoin(
-          messageThreads,
-          and(
-            eq(patientCaregivers.patientId, messageThreads.patientId),
-            eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
-          ),
-        )
-        .leftJoin(
-          todo,
-          and(
-            eq(patientCaregivers.patientId, todo.patientId),
-            eq(todo.completed, false),
-          ),
-        )
-        .where(
-          and(
-            eq(patientCaregivers.caregiverId, user.id),
-            eq(patientCaregivers.status, "accepted"),
-          ),
-        )
-        .get(),
-    ]);
+    const [patientCount, proxyCount, recentPatients, globalUnread] =
+      await Promise.all([
+        db.query.patientCaregivers.findMany({
+          where: eq(patientCaregivers.caregiverId, user.id),
+        }),
+        db
+          .select({ value: sql<number>`COUNT(*)` })
+          .from(userTable)
+          .where(
+            and(
+              eq(userTable.isProxy, true),
+              eq(userTable.proxyOwnerId, user.id),
+              eq(userTable.banned, false),
+            ),
+          )
+          .then((rows) => Number(rows[0]?.value ?? 0)),
+        db
+          .select({
+            id: userTable.id,
+            name: userTable.name,
+            email: userTable.email,
+            diagnosis: patientProfiles.primaryDiagnosis,
+            unreadMessages: messageThreads.unreadCountCaregiver,
+          })
+          .from(patientCaregivers)
+          .innerJoin(userTable, eq(patientCaregivers.patientId, userTable.id))
+          .leftJoin(
+            patientProfiles,
+            eq(patientCaregivers.patientId, patientProfiles.patientId),
+          )
+          .leftJoin(
+            messageThreads,
+            and(
+              eq(patientCaregivers.patientId, messageThreads.patientId),
+              eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
+            ),
+          )
+          .where(
+            and(
+              eq(patientCaregivers.caregiverId, user.id),
+              eq(patientCaregivers.status, "accepted"),
+            ),
+          )
+          .orderBy(desc(patientCaregivers.lastAccessedAt))
+          .limit(5),
+        db
+          .select({
+            messages: sql<number>`SUM(${messageThreads.unreadCountCaregiver})`,
+            todos: sql<number>`COUNT(${todo.id})`,
+          })
+          .from(patientCaregivers)
+          .leftJoin(
+            messageThreads,
+            and(
+              eq(patientCaregivers.patientId, messageThreads.patientId),
+              eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
+            ),
+          )
+          .leftJoin(
+            todo,
+            and(
+              eq(patientCaregivers.patientId, todo.patientId),
+              eq(todo.completed, false),
+            ),
+          )
+          .where(
+            and(
+              eq(patientCaregivers.caregiverId, user.id),
+              eq(patientCaregivers.status, "accepted"),
+            ),
+          )
+          .get(),
+      ]);
 
     const payload = {
       user,
       userRole: "caregiver" as const,
       patientCount: patientCount.filter((p) => p.status === "accepted").length,
+      proxyCount,
       recentPatients,
       unreadCounts: {
         messages: Number(globalUnread?.messages ?? 0),
@@ -223,6 +236,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       >
         <SupportTeamSidebar
           patientCount={caregiverData.patientCount}
+          proxyCount={caregiverData.proxyCount}
           recentPatients={caregiverData.recentPatients}
           unreadCounts={caregiverData.unreadCounts}
         />

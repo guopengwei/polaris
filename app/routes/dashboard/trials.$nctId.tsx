@@ -15,6 +15,7 @@ import {
   Link,
   redirect,
   useFetcher,
+  useParams,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
@@ -188,9 +189,13 @@ export async function action({
 export default function TrialDetailRoute({
   loaderData: trial,
 }: Route.ComponentProps) {
+  const { proxyPatientId } = useParams();
   const translations = useTranslations();
   const t = translations.dashboard.trials;
   const commonT = translations.common;
+  const trialsBasePath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/trials`
+    : href("/dashboard/trials");
   const { language } = useI18n();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const detailT = t.detailModal;
@@ -266,7 +271,7 @@ export default function TrialDetailRoute({
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" size="sm" asChild>
-            <Link to={href("/dashboard/trials")} prefetch="intent">
+            <Link to={trialsBasePath} prefetch="intent">
               <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
               {commonT.actions.back}
             </Link>

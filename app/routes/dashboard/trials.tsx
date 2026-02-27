@@ -25,6 +25,7 @@ import {
   redirect,
   useFetcher,
   useNavigate,
+  useParams,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
@@ -437,6 +438,16 @@ export default function TrialsRoute({
   loaderData: LoaderData;
 }) {
   const { trials: rawTrials, filters, job, patientName } = loaderData;
+  const { proxyPatientId } = useParams();
+  const trialsBasePath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/trials`
+    : TRIALS_ROUTE;
+  const documentsBasePath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    : "/dashboard/documents";
+  const trialJobsPollUrl = proxyPatientId
+    ? `/api/poll/trial-jobs?patientId=${encodeURIComponent(proxyPatientId)}`
+    : "/api/poll/trial-jobs";
   const isJobRunning = job?.status === "queued" || job?.status === "processing";
   // Hide stale results while a new matching run is in progress
   const trials = isJobRunning ? [] : rawTrials;
@@ -630,9 +641,9 @@ export default function TrialsRoute({
     }
     shareFetcher.submit(formData, {
       method: "post",
-      action: TRIALS_ROUTE,
+      action: trialsBasePath,
     });
-  }, [selectedTrialIds, shareFetcher, t]);
+  }, [selectedTrialIds, shareFetcher, t, trialsBasePath]);
 
   const handleExportCsv = useCallback(() => {
     if (selectedTrialIds.size === 0) {
@@ -684,9 +695,9 @@ export default function TrialsRoute({
 
   const handleViewTrialDetails = useCallback(
     (trial: TrialMatch) => {
-      navigate(`/dashboard/trials/${trial.nctId}`);
+      navigate(`${trialsBasePath}/${trial.nctId}`);
     },
-    [navigate],
+    [navigate, trialsBasePath],
   );
 
   const handleAssessTrial = useCallback(
@@ -699,10 +710,10 @@ export default function TrialsRoute({
       formData.append("language", language);
       assessFetcher.submit(formData, {
         method: "post",
-        action: TRIALS_ROUTE,
+        action: trialsBasePath,
       });
     },
-    [assessFetcher, language],
+    [assessFetcher, language, trialsBasePath],
   );
 
   // Handle assess fetcher result
@@ -785,7 +796,7 @@ export default function TrialsRoute({
   }, [pendingJobs.length]);
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
-    url: pendingJobs.length > 0 ? "/api/poll/trial-jobs" : null,
+    url: pendingJobs.length > 0 ? trialJobsPollUrl : null,
     isEnabled: pendingJobs.length > 0,
     pendingItems: pendingJobs,
     getQueuedAt: (currentJob) => currentJob.startedAt ?? currentJob.queuedAt,
@@ -970,7 +981,7 @@ export default function TrialsRoute({
             icon={<BeakerIcon className="size-5" aria-hidden />}
             cta={{
               label: t.empty.ctaLabel,
-              to: "/dashboard/documents",
+              to: documentsBasePath,
             }}
           />
         </div>
@@ -1115,7 +1126,7 @@ export default function TrialsRoute({
               formData.append("language", language);
               matchFetcher.submit(formData, {
                 method: "post",
-                action: TRIALS_ROUTE,
+                action: trialsBasePath,
               });
             }
           }}

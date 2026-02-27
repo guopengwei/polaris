@@ -3,6 +3,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { documentProcessingJobs, documents } from "~/lib/database/schema";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function toIsoString(value: Date | null) {
@@ -13,23 +14,34 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   const url = new URL(request.url);
   const documentId = url.searchParams.get("documentId");
+  const patientIdParam = url.searchParams.get("patientId");
 
   if (!documentId) {
     return data({ error: "documentId is required" }, { status: 400 });
   }
+  if (patientIdParam !== null && !patientIdParam.trim()) {
+    return data({ error: "patientId is required" }, { status: 400 });
+  }
+  const expectedPatientId = patientIdParam?.trim() ?? null;
 
   const document = await db.query.documents.findFirst({
-    where: and(eq(documents.id, documentId), eq(documents.patientId, user.id)),
+    where: eq(documents.id, documentId),
     columns: {
       id: true,
+      patientId: true,
       status: true,
       updatedAt: true,
     },
   });
 
-  if (!document) {
+  if (
+    !document ||
+    (expectedPatientId && expectedPatientId !== document.patientId)
+  ) {
     return data({ error: "Document not found" }, { status: 404 });
   }
+
+  await assertPatientAccess(user.id, user.role, document.patientId);
 
   const jobs = await db
     .select({
@@ -44,7 +56,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     .where(
       and(
         eq(documentProcessingJobs.documentId, documentId),
-        eq(documentProcessingJobs.patientId, user.id),
+        eq(documentProcessingJobs.patientId, document.patientId),
       ),
     )
     .orderBy(desc(documentProcessingJobs.queuedAt))

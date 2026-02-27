@@ -110,6 +110,61 @@ const dashboardRoutes = prefix("dashboard", [
   ]),
 ]);
 
+const dashboardProxyRoutes = prefix("dashboard", [
+  route(
+    "proxy/:proxyPatientId",
+    "routes/dashboard/proxy.$proxyPatientId/_layout.tsx",
+    [
+      index("routes/dashboard/proxy.$proxyPatientId/index.tsx"),
+      route(
+        "documents",
+        "routes/dashboard/proxy.$proxyPatientId/documents.tsx",
+      ),
+      route(
+        "documents/:documentId",
+        "routes/dashboard/proxy.$proxyPatientId/documents.$documentId.tsx",
+      ),
+      route(
+        "biomarkers",
+        "routes/dashboard/proxy.$proxyPatientId/biomarkers.tsx",
+      ),
+      route("timeline", "routes/dashboard/proxy.$proxyPatientId/timeline.tsx"),
+      route("tasks", "routes/dashboard/proxy.$proxyPatientId/tasks.tsx"),
+      route("explore", "routes/dashboard/proxy.$proxyPatientId/explore.tsx"),
+      route(
+        "guidelines",
+        "routes/dashboard/proxy.$proxyPatientId/guidelines.tsx",
+      ),
+      route("trials", "routes/dashboard/proxy.$proxyPatientId/trials.tsx"),
+      route(
+        "trials/:nctId",
+        "routes/dashboard/proxy.$proxyPatientId/trials.$nctId.tsx",
+      ),
+      route(
+        "deep-search",
+        "routes/dashboard/proxy.$proxyPatientId/deep-search.tsx",
+      ),
+      route(
+        "second-opinion",
+        "routes/dashboard/proxy.$proxyPatientId/second-opinion.tsx",
+      ),
+      route(
+        "molecular-tumor-board",
+        "routes/dashboard/proxy.$proxyPatientId/molecular-tumor-board.tsx",
+      ),
+      route(
+        "self-reports",
+        "routes/dashboard/proxy.$proxyPatientId/self-reports.tsx",
+      ),
+      route(
+        "assistant",
+        "routes/dashboard/proxy.$proxyPatientId/assistant.tsx",
+      ),
+      route("settings", "routes/dashboard/proxy.$proxyPatientId/settings.tsx"),
+    ],
+  ),
+]);
+
 const settingsRoutes = prefix("settings", [
   layout("routes/settings/layout.tsx", [
     route("account", "routes/settings/account.tsx"),
@@ -126,6 +181,7 @@ const settingsRoutes = prefix("settings", [
 
 const authenticatedRoutes = layout("routes/layout.tsx", [
   ...dashboardRoutes,
+  ...dashboardProxyRoutes,
   ...settingsRoutes,
 ]);
 
@@ -175,6 +231,7 @@ const apiRoutes = prefix("api", [
   route("caregiver/queue/analytics", "routes/api/caregiver.queue.analytics.ts"),
   route("caregiver/queue/stream", "routes/api.caregiver.queue.stream.ts"),
   route("caregivers", "routes/api/caregivers.ts"),
+  route("proxy-patients", "routes/api/proxy-patients.ts"),
   route("documents", "routes/api/documents.ts"),
   route("documents/:documentId", "routes/api/documents.$documentId.ts"),
   route(
@@ -215,6 +272,11 @@ const apiRoutes = prefix("api", [
   route("stripe/webhook", "routes/api/stripe.webhook.ts"),
   route("admin/rnd-contribution", "routes/api/admin.rnd-contribution.ts"),
   route("admin/marketplace", "routes/api/admin.marketplace.ts"),
+  route("poll/messages", "routes/api/poll.messages.ts"),
+  route("poll/document-jobs", "routes/api/poll.document-jobs.ts"),
+  route("poll/guideline-jobs", "routes/api/poll.guideline-jobs.ts"),
+  route("poll/second-opinion-jobs", "routes/api/poll.second-opinion-jobs.ts"),
+  route("poll/trial-jobs", "routes/api/poll.trial-jobs.ts"),
 ]);
 
 export default [

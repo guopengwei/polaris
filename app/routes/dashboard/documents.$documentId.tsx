@@ -16,6 +16,7 @@ import {
   redirect,
   useFetcher,
   useNavigate,
+  useParams,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
@@ -344,6 +345,7 @@ export default function DocumentDetailRoute({
   const deleteFetcher = useFetcher<DocumentMutationResponse>();
   const revalidator = useRevalidator();
   const navigate = useNavigate();
+  const { proxyPatientId } = useParams();
   const [annotationList, setAnnotationList] =
     useState<DocumentAnnotationModel[]>(annotations);
   const annotationWasSubmitting = useRef(false);
@@ -359,6 +361,14 @@ export default function DocumentDetailRoute({
     [jobs],
   );
   const hasPendingJobs = pendingJobs.length > 0;
+  const documentsBasePath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    : "/dashboard/documents";
+  const pollingUrl = hasPendingJobs
+    ? proxyPatientId
+      ? `/api/poll/document-jobs?documentId=${document.id}&patientId=${proxyPatientId}`
+      : `/api/poll/document-jobs?documentId=${document.id}`
+    : null;
 
   useEffect(() => {
     if (!hasPendingJobs) {
@@ -367,9 +377,7 @@ export default function DocumentDetailRoute({
   }, [hasPendingJobs]);
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
-    url: hasPendingJobs
-      ? `/api/poll/document-jobs?documentId=${document.id}`
-      : null,
+    url: pollingUrl,
     isEnabled: hasPendingJobs,
     pendingItems: pendingJobs,
     intervals: { shortMs: 3000, mediumMs: 4000, longMs: 6000 },
@@ -451,13 +459,13 @@ export default function DocumentDetailRoute({
     if (deleteWasSubmitting.current && !isSubmitting) {
       if (deleteFetcher.data?.status === "success") {
         toast.success(deleteFetcher.data.message);
-        navigate("/dashboard/documents", { replace: true });
+        navigate(documentsBasePath, { replace: true });
       } else if (deleteFetcher.data?.status === "error") {
         toast.error(deleteFetcher.data.message);
       }
     }
     deleteWasSubmitting.current = isSubmitting;
-  }, [deleteFetcher.state, deleteFetcher.data, navigate]);
+  }, [deleteFetcher.state, deleteFetcher.data, navigate, documentsBasePath]);
 
   const handleAnnotationOptimistic = useCallback(
     (entry: DocumentAnnotationModel) => {
@@ -480,7 +488,7 @@ export default function DocumentDetailRoute({
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" asChild>
-          <Link to={href("/dashboard/documents")} prefetch="intent">
+          <Link to={documentsBasePath} prefetch="intent">
             <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
             {t.detail.backToDocuments}
           </Link>

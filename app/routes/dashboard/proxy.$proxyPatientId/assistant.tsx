@@ -1,0 +1,329 @@
+import { and, eq } from "drizzle-orm";
+import { data, href, redirect } from "react-router";
+import { isCaregiverRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { documents } from "~/lib/database/schema";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  type AssistantSnapshotSignals,
+  type AssistantThreadSummary,
+  type AssistantWorkspaceContext,
+  archiveAssistantSession,
+  createAssistantSessionRecord,
+  ensureAssistantSession,
+  extractAssistantSnapshotSignals,
+  findNextTimelineEvent,
+  generatePromptSuggestions,
+  getAssistantThreadMessages,
+  listAssistantThreads,
+  slugifyId,
+} from "~/lib/services/assistant-workspace.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import AssistantWorkspaceRoute, { meta } from "~/routes/dashboard/assistant";
+import type { Route } from "./+types/assistant";
+
+type LoaderData = {
+  threads: AssistantThreadSummary[];
+  activeSessionId: string | null;
+  messages: Array<{
+    id: string;
+    role: "user" | "assistant" | "system";
+    content: string;
+    createdAt: string;
+    tokenEstimate: number | null;
+  }>;
+  suggestions: ReturnType<typeof generatePromptSuggestions>;
+  insights: AssistantWorkspaceInsights;
+  userName: string;
+  metaTitle: string;
+  proxyPatientId: string;
+};
+
+type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
+
+type AssistantWorkspaceInsights = {
+  flaggedBiomarkers: number;
+  upcomingEvent: {
+    id: string;
+    title: string;
+    eventDate: string;
+  } | null;
+  latestDocument: {
+    id: string;
+    title: string | null;
+    status: string;
+    uploadedAt: string;
+  } | null;
+};
+
+export { meta };
+
+function getAssistantBasePath(proxyPatientId: string) {
+  return `/dashboard/proxy/${proxyPatientId}/assistant`;
+}
+
+function getAssistantSessionPath(
+  proxyPatientId: string,
+  sessionId?: string | null,
+) {
+  const basePath = getAssistantBasePath(proxyPatientId);
+  if (!sessionId) return basePath;
+  return `${basePath}?sessionId=${sessionId}`;
+}
+
+export const handle = {
+  breadcrumb: (
+    t: (key: string) => string,
+    loaderData?: { proxyPatientId?: string } | undefined,
+  ) => {
+    const proxyPatientId = loaderData?.proxyPatientId;
+    const to = proxyPatientId
+      ? href("/dashboard/proxy/:proxyPatientId/assistant", { proxyPatientId })
+      : href("/dashboard/caregiver/overview");
+
+    return {
+      label: t("dashboard.assistant.breadcrumb"),
+      to,
+    };
+  },
+};
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw redirect("/dashboard/caregiver/overview");
+  }
+
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const proxyPatientId = params.proxyPatientId;
+
+  if (!proxyPatientId) {
+    throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
+  }
+
+  // Ownership already validated by the parent layout loader via resolveProxyContext.
+
+  const url = new URL(request.url);
+  const requestedSessionId = url.searchParams.get("sessionId");
+  const aiLanguage = await resolveEffectiveAiLanguage({
+    request,
+    user: { id: proxyPatientId, role: "patient" },
+  });
+  const assistantCopy = getMergedDictionary(aiLanguage).dashboard.assistant;
+
+  const ensuredSession = await ensureAssistantSession(proxyPatientId, {
+    language: aiLanguage,
+  });
+  const [threads, snapshot] = await Promise.all([
+    listAssistantThreads(proxyPatientId, {
+      language: aiLanguage,
+      copy: {
+        threadFallbackTitle: assistantCopy.threadFallbackTitle,
+        sessionFromTemplate: assistantCopy.sessionFromTemplate,
+      },
+    }),
+    ensureLatestSnapshot(db, proxyPatientId),
+  ]);
+
+  const assistantContext: AssistantWorkspaceContext = {
+    summary: snapshot?.summary ?? null,
+  };
+  const suggestions = generatePromptSuggestions(
+    assistantContext,
+    "patient",
+    aiLanguage,
+  );
+  const snapshotSignals = extractAssistantSnapshotSignals(
+    assistantContext.summary,
+  );
+  const insights = await buildAssistantInsights({
+    patientId: proxyPatientId,
+    snapshot,
+    signals: snapshotSignals,
+  });
+
+  const defaultSessionId =
+    requestedSessionId &&
+    threads.some((thread) => thread.id === requestedSessionId)
+      ? requestedSessionId
+      : ensuredSession.id;
+
+  const activeSessionId =
+    threads.find((thread) => thread.id === defaultSessionId)?.id ??
+    threads.at(0)?.id ??
+    ensuredSession.id;
+
+  const messages = activeSessionId
+    ? await getAssistantThreadMessages(proxyPatientId, activeSessionId, {
+        limit: 200,
+      })
+    : [];
+
+  return data<LoaderData>({
+    threads,
+    activeSessionId,
+    messages,
+    suggestions,
+    insights,
+    userName: user.name,
+    metaTitle: assistantCopy.metaTitle,
+    proxyPatientId,
+  });
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const { user } = await requireUser(request);
+
+  if (!isCaregiverRole(user.role)) {
+    throw redirect("/dashboard/caregiver/overview");
+  }
+
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const proxyPatientId = params.proxyPatientId;
+
+  if (!proxyPatientId) {
+    return data(
+      {
+        error: uiCopy.common.messages.invalidRequest,
+      },
+      { status: 400 },
+    );
+  }
+
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+
+  const formData = await request.formData();
+  const intent = String(formData.get("_intent") ?? "");
+  const aiLanguage = await resolveEffectiveAiLanguage({
+    request,
+    user: proxyPatient,
+  });
+  const assistantCopy = getMergedDictionary(aiLanguage).dashboard.assistant;
+
+  if (intent === "create-session") {
+    const session = await createAssistantSessionRecord(proxyPatient.id, {
+      language: aiLanguage,
+    });
+    return redirect(getAssistantSessionPath(proxyPatientId, session.id));
+  }
+
+  if (intent === "archive-session") {
+    const sessionId = String(formData.get("sessionId") ?? "");
+    if (!sessionId) {
+      return data(
+        {
+          error: assistantCopy.actions.missingSessionId,
+        },
+        { status: 400 },
+      );
+    }
+    await archiveAssistantSession(proxyPatient.id, sessionId);
+    return redirect(getAssistantBasePath(proxyPatientId));
+  }
+
+  return data(
+    {
+      error: assistantCopy.actions.unsupportedAction,
+    },
+    { status: 400 },
+  );
+}
+
+export default AssistantWorkspaceRoute;
+
+async function buildAssistantInsights({
+  patientId,
+  snapshot,
+  signals,
+}: {
+  patientId: string;
+  snapshot: SnapshotRecord;
+  signals: AssistantSnapshotSignals;
+}): Promise<AssistantWorkspaceInsights> {
+  const latestDocument = snapshot
+    ? await resolveLatestDocument(patientId, snapshot)
+    : null;
+  const upcomingEventSignal = findNextTimelineEvent(signals.timelineEvents);
+  const upcomingEvent = upcomingEventSignal
+    ? {
+        id: `timeline-${slugifyId(
+          `${upcomingEventSignal.title}-${upcomingEventSignal.eventDate}`,
+        )}`,
+        title: upcomingEventSignal.title,
+        eventDate: upcomingEventSignal.eventDate,
+      }
+    : null;
+
+  return {
+    flaggedBiomarkers: signals.flaggedBiomarkers.length,
+    upcomingEvent,
+    latestDocument,
+  };
+}
+
+async function resolveLatestDocument(
+  patientId: string,
+  snapshot: Exclude<SnapshotRecord, null>,
+) {
+  const documentIds = parseDocumentIds(snapshot.documentIds);
+  const [latestDocumentId] = documentIds;
+  if (!latestDocumentId) {
+    return null;
+  }
+  const document = await db.query.documents.findFirst({
+    where: and(
+      eq(documents.id, latestDocumentId),
+      eq(documents.patientId, patientId),
+    ),
+  });
+  if (!document) {
+    return null;
+  }
+  const uploadedAt =
+    document.uploadedAt ?? document.createdAt ?? new Date().toISOString();
+  return {
+    id: document.id,
+    title: document.title,
+    status: document.status,
+    uploadedAt: toIsoString(uploadedAt),
+  };
+}
+
+function parseDocumentIds(serialised: string | null): string[] {
+  if (!serialised) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(serialised) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((value) => (typeof value === "string" ? value : null))
+        .filter((value): value is string => Boolean(value));
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+function toIsoString(value: Date | string | number | null): string {
+  if (!value) {
+    return new Date().toISOString();
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "number") {
+    return new Date(value).toISOString();
+  }
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed)
+    ? new Date().toISOString()
+    : new Date(parsed).toISOString();
+}

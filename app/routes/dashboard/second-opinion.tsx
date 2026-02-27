@@ -18,6 +18,7 @@ import {
   redirect,
   useFetcher,
   useLoaderData,
+  useParams,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
@@ -387,6 +388,13 @@ export async function action({
 }
 
 export default function SecondOpinionPage() {
+  const { proxyPatientId } = useParams();
+  const secondOpinionJobsPollUrl = proxyPatientId
+    ? `/api/poll/second-opinion-jobs?patientId=${encodeURIComponent(proxyPatientId)}`
+    : "/api/poll/second-opinion-jobs";
+  const guidelinesPath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/guidelines`
+    : "/dashboard/guidelines";
   const {
     reports,
     jobs,
@@ -435,7 +443,7 @@ export default function SecondOpinionPage() {
   }, [hasPendingJobs]);
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
-    url: hasPendingJobs ? "/api/poll/second-opinion-jobs" : null,
+    url: hasPendingJobs ? secondOpinionJobsPollUrl : null,
     isEnabled: hasPendingJobs,
     pendingItems: pendingJobs,
     onData: (payload) => {
@@ -460,7 +468,7 @@ export default function SecondOpinionPage() {
           <AlertDescription className="space-y-3">
             <p>{t.languageMismatch.description}</p>
             <Button asChild variant="outline" size="sm">
-              <Link to="/dashboard/guidelines">
+              <Link to={guidelinesPath}>
                 {t.languageMismatch.regenerateButton}
               </Link>
             </Button>

@@ -13,6 +13,7 @@ import {
   useFetcher,
   useLoaderData,
   useNavigate,
+  useParams,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
@@ -323,6 +324,10 @@ export async function action({
 }
 
 export default function DeepSearchDashboardPage() {
+  const { proxyPatientId } = useParams();
+  const deepSearchBasePath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/deep-search`
+    : DEEP_SEARCH_ROUTE;
   const { patientId, reports, activeReport, startNewSearch, patientName } =
     useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
@@ -472,7 +477,7 @@ export default function DeepSearchDashboardPage() {
         toast.success(t.newSearch.toastSuccess);
         revalidator.revalidate();
         if (fetcher.data.reportId) {
-          navigate(`${DEEP_SEARCH_ROUTE}?reportId=${fetcher.data.reportId}`, {
+          navigate(`${deepSearchBasePath}?reportId=${fetcher.data.reportId}`, {
             replace: true,
           });
         }
@@ -497,10 +502,17 @@ export default function DeepSearchDashboardPage() {
       }
     }
     wasSubmitting.current = isSubmitting;
-  }, [fetcher.state, fetcher.data, navigate, revalidator, t]);
+  }, [
+    deepSearchBasePath,
+    fetcher.state,
+    fetcher.data,
+    navigate,
+    revalidator,
+    t,
+  ]);
 
   const handleSelectReport = (reportId: string) => {
-    navigate(`${DEEP_SEARCH_ROUTE}?reportId=${reportId}`);
+    navigate(`${deepSearchBasePath}?reportId=${reportId}`);
     if (typeof window === "undefined") return;
     window.setTimeout(() => scrollToReportPanel(), 0);
   };

@@ -5,7 +5,7 @@ import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
 import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
-import { isPatientRole } from "~/lib/constants/roles";
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -24,6 +24,7 @@ import {
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 export const maxDuration = 30;
@@ -32,6 +33,7 @@ type ChatRequestBody = {
   id?: string;
   sessionId?: string;
   messages?: UIMessage[];
+  patientId?: string;
 };
 
 export async function action({ request, context }: ActionFunctionArgs) {
@@ -39,16 +41,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
   const { language: uiLanguage } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(uiLanguage);
   const errorsT = uiCopy.dashboard.assistant.apiErrors;
-
-  if (!isPatientRole(user.role)) {
-    return data({ error: uiCopy.common.messages.forbidden }, { status: 403 });
-  }
-
-  // Use the effective AI language for this request (stored preference > request-derived fallback).
-  const languageResolution = await resolveEffectiveAiLanguageResolution({
-    request,
-    user,
-  });
   const cloudflareEnv = (context as { cloudflare?: { env?: Env } }).cloudflare
     ?.env;
   const metrics = createMetricsDispatcher({
@@ -59,14 +51,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
     request.headers.get("cf-ray") ??
     request.headers.get("x-request-id") ??
     undefined;
-  recordAiLanguageResolution({
-    env: cloudflareEnv,
-    feature: "assistant.chat",
-    userRole: user.role,
-    resolution: languageResolution,
-    requestId,
-  });
-  const language = languageResolution.language;
   let streamStartedAt: number | null = null;
 
   try {
@@ -80,7 +64,54 @@ export async function action({ request, context }: ActionFunctionArgs) {
       messages: clientMessages,
       sessionId: explicitSessionId,
       id,
+      patientId: requestedPatientId,
     } = body as ChatRequestBody;
+
+    let patientId = user.id;
+    let patientContextForLanguage: { id: string; role: unknown } = {
+      id: user.id,
+      role: user.role,
+    };
+    let patientDisplayName = user.name;
+    const promptRole = isPatientRole(user.role) ? user.role : "patient";
+
+    if (isPatientRole(user.role)) {
+      if (
+        typeof requestedPatientId === "string" &&
+        requestedPatientId.trim() &&
+        requestedPatientId.trim() !== user.id
+      ) {
+        return data(
+          { error: uiCopy.common.messages.forbidden },
+          { status: 403 },
+        );
+      }
+    } else if (isCaregiverRole(user.role)) {
+      if (
+        typeof requestedPatientId !== "string" ||
+        !requestedPatientId.trim()
+      ) {
+        return data(
+          {
+            error: uiCopy.common.messages.patientIdRequired,
+          },
+          { status: 400 },
+        );
+      }
+
+      const { proxyPatient } = await resolveProxyContext(
+        user.id,
+        requestedPatientId.trim(),
+      );
+      patientId = proxyPatient.id;
+      patientContextForLanguage = {
+        id: proxyPatient.id,
+        role: proxyPatient.role,
+      };
+      patientDisplayName = proxyPatient.name;
+    } else {
+      return data({ error: uiCopy.common.messages.forbidden }, { status: 403 });
+    }
 
     if (!Array.isArray(clientMessages) || clientMessages.length === 0) {
       return data({ error: errorsT.missingMessages }, { status: 400 });
@@ -93,8 +124,23 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ error: errorsT.missingSessionId }, { status: 400 });
     }
 
+    // Use the effective AI language for this request
+    // (stored preference > request-derived fallback).
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user: patientContextForLanguage,
+    });
+    recordAiLanguageResolution({
+      env: cloudflareEnv,
+      feature: "assistant.chat",
+      userRole: user.role,
+      resolution: languageResolution,
+      requestId,
+    });
+    const language = languageResolution.language;
+
     // Verify session exists and is active
-    const session = await getAssistantSession(user.id, sessionId);
+    const session = await getAssistantSession(patientId, sessionId);
     if (!session || session.status === "archived") {
       return data(
         { error: errorsT.sessionNotFoundOrArchived },
@@ -103,12 +149,12 @@ export async function action({ request, context }: ActionFunctionArgs) {
     }
 
     // Load the latest patient context snapshot (creates if needed)
-    const snapshot = await ensureLatestSnapshot(db, user.id);
+    const snapshot = await ensureLatestSnapshot(db, patientId);
 
     // Build system prompt with patient context and language
     const systemPrompt = buildRoleAwareSystemPrompt(
-      user.role,
-      user.name,
+      promptRole,
+      patientDisplayName,
       undefined,
       language,
     );
@@ -145,10 +191,10 @@ ${snapshot.summary}`
       return data({ error: errorsT.emptyPrompt }, { status: 400 });
     }
 
-    await enforceAssistantRateLimit(user.id);
+    await enforceAssistantRateLimit(patientId);
 
     const existingMessages = await getAssistantThreadMessages(
-      user.id,
+      patientId,
       sessionId,
       { limit: 200 },
     );
@@ -158,7 +204,7 @@ ${snapshot.summary}`
     await createAssistantMessage({
       id: userMessageId,
       sessionId,
-      patientId: user.id,
+      patientId,
       role: "user",
       content: userMessageContent,
       metadata: JSON.stringify({
@@ -168,12 +214,12 @@ ${snapshot.summary}`
       createdAt: new Date(),
     });
 
-    await touchAssistantSession(user.id, sessionId);
+    await touchAssistantSession(patientId, sessionId);
 
     const sanitizedHistory = existingMessages.map(toUiMessage);
     const promptTokensEstimate = estimateTokenUsage(userMessageContent);
 
-    await updateUsageCounters(user.id, {
+    await updateUsageCounters(patientId, {
       prompts: 1,
       responses: 0,
       tokensPrompt: promptTokensEstimate,
@@ -206,7 +252,7 @@ ${snapshot.summary}`
         await createAssistantMessage({
           id: assistantMessageId,
           sessionId,
-          patientId: user.id,
+          patientId,
           role: "assistant",
           content: text,
           metadata: JSON.stringify({
@@ -220,7 +266,7 @@ ${snapshot.summary}`
         });
 
         // Update session activity
-        await touchAssistantSession(user.id, sessionId);
+        await touchAssistantSession(patientId, sessionId);
 
         // Update usage counters
         const requestTokens =
@@ -236,7 +282,7 @@ ${snapshot.summary}`
             ? (usage.completionTokens as number)
             : undefined) || estimateTokenUsage(text);
 
-        await updateUsageCounters(user.id, {
+        await updateUsageCounters(patientId, {
           prompts: 0,
           responses: 1,
           tokensPrompt: promptTokenActual,
@@ -277,6 +323,9 @@ ${snapshot.summary}`
     // response without bundling the AI SDK UI stream helpers.
     return result.toTextStreamResponse();
   } catch (error) {
+    if (error instanceof Response) {
+      throw error;
+    }
     if (error instanceof AssistantRateLimitError) {
       return data({ error: error.message }, { status: 429 });
     }

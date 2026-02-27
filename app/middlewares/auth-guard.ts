@@ -82,6 +82,10 @@ export async function requireUser(
     );
   }
 
+  if (session.user.isProxy) {
+    throw new Response("Proxy users cannot authenticate", { status: 403 });
+  }
+
   return session;
 }
 

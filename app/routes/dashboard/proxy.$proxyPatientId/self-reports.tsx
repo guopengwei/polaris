@@ -1,0 +1,116 @@
+import type { SubmissionResult } from "@conform-to/react";
+import { parseWithZod } from "@conform-to/zod";
+import { data, href } from "react-router";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  createSelfReportEntry,
+  getPatientSelfReports,
+} from "~/lib/services/patient-dashboard.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { createSelfReportEntrySchema } from "~/lib/validations/patient-insights";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { Route } from "./+types/self-reports";
+
+type SelfReportSubmissionResult = SubmissionResult<string[]>;
+
+type SelfReportActionResponse = {
+  status: "success" | "error";
+  message: string;
+  submission?: SelfReportSubmissionResult;
+};
+
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.selfReports.breadcrumb },
+];
+
+export const handle = {
+  breadcrumb: (
+    t: (key: string) => string,
+    loaderData?: { proxyPatientId?: string },
+  ) => ({
+    label: t("dashboard.selfReports.breadcrumb"),
+    to: loaderData?.proxyPatientId
+      ? href("/dashboard/proxy/:proxyPatientId/self-reports", {
+          proxyPatientId: loaderData.proxyPatientId,
+        })
+      : undefined,
+  }),
+};
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireUser(request);
+  const proxyPatientId = params.proxyPatientId;
+  if (!proxyPatientId) {
+    throw new Response("Proxy patient id is required", { status: 400 });
+  }
+
+  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  return data({
+    proxyPatientId,
+    reportsPromise: getPatientSelfReports(proxyPatientId, { limit: 120 }),
+  });
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const { user } = await requireUser(request);
+  const proxyPatientId = params.proxyPatientId;
+  if (!proxyPatientId) {
+    throw new Response("Proxy patient id is required", { status: 400 });
+  }
+
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
+  const formData = await request.formData();
+  const submission = parseWithZod(formData, {
+    schema: createSelfReportEntrySchema(dictionary),
+  });
+
+  if (submission.status !== "success") {
+    return data<SelfReportActionResponse>(
+      {
+        status: "error",
+        message: "",
+        submission: submission.reply(),
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const entry = submission.value;
+    await createSelfReportEntry({
+      patientId: proxyPatient.id,
+      category: entry.category,
+      recordedAt: entry.recordedAt,
+      symptom: entry.symptom,
+      severity: entry.severity,
+      notes: entry.notes,
+    });
+
+    return data<SelfReportActionResponse>(
+      {
+        status: "success",
+        message: "",
+        submission: submission.reply({ resetForm: true }),
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Self report entry error", error);
+    return data<SelfReportActionResponse>(
+      {
+        status: "error",
+        message: "",
+        submission: submission.reply(),
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";
+export { default } from "~/routes/dashboard/self-reports";

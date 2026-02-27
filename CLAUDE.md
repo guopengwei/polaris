@@ -87,6 +87,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 
 ### Tech Stack
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
+- **Proxy Patients**: Caregiver-managed patient records for users who don't access the platform directly. Managed via `/dashboard/proxy/:id/*` routes with credit billing redirected to the owner.
 - **Admin Management**: Comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments from the Users table with mandatory reason logging and audit trails.
 - **Pricing & Credits**: Dedicated `/pricing` route for credit cost transparency. 200 free trial credits on signup. Real-time animated credit balance in the UI.
 - **Mobile UI**: Standardized 44px touch targets. `ResponsiveDataTable` (`app/components/admin/mobile-data-cards.tsx`) for automatic card-based layout on mobile.
@@ -95,9 +96,9 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 - **Observability**: Cloudflare Analytics Engine with automated instrumentation for D1/R2 and specialized monitor workers.
 - **ORM**: Drizzle ORM with type-safe queries
 - **AI**: Google Gemini (`gemini-3-flash-preview`, `gemini-3.1-pro-preview`)
-- **Auth**: Better Auth with Google OAuth
+- **Auth**: Better Auth with Google OAuth. Proxy users are blocked from authentication in `auth-guard.ts`.
 - **Forms**: Conform (`@conform-to/react`, `@conform-to/zod`) with Zod schemas
-- **Validation**: Zod schemas on all boundaries
+- **Validation**: Zod schemas on all boundaries. Shared schemas used by client/server should be in `app/lib/validations/`.
 - **Testing**: Vitest with jsdom
 
 ### Key Files

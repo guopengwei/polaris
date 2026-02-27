@@ -62,6 +62,7 @@ export class DocumentStorageError extends Error {
 
 export type UploadPatientDocumentOptions = {
   patientId: string;
+  billingUserId?: string;
   actorId: string;
   userRole?: string;
   file: File;
@@ -80,6 +81,7 @@ export type UploadPatientDocumentResult = {
 
 export async function uploadPatientDocument({
   patientId,
+  billingUserId,
   actorId,
   userRole,
   file,
@@ -148,11 +150,12 @@ export async function uploadPatientDocument({
     typeof userRole === "string" && userRole.trim()
       ? userRole.trim()
       : "patient";
+  const payerUserId = billingUserId ?? patientId;
   const serviceType = "document_ingestion" as const;
   const creditsRequired = CREDITS_PER_DOCUMENT_UPLOAD;
 
   const paymentEligibility = await checkPaymentEligibility(
-    patientId,
+    payerUserId,
     resolvedUserRole,
     serviceType,
     creditsRequired,
@@ -203,7 +206,7 @@ export async function uploadPatientDocument({
 
   try {
     const paymentResult = await processJobPayment(
-      patientId,
+      payerUserId,
       resolvedUserRole,
       jobId,
       serviceType,

@@ -24,11 +24,13 @@ const isPathMatch = (pathname: string, match: string) =>
   pathname === match || pathname.startsWith(`${match}/`);
 
 interface BottomNavigationProps {
-  userRole?: "patient" | "caregiver";
+  userRole?: "patient" | "caregiver" | "proxy";
+  basePath?: string;
 }
 
 export function BottomNavigation({
   userRole = "patient",
+  basePath,
 }: BottomNavigationProps) {
   const location = useLocation();
   const { setOpenMobile } = useSidebar();
@@ -69,6 +71,35 @@ export function BottomNavigation({
       ];
     }
 
+    if (userRole === "proxy") {
+      const normalizedBase = (basePath ?? "/dashboard").replace(/\/$/, "");
+      return [
+        {
+          id: "home",
+          icon: HomeIcon,
+          href: normalizedBase,
+          match: [normalizedBase, `${normalizedBase}/`],
+        },
+        {
+          id: "documents",
+          icon: FileTextIcon,
+          href: `${normalizedBase}/documents`,
+          match: `${normalizedBase}/documents`,
+        },
+        {
+          id: "todos",
+          icon: ListTodoIcon,
+          href: `${normalizedBase}/tasks`,
+          match: `${normalizedBase}/tasks`,
+        },
+        {
+          id: "more",
+          icon: MoreHorizontalIcon,
+          onClick: () => setOpenMobile(true),
+        },
+      ];
+    }
+
     return [
       {
         id: "home",
@@ -100,7 +131,7 @@ export function BottomNavigation({
         onClick: () => setOpenMobile(true),
       },
     ];
-  }, [setOpenMobile, userRole]);
+  }, [basePath, setOpenMobile, userRole]);
 
   const isActive = (item: NavItem): boolean => {
     if (!item.match) return false;
