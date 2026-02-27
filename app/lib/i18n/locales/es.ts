@@ -1440,6 +1440,8 @@ export const es: TranslationDictionaryOverride = {
           user: "Usuario",
           id: "ID",
           role: "Rol",
+          proxyOwner: "Propietario del proxy",
+          proxyStatus: "Estado del proxy",
           status: "Estado",
           emailVerified: "Correo verificado",
           createdAt: "Fecha de creación",
@@ -1453,6 +1455,15 @@ export const es: TranslationDictionaryOverride = {
         status: {
           active: "Activo",
           banned: "Suspendido",
+        },
+        proxy: {
+          badge: "Proxy",
+          ownerLabel: "Propietario",
+          noOwner: "Sin propietario",
+          status: {
+            proxy: "Proxy",
+            regular: "Regular",
+          },
         },
         emailVerified: {
           verified: "Verificado",
@@ -3442,6 +3453,8 @@ export const es: TranslationDictionaryOverride = {
       sidebarTitle: "Equipo de apoyo",
       recentPatients: "Pacientes recientes",
       supportHub: "Centro de apoyo",
+      proxyPatients: "Pacientes representados",
+      proxyPatientsCountTemplate: "Pacientes representados ({count})",
       patientsCountTemplate: "Personas a las que apoyo ({count})",
       items: {
         overview: "Inicio",
@@ -3668,6 +3681,31 @@ export const es: TranslationDictionaryOverride = {
         openQueue: "Abrir cola",
         newMessage: "Nuevo mensaje",
         viewPatients: "Ver pacientes",
+      },
+      proxy: {
+        sectionTitle: "Pacientes representados",
+        createButton: "Crear paciente representado",
+        createTitle: "Crear paciente representado",
+        createDescription:
+          "Crea una cuenta de paciente que administras en su nombre.",
+        creating: "Creando…",
+        nameLabel: "Nombre completo",
+        dateOfBirthLabel: "Fecha de nacimiento",
+        primaryDiagnosisLabel: "Diagnóstico principal",
+        diagnosisStageLabel: "Etapa del diagnóstico",
+        namePlaceholder: "Nombre completo",
+        diagnosisPlaceholder: "ej., Cáncer de mama",
+        stagePlaceholder: "ej., Etapa II",
+        emptyState:
+          "Aún no hay pacientes representados. Crea uno para administrar los registros del paciente en su nombre.",
+        managingBanner: "Administrando en nombre de {patientName}",
+        backToOverview: "Volver al resumen",
+        deleteConfirm:
+          "¿Estás seguro de que deseas eliminar este paciente representado? Sus datos ya no serán accesibles.",
+        deleteButton: "Eliminar paciente representado",
+        settings: "Abrir panel",
+        settingsTitle: "Configuración del paciente",
+        maxReached: "Has alcanzado el máximo de {max} pacientes representados.",
       },
       recentActivity: "Actividad reciente",
     },

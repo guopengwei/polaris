@@ -1278,6 +1278,8 @@ export const sw: TranslationDictionaryOverride = {
       sidebarTitle: "Timu ya Usaidizi",
       recentPatients: "Wagonjwa wa Hivi Karibuni",
       supportHub: "Kituo cha usaidizi",
+      proxyPatients: "Wagonjwa wa Wakala",
+      proxyPatientsCountTemplate: "Wagonjwa wa Wakala ({count})",
       patientsCountTemplate: "Watu ninaowasaidia ({count})",
       items: {
         overview: "Nyumbani",
@@ -1680,6 +1682,31 @@ export const sw: TranslationDictionaryOverride = {
         openQueue: "Fungua Foleni",
         newMessage: "Ujumbe Mpya",
         viewPatients: "Tazama Wagonjwa",
+      },
+      proxy: {
+        sectionTitle: "Wagonjwa wa Wakala",
+        createButton: "Tengeneza Mgonjwa wa Wakala",
+        createTitle: "Tengeneza Mgonjwa wa Wakala",
+        createDescription:
+          "Tengeneza akaunti ya mgonjwa unayoisimamia kwa niaba yao.",
+        creating: "Inatengeneza…",
+        nameLabel: "Jina kamili",
+        dateOfBirthLabel: "Tarehe ya kuzaliwa",
+        primaryDiagnosisLabel: "Utambuzi mkuu",
+        diagnosisStageLabel: "Hatua ya utambuzi",
+        namePlaceholder: "Jina kamili",
+        diagnosisPlaceholder: "mfano, Saratani ya Matiti",
+        stagePlaceholder: "mfano, Hatua ya II",
+        emptyState:
+          "Hakuna wagonjwa wa wakala bado. Tengeneza mmoja ili kusimamia rekodi za mgonjwa kwa niaba yao.",
+        managingBanner: "Kusimamia kwa niaba ya {patientName}",
+        backToOverview: "Rudi kwenye muhtasari",
+        deleteConfirm:
+          "Je, una uhakika unataka kufuta mgonjwa huyu wa wakala? Data zao hazitaweza kupatikana tena.",
+        deleteButton: "Futa Mgonjwa wa Wakala",
+        settings: "Fungua dashibodi",
+        settingsTitle: "Mipangilio ya Mgonjwa",
+        maxReached: "Umefikia kiwango cha juu cha wagonjwa wa wakala {max}.",
       },
     },
     documents: {
@@ -5902,6 +5929,8 @@ export const sw: TranslationDictionaryOverride = {
           user: "Mtumiaji",
           id: "Kitambulisho",
           role: "Jukumu",
+          proxyOwner: "Miliki wa Wakala",
+          proxyStatus: "Hali ya Wakala",
           status: "Hali",
           emailVerified: "Barua pepe imethibitishwa",
           createdAt: "Imeundwa",
@@ -5915,6 +5944,15 @@ export const sw: TranslationDictionaryOverride = {
         status: {
           active: "Inatumika",
           banned: "Imefungiwa",
+        },
+        proxy: {
+          badge: "Wakala",
+          ownerLabel: "Mmiliki",
+          noOwner: "Hakuna mmiliki",
+          status: {
+            proxy: "Wakala",
+            regular: "Kawaida",
+          },
         },
         emailVerified: {
           verified: "Imethibitishwa",

@@ -1433,6 +1433,8 @@ export const vi: TranslationDictionaryOverride = {
           user: "Người dùng",
           id: "ID",
           role: "Vai trò",
+          proxyOwner: "Chủ sở hữu ủy quyền",
+          proxyStatus: "Trạng thái ủy quyền",
           status: "Trạng thái",
           emailVerified: "Đã xác minh Email",
           createdAt: "Ngày tạo",
@@ -1446,6 +1448,15 @@ export const vi: TranslationDictionaryOverride = {
         status: {
           active: "Hoạt động",
           banned: "Đã cấm",
+        },
+        proxy: {
+          badge: "Ủy quyền",
+          ownerLabel: "Chủ sở hữu",
+          noOwner: "Không có chủ sở hữu",
+          status: {
+            proxy: "Ủy quyền",
+            regular: "Thường",
+          },
         },
         emailVerified: {
           verified: "Đã xác minh",
@@ -3252,6 +3263,8 @@ export const vi: TranslationDictionaryOverride = {
       sidebarTitle: "Đội ngũ hỗ trợ",
       recentPatients: "Bệnh nhân gần đây",
       supportHub: "Trung tâm hỗ trợ",
+      proxyPatients: "Bệnh nhân ủy quyền",
+      proxyPatientsCountTemplate: "Bệnh nhân ủy quyền ({count})",
       patientsCountTemplate: "Người tôi hỗ trợ ({count})",
       items: {
         overview: "Trang chủ",
@@ -3508,6 +3521,32 @@ export const vi: TranslationDictionaryOverride = {
         openQueue: "Mở hàng đợi",
         newMessage: "Tin nhắn mới",
         viewPatients: "Xem bệnh nhân",
+      },
+      proxy: {
+        sectionTitle: "Bệnh nhân ủy quyền",
+        createButton: "Tạo bệnh nhân ủy quyền",
+        createTitle: "Tạo bệnh nhân ủy quyền",
+        createDescription:
+          "Tạo một tài khoản bệnh nhân mà bạn quản lý thay mặt cho họ.",
+        creating: "Đang tạo…",
+        nameLabel: "Họ và tên",
+        dateOfBirthLabel: "Ngày sinh",
+        primaryDiagnosisLabel: "Chẩn đoán chính",
+        diagnosisStageLabel: "Giai đoạn chẩn đoán",
+        namePlaceholder: "Họ và tên",
+        diagnosisPlaceholder: "ví dụ: Ung thư vú",
+        stagePlaceholder: "ví dụ: Giai đoạn II",
+        emptyState:
+          "Chưa có bệnh nhân ủy quyền nào. Hãy tạo một người để quản lý hồ sơ của họ thay mặt họ.",
+        managingBanner: "Đang quản lý thay mặt cho {patientName}",
+        backToOverview: "Quay lại tổng quan",
+        deleteConfirm:
+          "Bạn có chắc chắn muốn xóa bệnh nhân ủy quyền này không? Dữ liệu của họ sẽ không còn truy cập được nữa.",
+        deleteButton: "Xóa bệnh nhân ủy quyền",
+        settings: "Mở bảng điều khiển",
+        settingsTitle: "Cài đặt bệnh nhân",
+        maxReached:
+          "Bạn đã đạt đến số lượng tối đa là {max} bệnh nhân ủy quyền.",
       },
       recentActivity: "Hoạt động gần đây",
     },

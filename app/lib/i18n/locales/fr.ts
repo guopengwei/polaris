@@ -1450,6 +1450,8 @@ export const fr: TranslationDictionaryOverride = {
           user: "Utilisateur",
           id: "ID",
           role: "Rôle",
+          proxyOwner: "Propriétaire du mandataire",
+          proxyStatus: "Statut du mandataire",
           status: "Statut",
           emailVerified: "E-mail vérifié",
           createdAt: "Créé le",
@@ -1463,6 +1465,15 @@ export const fr: TranslationDictionaryOverride = {
         status: {
           active: "Actif",
           banned: "Banni",
+        },
+        proxy: {
+          badge: "Mandataire",
+          ownerLabel: "Propriétaire",
+          noOwner: "Aucun propriétaire",
+          status: {
+            proxy: "Mandataire",
+            regular: "Régulier",
+          },
         },
         emailVerified: {
           verified: "Vérifié",
@@ -3452,6 +3463,8 @@ export const fr: TranslationDictionaryOverride = {
       sidebarTitle: "Équipe de soutien",
       recentPatients: "Patients récents",
       supportHub: "Espace de soutien",
+      proxyPatients: "Patients mandataires",
+      proxyPatientsCountTemplate: "Patients mandataires ({count})",
       patientsCountTemplate: "Personnes que je soutiens ({count})",
       items: {
         overview: "Accueil",
@@ -3671,6 +3684,31 @@ export const fr: TranslationDictionaryOverride = {
         openQueue: "Ouvrir la file",
         newMessage: "Nouveau message",
         viewPatients: "Voir les patients",
+      },
+      proxy: {
+        sectionTitle: "Patients mandataires",
+        createButton: "Créer un patient mandataire",
+        createTitle: "Créer un patient mandataire",
+        createDescription: "Créez un compte patient que vous gérez en son nom.",
+        creating: "Création…",
+        nameLabel: "Nom complet",
+        dateOfBirthLabel: "Date de naissance",
+        primaryDiagnosisLabel: "Diagnostic principal",
+        diagnosisStageLabel: "Stade du diagnostic",
+        namePlaceholder: "Nom complet",
+        diagnosisPlaceholder: "ex: Cancer du sein",
+        stagePlaceholder: "ex: Stade II",
+        emptyState:
+          "Aucun patient mandataire pour le moment. Créez-en un pour gérer ses dossiers en son nom.",
+        managingBanner: "Gestion au nom de {patientName}",
+        backToOverview: "Retour à la vue d'ensemble",
+        deleteConfirm:
+          "Êtes-vous sûr de vouloir supprimer ce patient mandataire ? Ses données ne seront plus accessibles.",
+        deleteButton: "Supprimer le patient mandataire",
+        settings: "Ouvrir le tableau de bord",
+        settingsTitle: "Paramètres du patient",
+        maxReached:
+          "Vous avez atteint le maximum de {max} patients mandataires.",
       },
       recentActivity: "Activité récente",
     },

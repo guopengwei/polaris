@@ -1436,6 +1436,8 @@ export const ms: TranslationDictionaryOverride = {
           user: "Pengguna",
           id: "ID",
           role: "Peranan",
+          proxyOwner: "Pemilik Proksi",
+          proxyStatus: "Status Proksi",
           status: "Status",
           emailVerified: "E-mel Disahkan",
           createdAt: "Dicipta Pada",
@@ -1449,6 +1451,15 @@ export const ms: TranslationDictionaryOverride = {
         status: {
           active: "Aktif",
           banned: "Disekat",
+        },
+        proxy: {
+          badge: "Proksi",
+          ownerLabel: "Pemilik",
+          noOwner: "Tiada pemilik",
+          status: {
+            proxy: "Proksi",
+            regular: "Biasa",
+          },
         },
         emailVerified: {
           verified: "Disahkan",
@@ -3267,6 +3278,8 @@ export const ms: TranslationDictionaryOverride = {
       sidebarTitle: "Pasukan Sokongan",
       recentPatients: "Pesakit Baru-baru Ini",
       supportHub: "Hab sokongan",
+      proxyPatients: "Pesakit Proksi",
+      proxyPatientsCountTemplate: "Pesakit Proksi ({count})",
       patientsCountTemplate: "Orang yang saya sokong ({count})",
       items: {
         overview: "Laman utama",
@@ -3487,6 +3500,31 @@ export const ms: TranslationDictionaryOverride = {
         openQueue: "Buka Baris Gilir",
         newMessage: "Mesej Baru",
         viewPatients: "Lihat Pesakit",
+      },
+      proxy: {
+        sectionTitle: "Pesakit Proksi",
+        createButton: "Cipta Pesakit Proksi",
+        createTitle: "Cipta Pesakit Proksi",
+        createDescription:
+          "Cipta akaun pesakit yang anda uruskan bagi pihak mereka.",
+        creating: "Mencipta…",
+        nameLabel: "Nama penuh",
+        dateOfBirthLabel: "Tarikh lahir",
+        primaryDiagnosisLabel: "Diagnosis utama",
+        diagnosisStageLabel: "Tahap diagnosis",
+        namePlaceholder: "Nama penuh",
+        diagnosisPlaceholder: "cth., Kanser Payudara",
+        stagePlaceholder: "cth., Tahap II",
+        emptyState:
+          "Tiada pesakit proksi lagi. Cipta satu untuk mengurus rekod pesakit bagi pihak mereka.",
+        managingBanner: "Menguruskan bagi pihak {patientName}",
+        backToOverview: "Kembali ke gambaran keseluruhan",
+        deleteConfirm:
+          "Adakah anda pasti mahu memadam pesakit proksi ini? Data mereka tidak lagi dapat diakses.",
+        deleteButton: "Padam Pesakit Proksi",
+        settings: "Buka papan pemuka",
+        settingsTitle: "Tetapan Pesakit",
+        maxReached: "Anda telah mencapai had maksimum {max} pesakit proksi.",
       },
       recentActivity: "Aktiviti Terkini",
     },
