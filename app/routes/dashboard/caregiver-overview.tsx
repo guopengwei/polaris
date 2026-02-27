@@ -246,9 +246,9 @@ function PatientSections({
 
   return (
     <Tabs defaultValue="active" className="w-full">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-semibold text-lg">{t.myPatients}</h2>
-        <TabsList className="grid w-[240px] grid-cols-2">
+        <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="active">
             {formatTranslation(t.activePatientsCount, {
               count: accepted.length,
