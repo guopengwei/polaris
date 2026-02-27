@@ -21,3 +21,5 @@ This directory contains Technical Design Documents (TDDs) and Request for Commen
 | 003 | [Patient + Family UX Principles](./003-patient-family-ux-principles.md) | Implemented | Codex |
 | 004 | [Secure Messaging Overhaul](./004-secure-messaging-overhaul.md) | Implemented | Codex |
 | 005 | [Trial Matcher Overhaul](./005-trial-matcher-overhaul.md) | Implemented | Codex |
+| 006 | [Proxy Patients Feature Design](../plans/2026-02-26-proxy-patients-design.md) | Implemented | Codex |
+| 007 | [Sidebar Mobile Microinteractions Design](../plans/2026-02-27-sidebar-mobile-microinteractions-design.md) | Implemented | Codex |

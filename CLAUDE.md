@@ -90,7 +90,7 @@ Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDa
 - **Proxy Patients**: Caregiver-managed patient records for users who don't access the platform directly. Managed via `/dashboard/proxy/:id/*` routes with credit billing redirected to the owner.
 - **Admin Management**: Comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments from the Users table with mandatory reason logging and audit trails.
 - **Pricing & Credits**: Dedicated `/pricing` route for credit cost transparency. 200 free trial credits on signup. Real-time animated credit balance in the UI.
-- **Mobile UI**: Standardized 44px touch targets. `ResponsiveDataTable` (`app/components/admin/mobile-data-cards.tsx`) for automatic card-based layout on mobile.
+- **Mobile UI**: Standardized 44px touch targets. `ResponsiveDataTable` (`app/components/admin/mobile-data-cards.tsx`) for automatic card-based layout on mobile. **Sidebar Mobile Microinteractions**: The mobile sidebar auto-closes on navigation and nav items feature tactile scale-press + ripple touch feedback.
 - **Messaging**: Secure real-time polling (20s) with responsive split-pane layout in `app/components/messaging/redesign/`, chronological sorting, and email notification triggers.
 - **Backend**: Cloudflare Workers, D1 (SQLite), R2 (storage), KV (cache), Queues
 - **Observability**: Cloudflare Analytics Engine with automated instrumentation for D1/R2 and specialized monitor workers.
