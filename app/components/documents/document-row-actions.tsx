@@ -1,6 +1,6 @@
 import { Loader2, MoreHorizontal, Trash } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { href, Link, useFetcher } from "react-router";
+import { Link, useFetcher } from "react-router";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -25,11 +25,17 @@ import type { DocumentMutationResponse } from "~/types/documents";
 type DocumentRowActionsProps = {
   documentId: string;
   onDeleted?: () => void;
+  documentsBasePath?: string;
+  canDelete?: boolean;
+  showDetailLink?: boolean;
 };
 
 export function DocumentRowActions({
   documentId,
   onDeleted,
+  documentsBasePath = "/dashboard/documents",
+  canDelete = true,
+  showDetailLink = true,
 }: DocumentRowActionsProps) {
   const t = useTranslations().dashboard.documents.list.rowActions;
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -64,14 +70,13 @@ export function DocumentRowActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild>
-            <Link
-              to={href("/dashboard/documents/:documentId", { documentId })}
-              prefetch="intent"
-            >
-              {t.viewDetails}
-            </Link>
-          </DropdownMenuItem>
+          {showDetailLink ? (
+            <DropdownMenuItem asChild>
+              <Link to={`${documentsBasePath}/${documentId}`} prefetch="intent">
+                {t.viewDetails}
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem asChild>
             <a
               href={`/api/documents/${documentId}/download`}
@@ -81,22 +86,31 @@ export function DocumentRowActions({
               {t.downloadOriginal}
             </a>
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={(event) => {
-              event.preventDefault();
-              setConfirmOpen(true);
-            }}
-            className="text-destructive focus:text-destructive"
-          >
-            <span className="flex items-center">
-              <Trash className="mr-2 size-4" />
-              {t.delete}
-            </span>
-          </DropdownMenuItem>
+          {canDelete ? (
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                setConfirmOpen(true);
+              }}
+              className="text-destructive focus:text-destructive"
+            >
+              <span className="flex items-center">
+                <Trash className="mr-2 size-4" />
+                {t.delete}
+              </span>
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <AlertDialog
+        open={confirmOpen && canDelete}
+        onOpenChange={(open) => {
+          if (canDelete) {
+            setConfirmOpen(open);
+          }
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t.confirmTitle}</AlertDialogTitle>

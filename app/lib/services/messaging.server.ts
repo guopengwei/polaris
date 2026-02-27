@@ -701,18 +701,31 @@ export async function queueMessageNotification({
     senderRole === "patient" ? thread.caregiverId : thread.patientId;
 
   // Lazy-import to avoid circular deps
-  const { getNotificationPreferencesForUser } = await import(
-    "~/lib/services/email-notifications.server"
-  );
+  const {
+    getNotificationPreferencesForUser,
+    resolveNotificationRecipientUser,
+  } = await import("~/lib/services/email-notifications.server");
 
-  const prefs = await getNotificationPreferencesForUser(recipientId);
+  const resolvedRecipient =
+    senderRole === "caregiver"
+      ? await resolveNotificationRecipientUser(thread.patientId)
+      : null;
+
+  const recipientUserId = resolvedRecipient?.userId ?? recipientId;
+  const prefs = await getNotificationPreferencesForUser(recipientUserId);
   if (!prefs.enabled || !prefs.categories.messages) return;
 
-  const [sender, recipient] = await Promise.all([
-    db.query.user.findFirst({ where: eq(user.id, senderId) }),
-    db.query.user.findFirst({ where: eq(user.id, recipientId) }),
-  ]);
-  if (!sender || !recipient) return;
+  const sender = await db.query.user.findFirst({
+    where: eq(user.id, senderId),
+  });
+  if (!sender) return;
+
+  const recipient =
+    resolvedRecipient ??
+    (await db.query.user.findFirst({
+      where: eq(user.id, recipientUserId),
+    }));
+  if (!recipient) return;
 
   const { emailNotifications } = await import("~/lib/database/schema");
 

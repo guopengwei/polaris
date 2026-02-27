@@ -1,5 +1,6 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -20,7 +21,17 @@ function createSignature(
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
-  const job = await getLatestTrialMatchingJob(user.id);
+  const url = new URL(request.url);
+  const patientIdParam = url.searchParams.get("patientId");
+
+  if (patientIdParam !== null && !patientIdParam.trim()) {
+    return data({ error: "patientId is required" }, { status: 400 });
+  }
+
+  const patientId = patientIdParam?.trim() ?? user.id;
+  await assertPatientAccess(user.id, user.role, patientId);
+
+  const job = await getLatestTrialMatchingJob(patientId);
 
   return data({
     signature: createSignature(job),

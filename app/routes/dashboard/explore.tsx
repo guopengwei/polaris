@@ -9,7 +9,14 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, href, Link, redirect, useLoaderData } from "react-router";
+import {
+  data,
+  href,
+  Link,
+  redirect,
+  useLoaderData,
+  useParams,
+} from "react-router";
 
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
@@ -89,7 +96,7 @@ type SecondOpinionStatus = {
   updatedAt: string | null;
 };
 
-function toIsoString(value: Date | string | number | null | undefined) {
+export function toIsoString(value: Date | string | number | null | undefined) {
   if (!value) return null;
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "number") return new Date(value).toISOString();
@@ -97,7 +104,7 @@ function toIsoString(value: Date | string | number | null | undefined) {
   return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
 }
 
-function resolveUpdatedAt(
+export function resolveUpdatedAt(
   ...values: Array<Date | string | number | null | undefined>
 ) {
   for (const value of values) {
@@ -107,7 +114,7 @@ function resolveUpdatedAt(
   return null;
 }
 
-function resolveSecondOpinionStatus(
+export function resolveSecondOpinionStatus(
   job: SecondOpinionJob | null,
   report: SecondOpinionReport | null,
 ): SecondOpinionStatus {
@@ -240,6 +247,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ExploreRoute() {
+  const { proxyPatientId } = useParams();
   const {
     guidelineStatus,
     deepSearch,
@@ -374,7 +382,11 @@ export default function ExploreRoute() {
       id: "guidelines",
       title: sidebar.guidelines,
       description: t.tools.guidelines.description,
-      to: href("/dashboard/guidelines"),
+      to: proxyPatientId
+        ? href("/dashboard/proxy/:proxyPatientId/guidelines", {
+            proxyPatientId,
+          })
+        : href("/dashboard/guidelines"),
       icon: BookOpenCheckIcon,
       status: guidelineStatusInfo,
     },
@@ -382,7 +394,11 @@ export default function ExploreRoute() {
       id: "secondOpinion",
       title: translations.dashboard.getSecondOpinion,
       description: t.tools.secondOpinion.description,
-      to: href("/dashboard/second-opinion"),
+      to: proxyPatientId
+        ? href("/dashboard/proxy/:proxyPatientId/second-opinion", {
+            proxyPatientId,
+          })
+        : href("/dashboard/second-opinion"),
       icon: StethoscopeIcon,
       status: secondOpinionStatusInfo,
     },
@@ -390,7 +406,11 @@ export default function ExploreRoute() {
       id: "deepSearch",
       title: sidebar.deepSearch,
       description: t.tools.deepSearch.description,
-      to: href("/dashboard/deep-search"),
+      to: proxyPatientId
+        ? href("/dashboard/proxy/:proxyPatientId/deep-search", {
+            proxyPatientId,
+          })
+        : href("/dashboard/deep-search"),
       icon: SearchIcon,
       status: deepSearchStatusInfo,
       stats: [
@@ -404,7 +424,9 @@ export default function ExploreRoute() {
       id: "trials",
       title: sidebar.trials,
       description: t.tools.trials.description,
-      to: href("/dashboard/trials"),
+      to: proxyPatientId
+        ? href("/dashboard/proxy/:proxyPatientId/trials", { proxyPatientId })
+        : href("/dashboard/trials"),
       icon: FlaskConicalIcon,
       status: trialStatusInfo,
       stats: [
@@ -418,7 +440,11 @@ export default function ExploreRoute() {
       id: "molecularTumorBoard",
       title: sidebar.molecularTumorBoard,
       description: t.tools.molecularTumorBoard.description,
-      to: href("/dashboard/molecular-tumor-board"),
+      to: proxyPatientId
+        ? href("/dashboard/proxy/:proxyPatientId/molecular-tumor-board", {
+            proxyPatientId,
+          })
+        : href("/dashboard/molecular-tumor-board"),
       icon: MicroscopeIcon,
       status: tumorBoardStatusInfo,
     },
@@ -426,14 +452,14 @@ export default function ExploreRoute() {
       id: "messages",
       title: translations.dashboard.messages.breadcrumb,
       description: t.tools.messages.description,
-      to: href("/dashboard/messages"),
+      to: href("/dashboard/messages"), // proxy patients don't have direct messaging yet
       icon: MessageSquareIcon,
     },
     {
       id: "marketplace",
       title: sidebar.marketplace,
       description: t.tools.marketplace.description,
-      to: href("/dashboard/rnd-contribution"),
+      to: href("/dashboard/rnd-contribution"), // proxy patients don't have direct rnd yet
       icon: MicroscopeIcon,
     },
   ];

@@ -7,6 +7,7 @@ import {
   documentAuditEntries,
   documentProcessingJobs,
   documents,
+  jobPaymentRecords,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
@@ -41,6 +42,7 @@ describe("document storage service", () => {
 
   beforeEach(async () => {
     const { db, queues } = context;
+    await db.delete(jobPaymentRecords).run();
     await db.delete(documentAuditEntries).run();
     await db.delete(documentProcessingJobs).run();
     await db.delete(documents).run();
@@ -91,6 +93,34 @@ describe("document storage service", () => {
         file,
       }),
     ).rejects.toBeInstanceOf(DocumentStorageError);
+  });
+
+  it("charges the billing user when provided for proxy uploads", async () => {
+    const { env, db } = context;
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+    const file = createPdfFile("proxy-upload.pdf");
+
+    await uploadPatientDocument({
+      patientId,
+      billingUserId: caregiverId,
+      actorId: caregiverId,
+      userRole: "caregiver_support",
+      env,
+      file,
+    });
+
+    const caregiverPaymentRecords = await db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.userId, caregiverId));
+    expect(caregiverPaymentRecords.length).toBeGreaterThan(0);
+
+    const patientPaymentRecords = await db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.userId, patientId));
+    expect(patientPaymentRecords).toHaveLength(0);
   });
 
   it("updates metadata and records audit entry", async () => {
@@ -259,6 +289,26 @@ describe("document storage service", () => {
       updatedAt: now,
     });
     return patientId;
+  }
+
+  async function seedCaregiver() {
+    const { db } = context;
+    const caregiverId = randomUUID();
+    const now = new Date();
+    await db.insert(user).values({
+      id: caregiverId,
+      name: "Test Caregiver",
+      email: `${caregiverId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "caregiver_support",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return caregiverId;
   }
 
   function createPdfFile(filename: string): File {

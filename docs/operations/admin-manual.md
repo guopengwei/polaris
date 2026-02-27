@@ -46,7 +46,8 @@ admin console at `/admin`.
   - List all caregivers, create new caregiver accounts, and delete records.
   - Manage patient connections for specific caregivers via their detail view.
 - `/admin/users`: List of user accounts with credit management.
-  - **Credit Adjustments**: Click the "Adjust Credits" action on a user row to manually grant or deduct credits (e.g., for refunds or support). All adjustments are audit-logged and include a mandatory reason and the balance after update.
+  - **Proxy Visibility**: Proxy patients are identified with a "Proxy" badge. Admins can filter the user list by proxy status (Proxy vs Regular).
+  - **Credit Adjustments**: Click the "Adjust Credits" action on a user row to manually grant or deduct credits (e.g., for refunds or support). All adjustments are audit-logged and include a mandatory reason and the balance after update. For proxy patients, adjustments should typically be made on the owning caregiver's account.
 - `/admin/audit-log`: View system-wide events in a filterable table.
   - Click any row to open a detailed Dialog view of the event metadata.
   - Filter by action, resource type, actor, patient, or date window. Export matching events to CSV or JSON.

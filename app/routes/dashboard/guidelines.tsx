@@ -18,6 +18,7 @@ import {
   redirect,
   useFetcher,
   useLoaderData,
+  useParams,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
@@ -532,6 +533,10 @@ export async function action({
 }
 
 export default function GuidelinesPage() {
+  const { proxyPatientId } = useParams();
+  const guidelineJobsPollUrl = proxyPatientId
+    ? `/api/poll/guideline-jobs?patientId=${encodeURIComponent(proxyPatientId)}`
+    : "/api/poll/guideline-jobs";
   const loaderData = useLoaderData<typeof loader>();
   const {
     hasLanguageMismatchData,
@@ -730,7 +735,7 @@ export default function GuidelinesPage() {
   ]);
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
-    url: pendingJobs.length > 0 ? "/api/poll/guideline-jobs" : null,
+    url: pendingJobs.length > 0 ? guidelineJobsPollUrl : null,
     isEnabled: pendingJobs.length > 0,
     pendingItems: pendingJobs,
     onData: (payload) => {

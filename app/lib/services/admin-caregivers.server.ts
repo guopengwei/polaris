@@ -11,6 +11,7 @@ import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
+import { softDeleteOwnedProxyPatients } from "~/lib/services/proxy-patient.server";
 
 const SUPPORT_INVITE_DAYS = 14;
 
@@ -287,6 +288,7 @@ export async function deleteAdminCaregiver(caregiverId: string): Promise<void> {
     throw new Error("caregiver-not-found");
   }
 
+  await softDeleteOwnedProxyPatients(caregiverId, "owner_deleted");
   await db.delete(user).where(eq(user.id, caregiverId));
 }
 

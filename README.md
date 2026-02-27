@@ -7,6 +7,7 @@ Polaris is a comprehensive healthcare patient management platform that empowers 
 Polaris provides a secure, HIPAA-ready platform for:
 - **Patient Health Record Management**: Upload, process, and manage medical documents with AI-powered extraction
 - **Care Team Collaboration**: Secure messaging and data sharing between patients and their support network
+- **Proxy Patient Management**: Enable caregivers to create and fully manage health records for patients who do not use the platform directly
 - **AI-Powered Insights**: Automated document analysis, biomarker tracking, timeline generation, and clinical guideline matching
 - **Task & Reminder Management**: Coordinated care plans with medication tracking, appointments, and health goals
 - **Reward Programs**: Integrated payment processing for patient engagement incentives
@@ -443,10 +444,17 @@ If you extend the pipeline (new entity types, alternative guideline sources, etc
 
 ## User Roles
 
-Polaris supports three user roles:
+Polaris supports three primary user roles:
 - **Patient**: Manages personal health data, invites caregivers, uses AI assistant
-- **Caregivers** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools
+- **Caregivers** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools. Now includes the ability to manage **Proxy Patients**.
 - **Admin**: Platform administration and user management
+
+### Proxy Patients
+Proxy patients are a specialized category of patient records managed entirely by a caregiver.
+- They have no authentication credentials and cannot log in.
+- All platform interactions (document uploads, AI runs, task tracking) are performed by the owning caregiver.
+- AI credit costs are billed directly to the caregiver's account via `resolveBillingUserId`.
+- Designed for patients who are unable or reluctant to use digital platforms directly.
 
 ## Admin access
 - Local development: seed an admin with `pnpm db:create-admin` (defaults in `app/lib/auth/admin-defaults.json`: `admin@example.com` / `admin@8899` / `admin_user_default`), then sign in via `/auth/sign-in` and open `/admin`.

@@ -1,0 +1,368 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { data, href } from "react-router";
+import { isCaregiverRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import {
+  guidelineJobs,
+  patientContextSnapshots,
+  secondOpinionReports,
+} from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  fetchSecondOpinionJobs,
+  fetchSecondOpinionReports,
+  fetchSelectedGuidelineId,
+  type SecondOpinionJobView,
+  type SecondOpinionReportView,
+} from "~/lib/queries/second-opinion.server";
+import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import {
+  getProxyPatientName,
+  resolveProxyContext,
+} from "~/lib/services/proxy-patient.server";
+import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import SecondOpinionPage, { meta } from "~/routes/dashboard/second-opinion";
+import type { Route } from "./+types/second-opinion";
+
+type LoaderData = {
+  patient: { name: string | null };
+  reports: SecondOpinionReportView[];
+  jobs: SecondOpinionJobView[];
+  selectedGuidelineId: string | null;
+  hasLanguageMismatchData: boolean;
+  metaTitle: string;
+  latestSnapshotHash: string | null;
+  latestSnapshotDataHash: string | null;
+  snapshotMetaByHash: Record<
+    string,
+    { documentCount: number; dataHash: string | null }
+  >;
+  proxyPatientId: string;
+};
+
+type ActionData =
+  | {
+      success: true;
+      intent: "second-opinion";
+      guidelineId: string;
+      jobId?: string;
+      cached?: boolean;
+    }
+  | {
+      success: false;
+      intent?: string;
+      error:
+        | "missing_guideline"
+        | "server_configuration_error"
+        | "unexpected_error"
+        | "unknown_intent"
+        | string;
+    }
+  | {
+      success: false;
+      intent: "second-opinion";
+      error: "payment_required";
+      creditBalance: number;
+      freeTrialRemaining: number;
+    };
+
+type RouteLoaderContext = {
+  cloudflare: {
+    env: Env;
+  };
+};
+
+export { meta };
+
+export const handle = {
+  breadcrumb: (
+    t: (key: string) => string,
+    loaderData?: LoaderData | undefined,
+  ) => {
+    const proxyPatientId = loaderData?.proxyPatientId;
+    const to = proxyPatientId
+      ? href("/dashboard/proxy/:proxyPatientId/second-opinion", {
+          proxyPatientId,
+        })
+      : href("/dashboard/caregiver/overview");
+
+    return {
+      label: t("dashboard.secondOpinionPage.breadcrumb"),
+      to,
+    };
+  },
+};
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw new Response("Forbidden", { status: 403 });
+  }
+
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const proxyPatientId = params.proxyPatientId;
+
+  if (!proxyPatientId) {
+    throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
+  }
+
+  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  const aiLanguage = languageResolution.language;
+
+  const [
+    reports,
+    jobs,
+    selectedGuidelineId,
+    hasMismatchReports,
+    hasMismatchJobs,
+  ] = await Promise.all([
+    fetchSecondOpinionReports(proxyPatientId, {
+      language: aiLanguage,
+      includeCandidAssessment: false,
+    }),
+    fetchSecondOpinionJobs(proxyPatientId, {
+      language: aiLanguage,
+      includeCandidAssessment: false,
+    }),
+    fetchSelectedGuidelineId(proxyPatientId),
+    db
+      .select({ one: sql<number>`1` })
+      .from(secondOpinionReports)
+      .where(
+        and(
+          eq(secondOpinionReports.patientId, proxyPatientId),
+          ne(
+            sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
+            aiLanguage,
+          ),
+        ),
+      )
+      .limit(1)
+      .then((rows) => rows.length > 0),
+    db
+      .select({ one: sql<number>`1` })
+      .from(guidelineJobs)
+      .where(
+        and(
+          eq(guidelineJobs.type, "second-opinion"),
+          eq(guidelineJobs.patientId, proxyPatientId),
+          ne(
+            sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+            aiLanguage,
+          ),
+        ),
+      )
+      .limit(1)
+      .then((rows) => rows.length > 0),
+  ]);
+  const hasLanguageMismatchData = hasMismatchReports || hasMismatchJobs;
+
+  const contextHashes = Array.from(
+    new Set(
+      reports
+        .map((report) => report.contextHash)
+        .filter((hash): hash is string => Boolean(hash?.trim())),
+    ),
+  );
+
+  const [snapshotRows, latestSnapshot] = await Promise.all([
+    contextHashes.length > 0
+      ? db
+          .select({
+            inputHash: patientContextSnapshots.inputHash,
+            documentCount: patientContextSnapshots.documentCount,
+            metadata: patientContextSnapshots.metadata,
+          })
+          .from(patientContextSnapshots)
+          .where(
+            and(
+              eq(patientContextSnapshots.patientId, proxyPatientId),
+              inArray(patientContextSnapshots.inputHash, contextHashes),
+            ),
+          )
+      : Promise.resolve([]),
+    db
+      .select({
+        inputHash: patientContextSnapshots.inputHash,
+        metadata: patientContextSnapshots.metadata,
+      })
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.patientId, proxyPatientId))
+      .orderBy(desc(patientContextSnapshots.generatedAt))
+      .limit(1)
+      .then((rows) => rows[0] ?? null),
+  ]);
+
+  const snapshotMetaByHash = Object.fromEntries(
+    snapshotRows.map((row) => [
+      row.inputHash,
+      {
+        documentCount: row.documentCount,
+        dataHash: getSnapshotDataHash(row.metadata ?? null),
+      },
+    ]),
+  );
+  const latestSnapshotHash = latestSnapshot?.inputHash ?? null;
+  const latestSnapshotDataHash = getSnapshotDataHash(
+    latestSnapshot?.metadata ?? null,
+  );
+
+  const metaTitle =
+    getMergedDictionary(language).dashboard.secondOpinionPage.metaTitle;
+
+  const proxyPatientName = await getProxyPatientName(proxyPatientId);
+
+  return data<LoaderData>({
+    patient: { name: proxyPatientName },
+    reports,
+    jobs,
+    selectedGuidelineId,
+    hasLanguageMismatchData,
+    metaTitle,
+    latestSnapshotHash,
+    latestSnapshotDataHash,
+    snapshotMetaByHash,
+    proxyPatientId,
+  });
+}
+
+export async function action({
+  request,
+  params,
+  context,
+}: Route.ActionArgs & { context: RouteLoaderContext }) {
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const proxyPatientId = params.proxyPatientId;
+
+  if (!proxyPatientId) {
+    return data<ActionData>(
+      {
+        success: false,
+        error: uiCopy.common.messages.invalidRequest,
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const { user } = await requireUser(request);
+    if (!isCaregiverRole(user.role)) {
+      throw new Response("Forbidden", { status: 403 });
+    }
+
+    const { proxyPatient, billingUserId } = await resolveProxyContext(
+      user.id,
+      proxyPatientId,
+    );
+
+    let env = context.cloudflare?.env as Env | undefined;
+    if (!env) {
+      try {
+        env = getRuntimeEnv();
+      } catch (runtimeError) {
+        console.error("Proxy second opinion action missing env context", {
+          hasContext: !!context,
+          hasCloudflare: !!context?.cloudflare,
+          error: runtimeError instanceof Error ? runtimeError.message : null,
+        });
+        return data<ActionData>(
+          {
+            success: false,
+            error: "server_configuration_error",
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "second-opinion",
+      userRole: user.role,
+      resolution: languageResolution,
+    });
+    const requestLanguage = languageResolution.language;
+    const formData = await request.formData();
+    const intent = formData.get("intent");
+    if (intent !== "second-opinion") {
+      return data<ActionData>(
+        { success: false, error: "unknown_intent" },
+        { status: 400 },
+      );
+    }
+
+    const guidelineId = parseString(formData.get("guidelineId"));
+    if (!guidelineId) {
+      return data<ActionData>(
+        { success: false, intent, error: "missing_guideline" },
+        { status: 400 },
+      );
+    }
+
+    const contextHash = parseString(formData.get("contextHash"));
+
+    const job = await scheduleSecondOpinionJob(env, {
+      patientId: proxyPatient.id,
+      guidelineId,
+      userId: billingUserId,
+      userRole: user.role,
+      contextHash: contextHash ?? undefined,
+      force: formData.get("force") === "1",
+      language: requestLanguage,
+    });
+
+    return data<ActionData>({
+      success: true,
+      intent,
+      guidelineId,
+      jobId: job.jobId ?? undefined,
+      cached: job.cached ?? false,
+    });
+  } catch (error) {
+    if (error instanceof Response) {
+      throw error;
+    }
+    if (error instanceof PaymentRequiredError) {
+      return data<ActionData>({
+        success: false,
+        intent: "second-opinion",
+        error: "payment_required",
+        creditBalance: error.creditBalance,
+        freeTrialRemaining: error.freeTrialRemaining,
+      });
+    }
+    console.error("Proxy second opinion action error", error);
+    return data<ActionData>(
+      {
+        success: false,
+        error: "unexpected_error",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+function parseString(value: FormDataEntryValue | null): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+export default SecondOpinionPage;
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

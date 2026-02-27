@@ -1,0 +1,234 @@
+import { and, count, desc, eq } from "drizzle-orm";
+import type { z } from "zod";
+import { MAX_PROXY_PATIENTS_PER_CAREGIVER } from "~/lib/constants/proxy";
+import { db } from "~/lib/database/db.server";
+import { patientProfiles, user } from "~/lib/database/schema";
+import { createProxyPatientSchema } from "~/lib/validations/proxy";
+
+export { MAX_PROXY_PATIENTS_PER_CAREGIVER, createProxyPatientSchema };
+
+export type ProxyContext = {
+  proxyPatient: typeof user.$inferSelect;
+  billingUserId: string;
+};
+
+export type CreateProxyPatientInput = z.infer<
+  typeof createProxyPatientSchema
+> & {
+  caregiverId: string;
+};
+
+function normalizeOptional(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+export async function resolveProxyContext(
+  caregiverId: string,
+  proxyPatientId: string,
+): Promise<ProxyContext> {
+  const proxyPatient = await db.query.user.findFirst({
+    where: and(eq(user.id, proxyPatientId), eq(user.banned, false)),
+  });
+
+  if (!proxyPatient) {
+    throw new Response("Proxy patient not found", { status: 404 });
+  }
+
+  if (!proxyPatient.isProxy) {
+    throw new Response("Target user is not a proxy patient", { status: 400 });
+  }
+
+  if (!proxyPatient.proxyOwnerId) {
+    throw new Response("Proxy patient owner is missing", { status: 400 });
+  }
+
+  if (proxyPatient.proxyOwnerId !== caregiverId) {
+    throw new Response("Proxy patient does not belong to caregiver", {
+      status: 403,
+    });
+  }
+
+  return {
+    proxyPatient,
+    billingUserId: proxyPatient.proxyOwnerId,
+  };
+}
+
+export async function resolveBillingUserId(patientId: string): Promise<string> {
+  const targetUser = await db.query.user.findFirst({
+    where: eq(user.id, patientId),
+    columns: {
+      isProxy: true,
+      proxyOwnerId: true,
+    },
+  });
+
+  if (targetUser?.isProxy && targetUser.proxyOwnerId) {
+    return targetUser.proxyOwnerId;
+  }
+
+  return patientId;
+}
+
+/**
+ * Lightweight lookup for proxy-patient name by primary key.
+ * Use in sub-route loaders where ownership was already validated by the layout.
+ */
+export async function getProxyPatientName(
+  proxyPatientId: string,
+): Promise<string | null> {
+  const row = await db.query.user.findFirst({
+    where: eq(user.id, proxyPatientId),
+    columns: { name: true },
+  });
+  return row?.name ?? null;
+}
+
+export async function getProxyPatients(caregiverId: string) {
+  return db.query.user.findMany({
+    where: and(
+      eq(user.isProxy, true),
+      eq(user.proxyOwnerId, caregiverId),
+      eq(user.banned, false),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
+}
+
+export async function getProxyPatientsWithProfiles(caregiverId: string) {
+  return db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      preferredLanguage: user.preferredLanguage,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      preferredName: patientProfiles.preferredName,
+      dateOfBirth: patientProfiles.dateOfBirth,
+      primaryDiagnosis: patientProfiles.primaryDiagnosis,
+      diagnosisStage: patientProfiles.diagnosisStage,
+    })
+    .from(user)
+    .leftJoin(patientProfiles, eq(patientProfiles.patientId, user.id))
+    .where(
+      and(
+        eq(user.isProxy, true),
+        eq(user.proxyOwnerId, caregiverId),
+        eq(user.banned, false),
+      ),
+    )
+    .orderBy(desc(user.createdAt));
+}
+
+export async function createProxyPatient({
+  caregiverId,
+  name,
+  dateOfBirth,
+  primaryDiagnosis,
+  diagnosisStage,
+  preferredLanguage,
+}: CreateProxyPatientInput): Promise<string> {
+  const existingProxyPatients = await getProxyPatients(caregiverId);
+  if (existingProxyPatients.length >= MAX_PROXY_PATIENTS_PER_CAREGIVER) {
+    throw new Response(
+      `Maximum of ${MAX_PROXY_PATIENTS_PER_CAREGIVER} proxy patients reached`,
+      { status: 429 },
+    );
+  }
+
+  const proxyPatientId = crypto.randomUUID();
+  const now = new Date();
+  const normalizedName = name.trim();
+  const normalizedLanguage = normalizeOptional(preferredLanguage);
+
+  await db.batch([
+    db.insert(user).values({
+      id: proxyPatientId,
+      name: normalizedName,
+      email: `proxy-${proxyPatientId}@proxy.polaris.internal`,
+      emailVerified: false,
+      image: null,
+      role: "patient",
+      preferredLanguage: normalizedLanguage,
+      isProxy: true,
+      proxyOwnerId: caregiverId,
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    }),
+    db.insert(patientProfiles).values({
+      patientId: proxyPatientId,
+      preferredName: normalizedName,
+      preferredLanguage: normalizedLanguage,
+      dateOfBirth: normalizeOptional(dateOfBirth),
+      primaryDiagnosis: normalizeOptional(primaryDiagnosis),
+      diagnosisStage: normalizeOptional(diagnosisStage),
+      createdAt: now,
+      updatedAt: now,
+    }),
+  ]);
+
+  // Post-insert count check to guard against TOCTOU race conditions.
+  // If concurrent requests both passed the pre-check, this catches the overshoot.
+  const rows = await db
+    .select({ total: count() })
+    .from(user)
+    .where(
+      and(
+        eq(user.isProxy, true),
+        eq(user.proxyOwnerId, caregiverId),
+        eq(user.banned, false),
+      ),
+    );
+  const total = rows[0]?.total ?? 0;
+
+  if (total > MAX_PROXY_PATIENTS_PER_CAREGIVER) {
+    // Roll back the just-inserted proxy patient by soft-deleting it.
+    await db
+      .update(user)
+      .set({ banned: true, banReason: "limit_exceeded", updatedAt: new Date() })
+      .where(eq(user.id, proxyPatientId));
+    throw new Response(
+      `Maximum of ${MAX_PROXY_PATIENTS_PER_CAREGIVER} proxy patients reached`,
+      { status: 429 },
+    );
+  }
+
+  return proxyPatientId;
+}
+
+export async function deleteProxyPatient(
+  caregiverId: string,
+  proxyPatientId: string,
+): Promise<void> {
+  await resolveProxyContext(caregiverId, proxyPatientId);
+
+  await db
+    .update(user)
+    .set({
+      banned: true,
+      banReason: "proxy_deleted",
+      banExpires: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(user.id, proxyPatientId));
+}
+
+export async function softDeleteOwnedProxyPatients(
+  caregiverId: string,
+  banReason: "owner_deleted" | "proxy_deleted" = "owner_deleted",
+): Promise<void> {
+  await db
+    .update(user)
+    .set({
+      banned: true,
+      banReason,
+      banExpires: null,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(user.isProxy, true), eq(user.proxyOwnerId, caregiverId)));
+}

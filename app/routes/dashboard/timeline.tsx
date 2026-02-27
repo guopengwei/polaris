@@ -9,7 +9,7 @@ import {
   PrinterIcon,
 } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
-import { Await, data, href, Link, redirect } from "react-router";
+import { Await, data, href, Link, redirect, useParams } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -154,9 +154,13 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   const t = useTimelineTranslations();
   const { language } = useI18n();
+  const { proxyPatientId } = useParams();
   const filterSelectId = useId();
   const [eventType, setEventType] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"classic" | "enhanced">("classic");
+  const documentsBasePath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    : "/dashboard/documents";
 
   const eventDateFormatter = useMemo(() => {
     try {
@@ -331,6 +335,8 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
         <TimelineGroupedList
           groups={groupedEvents}
           formatEventDate={formatEventDate}
+          documentsBasePath={documentsBasePath}
+          isProxyView={Boolean(proxyPatientId)}
         />
       )}
     </div>
@@ -345,9 +351,13 @@ type TimelineGroup = {
 function TimelineGroupedList({
   groups,
   formatEventDate,
+  documentsBasePath,
+  isProxyView,
 }: {
   groups: TimelineGroup[];
   formatEventDate: (value: string) => string;
+  documentsBasePath: string;
+  isProxyView: boolean;
 }) {
   return (
     <div className="space-y-8">
@@ -363,6 +373,8 @@ function TimelineGroupedList({
                 key={event.id}
                 event={event}
                 formatEventDate={formatEventDate}
+                documentsBasePath={documentsBasePath}
+                isProxyView={isProxyView}
               />
             ))}
           </ol>
@@ -375,12 +387,23 @@ function TimelineGroupedList({
 function TimelineEventItem({
   event,
   formatEventDate,
+  documentsBasePath,
+  isProxyView,
 }: {
   event: PatientTimelineEvent;
   formatEventDate: (value: string) => string;
+  documentsBasePath: string;
+  isProxyView: boolean;
 }) {
   const t = useTimelineTranslations();
   const formattedDate = formatEventDate(event.eventDate);
+  const documentLink = event.documentId
+    ? isProxyView
+      ? `${documentsBasePath}/${event.documentId}`
+      : href("/dashboard/documents/:documentId", {
+          documentId: event.documentId,
+        })
+    : null;
 
   return (
     <li className="group">
@@ -403,19 +426,17 @@ function TimelineEventItem({
         <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-muted-foreground text-sm leading-relaxed md:mt-3">
           {event.description}
         </Markdown>
-        {event.documentId && (
+        {documentLink ? (
           <p className="mt-3 text-xs">
             <Link
-              to={href("/dashboard/documents/:documentId", {
-                documentId: event.documentId,
-              })}
+              to={documentLink}
               className="inline-flex items-center gap-1 text-primary hover:underline"
             >
               {t.event.sourceLinked}
               <ArrowUpRightIcon className="size-3" aria-hidden />
             </Link>
           </p>
-        )}
+        ) : null}
       </div>
     </li>
   );

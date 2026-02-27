@@ -397,6 +397,7 @@ export async function startMolecularTumorBoardTask(
   env: Env,
   input: {
     patientId: string;
+    billingUserId?: string;
     userRole: string;
     sources: TumorBoardSources;
     language: LanguageCode;
@@ -557,7 +558,7 @@ export async function startMolecularTumorBoardTask(
 
   try {
     const paymentResult = await processJobPayment(
-      input.patientId,
+      input.billingUserId ?? input.patientId,
       input.userRole,
       taskId,
       MOLECULAR_TUMOR_BOARD_SERVICE_TYPE,

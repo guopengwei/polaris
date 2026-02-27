@@ -6,10 +6,10 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { data, Link } from "react-router";
-
 import { PriorityInbox } from "~/components/caregiver/dashboard/priority-inbox";
 import { QuickActions } from "~/components/caregiver/dashboard/quick-actions";
 import { UpcomingTasks } from "~/components/caregiver/dashboard/upcoming-tasks";
+import { CreateProxyPatientDialog } from "~/components/caregiver/proxy/create-proxy-patient-dialog";
 import { PageHeader } from "~/components/layout/page-header";
 import { RecentActivity } from "~/components/patient/recent-activity";
 import { Badge } from "~/components/ui/badge";
@@ -19,6 +19,7 @@ import { MetricCard } from "~/components/ui/metric-card";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { MAX_PROXY_PATIENTS_PER_CAREGIVER } from "~/lib/constants/proxy";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -39,6 +40,7 @@ import {
   getCaregiverAuditResourceTypes,
   type PatientAuditEntry,
 } from "~/lib/services/patient-audit.server";
+import { getProxyPatientsWithProfiles } from "~/lib/services/proxy-patient.server";
 import { getSupportQueue } from "~/lib/services/support-queue.server";
 import type { PatientQueueItem, SupportTaskItem } from "~/lib/types/support";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -58,6 +60,7 @@ type LoaderData = {
   >;
   recentActivity: PatientAuditEntry[];
   auditResourceTypes: string[];
+  proxyPatients: Awaited<ReturnType<typeof getProxyPatientsWithProfiles>>;
   metaTitle: string;
 };
 
@@ -88,6 +91,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     upcomingTasks,
     recentActivity,
     auditResourceTypes,
+    proxyPatients,
   ] = await Promise.all([
     getCaregiverPatients(user.id),
     getUserThreads({
@@ -102,6 +106,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     getUpcomingCaregiverTasks(user.id, 5),
     getCaregiverAuditEntries(user.id, { limit: 10 }),
     getCaregiverAuditResourceTypes(user.id),
+    getProxyPatientsWithProfiles(user.id),
   ]);
 
   const language = await resolveEffectiveAiLanguage({ request, user });
@@ -120,6 +125,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     upcomingTasks,
     recentActivity,
     auditResourceTypes,
+    proxyPatients,
     metaTitle,
   });
 }
@@ -138,6 +144,7 @@ export default function SupportTeamOverviewRoute({
     upcomingTasks,
     recentActivity,
     auditResourceTypes,
+    proxyPatients,
   } = loaderData;
   const stats = useMemo(
     () => deriveCaregiverStats(patients, threads),
@@ -205,6 +212,8 @@ export default function SupportTeamOverviewRoute({
             pending={stats.pending}
             unreadThreads={stats.unreadThreadIds}
           />
+
+          <ProxyPatientsSection proxyPatients={proxyPatients} />
         </div>
 
         <div className="space-y-8">
@@ -409,6 +418,89 @@ function EmptyState({
       <p className="font-medium text-sm">{title}</p>
       <p className="mt-1 text-muted-foreground text-xs">{description}</p>
     </div>
+  );
+}
+
+type ProxyPatientListItem = Awaited<
+  ReturnType<typeof getProxyPatientsWithProfiles>
+>[number];
+
+function ProxyPatientsSection({
+  proxyPatients,
+}: {
+  proxyPatients: ProxyPatientListItem[];
+}) {
+  const { caregiver: t } = useTranslations().dashboard;
+  const proxyT = t.proxy;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "auto" });
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="inline-flex items-center gap-2 font-semibold text-lg">
+          {proxyT.sectionTitle}
+          <Badge variant="secondary">{proxyPatients.length}</Badge>
+        </h2>
+        <CreateProxyPatientDialog
+          maxProxyPatients={MAX_PROXY_PATIENTS_PER_CAREGIVER}
+        />
+      </div>
+
+      {proxyPatients.length === 0 ? (
+        <EmptyState
+          title={proxyT.sectionTitle}
+          description={proxyT.emptyState}
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {proxyPatients.map((proxyPatient) => {
+            const displayName =
+              proxyPatient.preferredName ??
+              proxyPatient.name ??
+              proxyPatient.email;
+            const diagnosisSummary = [
+              proxyPatient.primaryDiagnosis,
+              proxyPatient.diagnosisStage,
+            ]
+              .filter(Boolean)
+              .join(" • ");
+
+            return (
+              <Card
+                key={proxyPatient.id}
+                className="border-border/60 bg-card/50 transition-colors hover:bg-card"
+              >
+                <CardContent className="space-y-3 p-4">
+                  <div className="space-y-1">
+                    <p className="font-semibold text-sm">{displayName}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {diagnosisSummary || proxyPatient.email}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {t.joined}{" "}
+                      {formatRelativeTime(proxyPatient.createdAt) || t.justNow}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs"
+                    asChild
+                  >
+                    <Link
+                      to={`/dashboard/proxy/${proxyPatient.id}/documents`}
+                      prefetch="intent"
+                    >
+                      {proxyT.settings}
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 

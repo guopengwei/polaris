@@ -21,6 +21,7 @@ import {
   redirect,
   useFetcher,
   useLoaderData,
+  useParams,
   useRevalidator,
   useSearchParams,
 } from "react-router";
@@ -304,6 +305,7 @@ export async function action({
       try {
         const result = await startMolecularTumorBoardTask(env, {
           patientId: user.id,
+          billingUserId: user.id,
           userRole: user.role,
           sources,
           language: languageResolution.language,
@@ -380,6 +382,10 @@ export default function MolecularTumorBoardRoute() {
     patientName,
     viewerV2Enabled,
   } = useLoaderData<typeof loader>();
+  const { proxyPatientId } = useParams();
+  const openDocumentsHref = proxyPatientId
+    ? href("/dashboard/proxy/:proxyPatientId/documents", { proxyPatientId })
+    : href("/dashboard/documents");
   const startFetcher = useFetcher<ActionResult>();
   const refreshFetcher = useFetcher<ActionResult>();
   const previousStartFetcherState = useRef(startFetcher.state);
@@ -844,7 +850,7 @@ export default function MolecularTumorBoardRoute() {
               genomicsSource={sources.genomicsReport}
               missingGenomicsLabel={boardT.requirements.missingGenomics}
               requirementsHint={boardT.requirements.hint}
-              openDocumentsHref={href("/dashboard/documents")}
+              openDocumentsHref={openDocumentsHref}
               openDocumentsLabel={boardT.actions.openDocuments}
               recheckSourcesLabel={boardT.actions.recheckSources}
               requirementsMet={requirementsMet}

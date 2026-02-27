@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("~/middlewares/auth-guard", () => ({
+  requireUser: vi.fn(),
+}));
+
+vi.mock("~/lib/i18n/server", () => ({
+  resolveRequestLanguage: vi.fn(),
+}));
+
+vi.mock("~/lib/i18n/effective-language.server", () => ({
+  resolveEffectiveAiLanguageResolution: vi.fn(),
+}));
+
+vi.mock("~/lib/i18n/language-observability.server", () => ({
+  recordAiLanguageResolution: vi.fn(),
+}));
+
+vi.mock("~/lib/services/document-storage.server", () => ({
+  uploadPatientDocument: vi.fn(),
+}));
+
+vi.mock("~/lib/services/proxy-patient.server", () => ({
+  resolveProxyContext: vi.fn(),
+}));
+
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { uploadPatientDocument } from "~/lib/services/document-storage.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import { action } from "~/routes/api/documents";
+
+describe("documents upload API proxy billing", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      language: "en",
+      source: "default",
+    });
+    vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
+      language: "en",
+    } as never);
+    vi.mocked(uploadPatientDocument).mockResolvedValue({
+      documentId: "doc-1",
+      warnings: [],
+    } as never);
+    vi.mocked(resolveProxyContext).mockResolvedValue({
+      proxyPatient: { id: "proxy-1", role: "patient" },
+      billingUserId: "caregiver-1",
+    } as never);
+  });
+
+  it("charges caregiver credits for proxy uploads", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+
+    const formData = new FormData();
+    formData.append("file", new File(["pdf"], "scan.pdf"));
+    formData.append("patientId", "proxy-1");
+    formData.append("title", "Biopsy report");
+    const request = {
+      method: "POST",
+      url: "https://polaris.test/api/documents",
+      formData: vi.fn().mockResolvedValue(formData),
+      headers: new Headers(),
+    } as unknown as Request;
+
+    await action({
+      request,
+      context: { cloudflare: { env: {} } },
+      params: {},
+    } as never);
+
+    expect(resolveProxyContext).toHaveBeenCalledWith("caregiver-1", "proxy-1");
+    expect(uploadPatientDocument).toHaveBeenCalledWith(
+      expect.objectContaining({
+        patientId: "proxy-1",
+        billingUserId: "caregiver-1",
+        actorId: "caregiver-1",
+      }),
+    );
+  });
+
+  it("charges patient credits for self uploads", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "patient-1", role: "patient" },
+    } as never);
+
+    const formData = new FormData();
+    formData.append("file", new File(["pdf"], "scan.pdf"));
+    formData.append("title", "Lab report");
+    const request = {
+      method: "POST",
+      url: "https://polaris.test/api/documents",
+      formData: vi.fn().mockResolvedValue(formData),
+      headers: new Headers(),
+    } as unknown as Request;
+
+    await action({
+      request,
+      context: { cloudflare: { env: {} } },
+      params: {},
+    } as never);
+
+    expect(resolveProxyContext).not.toHaveBeenCalled();
+    expect(uploadPatientDocument).toHaveBeenCalledWith(
+      expect.objectContaining({
+        patientId: "patient-1",
+        billingUserId: "patient-1",
+        actorId: "patient-1",
+      }),
+    );
+  });
+});

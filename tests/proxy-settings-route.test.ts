@@ -1,0 +1,225 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mockRequireUser = vi.fn();
+const mockResolveRequestLanguage = vi.fn();
+const mockGetMergedDictionary = vi.fn();
+const mockResolveProxyContext = vi.fn();
+const mockDeleteProxyPatient = vi.fn();
+const mockGetProxyPatientName = vi.fn();
+const mockFindFirstProfile = vi.fn();
+
+vi.mock("~/middlewares/auth-guard", () => ({
+  requireUser: mockRequireUser,
+}));
+
+vi.mock("~/lib/i18n/server", () => ({
+  resolveRequestLanguage: mockResolveRequestLanguage,
+}));
+
+vi.mock("~/lib/i18n/dictionaries.sync.server", () => ({
+  getMergedDictionary: mockGetMergedDictionary,
+}));
+
+vi.mock("~/lib/services/proxy-patient.server", () => ({
+  deleteProxyPatient: mockDeleteProxyPatient,
+  resolveProxyContext: mockResolveProxyContext,
+  getProxyPatientName: mockGetProxyPatientName,
+}));
+
+vi.mock("~/lib/database/db.server", () => ({
+  db: {
+    query: {
+      patientProfiles: {
+        findFirst: mockFindFirstProfile,
+      },
+    },
+  },
+}));
+
+describe("proxy settings route", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockResolveRequestLanguage.mockResolvedValue({
+      language: "en",
+      source: "default",
+    });
+
+    mockGetMergedDictionary.mockReturnValue({
+      common: {
+        messages: {
+          invalidRequest: "Invalid request",
+        },
+      },
+    });
+
+    mockFindFirstProfile.mockResolvedValue(null);
+    mockGetProxyPatientName.mockResolvedValue("Proxy Patient");
+  });
+
+  it("loads proxy settings for the owning caregiver", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+      },
+    });
+
+    mockGetProxyPatientName.mockResolvedValue("Proxy Patient");
+
+    mockFindFirstProfile.mockResolvedValue({
+      preferredName: "Proxy Patient",
+      dateOfBirth: "1980-01-02",
+      primaryDiagnosis: "Breast Cancer",
+      diagnosisStage: "Stage II",
+    });
+
+    const { loader } = await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+    );
+
+    const result = (await loader({
+      request: new Request(
+        "https://polaris.test/dashboard/proxy/proxy-1/settings",
+      ),
+      params: { proxyPatientId: "proxy-1" },
+    } as never)) as {
+      data: {
+        proxyPatient: { id: string };
+        profile: { primaryDiagnosis: string } | null;
+      };
+    };
+
+    expect(mockGetProxyPatientName).toHaveBeenCalledWith("proxy-1");
+    expect(result.data.proxyPatient.id).toBe("proxy-1");
+    expect(result.data.profile?.primaryDiagnosis).toBe("Breast Cancer");
+  });
+
+  it("rejects non-caregiver users", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "patient-1",
+        role: "patient",
+      },
+    });
+
+    const { loader } = await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+    );
+
+    try {
+      await loader({
+        request: new Request(
+          "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        ),
+        params: { proxyPatientId: "proxy-1" },
+      } as never);
+      throw new Error("Expected loader to throw a redirect response");
+    } catch (error) {
+      expect(error).toBeInstanceOf(Response);
+      const response = error as Response;
+      expect(response.status).toBe(302);
+      expect(response.headers.get("Location")).toBe(
+        "/dashboard/caregiver/overview",
+      );
+    }
+  });
+
+  it("throws 400 when proxy patient id is missing", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+      },
+    });
+
+    const { loader } = await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+    );
+
+    try {
+      await loader({
+        request: new Request("https://polaris.test/dashboard/proxy/settings"),
+        params: {},
+      } as never);
+      throw new Error("Expected loader to throw a 400 response");
+    } catch (error) {
+      expect(error).toBeInstanceOf(Response);
+      const response = error as Response;
+      expect(response.status).toBe(400);
+      await expect(response.text()).resolves.toBe("Invalid request");
+    }
+  });
+
+  it("deletes a proxy patient and redirects to caregiver overview", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+      },
+    });
+
+    mockDeleteProxyPatient.mockResolvedValue(undefined);
+
+    const { action } = await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+    );
+
+    const formData = new FormData();
+    formData.set("intent", "delete-proxy-patient");
+
+    const result = (await action({
+      request: new Request(
+        "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        {
+          method: "POST",
+          body: formData,
+        },
+      ),
+      params: { proxyPatientId: "proxy-1" },
+    } as never)) as Response;
+
+    expect(mockDeleteProxyPatient).toHaveBeenCalledWith(
+      "caregiver-1",
+      "proxy-1",
+    );
+    expect(result.status).toBe(302);
+    expect(result.headers.get("Location")).toBe(
+      "/dashboard/caregiver/overview",
+    );
+  });
+
+  it("returns 400 action data for invalid intents", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+      },
+    });
+
+    const { action } = await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+    );
+
+    const formData = new FormData();
+    formData.set("intent", "not-supported");
+
+    const result = (await action({
+      request: new Request(
+        "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        {
+          method: "POST",
+          body: formData,
+        },
+      ),
+      params: { proxyPatientId: "proxy-1" },
+    } as never)) as {
+      init?: { status?: number };
+      data: { error: string };
+    };
+
+    expect(result.init?.status).toBe(400);
+    expect(result.data.error).toBe("Invalid request");
+    expect(mockDeleteProxyPatient).not.toHaveBeenCalled();
+  });
+});

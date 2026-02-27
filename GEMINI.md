@@ -62,10 +62,12 @@ Polaris uses a **Service-Oriented Architecture** on the Edge:
 *   **Molecular Tumor Board Stability**: Improved the stability of the Molecular Tumor Board UI by ensuring optimistic task updates are preserved during route revalidation.
 *   **Second Opinion 2.0**: The Second Opinion feature has been decoupled from the Guideline Analysis pipeline. It can now be triggered independently based on the latest patient context snapshot, significantly reducing the time-to-value for patients.
 *   **Admin & Support Suite Overhaul**: Includes comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments from the Users table with mandatory reason logging and audit trails. Admin tables are wrapped in shadow-sm cards with standardized padding for consistency across all management views.
+*   **Proxy Patients**: Caregivers can create and fully manage proxy patient accounts for users who don't interact with the platform directly. These accounts have `isProxy: true` and a `proxyOwnerId`. Credit consumption for proxy patients is redirected to the owning caregiver via `resolveBillingUserId`.
 *   **Settings Refinement**: Settings pages (Appearance, Language, Notifications, Credits, Connections, Sessions) have been redesigned with a consistent card-based layout, improved grouping, and touch-optimized interactive elements (min-h-11) for better mobile accessibility.
 *   **Mobile-First Accessibility**: Interactive elements (buttons, inputs, select triggers) are standardized to meet 44px minimum touch targets. `ResponsiveDataTable` is used to provide card-based layouts on mobile while retaining tabular views on desktop.
 *   **Real-time Messaging**: Secure messaging features a responsive split-pane layout (`app/components/messaging/redesign/`), lightweight 20s polling for threads/unread counts, chronological sorting, and participant avatars.
 *   **Server-Side i18n Sync**: Use `dictionaries.sync.server.ts` for synchronous dictionary access in server-side code (loaders/tests) to prevent client-side bloat.
+*   **Code-Splitting Compliance**: Shared constants and Zod schemas used by both client-side components and server-side logic must be placed in dedicated files (e.g., `app/lib/constants/proxy.ts`, `app/lib/validations/proxy.ts`) to avoid importing server-only modules (`.server.ts`) into the client bundle.
 
 ## Development Workflow
 

@@ -12,6 +12,7 @@ import {
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 
 interface TodoReminderData {
@@ -22,11 +23,10 @@ interface TodoReminderData {
   category: string;
   notes: string | null;
   patientId: string;
-  patientEmail: string;
-  patientFirstName: string;
 }
 
 interface CaregiverInfo {
+  id: string;
   email: string;
   firstName: string;
 }
@@ -69,6 +69,7 @@ async function getPatientCaregivers(
   // Get caregivers from patient_caregivers table
   const caregivers = await db
     .select({
+      id: user.id,
       email: user.email,
       firstName: user.name,
     })
@@ -84,6 +85,7 @@ async function getPatientCaregivers(
   // Get care team members
   const careTeam = await db
     .select({
+      id: user.id,
       email: user.email,
       firstName: user.name,
     })
@@ -143,6 +145,9 @@ async function queueTodoReminderEmail(
   template: "todo_created" | "todo_due_soon" | "todo_due_urgent",
   language: LanguageCode,
   _env?: Env,
+  options?: {
+    todosUrl?: string;
+  },
 ): Promise<QueueTodoReminderEmailResult> {
   // Check if notifications are enabled for this user
   const hasNotificationsEnabled =
@@ -170,7 +175,7 @@ async function queueTodoReminderEmail(
     category: todoData.category.replace("_", " "),
     notes: todoData.notes,
     // Use dedicated app base URL from validated Cloudflare bindings
-    todosUrl: `${appEnv.APP_BASE_URL}/todos`,
+    todosUrl: options?.todosUrl ?? `${appEnv.APP_BASE_URL}/todos`,
     todoId: todoData.todoId,
   };
 
@@ -207,11 +212,8 @@ async function processDueSoonReminders(env?: Env) {
       category: todo.category,
       notes: todo.notes,
       patientId: todo.patientId,
-      patientEmail: user.email,
-      patientFirstName: user.name,
     })
     .from(todo)
-    .innerJoin(user, eq(todo.patientId, user.id))
     .where(
       and(
         isNull(todo.deletedAt),
@@ -230,7 +232,6 @@ async function processDueSoonReminders(env?: Env) {
   for (const todoItem of dueSoonTodos) {
     if (!todoItem.dueDate) continue;
 
-    const language: LanguageCode = await getUserLanguage(todoItem.patientId);
     const todoData: TodoReminderData = {
       todoId: todoItem.id,
       title: todoItem.title,
@@ -242,33 +243,47 @@ async function processDueSoonReminders(env?: Env) {
       category: todoItem.category,
       notes: todoItem.notes,
       patientId: todoItem.patientId,
-      patientEmail: todoItem.patientEmail,
-      patientFirstName: todoItem.patientFirstName || "there",
     };
 
-    // Send reminder to patient
-    const patientResult = await queueTodoReminderEmail(
-      todoData.patientEmail,
-      todoData.patientFirstName,
-      todoData,
-      "todo_due_soon",
-      language,
-      env,
+    // Send reminder to patient (or proxy owner if patient is a proxy record).
+    const primaryRecipient = await resolveNotificationRecipientUser(
+      todoData.patientId,
     );
-    if (patientResult === "queued") queued++;
-    if (patientResult === "skipped_notifications_disabled")
-      skippedNotificationsDisabled++;
-    if (patientResult === "skipped_already_sent") skippedAlreadySent++;
+    if (primaryRecipient) {
+      const language: LanguageCode = await getUserLanguage(
+        primaryRecipient.userId,
+      );
+      const patientResult = await queueTodoReminderEmail(
+        primaryRecipient.email,
+        primaryRecipient.name || "there",
+        todoData,
+        "todo_due_soon",
+        language,
+        env,
+        {
+          todosUrl: primaryRecipient.isProxyTarget
+            ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${todoData.patientId}/tasks`
+            : `${appEnv.APP_BASE_URL}/todos`,
+        },
+      );
+      if (patientResult === "queued") queued++;
+      if (patientResult === "skipped_notifications_disabled")
+        skippedNotificationsDisabled++;
+      if (patientResult === "skipped_already_sent") skippedAlreadySent++;
+    }
 
     // Send reminder to caregivers/caregivers
     const caregivers = await getPatientCaregivers(todoData.patientId);
     for (const caregiver of caregivers) {
+      const caregiverLanguage: LanguageCode = await getUserLanguage(
+        caregiver.id,
+      );
       const caregiverResult = await queueTodoReminderEmail(
         caregiver.email,
         caregiver.firstName || "there",
         todoData,
         "todo_due_soon",
-        language,
+        caregiverLanguage,
         env,
       );
       if (caregiverResult === "queued") queued++;
@@ -301,11 +316,8 @@ async function processDueUrgentReminders(env?: Env) {
       category: todo.category,
       notes: todo.notes,
       patientId: todo.patientId,
-      patientEmail: user.email,
-      patientFirstName: user.name,
     })
     .from(todo)
-    .innerJoin(user, eq(todo.patientId, user.id))
     .where(
       and(
         isNull(todo.deletedAt),
@@ -324,7 +336,6 @@ async function processDueUrgentReminders(env?: Env) {
   for (const todoItem of dueUrgentTodos) {
     if (!todoItem.dueDate) continue;
 
-    const language: LanguageCode = await getUserLanguage(todoItem.patientId);
     const todoData: TodoReminderData = {
       todoId: todoItem.id,
       title: todoItem.title,
@@ -336,33 +347,47 @@ async function processDueUrgentReminders(env?: Env) {
       category: todoItem.category,
       notes: todoItem.notes,
       patientId: todoItem.patientId,
-      patientEmail: todoItem.patientEmail,
-      patientFirstName: todoItem.patientFirstName || "there",
     };
 
-    // Send urgent reminder to patient
-    const patientResult = await queueTodoReminderEmail(
-      todoData.patientEmail,
-      todoData.patientFirstName,
-      todoData,
-      "todo_due_urgent",
-      language,
-      env,
+    // Send urgent reminder to patient (or proxy owner for proxy patients).
+    const primaryRecipient = await resolveNotificationRecipientUser(
+      todoData.patientId,
     );
-    if (patientResult === "queued") queued++;
-    if (patientResult === "skipped_notifications_disabled")
-      skippedNotificationsDisabled++;
-    if (patientResult === "skipped_already_sent") skippedAlreadySent++;
+    if (primaryRecipient) {
+      const language: LanguageCode = await getUserLanguage(
+        primaryRecipient.userId,
+      );
+      const patientResult = await queueTodoReminderEmail(
+        primaryRecipient.email,
+        primaryRecipient.name || "there",
+        todoData,
+        "todo_due_urgent",
+        language,
+        env,
+        {
+          todosUrl: primaryRecipient.isProxyTarget
+            ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${todoData.patientId}/tasks`
+            : `${appEnv.APP_BASE_URL}/todos`,
+        },
+      );
+      if (patientResult === "queued") queued++;
+      if (patientResult === "skipped_notifications_disabled")
+        skippedNotificationsDisabled++;
+      if (patientResult === "skipped_already_sent") skippedAlreadySent++;
+    }
 
     // Send urgent reminder to caregivers/caregivers
     const caregivers = await getPatientCaregivers(todoData.patientId);
     for (const caregiver of caregivers) {
+      const caregiverLanguage: LanguageCode = await getUserLanguage(
+        caregiver.id,
+      );
       const caregiverResult = await queueTodoReminderEmail(
         caregiver.email,
         caregiver.firstName || "there",
         todoData,
         "todo_due_urgent",
-        language,
+        caregiverLanguage,
         env,
       );
       if (caregiverResult === "queued") queued++;

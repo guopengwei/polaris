@@ -11,6 +11,7 @@ import {
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import {
+  emailNotifications,
   messages,
   messageThreads,
   patientCaregivers,
@@ -46,6 +47,7 @@ describe("messaging service", () => {
   beforeEach(async () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
     const { db } = context;
+    await db.delete(emailNotifications).run();
     await db.delete(messages).run();
     await db.delete(messageThreads).run();
     await db.delete(patientCaregivers).run();
@@ -109,6 +111,81 @@ describe("messaging service", () => {
     });
 
     return { patientId, caregiverId, relationshipId };
+  }
+
+  async function seedProxyPatientAndCaregiver() {
+    const { db } = context;
+    const proxyOwnerId = randomUUID();
+    const proxyPatientId = randomUUID();
+    const caregiverId = randomUUID();
+
+    await db.insert(user).values([
+      {
+        id: proxyOwnerId,
+        email: `${proxyOwnerId}@example.com`,
+        name: "Proxy Owner",
+        emailVerified: true,
+        image: null,
+        role: DEFAULT_CAREGIVER_ROLE,
+        isProxy: false,
+        proxyOwnerId: null,
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: proxyPatientId,
+        email: `proxy-${proxyPatientId}@proxy.polaris.internal`,
+        name: "Proxy Patient",
+        emailVerified: false,
+        image: null,
+        role: "patient",
+        isProxy: true,
+        proxyOwnerId,
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: caregiverId,
+        email: `${caregiverId}@example.com`,
+        name: "Messaging Caregiver",
+        emailVerified: true,
+        image: null,
+        role: DEFAULT_CAREGIVER_ROLE,
+        isProxy: false,
+        proxyOwnerId: null,
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ]);
+
+    const relationshipId = randomUUID();
+    const now = new Date();
+
+    await db.insert(patientCaregivers).values({
+      id: relationshipId,
+      patientId: proxyPatientId,
+      caregiverId,
+      status: "accepted",
+      relationship: "Family",
+      invitedBy: proxyOwnerId,
+      invitedAt: now,
+      acceptedAt: now,
+      revokedAt: null,
+      deletedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return { proxyOwnerId, proxyPatientId, caregiverId, relationshipId };
   }
 
   it("creates a message thread for accepted relationship", async () => {
@@ -512,6 +589,34 @@ describe("messaging service", () => {
     // Notification may or may not be created depending on whether
     // notification preferences exist — the important thing is no error
     expect(notifications).toBeDefined();
+  });
+
+  it("routes proxy patient message notifications to the owning caregiver", async () => {
+    const { caregiverId, relationshipId, proxyOwnerId } =
+      await seedProxyPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: caregiverId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "Proxy patient message notification check.",
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const { db } = context;
+    const notifications = await db.query.emailNotifications.findMany({
+      where: (n, { eq }) => eq(n.template, "message_received"),
+    });
+
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]?.to).toBe(`${proxyOwnerId}@example.com`);
+    expect(notifications[0]?.to).not.toContain("@proxy.polaris.internal");
   });
 });
 const DEFAULT_CAREGIVER_ROLE = CAREGIVER_ROLE_VALUES[0];

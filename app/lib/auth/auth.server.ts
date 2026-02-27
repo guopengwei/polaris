@@ -163,6 +163,12 @@ const options = {
           output: preferredLanguageValidator,
         },
       }),
+      isProxy: createFieldAttribute("boolean", {
+        required: false,
+      }),
+      proxyOwnerId: createFieldAttribute("string", {
+        required: false,
+      }),
     },
     deleteUser: {
       enabled: true,

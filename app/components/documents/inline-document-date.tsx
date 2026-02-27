@@ -21,6 +21,7 @@ type InlineDocumentDateProps = {
   documentDate: string | null;
   onUpdated?: () => void;
   className?: string;
+  editable?: boolean;
 };
 
 export function InlineDocumentDate({
@@ -28,6 +29,7 @@ export function InlineDocumentDate({
   documentDate,
   onUpdated,
   className,
+  editable = true,
 }: InlineDocumentDateProps) {
   const translations = useTranslations();
   const { language } = useI18n();
@@ -102,6 +104,37 @@ export function InlineDocumentDate({
   const buttonAriaLabel = documentDate
     ? `${tableStrings.documentDate}: ${formattedDate}`
     : `${tableStrings.documentDate}: ${tableStrings.documentDateMissing}`;
+
+  if (!editable) {
+    if (documentDate) {
+      return (
+        <span
+          className={cn(
+            "inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-border/60 bg-muted/15 px-2 py-1 font-medium text-foreground",
+            className,
+          )}
+        >
+          <CalendarIcon
+            className="size-3.5 text-muted-foreground"
+            aria-hidden
+          />
+          <span className="truncate">{formattedDate}</span>
+        </span>
+      );
+    }
+
+    return (
+      <span
+        className={cn(
+          "inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-destructive/40 border-dashed bg-destructive/5 px-2 py-1 font-medium text-destructive",
+          className,
+        )}
+      >
+        <CalendarIcon className="size-3.5" aria-hidden />
+        <span className="truncate">{tableStrings.documentDateMissing}</span>
+      </span>
+    );
+  }
 
   if (isEditing) {
     return (

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnySQLiteColumn,
   check,
   index,
   integer,
@@ -25,6 +26,10 @@ export const user = sqliteTable(
     role: text("role", { enum: ALL_USER_ROLE_VALUES }).notNull(),
     // Account-level preference for UI + AI response language.
     preferredLanguage: text("preferredLanguage"),
+    isProxy: integer("is_proxy", { mode: "boolean" }).notNull().default(false),
+    proxyOwnerId: text("proxy_owner_id").references(
+      (): AnySQLiteColumn => user.id,
+    ),
     banned: integer("banned", { mode: "boolean" }).notNull().default(false),
     banReason: text("banReason"),
     banExpires: integer("banExpires", { mode: "timestamp" }),
@@ -34,6 +39,7 @@ export const user = sqliteTable(
   (table) => [
     index("user_email_idx").on(table.email),
     index("user_role_idx").on(table.role),
+    index("user_proxy_owner_idx").on(table.proxyOwnerId),
     check(
       "user_email_format_check",
       sql`

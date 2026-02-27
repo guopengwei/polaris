@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -51,6 +51,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       image: users.image,
       role: users.role,
       banned: users.banned,
+      isProxy: users.isProxy,
+      proxyOwnerId: users.proxyOwnerId,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
       creditBalance: creditBalances.balance,
@@ -60,10 +62,38 @@ export async function loader({ request }: Route.LoaderArgs) {
     .leftJoin(creditBalances, eq(creditBalances.userId, users.id))
     .orderBy(desc(users.createdAt));
 
+  const proxyOwnerIds = Array.from(
+    new Set(
+      rows
+        .map((row) => row.proxyOwnerId)
+        .filter((id): id is string => typeof id === "string" && id.length > 0),
+    ),
+  );
+
+  const proxyOwners =
+    proxyOwnerIds.length > 0
+      ? await db
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+          })
+          .from(users)
+          .where(inArray(users.id, proxyOwnerIds))
+      : [];
+
+  const proxyOwnerMap = new Map(proxyOwners.map((owner) => [owner.id, owner]));
+
   const usersResult = rows.map((row) => ({
     ...row,
     creditBalance: row.creditBalance ?? 0,
     creditReservedBalance: row.creditReservedBalance ?? 0,
+    proxyOwnerName: row.proxyOwnerId
+      ? (proxyOwnerMap.get(row.proxyOwnerId)?.name ?? null)
+      : null,
+    proxyOwnerEmail: row.proxyOwnerId
+      ? (proxyOwnerMap.get(row.proxyOwnerId)?.email ?? null)
+      : null,
   }));
 
   return data({

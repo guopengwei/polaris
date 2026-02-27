@@ -90,6 +90,29 @@ describe("caregiver access service", () => {
     return caregiverId;
   }
 
+  async function seedProxyPatient(caregiverId: string, banned = false) {
+    const { db } = context;
+    const patientId = randomUUID();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `proxy-${patientId}@proxy.polaris.internal`,
+      name: "Proxy Patient",
+      emailVerified: false,
+      image: null,
+      role: "patient",
+      isProxy: true,
+      proxyOwnerId: caregiverId,
+      banned,
+      banReason: null,
+      banExpires: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    return patientId;
+  }
+
   it("invites a caregiver and creates pending relationship", async () => {
     const patientId = await seedPatient();
     const _caregiverId = await seedCaregiver();
@@ -287,6 +310,30 @@ describe("caregiver access service", () => {
     const access = await hasCaregiverAccess({
       caregiverId,
       patientId,
+    });
+
+    expect(access).toBe(false);
+  });
+
+  it("grants caregiver access to owned active proxy patients", async () => {
+    const caregiverId = await seedCaregiver();
+    const proxyPatientId = await seedProxyPatient(caregiverId);
+
+    const access = await hasCaregiverAccess({
+      caregiverId,
+      patientId: proxyPatientId,
+    });
+
+    expect(access).toBe(true);
+  });
+
+  it("does not grant caregiver access to banned proxy patients", async () => {
+    const caregiverId = await seedCaregiver();
+    const proxyPatientId = await seedProxyPatient(caregiverId, true);
+
+    const access = await hasCaregiverAccess({
+      caregiverId,
+      patientId: proxyPatientId,
     });
 
     expect(access).toBe(false);

@@ -38,6 +38,17 @@ const bannedFilterFn: FilterFn<UserItem> = (
   return filterValue.includes(bannedStatus);
 };
 
+const proxyFilterFn: FilterFn<UserItem> = (
+  row,
+  columnId,
+  filterValue: string[],
+) => {
+  if (!filterValue?.length) return true;
+  const isProxy = Boolean(row.getValue(columnId));
+  const proxyStatus = isProxy ? "proxy" : "regular";
+  return filterValue.includes(proxyStatus);
+};
+
 export type UsersTableTranslations =
   TranslationDictionary["admin"]["users"]["table"];
 
@@ -99,7 +110,14 @@ export const getUsersTableColumns = (
             />
           )}
           <div>
-            <div className="font-medium">{row.getValue("name")}</div>
+            <div className="flex items-center gap-2">
+              <div className="font-medium">{row.getValue("name")}</div>
+              {row.original.isProxy ? (
+                <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                  {t.proxy.badge}
+                </Badge>
+              ) : null}
+            </div>
             <div className="text-muted-foreground text-sm">
               {row.original.email}
             </div>
@@ -138,6 +156,33 @@ export const getUsersTableColumns = (
     ),
     size: 80,
     filterFn: roleFilterFn,
+  },
+  {
+    header: t.columns.proxyOwner,
+    accessorKey: "proxyOwnerEmail",
+    cell: ({ row }) => {
+      if (!row.original.isProxy) {
+        return <span className="text-muted-foreground text-xs">—</span>;
+      }
+
+      const ownerName = row.original.proxyOwnerName ?? t.proxy.noOwner;
+      const ownerEmail = row.original.proxyOwnerEmail ?? t.proxy.noOwner;
+
+      return (
+        <div className="flex flex-col">
+          <span className="font-medium text-sm">{ownerName}</span>
+          <span className="text-muted-foreground text-xs">{ownerEmail}</span>
+        </div>
+      );
+    },
+    size: 180,
+  },
+  {
+    header: t.columns.proxyStatus,
+    accessorKey: "isProxy",
+    cell: () => null,
+    size: 1,
+    filterFn: proxyFilterFn,
   },
   {
     header: t.columns.status,

@@ -8,10 +8,12 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { softDeleteOwnedProxyPatients } from "~/lib/services/proxy-patient.server";
 import { getAvatarUrl } from "~/lib/utils";
 import { createAccountSchema } from "~/lib/validations/settings";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -47,6 +49,10 @@ export async function action({ request, context }: Route.ActionArgs) {
       case "delete-account":
         if (user.role === "admin") {
           return dataWithError(null, errors.adminAccountCannotDelete);
+        }
+
+        if (isCaregiverRole(user.role)) {
+          await softDeleteOwnedProxyPatients(user.id, "owner_deleted");
         }
 
         await Promise.all([

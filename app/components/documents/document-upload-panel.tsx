@@ -42,11 +42,17 @@ const MAX_FILE_SIZE_MB = 50;
 type DocumentUploadPanelProps = {
   onUploadComplete?: () => void;
   onPaymentRequired?: () => void;
+  documentsBasePath?: string;
+  targetPatientId?: string;
+  showDetailLinks?: boolean;
 };
 
 export function DocumentUploadPanel({
   onUploadComplete,
   onPaymentRequired,
+  documentsBasePath = "/dashboard/documents",
+  targetPatientId,
+  showDetailLinks = true,
 }: DocumentUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
@@ -244,6 +250,9 @@ export function DocumentUploadPanel({
       formData.append("file", file);
       formData.append("title", file.name);
       formData.append("documentType", file.type || "");
+      if (targetPatientId) {
+        formData.append("patientId", targetPatientId);
+      }
       xhr.open("POST", "/api/documents");
       xhr.send(formData);
     },
@@ -252,6 +261,7 @@ export function DocumentUploadPanel({
       onPaymentRequired,
       onUploadComplete,
       scheduleRemoval,
+      targetPatientId,
       tu.messages,
     ],
   );
@@ -358,7 +368,12 @@ export function DocumentUploadPanel({
       {uploadList.length > 0 ? (
         <div className="space-y-2 rounded-lg border border-border/60 bg-background p-3">
           {uploadList.map((entry) => (
-            <UploadRow key={entry.id} entry={entry} />
+            <UploadRow
+              key={entry.id}
+              entry={entry}
+              documentsBasePath={documentsBasePath}
+              showDetailLinks={showDetailLinks}
+            />
           ))}
         </div>
       ) : null}
@@ -366,7 +381,15 @@ export function DocumentUploadPanel({
   );
 }
 
-function UploadRow({ entry }: { entry: UploadEntry }) {
+function UploadRow({
+  entry,
+  documentsBasePath,
+  showDetailLinks,
+}: {
+  entry: UploadEntry;
+  documentsBasePath: string;
+  showDetailLinks: boolean;
+}) {
   const t = useTranslations().dashboard.documents.upload.messages.duplicate;
   const statusIcon = {
     uploading: (
@@ -409,9 +432,9 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
         <p className="flex items-center gap-2 text-amber-600 text-xs">
           <AlertTriangle className="size-3" />
           {t.alreadyUploadedInline}{" "}
-          {entry.existingDocumentId ? (
+          {showDetailLinks && entry.existingDocumentId ? (
             <a
-              href={`/dashboard/documents/${entry.existingDocumentId}`}
+              href={`${documentsBasePath}/${entry.existingDocumentId}`}
               className="underline hover:no-underline"
             >
               {t.viewDocument}

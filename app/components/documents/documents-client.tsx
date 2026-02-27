@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { href, Link } from "react-router";
+import { Link } from "react-router";
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
 import { InlineDocumentDate } from "~/components/documents/inline-document-date";
@@ -64,6 +64,12 @@ interface DocumentsClientProps {
   initialStatus?: string;
   onPaymentRequired?: () => void;
   onUploadComplete?: () => void;
+  documentsBasePath?: string;
+  allowUpload?: boolean;
+  readOnly?: boolean;
+  showDetailLinks?: boolean;
+  allowDelete?: boolean;
+  allowMetadataEdit?: boolean;
 }
 
 export function DocumentsClient({
@@ -71,9 +77,18 @@ export function DocumentsClient({
   initialStatus,
   onPaymentRequired,
   onUploadComplete,
+  documentsBasePath = "/dashboard/documents",
+  allowUpload = true,
+  readOnly = false,
+  showDetailLinks,
+  allowDelete,
+  allowMetadataEdit,
 }: DocumentsClientProps) {
   const translations = useTranslations();
   const listStrings = translations.dashboard.documents.list;
+  const canViewDetails = showDetailLinks ?? !readOnly;
+  const canDeleteDocuments = allowDelete ?? !readOnly;
+  const canEditMetadata = allowMetadataEdit ?? !readOnly;
 
   const status: DocumentStatus | null =
     initialStatus === "all" || !isDocumentStatus(initialStatus)
@@ -155,10 +170,15 @@ export function DocumentsClient({
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="space-y-6">
-        <DocumentUploadPanel
-          onUploadComplete={handleUploadComplete}
-          onPaymentRequired={onPaymentRequired}
-        />
+        {allowUpload ? (
+          <DocumentUploadPanel
+            onUploadComplete={handleUploadComplete}
+            onPaymentRequired={onPaymentRequired}
+            documentsBasePath={documentsBasePath}
+            targetPatientId={patientId}
+            showDetailLinks={canViewDetails}
+          />
+        ) : null}
         {/* Status Filters */}
         <DocumentStatusFilters
           currentStatus={status || "all"}
@@ -169,6 +189,10 @@ export function DocumentsClient({
         <DocumentsTable
           documents={documents}
           onDocumentsChanged={handleDocumentsChanged}
+          documentsBasePath={documentsBasePath}
+          canViewDetails={canViewDetails}
+          canDelete={canDeleteDocuments}
+          canEditMetadata={canEditMetadata}
           isLoading={documentsLoading}
           hasMore={hasMore}
           onLoadMore={loadMore}
@@ -231,6 +255,10 @@ function DocumentStatusFilters({
 function DocumentsTable({
   documents,
   onDocumentsChanged,
+  documentsBasePath,
+  canViewDetails,
+  canDelete,
+  canEditMetadata,
   isLoading,
   hasMore,
   onLoadMore,
@@ -238,6 +266,10 @@ function DocumentsTable({
 }: {
   documents: PatientDocumentSummary[];
   onDocumentsChanged: () => void;
+  documentsBasePath: string;
+  canViewDetails: boolean;
+  canDelete: boolean;
+  canEditMetadata: boolean;
   isLoading: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
@@ -299,6 +331,7 @@ function DocumentsTable({
             documentId={doc.id}
             documentDate={doc.documentDate}
             onUpdated={onDocumentsChanged}
+            editable={canEditMetadata}
             className="w-full justify-start"
           />
         ),
@@ -354,12 +387,22 @@ function DocumentsTable({
             <DocumentRowActions
               documentId={doc.id}
               onDeleted={onDocumentsChanged}
+              documentsBasePath={documentsBasePath}
+              canDelete={canDelete}
+              showDetailLink={canViewDetails}
             />
           </div>
         ),
       },
     ],
-    [listStrings, onDocumentsChanged],
+    [
+      canDelete,
+      canEditMetadata,
+      canViewDetails,
+      documentsBasePath,
+      listStrings,
+      onDocumentsChanged,
+    ],
   );
 
   const emptyState = (
@@ -402,6 +445,7 @@ function DocumentsTable({
               documentId={doc.id}
               documentDate={doc.documentDate}
               onUpdated={onDocumentsChanged}
+              editable={canEditMetadata}
               className="w-full justify-end"
             />
           }
@@ -464,18 +508,16 @@ function DocumentsTable({
           </div>
         )}
         <div className="mt-3 flex gap-2">
-          <Button variant="outline" size="sm" className="flex-1" asChild>
-            <Link
-              to={href("/dashboard/documents/:documentId", {
-                documentId: doc.id,
-              })}
-            >
-              <span className="flex items-center">
-                {listStrings.table.mobileViewDetails}
-                <ArrowUpRightIcon className="ml-2 size-4" />
-              </span>
-            </Link>
-          </Button>
+          {canViewDetails ? (
+            <Button variant="outline" size="sm" className="flex-1" asChild>
+              <Link to={`${documentsBasePath}/${doc.id}`}>
+                <span className="flex items-center">
+                  {listStrings.table.mobileViewDetails}
+                  <ArrowUpRightIcon className="ml-2 size-4" />
+                </span>
+              </Link>
+            </Button>
+          ) : null}
           <Button variant="ghost" size="sm" className="flex-1" asChild>
             <a
               href={`/api/documents/${doc.id}/download`}

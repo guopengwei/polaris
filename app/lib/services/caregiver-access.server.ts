@@ -495,7 +495,21 @@ export async function hasCaregiverAccess({
     ),
   });
 
-  return !!relationship;
+  if (relationship) {
+    return true;
+  }
+
+  const proxyPatient = await db.query.user.findFirst({
+    where: and(
+      eq(user.id, patientId),
+      eq(user.isProxy, true),
+      eq(user.proxyOwnerId, caregiverId),
+      eq(user.banned, false),
+    ),
+    columns: { id: true },
+  });
+
+  return !!proxyPatient;
 }
 
 /**

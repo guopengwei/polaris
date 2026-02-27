@@ -81,6 +81,12 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const { sources, tasks, canManage } = useLoaderData<typeof loader>();
   const params = useParams();
   const patientId = params.patientId ?? null;
+  const proxyPatientId = params.proxyPatientId ?? null;
+  const documentsPath = proxyPatientId
+    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    : patientId
+      ? `/dashboard/caregiver/${patientId}/documents`
+      : null;
   const translations = useTranslations();
   const t = translations.supportWorkspace.molecularTumorBoard;
   const boardT = translations.dashboard.molecularTumorBoard;
@@ -162,9 +168,9 @@ export default function SupportPatientMolecularTumorBoardRoute() {
             statusCopy={boardT.requirements}
             formatRelativeTime={formatRelativeTime}
           />
-          {patientId ? (
+          {documentsPath ? (
             <Button asChild size="sm" variant="secondary">
-              <Link to={`/dashboard/caregiver/${patientId}/documents`}>
+              <Link to={documentsPath}>
                 {translations.supportWorkspace.layout.tabs.documents}
               </Link>
             </Button>
