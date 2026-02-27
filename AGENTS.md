@@ -26,7 +26,7 @@
 - **Biomarker Unit Standardization**: Automated conversion of lab values to SI units (mmol/L, µmol/L, g/L) occurs during ingestion and manual entry via `standardizeBiomarker`.
 - **Enhanced Patient Context**: The system-wide patient context snapshot now includes aggregated clinical entities (diagnoses, treatments, medications) and demographics (diagnosis, stage, DOB) with smart truncation (24k char budget) and up to 3 historical readings per biomarker to provide richer context for downstream AI features.
 - **Authentication**: Use explicit header-based auth checks in all protected routes. Social sign-in redirects use `redirectDocument` with manual cookie preservation. Auth errors are routed to `/api/auth/error`.
-- **Mobile UI**: Ensure all interactive elements meet 44px minimum touch targets. Use `ResponsiveDataTable` for mobile-optimized data views.
+- **Mobile UI**: Ensure all interactive elements meet 44px minimum touch targets. Use `ResponsiveDataTable` for mobile-optimized data views. **Sidebar Mobile Microinteractions**: The mobile sidebar auto-closes when navigation begins, and all sidebar nav items feature a tactile scale-press + ripple touch interaction for immediate feedback.
 - **Messaging**: Logic follows a modular split-pane pattern in `app/components/messaging/redesign/` with specialized components for bubbles, composers, and conversation views.
 - **Caregiver Workspace**: The `SupportQueueRoute` features real-time updates via `EventSource`, severity-based grouping, and integrated analytics.
 - **Admin Tools**: Includes comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments with audit logging.

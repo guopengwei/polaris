@@ -14,6 +14,7 @@ Use this checklist when shipping patient-facing UX changes.
 ## Mobile / Breakpoints
 - Small phone (~360px): primary CTA is above the fold on Home.
 - Large phone / tablet: grids do not overflow; text wraps without clipping.
+- Sidebar: mobile sidebar auto-closes when navigation starts and provides touch feedback (ripple/scale).
 - Bottom nav: does not cover content (page container includes bottom padding).
 - Large text: no layout breakage; buttons remain tappable and readable.
 

@@ -176,6 +176,7 @@ Polaris employs a microservices architecture with specialized workers:
 ## Recent Updates
 
 **Admin & Settings Refinements (Feb 2026)**:
+- **Sidebar Mobile Microinteractions**: Implemented auto-closing of the mobile sidebar on navigation and added tactile scale-press + ripple touch feedback to all sidebar navigation items for improved responsiveness.
 - **Comprehensive Admin Suite**: Standardized the Admin console with consistent `Card` layouts, improved headers, and responsive action bars. Enhanced the `/admin/caregivers` and `/admin/users` management views.
 - **Settings Overhaul**: Redesigned all settings pages (Appearance, Language, Notifications, Credits, Connections, Sessions) to follow a modern card-based architecture with optimized touch targets (44px) for mobile users.
 - **Mobile Touch Targets**: Enforced a strict 44px minimum height for all interactive elements (buttons, form inputs, select triggers) to ensure accessibility on mobile devices.
