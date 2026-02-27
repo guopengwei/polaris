@@ -1454,6 +1454,8 @@ export const de: TranslationDictionaryOverride = {
           user: "Benutzer",
           id: "ID",
           role: "Rolle",
+          proxyOwner: "Proxy-Eigentümer",
+          proxyStatus: "Proxy-Status",
           status: "Status",
           emailVerified: "E-Mail bestätigt",
           createdAt: "Erstellt am",
@@ -1467,6 +1469,15 @@ export const de: TranslationDictionaryOverride = {
         status: {
           active: "Aktiv",
           banned: "Gesperrt",
+        },
+        proxy: {
+          badge: "Proxy",
+          ownerLabel: "Eigentümer",
+          noOwner: "Kein Eigentümer",
+          status: {
+            proxy: "Proxy",
+            regular: "Regulär",
+          },
         },
         emailVerified: {
           verified: "Bestätigt",
@@ -3457,6 +3468,8 @@ export const de: TranslationDictionaryOverride = {
       sidebarTitle: "Unterstützungsteam",
       recentPatients: "Aktuelle Patienten",
       supportHub: "Support-Hub",
+      proxyPatients: "Proxy-Patienten",
+      proxyPatientsCountTemplate: "Proxy-Patienten ({count})",
       patientsCountTemplate: "Menschen, die ich unterstütze ({count})",
       items: {
         overview: "Start",
@@ -3682,6 +3695,31 @@ export const de: TranslationDictionaryOverride = {
         openQueue: "Warteschlange öffnen",
         newMessage: "Neue Nachricht",
         viewPatients: "Patienten anzeigen",
+      },
+      proxy: {
+        sectionTitle: "Proxy-Patienten",
+        createButton: "Proxy-Patient erstellen",
+        createTitle: "Proxy-Patient erstellen",
+        createDescription:
+          "Erstellen Sie ein Patientenkonto, das Sie in deren Namen verwalten.",
+        creating: "Wird erstellt…",
+        nameLabel: "Vollständiger Name",
+        dateOfBirthLabel: "Geburtsdatum",
+        primaryDiagnosisLabel: "Hauptdiagnose",
+        diagnosisStageLabel: "Diagnosestadium",
+        namePlaceholder: "Vollständiger Name",
+        diagnosisPlaceholder: "z. B. Brustkrebs",
+        stagePlaceholder: "z. B. Stadium II",
+        emptyState:
+          "Noch keine Proxy-Patienten vorhanden. Erstellen Sie einen, um die Patientenakten in deren Namen zu verwalten.",
+        managingBanner: "Verwaltung im Namen von {patientName}",
+        backToOverview: "Zurück zur Übersicht",
+        deleteConfirm:
+          "Sind Sie sicher, dass Sie diesen Proxy-Patienten löschen möchten? Auf deren Daten kann nicht mehr zugegriffen werden.",
+        deleteButton: "Proxy-Patient löschen",
+        settings: "Dashboard öffnen",
+        settingsTitle: "Patienteneinstellungen",
+        maxReached: "Sie haben das Maximum von {max} Proxy-Patienten erreicht.",
       },
       recentActivity: "Letzte Aktivitäten",
     },

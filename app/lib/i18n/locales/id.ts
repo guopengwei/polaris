@@ -1431,6 +1431,8 @@ export const id: TranslationDictionaryOverride = {
           user: "Pengguna",
           id: "ID",
           role: "Peran",
+          proxyOwner: "Pemilik Kuasa",
+          proxyStatus: "Status Kuasa",
           status: "Status",
           emailVerified: "Email Terverifikasi",
           createdAt: "Dibuat Pada",
@@ -1444,6 +1446,15 @@ export const id: TranslationDictionaryOverride = {
         status: {
           active: "Aktif",
           banned: "Diblokir",
+        },
+        proxy: {
+          badge: "Kuasa",
+          ownerLabel: "Pemilik",
+          noOwner: "Tidak ada pemilik",
+          status: {
+            proxy: "Kuasa",
+            regular: "Reguler",
+          },
         },
         emailVerified: {
           verified: "Terverifikasi",
@@ -3261,6 +3272,8 @@ export const id: TranslationDictionaryOverride = {
       sidebarTitle: "Tim Dukungan",
       recentPatients: "Pasien Terbaru",
       supportHub: "Pusat dukungan",
+      proxyPatients: "Pasien Kuasa",
+      proxyPatientsCountTemplate: "Pasien Kuasa ({count})",
       patientsCountTemplate: "Orang yang saya dukung ({count})",
       items: {
         overview: "Beranda",
@@ -3479,6 +3492,31 @@ export const id: TranslationDictionaryOverride = {
         openQueue: "Buka Antrean",
         newMessage: "Pesan Baru",
         viewPatients: "Lihat Pasien",
+      },
+      proxy: {
+        sectionTitle: "Pasien Kuasa",
+        createButton: "Buat Pasien Kuasa",
+        createTitle: "Buat Pasien Kuasa",
+        createDescription:
+          "Buat akun pasien yang Anda kelola atas nama mereka.",
+        creating: "Membuat…",
+        nameLabel: "Nama lengkap",
+        dateOfBirthLabel: "Tanggal lahir",
+        primaryDiagnosisLabel: "Diagnosis utama",
+        diagnosisStageLabel: "Tahap diagnosis",
+        namePlaceholder: "Nama lengkap",
+        diagnosisPlaceholder: "misal, Kanker Payudara",
+        stagePlaceholder: "misal, Tahap II",
+        emptyState:
+          "Belum ada pasien kuasa. Buat satu untuk mengelola catatan pasien atas nama mereka.",
+        managingBanner: "Mengelola atas nama {patientName}",
+        backToOverview: "Kembali ke ringkasan",
+        deleteConfirm:
+          "Apakah Anda yakin ingin menghapus pasien kuasa ini? Data mereka tidak akan bisa diakses lagi.",
+        deleteButton: "Hapus Pasien Kuasa",
+        settings: "Buka dasbor",
+        settingsTitle: "Pengaturan Pasien",
+        maxReached: "Anda telah mencapai batas maksimum {max} pasien kuasa.",
       },
       recentActivity: "Aktivitas Terbaru",
     },
