@@ -121,11 +121,16 @@ Polaris employs a microservices architecture with specialized workers:
     - Implements hardened concurrency (one active job per patient) and robust retry logic with exponential backoff (up to 5 attempts).
     - Features tiered location matching (city/region/country) and de-duplication of matches via patient/NCT unique constraints.
 
-14. **Second Opinion Worker** (`workers/second-opinion/index.ts`)
+14. Second Opinion Worker (`workers/second-opinion/index.ts`)
     - Generates AI-powered second opinions based on the latest patient context.
     - Allows users to submit specific focus questions for clinical review.
 
-15. **Analytics Monitors** (`workers/analytics/*.ts`)
+15. PDF Worker (`workers/pdf/index.ts`)
+    - Asynchronously generates production-grade PDF versions of all AI reports (Guidelines, Second Opinion, Deep Search, MTB, Trials).
+    - Uses `@react-pdf/renderer` for professional medical-style layouts with brand accents and clear typography.
+    - Stores generated PDFs in R2 for authenticated download and email delivery.
+
+16. Analytics Monitors (`workers/analytics/*.ts`)
     - Specialized monitor workers that feed data into Cloudflare Analytics Engine.
     - Includes monitors for Cost, Streaming reliability, Doc Ingestion success, and Queue Reliability.
     - Supports synthetic smoke probes for non-production environment verification.
@@ -174,6 +179,12 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Professional Report PDF Generation (Feb 2026)**:
+- **Asynchronous PDF Engine**: Introduced a dedicated `pdf-worker` that generates high-quality medical reports using `@react-pdf/renderer` when AI tasks complete.
+- **R2 Persistence**: All generated reports are stored securely in R2 with authenticated access controls.
+- **Email Delivery**: Added support for sending PDF reports directly to clinicians or patients via the notification worker with Resend integration.
+- **Split Action Menu**: Updated report UIs with a consistent "Download / Email / Print" split menu, featuring real-time status polling for PDF generation.
 
 **Admin & Settings Refinements (Feb 2026)**:
 - **Sidebar Mobile Microinteractions**: Implemented auto-closing of the mobile sidebar on navigation and added tactile scale-press + ripple touch feedback to all sidebar navigation items for improved responsiveness.
@@ -373,6 +384,7 @@ A comprehensive patient workspace for caregivers with permission-based access co
 - **Guideline Matching**: NCCN protocol analysis with personalized recommendations
 - **Molecular Tumor Board**: Pairs pathology and genomics reports using Gemini 3.1 Pro + Search grounding to generate multidisciplinary summaries, pathway analysis, and therapy considerations (paywall-gated credits).
 - **Deep Search**: Multi-step research workflows with question refinement using Gemini 3.1 Pro.
+- **Professional PDF Generation**: Automated rendering of medical reports into downloadable PDF format with support for secure email delivery.
 - **Context Aggregation**: Patient health summaries from distributed document corpus
 - **Encrypted Caching**: AES-GCM encrypted LLM responses with 24-hour TTL
 

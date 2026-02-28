@@ -94,7 +94,7 @@ function SidebarProvider({
     if (isMobile && navigation.state === "loading") {
       setOpenMobile(false);
     }
-  }, [isMobile, navigation.state]);
+  }, [isMobile, navigation.state, setOpenMobile]);
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
@@ -544,18 +544,30 @@ function SidebarMenuButton({
   const [ripples, setRipples] = React.useState<
     Array<{ id: number; x: number; y: number }>
   >([]);
+  const rippleIdRef = React.useRef(0);
+  const rippleTimersRef = React.useRef<Set<ReturnType<typeof setTimeout>>>(
+    new Set(),
+  );
+
+  React.useEffect(() => {
+    return () => {
+      for (const t of rippleTimersRef.current) clearTimeout(t);
+    };
+  }, []);
 
   const handlePointerDown = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const id = Date.now();
+      const id = ++rippleIdRef.current;
       setRipples((prev) => [
         ...prev,
         { id, x: e.clientX - rect.left, y: e.clientY - rect.top },
       ]);
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setRipples((prev) => prev.filter((r) => r.id !== id));
+        rippleTimersRef.current.delete(timer);
       }, 600);
+      rippleTimersRef.current.add(timer);
     },
     [],
   );
