@@ -29,6 +29,7 @@ import {
   type GuidelineQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
@@ -153,6 +154,22 @@ async function handleQueue(
         metrics,
         message.attempts,
       );
+
+      if (payload.type === "analysis" && completedJob.resultId) {
+        await enqueueReportPdfJob({
+          queue: routeContext.bindings.queues.pdf,
+          logger: jobLogger,
+          reportType: "guideline",
+          reportId: completedJob.resultId,
+          patientId: completedJob.patientId,
+          language: payload.language,
+          traceId: payload.traceId,
+          metadata: {
+            sourceJobId: completedJob.id,
+          },
+        });
+      }
+
       message.ack();
       metrics.queueJob({
         queue: GUIDELINE_QUEUE_NAME,

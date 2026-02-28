@@ -1,0 +1,193 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("~/middlewares/auth-guard", () => ({
+  requireUser: vi.fn(),
+}));
+
+vi.mock("~/lib/services/patient-access.server", () => ({
+  assertPatientAccess: vi.fn(),
+}));
+
+vi.mock("~/lib/services/report-pdf.server", () => ({
+  parseReportPdfType: vi.fn((value: string | null | undefined) =>
+    typeof value === "string" ? value : null,
+  ),
+  resolveReportPdfRecord: vi.fn(),
+}));
+
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import { action } from "~/routes/api/reports.$reportType.$reportId.email";
+
+function createRequest(to: string) {
+  return new Request(
+    "https://polaris.test/api/reports/guideline/report-1/email",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ to }),
+    },
+  );
+}
+
+describe("report email route", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "patient-1", role: "patient" },
+    } as never);
+
+    vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
+
+    vi.mocked(resolveReportPdfRecord).mockResolvedValue({
+      reportType: "guideline",
+      reportId: "report-1",
+      patientId: "patient-1",
+      pdfKey: "reports/patient-1/guideline/report-1.pdf",
+      state: "ready",
+      fileName: "guideline-analysis-report-1.pdf",
+      updatedAt: "2026-02-28T00:00:00.000Z",
+    } as never);
+  });
+
+  it("validates recipient email format", async () => {
+    const queue = {
+      send: vi.fn(),
+      sendBatch: vi.fn(),
+    };
+
+    const result = (await action({
+      request: createRequest("not-an-email"),
+      params: { reportType: "guideline", reportId: "report-1" },
+      context: {
+        cloudflare: {
+          env: {
+            NOTIFICATION_QUEUE: queue,
+          },
+        },
+      },
+    } as never)) as {
+      init?: { status?: number };
+      data: { ok: boolean; error: string };
+    };
+
+    expect(result.init?.status).toBe(400);
+    expect(result.data.ok).toBe(false);
+    expect(queue.send).not.toHaveBeenCalled();
+  });
+
+  it("enforces ownership checks", async () => {
+    vi.mocked(resolveReportPdfRecord).mockResolvedValue({
+      reportType: "guideline",
+      reportId: "report-1",
+      patientId: "patient-2",
+      pdfKey: "reports/patient-2/guideline/report-1.pdf",
+      state: "ready",
+      fileName: "guideline-analysis-report-1.pdf",
+      updatedAt: "2026-02-28T00:00:00.000Z",
+    } as never);
+
+    vi.mocked(assertPatientAccess).mockRejectedValue(
+      new Response("forbidden", { status: 403 }),
+    );
+
+    await expect(
+      action({
+        request: createRequest("doctor@example.com"),
+        params: { reportType: "guideline", reportId: "report-1" },
+        context: {
+          cloudflare: {
+            env: {
+              NOTIFICATION_QUEUE: {
+                send: vi.fn(),
+                sendBatch: vi.fn(),
+              },
+            },
+          },
+        },
+      } as never),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("enforces rate limiting to five sends per report per hour", async () => {
+    const queue = {
+      send: vi.fn().mockResolvedValue(undefined),
+      sendBatch: vi.fn(),
+    };
+
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: `rate-user-${Date.now()}`, role: "patient" },
+    } as never);
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const result = (await action({
+        request: createRequest("doctor@example.com"),
+        params: { reportType: "guideline", reportId: "report-1" },
+        context: {
+          cloudflare: {
+            env: {
+              NOTIFICATION_QUEUE: queue,
+            },
+          },
+        },
+      } as never)) as {
+        init?: { status?: number };
+      };
+
+      expect(result.init?.status).toBe(202);
+    }
+
+    await expect(
+      action({
+        request: createRequest("doctor@example.com"),
+        params: { reportType: "guideline", reportId: "report-1" },
+        context: {
+          cloudflare: {
+            env: {
+              NOTIFICATION_QUEUE: queue,
+            },
+          },
+        },
+      } as never),
+    ).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("enqueues report_email payload when pdf is ready", async () => {
+    const queue = {
+      send: vi.fn().mockResolvedValue(undefined),
+      sendBatch: vi.fn(),
+    };
+
+    const result = (await action({
+      request: createRequest("doctor@example.com"),
+      params: { reportType: "guideline", reportId: "report-1" },
+      context: {
+        cloudflare: {
+          env: {
+            NOTIFICATION_QUEUE: queue,
+          },
+        },
+      },
+    } as never)) as {
+      init?: { status?: number };
+      data: { ok: boolean };
+    };
+
+    expect(result.init?.status).toBe(202);
+    expect(result.data.ok).toBe(true);
+    expect(queue.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "report_email",
+        to: "doctor@example.com",
+        reportType: "guideline",
+        reportId: "report-1",
+        patientId: "patient-1",
+        pdfR2Key: "reports/patient-1/guideline/report-1.pdf",
+      }),
+    );
+  });
+});

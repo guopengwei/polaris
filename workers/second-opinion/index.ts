@@ -24,6 +24,7 @@ import {
   assertSecondOpinionMessage,
   type SecondOpinionQueueMessage,
 } from "@workers/shared/queues";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
 import { and, eq, inArray } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -362,6 +363,22 @@ async function handleQueue(
         metrics,
         message.attempts,
       );
+
+      if (completedJob.resultId) {
+        await enqueueReportPdfJob({
+          queue: routeContext.bindings.queues.pdf,
+          logger: jobLogger,
+          reportType: "second-opinion",
+          reportId: completedJob.resultId,
+          patientId: completedJob.patientId,
+          language: payload.language,
+          traceId: payload.traceId,
+          metadata: {
+            sourceJobId: completedJob.id,
+          },
+        });
+      }
+
       message.ack();
       metrics.queueJob({
         queue: SECOND_OPINION_QUEUE_NAME,

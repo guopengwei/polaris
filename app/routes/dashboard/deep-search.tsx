@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { CopyIcon, HistoryIcon, PlusIcon, PrinterIcon } from "lucide-react";
+import { CopyIcon, HistoryIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Components } from "react-markdown";
 import type {
@@ -27,6 +27,8 @@ import { PageFeedback } from "~/components/patient/page-feedback";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -52,6 +54,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
@@ -59,7 +62,12 @@ import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
   DEFAULT_DEEP_SEARCH_ROUNDS,
 } from "~/lib/constants/deep-search";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -335,14 +343,17 @@ export default function DeepSearchDashboardPage() {
   const revalidator = useRevalidator();
   const { language } = useI18n();
   const translations = useTranslations();
+  const { user } = useAuthUser();
   const t = translations.dashboard.deepSearch;
   const reportCopy = translations.common.reports;
+  const reportPdfActions = translations.common.reportPdfActions;
   const prefersReducedMotion = useReducedMotion();
   const formatRelativeTime = useRelativeTimeFormatter();
   const wasSubmitting = useRef(false);
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const reportPanelRef = useRef<HTMLDivElement | null>(null);
   const pollingSignatureRef = useRef<string | null>(null);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [historyFilter, setHistoryFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState("");
   const filteredReports = useMemo(() => {
@@ -532,7 +543,24 @@ export default function DeepSearchDashboardPage() {
 
   const reportSummary = viewerProps.report;
   const citations = viewerProps.citations;
+  const isPdfReady = Boolean(
+    reportSummary?.pdfKey && reportSummary.pdfKey !== "failed",
+  );
+  const isPdfFailed = reportSummary?.pdfKey === "failed";
+  const isPdfGenerating = Boolean(reportSummary) && !reportSummary?.pdfKey;
+  const reportDownloadHref = reportSummary
+    ? buildReportPdfDownloadPath("deep-search", reportSummary.id)
+    : null;
+  const reportEmailEndpoint = reportSummary
+    ? buildReportPdfEmailPath("deep-search", reportSummary.id)
+    : null;
   const reportStatus = reportSummary?.status ?? null;
+  useReportPdfPolling({
+    reportType: "deep-search",
+    reportId: reportSummary?.id ?? null,
+    reportStatus,
+    pdfKey: reportSummary?.pdfKey ?? null,
+  });
   const reportStatusLabel = reportStatus
     ? (t.reportCard.status[reportStatus as keyof typeof t.reportCard.status] ??
       reportStatus)
@@ -867,14 +895,22 @@ export default function DeepSearchDashboardPage() {
                           <CopyIcon className="mr-2 size-3.5" aria-hidden />
                           {t.reportViewer.actions.copy}
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handlePrintReport}
-                        >
-                          <PrinterIcon className="mr-2 size-3.5" aria-hidden />
-                          {t.reportViewer.actions.print}
-                        </Button>
+                        <ReportActionMenu
+                          downloadHref={reportDownloadHref}
+                          onEmail={() => setIsEmailDialogOpen(true)}
+                          onPrint={handlePrintReport}
+                          isPdfReady={isPdfReady}
+                          isPdfGenerating={isPdfGenerating}
+                          isPdfFailed={isPdfFailed}
+                          labels={{
+                            downloadPdf: reportPdfActions.downloadPdf,
+                            emailReport: reportPdfActions.emailReport,
+                            printFallback: reportPdfActions.printFallback,
+                            generatingPdf: reportPdfActions.generatingPdf,
+                            pdfUnavailable: reportPdfActions.pdfUnavailable,
+                            menuAriaLabel: reportPdfActions.menuAriaLabel,
+                          }}
+                        />
                       </div>
                     ) : null}
                   </div>
@@ -941,6 +977,33 @@ export default function DeepSearchDashboardPage() {
 
         <PageFeedback page="dashboard_deep_search" />
       </div>
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
 
       {reportSummary ? (
         <div className="print-report-root hidden print:block print:p-8 print:pt-0">

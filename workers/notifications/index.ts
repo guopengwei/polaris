@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { jsonResponse } from "@workers/shared/http";
@@ -5,11 +6,14 @@ import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   assertReminderQueueMessage,
+  assertReportEmailQueueMessage,
   createReminderQueueMessage,
   enqueueReminderMessage,
   type ReminderQueueMessage,
+  type ReportEmailQueueMessage,
 } from "@workers/shared/queues";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { Resend } from "resend";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
@@ -18,10 +22,20 @@ import {
   parseChannels,
   type ReminderCadence,
 } from "~/lib/services/patient-reminders";
+import {
+  buildReportEmailHtml,
+  buildReportEmailSubject,
+  buildReportEmailText,
+} from "~/lib/services/report-email.server";
 
 export type NotificationWorkerEnv = Env & {
   NOTIFICATION_QUEUE?: Queue;
+  RESEND_API_KEY?: string;
+  EMAIL_SENDER_NAME?: string;
+  EMAIL_SENDER_ADDRESS?: string;
 };
+
+type NotificationQueueMessage = ReminderQueueMessage | ReportEmailQueueMessage;
 
 const MAX_SCHEDULE_BATCH = 25;
 const NOTIFICATION_QUEUE_NAME = "NOTIFICATION_QUEUE";
@@ -223,6 +237,86 @@ async function processReminderDelivery(
   });
 }
 
+function isReportEmailPayload(body: unknown): body is ReportEmailQueueMessage {
+  return (
+    typeof body === "object" &&
+    body !== null &&
+    "type" in body &&
+    (body as { type?: unknown }).type === "report_email"
+  );
+}
+
+function isReportEmailMessage(
+  message: NotificationQueueMessage,
+): message is ReportEmailQueueMessage {
+  return isReportEmailPayload(message);
+}
+
+function queueJobTypeForPayload(payload: NotificationQueueMessage) {
+  return isReportEmailMessage(payload) ? "report_email" : "reminder_delivery";
+}
+
+function traceIdForPayload(payload: NotificationQueueMessage) {
+  return isReportEmailMessage(payload) ? payload.traceId : payload.deliveryId;
+}
+
+async function processReportEmailDelivery(
+  env: NotificationWorkerEnv,
+  message: ReportEmailQueueMessage,
+  logger: WorkerLogger,
+) {
+  if (!env.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is missing");
+  }
+
+  const pdfObject = await env.R2.get(message.pdfR2Key);
+  if (!pdfObject) {
+    throw new Error(`PDF object not found: ${message.pdfR2Key}`);
+  }
+
+  const pdfBuffer = Buffer.from(await pdfObject.arrayBuffer());
+  const resend = new Resend(env.RESEND_API_KEY);
+  const senderName = env.EMAIL_SENDER_NAME ?? "Polaris Health";
+  const senderAddress = env.EMAIL_SENDER_ADDRESS ?? "support@dpath.ai";
+  const subject = buildReportEmailSubject(message.reportType);
+  const html = buildReportEmailHtml({
+    reportType: message.reportType,
+    reportId: message.reportId,
+  });
+  const text = buildReportEmailText({
+    reportType: message.reportType,
+    reportId: message.reportId,
+  });
+  const filename =
+    message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;
+
+  const { error } = await resend.emails.send({
+    from: `${senderName} <${senderAddress}>`,
+    to: message.to,
+    subject,
+    html,
+    text,
+    attachments: [
+      {
+        filename,
+        content: pdfBuffer.toString("base64"),
+        contentType: "application/pdf",
+      },
+    ],
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  logger.info("Sent report email with PDF attachment", {
+    reportType: message.reportType,
+    reportId: message.reportId,
+    patientId: message.patientId,
+    to: message.to,
+  });
+}
+
 function parseMaybeJson(input: string): Record<string, unknown> | undefined {
   try {
     const parsed = JSON.parse(input) as unknown;
@@ -236,7 +330,7 @@ function parseMaybeJson(input: string): Record<string, unknown> | undefined {
 }
 
 async function handleQueue(
-  batch: MessageBatch<ReminderQueueMessage>,
+  batch: MessageBatch<NotificationQueueMessage>,
   env: NotificationWorkerEnv,
   execution: ExecutionContext,
 ) {
@@ -254,18 +348,24 @@ async function handleQueue(
   });
 
   for (const msg of batch.messages) {
-    let payload: ReminderQueueMessage;
+    const isReportEmail = isReportEmailPayload(msg.body);
+    const parseJobType = isReportEmail ? "report_email" : "reminder_delivery";
+
+    let payload: NotificationQueueMessage;
     try {
-      payload = assertReminderQueueMessage(msg.body);
+      payload = isReportEmail
+        ? assertReportEmailQueueMessage(msg.body)
+        : assertReminderQueueMessage(msg.body);
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      logger.error("Invalid reminder payload", {
+      logger.error("Invalid notification payload", {
         messageId: msg.id,
         error: failure.message,
+        jobType: parseJobType,
       });
       metrics.queueJob({
         queue: NOTIFICATION_QUEUE_NAME,
-        jobType: "reminder_delivery",
+        jobType: parseJobType,
         status: "failed",
         durationMs: 0,
         attempts: msg.attempts,
@@ -277,31 +377,40 @@ async function handleQueue(
     }
 
     const startedAt = Date.now();
+    const jobType = queueJobTypeForPayload(payload);
+    const traceId = traceIdForPayload(payload);
+
     try {
-      await processReminderDelivery(env, payload, logger);
+      if (isReportEmailMessage(payload)) {
+        await processReportEmailDelivery(env, payload, logger);
+      } else {
+        await processReminderDelivery(env, payload, logger);
+      }
+
       msg.ack();
       metrics.queueJob({
         queue: NOTIFICATION_QUEUE_NAME,
-        jobType: "reminder_delivery",
+        jobType,
         status: "succeeded",
         durationMs: Date.now() - startedAt,
         attempts: msg.attempts,
-        traceId: payload.deliveryId,
+        traceId,
         requestId: context.requestId,
       });
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      logger.error("Reminder processing failed", {
-        deliveryId: payload.deliveryId,
+      logger.error("Notification queue processing failed", {
+        jobType,
+        traceId,
         error: failure.message,
       });
       metrics.queueJob({
         queue: NOTIFICATION_QUEUE_NAME,
-        jobType: "reminder_delivery",
+        jobType,
         status: "failed",
         durationMs: Date.now() - startedAt,
         attempts: msg.attempts,
-        traceId: payload.deliveryId,
+        traceId,
         requestId: context.requestId,
         error: failure.message,
       });
@@ -385,7 +494,7 @@ export default {
   },
 
   async queue(
-    batch: MessageBatch<ReminderQueueMessage>,
+    batch: MessageBatch<NotificationQueueMessage>,
     env: NotificationWorkerEnv,
     execution: ExecutionContext,
   ) {

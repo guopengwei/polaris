@@ -24,13 +24,26 @@ vi.mock("~/lib/services/trial-matching.worker.server", () => ({
   getLatestTrialMatchingJob: vi.fn(),
 }));
 
+vi.mock("~/lib/services/report-pdf.server", () => ({
+  parseReportPdfType: vi.fn((value: string | null | undefined) =>
+    typeof value === "string" ? value : null,
+  ),
+  resolveReportPdfRecord: vi.fn(),
+  buildReportPdfPollSignature: vi.fn(),
+}));
+
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { fetchGuidelineJobs } from "~/lib/queries/guidelines.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import {
+  buildReportPdfPollSignature,
+  resolveReportPdfRecord,
+} from "~/lib/services/report-pdf.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { loader as guidelinePollLoader } from "~/routes/api/poll.guideline-jobs";
+import { loader as reportPdfPollLoader } from "~/routes/api/poll.report-pdfs";
 import { loader as trialPollLoader } from "~/routes/api/poll.trial-jobs";
 
 describe("poll job APIs", () => {
@@ -45,6 +58,8 @@ describe("poll job APIs", () => {
     vi.mocked(getUserLanguage).mockResolvedValue("en" as never);
     vi.mocked(fetchGuidelineJobs).mockResolvedValue([] as never);
     vi.mocked(getLatestTrialMatchingJob).mockResolvedValue(null as never);
+    vi.mocked(resolveReportPdfRecord).mockResolvedValue(null as never);
+    vi.mocked(buildReportPdfPollSignature).mockReturnValue("missing|signature");
   });
 
   it("uses session patient context for guideline polling by default", async () => {
@@ -100,5 +115,58 @@ describe("poll job APIs", () => {
       "proxy-1",
     );
     expect(getLatestTrialMatchingJob).toHaveBeenCalledWith("proxy-1");
+  });
+
+  it("returns missing state when polled report does not exist", async () => {
+    const request = new Request(
+      "https://polaris.test/api/poll/report-pdfs?reportType=guideline&reportId=report-1",
+    );
+
+    const response = (await reportPdfPollLoader({ request } as never)) as {
+      data: {
+        signature: string;
+        state: string;
+      };
+    };
+
+    expect(response.data.state).toBe("missing");
+    expect(response.data.signature).toBe("missing|signature");
+  });
+
+  it("supports caregiver polling for proxy report pdf state", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+
+    vi.mocked(resolveReportPdfRecord).mockResolvedValue({
+      reportType: "guideline",
+      reportId: "report-1",
+      patientId: "proxy-1",
+      pdfKey: "reports/proxy-1/guideline/report-1.pdf",
+      state: "ready",
+      fileName: "guideline-analysis-report-1.pdf",
+      updatedAt: "2026-02-28T00:00:00.000Z",
+    } as never);
+
+    vi.mocked(buildReportPdfPollSignature).mockReturnValue("ready|signature");
+
+    const request = new Request(
+      "https://polaris.test/api/poll/report-pdfs?reportType=guideline&reportId=report-1",
+    );
+
+    const response = (await reportPdfPollLoader({ request } as never)) as {
+      data: {
+        signature: string;
+        state: string;
+      };
+    };
+
+    expect(assertPatientAccess).toHaveBeenCalledWith(
+      "caregiver-1",
+      "caregiver_support",
+      "proxy-1",
+    );
+    expect(response.data.state).toBe("ready");
+    expect(response.data.signature).toBe("ready|signature");
   });
 });

@@ -1,11 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
-import {
-  AlertCircleIcon,
-  CopyIcon,
-  PrinterIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { AlertCircleIcon, CopyIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -35,6 +30,8 @@ import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/S
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -59,6 +56,10 @@ import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
 } from "~/lib/constants/credits";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -66,6 +67,7 @@ import {
   patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
@@ -1055,10 +1057,12 @@ function SecondOpinionDisplay({
   const [detailsTab, setDetailsTab] = useState("overview");
   const [reportViewMode, setReportViewMode] =
     useState<ReportViewMode>("simple");
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuthUser();
   const dictionary = useTranslations();
   const t = dictionary.dashboard.secondOpinionPage;
+  const reportPdfActions = dictionary.common.reportPdfActions;
   const patientOverviewCopy = t.patientOverview;
   const formatRelativeTime = useRelativeTimeFormatter();
   const canViewCandid = isCaregiverRole(user.role) || user.role === "admin";
@@ -1074,6 +1078,26 @@ function SecondOpinionDisplay({
             reportEntry.contextHash &&
             loaderData.latestSnapshotHash !== reportEntry.contextHash,
         );
+  const isPdfReady = Boolean(
+    reportEntry.pdfKey && reportEntry.pdfKey !== "failed",
+  );
+  const isPdfFailed = reportEntry.pdfKey === "failed";
+  const isPdfGenerating = !reportEntry.pdfKey;
+  const reportDownloadHref = buildReportPdfDownloadPath(
+    "second-opinion",
+    reportEntry.id,
+  );
+  const reportEmailEndpoint = buildReportPdfEmailPath(
+    "second-opinion",
+    reportEntry.id,
+  );
+
+  useReportPdfPolling({
+    reportType: "second-opinion",
+    reportId: reportEntry.id,
+    reportStatus: reportEntry.status,
+    pdfKey: reportEntry.pdfKey,
+  });
 
   if (!reportEntry.report) {
     return (
@@ -1182,15 +1206,22 @@ function SecondOpinionDisplay({
             >
               <CopyIcon className="size-4" />
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handlePrintReport}
-              title={t.reportActions.printReport}
-              aria-label={t.reportActions.printReport}
-            >
-              <PrinterIcon className="size-4" />
-            </Button>
+            <ReportActionMenu
+              downloadHref={reportDownloadHref}
+              onEmail={() => setIsEmailDialogOpen(true)}
+              onPrint={handlePrintReport}
+              isPdfReady={isPdfReady}
+              isPdfGenerating={isPdfGenerating}
+              isPdfFailed={isPdfFailed}
+              labels={{
+                downloadPdf: reportPdfActions.downloadPdf,
+                emailReport: reportPdfActions.emailReport,
+                printFallback: reportPdfActions.printFallback,
+                generatingPdf: reportPdfActions.generatingPdf,
+                pdfUnavailable: reportPdfActions.pdfUnavailable,
+                menuAriaLabel: reportPdfActions.menuAriaLabel,
+              }}
+            />
           </div>
         </div>
       </CardHeader>
@@ -1373,6 +1404,33 @@ function SecondOpinionDisplay({
           ) : null}
         </div>
       </CardContent>
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
     </Card>
   );
 }

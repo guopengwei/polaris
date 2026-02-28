@@ -1,0 +1,45 @@
+import type { LoaderFunctionArgs } from "react-router";
+import { data } from "react-router";
+
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import {
+  buildReportPdfPollSignature,
+  parseReportPdfType,
+  resolveReportPdfRecord,
+} from "~/lib/services/report-pdf.server";
+import { requireUser } from "~/middlewares/auth-guard";
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request);
+  const url = new URL(request.url);
+  const reportType = parseReportPdfType(url.searchParams.get("reportType"));
+  const reportId = url.searchParams.get("reportId")?.trim();
+
+  if (!reportType || !reportId) {
+    return data(
+      {
+        error: "reportType and reportId are required",
+      },
+      { status: 400 },
+    );
+  }
+
+  const record = await resolveReportPdfRecord({
+    reportType,
+    reportId,
+  });
+
+  if (!record) {
+    return data({
+      signature: buildReportPdfPollSignature(null),
+      state: "missing" as const,
+    });
+  }
+
+  await assertPatientAccess(user.id, user.role, record.patientId);
+
+  return data({
+    signature: buildReportPdfPollSignature(record),
+    state: record.state,
+  });
+}
