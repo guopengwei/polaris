@@ -44,7 +44,8 @@
       }
     ],
     "producers": [
-      { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" }
+      { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
   },
   // Configure API_AUTH_TOKEN via `.dev.vars` or `wrangler secret put`

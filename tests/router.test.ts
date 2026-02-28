@@ -76,6 +76,7 @@ const bindingStub: BindingRegistry = Object.freeze({
     ai: baseEnv.AI_QUEUE,
     notification: undefined,
     payment: baseEnv.PAYMENT_QUEUE,
+    pdf: queueStub,
   }),
   services: Object.freeze({
     api: baseEnv.API_SERVICE,

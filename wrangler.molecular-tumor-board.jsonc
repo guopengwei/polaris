@@ -46,7 +46,8 @@
       {
         "queue": "polaris-molecular-tumor-board",
         "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
-      }
+      },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
   },
   "vars": {

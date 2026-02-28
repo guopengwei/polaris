@@ -39,7 +39,8 @@
       {
         "queue": "polaris-trial-matching",
         "binding": "TRIAL_MATCHING_QUEUE"
-      }
+      },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ],
     "consumers": [
       {
