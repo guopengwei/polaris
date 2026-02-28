@@ -21,7 +21,7 @@ Polaris currently uses `window.print()` with CSS `@media print` rules for report
 
 | Report | DB Table | Content Field | Sections |
 |--------|----------|---------------|----------|
-| Guideline Analysis | `guideline_jobs` | `result` (JSON) | Overview, Diagnosis, Treatment, Toxicity, Holistic Care, Questions |
+| Guideline Analysis | `guideline_analysis_runs` | `result` (JSON) | Overview, Diagnosis, Treatment, Toxicity, Holistic Care, Questions |
 | Second Opinion | `second_opinion_reports` | `report` (markdown) | Executive Summary, Diagnostic Review, Treatment Options, Critical Issues, Action Plan |
 | Deep Search | `deep_search_reports` | `full_report` (markdown) | Research query, Report body, Citations |
 | Molecular Tumor Board | `molecular_tumor_board_reports` | `report_markdown` | Executive Summary, Case Facts, Takeaways, Variants, Next Steps, References |
@@ -85,13 +85,13 @@ New table for trial search aggregate PDFs:
 
 ```sql
 CREATE TABLE trial_search_pdfs (
-  id TEXT PRIMARY KEY,
+  job_id TEXT PRIMARY KEY REFERENCES trial_matching_jobs(id) ON DELETE CASCADE,
   patient_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
   context_hash TEXT NOT NULL,
+  assessment_limit INTEGER NOT NULL,
   pdf_key TEXT NOT NULL,
   match_count INTEGER NOT NULL,
-  created_at INTEGER NOT NULL,
-  UNIQUE(patient_id, context_hash)
+  created_at INTEGER NOT NULL
 );
 ```
 
@@ -280,6 +280,12 @@ Both routes require authentication and verify patient ownership.
 - Authentication required (logged-in user)
 - Patient ownership verification (user owns patient or is admin/caregiver)
 - Rate limiting: max 5 emails per report per hour
+
+### PHI Compliance
+
+- **Patient consent**: The email action should require explicit user confirmation before sending PHI outside the platform. Consider a consent checkbox in the email dialog.
+- **BAA requirement**: A Business Associate Agreement (BAA) with Resend (or the chosen email provider) is required before transmitting PHI via email in production.
+- **Alternative delivery**: Consider signed-URL-based delivery (time-limited R2 presigned URL in the email body) instead of raw PDF attachment. This keeps PHI within the platform's access controls and avoids unencrypted PHI at rest in recipient mailboxes.
 
 ## Integration Points
 

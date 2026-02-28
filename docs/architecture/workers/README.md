@@ -18,6 +18,7 @@ Polaris is composed of multiple specialized Cloudflare Workers. Each worker hand
 - **[Second Opinion Worker](./second-opinion-worker.md)**: AI diagnostic review.
 - **[Molecular Tumor Board Worker](./molecular-tumor-board-worker.md)**: Paired pathology/genomics deep research with credit gating.
 - **[Trial Matcher Worker](./trial-matcher-worker.md)**: Clinical trial matching engine using a multi-phase asynchronous pipeline for scalability and progress tracking.
+- **[PDF Worker](./pdf-worker.md)**: Asynchronous generation of professional medical PDF reports.
 
 ## Business Logic
 - **[Notification Worker](./notification-worker.md)**: Email and push delivery.

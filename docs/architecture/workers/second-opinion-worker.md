@@ -18,6 +18,7 @@ Provides an AI-generated "second opinion" by synthesizing the entire patient rec
 4.  **Analysis Context**: (Optional) Loads a baseline guideline analysis run if available; otherwise uses the snapshot summary as the clinical baseline.
 5.  **Generation**: Invokes `gemini-3.1-pro-preview` to perform a comprehensive diagnostic review and answer focus questions.
 6.  **Persistence**: Saves the resulting `SecondOpinionPayload` to `second_opinion_reports`.
+7.  **PDF Generation**: Enqueues a job to `polaris-report-pdf` to generate a professional PDF version of the second opinion report.
 
 ## Queues
 - **Consumer:** `polaris-second-opinion`

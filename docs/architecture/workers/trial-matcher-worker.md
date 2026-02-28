@@ -6,7 +6,7 @@
 Matches patients to ClinicalTrials.gov records.
 
 ## Logic
-- **Multi-Phase Pipeline:** Matches are processed in three phases (`search`, `assess`, `finalize`) to avoid Worker timeouts.
+- **Multi-Phase Pipeline:** Matches are processed in three phases (`search`, `assess`, `finalize`) to avoid Worker timeouts. Upon completion, a professional PDF report is enqueued for generation.
 - **Batch Processing:** Screens trials in batches to optimize token usage.
 - **Chain-of-Thought:** Uses reasoning steps to determine eligibility (Inclusion/Exclusion criteria).
 - **Ranking:** Sorts matches by relevance and geographical proximity using tiered location matching (city/region/country).

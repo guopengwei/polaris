@@ -21,6 +21,7 @@ The backend logic is distributed across several micro-workers:
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
 *   **`trial-matcher`**: Matches patients to clinical trials using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and progress tracking.
 *   **`second-opinion`**: Generates AI-powered second opinions based on the latest patient data snapshot, supporting custom focus questions and standalone execution (decoupled from baseline guideline runs).
+*   **`pdf`**: Asynchronously generates professional medical PDF reports for all AI analysis results using `@react-pdf/renderer`.
 *   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
 
 ### 2. Data Storage
@@ -39,6 +40,7 @@ Polaris uses Cloudflare Queues to decouple heavy processing from the user reques
 *   `polaris-molecular-tumor-board`: Executes tumor board runs from the dashboard action.
 *   `polaris-trials`: Clinical trial matching assessments.
 *   `polaris-second-opinion`: Synthesizing second opinion reports.
+*   `polaris-report-pdf`: Generating professional PDF reports.
 
 ## Diagram
 
@@ -55,6 +57,7 @@ graph TD
     Queue --> AIWorker[AI Worker]
     Queue --> TumorBoardWorker[Molecular Tumor Board Worker]
     Queue --> TrialMatcherWorker[Trial Matcher Worker]
+    Queue --> PDFWorker[PDF Worker]
     
     DocWorker --> R2[(R2 Storage)]
     DocWorker --> D1
@@ -70,6 +73,9 @@ graph TD
     TrialMatcherWorker --> KV
     TrialMatcherWorker --> GeminiFlash[Gemini (gemini-3-flash-preview)]
     TrialMatcherWorker --> GeminiPro[Gemini (gemini-3.1-pro-preview)]
+
+    PDFWorker --> R2
+    PDFWorker --> D1
 
     %% Observability
     AppWorker -.-> AE[(Analytics Engine)]
