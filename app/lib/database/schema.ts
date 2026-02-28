@@ -930,6 +930,7 @@ export const deepSearchReports = sqliteTable(
     currentRound: integer("current_round").notNull().default(0),
     biomarkerContext: text("biomarker_context"),
     fullReport: text("full_report"),
+    pdfKey: text("pdf_key"),
     citationCount: integer("citation_count").notNull().default(0),
     model: text("model").notNull().default("gemini-3-flash-preview"),
     metadata: text("metadata"),
@@ -1229,6 +1230,27 @@ export const trialMatchingJobs = sqliteTable(
   ],
 );
 
+export const trialSearchPdfs = sqliteTable(
+  "trial_search_pdfs",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    contextHash: text("context_hash").notNull(),
+    pdfKey: text("pdf_key").notNull(),
+    matchCount: integer("match_count").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_search_pdfs_patient_idx").on(table.patientId),
+    uniqueIndex("trial_search_pdfs_patient_context_unique").on(
+      table.patientId,
+      table.contextHash,
+    ),
+  ],
+);
+
 export const guidelineAnalysisRuns = sqliteTable(
   "guideline_analysis_runs",
   {
@@ -1245,6 +1267,7 @@ export const guidelineAnalysisRuns = sqliteTable(
     summary: text("summary"),
     sections: text("sections"),
     analysis: text("analysis").notNull(),
+    pdfKey: text("pdf_key"),
     status: text("status", {
       enum: ["pending", "completed", "failed"],
     })
@@ -1294,6 +1317,7 @@ export const secondOpinionReports = sqliteTable(
     language: text("language").notNull().default("en"),
     questions: text("questions"),
     report: text("report").notNull(),
+    pdfKey: text("pdf_key"),
     status: text("status", {
       enum: ["pending", "completed", "failed"],
     })
@@ -1366,6 +1390,7 @@ export const guidelineJobs = sqliteTable(
     resultId: text("result_id"),
     payload: text("payload"),
     result: text("result"),
+    pdfKey: text("pdf_key"),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
     startedAt: integer("started_at", { mode: "timestamp" }),
     completedAt: integer("completed_at", { mode: "timestamp" }),
@@ -2240,6 +2265,7 @@ export const molecularTumorBoardReports = sqliteTable(
     language: text("language").notNull().default("en"),
     promptVersion: integer("prompt_version").notNull().default(1),
     reportMarkdown: text("report_markdown"),
+    pdfKey: text("pdf_key"),
     lastError: text("last_error"),
     metadata: text("metadata"),
     startedAt: integer("started_at", { mode: "timestamp" }),

@@ -44,7 +44,8 @@
       }
     ],
     "producers": [
-      { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" }
+      { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
   },
   "vars": {

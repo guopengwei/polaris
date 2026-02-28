@@ -75,6 +75,7 @@ export type TumorBoardSources = {
 export type MolecularTumorBoardTaskSummary = {
   taskId: string;
   status: AiTaskStatus;
+  pdfKey: string | null;
   agent: string | null;
   interactionId: string | null;
   pathologyDocumentId: string | null;
@@ -353,6 +354,7 @@ export async function listMolecularTumorBoardTasks(
     return {
       taskId: task.id,
       status: task.status,
+      pdfKey: report?.pdfKey ?? null,
       agent: payload?.agent ?? report?.agent ?? null,
       interactionId: payload?.interactionId ?? null,
       pathologyDocumentId:

@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-pdf",
+  "main": "./workers/pdf/index.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "polaris-prod-db",
+      "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "polaris-prod-storage",
+      "binding": "R2"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "polaris-metrics"
+    }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "polaris-report-pdf",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ]
+  },
+  "vars": {
+    "ENVIRONMENT": "production"
+  }
+}

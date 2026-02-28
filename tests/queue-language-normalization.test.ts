@@ -2,6 +2,7 @@ import {
   createAiQueueMessage,
   createDeepSearchQueueMessage,
   createDocumentQueueMessage,
+  createReportPdfQueueMessage,
   createSecondOpinionQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
@@ -71,5 +72,14 @@ describe("Queue language normalization", () => {
       language: "zh-Hant-HK",
     });
     expect(secondOpinionMessage.language).toBe("zh-Hant");
+
+    const reportPdfMessage = createReportPdfQueueMessage({
+      reportType: "guideline",
+      reportId: "report-123456",
+      patientId: "patient-123456",
+      traceId: "trace-123456",
+      language: "fr_CA",
+    });
+    expect(reportPdfMessage.language).toBe("fr");
   });
 });
