@@ -38,6 +38,7 @@ export type DeepSearchReportSummary = {
   id: string;
   userQuery: string;
   status: string;
+  pdfKey: string | null;
   phase: "researching" | "finalizing" | null;
   totalRounds: number;
   currentRound: number;
@@ -130,6 +131,7 @@ export async function listDeepSearchReports(
       id: row.id,
       userQuery: row.userQuery,
       status: row.status,
+      pdfKey: row.pdfKey ?? null,
       phase,
       totalRounds: row.totalRounds,
       currentRound: row.currentRound,
@@ -221,6 +223,7 @@ export async function getDeepSearchReport(
       id: report.id,
       userQuery: report.userQuery,
       status: report.status,
+      pdfKey: report.pdfKey ?? null,
       phase,
       totalRounds: report.totalRounds,
       currentRound: report.currentRound,
