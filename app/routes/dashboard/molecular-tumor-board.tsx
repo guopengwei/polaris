@@ -441,6 +441,7 @@ export default function MolecularTumorBoardRoute() {
       startedAt: null,
       completedAt: null,
       updatedAt: nowIso,
+      pdfKey: null,
       reportMarkdown: null,
     };
     const override = taskOverridesById[taskId];

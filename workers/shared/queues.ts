@@ -3,6 +3,7 @@ import { z } from "zod";
 import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { reportPdfQueueMessageSchema } from "~/lib/validations/report-pdf";
 
 export const documentQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -106,6 +107,9 @@ export const deepSearchQueueMessageSchema = z.object({
 export type DeepSearchQueueMessage = z.infer<
   typeof deepSearchQueueMessageSchema
 >;
+
+export { reportPdfQueueMessageSchema };
+export type ReportPdfQueueMessage = z.infer<typeof reportPdfQueueMessageSchema>;
 
 export const guidelineQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -371,6 +375,26 @@ export function createDeepSearchQueueMessage(
   });
 }
 
+export function createReportPdfQueueMessage(
+  input: Omit<
+    ReportPdfQueueMessage,
+    "version" | "queuedAt" | "traceId" | "language"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly language?: string;
+    readonly metadata?: Record<string, unknown>;
+  },
+): ReportPdfQueueMessage {
+  return reportPdfQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    ...input,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    language: normalizeQueueLanguage(input.language),
+  });
+}
+
 export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
   return documentQueueMessageSchema.parse(body);
 }
@@ -391,6 +415,10 @@ export function assertPaymentQueueMessage(body: unknown): PaymentQueueMessage {
 
 export function assertDeepSearchMessage(body: unknown): DeepSearchQueueMessage {
   return deepSearchQueueMessageSchema.parse(body);
+}
+
+export function assertReportPdfMessage(body: unknown): ReportPdfQueueMessage {
+  return reportPdfQueueMessageSchema.parse(body);
 }
 
 export function assertGuidelineMessage(body: unknown): GuidelineQueueMessage {
@@ -461,6 +489,13 @@ export async function enqueueCampaignExportMessage(
 export async function enqueueDeepSearchMessage(
   queue: Queue,
   message: DeepSearchQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
+export async function enqueueReportPdfMessage(
+  queue: Queue,
+  message: ReportPdfQueueMessage,
 ): Promise<void> {
   await queue.send(message);
 }

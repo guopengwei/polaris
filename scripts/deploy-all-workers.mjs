@@ -41,6 +41,7 @@ function findWranglerConfigs() {
     // Phase 3: Queue consumers (independent)
     "wrangler.payments.jsonc",
     "wrangler.notifications.jsonc",
+    "wrangler.pdf.jsonc",
     "wrangler.trials.jsonc",
     "wrangler.payouts.jsonc",
     "wrangler.cohorts.jsonc",

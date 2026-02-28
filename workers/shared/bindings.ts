@@ -39,6 +39,7 @@ type WorkerEnv = Cloudflare.Env & {
   PAYMENT_QUEUE?: Queue;
   GUIDELINE_QUEUE?: Queue;
   SECOND_OPINION_QUEUE?: Queue;
+  PDF_QUEUE?: Queue;
   TRIAL_MATCHING_QUEUE?: Queue;
   CAMPAIGN_EXPORT_QUEUE?: Queue;
   API_SERVICE?: Fetcher;
@@ -57,6 +58,7 @@ export type QueueRegistry = Readonly<{
   payment?: Queue;
   guideline?: Queue;
   secondOpinion?: Queue;
+  pdf?: Queue;
   trialMatching?: Queue;
   campaignExport?: Queue;
 }>;
@@ -91,6 +93,7 @@ function resolveQueueBinding(
     | "PAYMENT_QUEUE"
     | "GUIDELINE_QUEUE"
     | "SECOND_OPINION_QUEUE"
+    | "PDF_QUEUE"
     | "TRIAL_MATCHING_QUEUE"
     | "CAMPAIGN_EXPORT_QUEUE",
 ): Queue | undefined {
@@ -545,6 +548,7 @@ function createRegistry(env: Env): BindingRegistry {
       payment: resolveQueueBinding(env, "PAYMENT_QUEUE"),
       guideline: resolveQueueBinding(env, "GUIDELINE_QUEUE"),
       secondOpinion: resolveQueueBinding(env, "SECOND_OPINION_QUEUE"),
+      pdf: resolveQueueBinding(env, "PDF_QUEUE"),
       trialMatching: resolveQueueBinding(env, "TRIAL_MATCHING_QUEUE"),
       campaignExport: resolveQueueBinding(env, "CAMPAIGN_EXPORT_QUEUE"),
     }),

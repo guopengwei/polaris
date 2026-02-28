@@ -16,6 +16,7 @@ export type SecondOpinionReportView = {
   contextHash: string;
   questionHash: string;
   language: string;
+  pdfKey: string | null;
   report: SecondOpinionPayload | null;
   questions: string[];
   status: "pending" | "completed" | "failed";
@@ -97,6 +98,7 @@ export async function fetchSecondOpinionReports(
       contextHash: row.contextHash,
       questionHash: row.questionHash,
       language: row.language ?? DEFAULT_LANGUAGE,
+      pdfKey: row.pdfKey ?? null,
       report: includeCandidAssessment ? report : redactReport(report),
       questions: safeParseJson<string[]>(row.questions) ?? [],
       status: row.status as SecondOpinionReportView["status"],

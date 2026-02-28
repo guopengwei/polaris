@@ -73,6 +73,7 @@
     "producers": [
       { "queue": "polaris-documents", "binding": "DOCUMENT_QUEUE" },
       { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" },
+      { "queue": "polaris-notifications", "binding": "NOTIFICATION_QUEUE" },
       { "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" },
       { "queue": "polaris-deep-search-tasks", "binding": "DEEP_SEARCH_QUEUE" },
       { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },

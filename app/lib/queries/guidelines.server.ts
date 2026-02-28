@@ -20,6 +20,7 @@ export type GuidelineAnalysisView = {
   guidelineId: string;
   contextHash: string;
   language: string;
+  pdfKey: string | null;
   comprehensiveReport: GuidelineAnalysisPayload | null;
   executiveSummary: string | null;
   overallAssessment: string | null;
@@ -90,6 +91,7 @@ export async function fetchGuidelineAnalyses(
       guidelineId: run.guidelineId,
       contextHash: run.contextHash,
       language: run.language ?? DEFAULT_LANGUAGE,
+      pdfKey: run.pdfKey ?? null,
       comprehensiveReport,
       executiveSummary: comprehensiveReport?.executiveSummary ?? null,
       overallAssessment: comprehensiveReport?.overallAssessment ?? null,

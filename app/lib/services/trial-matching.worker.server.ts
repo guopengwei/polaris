@@ -10,6 +10,7 @@ import {
   clinicalTrialMatches,
   patientContextSnapshots,
   trialMatchingJobs,
+  trialSearchPdfs,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -30,6 +31,7 @@ const ACTIVE_TRIAL_JOB_STATUSES = ["pending", "queued", "processing"] as const;
 export type TrialMatchingJobSummary = {
   id: string;
   status: TrialMatchingJobRecord["status"];
+  trialSearchPdfKey: string | null;
   traceId: string | null;
   snapshotId: string | null;
   contextHash: string;
@@ -60,10 +62,18 @@ export async function getLatestTrialMatchingJob(
     return null;
   }
 
+  const trialSearchPdf = await db.query.trialSearchPdfs.findFirst({
+    where: and(
+      eq(trialSearchPdfs.patientId, patientId),
+      eq(trialSearchPdfs.contextHash, job.contextHash),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
+
   // The worker updates matchCount incrementally per assess batch.
   // Use the job column directly instead of counting rows — row count
   // inflates to 100% immediately after provisional matches are written.
-  return mapJobRecord(job, job.matchCount);
+  return mapJobRecord(job, job.matchCount, trialSearchPdf?.pdfKey ?? null);
 }
 
 export type TrialMatchingJobResult = {
@@ -418,10 +428,12 @@ function isActiveJobUniqueConstraintError(error: unknown): boolean {
 function mapJobRecord(
   job: TrialMatchingJobRecord,
   liveMatchCount?: number,
+  trialSearchPdfKey?: string | null,
 ): TrialMatchingJobSummary {
   return {
     id: job.id,
     status: job.status,
+    trialSearchPdfKey: trialSearchPdfKey ?? null,
     traceId: job.traceId ?? null,
     snapshotId: job.snapshotId ?? null,
     contextHash: job.contextHash,
