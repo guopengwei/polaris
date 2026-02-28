@@ -1,0 +1,139 @@
+import {
+  createReportEmailQueueMessage,
+  enqueueReportEmailMessage,
+} from "@workers/shared/queues";
+import type { ActionFunctionArgs } from "react-router";
+import { data } from "react-router";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import {
+  REPORT_EMAIL_RATE_LIMIT,
+  reportEmailRequestSchema,
+} from "~/lib/services/report-email.server";
+import {
+  parseReportPdfType,
+  resolveReportPdfRecord,
+} from "~/lib/services/report-pdf.server";
+import {
+  createRateLimitKey,
+  requireRateLimit,
+} from "~/lib/utils/rate-limit.server";
+import { requireUser } from "~/middlewares/auth-guard";
+
+type ReportEmailActionResponse =
+  | { ok: true }
+  | {
+      ok: false;
+      error:
+        | "method_not_allowed"
+        | "invalid_json"
+        | "invalid_email"
+        | "not_found"
+        | "pdf_generating"
+        | "pdf_unavailable"
+        | "notification_queue_unavailable";
+    };
+
+export async function action({ request, params, context }: ActionFunctionArgs) {
+  if (request.method !== "POST") {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "method_not_allowed" },
+      { status: 405 },
+    );
+  }
+
+  const { user } = await requireUser(request);
+  const reportType = parseReportPdfType(params.reportType);
+  const reportId = params.reportId?.trim();
+
+  if (!reportType || !reportId) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "not_found" },
+      { status: 404 },
+    );
+  }
+
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "invalid_json" },
+      { status: 400 },
+    );
+  }
+
+  const parsedPayload = reportEmailRequestSchema.safeParse(payload);
+  if (!parsedPayload.success) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "invalid_email" },
+      { status: 400 },
+    );
+  }
+
+  const record = await resolveReportPdfRecord({
+    reportType,
+    reportId,
+  });
+
+  if (!record) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "not_found" },
+      { status: 404 },
+    );
+  }
+
+  await assertPatientAccess(user.id, user.role, record.patientId);
+
+  if (record.state === "generating") {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "pdf_generating" },
+      { status: 409 },
+    );
+  }
+
+  if (record.state === "failed" || !record.pdfKey) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "pdf_unavailable" },
+      { status: 410 },
+    );
+  }
+
+  requireRateLimit(
+    createRateLimitKey(user.id, "report_email", `${reportType}:${reportId}`),
+    REPORT_EMAIL_RATE_LIMIT,
+    "Too many report email requests",
+  );
+
+  const queue = (
+    context as
+      | {
+          cloudflare?: {
+            env?: {
+              NOTIFICATION_QUEUE?: Queue;
+            };
+          };
+        }
+      | undefined
+  )?.cloudflare?.env?.NOTIFICATION_QUEUE;
+
+  if (!queue) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "notification_queue_unavailable" },
+      { status: 503 },
+    );
+  }
+
+  const message = createReportEmailQueueMessage({
+    to: parsedPayload.data.to,
+    reportType,
+    reportId,
+    patientId: record.patientId,
+    pdfR2Key: record.pdfKey,
+    requestedBy: user.id,
+    fileName: record.fileName,
+  });
+
+  await enqueueReportEmailMessage(queue, message);
+
+  return data<ReportEmailActionResponse>({ ok: true }, { status: 202 });
+}

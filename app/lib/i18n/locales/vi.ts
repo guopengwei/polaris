@@ -426,6 +426,37 @@ export const vi: TranslationDictionaryOverride = {
       caveat:
         "Không phải lời khuyên y tế. AI có thể sai. Hãy dùng như điểm khởi đầu và xác nhận với đội ngũ chăm sóc của bạn.",
     },
+    reportPdfActions: {
+      downloadPdf: "Download PDF",
+      emailReport: "Email report",
+      printFallback: "Print",
+      generatingPdf: "Generating PDF...",
+      pdfUnavailable: "PDF unavailable",
+      menuAriaLabel: "Report actions",
+      emailDialog: {
+        title: "Email report PDF",
+        description:
+          "Send a secure copy of this report PDF to an email address.",
+        emailLabel: "Recipient email",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "Cancel",
+        send: "Send email",
+        sending: "Sending...",
+        success: "Report email queued successfully.",
+        errors: {
+          invalidEmail: "Please enter a valid email address.",
+          rateLimited:
+            "Too many email requests for this report. Please try again later.",
+          reportNotFound: "Report not found.",
+          pdfGenerating:
+            "PDF is still generating. Please wait and try again shortly.",
+          pdfUnavailable: "PDF is unavailable for this report.",
+          queueUnavailable:
+            "Email delivery is temporarily unavailable. Please try again later.",
+          generic: "Unable to send report email right now.",
+        },
+      },
+    },
     a11y: {
       breadcrumb: "Đường dẫn điều hướng",
       analysisProgress: "Tiến độ phân tích",

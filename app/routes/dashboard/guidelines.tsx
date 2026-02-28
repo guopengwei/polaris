@@ -4,7 +4,6 @@ import {
   AlertCircleIcon,
   BookOpenCheckIcon,
   CopyIcon,
-  PrinterIcon,
   SparklesIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -41,6 +40,8 @@ import {
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -59,7 +60,12 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -72,6 +78,7 @@ import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
 } from "~/lib/guidelines/nccn-data.server";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -1349,6 +1356,7 @@ function GuidelineAnalysisCard({
   const dictionary = useTranslations();
   const t = dictionary.dashboard.guidelines;
   const reportCopy = dictionary.common.reports;
+  const reportPdfActions = dictionary.common.reportPdfActions;
   const analysisCopy = t.analysis;
   const formatRelative = useRelativeTimeLabel(t.common.unknown);
   const printDateLabel = analysis.generatedAt
@@ -1357,8 +1365,10 @@ function GuidelineAnalysisCard({
   const [detailsTab, setDetailsTab] = useState("overview");
   const [reportViewMode, setReportViewMode] =
     useState<ReportViewMode>("simple");
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
   const patientOverviewCopy = analysisCopy.patientOverview;
+  const { user } = useAuthUser();
   const guidelineLabel = guidelineSummary?.title ?? analysis.guidelineId;
   const guidelineMetaLabel = guidelineSummary?.metaLabel ?? null;
   const analysisJob = useMemo(
@@ -1397,6 +1407,21 @@ function GuidelineAnalysisCard({
   const hasComprehensiveReport =
     analysis.comprehensiveReport?.diagnosis &&
     analysis.comprehensiveReport.executiveSummary;
+  const isPdfReady = Boolean(analysis.pdfKey && analysis.pdfKey !== "failed");
+  const isPdfFailed = analysis.pdfKey === "failed";
+  const isPdfGenerating = !analysis.pdfKey;
+  const reportDownloadHref = buildReportPdfDownloadPath(
+    "guideline",
+    analysis.id,
+  );
+  const reportEmailEndpoint = buildReportPdfEmailPath("guideline", analysis.id);
+
+  useReportPdfPolling({
+    reportType: "guideline",
+    reportId: analysis.id,
+    reportStatus: analysis.status,
+    pdfKey: analysis.pdfKey,
+  });
   const analysisPaymentData = useMemo(() => {
     const payload = analysisFetcher.data;
     if (
@@ -1583,15 +1608,22 @@ function GuidelineAnalysisCard({
                   >
                     <CopyIcon className="size-4" />
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handlePrintReport}
-                    title={analysisCopy.actions.printReport}
-                    aria-label={analysisCopy.actions.printReport}
-                  >
-                    <PrinterIcon className="size-4" />
-                  </Button>
+                  <ReportActionMenu
+                    downloadHref={reportDownloadHref}
+                    onEmail={() => setIsEmailDialogOpen(true)}
+                    onPrint={handlePrintReport}
+                    isPdfReady={isPdfReady}
+                    isPdfGenerating={isPdfGenerating}
+                    isPdfFailed={isPdfFailed}
+                    labels={{
+                      downloadPdf: reportPdfActions.downloadPdf,
+                      emailReport: reportPdfActions.emailReport,
+                      printFallback: reportPdfActions.printFallback,
+                      generatingPdf: reportPdfActions.generatingPdf,
+                      pdfUnavailable: reportPdfActions.pdfUnavailable,
+                      menuAriaLabel: reportPdfActions.menuAriaLabel,
+                    }}
+                  />
                 </>
               )}
             </div>
@@ -1835,6 +1867,33 @@ function GuidelineAnalysisCard({
           </CardContent>
         )}
       </Card>
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
 
       <PrintMedicalDisclaimer className="print:mt-12" />
     </div>

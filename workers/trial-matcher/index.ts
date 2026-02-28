@@ -20,6 +20,7 @@ import {
   type TrialMatchingQueueMessage,
 } from "@workers/shared/queues";
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { ZodError } from "zod";
@@ -538,6 +539,21 @@ async function processSearchPhase(
       })
       .where(eq(trialMatchingJobs.id, message.jobId));
     await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+
+    await enqueueReportPdfJob({
+      queue: context.bindings.queues.pdf,
+      logger,
+      reportType: "trial-search",
+      reportId: message.jobId,
+      patientId: message.patientId,
+      language,
+      traceId: message.traceId,
+      metadata: {
+        contextHash: message.contextHash,
+        matchCount: result.provisionalCount,
+      },
+    });
+
     return;
   }
 
@@ -713,6 +729,21 @@ async function processFinalizePhase(
     .where(eq(trialMatchingJobs.id, message.jobId));
 
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+
+  await enqueueReportPdfJob({
+    queue: context.bindings.queues.pdf,
+    logger,
+    reportType: "trial-search",
+    reportId: message.jobId,
+    patientId: message.patientId,
+    language: checkpoint.language,
+    traceId: message.traceId,
+    metadata: {
+      contextHash: message.contextHash,
+      matchCount,
+    },
+  });
+
   await deleteCheckpoint(kv, message.jobId);
 
   logger.info("Finalize phase complete", { matchCount });
@@ -770,6 +801,20 @@ async function processTrialMatchingLegacy(
 
   // Finalize payment - confirm credit usage on success
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+
+  await enqueueReportPdfJob({
+    queue: context.bindings.queues.pdf,
+    logger,
+    reportType: "trial-search",
+    reportId: message.jobId,
+    patientId: message.patientId,
+    language,
+    traceId: message.traceId,
+    metadata: {
+      contextHash: message.contextHash,
+      matchCount,
+    },
+  });
 }
 
 async function processSingleTrialAssessment(

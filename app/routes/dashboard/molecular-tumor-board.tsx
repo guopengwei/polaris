@@ -4,7 +4,6 @@ import {
   CopyIcon,
   MicroscopeIcon,
   PlusIcon,
-  PrinterIcon,
   RefreshCwIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -38,6 +37,8 @@ import {
 } from "~/components/patient/report-view-mode-toggle";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -59,10 +60,16 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -392,9 +399,11 @@ export default function MolecularTumorBoardRoute() {
   const previousRefreshFetcherState = useRef(refreshFetcher.state);
   const revalidator = useRevalidator();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuthUser();
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
   const reportCopy = t.common.reports;
+  const reportPdfActions = t.common.reportPdfActions;
   const lastHandledError = useRef<string | null>(null);
   const lastHandledInfo = useRef<string | null>(null);
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
@@ -405,6 +414,7 @@ export default function MolecularTumorBoardRoute() {
   >({});
   const [activeReportTab, setActiveReportTab] = useState("patient-bottom-line");
   const [viewMode, setViewMode] = useState<ReportViewMode>("simple");
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const generationPanelRef = useRef<HTMLDivElement | null>(null);
 
@@ -455,6 +465,24 @@ export default function MolecularTumorBoardRoute() {
   const sectionParam = searchParams.get("section");
 
   const selectedTask = tasks[0] ?? null;
+  const isPdfReady = Boolean(
+    selectedTask?.pdfKey && selectedTask.pdfKey !== "failed",
+  );
+  const isPdfFailed = selectedTask?.pdfKey === "failed";
+  const isPdfGenerating = Boolean(selectedTask) && !selectedTask?.pdfKey;
+  const reportDownloadHref = selectedTask
+    ? buildReportPdfDownloadPath("mtb", selectedTask.taskId)
+    : null;
+  const reportEmailEndpoint = selectedTask
+    ? buildReportPdfEmailPath("mtb", selectedTask.taskId)
+    : null;
+
+  useReportPdfPolling({
+    reportType: "mtb",
+    reportId: selectedTask?.taskId ?? null,
+    reportStatus: selectedTask?.status ?? null,
+    pdfKey: selectedTask?.pdfKey ?? null,
+  });
 
   useEffect(() => {
     const runParam = searchParams.get("run");
@@ -940,18 +968,22 @@ export default function MolecularTumorBoardRoute() {
                             {boardT.actions.copy}
                           </Button>
 
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handlePrintReport}
-                          >
-                            <PrinterIcon
-                              className="mr-2 size-3.5"
-                              aria-hidden
-                            />
-
-                            {boardT.actions.print}
-                          </Button>
+                          <ReportActionMenu
+                            downloadHref={reportDownloadHref}
+                            onEmail={() => setIsEmailDialogOpen(true)}
+                            onPrint={handlePrintReport}
+                            isPdfReady={isPdfReady}
+                            isPdfGenerating={isPdfGenerating}
+                            isPdfFailed={isPdfFailed}
+                            labels={{
+                              downloadPdf: reportPdfActions.downloadPdf,
+                              emailReport: reportPdfActions.emailReport,
+                              printFallback: reportPdfActions.printFallback,
+                              generatingPdf: reportPdfActions.generatingPdf,
+                              pdfUnavailable: reportPdfActions.pdfUnavailable,
+                              menuAriaLabel: reportPdfActions.menuAriaLabel,
+                            }}
+                          />
                         </>
                       )}
                     </div>
@@ -1031,6 +1063,35 @@ export default function MolecularTumorBoardRoute() {
             )}
           </div>
         </div>
+
+        <ReportEmailDialog
+          open={isEmailDialogOpen}
+          onOpenChange={setIsEmailDialogOpen}
+          endpoint={reportEmailEndpoint}
+          defaultEmail={user.email}
+          labels={{
+            title: reportPdfActions.emailDialog.title,
+            description: reportPdfActions.emailDialog.description,
+            emailLabel: reportPdfActions.emailDialog.emailLabel,
+            emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+            cancel: reportPdfActions.emailDialog.cancel,
+            send: reportPdfActions.emailDialog.send,
+            sending: reportPdfActions.emailDialog.sending,
+            success: reportPdfActions.emailDialog.success,
+            errors: {
+              invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+              rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+              reportNotFound:
+                reportPdfActions.emailDialog.errors.reportNotFound,
+              pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+              pdfUnavailable:
+                reportPdfActions.emailDialog.errors.pdfUnavailable,
+              queueUnavailable:
+                reportPdfActions.emailDialog.errors.queueUnavailable,
+              generic: reportPdfActions.emailDialog.errors.generic,
+            },
+          }}
+        />
 
         <Separator className="print:hidden" />
         <ReportMedicalNotice />

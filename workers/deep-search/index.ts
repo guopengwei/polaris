@@ -17,6 +17,7 @@ import {
   type DeepSearchQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
@@ -623,6 +624,20 @@ async function processDeepSearchTask(
 
     // Finalize payment - confirm credit usage on success
     await finalizeJobPayment(db, message.reportId, "deep_search", true);
+
+    await enqueueReportPdfJob({
+      queue: context.bindings.queues.pdf,
+      logger,
+      reportType: "deep-search",
+      reportId: message.reportId,
+      patientId: message.patientId,
+      language: message.language,
+      traceId: message.traceId,
+      metadata: {
+        totalRounds,
+        citationCount: citationDirectory.citations.length,
+      },
+    });
 
     logger.info("Deep search report completed", {
       totalRounds: roundResults.length,

@@ -10,6 +10,8 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -24,7 +26,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -264,21 +272,42 @@ function TrialMatchingSection({
   trialsCount: number;
   canManage: boolean;
 }) {
+  const { user } = useAuthUser();
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
   const { language } = useI18n();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
+  const reportPdfActions = useTranslations().common.reportPdfActions;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const dashboardTrials = useTranslations().dashboard.trials;
   const matchingButtons = dashboardTrials.matching.buttons;
   const statusLabels = dashboardTrials.matching.statusLabels;
   const [assessmentLimit, setAssessmentLimit] = useState(5);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   const isRunning =
     job?.status === "pending" ||
     job?.status === "queued" ||
     job?.status === "processing";
+  const showReportActions = Boolean(job && job.status === "completed");
+  const reportDownloadHref = job
+    ? buildReportPdfDownloadPath("trial-search", job.id)
+    : null;
+  const reportEmailEndpoint = job
+    ? buildReportPdfEmailPath("trial-search", job.id)
+    : null;
+  const trialPdfKey = job?.trialSearchPdfKey ?? null;
+  const isPdfReady = Boolean(trialPdfKey && trialPdfKey !== "failed");
+  const isPdfFailed = trialPdfKey === "failed";
+  const isPdfGenerating = job?.status === "completed" && !trialPdfKey;
+
+  useReportPdfPolling({
+    reportType: "trial-search",
+    reportId: job?.id ?? null,
+    reportStatus: job?.status ?? null,
+    pdfKey: trialPdfKey,
+  });
   const progressInfo = job
     ? getTrialMatchingProgress(
         job.status,
@@ -322,6 +351,11 @@ function TrialMatchingSection({
     fetcher.submit(formData, { method: "post" });
   };
 
+  const handlePrintReportFallback = () => {
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => window.print(), 0);
+  };
+
   return (
     <div className="space-y-4">
       {/* Job Status */}
@@ -356,6 +390,26 @@ function TrialMatchingSection({
             </Badge>
           </div>
           {isRunning && <Progress value={jobProgress} className="mt-3" />}
+          {showReportActions ? (
+            <div className="mt-3 flex justify-end">
+              <ReportActionMenu
+                downloadHref={reportDownloadHref}
+                onEmail={() => setIsEmailDialogOpen(true)}
+                onPrint={handlePrintReportFallback}
+                isPdfReady={isPdfReady}
+                isPdfGenerating={isPdfGenerating}
+                isPdfFailed={isPdfFailed}
+                labels={{
+                  downloadPdf: reportPdfActions.downloadPdf,
+                  emailReport: reportPdfActions.emailReport,
+                  printFallback: reportPdfActions.printFallback,
+                  generatingPdf: reportPdfActions.generatingPdf,
+                  pdfUnavailable: reportPdfActions.pdfUnavailable,
+                  menuAriaLabel: reportPdfActions.menuAriaLabel,
+                }}
+              />
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -415,6 +469,33 @@ function TrialMatchingSection({
           </Button>
         </div>
       )}
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
     </div>
   );
 }

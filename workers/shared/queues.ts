@@ -3,7 +3,10 @@ import { z } from "zod";
 import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { reportPdfQueueMessageSchema } from "~/lib/validations/report-pdf";
+import {
+  reportPdfQueueMessageSchema,
+  reportPdfTypeSchema,
+} from "~/lib/validations/report-pdf";
 
 export const documentQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -53,6 +56,25 @@ export const reminderQueueMessageSchema = z.object({
 });
 
 export type ReminderQueueMessage = z.infer<typeof reminderQueueMessageSchema>;
+
+export const reportEmailQueueMessageSchema = z.object({
+  version: z.literal(1),
+  type: z.literal("report_email"),
+  to: z.string().email(),
+  reportType: reportPdfTypeSchema,
+  reportId: z.string().min(8),
+  patientId: z.string().min(8),
+  pdfR2Key: z.string().min(1),
+  requestedBy: z.string().min(8),
+  fileName: z.string().min(3).optional(),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type ReportEmailQueueMessage = z.infer<
+  typeof reportEmailQueueMessageSchema
+>;
 
 export const paymentQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -320,6 +342,25 @@ export function createReminderQueueMessage(
   });
 }
 
+export function createReportEmailQueueMessage(
+  input: Omit<
+    ReportEmailQueueMessage,
+    "version" | "queuedAt" | "traceId" | "type"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly metadata?: Record<string, unknown>;
+  },
+): ReportEmailQueueMessage {
+  return reportEmailQueueMessageSchema.parse({
+    type: "report_email",
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    ...input,
+  });
+}
+
 export function createPaymentQueueMessage(
   input: Omit<PaymentQueueMessage, "version" | "traceId" | "queuedAt"> & {
     readonly traceId?: string;
@@ -409,6 +450,12 @@ export function assertReminderQueueMessage(
   return reminderQueueMessageSchema.parse(body);
 }
 
+export function assertReportEmailQueueMessage(
+  body: unknown,
+): ReportEmailQueueMessage {
+  return reportEmailQueueMessageSchema.parse(body);
+}
+
 export function assertPaymentQueueMessage(body: unknown): PaymentQueueMessage {
   return paymentQueueMessageSchema.parse(body);
 }
@@ -468,6 +515,13 @@ export async function enqueueAiBatch(
 export async function enqueueReminderMessage(
   queue: Queue,
   message: ReminderQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
+export async function enqueueReportEmailMessage(
+  queue: Queue,
+  message: ReportEmailQueueMessage,
 ): Promise<void> {
   await queue.send(message);
 }

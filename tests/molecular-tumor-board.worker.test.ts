@@ -151,6 +151,7 @@ describe("molecular tumor board worker", () => {
     await db.delete(documentProcessingJobs).run();
     await db.delete(documents).run();
     context.queues.molecularTumorBoard.drain();
+    context.queues.pdf.drain();
     context.metrics.drain();
 
     const workerEnv = context.env as Env & {
@@ -523,6 +524,15 @@ describe("molecular tumor board worker", () => {
     expect(report?.status).toBe("completed");
     expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
     expect(report?.reportMarkdown).toContain("## References");
+
+    const pdfQueue = context.queues.pdf.drain();
+    expect(pdfQueue.length).toBe(1);
+    expect(pdfQueue[0]).toMatchObject({
+      reportType: "mtb",
+      reportId: started.taskId,
+      patientId,
+      language: "en",
+    });
   });
 
   it("runs extraction + narrative passes when two-pass mode is enabled", async () => {
@@ -677,5 +687,13 @@ describe("molecular tumor board worker", () => {
     expect(parsedMetadata.extraction?.summary?.alterationCounts?.snvIndel).toBe(
       1,
     );
+
+    const pdfQueue = context.queues.pdf.drain();
+    expect(pdfQueue.length).toBe(1);
+    expect(pdfQueue[0]).toMatchObject({
+      reportType: "mtb",
+      reportId: started.taskId,
+      patientId,
+    });
   });
 });

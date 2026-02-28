@@ -19,6 +19,7 @@ import {
 } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, desc, eq, inArray, lt } from "drizzle-orm";
 
 import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
@@ -1459,6 +1460,20 @@ async function processTask(
   });
 
   await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
+
+  await enqueueReportPdfJob({
+    queue: context.bindings.queues.pdf,
+    logger,
+    reportType: "mtb",
+    reportId: message.taskId,
+    patientId: message.patientId,
+    language: jobLanguage,
+    traceId: message.taskId,
+    metadata: {
+      model,
+      promptVersion: payload.promptVersion,
+    },
+  });
 
   logger.info("Molecular Tumor Board report completed successfully", {
     model,

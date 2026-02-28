@@ -34,6 +34,8 @@ import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -59,12 +61,18 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
 } from "~/lib/constants/credits";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -452,7 +460,9 @@ export default function TrialsRoute({
   // Hide stale results while a new matching run is in progress
   const trials = isJobRunning ? [] : rawTrials;
   const t = useTrialsTranslations();
+  const { user } = useAuthUser();
   const reportCopy = useTranslations().common.reports;
+  const reportPdfActions = useTranslations().common.reportPdfActions;
   const { language } = useI18n();
   const matchingCopy = t.matching;
   const statusLabels = matchingCopy.statusLabels;
@@ -473,6 +483,7 @@ export default function TrialsRoute({
     null,
   );
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
   const navigate = useNavigate();
@@ -513,6 +524,24 @@ export default function TrialsRoute({
         : [],
     [job],
   );
+  const shouldShowReportActions = Boolean(job && job.status === "completed");
+  const trialReportDownloadHref = job
+    ? buildReportPdfDownloadPath("trial-search", job.id)
+    : null;
+  const trialReportEmailEndpoint = job
+    ? buildReportPdfEmailPath("trial-search", job.id)
+    : null;
+  const trialPdfKey = job?.trialSearchPdfKey ?? null;
+  const isTrialPdfReady = Boolean(trialPdfKey && trialPdfKey !== "failed");
+  const isTrialPdfFailed = trialPdfKey === "failed";
+  const isTrialPdfGenerating = job?.status === "completed" && !trialPdfKey;
+
+  useReportPdfPolling({
+    reportType: "trial-search",
+    reportId: job?.id ?? null,
+    reportStatus: job?.status ?? null,
+    pdfKey: trialPdfKey,
+  });
   const pdfExportTrials = useMemo(() => {
     if (!pdfExportTrialIds) return [];
     const selectedSet = new Set(pdfExportTrialIds);
@@ -692,6 +721,16 @@ export default function TrialsRoute({
 
     setPdfExportTrialIds(selectedIds);
   }, [selectedTrialIds, t.share.toasts.selectAtLeastOne, trials]);
+
+  const handlePrintReportFallback = useCallback(() => {
+    if (trials.length === 0) {
+      if (typeof window === "undefined") return;
+      window.setTimeout(() => window.print(), 0);
+      return;
+    }
+
+    setPdfExportTrialIds(trials.map((trial) => trial.id));
+  }, [trials]);
 
   const handleViewTrialDetails = useCallback(
     (trial: TrialMatch) => {
@@ -1131,6 +1170,26 @@ export default function TrialsRoute({
             }
           }}
         />
+        {shouldShowReportActions ? (
+          <div className="flex justify-end">
+            <ReportActionMenu
+              downloadHref={trialReportDownloadHref}
+              onEmail={() => setIsEmailDialogOpen(true)}
+              onPrint={handlePrintReportFallback}
+              isPdfReady={isTrialPdfReady}
+              isPdfGenerating={isTrialPdfGenerating}
+              isPdfFailed={isTrialPdfFailed}
+              labels={{
+                downloadPdf: reportPdfActions.downloadPdf,
+                emailReport: reportPdfActions.emailReport,
+                printFallback: reportPdfActions.printFallback,
+                generatingPdf: reportPdfActions.generatingPdf,
+                pdfUnavailable: reportPdfActions.pdfUnavailable,
+                menuAriaLabel: reportPdfActions.menuAriaLabel,
+              }}
+            />
+          </div>
+        ) : null}
         <TrialsHero
           t={t}
           job={job}
@@ -1189,6 +1248,33 @@ export default function TrialsRoute({
           />
         )}
       </div>
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={trialReportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
 
       <PurchaseCreditsDialog
         open={showPurchaseDialog}

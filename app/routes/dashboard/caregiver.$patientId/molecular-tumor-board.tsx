@@ -1,5 +1,5 @@
-import { CopyIcon, MicroscopeIcon, PrinterIcon } from "lucide-react";
-import { useCallback } from "react";
+import { CopyIcon, MicroscopeIcon } from "lucide-react";
+import { useCallback, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData, useParams } from "react-router";
 import { toast } from "sonner";
@@ -8,6 +8,8 @@ import { PageHeader } from "~/components/layout/page-header";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -21,7 +23,13 @@ import {
 import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { StatusBadge } from "~/components/ui/status-badge";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -79,6 +87,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
 export default function SupportPatientMolecularTumorBoardRoute() {
   const { sources, tasks, canManage } = useLoaderData<typeof loader>();
+  const { user } = useAuthUser();
   const params = useParams();
   const patientId = params.patientId ?? null;
   const proxyPatientId = params.proxyPatientId ?? null;
@@ -91,9 +100,29 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const t = translations.supportWorkspace.molecularTumorBoard;
   const boardT = translations.dashboard.molecularTumorBoard;
   const reportCopy = translations.common.reports;
+  const reportPdfActions = translations.common.reportPdfActions;
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
 
   const selectedTask = tasks[0] ?? null;
+  const isPdfReady = Boolean(
+    selectedTask?.pdfKey && selectedTask.pdfKey !== "failed",
+  );
+  const isPdfFailed = selectedTask?.pdfKey === "failed";
+  const isPdfGenerating = Boolean(selectedTask) && !selectedTask?.pdfKey;
+  const reportDownloadHref = selectedTask
+    ? buildReportPdfDownloadPath("mtb", selectedTask.taskId)
+    : null;
+  const reportEmailEndpoint = selectedTask
+    ? buildReportPdfEmailPath("mtb", selectedTask.taskId)
+    : null;
+
+  useReportPdfPolling({
+    reportType: "mtb",
+    reportId: selectedTask?.taskId ?? null,
+    reportStatus: selectedTask?.status ?? null,
+    pdfKey: selectedTask?.pdfKey ?? null,
+  });
   const selectedTaskStatusLabel = selectedTask
     ? selectedTask.status === "queued"
       ? boardT.status.queued
@@ -233,15 +262,22 @@ export default function SupportPatientMolecularTumorBoardRoute() {
                     <CopyIcon className="mr-2 size-4" aria-hidden />
                     {boardT.actions.copy}
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={handlePrintReport}
-                  >
-                    <PrinterIcon className="mr-2 size-4" aria-hidden />
-                    {boardT.actions.print}
-                  </Button>
+                  <ReportActionMenu
+                    downloadHref={reportDownloadHref}
+                    onEmail={() => setIsEmailDialogOpen(true)}
+                    onPrint={handlePrintReport}
+                    isPdfReady={isPdfReady}
+                    isPdfGenerating={isPdfGenerating}
+                    isPdfFailed={isPdfFailed}
+                    labels={{
+                      downloadPdf: reportPdfActions.downloadPdf,
+                      emailReport: reportPdfActions.emailReport,
+                      printFallback: reportPdfActions.printFallback,
+                      generatingPdf: reportPdfActions.generatingPdf,
+                      pdfUnavailable: reportPdfActions.pdfUnavailable,
+                      menuAriaLabel: reportPdfActions.menuAriaLabel,
+                    }}
+                  />
                 </>
               ) : null}
             </div>
@@ -279,6 +315,33 @@ export default function SupportPatientMolecularTumorBoardRoute() {
           )}
         </CardContent>
       </Card>
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
     </div>
   );
 }

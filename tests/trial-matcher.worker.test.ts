@@ -96,6 +96,7 @@ describe("trial matcher worker payment settlement", () => {
     await db.delete(patientContextSnapshots).run();
     await db.delete(user).run();
     context.queues.trialMatching.drain();
+    context.queues.pdf.drain();
   });
 
   afterEach(() => {
@@ -976,5 +977,14 @@ describe("trial matcher worker payment settlement", () => {
         and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
     });
     expect(paymentRecord?.paymentStatus).toBe("charged");
+
+    const pdfQueue = context.queues.pdf.drain();
+    expect(pdfQueue.length).toBe(1);
+    expect(pdfQueue[0]).toMatchObject({
+      reportType: "trial-search",
+      reportId: jobId,
+      patientId,
+      language: "en",
+    });
   });
 });
