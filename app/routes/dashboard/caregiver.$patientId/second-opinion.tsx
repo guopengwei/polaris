@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -20,7 +22,13 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
+import { useAuthUser } from "~/hooks/use-auth-user";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
@@ -634,13 +642,29 @@ function SecondOpinionReport({
   const [displayLanguageMode, setDisplayLanguageMode] = useState<
     "patient" | "my"
   >("patient");
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const translationFetcher = useFetcher<SupportAiReportTranslationResponse>();
   const [translatedByReportId, setTranslatedByReportId] = useState<
     Record<string, SecondOpinionPayload>
   >({});
+  const { user } = useAuthUser();
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
+  const reportPdfActions = translations.common.reportPdfActions;
   const tabs = translations.dashboard.secondOpinionPage.tabs;
+  const isPdfReady = Boolean(
+    reportRecord.pdfKey && reportRecord.pdfKey !== "failed",
+  );
+  const isPdfFailed = reportRecord.pdfKey === "failed";
+  const isPdfGenerating = !reportRecord.pdfKey;
+  const reportDownloadHref = buildReportPdfDownloadPath(
+    "second-opinion",
+    reportRecord.id,
+  );
+  const reportEmailEndpoint = buildReportPdfEmailPath(
+    "second-opinion",
+    reportRecord.id,
+  );
 
   const canTranslateForDisplay =
     Boolean(reportId) && patientAiLanguage !== supportAiLanguage;
@@ -649,6 +673,13 @@ function SecondOpinionReport({
     : undefined;
   const shouldUseTranslated =
     displayLanguageMode === "my" && canTranslateForDisplay;
+
+  useReportPdfPolling({
+    reportType: "second-opinion",
+    reportId: reportRecord.id,
+    reportStatus: reportRecord.status,
+    pdfKey: reportRecord.pdfKey,
+  });
 
   useEffect(() => {
     const payload = translationFetcher.data;
@@ -701,6 +732,11 @@ function SecondOpinionReport({
     translations.dashboard.secondOpinionPage.report.fallback,
   );
 
+  const handlePrintReport = () => {
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => window.print(), 0);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -713,7 +749,7 @@ function SecondOpinionReport({
             )}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
           {canTranslateForDisplay ? (
             <WorkspaceViewToggle
               value={displayLanguageMode}
@@ -734,6 +770,22 @@ function SecondOpinionReport({
             />
           ) : null}
           <Badge>{t.report.badge}</Badge>
+          <ReportActionMenu
+            downloadHref={reportDownloadHref}
+            onEmail={() => setIsEmailDialogOpen(true)}
+            onPrint={handlePrintReport}
+            isPdfReady={isPdfReady}
+            isPdfGenerating={isPdfGenerating}
+            isPdfFailed={isPdfFailed}
+            labels={{
+              downloadPdf: reportPdfActions.downloadPdf,
+              emailReport: reportPdfActions.emailReport,
+              printFallback: reportPdfActions.printFallback,
+              generatingPdf: reportPdfActions.generatingPdf,
+              pdfUnavailable: reportPdfActions.pdfUnavailable,
+              menuAriaLabel: reportPdfActions.menuAriaLabel,
+            }}
+          />
         </div>
       </div>
 
@@ -803,6 +855,33 @@ function SecondOpinionReport({
           </TabsContent>
         </Tabs>
       )}
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
     </div>
   );
 }

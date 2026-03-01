@@ -15,6 +15,8 @@ import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTa
 import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
+import { ReportActionMenu } from "~/components/reports/report-action-menu";
+import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -26,12 +28,18 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { useAuthUser } from "~/hooks/use-auth-user";
+import {
+  buildReportPdfDownloadPath,
+  buildReportPdfEmailPath,
+} from "~/lib/constants/report-pdf";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
 import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
 } from "~/lib/guidelines/nccn-data.server";
+import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
@@ -635,19 +643,37 @@ function GuidelineAnalysisViewComponent({
   const [displayLanguageMode, setDisplayLanguageMode] = useState<
     "patient" | "my"
   >("patient");
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const translationFetcher = useFetcher<SupportAiReportTranslationResponse>();
   const [translatedByRunId, setTranslatedByRunId] = useState<
     Record<string, GuidelineAnalysisPayload>
   >({});
-  const { dashboard, supportWorkspace } = useTranslations();
+  const { user } = useAuthUser();
+  const { common, dashboard, supportWorkspace } = useTranslations();
+  const reportPdfActions = common.reportPdfActions;
   const tabsT = dashboard.guidelines.analysis.tabs;
   const t = supportWorkspace.guidelines;
   const baseReport = analysis.comprehensiveReport;
+  const isPdfReady = Boolean(analysis.pdfKey && analysis.pdfKey !== "failed");
+  const isPdfFailed = analysis.pdfKey === "failed";
+  const isPdfGenerating = !analysis.pdfKey;
+  const reportDownloadHref = buildReportPdfDownloadPath(
+    "guideline",
+    analysis.id,
+  );
+  const reportEmailEndpoint = buildReportPdfEmailPath("guideline", analysis.id);
 
   const canTranslateForDisplay = patientAiLanguage !== supportAiLanguage;
   const translatedReport = translatedByRunId[analysis.id];
   const shouldUseTranslated =
     displayLanguageMode === "my" && canTranslateForDisplay;
+
+  useReportPdfPolling({
+    reportType: "guideline",
+    reportId: analysis.id,
+    reportStatus: analysis.status,
+    pdfKey: analysis.pdfKey,
+  });
 
   useEffect(() => {
     const payload = translationFetcher.data;
@@ -704,34 +730,57 @@ function GuidelineAnalysisViewComponent({
     ? (translatedReport ?? baseReport)
     : baseReport;
 
+  const handlePrintReport = () => {
+    if (typeof window === "undefined") return;
+    window.setTimeout(() => window.print(), 0);
+  };
+
   return (
     <div className="space-y-4">
-      {canTranslateForDisplay ? (
-        <div className="flex items-center justify-end gap-3">
-          {translationFetcher.state !== "idle" && shouldUseTranslated ? (
-            <span className="text-muted-foreground text-xs">
-              {t.languageToggle.translating}
-            </span>
-          ) : null}
-          <WorkspaceViewToggle
-            value={displayLanguageMode}
-            onChange={(mode) =>
-              setDisplayLanguageMode(mode as "patient" | "my")
-            }
-            legend={t.languageToggle.legend}
-            modes={[
-              {
-                id: "patient",
-                label: t.languageToggle.modes.patient,
-              },
-              {
-                id: "my",
-                label: t.languageToggle.modes.my,
-              },
-            ]}
-          />
-        </div>
-      ) : null}
+      <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
+        {canTranslateForDisplay ? (
+          <>
+            {translationFetcher.state !== "idle" && shouldUseTranslated ? (
+              <span className="text-muted-foreground text-xs">
+                {t.languageToggle.translating}
+              </span>
+            ) : null}
+            <WorkspaceViewToggle
+              value={displayLanguageMode}
+              onChange={(mode) =>
+                setDisplayLanguageMode(mode as "patient" | "my")
+              }
+              legend={t.languageToggle.legend}
+              modes={[
+                {
+                  id: "patient",
+                  label: t.languageToggle.modes.patient,
+                },
+                {
+                  id: "my",
+                  label: t.languageToggle.modes.my,
+                },
+              ]}
+            />
+          </>
+        ) : null}
+        <ReportActionMenu
+          downloadHref={reportDownloadHref}
+          onEmail={() => setIsEmailDialogOpen(true)}
+          onPrint={handlePrintReport}
+          isPdfReady={isPdfReady}
+          isPdfGenerating={isPdfGenerating}
+          isPdfFailed={isPdfFailed}
+          labels={{
+            downloadPdf: reportPdfActions.downloadPdf,
+            emailReport: reportPdfActions.emailReport,
+            printFallback: reportPdfActions.printFallback,
+            generatingPdf: reportPdfActions.generatingPdf,
+            pdfUnavailable: reportPdfActions.pdfUnavailable,
+            menuAriaLabel: reportPdfActions.menuAriaLabel,
+          }}
+        />
+      </div>
 
       {shouldUseTranslated && !translatedReport ? (
         <div className="text-muted-foreground text-sm">
@@ -805,6 +854,33 @@ function GuidelineAnalysisViewComponent({
           </TabsContent>
         </Tabs>
       )}
+
+      <ReportEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        endpoint={reportEmailEndpoint}
+        defaultEmail={user.email}
+        labels={{
+          title: reportPdfActions.emailDialog.title,
+          description: reportPdfActions.emailDialog.description,
+          emailLabel: reportPdfActions.emailDialog.emailLabel,
+          emailPlaceholder: reportPdfActions.emailDialog.emailPlaceholder,
+          cancel: reportPdfActions.emailDialog.cancel,
+          send: reportPdfActions.emailDialog.send,
+          sending: reportPdfActions.emailDialog.sending,
+          success: reportPdfActions.emailDialog.success,
+          errors: {
+            invalidEmail: reportPdfActions.emailDialog.errors.invalidEmail,
+            rateLimited: reportPdfActions.emailDialog.errors.rateLimited,
+            reportNotFound: reportPdfActions.emailDialog.errors.reportNotFound,
+            pdfGenerating: reportPdfActions.emailDialog.errors.pdfGenerating,
+            pdfUnavailable: reportPdfActions.emailDialog.errors.pdfUnavailable,
+            queueUnavailable:
+              reportPdfActions.emailDialog.errors.queueUnavailable,
+            generic: reportPdfActions.emailDialog.errors.generic,
+          },
+        }}
+      />
     </div>
   );
 }
