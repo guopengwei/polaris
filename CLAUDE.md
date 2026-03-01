@@ -76,19 +76,19 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 12. **Trial Matcher Worker** (`wrangler.trials.jsonc`) - Clinical trial matching engine using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and detailed progress tracking.
 13. **Molecular Tumor Board Worker** (`wrangler.molecular-tumor-board.jsonc`) - MTB analysis using Gemini 3.1 Pro with two-pass extraction (JSON + Narrative) and automated quality checks.
 14. Second Opinion Worker (`wrangler.second-opinion.jsonc`) - Second opinion workflows using standalone AI analysis based on the latest patient context snapshot, allowing for custom focus questions.
-15. PDF Worker (`wrangler.pdf.jsonc`) - Asynchronous generation of professional medical PDF reports using `@react-pdf/renderer` and `marked` for markdown rendering.
+15. PDF Worker (`wrangler.pdf.jsonc`) - Asynchronous generation of professional medical PDF reports using `@react-pdf/pdfkit` with support for global languages (CJK) and custom markdown parsing.
 16. Analytics Monitors (`wrangler.analytics-*.jsonc`) - Specialized monitor workers for Cost, Streaming, Doc Ingestion, and Queue Reliability.
 
 ### Worker Communication
 Workers communicate via two mechanisms:
-- **Queues** (`DOCUMENT_QUEUE`, `AI_QUEUE`, `NOTIFICATION_QUEUE`, etc.) - Async job dispatch with retry/backoff. Typed message builders in each worker (e.g., `createDocumentQueueMessage()`).
+- **Queues** (`DOCUMENT_QUEUE`, `AI_QUEUE`, `NOTIFICATION_QUEUE`, `PDF_QUEUE`, etc.) - Async job dispatch with retry/backoff. Typed message builders in each worker (e.g., `createDocumentQueueMessage()`).
 - **Service Bindings** (`API_SERVICE`, `DOC_SERVICE`, `AI_SERVICE`, etc.) - Synchronous RPC via `Fetcher`. Access through `getServiceBinding(env, "doc")` from `workers/shared/bindings.ts`.
 
 Binding registry (`workers/shared/bindings.ts`) provides typed accessors: `getDatabaseBinding()`, `getKvBinding()`, `getR2Binding()`, `getQueueBinding()`, `getServiceBinding()`.
 
 ### Tech Stack
 - **Frontend**: React 19, React Router 7 (SSR), TypeScript (strict), Tailwind CSS 4, shadcn/ui
-- **PDF Generation**: `@react-pdf/renderer` for professional medical reports
+- **PDF Generation**: `@react-pdf/pdfkit` for professional medical reports with CJK support
 - **Proxy Patients**: Caregiver-managed patient records for users who don't access the platform directly. Managed via `/dashboard/proxy/:id/*` routes with credit billing redirected to the owner.
 - **Admin Management**: Comprehensive caregiver management (`/admin/caregivers`) and manual user credit adjustments from the Users table with mandatory reason logging and audit trails.
 - **Pricing & Credits**: Dedicated `/pricing` route for credit cost transparency. 200 free trial credits on signup. Real-time animated credit balance in the UI.

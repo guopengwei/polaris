@@ -21,7 +21,7 @@ The backend logic is distributed across several micro-workers:
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
 *   **`trial-matcher`**: Matches patients to clinical trials using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and progress tracking.
 *   **`second-opinion`**: Generates AI-powered second opinions based on the latest patient data snapshot, supporting custom focus questions and standalone execution (decoupled from baseline guideline runs).
-*   **`pdf`**: Asynchronously generates professional medical PDF reports for all AI analysis results using `@react-pdf/renderer`.
+*   **`pdf`**: Asynchronously generates professional medical PDF reports for all AI analysis results using `@react-pdf/pdfkit` with support for global languages (CJK) and structured clinical formatting.
 *   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
 
 ### 2. Data Storage

@@ -1,7 +1,7 @@
 # Professional Report PDF Generation — Design Doc
 
 **Date**: 2026-02-27
-**Status**: Approved
+**Status**: Implemented
 
 ## Problem
 
@@ -12,9 +12,10 @@ Polaris currently uses `window.print()` with CSS `@media print` rules for report
 | Decision | Choice |
 |----------|--------|
 | Output format | PDF download + email delivery |
-| Generation method | `@react-pdf/renderer` (programmatic React PDF templates) |
+| Generation method | `@react-pdf/pdfkit` (imperative imperative browser-compatible PDF engine) |
 | Visual style | Medical-professional (Polaris logo, brand accents, clean typography) |
 | Generation timing | Pre-generated on server when AI report completes, stored in R2 |
+| Multilingual | Dynamic CJK (Chinese, Japanese, Korean) font loading from R2 |
 | Email delivery | Manual "Send to Email" button via Resend with PDF attachment |
 
 ## Report Types

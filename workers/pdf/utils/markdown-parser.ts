@@ -61,6 +61,35 @@ function normalizeText(text: string): string {
   return text.replace(/\s+/gu, " ").trim();
 }
 
+function normalizeListItemText(value: string): string {
+  return normalizeText(value.replace(/[*_`~]/gu, ""));
+}
+
+function mergeListItemText(item: {
+  text?: string;
+  tokens?: InlineToken[];
+}): string {
+  const inlineText = normalizeText(flattenInlineTokens(item.tokens));
+  const rawText = normalizeListItemText(item.text ?? "");
+
+  if (!inlineText) {
+    return rawText;
+  }
+  if (!rawText) {
+    return inlineText;
+  }
+
+  if (rawText.startsWith(inlineText) && rawText.length > inlineText.length) {
+    return rawText;
+  }
+
+  if (rawText.length > inlineText.length) {
+    return normalizeText(`${inlineText} ${rawText}`);
+  }
+
+  return inlineText;
+}
+
 function tableCellText(cell: { text: string; tokens?: InlineToken[] }): string {
   const fromTokens = flattenInlineTokens(cell.tokens);
   if (fromTokens.trim().length > 0) {
@@ -112,9 +141,7 @@ export function parseMarkdownToBlocks(markdown: string): MarkdownBlock[] {
       }
       case "list": {
         const items = (token.items ?? [])
-          .map((item) =>
-            normalizeText(flattenInlineTokens(item.tokens) || item.text || ""),
-          )
+          .map((item) => mergeListItemText(item))
           .filter((item) => item.length > 0);
 
         if (items.length === 0) {

@@ -16,6 +16,8 @@ import {
   type PdfWorkerEnv,
   PdfWorkerError,
 } from "./types";
+import { composeGuidelineMarkdown } from "./utils/guideline-markdown";
+import { composeSecondOpinionMarkdown } from "./utils/second-opinion-markdown";
 
 function toMarkdown(value: string | null | undefined): string {
   if (typeof value !== "string") {
@@ -94,9 +96,10 @@ async function loadGuidelineReport(
 
   assertCompletedStatus("guideline", row.id, row.status);
 
-  const markdown = [toMarkdown(row.summary), toMarkdown(row.analysis)]
-    .filter(Boolean)
-    .join("\n\n");
+  const markdown = composeGuidelineMarkdown({
+    summary: toMarkdown(row.summary),
+    analysis: toMarkdown(row.analysis),
+  });
 
   assertMarkdownPresent("guideline", row.id, markdown);
 
@@ -142,7 +145,9 @@ async function loadSecondOpinionReport(
 
   assertCompletedStatus("second-opinion", row.id, row.status);
 
-  const markdown = toMarkdown(row.report);
+  const markdown = composeSecondOpinionMarkdown({
+    report: toMarkdown(row.report),
+  });
   assertMarkdownPresent("second-opinion", row.id, markdown);
 
   return {

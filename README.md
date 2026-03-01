@@ -127,8 +127,9 @@ Polaris employs a microservices architecture with specialized workers:
 
 15. PDF Worker (`workers/pdf/index.ts`)
     - Asynchronously generates production-grade PDF versions of all AI reports (Guidelines, Second Opinion, Deep Search, MTB, Trials).
-    - Uses `@react-pdf/renderer` for professional medical-style layouts with brand accents and clear typography.
-    - Stores generated PDFs in R2 for authenticated download and email delivery.
+    - Uses `@react-pdf/pdfkit` for high-performance, edge-compatible PDF rendering with support for CJK characters (Chinese, Japanese, Korean) via dynamic font loading from R2.
+    - Employs a custom markdown-to-PDF orchestration layer that handles complex clinical data structures, tables, and nested lists.
+    - Stores generated PDFs in R2 for authenticated download and secure email delivery.
 
 16. Analytics Monitors (`workers/analytics/*.ts`)
     - Specialized monitor workers that feed data into Cloudflare Analytics Engine.
