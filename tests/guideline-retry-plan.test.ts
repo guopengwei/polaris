@@ -1,0 +1,46 @@
+import { computeGuidelineRetryPlan } from "@workers/guideline/retry";
+import { describe, expect, it } from "vitest";
+
+describe("guideline retry plan", () => {
+  it("retries analysis failures beyond two minutes when within retry window", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+    const queuedAt = new Date(nowMs - 127_000);
+
+    const plan = computeGuidelineRetryPlan({
+      queuedAt,
+      attempts: 1,
+      maxAttempts: 5,
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: true, delaySeconds: 1 });
+  });
+
+  it("stops retrying once max latency window is exceeded", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+    const queuedAt = new Date(nowMs - 601_000);
+
+    const plan = computeGuidelineRetryPlan({
+      queuedAt,
+      attempts: 1,
+      maxAttempts: 5,
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: false });
+  });
+
+  it("stops retrying when attempts are exhausted", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+    const queuedAt = new Date(nowMs - 30_000);
+
+    const plan = computeGuidelineRetryPlan({
+      queuedAt,
+      attempts: 5,
+      maxAttempts: 5,
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: false });
+  });
+});

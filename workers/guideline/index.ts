@@ -42,6 +42,10 @@ import { getResponseText } from "~/lib/gemini/response";
 import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
+  computeGuidelineRetryPlan,
+  GUIDELINE_MAX_JOB_LATENCY_MS,
+} from "./retry";
+import {
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
   type GuidelineWorkerEnv,
@@ -68,8 +72,6 @@ type LanguageContext = {
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
 const GUIDELINE_QUEUE_NAME = "polaris-guideline";
-const MAX_JOB_LATENCY_MS = 120_000;
-const RETRY_SCHEDULE_SECONDS = [1, 5, 15, 45, 120];
 
 const router = new Router<GuidelineWorkerEnv>();
 
@@ -342,7 +344,7 @@ async function processGuidelineJob(
     throw new Error(`Guideline job ${payload.jobId} missing context hash`);
   }
   const elapsedMs = Date.now() - job.queuedAt.getTime();
-  if (elapsedMs > MAX_JOB_LATENCY_MS) {
+  if (elapsedMs > GUIDELINE_MAX_JOB_LATENCY_MS) {
     throw new Error("Guideline job exceeded max latency window");
   }
 
@@ -738,21 +740,11 @@ function determineRetryPlan(job: GuidelineJobRow): {
   retry: boolean;
   delaySeconds?: number;
 } {
-  const ageMs = Date.now() - job.queuedAt.getTime();
-  if (ageMs >= MAX_JOB_LATENCY_MS) {
-    return { retry: false };
-  }
-  if (job.attempts >= job.maxAttempts) {
-    return { retry: false };
-  }
-  const index = Math.min(
-    Math.max(job.attempts - 1, 0),
-    RETRY_SCHEDULE_SECONDS.length - 1,
-  );
-  return {
-    retry: true,
-    delaySeconds: RETRY_SCHEDULE_SECONDS[index],
-  };
+  return computeGuidelineRetryPlan({
+    queuedAt: job.queuedAt,
+    attempts: job.attempts,
+    maxAttempts: job.maxAttempts,
+  });
 }
 
 async function markGuidelineJobProcessing(
@@ -1304,7 +1296,9 @@ async function loadLatestInFlightRecommendationJob(
     );
 
     if (jobLimit !== boundedLimit) return false;
-    return Date.now() - record.queuedAt.getTime() <= MAX_JOB_LATENCY_MS;
+    return (
+      Date.now() - record.queuedAt.getTime() <= GUIDELINE_MAX_JOB_LATENCY_MS
+    );
   });
 
   return job ?? null;
@@ -1342,7 +1336,9 @@ async function loadLatestInFlightAnalysisJob(
     const payload = safeParseJson<{ force?: boolean }>(record.payload);
     const jobForce = Boolean(payload?.force);
     if (jobForce !== input.force) return false;
-    return Date.now() - record.queuedAt.getTime() <= MAX_JOB_LATENCY_MS;
+    return (
+      Date.now() - record.queuedAt.getTime() <= GUIDELINE_MAX_JOB_LATENCY_MS
+    );
   });
 
   return job ?? null;

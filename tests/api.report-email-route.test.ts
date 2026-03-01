@@ -18,7 +18,10 @@ vi.mock("~/lib/services/report-pdf.server", () => ({
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
-import { action } from "~/routes/api/reports.$reportType.$reportId.email";
+import {
+  action,
+  loader,
+} from "~/routes/api/reports.$reportType.$reportId.email";
 
 function createRequest(to: string) {
   return new Request(
@@ -52,6 +55,28 @@ describe("report email route", () => {
       fileName: "guideline-analysis-report-1.pdf",
       updatedAt: "2026-02-28T00:00:00.000Z",
     } as never);
+  });
+
+  it("returns 405 for GET requests", async () => {
+    const result = loader({
+      request: new Request(
+        "https://polaris.test/api/reports/guideline/report-1/email",
+        {
+          method: "GET",
+        },
+      ),
+      params: { reportType: "guideline", reportId: "report-1" },
+      context: {},
+    } as never) as {
+      init?: { status?: number; headers?: HeadersInit };
+      data: { ok: boolean; error: string };
+    };
+
+    expect(result.init?.status).toBe(405);
+    expect(result.data).toEqual({
+      ok: false,
+      error: "method_not_allowed",
+    });
   });
 
   it("validates recipient email format", async () => {

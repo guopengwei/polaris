@@ -353,6 +353,33 @@ pnpm queue:process-stuck
 
 ---
 
+### `queue:replay:guideline-dead-letters`
+
+Replays pending guideline dead letters by resubmitting jobs through the
+guideline worker API and marks successful replays as resolved.
+
+```bash
+pnpm queue:replay:guideline-dead-letters -- \
+  --worker-url=https://polaris-guideline.<subdomain>.workers.dev \
+  --api-key=<API_AUTH_TOKEN>
+```
+
+**Options:**
+- `--worker-url` - Guideline worker base URL (required unless `--dry-run`)
+- `--api-key` - API token sent as `x-api-key` (required unless `--dry-run`)
+- `--database` - D1 database name/binding (default: `polaris-prod-db`)
+- `--queue` - Dead-letter queue filter (default: `polaris-guideline`)
+- `--config` - Wrangler config path (default: `wrangler.guideline.jsonc`)
+- `--limit` - Max pending rows to replay (default: `3`)
+- `--local` - Use local D1 instead of remote
+- `--dry-run` - Print replay plan without writing changes
+
+**Environment variable fallbacks:**
+- `GUIDELINE_WORKER_URL`
+- `API_AUTH_TOKEN`
+
+---
+
 ## AI & Analysis Scripts
 
 ### `i18n:scan`

@@ -8,6 +8,26 @@ import type {
 import { ServerRouter } from "react-router";
 import { NonceProvider } from "./hooks/use-nonce";
 
+function formatErrorForLog(error: unknown): string {
+  if (error instanceof Error) {
+    return error.stack ?? `${error.name}: ${error.message}`;
+  }
+
+  if (typeof error === "string") {
+    return error;
+  }
+
+  if (typeof error === "object" && error !== null) {
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+
+  return String(error);
+}
+
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
@@ -39,7 +59,7 @@ export default async function handleRequest(
         // errors encountered during initial shell rendering since they'll
         // reject and get logged in handleDocumentRequest.
         if (shellRendered) {
-          console.error(error);
+          console.error(formatErrorForLog(error));
         }
       },
       signal: request.signal,
@@ -68,9 +88,5 @@ export const handleError: HandleErrorFunction = (error, { request }) => {
     return;
   }
 
-  if (error instanceof Error) {
-    console.error(error.stack);
-  } else {
-    console.error(error);
-  }
+  console.error(formatErrorForLog(error));
 };
