@@ -3616,8 +3616,13 @@ export const vi: TranslationDictionaryOverride = {
           pluralTemplate: "{count} tín dụng",
         },
         freeTrialBadge: {
-          singular: "1 lượt miễn phí",
-          pluralTemplate: "{count} lượt miễn phí",
+          singular: "1 tín dụng miễn phí",
+          pluralTemplate: "{count} tín dụng miễn phí",
+        },
+        creditDeductedToastTitle: "Tín dụng đã sử dụng",
+        creditDeductedToastMessage: {
+          singular: "1 tín dụng đã được khấu trừ",
+          pluralTemplate: "{count} tín dụng đã được khấu trừ",
         },
       },
       paymentRequired: {
@@ -6630,6 +6635,7 @@ export const vi: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "Cài đặt",
         account: "Tài khoản",
         credits: "Tín dụng",
         appearance: "Giao diện",
@@ -7422,6 +7428,100 @@ export const vi: TranslationDictionaryOverride = {
         description:
           "Tham gia cùng hàng ngàn bệnh nhân và người chăm sóc đang sử dụng Polaris để tự tin định hướng hành trình y tế.",
         button: "Bắt đầu ngay",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "Bảng giá | {app}",
+        description:
+          "Xem chính xác số tín dụng mà Polaris tính phí cho các tính năng AI cơ bản và nâng cao.",
+      },
+      hero: {
+        badge: "Bảng giá tín dụng",
+        title: "Chi phí tín dụng rõ ràng cho mọi tính năng",
+        description:
+          "Biết trước số tiền bạn sẽ bị tính phí trước khi chạy các quy trình làm việc AI cơ bản hoặc nâng cao.",
+      },
+      summary: {
+        title: "Giá trị tín dụng",
+        pricePerCreditTemplate: "1 tín dụng = {price}",
+        advancedRunTemplate: "{credits} tín dụng (chạy nâng cao) = {price}",
+        bullets: {
+          cached: "Xem kết quả đã lưu trong bộ nhớ cache luôn miễn phí",
+          refund: "Hoàn tiền đầy đủ nếu phân tích thất bại",
+          neverExpire: "Tín dụng đã mua không bao giờ hết hạn",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 tín dụng",
+          pluralTemplate: "{count} tín dụng",
+        },
+        estimatedCostTemplate: "Chi phí ước tính: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Tính năng cơ bản",
+          description:
+            "Các quy trình thu thập cốt lõi giúp sắp xếp hồ sơ của bạn để phân tích.",
+          items: {
+            documentUpload: {
+              title: "Tải lên và xử lý tài liệu",
+              description:
+                "Tính phí một lần cho mỗi tài liệu được tải lên khi bắt đầu trích xuất AI.",
+              unit: "mỗi tài liệu",
+            },
+          },
+        },
+        advanced: {
+          title: "Tính năng nâng cao",
+          description:
+            "Các dịch vụ AI với ngữ cảnh cao hơn cho việc lập kế hoạch chăm sóc và quyết định nghiên cứu.",
+          items: {
+            guidelineAnalysis: {
+              title: "Phân tích hướng dẫn",
+              description:
+                "Thực hiện giải thích hướng dẫn từ hồ sơ mới nhất của bạn.",
+              unit: "mỗi lần chạy",
+            },
+            guidelineSuggestions: {
+              title: "Gợi ý hướng dẫn",
+              description:
+                "Tạo các gợi ý bước tiếp theo do AI hỗ trợ từ hồ sơ của bạn.",
+              unit: "mỗi lần chạy",
+            },
+            secondOpinion: {
+              title: "Ý kiến thứ hai",
+              description:
+                "Tạo một bản tóm tắt ý kiến thứ hai cho kế hoạch chăm sóc hiện tại của bạn.",
+              unit: "mỗi báo cáo",
+            },
+            trialMatching: {
+              title: "Khớp hoặc đánh giá thử nghiệm lâm sàng",
+              description:
+                "Tìm kiếm các thử nghiệm phù hợp và đánh giá mức độ phù hợp cho một thử nghiệm đã chọn.",
+              unit: "mỗi lần chạy",
+            },
+            deepSearch: {
+              title: "Deep Search",
+              description:
+                "Thực hiện nghiên cứu y khoa đa bước thông qua hồ sơ và bằng chứng.",
+              unit: "mỗi báo cáo",
+            },
+            molecularTumorBoard: {
+              title: "Hội đồng Khối u Phân tử",
+              description: "Tạo báo cáo giải thích bệnh lý phân tử.",
+              unit: "mỗi báo cáo",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Sẵn sàng bắt đầu?",
+        description:
+          "Tạo tài khoản để sử dụng tín dụng dùng thử trước, sau đó thêm nhiều hơn bất cứ lúc nào.",
+        primary: "Bắt đầu",
+        secondary: "Liên hệ hỗ trợ",
       },
     },
   },

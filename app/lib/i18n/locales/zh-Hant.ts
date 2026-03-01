@@ -3434,8 +3434,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
           pluralTemplate: "{count} 點",
         },
         freeTrialBadge: {
-          singular: "免費 1 次",
-          pluralTemplate: "免費 {count} 次",
+          singular: "1 免費積分",
+          pluralTemplate: "{count} 免費積分",
+        },
+        creditDeductedToastTitle: "信用分已使用",
+        creditDeductedToastMessage: {
+          singular: "已扣除 1 信用分",
+          pluralTemplate: "已扣除 {count} 信用分",
         },
       },
       paymentRequired: {
@@ -6276,6 +6281,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "設置",
         account: "帳戶",
         credits: "點數",
         appearance: "外觀",
@@ -7062,6 +7068,89 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description:
           "加入成千上萬使用 Polaris 自信應對醫療旅程的患者和照護者行列。",
         button: "立即開始",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "價格 | {app}",
+        description: "查看 Polaris 對基礎和高級 AI 功能的具體信用分收費標準。",
+      },
+      hero: {
+        badge: "信用分定價",
+        title: "每項功能的透明信用分成本",
+        description: "在運行基礎或高級 AI 工作流之前，明確了解將產生的費用。",
+      },
+      summary: {
+        title: "信用分價值",
+        pricePerCreditTemplate: "1 信用分 = {price}",
+        advancedRunTemplate: "{credits} 信用分（高級運行）= {price}",
+        bullets: {
+          cached: "查看快取結果始終免費",
+          refund: "如果分析失敗，將全額退款",
+          neverExpire: "購買的信用分永不過期",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 信用分",
+          pluralTemplate: "{count} 信用分",
+        },
+        estimatedCostTemplate: "預估成本：{price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "基礎功能",
+          description: "整理您的記錄以供分析的核心攝入工作流。",
+          items: {
+            documentUpload: {
+              title: "文檔上傳與處理",
+              description: "對進入 AI 提取的每個上傳文檔收取一次費用。",
+              unit: "每個文檔",
+            },
+          },
+        },
+        advanced: {
+          title: "高級功能",
+          description: "用於護理計劃和研究決策的高上下文 AI 服務。",
+          items: {
+            guidelineAnalysis: {
+              title: "指南分析",
+              description: "根據您最新的記錄運行指南解讀。",
+              unit: "每次運行",
+            },
+            guidelineSuggestions: {
+              title: "指南建議",
+              description: "根據您的個人資料生成 AI 驅動的後續步驟建議。",
+              unit: "每次運行",
+            },
+            secondOpinion: {
+              title: "第二意見",
+              description: "為您當前的護理計劃創建第二意見簡報。",
+              unit: "每份報告",
+            },
+            trialMatching: {
+              title: "臨床試驗匹配或評估",
+              description: "匹配試驗並評估對所選試驗的適用性。",
+              unit: "每次運行",
+            },
+            deepSearch: {
+              title: "深度搜索",
+              description: "在記錄和證據中運行多步醫學研究。",
+              unit: "每份報告",
+            },
+            molecularTumorBoard: {
+              title: "分子腫瘤委員會",
+              description: "生成分子病理學解讀報告。",
+              unit: "每份報告",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "準備好開始了嗎？",
+        description: "創建一個帳戶先使用試用信用分，然後隨時可以添加更多。",
+        primary: "開始使用",
+        secondary: "聯繫支持",
       },
     },
   },

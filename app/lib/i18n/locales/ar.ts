@@ -3708,8 +3708,13 @@ export const ar: TranslationDictionaryOverride = {
           pluralTemplate: "{count} أرصدة",
         },
         freeTrialBadge: {
-          singular: "تشغيل مجاني واحد",
-          pluralTemplate: "{count} تشغيلات مجانية",
+          singular: "1 رصيد مجاني",
+          pluralTemplate: "{count} رصيد مجاني",
+        },
+        creditDeductedToastTitle: "تم استخدام الرصيد",
+        creditDeductedToastMessage: {
+          singular: "تم خصم 1 رصيد",
+          pluralTemplate: "تم خصم {count} رصيد",
         },
       },
       paymentRequired: {
@@ -6459,6 +6464,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "الإعدادات",
         account: "الحساب الشخصي",
         credits: "الأرصدة",
         appearance: "المظهر",
@@ -7264,6 +7270,97 @@ export const ar: TranslationDictionaryOverride = {
         description:
           "انضم إلى آلاف المرضى ومقدمي الرعاية الذين يستخدمون Polaris للتنقل في الرعاية الصحية بثقة.",
         button: "ابدأ الآن",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "الأسعار | {app}",
+        description:
+          "اطلع على عدد الرصيد الذي تفرضه Polaris بالضبط مقابل ميزات الذكاء الاصطناعي الأساسية والمتقدمة.",
+      },
+      hero: {
+        badge: "تسعير الرصيد",
+        title: "تكاليف رصيد واضحة لكل ميزة",
+        description:
+          "اعرف ما سيتم تحصيله منك قبل تشغيل سير عمل الذكاء الاصطناعي الأساسي أو المتقدم.",
+      },
+      summary: {
+        title: "قيمة الرصيد",
+        pricePerCreditTemplate: "1 رصيد = {price}",
+        advancedRunTemplate: "{credits} رصيد (تشغيل متقدم) = {price}",
+        bullets: {
+          cached: "عرض النتائج المخزنة مؤقتًا مجاني دائمًا",
+          refund: "استرداد كامل المبلغ في حالة فشل التحليل",
+          neverExpire: "الرصيد المشترى لا ينتهي صلاحيته أبدًا",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 رصيد",
+          pluralTemplate: "{count} رصيد",
+        },
+        estimatedCostTemplate: "التكلفة التقديرية: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "الميزات الأساسية",
+          description: "سير عمل الإدخال الأساسي الذي ينظم سجلاتك للتحليل.",
+          items: {
+            documentUpload: {
+              title: "تحميل المستندات ومعالجتها",
+              description:
+                "يتم احتسابه مرة واحدة لكل مستند تم تحميله يدخل في استخراج الذكاء الاصطناعي.",
+              unit: "لكل مستند",
+            },
+          },
+        },
+        advanced: {
+          title: "الميزات المتقدمة",
+          description:
+            "خدمات ذكاء اصطناعي ذات سياق عالٍ لتخطيط الرعاية وقرارات البحث.",
+          items: {
+            guidelineAnalysis: {
+              title: "تحليل المبادئ التوجيهية",
+              description:
+                "يقوم بتشغيل تفسير للمبادئ التوجيهية من أحدث سجلاتك.",
+              unit: "لكل تشغيل",
+            },
+            guidelineSuggestions: {
+              title: "اقتراحات المبادئ التوجيهية",
+              description:
+                "يولد اقتراحات للخطوات التالية مدعومة بالذكاء الاصطناعي من ملفك الشخصي.",
+              unit: "لكل تشغيل",
+            },
+            secondOpinion: {
+              title: "رأي ثانٍ",
+              description: "ينشئ ملخصًا للرأي الثاني لخطة رعايتك الحالية.",
+              unit: "لكل تقرير",
+            },
+            trialMatching: {
+              title: "مطابقة أو تقييم التجارب السريرية",
+              description: "يطابق التجارب ويقيم الملاءمة لتجربة مختارة.",
+              unit: "لكل تشغيل",
+            },
+            deepSearch: {
+              title: "البحث العميق (Deep Search)",
+              description:
+                "يقوم بإجراء بحث طبي متعدد الخطوات عبر السجلات والأدلة.",
+              unit: "لكل تقرير",
+            },
+            molecularTumorBoard: {
+              title: "مجلس الأورام الجزيئي",
+              description: "ينشئ تقرير تفسير علم الأمراض الجزيئي.",
+              unit: "لكل تقرير",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "جاهز للبدء؟",
+        description:
+          "أنشئ حسابًا لاستخدام الرصيد التجريبي أولاً، ثم أضف المزيد في أي وقت.",
+        primary: "ابدأ الآن",
+        secondary: "اتصل بالدعم",
       },
     },
   },

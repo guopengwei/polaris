@@ -3601,8 +3601,13 @@ export const ms: TranslationDictionaryOverride = {
           pluralTemplate: "{count} kredit",
         },
         freeTrialBadge: {
-          singular: "1 larian percuma",
-          pluralTemplate: "{count} larian percuma",
+          singular: "1 kredit percuma",
+          pluralTemplate: "{count} kredit percuma",
+        },
+        creditDeductedToastTitle: "Kredit digunakan",
+        creditDeductedToastMessage: {
+          singular: "1 kredit telah ditolak",
+          pluralTemplate: "{count} kredit telah ditolak",
         },
       },
       paymentRequired: {
@@ -6633,6 +6638,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "Tetapan",
         account: "Akaun",
         credits: "Kredit",
         appearance: "Penampilan",
@@ -7462,6 +7468,100 @@ export const ms: TranslationDictionaryOverride = {
         description:
           "Sertai beribu-ribu pesakit dan penjaga yang menggunakan Polaris untuk menavigasi penjagaan kesihatan dengan yakin.",
         button: "Mulakan Sekarang",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "Harga | {app}",
+        description:
+          "Lihat dengan tepat berapa banyak kredit yang dicaj oleh Polaris untuk ciri AI asas dan lanjutan.",
+      },
+      hero: {
+        badge: "Harga Kredit",
+        title: "Kos kredit yang jelas for setiap ciri",
+        description:
+          "Ketahui amaun yang akan dicaj sebelum anda menjalankan aliran kerja AI asas atau lanjutan.",
+      },
+      summary: {
+        title: "Nilai kredit",
+        pricePerCreditTemplate: "1 kredit = {price}",
+        advancedRunTemplate: "{credits} kredit (larian lanjutan) = {price}",
+        bullets: {
+          cached: "Melihat hasil cache adalah sentiasa percuma",
+          refund: "Bayaran balik penuh jika analisis gagal",
+          neverExpire: "Kredit yang dibeli tidak pernah tamat tempoh",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 kredit",
+          pluralTemplate: "{count} kredit",
+        },
+        estimatedCostTemplate: "Anggaran kos: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Ciri asas",
+          description:
+            "Aliran kerja pengambilan teras yang menyusun rekod anda untuk analisis.",
+          items: {
+            documentUpload: {
+              title: "Muat naik dan pemprosesan dokumen",
+              description:
+                "Dicaj sekali bagi setiap dokumen yang dimuat naik yang memasuki pengekstrakan AI.",
+              unit: "setiap dokumen",
+            },
+          },
+        },
+        advanced: {
+          title: "Ciri lanjutan",
+          description:
+            "Perkhidmatan AI konteks lebih tinggi untuk perancangan penjagaan dan keputusan penyelidikan.",
+          items: {
+            guidelineAnalysis: {
+              title: "Analisis garis panduan",
+              description:
+                "Menjalankan tafsiran garis panduan daripada rekod terkini anda.",
+              unit: "setiap larian",
+            },
+            guidelineSuggestions: {
+              title: "Cadangan garis panduan",
+              description:
+                "Menjana cadangan langkah seterusnya yang dikuasakan AI daripada profil anda.",
+              unit: "setiap larian",
+            },
+            secondOpinion: {
+              title: "Pendapat kedua",
+              description:
+                "Mencipta ringkasan pendapat kedua untuk pelan penjagaan semasa anda.",
+              unit: "setiap laporan",
+            },
+            trialMatching: {
+              title: "Pemadanan atau penilaian ujian klinikal",
+              description:
+                "Memadankan ujian dan menilai kesesuaian untuk ujian yang dipilih.",
+              unit: "setiap larian",
+            },
+            deepSearch: {
+              title: "Deep Search",
+              description:
+                "Menjalankan penyelidikan perubatan pelbagai langkah merentas rekod dan bukti.",
+              unit: "setiap laporan",
+            },
+            molecularTumorBoard: {
+              title: "Molecular Tumor Board",
+              description: "Menjana laporan tafsiran patologi molekul.",
+              unit: "setiap laporan",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Bersedia untuk bermula?",
+        description:
+          "Cipta akaun untuk menggunakan kredit percubaan terlebih dahulu, kemudian tambah lagi pada bila-bila masa.",
+        primary: "Bermula",
+        secondary: "Hubungi sokongan",
       },
     },
   },

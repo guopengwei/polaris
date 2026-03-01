@@ -3528,6 +3528,11 @@ export const ko: TranslationDictionaryOverride = {
           singular: "무료 1회",
           pluralTemplate: "무료 {count}회",
         },
+        creditDeductedToastTitle: "크레딧 사용됨",
+        creditDeductedToastMessage: {
+          singular: "1 크레딧이 차감되었습니다",
+          pluralTemplate: "{count} 크레딧이 차감되었습니다",
+        },
       },
       paymentRequired: {
         titles: {
@@ -6465,6 +6470,7 @@ export const ko: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "설정",
         account: "계정",
         credits: "크레딧",
         appearance: "화면 설정",
@@ -7267,6 +7273,98 @@ export const ko: TranslationDictionaryOverride = {
         description:
           "Polaris를 통해 자신 있게 의료 여정을 헤쳐나가는 수천 명의 환자 및 보호자와 함께하세요.",
         button: "지금 시작하기",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "요금제 | {app}",
+        description:
+          "Polaris가 기본 및 고급 AI 기능에 대해 청구하는 정확한 크레딧 수를 확인하세요.",
+      },
+      hero: {
+        badge: "크레딧 요금",
+        title: "모든 기능에 대한 투명한 크레딧 비용",
+        description:
+          "기본 또는 고급 AI 워크플로우를 실행하기 전에 청구될 금액을 미리 알 수 있습니다.",
+      },
+      summary: {
+        title: "크레딧 가치",
+        pricePerCreditTemplate: "1 크레딧 = {price}",
+        advancedRunTemplate: "{credits} 크레딧 (고급 실행) = {price}",
+        bullets: {
+          cached: "캐시된 결과 보기는 항상 무료입니다",
+          refund: "분석 실패 시 전액 환불됩니다",
+          neverExpire: "구매한 크레딧은 만료되지 않습니다",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 크레딧",
+          pluralTemplate: "{count} 크레딧",
+        },
+        estimatedCostTemplate: "예상 비용: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "기본 기능",
+          description:
+            "분석을 위해 기록을 정리하는 핵심 입력 워크플로우입니다.",
+          items: {
+            documentUpload: {
+              title: "문서 업로드 및 처리",
+              description:
+                "AI 추출 단계로 들어가는 업로드된 문서당 1회 청구됩니다.",
+              unit: "문서당",
+            },
+          },
+        },
+        advanced: {
+          title: "고급 기능",
+          description:
+            "케어 플랜 수립 및 연구 결정을 위한 더 높은 컨텍스트의 AI 서비스입니다.",
+          items: {
+            guidelineAnalysis: {
+              title: "가이드라인 분석",
+              description: "최신 기록을 바탕으로 가이드라인 해석을 실행합니다.",
+              unit: "실행당",
+            },
+            guidelineSuggestions: {
+              title: "가이드라인 제안",
+              description: "프로필에서 AI 기반의 다음 단계 제안을 생성합니다.",
+              unit: "실행당",
+            },
+            secondOpinion: {
+              title: "세컨드 오피니언",
+              description:
+                "현재 케어 플랜에 대한 세컨드 오피니언 요약을 생성합니다.",
+              unit: "보고서당",
+            },
+            trialMatching: {
+              title: "임상 시험 매칭 또는 평가",
+              description:
+                "임상 시험을 매칭하고 선택한 시험에 대한 적합성을 평가합니다.",
+              unit: "실행당",
+            },
+            deepSearch: {
+              title: "딥 서치 (Deep Search)",
+              description:
+                "기록과 근거를 바탕으로 다단계 의료 연구를 실행합니다.",
+              unit: "보고서당",
+            },
+            molecularTumorBoard: {
+              title: "분자 종양 보드 (Molecular Tumor Board)",
+              description: "분자 병리 해석 보고서를 생성합니다.",
+              unit: "보고서당",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "시작할 준비가 되셨나요?",
+        description:
+          "먼저 체험 크레딧을 사용하려면 계정을 만드세요. 크레딧은 언제든지 추가할 수 있습니다.",
+        primary: "지금 시작하기",
+        secondary: "고객 지원 문의",
       },
     },
   },

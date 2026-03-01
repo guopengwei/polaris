@@ -3296,8 +3296,13 @@ export const de: TranslationDictionaryOverride = {
           pluralTemplate: "{count} Credits",
         },
         freeTrialBadge: {
-          singular: "1 Gratis-Lauf",
-          pluralTemplate: "{count} Gratis-Läufe",
+          singular: "1 Gratis-Credit",
+          pluralTemplate: "{count} Gratis-Credits",
+        },
+        creditDeductedToastTitle: "Credits verwendet",
+        creditDeductedToastMessage: {
+          singular: "1 Credit wurde abgezogen",
+          pluralTemplate: "{count} Credits wurden abgezogen",
         },
       },
       paymentRequired: {
@@ -6660,6 +6665,7 @@ export const de: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "Einstellungen",
         account: "Konto",
         credits: "Guthaben",
         appearance: "Design",
@@ -7478,6 +7484,103 @@ export const de: TranslationDictionaryOverride = {
         description:
           "Schließen Sie sich Tausenden von Patienten und Betreuern an, die Polaris nutzen, um sich sicher im Gesundheitssystem zu bewegen.",
         button: "Jetzt starten",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "Preise | {app}",
+        description:
+          "Sehen Sie genau, wie viele Credits Polaris für grundlegende und fortgeschrittene AI-Funktionen berechnet.",
+      },
+      hero: {
+        badge: "Credit-Preise",
+        title: "Klare Credit-Kosten für jede Funktion",
+        description:
+          "Wissen Sie, was Ihnen berechnet wird, bevor Sie grundlegende oder fortgeschrittene AI-Workflows ausführen.",
+      },
+      summary: {
+        title: "Credit-Wert",
+        pricePerCreditTemplate: "1 Credit = {price}",
+        advancedRunTemplate:
+          "{credits} Credits (fortgeschrittener Lauf) = {price}",
+        bullets: {
+          cached:
+            "Das Anzeigen von zwischengespeicherten Ergebnissen ist immer kostenlos",
+          refund: "Volle Rückerstattung, wenn die Analyse fehlschlägt",
+          neverExpire: "Gekaufte Credits verfallen nie",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 Credit",
+          pluralTemplate: "{count} Credits",
+        },
+        estimatedCostTemplate: "Geschätzte Kosten: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Grundfunktionen",
+          description:
+            "Kern-Ingestion-Workflows, die Ihre Unterlagen für die Analyse organisieren.",
+          items: {
+            documentUpload: {
+              title: "Dokument-Upload und -Verarbeitung",
+              description:
+                "Einmalig pro hochgeladenem Dokument berechnet, das in die AI-Extraktion geht.",
+              unit: "pro Dokument",
+            },
+          },
+        },
+        advanced: {
+          title: "Fortgeschrittene Funktionen",
+          description:
+            "AI-Dienste mit höherem Kontext für die Pflegeplanung und Forschungsentscheidungen.",
+          items: {
+            guidelineAnalysis: {
+              title: "Leitlinienanalyse",
+              description:
+                "Führt eine Leitlinieninterpretation basierend auf Ihren neuesten Unterlagen aus.",
+              unit: "pro Lauf",
+            },
+            guidelineSuggestions: {
+              title: "Leitlinienvorschläge",
+              description:
+                "Generiert AI-gestützte Vorschläge für die nächsten Schritte basierend auf Ihrem Profil.",
+              unit: "pro Lauf",
+            },
+            secondOpinion: {
+              title: "Zweitmeinung",
+              description:
+                "Erstellt ein Zweitmeinungs-Briefing für Ihren aktuellen Pflegeplan.",
+              unit: "pro Bericht",
+            },
+            trialMatching: {
+              title: "Matching oder Bewertung klinischer Studien",
+              description:
+                "Findet passende Studien und bewertet die Eignung für eine ausgewählte Studie.",
+              unit: "pro Lauf",
+            },
+            deepSearch: {
+              title: "Deep Search",
+              description:
+                "Führt mehrstufige medizinische Forschung über Unterlagen und Evidenz hinweg aus.",
+              unit: "pro Bericht",
+            },
+            molecularTumorBoard: {
+              title: "Molecular Tumor Board",
+              description:
+                "Generiert einen Bericht zur molekularpathologischen Interpretation.",
+              unit: "pro Bericht",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Bereit zu starten?",
+        description:
+          "Erstellen Sie ein Konto, um zuerst Test-Credits zu nutzen, und fügen Sie dann jederzeit weitere hinzu.",
+        primary: "Loslegen",
+        secondary: "Support kontaktieren",
       },
     },
   },

@@ -88,6 +88,38 @@ export const zh: TranslationDictionaryOverride = {
       scrollToTop: "滚动到顶部",
       scrollToBottom: "滚动到底部",
     },
+    reportPdfActions: {
+      downloadPdf: "下载 PDF",
+      emailReport: "发送报告邮件",
+      printFallback: "打印",
+      generatingPdf: "正在生成 PDF...",
+      pdfUnavailable: "PDF 不可用",
+      menuAriaLabel: "报告操作",
+      emailDialog: {
+        title: "通过邮件发送报告 PDF",
+        description: "将此报告 PDF 的安全副本发送到指定的电子邮件地址。",
+        emailLabel: "收件人邮箱",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "取消",
+        send: "发送邮件",
+        sending: "正在发送...",
+        success: "报告邮件已成功加入队列。",
+        errors: {
+          invalidEmail: "请输入有效的电子邮件地址。",
+          rateLimited: "此报告的邮件请求过多。请稍后再试。",
+          reportNotFound: "未找到报告。",
+          pdfGenerating: "PDF 仍在生成中。请稍等片刻后再试。",
+          pdfUnavailable: "此报告无法生成 PDF。",
+          queueUnavailable: "邮件发送服务暂时不可用。请稍后再试。",
+          generic: "目前无法发送报告邮件。",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "面包屑导航",
+      analysisProgress: "分析进度",
+      secondOpinionAnalysisProgress: "第二意见分析进度",
+    },
     languageSwitcher: {
       label: "语言",
       placeholder: "选择语言",
@@ -507,42 +539,6 @@ export const zh: TranslationDictionaryOverride = {
           maxFiles: "文件过多，部分文件未添加。",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "面包屑导航",
-      analysisProgress: "分析进度",
-      secondOpinionAnalysisProgress: "第二意见分析进度",
     },
     sidebar: {
       title: "侧边栏",
@@ -3111,6 +3107,11 @@ export const zh: TranslationDictionaryOverride = {
         freeTrialBadge: {
           singular: "1 免费积分",
           pluralTemplate: "{count} 免费积分",
+        },
+        creditDeductedToastTitle: "信用分已使用",
+        creditDeductedToastMessage: {
+          singular: "已扣除 1 信用分",
+          pluralTemplate: "已扣除 {count} 信用分",
         },
       },
       paymentRequired: {
@@ -6280,6 +6281,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "设置",
         account: "账户",
         credits: "积分",
         appearance: "外观",
@@ -7068,6 +7070,89 @@ export const zh: TranslationDictionaryOverride = {
         description:
           "加入成千上万使用 Polaris 自信应对医疗旅程的患者和照护者行列。",
         button: "立即开始",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "价格 | {app}",
+        description: "查看 Polaris 对基础和高级 AI 功能的具体信用分收费标准。",
+      },
+      hero: {
+        badge: "信用分定价",
+        title: "每项功能的透明信用分成本",
+        description: "在运行基础或高级 AI 工作流之前，明确了解将产生的费用。",
+      },
+      summary: {
+        title: "信用分价值",
+        pricePerCreditTemplate: "1 信用分 = {price}",
+        advancedRunTemplate: "{credits} 信用分（高级运行）= {price}",
+        bullets: {
+          cached: "查看缓存结果始终免费",
+          refund: "如果分析失败，将全额退款",
+          neverExpire: "购买的信用分永不过期",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 信用分",
+          pluralTemplate: "{count} 信用分",
+        },
+        estimatedCostTemplate: "预估成本：{price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "基础功能",
+          description: "整理您的记录以供分析的核心摄入工作流。",
+          items: {
+            documentUpload: {
+              title: "文档上传与处理",
+              description: "对进入 AI 提取的每个上传文档收取一次费用。",
+              unit: "每个文档",
+            },
+          },
+        },
+        advanced: {
+          title: "高级功能",
+          description: "用于护理计划和研究决策的高上下文 AI 服务。",
+          items: {
+            guidelineAnalysis: {
+              title: "指南分析",
+              description: "根据您最新的记录运行指南解读。",
+              unit: "每次运行",
+            },
+            guidelineSuggestions: {
+              title: "指南建议",
+              description: "根据您的个人资料生成 AI 驱动的后续步骤建议。",
+              unit: "每次运行",
+            },
+            secondOpinion: {
+              title: "第二意见",
+              description: "为您当前的护理计划创建第二意见简报。",
+              unit: "每份报告",
+            },
+            trialMatching: {
+              title: "临床试验匹配或评估",
+              description: "匹配试验并评估对所选试验的适用性。",
+              unit: "每次运行",
+            },
+            deepSearch: {
+              title: "深度搜索",
+              description: "在记录和证据中运行多步医学研究。",
+              unit: "每份报告",
+            },
+            molecularTumorBoard: {
+              title: "分子肿瘤委员会",
+              description: "生成分子病理学解读报告。",
+              unit: "每份报告",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "准备好开始了吗？",
+        description: "创建一个账户先使用试用信用分，然后随时可以添加更多。",
+        primary: "开始使用",
+        secondary: "联系支持",
       },
     },
   },

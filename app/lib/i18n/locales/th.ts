@@ -3466,6 +3466,11 @@ export const th: TranslationDictionaryOverride = {
           singular: "ฟรี 1 ครั้ง",
           pluralTemplate: "ฟรี {count} ครั้ง",
         },
+        creditDeductedToastTitle: "ใช้เครดิตแล้ว",
+        creditDeductedToastMessage: {
+          singular: "หัก 1 เครดิตแล้ว",
+          pluralTemplate: "หัก {count} เครดิตแล้ว",
+        },
       },
       paymentRequired: {
         titles: {
@@ -6347,6 +6352,7 @@ export const th: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "การตั้งค่า",
         account: "บัญชี",
         credits: "เครดิต",
         appearance: "การแสดงผล",
@@ -7145,6 +7151,92 @@ export const th: TranslationDictionaryOverride = {
         description:
           "เข้าร่วมกับผู้ป่วยและผู้ดูแลนับพันที่ใช้ Polaris เพื่อนำทางเส้นทางสุขภาพด้วยความมั่นใจ",
         button: "เริ่มต้นใช้งานทันที",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "ราคา | {app}",
+        description:
+          "ดูรายละเอียดจำนวนเครดิตที่ Polaris เรียกเก็บสำหรับฟีเจอร์ AI พื้นฐานและขั้นสูง",
+      },
+      hero: {
+        badge: "ราคาเครดิต",
+        title: "ค่าใช้จ่ายเครดิตที่ชัดเจนสำหรับทุกฟีเจอร์",
+        description: "ทราบค่าใช้จ่ายก่อนที่คุณจะเริ่มใช้งานเวิร์กโฟลว์ AI พื้นฐานหรือขั้นสูง",
+      },
+      summary: {
+        title: "มูลค่าเครดิต",
+        pricePerCreditTemplate: "1 เครดิต = {price}",
+        advancedRunTemplate: "{credits} เครดิต (การประมวลผลขั้นสูง) = {price}",
+        bullets: {
+          cached: "การดูผลลัพธ์ที่แคชไว้ฟรีเสมอ",
+          refund: "คืนเครดิตเต็มจำนวนหากการวิเคราะห์ล้มเหลว",
+          neverExpire: "เครดิตที่ซื้อไม่มีวันหมดอายุ",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 เครดิต",
+          pluralTemplate: "{count} เครดิต",
+        },
+        estimatedCostTemplate: "ค่าใช้จ่ายโดยประมาณ: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "ฟีเจอร์พื้นฐาน",
+          description: "เวิร์กโฟลว์การนำเข้าข้อมูลหลักที่จัดระเบียบบันทึกของคุณเพื่อการวิเคราะห์",
+          items: {
+            documentUpload: {
+              title: "การอัปโหลดและประมวลผลเอกสาร",
+              description:
+                "เรียกเก็บเงินครั้งเดียวต่อเอกสารที่อัปโหลดซึ่งเข้าสู่การดึงข้อมูลโดย AI",
+              unit: "ต่อเอกสาร",
+            },
+          },
+        },
+        advanced: {
+          title: "ฟีเจอร์ขั้นสูง",
+          description:
+            "บริการ AI ที่มีบริบทสูงขึ้นสำหรับการวางแผนการดูแลและการตัดสินใจด้านการวิจัย",
+          items: {
+            guidelineAnalysis: {
+              title: "การวิเคราะห์แนวทางปฏิบัติ",
+              description: "ดำเนินการตีความแนวทางปฏิบัติจากบันทึกล่าสุดของคุณ",
+              unit: "ต่อการประมวลผล",
+            },
+            guidelineSuggestions: {
+              title: "คำแนะนำตามแนวทางปฏิบัติ",
+              description: "สร้างคำแนะนำขั้นตอนถัดไปที่ขับเคลื่อนด้วย AI จากโปรไฟล์ของคุณ",
+              unit: "ต่อการประมวลผล",
+            },
+            secondOpinion: {
+              title: "ความเห็นที่สอง",
+              description: "สร้างสรุปความเห็นที่สองสำหรับแผนการดูแลปัจจุบันของคุณ",
+              unit: "ต่อรายงาน",
+            },
+            trialMatching: {
+              title: "การจับคู่หรือประเมินการทดลองทางคลินิก",
+              description: "จับคู่การทดลองและประเมินความเหมาะสมสำหรับการทดลองที่เลือก",
+              unit: "ต่อการประมวลผล",
+            },
+            deepSearch: {
+              title: "Deep Search",
+              description: "ดำเนินการวิจัยทางการแพทย์หลายขั้นตอนผ่านบันทึกและหลักฐาน",
+              unit: "ต่อรายงาน",
+            },
+            molecularTumorBoard: {
+              title: "Molecular Tumor Board",
+              description: "สร้างรายงานการตีความพยาธิวิทยาเชิงโมเลกุล",
+              unit: "ต่อรายงาน",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "พร้อมที่จะเริ่มต้นหรือยัง?",
+        description: "สร้างบัญชีเพื่อใช้เครดิตทดลองใช้ก่อน จากนั้นจึงเพิ่มเครดิตได้ทุกเมื่อ",
+        primary: "เริ่มต้นใช้งาน",
+        secondary: "ติดต่อฝ่ายสนับสนุน",
       },
     },
   },

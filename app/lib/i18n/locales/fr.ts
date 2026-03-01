@@ -3290,8 +3290,13 @@ export const fr: TranslationDictionaryOverride = {
           pluralTemplate: "{count} crédits",
         },
         freeTrialBadge: {
-          singular: "1 essai gratuit",
-          pluralTemplate: "{count} essais gratuits",
+          singular: "1 crédit gratuit",
+          pluralTemplate: "{count} crédits gratuits",
+        },
+        creditDeductedToastTitle: "Crédits utilisés",
+        creditDeductedToastMessage: {
+          singular: "1 crédit a été déduit",
+          pluralTemplate: "{count} crédits ont été déduits",
         },
       },
       paymentRequired: {
@@ -6639,6 +6644,7 @@ export const fr: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "Paramètres",
         account: "Compte",
         credits: "Crédits",
         appearance: "Apparence",
@@ -7459,6 +7465,102 @@ export const fr: TranslationDictionaryOverride = {
         description:
           "Rejoignez des milliers de patients et d'aidants qui utilisent Polaris pour naviguer dans le système de santé avec confiance.",
         button: "Commencer maintenant",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "Tarifs | {app}",
+        description:
+          "Découvrez exactement combien de crédits Polaris facture pour les fonctionnalités AI de base et avancées.",
+      },
+      hero: {
+        badge: "Tarification des crédits",
+        title: "Coûts en crédits clairs pour chaque fonctionnalité",
+        description:
+          "Sachez ce qui vous sera facturé avant de lancer des flux de travail AI de base ou avancés.",
+      },
+      summary: {
+        title: "Valeur du crédit",
+        pricePerCreditTemplate: "1 crédit = {price}",
+        advancedRunTemplate: "{credits} crédits (exécution avancée) = {price}",
+        bullets: {
+          cached:
+            "La consultation des résultats mis en cache est toujours gratuite",
+          refund: "Remboursement complet en cas d'échec de l'analyse",
+          neverExpire: "Les crédits achetés n'expirent jamais",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 crédit",
+          pluralTemplate: "{count} crédits",
+        },
+        estimatedCostTemplate: "Coût estimé : {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Fonctionnalités de base",
+          description:
+            "Flux de travail d'ingestion essentiels qui organisent vos dossiers pour l'analyse.",
+          items: {
+            documentUpload: {
+              title: "Téléchargement et traitement de documents",
+              description:
+                "Facturé une fois par document téléchargé entrant dans l'extraction AI.",
+              unit: "par document",
+            },
+          },
+        },
+        advanced: {
+          title: "Fonctionnalités avancées",
+          description:
+            "Services AI à haut contexte pour la planification des soins et les décisions de recherche.",
+          items: {
+            guidelineAnalysis: {
+              title: "Analyse des directives",
+              description:
+                "Exécute une interprétation des directives à partir de vos derniers dossiers.",
+              unit: "par exécution",
+            },
+            guidelineSuggestions: {
+              title: "Suggestions de directives",
+              description:
+                "Génère des suggestions d'étapes suivantes basées sur l'AI à partir de votre profil.",
+              unit: "par exécution",
+            },
+            secondOpinion: {
+              title: "Deuxième avis",
+              description:
+                "Crée un dossier de deuxième avis pour votre plan de soins actuel.",
+              unit: "par rapport",
+            },
+            trialMatching: {
+              title: "Matching ou évaluation d'essais cliniques",
+              description:
+                "Associe les essais et évalue l'adéquation pour un essai sélectionné.",
+              unit: "par exécution",
+            },
+            deepSearch: {
+              title: "Deep Search",
+              description:
+                "Exécute des recherches médicales en plusieurs étapes à travers les dossiers et les preuves.",
+              unit: "par rapport",
+            },
+            molecularTumorBoard: {
+              title: "Molecular Tumor Board",
+              description:
+                "Génère un rapport d'interprétation de pathologie moléculaire.",
+              unit: "par rapport",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Prêt à commencer ?",
+        description:
+          "Créez un compte pour utiliser les crédits d'essai d'abord, puis ajoutez-en d'autres à tout moment.",
+        primary: "Commencer",
+        secondary: "Contacter le support",
       },
     },
   },
