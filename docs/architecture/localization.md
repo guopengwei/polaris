@@ -25,8 +25,8 @@ Source: `app/lib/i18n/server.ts`, `app/root.tsx`
 - **Code Splitting**: Locales are loaded on-demand using dynamic imports in `app/lib/i18n/dictionaries.ts`. Each non-English locale is bundled into its own chunk.
 - **Synchronous Access**: For server-side tests and loaders, `app/lib/i18n/dictionaries.sync.server.ts` provides static imports of all locales.
 - **Pricing Overrides**: Feature-specific pricing translations (e.g., currency symbols, local price points) are managed in `app/lib/i18n/pricing-locales.ts` and merged after the main locale dictionary is loaded.
-- A merged dictionary is produced by overlaying overrides on top of the fallback so
-  missing keys fall back to English.
+- A merged dictionary is produced by overlaying overrides on top of the fallback so missing keys fall back to English.
+- **Structural Consistency**: All locale files should follow the same internal key order as the English base dictionary to ensure maintainability and predictable code-splitting boundaries.
 
 Source: `app/lib/i18n/dictionaries.ts`, `app/lib/i18n/dictionaries.sync.server.ts`
 

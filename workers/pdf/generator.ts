@@ -1,32 +1,72 @@
-import { renderToBuffer } from "@react-pdf/renderer";
-import React from "react";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
 import { loadReportData, persistPdfKey } from "./data-loaders";
-import { DeepSearchReportTemplate } from "./templates/deep-search-report";
-import { GuidelineReportTemplate } from "./templates/guideline-report";
-import { MtbReportTemplate } from "./templates/mtb-report";
-import { SecondOpinionReportTemplate } from "./templates/second-opinion-report";
-import { TrialSearchReportTemplate } from "./templates/trial-search-report";
 import {
   type LoadedReportData,
   type PdfWorkerEnv,
   PdfWorkerError,
 } from "./types";
-import { ensurePdfFontsRegistered } from "./utils/fonts";
+import { containsCjkText, renderPdfWithPdfKit } from "./utils/pdfkit-renderer";
 
-function renderTemplate(data: LoadedReportData) {
+const CJK_FONT_R2_KEY = "system/fonts/NotoSansCJKsc-Regular.otf";
+let cjkFontBytesCache: Uint8Array | null = null;
+let cjkFontLoadPromise: Promise<Uint8Array | null> | null = null;
+
+function resolvePdfPresentation(data: LoadedReportData): {
+  title: string;
+  subtitle: string;
+  metadata: Array<{ label: string; value: string }>;
+} {
   switch (data.reportType) {
     case "guideline":
-      return React.createElement(GuidelineReportTemplate, { data });
+      return {
+        title: "Guideline Analysis Report",
+        subtitle: "Clinical guideline alignment summary",
+        metadata: [
+          { label: "Report ID", value: data.reportId },
+          { label: "Language", value: data.language },
+        ],
+      };
     case "second-opinion":
-      return React.createElement(SecondOpinionReportTemplate, { data });
+      return {
+        title: "Second Opinion Report",
+        subtitle: "Independent treatment perspective",
+        metadata: [
+          { label: "Report ID", value: data.reportId },
+          { label: "Language", value: data.language },
+        ],
+      };
     case "deep-search":
-      return React.createElement(DeepSearchReportTemplate, { data });
+      return {
+        title: "Deep Search Report",
+        subtitle: "Evidence synthesis and source review",
+        metadata: [
+          { label: "Report ID", value: data.reportId },
+          { label: "Language", value: data.language },
+        ],
+      };
     case "mtb":
-      return React.createElement(MtbReportTemplate, { data });
+      return {
+        title: "Molecular Tumor Board Report",
+        subtitle: "Genomic interpretation and treatment implications",
+        metadata: [
+          { label: "Report ID", value: data.reportId },
+          { label: "Language", value: data.language },
+        ],
+      };
     case "trial-search":
-      return React.createElement(TrialSearchReportTemplate, { data });
+      return {
+        title: "Trial Matching Report",
+        subtitle: "Potential clinical trial opportunities",
+        metadata: [
+          { label: "Report ID", value: data.reportId },
+          { label: "Language", value: data.language },
+          {
+            label: "Matched Trials",
+            value: String(data.matchCount ?? 0),
+          },
+        ],
+      };
     default:
       throw new PdfWorkerError(
         `Unsupported report type: ${data.reportType}`,
@@ -35,13 +75,61 @@ function renderTemplate(data: LoadedReportData) {
   }
 }
 
-async function renderPdfBytes(data: LoadedReportData): Promise<Uint8Array> {
-  ensurePdfFontsRegistered();
-  const document = renderTemplate(data);
-  const buffer = await renderToBuffer(
-    document as Parameters<typeof renderToBuffer>[0],
-  );
-  return new Uint8Array(buffer);
+async function loadCjkFontBytes(env: PdfWorkerEnv): Promise<Uint8Array | null> {
+  if (cjkFontBytesCache) {
+    return cjkFontBytesCache;
+  }
+
+  if (cjkFontLoadPromise) {
+    return cjkFontLoadPromise;
+  }
+
+  cjkFontLoadPromise = (async () => {
+    const object = await env.R2.get(CJK_FONT_R2_KEY);
+    if (!object) {
+      return null;
+    }
+
+    const bytes = new Uint8Array(await object.arrayBuffer());
+    if (bytes.length === 0) {
+      return null;
+    }
+
+    cjkFontBytesCache = bytes;
+    return bytes;
+  })();
+
+  try {
+    return await cjkFontLoadPromise;
+  } finally {
+    cjkFontLoadPromise = null;
+  }
+}
+
+async function renderPdfBytes(
+  env: PdfWorkerEnv,
+  data: LoadedReportData,
+): Promise<Uint8Array> {
+  const presentation = resolvePdfPresentation(data);
+
+  const combinedText = [
+    presentation.title,
+    presentation.subtitle,
+    ...presentation.metadata.map((entry) => `${entry.label}: ${entry.value}`),
+    data.markdown,
+  ].join("\n");
+
+  const cjkFontBytes = containsCjkText(combinedText)
+    ? await loadCjkFontBytes(env)
+    : null;
+
+  return renderPdfWithPdfKit({
+    title: presentation.title,
+    subtitle: presentation.subtitle,
+    metadata: presentation.metadata,
+    markdown: data.markdown,
+    cjkFontBytes,
+  });
 }
 
 function buildPdfKey(message: ReportPdfQueueMessage): string {
@@ -53,7 +141,7 @@ export async function generateAndStorePdf(
   message: ReportPdfQueueMessage,
 ): Promise<{ pdfKey: string }> {
   const data = await loadReportData(env, message);
-  const bytes = await renderPdfBytes(data);
+  const bytes = await renderPdfBytes(env, data);
   const pdfKey = buildPdfKey(message);
 
   try {

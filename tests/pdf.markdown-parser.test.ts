@@ -55,4 +55,29 @@ describe("pdf markdown parser", () => {
       expect(code.text).toBe("const score = 42;");
     }
   });
+
+  it("preserves nested list details in ordered list items", () => {
+    const markdown = [
+      "1. **Path A**",
+      "   - Mechanism: Cytotoxic combination",
+      "   - Evidence Level: Category 1",
+      "   - Protocol: Gemcitabine, Abraxane",
+      "2. **Path B**",
+      "   - Mechanism: Multi-agent regimen",
+    ].join("\n");
+
+    const blocks = parseMarkdownToBlocks(markdown);
+    const list = blocks.find((block) => block.type === "list");
+
+    expect(list).toBeDefined();
+    if (list?.type === "list") {
+      expect(list.ordered).toBe(true);
+      expect(list.items[0]).toContain("Path A");
+      expect(list.items[0]).toContain("Mechanism: Cytotoxic combination");
+      expect(list.items[0]).toContain("Evidence Level: Category 1");
+      expect(list.items[0]).toContain("Protocol: Gemcitabine, Abraxane");
+      expect(list.items[1]).toContain("Path B");
+      expect(list.items[1]).toContain("Mechanism: Multi-agent regimen");
+    }
+  });
 });
