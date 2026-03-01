@@ -88,6 +88,41 @@ export const ms: TranslationDictionaryOverride = {
       scrollToTop: "Tatal ke atas",
       scrollToBottom: "Tatal ke bawah",
     },
+    reportPdfActions: {
+      downloadPdf: "Muat turun PDF",
+      emailReport: "E-mel laporan",
+      printFallback: "Cetak",
+      generatingPdf: "Menjana PDF...",
+      pdfUnavailable: "PDF tidak tersedia",
+      menuAriaLabel: "Tindakan laporan",
+      emailDialog: {
+        title: "E-mel laporan PDF",
+        description: "Hantar salinan selamat PDF laporan ini ke alamat e-mel.",
+        emailLabel: "E-mel penerima",
+        emailPlaceholder: "doktor@contoh.com",
+        cancel: "Batal",
+        send: "Hantar e-mel",
+        sending: "Menghantar...",
+        success: "E-mel laporan berjaya dimasukkan ke dalam barisan.",
+        errors: {
+          invalidEmail: "Sila masukkan alamat e-mel yang sah.",
+          rateLimited:
+            "Terlalu banyak permintaan e-mel untuk laporan ini. Sila cuba lagi kemudian.",
+          reportNotFound: "Laporan tidak ditemui.",
+          pdfGenerating:
+            "PDF masih dijana. Sila tunggu dan cuba lagi sebentar lagi.",
+          pdfUnavailable: "PDF tidak tersedia untuk laporan ini.",
+          queueUnavailable:
+            "Penghantaran e-mel tidak tersedia buat sementara waktu. Sila cuba lagi kemudian.",
+          generic: "Tidak dapat menghantar e-mel laporan sekarang.",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "Jejak laluan",
+      analysisProgress: "Kemajuan analisis",
+      secondOpinionAnalysisProgress: "Kemajuan analisis pendapat kedua",
+    },
     languageSwitcher: {
       label: "Bahasa",
       placeholder: "Pilih bahasa",
@@ -520,42 +555,6 @@ export const ms: TranslationDictionaryOverride = {
           biomarkerInsights: "Cerapan Penanda Bio",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "Jejak laluan",
-      analysisProgress: "Kemajuan analisis",
-      secondOpinionAnalysisProgress: "Kemajuan analisis pendapat kedua",
     },
     sidebar: {
       title: "Bar sisi",

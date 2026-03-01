@@ -89,6 +89,42 @@ export const fr: TranslationDictionaryOverride = {
       scrollToTop: "Défiler vers le haut",
       scrollToBottom: "Défiler vers le bas",
     },
+    reportPdfActions: {
+      downloadPdf: "Télécharger le PDF",
+      emailReport: "Envoyer le rapport par e-mail",
+      printFallback: "Imprimer",
+      generatingPdf: "Génération du PDF...",
+      pdfUnavailable: "PDF non disponible",
+      menuAriaLabel: "Actions du rapport",
+      emailDialog: {
+        title: "Envoyer le PDF du rapport par e-mail",
+        description:
+          "Envoyez une copie sécurisée de ce PDF de rapport à une adresse e-mail.",
+        emailLabel: "E-mail du destinataire",
+        emailPlaceholder: "docteur@exemple.com",
+        cancel: "Annuler",
+        send: "Envoyer l'e-mail",
+        sending: "Envoi en cours...",
+        success: "E-mail du rapport mis en file d'attente avec succès.",
+        errors: {
+          invalidEmail: "Veuillez saisir une adresse e-mail valide.",
+          rateLimited:
+            "Trop de demandes d'e-mail pour ce rapport. Veuillez réessayer plus tard.",
+          reportNotFound: "Rapport introuvable.",
+          pdfGenerating:
+            "Le PDF est toujours en cours de génération. Veuillez patienter et réessayer sous peu.",
+          pdfUnavailable: "Le PDF n'est pas disponible pour ce rapport.",
+          queueUnavailable:
+            "La livraison des e-mails est temporairement indisponible. Veuillez réessayer plus tard.",
+          generic: "Impossible d'envoyer l'e-mail du rapport pour le moment.",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "Fil d'Ariane",
+      analysisProgress: "Progression de l'analyse",
+      secondOpinionAnalysisProgress: "Progression de l'analyse de second avis",
+    },
     languageSwitcher: {
       label: "Langue",
       placeholder: "Choisir une langue",
@@ -523,42 +559,6 @@ export const fr: TranslationDictionaryOverride = {
           maxFiles: "Trop de fichiers. Certains n'ont pas été ajoutés.",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "Fil d'Ariane",
-      analysisProgress: "Progression de l'analyse",
-      secondOpinionAnalysisProgress: "Progression de l'analyse de second avis",
     },
     sidebar: {
       title: "Barre latérale",

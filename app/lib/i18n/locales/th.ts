@@ -88,6 +88,38 @@ export const th: TranslationDictionaryOverride = {
       scrollToTop: "เลื่อนขึ้นด้านบน",
       scrollToBottom: "เลื่อนลงด้านล่าง",
     },
+    reportPdfActions: {
+      downloadPdf: "ดาวน์โหลด PDF",
+      emailReport: "ส่งรายงานทางอีเมล",
+      printFallback: "พิมพ์",
+      generatingPdf: "กำลังสร้าง PDF...",
+      pdfUnavailable: "ไม่มีไฟล์ PDF",
+      menuAriaLabel: "การดำเนินการรายงาน",
+      emailDialog: {
+        title: "ส่งรายงาน PDF ทางอีเมล",
+        description: "ส่งสำเนาที่ปลอดภัยของรายงาน PDF นี้ไปยังที่อยู่อีเมล",
+        emailLabel: "อีเมลผู้รับ",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "ยกเลิก",
+        send: "ส่งอีเมล",
+        sending: "กำลังส่ง...",
+        success: "เพิ่มคำขอส่งอีเมลรายงานเข้าคิวเรียบร้อยแล้ว",
+        errors: {
+          invalidEmail: "โปรดป้อนที่อยู่อีเมลที่ถูกต้อง",
+          rateLimited: "มีการร้องขออีเมลสำหรับรายงานนี้มากเกินไป โปรดลองอีกครั้งในภายหลัง",
+          reportNotFound: "ไม่พบรายงาน",
+          pdfGenerating: "กำลังสร้าง PDF โปรดรอสักครู่แล้วลองใหม่อีกครั้ง",
+          pdfUnavailable: "รายงานนี้ไม่มีไฟล์ PDF",
+          queueUnavailable: "บริการส่งอีเมลไม่พร้อมใช้งานชั่วคราว โปรดลองอีกครั้งในภายหลัง",
+          generic: "ไม่สามารถส่งอีเมลรายงานได้ในขณะนี้",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "เส้นทางนำทาง",
+      analysisProgress: "ความคืบหน้าการวิเคราะห์",
+      secondOpinionAnalysisProgress: "ความคืบหน้าการวิเคราะห์ความเห็นที่สอง",
+    },
     languageSwitcher: {
       label: "ภาษา",
       placeholder: "เลือกภาษา",
@@ -509,42 +541,6 @@ export const th: TranslationDictionaryOverride = {
           biomarkerInsights: "ข้อมูลเชิงลึกตัวบ่งชี้ทางชีวภาพ",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "เส้นทางนำทาง",
-      analysisProgress: "ความคืบหน้าการวิเคราะห์",
-      secondOpinionAnalysisProgress: "ความคืบหน้าการวิเคราะห์ความเห็นที่สอง",
     },
     sidebar: {
       title: "แถบด้านข้าง",

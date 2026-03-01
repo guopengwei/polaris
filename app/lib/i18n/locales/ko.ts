@@ -88,6 +88,41 @@ export const ko: TranslationDictionaryOverride = {
       scrollToTop: "맨 위로 스크롤",
       scrollToBottom: "맨 아래로 스크롤",
     },
+    reportPdfActions: {
+      downloadPdf: "PDF 다운로드",
+      emailReport: "보고서 이메일 전송",
+      printFallback: "인쇄",
+      generatingPdf: "PDF 생성 중...",
+      pdfUnavailable: "PDF를 사용할 수 없음",
+      menuAriaLabel: "보고서 작업",
+      emailDialog: {
+        title: "보고서 PDF 이메일 전송",
+        description: "이 보고서 PDF의 보안 사본을 이메일 주소로 전송합니다.",
+        emailLabel: "수신자 이메일",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "취소",
+        send: "이메일 전송",
+        sending: "전송 중...",
+        success: "보고서 이메일이 성공적으로 대기열에 추가되었습니다.",
+        errors: {
+          invalidEmail: "유효한 이메일 주소를 입력해 주세요.",
+          rateLimited:
+            "이 보고서에 대한 이메일 요청이 너무 많습니다. 나중에 다시 시도해 주세요.",
+          reportNotFound: "보고서를 찾을 수 없습니다.",
+          pdfGenerating:
+            "PDF가 아직 생성 중입니다. 잠시 후 다시 시도해 주세요.",
+          pdfUnavailable: "이 보고서에 대한 PDF를 사용할 수 없습니다.",
+          queueUnavailable:
+            "이메일 전송을 일시적으로 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
+          generic: "지금은 보고서 이메일을 보낼 수 없습니다.",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "탐색 경로",
+      analysisProgress: "분석 진행률",
+      secondOpinionAnalysisProgress: "세컨드 오피니언 분석 진행률",
+    },
     languageSwitcher: {
       label: "언어",
       placeholder: "언어 선택",
@@ -513,42 +548,6 @@ export const ko: TranslationDictionaryOverride = {
           maxFiles: "파일이 너무 많습니다. 일부 파일이 추가되지 않았습니다.",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "탐색 경로",
-      analysisProgress: "분석 진행률",
-      secondOpinionAnalysisProgress: "세컨드 오피니언 분석 진행률",
     },
     sidebar: {
       title: "사이드바",
