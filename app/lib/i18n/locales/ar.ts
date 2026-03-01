@@ -88,6 +88,42 @@ export const ar: TranslationDictionaryOverride = {
       scrollToTop: "التمرير للأعلى",
       scrollToBottom: "التمرير للأسفل",
     },
+    reportPdfActions: {
+      downloadPdf: "تنزيل ملف PDF",
+      emailReport: "إرسال التقرير عبر البريد",
+      printFallback: "طباعة",
+      generatingPdf: "جاري إنشاء ملف PDF...",
+      pdfUnavailable: "ملف PDF غير متوفر",
+      menuAriaLabel: "إجراءات التقرير",
+      emailDialog: {
+        title: "إرسال التقرير بصيغة PDF عبر البريد",
+        description:
+          "إرسال نسخة آمنة من هذا التقرير بصيغة PDF إلى عنوان بريد إلكتروني.",
+        emailLabel: "البريد الإلكتروني للمستلم",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "إلغاء",
+        send: "إرسال البريد",
+        sending: "جاري الإرسال...",
+        success: "تم إدراج إرسال التقرير في قائمة الانتظار بنجاح.",
+        errors: {
+          invalidEmail: "يرجى إدخال عنوان بريد إلكتروني صالح.",
+          rateLimited:
+            "طلبات البريد الإلكتروني لهذا التقرير كثيرة جداً. يرجى المحاولة مرة أخرى لاحقاً.",
+          reportNotFound: "التقرير غير موجود.",
+          pdfGenerating:
+            "ملف PDF لا يزال قيد الإنشاء. يرجى الانتظار والمحاولة مرة أخرى قريباً.",
+          pdfUnavailable: "ملف PDF غير متوفر لهذا التقرير.",
+          queueUnavailable:
+            "خدمة توصيل البريد غير متوفرة مؤقتاً. يرجى المحاولة مرة أخرى لاحقاً.",
+          generic: "تعذر إرسال التقرير عبر البريد الآن.",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "مسار التنقل",
+      analysisProgress: "تقدم التحليل",
+      secondOpinionAnalysisProgress: "تقدم تحليل الرأي الثاني",
+    },
     languageSwitcher: {
       label: "اللغة",
       placeholder: "اختر لغة",
@@ -514,42 +550,6 @@ export const ar: TranslationDictionaryOverride = {
           biomarkerInsights: "تحليل المؤشرات الحيوية",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "مسار التنقل",
-      analysisProgress: "تقدم التحليل",
-      secondOpinionAnalysisProgress: "تقدم تحليل الرأي الثاني",
     },
     sidebar: {
       title: "الشريط الجانبي",
@@ -3714,7 +3714,7 @@ export const ar: TranslationDictionaryOverride = {
         creditDeductedToastTitle: "تم استخدام الرصيد",
         creditDeductedToastMessage: {
           singular: "تم خصم 1 رصيد",
-          pluralTemplate: "تم خصم {count} رصيد",
+          pluralTemplate: "تم خصم {count} أرصدة",
         },
       },
       paymentRequired: {

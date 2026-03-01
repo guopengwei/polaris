@@ -88,6 +88,38 @@ export const zh_Hant: TranslationDictionaryOverride = {
       scrollToTop: "捲動至頂部",
       scrollToBottom: "捲動至底部",
     },
+    reportPdfActions: {
+      downloadPdf: "下載 PDF",
+      emailReport: "發送報告郵件",
+      printFallback: "列印",
+      generatingPdf: "正在生成 PDF...",
+      pdfUnavailable: "PDF 不可用",
+      menuAriaLabel: "報告操作",
+      emailDialog: {
+        title: "透過郵件發送報告 PDF",
+        description: "將此報告 PDF 的安全副本發送到指定的電子郵件地址。",
+        emailLabel: "收件人信箱",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "取消",
+        send: "發送郵件",
+        sending: "正在發送...",
+        success: "報告郵件已成功加入隊列。",
+        errors: {
+          invalidEmail: "請輸入有效的電子郵件地址。",
+          rateLimited: "此報告的郵件請求過多。請稍後再試。",
+          reportNotFound: "未找到報告。",
+          pdfGenerating: "PDF 仍在生成中。請稍等片刻後再試。",
+          pdfUnavailable: "此報告無法生成 PDF。",
+          queueUnavailable: "郵件發送服務暫時不可用。請稍後再試。",
+          generic: "目前無法發送報告郵件。",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "導覽路徑",
+      analysisProgress: "分析進度",
+      secondOpinionAnalysisProgress: "第二意見分析進度",
+    },
     languageSwitcher: {
       label: "語言",
       placeholder: "選擇語言",
@@ -507,42 +539,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
           maxFiles: "檔案數量過多，部分檔案未加入。",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "導覽路徑",
-      analysisProgress: "分析進度",
-      secondOpinionAnalysisProgress: "第二意見分析進度",
     },
     sidebar: {
       title: "側邊欄",

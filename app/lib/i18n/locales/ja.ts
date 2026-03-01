@@ -88,6 +88,42 @@ export const ja: TranslationDictionaryOverride = {
       scrollToTop: "上にスクロール",
       scrollToBottom: "下にスクロール",
     },
+    reportPdfActions: {
+      downloadPdf: "PDFをダウンロード",
+      emailReport: "レポートをメールで送信",
+      printFallback: "印刷",
+      generatingPdf: "PDFを生成中...",
+      pdfUnavailable: "PDFは利用不可",
+      menuAriaLabel: "レポートのアクション",
+      emailDialog: {
+        title: "レポートのPDFをメールで送信",
+        description:
+          "このレポートのPDFの安全なコピーを指定したメールアドレスに送信します。",
+        emailLabel: "宛先メールアドレス",
+        emailPlaceholder: "doctor@example.com",
+        cancel: "キャンセル",
+        send: "メールを送信",
+        sending: "送信中...",
+        success: "レポートのメール送信が正常にキューに追加されました。",
+        errors: {
+          invalidEmail: "有効なメールアドレスを入力してください。",
+          rateLimited:
+            "このレポートへのメール送信リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+          reportNotFound: "レポートが見つかりません。",
+          pdfGenerating:
+            "PDFはまだ生成中です。しばらく待ってからもう一度お試しください。",
+          pdfUnavailable: "このレポートではPDFを利用できません。",
+          queueUnavailable:
+            "メール送信サービスは一時的に利用できません。しばらくしてからもう一度お試しください。",
+          generic: "現在、レポートのメール送信ができません。",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "パンくずリスト",
+      analysisProgress: "分析の進捗",
+      secondOpinionAnalysisProgress: "セカンドオピニオン分析の進捗",
+    },
     languageSwitcher: {
       label: "言語",
       placeholder: "言語を選択",
@@ -518,42 +554,6 @@ export const ja: TranslationDictionaryOverride = {
             "ファイル数が多すぎます。一部のファイルは追加されませんでした。",
         },
       },
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "パンくずリスト",
-      analysisProgress: "分析の進捗",
-      secondOpinionAnalysisProgress: "セカンドオピニオン分析の進捗",
     },
     sidebar: {
       title: "サイドバー",

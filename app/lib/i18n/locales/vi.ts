@@ -88,6 +88,42 @@ export const vi: TranslationDictionaryOverride = {
       scrollToTop: "Cuộn lên đầu",
       scrollToBottom: "Cuộn xuống cuối",
     },
+    reportPdfActions: {
+      downloadPdf: "Tải xuống PDF",
+      emailReport: "Gửi báo cáo qua email",
+      printFallback: "In",
+      generatingPdf: "Đang tạo PDF...",
+      pdfUnavailable: "PDF không khả dụng",
+      menuAriaLabel: "Thao tác báo cáo",
+      emailDialog: {
+        title: "Gửi bản sao PDF qua email",
+        description:
+          "Gửi một bản sao bảo mật của báo cáo PDF này đến địa chỉ email.",
+        emailLabel: "Email người nhận",
+        emailPlaceholder: "bacsi@vi-du.com",
+        cancel: "Hủy",
+        send: "Gửi email",
+        sending: "Đang gửi...",
+        success: "Email báo cáo đã được đưa vào hàng đợi thành công.",
+        errors: {
+          invalidEmail: "Vui lòng nhập địa chỉ email hợp lệ.",
+          rateLimited:
+            "Quá nhiều yêu cầu gửi email cho báo cáo này. Vui lòng thử lại sau.",
+          reportNotFound: "Không tìm thấy báo cáo.",
+          pdfGenerating:
+            "PDF vẫn đang được tạo. Vui lòng đợi và thử lại sau giây lát.",
+          pdfUnavailable: "Bản PDF không khả dụng cho báo cáo này.",
+          queueUnavailable:
+            "Dịch vụ gửi email tạm thời không khả dụng. Vui lòng thử lại sau.",
+          generic: "Không thể gửi email báo cáo vào lúc này.",
+        },
+      },
+    },
+    a11y: {
+      breadcrumb: "Đường dẫn điều hướng",
+      analysisProgress: "Tiến độ phân tích",
+      secondOpinionAnalysisProgress: "Tiến độ phân tích ý kiến thứ hai",
+    },
     languageSwitcher: {
       label: "Ngôn ngữ",
       placeholder: "Chọn ngôn ngữ",
@@ -425,42 +461,6 @@ export const vi: TranslationDictionaryOverride = {
       },
       caveat:
         "Không phải lời khuyên y tế. AI có thể sai. Hãy dùng như điểm khởi đầu và xác nhận với đội ngũ chăm sóc của bạn.",
-    },
-    reportPdfActions: {
-      downloadPdf: "Download PDF",
-      emailReport: "Email report",
-      printFallback: "Print",
-      generatingPdf: "Generating PDF...",
-      pdfUnavailable: "PDF unavailable",
-      menuAriaLabel: "Report actions",
-      emailDialog: {
-        title: "Email report PDF",
-        description:
-          "Send a secure copy of this report PDF to an email address.",
-        emailLabel: "Recipient email",
-        emailPlaceholder: "doctor@example.com",
-        cancel: "Cancel",
-        send: "Send email",
-        sending: "Sending...",
-        success: "Report email queued successfully.",
-        errors: {
-          invalidEmail: "Please enter a valid email address.",
-          rateLimited:
-            "Too many email requests for this report. Please try again later.",
-          reportNotFound: "Report not found.",
-          pdfGenerating:
-            "PDF is still generating. Please wait and try again shortly.",
-          pdfUnavailable: "PDF is unavailable for this report.",
-          queueUnavailable:
-            "Email delivery is temporarily unavailable. Please try again later.",
-          generic: "Unable to send report email right now.",
-        },
-      },
-    },
-    a11y: {
-      breadcrumb: "Đường dẫn điều hướng",
-      analysisProgress: "Tiến độ phân tích",
-      secondOpinionAnalysisProgress: "Tiến độ phân tích ý kiến thứ hai",
     },
     sidebar: {
       title: "Thanh bên",
@@ -7481,7 +7481,7 @@ export const vi: TranslationDictionaryOverride = {
             guidelineAnalysis: {
               title: "Phân tích hướng dẫn",
               description:
-                "Thực hiện giải thích hướng dẫn từ hồ sơ mới nhất của bạn.",
+                "Thực hiện diễn giải hướng dẫn từ hồ sơ mới nhất của bạn.",
               unit: "mỗi lần chạy",
             },
             guidelineSuggestions: {
