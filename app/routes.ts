@@ -275,8 +275,21 @@ const apiRoutes = prefix("api", [
   route("poll/messages", "routes/api/poll.messages.ts"),
   route("poll/document-jobs", "routes/api/poll.document-jobs.ts"),
   route("poll/guideline-jobs", "routes/api/poll.guideline-jobs.ts"),
+  route("poll/report-pdfs", "routes/api/poll.report-pdfs.ts"),
   route("poll/second-opinion-jobs", "routes/api/poll.second-opinion-jobs.ts"),
   route("poll/trial-jobs", "routes/api/poll.trial-jobs.ts"),
+  route(
+    "reports/:reportType/:reportId/pdf",
+    "routes/api/reports.$reportType.$reportId.pdf.ts",
+  ),
+  route(
+    "reports/:reportType/:reportId/email",
+    "routes/api/reports.$reportType.$reportId.email.ts",
+  ),
+  route(
+    "support/translate-ai-report",
+    "routes/api/support.translate-ai-report.ts",
+  ),
 ]);
 
 export default [
