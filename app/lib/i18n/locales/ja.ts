@@ -3562,6 +3562,11 @@ export const ja: TranslationDictionaryOverride = {
           singular: "無料 1回",
           pluralTemplate: "無料 {count}回",
         },
+        creditDeductedToastTitle: "クレジット使用完了",
+        creditDeductedToastMessage: {
+          singular: "1 クレジットが使用されました",
+          pluralTemplate: "{count} クレジットが使用されました",
+        },
       },
       paymentRequired: {
         titles: {
@@ -6528,6 +6533,7 @@ export const ja: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "設定",
         account: "アカウント",
         credits: "クレジット",
         appearance: "外観",
@@ -7340,6 +7346,98 @@ export const ja: TranslationDictionaryOverride = {
         description:
           "Polarisを使用して自信を持って医療を進めている、何千人もの患者様やケアギバーの仲間に加わりましょう。",
         button: "今すぐ始める",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "料金 | {app}",
+        description:
+          "Polaris の基本機能および高度な AI 機能に必要なクレジット数をご確認いただけます。",
+      },
+      hero: {
+        badge: "クレジット料金",
+        title: "すべての機能で明確なクレジットコスト",
+        description:
+          "基本または高度な AI ワークフローを実行する前に、請求額を把握できます。",
+      },
+      summary: {
+        title: "クレジットの価値",
+        pricePerCreditTemplate: "1 クレジット = {price}",
+        advancedRunTemplate: "{credits} クレジット（高度な実行）= {price}",
+        bullets: {
+          cached: "キャッシュされた結果の表示は常に無料です",
+          refund: "分析が失敗した場合は全額返金されます",
+          neverExpire: "購入したクレジットに有効期限はありません",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 クレジット",
+          pluralTemplate: "{count} クレジット",
+        },
+        estimatedCostTemplate: "推定コスト: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "基本機能",
+          description: "分析のために記録を整理するコアな取り込みワークフロー。",
+          items: {
+            documentUpload: {
+              title: "ドキュメントのアップロードと処理",
+              description:
+                "AI 抽出が行われるアップロード済みドキュメントごとに 1 回課金されます。",
+              unit: "1 ドキュメントあたり",
+            },
+          },
+        },
+        advanced: {
+          title: "高度な機能",
+          description:
+            "ケアプラン作成や研究判断のための、より高度なコンテキストを持つ AI サービス。",
+          items: {
+            guidelineAnalysis: {
+              title: "ガイドライン分析",
+              description: "最新の記録からガイドラインの解釈を実行します。",
+              unit: "1 実行あたり",
+            },
+            guidelineSuggestions: {
+              title: "ガイドライン提案",
+              description:
+                "プロフィールから AI を活用した次の一歩の提案を生成します。",
+              unit: "1 実行あたり",
+            },
+            secondOpinion: {
+              title: "セカンドオピニオン",
+              description:
+                "現在のケアプランに対するセカンドオピニオンの要約を作成します。",
+              unit: "1 レポートあたり",
+            },
+            trialMatching: {
+              title: "治験マッチングまたは評価",
+              description:
+                "治験をマッチングし、選択した治験への適合性を評価します。",
+              unit: "1 実行あたり",
+            },
+            deepSearch: {
+              title: "ディープサーチ",
+              description:
+                "記録とエビデンスを横断して多角的な医学研究を実行します。",
+              unit: "1 レポートあたり",
+            },
+            molecularTumorBoard: {
+              title: "分子腫瘍ボード",
+              description: "分子病理学的な解釈レポートを生成します。",
+              unit: "1 レポートあたり",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "準備はよろしいですか？",
+        description:
+          "まずトライアルクレジットを使用するためにアカウントを作成し、いつでも追加できます。",
+        primary: "今すぐ始める",
+        secondary: "サポートに連絡",
       },
     },
   },

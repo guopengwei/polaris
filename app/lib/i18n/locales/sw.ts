@@ -1205,6 +1205,103 @@ export const sw: TranslationDictionaryOverride = {
         button: "Anza Sasa",
       },
     },
+    pricing: {
+      meta: {
+        title: "Bei | {app}",
+        description:
+          "Angalia hasa ni kiasi gani cha rasilimali (credits) ambacho Polaris inatoza kwa vipengele vya msingi na vya juu vya AI.",
+      },
+      hero: {
+        badge: "Bei za Rasilimali",
+        title: "Gharama za rasilimali zilizo wazi kwa kila kipengele",
+        description:
+          "Jua utatozwa kiasi gani kabla ya kuendesha mtiririko wa kazi wa AI wa msingi au wa juu.",
+      },
+      summary: {
+        title: "Thamani ya rasilimali",
+        pricePerCreditTemplate: "Rasilimali 1 = {price}",
+        advancedRunTemplate:
+          "Rasilimali {credits} (uendeshaji wa juu) = {price}",
+        bullets: {
+          cached:
+            "Kuangalia matokeo yaliyohifadhiwa (cached) ni bure kila wakati",
+          refund: "Rejesho kamili ikiwa uchambuzi utashindwa",
+          neverExpire: "Rasilimali zilizonunuliwa hazina muda wa mwisho",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "Rasilimali 1",
+          pluralTemplate: "Rasilimali {count}",
+        },
+        estimatedCostTemplate: "Gharama inayokadiriwa: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Vipengele vya msingi",
+          description:
+            "Mtiririko wa kazi wa uingizaji wa data unaopanga rekodi zako kwa ajili ya uchambuzi.",
+          items: {
+            documentUpload: {
+              title: "Upakiaji na usindikaji wa hati",
+              description:
+                "Inatozwa mara moja kwa kila hati inayopakiwa inayoingia kwenye uchimbaji wa AI.",
+              unit: "kwa kila hati",
+            },
+          },
+        },
+        advanced: {
+          title: "Vipengele vya juu",
+          description:
+            "Huduma za AI zenye muktadha wa juu kwa ajili ya upangaji wa huduma na maamuzi ya utafiti.",
+          items: {
+            guidelineAnalysis: {
+              title: "Uchambuzi wa miongozo",
+              description:
+                "Inafanya tafsiri ya miongozo kutoka kwa rekodi zako za hivi karibuni.",
+              unit: "kwa kila uendeshaji",
+            },
+            guidelineSuggestions: {
+              title: "Mapendekezo ya miongozo",
+              description:
+                "Inatengeneza mapendekezo ya hatua inayofuata kwa kutumia AI kutoka kwenye wasifu wako.",
+              unit: "kwa kila uendeshaji",
+            },
+            secondOpinion: {
+              title: "Maoni ya pili",
+              description:
+                "Inatengeneza muhtasari wa maoni ya pili kwa ajili ya mpango wako wa sasa wa huduma.",
+              unit: "kwa kila ripoti",
+            },
+            trialMatching: {
+              title: "Ulinganishaji au tathmini ya majaribio ya kliniki",
+              description:
+                "Inalinganisha majaribio na kutathmini utoshelevu kwa jaribio lililochaguliwa.",
+              unit: "kwa kila uendeshaji",
+            },
+            deepSearch: {
+              title: "Utafutaji wa Kina (Deep Search)",
+              description:
+                "Inafanya utafiti wa matibabu wa hatua nyingi kwenye rekodi na ushahidi.",
+              unit: "kwa kila ripoti",
+            },
+            molecularTumorBoard: {
+              title: "Bodi ya Uvimbe ya Molekuli",
+              description:
+                "Inatengeneza ripoti ya tafsiri ya patholojia ya molekuli.",
+              unit: "kwa kila ripoti",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Uko tayari kuanza?",
+        description:
+          "Unda akaunti ili utumie rasilimali za majaribio kwanza, kisha ongeza nyingine wakati wowote.",
+        primary: "Anza",
+        secondary: "Wasiliana na msaada",
+      },
+    },
   },
   dashboard: {
     title: "Nyumbani",
@@ -1400,8 +1497,13 @@ export const sw: TranslationDictionaryOverride = {
           pluralTemplate: "Krediti {count}",
         },
         freeTrialBadge: {
-          singular: "Krediti 1 ya bure",
-          pluralTemplate: "Krediti {count} za bure",
+          singular: "Rasilimali 1 ya bure",
+          pluralTemplate: "Rasilimali {count} za bure",
+        },
+        creditDeductedToastTitle: "Rasilimali zimetumika",
+        creditDeductedToastMessage: {
+          singular: "Rasilimali 1 imekatwa",
+          pluralTemplate: "Rasilimali {count} zimekatwa",
         },
       },
       paymentRequired: {
@@ -4841,6 +4943,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     settings: {
       menu: {
+        title: "Mipangilio",
         account: "Akaunti",
         credits: "Krediti",
         appearance: "Mwonekano",
