@@ -2,7 +2,7 @@ import {
   createReportEmailQueueMessage,
   enqueueReportEmailMessage,
 } from "@workers/shared/queues";
-import type { ActionFunctionArgs } from "react-router";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import {
@@ -33,12 +33,25 @@ type ReportEmailActionResponse =
         | "notification_queue_unavailable";
     };
 
+function createMethodNotAllowedResponse() {
+  return data<ReportEmailActionResponse>(
+    { ok: false, error: "method_not_allowed" },
+    {
+      status: 405,
+      headers: {
+        Allow: "POST",
+      },
+    },
+  );
+}
+
+export function loader(_args: LoaderFunctionArgs) {
+  return createMethodNotAllowedResponse();
+}
+
 export async function action({ request, params, context }: ActionFunctionArgs) {
   if (request.method !== "POST") {
-    return data<ReportEmailActionResponse>(
-      { ok: false, error: "method_not_allowed" },
-      { status: 405 },
-    );
+    return createMethodNotAllowedResponse();
   }
 
   const { user } = await requireUser(request);

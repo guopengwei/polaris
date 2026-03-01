@@ -45,6 +45,7 @@
     "db:seed-prod": "WRANGLER_LOG_PATH=.wrangler/logs wrangler d1 execute DB --remote --file=./app/lib/database/seed.sql",
     "queue:process": "vitest run scripts/process-queue-local.test.ts",
     "queue:process-stuck": "vitest run scripts/process-stuck-document.test.ts",
+    "queue:replay:guideline-dead-letters": "node ./scripts/queue/replay-guideline-dead-letters.mjs",
     "reset:all": "node ./scripts/reset-and-redeploy.mjs",
     "reset:all:staging": "node ./scripts/reset-and-redeploy.mjs --env staging",
     "reset:all:yes": "node ./scripts/reset-and-redeploy.mjs --yes"

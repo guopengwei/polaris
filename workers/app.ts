@@ -18,6 +18,42 @@ const requestHandler = createRequestHandler(
   import.meta.env.MODE,
 );
 
+function normalizeUnknownError(error: unknown) {
+  if (error instanceof Error) {
+    return {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+    };
+  }
+
+  if (typeof error === "string") {
+    return {
+      name: "Error",
+      message: error,
+    };
+  }
+
+  if (typeof error === "object" && error !== null) {
+    try {
+      return {
+        name: "NonErrorThrown",
+        message: JSON.stringify(error),
+      };
+    } catch {
+      return {
+        name: "NonErrorThrown",
+        message: String(error),
+      };
+    }
+  }
+
+  return {
+    name: "NonErrorThrown",
+    message: String(error),
+  };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const bindings = getBindingRegistry(env);
@@ -42,8 +78,8 @@ export default {
       });
       return response;
     } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      console.error(failure);
+      const failure = normalizeUnknownError(error);
+      console.error("Unhandled app worker request error", failure);
       metrics.httpRequest({
         method: request.method,
         path: new URL(request.url).pathname,
