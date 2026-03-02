@@ -31,6 +31,7 @@ import { I18nProvider } from "./lib/i18n/context";
 import { en as fallbackDictionary } from "./lib/i18n/locales/en";
 import { resolveRequestLanguage, serializeLanguage } from "./lib/i18n/server";
 import type { LanguageCode } from "./lib/i18n/types";
+import { serializeJsonForScript } from "./lib/security/script";
 import { useTextSize } from "./lib/text-size/components";
 import { parseTextSize } from "./lib/text-size/server";
 import stylesheet from "./styles/app.css?url";
@@ -172,7 +173,7 @@ export function Layout({
         <Meta />
         <Links />
         <ColorSchemeScript nonce={nonce} />
-        <link rel="stylesheet" href={stylesheet} precedence="high" />
+        <link rel="stylesheet" href={stylesheet} />
       </head>
       <body>
         <I18nProviderWithSync
@@ -195,6 +196,7 @@ export function Layout({
 export default function App({ loaderData }: Route.ComponentProps) {
   const { ENV, toast } = loaderData;
   const nonce = useNonce();
+  const envScript = `window.ENV = ${serializeJsonForScript(ENV)};`;
 
   useEffect(() => {
     if (toast?.type === "error") {
@@ -208,13 +210,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <Outlet />
-      <script
-        nonce={nonce}
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: false positive
-        dangerouslySetInnerHTML={{
-          __html: `window.ENV = ${JSON.stringify(ENV)}`,
-        }}
-      />
+      <script nonce={nonce}>{envScript}</script>
     </>
   );
 }
