@@ -23,6 +23,11 @@ import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
+  MAX_JOB_LATENCY_MS,
+  RETRY_SCHEDULE_SECONDS,
+  SECOND_OPINION_MAX_ATTEMPTS,
+} from "./retry";
+import {
   type AlternativeTreatment,
   type ClinicalTrialMatch,
   type Confidence,
@@ -50,8 +55,6 @@ type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 export const SECOND_OPINION_MODEL = "gemini-3.1-pro-preview";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
-export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays
-export const RETRY_SCHEDULE_SECONDS = [1, 5, 15, 45, 120];
 export const SECOND_OPINION_QUESTIONS = [
   "Is this diagnosis definitive, or could it be something else? What differential diagnoses should be ruled out?",
   "Are there additional tests (genetic, molecular, imaging) that could provide more certainty or guide treatment?",
@@ -67,6 +70,11 @@ export const SECOND_OPINION_QUESTIONS = [
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 
 export { SECOND_OPINION_BASELINE_GUIDELINE_ID };
+export {
+  MAX_JOB_LATENCY_MS,
+  RETRY_SCHEDULE_SECONDS,
+  SECOND_OPINION_MAX_ATTEMPTS,
+};
 export type {
   AlternativeTreatment,
   ClinicalTrialMatch,
@@ -900,7 +908,7 @@ export async function createSecondOpinionJobImpl(
     language,
     status: "queued",
     attempts: 0,
-    maxAttempts: 5,
+    maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
     payload: JSON.stringify({
       questions: input.questions,
       force: input.force ?? false,

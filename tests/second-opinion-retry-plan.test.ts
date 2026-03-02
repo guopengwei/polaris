@@ -1,0 +1,65 @@
+import { computeSecondOpinionRetryPlan } from "@workers/second-opinion/retry";
+import { describe, expect, it } from "vitest";
+
+describe("second opinion retry plan", () => {
+  it("retries transient failures while attempts remain", () => {
+    const nowMs = Date.UTC(2026, 2, 2, 10, 0, 0);
+    const queuedAt = new Date(nowMs - 30_000);
+
+    const plan = computeSecondOpinionRetryPlan({
+      queuedAt,
+      attempts: 1,
+      messageAttempts: 1,
+      maxAttempts: 5,
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: true, delaySeconds: 1 });
+  });
+
+  it("stops retrying once the latency window is exceeded", () => {
+    const nowMs = Date.UTC(2026, 2, 2, 10, 0, 0);
+    const queuedAt = new Date(nowMs - 601_000);
+
+    const plan = computeSecondOpinionRetryPlan({
+      queuedAt,
+      attempts: 1,
+      messageAttempts: 1,
+      maxAttempts: 5,
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: false });
+  });
+
+  it("stops retrying when queue delivery attempts are exhausted", () => {
+    const nowMs = Date.UTC(2026, 2, 2, 10, 0, 0);
+    const queuedAt = new Date(nowMs - 45_000);
+
+    const plan = computeSecondOpinionRetryPlan({
+      queuedAt,
+      attempts: 2,
+      messageAttempts: 3,
+      maxAttempts: 3,
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: false });
+  });
+
+  it("treats invalid argument errors as permanent failures", () => {
+    const nowMs = Date.UTC(2026, 2, 2, 10, 0, 0);
+    const queuedAt = new Date(nowMs - 45_000);
+
+    const plan = computeSecondOpinionRetryPlan({
+      queuedAt,
+      attempts: 1,
+      messageAttempts: 1,
+      maxAttempts: 5,
+      error: new Error("INVALID_ARGUMENT: bad request"),
+      nowMs,
+    });
+
+    expect(plan).toEqual({ retry: false });
+  });
+});
