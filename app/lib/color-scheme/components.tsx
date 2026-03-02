@@ -17,6 +17,7 @@ import {
   useSubmit,
 } from "react-router";
 import { z } from "zod";
+import { serializeJsonForScript } from "~/lib/security/script";
 import type { loader as rootLoader } from "~/root";
 
 export const ColorSchemeSchema = z.object({
@@ -74,7 +75,7 @@ export function ColorSchemeScript({ nonce }: { nonce: string }) {
   const colorScheme = useColorScheme();
 
   // Simple template string - no need for useMemo
-  const script = `let colorScheme = ${JSON.stringify(colorScheme)}; if (colorScheme === "system") { let media = window.matchMedia("(prefers-color-scheme: dark)"); if (media.matches) document.documentElement.classList.add("dark"); }`;
+  const script = `let colorScheme = ${serializeJsonForScript(colorScheme)}; if (colorScheme === "system") { let media = window.matchMedia("(prefers-color-scheme: dark)"); if (media.matches) document.documentElement.classList.add("dark"); }`;
 
   // Move condition inside hook to avoid conditional hook call
   useLayoutEffect(() => {
@@ -115,13 +116,7 @@ export function ColorSchemeScript({ nonce }: { nonce: string }) {
         media="(prefers-color-scheme: dark)"
         content={colorScheme === "light" ? "#ffffff" : "#09090b"}
       />
-      <script
-        nonce={nonce}
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: false positive
-        dangerouslySetInnerHTML={{
-          __html: script,
-        }}
-      />
+      <script nonce={nonce}>{script}</script>
     </>
   );
 }
