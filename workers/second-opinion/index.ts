@@ -33,6 +33,7 @@ import {
   integrationDeadLetters,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { computeSecondOpinionRetryPlan } from "./retry";
 import {
   createSecondOpinionClient,
   createSecondOpinionJobImpl,
@@ -43,7 +44,7 @@ import {
   MAX_JOB_LATENCY_MS,
   normaliseSecondOpinionLanguage,
   performSecondOpinion,
-  RETRY_SCHEDULE_SECONDS,
+  SECOND_OPINION_MAX_ATTEMPTS,
   SECOND_OPINION_QUESTIONS,
   SECOND_OPINION_QUEUE_NAME,
   type SecondOpinionRouteContext,
@@ -52,6 +53,10 @@ import {
   updateSecondOpinionStage,
   upsertSecondOpinion,
 } from "./shared";
+import {
+  STALE_SECOND_OPINION_ERROR,
+  sweepStaleSecondOpinionJobs,
+} from "./sweeper";
 
 const router = new Router<SecondOpinionWorkerEnv>();
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
@@ -407,7 +412,7 @@ async function handleQueue(
         continue;
       }
 
-      const retryPlan = determineRetryPlan(job, failure);
+      const retryPlan = determineRetryPlan(job, failure, message.attempts);
       await markSecondOpinionJobFailure(routeContext, job, failure, retryPlan);
 
       if (
@@ -472,6 +477,43 @@ async function handleQueue(
       }
     }
   }
+}
+
+async function handleScheduled(
+  event: ScheduledEvent,
+  env: SecondOpinionWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const context = createWorkerContext(
+    "second-opinion-worker",
+    new Request("https://scheduled.internal/second-opinion"),
+    env,
+    execution,
+  );
+  const logger = context.logger.child({
+    channel: "scheduled",
+    cron: event.cron,
+  });
+  const db = getWorkerDb(context.env);
+  const sweep = await sweepStaleSecondOpinionJobs(db, {
+    nowMs: event.scheduledTime,
+  });
+
+  if (sweep.sweptJobs > 0 || sweep.reportsMarkedFailed > 0) {
+    logger.warn("Marked stale second-opinion jobs as failed", {
+      reason: STALE_SECOND_OPINION_ERROR,
+      sweptJobs: sweep.sweptJobs,
+      reportsMarkedFailed: sweep.reportsMarkedFailed,
+      maxJobLatencyMs: MAX_JOB_LATENCY_MS,
+    });
+    return;
+  }
+
+  logger.info("Second-opinion stale-job sweep completed", {
+    sweptJobs: 0,
+    reportsMarkedFailed: 0,
+    maxJobLatencyMs: MAX_JOB_LATENCY_MS,
+  });
 }
 
 async function processSecondOpinionJob(
@@ -746,38 +788,18 @@ async function runSecondOpinionJob(
 function determineRetryPlan(
   job: SecondOpinionJobRow,
   error?: Error,
+  messageAttempts?: number,
 ): {
   retry: boolean;
   delaySeconds?: number;
 } {
-  if (error && isPermanentSecondOpinionError(error)) {
-    return { retry: false };
-  }
-  const ageMs = Date.now() - job.queuedAt.getTime();
-  if (ageMs >= MAX_JOB_LATENCY_MS) {
-    return { retry: false };
-  }
-  if (job.attempts >= (job.maxAttempts ?? 5)) {
-    return { retry: false };
-  }
-  const index = Math.min(
-    Math.max(job.attempts - 1, 0),
-    RETRY_SCHEDULE_SECONDS.length - 1,
-  );
-  return {
-    retry: true,
-    delaySeconds: RETRY_SCHEDULE_SECONDS[index],
-  };
-}
-
-function isPermanentSecondOpinionError(error: Error): boolean {
-  const message = (error?.message ?? "").toLowerCase();
-  return (
-    message.includes("invalid_argument") ||
-    message.includes("tool use with a response mime type") ||
-    message.includes("response mime type") ||
-    message.includes("responsemimetype")
-  );
+  return computeSecondOpinionRetryPlan({
+    queuedAt: job.queuedAt,
+    attempts: job.attempts,
+    messageAttempts,
+    maxAttempts: job.maxAttempts ?? SECOND_OPINION_MAX_ATTEMPTS,
+    error,
+  });
 }
 
 async function markSecondOpinionJobProcessing(
@@ -1115,5 +1137,12 @@ export default {
     execution: ExecutionContext,
   ) {
     await handleQueue(batch, env, execution);
+  },
+  async scheduled(
+    event: ScheduledEvent,
+    env: SecondOpinionWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    await handleScheduled(event, env, execution);
   },
 };

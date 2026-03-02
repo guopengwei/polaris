@@ -9,6 +9,9 @@
   ],
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "observability": { "enabled": true },
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
   "kv_namespaces": [
     {
       "binding": "APP_KV",
@@ -40,6 +43,8 @@
       {
         "queue": "polaris-second-opinion",
         "max_batch_size": 1,
+        "max_retries": 5,
+        "dead_letter_queue": "polaris-second-opinion-dead-letter",
         "max_concurrency": 10
       }
     ],
