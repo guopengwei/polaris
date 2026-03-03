@@ -68,6 +68,9 @@ export function useReportPdfPolling({
 
       if (previousSignatureRef.current === null) {
         previousSignatureRef.current = signature;
+        if (payload?.state && payload.state !== "generating") {
+          revalidator.revalidate();
+        }
         return;
       }
 
