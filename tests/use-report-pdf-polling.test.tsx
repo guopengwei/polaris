@@ -6,7 +6,10 @@ const mockRevalidate = vi.fn();
 let capturedOptions: {
   url: string | null;
   isEnabled: boolean;
-  onData?: (payload: { signature?: string }) => void;
+  onData?: (payload: {
+    signature?: string;
+    state?: "ready" | "generating" | "failed" | "missing";
+  }) => void;
 } | null = null;
 
 vi.mock("react-router", () => ({
@@ -18,7 +21,10 @@ vi.mock("~/lib/hooks/use-targeted-polling", () => ({
     (options: {
       url: string | null;
       isEnabled: boolean;
-      onData?: (payload: { signature?: string }) => void;
+      onData?: (payload: {
+        signature?: string;
+        state?: "ready" | "generating" | "failed" | "missing";
+      }) => void;
     }) => {
       capturedOptions = options;
       return null;
@@ -100,6 +106,25 @@ describe("useReportPdfPolling", () => {
     act(() => {
       renderer.unmount();
     });
+  });
+
+  it("revalidates when first poll response is already ready", () => {
+    act(() => {
+      create(
+        <HookHost
+          reportType="second-opinion"
+          reportId="report-2"
+          reportStatus="completed"
+          pdfKey={null}
+        />,
+      );
+    });
+
+    act(() => {
+      capturedOptions?.onData?.({ signature: "ready-sig", state: "ready" });
+    });
+
+    expect(mockRevalidate).toHaveBeenCalledTimes(1);
   });
 
   it("disables polling when report does not need PDF refresh", () => {
