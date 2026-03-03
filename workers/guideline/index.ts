@@ -42,6 +42,12 @@ import { getResponseText } from "~/lib/gemini/response";
 import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
+  buildGuidelineRecommendationFallback,
+  extractGuidelineRecommendations,
+  type GuidelineRecommendation,
+  mergeGuidelineRecommendations,
+} from "./recommendations";
+import {
   computeGuidelineRetryPlan,
   GUIDELINE_MAX_JOB_LATENCY_MS,
 } from "./retry";
@@ -56,12 +62,6 @@ import {
 } from "./shared";
 
 type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
-
-type GuidelineRecommendation = {
-  guidelineId: string;
-  rationale: string;
-  confidence: number;
-};
 
 type LanguageContext = {
   languageRequest?: string | null;
@@ -1542,75 +1542,48 @@ Important:
     });
 
     const raw = getResponseText(response);
-    const parsed = parseGeminiJson<GuidelineRecommendation[]>(raw);
+    const parsed = parseGeminiJson<unknown>(raw);
+    const validated = extractGuidelineRecommendations(
+      parsed,
+      guidelineNames,
+      boundedLimit,
+    );
 
-    if (!parsed || !Array.isArray(parsed) || parsed.length === 0) {
-      // Fallback to first few guidelines if LLM fails
+    if (validated.length === 0) {
       logger.warn("Guideline recommendation LLM returned empty set", {
-        reason: "no_parsed_results",
+        reason: parsed ? "no_valid_recommendations" : "no_parsed_results",
         summaryLength: summary.length,
         rawResponse: raw ?? null,
       });
-      return guidelineNames.slice(0, boundedLimit).map((name) => ({
-        guidelineId: name,
-        rationale: "Unable to determine relevance from patient summary",
-        confidence: 0,
-      }));
     }
 
-    // Validate and normalize the response
-    const validated = parsed
-      .filter((rec) => {
-        return (
-          rec.guidelineId &&
-          typeof rec.guidelineId === "string" &&
-          guidelineNames.includes(rec.guidelineId)
-        );
-      })
-      .map((rec) => ({
-        guidelineId: rec.guidelineId,
-        rationale:
-          typeof rec.rationale === "string" && rec.rationale.trim()
-            ? rec.rationale.trim()
-            : "Matched based on patient summary",
-        confidence:
-          typeof rec.confidence === "number" &&
-          rec.confidence >= 0 &&
-          rec.confidence <= 1
-            ? rec.confidence
-            : 0.5,
-      }))
-      .slice(0, boundedLimit);
+    const fallback = buildGuidelineRecommendationFallback(
+      summary,
+      guidelineNames,
+      boundedLimit,
+      new Set(validated.map((recommendation) => recommendation.guidelineId)),
+    );
 
-    if (validated.length === 0) {
-      logger.warn(
-        "Guideline recommendation parser returned zero valid entries",
-        {
-          reason: "no_valid_recommendations",
-          summaryLength: summary.length,
-          rawResponse: raw ?? null,
-        },
-      );
-      // Fallback if no valid recommendations
-      return guidelineNames.slice(0, boundedLimit).map((name) => ({
-        guidelineId: name,
-        rationale: "Default recommendation",
-        confidence: 0,
-      }));
+    if (validated.length < boundedLimit) {
+      logger.warn("Guideline recommendation fallback used", {
+        modelCount: validated.length,
+        fallbackCount: Math.max(0, boundedLimit - validated.length),
+      });
     }
 
-    return validated;
+    return mergeGuidelineRecommendations(validated, fallback, boundedLimit);
   } catch (error) {
     // Log error and return fallback
     logger.error("Error generating guideline recommendations", {
       summaryLength: summary.length,
       error: error instanceof Error ? error.message : String(error),
     });
-    return guidelineNames.slice(0, boundedLimit).map((name) => ({
-      guidelineId: name,
-      rationale: "Error generating recommendations",
-      confidence: 0,
-    }));
+
+    return buildGuidelineRecommendationFallback(
+      summary,
+      guidelineNames,
+      boundedLimit,
+    );
   }
 }
 

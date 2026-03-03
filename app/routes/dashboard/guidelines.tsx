@@ -74,6 +74,7 @@ import {
   patientContextSnapshots,
   userGuidelineSelections,
 } from "~/lib/database/schema";
+import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
@@ -571,6 +572,9 @@ export default function GuidelinesPage() {
   const jobAcksRef = useRef<Set<string>>(new Set());
   const pollingSignatureRef = useRef<string | null>(null);
   const suggestionsPaywallToastAckRef = useRef(false);
+  const lastSelectionDataRef = useRef<ActionData | undefined>(
+    selectionFetcher.data,
+  );
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
       if (!jobId) return;
@@ -713,9 +717,17 @@ export default function GuidelinesPage() {
   ]);
 
   useEffect(() => {
-    const selectionData = selectionFetcher.data;
+    const selectionData = consumeFetcherDataOnce(
+      selectionFetcher.state,
+      selectionFetcher.data,
+      lastSelectionDataRef,
+    );
+    if (!selectionData) {
+      return;
+    }
+
     if (
-      selectionData?.success === true &&
+      selectionData.success === true &&
       selectionData.intent === "select-guideline"
     ) {
       const template = selection.toasts.guidelineSelectedTemplate;
@@ -728,7 +740,7 @@ export default function GuidelinesPage() {
     }
 
     if (
-      selectionData?.success === false &&
+      selectionData.success === false &&
       selectionData.intent === "select-guideline"
     ) {
       toast.error(selection.dialog.genericError);
@@ -739,6 +751,7 @@ export default function GuidelinesPage() {
     selection.dialog.genericError,
     selection.toasts.guidelineSelectedTemplate,
     selectionFetcher.data,
+    selectionFetcher.state,
   ]);
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
