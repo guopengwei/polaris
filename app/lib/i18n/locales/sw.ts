@@ -1368,6 +1368,24 @@ export const sw: TranslationDictionaryOverride = {
       pageDescription:
         "Zana za ziada unazoweza kutumia ukiwa tayari kwa maelezo zaidi.",
       openTool: "Fungua",
+      runAll: {
+        title: "Tekeleza uchambuzi wote",
+        description:
+          "Anza uchambuzi wa miongozo, maoni ya pili, majaribio, na molekuli pamoja.",
+        button: "Tekeleza yote",
+        running: "Inaanza...",
+        toasts: {
+          started: "Uchambuzi wote umeanza.",
+          partialFailureTemplate:
+            "Imeanza na matatizo. Imeshindwa kuanza: {tools}.",
+          allFailedTemplate:
+            "Imeshindwa kuanza uchambuzi. Imeshindwa kuanza: {tools}.",
+          noRecommendations:
+            "Hakuna mapendekezo ya mwongozo yaliyo tayari bado. Tafadhali jaribu tena.",
+          paymentRequired: "Mikopo haitoshi kutekeleza uchambuzi wote.",
+          failed: "Haiwezi kutekeleza uchambuzi wote kwa sasa.",
+        },
+      },
       tools: {
         guidelines: {
           description:

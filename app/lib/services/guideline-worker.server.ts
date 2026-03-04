@@ -84,14 +84,22 @@ const ANALYSIS_JOB_REUSE_WINDOW_MS = 2 * 60 * 1000; // Align with worker retry w
 export async function requestGuidelineRecommendations(
   env: EnvWithGuidelineService,
   patientId: string,
-  init?: { signal?: AbortSignal },
+  init?: {
+    signal?: AbortSignal;
+    limit?: number;
+    language?: string;
+  },
 ): Promise<GuidelineRecommendationResponse> {
   return requestGuidelineWorker<GuidelineRecommendationResponse>(
     env,
     "/v1/guidelines/recommend",
     {
       method: "POST",
-      body: { patientId },
+      body: {
+        patientId,
+        limit: init?.limit,
+        language: init?.language,
+      },
       signal: init?.signal,
     },
   );

@@ -3513,6 +3513,24 @@ export const en = {
       pageDescription:
         "Extra tools you can use when you’re ready for more detail.",
       openTool: "Open",
+      runAll: {
+        title: "Run all analyses",
+        description:
+          "Start guideline, second opinion, trials, and molecular analyses together.",
+        button: "Run all",
+        running: "Starting...",
+        toasts: {
+          started: "Started all analyses.",
+          partialFailureTemplate:
+            "Started with issues. Failed to start: {tools}.",
+          allFailedTemplate:
+            "Could not start analyses. Failed to start: {tools}.",
+          noRecommendations:
+            "No guideline recommendation is ready yet. Please try again.",
+          paymentRequired: "Not enough credits to run all analyses.",
+          failed: "Unable to run all analyses right now.",
+        },
+      },
       tools: {
         guidelines: {
           description:

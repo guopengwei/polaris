@@ -3257,6 +3257,24 @@ export const vi: TranslationDictionaryOverride = {
       pageDescription:
         "Các công cụ bổ sung khi bạn sẵn sàng xem nhiều chi tiết hơn.",
       openTool: "Mở",
+      runAll: {
+        title: "Chạy tất cả phân tích",
+        description:
+          "Bắt đầu hướng dẫn, ý kiến thứ hai, thử nghiệm lâm sàng và phân tích phân tử cùng lúc.",
+        button: "Chạy tất cả",
+        running: "Đang bắt đầu...",
+        toasts: {
+          started: "Đã bắt đầu tất cả các phân tích.",
+          partialFailureTemplate:
+            "Đã bắt đầu với một số lỗi. Không thể bắt đầu: {tools}.",
+          allFailedTemplate:
+            "Không thể bắt đầu phân tích. Lỗi khởi động: {tools}.",
+          noRecommendations:
+            "Chưa có khuyến nghị hướng dẫn nào sẵn sàng. Vui lòng thử lại sau.",
+          paymentRequired: "Không đủ tín dụng để chạy tất cả các phân tích.",
+          failed: "Hiện tại không thể chạy tất cả các phân tích.",
+        },
+      },
       tools: {
         guidelines: {
           description:

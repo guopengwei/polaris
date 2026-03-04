@@ -3244,6 +3244,24 @@ export const ja: TranslationDictionaryOverride = {
       pageTitle: "ツールを探す",
       pageDescription: "詳しく見たいときに使える追加ツールです。",
       openTool: "開く",
+      runAll: {
+        title: "すべての分析を実行",
+        description:
+          "ガイドライン、セカンドオピニオン、治験、分子標的の分析を一括で開始します。",
+        button: "すべて実行",
+        running: "開始中...",
+        toasts: {
+          started: "すべての分析を開始しました。",
+          partialFailureTemplate:
+            "一部の問題が発生しました。開始に失敗: {tools}",
+          allFailedTemplate: "分析を開始できませんでした。開始に失敗: {tools}",
+          noRecommendations:
+            "ガイドラインの推奨事項がまだ準備できていません。もう一度お試しください。",
+          paymentRequired:
+            "すべての分析を実行するためのクレジットが不足しています。",
+          failed: "現在、すべての分析を実行できません。",
+        },
+      },
       tools: {
         guidelines: {
           description:

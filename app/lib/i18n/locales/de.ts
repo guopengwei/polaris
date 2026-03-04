@@ -3467,6 +3467,25 @@ export const de: TranslationDictionaryOverride = {
       pageDescription:
         "Zusätzliche Tools, wenn Sie bereit für mehr Details sind.",
       openTool: "Öffnen",
+      runAll: {
+        title: "Alle Analysen ausführen",
+        description:
+          "Starten Sie Leitlinien-, Zweitmeinungs-, Studien- und Molekularanalysen zusammen.",
+        button: "Alle ausführen",
+        running: "Wird gestartet...",
+        toasts: {
+          started: "Alle Analysen wurden gestartet.",
+          partialFailureTemplate:
+            "Mit Problemen gestartet. Fehler beim Start von: {tools}.",
+          allFailedTemplate:
+            "Analysen konnten nicht gestartet werden. Fehler beim Start von: {tools}.",
+          noRecommendations:
+            "Es ist noch keine Leitlinienempfehlung bereit. Bitte versuchen Sie es später erneut.",
+          paymentRequired:
+            "Nicht genügend Guthaben, um alle Analysen auszuführen.",
+          failed: "Alle Analysen können derzeit nicht ausgeführt werden.",
+        },
+      },
       tools: {
         guidelines: {
           description:

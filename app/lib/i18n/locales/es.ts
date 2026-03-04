@@ -3451,6 +3451,25 @@ export const es: TranslationDictionaryOverride = {
       pageDescription:
         "Herramientas extra que puedes usar cuando estés listo para más detalle.",
       openTool: "Abrir",
+      runAll: {
+        title: "Ejecutar todos los análisis",
+        description:
+          "Inicie juntos los análisis de guías, segunda opinión, ensayos y molecular.",
+        button: "Ejecutar todos",
+        running: "Iniciando...",
+        toasts: {
+          started: "Se iniciaron todos los análisis.",
+          partialFailureTemplate:
+            "Iniciado con problemas. Error al iniciar: {tools}.",
+          allFailedTemplate:
+            "No se pudieron iniciar los análisis. Error al iniciar: {tools}.",
+          noRecommendations:
+            "Aún no hay recomendaciones de guías listas. Inténtelo de nuevo.",
+          paymentRequired:
+            "Créditos insuficientes para ejecutar todos los análisis.",
+          failed: "No se pueden ejecutar todos los análisis en este momento.",
+        },
+      },
       tools: {
         guidelines: {
           description:
