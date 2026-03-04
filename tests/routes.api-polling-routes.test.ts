@@ -14,4 +14,15 @@ describe("API poll route registration", () => {
       'route("poll/report-pdfs", "routes/api/poll.report-pdfs.ts")',
     );
   });
+
+  it("registers the explore polling endpoint", () => {
+    const routesConfig = readFileSync(
+      resolve(process.cwd(), "app/routes.ts"),
+      "utf8",
+    );
+
+    expect(routesConfig).toContain(
+      'route("poll/explore-jobs", "routes/api/poll.explore-jobs.ts")',
+    );
+  });
 });

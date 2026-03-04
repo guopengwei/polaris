@@ -18,7 +18,7 @@ Allow caregivers to create **proxy patient** accounts directly from their dashbo
 | Account claiming | No — proxy patients stay caregiver-managed forever | Simplifies the model; no upgrade path needed |
 | Multi-caregiver access | Single caregiver only (the creator) | v1 simplicity; no invitation flow for proxies |
 | Dashboard experience | Full patient dashboard, identical to real patients | Maximum feature reuse; caregiver can do everything a patient can |
-| One-Click Analysis | Comprehensive "Run All" feature | Allows triggering all relevant AI reports (MTB, Trials, etc.) in a single action |
+| One-Click Analysis | Comprehensive "Run All" feature | Allows triggering all relevant AI reports (MTB, Trials, etc.) in a single action. Automatically persists recommended guideline selections and uses targeted polling for progress tracking. |
 | Routing | Namespaced proxy routes (`/dashboard/proxy/:id/*`) | Clean separation from real patient and caregiver workspace routes |
 | Data model | Real user record with `isProxy` flag | All existing features work without modification — they query by `patientId` |
 | Credit billing | Caregiver pays from their own credits | Proxy patients have no account/credits of their own |

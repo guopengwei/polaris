@@ -20,8 +20,33 @@ vi.mock("~/lib/queries/guidelines.server", () => ({
   fetchGuidelineJobs: vi.fn(),
 }));
 
+vi.mock("~/lib/services/patient-dashboard.server", () => ({
+  getPatientGuidelineStatus: vi.fn(),
+}));
+
+vi.mock("~/lib/services/deep-search-worker.server", () => ({
+  listDeepSearchReports: vi.fn(),
+}));
+
+vi.mock("~/lib/services/molecular-tumor-board.server", () => ({
+  listMolecularTumorBoardTasks: vi.fn(),
+}));
+
 vi.mock("~/lib/services/trial-matching.worker.server", () => ({
   getLatestTrialMatchingJob: vi.fn(),
+}));
+
+vi.mock("~/lib/database/db.server", () => ({
+  db: {
+    query: {
+      guidelineJobs: {
+        findFirst: vi.fn(),
+      },
+      secondOpinionReports: {
+        findFirst: vi.fn(),
+      },
+    },
+  },
 }));
 
 vi.mock("~/lib/services/report-pdf.server", () => ({
@@ -32,9 +57,13 @@ vi.mock("~/lib/services/report-pdf.server", () => ({
   buildReportPdfPollSignature: vi.fn(),
 }));
 
+import { db } from "~/lib/database/db.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { fetchGuidelineJobs } from "~/lib/queries/guidelines.server";
+import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
+import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import {
   buildReportPdfPollSignature,
   resolveReportPdfRecord,
@@ -42,6 +71,7 @@ import {
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
+import { loader as explorePollLoader } from "~/routes/api/poll.explore-jobs";
 import { loader as guidelinePollLoader } from "~/routes/api/poll.guideline-jobs";
 import { loader as reportPdfPollLoader } from "~/routes/api/poll.report-pdfs";
 import { loader as trialPollLoader } from "~/routes/api/poll.trial-jobs";
@@ -57,7 +87,20 @@ describe("poll job APIs", () => {
     } as never);
     vi.mocked(getUserLanguage).mockResolvedValue("en" as never);
     vi.mocked(fetchGuidelineJobs).mockResolvedValue([] as never);
+    vi.mocked(getPatientGuidelineStatus).mockResolvedValue({
+      state: "not_started",
+      guidelineId: null,
+      updatedAt: null,
+    } as never);
+    vi.mocked(listDeepSearchReports).mockResolvedValue([] as never);
+    vi.mocked(listMolecularTumorBoardTasks).mockResolvedValue([] as never);
     vi.mocked(getLatestTrialMatchingJob).mockResolvedValue(null as never);
+    vi.mocked(db.query.guidelineJobs.findFirst).mockResolvedValue(
+      null as never,
+    );
+    vi.mocked(db.query.secondOpinionReports.findFirst).mockResolvedValue(
+      null as never,
+    );
     vi.mocked(resolveReportPdfRecord).mockResolvedValue(null as never);
     vi.mocked(buildReportPdfPollSignature).mockReturnValue("missing|signature");
   });
@@ -115,6 +158,64 @@ describe("poll job APIs", () => {
       "proxy-1",
     );
     expect(getLatestTrialMatchingJob).toHaveBeenCalledWith("proxy-1");
+  });
+
+  it("returns pending state for explore polling and respects proxy patient access", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+    vi.mocked(getUserLanguage).mockResolvedValue("es" as never);
+    vi.mocked(getPatientGuidelineStatus).mockResolvedValue({
+      state: "processing",
+      guidelineId: "nccn_colon_v2",
+      updatedAt: "2026-03-04T01:00:00.000Z",
+    } as never);
+    vi.mocked(db.query.guidelineJobs.findFirst).mockResolvedValue({
+      status: "processing",
+      queuedAt: new Date("2026-03-04T01:00:00.000Z"),
+      startedAt: new Date("2026-03-04T01:00:05.000Z"),
+      updatedAt: new Date("2026-03-04T01:00:10.000Z"),
+      completedAt: null,
+      id: "second-opinion-job-1",
+    } as never);
+
+    const request = new Request(
+      "https://polaris.test/api/poll/explore-jobs?patientId=proxy-1",
+    );
+    const response = (await explorePollLoader({ request } as never)) as {
+      data: {
+        hasPendingJobs: boolean;
+        signature: string;
+      };
+    };
+
+    expect(assertPatientAccess).toHaveBeenCalledWith(
+      "caregiver-1",
+      "caregiver_support",
+      "proxy-1",
+    );
+    expect(getUserLanguage).toHaveBeenCalledWith("proxy-1");
+    expect(getPatientGuidelineStatus).toHaveBeenCalledWith("proxy-1", "es");
+    expect(response.data.hasPendingJobs).toBe(true);
+    expect(response.data.signature).toContain("processing");
+  });
+
+  it("returns idle state for explore polling when no jobs are active (self-patient)", async () => {
+    const request = new Request("https://polaris.test/api/poll/explore-jobs");
+    const response = (await explorePollLoader({ request } as never)) as {
+      data: {
+        hasPendingJobs: boolean;
+        signature: string;
+      };
+    };
+
+    expect(assertPatientAccess).toHaveBeenCalledWith(
+      "patient-1",
+      "patient",
+      "patient-1",
+    );
+    expect(response.data.hasPendingJobs).toBe(false);
+    expect(response.data.signature).toContain("not_started");
   });
 
   it("returns missing state when polled report does not exist", async () => {

@@ -7,6 +7,7 @@ import {
   deepSearchReports,
   guidelineJobs,
   secondOpinionReports,
+  userGuidelineSelections,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -267,6 +268,24 @@ export async function action({
         { status: 422 },
       );
     }
+
+    const now = new Date();
+    await db
+      .insert(userGuidelineSelections)
+      .values({
+        patientId: proxyPatient.id,
+        selectedGuidelineId: recommendedGuidelineId,
+        selectedAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [userGuidelineSelections.patientId],
+        set: {
+          selectedGuidelineId: recommendedGuidelineId,
+          selectedAt: now,
+          updatedAt: now,
+        },
+      });
 
     for (const feature of [
       "guidelines.analysis",

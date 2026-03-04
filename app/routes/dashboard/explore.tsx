@@ -19,6 +19,7 @@ import {
   useLoaderData,
   useNavigation,
   useParams,
+  useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
 
@@ -46,12 +47,19 @@ import {
   guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
+import type { AnalysisStatus } from "~/lib/services/explore-status.server";
+import {
+  resolveSecondOpinionStatus,
+  resolveUpdatedAt,
+  toIsoString,
+} from "~/lib/services/explore-status.server";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
@@ -59,17 +67,12 @@ import { cn } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { requireUser } from "~/middlewares/auth-guard";
 
+export { resolveSecondOpinionStatus, resolveUpdatedAt, toIsoString };
+
 const EXPLORE_ROUTE = "/dashboard/explore" as const;
+const EXPLORE_POLL_ROUTE = "/api/poll/explore-jobs" as const;
 
 const IN_PROGRESS_STATUSES = new Set(["queued", "processing", "pending"]);
-
-type AnalysisStatus =
-  | "not_started"
-  | "queued"
-  | "processing"
-  | "pending"
-  | "completed"
-  | "failed";
 
 type ToolStatus = {
   label: string;
@@ -91,14 +94,6 @@ type ToolCard = {
   icon: typeof BookOpenCheckIcon;
   status?: ToolStatus;
   stats?: ToolStat[];
-};
-
-type SecondOpinionJob = typeof guidelineJobs.$inferSelect;
-type SecondOpinionReport = typeof secondOpinionReports.$inferSelect;
-
-type SecondOpinionStatus = {
-  state: AnalysisStatus;
-  updatedAt: string | null;
 };
 
 export type RunAllToolId =
@@ -124,60 +119,6 @@ export type RunAllActionData =
       freeTrialRemaining?: number;
       failedTools?: RunAllToolId[];
     };
-
-export function toIsoString(value: Date | string | number | null | undefined) {
-  if (!value) return null;
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "number") return new Date(value).toISOString();
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
-}
-
-export function resolveUpdatedAt(
-  ...values: Array<Date | string | number | null | undefined>
-) {
-  for (const value of values) {
-    const resolved = toIsoString(value);
-    if (resolved) return resolved;
-  }
-  return null;
-}
-
-export function resolveSecondOpinionStatus(
-  job: SecondOpinionJob | null,
-  report: SecondOpinionReport | null,
-): SecondOpinionStatus {
-  if (job && job.status !== "completed") {
-    return {
-      state: job.status,
-      updatedAt: resolveUpdatedAt(job.startedAt, job.queuedAt, job.updatedAt),
-    };
-  }
-
-  if (report) {
-    return {
-      state: report.status,
-      updatedAt: resolveUpdatedAt(report.updatedAt, report.generatedAt),
-    };
-  }
-
-  if (job) {
-    return {
-      state: job.status,
-      updatedAt: resolveUpdatedAt(
-        job.completedAt,
-        job.startedAt,
-        job.queuedAt,
-        job.updatedAt,
-      ),
-    };
-  }
-
-  return {
-    state: "not_started",
-    updatedAt: null,
-  };
-}
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.explore.breadcrumb },
@@ -277,6 +218,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function ExploreRoute() {
   const { proxyPatientId } = useParams();
+  const explorePollUrl = proxyPatientId
+    ? `${EXPLORE_POLL_ROUTE}?patientId=${encodeURIComponent(proxyPatientId)}`
+    : EXPLORE_POLL_ROUTE;
   const {
     guidelineStatus,
     deepSearch,
@@ -290,11 +234,57 @@ export default function ExploreRoute() {
   const sidebar = translations.dashboard.sidebar.items;
   const formatRelativeTime = useRelativeTimeFormatter();
   const navigation = useNavigation();
+  const revalidator = useRevalidator();
   const hasPendingRunAllToast = useRef(false);
+  const pollingSignatureRef = useRef<string | null>(null);
   const isRunAllSubmitting =
     Boolean(proxyPatientId) &&
     navigation.state === "submitting" &&
     navigation.formData?.get("intent") === "run-all";
+  // Deep search is excluded — "Run All" does not start deep search jobs.
+  const hasRunAllProcessingJobs =
+    IN_PROGRESS_STATUSES.has(guidelineStatus.state) ||
+    IN_PROGRESS_STATUSES.has(secondOpinion.state) ||
+    Boolean(trials.job && IN_PROGRESS_STATUSES.has(trials.job.status)) ||
+    Boolean(
+      molecularTumorBoard.latestTask &&
+        IN_PROGRESS_STATUSES.has(molecularTumorBoard.latestTask.status),
+    );
+  const isRunAllDisabled = isRunAllSubmitting || hasRunAllProcessingJobs;
+  const pendingPollItems = useMemo(() => {
+    const items: Array<{ queuedAt: string | null }> = [];
+    if (IN_PROGRESS_STATUSES.has(guidelineStatus.state)) {
+      items.push({ queuedAt: guidelineStatus.updatedAt });
+    }
+    if (
+      deepSearch.latestReport &&
+      IN_PROGRESS_STATUSES.has(deepSearch.latestReport.status)
+    ) {
+      items.push({ queuedAt: deepSearch.latestReport.updatedAt });
+    }
+    if (trials.job && IN_PROGRESS_STATUSES.has(trials.job.status)) {
+      items.push({ queuedAt: trials.updatedAt });
+    }
+    if (
+      molecularTumorBoard.latestTask &&
+      IN_PROGRESS_STATUSES.has(molecularTumorBoard.latestTask.status)
+    ) {
+      items.push({ queuedAt: molecularTumorBoard.latestTask.updatedAt });
+    }
+    if (IN_PROGRESS_STATUSES.has(secondOpinion.state)) {
+      items.push({ queuedAt: secondOpinion.updatedAt });
+    }
+    return items;
+  }, [
+    deepSearch.latestReport,
+    guidelineStatus.state,
+    guidelineStatus.updatedAt,
+    molecularTumorBoard.latestTask,
+    secondOpinion.state,
+    secondOpinion.updatedAt,
+    trials.job,
+    trials.updatedAt,
+  ]);
   const runAllToolLabelMap: Record<RunAllToolId, string> = useMemo(
     () => ({
       guidelineAnalysis: sidebar.guidelines,
@@ -313,6 +303,22 @@ export default function ExploreRoute() {
   useEffect(() => {
     void trackUxEvent("explore_opened");
   }, []);
+
+  useTargetedPolling<{ signature: string }, (typeof pendingPollItems)[number]>({
+    url: explorePollUrl,
+    pendingItems: pendingPollItems,
+    onData: (payload) => {
+      if (!payload?.signature) return;
+      if (pollingSignatureRef.current === null) {
+        pollingSignatureRef.current = payload.signature;
+        return;
+      }
+      if (pollingSignatureRef.current !== payload.signature) {
+        pollingSignatureRef.current = payload.signature;
+        revalidator.revalidate();
+      }
+    },
+  });
 
   useEffect(() => {
     if (!proxyPatientId) {
@@ -607,8 +613,8 @@ export default function ExploreRoute() {
           <CardFooter>
             <Form method="post">
               <input type="hidden" name="intent" value="run-all" />
-              <Button type="submit" size="sm" disabled={isRunAllSubmitting}>
-                {isRunAllSubmitting ? t.runAll.running : t.runAll.button}
+              <Button type="submit" size="sm" disabled={isRunAllDisabled}>
+                {isRunAllDisabled ? t.runAll.running : t.runAll.button}
               </Button>
             </Form>
           </CardFooter>

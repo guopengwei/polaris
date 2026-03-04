@@ -14,6 +14,9 @@ const mockScheduleSecondOpinionJob = vi.fn();
 const mockTriggerTrialMatchingJob = vi.fn();
 const mockGetTumorBoardSources = vi.fn();
 const mockStartMolecularTumorBoardTask = vi.fn();
+const mockDbInsert = vi.fn();
+const mockDbInsertValues = vi.fn();
+const mockDbInsertOnConflictDoUpdate = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
@@ -71,6 +74,7 @@ vi.mock("~/lib/services/molecular-tumor-board.server", () => ({
 
 vi.mock("~/lib/database/db.server", () => ({
   db: {
+    insert: mockDbInsert,
     select: vi.fn(),
     query: {
       guidelineJobs: {
@@ -96,6 +100,13 @@ vi.mock("~/routes/dashboard/explore", () => ({
 describe("proxy explore run-all action", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockDbInsertOnConflictDoUpdate.mockResolvedValue(undefined);
+    mockDbInsertValues.mockReturnValue({
+      onConflictDoUpdate: mockDbInsertOnConflictDoUpdate,
+    });
+    mockDbInsert.mockReturnValue({
+      values: mockDbInsertValues,
+    });
 
     mockRequireUser.mockResolvedValue({
       user: {
@@ -218,6 +229,16 @@ describe("proxy explore run-all action", () => {
     expect(result.data.success).toBe(true);
     expect(result.data.guidelineId).toBe("nccn_nsclc_v1");
     expect(result.data.failedTools).toEqual([]);
+    expect(mockDbInsert).toHaveBeenCalledOnce();
+    expect(mockDbInsertValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        patientId: "proxy-1",
+        selectedGuidelineId: "nccn_nsclc_v1",
+        selectedAt: expect.any(Date),
+        updatedAt: expect.any(Date),
+      }),
+    );
+    expect(mockDbInsertOnConflictDoUpdate).toHaveBeenCalledOnce();
 
     expect(mockScheduleGuidelineRecommendationJob).toHaveBeenCalledWith(
       expect.anything(),
