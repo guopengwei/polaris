@@ -56,7 +56,7 @@ Adopt a consistent UI structure for report-like AI outputs:
 ### 3.2 Page-level implementations
 Each AI surface uses the shared layout and reuses existing detailed tabs.
 
-*   **Targeted Polling**: AI-heavy pages use `useTargetedPolling` to listen for state changes from lightweight `/api/poll/*` endpoints, triggering revalidation only when a status "signature" change is detected.
+*   **Targeted Polling**: AI-heavy pages use `useTargetedPolling` to listen for state changes from lightweight `/api/poll/*` endpoints, triggering revalidation only when a status "signature" change is detected. This mechanism is used by Documents, Guidelines, Second Opinion, Trials, and Explore pages.
 
 * Guidelines
   * Summary first: `GuidelinePatientOverview`

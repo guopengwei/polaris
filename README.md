@@ -189,7 +189,8 @@ Polaris employs a microservices architecture with specialized workers:
 
 **Explore Tools "Run All" for Proxy Patients (March 2026)**:
 - **One-Click Comprehensive Analysis**: Introduced a "Run All" feature in the Explore Tools page specifically for proxy patients. Caregivers can now trigger a full suite of AI reports (Guidelines, Second Opinion, Clinical Trials, and Molecular Tumor Board) in a single action.
-- **Automated Tool Sequencing**: The system automatically fetches guideline recommendations first and then parallelizes subsequent AI tasks, providing real-time toast notifications for each tool's startup status.
+- **Automated Tool Sequencing**: The system automatically fetches guideline recommendations first, persists the selection in `user_guideline_selections`, and then parallelizes subsequent AI tasks.
+- **Targeted Polling Integration**: The Explore page uses a dedicated `/api/poll/explore-jobs` endpoint with the `useTargetedPolling` hook to efficiently track the progress of all triggered tasks simultaneously.
 - **Enhanced Error Handling**: Robust handling for insufficient credits or missing document sources, with localized feedback for partial task failures.
 
 **Admin & Settings Refinements (Feb 2026)**:
@@ -200,7 +201,7 @@ Polaris employs a microservices architecture with specialized workers:
 - **Visual Consistency**: Unified the use of shadows, borders, and gradients across the dashboard and admin management interfaces.
 
 **Targeted Polling & Admin Enhancements (Feb 2026)**:
-- **Targeted Polling**: Replaced adaptive polling with a more efficient "targeted" mechanism. Pages now poll lightweight `/api/poll/*` endpoints for state signatures, triggering a full revalidation only when the underlying job state actually changes.
+- **Targeted Polling**: Replaced adaptive polling with a more efficient "targeted" mechanism. Pages (Documents, Guidelines, Second Opinion, Trials, Explore) now poll lightweight `/api/poll/*` endpoints for state signatures, triggering a full revalidation only when the underlying job state actually changes.
 - **Admin Caregiver Management**: Introduced a dedicated `/admin/caregivers` section for listing, creating, and deleting caregiver accounts, along with patient connection management.
 - **Manual Credit Adjustments**: Admins can now manually adjust user credit balances from the Users table with mandatory reason logging and full audit trail support.
 - **Improved Legal Loading**: Refactored static legal pages (Privacy, Terms, Security) to use an asynchronous document loader, ensuring cleaner localization handling.

@@ -167,13 +167,13 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 - **Caregiver Workspace**: Support team can translate AI reports on-the-fly to their own preferred language without affecting the patient's record.
 - **Syncing**: The `root.tsx` loader syncs the session user's `preferredLanguage` to the `__polaris_lang` cookie to ensure consistent UI and AI output.
 - **Architecture**: Locales are code-split via dynamic imports in `dictionaries.ts`. Server-side synchronous access uses `dictionaries.sync.server.ts`.
-- **Targeted Polling**: Use `useTargetedPolling` for AI-heavy pages to trigger revalidations based on state signatures from `/api/poll/*` endpoints.
+- **Targeted Polling**: Use `useTargetedPolling` for AI-heavy pages (Documents, Guidelines, Second Opinion, Trials, Explore) to trigger revalidations based on state signatures from `/api/poll/*` endpoints.
 - **Legal Compliance**: Jurisdiction-specific legal documents are centralized in `app/lib/i18n/legal-documents.ts` and loaded via `legal-documents-loader.ts`.
 - **Biomarker Unit Standardization**: Automated conversion of lab values to SI units (mmol/L, µmol/L, g/L) occurs during ingestion and manual entry via `standardizeBiomarker`.
 - **Date Handling**: Date-only values (self-reports, biomarkers, report dates) must be parsed as local dates (YYYY-MM-DD prefix) to avoid timezone-related shifts. Document dates cascade to associated findings when updated.
 - **Terminology**: Use "Summary" instead of "Quick Take" for patient-facing AI results. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view to simplify the patient experience. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary. Inline document date editing allows manual correction and ensures chronological alignment of associated structured data.
 - **Enhanced Patient Context**: The system-wide patient context snapshot (used by AI features) now includes aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents and patient demographics (diagnosis, stage, date of birth) from the profile. Snapshots use smart truncation (24k char budget) and include up to 3 historical readings per biomarker.
-- **One-Click Proxy Analysis**: Caregivers can trigger a full suite of AI reports (Guidelines, Second Opinion, Trials, MTB) in a single action from the Explore Tools page for proxy patients.
+- **One-Click Proxy Analysis**: Caregivers can trigger a full suite of AI reports (Guidelines, Second Opinion, Trials, MTB) in a single action from the Explore Tools page for proxy patients. The system persists the recommended guideline selection before parallelizing subsequent tasks.
 - Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation; `formatPluralTranslation()` for pluralization.
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`
