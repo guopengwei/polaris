@@ -3269,6 +3269,25 @@ export const ms: TranslationDictionaryOverride = {
       pageDescription:
         "Alat tambahan apabila anda bersedia untuk lebih perincian.",
       openTool: "Buka",
+      runAll: {
+        title: "Jalankan semua analisis",
+        description:
+          "Mulakan analisis garis panduan, pendapat kedua, ujian klinikal, dan molekul bersama-sama.",
+        button: "Jalankan semua",
+        running: "Memulakan...",
+        toasts: {
+          started: "Semua analisis telah dimulakan.",
+          partialFailureTemplate:
+            "Dimulakan dengan isu. Gagal memulakan: {tools}.",
+          allFailedTemplate:
+            "Tidak dapat memulakan analisis. Gagal memulakan: {tools}.",
+          noRecommendations:
+            "Tiada pengesyoran garis panduan yang sedia lagi. Sila cuba sebentar lagi.",
+          paymentRequired:
+            "Kredit tidak mencukupi untuk menjalankan semua analisis.",
+          failed: "Tidak dapat menjalankan semua analisis buat masa ini.",
+        },
+      },
       tools: {
         guidelines: {
           description:

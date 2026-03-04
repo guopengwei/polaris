@@ -7,16 +7,20 @@ import {
   SearchIcon,
   StethoscopeIcon,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import {
   data,
+  Form,
   href,
   Link,
   redirect,
+  useActionData,
   useLoaderData,
+  useNavigation,
   useParams,
 } from "react-router";
+import { toast } from "sonner";
 
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
@@ -45,6 +49,7 @@ import {
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
@@ -95,6 +100,30 @@ type SecondOpinionStatus = {
   state: AnalysisStatus;
   updatedAt: string | null;
 };
+
+export type RunAllToolId =
+  | "guidelineAnalysis"
+  | "secondOpinion"
+  | "trials"
+  | "molecularTumorBoard";
+
+export type RunAllActionData =
+  | {
+      success: true;
+      intent: "run-all";
+      guidelineId: string;
+      recommendationJobId: string | null;
+      failedTools: RunAllToolId[];
+      startedTools: RunAllToolId[];
+    }
+  | {
+      success: false;
+      intent?: "run-all";
+      error: string;
+      creditBalance?: number;
+      freeTrialRemaining?: number;
+      failedTools?: RunAllToolId[];
+    };
 
 export function toIsoString(value: Date | string | number | null | undefined) {
   if (!value) return null;
@@ -255,14 +284,111 @@ export default function ExploreRoute() {
     molecularTumorBoard,
     secondOpinion,
   } = useLoaderData<typeof loader>();
+  const actionData = useActionData<RunAllActionData>();
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const sidebar = translations.dashboard.sidebar.items;
   const formatRelativeTime = useRelativeTimeFormatter();
+  const navigation = useNavigation();
+  const hasPendingRunAllToast = useRef(false);
+  const isRunAllSubmitting =
+    Boolean(proxyPatientId) &&
+    navigation.state === "submitting" &&
+    navigation.formData?.get("intent") === "run-all";
+  const runAllToolLabelMap: Record<RunAllToolId, string> = useMemo(
+    () => ({
+      guidelineAnalysis: sidebar.guidelines,
+      secondOpinion: translations.dashboard.getSecondOpinion,
+      trials: sidebar.trials,
+      molecularTumorBoard: sidebar.molecularTumorBoard,
+    }),
+    [
+      sidebar.guidelines,
+      sidebar.molecularTumorBoard,
+      sidebar.trials,
+      translations.dashboard.getSecondOpinion,
+    ],
+  );
 
   useEffect(() => {
     void trackUxEvent("explore_opened");
   }, []);
+
+  useEffect(() => {
+    if (!proxyPatientId) {
+      hasPendingRunAllToast.current = false;
+      return;
+    }
+
+    if (
+      navigation.state === "submitting" &&
+      navigation.formData?.get("intent") === "run-all"
+    ) {
+      hasPendingRunAllToast.current = true;
+      return;
+    }
+
+    if (navigation.state !== "idle" || !hasPendingRunAllToast.current) {
+      return;
+    }
+    hasPendingRunAllToast.current = false;
+
+    if (!actionData || actionData.intent !== "run-all") {
+      return;
+    }
+
+    if (!actionData.success) {
+      if (actionData.error === "no_recommendations") {
+        toast.error(t.runAll.toasts.noRecommendations);
+        return;
+      }
+
+      if (actionData.error === "payment_required") {
+        toast.error(t.runAll.toasts.paymentRequired);
+        return;
+      }
+
+      const failedToolLabels = (actionData.failedTools ?? [])
+        .map((tool) => runAllToolLabelMap[tool])
+        .join(", ");
+      if (failedToolLabels.length > 0) {
+        toast.error(
+          formatTranslation(t.runAll.toasts.allFailedTemplate, {
+            tools: failedToolLabels,
+          }),
+        );
+        return;
+      }
+
+      toast.error(t.runAll.toasts.failed);
+      return;
+    }
+
+    if (actionData.failedTools.length > 0) {
+      toast.warning(
+        formatTranslation(t.runAll.toasts.partialFailureTemplate, {
+          tools: actionData.failedTools
+            .map((tool) => runAllToolLabelMap[tool])
+            .join(", "),
+        }),
+      );
+      return;
+    }
+
+    toast.success(t.runAll.toasts.started);
+  }, [
+    actionData,
+    navigation.formData,
+    navigation.state,
+    proxyPatientId,
+    runAllToolLabelMap,
+    t.runAll.toasts.allFailedTemplate,
+    t.runAll.toasts.failed,
+    t.runAll.toasts.noRecommendations,
+    t.runAll.toasts.partialFailureTemplate,
+    t.runAll.toasts.paymentRequired,
+    t.runAll.toasts.started,
+  ]);
 
   const analysisStages = translations.dashboard.guidelines.progress.stages;
   const deepSearchStatusLabels =
@@ -471,6 +597,23 @@ export default function ExploreRoute() {
         title={t.pageTitle}
         description={t.pageDescription}
       />
+
+      {proxyPatientId ? (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">{t.runAll.title}</CardTitle>
+            <CardDescription>{t.runAll.description}</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Form method="post">
+              <input type="hidden" name="intent" value="run-all" />
+              <Button type="submit" size="sm" disabled={isRunAllSubmitting}>
+                {isRunAllSubmitting ? t.runAll.running : t.runAll.button}
+              </Button>
+            </Form>
+          </CardFooter>
+        </Card>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {tools.map((tool) => (

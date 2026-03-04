@@ -187,6 +187,11 @@ Polaris employs a microservices architecture with specialized workers:
 - **Email Delivery**: Added support for sending PDF reports directly to clinicians or patients via the notification worker with Resend integration.
 - **Split Action Menu**: Updated report UIs with a consistent "Download / Email / Print" split menu, featuring real-time status polling for PDF generation.
 
+**Explore Tools "Run All" for Proxy Patients (March 2026)**:
+- **One-Click Comprehensive Analysis**: Introduced a "Run All" feature in the Explore Tools page specifically for proxy patients. Caregivers can now trigger a full suite of AI reports (Guidelines, Second Opinion, Clinical Trials, and Molecular Tumor Board) in a single action.
+- **Automated Tool Sequencing**: The system automatically fetches guideline recommendations first and then parallelizes subsequent AI tasks, providing real-time toast notifications for each tool's startup status.
+- **Enhanced Error Handling**: Robust handling for insufficient credits or missing document sources, with localized feedback for partial task failures.
+
 **Admin & Settings Refinements (Feb 2026)**:
 - **Sidebar Mobile Microinteractions**: Implemented auto-closing of the mobile sidebar on navigation and added tactile scale-press + ripple touch feedback to all sidebar navigation items for improved responsiveness.
 - **Comprehensive Admin Suite**: Standardized the Admin console with consistent `Card` layouts, improved headers, and responsive action bars. Enhanced the `/admin/caregivers` and `/admin/users` management views.

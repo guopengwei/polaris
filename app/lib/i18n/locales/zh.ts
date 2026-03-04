@@ -3273,6 +3273,20 @@ export const zh: TranslationDictionaryOverride = {
       pageTitle: "探索工具",
       pageDescription: "当你准备了解更多细节时，可以使用这些额外工具。",
       openTool: "打开",
+      runAll: {
+        title: "运行所有分析",
+        description: "同时启动指引、第二意见、临床试验及分子分析。",
+        button: "运行全部",
+        running: "启动中...",
+        toasts: {
+          started: "已启动所有分析。",
+          partialFailureTemplate: "部分启动成功。以下分析启动失败：{tools}。",
+          allFailedTemplate: "无法启动分析。启动失败：{tools}。",
+          noRecommendations: "指引建议尚未准备就绪，请稍后再试。",
+          paymentRequired: "余额不足，无法运行所有分析。",
+          failed: "目前无法运行所有分析。",
+        },
+      },
       tools: {
         guidelines: {
           description:

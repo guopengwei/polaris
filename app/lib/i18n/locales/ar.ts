@@ -3210,6 +3210,22 @@ export const ar: TranslationDictionaryOverride = {
       pageDescription:
         "أدوات إضافية يمكنك استخدامها عندما تكون مستعدًا لمزيد من التفاصيل.",
       openTool: "فتح",
+      runAll: {
+        title: "تشغيل جميع التحليلات",
+        description:
+          "ابدأ تحليلات الإرشادات، والرأي الثاني، والتجارب، والتحليلات الجزيئية معًا.",
+        button: "تشغيل الكل",
+        running: "جاري البدء...",
+        toasts: {
+          started: "بدأت جميع التحليلات.",
+          partialFailureTemplate: "بدأت مع وجود مشكلات. فشل بدء: {tools}.",
+          allFailedTemplate: "تعذر بدء التحليلات. فشل بدء: {tools}.",
+          noRecommendations:
+            "لا توجد توصيات إرشادية جاهزة بعد. يرجى المحاولة مرة أخرى.",
+          paymentRequired: "لا توجد أرصدة كافية لتشغيل جميع التحليلات.",
+          failed: "تعذر تشغيل جميع التحليلات في الوقت الحالي.",
+        },
+      },
       tools: {
         guidelines: {
           description:

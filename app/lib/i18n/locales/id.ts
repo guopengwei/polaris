@@ -3265,6 +3265,25 @@ export const id: TranslationDictionaryOverride = {
       pageDescription:
         "Alat tambahan yang bisa Anda gunakan saat Anda siap untuk lebih detail.",
       openTool: "Buka",
+      runAll: {
+        title: "Jalankan semua analisis",
+        description:
+          "Mulai analisis pedoman, opini kedua, uji klinis, dan molekuler secara bersamaan.",
+        button: "Jalankan semua",
+        running: "Memulai...",
+        toasts: {
+          started: "Semua analisis telah dimulai.",
+          partialFailureTemplate:
+            "Dimulai dengan beberapa masalah. Gagal memulai: {tools}.",
+          allFailedTemplate:
+            "Tidak dapat memulai analisis. Gagal memulai: {tools}.",
+          noRecommendations:
+            "Belum ada rekomendasi pedoman yang siap. Silakan coba lagi.",
+          paymentRequired:
+            "Kredit tidak cukup untuk menjalankan semua analisis.",
+          failed: "Tidak dapat menjalankan semua analisis saat ini.",
+        },
+      },
       tools: {
         guidelines: {
           description:

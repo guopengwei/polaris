@@ -3461,6 +3461,25 @@ export const fr: TranslationDictionaryOverride = {
       pageDescription:
         "Des outils supplémentaires quand vous souhaitez plus de détails.",
       openTool: "Ouvrir",
+      runAll: {
+        title: "Lancer toutes les analyses",
+        description:
+          "Lancez ensemble les analyses de directives, de second avis, d'essais et moléculaires.",
+        button: "Tout lancer",
+        running: "Démarrage...",
+        toasts: {
+          started: "Toutes les analyses ont commencé.",
+          partialFailureTemplate:
+            "Lancé avec des problèmes. Échec du lancement : {tools}.",
+          allFailedTemplate:
+            "Impossible de lancer les analyses. Échec du lancement : {tools}.",
+          noRecommendations:
+            "Aucune recommandation n'est encore prête. Veuillez réessayer.",
+          paymentRequired:
+            "Pas assez de crédits pour lancer toutes les analyses.",
+          failed: "Impossible de lancer toutes les analyses pour le moment.",
+        },
+      },
       tools: {
         guidelines: {
           description:

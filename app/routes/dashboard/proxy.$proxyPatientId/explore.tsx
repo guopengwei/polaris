@@ -1,3 +1,4 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, eq, sql } from "drizzle-orm";
 import { data, redirect } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
@@ -8,19 +9,55 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
-import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
+import {
+  requestGuidelineRecommendations,
+  scheduleGuidelineAnalysisJob,
+  scheduleGuidelineRecommendationJob,
+} from "~/lib/services/guideline-worker.server";
+import {
+  getTumorBoardSources,
+  listMolecularTumorBoardTasks,
+  startMolecularTumorBoardTask,
+} from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
-import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
+import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
+import {
+  getLatestTrialMatchingJob,
+  triggerTrialMatchingJob,
+} from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
+import type {
+  RunAllActionData,
+  RunAllToolId,
+} from "~/routes/dashboard/explore";
 import ExploreRoute, {
   meta,
   resolveSecondOpinionStatus,
   resolveUpdatedAt,
 } from "~/routes/dashboard/explore";
 import type { Route } from "./+types/explore";
+
+type RouteLoaderContext = {
+  cloudflare: {
+    env: Env;
+  };
+};
+
+type GuidelineRecommendation = {
+  guidelineId: string;
+  rationale: string;
+  confidence: number;
+};
+
+const RUN_ALL_INTENT = "run-all";
 
 export { meta };
 
@@ -115,6 +152,274 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     },
     secondOpinion,
   });
+}
+
+export async function action({
+  request,
+  params,
+  context,
+}: Route.ActionArgs & { context: RouteLoaderContext }) {
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const proxyPatientId = params.proxyPatientId;
+
+  if (!proxyPatientId) {
+    return data<RunAllActionData>(
+      {
+        success: false,
+        error: uiCopy.common.messages.invalidRequest,
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const { user } = await requireUser(request);
+    if (!isCaregiverRole(user.role)) {
+      throw new Response("Forbidden", { status: 403 });
+    }
+
+    const { proxyPatient, billingUserId } = await resolveProxyContext(
+      user.id,
+      proxyPatientId,
+    );
+
+    let env = context.cloudflare?.env as Env | undefined;
+    if (!env) {
+      try {
+        env = getRuntimeEnv();
+      } catch (runtimeError) {
+        console.error("Proxy explore action missing env context", {
+          hasContext: !!context,
+          hasCloudflare: !!context?.cloudflare,
+          url: request.url,
+          method: request.method,
+          error: runtimeError instanceof Error ? runtimeError.message : null,
+        });
+        return data<RunAllActionData>(
+          {
+            success: false,
+            intent: RUN_ALL_INTENT,
+            error: uiCopy.errors.serverConfiguration,
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    const formData = await request.formData();
+    const intent = formData.get("intent");
+    if (intent !== RUN_ALL_INTENT) {
+      return data<RunAllActionData>(
+        {
+          success: false,
+          error: "unknown_intent",
+        },
+        { status: 400 },
+      );
+    }
+
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user,
+    });
+    const language = languageResolution.language;
+
+    recordAiLanguageResolution({
+      env,
+      feature: "guidelines.recommendation",
+      userRole: user.role,
+      resolution: languageResolution,
+    });
+
+    const recommendationJob = await scheduleGuidelineRecommendationJob(env, {
+      patientId: proxyPatient.id,
+      userId: billingUserId,
+      userRole: user.role,
+      limit: 1,
+      language,
+    });
+
+    let recommendations = extractRecommendationResultsFromPayload(
+      recommendationJob.result,
+    );
+
+    if (recommendations.length === 0) {
+      const directRecommendations = await requestGuidelineRecommendations(
+        env,
+        proxyPatient.id,
+        {
+          language,
+          limit: 1,
+        },
+      );
+      recommendations = directRecommendations.recommendations;
+    }
+
+    const recommendedGuidelineId = recommendations[0]?.guidelineId ?? null;
+    if (!recommendedGuidelineId) {
+      return data<RunAllActionData>(
+        {
+          success: false,
+          intent: RUN_ALL_INTENT,
+          error: "no_recommendations",
+        },
+        { status: 422 },
+      );
+    }
+
+    for (const feature of [
+      "guidelines.analysis",
+      "second-opinion",
+      "trials",
+      "molecular-tumor-board",
+    ]) {
+      recordAiLanguageResolution({
+        env,
+        feature,
+        userRole: user.role,
+        resolution: languageResolution,
+      });
+    }
+
+    const sources = await getTumorBoardSources(proxyPatient.id);
+    const runAllTasks: Array<{
+      tool: RunAllToolId;
+      promise: Promise<unknown>;
+    }> = [
+      {
+        tool: "guidelineAnalysis",
+        promise: scheduleGuidelineAnalysisJob(env, {
+          patientId: proxyPatient.id,
+          guidelineId: recommendedGuidelineId,
+          userId: billingUserId,
+          userRole: user.role,
+          language,
+        }),
+      },
+      {
+        tool: "secondOpinion",
+        promise: scheduleSecondOpinionJob(env, {
+          patientId: proxyPatient.id,
+          guidelineId: recommendedGuidelineId,
+          userId: billingUserId,
+          userRole: user.role,
+          language,
+        }),
+      },
+      {
+        tool: "trials",
+        promise: triggerTrialMatchingJob(env, {
+          patientId: proxyPatient.id,
+          requestedBy: billingUserId,
+          userRole: user.role,
+          language,
+          assessmentLimit: DEFAULT_TRIAL_ASSESSMENT_LIMIT,
+        }),
+      },
+      {
+        tool: "molecularTumorBoard",
+        promise:
+          sources.pathologyReport && sources.genomicsReport
+            ? startMolecularTumorBoardTask(env, {
+                patientId: proxyPatient.id,
+                billingUserId,
+                userRole: user.role,
+                sources,
+                language,
+              })
+            : Promise.reject(new Error("missing_sources")),
+      },
+    ];
+
+    const runAllResults = await Promise.all(
+      runAllTasks.map(async ({ tool, promise }) => {
+        try {
+          await promise;
+          return { tool, success: true as const };
+        } catch (taskError) {
+          return {
+            tool,
+            success: false as const,
+            error:
+              taskError instanceof Error ? taskError.message : "unknown_error",
+          };
+        }
+      }),
+    );
+    const failedTools = runAllResults
+      .filter((result) => !result.success)
+      .map((result) => result.tool);
+    const startedTools = runAllResults
+      .filter((result) => result.success)
+      .map((result) => result.tool);
+
+    if (failedTools.length > 0) {
+      console.error("Proxy run-all partial failures", {
+        failedTools,
+        errors: runAllResults
+          .filter((result) => !result.success)
+          .map((result) => result.error),
+      });
+    }
+
+    if (startedTools.length === 0) {
+      return data<RunAllActionData>(
+        {
+          success: false,
+          intent: RUN_ALL_INTENT,
+          error: "run_all_failed",
+          failedTools,
+        },
+        { status: 500 },
+      );
+    }
+
+    return data<RunAllActionData>({
+      success: true,
+      intent: RUN_ALL_INTENT,
+      guidelineId: recommendedGuidelineId,
+      recommendationJobId: recommendationJob.jobId ?? null,
+      failedTools,
+      startedTools,
+    });
+  } catch (error) {
+    if (error instanceof Response) {
+      throw error;
+    }
+    if (error instanceof PaymentRequiredError) {
+      return data<RunAllActionData>(
+        {
+          success: false,
+          intent: RUN_ALL_INTENT,
+          error: "payment_required",
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+        },
+        { status: 402 },
+      );
+    }
+
+    console.error("Proxy explore run-all action error", error);
+    return data<RunAllActionData>(
+      {
+        success: false,
+        intent: RUN_ALL_INTENT,
+        error:
+          error instanceof Error ? error.message : uiCopy.errors.unexpected,
+      },
+      { status: 500 },
+    );
+  }
+}
+
+function extractRecommendationResultsFromPayload(
+  payload: unknown,
+): GuidelineRecommendation[] {
+  if (!payload || typeof payload !== "object") return [];
+  const parsed = payload as Record<string, unknown>;
+  if (!Array.isArray(parsed.recommendations)) return [];
+  return parsed.recommendations as GuidelineRecommendation[];
 }
 
 export default ExploreRoute;

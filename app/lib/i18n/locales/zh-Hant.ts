@@ -3124,6 +3124,20 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageTitle: "探索工具",
       pageDescription: "當您準備查看更多細節時，可使用這些額外工具。",
       openTool: "開啟",
+      runAll: {
+        title: "執行所有分析",
+        description: "同時啟動指引、第二意見、臨床試驗及分子分析。",
+        button: "執行全部",
+        running: "啟動中...",
+        toasts: {
+          started: "已啟動所有分析。",
+          partialFailureTemplate: "部分啟動成功。以下分析啟動失敗：{tools}。",
+          allFailedTemplate: "無法啟動分析。啟動失敗：{tools}。",
+          noRecommendations: "指引建議尚未準備就緒，請稍後再試。",
+          paymentRequired: "餘額不足，無法執行所有分析。",
+          failed: "目前無法執行所有分析。",
+        },
+      },
       tools: {
         guidelines: {
           description:

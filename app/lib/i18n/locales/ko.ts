@@ -3208,6 +3208,23 @@ export const ko: TranslationDictionaryOverride = {
       pageTitle: "도구 둘러보기",
       pageDescription: "더 자세히 보고 싶을 때 사용할 수 있는 추가 도구입니다.",
       openTool: "열기",
+      runAll: {
+        title: "모든 분석 실행",
+        description:
+          "가이드라인, 세컨드 오피니언, 임상 시험, 유전자 분석을 한꺼번에 시작합니다.",
+        button: "모두 실행",
+        running: "시작 중...",
+        toasts: {
+          started: "모든 분석을 시작했습니다.",
+          partialFailureTemplate:
+            "일부 문제가 발생하여 시작되었습니다. 시작 실패: {tools}",
+          allFailedTemplate: "분석을 시작할 수 없습니다. 시작 실패: {tools}",
+          noRecommendations:
+            "아직 가이드라인 권장 사항이 준비되지 않았습니다. 다시 시도해 주세요.",
+          paymentRequired: "모든 분석을 실행하기 위한 크레딧이 부족합니다.",
+          failed: "지금은 모든 분석을 실행할 수 없습니다.",
+        },
+      },
       tools: {
         guidelines: {
           description:
