@@ -9,7 +9,7 @@ import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server"
 import {
   resolveSecondOpinionStatus,
   resolveUpdatedAt,
-} from "~/lib/services/explore-status.server";
+} from "~/lib/services/explore-status";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";

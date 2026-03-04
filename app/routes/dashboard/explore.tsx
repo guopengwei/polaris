@@ -54,12 +54,12 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
-import type { AnalysisStatus } from "~/lib/services/explore-status.server";
+import type { AnalysisStatus } from "~/lib/services/explore-status";
 import {
   resolveSecondOpinionStatus,
   resolveUpdatedAt,
   toIsoString,
-} from "~/lib/services/explore-status.server";
+} from "~/lib/services/explore-status";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
