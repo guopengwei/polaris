@@ -23,6 +23,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
+import { retryDbOperation } from "~/lib/database/retry.server";
 import { aiTasks } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -114,20 +115,25 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
     });
 
-    const [existing] = await db
-      .select({
-        id: aiTasks.id,
-        status: aiTasks.status,
-      })
-      .from(aiTasks)
-      .where(
-        and(
-          eq(aiTasks.patientId, patientId),
-          eq(aiTasks.taskType, CLINICAL_SUMMARY_TASK_TYPE),
-          eq(aiTasks.idempotencyKey, idempotencyKey),
-        ),
-      )
-      .limit(1);
+    // Use retry logic for transient D1 errors
+    const [existing] = await retryDbOperation(
+      () =>
+        db
+          .select({
+            id: aiTasks.id,
+            status: aiTasks.status,
+          })
+          .from(aiTasks)
+          .where(
+            and(
+              eq(aiTasks.patientId, patientId),
+              eq(aiTasks.taskType, CLINICAL_SUMMARY_TASK_TYPE),
+              eq(aiTasks.idempotencyKey, idempotencyKey),
+            ),
+          )
+          .limit(1),
+      { maxAttempts: 3, delayMs: 100 },
+    );
 
     const enqueueTask = async (taskId: string, traceId: string) => {
       const message = createAiQueueMessage({

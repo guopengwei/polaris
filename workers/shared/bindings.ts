@@ -145,7 +145,24 @@ function resolveAnalyticsBinding(
 
 function toErrorMessage(error: unknown): string {
   if (error instanceof Error) {
-    return error.message;
+    // Capture full error chain including cause
+    const parts = [error.message];
+    let current: Error | undefined = error;
+
+    while (current?.cause) {
+      if (current.cause instanceof Error) {
+        parts.push(`[Cause: ${current.cause.message}]`);
+        current = current.cause;
+      } else if (typeof current.cause === "string") {
+        parts.push(`[Cause: ${current.cause}]`);
+        break;
+      } else {
+        parts.push(`[Cause: ${String(current.cause)}]`);
+        break;
+      }
+    }
+
+    return parts.join(" ");
   }
   if (typeof error === "string") {
     return error;

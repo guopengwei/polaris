@@ -88,8 +88,9 @@ export async function updateDocumentPriority(
 
   const queuePriority = priority === "high" ? "high" : "standard";
 
-  await db.transaction(async (tx) => {
-    await tx
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  await db.batch([
+    db
       .update(documents)
       .set({
         priority,
@@ -97,9 +98,8 @@ export async function updateDocumentPriority(
       })
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      );
-
-    await tx
+      ),
+    db
       .update(documentProcessingJobs)
       .set({
         priority: queuePriority,
@@ -111,9 +111,8 @@ export async function updateDocumentPriority(
           eq(documentProcessingJobs.patientId, patientId),
           inArray(documentProcessingJobs.status, ["queued", "failed"]),
         ),
-      );
-
-    await tx.insert(documentAuditEntries).values({
+      ),
+    db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
       documentId,
       action: "priority_update",
@@ -122,8 +121,8 @@ export async function updateDocumentPriority(
         priority: priorityLabel,
       }),
       createdAt: now,
-    });
-  });
+    }),
+  ] as const);
 }
 
 type RetryOptions = {
@@ -179,8 +178,9 @@ export async function enqueueDocumentRetry({
     );
   }
 
-  await db.transaction(async (tx) => {
-    await tx.insert(documentProcessingJobs).values({
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  await db.batch([
+    db.insert(documentProcessingJobs).values({
       id: jobId,
       documentId,
       patientId,
@@ -200,9 +200,8 @@ export async function enqueueDocumentRetry({
       startedAt: null,
       completedAt: null,
       updatedAt: now,
-    });
-
-    await tx
+    }),
+    db
       .update(documents)
       .set({
         status: "pending",
@@ -211,9 +210,8 @@ export async function enqueueDocumentRetry({
       })
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      );
-
-    await tx.insert(documentAuditEntries).values({
+      ),
+    db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
       documentId,
       action: "manual_retry_queued",
@@ -222,8 +220,9 @@ export async function enqueueDocumentRetry({
         ? `Manual retry requested from dashboard. (language: ${retryLanguage})`
         : "Manual retry requested from dashboard.",
       createdAt: now,
-    });
-  });
+    }),
+  ] as const);
+
   log.info("retry_job_persisted", { jobId });
 
   const message = createDocumentQueueMessage({

@@ -94,14 +94,15 @@ export async function updateSupportDocumentStatus({
   const uiCopy = getMergedDictionary(uiLanguage);
   const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
   const now = new Date();
-  await db.transaction(async (tx) => {
-    await tx
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  await db.batch([
+    db
       .update(documents)
       .set({ status, updatedAt: now })
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      );
-    await tx.insert(documentAuditEntries).values({
+      ),
+    db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
       documentId,
       action: status === "ready" ? "status_ready" : "status_follow_up",
@@ -111,8 +112,8 @@ export async function updateSupportDocumentStatus({
           ? previewSuccess["status-ready"]
           : previewSuccess["status-flagged"],
       createdAt: now,
-    });
-  });
+    }),
+  ] as const);
 }
 
 export async function approveSupportDocumentExtraction({
@@ -146,21 +147,21 @@ export async function approveSupportDocumentExtraction({
   const uiLanguage = await resolvePatientUiLanguage(patientId);
   const uiCopy = getMergedDictionary(uiLanguage);
   const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
-  await db.transaction(async (tx) => {
-    await tx
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  await db.batch([
+    db
       .update(documentInsights)
       .set({ reviewedAt: now, reviewedBy: reviewerId })
-      .where(eq(documentInsights.jobId, jobId));
-
-    await tx.insert(documentAuditEntries).values({
+      .where(eq(documentInsights.jobId, jobId)),
+    db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
       documentId,
       action: "extraction_approved",
       actorId: reviewerId,
       notes: previewSuccess["extraction-approved"],
       createdAt: now,
-    });
-  });
+    }),
+  ] as const);
 }
 
 async function resolvePatientUiLanguage(

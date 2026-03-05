@@ -212,48 +212,70 @@ export async function toggleCampaignConsent({
 }: ToggleConsentInput): Promise<CampaignConsent> {
   const now = new Date();
 
-  return db.transaction(async (tx) => {
-    const campaign = await tx.query.dataCampaigns.findFirst({
-      where: eq(dataCampaigns.id, campaignId),
-    });
-    if (!campaign) {
-      throw new MarketplaceActionError(messages.campaignNotFound, 404);
-    }
-    if (campaign.status !== "active") {
-      throw new MarketplaceActionError(
-        messages.campaignNotAcceptingResponses,
-        409,
+  // Perform all reads first (Cloudflare basic plan doesn't support transactions)
+  const campaign = await db.query.dataCampaigns.findFirst({
+    where: eq(dataCampaigns.id, campaignId),
+  });
+  if (!campaign) {
+    throw new MarketplaceActionError(messages.campaignNotFound, 404);
+  }
+  if (campaign.status !== "active") {
+    throw new MarketplaceActionError(
+      messages.campaignNotAcceptingResponses,
+      409,
+    );
+  }
+
+  const existing = await db.query.patientConsents.findFirst({
+    where: and(
+      eq(patientConsents.patientId, patientId),
+      eq(patientConsents.campaignId, campaignId),
+    ),
+  });
+
+  const consentId = existing?.id ?? nanoid();
+
+  const receipt = buildConsentReceipt({
+    consentId,
+    consentGiven,
+    campaign,
+    effectiveAt: now.toISOString(),
+  });
+  const receiptHash = await sha256Hex(canonicalJsonStringify(receipt));
+
+  const updatedPayloadHash =
+    payloadHash === undefined ? (existing?.payloadHash ?? null) : payloadHash;
+  const serializedMetadata = mergeConsentMetadata({
+    existingMetadataRaw: existing?.metadata ?? null,
+    providedMetadata: metadata ?? null,
+    receipt,
+    receiptHash,
+  });
+
+  // Query for pending jobs if consent is being revoked
+  const canceledJobIds: string[] = [];
+  let pendingJobIds: string[] = [];
+  if (!consentGiven) {
+    const pendingJobs = await db
+      .select({ id: campaignExportJobs.id })
+      .from(campaignExportJobs)
+      .where(
+        and(
+          eq(campaignExportJobs.campaignId, campaignId),
+          eq(campaignExportJobs.patientId, patientId),
+          inArray(campaignExportJobs.status, ["queued", "processing"]),
+        ),
       );
-    }
+    pendingJobIds = pendingJobs.map((job) => job.id);
+    canceledJobIds.push(...pendingJobIds);
+  }
 
-    const existing = await tx.query.patientConsents.findFirst({
-      where: and(
-        eq(patientConsents.patientId, patientId),
-        eq(patientConsents.campaignId, campaignId),
-      ),
-    });
+  // Prepare batch statements
+  const statements = [];
 
-    const consentId = existing?.id ?? nanoid();
-
-    const receipt = buildConsentReceipt({
-      consentId,
-      consentGiven,
-      campaign,
-      effectiveAt: now.toISOString(),
-    });
-    const receiptHash = await sha256Hex(canonicalJsonStringify(receipt));
-
-    const updatedPayloadHash =
-      payloadHash === undefined ? (existing?.payloadHash ?? null) : payloadHash;
-    const serializedMetadata = mergeConsentMetadata({
-      existingMetadataRaw: existing?.metadata ?? null,
-      providedMetadata: metadata ?? null,
-      receipt,
-      receiptHash,
-    });
-
-    if (existing) {
-      await tx
+  if (existing) {
+    statements.push(
+      db
         .update(patientConsents)
         .set({
           consentGiven,
@@ -268,9 +290,11 @@ export async function toggleCampaignConsent({
           userAgent: userAgent ?? existing.userAgent ?? null,
           updatedAt: now,
         })
-        .where(eq(patientConsents.id, existing.id));
-    } else {
-      await tx.insert(patientConsents).values({
+        .where(eq(patientConsents.id, existing.id)),
+    );
+  } else {
+    statements.push(
+      db.insert(patientConsents).values({
         id: consentId,
         patientId,
         campaignId,
@@ -285,38 +309,26 @@ export async function toggleCampaignConsent({
         revokeReason: consentGiven ? null : (revokeReason ?? null),
         createdAt: now,
         updatedAt: now,
-      });
-    }
+      }),
+    );
+  }
 
-    const canceledJobIds: string[] = [];
-    if (!consentGiven) {
-      const pendingJobs = await tx
-        .select({ id: campaignExportJobs.id })
-        .from(campaignExportJobs)
-        .where(
-          and(
-            eq(campaignExportJobs.campaignId, campaignId),
-            eq(campaignExportJobs.patientId, patientId),
-            inArray(campaignExportJobs.status, ["queued", "processing"]),
-          ),
-        );
+  if (pendingJobIds.length > 0) {
+    statements.push(
+      db
+        .update(campaignExportJobs)
+        .set({
+          status: "canceled",
+          errorCode: "CONSENT_REVOKED",
+          errorMessage: null,
+          completedAt: now,
+        })
+        .where(inArray(campaignExportJobs.id, pendingJobIds)),
+    );
+  }
 
-      const jobIds = pendingJobs.map((job) => job.id);
-      if (jobIds.length > 0) {
-        await tx
-          .update(campaignExportJobs)
-          .set({
-            status: "canceled",
-            errorCode: "CONSENT_REVOKED",
-            errorMessage: null,
-            completedAt: now,
-          })
-          .where(inArray(campaignExportJobs.id, jobIds));
-        canceledJobIds.push(...jobIds);
-      }
-    }
-
-    await tx.insert(consentEvents).values({
+  statements.push(
+    db.insert(consentEvents).values({
       id: nanoid(),
       consentId,
       eventType: consentGiven ? "consent_granted" : "consent_revoked",
@@ -332,40 +344,45 @@ export async function toggleCampaignConsent({
         userAgent,
       }),
       createdAt: now,
-    });
+    }),
+  );
 
-    const updatedConsent = await tx.query.patientConsents.findFirst({
-      where: eq(patientConsents.id, consentId),
-    });
+  // Execute batch
+  await db.batch(statements as [(typeof statements)[0], ...typeof statements]);
 
-    if (!updatedConsent) {
-      throw new MarketplaceActionError(messages.consentChangeNotConfirmed, 500);
-    }
-
-    const normalizedConsent = normalizeConsent(updatedConsent);
-
-    await createAuditEntry({
-      actorId,
-      patientId,
-      action: consentGiven
-        ? AUDIT_ACTIONS.GRANTED_CAMPAIGN_CONSENT
-        : AUDIT_ACTIONS.REVOKED_CAMPAIGN_CONSENT,
-      resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
-      resourceId: campaignId,
-      metadata: {
-        consentGiven,
-        campaignId,
-        revokeReason,
-        receiptHash,
-        canceledExportJobs: canceledJobIds.length,
-        canceledExportJobIds: canceledJobIds.slice(0, 10),
-        ipAddress: ipAddress ?? undefined,
-        userAgent: userAgent ?? undefined,
-      },
-    });
-
-    return normalizedConsent;
+  // Read updated consent
+  const updatedConsent = await db.query.patientConsents.findFirst({
+    where: eq(patientConsents.id, consentId),
   });
+
+  if (!updatedConsent) {
+    throw new MarketplaceActionError(messages.consentChangeNotConfirmed, 500);
+  }
+
+  const normalizedConsent = normalizeConsent(updatedConsent);
+
+  // Create audit entry (separate from batch to avoid circular dependency)
+  await createAuditEntry({
+    actorId,
+    patientId,
+    action: consentGiven
+      ? AUDIT_ACTIONS.GRANTED_CAMPAIGN_CONSENT
+      : AUDIT_ACTIONS.REVOKED_CAMPAIGN_CONSENT,
+    resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
+    resourceId: campaignId,
+    metadata: {
+      consentGiven,
+      campaignId,
+      revokeReason,
+      receiptHash,
+      canceledExportJobs: canceledJobIds.length,
+      canceledExportJobIds: canceledJobIds.slice(0, 10),
+      ipAddress: ipAddress ?? undefined,
+      userAgent: userAgent ?? undefined,
+    },
+  });
+
+  return normalizedConsent;
 }
 
 function normalizeCampaign(

@@ -208,61 +208,60 @@ export async function generatePatientDataExport(
   const shouldCreateRewardLedgerEntry = rewardAmountCents > 0;
   const rewardLedgerEntryId = shouldCreateRewardLedgerEntry ? nanoid() : null;
 
-  await database.transaction(async (tx) => {
-    await tx.insert(dataExports).values({
-      id: exportId,
-      patientId,
-      campaignId,
-      exportDate: now,
-      dataTypes: JSON.stringify(activeSections),
-      anonymizedData: JSON.stringify(payload),
-      exportFormat: "json",
-      storageKey: null,
-      downloadUrl: null,
-      urlExpiresAt: null,
-      exportedBy: requestedBy,
-      downloadedAt: null,
-      metadata: JSON.stringify({
-        ...metadata,
-        jobId,
-        initiatedBy,
-        sections: activeSections,
-        recordCount,
-        consentId: consent.id,
-        consentReceiptHash,
-        dateShiftOffset,
-        deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
-      }),
-      validationReportKey: null,
-      recordCount,
-      paymentStatus: "pending",
-      paymentReference: rewardLedgerEntryId,
-      createdAt: now,
-    });
-
-    await tx.insert(supportAuditEntries).values({
-      id: crypto.randomUUID(),
-      actorId: requestedBy,
-      patientId,
-      action: "exported_data",
-      resourceType: "data_campaign",
-      resourceId: campaignId,
-      metadata: JSON.stringify({
-        exportId,
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  if (shouldCreateRewardLedgerEntry && rewardLedgerEntryId) {
+    await database.batch([
+      database.insert(dataExports).values({
+        id: exportId,
+        patientId,
         campaignId,
-        jobId,
-        initiatedBy,
-        sections: activeSections,
+        exportDate: now,
+        dataTypes: JSON.stringify(activeSections),
+        anonymizedData: JSON.stringify(payload),
+        exportFormat: "json",
+        storageKey: null,
+        downloadUrl: null,
+        urlExpiresAt: null,
+        exportedBy: requestedBy,
+        downloadedAt: null,
+        metadata: JSON.stringify({
+          ...metadata,
+          jobId,
+          initiatedBy,
+          sections: activeSections,
+          recordCount,
+          consentId: consent.id,
+          consentReceiptHash,
+          dateShiftOffset,
+          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+        }),
+        validationReportKey: null,
         recordCount,
-        consentId: consent.id,
-        consentReceiptHash,
-        deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+        paymentStatus: "pending",
+        paymentReference: rewardLedgerEntryId,
+        createdAt: now,
       }),
-      createdAt: now,
-    });
-
-    if (shouldCreateRewardLedgerEntry && rewardLedgerEntryId) {
-      await tx
+      database.insert(supportAuditEntries).values({
+        id: crypto.randomUUID(),
+        actorId: requestedBy,
+        patientId,
+        action: "exported_data",
+        resourceType: "data_campaign",
+        resourceId: campaignId,
+        metadata: JSON.stringify({
+          exportId,
+          campaignId,
+          jobId,
+          initiatedBy,
+          sections: activeSections,
+          recordCount,
+          consentId: consent.id,
+          consentReceiptHash,
+          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+        }),
+        createdAt: now,
+      }),
+      database
         .insert(rewardLedgerEntries)
         .values({
           id: rewardLedgerEntryId,
@@ -279,9 +278,62 @@ export async function generatePatientDataExport(
           createdAt: now,
           updatedAt: now,
         })
-        .onConflictDoNothing();
-    }
-  });
+        .onConflictDoNothing(),
+    ] as const);
+  } else {
+    await database.batch([
+      database.insert(dataExports).values({
+        id: exportId,
+        patientId,
+        campaignId,
+        exportDate: now,
+        dataTypes: JSON.stringify(activeSections),
+        anonymizedData: JSON.stringify(payload),
+        exportFormat: "json",
+        storageKey: null,
+        downloadUrl: null,
+        urlExpiresAt: null,
+        exportedBy: requestedBy,
+        downloadedAt: null,
+        metadata: JSON.stringify({
+          ...metadata,
+          jobId,
+          initiatedBy,
+          sections: activeSections,
+          recordCount,
+          consentId: consent.id,
+          consentReceiptHash,
+          dateShiftOffset,
+          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+        }),
+        validationReportKey: null,
+        recordCount,
+        paymentStatus: "pending",
+        paymentReference: rewardLedgerEntryId,
+        createdAt: now,
+      }),
+      database.insert(supportAuditEntries).values({
+        id: crypto.randomUUID(),
+        actorId: requestedBy,
+        patientId,
+        action: "exported_data",
+        resourceType: "data_campaign",
+        resourceId: campaignId,
+        metadata: JSON.stringify({
+          exportId,
+          campaignId,
+          jobId,
+          initiatedBy,
+          sections: activeSections,
+          recordCount,
+          consentId: consent.id,
+          consentReceiptHash,
+          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+        }),
+        createdAt: now,
+      }),
+    ] as const);
+  }
 
   return {
     exportId,

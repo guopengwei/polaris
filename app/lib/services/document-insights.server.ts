@@ -274,8 +274,9 @@ async function finalizeManualReview({
   jobId: string;
 }) {
   const now = new Date();
-  await db.transaction(async (tx) => {
-    await tx
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  await db.batch([
+    db
       .update(documents)
       .set({
         status: "ready",
@@ -283,9 +284,8 @@ async function finalizeManualReview({
       })
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      );
-
-    await tx
+      ),
+    db
       .update(documentProcessingJobs)
       .set({
         status: "completed",
@@ -294,17 +294,16 @@ async function finalizeManualReview({
         updatedAt: now,
         lastError: null,
       })
-      .where(eq(documentProcessingJobs.id, jobId));
-
-    await tx.insert(documentAuditEntries).values({
+      .where(eq(documentProcessingJobs.id, jobId)),
+    db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
       documentId,
       action: "manual_review_completed",
       actorId,
       notes: "Manual review completed and document marked ready.",
       createdAt: now,
-    });
-  });
+    }),
+  ] as const);
 
   try {
     await updatePatientContextSnapshot(db, patientId);
