@@ -52,6 +52,7 @@ import {
 import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
+import { retryDbOperation } from "~/lib/database/retry.server";
 import { aiTasks, patientContextSnapshots } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -155,20 +156,25 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       `v${CLINICAL_SUMMARY_PROMPT_VERSION}`,
     ].join(":");
 
-    const [existing] = await db
-      .select({
-        id: aiTasks.id,
-        status: aiTasks.status,
-      })
-      .from(aiTasks)
-      .where(
-        and(
-          eq(aiTasks.patientId, patientId),
-          eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
-          eq(aiTasks.idempotencyKey, idempotencyKey),
-        ),
-      )
-      .limit(1);
+    // Use retry logic for transient D1 errors
+    const [existing] = await retryDbOperation(
+      () =>
+        db
+          .select({
+            id: aiTasks.id,
+            status: aiTasks.status,
+          })
+          .from(aiTasks)
+          .where(
+            and(
+              eq(aiTasks.patientId, patientId),
+              eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+              eq(aiTasks.idempotencyKey, idempotencyKey),
+            ),
+          )
+          .limit(1),
+      { maxAttempts: 3, delayMs: 100 },
+    );
 
     const enqueueTask = async (taskId: string, traceId: string) => {
       const message = createAiQueueMessage({
@@ -256,17 +262,22 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         })
         .onConflictDoNothing();
 
-      const [created] = await db
-        .select({ id: aiTasks.id, status: aiTasks.status })
-        .from(aiTasks)
-        .where(
-          and(
-            eq(aiTasks.patientId, patientId),
-            eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
-            eq(aiTasks.idempotencyKey, idempotencyKey),
-          ),
-        )
-        .limit(1);
+      // Use retry logic for transient D1 errors
+      const [created] = await retryDbOperation(
+        () =>
+          db
+            .select({ id: aiTasks.id, status: aiTasks.status })
+            .from(aiTasks)
+            .where(
+              and(
+                eq(aiTasks.patientId, patientId),
+                eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+                eq(aiTasks.idempotencyKey, idempotencyKey),
+              ),
+            )
+            .limit(1),
+        { maxAttempts: 3, delayMs: 100 },
+      );
 
       if (created) {
         clinicalSummaryTask = {
@@ -484,17 +495,22 @@ export async function action({ request }: Route.ActionArgs) {
         })
         .onConflictDoNothing();
 
-      const [created] = await db
-        .select({ id: aiTasks.id, status: aiTasks.status })
-        .from(aiTasks)
-        .where(
-          and(
-            eq(aiTasks.patientId, patientId),
-            eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
-            eq(aiTasks.idempotencyKey, idempotencyKey),
-          ),
-        )
-        .limit(1);
+      // Use retry logic for transient D1 errors
+      const [created] = await retryDbOperation(
+        () =>
+          db
+            .select({ id: aiTasks.id, status: aiTasks.status })
+            .from(aiTasks)
+            .where(
+              and(
+                eq(aiTasks.patientId, patientId),
+                eq(aiTasks.taskType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+                eq(aiTasks.idempotencyKey, idempotencyKey),
+              ),
+            )
+            .limit(1),
+        { maxAttempts: 3, delayMs: 100 },
+      );
 
       if (!created) {
         await restoreMetadata();

@@ -416,68 +416,31 @@ export async function persistStructuredData({
     }
   };
 
-  const runWithTransaction = async () => {
-    const latestStillCurrent = await isLatestJobForDocument(
-      db,
+  // Use non-transactional persistence (Cloudflare basic plan doesn't support transactions)
+  const latestStillCurrent = await isLatestJobForDocument(
+    db,
+    documentId,
+    jobId,
+  );
+  if (!latestStillCurrent) {
+    logger?.info?.("Skipping structured persistence for stale job", {
       documentId,
       jobId,
-    );
-    if (!latestStillCurrent) {
-      logger?.info?.("Skipping structured persistence for stale job", {
-        documentId,
-        jobId,
-      });
-      return;
-    }
-    await db.transaction(async (tx) => {
-      await persistRows(tx);
     });
-  };
+    return;
+  }
 
+  const snapshot = await captureExistingRows(db, documentId);
   try {
-    await runWithTransaction();
+    await persistRows(db);
   } catch (error) {
-    if (isTransactionUnsupportedError(error)) {
-      logger?.info?.(
-        "Falling back to non-transactional structured persistence",
-        {
-          documentId,
-          jobId,
-        },
-      );
-      const latestStillCurrent = await isLatestJobForDocument(
-        db,
-        documentId,
-        jobId,
-      );
-      if (!latestStillCurrent) {
-        logger?.info?.("Skipping non-transactional persistence for stale job", {
-          documentId,
-          jobId,
-        });
-        return;
-      }
-      const snapshot = await captureExistingRows(db, documentId);
-      try {
-        await persistRows(db);
-      } catch (fallbackError) {
-        logger?.error?.(
-          "Structured persistence failed without transaction; restoring previous state",
-          {
-            documentId,
-            jobId,
-            error:
-              fallbackError instanceof Error
-                ? fallbackError.message
-                : String(fallbackError),
-          },
-        );
-        await restoreExistingRows(db, documentId, snapshot, logger);
-        throw fallbackError;
-      }
-    } else {
-      throw error;
-    }
+    logger?.error?.("Structured persistence failed; restoring previous state", {
+      documentId,
+      jobId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    await restoreExistingRows(db, documentId, snapshot, logger);
+    throw error;
   }
 
   logger?.info?.("Structured data persisted", {
@@ -598,21 +561,6 @@ function mapStageNumberToRoman(value: string) {
     default:
       return "";
   }
-}
-
-function isTransactionUnsupportedError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-  const message = error.message.toLowerCase();
-  const cause = describeCause(error)?.toLowerCase() ?? "";
-  if (message.includes("failed query: begin")) {
-    return true;
-  }
-  if (cause.includes("state.storage.transaction")) {
-    return true;
-  }
-  return false;
 }
 
 function describeCause(error: Error): string | undefined {

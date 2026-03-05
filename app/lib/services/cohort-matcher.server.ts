@@ -197,29 +197,40 @@ export async function refreshCampaignMatches(
     }
   }
 
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
   if (inserts.length || updates.length || removals.length) {
-    await database.transaction(async (tx) => {
-      if (removals.length) {
-        await tx
+    const statements = [];
+
+    if (removals.length) {
+      statements.push(
+        database
           .delete(campaignMatches)
-          .where(inArray(campaignMatches.id, removals));
-      }
-      if (updates.length) {
-        for (const update of updates) {
-          await tx
+          .where(inArray(campaignMatches.id, removals)),
+      );
+    }
+    if (updates.length) {
+      for (const update of updates) {
+        statements.push(
+          database
             .update(campaignMatches)
             .set({
               eligibilityStatus: "matched",
               matchReason: update.reason,
               updatedAt: now,
             })
-            .where(eq(campaignMatches.id, update.id));
-        }
+            .where(eq(campaignMatches.id, update.id)),
+        );
       }
-      if (inserts.length) {
-        await tx.insert(campaignMatches).values(inserts);
-      }
-    });
+    }
+    if (inserts.length) {
+      statements.push(database.insert(campaignMatches).values(inserts));
+    }
+
+    if (statements.length > 0) {
+      await database.batch(
+        statements as [(typeof statements)[0], ...typeof statements],
+      );
+    }
   }
 
   logger?.info?.("Cohort matches refreshed", {

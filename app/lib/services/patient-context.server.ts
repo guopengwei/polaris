@@ -315,25 +315,8 @@ async function buildPatientContext(
     language?: LanguageCode;
   },
 ): Promise<ContextSnapshot | null> {
-  const logger = options?.logger;
-  const contextData = await (async () => {
-    try {
-      return await db.transaction((tx) =>
-        fetchPatientContextData(tx, patientId),
-      );
-    } catch (error) {
-      if (!isTransactionUnsupportedError(error)) {
-        throw error;
-      }
-      logger?.warn?.(
-        "Falling back to non-transactional patient context build",
-        {
-          patientId,
-        },
-      );
-      return fetchPatientContextData(db, patientId);
-    }
-  })();
+  // Use non-transactional fetch (Cloudflare basic plan doesn't support transactions)
+  const contextData = await fetchPatientContextData(db, patientId);
   const {
     profile,
     insights,
@@ -860,31 +843,6 @@ function formatObservedDate(value: string | null, unknownDate: string): string {
     return value;
   }
   return new Date(parsed).toISOString().slice(0, 10);
-}
-
-function isTransactionUnsupportedError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-  const message = error.message.toLowerCase();
-  const cause = describeCause(error)?.toLowerCase() ?? "";
-  if (message.includes("failed query: begin")) {
-    return true;
-  }
-  if (cause.includes("state.storage.transaction")) {
-    return true;
-  }
-  return false;
-}
-
-function describeCause(error: Error): string | undefined {
-  if (error.cause instanceof Error) {
-    return error.cause.message;
-  }
-  if (typeof error.cause === "string") {
-    return error.cause;
-  }
-  return undefined;
 }
 
 function dedupeInsightsByDocument(

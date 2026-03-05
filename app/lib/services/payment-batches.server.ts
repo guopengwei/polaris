@@ -68,78 +68,98 @@ export async function createPaymentBatchForCampaign(
   const now = new Date();
   const batchId = nanoid();
 
-  await database.transaction(async (tx) => {
-    await tx.insert(paymentBatches).values({
-      id: batchId,
-      processor: options.processor,
-      status: "pending",
-      submittedBy: options.submittedBy,
-      submittedAt: now,
-      notes: null,
-      metadata: JSON.stringify({
-        campaignId: options.campaignId,
-        ...(options.metadata ?? {}),
-      }),
-      retryAttempts: 0,
-      createdAt: now,
-      updatedAt: now,
-    });
+  // Check for existing payment records before batch insert
+  const ledgerIds = ledgerEntries.map((entry) => entry.ledgerEntryId);
+  const existing =
+    ledgerIds.length > 0
+      ? await database
+          .select({ ledgerEntryId: paymentRecords.ledgerEntryId })
+          .from(paymentRecords)
+          .where(inArray(paymentRecords.ledgerEntryId, ledgerIds))
+      : [];
+  const existingIds = new Set(existing.map((record) => record.ledgerEntryId));
 
-    const batchItemValues = ledgerEntries.map<
-      typeof paymentBatchItems.$inferInsert
-    >((entry) => ({
+  const batchItemValues = ledgerEntries.map<
+    typeof paymentBatchItems.$inferInsert
+  >((entry) => ({
+    id: nanoid(),
+    batchId,
+    ledgerEntryId: entry.ledgerEntryId,
+    status: "pending",
+    amountCents: entry.amountCents,
+    currency: entry.currency,
+    errorCode: null,
+    errorMessage: null,
+    metadata: null,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  const newRecords = ledgerEntries
+    .filter((entry) => !existingIds.has(entry.ledgerEntryId))
+    .map<typeof paymentRecords.$inferInsert>((entry) => ({
       id: nanoid(),
-      batchId,
       ledgerEntryId: entry.ledgerEntryId,
+      patientId: entry.patientId,
+      campaignId: options.campaignId,
+      consentId: entry.consentId,
+      batchId,
       status: "pending",
+      paymentMethod,
+      processor: options.processor,
       amountCents: entry.amountCents,
       currency: entry.currency,
-      errorCode: null,
-      errorMessage: null,
+      reference: null,
+      notes: null,
       metadata: null,
+      processedBy: null,
+      processedAt: null,
       createdAt: now,
       updatedAt: now,
     }));
-    await tx.insert(paymentBatchItems).values(batchItemValues);
 
-    const ledgerIds = ledgerEntries.map((entry) => entry.ledgerEntryId);
-    if (ledgerIds.length === 0) {
-      return;
-    }
-
-    const existing = await tx
-      .select({ ledgerEntryId: paymentRecords.ledgerEntryId })
-      .from(paymentRecords)
-      .where(inArray(paymentRecords.ledgerEntryId, ledgerIds));
-    const existingIds = new Set(existing.map((record) => record.ledgerEntryId));
-
-    const newRecords = ledgerEntries
-      .filter((entry) => !existingIds.has(entry.ledgerEntryId))
-      .map<typeof paymentRecords.$inferInsert>((entry) => ({
-        id: nanoid(),
-        ledgerEntryId: entry.ledgerEntryId,
-        patientId: entry.patientId,
-        campaignId: options.campaignId,
-        consentId: entry.consentId,
-        batchId,
-        status: "pending",
-        paymentMethod,
+  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
+  // Note: Small race condition window exists between check and insert
+  if (newRecords.length > 0) {
+    await database.batch([
+      database.insert(paymentBatches).values({
+        id: batchId,
         processor: options.processor,
-        amountCents: entry.amountCents,
-        currency: entry.currency,
-        reference: null,
+        status: "pending",
+        submittedBy: options.submittedBy,
+        submittedAt: now,
         notes: null,
-        metadata: null,
-        processedBy: null,
-        processedAt: null,
+        metadata: JSON.stringify({
+          campaignId: options.campaignId,
+          ...(options.metadata ?? {}),
+        }),
+        retryAttempts: 0,
         createdAt: now,
         updatedAt: now,
-      }));
-
-    if (newRecords.length > 0) {
-      await tx.insert(paymentRecords).values(newRecords);
-    }
-  });
+      }),
+      database.insert(paymentBatchItems).values(batchItemValues),
+      database.insert(paymentRecords).values(newRecords),
+    ] as const);
+  } else {
+    await database.batch([
+      database.insert(paymentBatches).values({
+        id: batchId,
+        processor: options.processor,
+        status: "pending",
+        submittedBy: options.submittedBy,
+        submittedAt: now,
+        notes: null,
+        metadata: JSON.stringify({
+          campaignId: options.campaignId,
+          ...(options.metadata ?? {}),
+        }),
+        retryAttempts: 0,
+        createdAt: now,
+        updatedAt: now,
+      }),
+      database.insert(paymentBatchItems).values(batchItemValues),
+    ] as const);
+  }
 
   let queued = false;
   if (options.queue) {
