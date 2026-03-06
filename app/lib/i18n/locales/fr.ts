@@ -1302,6 +1302,8 @@ export const fr: TranslationDictionaryOverride = {
         "email-already-in-use":
           "Un autre utilisateur utilise déjà cette adresse e-mail.",
         "invalid-role": "Choisissez un rôle d'aidant valide.",
+        "caregiver-delete-failed":
+          "Échec de la suppression de l'aidant. Veuillez réessayer ou contacter le support.",
         "caregiver-load-failed":
           "Impossible de charger les détails de l'aidant. Veuillez réessayer.",
         "caregiver-not-found": "Aidant introuvable.",
@@ -1595,6 +1597,8 @@ export const fr: TranslationDictionaryOverride = {
       apiErrors: {
         "email-already-exists": "Un utilisateur avec cet e-mail existe déjà.",
         "email-already-in-use": "Un autre utilisateur utilise déjà cet e-mail.",
+        "patient-delete-failed":
+          "Échec de la suppression du patient. Veuillez réessayer ou contacter le support.",
         "patient-load-failed":
           "Impossible de charger les informations du patient. Veuillez réessayer.",
         "patient-not-found": "Patient introuvable.",

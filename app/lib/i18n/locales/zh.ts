@@ -1225,6 +1225,7 @@ export const zh: TranslationDictionaryOverride = {
       apiErrors: {
         "email-already-exists": "使用该邮箱的用户已存在。",
         "email-already-in-use": "该邮箱已被其他用户使用。",
+        "patient-delete-failed": "删除患者失败。请重试或联系支持团队。",
         "patient-load-failed": "无法加载患者详情。请重试。",
         "patient-not-found": "未找到患者。",
         "support-email-required": "需要照护团队邮箱。",
@@ -1686,6 +1687,7 @@ export const zh: TranslationDictionaryOverride = {
         "email-already-exists": "该邮箱已被注册。",
         "email-already-in-use": "该邮箱已被其他用户使用。",
         "invalid-role": "请选择有效的照护者角色。",
+        "caregiver-delete-failed": "删除照护者失败。请重试或联系支持团队。",
         "caregiver-load-failed": "无法加载照护者详情，请重试。",
         "caregiver-not-found": "未找到照护者。",
         "patient-email-required": "患者邮箱为必填项。",

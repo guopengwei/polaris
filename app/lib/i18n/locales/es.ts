@@ -1292,6 +1292,8 @@ export const es: TranslationDictionaryOverride = {
         "email-already-in-use":
           "Otro usuario ya utiliza ese correo electrónico.",
         "invalid-role": "Selecciona un rol de cuidador válido.",
+        "caregiver-delete-failed":
+          "No se pudo eliminar al cuidador. Inténtelo de nuevo o contacte con soporte.",
         "caregiver-load-failed":
           "No se pudieron cargar los detalles del cuidador. Inténtalo de nuevo.",
         "caregiver-not-found": "Cuidador no encontrado.",
@@ -1586,6 +1588,8 @@ export const es: TranslationDictionaryOverride = {
         "email-already-exists":
           "Ya existe un usuario con ese correo electrónico.",
         "email-already-in-use": "Otro usuario ya usa ese correo electrónico.",
+        "patient-delete-failed":
+          "No se pudo eliminar al paciente. Inténtelo de nuevo o contacte con soporte.",
         "patient-load-failed":
           "No se pudieron cargar los datos del paciente. Inténtalo de nuevo.",
         "patient-not-found": "No se encontró el paciente.",

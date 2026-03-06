@@ -1285,6 +1285,8 @@ export const id: TranslationDictionaryOverride = {
         "email-already-in-use":
           "Pengguna lain sudah menggunakan email tersebut.",
         "invalid-role": "Pilih peran pendamping yang valid.",
+        "caregiver-delete-failed":
+          "Gagal menghapus pengasuh. Silakan coba lagi atau hubungi dukungan.",
         "caregiver-load-failed":
           "Tidak dapat memuat detail pendamping. Silakan coba lagi.",
         "caregiver-not-found": "Pendamping tidak ditemukan.",
@@ -1575,6 +1577,8 @@ export const id: TranslationDictionaryOverride = {
         "email-already-exists": "Pengguna dengan email tersebut sudah ada.",
         "email-already-in-use":
           "Email tersebut sudah digunakan oleh pengguna lain.",
+        "patient-delete-failed":
+          "Gagal menghapus pasien. Silakan coba lagi atau hubungi dukungan.",
         "patient-load-failed":
           "Tidak dapat memuat detail pasien. Silakan coba lagi.",
         "patient-not-found": "Pasien tidak ditemukan.",

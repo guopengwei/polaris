@@ -1707,6 +1707,8 @@ export const en = {
       apiErrors: {
         "email-already-exists": "A user with that email already exists.",
         "email-already-in-use": "Another user already uses that email.",
+        "patient-delete-failed":
+          "Failed to delete patient. Please try again or contact support.",
         "patient-load-failed":
           "Unable to load patient details. Please try again.",
         "patient-not-found": "Patient not found.",
@@ -1898,6 +1900,8 @@ export const en = {
         "email-already-exists": "A user with that email already exists.",
         "email-already-in-use": "Another user already uses that email.",
         "invalid-role": "Choose a valid caregiver role.",
+        "caregiver-delete-failed":
+          "Failed to delete caregiver. Please try again or contact support.",
         "caregiver-load-failed":
           "Unable to load caregiver details. Please try again.",
         "caregiver-not-found": "Caregiver not found.",

@@ -1263,6 +1263,8 @@ export const ko: TranslationDictionaryOverride = {
         "email-already-in-use":
           "다른 사용자가 이미 해당 이메일을 사용하고 있습니다.",
         "invalid-role": "유효한 보호자 역할을 선택해 주세요.",
+        "caregiver-delete-failed":
+          "보호자 삭제에 실패했습니다. 다시 시도하거나 지원팀에 문의하세요.",
         "caregiver-load-failed":
           "보호자 정보를 불러올 수 없습니다. 다시 시도해 주세요.",
         "caregiver-not-found": "보호자를 찾을 수 없습니다.",
@@ -1518,6 +1520,8 @@ export const ko: TranslationDictionaryOverride = {
         "email-already-exists": "해당 이메일의 사용자가 이미 존재합니다.",
         "email-already-in-use":
           "다른 사용자가 이미 해당 이메일을 사용하고 있습니다.",
+        "patient-delete-failed":
+          "환자 삭제에 실패했습니다. 다시 시도하거나 지원팀에 문의하세요.",
         "patient-load-failed":
           "환자 정보를 불러올 수 없습니다. 다시 시도해 주세요.",
         "patient-not-found": "환자를 찾을 수 없습니다.",

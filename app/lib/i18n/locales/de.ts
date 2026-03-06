@@ -1305,6 +1305,8 @@ export const de: TranslationDictionaryOverride = {
           "Diese E-Mail-Adresse wird bereits von einem anderen Benutzer verwendet.",
         "invalid-role":
           "Bitte wählen Sie eine gültige Rolle für die Betreuungsperson.",
+        "caregiver-delete-failed":
+          "Betreuer konnte nicht gelöscht werden. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
         "caregiver-load-failed":
           "Details der Betreuungsperson konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
         "caregiver-not-found": "Betreuungsperson nicht gefunden.",
@@ -1601,6 +1603,8 @@ export const de: TranslationDictionaryOverride = {
           "Es gibt bereits einen Benutzer mit dieser E-Mail-Adresse.",
         "email-already-in-use":
           "Ein anderer Benutzer verwendet diese E-Mail-Adresse bereits.",
+        "patient-delete-failed":
+          "Patient konnte nicht gelöscht werden. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.",
         "patient-load-failed":
           "Patientendaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
         "patient-not-found": "Patient nicht gefunden.",

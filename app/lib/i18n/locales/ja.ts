@@ -1280,6 +1280,8 @@ export const ja: TranslationDictionaryOverride = {
         "email-already-in-use":
           "そのメールアドレスは別のユーザーが使用しています。",
         "invalid-role": "有効な介護者の役割を選択してください。",
+        "caregiver-delete-failed":
+          "介護者の削除に失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。",
         "caregiver-load-failed":
           "介護者の詳細を読み込めませんでした。もう一度お試しください。",
         "caregiver-not-found": "介護者が見つかりません。",
@@ -1573,6 +1575,8 @@ export const ja: TranslationDictionaryOverride = {
           "そのメールアドレスのユーザーはすでに存在します。",
         "email-already-in-use":
           "そのメールアドレスは別のユーザーが使用しています。",
+        "patient-delete-failed":
+          "患者の削除に失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。",
         "patient-load-failed":
           "患者情報を読み込めませんでした。もう一度お試しください。",
         "patient-not-found": "患者が見つかりません。",

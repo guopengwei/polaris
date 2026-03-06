@@ -1307,6 +1307,8 @@ export const vi: TranslationDictionaryOverride = {
       apiErrors: {
         "email-already-exists": "Đã tồn tại người dùng với email đó.",
         "email-already-in-use": "Một người dùng khác đã sử dụng email đó.",
+        "patient-delete-failed":
+          "Xóa bệnh nhân thất bại. Vui lòng thử lại hoặc liên hệ hỗ trợ.",
         "patient-load-failed":
           "Không thể tải thông tin bệnh nhân. Vui lòng thử lại.",
         "patient-not-found": "Không tìm thấy bệnh nhân.",
@@ -1746,6 +1748,8 @@ export const vi: TranslationDictionaryOverride = {
         "email-already-exists": "Đã tồn tại người dùng với email này.",
         "email-already-in-use": "Email này đã được người dùng khác sử dụng.",
         "invalid-role": "Vui lòng chọn vai trò hợp lệ cho người chăm sóc.",
+        "caregiver-delete-failed":
+          "Xóa người chăm sóc thất bại. Vui lòng thử lại hoặc liên hệ hỗ trợ.",
         "caregiver-load-failed":
           "Không thể tải thông tin người chăm sóc. Vui lòng thử lại.",
         "caregiver-not-found": "Không tìm thấy người chăm sóc.",
