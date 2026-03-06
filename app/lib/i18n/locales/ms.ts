@@ -1288,6 +1288,8 @@ export const ms: TranslationDictionaryOverride = {
         "email-already-in-use":
           "Pengguna lain sudah menggunakan e-mel tersebut.",
         "invalid-role": "Pilih peranan penjaga yang sah.",
+        "caregiver-delete-failed":
+          "Gagal memadam penjaga. Sila cuba lagi atau hubungi sokongan.",
         "caregiver-load-failed":
           "Tidak dapat memuatkan butiran penjaga. Sila cuba lagi.",
         "caregiver-not-found": "Penjaga tidak ditemui.",
@@ -1543,6 +1545,8 @@ export const ms: TranslationDictionaryOverride = {
         "email-already-exists": "Pengguna dengan e-mel tersebut sudah wujud.",
         "email-already-in-use":
           "Pengguna lain sudah menggunakan e-mel tersebut.",
+        "patient-delete-failed":
+          "Gagal memadam pesakit. Sila cuba lagi atau hubungi sokongan.",
         "patient-load-failed":
           "Tidak dapat memuatkan butiran pesakit. Sila cuba lagi.",
         "patient-not-found": "Pesakit tidak ditemui.",

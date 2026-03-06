@@ -1230,6 +1230,7 @@ export const th: TranslationDictionaryOverride = {
       apiErrors: {
         "email-already-exists": "มีผู้ใช้ที่ใช้อีเมลนี้อยู่แล้ว",
         "email-already-in-use": "มีผู้ใช้อื่นใช้อีเมลนี้อยู่แล้ว",
+        "patient-delete-failed": "ลบผู้ป่วยไม่สำเร็จ กรุณาลองอีกครั้งหรือติดต่อฝ่ายสนับสนุน",
         "patient-load-failed": "ไม่สามารถโหลดรายละเอียดผู้ป่วยได้ กรุณาลองใหม่อีกครั้ง",
         "patient-not-found": "ไม่พบผู้ป่วย",
         "support-email-required": "ต้องระบุอีเมลของทีมผู้ดูแล",
@@ -1693,6 +1694,7 @@ export const th: TranslationDictionaryOverride = {
         "email-already-exists": "มีผู้ใช้ที่ใช้อีเมลนี้อยู่แล้ว",
         "email-already-in-use": "ผู้ใช้รายอื่นใช้อีเมลนี้อยู่แล้ว",
         "invalid-role": "กรุณาเลือกบทบาทผู้ดูแลที่ถูกต้อง",
+        "caregiver-delete-failed": "ลบผู้ดูแลไม่สำเร็จ กรุณาลองอีกครั้งหรือติดต่อฝ่ายสนับสนุน",
         "caregiver-load-failed": "ไม่สามารถโหลดข้อมูลผู้ดูแลได้ กรุณาลองอีกครั้ง",
         "caregiver-not-found": "ไม่พบผู้ดูแล",
         "patient-email-required": "กรุณาระบุอีเมลผู้ป่วย",

@@ -5697,6 +5697,8 @@ export const sw: TranslationDictionaryOverride = {
         "email-already-in-use":
           "Mtumiaji mwingine tayari anatumia barua pepe hiyo.",
         "invalid-role": "Chagua jukumu sahihi la timu ya watunzaji.",
+        "caregiver-delete-failed":
+          "Imeshindwa kufuta mlezi. Tafadhali jaribu tena au wasiliana na msaada.",
         "caregiver-load-failed":
           "Imeshindwa kupakia maelezo ya mwanachama wa timu ya watunzaji. Tafadhali jaribu tena.",
         "caregiver-not-found": "Mwanachama wa timu ya watunzaji hakupatikana.",
@@ -5881,6 +5883,8 @@ export const sw: TranslationDictionaryOverride = {
         "email-already-exists": "Mtumiaji mwenye barua pepe hiyo tayari yupo.",
         "email-already-in-use":
           "Mtumiaji mwingine tayari anatumia barua pepe hiyo.",
+        "patient-delete-failed":
+          "Imeshindwa kufuta mgonjwa. Tafadhali jaribu tena au wasiliana na msaada.",
         "patient-load-failed":
           "Imeshindwa kupakia maelezo ya mgonjwa. Tafadhali jaribu tena.",
         "patient-not-found": "Mgonjwa hakupatikana.",

@@ -3,6 +3,10 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
+  getFullErrorDetails,
+  retryDbOperation,
+} from "~/lib/database/retry.server";
+import {
   documentEntities,
   patientCaregivers,
   patientProfiles,
@@ -20,6 +24,7 @@ const SUPPORT_INVITE_DAYS = 14;
 export type AdminPatientErrorCode =
   | "email-already-exists"
   | "email-already-in-use"
+  | "patient-delete-failed"
   | "patient-load-failed"
   | "patient-not-found"
   | "support-connection-already-exists"
@@ -32,6 +37,7 @@ export type AdminPatientErrorCode =
 const ADMIN_PATIENT_ERROR_STATUS: Record<AdminPatientErrorCode, number> = {
   "email-already-exists": 409,
   "email-already-in-use": 409,
+  "patient-delete-failed": 500,
   "patient-load-failed": 500,
   "patient-not-found": 404,
   "support-connection-already-exists": 409,
@@ -377,7 +383,53 @@ export async function deleteAdminPatient(patientId: string): Promise<void> {
     throw new Error("patient-not-found");
   }
 
-  await db.delete(user).where(eq(user.id, patientId));
+  try {
+    // Phase 1: Pre-delete tables with deep cascade chains.
+    // These parent tables cascade to many children, causing excessive row
+    // reads when deleted via the user-level CASCADE.  Removing them first
+    // keeps each individual operation lightweight enough for D1 basic plan.
+    await retryDbOperation(() =>
+      db.batch([
+        db.run(sql`DELETE FROM documents WHERE patient_id = ${patientId}`),
+        db.run(
+          sql`DELETE FROM message_threads WHERE patient_id = ${patientId} OR caregiver_id = ${patientId}`,
+        ),
+        db.run(sql`DELETE FROM ai_tasks WHERE patient_id = ${patientId}`),
+        db.run(
+          sql`DELETE FROM deep_search_reports WHERE patient_id = ${patientId}`,
+        ),
+        db.run(
+          sql`DELETE FROM deep_research_requests WHERE patient_id = ${patientId} OR requested_by = ${patientId}`,
+        ),
+        db.run(
+          sql`DELETE FROM patient_consents WHERE patient_id = ${patientId}`,
+        ),
+        db.run(
+          sql`DELETE FROM assistant_sessions WHERE patient_id = ${patientId}`,
+        ),
+        db.run(
+          sql`DELETE FROM reminder_schedules WHERE patient_id = ${patientId}`,
+        ),
+        db.run(
+          sql`DELETE FROM todo WHERE user_id = ${patientId} OR patient_id = ${patientId} OR created_by = ${patientId}`,
+        ),
+        db.run(
+          sql`DELETE FROM patient_caregivers WHERE patient_id = ${patientId} OR caregiver_id = ${patientId}`,
+        ),
+      ] as const),
+    );
+
+    // Phase 2: Delete the user record.
+    // Remaining CASCADE targets are lightweight leaf tables (session,
+    // account, patient_profiles, biomarker_results, credit_balances, etc.)
+    await retryDbOperation(() => db.delete(user).where(eq(user.id, patientId)));
+  } catch (error) {
+    logger.error("Admin patient deletion failed", {
+      patientId,
+      error: getFullErrorDetails(error),
+    });
+    throw new Error("patient-delete-failed");
+  }
 }
 
 export async function addSupportConnection(

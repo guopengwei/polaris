@@ -1296,6 +1296,8 @@ export const ar: TranslationDictionaryOverride = {
         "email-already-exists": "يوجد مستخدم بهذا البريد الإلكتروني بالفعل.",
         "email-already-in-use":
           "يستخدم مستخدم آخر هذا البريد الإلكتروني بالفعل.",
+        "patient-delete-failed":
+          "فشل حذف المريض. يرجى المحاولة مرة أخرى أو الاتصال بالدعم.",
         "patient-load-failed":
           "تعذر تحميل تفاصيل المريض. يرجى المحاولة مرة أخرى.",
         "patient-not-found": "لم يتم العثور على المريض.",
@@ -1658,6 +1660,8 @@ export const ar: TranslationDictionaryOverride = {
         "email-already-in-use":
           "مستخدم آخر يستخدم هذا البريد الإلكتروني بالفعل.",
         "invalid-role": "اختر دوراً صالحاً لمقدم الرعاية.",
+        "caregiver-delete-failed":
+          "فشل حذف مقدم الرعاية. يرجى المحاولة مرة أخرى أو الاتصال بالدعم.",
         "caregiver-load-failed":
           "تعذر تحميل تفاصيل مقدم الرعاية. يرجى المحاولة مرة أخرى.",
         "caregiver-not-found": "مقدم الرعاية غير موجود.",
