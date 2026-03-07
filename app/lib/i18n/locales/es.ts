@@ -3741,6 +3741,13 @@ export const es: TranslationDictionaryOverride = {
         newMessage: "Nuevo mensaje",
         viewPatients: "Ver pacientes",
       },
+
+      creditsCard: {
+        title: "Créditos",
+        description: "Se usan para análisis de pacientes representados.",
+        unavailable: "Créditos no disponibles",
+        cta: "Gestionar créditos",
+      },
       proxy: {
         sectionTitle: "Pacientes representados",
         createButton: "Crear paciente representado",

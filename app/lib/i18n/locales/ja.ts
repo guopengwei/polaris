@@ -3514,6 +3514,13 @@ export const ja: TranslationDictionaryOverride = {
         newMessage: "新規メッセージ",
         viewPatients: "患者を表示",
       },
+
+      creditsCard: {
+        title: "クレジット",
+        description: "代理患者の解析に使用されます。",
+        unavailable: "クレジットを利用できません",
+        cta: "クレジットを管理",
+      },
       proxy: {
         sectionTitle: "代理患者",
         createButton: "代理患者を作成",

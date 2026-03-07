@@ -3554,6 +3554,13 @@ export const ms: TranslationDictionaryOverride = {
         newMessage: "Mesej Baru",
         viewPatients: "Lihat Pesakit",
       },
+
+      creditsCard: {
+        title: "Kredit",
+        description: "Digunakan untuk analisis pesakit proksi.",
+        unavailable: "Kredit tidak tersedia",
+        cta: "Urus kredit",
+      },
       proxy: {
         sectionTitle: "Pesakit Proksi",
         createButton: "Cipta Pesakit Proksi",

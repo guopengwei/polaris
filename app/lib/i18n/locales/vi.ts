@@ -3575,6 +3575,13 @@ export const vi: TranslationDictionaryOverride = {
         newMessage: "Tin nhắn mới",
         viewPatients: "Xem bệnh nhân",
       },
+
+      creditsCard: {
+        title: "Tín dụng",
+        description: "Dùng cho các phân tích của bệnh nhân ủy quyền.",
+        unavailable: "Tín dụng hiện không khả dụng",
+        cta: "Quản lý tín dụng",
+      },
       proxy: {
         sectionTitle: "Bệnh nhân ủy quyền",
         createButton: "Tạo bệnh nhân ủy quyền",

@@ -3546,6 +3546,13 @@ export const id: TranslationDictionaryOverride = {
         newMessage: "Pesan Baru",
         viewPatients: "Lihat Pasien",
       },
+
+      creditsCard: {
+        title: "Kredit",
+        description: "Digunakan untuk analisis pasien proxy.",
+        unavailable: "Kredit tidak tersedia",
+        cta: "Kelola kredit",
+      },
       proxy: {
         sectionTitle: "Pasien Kuasa",
         createButton: "Buat Pasien Kuasa",

@@ -3744,6 +3744,13 @@ export const fr: TranslationDictionaryOverride = {
         newMessage: "Nouveau message",
         viewPatients: "Voir les patients",
       },
+
+      creditsCard: {
+        title: "Crédits",
+        description: "Utilisés pour les analyses des patients mandataires.",
+        unavailable: "Crédits indisponibles",
+        cta: "Gérer les crédits",
+      },
       proxy: {
         sectionTitle: "Patients mandataires",
         createButton: "Créer un patient mandataire",

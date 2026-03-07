@@ -3661,6 +3661,13 @@ export const ar: TranslationDictionaryOverride = {
         newMessage: "رسالة جديدة",
         viewPatients: "عرض المرضى",
       },
+
+      creditsCard: {
+        title: "الأرصدة",
+        description: "تُستخدم لتحليلات المرضى بالوكالة.",
+        unavailable: "الأرصدة غير متاحة",
+        cta: "إدارة الأرصدة",
+      },
       proxy: {
         sectionTitle: "المرضى الوكلاء",
         createButton: "إنشاء مريض وكيل",

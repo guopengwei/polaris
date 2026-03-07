@@ -3411,6 +3411,13 @@ export const th: TranslationDictionaryOverride = {
         newMessage: "ข้อความใหม่",
         viewPatients: "ดูผู้ป่วย",
       },
+
+      creditsCard: {
+        title: "เครดิต",
+        description: "ใช้สำหรับการวิเคราะห์ผู้ป่วยพร็อกซี",
+        unavailable: "ไม่สามารถใช้เครดิตได้",
+        cta: "จัดการเครดิต",
+      },
       proxy: {
         sectionTitle: "ผู้ป่วยตัวแทน",
         createButton: "สร้างผู้ป่วยตัวแทน",

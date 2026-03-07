@@ -6,6 +6,10 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { data, Link } from "react-router";
+import {
+  type CaregiverCreditSummary,
+  CreditSummaryCard,
+} from "~/components/caregiver/dashboard/credit-summary-card";
 import { PriorityInbox } from "~/components/caregiver/dashboard/priority-inbox";
 import { QuickActions } from "~/components/caregiver/dashboard/quick-actions";
 import { UpcomingTasks } from "~/components/caregiver/dashboard/upcoming-tasks";
@@ -31,6 +35,7 @@ import {
   getCaregiverPatients,
   getUpcomingCaregiverTasks,
 } from "~/lib/services/caregiver-access.server";
+import { getCreditBalance } from "~/lib/services/credits.server";
 import {
   getUserThreads,
   type MessageThreadWithParticipants,
@@ -43,6 +48,7 @@ import {
 import { getProxyPatientsWithProfiles } from "~/lib/services/proxy-patient.server";
 import { getSupportQueue } from "~/lib/services/support-queue.server";
 import type { PatientQueueItem, SupportTaskItem } from "~/lib/types/support";
+import { reportError } from "~/lib/utils/error-reporting.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/caregiver-overview";
 
@@ -61,6 +67,7 @@ type LoaderData = {
   recentActivity: PatientAuditEntry[];
   auditResourceTypes: string[];
   proxyPatients: Awaited<ReturnType<typeof getProxyPatientsWithProfiles>>;
+  creditSummary: CaregiverCreditSummary;
   metaTitle: string;
 };
 
@@ -92,6 +99,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     recentActivity,
     auditResourceTypes,
     proxyPatients,
+    creditSummary,
   ] = await Promise.all([
     getCaregiverPatients(user.id),
     getUserThreads({
@@ -107,6 +115,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     getCaregiverAuditEntries(user.id, { limit: 10 }),
     getCaregiverAuditResourceTypes(user.id),
     getProxyPatientsWithProfiles(user.id),
+    getCreditBalance(user.id)
+      .then((balance) => ({
+        status: "ready" as const,
+        balance: balance.balance,
+        freeTrialRemaining: balance.freeTrialRemaining,
+      }))
+      .catch((error) => {
+        reportError("caregiver_overview_credit_summary_failed", error, {
+          caregiverId: user.id,
+        });
+        return { status: "unavailable" as const };
+      }),
   ]);
 
   const language = await resolveEffectiveAiLanguage({ request, user });
@@ -126,6 +146,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     recentActivity,
     auditResourceTypes,
     proxyPatients,
+    creditSummary,
     metaTitle,
   });
 }
@@ -145,6 +166,7 @@ export default function SupportTeamOverviewRoute({
     recentActivity,
     auditResourceTypes,
     proxyPatients,
+    creditSummary,
   } = loaderData;
   const stats = useMemo(
     () => deriveCaregiverStats(patients, threads),
@@ -175,6 +197,8 @@ export default function SupportTeamOverviewRoute({
         />
         <QuickActions />
       </div>
+
+      <CreditSummaryCard summary={creditSummary} to="/settings/credits" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard

@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { isPatientRole } from "~/lib/constants/roles";
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -45,7 +45,7 @@ export const meta: MetaFunction = ({ matches }) => {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
-  if (!isPatientRole(user.role)) {
+  if (!isPatientRole(user.role) && !isCaregiverRole(user.role)) {
     throw redirect("/settings/account");
   }
 
