@@ -3756,6 +3756,13 @@ export const de: TranslationDictionaryOverride = {
         newMessage: "Neue Nachricht",
         viewPatients: "Patienten anzeigen",
       },
+
+      creditsCard: {
+        title: "Guthaben",
+        description: "Wird für Analysen von Proxy-Patienten verwendet.",
+        unavailable: "Guthaben nicht verfügbar",
+        cta: "Guthaben verwalten",
+      },
       proxy: {
         sectionTitle: "Proxy-Patienten",
         createButton: "Proxy-Patient erstellen",

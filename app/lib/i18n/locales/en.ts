@@ -3828,6 +3828,13 @@ export const en = {
         newMessage: "New Message",
         viewPatients: "View Patients",
       },
+
+      creditsCard: {
+        title: "Credits",
+        description: "Used for proxy patient analyses.",
+        unavailable: "Credits unavailable",
+        cta: "Manage credits",
+      },
       proxy: {
         sectionTitle: "Proxy Patients",
         createButton: "Create Proxy Patient",

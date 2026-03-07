@@ -3532,6 +3532,13 @@ export const zh: TranslationDictionaryOverride = {
         newMessage: "新消息",
         viewPatients: "查看患者",
       },
+
+      creditsCard: {
+        title: "积分",
+        description: "用于代理患者分析。",
+        unavailable: "积分暂时不可用",
+        cta: "管理积分",
+      },
       proxy: {
         sectionTitle: "代理患者",
         createButton: "创建代理患者",

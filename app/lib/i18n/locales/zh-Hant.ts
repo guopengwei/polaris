@@ -3382,6 +3382,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
         newMessage: "新消息",
         viewPatients: "查看患者",
       },
+
+      creditsCard: {
+        title: "點數",
+        description: "用於代理患者的分析。",
+        unavailable: "點數暫時無法使用",
+        cta: "管理點數",
+      },
       proxy: {
         sectionTitle: "代理患者",
         createButton: "建立代理患者",

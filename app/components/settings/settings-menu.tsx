@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { href, NavLink } from "react-router";
 import { useAuthUser } from "~/hooks/use-auth-user";
-import { isPatientRole } from "~/lib/constants/roles";
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 
 import { cn } from "~/lib/utils";
@@ -25,7 +25,7 @@ interface MenuItem {
 function useMenuItems(): MenuItem[] {
   const t = useTranslations().dashboard.settings.menu;
   const { user } = useAuthUser();
-  const isPatient = isPatientRole(user.role);
+  const showCredits = isPatientRole(user.role) || isCaregiverRole(user.role);
 
   const items: MenuItem[] = [
     {
@@ -33,8 +33,7 @@ function useMenuItems(): MenuItem[] {
       url: href("/settings/account"),
       icon: UserIcon,
     },
-    // Patient-specific credit management tab
-    ...(isPatient
+    ...(showCredits
       ? ([
           {
             title: t.credits,

@@ -1834,6 +1834,13 @@ export const sw: TranslationDictionaryOverride = {
         newMessage: "Ujumbe Mpya",
         viewPatients: "Tazama Wagonjwa",
       },
+
+      creditsCard: {
+        title: "Krediti",
+        description: "Zinatumika kwa uchanganuzi wa wagonjwa wa wakala.",
+        unavailable: "Krediti hazipatikani",
+        cta: "Dhibiti krediti",
+      },
       proxy: {
         sectionTitle: "Wagonjwa wa Wakala",
         createButton: "Tengeneza Mgonjwa wa Wakala",

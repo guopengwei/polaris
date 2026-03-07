@@ -3479,6 +3479,13 @@ export const ko: TranslationDictionaryOverride = {
         newMessage: "새 메시지",
         viewPatients: "환자 보기",
       },
+
+      creditsCard: {
+        title: "크레딧",
+        description: "프록시 환자 분석에 사용됩니다.",
+        unavailable: "크레딧을 사용할 수 없습니다",
+        cta: "크레딧 관리",
+      },
       proxy: {
         sectionTitle: "대리 환자",
         createButton: "대리 환자 생성",
