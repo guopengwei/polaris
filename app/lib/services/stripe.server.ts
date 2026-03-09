@@ -1,14 +1,35 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import Stripe from "stripe";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
-import { stripeCheckoutSessions, stripeCustomers } from "~/lib/database/schema";
+import {
+  creditBalances,
+  creditTransactions,
+  stripeCheckoutSessions,
+  stripeCustomers,
+} from "~/lib/database/schema";
 import { env } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 let stripeClient: Stripe | null = null;
+
+type StripeExecutor = Pick<typeof db, "query" | "insert" | "update">;
+
+type MarkCheckoutCompletedArgs = {
+  sessionId: string;
+  paymentIntentId?: string;
+  now: Date;
+};
+
+export type FulfillCheckoutSessionPurchaseOptions = {
+  now?: Date;
+  markCompleted?: (
+    executor: StripeExecutor,
+    args: MarkCheckoutCompletedArgs,
+  ) => Promise<void>;
+};
 
 /**
  * Get the Stripe client instance (singleton)
@@ -42,7 +63,6 @@ export async function getOrCreateStripeCustomer(
   email: string,
   name?: string,
 ): Promise<string> {
-  // Check if customer already exists
   const existingCustomer = await db.query.stripeCustomers.findFirst({
     where: eq(stripeCustomers.userId, userId),
   });
@@ -51,7 +71,6 @@ export async function getOrCreateStripeCustomer(
     return existingCustomer.stripeCustomerId;
   }
 
-  // Create new Stripe customer
   const stripe = getStripeClient();
   const customer = await stripe.customers.create({
     email,
@@ -61,7 +80,6 @@ export async function getOrCreateStripeCustomer(
     },
   });
 
-  // Store the customer record
   const now = new Date();
   await db.insert(stripeCustomers).values({
     id: crypto.randomUUID(),
@@ -128,11 +146,9 @@ export async function createCheckoutSession(
     },
   );
 
-  // $1 per credit, quantity = number of credits
   const unitPriceCents = env.CREDIT_PRICE_CENTS;
   const totalAmountCents = credits * unitPriceCents;
 
-  // Create Stripe Checkout Session
   const session = await stripe.checkout.sessions.create({
     customer: customerId,
     mode: "payment",
@@ -141,7 +157,6 @@ export async function createCheckoutSession(
       {
         price_data: {
           currency: "usd",
-          // Use pre-created product if configured, otherwise create inline
           ...(env.STRIPE_PRODUCT_ID
             ? { product: env.STRIPE_PRODUCT_ID }
             : {
@@ -161,16 +176,15 @@ export async function createCheckoutSession(
       userId,
       credits: credits.toString(),
     },
-    expires_at: Math.floor(Date.now() / 1000) + 30 * 60, // 30 minutes
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
   });
 
   if (!session.url) {
     throw new Error("Failed to create checkout session URL");
   }
 
-  // Store the session in our database
   const now = new Date();
-  const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
   await db.insert(stripeCheckoutSessions).values({
     id: session.id,
@@ -210,15 +224,46 @@ export function verifyWebhookSignature(
   );
 }
 
-/**
- * Mark a checkout session as completed
- */
-export async function markCheckoutSessionCompleted(
-  sessionId: string,
-  paymentIntentId?: string,
+async function ensureCreditBalanceRecord(
+  executor: StripeExecutor,
+  userId: string,
+  now: Date,
+) {
+  const existing = await executor.query.creditBalances.findFirst({
+    where: eq(creditBalances.userId, userId),
+  });
+
+  if (existing) {
+    return existing;
+  }
+
+  await executor.insert(creditBalances).values({
+    userId,
+    balance: 0,
+    reservedBalance: 0,
+    lifetimePurchased: 0,
+    lifetimeUsed: 0,
+    freeTrialUsed: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const created = await executor.query.creditBalances.findFirst({
+    where: eq(creditBalances.userId, userId),
+  });
+
+  if (!created) {
+    throw new Error("credit_balance_create_failed");
+  }
+
+  return created;
+}
+
+export async function markCheckoutSessionCompletedRecord(
+  executor: StripeExecutor,
+  { sessionId, paymentIntentId, now }: MarkCheckoutCompletedArgs,
 ): Promise<void> {
-  const now = new Date();
-  await db
+  await executor
     .update(stripeCheckoutSessions)
     .set({
       status: "completed",
@@ -227,6 +272,114 @@ export async function markCheckoutSessionCompleted(
       updatedAt: now,
     })
     .where(eq(stripeCheckoutSessions.id, sessionId));
+}
+
+export async function fulfillCheckoutSessionPurchase(
+  args: {
+    sessionId: string;
+    paymentIntentId?: string;
+    userId?: string;
+    credits?: number;
+  },
+  options: FulfillCheckoutSessionPurchaseOptions = {},
+): Promise<void> {
+  const now = options.now ?? new Date();
+  const markCompleted =
+    options.markCompleted ?? markCheckoutSessionCompletedRecord;
+
+  await db.transaction(async (tx) => {
+    const session = await tx.query.stripeCheckoutSessions.findFirst({
+      where: eq(stripeCheckoutSessions.id, args.sessionId),
+    });
+
+    if (!session) {
+      throw new Error(`checkout_session_not_found:${args.sessionId}`);
+    }
+
+    if (args.userId && session.userId !== args.userId) {
+      throw new Error("checkout_session_user_mismatch");
+    }
+
+    if (
+      typeof args.credits === "number" &&
+      session.creditsPurchased !== args.credits
+    ) {
+      throw new Error("checkout_session_credit_mismatch");
+    }
+
+    if (session.status === "completed") {
+      return;
+    }
+
+    const userId = session.userId;
+    const creditsPurchased = session.creditsPurchased;
+
+    const existingPurchase = await tx.query.creditTransactions.findFirst({
+      where: and(
+        eq(creditTransactions.userId, userId),
+        eq(creditTransactions.stripeSessionId, args.sessionId),
+        eq(creditTransactions.type, "purchase"),
+      ),
+    });
+
+    if (existingPurchase) {
+      await markCompleted(tx, {
+        sessionId: args.sessionId,
+        paymentIntentId: args.paymentIntentId,
+        now,
+      });
+      return;
+    }
+
+    await ensureCreditBalanceRecord(tx, userId, now);
+
+    const updatedBalances = await tx
+      .update(creditBalances)
+      .set({
+        balance: sql`${creditBalances.balance} + ${creditsPurchased}`,
+        lifetimePurchased: sql`${creditBalances.lifetimePurchased} + ${creditsPurchased}`,
+        updatedAt: now,
+      })
+      .where(eq(creditBalances.userId, userId))
+      .returning({ balance: creditBalances.balance });
+
+    const updatedBalance = updatedBalances[0];
+    if (!updatedBalance) {
+      throw new Error("credit_balance_update_failed");
+    }
+
+    await tx.insert(creditTransactions).values({
+      id: crypto.randomUUID(),
+      userId,
+      type: "purchase",
+      amount: creditsPurchased,
+      balanceAfter: updatedBalance.balance,
+      stripeSessionId: args.sessionId,
+      stripePaymentIntentId: args.paymentIntentId ?? null,
+      description: `Purchased ${creditsPurchased} credit${creditsPurchased > 1 ? "s" : ""}`,
+      createdAt: now,
+    });
+
+    await markCompleted(tx, {
+      sessionId: args.sessionId,
+      paymentIntentId: args.paymentIntentId,
+      now,
+    });
+  });
+}
+
+/**
+ * Mark a checkout session as completed
+ */
+export async function markCheckoutSessionCompleted(
+  sessionId: string,
+  paymentIntentId?: string,
+): Promise<void> {
+  await markCheckoutSessionCompletedRecord(db, {
+    sessionId,
+    paymentIntentId,
+    now: new Date(),
+  });
 }
 
 /**

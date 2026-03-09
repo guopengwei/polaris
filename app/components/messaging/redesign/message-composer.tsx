@@ -28,6 +28,7 @@ export function MessageComposer({
 }: MessageComposerProps) {
   const t = useTranslations().dashboard.messages;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const submittedValueRef = useRef<string | null>(null);
   const messageInputId = useId();
   const [value, setValue] = useState("");
 
@@ -36,9 +37,13 @@ export function MessageComposer({
     const textarea = textareaRef.current;
     if (!textarea) return;
 
+    if (value.length === 0) {
+      textarea.style.height = "auto";
+    }
+
     textarea.style.height = "auto";
     textarea.style.height = `${Math.min(textarea.scrollHeight, 150)}px`;
-  }, []);
+  }, [value]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,14 +54,8 @@ export function MessageComposer({
     formData.append("threadId", threadId);
     formData.append("content", value);
 
+    submittedValueRef.current = value;
     fetcher.submit(formData, { method: "post" });
-
-    setValue("");
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      textareaRef.current.focus();
-    }
-    onSent?.();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -67,6 +66,25 @@ export function MessageComposer({
   };
 
   const isSending = fetcher.state !== "idle";
+  const fetcherData = fetcher.data as
+    | { status?: "success" | "error" }
+    | undefined;
+
+  useEffect(() => {
+    if (fetcher.state !== "idle") {
+      return;
+    }
+
+    if (submittedValueRef.current && fetcherData?.status === "success") {
+      setValue("");
+      submittedValueRef.current = null;
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.focus();
+      }
+      onSent?.();
+    }
+  }, [fetcher.state, fetcherData, onSent]);
 
   return (
     <div

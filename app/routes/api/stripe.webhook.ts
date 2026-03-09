@@ -1,10 +1,8 @@
 import type { ActionFunctionArgs } from "react-router";
 import type Stripe from "stripe";
-import { addCredits } from "~/lib/services/credits.server";
 import {
-  getCheckoutSession,
+  fulfillCheckoutSessionPurchase,
   isStripeConfigured,
-  markCheckoutSessionCompleted,
   markCheckoutSessionExpired,
   verifyWebhookSignature,
 } from "~/lib/services/stripe.server";
@@ -83,44 +81,12 @@ export async function action({ request }: ActionFunctionArgs) {
 async function handleCheckoutSessionCompleted(
   session: Stripe.Checkout.Session,
 ): Promise<void> {
-  const userId = session.metadata?.userId;
-  const creditsStr = session.metadata?.credits;
+  await fulfillCheckoutSessionPurchase({
+    sessionId: session.id,
+    paymentIntentId: session.payment_intent as string | undefined,
+  });
 
-  if (!userId || !creditsStr) {
-    console.error("Missing userId or credits in session metadata:", session.id);
-    return;
-  }
-
-  const credits = Number.parseInt(creditsStr, 10);
-  if (Number.isNaN(credits) || credits < 1) {
-    console.error("Invalid credits value in session metadata:", creditsStr);
-    return;
-  }
-
-  // Check if we've already processed this session (idempotency)
-  const existingSession = await getCheckoutSession(session.id);
-  if (existingSession?.status === "completed") {
-    console.log(`Session ${session.id} already processed, skipping`);
-    return;
-  }
-
-  // Add credits to user's balance
-  await addCredits(
-    userId,
-    credits,
-    session.id,
-    session.payment_intent as string | undefined,
-  );
-
-  // Mark the session as completed
-  await markCheckoutSessionCompleted(
-    session.id,
-    session.payment_intent as string | undefined,
-  );
-
-  console.log(
-    `Added ${credits} credit(s) to user ${userId} from session ${session.id}`,
-  );
+  console.log(`Completed checkout fulfillment for session ${session.id}`);
 }
 
 /**

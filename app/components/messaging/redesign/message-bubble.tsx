@@ -83,8 +83,8 @@ function MessageBubbleComponent({
           {!isOptimistic && (
             <div
               className={cn(
-                "-translate-y-1/2 absolute top-1/2 opacity-0 transition-opacity group-hover/bubble:opacity-100",
-                isOwn ? "-left-8" : "-right-8",
+                "-translate-y-1/2 absolute top-1/2 opacity-100 transition-opacity md:opacity-0 md:group-hover/bubble:opacity-100",
+                isOwn ? "-left-12" : "-right-12",
               )}
             >
               <MessageActionsMenu
@@ -95,7 +95,7 @@ function MessageBubbleComponent({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6 rounded-full hover:bg-muted/50"
+                  className="h-11 w-11 rounded-full hover:bg-muted/50"
                 >
                   <MoreHorizontalIcon className="size-4 text-muted-foreground" />
                 </Button>

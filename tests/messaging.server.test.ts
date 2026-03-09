@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -18,6 +19,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import {
+  deleteMessage,
   getOrCreateThread,
   getThreadMessages,
   getThreadUpdates,
@@ -387,6 +389,89 @@ describe("messaging service", () => {
     });
 
     expect(updatedThread?.unreadCountCaregiver).toBe(0);
+  });
+
+  it("recomputes unread counts from stored messages after sends", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "first",
+    });
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "second",
+    });
+
+    const [storedThread] = await context.db
+      .select()
+      .from(messageThreads)
+      .where(eq(messageThreads.id, thread.id));
+
+    expect(storedThread?.unreadCountCaregiver).toBe(2);
+    expect(storedThread?.unreadCountPatient).toBe(0);
+
+    await markMessagesAsRead({
+      threadId: thread.id,
+      userId: caregiverId,
+      userRole: "caregiver",
+    });
+
+    const [readThread] = await context.db
+      .select()
+      .from(messageThreads)
+      .where(eq(messageThreads.id, thread.id));
+
+    expect(readThread?.unreadCountCaregiver).toBe(0);
+  });
+
+  it("keeps thread metadata consistent after mark-read and delete", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "older message",
+    });
+
+    const sent = await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "latest message",
+    });
+
+    await markMessagesAsRead({
+      threadId: thread.id,
+      userId: caregiverId,
+      userRole: "caregiver",
+    });
+    await deleteMessage({ messageId: sent.id, userId: patientId });
+
+    const [storedThread] = await context.db
+      .select()
+      .from(messageThreads)
+      .where(eq(messageThreads.id, thread.id));
+
+    expect(storedThread?.unreadCountCaregiver).toBe(0);
+    expect(storedThread?.lastMessagePreview).toBe("older message");
   });
 
   it("lists all threads for a patient", async () => {

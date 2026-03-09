@@ -327,7 +327,10 @@ export default function MessagesRoute({
   ]);
 
   const handleThreadSelect = (threadId: string) => {
-    setSearchParams({ threadId });
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("threadId", threadId);
+    nextParams.delete("relationshipId");
+    setSearchParams(nextParams);
   };
 
   const handleBack = () => {
@@ -372,6 +375,7 @@ export default function MessagesRoute({
         >
           {currentThread && initialMessages ? (
             <ConversationView
+              key={currentThread.id}
               thread={currentThread}
               messages={initialMessages}
               userRole={userRole}

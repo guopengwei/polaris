@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, MoreVerticalIcon } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { useFetcher } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
@@ -44,6 +44,17 @@ export function ConversationView({
   const [olderMessages, setOlderMessages] = useState<Message[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(messages.length >= 100);
+
+  useEffect(() => {
+    if (!thread.id) {
+      setHasMore(false);
+      return;
+    }
+
+    setOlderMessages([]);
+    setLoadingMore(false);
+    setHasMore(messages.length >= 100);
+  }, [messages.length, thread.id]);
 
   // Combine messages
   const allMessages = useMemo(

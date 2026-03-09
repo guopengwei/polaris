@@ -113,6 +113,10 @@ export function buildCorsHeaders(
   const headers = new Headers();
   headers.set("access-control-allow-origin", origin);
 
+  if (origin !== "*") {
+    headers.set("vary", "Origin");
+  }
+
   if (config.allowCredentials) {
     headers.set("access-control-allow-credentials", "true");
   }

@@ -34,14 +34,39 @@ export function MessageList({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const previousBoundsRef = useRef<{
+    firstId: string | null;
+    lastId: string | null;
+  }>({
+    firstId: null,
+    lastId: null,
+  });
 
   // Auto-scroll when new messages arrive
   useEffect(() => {
     if (messages.length === 0 && !optimisticMessage) return;
-    messagesEndRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-  }, [messages.length, optimisticMessage, prefersReducedMotion]);
+
+    const nextFirstId = messages[0]?.id ?? null;
+    const nextLastId = messages[messages.length - 1]?.id ?? null;
+    const previous = previousBoundsRef.current;
+    const appended = previous.lastId !== null && nextLastId !== previous.lastId;
+    const prepended =
+      previous.firstId !== null &&
+      nextFirstId !== previous.firstId &&
+      nextLastId === previous.lastId;
+    const initialRender = previous.firstId === null && previous.lastId === null;
+
+    if ((initialRender || appended || optimisticMessage) && !prepended) {
+      messagesEndRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+
+    previousBoundsRef.current = {
+      firstId: nextFirstId,
+      lastId: nextLastId,
+    };
+  }, [messages, optimisticMessage, prefersReducedMotion]);
 
   // Intersection Observer for loading more
   useEffect(() => {

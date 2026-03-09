@@ -1,3 +1,5 @@
+import { redactLogMeta } from "./redaction";
+
 type LogLevel = "debug" | "info" | "warn" | "error";
 
 export type LogMeta = Record<string, unknown>;
@@ -39,7 +41,7 @@ function emitLog(
 ) {
   const logger = consoleByLevel[level] ?? console.log.bind(console);
   const mergedMeta = { scope, ...base, ...meta };
-  const payload = serialiseMeta(mergedMeta);
+  const payload = serialiseMeta(redactLogMeta(mergedMeta));
   if (payload) {
     logger(message, payload);
   } else {
