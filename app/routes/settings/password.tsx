@@ -98,6 +98,7 @@ export default function ChangePasswordRoute() {
         action={
           <Link
             target="_blank"
+            rel="noopener noreferrer"
             to={href("/auth/forget-password")}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),

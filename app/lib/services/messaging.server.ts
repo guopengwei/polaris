@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -55,6 +55,47 @@ export type MessageThreadWithParticipants = MessageThread & {
     image: string | null;
   };
 };
+
+function buildMessagePreview(content: string): string {
+  return content.length > 100 ? `${content.substring(0, 100)}...` : content;
+}
+
+async function syncThreadUnreadCounts(threadId: string, now: Date) {
+  const [counts] = await db
+    .select({
+      unreadCountPatient: sql<number>`coalesce(sum(case when ${messages.deletedAt} is null and ${messages.readByPatient} = 0 then 1 else 0 end), 0)`,
+      unreadCountCaregiver: sql<number>`coalesce(sum(case when ${messages.deletedAt} is null and ${messages.readByCaregiver} = 0 then 1 else 0 end), 0)`,
+    })
+    .from(messages)
+    .where(eq(messages.threadId, threadId));
+
+  await db
+    .update(messageThreads)
+    .set({
+      unreadCountPatient: Number(counts?.unreadCountPatient ?? 0),
+      unreadCountCaregiver: Number(counts?.unreadCountCaregiver ?? 0),
+      updatedAt: now,
+    })
+    .where(eq(messageThreads.id, threadId));
+}
+
+async function syncThreadPreview(threadId: string, now: Date) {
+  const latestMessage = await db.query.messages.findFirst({
+    where: and(eq(messages.threadId, threadId), isNull(messages.deletedAt)),
+    orderBy: [desc(messages.createdAt), desc(messages.updatedAt)],
+  });
+
+  await db
+    .update(messageThreads)
+    .set({
+      lastMessageAt: latestMessage?.createdAt ?? null,
+      lastMessagePreview: latestMessage
+        ? buildMessagePreview(latestMessage.content)
+        : null,
+      updatedAt: now,
+    })
+    .where(eq(messageThreads.id, threadId));
+}
 
 /**
  * Get or create a message thread for a patient-caregiver relationship.
@@ -228,28 +269,10 @@ export async function sendMessage({
     updatedAt: now,
   });
 
-  // Update thread metadata
-  const preview =
-    sanitizedContent.length > 100
-      ? `${sanitizedContent.substring(0, 100)}...`
-      : sanitizedContent;
+  const preview = buildMessagePreview(sanitizedContent);
 
-  await db
-    .update(messageThreads)
-    .set({
-      lastMessageAt: now,
-      lastMessagePreview: preview,
-      unreadCountPatient:
-        senderRole === "caregiver"
-          ? thread.unreadCountPatient + 1
-          : thread.unreadCountPatient,
-      unreadCountCaregiver:
-        senderRole === "patient"
-          ? thread.unreadCountCaregiver + 1
-          : thread.unreadCountCaregiver,
-      updatedAt: now,
-    })
-    .where(eq(messageThreads.id, threadId));
+  await syncThreadUnreadCounts(threadId, now);
+  await syncThreadPreview(threadId, now);
 
   // Queue email notification (fire-and-forget — don't block the send)
   queueMessageNotification({
@@ -398,14 +421,7 @@ export async function markMessagesAsRead({
           ),
         );
 
-      // Reset unread count
-      await db
-        .update(messageThreads)
-        .set({
-          unreadCountPatient: 0,
-          updatedAt: now,
-        })
-        .where(eq(messageThreads.id, threadId));
+      await syncThreadUnreadCounts(threadId, now);
     }
   } else {
     // Get count of unread messages before marking
@@ -434,14 +450,7 @@ export async function markMessagesAsRead({
           ),
         );
 
-      // Reset unread count
-      await db
-        .update(messageThreads)
-        .set({
-          unreadCountCaregiver: 0,
-          updatedAt: now,
-        })
-        .where(eq(messageThreads.id, threadId));
+      await syncThreadUnreadCounts(threadId, now);
     }
   }
 
@@ -622,6 +631,9 @@ export async function deleteMessage({
       updatedAt: now,
     })
     .where(eq(messages.id, messageId));
+
+  await syncThreadUnreadCounts(message.threadId, now);
+  await syncThreadPreview(message.threadId, now);
 }
 
 /**

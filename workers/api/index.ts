@@ -271,12 +271,9 @@ async function handleCreateDocument(context: ApiContext) {
 
   context.logger.info("Received document upload request", {
     traceId: context.traceId,
-    patientId: payload.patientId,
-    storageKey: payload.storageKey,
     sizeBytes: payload.sizeBytes,
     priority: payload.priority,
     contentType: payload.contentType,
-    uploadedBy: payload.uploadedBy,
     hasMetadata: Boolean(payload.metadata),
   });
 
@@ -368,9 +365,8 @@ async function handleCreateDocument(context: ApiContext) {
 
   context.logger.info("Document ingestion job persisted", {
     traceId: context.traceId,
-    documentId,
-    jobId,
-    storageKey: payload.storageKey,
+    priority: jobRecord.priority,
+    language,
   });
 
   const message = createDocumentQueueMessage({
@@ -395,8 +391,6 @@ async function handleCreateDocument(context: ApiContext) {
   const enqueueStartedAt = Date.now();
   context.logger.info("Enqueuing document ingestion job", {
     traceId: context.traceId,
-    documentId,
-    jobId,
     queueBindingPresent: Boolean(queue),
     messageTraceId: message.traceId,
   });
@@ -419,8 +413,7 @@ async function handleCreateDocument(context: ApiContext) {
       .set({ status: "failed", updatedAt: failureTime })
       .where(eq(documents.id, documentId));
     context.logger.error("Failed to enqueue document ingestion job", {
-      documentId,
-      jobId,
+      traceId: context.traceId,
       error: failure.message,
     });
     throw new HttpError(
@@ -436,8 +429,6 @@ async function handleCreateDocument(context: ApiContext) {
 
   context.logger.info("Document ingestion job enqueued", {
     traceId: context.traceId,
-    documentId,
-    jobId,
     messageTraceId: message.traceId,
     enqueueDurationMs: Date.now() - enqueueStartedAt,
   });

@@ -1,0 +1,49 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+describe("worker logger redaction", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.resetModules();
+  });
+
+  it("redacts common PHI-like identifiers before emitting logs", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { createLogger } = await import("@workers/shared/logger");
+
+    const logger = createLogger("worker", {
+      requestId: "req-1",
+      traceId: "trace-1",
+    });
+
+    logger.error("boom", {
+      queue: "AI_QUEUE",
+      attempts: 2,
+      patientId: "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
+      documentId: "550e8400-e29b-41d4-a716-446655440000",
+      email: "patient@example.com",
+      storageKey: "patients/user-1/docs/report.pdf",
+      nested: {
+        uploadedBy: "caregiver@example.com",
+        token: "ABCD1234EFGH5678IJKL9012MNOP3456",
+      },
+    });
+
+    const [, payload] = errorSpy.mock.calls[0] ?? [];
+    const serialised = JSON.stringify(payload);
+
+    expect(serialised).not.toContain("patient@example.com");
+    expect(serialised).not.toContain("550e8400-e29b-41d4-a716-446655440000");
+    expect(serialised).not.toContain("patients/user-1/docs/report.pdf");
+    expect(serialised).not.toContain("nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ");
+    expect(serialised).not.toContain("ABCD1234EFGH5678IJKL9012MNOP3456");
+    expect(payload).toEqual(
+      expect.objectContaining({
+        scope: "worker",
+        requestId: "req-1",
+        traceId: "trace-1",
+        queue: "AI_QUEUE",
+        attempts: 2,
+      }),
+    );
+  });
+});

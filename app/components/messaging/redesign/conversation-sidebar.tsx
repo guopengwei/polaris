@@ -57,7 +57,7 @@ export function ConversationSidebar({
             placeholder={t.search.placeholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-9 bg-muted/50 pl-10 md:pl-10"
+            className="h-11 bg-muted/50 pl-10 md:pl-10"
           />
         </div>
       </div>

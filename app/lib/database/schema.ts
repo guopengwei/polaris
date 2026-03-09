@@ -2160,6 +2160,9 @@ export const creditTransactions = sqliteTable(
     index("credit_transactions_type_idx").on(table.type),
     index("credit_transactions_job_idx").on(table.jobId),
     index("credit_transactions_created_idx").on(table.createdAt),
+    uniqueIndex("credit_transactions_stripe_session_unique")
+      .on(table.stripeSessionId)
+      .where(sql`${table.stripeSessionId} is not null`),
   ],
 );
 
