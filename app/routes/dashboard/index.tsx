@@ -34,7 +34,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
-import { HorizontalScroll } from "~/components/ui/horizontal-scroll";
 import { Markdown } from "~/components/ui/markdown";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
@@ -173,23 +172,15 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 
         {isBrandNew ? null : (
           <>
-            <HorizontalScroll className="gap-4 md:grid md:gap-6 lg:grid-cols-2">
-              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
-                <RecentDocumentsPanel documents={recentDocuments} />
-              </div>
-              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
-                <TimelinePanel events={recentTimeline} />
-              </div>
-            </HorizontalScroll>
+            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+              <RecentDocumentsPanel documents={recentDocuments} />
+              <TimelinePanel events={recentTimeline} />
+            </div>
 
-            <HorizontalScroll className="gap-4 md:grid md:gap-6 lg:grid-cols-2">
-              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
-                <TodoPanel todos={todos} />
-              </div>
-              <div className="min-w-[280px] shrink-0 snap-start md:min-w-0 md:shrink">
-                <BiomarkerPanel biomarkers={biomarkerHighlights} />
-              </div>
-            </HorizontalScroll>
+            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+              <TodoPanel todos={todos} />
+              <BiomarkerPanel biomarkers={biomarkerHighlights} />
+            </div>
 
             <div className="grid gap-4 md:gap-6">
               <SelfReportPanel selfReports={selfReportHighlights} />
@@ -416,8 +407,8 @@ function RecentDocumentsPanel({
                 key={doc.id}
                 className="flex items-start justify-between gap-3"
               >
-                <div>
-                  <p className="font-medium text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-sm">
                     {doc.title || doc.documentType || t.untitledDocument}
                   </p>
                   <p className="text-muted-foreground text-xs">
@@ -718,18 +709,20 @@ function BiomarkerPanel({
                 (marker) => (
                   <li
                     key={marker.id}
-                    className="flex items-center justify-between rounded-md border border-border/60 p-3"
+                    className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-3"
                   >
-                    <div>
-                      <p className="font-medium text-sm">{marker.biomarker}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-sm">
+                        {marker.biomarker}
+                      </p>
 
-                      <p className="text-muted-foreground text-xs">
+                      <p className="truncate text-muted-foreground text-xs">
                         {t.observed}{" "}
                         {formatBiomarkerDate(marker.observedAt, { language })}
                       </p>
                     </div>
 
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <p
                         className={`font-semibold ${
                           marker.isFlagged ? "text-destructive" : ""
@@ -757,14 +750,14 @@ function BiomarkerPanel({
                     {biomarkers.slice(2).map((marker) => (
                       <li
                         key={marker.id}
-                        className="flex items-center justify-between rounded-md border border-border/60 p-3"
+                        className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-3"
                       >
-                        <div>
-                          <p className="font-medium text-sm">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium text-sm">
                             {marker.biomarker}
                           </p>
 
-                          <p className="text-muted-foreground text-xs">
+                          <p className="truncate text-muted-foreground text-xs">
                             {t.observed}{" "}
                             {formatBiomarkerDate(marker.observedAt, {
                               language,
@@ -772,7 +765,7 @@ function BiomarkerPanel({
                           </p>
                         </div>
 
-                        <div className="text-right">
+                        <div className="shrink-0 text-right">
                           <p
                             className={`font-semibold ${
                               marker.isFlagged ? "text-destructive" : ""
