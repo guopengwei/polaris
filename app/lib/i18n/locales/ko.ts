@@ -3482,9 +3482,16 @@ export const ko: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "크레딧",
-        description: "프록시 환자 분석에 사용됩니다.",
         unavailable: "크레딧을 사용할 수 없습니다",
-        cta: "크레딧 관리",
+        cta: "크레딧 구매",
+        analysesRemaining: {
+          singular: "분석 남음",
+          pluralTemplate: "분석 남음",
+        },
+        balance: "잔액",
+        freeTrial: "무료 체험",
+        used: "사용됨",
+        freeTrialProgress: "{total}개 무료 크레딧 중 {remaining}개 남음",
       },
       proxy: {
         sectionTitle: "대리 환자",

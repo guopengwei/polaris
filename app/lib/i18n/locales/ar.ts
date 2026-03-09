@@ -3664,9 +3664,16 @@ export const ar: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "الأرصدة",
-        description: "تُستخدم لتحليلات المرضى بالوكالة.",
         unavailable: "الأرصدة غير متاحة",
-        cta: "إدارة الأرصدة",
+        cta: "شراء الأرصدة",
+        analysesRemaining: {
+          singular: "تحليل متبقٍ",
+          pluralTemplate: "تحليلات متبقية",
+        },
+        balance: "الرصيد",
+        freeTrial: "تجربة مجانية",
+        used: "مُستخدم",
+        freeTrialProgress: "{remaining} من {total} رصيد مجاني متبقٍ",
       },
       proxy: {
         sectionTitle: "المرضى الوكلاء",

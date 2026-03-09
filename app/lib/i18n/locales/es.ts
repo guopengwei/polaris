@@ -3744,9 +3744,17 @@ export const es: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "Créditos",
-        description: "Se usan para análisis de pacientes representados.",
         unavailable: "Créditos no disponibles",
-        cta: "Gestionar créditos",
+        cta: "Comprar créditos",
+        analysesRemaining: {
+          singular: "análisis restante",
+          pluralTemplate: "análisis restantes",
+        },
+        balance: "Saldo",
+        freeTrial: "Prueba gratuita",
+        used: "Usados",
+        freeTrialProgress:
+          "{remaining} de {total} créditos gratuitos restantes",
       },
       proxy: {
         sectionTitle: "Pacientes representados",

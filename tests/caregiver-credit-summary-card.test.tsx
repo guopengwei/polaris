@@ -14,7 +14,7 @@ vi.mock("react-router", () => ({
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("caregiver credit summary card", () => {
-  it("renders the caregiver balance and manage link", async () => {
+  it("renders the analyses remaining and buy link", async () => {
     const { CreditSummaryCard } = await import(
       "~/components/caregiver/dashboard/credit-summary-card"
     );
@@ -28,6 +28,8 @@ describe("caregiver credit summary card", () => {
               status: "ready",
               balance: 36,
               freeTrialRemaining: 18,
+              freeTrialLimit: 200,
+              lifetimeUsed: 164,
             }}
             to="/settings/credits"
           />
@@ -46,9 +48,11 @@ describe("caregiver credit summary card", () => {
     );
 
     expect(tree).toContain("Credits");
-    expect(tree).toContain("36");
-    expect(tree).toContain("Manage credits");
-    expect(tree).toContain("free credits");
+    // 36 credits / 9 per analysis = 4 analyses remaining
+    expect(tree).toContain("4");
+    expect(tree).toContain("analyses remaining");
+    expect(tree).toContain("Buy credits");
+    expect(tree).toContain("free credits remaining");
     expect(links).toHaveLength(1);
   });
 
@@ -77,6 +81,5 @@ describe("caregiver credit summary card", () => {
 
     expect(tree).toContain("Credits unavailable");
     expect(tree).not.toContain("free credits");
-    expect(tree).toContain("Manage credits");
   });
 });

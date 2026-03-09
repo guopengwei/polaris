@@ -3759,9 +3759,17 @@ export const de: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "Guthaben",
-        description: "Wird für Analysen von Proxy-Patienten verwendet.",
         unavailable: "Guthaben nicht verfügbar",
-        cta: "Guthaben verwalten",
+        cta: "Guthaben kaufen",
+        analysesRemaining: {
+          singular: "Analyse verbleibend",
+          pluralTemplate: "Analysen verbleibend",
+        },
+        balance: "Kontostand",
+        freeTrial: "Kostenlose Testphase",
+        used: "Verbraucht",
+        freeTrialProgress:
+          "{remaining} von {total} kostenlosen Guthaben verbleibend",
       },
       proxy: {
         sectionTitle: "Proxy-Patienten",

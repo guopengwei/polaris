@@ -3414,9 +3414,16 @@ export const th: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "เครดิต",
-        description: "ใช้สำหรับการวิเคราะห์ผู้ป่วยพร็อกซี",
         unavailable: "ไม่สามารถใช้เครดิตได้",
-        cta: "จัดการเครดิต",
+        cta: "ซื้อเครดิต",
+        analysesRemaining: {
+          singular: "การวิเคราะห์ที่เหลือ",
+          pluralTemplate: "การวิเคราะห์ที่เหลือ",
+        },
+        balance: "ยอดคงเหลือ",
+        freeTrial: "ทดลองใช้ฟรี",
+        used: "ใช้แล้ว",
+        freeTrialProgress: "เครดิตฟรีเหลือ {remaining} จาก {total}",
       },
       proxy: {
         sectionTitle: "ผู้ป่วยตัวแทน",

@@ -1837,9 +1837,17 @@ export const sw: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "Krediti",
-        description: "Zinatumika kwa uchanganuzi wa wagonjwa wa wakala.",
         unavailable: "Krediti hazipatikani",
-        cta: "Dhibiti krediti",
+        cta: "Nunua krediti",
+        analysesRemaining: {
+          singular: "uchanganuzi uliobaki",
+          pluralTemplate: "uchanganuzi uliobaki",
+        },
+        balance: "Salio",
+        freeTrial: "Jaribio la bure",
+        used: "Zimetumika",
+        freeTrialProgress:
+          "{remaining} kati ya {total} krediti za bure zimebaki",
       },
       proxy: {
         sectionTitle: "Wagonjwa wa Wakala",
