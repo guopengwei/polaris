@@ -7,6 +7,7 @@
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
   ],
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true },
   "kv_namespaces": [
     {
@@ -41,6 +42,12 @@
         "queue": "polaris-ai-tasks",
         "max_batch_size": 1,
         "max_concurrency": 10
+      }
+    ],
+    "producers": [
+      {
+        "queue": "polaris-ai-tasks",
+        "binding": "AI_QUEUE"
       }
     ]
   },

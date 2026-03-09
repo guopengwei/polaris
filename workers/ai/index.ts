@@ -30,6 +30,13 @@ import {
 
 import { GeminiAdapter } from "./adapters/gemini";
 import { isRetryableError } from "./errors";
+import {
+  MAX_AI_PROCESSING_STALENESS_MS,
+  MAX_AI_QUEUED_STALENESS_MS,
+  MAX_AI_SWEEP_ATTEMPTS,
+  STALE_AI_TASK_ERROR,
+  sweepStuckAiTasks,
+} from "./sweeper";
 
 export type AiWorkerEnv = Env;
 type AiRouteContext = RouteContext<AiWorkerEnv>;
@@ -756,6 +763,96 @@ async function handleQueue(
   }
 }
 
+async function handleScheduled(
+  event: ScheduledEvent,
+  env: AiWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const context = createWorkerContext(
+    "ai-worker",
+    new Request("https://scheduled.internal/ai"),
+    env,
+    execution,
+  );
+  const logger = context.logger.child({
+    channel: "scheduled",
+    cron: event.cron,
+  });
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "ai",
+    logger,
+  });
+  const startedAt = Date.now();
+  const queue = context.env.AI_QUEUE;
+
+  if (!queue) {
+    const error = new Error("AI queue binding missing for scheduled sweep");
+    logger.error("AI stuck-task sweep cannot run without queue binding", {
+      error: error.message,
+    });
+    metrics.record("ai.stuck_task_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: error.message,
+    });
+    throw error;
+  }
+
+  try {
+    const sweep = await sweepStuckAiTasks(getWorkerDb(context.env), queue, {
+      nowMs: event.scheduledTime,
+    });
+
+    metrics.record("ai.stuck_task_sweep", {
+      dims: { status: "succeeded" },
+      values: {
+        durationMs: Date.now() - startedAt,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+
+    if (sweep.requeued > 0 || sweep.markedFailed > 0) {
+      logger.warn("AI stuck-task sweep completed with changes", {
+        reason: STALE_AI_TASK_ERROR,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+        maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
+        maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,
+        maxSweepAttempts: MAX_AI_SWEEP_ATTEMPTS,
+      });
+      return;
+    }
+
+    logger.info("AI stuck-task sweep completed", {
+      requeued: 0,
+      markedFailed: 0,
+      maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
+      maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,
+      maxSweepAttempts: MAX_AI_SWEEP_ATTEMPTS,
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    logger.error("AI stuck-task sweep failed", {
+      error: failure.message,
+      stack: failure.stack,
+    });
+    metrics.record("ai.stuck_task_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: failure.message,
+    });
+    throw failure;
+  }
+}
+
 export default {
   async fetch(request: Request, env: AiWorkerEnv, execution: ExecutionContext) {
     const context = createWorkerContext("ai-worker", request, env, execution);
@@ -767,5 +864,12 @@ export default {
     execution: ExecutionContext,
   ) {
     await handleQueue(batch, env, execution);
+  },
+  async scheduled(
+    event: ScheduledEvent,
+    env: AiWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    await handleScheduled(event, env, execution);
   },
 };
