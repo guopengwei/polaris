@@ -3517,9 +3517,17 @@ export const ja: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "クレジット",
-        description: "代理患者の解析に使用されます。",
         unavailable: "クレジットを利用できません",
-        cta: "クレジットを管理",
+        cta: "クレジットを購入",
+        analysesRemaining: {
+          singular: "件の解析が残っています",
+          pluralTemplate: "件の解析が残っています",
+        },
+        balance: "残高",
+        freeTrial: "無料トライアル",
+        used: "使用済み",
+        freeTrialProgress:
+          "{total} 件の無料クレジットのうち {remaining} 件が残っています",
       },
       proxy: {
         sectionTitle: "代理患者",

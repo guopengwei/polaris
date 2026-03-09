@@ -3831,9 +3831,16 @@ export const en = {
 
       creditsCard: {
         title: "Credits",
-        description: "Used for proxy patient analyses.",
         unavailable: "Credits unavailable",
-        cta: "Manage credits",
+        cta: "Buy credits",
+        analysesRemaining: {
+          singular: "analysis remaining",
+          pluralTemplate: "analyses remaining",
+        },
+        balance: "Balance",
+        freeTrial: "Free trial",
+        used: "Used",
+        freeTrialProgress: "{remaining} of {total} free credits remaining",
       },
       proxy: {
         sectionTitle: "Proxy Patients",

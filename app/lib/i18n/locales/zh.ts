@@ -3535,9 +3535,16 @@ export const zh: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "积分",
-        description: "用于代理患者分析。",
         unavailable: "积分暂时不可用",
-        cta: "管理积分",
+        cta: "购买积分",
+        analysesRemaining: {
+          singular: "次分析剩余",
+          pluralTemplate: "次分析剩余",
+        },
+        balance: "余额",
+        freeTrial: "免费试用",
+        used: "已使用",
+        freeTrialProgress: "{total} 个免费积分中剩余 {remaining} 个",
       },
       proxy: {
         sectionTitle: "代理患者",

@@ -3385,9 +3385,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "點數",
-        description: "用於代理患者的分析。",
         unavailable: "點數暫時無法使用",
-        cta: "管理點數",
+        cta: "購買點數",
+        analysesRemaining: {
+          singular: "項分析剩餘",
+          pluralTemplate: "項分析剩餘",
+        },
+        balance: "餘額",
+        freeTrial: "免費試用",
+        used: "已使用",
+        freeTrialProgress: "{total} 個免費點數中剩餘 {remaining} 個",
       },
       proxy: {
         sectionTitle: "代理患者",

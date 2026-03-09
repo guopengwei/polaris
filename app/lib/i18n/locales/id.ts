@@ -3549,9 +3549,16 @@ export const id: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "Kredit",
-        description: "Digunakan untuk analisis pasien proxy.",
         unavailable: "Kredit tidak tersedia",
-        cta: "Kelola kredit",
+        cta: "Beli kredit",
+        analysesRemaining: {
+          singular: "analisis tersisa",
+          pluralTemplate: "analisis tersisa",
+        },
+        balance: "Saldo",
+        freeTrial: "Uji coba gratis",
+        used: "Terpakai",
+        freeTrialProgress: "{remaining} dari {total} kredit gratis tersisa",
       },
       proxy: {
         sectionTitle: "Pasien Kuasa",

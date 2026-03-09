@@ -3578,9 +3578,17 @@ export const vi: TranslationDictionaryOverride = {
 
       creditsCard: {
         title: "Tín dụng",
-        description: "Dùng cho các phân tích của bệnh nhân ủy quyền.",
         unavailable: "Tín dụng hiện không khả dụng",
-        cta: "Quản lý tín dụng",
+        cta: "Mua tín dụng",
+        analysesRemaining: {
+          singular: "phân tích còn lại",
+          pluralTemplate: "phân tích còn lại",
+        },
+        balance: "Số dư",
+        freeTrial: "Dùng thử miễn phí",
+        used: "Đã dùng",
+        freeTrialProgress:
+          "Còn lại {remaining} trong {total} tín dụng miễn phí",
       },
       proxy: {
         sectionTitle: "Bệnh nhân ủy quyền",

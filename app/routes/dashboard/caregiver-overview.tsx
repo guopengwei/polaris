@@ -120,6 +120,8 @@ export async function loader({ request }: Route.LoaderArgs) {
         status: "ready" as const,
         balance: balance.balance,
         freeTrialRemaining: balance.freeTrialRemaining,
+        freeTrialLimit: balance.freeTrialRemaining + balance.freeTrialUsed,
+        lifetimeUsed: balance.lifetimeUsed,
       }))
       .catch((error) => {
         reportError("caregiver_overview_credit_summary_failed", error, {
