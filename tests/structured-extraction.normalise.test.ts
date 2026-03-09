@@ -11,12 +11,13 @@ describe("structured extraction normalization", () => {
     expect(result.documentDate).toBe("2025-01-15");
   });
 
-  it("drops invalid documentDate values", () => {
+  it("normalizes international date formats (DD-MM-YYYY)", () => {
+    // The system now supports international formats
     const result = __private__.normaliseStructuredPayload({
-      documentDate: "15-01-2025",
+      documentDate: "15-01-2025", // European format
     });
 
-    expect(result.documentDate).toBeNull();
+    expect(result.documentDate).toBe("2025-01-15");
   });
 
   it("keeps qualitative biomarker results when the model returns them in `value`", () => {

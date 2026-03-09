@@ -6,6 +6,7 @@ import {
   isValidDateString,
   safeParseDateOrDefault,
 } from "~/lib/clinical/date-utils";
+import { parseInternationalDate } from "~/lib/clinical/international-date-parser";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -223,7 +224,44 @@ Rules:
   - Genetic: {"name": "BRCA1", "qualitativeValue": "Germline: no pathogenic variant detected", "date": "2025-01-15"}
   - Genetic: {"name": "NTRK", "qualitativeValue": "Fusion", "date": "2025-01-15"}
 - Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
-- Extract the document/report date as "documentDate" in YYYY-MM-DD format. Use the report issue date, specimen collection date, or the most prominent clinical date. If no date can be determined, set "documentDate" to null.
+
+DOCUMENT DATE EXTRACTION (CRITICAL):
+Extract the document/report date as "documentDate" in YYYY-MM-DD format using this strict priority order:
+
+Priority 1: Report finalized/issued/signed date (e.g., "Report Date:", "Date Issued:", "Finalized:", "Date Signed:")
+Priority 2: Specimen collection date (ONLY if no report date exists, e.g., "Collection Date:", "Specimen Date:")
+Priority 3: Service/procedure date (ONLY if neither above exists, e.g., "Exam Date:", "Procedure Date:", "Service Date:")
+
+CRITICAL RULES:
+- Use ONLY dates from THIS document, never from referenced prior reports
+- If a document says "compared to prior CT from Nov 2024", do NOT use Nov 2024
+- For pathology reports: prefer "Report Date" over "Collection Date"
+- For radiology reports: prefer "Report Date" over "Exam Date"
+- For lab results: prefer "Report Date" over "Collection Date"
+- If no date can be determined with confidence, set "documentDate" to null
+
+INTERNATIONAL DATE FORMAT SUPPORT:
+The system supports various international date formats. When you encounter dates, extract them as-is and the system will normalize them:
+- US format: MM/DD/YYYY, MM-DD-YYYY (e.g., "01/15/2025")
+- European format: DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (e.g., "15/01/2025", "15.01.2025")
+- ISO format: YYYY-MM-DD, YYYY/MM/DD (e.g., "2025-01-15")
+- Text format: "January 15, 2025", "15 Jan 2025", "Jan 15 2025"
+- Lab format: DD-Mon-YYYY (e.g., "15-Jan-2025", "15-JAN-2025")
+- Asian format: YYYY年MM月DD日 (e.g., "2025年01月15日")
+- Multilingual: Dates in Spanish, French, German, Portuguese, Italian (e.g., "15 enero 2025", "15 janvier 2025")
+
+IMPORTANT: Always output dates in YYYY-MM-DD format regardless of the input format.
+
+EXAMPLES:
+✓ CORRECT: Pathology report with "Report Date: 2025-01-15" and "Collection Date: 2025-01-10" → use "2025-01-15"
+✓ CORRECT: Radiology report with "Exam Date: 2025-02-01" and "Report Date: 2025-02-03" → use "2025-02-03"
+✓ CORRECT: Lab report with "Report Date: 01/15/2025" (US format) → convert to "2025-01-15"
+✓ CORRECT: European lab with "Date: 15.01.2025" → convert to "2025-01-15"
+✓ CORRECT: LabCorp format "15-Jan-2025" → convert to "2025-01-15"
+✓ CORRECT: Asian hospital "報告日期: 2025年1月15日" → convert to "2025-01-15"
+✗ WRONG: Report mentions "compared to prior scan from 2024-12-01" → do NOT use "2024-12-01"
+✗ WRONG: Using specimen collection date when report date is available
+✗ WRONG: Using dates in non-ISO format (always convert to YYYY-MM-DD)
 
 Return ONLY JSON with this exact shape (no prose):
 {
@@ -388,6 +426,15 @@ function resolveObservedDate(
   value: unknown,
   fallback?: string | null,
 ): string | null {
+  // Try international date parser first
+  if (typeof value === "string" && value.trim()) {
+    const parsed = parseInternationalDate(value.trim());
+    if (parsed) {
+      return parsed;
+    }
+  }
+
+  // Fallback to legacy validation
   if (isValidDateString(value)) {
     return formatIsoDate(
       safeParseDateOrDefault(value, new Date(String(value))),
@@ -428,6 +475,17 @@ function normaliseDateOnly(value: unknown): string | null {
     return null;
   }
   const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  // Try international date parser first (handles multiple formats)
+  const parsed = parseInternationalDate(trimmed);
+  if (parsed) {
+    return parsed;
+  }
+
+  // Fallback to strict ISO validation
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
   if (!match) {
     return null;
