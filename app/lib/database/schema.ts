@@ -860,6 +860,58 @@ export const llmCacheEntries = sqliteTable(
   ],
 );
 
+export const llmJobs = sqliteTable(
+  "llm_jobs",
+  {
+    id: text("id").primaryKey(),
+    worker: text("worker").notNull(),
+    jobType: text("job_type").notNull(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    requestedBy: text("requested_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed", "canceled"],
+    })
+      .notNull()
+      .default("queued"),
+    phase: text("phase").notNull().default("default"),
+    priority: text("priority", { enum: ["background", "interactive"] })
+      .notNull()
+      .default("interactive"),
+    attempt: integer("attempt").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    sweepAttempts: integer("sweep_attempts").notNull().default(0),
+    traceId: text("trace_id"),
+    idempotencyKey: text("idempotency_key"),
+    payload: text("payload"),
+    resultRef: text("result_ref"),
+    lastError: text("last_error"),
+    availableAt: integer("available_at", { mode: "timestamp" }).notNull(),
+    queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
+    claimedAt: integer("claimed_at", { mode: "timestamp" }),
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    legacyTable: text("legacy_table"),
+    legacyJobId: text("legacy_job_id"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("llm_jobs_worker_status_available_idx").on(
+      table.worker,
+      table.status,
+      table.availableAt,
+    ),
+    index("llm_jobs_patient_created_idx").on(table.patientId, table.createdAt),
+    uniqueIndex("llm_jobs_idempotency_key_unique")
+      .on(table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
+  ],
+);
+
 export const aiTasks = sqliteTable(
   "ai_tasks",
   {
