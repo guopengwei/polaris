@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -7,6 +6,7 @@ import {
   reportPdfQueueMessageSchema,
   reportPdfTypeSchema,
 } from "~/lib/validations/report-pdf";
+import { LLM_JOB_WORKERS, type LlmJobMessage } from "./llm-jobs/types";
 
 export const documentQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -43,6 +43,19 @@ export const aiQueueMessageSchema = z.object({
 });
 
 export type AiQueueMessage = z.infer<typeof aiQueueMessageSchema>;
+
+export const llmJobQueueMessageSchema: z.ZodType<LlmJobMessage> = z.object({
+  version: z.literal(1),
+  jobId: z.string().min(8),
+  worker: z.enum(LLM_JOB_WORKERS),
+  jobType: z.string().min(1),
+  phase: z.string().min(1),
+  attempt: z.number().int().nonnegative(),
+  traceId: z.string().min(8),
+  enqueuedAt: z.number().int().nonnegative(),
+});
+
+export type LlmJobQueueMessage = z.infer<typeof llmJobQueueMessageSchema>;
 
 export const reminderQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -234,6 +247,12 @@ export function assertCampaignExportMessage(
 
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
+type CreateLlmJobQueueMessageInput = Omit<
+  LlmJobMessage,
+  "version" | "traceId" | "enqueuedAt"
+> &
+  Partial<Pick<LlmJobMessage, "traceId" | "enqueuedAt">>;
+
 const LANGUAGE_LOCALE_ALIASES: Record<string, LanguageCode> = {
   zh: "zh",
   "zh-cn": "zh",
@@ -328,6 +347,17 @@ export function createAiQueueMessage(
     traceId: input.traceId ?? crypto.randomUUID(),
     queuedAt: input.queuedAt ?? Date.now(),
     language: normalizeQueueLanguage(input.language),
+  });
+}
+
+export function createLlmJobQueueMessage(
+  input: CreateLlmJobQueueMessageInput,
+): LlmJobQueueMessage {
+  return llmJobQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    ...input,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    enqueuedAt: input.enqueuedAt ?? Date.now(),
   });
 }
 
@@ -442,6 +472,10 @@ export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
 
 export function assertAiQueueMessage(body: unknown): AiQueueMessage {
   return aiQueueMessageSchema.parse(body);
+}
+
+export function assertLlmJobQueueMessage(body: unknown): LlmJobQueueMessage {
+  return llmJobQueueMessageSchema.parse(body);
 }
 
 export function assertReminderQueueMessage(
