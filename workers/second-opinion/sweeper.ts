@@ -2,7 +2,11 @@ import { finalizeJobPayment } from "@workers/shared/payment";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { guidelineJobs, secondOpinionReports } from "~/lib/database/schema";
+import {
+  guidelineJobs,
+  llmJobs,
+  secondOpinionReports,
+} from "~/lib/database/schema";
 import { MAX_JOB_LATENCY_MS } from "./retry";
 
 export const STALE_SECOND_OPINION_ERROR =
@@ -13,6 +17,7 @@ export async function sweepStaleSecondOpinionJobs(
   options: {
     nowMs?: number;
     maxLatencyMs?: number;
+    skipCanonicalOwned?: boolean;
   } = {},
 ): Promise<{
   sweptJobs: number;
@@ -34,10 +39,33 @@ export async function sweepStaleSecondOpinionJobs(
       ),
     );
 
+  const canonicalOwnedJobIds = new Set<string>();
+  if (options.skipCanonicalOwned && staleJobs.length > 0) {
+    const rows = await db
+      .select({ id: llmJobs.id })
+      .from(llmJobs)
+      .where(
+        and(
+          eq(llmJobs.worker, "second-opinion"),
+          inArray(
+            llmJobs.id,
+            staleJobs.map((job) => job.id),
+          ),
+        ),
+      );
+    for (const row of rows) {
+      canonicalOwnedJobIds.add(row.id);
+    }
+  }
+
   let sweptJobs = 0;
   let reportsMarkedFailed = 0;
 
   for (const job of staleJobs) {
+    if (canonicalOwnedJobIds.has(job.id)) {
+      continue;
+    }
+
     const updated = await db
       .update(guidelineJobs)
       .set({
