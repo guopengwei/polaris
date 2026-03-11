@@ -13,7 +13,7 @@ and credit gating.
     plus pathology/genomics heuristics).
 2.  **Payment gating:** Charges `MOLECULAR_TUMOR_BOARD_CREDITS` (9) through the
     payment gate; the app surfaces 402 responses as `PaymentRequired` prompts.
-3.  **Task enqueue:** Writes an `ai_tasks` row (`taskType: molecular_tumor_board`)
+3.  **Task enqueue:** Writes an `llm_jobs` row (`taskType: molecular_tumor_board`)
     and a `molecular_tumor_board_reports` record, then enqueues
     `polaris-molecular-tumor-board`.
 4.  **Two-Pass Analysis Execution:**
@@ -41,9 +41,10 @@ The frontend features an upgraded report viewer (`MTB_VIEWER_V2`) that:
 
 ## Queues
 - **Consumer:** `polaris-molecular-tumor-board`
+- **AI Resilience:** Integrated with the shared **Stuck-Job Sweeper**; stuck MTB tasks are automatically detected and re-queued via `molecular-tumor-board/sweeper.ts`.
 
 ## Key Bindings
-- `DB`: Reads document sources and persists `ai_tasks` /
+- `DB`: Reads document sources and persists `llm_jobs` /
   `molecular_tumor_board_reports`.
 - `GEMINI_API_KEY`: Required for Gemini API (Pro model + Search tool).
 - Metrics: Uses the shared metrics dispatcher for run timing and errors.
