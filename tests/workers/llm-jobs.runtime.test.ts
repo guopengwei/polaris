@@ -1,0 +1,291 @@
+import { randomUUID } from "node:crypto";
+import {
+  claimLlmJob,
+  completeLlmJob,
+  createLlmJob,
+  failLlmJob,
+  rescheduleLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { llmJobs, user } from "~/lib/database/schema";
+
+import { createTestContext } from "../utils/test-env";
+
+describe("shared llm job runtime contract", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    await context.db.delete(llmJobs).run();
+  });
+
+  async function seedPatient(patientId: string) {
+    const now = new Date();
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "LLM Job Runtime Patient",
+      preferredLanguage: null,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  async function readJob(jobId: string) {
+    const [job] = await context.db
+      .select()
+      .from(llmJobs)
+      .where(eq(llmJobs.id, jobId))
+      .limit(1);
+    return job;
+  }
+
+  async function createQueuedJob(patientId: string, jobId = randomUUID()) {
+    const now = new Date();
+    await createLlmJob(context.db, {
+      id: jobId,
+      worker: "ai",
+      jobType: "document_summary",
+      patientId,
+      requestedBy: patientId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: 5,
+      idempotencyKey: `llm-runtime-${jobId}`,
+      payload: { source: "unit-test" },
+      availableAt: now,
+      queuedAt: now,
+      legacyTable: "ai_tasks",
+      legacyJobId: jobId,
+    });
+    return jobId;
+  }
+
+  async function claimJob(jobId: string) {
+    return claimLlmJob(context.db, {
+      jobId,
+      worker: "ai",
+      traceId: randomUUID(),
+      leaseMs: 5 * 60_000,
+      nowMs: Date.now(),
+    });
+  }
+
+  it("creates the canonical llm job row", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const job = await readJob(jobId);
+
+    expect(job?.id).toBe(jobId);
+    expect(job?.worker).toBe("ai");
+    expect(job?.jobType).toBe("document_summary");
+    expect(job?.status).toBe("queued");
+    expect(job?.attempt).toBe(0);
+    expect(job?.traceId).toBeNull();
+  });
+
+  it("claims queued jobs into processing state", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    const job = await readJob(jobId);
+
+    expect(claimed).not.toBeNull();
+    expect(claimed?.job.id).toBe(jobId);
+    expect(claimed?.job.status).toBe("processing");
+    expect(claimed?.job.attempt).toBe(1);
+    expect(claimed?.job.traceId).toBeTruthy();
+    expect(job?.status).toBe("processing");
+    expect(job?.attempt).toBe(1);
+  });
+
+  it("completes only when attempt and traceId both match", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    expect(claimed).not.toBeNull();
+
+    const staleCompletion = await completeLlmJob(context.db, {
+      jobId,
+      attempt: (claimed?.job.attempt ?? 0) + 1,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      resultRef: "r2://llm-jobs/runtime/stale",
+    });
+    const staleCompletionWrongTraceId = await completeLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: randomUUID(),
+      resultRef: "r2://llm-jobs/runtime/stale-trace",
+    });
+    const completed = await completeLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      resultRef: "r2://llm-jobs/runtime/success",
+    });
+    const job = await readJob(jobId);
+
+    expect(staleCompletion).toBe(false);
+    expect(staleCompletionWrongTraceId).toBe(false);
+    expect(completed).toBe(true);
+    expect(job?.status).toBe("completed");
+    expect(job?.completedAt).not.toBeNull();
+  });
+
+  it("fails only when attempt and traceId both match", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    expect(claimed).not.toBeNull();
+
+    const staleFailure = await failLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: randomUUID(),
+      error: "stale failure write should be skipped",
+    });
+    const staleFailureWrongAttempt = await failLlmJob(context.db, {
+      jobId,
+      attempt: (claimed?.job.attempt ?? 0) + 1,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      error: "stale failure wrong attempt should be skipped",
+    });
+    const failed = await failLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      error: "runtime failure",
+    });
+    const job = await readJob(jobId);
+
+    expect(staleFailure).toBe(false);
+    expect(staleFailureWrongAttempt).toBe(false);
+    expect(failed).toBe(true);
+    expect(job?.status).toBe("failed");
+    expect(job?.lastError).toContain("runtime failure");
+  });
+
+  it("returns false for stale guarded writes and leaves state unchanged", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    expect(claimed).not.toBeNull();
+
+    const staleWrite = await completeLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: randomUUID(),
+      resultRef: "r2://llm-jobs/runtime/stale-guard",
+    });
+    const job = await readJob(jobId);
+
+    expect(staleWrite).toBe(false);
+    expect(job?.status).toBe("processing");
+    expect(job?.completedAt).toBeNull();
+  });
+
+  it("reschedules by clearing claim fields and preserving incremented attempt", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const nextAvailableAt = new Date(Date.now() + 2 * 60_000);
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    expect(claimed).not.toBeNull();
+
+    const rescheduled = await rescheduleLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      availableAt: nextAvailableAt,
+      error: "retry later",
+    });
+    const job = await readJob(jobId);
+
+    expect(rescheduled).toBe(true);
+    expect(job?.status).toBe("queued");
+    expect(job?.attempt).toBe(claimed?.job.attempt);
+    expect(job?.traceId).toBeNull();
+    expect(job?.claimedAt).toBeNull();
+    expect(job?.leaseExpiresAt).toBeNull();
+    expect(
+      Math.abs((job?.availableAt?.getTime() ?? 0) - nextAvailableAt.getTime()),
+    ).toBeLessThan(1_000);
+  });
+
+  it("skips stale completion after the job is reclaimed", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const firstClaim = await claimJob(jobId);
+    expect(firstClaim).not.toBeNull();
+
+    await rescheduleLlmJob(context.db, {
+      jobId,
+      attempt: firstClaim?.job.attempt ?? 0,
+      traceId: firstClaim?.job.traceId ?? randomUUID(),
+      availableAt: new Date(),
+      error: "reclaim for retry",
+    });
+
+    const reclaimed = await claimJob(jobId);
+    expect(reclaimed).not.toBeNull();
+
+    const completed = await completeLlmJob(context.db, {
+      jobId: firstClaim?.job.id ?? jobId,
+      attempt: firstClaim?.job.attempt ?? 0,
+      traceId: firstClaim?.job.traceId ?? randomUUID(),
+      resultRef: "r2://llm-jobs/runtime/stale-after-reclaim",
+    });
+    const job = await readJob(jobId);
+
+    expect(completed).toBe(false);
+    expect(job?.status).toBe("processing");
+    expect(job?.attempt).toBe(reclaimed?.job.attempt);
+    expect(job?.traceId).toBe(reclaimed?.job.traceId);
+  });
+});

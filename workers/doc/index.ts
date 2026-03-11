@@ -11,6 +11,8 @@ import {
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
+import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -25,12 +27,13 @@ import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDocumentMessage,
   createAiQueueMessage,
+  createLlmJobQueueMessage,
   type DocumentQueueMessage,
   enqueueAiMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   aiTasks,
   biomarkerResults,
@@ -38,6 +41,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  llmJobs,
   timelineEvents,
 } from "~/lib/database/schema";
 import type { ChunkManifestEntry } from "~/lib/documents/chunking";
@@ -932,6 +936,9 @@ async function enqueueAiFollowUp(
   const db = getWorkerDb(env);
   const now = new Date();
   const taskId = crypto.randomUUID();
+  const runtimeV2Enabled = isLlmJobRuntimeV2AiEnabled(
+    env as { LLM_JOB_RUNTIME_V2_AI?: string },
+  );
   const ingestPriority = message.priority ?? "standard";
   const taskPriority: "background" | "interactive" =
     ingestPriority === "high" ? "interactive" : "background";
@@ -1009,6 +1016,63 @@ async function enqueueAiFollowUp(
     });
 
   const resolvedTaskId = existingTask?.id ?? taskId;
+  const canonicalPayload = {
+    documentIds: [message.documentId],
+    payload: {
+      chunkManifest: manifest.map((chunk) => ({
+        id: chunk.id,
+        checksum: chunk.checksum,
+        tokenEstimate: chunk.tokenEstimate,
+      })),
+    },
+    language: normalizeQueueLanguage(message.language),
+  };
+
+  if (runtimeV2Enabled) {
+    const [existingCanonicalJob] = await db
+      .select({ id: llmJobs.id })
+      .from(llmJobs)
+      .where(and(eq(llmJobs.id, resolvedTaskId), eq(llmJobs.worker, "ai")))
+      .limit(1);
+
+    if (!existingCanonicalJob) {
+      await createLlmJob(db, {
+        id: resolvedTaskId,
+        worker: "ai",
+        jobType: task.taskType,
+        patientId: message.patientId,
+        requestedBy: message.patientId,
+        phase: "default",
+        priority: taskPriority,
+        maxAttempts: 5,
+        idempotencyKey,
+        payload: canonicalPayload,
+        availableAt: now,
+        queuedAt: now,
+        legacyTable: "ai_tasks",
+        legacyJobId: resolvedTaskId,
+      });
+    } else {
+      await db
+        .update(llmJobs)
+        .set({
+          status: "queued",
+          jobType: task.taskType,
+          priority: taskPriority,
+          payload: JSON.stringify(canonicalPayload),
+          traceId: null,
+          claimedAt: null,
+          leaseExpiresAt: null,
+          completedAt: null,
+          lastError: null,
+          availableAt: now,
+          queuedAt: now,
+          updatedAt: now,
+        })
+        .where(and(eq(llmJobs.id, resolvedTaskId), eq(llmJobs.worker, "ai")))
+        .run();
+    }
+  }
 
   const aiMessage = createAiQueueMessage({
     taskId: resolvedTaskId,
@@ -1031,6 +1095,17 @@ async function enqueueAiFollowUp(
       })),
     },
   });
+  const llmMessage = createLlmJobQueueMessage({
+    jobId: resolvedTaskId,
+    worker: "ai",
+    jobType: task.taskType,
+    phase: "default",
+    attempt: 0,
+    traceId: message.traceId,
+  });
+  const messageTraceId = runtimeV2Enabled
+    ? llmMessage.traceId
+    : aiMessage.traceId;
 
   const enqueueStartedAt = Date.now();
   logger.info("Enqueuing AI follow-up task", {
@@ -1038,11 +1113,15 @@ async function enqueueAiFollowUp(
     documentId: message.documentId,
     jobId: message.jobId,
     priority: taskPriority,
-    messageTraceId: aiMessage.traceId,
+    messageTraceId,
   });
 
   try {
-    await enqueueAiMessage(queue, aiMessage);
+    if (runtimeV2Enabled) {
+      await queue.send(llmMessage);
+    } else {
+      await enqueueAiMessage(queue, aiMessage);
+    }
     logger.info("AI follow-up task enqueued", {
       taskId: resolvedTaskId,
       documentId: message.documentId,
@@ -1050,17 +1129,20 @@ async function enqueueAiFollowUp(
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    const failureTime = new Date();
-    await db
-      .update(aiTasks)
-      .set({
-        status: "failed",
-        lastError: failure.message,
-        updatedAt: failureTime,
-      })
-      .where(eq(aiTasks.id, resolvedTaskId));
+    if (!runtimeV2Enabled) {
+      const failureTime = new Date();
+      await db
+        .update(aiTasks)
+        .set({
+          status: "failed",
+          lastError: failure.message,
+          updatedAt: failureTime,
+        })
+        .where(eq(aiTasks.id, resolvedTaskId));
+    }
     logger.error("Failed to enqueue AI follow-up task", {
       taskId: resolvedTaskId,
+      runtimeV2Enabled,
       error: failure.message,
     });
   }

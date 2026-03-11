@@ -7,6 +7,7 @@
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
   ],
+  "triggers": { "crons": ["*/5 * * * *"] },
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "observability": { "enabled": true },
   "kv_namespaces": [
@@ -51,6 +52,7 @@
   // Configure API_AUTH_TOKEN via `.dev.vars` or `wrangler secret put`
   "vars": {
     "ENVIRONMENT": "production",
+    "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
     "GENAI_PROVIDER_MODE": "auto",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3-flash-preview"

@@ -11,7 +11,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { aiTasks, user } from "~/lib/database/schema";
+import { aiTasks, llmJobs, user } from "~/lib/database/schema";
 
 import { createTestContext } from "../../utils/test-env";
 
@@ -247,6 +247,101 @@ describe("AI stuck-job sweeper", () => {
     expect(task?.status).toBe("queued");
     expect(task?.startedAt).toBeNull();
     expect(readPayload(task?.payload ?? null)).toEqual({});
+    expect(context.queues.ai.drain()).toHaveLength(0);
+  });
+
+  it("ignores stale molecular tumor board tasks owned by another worker", async () => {
+    const now = Date.now();
+    const patientId = randomUUID();
+    const taskId = randomUUID();
+
+    await seedPatient(patientId);
+    await insertTask({
+      taskId,
+      patientId,
+      taskType: "molecular_tumor_board",
+      status: "queued",
+      queuedAt: new Date(now - 10 * 60_000),
+      payload: {
+        sourceDocuments: {
+          pathologyDocumentId: "pathology-1",
+          genomicsDocumentId: "genomics-1",
+        },
+      },
+    });
+
+    const result = await sweepStuckAiTasks(context.db, context.queues.ai, {
+      nowMs: now,
+    });
+
+    const task = await readTask(taskId);
+
+    expect(result).toEqual({ requeued: 0, markedFailed: 0 });
+    expect(task?.status).toBe("queued");
+    expect(readPayload(task?.payload ?? null)).toMatchObject({
+      sourceDocuments: {
+        pathologyDocumentId: "pathology-1",
+        genomicsDocumentId: "genomics-1",
+      },
+    });
+    expect(context.queues.ai.drain()).toHaveLength(0);
+  });
+
+  it("skips legacy sweep for tasks owned by canonical llm jobs", async () => {
+    const now = Date.now();
+    const patientId = randomUUID();
+    const taskId = randomUUID();
+    const staleTime = new Date(now - 8 * 60_000);
+
+    await seedPatient(patientId);
+    await insertTask({
+      taskId,
+      patientId,
+      taskType: "document_summary",
+      status: "queued",
+      queuedAt: staleTime,
+      payload: {
+        documentIds: ["doc-1"],
+      },
+    });
+    await context.db.insert(llmJobs).values({
+      id: taskId,
+      worker: "ai",
+      jobType: "document_summary",
+      patientId,
+      requestedBy: patientId,
+      status: "queued",
+      phase: "default",
+      priority: "interactive",
+      attempt: 0,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: null,
+      idempotencyKey: `sweeper-skip-canonical-${taskId}`,
+      payload: JSON.stringify({
+        documentIds: ["doc-1"],
+      }),
+      resultRef: null,
+      lastError: null,
+      availableAt: staleTime,
+      queuedAt: staleTime,
+      claimedAt: null,
+      leaseExpiresAt: null,
+      completedAt: null,
+      legacyTable: "ai_tasks",
+      legacyJobId: taskId,
+      createdAt: staleTime,
+      updatedAt: staleTime,
+    });
+
+    const result = await sweepStuckAiTasks(context.db, context.queues.ai, {
+      nowMs: now,
+      skipCanonicalOwned: true,
+    });
+
+    const task = await readTask(taskId);
+    expect(result).toEqual({ requeued: 0, markedFailed: 0 });
+    expect(task?.status).toBe("queued");
     expect(context.queues.ai.drain()).toHaveLength(0);
   });
 

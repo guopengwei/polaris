@@ -1,11 +1,14 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
+import {
+  getLatestTrialMatchingPollingJob,
+  isPendingPollingStatus,
+} from "~/lib/services/llm-jobs.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function createSignature(
-  job: Awaited<ReturnType<typeof getLatestTrialMatchingJob>>,
+  job: Awaited<ReturnType<typeof getLatestTrialMatchingPollingJob>>,
 ): string {
   if (!job) return "";
   return [
@@ -31,15 +34,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const patientId = patientIdParam?.trim() ?? user.id;
   await assertPatientAccess(user.id, user.role, patientId);
 
-  const job = await getLatestTrialMatchingJob(patientId);
+  const job = await getLatestTrialMatchingPollingJob(patientId);
 
   return data({
     signature: createSignature(job),
-    hasPendingJob: Boolean(
-      job &&
-        (job.status === "pending" ||
-          job.status === "queued" ||
-          job.status === "processing"),
-    ),
+    hasPendingJob: Boolean(job && isPendingPollingStatus(job.status)),
   });
 }

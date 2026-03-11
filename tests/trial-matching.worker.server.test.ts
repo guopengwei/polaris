@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   jobPaymentRecords,
+  llmJobs,
   patientContextSnapshots,
   patientSelfReports,
   trialMatchingJobs,
@@ -31,10 +33,14 @@ describe("trial matching worker service", () => {
   beforeEach(async () => {
     const { db } = context;
     await db.delete(jobPaymentRecords).run();
+    await db.delete(llmJobs).run();
     await db.delete(trialMatchingJobs).run();
     await db.delete(patientContextSnapshots).run();
     await db.delete(user).run();
     context.queues.trialMatching.drain();
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "false";
   });
 
   it("creates a trial matching job and enqueues a queue message", async () => {
@@ -245,5 +251,64 @@ describe("trial matching worker service", () => {
         ),
     });
     expect(paymentRecords).toHaveLength(0);
+  });
+
+  it("dual-writes canonical trial matcher jobs and enqueues canonical message when runtime-v2 is on", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const now = new Date();
+
+    (
+      env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Canonical Trial Matcher Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Dyspnea",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const result = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "admin",
+      assessmentLimit: 5,
+    });
+
+    const queuedMessages = context.queues.trialMatching.drain();
+    expect(queuedMessages).toHaveLength(1);
+    const canonical = assertLlmJobQueueMessage(queuedMessages[0]);
+    expect(canonical.jobId).toBe(result.jobId);
+    expect(canonical.worker).toBe("trial-matcher");
+    expect(canonical.jobType).toBe("trial-matching");
+    expect(canonical.phase).toBe("search");
+
+    const canonicalJob = await db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, result.jobId),
+    });
+    expect(canonicalJob).toBeTruthy();
+    expect(canonicalJob?.worker).toBe("trial-matcher");
+    expect(canonicalJob?.jobType).toBe("trial-matching");
+    expect(canonicalJob?.phase).toBe("search");
+    expect(canonicalJob?.legacyTable).toBe("trial_matching_jobs");
   });
 });

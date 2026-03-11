@@ -3,11 +3,14 @@ import { ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { createGeminiClient } from "@workers/shared/gemini";
+import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import {
   loadLatestSnapshot,
   loadSnapshotByHash,
 } from "@workers/shared/patient-snapshot";
 import {
+  createLlmJobQueueMessage,
   createSecondOpinionQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
@@ -44,7 +47,9 @@ import {
   type Urgency,
 } from "./types";
 
-export type SecondOpinionWorkerEnv = Env;
+export type SecondOpinionWorkerEnv = Env & {
+  LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
+};
 export type SecondOpinionRouteContext = RouteContext<SecondOpinionWorkerEnv>;
 export type SecondOpinionClient = { google: GoogleGenAI };
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
@@ -835,6 +840,7 @@ export async function createSecondOpinionJobImpl(
   queued: boolean;
 }> {
   const db = getWorkerDb(context.env);
+  const runtimeV2Enabled = isLlmJobRuntimeV2SecondOpinionEnabled(context.env);
   const queue = (context.env as Env & { SECOND_OPINION_QUEUE?: Queue })
     .SECOND_OPINION_QUEUE;
   if (!queue) {
@@ -919,6 +925,31 @@ export async function createSecondOpinionJobImpl(
     updatedAt: now,
   });
 
+  if (runtimeV2Enabled) {
+    await createLlmJob(db, {
+      id: jobId,
+      worker: "second-opinion",
+      jobType: "second-opinion",
+      patientId: input.patientId,
+      requestedBy: input.patientId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
+      payload: {
+        guidelineId: input.guidelineId,
+        contextHash: snapshot.inputHash,
+        questionHash: input.questionHash,
+        questions: input.questions,
+        force: input.force ?? false,
+        language,
+      },
+      availableAt: now,
+      queuedAt: now,
+      legacyTable: "guideline_jobs",
+      legacyJobId: jobId,
+    });
+  }
+
   const message = createSecondOpinionQueueMessage({
     jobId,
     patientId: input.patientId,
@@ -929,8 +960,18 @@ export async function createSecondOpinionJobImpl(
     force: input.force ?? false,
     language,
   });
-
-  await queue.send(message);
+  const canonicalMessage = createLlmJobQueueMessage({
+    jobId,
+    worker: "second-opinion",
+    jobType: "second-opinion",
+    phase: "default",
+    attempt: 0,
+  });
+  if (runtimeV2Enabled) {
+    await queue.send(canonicalMessage);
+  } else {
+    await queue.send(message);
+  }
   return {
     id: jobId,
     contextHash: snapshot.inputHash,

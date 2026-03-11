@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   guidelineJobs,
+  llmJobs,
   secondOpinionReports,
   user,
 } from "~/lib/database/schema";
@@ -33,6 +34,7 @@ describe("second opinion stale-job sweeper", () => {
   beforeEach(async () => {
     await context.db.delete(secondOpinionReports).run();
     await context.db.delete(guidelineJobs).run();
+    await context.db.delete(llmJobs).run();
   });
 
   async function seedPatient(patientId: string) {
@@ -192,6 +194,111 @@ describe("second opinion stale-job sweeper", () => {
     expect(result.reportsMarkedFailed).toBe(0);
     expect(job?.status).toBe("queued");
     expect(job?.completedAt).toBeNull();
+    expect(report?.status).toBe("pending");
+  });
+
+  it("skips legacy sweep for second-opinion jobs owned by canonical llm jobs", async () => {
+    const now = Date.now();
+    const staleQueuedAt = new Date(now - MAX_JOB_LATENCY_MS - 30_000);
+    const patientId = randomUUID();
+    const guidelineId = "current-care-plan";
+    const contextHash = "ctx-canonical";
+    const questionHash = "qhash-canonical";
+    const jobId = randomUUID();
+    const reportId = randomUUID();
+
+    await seedPatient(patientId);
+
+    await context.db.insert(guidelineJobs).values({
+      id: jobId,
+      type: "second-opinion",
+      patientId,
+      guidelineId,
+      contextHash,
+      questionHash,
+      language: "en",
+      status: "queued",
+      attempts: 1,
+      maxAttempts: 5,
+      payload: JSON.stringify({ questions: [] }),
+      queuedAt: staleQueuedAt,
+      createdAt: staleQueuedAt,
+      updatedAt: staleQueuedAt,
+    });
+
+    await context.db.insert(secondOpinionReports).values({
+      id: reportId,
+      analysisRunId: null,
+      patientId,
+      guidelineId,
+      contextHash,
+      questionHash,
+      language: "en",
+      questions: JSON.stringify([]),
+      report: JSON.stringify(null),
+      status: "pending",
+      currentStage: "loading_analysis",
+      model: SECOND_OPINION_MODEL,
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: staleQueuedAt,
+      createdAt: staleQueuedAt,
+      updatedAt: staleQueuedAt,
+    });
+
+    await context.db.insert(llmJobs).values({
+      id: jobId,
+      worker: "second-opinion",
+      jobType: "second-opinion",
+      patientId,
+      requestedBy: patientId,
+      status: "queued",
+      phase: "default",
+      priority: "interactive",
+      attempt: 0,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: null,
+      idempotencyKey: `second-opinion-sweeper-skip-${jobId}`,
+      payload: JSON.stringify({
+        guidelineId,
+        contextHash,
+        questionHash,
+        questions: [],
+        language: "en",
+      }),
+      resultRef: null,
+      lastError: null,
+      availableAt: staleQueuedAt,
+      queuedAt: staleQueuedAt,
+      claimedAt: null,
+      leaseExpiresAt: null,
+      completedAt: null,
+      legacyTable: "guideline_jobs",
+      legacyJobId: jobId,
+      createdAt: staleQueuedAt,
+      updatedAt: staleQueuedAt,
+    });
+
+    const result = await sweepStaleSecondOpinionJobs(context.db, {
+      nowMs: now,
+      skipCanonicalOwned: true,
+    });
+
+    const [job] = await context.db
+      .select()
+      .from(guidelineJobs)
+      .where(eq(guidelineJobs.id, jobId))
+      .limit(1);
+    const [report] = await context.db
+      .select()
+      .from(secondOpinionReports)
+      .where(eq(secondOpinionReports.id, reportId))
+      .limit(1);
+
+    expect(result.sweptJobs).toBe(0);
+    expect(result.reportsMarkedFailed).toBe(0);
+    expect(job?.status).toBe("queued");
     expect(report?.status).toBe("pending");
   });
 });

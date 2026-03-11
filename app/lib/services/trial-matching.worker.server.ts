@@ -1,13 +1,17 @@
+import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import {
+  createLlmJobQueueMessage,
   createSingleTrialAssessmentQueueMessage,
   createTrialMatchingQueueMessage,
   enqueueSingleTrialAssessmentMessage,
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
+  llmJobs,
   patientContextSnapshots,
   trialMatchingJobs,
   trialSearchPdfs,
@@ -27,6 +31,7 @@ import {
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
 const ACTIVE_TRIAL_JOB_STATUSES = ["pending", "queued", "processing"] as const;
+const ACTIVE_CANONICAL_JOB_STATUSES = ["queued", "processing"] as const;
 
 export type TrialMatchingJobSummary = {
   id: string;
@@ -49,6 +54,12 @@ export type TrialMatchingJobSummary = {
 type EnvWithTrialMatchingQueue = Env & {
   TRIAL_MATCHING_QUEUE?: Queue;
 };
+
+function isTrialMatcherRuntimeV2Enabled(env: EnvWithTrialMatchingQueue) {
+  return isLlmJobRuntimeV2TrialMatcherEnabled(
+    env as { readonly LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string | boolean },
+  );
+}
 
 export async function getLatestTrialMatchingJob(
   patientId: string,
@@ -103,6 +114,7 @@ export async function triggerTrialMatchingJob(
     strictLocation?: boolean;
   },
 ): Promise<TrialMatchingJobResult> {
+  const runtimeV2Enabled = isTrialMatcherRuntimeV2Enabled(env);
   const resolvedUiLanguage: LanguageCode = isLanguageCode(input.language)
     ? input.language
     : DEFAULT_LANGUAGE;
@@ -112,6 +124,15 @@ export async function triggerTrialMatchingJob(
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  if (runtimeV2Enabled) {
+    const activeCanonicalJob = await findActiveCanonicalTrialMatchingJob(
+      input.patientId,
+    );
+    if (activeCanonicalJob) {
+      return { jobId: activeCanonicalJob.id, paymentRecordId: null };
+    }
   }
 
   const activeJob = await findActiveTrialMatchingJob(input.patientId);
@@ -193,7 +214,39 @@ export async function triggerTrialMatchingJob(
       throw error;
     }
 
-    const message = createTrialMatchingQueueMessage({
+    if (runtimeV2Enabled) {
+      await createLlmJob(db, {
+        id: jobId,
+        worker: "trial-matcher",
+        jobType: "trial-matching",
+        patientId: input.patientId,
+        requestedBy: input.requestedBy,
+        phase: "search",
+        priority: "interactive",
+        maxAttempts: 5,
+        payload: {
+          patientId: input.patientId,
+          requestedBy: input.requestedBy,
+          snapshotId: snapshot.id ?? undefined,
+          contextHash: snapshot.inputHash,
+          assessmentLimit: limit,
+          language: input.language,
+          metadata: {
+            phase: "search",
+            assessmentLimit: limit,
+            snapshotGeneratedAt: snapshot.generatedAt,
+            searchOverrides: input.searchOverrides,
+            strictLocation: input.strictLocation,
+          },
+        },
+        availableAt: now,
+        queuedAt: now,
+        legacyTable: "trial_matching_jobs",
+        legacyJobId: jobId,
+      });
+    }
+
+    const legacyMessage = createTrialMatchingQueueMessage({
       jobId,
       patientId: input.patientId,
       requestedBy: input.requestedBy,
@@ -210,8 +263,20 @@ export async function triggerTrialMatchingJob(
         strictLocation: input.strictLocation,
       },
     });
+    const canonicalMessage = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "search",
+      attempt: 0,
+      traceId,
+    });
 
-    await enqueueTrialMatchingMessage(queue, message);
+    if (runtimeV2Enabled) {
+      await queue.send(canonicalMessage);
+    } else {
+      await enqueueTrialMatchingMessage(queue, legacyMessage);
+    }
 
     // Update payment record with the actual job ID (id already set, but keep metadata in sync)
     if (paymentRecordId) {
@@ -358,6 +423,26 @@ async function findActiveTrialMatchingJob(
       orderDesc(table.updatedAt),
     ],
   });
+  return job ?? null;
+}
+
+async function findActiveCanonicalTrialMatchingJob(
+  patientId: string,
+): Promise<{ id: string } | null> {
+  const [job] = await db
+    .select({
+      id: llmJobs.id,
+    })
+    .from(llmJobs)
+    .where(
+      and(
+        eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.patientId, patientId),
+        inArray(llmJobs.status, ACTIVE_CANONICAL_JOB_STATUSES),
+      ),
+    )
+    .orderBy(desc(llmJobs.createdAt), desc(llmJobs.updatedAt))
+    .limit(1);
   return job ?? null;
 }
 
