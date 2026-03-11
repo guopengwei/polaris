@@ -3,10 +3,10 @@ import {
   enqueueAiMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
-import { and, eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { aiTasks, user } from "~/lib/database/schema";
+import { aiTasks, llmJobs, user } from "~/lib/database/schema";
 
 export const MAX_AI_QUEUED_STALENESS_MS = 5 * 60_000;
 export const MAX_AI_PROCESSING_STALENESS_MS = 10 * 60_000;
@@ -15,11 +15,17 @@ export const MAX_AI_SWEEP_ATTEMPTS = 3;
 export const STALE_AI_TASK_ERROR =
   "AI task marked as failed by stuck-job sweeper";
 
+const SWEEPABLE_AI_TASK_TYPES = [
+  "document_summary",
+  "admin_clinical_summary",
+] as const;
+
 type SweepOptions = {
   nowMs?: number;
   maxQueuedStalenessMs?: number;
   maxProcessingStalenessMs?: number;
   maxSweepAttempts?: number;
+  skipCanonicalOwned?: boolean;
 };
 
 type ParsedTaskPayload = Record<string, unknown>;
@@ -122,23 +128,49 @@ export async function sweepStuckAiTasks(
     })
     .from(aiTasks)
     .where(
-      or(
-        and(
-          eq(aiTasks.status, "queued"),
-          isNull(aiTasks.startedAt),
-          lt(aiTasks.queuedAt, staleQueuedThreshold),
-        ),
-        and(
-          eq(aiTasks.status, "processing"),
-          lt(aiTasks.startedAt, staleProcessingThreshold),
+      and(
+        inArray(aiTasks.taskType, SWEEPABLE_AI_TASK_TYPES),
+        or(
+          and(
+            eq(aiTasks.status, "queued"),
+            isNull(aiTasks.startedAt),
+            lt(aiTasks.queuedAt, staleQueuedThreshold),
+          ),
+          and(
+            eq(aiTasks.status, "processing"),
+            lt(aiTasks.startedAt, staleProcessingThreshold),
+          ),
         ),
       ),
     );
+
+  const canonicalOwnedTaskIds = new Set<string>();
+  if (options.skipCanonicalOwned && stuckTasks.length > 0) {
+    const rows = await db
+      .select({ id: llmJobs.id })
+      .from(llmJobs)
+      .where(
+        and(
+          eq(llmJobs.worker, "ai"),
+          inArray(
+            llmJobs.id,
+            stuckTasks.map((task) => task.id),
+          ),
+        ),
+      );
+    for (const row of rows) {
+      canonicalOwnedTaskIds.add(row.id);
+    }
+  }
 
   let requeued = 0;
   let markedFailed = 0;
 
   for (const task of stuckTasks) {
+    if (canonicalOwnedTaskIds.has(task.id)) {
+      continue;
+    }
+
     const parsedPayload = parseTaskPayload(task.id, task.payload);
     if (!parsedPayload.ok) {
       const updated = await db
