@@ -1,6 +1,12 @@
 import { parseWithZod } from "@conform-to/zod";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
+import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import {
+  createAiQueueMessage,
+  createLlmJobQueueMessage,
+  enqueueAiMessage,
+} from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
 import {
   CalendarIcon,
@@ -53,7 +59,11 @@ import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
 import { retryDbOperation } from "~/lib/database/retry.server";
-import { aiTasks, patientContextSnapshots } from "~/lib/database/schema";
+import {
+  aiTasks,
+  llmJobs,
+  patientContextSnapshots,
+} from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -131,6 +141,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const env = getRuntimeEnv();
   const queue = env.AI_QUEUE;
+  const runtimeV2Enabled = isLlmJobRuntimeV2AiEnabled(
+    env as { LLM_JOB_RUNTIME_V2_AI?: string },
+  );
   const { language } = await resolveRequestLanguage(request);
 
   const snapshot = await ensureLatestSnapshot(db, patientId);
@@ -176,7 +189,30 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       { maxAttempts: 3, delayMs: 100 },
     );
 
+    const canonicalPayload = {
+      documentIds: [] as string[],
+      payload: {
+        snapshotId: snapshot.id,
+        snapshotHash: snapshot.inputHash,
+        promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+      },
+      language,
+    };
+
     const enqueueTask = async (taskId: string, traceId: string) => {
+      if (runtimeV2Enabled) {
+        const message = createLlmJobQueueMessage({
+          jobId: taskId,
+          worker: "ai",
+          jobType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+          phase: "default",
+          attempt: 0,
+          traceId,
+        });
+        await queue.send(message);
+        return;
+      }
+
       const message = createAiQueueMessage({
         taskId,
         patientId,
@@ -185,11 +221,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         traceId,
         documentIds: [],
         language,
-        payload: {
-          snapshotId: snapshot.id,
-          snapshotHash: snapshot.inputHash,
-          promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
-        },
+        payload: canonicalPayload.payload,
       });
       await enqueueAiMessage(queue, message);
     };
@@ -216,6 +248,49 @@ export async function loader({ request, params }: Route.LoaderArgs) {
             updatedAt: now,
           })
           .where(eq(aiTasks.id, existing.id));
+
+        if (runtimeV2Enabled) {
+          const [existingCanonicalJob] = await db
+            .select({ id: llmJobs.id })
+            .from(llmJobs)
+            .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
+            .limit(1);
+
+          if (existingCanonicalJob) {
+            await db
+              .update(llmJobs)
+              .set({
+                status: "queued",
+                payload: JSON.stringify(canonicalPayload),
+                traceId: null,
+                claimedAt: null,
+                leaseExpiresAt: null,
+                completedAt: null,
+                lastError: null,
+                availableAt: now,
+                queuedAt: now,
+                updatedAt: now,
+              })
+              .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
+              .run();
+          } else {
+            await createLlmJob(db, {
+              id: existing.id,
+              worker: "ai",
+              jobType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+              patientId,
+              requestedBy: patientId,
+              phase: "default",
+              priority: "interactive",
+              idempotencyKey,
+              payload: canonicalPayload,
+              availableAt: now,
+              queuedAt: now,
+              legacyTable: "ai_tasks",
+              legacyJobId: existing.id,
+            });
+          }
+        }
 
         try {
           await enqueueTask(existing.id, traceId);
@@ -285,6 +360,24 @@ export async function loader({ request, params }: Route.LoaderArgs) {
           status: created.status as ClinicalSummaryStatus,
         };
         if (created.id === taskId) {
+          if (runtimeV2Enabled) {
+            await createLlmJob(db, {
+              id: taskId,
+              worker: "ai",
+              jobType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+              patientId,
+              requestedBy: patientId,
+              phase: "default",
+              priority: "interactive",
+              idempotencyKey,
+              payload: canonicalPayload,
+              availableAt: now,
+              queuedAt: now,
+              legacyTable: "ai_tasks",
+              legacyJobId: taskId,
+            });
+          }
+
           try {
             await enqueueTask(taskId, traceId);
           } catch (error) {

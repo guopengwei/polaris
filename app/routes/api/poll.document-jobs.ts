@@ -3,6 +3,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { documentProcessingJobs, documents } from "~/lib/database/schema";
+import { isPendingPollingStatus } from "~/lib/services/llm-jobs.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -79,8 +80,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data({
     signature,
-    hasPendingJobs: jobs.some(
-      (job) => job.status === "queued" || job.status === "processing",
-    ),
+    hasPendingJobs: jobs.some((job) => isPendingPollingStatus(job.status)),
   });
 }

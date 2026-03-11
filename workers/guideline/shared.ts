@@ -28,7 +28,9 @@ import type {
   TreatmentStrategySection,
 } from "./types";
 
-export type GuidelineWorkerEnv = Env;
+export type GuidelineWorkerEnv = Env & {
+  LLM_JOB_RUNTIME_V2_GUIDELINE?: string;
+};
 
 export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv>;
 

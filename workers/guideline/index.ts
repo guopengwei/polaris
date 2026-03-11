@@ -7,6 +7,15 @@ import { createGeminiClient } from "@workers/shared/gemini";
 import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import { isLlmJobRuntimeV2GuidelineEnabled } from "@workers/shared/llm-jobs/flags";
+import {
+  claimLlmJob,
+  completeLlmJob,
+  createLlmJob,
+  failLlmJob,
+  rescheduleLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
+import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -25,7 +34,9 @@ import {
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertGuidelineMessage,
+  assertLlmJobQueueMessage,
   createGuidelineQueueMessage,
+  createLlmJobQueueMessage,
   type GuidelineQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
@@ -36,6 +47,7 @@ import {
   guidelineAnalysisRuns,
   guidelineJobs,
   integrationDeadLetters,
+  type llmJobs,
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
@@ -72,6 +84,8 @@ type LanguageContext = {
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
 const GUIDELINE_QUEUE_NAME = "polaris-guideline";
+const GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
+const GUIDELINE_RUNTIME_V2_LEASE_MS = 10 * 60_000;
 
 const router = new Router<GuidelineWorkerEnv>();
 
@@ -95,8 +109,72 @@ async function handleHealth(_context: GuidelineRouteContext) {
   return jsonResponse({ status: "ok" as const });
 }
 
+function isGuidelineRuntimeV2Enabled(env: GuidelineWorkerEnv): boolean {
+  return isLlmJobRuntimeV2GuidelineEnabled(env);
+}
+
+function safeParseObject(
+  value: string | null | undefined,
+): Record<string, unknown> | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // noop
+  }
+  return null;
+}
+
+function hydrateGuidelineMessageFromCanonicalJob(
+  job: typeof llmJobs.$inferSelect,
+): GuidelineQueueMessage {
+  const payload = safeParseObject(job.payload) ?? {};
+  const typeCandidate =
+    typeof payload.type === "string" ? payload.type : job.jobType;
+  const type = typeCandidate;
+  if (type !== "recommendation" && type !== "analysis") {
+    throw new Error(`Unsupported canonical guideline job type: ${job.jobType}`);
+  }
+
+  const guidelineId =
+    typeof payload.guidelineId === "string" ? payload.guidelineId : undefined;
+  const contextHash =
+    typeof payload.contextHash === "string" ? payload.contextHash : undefined;
+  const limit =
+    typeof payload.limit === "number" ? Math.trunc(payload.limit) : undefined;
+  const force = typeof payload.force === "boolean" ? payload.force : undefined;
+  const language =
+    typeof payload.language === "string"
+      ? payload.language
+      : normalizeQueueLanguage(null);
+
+  const rawMetadata =
+    payload.metadata && typeof payload.metadata === "object"
+      ? (payload.metadata as Record<string, unknown>)
+      : undefined;
+
+  return createGuidelineQueueMessage({
+    jobId: job.id,
+    type,
+    patientId: job.patientId,
+    guidelineId,
+    contextHash,
+    limit,
+    force,
+    language,
+    traceId: job.traceId ?? crypto.randomUUID(),
+    queuedAt: Date.now(),
+    metadata: rawMetadata,
+  });
+}
+
 async function handleQueue(
-  batch: MessageBatch<GuidelineQueueMessage>,
+  batch: MessageBatch<unknown>,
   env: GuidelineWorkerEnv,
   execution: ExecutionContext,
 ) {
@@ -113,23 +191,97 @@ async function handleQueue(
     logger,
   });
   const alerts = createAlertDispatcher(env, logger, "guideline-worker");
+  const db = getWorkerDb(env);
+  const runtimeV2Enabled = isGuidelineRuntimeV2Enabled(env);
 
   for (const message of batch.messages) {
-    let payload: GuidelineQueueMessage;
-    try {
-      const parsed = assertGuidelineMessage(message.body);
-      payload = {
-        ...parsed,
-        language: normalizeQueueLanguage(parsed.language),
-      };
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      logger.error("Invalid guideline queue payload", {
-        messageId: message.id,
-        error: failure.message,
-      });
-      message.ack();
-      continue;
+    let payload: GuidelineQueueMessage | null = null;
+    let canonicalGuard: {
+      jobId: string;
+      attempt: number;
+      traceId: string;
+    } | null = null;
+
+    if (runtimeV2Enabled) {
+      try {
+        const canonicalMessage = assertLlmJobQueueMessage(message.body);
+        if (canonicalMessage.worker !== "guideline") {
+          message.ack();
+          logger.warn("Skipping non-guideline canonical queue message", {
+            messageId: message.id,
+            worker: canonicalMessage.worker,
+            jobId: canonicalMessage.jobId,
+          });
+          continue;
+        }
+
+        const claimed = await claimLlmJob(
+          db,
+          {
+            jobId: canonicalMessage.jobId,
+            worker: "guideline",
+            traceId: canonicalMessage.traceId,
+            leaseMs: GUIDELINE_RUNTIME_V2_LEASE_MS,
+          },
+          {
+            metrics,
+            logger,
+            requestId: baseContext.requestId,
+            traceId: canonicalMessage.traceId,
+          },
+        );
+
+        if (!claimed || !claimed.job.traceId) {
+          metrics.record("llm_job.stale_write_skipped", {
+            dims: {
+              worker: "guideline",
+              jobType: canonicalMessage.jobType,
+              phase: canonicalMessage.phase,
+              status: "claim_conflict",
+            },
+            values: { count: 1 },
+            traceId: canonicalMessage.traceId,
+            requestId: baseContext.requestId,
+          });
+          message.ack();
+          logger.info(
+            "Skipping stale canonical guideline queue message (claim did not acquire row)",
+            {
+              messageId: message.id,
+              jobId: canonicalMessage.jobId,
+            },
+          );
+          continue;
+        }
+
+        payload = hydrateGuidelineMessageFromCanonicalJob(claimed.job);
+        canonicalGuard = {
+          jobId: claimed.job.id,
+          attempt: claimed.job.attempt,
+          traceId: claimed.job.traceId,
+        };
+      } catch {
+        // Fallback to legacy payload parsing.
+      }
+    }
+
+    if (!payload) {
+      try {
+        const parsed = assertGuidelineMessage(message.body);
+        payload = {
+          ...parsed,
+          language: normalizeQueueLanguage(parsed.language),
+        };
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        logger.error("Invalid guideline queue payload", {
+          messageId: message.id,
+          error: failure.message,
+        });
+        message.ack();
+        continue;
+      }
     }
 
     const routeContext = Object.freeze({
@@ -144,6 +296,7 @@ async function handleQueue(
       messageId: message.id,
       attempts: message.attempts,
       traceId: payload.traceId,
+      llmJobId: canonicalGuard?.jobId ?? null,
     });
 
     const startedAt = Date.now();
@@ -156,6 +309,29 @@ async function handleQueue(
         metrics,
         message.attempts,
       );
+
+      if (canonicalGuard) {
+        const completed = await completeLlmJob(
+          db,
+          {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+            traceId: canonicalGuard.traceId,
+          },
+          {
+            metrics,
+            logger: jobLogger,
+            requestId: routeContext.requestId,
+            traceId: payload.traceId,
+          },
+        );
+        if (!completed) {
+          jobLogger.warn("Skipped stale canonical completion write", {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+          });
+        }
+      }
 
       if (payload.type === "analysis" && completedJob.resultId) {
         await enqueueReportPdfJob({
@@ -208,6 +384,58 @@ async function handleQueue(
         retryPlan,
         payload.type,
       );
+
+      if (canonicalGuard) {
+        if (retryPlan.retry) {
+          const retryDelaySeconds =
+            retryPlan.delaySeconds ?? GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS;
+          const availableAt = new Date(Date.now() + retryDelaySeconds * 1000);
+          const rescheduled = await rescheduleLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              availableAt,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: routeContext.requestId,
+              traceId: payload.traceId,
+            },
+          );
+          if (!rescheduled) {
+            jobLogger.warn("Skipped stale canonical retry write", {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+            });
+          }
+        } else {
+          const failedCanonical = await failLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: routeContext.requestId,
+              traceId: payload.traceId,
+            },
+          );
+          if (!failedCanonical) {
+            jobLogger.warn("Skipped stale canonical failure write", {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+            });
+          }
+        }
+      }
 
       // Only mark the analysis run as failed once the job is permanently failed.
       // Transient errors should keep the run pending so the UI reflects retries.
@@ -904,6 +1132,114 @@ async function loadGuidelineJob(
     .limit(1);
   return records[0] ?? null;
 }
+
+async function handleScheduled(
+  event: ScheduledEvent,
+  env: GuidelineWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const context = createWorkerContext(
+    "guideline-worker",
+    new Request("https://scheduled.internal/guideline"),
+    env,
+    execution,
+  );
+  const logger = context.logger.child({
+    channel: "scheduled",
+    cron: event.cron,
+  });
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "guideline",
+    logger,
+  });
+  const startedAt = Date.now();
+  const queue = context.env.GUIDELINE_QUEUE;
+  const runtimeV2Enabled = isGuidelineRuntimeV2Enabled(context.env);
+
+  if (!queue) {
+    const error = new Error(
+      "Guideline queue binding missing for scheduled sweep",
+    );
+    logger.error("Guideline stuck-job sweep cannot run without queue binding", {
+      error: error.message,
+    });
+    metrics.record("guideline.stuck_job_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: error.message,
+    });
+    throw error;
+  }
+
+  if (!runtimeV2Enabled) {
+    logger.info("Guideline stuck-job sweep skipped (runtime-v2 disabled)", {
+      runtimeV2Enabled,
+    });
+    metrics.record("guideline.stuck_job_sweep", {
+      dims: { status: "skipped" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+    return;
+  }
+
+  try {
+    const db = getWorkerDb(context.env);
+    const sweep = await sweepStuckLlmJobs(db, queue, {
+      worker: "guideline",
+      nowMs: event.scheduledTime,
+      maxProcessingStalenessMs: GUIDELINE_MAX_JOB_LATENCY_MS,
+      metrics,
+      requestId: context.requestId,
+      traceId: context.traceId,
+    });
+
+    metrics.record("guideline.stuck_job_sweep", {
+      dims: { status: "succeeded" },
+      values: {
+        durationMs: Date.now() - startedAt,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+
+    if (sweep.requeued > 0 || sweep.markedFailed > 0) {
+      logger.warn("Guideline stuck-job sweep completed with changes", {
+        runtimeV2Enabled,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+      });
+      return;
+    }
+
+    logger.info("Guideline stuck-job sweep completed", {
+      runtimeV2Enabled,
+      requeued: 0,
+      markedFailed: 0,
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    logger.error("Guideline stuck-job sweep failed", {
+      error: failure.message,
+      stack: failure.stack,
+    });
+    metrics.record("guideline.stuck_job_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: failure.message,
+    });
+    throw failure;
+  }
+}
+
 export default {
   async fetch(
     request: Request,
@@ -919,11 +1255,18 @@ export default {
     return composedFetchHandler(context);
   },
   async queue(
-    batch: MessageBatch<GuidelineQueueMessage>,
+    batch: MessageBatch<unknown>,
     env: GuidelineWorkerEnv,
     execution: ExecutionContext,
   ) {
     await handleQueue(batch, env, execution);
+  },
+  async scheduled(
+    event: ScheduledEvent,
+    env: GuidelineWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    await handleScheduled(event, env, execution);
   },
 };
 
@@ -1410,6 +1753,7 @@ async function createGuidelineJob(
       },
 ) {
   const db = getWorkerDb(context.env);
+  const runtimeV2Enabled = isGuidelineRuntimeV2Enabled(context.env);
   const queue = context.env.GUIDELINE_QUEUE;
   if (!queue) {
     throw new HttpError(503, "Guideline queue is not configured", {
@@ -1451,6 +1795,35 @@ async function createGuidelineJob(
     createdAt: now,
     updatedAt: now,
   });
+
+  if (runtimeV2Enabled) {
+    await createLlmJob(db, {
+      id: jobId,
+      worker: "guideline",
+      jobType: input.type,
+      patientId: input.patientId,
+      requestedBy: input.patientId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: 5,
+      payload: {
+        type: input.type,
+        guidelineId: "guidelineId" in input ? input.guidelineId : undefined,
+        contextHash: snapshot.inputHash,
+        force: "force" in input ? (input.force ?? false) : undefined,
+        limit: input.type === "recommendation" ? input.limit : undefined,
+        language,
+        metadata: input.languageContext
+          ? { languageContext: input.languageContext }
+          : undefined,
+      },
+      availableAt: now,
+      queuedAt: now,
+      legacyTable: "guideline_jobs",
+      legacyJobId: jobId,
+    });
+  }
+
   const message = createGuidelineQueueMessage({
     jobId,
     type: input.type,
@@ -1464,7 +1837,18 @@ async function createGuidelineJob(
       ? { languageContext: input.languageContext }
       : undefined,
   });
-  await queue.send(message);
+  const canonicalMessage = createLlmJobQueueMessage({
+    jobId,
+    worker: "guideline",
+    jobType: input.type,
+    phase: "default",
+    attempt: 0,
+  });
+  if (runtimeV2Enabled) {
+    await queue.send(canonicalMessage);
+  } else {
+    await queue.send(message);
+  }
   return { id: jobId, contextHash: snapshot.inputHash };
 }
 

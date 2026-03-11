@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import molecularTumorBoardWorker from "@workers/molecular-tumor-board";
+import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -18,6 +19,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  llmJobs,
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
@@ -42,8 +44,18 @@ function createExecutionContext() {
   return execution;
 }
 
+function createDeferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 function createMessageBatch(
-  body: MolecularTumorBoardQueueMessage,
+  body: unknown,
   options: { attempts: number; ack: () => void; retry: () => void },
 ): MessageBatch<MolecularTumorBoardQueueMessage> {
   return {
@@ -61,6 +73,16 @@ function createMessageBatch(
     ackAll() {},
     retryAll() {},
   } as MessageBatch<MolecularTumorBoardQueueMessage>;
+}
+
+function createScheduledEvent(nowMs: number): ScheduledEvent {
+  return {
+    cron: "*/5 * * * *",
+    scheduledTime: nowMs,
+    noRetry() {
+      // no-op in tests
+    },
+  } as ScheduledEvent;
 }
 
 function buildComprehensiveMockReport(): string {
@@ -147,6 +169,7 @@ describe("molecular tumor board worker", () => {
     await db.delete(molecularTumorBoardReports).run();
     await db.delete(aiTaskOutputs).run();
     await db.delete(aiTasks).run();
+    await db.delete(llmJobs).run();
     await db.delete(documentInsights).run();
     await db.delete(documentProcessingJobs).run();
     await db.delete(documents).run();
@@ -157,9 +180,11 @@ describe("molecular tumor board worker", () => {
     const workerEnv = context.env as Env & {
       MTB_PROMPT_V5?: string;
       MTB_TWO_PASS_EXTRACTION?: string;
+      LLM_JOB_RUNTIME_V2_MTB?: string;
     };
     workerEnv.MTB_PROMPT_V5 = "true";
     workerEnv.MTB_TWO_PASS_EXTRACTION = "false";
+    workerEnv.LLM_JOB_RUNTIME_V2_MTB = "false";
   });
 
   afterEach(() => {
@@ -340,6 +365,80 @@ describe("molecular tumor board worker", () => {
     expect(report?.startedAt).toBeNull();
   });
 
+  it("processes canonical llm queue jobs when runtime-v2 is on", async () => {
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    const canonicalMessage = assertLlmJobQueueMessage(queueMessage);
+    expect(canonicalMessage.jobId).toBe(started.taskId);
+    expect(canonicalMessage.worker).toBe("molecular-tumor-board");
+
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    vi.spyOn(fetchHost, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(canonicalMessage, {
+      attempts: 1,
+      ack,
+      retry,
+    });
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledTimes(1);
+
+    const [canonicalJob] = await context.db
+      .select({
+        status: llmJobs.status,
+      })
+      .from(llmJobs)
+      .where(eq(llmJobs.id, started.taskId))
+      .limit(1);
+    expect(canonicalJob?.status).toBe("completed");
+
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, started.taskId))
+      .limit(1);
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+
+    expect(task?.status).toBe("completed");
+    expect(report?.status).toBe("completed");
+  });
+
   it("completes successfully after a retry", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
@@ -440,6 +539,209 @@ describe("molecular tumor board worker", () => {
       .limit(1);
     expect(report?.status).toBe("completed");
     expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
+  });
+
+  it("ignores stale completion from an attempt reclaimed by the sweeper", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchStarted = createDeferred<void>();
+    const fetchResponse = createDeferred<Response>();
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
+      fetchStarted.resolve();
+      return fetchResponse.promise;
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    const processing = molecularTumorBoardWorker.queue(
+      batch,
+      context.env,
+      execution,
+    );
+
+    await fetchStarted.promise;
+
+    const reclaimedAt = new Date();
+    await context.db
+      .update(aiTasks)
+      .set({
+        status: "queued",
+        attempts: 0,
+        traceId: null,
+        startedAt: null,
+        completedAt: null,
+        queuedAt: reclaimedAt,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(aiTasks.id, started.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "queued",
+        startedAt: null,
+        completedAt: null,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+    fetchResponse.resolve(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    await processing;
+    await execution.flush();
+
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, started.taskId))
+      .limit(1);
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+
+    expect(ack).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(task?.status).toBe("queued");
+    expect(task?.attempts).toBe(0);
+    expect(task?.traceId).toBeNull();
+    expect(report?.status).toBe("queued");
+    expect(context.queues.pdf.drain()).toHaveLength(0);
+  });
+
+  it("ignores stale permanent failure from an attempt reclaimed by the sweeper", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchStarted = createDeferred<void>();
+    const fetchResponse = createDeferred<Response>();
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
+      fetchStarted.resolve();
+      return fetchResponse.promise;
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    const processing = molecularTumorBoardWorker.queue(
+      batch,
+      context.env,
+      execution,
+    );
+
+    await fetchStarted.promise;
+
+    const reclaimedAt = new Date();
+    await context.db
+      .update(aiTasks)
+      .set({
+        status: "queued",
+        attempts: 0,
+        traceId: null,
+        startedAt: null,
+        completedAt: null,
+        queuedAt: reclaimedAt,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(aiTasks.id, started.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "queued",
+        startedAt: null,
+        completedAt: null,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+    fetchResponse.resolve(
+      new Response(
+        JSON.stringify({
+          error: {
+            message: "Bad request",
+            code: 400,
+            status: "INVALID_ARGUMENT",
+          },
+        }),
+        { status: 400, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    await processing;
+    await execution.flush();
+
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, started.taskId))
+      .limit(1);
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+
+    expect(ack).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(task?.status).toBe("queued");
+    expect(task?.attempts).toBe(0);
+    expect(task?.traceId).toBeNull();
+    expect(report?.status).toBe("queued");
   });
 
   it("regenerates once when initial report fails quality checks", async () => {
@@ -695,5 +997,100 @@ describe("molecular tumor board worker", () => {
       reportId: started.taskId,
       patientId,
     });
+  });
+
+  it("uses canonical sweeper path when runtime-v2 flag is on", async () => {
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+    const nowMs = Date.now();
+    const staleAt = new Date(nowMs - 8 * 60_000);
+    const patientId = await seedPatient();
+    const taskId = randomUUID();
+
+    await context.db.insert(aiTasks).values({
+      id: taskId,
+      patientId,
+      taskType: "molecular_tumor_board",
+      status: "queued",
+      priority: "interactive",
+      attempts: 0,
+      lastError: null,
+      idempotencyKey: `mtb-runtime-v2-ai-${taskId}`,
+      payload: JSON.stringify({
+        language: "en",
+        sourceDocuments: {
+          pathologyDocumentId: "pathology-1",
+          genomicsDocumentId: "genomics-1",
+        },
+      }),
+      traceId: randomUUID(),
+      queuedAt: staleAt,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: staleAt,
+    });
+    await context.db.insert(molecularTumorBoardReports).values({
+      id: taskId,
+      patientId,
+      pathologyDocumentId: "pathology-1",
+      genomicsDocumentId: "genomics-1",
+      inputHash: randomUUID(),
+      status: "queued",
+      agent: "gemini-3.1-pro-preview",
+      language: "en",
+      promptVersion: 5,
+      startedAt: null,
+      completedAt: null,
+      createdAt: staleAt,
+      updatedAt: staleAt,
+    });
+    await context.db.insert(llmJobs).values({
+      id: taskId,
+      worker: "molecular-tumor-board",
+      jobType: "molecular_tumor_board",
+      patientId,
+      requestedBy: patientId,
+      status: "queued",
+      phase: "default",
+      priority: "interactive",
+      attempt: 0,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: null,
+      idempotencyKey: `mtb-runtime-v2-llm-${taskId}`,
+      payload: JSON.stringify({
+        language: "en",
+        sourceDocuments: {
+          pathologyDocumentId: "pathology-1",
+          genomicsDocumentId: "genomics-1",
+        },
+      }),
+      resultRef: null,
+      lastError: null,
+      availableAt: staleAt,
+      queuedAt: staleAt,
+      claimedAt: null,
+      leaseExpiresAt: null,
+      completedAt: null,
+      legacyTable: "ai_tasks",
+      legacyJobId: taskId,
+      createdAt: staleAt,
+      updatedAt: staleAt,
+    });
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.scheduled(
+      createScheduledEvent(nowMs),
+      context.env,
+      execution,
+    );
+    await execution.flush();
+
+    const drained = context.queues.molecularTumorBoard.drain();
+    expect(drained).toHaveLength(1);
+    const message = assertLlmJobQueueMessage(drained[0]);
+    expect(message.jobId).toBe(taskId);
+    expect(message.worker).toBe("molecular-tumor-board");
   });
 });

@@ -14,6 +14,8 @@ import {
   problemResponse,
   readJsonBody,
 } from "@workers/shared/http";
+import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   composeMiddleware,
@@ -24,6 +26,7 @@ import {
 import {
   createAiQueueMessage,
   createDocumentQueueMessage,
+  createLlmJobQueueMessage,
   enqueueAiMessage,
   enqueueDocumentMessage,
   normalizeQueueLanguage,
@@ -569,6 +572,9 @@ async function handleAggregateAssistant(context: ApiContext) {
 
   const now = new Date();
   const taskId = crypto.randomUUID();
+  const runtimeV2Enabled = isLlmJobRuntimeV2AiEnabled(
+    context.env as { LLM_JOB_RUNTIME_V2_AI?: string },
+  );
 
   const taskRecord: InsertAiTask = {
     id: taskId,
@@ -638,7 +644,32 @@ async function handleAggregateAssistant(context: ApiContext) {
     );
   }
 
-  const message = createAiQueueMessage({
+  if (runtimeV2Enabled) {
+    await createLlmJob(db, {
+      id: decision.taskId,
+      worker: "ai",
+      jobType: payload.taskType,
+      patientId: payload.patientId,
+      requestedBy: payload.patientId,
+      phase: "default",
+      priority: payload.priority,
+      maxAttempts: 5,
+      idempotencyKey: payload.idempotencyKey ?? null,
+      payload: {
+        documentIds,
+        payload: {
+          metadata: payload.metadata ?? {},
+        },
+        language,
+      },
+      availableAt: now,
+      queuedAt: now,
+      legacyTable: "ai_tasks",
+      legacyJobId: decision.taskId,
+    });
+  }
+
+  const legacyMessage = createAiQueueMessage({
     taskId: decision.taskId,
     patientId: payload.patientId,
     taskType: payload.taskType,
@@ -650,6 +681,17 @@ async function handleAggregateAssistant(context: ApiContext) {
       metadata: payload.metadata ?? {},
     },
   });
+  const canonicalMessage = createLlmJobQueueMessage({
+    jobId: decision.taskId,
+    worker: "ai",
+    jobType: payload.taskType,
+    phase: "default",
+    attempt: 0,
+    traceId: context.traceId,
+  });
+  const messageTraceId = runtimeV2Enabled
+    ? canonicalMessage.traceId
+    : legacyMessage.traceId;
 
   const enqueueStartedAt = Date.now();
   context.logger.info("Enqueuing AI aggregate task", {
@@ -657,24 +699,31 @@ async function handleAggregateAssistant(context: ApiContext) {
     taskId: decision.taskId,
     patientId: payload.patientId,
     priority: payload.priority,
-    messageTraceId: message.traceId,
+    messageTraceId,
   });
 
   try {
-    await enqueueAiMessage(queue, message);
+    if (runtimeV2Enabled) {
+      await queue.send(canonicalMessage);
+    } else {
+      await enqueueAiMessage(queue, legacyMessage);
+    }
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    const failureTime = new Date();
-    await db
-      .update(aiTasks)
-      .set({
-        status: "failed",
-        lastError: failure.message,
-        updatedAt: failureTime,
-      })
-      .where(eq(aiTasks.id, decision.taskId));
+    if (!runtimeV2Enabled) {
+      const failureTime = new Date();
+      await db
+        .update(aiTasks)
+        .set({
+          status: "failed",
+          lastError: failure.message,
+          updatedAt: failureTime,
+        })
+        .where(eq(aiTasks.id, decision.taskId));
+    }
     context.logger.error("Failed to enqueue AI aggregation task", {
       taskId: decision.taskId,
+      runtimeV2Enabled,
       error: failure.message,
     });
     throw new HttpError(
@@ -692,7 +741,7 @@ async function handleAggregateAssistant(context: ApiContext) {
     traceId: context.traceId,
     taskId: decision.taskId,
     enqueueDurationMs: Date.now() - enqueueStartedAt,
-    messageTraceId: message.traceId,
+    messageTraceId,
   });
 
   return jsonResponse(

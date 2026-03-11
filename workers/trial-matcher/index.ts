@@ -6,13 +6,23 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
+import {
+  claimLlmJob,
+  completeLlmJob,
+  failLlmJob,
+  rescheduleLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
+  assertLlmJobQueueMessage,
   assertSingleTrialAssessmentMessage,
   assertTrialMatchingMessage,
+  createLlmJobQueueMessage,
   createTrialMatchingContinuationMessage,
+  createTrialMatchingQueueMessage,
   enqueueTrialMatchingMessage,
   extractContinuation,
   normalizeQueueLanguage,
@@ -27,6 +37,7 @@ import { ZodError } from "zod";
 import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
+  llmJobs,
   patientContextSnapshots,
   trialMatchingJobs,
 } from "~/lib/database/schema";
@@ -36,11 +47,98 @@ import { TrialMatcherEngine } from "./engine";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
   GEMINI_API_KEY?: string;
+  LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string;
 };
 
 const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 120;
+const TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS = 120;
+const TRIAL_MATCHER_RUNTIME_V2_LEASE_MS = 15 * 60_000;
+
+type CanonicalGuard = {
+  jobId: string;
+  attempt: number;
+  traceId: string;
+};
+
+type CanonicalRuntimeContext = {
+  guard: CanonicalGuard;
+  phase: "search" | "assess" | "finalize";
+};
+
+function isTrialMatcherRuntimeV2Enabled(env: TrialMatcherWorkerEnv): boolean {
+  return isLlmJobRuntimeV2TrialMatcherEnabled(env);
+}
+
+function safeParseObject(
+  value: string | null | undefined,
+): Record<string, unknown> | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // noop
+  }
+  return null;
+}
+
+function toTrialPhase(value: unknown): "search" | "assess" | "finalize" | null {
+  if (value === "search" || value === "assess" || value === "finalize") {
+    return value;
+  }
+  return null;
+}
+
+function hydrateTrialMatchingMessageFromCanonicalJob(
+  job: typeof llmJobs.$inferSelect,
+  requestedPhase?: string,
+): TrialMatchingQueueMessage {
+  const payload = safeParseObject(job.payload) ?? {};
+  const phase =
+    toTrialPhase(requestedPhase) ?? toTrialPhase(job.phase) ?? "search";
+  const patientId =
+    typeof payload.patientId === "string" ? payload.patientId : job.patientId;
+  const requestedBy =
+    typeof payload.requestedBy === "string"
+      ? payload.requestedBy
+      : (job.requestedBy ?? patientId);
+  const contextHash = payload.contextHash;
+  if (typeof contextHash !== "string") {
+    throw new Error("Canonical trial matcher payload missing contextHash");
+  }
+  const snapshotId =
+    typeof payload.snapshotId === "string" ? payload.snapshotId : undefined;
+  const language =
+    typeof payload.language === "string"
+      ? payload.language
+      : normalizeQueueLanguage(null);
+  const assessmentLimit =
+    typeof payload.assessmentLimit === "number"
+      ? payload.assessmentLimit
+      : undefined;
+  const metadata =
+    payload.metadata && typeof payload.metadata === "object"
+      ? { ...(payload.metadata as Record<string, unknown>), phase }
+      : { phase };
+
+  return createTrialMatchingQueueMessage({
+    jobId: job.id,
+    patientId,
+    requestedBy,
+    contextHash,
+    snapshotId,
+    assessmentLimit,
+    language,
+    traceId: job.traceId ?? crypto.randomUUID(),
+    metadata,
+  });
+}
 
 const THERAPY_FOCUS_NOTE =
   "Trial matcher scope:\n" +
@@ -176,9 +274,7 @@ export default {
   },
 
   async queue(
-    batch: MessageBatch<
-      TrialMatchingQueueMessage | SingleTrialAssessmentQueueMessage
-    >,
+    batch: MessageBatch<unknown>,
     env: TrialMatcherWorkerEnv,
     execution: ExecutionContext,
   ) {
@@ -193,6 +289,8 @@ export default {
       scope: "trial-matcher",
       logger: context.logger.child({ channel: "queue" }),
     });
+    const db = getWorkerDb(env);
+    const runtimeV2Enabled = isTrialMatcherRuntimeV2Enabled(env);
 
     for (const msg of batch.messages) {
       const startedAt = Date.now();
@@ -205,6 +303,8 @@ export default {
       const jobType = isSingleTrialAssessment
         ? "single-trial-assessment"
         : "trial-matching";
+      let trialPayload: TrialMatchingQueueMessage | null = null;
+      let canonicalRuntime: CanonicalRuntimeContext | null = null;
 
       try {
         if (isSingleTrialAssessment) {
@@ -212,9 +312,172 @@ export default {
           traceId = payload.traceId;
           await processSingleTrialAssessment(context, payload);
         } else {
-          const payload = assertTrialMatchingMessage(msg.body);
-          traceId = payload.traceId;
-          await processTrialMatchingJob(context, payload);
+          if (runtimeV2Enabled) {
+            try {
+              const canonicalMessage = assertLlmJobQueueMessage(msg.body);
+              if (canonicalMessage.worker !== "trial-matcher") {
+                msg.ack();
+                context.logger.warn(
+                  "Skipping non-trial-matcher canonical queue message",
+                  {
+                    messageId: msg.id,
+                    worker: canonicalMessage.worker,
+                    jobId: canonicalMessage.jobId,
+                  },
+                );
+                continue;
+              }
+              if (canonicalMessage.jobType !== "trial-matching") {
+                msg.ack();
+                context.logger.warn(
+                  "Skipping unsupported canonical trial matcher job type",
+                  {
+                    messageId: msg.id,
+                    jobId: canonicalMessage.jobId,
+                    jobType: canonicalMessage.jobType,
+                  },
+                );
+                continue;
+              }
+
+              const claimed = await claimLlmJob(
+                db,
+                {
+                  jobId: canonicalMessage.jobId,
+                  worker: "trial-matcher",
+                  traceId: canonicalMessage.traceId,
+                  leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+                  nowMs: Date.now(),
+                },
+                {
+                  metrics,
+                  logger: context.logger,
+                  requestId: context.requestId,
+                  traceId: canonicalMessage.traceId,
+                },
+              );
+
+              if (!claimed || !claimed.job.traceId) {
+                metrics.record("llm_job.stale_write_skipped", {
+                  dims: {
+                    worker: "trial-matcher",
+                    jobType: canonicalMessage.jobType,
+                    phase: canonicalMessage.phase,
+                    status: "claim_conflict",
+                  },
+                  values: { count: 1 },
+                  traceId: canonicalMessage.traceId,
+                  requestId: context.requestId,
+                });
+                msg.ack();
+                context.logger.info(
+                  "Skipping stale canonical trial matcher message (claim conflict)",
+                  {
+                    messageId: msg.id,
+                    jobId: canonicalMessage.jobId,
+                  },
+                );
+                continue;
+              }
+
+              trialPayload = hydrateTrialMatchingMessageFromCanonicalJob(
+                claimed.job,
+                canonicalMessage.phase,
+              );
+              const claimedPhase =
+                toTrialPhase(canonicalMessage.phase) ??
+                toTrialPhase(claimed.job.phase) ??
+                "search";
+              canonicalRuntime = {
+                guard: {
+                  jobId: claimed.job.id,
+                  attempt: claimed.job.attempt,
+                  traceId: claimed.job.traceId,
+                },
+                phase: claimedPhase,
+              };
+            } catch {
+              // Fall back to legacy queue payload parsing.
+            }
+          }
+
+          if (!trialPayload) {
+            const payload = assertTrialMatchingMessage(msg.body);
+            trialPayload = payload;
+            if (runtimeV2Enabled) {
+              const claimed = await claimLlmJob(
+                db,
+                {
+                  jobId: payload.jobId,
+                  worker: "trial-matcher",
+                  traceId: payload.traceId,
+                  leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+                  nowMs: Date.now(),
+                },
+                {
+                  metrics,
+                  logger: context.logger,
+                  requestId: context.requestId,
+                  traceId: payload.traceId,
+                },
+              );
+              if (claimed?.job.traceId) {
+                const continuationPhase =
+                  toTrialPhase(extractContinuation(payload)?.phase) ??
+                  toTrialPhase(claimed.job.phase) ??
+                  "search";
+                canonicalRuntime = {
+                  guard: {
+                    jobId: claimed.job.id,
+                    attempt: claimed.job.attempt,
+                    traceId: claimed.job.traceId,
+                  },
+                  phase: continuationPhase,
+                };
+              }
+            }
+          }
+
+          traceId = trialPayload.traceId;
+          await processTrialMatchingJob(
+            context,
+            trialPayload,
+            canonicalRuntime,
+          );
+
+          if (canonicalRuntime) {
+            const [legacyJob] = await db
+              .select({ status: trialMatchingJobs.status })
+              .from(trialMatchingJobs)
+              .where(eq(trialMatchingJobs.id, trialPayload.jobId))
+              .limit(1);
+
+            if (legacyJob?.status === "completed") {
+              const completed = await completeLlmJob(
+                db,
+                {
+                  jobId: canonicalRuntime.guard.jobId,
+                  attempt: canonicalRuntime.guard.attempt,
+                  traceId: canonicalRuntime.guard.traceId,
+                },
+                {
+                  metrics,
+                  logger: context.logger,
+                  requestId: context.requestId,
+                  traceId,
+                },
+              );
+              if (!completed) {
+                context.logger.warn(
+                  "Skipped stale canonical completion write for trial matcher",
+                  {
+                    jobId: canonicalRuntime.guard.jobId,
+                    attempt: canonicalRuntime.guard.attempt,
+                  },
+                );
+              }
+            }
+          }
         }
         msg.ack();
         metrics.queueJob({
@@ -254,6 +517,42 @@ export default {
 
         if (shouldRetry) {
           const delaySeconds = computeRetryDelaySeconds(msg.attempts);
+          if (canonicalRuntime) {
+            const availableAt = new Date(
+              Date.now() + TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS * 1000,
+            );
+            const rescheduled = await rescheduleLlmJob(
+              db,
+              {
+                jobId: canonicalRuntime.guard.jobId,
+                attempt: canonicalRuntime.guard.attempt,
+                traceId: canonicalRuntime.guard.traceId,
+                availableAt,
+                error: failure.message,
+              },
+              {
+                metrics,
+                logger: context.logger,
+                requestId: context.requestId,
+                traceId,
+              },
+            );
+            if (rescheduled && jobId) {
+              const now = new Date();
+              await db
+                .update(trialMatchingJobs)
+                .set({
+                  status: "queued",
+                  lastError: null,
+                  queuedAt: now,
+                  startedAt: null,
+                  completedAt: null,
+                  updatedAt: now,
+                })
+                .where(eq(trialMatchingJobs.id, jobId))
+                .run();
+            }
+          }
           msg.retry({ delaySeconds });
           context.logger.warn("Retrying trial matcher job", {
             jobId,
@@ -265,8 +564,34 @@ export default {
           continue;
         }
 
+        if (canonicalRuntime) {
+          const failedCanonical = await failLlmJob(
+            db,
+            {
+              jobId: canonicalRuntime.guard.jobId,
+              attempt: canonicalRuntime.guard.attempt,
+              traceId: canonicalRuntime.guard.traceId,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: context.logger,
+              requestId: context.requestId,
+              traceId,
+            },
+          );
+          if (!failedCanonical) {
+            context.logger.warn(
+              "Skipped stale canonical failure write for trial matcher",
+              {
+                jobId: canonicalRuntime.guard.jobId,
+                attempt: canonicalRuntime.guard.attempt,
+              },
+            );
+          }
+        }
+
         if (jobId) {
-          const db = getWorkerDb(context.env);
           // Mark job as failed first — this is the critical write that
           // prevents the job from being stuck in "processing" forever.
           try {
@@ -330,6 +655,7 @@ export default {
 async function processTrialMatchingJob(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   message: TrialMatchingQueueMessage,
+  canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
   const logger = context.logger.child({
@@ -367,9 +693,15 @@ async function processTrialMatchingJob(
   logger.info("Processing trial matching phase", { phase });
 
   if (phase === "search") {
-    await processSearchPhase(context, message, queue);
+    await processSearchPhase(context, message, queue, canonicalRuntime);
   } else if (phase === "assess") {
-    await processAssessPhase(context, message, continuation, queue);
+    await processAssessPhase(
+      context,
+      message,
+      continuation,
+      queue,
+      canonicalRuntime,
+    );
   } else if (phase === "finalize") {
     await processFinalizePhase(context, message);
   } else {
@@ -489,10 +821,71 @@ async function resolveCache(context: WorkerContext<TrialMatcherWorkerEnv>) {
   }
 }
 
+async function queueCanonicalContinuation(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  queue: Queue,
+  canonicalRuntime: CanonicalRuntimeContext,
+  phase: "search" | "assess" | "finalize",
+): Promise<boolean> {
+  const db = getWorkerDb(context.env);
+  const rescheduled = await rescheduleLlmJob(
+    db,
+    {
+      jobId: canonicalRuntime.guard.jobId,
+      attempt: canonicalRuntime.guard.attempt,
+      traceId: canonicalRuntime.guard.traceId,
+      availableAt: new Date(),
+      error: null,
+    },
+    {
+      requestId: context.requestId,
+      traceId: context.traceId,
+    },
+  );
+  if (!rescheduled) {
+    context.logger.warn(
+      "Skipped stale canonical continuation write for trial matcher",
+      {
+        jobId: canonicalRuntime.guard.jobId,
+        attempt: canonicalRuntime.guard.attempt,
+        phase,
+      },
+    );
+    return false;
+  }
+
+  await db
+    .update(llmJobs)
+    .set({
+      phase,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(llmJobs.id, canonicalRuntime.guard.jobId),
+        eq(llmJobs.status, "queued"),
+        eq(llmJobs.attempt, canonicalRuntime.guard.attempt),
+      ),
+    )
+    .run();
+
+  await queue.send(
+    createLlmJobQueueMessage({
+      jobId: canonicalRuntime.guard.jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase,
+      attempt: canonicalRuntime.guard.attempt,
+    }),
+  );
+  return true;
+}
+
 async function processSearchPhase(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   message: TrialMatchingQueueMessage,
   queue: Queue,
+  canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
   const logger = context.logger.child({
@@ -583,13 +976,25 @@ async function processSearchPhase(
   });
 
   // Enqueue first assess batch
-  const continuation = createTrialMatchingContinuationMessage(message, {
-    phase: "assess",
-    kvCheckpointKey: kvKey,
-    assessBatchIndex: 0,
-    totalBatches: result.assessmentBatches.length,
-  });
-  await enqueueTrialMatchingMessage(queue, continuation);
+  if (canonicalRuntime) {
+    const queued = await queueCanonicalContinuation(
+      context,
+      queue,
+      canonicalRuntime,
+      "assess",
+    );
+    if (!queued) {
+      return;
+    }
+  } else {
+    const continuation = createTrialMatchingContinuationMessage(message, {
+      phase: "assess",
+      kvCheckpointKey: kvKey,
+      assessBatchIndex: 0,
+      totalBatches: result.assessmentBatches.length,
+    });
+    await enqueueTrialMatchingMessage(queue, continuation);
+  }
 
   logger.info("Search phase complete, enqueued assess:0", {
     trials: result.trials.length,
@@ -603,6 +1008,7 @@ async function processAssessPhase(
   message: TrialMatchingQueueMessage,
   cont: { assessBatchIndex?: number; totalBatches?: number },
   queue: Queue,
+  canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
   const logger = context.logger.child({
@@ -655,13 +1061,25 @@ async function processAssessPhase(
   const totalBatches = checkpoint.assessmentBatches.length;
   if (checkpoint.currentBatchIndex < totalBatches) {
     // More batches to process
-    const next = createTrialMatchingContinuationMessage(message, {
-      phase: "assess",
-      kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
-      assessBatchIndex: checkpoint.currentBatchIndex,
-      totalBatches,
-    });
-    await enqueueTrialMatchingMessage(queue, next);
+    if (canonicalRuntime) {
+      const queued = await queueCanonicalContinuation(
+        context,
+        queue,
+        canonicalRuntime,
+        "assess",
+      );
+      if (!queued) {
+        return;
+      }
+    } else {
+      const next = createTrialMatchingContinuationMessage(message, {
+        phase: "assess",
+        kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
+        assessBatchIndex: checkpoint.currentBatchIndex,
+        totalBatches,
+      });
+      await enqueueTrialMatchingMessage(queue, next);
+    }
     logger.info("Assess batch complete, enqueued next", {
       completedBatch: batchIndex,
       nextBatch: checkpoint.currentBatchIndex,
@@ -670,11 +1088,23 @@ async function processAssessPhase(
     });
   } else {
     // All batches done — enqueue finalize
-    const finalize = createTrialMatchingContinuationMessage(message, {
-      phase: "finalize",
-      kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
-    });
-    await enqueueTrialMatchingMessage(queue, finalize);
+    if (canonicalRuntime) {
+      const queued = await queueCanonicalContinuation(
+        context,
+        queue,
+        canonicalRuntime,
+        "finalize",
+      );
+      if (!queued) {
+        return;
+      }
+    } else {
+      const finalize = createTrialMatchingContinuationMessage(message, {
+        phase: "finalize",
+        kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
+      });
+      await enqueueTrialMatchingMessage(queue, finalize);
+    }
     logger.info("All assess batches complete, enqueued finalize", {
       totalBatches,
       totalAssessed: assessedCount,

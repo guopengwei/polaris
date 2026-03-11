@@ -1,13 +1,16 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
-import { fetchGuidelineJobs } from "~/lib/queries/guidelines.server";
+import {
+  fetchGuidelinePollingJobs,
+  isPendingPollingStatus,
+} from "~/lib/services/llm-jobs.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function createSignature(
-  jobs: Awaited<ReturnType<typeof fetchGuidelineJobs>>,
+  jobs: Awaited<ReturnType<typeof fetchGuidelinePollingJobs>>,
 ): string {
   return jobs
     .map((job) =>
@@ -45,14 +48,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ).language
       : await getUserLanguage(patientId);
 
-  const jobs = await fetchGuidelineJobs(patientId, {
+  const jobs = await fetchGuidelinePollingJobs(patientId, {
     language,
   });
 
   return data({
     signature: createSignature(jobs),
-    hasPendingJobs: jobs.some(
-      (job) => job.status === "queued" || job.status === "processing",
-    ),
+    hasPendingJobs: jobs.some((job) => isPendingPollingStatus(job.status)),
   });
 }

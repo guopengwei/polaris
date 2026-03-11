@@ -4,6 +4,14 @@ import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
+import {
+  claimLlmJob,
+  completeLlmJob,
+  failLlmJob,
+  rescheduleLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
+import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
@@ -15,6 +23,8 @@ import {
 import {
   type AiQueueMessage,
   assertAiQueueMessage,
+  assertLlmJobQueueMessage,
+  createAiQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
@@ -38,7 +48,9 @@ import {
   sweepStuckAiTasks,
 } from "./sweeper";
 
-export type AiWorkerEnv = Env;
+export type AiWorkerEnv = Env & {
+  LLM_JOB_RUNTIME_V2_AI?: string;
+};
 type AiRouteContext = RouteContext<AiWorkerEnv>;
 type InsertAiTaskOutput = typeof aiTaskOutputs.$inferInsert;
 
@@ -61,6 +73,8 @@ const SYSTEM_CONTEXT = [
 
 const ADMIN_CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary";
 const CLINICAL_SUMMARY_PROMPT_VERSION = 2;
+const AI_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
+const AI_RUNTIME_V2_LEASE_MS = 10 * 60_000;
 
 const ADMIN_CLINICAL_SUMMARY_CONTEXT = [
   "You are the Polaris oncology assistant.",
@@ -383,6 +397,76 @@ function resolveCacheTtl(priority: "background" | "interactive"): number {
   return 60 * 60 * 24; // 24 hours
 }
 
+type CanonicalAiPayload = {
+  documentIds: string[];
+  payload?: Record<string, unknown>;
+  language?: string;
+};
+
+function isAiRuntimeV2Enabled(env: AiWorkerEnv): boolean {
+  return isLlmJobRuntimeV2AiEnabled(env);
+}
+
+function parseCanonicalAiPayload(payload: string | null): CanonicalAiPayload {
+  if (!payload) {
+    return { documentIds: [] };
+  }
+
+  try {
+    const parsed = JSON.parse(payload) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { documentIds: [] };
+    }
+
+    const record = parsed as Record<string, unknown>;
+    const rawDocumentIds = record.documentIds;
+    const documentIds = Array.isArray(rawDocumentIds)
+      ? rawDocumentIds.filter(
+          (value): value is string =>
+            typeof value === "string" && value.length > 0,
+        )
+      : [];
+    const nestedPayload = record.payload;
+    const queuePayload =
+      nestedPayload && typeof nestedPayload === "object"
+        ? (nestedPayload as Record<string, unknown>)
+        : undefined;
+    const language =
+      typeof record.language === "string" ? record.language : undefined;
+
+    return {
+      documentIds,
+      payload: queuePayload,
+      language,
+    };
+  } catch {
+    return { documentIds: [] };
+  }
+}
+
+function hydrateAiMessageFromCanonicalJob(job: {
+  id: string;
+  patientId: string;
+  jobType: string;
+  priority: string;
+  payload: string | null;
+  traceId: string | null;
+  queuedAt: Date;
+}): AiQueueMessage {
+  const canonicalPayload = parseCanonicalAiPayload(job.payload);
+  return createAiQueueMessage({
+    taskId: job.id,
+    patientId: job.patientId,
+    taskType: job.jobType,
+    priority: job.priority === "background" ? "background" : "interactive",
+    documentIds: canonicalPayload.documentIds,
+    payload: canonicalPayload.payload,
+    language: canonicalPayload.language,
+    traceId: job.traceId ?? crypto.randomUUID(),
+    queuedAt: job.queuedAt.getTime(),
+  });
+}
+
 async function processAiMessage(
   env: AiWorkerEnv,
   message: AiQueueMessage,
@@ -669,7 +753,7 @@ async function processAiMessage(
 }
 
 async function handleQueue(
-  batch: MessageBatch<AiQueueMessage>,
+  batch: MessageBatch<unknown>,
   env: AiWorkerEnv,
   execution: ExecutionContext,
 ) {
@@ -684,27 +768,137 @@ async function handleQueue(
     scope: "ai",
     logger: context.logger.child({ channel: "queue" }),
   });
+  const db = getWorkerDb(env);
+  const runtimeV2Enabled = isAiRuntimeV2Enabled(env);
+
   context.logger.info("Received AI queue batch", {
     batchSize: batch.messages.length,
     queue: batch.queue,
+    runtimeV2Enabled,
   });
 
   for (const msg of batch.messages) {
-    const payload = assertAiQueueMessage(msg.body);
     const startedAt = Date.now();
-    const jobLogger = context.logger.child({
-      taskId: payload.taskId,
-      traceId: payload.traceId,
-    });
+    let payload: AiQueueMessage | null = null;
+    let canonicalGuard: {
+      jobId: string;
+      attempt: number;
+      traceId: string;
+    } | null = null;
+    let jobLogger = context.logger.child({ messageId: msg.id });
+
+    if (runtimeV2Enabled) {
+      try {
+        const canonicalMessage = assertLlmJobQueueMessage(msg.body);
+        if (canonicalMessage.worker !== "ai") {
+          msg.ack();
+          context.logger.warn("Skipping non-AI canonical queue message", {
+            messageId: msg.id,
+            worker: canonicalMessage.worker,
+            jobId: canonicalMessage.jobId,
+          });
+          continue;
+        }
+
+        const claimed = await claimLlmJob(
+          db,
+          {
+            jobId: canonicalMessage.jobId,
+            worker: "ai",
+            traceId: canonicalMessage.traceId,
+            leaseMs: AI_RUNTIME_V2_LEASE_MS,
+            nowMs: Date.now(),
+          },
+          {
+            metrics,
+            logger: context.logger,
+            requestId: context.requestId,
+            traceId: canonicalMessage.traceId,
+          },
+        );
+
+        if (!claimed || !claimed.job.traceId) {
+          metrics.record("llm_job.stale_write_skipped", {
+            dims: {
+              worker: "ai",
+              jobType: canonicalMessage.jobType,
+              phase: canonicalMessage.phase,
+              status: "claim_conflict",
+            },
+            values: { count: 1 },
+            traceId: canonicalMessage.traceId,
+            requestId: context.requestId,
+          });
+          msg.ack();
+          context.logger.info(
+            "Skipping stale canonical AI queue message (claim did not acquire row)",
+            {
+              messageId: msg.id,
+              jobId: canonicalMessage.jobId,
+            },
+          );
+          continue;
+        }
+
+        payload = hydrateAiMessageFromCanonicalJob(claimed.job);
+        canonicalGuard = {
+          jobId: claimed.job.id,
+          attempt: claimed.job.attempt,
+          traceId: claimed.job.traceId,
+        };
+        jobLogger = context.logger.child({
+          taskId: payload.taskId,
+          traceId: payload.traceId,
+          llmJobId: claimed.job.id,
+        });
+      } catch {
+        // Fall through to legacy message parsing.
+      }
+    }
+
+    if (!payload) {
+      payload = assertAiQueueMessage(msg.body);
+      jobLogger = context.logger.child({
+        taskId: payload.taskId,
+        traceId: payload.traceId,
+      });
+    }
+
     jobLogger.info("Processing AI queue message", {
       messageId: msg.id,
       attempts: msg.attempts,
       patientId: payload.patientId,
       documentCount: payload.documentIds?.length ?? 0,
       priority: payload.priority,
+      runtimeV2Claimed: Boolean(canonicalGuard),
     });
+
     try {
       await processAiMessage(env, payload, jobLogger);
+
+      if (canonicalGuard) {
+        const completed = await completeLlmJob(
+          db,
+          {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+            traceId: canonicalGuard.traceId,
+          },
+          {
+            metrics,
+            logger: jobLogger,
+            requestId: context.requestId,
+            traceId: payload.traceId,
+          },
+        );
+        if (!completed) {
+          jobLogger.warn("Skipped stale canonical completion write", {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+          });
+        }
+      }
+
       msg.ack();
       metrics.queueJob({
         queue: "AI_QUEUE",
@@ -724,41 +918,91 @@ async function handleQueue(
       const retryable =
         isRetryableError(failure) ||
         (isHttpError(failure) && failure.status >= 500);
-      if (retryable) {
-        msg.retry({ delaySeconds: 30 });
-        metrics.queueJob({
-          queue: "AI_QUEUE",
-          jobType: payload.taskType,
-          status: "failed",
-          durationMs: Date.now() - startedAt,
-          attempts: msg.attempts,
-          traceId: payload.traceId,
-          requestId: context.requestId,
-          error: failure.message,
-        });
-        jobLogger.error("Retrying AI task after error", {
-          messageId: msg.id,
-          error: failure.message,
-          retryable: true,
-        });
+
+      if (canonicalGuard) {
+        if (retryable) {
+          const availableAt = new Date(
+            Date.now() + AI_RUNTIME_V2_RETRY_DELAY_SECONDS * 1000,
+          );
+          const rescheduled = await rescheduleLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              availableAt,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: context.requestId,
+              traceId: payload.traceId,
+            },
+          );
+
+          if (rescheduled) {
+            const now = new Date();
+            await db
+              .update(aiTasks)
+              .set({
+                status: "queued",
+                lastError: null,
+                traceId: null,
+                queuedAt: now,
+                startedAt: null,
+                completedAt: null,
+                updatedAt: now,
+              })
+              .where(eq(aiTasks.id, canonicalGuard.jobId))
+              .run();
+          }
+
+          msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
+        } else {
+          await failLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: context.requestId,
+              traceId: payload.traceId,
+            },
+          );
+          msg.ack();
+        }
+      } else if (retryable) {
+        msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
       } else {
         msg.ack();
-        metrics.queueJob({
-          queue: "AI_QUEUE",
-          jobType: payload.taskType,
-          status: "failed",
-          durationMs: Date.now() - startedAt,
-          attempts: msg.attempts,
-          traceId: payload.traceId,
-          requestId: context.requestId,
-          error: failure.message,
-        });
-        jobLogger.error("AI task failed without retry", {
+      }
+
+      metrics.queueJob({
+        queue: "AI_QUEUE",
+        jobType: payload.taskType,
+        status: "failed",
+        durationMs: Date.now() - startedAt,
+        attempts: msg.attempts,
+        traceId: payload.traceId,
+        requestId: context.requestId,
+        error: failure.message,
+      });
+      jobLogger.error(
+        retryable
+          ? "Retrying AI task after error"
+          : "AI task failed without retry",
+        {
           messageId: msg.id,
           error: failure.message,
-          retryable: false,
-        });
-      }
+          retryable,
+        },
+      );
     }
   }
 }
@@ -785,6 +1029,7 @@ async function handleScheduled(
   });
   const startedAt = Date.now();
   const queue = context.env.AI_QUEUE;
+  const runtimeV2Enabled = isAiRuntimeV2Enabled(context.env);
 
   if (!queue) {
     const error = new Error("AI queue binding missing for scheduled sweep");
@@ -802,9 +1047,32 @@ async function handleScheduled(
   }
 
   try {
-    const sweep = await sweepStuckAiTasks(getWorkerDb(context.env), queue, {
-      nowMs: event.scheduledTime,
-    });
+    const db = getWorkerDb(context.env);
+    const sweep = runtimeV2Enabled
+      ? await (async () => {
+          const canonicalSweep = await sweepStuckLlmJobs(db, queue, {
+            worker: "ai",
+            nowMs: event.scheduledTime,
+            maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
+            maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,
+            maxSweepAttempts: MAX_AI_SWEEP_ATTEMPTS,
+            metrics,
+            requestId: context.requestId,
+            traceId: context.traceId,
+          });
+          const legacySweep = await sweepStuckAiTasks(db, queue, {
+            nowMs: event.scheduledTime,
+            skipCanonicalOwned: true,
+          });
+          return {
+            requeued: canonicalSweep.requeued + legacySweep.requeued,
+            markedFailed:
+              canonicalSweep.markedFailed + legacySweep.markedFailed,
+          };
+        })()
+      : await sweepStuckAiTasks(db, queue, {
+          nowMs: event.scheduledTime,
+        });
 
     metrics.record("ai.stuck_task_sweep", {
       dims: { status: "succeeded" },
@@ -820,6 +1088,7 @@ async function handleScheduled(
     if (sweep.requeued > 0 || sweep.markedFailed > 0) {
       logger.warn("AI stuck-task sweep completed with changes", {
         reason: STALE_AI_TASK_ERROR,
+        runtimeV2Enabled,
         requeued: sweep.requeued,
         markedFailed: sweep.markedFailed,
         maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
@@ -830,6 +1099,7 @@ async function handleScheduled(
     }
 
     logger.info("AI stuck-task sweep completed", {
+      runtimeV2Enabled,
       requeued: 0,
       markedFailed: 0,
       maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
@@ -859,7 +1129,7 @@ export default {
     return composedFetchHandler(context);
   },
   async queue(
-    batch: MessageBatch<AiQueueMessage>,
+    batch: MessageBatch<unknown>,
     env: AiWorkerEnv,
     execution: ExecutionContext,
   ) {
