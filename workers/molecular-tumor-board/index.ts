@@ -33,6 +33,15 @@ import {
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
+import {
+  DEFAULT_MAX_MTB_PROCESSING_SECONDS,
+  DEFAULT_MAX_MTB_TOTAL_SECONDS,
+  MAX_MTB_QUEUED_STALENESS_MS,
+  MAX_MTB_SWEEP_ATTEMPTS,
+  MAX_MTB_SWEEP_GRACE_MS,
+  STALE_MOLECULAR_TUMOR_BOARD_TASK_ERROR,
+  sweepStuckMolecularTumorBoardTasks,
+} from "./sweeper";
 import type { MolecularTumorBoardQueueMessage } from "./types";
 
 const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
@@ -234,6 +243,11 @@ type MolecularTumorBoardQualityResolution = {
   quality: MolecularTumorBoardQualityAssessment;
   retryUsed: boolean;
   selectedAttempt: "initial" | "regenerated";
+};
+
+type MolecularTumorBoardTaskWriteGuard = {
+  expectedAttempts: number;
+  expectedTraceId: string;
 };
 
 type MolecularTumorBoardStructuredExtraction = {
@@ -954,6 +968,7 @@ export default {
         const retryable =
           isRetryableMolecularTumorBoardError(failure) &&
           msg.attempts < MAX_QUEUE_ATTEMPTS;
+        const taskWriteGuard = readTaskWriteGuard(failure);
         context.logger.error("Molecular Tumor Board task failed", {
           taskId: payload.taskId,
           patientId: payload.patientId,
@@ -973,7 +988,7 @@ export default {
         if (retryable) {
           const db = getWorkerDb(env);
           const now = new Date();
-          await db
+          const retriedTask = await db
             .update(aiTasks)
             .set({
               status: "queued",
@@ -982,12 +997,26 @@ export default {
               updatedAt: now,
             })
             .where(
-              and(
-                eq(aiTasks.id, payload.taskId),
-                eq(aiTasks.patientId, payload.patientId),
-                inArray(aiTasks.status, ["queued", "processing"]),
-              ),
+              buildMolecularTumorBoardTaskWhere({
+                taskId: payload.taskId,
+                patientId: payload.patientId,
+                statuses: ["queued", "processing"],
+                guard: taskWriteGuard,
+              }),
+            )
+            .returning({ id: aiTasks.id });
+          if (retriedTask.length === 0) {
+            msg.ack();
+            context.logger.warn(
+              "Skipping retry reset for stale reclaimed MTB attempt",
+              {
+                taskId: payload.taskId,
+                patientId: payload.patientId,
+                attempts: msg.attempts,
+              },
             );
+            continue;
+          }
           await db
             .update(molecularTumorBoardReports)
             .set({
@@ -1018,16 +1047,149 @@ export default {
           );
           continue;
         }
-        await markMolecularTumorBoardFailure(getWorkerDb(env), {
-          taskId: payload.taskId,
-          patientId: payload.patientId,
-          error: failure.message,
-        });
+        const markedFailed = await markMolecularTumorBoardFailure(
+          getWorkerDb(env),
+          {
+            taskId: payload.taskId,
+            patientId: payload.patientId,
+            error: failure.message,
+            expectedAttempts: taskWriteGuard?.expectedAttempts,
+            expectedTraceId: taskWriteGuard?.expectedTraceId,
+          },
+        );
+        if (!markedFailed && taskWriteGuard) {
+          context.logger.warn(
+            "Skipping stale failure write for reclaimed MTB attempt",
+            {
+              taskId: payload.taskId,
+              patientId: payload.patientId,
+              attempts: msg.attempts,
+            },
+          );
+        }
         msg.ack();
       }
     }
   },
+
+  async scheduled(
+    event: ScheduledEvent,
+    env: MolecularTumorBoardWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    await handleScheduled(event, env, execution);
+  },
 };
+
+async function handleScheduled(
+  event: ScheduledEvent,
+  env: MolecularTumorBoardWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const context = createWorkerContext(
+    "molecular-tumor-board-worker",
+    new Request("https://scheduled.internal/molecular-tumor-board"),
+    env,
+    execution,
+  );
+  const logger = context.logger.child({
+    channel: "scheduled",
+    cron: event.cron,
+  });
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "molecular-tumor-board",
+    logger,
+  });
+  const startedAt = Date.now();
+  const queue = context.env.MOLECULAR_TUMOR_BOARD_QUEUE;
+
+  if (!queue) {
+    const error = new Error(
+      "Molecular Tumor Board queue binding missing for scheduled sweep",
+    );
+    logger.error("MTB stuck-task sweep cannot run without queue binding", {
+      error: error.message,
+    });
+    metrics.record("molecular_tumor_board.stuck_task_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: error.message,
+    });
+    throw error;
+  }
+
+  const maxProcessingSeconds =
+    parsePositiveInt(context.env.MTB_MAX_PROCESSING_SECONDS) ??
+    DEFAULT_MAX_MTB_PROCESSING_SECONDS;
+  const maxTotalSeconds =
+    parsePositiveInt(context.env.MTB_MAX_TOTAL_SECONDS) ??
+    DEFAULT_MAX_MTB_TOTAL_SECONDS;
+
+  try {
+    const sweep = await sweepStuckMolecularTumorBoardTasks(
+      getWorkerDb(context.env),
+      queue,
+      {
+        nowMs: event.scheduledTime,
+        maxProcessingStalenessMs:
+          maxProcessingSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
+        maxTotalStalenessMs: maxTotalSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
+      },
+    );
+
+    metrics.record("molecular_tumor_board.stuck_task_sweep", {
+      dims: { status: "succeeded" },
+      values: {
+        durationMs: Date.now() - startedAt,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+
+    if (sweep.requeued > 0 || sweep.markedFailed > 0) {
+      logger.warn("MTB stuck-task sweep completed with changes", {
+        reason: STALE_MOLECULAR_TUMOR_BOARD_TASK_ERROR,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+        maxQueuedStalenessMs: MAX_MTB_QUEUED_STALENESS_MS,
+        maxProcessingStalenessMs:
+          maxProcessingSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
+        maxTotalStalenessMs: maxTotalSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
+        maxSweepAttempts: MAX_MTB_SWEEP_ATTEMPTS,
+      });
+      return;
+    }
+
+    logger.info("MTB stuck-task sweep completed", {
+      requeued: 0,
+      markedFailed: 0,
+      maxQueuedStalenessMs: MAX_MTB_QUEUED_STALENESS_MS,
+      maxProcessingStalenessMs:
+        maxProcessingSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
+      maxTotalStalenessMs: maxTotalSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
+      maxSweepAttempts: MAX_MTB_SWEEP_ATTEMPTS,
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    logger.error("MTB stuck-task sweep failed", {
+      error: failure.message,
+      stack: failure.stack,
+    });
+    metrics.record("molecular_tumor_board.stuck_task_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: failure.message,
+    });
+    throw failure;
+  }
+}
 
 type MolecularTumorBoardPayload = {
   interactionId?: string;
@@ -1251,6 +1413,11 @@ async function processTask(
     return;
   }
 
+  const taskWriteGuard: MolecularTumorBoardTaskWriteGuard = {
+    expectedAttempts: messageAttempts,
+    expectedTraceId: traceId,
+  };
+
   await db
     .update(molecularTumorBoardReports)
     .set({
@@ -1276,208 +1443,234 @@ async function processTask(
     model,
   });
 
-  const sources = await getTumorBoardSourcesById(
-    db,
-    message.patientId,
-    payload.sourceDocuments,
-  );
-  const pathology = sources.pathologyReport;
-  const genomics = sources.genomicsReport;
+  try {
+    const sources = await getTumorBoardSourcesById(
+      db,
+      message.patientId,
+      payload.sourceDocuments,
+    );
+    const pathology = sources.pathologyReport;
+    const genomics = sources.genomicsReport;
 
-  if (!pathology || !genomics) {
-    const error =
-      "Missing required pathology or genomics report for task input.";
-    logger.error(error, {
-      hasPathology: !!pathology,
-      hasGenomics: !!genomics,
+    if (!pathology || !genomics) {
+      const error =
+        "Missing required pathology or genomics report for task input.";
+      logger.error(error, {
+        hasPathology: !!pathology,
+        hasGenomics: !!genomics,
+      });
+      throw new Error(error);
+    }
+
+    const anonymizer = new PhiAnonymizer();
+    const anonymizedPathology = anonymizeTumorBoardDocument(
+      pathology,
+      anonymizer,
+    );
+    const anonymizedGenomics = anonymizeTumorBoardDocument(
+      genomics,
+      anonymizer,
+    );
+
+    const runExtractionPass = shouldRunTwoPassExtraction(
+      context.env,
+      payload.promptVersion,
+    );
+    const extractionOutcome = runExtractionPass
+      ? await runMolecularTumorBoardExtractionPass(client, {
+          model,
+          language: jobLanguage,
+          pathologyReport: anonymizedPathology,
+          genomicsReport: anonymizedGenomics,
+          logger,
+        })
+      : ({
+          attempted: false,
+          succeeded: false,
+          extraction: null,
+          parserError: null,
+        } satisfies MolecularTumorBoardExtractionOutcome);
+
+    if (extractionOutcome.attempted && !extractionOutcome.succeeded) {
+      logger.warn("Molecular tumor board extraction JSON unavailable", {
+        parserError: extractionOutcome.parserError,
+      });
+    }
+
+    const prompt = buildMolecularTumorBoardPrompt({
+      promptVersion: payload.promptVersion,
+      language: jobLanguage,
+      pathologyReport: anonymizedPathology,
+      genomicsReport: anonymizedGenomics,
+      extraction: extractionOutcome.extraction,
     });
-    await markMolecularTumorBoardFailure(db, {
-      taskId: message.taskId,
-      patientId: message.patientId,
-      error,
-      completedAt: now,
+
+    const extractionPromptChars = runExtractionPass
+      ? buildMolecularTumorBoardExtractionPrompt({
+          language: jobLanguage,
+          pathologyReport: anonymizedPathology,
+          genomicsReport: anonymizedGenomics,
+        }).length
+      : 0;
+
+    payload = {
+      ...payload,
+      inputMetrics: {
+        pathologyChars: anonymizedPathology.extractedText.length,
+        genomicsChars: anonymizedGenomics.extractedText.length,
+        totalChars: prompt.length + extractionPromptChars,
+      },
+    };
+
+    await db
+      .update(aiTasks)
+      .set({
+        payload: JSON.stringify(payload),
+        updatedAt: new Date(),
+      })
+      .where(
+        buildMolecularTumorBoardTaskWhere({
+          taskId: message.taskId,
+          patientId: message.patientId,
+          statuses: ["processing"],
+          guard: taskWriteGuard,
+        }),
+      );
+
+    const initialReport = await generateMolecularTumorBoardReport(client, {
+      prompt,
+      model,
     });
-    return;
-  }
 
-  const anonymizer = new PhiAnonymizer();
-  const anonymizedPathology = anonymizeTumorBoardDocument(
-    pathology,
-    anonymizer,
-  );
-  const anonymizedGenomics = anonymizeTumorBoardDocument(genomics, anonymizer);
-
-  const runExtractionPass = shouldRunTwoPassExtraction(
-    context.env,
-    payload.promptVersion,
-  );
-  const extractionOutcome = runExtractionPass
-    ? await runMolecularTumorBoardExtractionPass(client, {
+    const qualityResolution = await ensureMolecularTumorBoardReportQuality(
+      client,
+      {
+        taskId: message.taskId,
         model,
         language: jobLanguage,
-        pathologyReport: anonymizedPathology,
-        genomicsReport: anonymizedGenomics,
+        promptVersion: payload.promptVersion,
+        originalPrompt: prompt,
+        initialReport,
         logger,
-      })
-    : ({
-        attempted: false,
-        succeeded: false,
-        extraction: null,
-        parserError: null,
-      } satisfies MolecularTumorBoardExtractionOutcome);
+        metrics,
+        requestId: context.requestId,
+      },
+    );
 
-  if (extractionOutcome.attempted && !extractionOutcome.succeeded) {
-    logger.warn("Molecular tumor board extraction JSON unavailable", {
-      parserError: extractionOutcome.parserError,
-    });
-  }
+    let reportMarkdown = qualityResolution.reportMarkdown;
 
-  const prompt = buildMolecularTumorBoardPrompt({
-    promptVersion: payload.promptVersion,
-    language: jobLanguage,
-    pathologyReport: anonymizedPathology,
-    genomicsReport: anonymizedGenomics,
-    extraction: extractionOutcome.extraction,
-  });
-
-  const extractionPromptChars = runExtractionPass
-    ? buildMolecularTumorBoardExtractionPrompt({
-        language: jobLanguage,
-        pathologyReport: anonymizedPathology,
-        genomicsReport: anonymizedGenomics,
-      }).length
-    : 0;
-
-  payload = {
-    ...payload,
-    inputMetrics: {
-      pathologyChars: anonymizedPathology.extractedText.length,
-      genomicsChars: anonymizedGenomics.extractedText.length,
-      totalChars: prompt.length + extractionPromptChars,
-    },
-  };
-
-  await db
-    .update(aiTasks)
-    .set({
-      payload: JSON.stringify(payload),
-      updatedAt: new Date(),
-    })
-    .where(eq(aiTasks.id, message.taskId));
-
-  const initialReport = await generateMolecularTumorBoardReport(client, {
-    prompt,
-    model,
-  });
-
-  const qualityResolution = await ensureMolecularTumorBoardReportQuality(
-    client,
-    {
-      taskId: message.taskId,
-      model,
-      language: jobLanguage,
-      promptVersion: payload.promptVersion,
-      originalPrompt: prompt,
-      initialReport,
+    reportMarkdown = await applyLanguageGuardrail(
+      client,
+      {
+        taskId: message.taskId,
+        expectedLanguage: jobLanguage,
+      },
+      reportMarkdown,
       logger,
       metrics,
-      requestId: context.requestId,
-    },
-  );
+      context.requestId,
+    );
 
-  let reportMarkdown = qualityResolution.reportMarkdown;
+    reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
 
-  reportMarkdown = await applyLanguageGuardrail(
-    client,
-    {
+    const completedAt = new Date();
+
+    const finalizedTask = await db
+      .update(aiTasks)
+      .set({
+        status: "completed",
+        lastError: null,
+        completedAt,
+        updatedAt: completedAt,
+      })
+      .where(
+        buildMolecularTumorBoardTaskWhere({
+          taskId: message.taskId,
+          patientId: message.patientId,
+          statuses: ["processing"],
+          guard: taskWriteGuard,
+        }),
+      )
+      .returning({ id: aiTasks.id });
+
+    if (finalizedTask.length === 0) {
+      logger.warn("Skipping stale completion for reclaimed MTB attempt", {
+        taskId: message.taskId,
+        patientId: message.patientId,
+        attempts: messageAttempts,
+      });
+      return;
+    }
+
+    await db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "completed",
+        reportMarkdown,
+        lastError: null,
+        completedAt,
+        updatedAt: completedAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, message.taskId));
+
+    await upsertTumorBoardOutput(db, {
       taskId: message.taskId,
-      expectedLanguage: jobLanguage,
-    },
-    reportMarkdown,
-    logger,
-    metrics,
-    context.requestId,
-  );
-
-  reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
-
-  const completedAt = new Date();
-
-  await db
-    .update(aiTasks)
-    .set({
-      status: "completed",
-      lastError: null,
-      completedAt,
-      updatedAt: completedAt,
-    })
-    .where(eq(aiTasks.id, message.taskId));
-
-  await db
-    .update(molecularTumorBoardReports)
-    .set({
-      status: "completed",
       reportMarkdown,
-      lastError: null,
-      completedAt,
-      updatedAt: completedAt,
-    })
-    .where(eq(molecularTumorBoardReports.id, message.taskId));
+      extraction: extractionOutcome.extraction,
+      metadata: {
+        model,
+        language: jobLanguage,
+        generatedAt: completedAt.toISOString(),
+        promptVersion: payload.promptVersion,
+        searchTool: "googleSearch",
+        extraction: {
+          attempted: extractionOutcome.attempted,
+          succeeded: extractionOutcome.succeeded,
+          parserError: extractionOutcome.parserError,
+          summary: extractionOutcome.extraction
+            ? summarizeStructuredExtraction(extractionOutcome.extraction)
+            : null,
+        },
+        quality: {
+          isValid: qualityResolution.quality.isValid,
+          retryUsed: qualityResolution.retryUsed,
+          selectedAttempt: qualityResolution.selectedAttempt,
+          wordCount: qualityResolution.quality.wordCount,
+          inlineCitationCount: qualityResolution.quality.inlineCitationCount,
+          referenceCount: qualityResolution.quality.referenceCount,
+          sectionCoverage: qualityResolution.quality.sectionCoverage.matched,
+          requiredSections: qualityResolution.quality.sectionCoverage.required,
+          missingSectionKeys:
+            qualityResolution.quality.sectionCoverage.missingKeys,
+          underDepthSectionKeys:
+            qualityResolution.quality.sectionCoverage.underDepthKeys,
+        },
+      },
+    });
 
-  await upsertTumorBoardOutput(db, {
-    taskId: message.taskId,
-    reportMarkdown,
-    extraction: extractionOutcome.extraction,
-    metadata: {
-      model,
+    await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
+
+    await enqueueReportPdfJob({
+      queue: context.bindings.queues.pdf,
+      logger,
+      reportType: "mtb",
+      reportId: message.taskId,
+      patientId: message.patientId,
       language: jobLanguage,
-      generatedAt: completedAt.toISOString(),
-      promptVersion: payload.promptVersion,
-      searchTool: "googleSearch",
-      extraction: {
-        attempted: extractionOutcome.attempted,
-        succeeded: extractionOutcome.succeeded,
-        parserError: extractionOutcome.parserError,
-        summary: extractionOutcome.extraction
-          ? summarizeStructuredExtraction(extractionOutcome.extraction)
-          : null,
+      traceId: message.taskId,
+      metadata: {
+        model,
+        promptVersion: payload.promptVersion,
       },
-      quality: {
-        isValid: qualityResolution.quality.isValid,
-        retryUsed: qualityResolution.retryUsed,
-        selectedAttempt: qualityResolution.selectedAttempt,
-        wordCount: qualityResolution.quality.wordCount,
-        inlineCitationCount: qualityResolution.quality.inlineCitationCount,
-        referenceCount: qualityResolution.quality.referenceCount,
-        sectionCoverage: qualityResolution.quality.sectionCoverage.matched,
-        requiredSections: qualityResolution.quality.sectionCoverage.required,
-        missingSectionKeys:
-          qualityResolution.quality.sectionCoverage.missingKeys,
-        underDepthSectionKeys:
-          qualityResolution.quality.sectionCoverage.underDepthKeys,
-      },
-    },
-  });
+    });
 
-  await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
-
-  await enqueueReportPdfJob({
-    queue: context.bindings.queues.pdf,
-    logger,
-    reportType: "mtb",
-    reportId: message.taskId,
-    patientId: message.patientId,
-    language: jobLanguage,
-    traceId: message.taskId,
-    metadata: {
+    logger.info("Molecular Tumor Board report completed successfully", {
       model,
-      promptVersion: payload.promptVersion,
-    },
-  });
-
-  logger.info("Molecular Tumor Board report completed successfully", {
-    model,
-  });
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    throw attachTaskWriteGuard(failure, taskWriteGuard);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2123,14 +2316,12 @@ async function markMolecularTumorBoardFailure(
     patientId?: string;
     error: string;
     completedAt?: Date;
+    expectedAttempts?: number;
+    expectedTraceId?: string;
   },
 ) {
   const timestamp = input.completedAt ?? new Date();
-  const taskWhere = input.patientId
-    ? and(eq(aiTasks.id, input.taskId), eq(aiTasks.patientId, input.patientId))
-    : eq(aiTasks.id, input.taskId);
-
-  await db
+  const updated = await db
     .update(aiTasks)
     .set({
       status: "failed",
@@ -2138,7 +2329,26 @@ async function markMolecularTumorBoardFailure(
       completedAt: timestamp,
       updatedAt: timestamp,
     })
-    .where(taskWhere);
+    .where(
+      buildMolecularTumorBoardTaskWhere({
+        taskId: input.taskId,
+        patientId: input.patientId,
+        statuses: ["queued", "processing"],
+        guard:
+          typeof input.expectedAttempts === "number" &&
+          typeof input.expectedTraceId === "string"
+            ? {
+                expectedAttempts: input.expectedAttempts,
+                expectedTraceId: input.expectedTraceId,
+              }
+            : null,
+      }),
+    )
+    .returning({ id: aiTasks.id });
+
+  if (updated.length === 0) {
+    return false;
+  }
 
   await db
     .update(molecularTumorBoardReports)
@@ -2151,6 +2361,71 @@ async function markMolecularTumorBoardFailure(
     .where(eq(molecularTumorBoardReports.id, input.taskId));
 
   await finalizeJobPayment(db, input.taskId, "molecular_tumor_board", false);
+  return true;
+}
+
+function buildMolecularTumorBoardTaskWhere(input: {
+  taskId: string;
+  patientId?: string;
+  statuses:
+    | readonly ["queued"]
+    | readonly ["processing"]
+    | readonly ["queued", "processing"];
+  guard?: MolecularTumorBoardTaskWriteGuard | null;
+}) {
+  const conditions = [
+    eq(aiTasks.id, input.taskId),
+    eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+  ];
+
+  if (input.patientId) {
+    conditions.push(eq(aiTasks.patientId, input.patientId));
+  }
+
+  if (input.statuses.length === 1) {
+    conditions.push(eq(aiTasks.status, input.statuses[0]));
+  } else {
+    conditions.push(inArray(aiTasks.status, input.statuses));
+  }
+
+  if (input.guard) {
+    conditions.push(eq(aiTasks.attempts, input.guard.expectedAttempts));
+    conditions.push(eq(aiTasks.traceId, input.guard.expectedTraceId));
+  }
+
+  return and(...conditions);
+}
+
+function attachTaskWriteGuard(
+  error: Error,
+  guard: MolecularTumorBoardTaskWriteGuard,
+) {
+  (
+    error as Error & {
+      mtbTaskWriteGuard?: MolecularTumorBoardTaskWriteGuard;
+    }
+  ).mtbTaskWriteGuard = guard;
+  return error;
+}
+
+function readTaskWriteGuard(
+  error: Error,
+): MolecularTumorBoardTaskWriteGuard | null {
+  const guard = (
+    error as Error & {
+      mtbTaskWriteGuard?: MolecularTumorBoardTaskWriteGuard;
+    }
+  ).mtbTaskWriteGuard;
+
+  if (
+    guard &&
+    typeof guard.expectedAttempts === "number" &&
+    typeof guard.expectedTraceId === "string"
+  ) {
+    return guard;
+  }
+
+  return null;
 }
 
 function isRetryableMolecularTumorBoardError(error: Error): boolean {

@@ -42,6 +42,16 @@ function createExecutionContext() {
   return execution;
 }
 
+function createDeferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 function createMessageBatch(
   body: MolecularTumorBoardQueueMessage,
   options: { attempts: number; ack: () => void; retry: () => void },
@@ -440,6 +450,209 @@ describe("molecular tumor board worker", () => {
       .limit(1);
     expect(report?.status).toBe("completed");
     expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
+  });
+
+  it("ignores stale completion from an attempt reclaimed by the sweeper", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchStarted = createDeferred<void>();
+    const fetchResponse = createDeferred<Response>();
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
+      fetchStarted.resolve();
+      return fetchResponse.promise;
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    const processing = molecularTumorBoardWorker.queue(
+      batch,
+      context.env,
+      execution,
+    );
+
+    await fetchStarted.promise;
+
+    const reclaimedAt = new Date();
+    await context.db
+      .update(aiTasks)
+      .set({
+        status: "queued",
+        attempts: 0,
+        traceId: null,
+        startedAt: null,
+        completedAt: null,
+        queuedAt: reclaimedAt,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(aiTasks.id, started.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "queued",
+        startedAt: null,
+        completedAt: null,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+    fetchResponse.resolve(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    await processing;
+    await execution.flush();
+
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, started.taskId))
+      .limit(1);
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+
+    expect(ack).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(task?.status).toBe("queued");
+    expect(task?.attempts).toBe(0);
+    expect(task?.traceId).toBeNull();
+    expect(report?.status).toBe("queued");
+    expect(context.queues.pdf.drain()).toHaveLength(0);
+  });
+
+  it("ignores stale permanent failure from an attempt reclaimed by the sweeper", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchStarted = createDeferred<void>();
+    const fetchResponse = createDeferred<Response>();
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
+      fetchStarted.resolve();
+      return fetchResponse.promise;
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    const processing = molecularTumorBoardWorker.queue(
+      batch,
+      context.env,
+      execution,
+    );
+
+    await fetchStarted.promise;
+
+    const reclaimedAt = new Date();
+    await context.db
+      .update(aiTasks)
+      .set({
+        status: "queued",
+        attempts: 0,
+        traceId: null,
+        startedAt: null,
+        completedAt: null,
+        queuedAt: reclaimedAt,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(aiTasks.id, started.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "queued",
+        startedAt: null,
+        completedAt: null,
+        updatedAt: reclaimedAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+    fetchResponse.resolve(
+      new Response(
+        JSON.stringify({
+          error: {
+            message: "Bad request",
+            code: 400,
+            status: "INVALID_ARGUMENT",
+          },
+        }),
+        { status: 400, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    await processing;
+    await execution.flush();
+
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, started.taskId))
+      .limit(1);
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+
+    expect(ack).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(task?.status).toBe("queued");
+    expect(task?.attempts).toBe(0);
+    expect(task?.traceId).toBeNull();
+    expect(report?.status).toBe("queued");
   });
 
   it("regenerates once when initial report fails quality checks", async () => {
