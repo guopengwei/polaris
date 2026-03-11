@@ -2,7 +2,11 @@ import { finalizeJobPayment } from "@workers/shared/payment";
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
+import {
+  aiTasks,
+  llmJobs,
+  molecularTumorBoardReports,
+} from "~/lib/database/schema";
 
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
 const ACTIVE_STATUSES = ["queued", "processing"] as const;
@@ -25,6 +29,7 @@ type SweepOptions = {
   maxProcessingStalenessMs?: number;
   maxTotalStalenessMs?: number;
   maxSweepAttempts?: number;
+  skipCanonicalOwned?: boolean;
 };
 
 type ParsedTaskPayload = Record<string, unknown>;
@@ -229,10 +234,33 @@ export async function sweepStuckMolecularTumorBoardTasks(
       ),
     );
 
+  const canonicalOwnedTaskIds = new Set<string>();
+  if (options.skipCanonicalOwned && stuckTasks.length > 0) {
+    const rows = await db
+      .select({ id: llmJobs.id })
+      .from(llmJobs)
+      .where(
+        and(
+          eq(llmJobs.worker, "molecular-tumor-board"),
+          inArray(
+            llmJobs.id,
+            stuckTasks.map((task) => task.id),
+          ),
+        ),
+      );
+    for (const row of rows) {
+      canonicalOwnedTaskIds.add(row.id);
+    }
+  }
+
   let requeued = 0;
   let markedFailed = 0;
 
   for (const task of stuckTasks as StuckTaskRow[]) {
+    if (canonicalOwnedTaskIds.has(task.id)) {
+      continue;
+    }
+
     if (!isActiveReportStatus(task.reportStatus)) {
       const marked = await markTaskAndReportFailed(
         db,
