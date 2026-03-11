@@ -22,6 +22,11 @@ export type LlmJobMirrorErrorMode = "log" | "throw";
 export type LlmJobMirrorInvokeOptions = {
   readonly mode?: LlmJobMirrorErrorMode;
   readonly logger?: Pick<Console, "error">;
+  readonly onError?: (input: {
+    readonly hookName: keyof LlmJobMirror;
+    readonly job: LlmJobRow;
+    readonly error: unknown;
+  }) => void;
 };
 
 function getErrorMessage(error: unknown): string {
@@ -45,6 +50,12 @@ export async function invokeLlmJobMirrorHook(
   try {
     await hook(payload);
   } catch (error) {
+    options.onError?.({
+      hookName,
+      job: payload.job,
+      error,
+    });
+
     if (options.mode === "throw") {
       throw error;
     }

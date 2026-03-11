@@ -800,15 +800,35 @@ async function handleQueue(
           continue;
         }
 
-        const claimed = await claimLlmJob(db, {
-          jobId: canonicalMessage.jobId,
-          worker: "ai",
-          traceId: canonicalMessage.traceId,
-          leaseMs: AI_RUNTIME_V2_LEASE_MS,
-          nowMs: Date.now(),
-        });
+        const claimed = await claimLlmJob(
+          db,
+          {
+            jobId: canonicalMessage.jobId,
+            worker: "ai",
+            traceId: canonicalMessage.traceId,
+            leaseMs: AI_RUNTIME_V2_LEASE_MS,
+            nowMs: Date.now(),
+          },
+          {
+            metrics,
+            logger: context.logger,
+            requestId: context.requestId,
+            traceId: canonicalMessage.traceId,
+          },
+        );
 
         if (!claimed || !claimed.job.traceId) {
+          metrics.record("llm_job.stale_write_skipped", {
+            dims: {
+              worker: "ai",
+              jobType: canonicalMessage.jobType,
+              phase: canonicalMessage.phase,
+              status: "claim_conflict",
+            },
+            values: { count: 1 },
+            traceId: canonicalMessage.traceId,
+            requestId: context.requestId,
+          });
           msg.ack();
           context.logger.info(
             "Skipping stale canonical AI queue message (claim did not acquire row)",
@@ -857,11 +877,20 @@ async function handleQueue(
       await processAiMessage(env, payload, jobLogger);
 
       if (canonicalGuard) {
-        const completed = await completeLlmJob(db, {
-          jobId: canonicalGuard.jobId,
-          attempt: canonicalGuard.attempt,
-          traceId: canonicalGuard.traceId,
-        });
+        const completed = await completeLlmJob(
+          db,
+          {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+            traceId: canonicalGuard.traceId,
+          },
+          {
+            metrics,
+            logger: jobLogger,
+            requestId: context.requestId,
+            traceId: payload.traceId,
+          },
+        );
         if (!completed) {
           jobLogger.warn("Skipped stale canonical completion write", {
             jobId: canonicalGuard.jobId,
@@ -895,13 +924,22 @@ async function handleQueue(
           const availableAt = new Date(
             Date.now() + AI_RUNTIME_V2_RETRY_DELAY_SECONDS * 1000,
           );
-          const rescheduled = await rescheduleLlmJob(db, {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-            availableAt,
-            error: failure.message,
-          });
+          const rescheduled = await rescheduleLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              availableAt,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: context.requestId,
+              traceId: payload.traceId,
+            },
+          );
 
           if (rescheduled) {
             const now = new Date();
@@ -922,12 +960,21 @@ async function handleQueue(
 
           msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
         } else {
-          await failLlmJob(db, {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-            error: failure.message,
-          });
+          await failLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: context.requestId,
+              traceId: payload.traceId,
+            },
+          );
           msg.ack();
         }
       } else if (retryable) {
@@ -1009,6 +1056,9 @@ async function handleScheduled(
             maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
             maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,
             maxSweepAttempts: MAX_AI_SWEEP_ATTEMPTS,
+            metrics,
+            requestId: context.requestId,
+            traceId: context.traceId,
           });
           const legacySweep = await sweepStuckAiTasks(db, queue, {
             nowMs: event.scheduledTime,

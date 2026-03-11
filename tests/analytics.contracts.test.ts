@@ -360,4 +360,80 @@ describe("analytics contracts", () => {
     expect(points[6]?.blobs?.[7]).toBe("");
     expect(points[6]?.blobs?.[2]).toBe("bucket timeout");
   });
+
+  it("keeps structured columns stable for canonical llm job metrics", () => {
+    const { dataset, points } = createMetricCapture();
+    const metrics = createMetricsDispatcher({
+      dataset,
+      scope: "ai",
+    });
+
+    metrics.record("llm_job.created", {
+      dims: {
+        worker: "ai",
+        jobType: "document_summary",
+        phase: "default",
+        status: "queued",
+      },
+      values: {
+        count: 1,
+        attempt: 0,
+        sweepAttempts: 0,
+      },
+      traceId: "trace-created",
+      requestId: "req-created",
+    });
+
+    metrics.record("llm_job.swept", {
+      dims: {
+        worker: "ai",
+        jobType: "*",
+        phase: "*",
+        status: "completed",
+      },
+      values: {
+        count: 1,
+        scanned: 3,
+        requeued: 2,
+        markedFailed: 1,
+      },
+      traceId: "trace-swept",
+      requestId: "req-swept",
+    });
+
+    metrics.record("llm_job.legacy_mirror_failed", {
+      dims: {
+        worker: "ai",
+        jobType: "document_summary",
+        phase: "default",
+        status: "queued",
+        hook: "onCreated",
+      },
+      values: {
+        count: 1,
+      },
+      error: "mirror unavailable",
+    });
+
+    expect(points).toHaveLength(3);
+
+    expect(points[0]?.indexes).toEqual(["ai:llm_job.created"]);
+    expect(points[0]?.doubles).toEqual([1, 0, 0, 0, 0, 0]);
+    expect(points[0]?.blobs?.[5]).toBe("queued");
+    expect(points[0]?.blobs?.[6]).toBe("ai");
+    expect(points[0]?.blobs?.[7]).toBe("document_summary:default");
+
+    expect(points[1]?.indexes).toEqual(["ai:llm_job.swept"]);
+    expect(points[1]?.doubles).toEqual([1, 0, 0, 3, 2, 1]);
+    expect(points[1]?.blobs?.[5]).toBe("completed");
+    expect(points[1]?.blobs?.[6]).toBe("ai");
+    expect(points[1]?.blobs?.[7]).toBe("*:*");
+
+    expect(points[2]?.indexes).toEqual(["ai:llm_job.legacy_mirror_failed"]);
+    expect(points[2]?.doubles).toEqual([1, 0, 0, 0, 0, 0]);
+    expect(points[2]?.blobs?.[5]).toBe("queued");
+    expect(points[2]?.blobs?.[6]).toBe("ai");
+    expect(points[2]?.blobs?.[7]).toBe("document_summary:default:onCreated");
+    expect(points[2]?.blobs?.[2]).toBe("mirror unavailable");
+  });
 });

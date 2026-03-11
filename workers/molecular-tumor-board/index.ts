@@ -987,15 +987,35 @@ export default {
             continue;
           }
 
-          const claimed = await claimLlmJob(db, {
-            jobId: canonicalMessage.jobId,
-            worker: "molecular-tumor-board",
-            traceId: canonicalMessage.traceId,
-            leaseMs,
-            nowMs: Date.now(),
-          });
+          const claimed = await claimLlmJob(
+            db,
+            {
+              jobId: canonicalMessage.jobId,
+              worker: "molecular-tumor-board",
+              traceId: canonicalMessage.traceId,
+              leaseMs,
+              nowMs: Date.now(),
+            },
+            {
+              metrics,
+              logger: context.logger,
+              requestId: context.requestId,
+              traceId: canonicalMessage.traceId,
+            },
+          );
 
           if (!claimed || !claimed.job.traceId) {
+            metrics.record("llm_job.stale_write_skipped", {
+              dims: {
+                worker: "molecular-tumor-board",
+                jobType: canonicalMessage.jobType,
+                phase: canonicalMessage.phase,
+                status: "claim_conflict",
+              },
+              values: { count: 1 },
+              traceId: canonicalMessage.traceId,
+              requestId: context.requestId,
+            });
             msg.ack();
             context.logger.info(
               "Skipping stale canonical MTB queue message (claim did not acquire row)",
@@ -1047,11 +1067,20 @@ export default {
         );
 
         if (canonicalGuard) {
-          const completed = await completeLlmJob(db, {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-          });
+          const completed = await completeLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+            },
+            {
+              metrics,
+              logger: context.logger,
+              requestId: context.requestId,
+              traceId: payload.taskId,
+            },
+          );
           if (!completed) {
             context.logger.warn(
               "Skipping stale canonical completion write for MTB job",
@@ -1103,13 +1132,22 @@ export default {
             const availableAt = new Date(
               Date.now() + RETRY_DELAY_SECONDS * 1000,
             );
-            const rescheduled = await rescheduleLlmJob(db, {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              availableAt,
-              error: failure.message,
-            });
+            const rescheduled = await rescheduleLlmJob(
+              db,
+              {
+                jobId: canonicalGuard.jobId,
+                attempt: canonicalGuard.attempt,
+                traceId: canonicalGuard.traceId,
+                availableAt,
+                error: failure.message,
+              },
+              {
+                metrics,
+                logger: context.logger,
+                requestId: context.requestId,
+                traceId: payload.taskId,
+              },
+            );
 
             if (rescheduled) {
               const now = new Date();
@@ -1168,12 +1206,21 @@ export default {
             continue;
           }
 
-          const failedCanonical = await failLlmJob(db, {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-            error: failure.message,
-          });
+          const failedCanonical = await failLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: context.logger,
+              requestId: context.requestId,
+              traceId: payload.taskId,
+            },
+          );
           const markedFailed = await markMolecularTumorBoardFailure(db, {
             taskId: payload.taskId,
             patientId: payload.patientId,
@@ -1356,6 +1403,9 @@ async function handleScheduled(
             maxProcessingStalenessMs:
               maxProcessingSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS,
             maxSweepAttempts: MAX_MTB_SWEEP_ATTEMPTS,
+            metrics,
+            requestId: context.requestId,
+            traceId: context.traceId,
           });
           const legacySweep = await sweepStuckMolecularTumorBoardTasks(
             db,

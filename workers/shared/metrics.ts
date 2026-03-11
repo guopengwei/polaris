@@ -432,6 +432,33 @@ function serialiseStructured(options: {
         secondary: "",
         doubles: [1],
       };
+    case "llm_job.created":
+    case "llm_job.claimed":
+    case "llm_job.completed":
+    case "llm_job.failed":
+    case "llm_job.requeued":
+    case "llm_job.stale_write_skipped":
+    case "llm_job.swept":
+    case "llm_job.legacy_mirror_failed":
+      return {
+        status,
+        primary: stringFromDims(options.dims, "worker"),
+        secondary: [
+          stringFromDims(options.dims, "jobType"),
+          stringFromDims(options.dims, "phase"),
+          stringFromDims(options.dims, "hook"),
+        ]
+          .filter((value) => value.length > 0)
+          .join(":"),
+        doubles: [
+          valueFor(options.values, "count"),
+          valueFor(options.values, "attempt"),
+          valueFor(options.values, "sweepAttempts"),
+          valueFor(options.values, "scanned"),
+          valueFor(options.values, "requeued"),
+          valueFor(options.values, "markedFailed"),
+        ],
+      };
     case "notifications.reminder_scheduling":
       return {
         status,
