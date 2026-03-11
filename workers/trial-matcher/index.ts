@@ -13,6 +13,7 @@ import {
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
@@ -69,23 +70,6 @@ type CanonicalRuntimeContext = {
 
 function isTrialMatcherRuntimeV2Enabled(env: TrialMatcherWorkerEnv): boolean {
   return isLlmJobRuntimeV2TrialMatcherEnabled(env);
-}
-
-function safeParseObject(
-  value: string | null | undefined,
-): Record<string, unknown> | null {
-  if (!value) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    // noop
-  }
-  return null;
 }
 
 function toTrialPhase(value: unknown): "search" | "assess" | "finalize" | null {

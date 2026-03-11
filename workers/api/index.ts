@@ -39,6 +39,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  llmJobs,
   user,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
@@ -525,6 +526,10 @@ async function handleGetDocument(context: ApiRouteContext) {
 async function handleAggregateAssistant(context: ApiContext) {
   const payload = aiAggregateSchema.parse(await readJsonBody(context.request));
   const queue = context.env.AI_QUEUE;
+  const metrics = createMetricsDispatcher({
+    dataset: context.env.METRICS,
+    scope: "api",
+  });
   if (!queue) {
     context.logger.error("AI queue binding missing during aggregate request", {
       traceId: context.traceId,
@@ -614,11 +619,29 @@ async function handleAggregateAssistant(context: ApiContext) {
       )
       .limit(1);
     if (existing) {
-      decision = {
-        taskId: existing.id,
-        status: existing.status,
-        inserted: false,
-      };
+      if (existing.status === "failed") {
+        await db
+          .update(aiTasks)
+          .set({
+            status: "queued",
+            attempts: 0,
+            lastError: null,
+            payload: taskRecord.payload,
+            traceId: taskRecord.traceId,
+            queuedAt: now,
+            startedAt: null,
+            completedAt: null,
+            updatedAt: now,
+          })
+          .where(eq(aiTasks.id, existing.id));
+        decision = { taskId: existing.id, status: "queued", inserted: true };
+      } else {
+        decision = {
+          taskId: existing.id,
+          status: existing.status,
+          inserted: false,
+        };
+      }
     } else {
       await db.insert(aiTasks).values(taskRecord);
       decision = { taskId, status: "queued", inserted: true };
@@ -645,28 +668,64 @@ async function handleAggregateAssistant(context: ApiContext) {
   }
 
   if (runtimeV2Enabled) {
-    await createLlmJob(db, {
-      id: decision.taskId,
-      worker: "ai",
-      jobType: payload.taskType,
-      patientId: payload.patientId,
-      requestedBy: payload.patientId,
-      phase: "default",
-      priority: payload.priority,
-      maxAttempts: 5,
-      idempotencyKey: payload.idempotencyKey ?? null,
-      payload: {
-        documentIds,
+    const [existingCanonicalJob] = await db
+      .select({ id: llmJobs.id })
+      .from(llmJobs)
+      .where(and(eq(llmJobs.id, decision.taskId), eq(llmJobs.worker, "ai")))
+      .limit(1);
+
+    if (!existingCanonicalJob) {
+      await createLlmJob(db, {
+        id: decision.taskId,
+        worker: "ai",
+        jobType: payload.taskType,
+        patientId: payload.patientId,
+        requestedBy: payload.patientId,
+        phase: "default",
+        priority: payload.priority,
+        maxAttempts: 5,
+        idempotencyKey: payload.idempotencyKey ?? null,
         payload: {
-          metadata: payload.metadata ?? {},
+          documentIds,
+          payload: {
+            metadata: payload.metadata ?? {},
+          },
+          language,
         },
-        language,
-      },
-      availableAt: now,
-      queuedAt: now,
-      legacyTable: "ai_tasks",
-      legacyJobId: decision.taskId,
-    });
+        availableAt: now,
+        queuedAt: now,
+        legacyTable: "ai_tasks",
+        legacyJobId: decision.taskId,
+      });
+    } else {
+      await db
+        .update(llmJobs)
+        .set({
+          status: "queued",
+          jobType: payload.taskType,
+          priority: payload.priority,
+          attempt: 0,
+          sweepAttempts: 0,
+          payload: JSON.stringify({
+            documentIds,
+            payload: {
+              metadata: payload.metadata ?? {},
+            },
+            language,
+          }),
+          traceId: null,
+          claimedAt: null,
+          leaseExpiresAt: null,
+          completedAt: null,
+          resultRef: null,
+          lastError: null,
+          availableAt: now,
+          queuedAt: now,
+          updatedAt: now,
+        })
+        .where(and(eq(llmJobs.id, decision.taskId), eq(llmJobs.worker, "ai")))
+        .run();
+    }
   }
 
   const legacyMessage = createAiQueueMessage({
@@ -710,8 +769,63 @@ async function handleAggregateAssistant(context: ApiContext) {
     }
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    if (!runtimeV2Enabled) {
-      const failureTime = new Date();
+    const failureTime = new Date();
+    if (runtimeV2Enabled) {
+      await db
+        .update(aiTasks)
+        .set({
+          status: "failed",
+          lastError: failure.message,
+          updatedAt: failureTime,
+        })
+        .where(eq(aiTasks.id, decision.taskId));
+      const [failedJob] = await db
+        .update(llmJobs)
+        .set({
+          status: "failed",
+          lastError: failure.message,
+          completedAt: failureTime,
+          updatedAt: failureTime,
+        })
+        .where(
+          and(
+            eq(llmJobs.id, decision.taskId),
+            eq(llmJobs.worker, "ai"),
+            eq(llmJobs.status, "queued"),
+          ),
+        )
+        .returning({
+          attempt: llmJobs.attempt,
+          sweepAttempts: llmJobs.sweepAttempts,
+        });
+      if (failedJob) {
+        metrics.record("llm_job.failed", {
+          dims: {
+            worker: "ai",
+            jobType: payload.taskType,
+            phase: "default",
+            status: "failed",
+            reason: "enqueue_failed",
+          },
+          values: {
+            count: 1,
+            attempt: failedJob.attempt,
+            sweepAttempts: failedJob.sweepAttempts,
+          },
+          traceId: messageTraceId,
+          requestId: context.requestId,
+          error: failure.message,
+        });
+      }
+      context.logger.warn(
+        "Canonical AI aggregate enqueue failed; sweeper recovery may be needed",
+        {
+          taskId: decision.taskId,
+          runtimeV2Enabled,
+          error: failure.message,
+        },
+      );
+    } else {
       await db
         .update(aiTasks)
         .set({

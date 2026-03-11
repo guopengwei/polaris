@@ -436,6 +436,7 @@ function serialiseStructured(options: {
     case "llm_job.claimed":
     case "llm_job.completed":
     case "llm_job.failed":
+    case "llm_job.canceled":
     case "llm_job.requeued":
     case "llm_job.stale_write_skipped":
     case "llm_job.swept":

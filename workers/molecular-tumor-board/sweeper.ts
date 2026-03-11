@@ -1,3 +1,4 @@
+import { queryInBatches } from "@workers/shared/llm-jobs/utils";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -236,18 +237,19 @@ export async function sweepStuckMolecularTumorBoardTasks(
 
   const canonicalOwnedTaskIds = new Set<string>();
   if (options.skipCanonicalOwned && stuckTasks.length > 0) {
-    const rows = await db
-      .select({ id: llmJobs.id })
-      .from(llmJobs)
-      .where(
-        and(
-          eq(llmJobs.worker, "molecular-tumor-board"),
-          inArray(
-            llmJobs.id,
-            stuckTasks.map((task) => task.id),
+    const rows = await queryInBatches(
+      stuckTasks.map((task) => task.id),
+      (batch) =>
+        db
+          .select({ id: llmJobs.id })
+          .from(llmJobs)
+          .where(
+            and(
+              eq(llmJobs.worker, "molecular-tumor-board"),
+              inArray(llmJobs.id, batch),
+            ),
           ),
-        ),
-      );
+    );
     for (const row of rows) {
       canonicalOwnedTaskIds.add(row.id);
     }

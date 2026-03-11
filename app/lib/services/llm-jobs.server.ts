@@ -5,6 +5,7 @@ import {
   isLlmJobRuntimeV2SecondOpinionEnabled,
   isLlmJobRuntimeV2TrialMatcherEnabled,
 } from "@workers/shared/llm-jobs/flags";
+import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
@@ -486,21 +487,6 @@ async function loadTrialSummaryById(
     updatedAt: toIsoString(job.updatedAt),
     createdAt: toIsoString(job.createdAt),
   };
-}
-
-function safeParseObject(
-  value: string | null | undefined,
-): Record<string, unknown> | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    // noop
-  }
-  return null;
 }
 
 function asString(value: unknown): string | null {

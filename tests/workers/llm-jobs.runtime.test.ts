@@ -1,13 +1,23 @@
 import { randomUUID } from "node:crypto";
 import {
+  cancelLlmJob,
   claimLlmJob,
   completeLlmJob,
   createLlmJob,
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { llmJobs, user } from "~/lib/database/schema";
 
 import { createTestContext } from "../utils/test-env";
@@ -30,6 +40,7 @@ describe("shared llm job runtime contract", () => {
 
   beforeEach(async () => {
     await context.db.delete(llmJobs).run();
+    context.metrics.drain();
   });
 
   async function seedPatient(patientId: string) {
@@ -287,5 +298,59 @@ describe("shared llm job runtime contract", () => {
     expect(job?.status).toBe("processing");
     expect(job?.attempt).toBe(reclaimed?.job.attempt);
     expect(job?.traceId).toBe(reclaimed?.job.traceId);
+  });
+
+  it("cancels processing jobs, mirrors the cancellation, and records metrics", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const onCanceled = vi.fn();
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "ai",
+    });
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    expect(claimed).not.toBeNull();
+
+    const canceled = await cancelLlmJob(
+      context.db,
+      {
+        jobId,
+        attempt: claimed?.job.attempt ?? 0,
+        traceId: claimed?.job.traceId ?? randomUUID(),
+        reason: "user requested stop",
+      },
+      {
+        metrics,
+        mirror: {
+          onCanceled,
+        },
+      },
+    );
+    const job = await readJob(jobId);
+    const metricPoints = context.metrics.drain();
+
+    expect(canceled).toBe(true);
+    expect(job?.status).toBe("canceled");
+    expect(job?.lastError).toBe("user requested stop");
+    expect(job?.completedAt).not.toBeNull();
+    expect(job?.traceId).toBeNull();
+    expect(onCanceled).toHaveBeenCalledTimes(1);
+    expect(onCanceled).toHaveBeenCalledWith(
+      expect.objectContaining({
+        job: expect.objectContaining({
+          id: jobId,
+          status: "canceled",
+        }),
+      }),
+    );
+    expect(
+      metricPoints.some(
+        (point) => point.indexes?.[0] === "ai:llm_job.canceled",
+      ),
+    ).toBe(true);
   });
 });

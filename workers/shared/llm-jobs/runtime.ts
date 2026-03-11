@@ -36,6 +36,10 @@ export type CreateLlmJobInput = {
   readonly phase?: string;
   readonly priority?: LlmJobPriority;
   readonly attempt?: number;
+  /**
+   * Advisory only. The runtime stores this for observability and worker-owned
+   * retry strategies, but does not enforce it during reschedule or sweeps.
+   */
   readonly maxAttempts?: number;
   readonly sweepAttempts?: number;
   readonly traceId?: string | null;
@@ -88,6 +92,7 @@ type LlmJobMetricName =
   | "llm_job.claimed"
   | "llm_job.completed"
   | "llm_job.failed"
+  | "llm_job.canceled"
   | "llm_job.requeued"
   | "llm_job.stale_write_skipped"
   | "llm_job.legacy_mirror_failed";
@@ -104,10 +109,10 @@ function withDefaultMetricContext(
   context: LlmJobMetricContext,
 ): LlmJobMetricContext {
   return {
-    worker: context.worker || "unknown",
-    jobType: context.jobType || "unknown",
-    phase: context.phase || "default",
-    status: context.status || "unknown",
+    worker: context.worker ?? "unknown",
+    jobType: context.jobType ?? "unknown",
+    phase: context.phase ?? "default",
+    status: context.status ?? "unknown",
     traceId: context.traceId ?? null,
   };
 }
@@ -538,5 +543,20 @@ export async function cancelLlmJob(
     return false;
   }
 
-  return Boolean(canceled);
+  await runMirrorHook(options, "onCanceled", canceled);
+  recordLlmJobMetric(options, {
+    name: "llm_job.canceled",
+    context: {
+      worker: canceled.worker,
+      jobType: canceled.jobType,
+      phase: canceled.phase,
+      status: canceled.status,
+      traceId: canceled.traceId,
+    },
+    values: {
+      attempt: canceled.attempt,
+      sweepAttempts: canceled.sweepAttempts,
+    },
+  });
+  return true;
 }

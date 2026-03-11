@@ -15,6 +15,7 @@ export type LlmJobMirror = {
   readonly onRescheduled?: (
     payload: LlmJobMirrorPayload,
   ) => Promise<void> | void;
+  readonly onCanceled?: (payload: LlmJobMirrorPayload) => Promise<void> | void;
 };
 
 export type LlmJobMirrorErrorMode = "log" | "throw";
