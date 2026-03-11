@@ -924,6 +924,10 @@ async function enqueueAiFollowUp(
   logger: QueueLogger,
 ) {
   const queue = env.AI_QUEUE;
+  const metrics = createMetricsDispatcher({
+    dataset: env.METRICS,
+    scope: "doc",
+  });
   if (!queue) {
     logger.warn("AI queue binding missing; skipping follow-up task", {
       documentId: message.documentId,
@@ -1129,8 +1133,55 @@ async function enqueueAiFollowUp(
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    if (!runtimeV2Enabled) {
-      const failureTime = new Date();
+    const failureTime = new Date();
+    if (runtimeV2Enabled) {
+      const [failedJob] = await db
+        .update(llmJobs)
+        .set({
+          status: "failed",
+          lastError: failure.message,
+          completedAt: failureTime,
+          updatedAt: failureTime,
+        })
+        .where(
+          and(
+            eq(llmJobs.id, resolvedTaskId),
+            eq(llmJobs.worker, "ai"),
+            eq(llmJobs.status, "queued"),
+          ),
+        )
+        .returning({
+          attempt: llmJobs.attempt,
+          sweepAttempts: llmJobs.sweepAttempts,
+        });
+      if (failedJob) {
+        metrics.record("llm_job.failed", {
+          dims: {
+            worker: "ai",
+            jobType: task.taskType,
+            phase: "default",
+            status: "failed",
+            reason: "enqueue_failed",
+          },
+          values: {
+            count: 1,
+            attempt: failedJob.attempt,
+            sweepAttempts: failedJob.sweepAttempts,
+          },
+          traceId: messageTraceId,
+          error: failure.message,
+        });
+      }
+      logger.warn(
+        "Canonical AI follow-up enqueue failed; sweeper recovery may be needed",
+        {
+          taskId: resolvedTaskId,
+          documentId: message.documentId,
+          runtimeV2Enabled,
+          error: failure.message,
+        },
+      );
+    } else {
       await db
         .update(aiTasks)
         .set({

@@ -16,6 +16,7 @@ import {
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -111,23 +112,6 @@ async function handleHealth(_context: GuidelineRouteContext) {
 
 function isGuidelineRuntimeV2Enabled(env: GuidelineWorkerEnv): boolean {
   return isLlmJobRuntimeV2GuidelineEnabled(env);
-}
-
-function safeParseObject(
-  value: string | null | undefined,
-): Record<string, unknown> | null {
-  if (!value) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    // noop
-  }
-  return null;
 }
 
 function hydrateGuidelineMessageFromCanonicalJob(

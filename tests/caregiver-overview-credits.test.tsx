@@ -166,6 +166,8 @@ describe("caregiver overview credits", () => {
           status: string;
           balance?: number;
           freeTrialRemaining?: number;
+          freeTrialLimit?: number;
+          lifetimeUsed?: number;
         };
       };
     };
@@ -174,6 +176,8 @@ describe("caregiver overview credits", () => {
       status: "ready",
       balance: 18,
       freeTrialRemaining: 36,
+      freeTrialLimit: 36,
+      lifetimeUsed: 0,
     });
   });
 
@@ -226,6 +230,8 @@ describe("caregiver overview credits", () => {
                   status: "ready",
                   balance: 18,
                   freeTrialRemaining: 36,
+                  freeTrialLimit: 36,
+                  lifetimeUsed: 0,
                 },
               } as never
             }
@@ -244,6 +250,6 @@ describe("caregiver overview credits", () => {
     );
 
     expect(links).toHaveLength(1);
-    expect(JSON.stringify(renderer.toJSON())).toContain("Manage credits");
+    expect(JSON.stringify(renderer.toJSON())).toContain("Buy credits");
   });
 });

@@ -1,3 +1,4 @@
+import { queryInBatches } from "@workers/shared/llm-jobs/utils";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -41,18 +42,19 @@ export async function sweepStaleSecondOpinionJobs(
 
   const canonicalOwnedJobIds = new Set<string>();
   if (options.skipCanonicalOwned && staleJobs.length > 0) {
-    const rows = await db
-      .select({ id: llmJobs.id })
-      .from(llmJobs)
-      .where(
-        and(
-          eq(llmJobs.worker, "second-opinion"),
-          inArray(
-            llmJobs.id,
-            staleJobs.map((job) => job.id),
+    const rows = await queryInBatches(
+      staleJobs.map((job) => job.id),
+      (batch) =>
+        db
+          .select({ id: llmJobs.id })
+          .from(llmJobs)
+          .where(
+            and(
+              eq(llmJobs.worker, "second-opinion"),
+              inArray(llmJobs.id, batch),
+            ),
           ),
-        ),
-      );
+    );
     for (const row of rows) {
       canonicalOwnedJobIds.add(row.id);
     }

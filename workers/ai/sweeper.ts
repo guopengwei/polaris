@@ -1,3 +1,4 @@
+import { queryInBatches } from "@workers/shared/llm-jobs/utils";
 import {
   createAiQueueMessage,
   enqueueAiMessage,
@@ -146,18 +147,14 @@ export async function sweepStuckAiTasks(
 
   const canonicalOwnedTaskIds = new Set<string>();
   if (options.skipCanonicalOwned && stuckTasks.length > 0) {
-    const rows = await db
-      .select({ id: llmJobs.id })
-      .from(llmJobs)
-      .where(
-        and(
-          eq(llmJobs.worker, "ai"),
-          inArray(
-            llmJobs.id,
-            stuckTasks.map((task) => task.id),
-          ),
-        ),
-      );
+    const rows = await queryInBatches(
+      stuckTasks.map((task) => task.id),
+      (batch) =>
+        db
+          .select({ id: llmJobs.id })
+          .from(llmJobs)
+          .where(and(eq(llmJobs.worker, "ai"), inArray(llmJobs.id, batch))),
+    );
     for (const row of rows) {
       canonicalOwnedTaskIds.add(row.id);
     }
