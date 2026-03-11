@@ -15,3 +15,9 @@ export function isLlmJobRuntimeV2AiEnabled(env: {
 }): boolean {
   return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_AI);
 }
+
+export function isLlmJobRuntimeV2MtbEnabled(env: {
+  readonly LLM_JOB_RUNTIME_V2_MTB?: FlagLike;
+}): boolean {
+  return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_MTB);
+}

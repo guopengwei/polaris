@@ -15,6 +15,7 @@ import {
 } from "vitest";
 import {
   aiTasks,
+  llmJobs,
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
@@ -43,6 +44,7 @@ describe("molecular tumor board stuck-job sweeper", () => {
     context.queues.molecularTumorBoard.drain();
     await context.db.delete(molecularTumorBoardReports).run();
     await context.db.delete(aiTasks).run();
+    await context.db.delete(llmJobs).run();
   });
 
   async function seedPatient(
@@ -345,6 +347,70 @@ describe("molecular tumor board stuck-job sweeper", () => {
     const task = await readTask(taskId);
     const report = await readReport(taskId);
 
+    expect(result).toEqual({ requeued: 0, markedFailed: 0 });
+    expect(task?.status).toBe("queued");
+    expect(report?.status).toBe("queued");
+    expect(context.queues.molecularTumorBoard.drain()).toHaveLength(0);
+  });
+
+  it("skips legacy sweep for tasks owned by canonical llm jobs", async () => {
+    const now = Date.now();
+    const patientId = randomUUID();
+    const taskId = randomUUID();
+    const staleTime = new Date(now - 8 * 60_000);
+
+    await seedPatient(patientId);
+    await insertTask({
+      taskId,
+      patientId,
+      status: "queued",
+      queuedAt: staleTime,
+    });
+    await context.db.insert(llmJobs).values({
+      id: taskId,
+      worker: "molecular-tumor-board",
+      jobType: "molecular_tumor_board",
+      patientId,
+      requestedBy: patientId,
+      status: "queued",
+      phase: "default",
+      priority: "interactive",
+      attempt: 0,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: null,
+      idempotencyKey: `mtb-sweeper-skip-canonical-${taskId}`,
+      payload: JSON.stringify({
+        language: "en",
+        sourceDocuments: {
+          pathologyDocumentId: "pathology-1",
+          genomicsDocumentId: "genomics-1",
+        },
+      }),
+      resultRef: null,
+      lastError: null,
+      availableAt: staleTime,
+      queuedAt: staleTime,
+      claimedAt: null,
+      leaseExpiresAt: null,
+      completedAt: null,
+      legacyTable: "ai_tasks",
+      legacyJobId: taskId,
+      createdAt: staleTime,
+      updatedAt: staleTime,
+    });
+
+    const result = await sweepStuckMolecularTumorBoardTasks(
+      context.db,
+      context.queues.molecularTumorBoard,
+      {
+        nowMs: now,
+        skipCanonicalOwned: true,
+      },
+    );
+
+    const task = await readTask(taskId);
+    const report = await readReport(taskId);
     expect(result).toEqual({ requeued: 0, markedFailed: 0 });
     expect(task?.status).toBe("queued");
     expect(report?.status).toBe("queued");

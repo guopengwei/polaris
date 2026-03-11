@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -8,6 +9,7 @@ import {
   documentProcessingJobs,
   documents,
   jobPaymentRecords,
+  llmJobs,
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
@@ -38,10 +40,14 @@ describe("molecular tumor board service", () => {
     await db.delete(jobPaymentRecords).run();
     await db.delete(molecularTumorBoardReports).run();
     await db.delete(aiTasks).run();
+    await db.delete(llmJobs).run();
     await db.delete(documentInsights).run();
     await db.delete(documentProcessingJobs).run();
     await db.delete(documents).run();
     context.queues.molecularTumorBoard.drain();
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "false";
   });
 
   async function seedPatient() {
@@ -201,6 +207,46 @@ describe("molecular tumor board service", () => {
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { action: string }).action).toBe("start");
+  });
+
+  it("dual-writes canonical llm_jobs and enqueues canonical message when runtime-v2 is on", async () => {
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const result = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const drained = context.queues.molecularTumorBoard.drain();
+    expect(drained).toHaveLength(1);
+    const canonicalMessage = assertLlmJobQueueMessage(drained[0]);
+    expect(canonicalMessage.jobId).toBe(result.taskId);
+    expect(canonicalMessage.worker).toBe("molecular-tumor-board");
+    expect(canonicalMessage.jobType).toBe("molecular_tumor_board");
+
+    const [canonicalJob] = await context.db
+      .select({
+        id: llmJobs.id,
+        worker: llmJobs.worker,
+        status: llmJobs.status,
+        legacyTable: llmJobs.legacyTable,
+        legacyJobId: llmJobs.legacyJobId,
+      })
+      .from(llmJobs)
+      .where(eq(llmJobs.id, result.taskId))
+      .limit(1);
+
+    expect(canonicalJob).toBeTruthy();
+    expect(canonicalJob?.worker).toBe("molecular-tumor-board");
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.legacyTable).toBe("ai_tasks");
+    expect(canonicalJob?.legacyJobId).toBe(result.taskId);
   });
 
   it("charges the billing user when provided", async () => {
