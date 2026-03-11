@@ -1,3 +1,4 @@
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, eq, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -19,7 +20,46 @@ type SweepOptions = {
   readonly maxQueuedStalenessMs?: number;
   readonly maxProcessingStalenessMs?: number;
   readonly maxSweepAttempts?: number;
+  readonly metrics?: Pick<MetricsDispatcher, "record">;
+  readonly requestId?: string;
+  readonly traceId?: string;
 };
+
+function recordSweepMetric(
+  options: SweepOptions,
+  input: {
+    readonly name: "llm_job.swept" | "llm_job.requeued" | "llm_job.failed";
+    readonly worker: string;
+    readonly jobType: string;
+    readonly phase: string;
+    readonly status: string;
+    readonly values?: Record<string, number>;
+    readonly dims?: Record<string, string>;
+    readonly error?: string;
+  },
+): void {
+  const metrics = options.metrics;
+  if (!metrics) {
+    return;
+  }
+
+  metrics.record(input.name, {
+    dims: {
+      worker: input.worker || "unknown",
+      jobType: input.jobType || "unknown",
+      phase: input.phase || "default",
+      status: input.status || "unknown",
+      ...(input.dims ?? {}),
+    },
+    values: {
+      count: 1,
+      ...(input.values ?? {}),
+    },
+    requestId: options.requestId,
+    traceId: options.traceId,
+    error: input.error,
+  });
+}
 
 export async function sweepStuckLlmJobs(
   db: DrizzleD1Database<typeof schema>,
@@ -100,6 +140,20 @@ export async function sweepStuckLlmJobs(
 
       if (failed.length > 0) {
         markedFailed += 1;
+        recordSweepMetric(options, {
+          name: "llm_job.failed",
+          worker: job.worker,
+          jobType: job.jobType,
+          phase: job.phase,
+          status: "failed",
+          values: {
+            attempt: job.attempt,
+            sweepAttempts: job.sweepAttempts,
+          },
+          dims: {
+            reason: "sweep_retry_cap",
+          },
+        });
       }
       continue;
     }
@@ -129,6 +183,18 @@ export async function sweepStuckLlmJobs(
       continue;
     }
 
+    recordSweepMetric(options, {
+      name: "llm_job.swept",
+      worker: job.worker,
+      jobType: job.jobType,
+      phase: job.phase,
+      status: "reclaimed",
+      values: {
+        attempt: job.attempt,
+        sweepAttempts: job.sweepAttempts + 1,
+      },
+    });
+
     const message = createLlmJobQueueMessage({
       jobId: job.id,
       worker: options.worker,
@@ -157,14 +223,54 @@ export async function sweepStuckLlmJobs(
         )
         .run();
       requeued += 1;
+      recordSweepMetric(options, {
+        name: "llm_job.requeued",
+        worker: job.worker,
+        jobType: job.jobType,
+        phase: job.phase,
+        status: "queued",
+        values: {
+          attempt: job.attempt,
+          sweepAttempts: job.sweepAttempts + 1,
+        },
+        dims: {
+          reason: "sweeper",
+        },
+      });
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
       console.error("Failed to re-enqueue swept llm job", {
         jobId: job.id,
         worker: options.worker,
-        error: error instanceof Error ? error.message : String(error),
+        error: message,
+      });
+      recordSweepMetric(options, {
+        name: "llm_job.swept",
+        worker: job.worker,
+        jobType: job.jobType,
+        phase: job.phase,
+        status: "requeue_send_failed",
+        values: {
+          attempt: job.attempt,
+          sweepAttempts: job.sweepAttempts + 1,
+        },
+        error: message,
       });
     }
   }
+
+  recordSweepMetric(options, {
+    name: "llm_job.swept",
+    worker: options.worker,
+    jobType: "*",
+    phase: "*",
+    status: "completed",
+    values: {
+      scanned: staleJobs.length,
+      requeued,
+      markedFailed,
+    },
+  });
 
   return { requeued, markedFailed };
 }

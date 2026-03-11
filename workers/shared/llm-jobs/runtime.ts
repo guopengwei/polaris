@@ -1,3 +1,4 @@
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, lte, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
@@ -19,7 +20,10 @@ import type {
 type RuntimeOptions = {
   readonly mirror?: LlmJobMirror;
   readonly mirrorErrorMode?: LlmJobMirrorErrorMode;
-  readonly logger?: Pick<Console, "error">;
+  readonly logger?: Pick<Console, "error" | "warn">;
+  readonly metrics?: Pick<MetricsDispatcher, "record">;
+  readonly requestId?: string;
+  readonly traceId?: string;
 };
 
 export type CreateLlmJobInput = {
@@ -79,6 +83,119 @@ export type CancelLlmJobInput = LlmJobWriteGuard & {
   readonly nowMs?: number;
 };
 
+type LlmJobMetricName =
+  | "llm_job.created"
+  | "llm_job.claimed"
+  | "llm_job.completed"
+  | "llm_job.failed"
+  | "llm_job.requeued"
+  | "llm_job.stale_write_skipped"
+  | "llm_job.legacy_mirror_failed";
+
+type LlmJobMetricContext = {
+  readonly worker: string;
+  readonly jobType: string;
+  readonly phase: string;
+  readonly status: string;
+  readonly traceId?: string | null;
+};
+
+function withDefaultMetricContext(
+  context: LlmJobMetricContext,
+): LlmJobMetricContext {
+  return {
+    worker: context.worker || "unknown",
+    jobType: context.jobType || "unknown",
+    phase: context.phase || "default",
+    status: context.status || "unknown",
+    traceId: context.traceId ?? null,
+  };
+}
+
+function recordLlmJobMetric(
+  options: RuntimeOptions,
+  input: {
+    readonly name: LlmJobMetricName;
+    readonly context: LlmJobMetricContext;
+    readonly values?: Record<string, number>;
+    readonly dims?: Record<string, string>;
+    readonly error?: string;
+  },
+): void {
+  const metrics = options.metrics;
+  if (!metrics) {
+    return;
+  }
+
+  const context = withDefaultMetricContext(input.context);
+  metrics.record(input.name, {
+    dims: {
+      worker: context.worker,
+      jobType: context.jobType,
+      phase: context.phase,
+      status: context.status,
+      ...(input.dims ?? {}),
+    },
+    values: {
+      count: 1,
+      ...(input.values ?? {}),
+    },
+    traceId: context.traceId ?? options.traceId,
+    requestId: options.requestId,
+    error: input.error,
+  });
+}
+
+async function readMetricContext(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+): Promise<LlmJobMetricContext | null> {
+  const [row] = await db
+    .select({
+      worker: llmJobs.worker,
+      jobType: llmJobs.jobType,
+      phase: llmJobs.phase,
+      status: llmJobs.status,
+      traceId: llmJobs.traceId,
+    })
+    .from(llmJobs)
+    .where(eq(llmJobs.id, jobId))
+    .limit(1);
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    worker: row.worker,
+    jobType: row.jobType,
+    phase: row.phase,
+    status: row.status,
+    traceId: row.traceId,
+  };
+}
+
+async function recordStaleWriteMetric(
+  db: DrizzleD1Database<typeof schema>,
+  options: RuntimeOptions,
+  input: {
+    readonly jobId: string;
+    readonly traceId: string;
+  },
+): Promise<void> {
+  const context = await readMetricContext(db, input.jobId);
+  recordLlmJobMetric(options, {
+    name: "llm_job.stale_write_skipped",
+    context: context ?? {
+      worker: "unknown",
+      jobType: "unknown",
+      phase: "default",
+      status: "stale_guard",
+      traceId: input.traceId,
+    },
+  });
+}
+
 function serializePayload(payload: unknown): string | null {
   if (payload == null) {
     return null;
@@ -104,6 +221,23 @@ async function runMirrorHook(
     {
       mode: options.mirrorErrorMode,
       logger: options.logger,
+      onError: ({ hookName: failedHook, error }) => {
+        const message = error instanceof Error ? error.message : String(error);
+        recordLlmJobMetric(options, {
+          name: "llm_job.legacy_mirror_failed",
+          context: {
+            worker: job.worker,
+            jobType: job.jobType,
+            phase: job.phase,
+            status: job.status,
+            traceId: job.traceId,
+          },
+          dims: {
+            hook: String(failedHook),
+          },
+          error: message,
+        });
+      },
     },
   );
 }
@@ -165,6 +299,20 @@ export async function createLlmJob(
   }
 
   await runMirrorHook(options, "onCreated", inserted);
+  recordLlmJobMetric(options, {
+    name: "llm_job.created",
+    context: {
+      worker: inserted.worker,
+      jobType: inserted.jobType,
+      phase: inserted.phase,
+      status: inserted.status,
+      traceId: inserted.traceId,
+    },
+    values: {
+      attempt: inserted.attempt,
+      sweepAttempts: inserted.sweepAttempts,
+    },
+  });
   return inserted;
 }
 
@@ -204,6 +352,20 @@ export async function claimLlmJob(
   }
 
   await runMirrorHook(options, "onClaimed", claimed);
+  recordLlmJobMetric(options, {
+    name: "llm_job.claimed",
+    context: {
+      worker: claimed.worker,
+      jobType: claimed.jobType,
+      phase: claimed.phase,
+      status: claimed.status,
+      traceId: claimed.traceId,
+    },
+    values: {
+      attempt: claimed.attempt,
+      sweepAttempts: claimed.sweepAttempts,
+    },
+  });
   return { job: claimed };
 }
 
@@ -227,10 +389,28 @@ export async function completeLlmJob(
     .returning();
 
   if (!completed) {
+    await recordStaleWriteMetric(db, options, {
+      jobId: input.jobId,
+      traceId: input.traceId,
+    });
     return false;
   }
 
   await runMirrorHook(options, "onCompleted", completed);
+  recordLlmJobMetric(options, {
+    name: "llm_job.completed",
+    context: {
+      worker: completed.worker,
+      jobType: completed.jobType,
+      phase: completed.phase,
+      status: completed.status,
+      traceId: completed.traceId,
+    },
+    values: {
+      attempt: completed.attempt,
+      sweepAttempts: completed.sweepAttempts,
+    },
+  });
   return true;
 }
 
@@ -253,10 +433,28 @@ export async function failLlmJob(
     .returning();
 
   if (!failed) {
+    await recordStaleWriteMetric(db, options, {
+      jobId: input.jobId,
+      traceId: input.traceId,
+    });
     return false;
   }
 
   await runMirrorHook(options, "onFailed", failed);
+  recordLlmJobMetric(options, {
+    name: "llm_job.failed",
+    context: {
+      worker: failed.worker,
+      jobType: failed.jobType,
+      phase: failed.phase,
+      status: failed.status,
+      traceId: failed.traceId,
+    },
+    values: {
+      attempt: failed.attempt,
+      sweepAttempts: failed.sweepAttempts,
+    },
+  });
   return true;
 }
 
@@ -284,16 +482,38 @@ export async function rescheduleLlmJob(
     .returning();
 
   if (!rescheduled) {
+    await recordStaleWriteMetric(db, options, {
+      jobId: input.jobId,
+      traceId: input.traceId,
+    });
     return false;
   }
 
   await runMirrorHook(options, "onRescheduled", rescheduled);
+  recordLlmJobMetric(options, {
+    name: "llm_job.requeued",
+    context: {
+      worker: rescheduled.worker,
+      jobType: rescheduled.jobType,
+      phase: rescheduled.phase,
+      status: rescheduled.status,
+      traceId: rescheduled.traceId,
+    },
+    values: {
+      attempt: rescheduled.attempt,
+      sweepAttempts: rescheduled.sweepAttempts,
+    },
+    dims: {
+      reason: "reschedule",
+    },
+  });
   return true;
 }
 
 export async function cancelLlmJob(
   db: DrizzleD1Database<typeof schema>,
   input: CancelLlmJobInput,
+  options: RuntimeOptions = {},
 ): Promise<boolean> {
   const now = new Date(input.nowMs ?? Date.now());
   const [canceled] = await db
@@ -309,6 +529,14 @@ export async function cancelLlmJob(
     })
     .where(guardedProcessingWrite(input))
     .returning();
+
+  if (!canceled) {
+    await recordStaleWriteMetric(db, options, {
+      jobId: input.jobId,
+      traceId: input.traceId,
+    });
+    return false;
+  }
 
   return Boolean(canceled);
 }
