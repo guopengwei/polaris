@@ -181,6 +181,12 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**AI Resilience (March 2026)**:
+- **Canonical LLM Job Runtime**: Introduced a centralized system for managing background AI task lifecycles (Molecular Tumor Board, Clinical Trial Matching, Guideline Analysis, Second Opinion, and Deep Research).
+- **Stuck-Job Sweepers**: Implemented automated detection and recovery (re-queuing) for tasks stuck in 'queued' or 'processing' states, significantly increasing pipeline reliability.
+- **Unified Polling & State Tracking**: Standardized `/api/poll/*` endpoints to read from the canonical job state, providing consistent progress tracking and status indicators across all AI features.
+- **Enhanced Retries & Idempotency**: Hardened the processing pipeline with explicit idempotency key support and refined retry logic (up to 5 attempts) to prevent duplicate processing and handle transient failures.
+
 **Professional Report PDF Generation (Feb 2026)**:
 - **Asynchronous PDF Engine**: Introduced a dedicated `pdf-worker` that generates high-quality medical reports using `@react-pdf/renderer` when AI tasks complete.
 - **R2 Persistence**: All generated reports are stored securely in R2 with authenticated access controls.

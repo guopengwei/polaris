@@ -78,6 +78,7 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 14. Second Opinion Worker (`wrangler.second-opinion.jsonc`) - Second opinion workflows using standalone AI analysis based on the latest patient context snapshot, allowing for custom focus questions.
 15. PDF Worker (`wrangler.pdf.jsonc`) - Asynchronous generation of professional medical PDF reports using `@react-pdf/pdfkit` with support for global languages (CJK) and custom markdown parsing.
 16. Analytics Monitors (`wrangler.analytics-*.jsonc`) - Specialized monitor workers for Cost, Streaming, Doc Ingestion, and Queue Reliability.
+17. Stuck-Job Sweeper - Shared logic in `workers/shared/llm-jobs/sweeper.ts` that detects and re-queues stuck AI tasks across all reasoning workers (MTB, Trials, Guidelines, Second Opinion, AI).
 
 ### Worker Communication
 Workers communicate via two mechanisms:

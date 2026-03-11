@@ -16,9 +16,11 @@ Matches patients to ClinicalTrials.gov records.
 - **Caching:** Avoids re-running matches if the patient context and parameters match a recent completed run.
 - **De-duplication:** Uses unique constraints in the database to prevent duplicate matches for the same patient/NCT ID.
 - **Deep Research Integration:** Supports retrieving trial details from both standard matches and deep research trials.
+- **Lifecycle Management**: Uses the **Canonical LLM Job Runtime** (`llm_jobs`) for state tracking and is protected by the **Stuck-Job Sweeper**.
 
 ## Queues
 - **Consumer:** `polaris-trial-matching`
+- **AI Resilience:** Stuck trial matching tasks are automatically detected and re-queued via `trial-matcher/sweeper.ts`.
 - **Telemetry:** Records `queue.job` metrics for assessments and matching runs.
 
 ## Key Bindings

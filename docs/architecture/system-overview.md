@@ -23,6 +23,7 @@ The backend logic is distributed across several micro-workers:
 *   **`second-opinion`**: Generates AI-powered second opinions based on the latest patient data snapshot, supporting custom focus questions and standalone execution (decoupled from baseline guideline runs).
 *   **`pdf`**: Asynchronously generates professional medical PDF reports for all AI analysis results using `@react-pdf/pdfkit` with support for global languages (CJK) and structured clinical formatting.
 *   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
+*   **AI Resilience (LLM Job Runtime & Sweepers)**: A shared system for managing background AI task lifecycles. reasoning workers (MTB, Trials, Guidelines, Second Opinion, AI) use a canonical `llm_jobs` table for state tracking. Scheduled **Stuck-Job Sweepers** automatically detect and re-queue tasks that have stalled or become stuck in 'queued' or 'processing' states, ensuring self-healing and high reliability.
 
 ### 2. Data Storage
 

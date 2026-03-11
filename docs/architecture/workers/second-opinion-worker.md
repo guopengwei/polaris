@@ -19,9 +19,11 @@ Provides an AI-generated "second opinion" by synthesizing the entire patient rec
 5.  **Generation**: Invokes `gemini-3.1-pro-preview` to perform a comprehensive diagnostic review and answer focus questions.
 6.  **Persistence**: Saves the resulting `SecondOpinionPayload` to `second_opinion_reports`.
 7.  **PDF Generation**: Enqueues a job to `polaris-report-pdf` to generate a professional PDF version of the second opinion report.
+8.  **Lifecycle Management**: Uses the **Canonical LLM Job Runtime** (`llm_jobs`) for state tracking and is protected by the **Stuck-Job Sweeper**.
 
 ## Queues
 - **Consumer:** `polaris-second-opinion`
+- **AI Resilience:** Stuck second opinion tasks are automatically detected and re-queued via `second-opinion/sweeper.ts`.
 
 ## Key Bindings
 - `DB`: Reads patient context and persists reports.
