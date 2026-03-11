@@ -33,3 +33,9 @@ export function isLlmJobRuntimeV2SecondOpinionEnabled(env: {
 }): boolean {
   return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_SECOND_OPINION);
 }
+
+export function isLlmJobRuntimeV2TrialMatcherEnabled(env: {
+  readonly LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: FlagLike;
+}): boolean {
+  return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER);
+}
