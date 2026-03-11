@@ -55,6 +55,7 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
+    "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
     "GENAI_PROVIDER_MODE": "auto",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
   }

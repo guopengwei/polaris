@@ -21,3 +21,15 @@ export function isLlmJobRuntimeV2MtbEnabled(env: {
 }): boolean {
   return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_MTB);
 }
+
+export function isLlmJobRuntimeV2GuidelineEnabled(env: {
+  readonly LLM_JOB_RUNTIME_V2_GUIDELINE?: FlagLike;
+}): boolean {
+  return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_GUIDELINE);
+}
+
+export function isLlmJobRuntimeV2SecondOpinionEnabled(env: {
+  readonly LLM_JOB_RUNTIME_V2_SECOND_OPINION?: FlagLike;
+}): boolean {
+  return isFeatureFlagEnabled(env.LLM_JOB_RUNTIME_V2_SECOND_OPINION);
+}

@@ -5,6 +5,14 @@ import { HttpError } from "@workers/shared/errors";
 import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
+import {
+  claimLlmJob,
+  completeLlmJob,
+  failLlmJob,
+  rescheduleLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
+import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -21,7 +29,9 @@ import {
 } from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
+  assertLlmJobQueueMessage,
   assertSecondOpinionMessage,
+  createSecondOpinionQueueMessage,
   type SecondOpinionQueueMessage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
@@ -31,6 +41,7 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import {
   guidelineJobs,
   integrationDeadLetters,
+  type llmJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { computeSecondOpinionRetryPlan } from "./retry";
@@ -60,6 +71,8 @@ import {
 
 const router = new Router<SecondOpinionWorkerEnv>();
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
+const SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
+const SECOND_OPINION_RUNTIME_V2_LEASE_MS = 10 * 60_000;
 
 const composedFetchHandler: Handler<SecondOpinionWorkerEnv> = composeMiddleware(
   (context) => router.handle(context),
@@ -81,6 +94,72 @@ router.post(
 
 async function handleHealth(_context: SecondOpinionRouteContext) {
   return jsonResponse({ status: "ok" as const });
+}
+
+function isSecondOpinionRuntimeV2Enabled(env: SecondOpinionWorkerEnv): boolean {
+  return isLlmJobRuntimeV2SecondOpinionEnabled(env);
+}
+
+function safeParseObject(
+  value: string | null | undefined,
+): Record<string, unknown> | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // noop
+  }
+  return null;
+}
+
+function hydrateSecondOpinionMessageFromCanonicalJob(
+  job: typeof llmJobs.$inferSelect,
+): SecondOpinionQueueMessage {
+  const payload = safeParseObject(job.payload) ?? {};
+  if (job.jobType !== "second-opinion") {
+    throw new Error(
+      `Unsupported canonical second-opinion job type: ${job.jobType}`,
+    );
+  }
+
+  const guidelineId = payload.guidelineId;
+  const contextHash = payload.contextHash;
+  const questionHash = payload.questionHash;
+  if (
+    typeof guidelineId !== "string" ||
+    typeof contextHash !== "string" ||
+    typeof questionHash !== "string"
+  ) {
+    throw new Error("Canonical second-opinion job payload missing identifiers");
+  }
+
+  const questions = Array.isArray(payload.questions)
+    ? payload.questions.filter(
+        (question): question is string =>
+          typeof question === "string" && question.length > 0,
+      )
+    : undefined;
+  const force = typeof payload.force === "boolean" ? payload.force : undefined;
+  const language =
+    typeof payload.language === "string" ? payload.language : "en";
+
+  return createSecondOpinionQueueMessage({
+    jobId: job.id,
+    patientId: job.patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+    questions,
+    force,
+    language,
+    traceId: job.traceId ?? crypto.randomUUID(),
+    queuedAt: Date.now(),
+  });
 }
 
 async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
@@ -307,7 +386,7 @@ async function handleScheduleSecondOpinionJob(
 }
 
 async function handleQueue(
-  batch: MessageBatch<SecondOpinionQueueMessage>,
+  batch: MessageBatch<unknown>,
   env: SecondOpinionWorkerEnv,
   execution: ExecutionContext,
 ) {
@@ -324,23 +403,97 @@ async function handleQueue(
     logger,
   });
   const alerts = createAlertDispatcher(env, logger, "second-opinion-worker");
+  const db = getWorkerDb(env);
+  const runtimeV2Enabled = isSecondOpinionRuntimeV2Enabled(env);
 
   for (const message of batch.messages) {
-    let payload: SecondOpinionQueueMessage;
-    try {
-      const parsed = assertSecondOpinionMessage(message.body);
-      payload = {
-        ...parsed,
-        language: normaliseSecondOpinionLanguage(parsed.language),
-      };
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      logger.error("Invalid second opinion queue payload", {
-        messageId: message.id,
-        error: failure.message,
-      });
-      message.ack();
-      continue;
+    let payload: SecondOpinionQueueMessage | null = null;
+    let canonicalGuard: {
+      jobId: string;
+      attempt: number;
+      traceId: string;
+    } | null = null;
+
+    if (runtimeV2Enabled) {
+      try {
+        const canonicalMessage = assertLlmJobQueueMessage(message.body);
+        if (canonicalMessage.worker !== "second-opinion") {
+          message.ack();
+          logger.warn("Skipping non-second-opinion canonical queue message", {
+            messageId: message.id,
+            worker: canonicalMessage.worker,
+            jobId: canonicalMessage.jobId,
+          });
+          continue;
+        }
+
+        const claimed = await claimLlmJob(
+          db,
+          {
+            jobId: canonicalMessage.jobId,
+            worker: "second-opinion",
+            traceId: canonicalMessage.traceId,
+            leaseMs: SECOND_OPINION_RUNTIME_V2_LEASE_MS,
+          },
+          {
+            metrics,
+            logger,
+            requestId: baseContext.requestId,
+            traceId: canonicalMessage.traceId,
+          },
+        );
+
+        if (!claimed || !claimed.job.traceId) {
+          metrics.record("llm_job.stale_write_skipped", {
+            dims: {
+              worker: "second-opinion",
+              jobType: canonicalMessage.jobType,
+              phase: canonicalMessage.phase,
+              status: "claim_conflict",
+            },
+            values: { count: 1 },
+            traceId: canonicalMessage.traceId,
+            requestId: baseContext.requestId,
+          });
+          message.ack();
+          logger.info(
+            "Skipping stale canonical second-opinion queue message (claim did not acquire row)",
+            {
+              messageId: message.id,
+              jobId: canonicalMessage.jobId,
+            },
+          );
+          continue;
+        }
+
+        payload = hydrateSecondOpinionMessageFromCanonicalJob(claimed.job);
+        canonicalGuard = {
+          jobId: claimed.job.id,
+          attempt: claimed.job.attempt,
+          traceId: claimed.job.traceId,
+        };
+      } catch {
+        // Fallback to legacy payload parsing.
+      }
+    }
+
+    if (!payload) {
+      try {
+        const parsed = assertSecondOpinionMessage(message.body);
+        payload = {
+          ...parsed,
+          language: normaliseSecondOpinionLanguage(parsed.language),
+        };
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        logger.error("Invalid second opinion queue payload", {
+          messageId: message.id,
+          error: failure.message,
+        });
+        message.ack();
+        continue;
+      }
     }
 
     const routeContext = Object.freeze({
@@ -356,6 +509,7 @@ async function handleQueue(
       messageId: message.id,
       attempts: message.attempts,
       traceId: payload.traceId,
+      llmJobId: canonicalGuard?.jobId ?? null,
     });
 
     const startedAt = Date.now();
@@ -368,6 +522,29 @@ async function handleQueue(
         metrics,
         message.attempts,
       );
+
+      if (canonicalGuard) {
+        const completed = await completeLlmJob(
+          db,
+          {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+            traceId: canonicalGuard.traceId,
+          },
+          {
+            metrics,
+            logger: jobLogger,
+            requestId: routeContext.requestId,
+            traceId: payload.traceId,
+          },
+        );
+        if (!completed) {
+          jobLogger.warn("Skipped stale canonical completion write", {
+            jobId: canonicalGuard.jobId,
+            attempt: canonicalGuard.attempt,
+          });
+        }
+      }
 
       if (completedJob.resultId) {
         await enqueueReportPdfJob({
@@ -414,6 +591,59 @@ async function handleQueue(
 
       const retryPlan = determineRetryPlan(job, failure, message.attempts);
       await markSecondOpinionJobFailure(routeContext, job, failure, retryPlan);
+
+      if (canonicalGuard) {
+        if (retryPlan.retry) {
+          const retryDelaySeconds =
+            retryPlan.delaySeconds ??
+            SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS;
+          const availableAt = new Date(Date.now() + retryDelaySeconds * 1000);
+          const rescheduled = await rescheduleLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              availableAt,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: routeContext.requestId,
+              traceId: payload.traceId,
+            },
+          );
+          if (!rescheduled) {
+            jobLogger.warn("Skipped stale canonical retry write", {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+            });
+          }
+        } else {
+          const failedCanonical = await failLlmJob(
+            db,
+            {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+              traceId: canonicalGuard.traceId,
+              error: failure.message,
+            },
+            {
+              metrics,
+              logger: jobLogger,
+              requestId: routeContext.requestId,
+              traceId: payload.traceId,
+            },
+          );
+          if (!failedCanonical) {
+            jobLogger.warn("Skipped stale canonical failure write", {
+              jobId: canonicalGuard.jobId,
+              attempt: canonicalGuard.attempt,
+            });
+          }
+        }
+      }
 
       if (
         !retryPlan.retry &&
@@ -494,26 +724,115 @@ async function handleScheduled(
     channel: "scheduled",
     cron: event.cron,
   });
-  const db = getWorkerDb(context.env);
-  const sweep = await sweepStaleSecondOpinionJobs(db, {
-    nowMs: event.scheduledTime,
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "second-opinion",
+    logger,
   });
+  const startedAt = Date.now();
+  const queue = context.env.SECOND_OPINION_QUEUE;
+  const runtimeV2Enabled = isSecondOpinionRuntimeV2Enabled(context.env);
 
-  if (sweep.sweptJobs > 0 || sweep.reportsMarkedFailed > 0) {
-    logger.warn("Marked stale second-opinion jobs as failed", {
-      reason: STALE_SECOND_OPINION_ERROR,
-      sweptJobs: sweep.sweptJobs,
-      reportsMarkedFailed: sweep.reportsMarkedFailed,
-      maxJobLatencyMs: MAX_JOB_LATENCY_MS,
+  if (!queue) {
+    const error = new Error(
+      "Second opinion queue binding missing for scheduled sweep",
+    );
+    logger.error(
+      "Second-opinion stuck-job sweep cannot run without queue binding",
+      {
+        error: error.message,
+      },
+    );
+    metrics.record("second_opinion.stuck_job_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: error.message,
     });
-    return;
+    throw error;
   }
 
-  logger.info("Second-opinion stale-job sweep completed", {
-    sweptJobs: 0,
-    reportsMarkedFailed: 0,
-    maxJobLatencyMs: MAX_JOB_LATENCY_MS,
-  });
+  try {
+    const db = getWorkerDb(context.env);
+    const sweep = runtimeV2Enabled
+      ? await (async () => {
+          const canonicalSweep = await sweepStuckLlmJobs(db, queue, {
+            worker: "second-opinion",
+            nowMs: event.scheduledTime,
+            maxProcessingStalenessMs: MAX_JOB_LATENCY_MS,
+            metrics,
+            requestId: context.requestId,
+            traceId: context.traceId,
+          });
+          const legacySweep = await sweepStaleSecondOpinionJobs(db, {
+            nowMs: event.scheduledTime,
+            maxLatencyMs: MAX_JOB_LATENCY_MS,
+            skipCanonicalOwned: true,
+          });
+          return {
+            requeued: canonicalSweep.requeued,
+            markedFailed: canonicalSweep.markedFailed + legacySweep.sweptJobs,
+            reportsMarkedFailed: legacySweep.reportsMarkedFailed,
+          };
+        })()
+      : await (async () => {
+          const legacySweep = await sweepStaleSecondOpinionJobs(db, {
+            nowMs: event.scheduledTime,
+            maxLatencyMs: MAX_JOB_LATENCY_MS,
+          });
+          return {
+            requeued: 0,
+            markedFailed: legacySweep.sweptJobs,
+            reportsMarkedFailed: legacySweep.reportsMarkedFailed,
+          };
+        })();
+
+    metrics.record("second_opinion.stuck_job_sweep", {
+      dims: { status: "succeeded" },
+      values: {
+        durationMs: Date.now() - startedAt,
+        requeued: sweep.requeued,
+        markedFailed: sweep.markedFailed,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+
+    if (sweep.requeued > 0 || sweep.markedFailed > 0) {
+      logger.warn("Second-opinion stale-job sweep completed with changes", {
+        reason: STALE_SECOND_OPINION_ERROR,
+        runtimeV2Enabled,
+        requeued: sweep.requeued,
+        sweptJobs: sweep.markedFailed,
+        reportsMarkedFailed: sweep.reportsMarkedFailed,
+        maxJobLatencyMs: MAX_JOB_LATENCY_MS,
+      });
+      return;
+    }
+
+    logger.info("Second-opinion stale-job sweep completed", {
+      runtimeV2Enabled,
+      requeued: 0,
+      sweptJobs: 0,
+      reportsMarkedFailed: 0,
+      maxJobLatencyMs: MAX_JOB_LATENCY_MS,
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    logger.error("Second-opinion stale-job sweep failed", {
+      error: failure.message,
+      stack: failure.stack,
+    });
+    metrics.record("second_opinion.stuck_job_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: failure.message,
+    });
+    throw failure;
+  }
 }
 
 async function processSecondOpinionJob(
@@ -1132,7 +1451,7 @@ export default {
     return composedFetchHandler(context);
   },
   async queue(
-    batch: MessageBatch<SecondOpinionQueueMessage>,
+    batch: MessageBatch<unknown>,
     env: SecondOpinionWorkerEnv,
     execution: ExecutionContext,
   ) {
