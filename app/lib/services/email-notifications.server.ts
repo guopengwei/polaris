@@ -106,21 +106,21 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Appointment Reminder",
     subject: "Appointment Reminder: {{title}} on {{date}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #2563eb;">Appointment Reminder</h2>
-        <p>Hi {{firstName}},</p>
-        <p>This is a reminder about your upcoming appointment:</p>
-        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3>{{title}}</h3>
-          <p><strong>Date:</strong> {{date}}</p>
-          <p><strong>Time:</strong> {{time}}</p>
-          <p><strong>Location:</strong> {{location}}</p>
-          <p><strong>Provider:</strong> {{provider}}</p>
-        </div>
-        <p>Please arrive 15 minutes early and bring your insurance card and any relevant medical records.</p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #2563eb;">Appointment Reminder</h2>
+ <p>Hi {{firstName}},</p>
+ <p>This is a reminder about your upcoming appointment:</p>
+ <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+ <h3>{{title}}</h3>
+ <p><strong>Date:</strong> {{date}}</p>
+ <p><strong>Time:</strong> {{time}}</p>
+ <p><strong>Location:</strong> {{location}}</p>
+ <p><strong>Provider:</strong> {{provider}}</p>
+ </div>
+ <p>Please arrive 15 minutes early and bring your insurance card and any relevant medical records.</p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: ["firstName", "title", "date", "time", "location", "provider"],
     category: "transactional",
   },
@@ -130,21 +130,21 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Document Uploaded",
     subject: "New Document Available: {{documentTitle}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #16a34a;">New Document Available</h2>
-        <p>Hi {{firstName}},</p>
-        <p>A new document has been added to your health record:</p>
-        <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3>{{documentTitle}}</h3>
-          <p><strong>Type:</strong> {{documentType}}</p>
-          <p><strong>Uploaded:</strong> {{uploadDate}}</p>
-          <p><strong>Uploaded by:</strong> {{uploadedBy}}</p>
-        </div>
-        <p>You can view this document by logging into your Polaris Health account.</p>
-        <p><a href="{{loginUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Document</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #16a34a;">New Document Available</h2>
+ <p>Hi {{firstName}},</p>
+ <p>A new document has been added to your health record:</p>
+ <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
+ <h3>{{documentTitle}}</h3>
+ <p><strong>Type:</strong> {{documentType}}</p>
+ <p><strong>Uploaded:</strong> {{uploadDate}}</p>
+ <p><strong>Uploaded by:</strong> {{uploadedBy}}</p>
+ </div>
+ <p>You can view this document by logging into your Polaris Health account.</p>
+ <p><a href="{{loginUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Document</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "firstName",
       "documentTitle",
@@ -161,22 +161,22 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Biomarker Alert",
     subject: "Biomarker Alert: {{biomarkerName}} - {{value}} {{unit}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #dc2626;">Biomarker Alert</h2>
-        <p>Hi {{firstName}},</p>
-        <p>We've detected a notable result in your recent biomarker test:</p>
-        <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
-          <h3>{{biomarkerName}}</h3>
-          <p><strong>Value:</strong> <span style="font-size: 18px; color: #dc2626;">{{value}} {{unit}}</span></p>
-          <p><strong>Normal Range:</strong> {{normalRange}}</p>
-          <p><strong>Test Date:</strong> {{testDate}}</p>
-        </div>
-        <p><strong>Recommendation:</strong> {{recommendation}}</p>
-        <p>Please contact your healthcare provider to discuss these results.</p>
-        <p><a href="{{loginUrl}}" style="background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Results</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #dc2626;">Biomarker Alert</h2>
+ <p>Hi {{firstName}},</p>
+ <p>We've detected a notable result in your recent biomarker test:</p>
+ <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
+ <h3>{{biomarkerName}}</h3>
+ <p><strong>Value:</strong> <span style="font-size: 18px; color: #dc2626;">{{value}} {{unit}}</span></p>
+ <p><strong>Normal Range:</strong> {{normalRange}}</p>
+ <p><strong>Test Date:</strong> {{testDate}}</p>
+ </div>
+ <p><strong>Recommendation:</strong> {{recommendation}}</p>
+ <p>Please contact your healthcare provider to discuss these results.</p>
+ <p><a href="{{loginUrl}}" style="background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Results</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "firstName",
       "biomarkerName",
@@ -195,20 +195,20 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Message Received",
     subject: "New Message from {{senderName}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #7c3aed;">New Message</h2>
-        <p>Hi {{firstName}},</p>
-        <p>You have received a new message from {{senderName}}:</p>
-        <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <p><strong>From:</strong> {{senderName}}</p>
-          <p><strong>Sent:</strong> {{sentTime}}</p>
-          <hr style="margin: 15px 0; border: none; border-top: 1px solid #e5e7eb;">
-          <p>{{message}}</p>
-        </div>
-        <p><a href="{{messageUrl}}" style="background: #7c3aed; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Message</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #7c3aed;">New Message</h2>
+ <p>Hi {{firstName}},</p>
+ <p>You have received a new message from {{senderName}}:</p>
+ <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
+ <p><strong>From:</strong> {{senderName}}</p>
+ <p><strong>Sent:</strong> {{sentTime}}</p>
+ <hr style="margin: 15px 0; border: none; border-top: 1px solid #e5e7eb;">
+ <p>{{message}}</p>
+ </div>
+ <p><a href="{{messageUrl}}" style="background: #7c3aed; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Message</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: ["firstName", "senderName", "sentTime", "message", "messageUrl"],
     category: "transactional",
   },
@@ -218,15 +218,15 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Manage Access Request (Patient)",
     subject: "{{caregiverName}} requested manage access",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #2563eb;">Manage Access Request</h2>
-        <p>Hi {{patientName}},</p>
-        <p>{{caregiverName}} ({{caregiverEmail}}) requested manage-level access to help triage documents and tasks.</p>
-        <p>Please review and respond to this request:</p>
-        <p><a href="{{dashboardUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Review request</a></p>
-        <p>If you've already responded, you can ignore this message.</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #2563eb;">Manage Access Request</h2>
+ <p>Hi {{patientName}},</p>
+ <p>{{caregiverName}} ({{caregiverEmail}}) requested manage-level access to help triage documents and tasks.</p>
+ <p>Please review and respond to this request:</p>
+ <p><a href="{{dashboardUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Review request</a></p>
+ <p>If you've already responded, you can ignore this message.</p>
+ </div>
+ `,
     variables: [
       "patientName",
       "caregiverName",
@@ -241,15 +241,15 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Manage Access Decision (Caregiver)",
     subject: "Your manage access request was {{decision}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #0d9488;">Manage Access Update</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>Your manage access request for {{patientName}} was {{decision}}.</p>
-        <p>You can review your patient workspace for details.</p>
-        <p><a href="{{dashboardUrl}}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open workspace</a></p>
-        <p>If you have any questions, please reach out to the caregivers.</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #0d9488;">Manage Access Update</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>Your manage access request for {{patientName}} was {{decision}}.</p>
+ <p>You can review your patient workspace for details.</p>
+ <p><a href="{{dashboardUrl}}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open workspace</a></p>
+ <p>If you have any questions, please reach out to the caregivers.</p>
+ </div>
+ `,
     variables: ["caregiverName", "patientName", "decision", "dashboardUrl"],
     category: "transactional",
   },
@@ -259,42 +259,42 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Weekly Health Digest",
     subject: "Your Weekly Health Digest - Week of {{weekOf}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #059669;">Your Weekly Health Digest</h2>
-        <p>Hi {{firstName}},</p>
-        <p>Here's a summary of your health activities for the week of {{weekOf}}:</p>
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #059669;">Your Weekly Health Digest</h2>
+ <p>Hi {{firstName}},</p>
+ <p>Here's a summary of your health activities for the week of {{weekOf}}:</p>
 
-        {{#if appointments}}
-        <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3>Appointments</h3>
-          {{#each appointments}}
-          <p><strong>{{date}}</strong> - {{title}} with {{provider}}</p>
-          {{/each}}
-        </div>
-        {{/if}}
+ {{#if appointments}}
+ <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
+ <h3>Appointments</h3>
+ {{#each appointments}}
+ <p><strong>{{date}}</strong> - {{title}} with {{provider}}</p>
+ {{/each}}
+ </div>
+ {{/if}}
 
-        {{#if documents}}
-        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3>New Documents</h3>
-          {{#each documents}}
-          <p><strong>{{title}}</strong> - {{type}} ({{date}})</p>
-          {{/each}}
-        </div>
-        {{/if}}
+ {{#if documents}}
+ <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
+ <h3>New Documents</h3>
+ {{#each documents}}
+ <p><strong>{{title}}</strong> - {{type}} ({{date}})</p>
+ {{/each}}
+ </div>
+ {{/if}}
 
-        {{#if biomarkers}}
-        <div style="background: #fefce8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3>Biomarker Results</h3>
-          {{#each biomarkers}}
-          <p><strong>{{name}}</strong>: {{value}} {{unit}} {{#if trend}}({{trend}}){{/if}}</p>
-          {{/each}}
-        </div>
-        {{/if}}
+ {{#if biomarkers}}
+ <div style="background: #fefce8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+ <h3>Biomarker Results</h3>
+ {{#each biomarkers}}
+ <p><strong>{{name}}</strong>: {{value}} {{unit}} {{#if trend}}({{trend}}){{/if}}</p>
+ {{/each}}
+ </div>
+ {{/if}}
 
-        <p><a href="{{dashboardUrl}}" style="background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Full Dashboard</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <p><a href="{{dashboardUrl}}" style="background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Full Dashboard</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "firstName",
       "weekOf",
@@ -311,21 +311,21 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Task Created",
     subject: "New Task: {{title}}",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #0891b2;">New Task Added</h2>
-        <p>Hi {{firstName}},</p>
-        <p>A new task has been added {{#if createdByName}}by {{createdByName}}{{/if}}:</p>
-        <div style="background: #ecfeff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0891b2;">
-          <h3>{{title}}</h3>
-          {{#if dueDate}}<p><strong>Due:</strong> {{dueDate}}</p>{{/if}}
-          {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
-          {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
-          {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
-        </div>
-        <p><a href="{{todosUrl}}" style="background: #0891b2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #0891b2;">New Task Added</h2>
+ <p>Hi {{firstName}},</p>
+ <p>A new task has been added {{#if createdByName}}by {{createdByName}}{{/if}}:</p>
+ <div style="background: #ecfeff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0891b2;">
+ <h3>{{title}}</h3>
+ {{#if dueDate}}<p><strong>Due:</strong> {{dueDate}}</p>{{/if}}
+ {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
+ {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
+ {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
+ </div>
+ <p><a href="{{todosUrl}}" style="background: #0891b2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "firstName",
       "title",
@@ -345,22 +345,22 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Task Due Soon",
     subject: "Reminder: {{title}} due in 24 hours",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #f59e0b;">Task Due Soon</h2>
-        <p>Hi {{firstName}},</p>
-        <p>This is a reminder that the following task is due in 24 hours:</p>
-        <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f59e0b;">
-          <h3>{{title}}</h3>
-          <p><strong>Due:</strong> {{dueDate}}</p>
-          {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
-          {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
-          {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
-        </div>
-        <p>Don't forget to complete this task before the deadline!</p>
-        <p><a href="{{todosUrl}}" style="background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #f59e0b;">Task Due Soon</h2>
+ <p>Hi {{firstName}},</p>
+ <p>This is a reminder that the following task is due in 24 hours:</p>
+ <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f59e0b;">
+ <h3>{{title}}</h3>
+ <p><strong>Due:</strong> {{dueDate}}</p>
+ {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
+ {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
+ {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
+ </div>
+ <p>Don't forget to complete this task before the deadline!</p>
+ <p><a href="{{todosUrl}}" style="background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "firstName",
       "title",
@@ -379,22 +379,22 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Task Due Urgently",
     subject: "Urgent: {{title}} due in 1 hour",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #dc2626;">Urgent Task Reminder</h2>
-        <p>Hi {{firstName}},</p>
-        <p><strong>This task is due in 1 hour:</strong></p>
-        <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
-          <h3>{{title}}</h3>
-          <p><strong>Due:</strong> {{dueDate}}</p>
-          {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
-          {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
-          {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
-        </div>
-        <p>Please complete this task as soon as possible!</p>
-        <p><a href="{{todosUrl}}" style="background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #dc2626;">Urgent Task Reminder</h2>
+ <p>Hi {{firstName}},</p>
+ <p><strong>This task is due in 1 hour:</strong></p>
+ <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
+ <h3>{{title}}</h3>
+ <p><strong>Due:</strong> {{dueDate}}</p>
+ {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
+ {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
+ {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
+ </div>
+ <p>Please complete this task as soon as possible!</p>
+ <p><a href="{{todosUrl}}" style="background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "firstName",
       "title",
@@ -414,26 +414,26 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Caregivers Invitation Sent",
     subject: "{{patientName}} invited you to join their caregivers",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #2563eb;">You've Been Invited to Caregivers</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has invited you to join their caregivers on Polaris Health.</p>
-        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
-          <p><strong>Patient:</strong> {{patientName}}</p>
-          {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
-          <p><strong>Invitation expires:</strong> {{expirationDate}}</p>
-        </div>
-        <p>As caregivers, you'll be able to:</p>
-        <ul style="line-height: 1.8;">
-          <li>View medical documents and health records</li>
-          <li>Read messages and communications</li>
-          <li>See tasks and appointments</li>
-        </ul>
-        <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin-top: 10px;">Accept Invitation</a></p>
-        <p>If you don't recognize this patient or don't want to join their caregivers, you can safely ignore this email.</p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #2563eb;">You've Been Invited to Caregivers</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>{{patientName}} has invited you to join their caregivers on Polaris Health.</p>
+ <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
+ <p><strong>Patient:</strong> {{patientName}}</p>
+ {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
+ <p><strong>Invitation expires:</strong> {{expirationDate}}</p>
+ </div>
+ <p>As caregivers, you'll be able to:</p>
+ <ul style="line-height: 1.8;">
+ <li>View medical documents and health records</li>
+ <li>Read messages and communications</li>
+ <li>See tasks and appointments</li>
+ </ul>
+ <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin-top: 10px;">Accept Invitation</a></p>
+ <p>If you don't recognize this patient or don't want to join their caregivers, you can safely ignore this email.</p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "caregiverName",
       "patientName",
@@ -449,21 +449,21 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Caregivers Invitation Accepted",
     subject: "{{caregiverName}} accepted your invitation",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #16a34a;">Invitation Accepted</h2>
-        <p>Hi {{patientName}},</p>
-        <p>{{caregiverName}} has accepted your invitation to join your caregivers.</p>
-        <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
-          <p><strong>Caregivers:</strong> {{caregiverName}}</p>
-          <p><strong>Email:</strong> {{caregiverEmail}}</p>
-          {{#if relationship}}<p><strong>Relationship:</strong> {{relationship}}</p>{{/if}}
-          <p><strong>Access level:</strong> View Only</p>
-        </div>
-        <p>They can now view your health information. You can update their permissions anytime from your caregivers settings.</p>
-        <p><a href="{{caregiversUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Manage Caregivers</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #16a34a;">Invitation Accepted</h2>
+ <p>Hi {{patientName}},</p>
+ <p>{{caregiverName}} has accepted your invitation to join your caregivers.</p>
+ <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
+ <p><strong>Caregivers:</strong> {{caregiverName}}</p>
+ <p><strong>Email:</strong> {{caregiverEmail}}</p>
+ {{#if relationship}}<p><strong>Relationship:</strong> {{relationship}}</p>{{/if}}
+ <p><strong>Access level:</strong> View Only</p>
+ </div>
+ <p>They can now view your health information. You can update their permissions anytime from your caregivers settings.</p>
+ <p><a href="{{caregiversUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Manage Caregivers</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "patientName",
       "caregiverName",
@@ -479,14 +479,14 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Caregivers Invitation Cancelled",
     subject: "{{patientName}} cancelled your invitation",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #64748b;">Invitation Cancelled</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has cancelled their invitation for you to join their caregivers.</p>
-        <p>If you have any questions about this, please reach out to them directly.</p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #64748b;">Invitation Cancelled</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>{{patientName}} has cancelled their invitation for you to join their caregivers.</p>
+ <p>If you have any questions about this, please reach out to them directly.</p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: ["caregiverName", "patientName"],
     category: "transactional",
   },
@@ -496,19 +496,19 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Caregivers Invitation Resent",
     subject: "Reminder: {{patientName}} invited you to their caregivers",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #2563eb;">Invitation Reminder</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>This is a reminder that {{patientName}} has invited you to join their caregivers on Polaris Health.</p>
-        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
-          <p><strong>Patient:</strong> {{patientName}}</p>
-          {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
-          <p><strong>Invitation expires:</strong> {{newExpirationDate}}</p>
-        </div>
-        <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Accept Invitation</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #2563eb;">Invitation Reminder</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>This is a reminder that {{patientName}} has invited you to join their caregivers on Polaris Health.</p>
+ <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
+ <p><strong>Patient:</strong> {{patientName}}</p>
+ {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
+ <p><strong>Invitation expires:</strong> {{newExpirationDate}}</p>
+ </div>
+ <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Accept Invitation</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "caregiverName",
       "patientName",
@@ -524,33 +524,33 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Caregivers Permissions Updated",
     subject: "Your permissions for {{patientName}} have been updated",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #0891b2;">Permissions Updated</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has updated your permissions for their health information.</p>
-        <div style="background: #ecfeff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0891b2;">
-          <p><strong>Previous permission:</strong> {{previousPermission}}</p>
-          <p><strong>New permission:</strong> {{newPermission}}</p>
-        </div>
-        {{#if newPermission === 'Can Manage'}}
-        <p>You can now:</p>
-        <ul style="line-height: 1.8;">
-          <li>Upload and manage documents</li>
-          <li>Send messages to the patient and team</li>
-          <li>Create and update tasks</li>
-        </ul>
-        {{else}}
-        <p>You can:</p>
-        <ul style="line-height: 1.8;">
-          <li>View medical documents and health records</li>
-          <li>Read messages and communications</li>
-          <li>See tasks and appointments</li>
-        </ul>
-        {{/if}}
-        <p><a href="{{supportWorkspaceUrl}}" style="background: #0891b2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #0891b2;">Permissions Updated</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>{{patientName}} has updated your permissions for their health information.</p>
+ <div style="background: #ecfeff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0891b2;">
+ <p><strong>Previous permission:</strong> {{previousPermission}}</p>
+ <p><strong>New permission:</strong> {{newPermission}}</p>
+ </div>
+ {{#if newPermission === 'Can Manage'}}
+ <p>You can now:</p>
+ <ul style="line-height: 1.8;">
+ <li>Upload and manage documents</li>
+ <li>Send messages to the patient and team</li>
+ <li>Create and update tasks</li>
+ </ul>
+ {{else}}
+ <p>You can:</p>
+ <ul style="line-height: 1.8;">
+ <li>View medical documents and health records</li>
+ <li>Read messages and communications</li>
+ <li>See tasks and appointments</li>
+ </ul>
+ {{/if}}
+ <p><a href="{{supportWorkspaceUrl}}" style="background: #0891b2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: [
       "caregiverName",
       "patientName",
@@ -567,22 +567,22 @@ const emailTemplates: Record<string, EmailTemplate> = {
     subject:
       "Your access to {{patientName}}'s health information has been revoked",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #dc2626;">Access Revoked</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has revoked your access to their health information on Polaris Health.</p>
-        <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
-          <p>You no longer have access to:</p>
-          <ul>
-            <li>Medical documents and health records</li>
-            <li>Messages and communications</li>
-            <li>Tasks and appointments</li>
-          </ul>
-        </div>
-        <p>If you believe this was done in error, please contact {{patientName}} directly.</p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #dc2626;">Access Revoked</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>{{patientName}} has revoked your access to their health information on Polaris Health.</p>
+ <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
+ <p>You no longer have access to:</p>
+ <ul>
+ <li>Medical documents and health records</li>
+ <li>Messages and communications</li>
+ <li>Tasks and appointments</li>
+ </ul>
+ </div>
+ <p>If you believe this was done in error, please contact {{patientName}} directly.</p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: ["caregiverName", "patientName"],
     category: "transactional",
   },
@@ -592,23 +592,23 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Manage Access Request Approved",
     subject: "{{patientName}} approved your manage access request",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #16a34a;">Manage Access Approved</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>Good news! {{patientName}} has approved your request for manage-level access.</p>
-        <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
-          <p>You can now:</p>
-          <ul style="line-height: 1.8;">
-            <li>Upload and manage medical documents</li>
-            <li>Send messages to the patient and team</li>
-            <li>Create, assign, and update tasks</li>
-            <li>View all health information</li>
-          </ul>
-        </div>
-        <p><a href="{{supportWorkspaceUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #16a34a;">Manage Access Approved</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>Good news! {{patientName}} has approved your request for manage-level access.</p>
+ <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
+ <p>You can now:</p>
+ <ul style="line-height: 1.8;">
+ <li>Upload and manage medical documents</li>
+ <li>Send messages to the patient and team</li>
+ <li>Create, assign, and update tasks</li>
+ <li>View all health information</li>
+ </ul>
+ </div>
+ <p><a href="{{supportWorkspaceUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: ["caregiverName", "patientName", "supportWorkspaceUrl"],
     category: "transactional",
   },
@@ -618,15 +618,15 @@ const emailTemplates: Record<string, EmailTemplate> = {
     name: "Manage Access Request Denied",
     subject: "{{patientName}} declined your manage access request",
     htmlBody: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #64748b;">Manage Access Request Declined</h2>
-        <p>Hi {{caregiverName}},</p>
-        <p>{{patientName}} has declined your request for manage-level access.</p>
-        <p>You still have view-only access to their health information. If you have questions about this decision, please reach out to {{patientName}} directly.</p>
-        <p><a href="{{supportWorkspaceUrl}}" style="background: #64748b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
-        <p>Best regards,<br>The Polaris Health Team</p>
-      </div>
-    `,
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <h2 style="color: #64748b;">Manage Access Request Declined</h2>
+ <p>Hi {{caregiverName}},</p>
+ <p>{{patientName}} has declined your request for manage-level access.</p>
+ <p>You still have view-only access to their health information. If you have questions about this decision, please reach out to {{patientName}} directly.</p>
+ <p><a href="{{supportWorkspaceUrl}}" style="background: #64748b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
+ <p>Best regards,<br>The Polaris Health Team</p>
+ </div>
+ `,
     variables: ["caregiverName", "patientName", "supportWorkspaceUrl"],
     category: "transactional",
   },
@@ -1132,8 +1132,8 @@ export class EmailNotificationService {
   ): Promise<NotificationPreference | null> {
     try {
       const result = await this.env.DB.prepare(`
-        SELECT * FROM notification_preferences WHERE user_id = ?1
-      `)
+ SELECT * FROM notification_preferences WHERE user_id = ?1
+ `)
         .bind(userId)
         .first();
 
@@ -1150,10 +1150,10 @@ export class EmailNotificationService {
   ): Promise<void> {
     try {
       await this.env.DB.prepare(`
-        INSERT OR REPLACE INTO notification_preferences (
-          user_id, email, enabled, categories, frequency, digest_time
-        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-      `)
+ INSERT OR REPLACE INTO notification_preferences (
+ user_id, email, enabled, categories, frequency, digest_time
+ ) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+ `)
         .bind(
           preferences.userId,
           preferences.email,
@@ -1191,11 +1191,11 @@ export class EmailNotificationService {
   ): Promise<void> {
     try {
       await this.env.DB.prepare(`
-        INSERT INTO email_notifications (
-          id, to, subject, template, data, priority, scheduled_at,
-          status, retry_count, last_error
-        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
-      `)
+ INSERT INTO email_notifications (
+ id, to, subject, template, data, priority, scheduled_at,
+ status, retry_count, last_error
+ ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+ `)
         .bind(
           notification.id,
           notification.to,
@@ -1218,11 +1218,11 @@ export class EmailNotificationService {
   private async getPendingNotifications(): Promise<EmailNotification[]> {
     try {
       const { results } = await this.env.DB.prepare(`
-        SELECT * FROM email_notifications
-        WHERE status = 'pending'
-        ORDER BY priority DESC, created_at ASC
-        LIMIT 100
-      `).all();
+ SELECT * FROM email_notifications
+ WHERE status = 'pending'
+ ORDER BY priority DESC, created_at ASC
+ LIMIT 100
+ `).all();
 
       return (results ?? []).map((row) => ({
         ...row,
@@ -1287,8 +1287,8 @@ export class EmailNotificationService {
   private async getNotification(id: string): Promise<EmailNotification | null> {
     try {
       const result = await this.env.DB.prepare(`
-        SELECT * FROM email_notifications WHERE id = ?1
-      `)
+ SELECT * FROM email_notifications WHERE id = ?1
+ `)
         .bind(id)
         .first();
 
@@ -1311,10 +1311,10 @@ export class EmailNotificationService {
   ): Promise<void> {
     try {
       await this.env.DB.prepare(`
-        UPDATE email_notifications
-        SET status = ?1, sent_at = ?2, last_error = ?3
-        WHERE id = ?4
-      `)
+ UPDATE email_notifications
+ SET status = ?1, sent_at = ?2, last_error = ?3
+ WHERE id = ?4
+ `)
         .bind(
           status,
           status === "sent" ? new Date().toISOString() : null,

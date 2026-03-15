@@ -318,7 +318,7 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
         {t.filter.label}
       </Label>
       <Select value={category} onValueChange={setCategory}>
-        <SelectTrigger id={selectId} className="w-60">
+        <SelectTrigger id={selectId} className="w-full sm:w-60">
           <SelectValue placeholder={t.filter.placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -622,7 +622,7 @@ function ReportsSkeleton() {
   const placeholders = ["report-1", "report-2", "report-3", "report-4"];
   return (
     <div className="space-y-4">
-      <Skeleton className="h-10 w-60" />
+      <Skeleton className="h-10 w-full sm:w-60" />
       <div className="space-y-3">
         {placeholders.map((key) => (
           <Skeleton key={key} className="h-20 w-full" />

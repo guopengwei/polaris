@@ -110,57 +110,57 @@ export async function sendVerificationEmail(params: {
   const greeting = formatName(copy.greeting, params.firstName);
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; border-radius: 8px 8px 0 0;">
-        <h1 style="margin: 0; font-size: 28px;">${copy.heroTitle}</h1>
-        <p style="margin: 10px 0 0 0; opacity: 0.9;">${copy.heroSubtitle}</p>
-      </div>
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; border-radius: 8px 8px 0 0;">
+ <h1 style="margin: 0; font-size: 28px;">${copy.heroTitle}</h1>
+ <p style="margin: 10px 0 0 0; opacity: 0.9;">${copy.heroSubtitle}</p>
+ </div>
 
-      <div style="background: #ffffff; padding: 40px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
-        <h2 style="color: #1f2937; margin: 0 0 20px 0;">${copy.heading}</h2>
+ <div style="background: #ffffff; padding: 40px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+ <h2 style="color: #1f2937; margin: 0 0 20px 0;">${copy.heading}</h2>
 
-        <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
-          ${greeting}<br><br>
-          ${copy.intro}
-        </p>
+ <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
+ ${greeting}<br><br>
+ ${copy.intro}
+ </p>
 
-        <div style="text-align: center; margin: 40px 0;">
-          <a href="${params.verificationUrl}"
-             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    color: white;
-                    padding: 16px 32px;
-                    text-decoration: none;
-                    border-radius: 8px;
-                    font-weight: 600;
-                    font-size: 16px;
-                    display: inline-block;">
-            ${copy.action}
-          </a>
-        </div>
+ <div style="text-align: center; margin: 40px 0;">
+ <a href="${params.verificationUrl}"
+ style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ color: white;
+ padding: 16px 32px;
+ text-decoration: none;
+ border-radius: 8px;
+ font-weight: 600;
+ font-size: 16px;
+ display: inline-block;">
+ ${copy.action}
+ </a>
+ </div>
 
-        <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 30px 0;">
-          ${copy.copyInstruction}<br>
-          <span style="background: #f9fafb; padding: 8px 12px; border-radius: 4px; font-family: monospace; word-break: break-all; display: inline-block; margin-top: 8px;">${params.verificationUrl}</span>
-        </p>
+ <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 30px 0;">
+ ${copy.copyInstruction}<br>
+ <span style="background: #f9fafb; padding: 8px 12px; border-radius: 4px; font-family: monospace; word-break: break-all; display: inline-block; margin-top: 8px;">${params.verificationUrl}</span>
+ </p>
 
-        <div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px; padding: 16px; margin: 30px 0;">
-          <p style="margin: 0; color: #92400e; font-size: 14px;">
-            <strong>${copy.expiryLabel}</strong> ${copy.expiryDetail}
-          </p>
-        </div>
+ <div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px; padding: 16px; margin: 30px 0;">
+ <p style="margin: 0; color: #92400e; font-size: 14px;">
+ <strong>${copy.expiryLabel}</strong> ${copy.expiryDetail}
+ </p>
+ </div>
 
-        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 40px 0;">
+ <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 40px 0;">
 
-        <p style="color: #6b7280; font-size: 14px; margin: 0;">
-          ${copy.ignore}
-        </p>
-      </div>
+ <p style="color: #6b7280; font-size: 14px; margin: 0;">
+ ${copy.ignore}
+ </p>
+ </div>
 
-      <div style="text-align: center; padding: 20px 0; color: #6b7280; font-size: 12px;">
-        <p style="margin: 0;">${emails.footerCopyright}</p>
-      </div>
-    </div>
-  `;
+ <div style="text-align: center; padding: 20px 0; color: #6b7280; font-size: 12px;">
+ <p style="margin: 0;">${emails.footerCopyright}</p>
+ </div>
+ </div>
+ `;
 
   const text = `
 ${copy.heroTitle}
@@ -176,7 +176,7 @@ ${copy.expiryLabel} ${copy.expiryDetail}
 ${copy.ignore}
 
 ${emails.footerCopyright}
-  `.trim();
+ `.trim();
 
   return sendEmail({
     to: params.to,
@@ -200,63 +200,63 @@ export async function sendPasswordResetEmail(params: {
   const greeting = formatName(copy.greeting, params.firstName);
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 40px; text-align: center; border-radius: 8px 8px 0 0;">
-        <h1 style="margin: 0; font-size: 28px;">${copy.heroTitle}</h1>
-        <p style="margin: 10px 0 0 0; opacity: 0.9;">${copy.heroSubtitle}</p>
-      </div>
+ <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+ <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 40px; text-align: center; border-radius: 8px 8px 0 0;">
+ <h1 style="margin: 0; font-size: 28px;">${copy.heroTitle}</h1>
+ <p style="margin: 10px 0 0 0; opacity: 0.9;">${copy.heroSubtitle}</p>
+ </div>
 
-      <div style="background: #ffffff; padding: 40px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
-        <h2 style="color: #1f2937; margin: 0 0 20px 0;">${copy.heading}</h2>
+ <div style="background: #ffffff; padding: 40px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+ <h2 style="color: #1f2937; margin: 0 0 20px 0;">${copy.heading}</h2>
 
-        <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
-          ${greeting}<br><br>
-          ${copy.intro}
-        </p>
+ <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
+ ${greeting}<br><br>
+ ${copy.intro}
+ </p>
 
-        <div style="text-align: center; margin: 40px 0;">
-          <a href="${params.resetUrl}"
-             style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-                    color: white;
-                    padding: 16px 32px;
-                    text-decoration: none;
-                    border-radius: 8px;
-                    font-weight: 600;
-                    font-size: 16px;
-                    display: inline-block;">
-            ${copy.action}
-          </a>
-        </div>
+ <div style="text-align: center; margin: 40px 0;">
+ <a href="${params.resetUrl}"
+ style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+ color: white;
+ padding: 16px 32px;
+ text-decoration: none;
+ border-radius: 8px;
+ font-weight: 600;
+ font-size: 16px;
+ display: inline-block;">
+ ${copy.action}
+ </a>
+ </div>
 
-        <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 30px 0;">
-          ${copy.copyInstruction}<br>
-          <span style="background: #f9fafb; padding: 8px 12px; border-radius: 4px; font-family: monospace; word-break: break-all; display: inline-block; margin-top: 8px;">${params.resetUrl}</span>
-        </p>
+ <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 30px 0;">
+ ${copy.copyInstruction}<br>
+ <span style="background: #f9fafb; padding: 8px 12px; border-radius: 4px; font-family: monospace; word-break: break-all; display: inline-block; margin-top: 8px;">${params.resetUrl}</span>
+ </p>
 
-        <div style="background: #fef2f2; border: 1px solid #ef4444; border-radius: 6px; padding: 16px; margin: 30px 0;">
-          <p style="margin: 0; color: #991b1b; font-size: 14px;">
-            <strong>${copy.expiryLabel}</strong> ${copy.expiryDetail}
-          </p>
-        </div>
+ <div style="background: #fef2f2; border: 1px solid #ef4444; border-radius: 6px; padding: 16px; margin: 30px 0;">
+ <p style="margin: 0; color: #991b1b; font-size: 14px;">
+ <strong>${copy.expiryLabel}</strong> ${copy.expiryDetail}
+ </p>
+ </div>
 
-        <div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px; padding: 16px; margin: 30px 0;">
-          <p style="margin: 0; color: #92400e; font-size: 14px;">
-            ${copy.ignore}
-          </p>
-        </div>
+ <div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px; padding: 16px; margin: 30px 0;">
+ <p style="margin: 0; color: #92400e; font-size: 14px;">
+ ${copy.ignore}
+ </p>
+ </div>
 
-        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 40px 0;">
+ <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 40px 0;">
 
-        <p style="color: #6b7280; font-size: 14px; margin: 0;">
-          ${copy.supportNote}
-        </p>
-      </div>
+ <p style="color: #6b7280; font-size: 14px; margin: 0;">
+ ${copy.supportNote}
+ </p>
+ </div>
 
-      <div style="text-align: center; padding: 20px 0; color: #6b7280; font-size: 12px;">
-        <p style="margin: 0;">${emails.footerCopyright}</p>
-      </div>
-    </div>
-  `;
+ <div style="text-align: center; padding: 20px 0; color: #6b7280; font-size: 12px;">
+ <p style="margin: 0;">${emails.footerCopyright}</p>
+ </div>
+ </div>
+ `;
 
   const text = `
 ${copy.heroTitle}
@@ -274,7 +274,7 @@ ${copy.ignore}
 ${copy.supportNote}
 
 ${emails.footerCopyright}
-  `.trim();
+ `.trim();
 
   return sendEmail({
     to: params.to,

@@ -29,25 +29,25 @@ export async function getLlmCacheStats(now = new Date()): Promise<{
       namespace: llmCacheEntries.namespace,
       entryCount: sql<number>`count(*)`,
       expiredCount: sql<number>`sum(
-        CASE
-          WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
-            AND ${llmCacheEntries.expiresAt} <= ${nowParam}
-          THEN 1
-          ELSE 0
-        END
-      )`,
+ CASE
+ WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
+ AND ${llmCacheEntries.expiresAt} <= ${nowParam}
+ THEN 1
+ ELSE 0
+ END
+ )`,
       totalBytes: sql<number>`sum(length(${llmCacheEntries.payload}))`,
       lastUpdatedAt:
         sql<Date | null>`MAX(${llmCacheEntries.updatedAt})`.mapWith(
           llmCacheEntries.updatedAt,
         ),
       nextExpiryAt: sql<Date | null>`MIN(
-        CASE
-          WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
-            AND ${llmCacheEntries.expiresAt} > ${nowParam}
-          THEN ${llmCacheEntries.expiresAt}
-        END
-      )`.mapWith(llmCacheEntries.expiresAt),
+ CASE
+ WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
+ AND ${llmCacheEntries.expiresAt} > ${nowParam}
+ THEN ${llmCacheEntries.expiresAt}
+ END
+ )`.mapWith(llmCacheEntries.expiresAt),
     })
     .from(llmCacheEntries)
     .groupBy(llmCacheEntries.namespace)
@@ -57,13 +57,13 @@ export async function getLlmCacheStats(now = new Date()): Promise<{
     .select({
       entryCount: sql<number>`count(*)`,
       expiredCount: sql<number>`sum(
-        CASE
-          WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
-            AND ${llmCacheEntries.expiresAt} <= ${nowParam}
-          THEN 1
-          ELSE 0
-        END
-      )`,
+ CASE
+ WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
+ AND ${llmCacheEntries.expiresAt} <= ${nowParam}
+ THEN 1
+ ELSE 0
+ END
+ )`,
       totalBytes: sql<number>`sum(length(${llmCacheEntries.payload}))`,
     })
     .from(llmCacheEntries);

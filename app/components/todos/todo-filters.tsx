@@ -92,7 +92,7 @@ export function TodoFilters({
                 type="button"
                 onClick={() => onFilterChange(filter.value)}
                 className={cn(
-                  "whitespace-nowrap rounded-full border px-4 py-1.5 font-medium text-xs transition-all",
+                  "whitespace-nowrap rounded-full border px-4 py-1.5 font-medium text-xs transition",
                   currentFilter === filter.value
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border/60 bg-background text-muted-foreground",
@@ -135,7 +135,7 @@ export function TodoFilters({
                       type="button"
                       onClick={() => onPriorityChange(p.value)}
                       className={cn(
-                        "rounded-full border px-4 py-2 text-sm transition-all",
+                        "rounded-full border px-4 py-2 text-sm transition",
                         currentPriority === p.value
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border/60 text-muted-foreground",
@@ -155,7 +155,7 @@ export function TodoFilters({
                       type="button"
                       onClick={() => onCategoryChange(c.value)}
                       className={cn(
-                        "rounded-full border px-4 py-2 text-sm transition-all",
+                        "rounded-full border px-4 py-2 text-sm transition",
                         currentCategory === c.value
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border/60 text-muted-foreground",

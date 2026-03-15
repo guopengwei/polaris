@@ -54,7 +54,7 @@ function MessageBubbleComponent({
         <div className="group/bubble relative">
           <div
             className={cn(
-              "px-4 py-2 text-sm shadow-sm transition-all",
+              "px-4 py-2 text-sm shadow-sm transition",
               isOwn
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-foreground",

@@ -33,11 +33,11 @@ const categoryConfig: Record<
   },
   appointment: {
     icon: Calendar,
-    color: "text-blue-600",
+    color: "text-info",
   },
   exercise: {
     icon: Activity,
-    color: "text-green-600",
+    color: "text-success",
   },
   diet: {
     icon: Utensils,
@@ -49,7 +49,7 @@ const categoryConfig: Record<
   },
   other: {
     icon: MoreHorizontal,
-    color: "text-gray-600",
+    color: "text-muted-foreground",
   },
 };
 

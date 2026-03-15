@@ -627,7 +627,7 @@ export default function ExploreRoute() {
             key={tool.id}
             className={cn(
               "group flex h-full flex-col border-border/60",
-              "bg-card/80 shadow-sm transition-all",
+              "bg-card/80 shadow-sm transition",
               "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md",
             )}
           >

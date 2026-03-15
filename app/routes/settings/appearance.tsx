@@ -21,20 +21,20 @@ const THEME_PREVIEWS: Record<
 > = {
   light: {
     container: "bg-gradient-to-br from-white via-slate-50 to-slate-100",
-    card: "bg-white/80 border border-slate-200/80",
+    card: "bg-white border border-slate-200/80",
     pill: "bg-slate-200/90",
     accent: "bg-primary/80 text-white",
   },
   dark: {
     container: "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900",
-    card: "bg-slate-900/80 border border-slate-800",
+    card: "bg-slate-900 border border-slate-800",
     pill: "bg-slate-700",
     accent: "bg-white/10 text-white",
   },
   system: {
     container:
       "bg-gradient-to-br from-slate-900 via-indigo-900/60 to-slate-100 text-slate-900",
-    card: "bg-white/80 border border-slate-200/60",
+    card: "bg-white border border-slate-200/60",
     pill: "bg-indigo-500/20",
     accent: "bg-indigo-600/80 text-white",
   },
@@ -118,7 +118,7 @@ export default function AppearanceRoute() {
       </div>
 
       <div className="border-border/60 border-t px-4 py-6 sm:px-6">
-        <div className="rounded-xl border border-border/60 bg-background/70 p-4">
+        <div className="rounded-xl border border-border/60 bg-background p-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="font-medium">{t.largeText.title}</p>

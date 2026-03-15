@@ -254,7 +254,7 @@ export default function AvatarCropper({
           />
           {isUploading && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="rounded-full bg-black/50 p-2 text-white backdrop-blur-md">
+              <span className="rounded-full bg-black p-2 text-white">
                 <Spinner className="size-4" />
               </span>
             </div>

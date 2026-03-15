@@ -95,7 +95,7 @@ export function MessageComposer({
     >
       <form
         onSubmit={handleSubmit}
-        className="relative flex items-end gap-2 rounded-xl border bg-muted/30 p-2 shadow-sm transition-all focus-within:border-primary/50 focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/20"
+        className="relative flex items-end gap-2 rounded-xl border bg-muted/30 p-2 shadow-sm transition focus-within:border-primary/50 focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/20"
       >
         <Tooltip>
           <TooltipTrigger asChild>
@@ -135,7 +135,7 @@ export function MessageComposer({
           size="icon"
           disabled={!value.trim() || isSending}
           className={cn(
-            "h-11 w-11 shrink-0 transition-all md:h-9 md:w-9",
+            "h-11 w-11 shrink-0 transition md:h-9 md:w-9",
             value.trim() ? "opacity-100" : "opacity-50",
           )}
           aria-label={t.input.sendAria}

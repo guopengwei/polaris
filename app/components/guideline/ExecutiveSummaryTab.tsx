@@ -249,7 +249,7 @@ export function ExecutiveSummaryTab({
       )}
 
       {/* Important Note */}
-      <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
+      <Card className="border-blue-200 bg-info/5 dark:border-blue-900 dark:bg-blue-950">
         <CardContent className="pt-6">
           <p className="break-words font-semibold text-sm">
             {t.disclaimer.title}

@@ -27,7 +27,7 @@ export function WorkspaceViewToggle({
   return (
     <fieldset
       className={cn(
-        "inline-flex rounded-full border border-border/60 bg-background/80 p-1 text-xs",
+        "inline-flex rounded-full border border-border/60 bg-background p-1 text-xs",
         className,
       )}
     >

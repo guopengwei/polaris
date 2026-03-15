@@ -53,7 +53,7 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
       {report.questionsForOncologist.length > 0 && (
         <SectionCard
           title={t.questions.title}
-          icon={<MessageCircleQuestionIcon className="size-5 text-blue-600" />}
+          icon={<MessageCircleQuestionIcon className="size-5 text-info" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">

@@ -8,9 +8,9 @@ import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useTranslations } from "~/lib/i18n/context";
 
 interface ScrollToTopProps {
-  threshold?: number;
-  className?: string;
-  mobileOnly?: boolean;
+ threshold?: number;
+ className?: string;
+ mobileOnly?: boolean;
 }
 
 /**
@@ -19,59 +19,59 @@ interface ScrollToTopProps {
  * By default, only shown on mobile devices.
  */
 export function ScrollToTop({
-  threshold = 500,
-  className,
-  mobileOnly = true,
+ threshold = 500,
+ className,
+ mobileOnly = true,
 }: ScrollToTopProps) {
-  const { common } = useTranslations();
-  const [isVisible, setIsVisible] = React.useState(false);
-  const isMobile = useIsMobile();
-  const prefersReducedMotion = useReducedMotion();
+ const { common } = useTranslations();
+ const [isVisible, setIsVisible] = React.useState(false);
+ const isMobile = useIsMobile();
+ const prefersReducedMotion = useReducedMotion();
 
-  React.useEffect(() => {
-    const handleScroll = () => {
-      setIsVisible(window.scrollY > threshold);
-    };
+ React.useEffect(() => {
+ const handleScroll = () => {
+ setIsVisible(window.scrollY > threshold);
+ };
 
-    // Check initial state
-    handleScroll();
+ // Check initial state
+ handleScroll();
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [threshold]);
+ window.addEventListener("scroll", handleScroll, { passive: true });
+ return () => window.removeEventListener("scroll", handleScroll);
+ }, [threshold]);
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-  };
+ const scrollToTop = () => {
+ window.scrollTo({
+ top: 0,
+ behavior: prefersReducedMotion ? "auto" : "smooth",
+ });
+ };
 
-  // Only show on mobile if mobileOnly is true
-  if (mobileOnly && !isMobile) {
-    return null;
-  }
+ // Only show on mobile if mobileOnly is true
+ if (mobileOnly && !isMobile) {
+ return null;
+ }
 
-  if (!isVisible) {
-    return null;
-  }
+ if (!isVisible) {
+ return null;
+ }
 
-  return (
-    <div
-      className={cn(
-        "fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-4 z-app-overlay md:bottom-8",
-        className,
-      )}
-    >
-      <Button
-        variant="secondary"
-        size="icon-lg"
-        onClick={scrollToTop}
-        className="rounded-full shadow-lg"
-        aria-label={common.actions.scrollToTop}
-      >
-        <ChevronUp className="size-5" />
-      </Button>
-    </div>
-  );
+ return (
+ <div
+ className={cn(
+ "fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-4 z-app-overlay md:bottom-8",
+ className,
+ )}
+ >
+ <Button
+ variant="secondary"
+ size="icon-lg"
+ onClick={scrollToTop}
+ className="rounded-full shadow-lg"
+ aria-label={common.actions.scrollToTop}
+ >
+ <ChevronUp className="size-5" />
+ </Button>
+ </div>
+ );
 }

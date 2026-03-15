@@ -471,8 +471,8 @@ export function SectionCard({
 
 export function InfoCallout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
-      <InfoIcon className="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400" />
+    <div className="flex gap-3 rounded-lg border border-blue-200 bg-info/5 p-4 dark:border-blue-900 dark:bg-blue-950">
+      <InfoIcon className="mt-0.5 size-5 shrink-0 text-info dark:text-info" />
       <div className="flex-1 text-sm">{children}</div>
     </div>
   );

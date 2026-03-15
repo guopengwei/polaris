@@ -958,7 +958,7 @@ export default function GuidelinesPage() {
                   variant="outline"
                   size="sm"
                   disabled={isRunningAnalysis}
-                  className="border-amber-300 bg-white/90 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/40"
+                  className="border-amber-300 bg-white text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/40"
                 >
                   {selection.languageMismatch.regenerateButton}
                 </Button>
@@ -1694,42 +1694,42 @@ function GuidelineAnalysisCard({
                             <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
                               <TabsTrigger
                                 value="overview"
-                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                                 title={analysisCopy.tabs.overview}
                               >
                                 {analysisCopy.tabs.overview}
                               </TabsTrigger>
                               <TabsTrigger
                                 value="diagnosis"
-                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                                 title={analysisCopy.tabs.diagnosis}
                               >
                                 {analysisCopy.tabs.diagnosis}
                               </TabsTrigger>
                               <TabsTrigger
                                 value="treatment"
-                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                                 title={analysisCopy.tabs.treatment}
                               >
                                 {analysisCopy.tabs.treatment}
                               </TabsTrigger>
                               <TabsTrigger
                                 value="toxicity"
-                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                                 title={analysisCopy.tabs.toxicity}
                               >
                                 {analysisCopy.tabs.toxicity}
                               </TabsTrigger>
                               <TabsTrigger
                                 value="holistic"
-                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                                 title={analysisCopy.tabs.holistic}
                               >
                                 {analysisCopy.tabs.holistic}
                               </TabsTrigger>
                               <TabsTrigger
                                 value="questions"
-                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                                 title={analysisCopy.tabs.questions}
                               >
                                 {analysisCopy.tabs.questions}
@@ -1793,7 +1793,7 @@ function GuidelineAnalysisCard({
 
             <div className="hidden space-y-10 print:block">
               <section className="space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {analysisCopy.tabs.overview}
                 </h2>
                 <ExecutiveSummaryTab
@@ -1804,7 +1804,7 @@ function GuidelineAnalysisCard({
               </section>
 
               <section className="print-break-before-page space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {analysisCopy.tabs.diagnosis}
                 </h2>
                 <DiagnosisTab
@@ -1813,7 +1813,7 @@ function GuidelineAnalysisCard({
               </section>
 
               <section className="print-break-before-page space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {analysisCopy.tabs.treatment}
                 </h2>
                 <TreatmentStrategyTab
@@ -1822,7 +1822,7 @@ function GuidelineAnalysisCard({
               </section>
 
               <section className="print-break-before-page space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {analysisCopy.tabs.toxicity}
                 </h2>
                 <ToxicityTab
@@ -1831,7 +1831,7 @@ function GuidelineAnalysisCard({
               </section>
 
               <section className="print-break-before-page space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {analysisCopy.tabs.holistic}
                 </h2>
                 <HolisticCareTab
@@ -1840,7 +1840,7 @@ function GuidelineAnalysisCard({
               </section>
 
               <section className="print-break-before-page space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {analysisCopy.tabs.questions}
                 </h2>
                 <DoctorQuestionsTab

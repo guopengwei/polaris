@@ -346,7 +346,7 @@ function HeroSection({
           {steps.map((step) => (
             <div
               key={step.id}
-              className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/60 p-2 sm:p-3"
+              className="flex items-center gap-3 rounded-lg border border-border/60 bg-background p-2 sm:p-3"
             >
               {step.done ? (
                 <CheckCircle2Icon
@@ -623,7 +623,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
                       <p
                         className={`text-xs ${
                           isOverdue
-                            ? "text-red-600"
+                            ? "text-destructive"
                             : isDueToday
                               ? "text-orange-600"
                               : "text-muted-foreground"

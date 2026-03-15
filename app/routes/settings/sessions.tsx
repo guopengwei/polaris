@@ -50,7 +50,7 @@ export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
       <div className="px-4 py-6 sm:px-6">
         <Suspense
           fallback={
-            <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-background/70 shadow-sm">
+            <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-background shadow-sm">
               <div className="flex flex-col gap-2 px-4 py-3">
                 <Skeleton className="h-4 w-6/12" />
                 <Skeleton className="h-4 w-8/12" />
@@ -65,7 +65,7 @@ export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
           <Await
             resolve={loaderData.listSessions}
             errorElement={
-              <div className="flex items-center justify-between rounded-2xl border border-border/60 bg-background/70 px-4 py-3 shadow-sm">
+              <div className="flex items-center justify-between rounded-2xl border border-border/60 bg-background px-4 py-3 shadow-sm">
                 <p>{t.errorLoading}</p>
                 <Button
                   variant="outline"
@@ -82,7 +82,7 @@ export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
           >
             {(resolvedSessions) => (
               <div className="space-y-4">
-                <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-background/70 shadow-sm">
+                <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-background shadow-sm">
                   {resolvedSessions.length === 0 ? (
                     <div className="px-4 py-3">{t.empty}</div>
                   ) : (

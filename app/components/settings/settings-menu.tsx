@@ -82,7 +82,7 @@ export function Menu() {
   const settingsT = useTranslations().dashboard.settings.menu;
   return (
     <div className="-mx-4 sm:-mx-6 lg:-mx-8 sticky top-[var(--app-header-height)] z-app-header mb-8 px-4 pt-2 sm:px-6 lg:px-8">
-      <div className="rounded-2xl border border-border/60 bg-background/95 px-2 py-2 shadow-sm backdrop-blur-sm">
+      <div className="rounded-2xl border border-border/60 bg-background px-2 py-2 shadow-sm">
         <nav
           className="flex gap-2 overflow-x-auto"
           aria-label={settingsT.title}
@@ -98,7 +98,7 @@ export function Menu() {
                   {
                     "border-border/70 bg-background font-medium text-foreground shadow-sm":
                       isActive,
-                    "hover:border-border/60 hover:bg-background/70 hover:text-foreground":
+                    "hover:border-border/60 hover:bg-background hover:text-foreground":
                       !isActive,
                   },
                 )

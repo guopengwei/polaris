@@ -155,7 +155,7 @@ export function DocumentsClient({
   if (documentsError) {
     return (
       <div className="py-12 text-center">
-        <p className="mb-4 text-red-500">{listStrings.error.title}</p>
+        <p className="mb-4 text-destructive">{listStrings.error.title}</p>{" "}
         <Button onClick={() => refetchDocuments()} variant="outline">
           {listStrings.error.retryLabel}
         </Button>
@@ -241,7 +241,7 @@ function DocumentStatusFilters({
           >
             <Link to={`?status=${statusKey}`}>
               <span className="font-medium text-xs">{label}</span>
-              <span className="rounded bg-background/60 px-2 py-0.5 text-foreground text-xs">
+              <span className="rounded bg-background px-2 py-0.5 text-foreground text-xs">
                 {count}
               </span>
             </Link>

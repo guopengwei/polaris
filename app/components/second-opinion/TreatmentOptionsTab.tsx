@@ -54,7 +54,7 @@ export function TreatmentOptionsTab({
       {report.treatmentReview.alternativeOptions.length > 0 && (
         <SectionCard
           title={t.titles.alternativeOptions}
-          icon={<PillIcon className="size-5 text-blue-600" />}
+          icon={<PillIcon className="size-5 text-info" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">
@@ -150,13 +150,13 @@ export function TreatmentOptionsTab({
         report.treatmentReview.emergingTherapies.length === 0 && (
           <SectionCard
             title={t.titles.summary}
-            icon={<CheckCircle2Icon className="size-5 text-green-600" />}
+            icon={<CheckCircle2Icon className="size-5 text-success" />}
           >
-            <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
-              <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
+            <div className="rounded-lg border-green-500 border-l-4 bg-success/5 p-4 dark:bg-green-950">
+              <p className="break-words font-semibold text-sm text-success-foreground dark:text-green-100">
                 {t.summary.goodTitle}
               </p>
-              <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
+              <p className="mt-2 break-words text-sm text-success-foreground dark:text-green-200">
                 {t.summary.goodDescription}
               </p>
             </div>

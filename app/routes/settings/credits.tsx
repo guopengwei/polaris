@@ -62,11 +62,11 @@ function getTransactionIcon(type: string) {
     case "purchase":
       return <ArrowDownIcon className="h-4 w-4 text-emerald-500" />;
     case "usage":
-      return <ArrowUpIcon className="h-4 w-4 text-red-500" />;
+      return <ArrowUpIcon className="h-4 w-4 text-destructive" />;
     case "reservation":
       return <ClockIcon className="h-4 w-4 text-amber-500" />;
     default:
-      return <CoinsIcon className="h-4 w-4 text-gray-500" />;
+      return <CoinsIcon className="h-4 w-4 text-muted-foreground" />;
   }
 }
 
@@ -201,7 +201,7 @@ export default function CreditSettingsRoute() {
                             tx.amount > 0
                               ? "text-emerald-600 dark:text-emerald-400"
                               : tx.amount < 0
-                                ? "text-red-600 dark:text-red-400"
+                                ? "text-destructive dark:text-destructive"
                                 : ""
                           }
                         >

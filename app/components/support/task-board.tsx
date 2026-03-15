@@ -874,7 +874,7 @@ function TaskDetailSheet({
                       {translateError(fetcher.data.error, t)}
                     </p>
                   ) : null}
-                  <SheetFooter className="border-border/60 border-t bg-background/80 p-4">
+                  <SheetFooter className="border-border/60 border-t bg-background p-4">
                     <Button type="submit" disabled={isSaving}>
                       {isSaving ? t.form.saving : t.form.saveChanges}
                     </Button>

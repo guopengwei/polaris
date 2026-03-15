@@ -65,13 +65,13 @@ export function CriticalIssuesTab({
       {!hasIssues ? (
         <SectionCard
           title={t.noIssues.title}
-          icon={<ClipboardListIcon className="size-5 text-green-600" />}
+          icon={<ClipboardListIcon className="size-5 text-success" />}
         >
-          <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
-            <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
+          <div className="rounded-lg border-green-500 border-l-4 bg-success/5 p-4 dark:bg-green-950">
+            <p className="break-words font-semibold text-sm text-success-foreground dark:text-green-100">
               {t.noIssues.goodTitle}
             </p>
-            <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
+            <p className="mt-2 break-words text-sm text-success-foreground dark:text-green-200">
               {t.noIssues.goodDescription}
             </p>
           </div>
@@ -82,7 +82,7 @@ export function CriticalIssuesTab({
           {report.redFlags.length > 0 && (
             <SectionCard
               title={t.redFlags.title}
-              icon={<ShieldAlertIcon className="size-5 text-red-600" />}
+              icon={<ShieldAlertIcon className="size-5 text-destructive" />}
             >
               <InfoCallout>
                 <p className="break-words font-semibold">
@@ -99,10 +99,10 @@ export function CriticalIssuesTab({
                   return (
                     <div
                       key={`${flag.flag}-${flag.severity}`}
-                      className="rounded-lg border-red-500 border-l-4 bg-red-50 p-4 dark:bg-red-950"
+                      className="rounded-lg border-red-500 border-l-4 bg-destructive/5 p-4 dark:bg-red-950"
                     >
                       <div className="flex items-center justify-between gap-4">
-                        <h4 className="break-words font-semibold text-red-900 dark:text-red-100">
+                        <h4 className="break-words font-semibold text-destructive-foreground dark:text-red-100">
                           {flag.flag}
                         </h4>
                         <Badge
@@ -112,7 +112,7 @@ export function CriticalIssuesTab({
                           {severityConfig.label}
                         </Badge>
                       </div>
-                      <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-red-800 text-sm dark:text-red-200">
+                      <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-destructive-foreground text-sm dark:text-red-200">
                         {flag.reasoning}
                       </Markdown>
                     </div>
@@ -164,7 +164,7 @@ export function CriticalIssuesTab({
           {/* Summary Guidance */}
           <SectionCard
             title={t.guidance.title}
-            icon={<AlertTriangleIcon className="size-5 text-blue-600" />}
+            icon={<AlertTriangleIcon className="size-5 text-info" />}
           >
             <div className="space-y-3 text-sm">
               <p className="break-words font-medium">

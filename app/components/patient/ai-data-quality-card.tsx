@@ -79,7 +79,7 @@ export function AiDataQualityCard({
       )}
     >
       <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-primary shadow-sm dark:bg-black/30">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm dark:bg-black/30">
           <ShieldCheckIcon className="size-4" aria-hidden />
         </div>
         <div className="min-w-0 space-y-1">

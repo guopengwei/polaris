@@ -56,7 +56,7 @@ export function AssistantSummaryCard({
       )}
     >
       <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-sky-500 shadow-sm dark:bg-black/30 dark:text-sky-200">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-sky-500 shadow-sm dark:bg-black/30 dark:text-sky-200">
           <SparklesIcon className="size-4" aria-hidden />
         </div>
 

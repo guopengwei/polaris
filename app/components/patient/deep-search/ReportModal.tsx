@@ -258,10 +258,12 @@ export function DeepSearchReportModal({
             />
             {report?.userQuery ? (
               <div className="mt-4 space-y-1 rounded-lg border p-4">
-                <p className="font-semibold text-gray-900 text-sm">
+                <p className="font-semibold text-foreground text-sm">
                   {t.reportModal.clinicalQuestionTitle}
                 </p>
-                <p className="text-gray-700 text-sm">{report.userQuery}</p>
+                <p className="text-muted-foreground text-sm">
+                  {report.userQuery}
+                </p>
               </div>
             ) : null}
           </div>
@@ -314,7 +316,7 @@ export function DeepSearchReportModal({
 
             <div className="hidden space-y-10 print:block">
               <section className="space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {t.reportViewer.mainReport.title}
                 </h2>
                 {report?.fullReport ? (
@@ -326,17 +328,17 @@ export function DeepSearchReportModal({
                     {report.fullReport}
                   </Markdown>
                 ) : (
-                  <p className="text-gray-500 text-sm">
+                  <p className="text-muted-foreground text-sm">
                     {t.reportViewer.mainReport.pending}
                   </p>
                 )}
               </section>
 
               <section className="print-break-before-page space-y-3">
-                <h2 className="font-semibold text-gray-900 text-lg">
+                <h2 className="font-semibold text-foreground text-lg">
                   {t.reportViewer.references.title}
                 </h2>
-                <p className="text-gray-500 text-sm">
+                <p className="text-muted-foreground text-sm">
                   {t.reportViewer.references.description}
                 </p>
                 {citationsMarkdown ? (
@@ -348,7 +350,9 @@ export function DeepSearchReportModal({
                     {citationsMarkdown}
                   </Markdown>
                 ) : (
-                  <p className="text-gray-500 text-sm">{t.citations.empty}</p>
+                  <p className="text-muted-foreground text-sm">
+                    {t.citations.empty}
+                  </p>
                 )}
               </section>
 

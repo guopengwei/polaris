@@ -177,7 +177,7 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
 
         {/* Caregiver Guidance */}
         {holistic.psychosocial.caregiverGuidance && (
-          <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+          <div className="mt-6 rounded-lg border border-blue-200 bg-info/5 p-4 dark:border-blue-900 dark:bg-blue-950">
             <h4 className="mb-2 break-words font-semibold text-sm">
               {t.psychosocial.caregiver}
             </h4>

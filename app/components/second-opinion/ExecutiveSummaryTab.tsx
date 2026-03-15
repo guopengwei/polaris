@@ -159,7 +159,7 @@ export function ExecutiveSummaryTab({
 
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <MessageCircleQuestionIcon className="size-4 text-blue-600" />
+                <MessageCircleQuestionIcon className="size-4 text-info" />
                 <h4 className="break-words font-semibold text-sm">
                   {t.executiveSummary.sections.actionableGuidanceTitle}
                 </h4>
@@ -178,7 +178,7 @@ export function ExecutiveSummaryTab({
       </Card>
 
       {/* Important Note */}
-      <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
+      <Card className="border-blue-200 bg-info/5 dark:border-blue-900 dark:bg-blue-950">
         <CardContent className="pt-6">
           <p className="break-words font-semibold text-sm">
             {t.executiveSummary.disclaimer.title}

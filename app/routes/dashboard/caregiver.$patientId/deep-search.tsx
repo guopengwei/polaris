@@ -238,10 +238,10 @@ export default function SupportPatientDeepSearchRoute() {
 
       <Card>
         <CardContent>
-          <div className="flex gap-6">
+          <div className="flex flex-col gap-6 lg:flex-row">
             {/* Sidebar */}
             {reports.length > 0 && (
-              <div className="w-64 shrink-0">
+              <div className="w-full shrink-0 lg:w-64">
                 <div className="space-y-2">
                   <h3 className="font-semibold text-sm">{t.history.title}</h3>
                   <ScrollArea className="h-96">
@@ -277,9 +277,7 @@ export default function SupportPatientDeepSearchRoute() {
                 </div>
               </div>
             )}
-
             <Separator orientation="vertical" className="h-auto" />
-
             {/* Main Content */}
             <div className="flex-1">
               {showNewSearch && canManage && (

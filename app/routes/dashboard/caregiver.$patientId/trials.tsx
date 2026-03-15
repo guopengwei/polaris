@@ -430,7 +430,7 @@ function TrialMatchingSection({
               value={String(assessmentLimit)}
               onValueChange={(v) => setAssessmentLimit(Number(v))}
             >
-              <SelectTrigger id="assessment-limit" className="w-48">
+              <SelectTrigger id="assessment-limit" className="w-full sm:w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -550,7 +550,7 @@ function TrialsList({
             <div className="space-y-2">
               <Label htmlFor="country-filter">{filterBar.country}</Label>
               <Select value={countryFilter} onValueChange={setCountryFilter}>
-                <SelectTrigger id="country-filter" className="w-48">
+                <SelectTrigger id="country-filter" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -569,7 +569,7 @@ function TrialsList({
             <div className="space-y-2">
               <Label htmlFor="decision-filter">{filterBar.decision}</Label>
               <Select value={decisionFilter} onValueChange={setDecisionFilter}>
-                <SelectTrigger id="decision-filter" className="w-48">
+                <SelectTrigger id="decision-filter" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -588,7 +588,7 @@ function TrialsList({
             <div className="space-y-2">
               <Label htmlFor="phase-filter">{filterBar.phase}</Label>
               <Select value={phaseFilter} onValueChange={setPhaseFilter}>
-                <SelectTrigger id="phase-filter" className="w-48">
+                <SelectTrigger id="phase-filter" className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

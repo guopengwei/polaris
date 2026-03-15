@@ -43,9 +43,9 @@ export const user = sqliteTable(
     check(
       "user_email_format_check",
       sql`
-        instr(${table.email}, '@') > 1
-        AND instr(substr(${table.email}, instr(${table.email}, '@') + 1), '.') > 1
-      `,
+ instr(${table.email}, '@') > 1
+ AND instr(substr(${table.email}, instr(${table.email}, '@') + 1), '.') > 1
+ `,
     ),
   ],
 );

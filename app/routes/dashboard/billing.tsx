@@ -84,17 +84,17 @@ function getTransactionIcon(type: string) {
     case "purchase":
       return <ArrowDownIcon className="h-4 w-4 text-emerald-500" />;
     case "usage":
-      return <ArrowUpIcon className="h-4 w-4 text-red-500" />;
+      return <ArrowUpIcon className="h-4 w-4 text-destructive" />;
     case "free_trial":
       return <SparklesIcon className="h-4 w-4 text-purple-500" />;
     case "refund":
-      return <RefreshCwIcon className="h-4 w-4 text-blue-500" />;
+      return <RefreshCwIcon className="h-4 w-4 text-info" />;
     case "reservation":
       return <ClockIcon className="h-4 w-4 text-amber-500" />;
     case "release":
-      return <CheckCircle2Icon className="h-4 w-4 text-gray-500" />;
+      return <CheckCircle2Icon className="h-4 w-4 text-muted-foreground" />;
     default:
-      return <CoinsIcon className="h-4 w-4 text-gray-500" />;
+      return <CoinsIcon className="h-4 w-4 text-muted-foreground" />;
   }
 }
 
@@ -122,7 +122,7 @@ function getTransactionBadge(
       );
     case "refund":
       return (
-        <Badge variant="outline" className="border-blue-500 text-blue-500">
+        <Badge variant="outline" className="border-blue-500 text-info">
           {labels.refund}
         </Badge>
       );
@@ -240,7 +240,7 @@ export default function BillingPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CreditCardIcon className="h-5 w-5 text-blue-500" />
+              <CreditCardIcon className="h-5 w-5 text-info" />
               {t.pricing.title}
             </CardTitle>
             <CardDescription>{t.pricing.description}</CardDescription>
@@ -340,7 +340,7 @@ export default function BillingPage() {
                           tx.amount > 0
                             ? "text-emerald-600 dark:text-emerald-400"
                             : tx.amount < 0
-                              ? "text-red-600 dark:text-red-400"
+                              ? "text-destructive dark:text-destructive"
                               : ""
                         }
                       >

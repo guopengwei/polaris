@@ -96,7 +96,7 @@ export default function ResendVerificationRoute() {
         />
       </Form>
 
-      <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-blue-900 text-sm">
+      <div className="rounded-md border border-blue-200 bg-info/5 p-3 text-info-foreground text-sm">
         <p className="font-semibold">{pageCopy.tipsTitle}</p>
         <ul className="mt-2 list-disc space-y-1 pl-4 text-xs">
           {pageCopy.tips.map((tip) => (

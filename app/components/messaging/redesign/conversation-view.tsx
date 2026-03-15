@@ -124,7 +124,7 @@ export function ConversationView({
   return (
     <div className="flex h-full flex-col">
       {/* Sticky Header */}
-      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-background px-4">
         <div className="flex items-center gap-3">
           {onBack && (
             <Button

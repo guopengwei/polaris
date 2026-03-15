@@ -5,62 +5,62 @@ import { useHydrated } from "~/hooks/use-hydrated";
 import { looksLikeMarkdown } from "~/lib/markdown/looks-like-markdown";
 
 export type StreamdownProps = ComponentProps<"div"> & {
-  children?: string;
+ children?: string;
 };
 
 const StreamdownImpl = lazy(async () => {
-  const mod = await import("streamdown");
-  return { default: mod.Streamdown };
+ const mod = await import("streamdown");
+ return { default: mod.Streamdown };
 });
 
 function StreamdownFallback({
-  children,
-  className,
+ children,
+ className,
 }: {
-  children: ReactNode;
-  className?: string;
+ children: ReactNode;
+ className?: string;
 }) {
-  return (
-    <div className={`${className ?? ""} whitespace-pre-wrap break-words`.trim()}>
-      {children}
-    </div>
-  );
+ return (
+ <div className={`${className ?? ""} whitespace-pre-wrap break-words`.trim()}>
+ {children}
+ </div>
+ );
 }
 
 export function Streamdown({
-  children = "",
-  className,
-  ...props
+ children = "",
+ className,
+ ...props
 }: StreamdownProps) {
-  const hydrated = useHydrated();
+ const hydrated = useHydrated();
 
-  if (!hydrated) {
-    return (
-      <StreamdownFallback className={className}>
-        {children}
-      </StreamdownFallback>
-    );
-  }
+ if (!hydrated) {
+ return (
+ <StreamdownFallback className={className}>
+ {children}
+ </StreamdownFallback>
+ );
+ }
 
-  if (!looksLikeMarkdown(children)) {
-    return (
-      <StreamdownFallback className={className}>
-        {children}
-      </StreamdownFallback>
-    );
-  }
+ if (!looksLikeMarkdown(children)) {
+ return (
+ <StreamdownFallback className={className}>
+ {children}
+ </StreamdownFallback>
+ );
+ }
 
-  return (
-    <Suspense
-      fallback={
-        <StreamdownFallback className={className}>
-          {children}
-        </StreamdownFallback>
-      }
-    >
-      <StreamdownImpl className={className} {...props}>
-        {children}
-      </StreamdownImpl>
-    </Suspense>
-  );
+ return (
+ <Suspense
+ fallback={
+ <StreamdownFallback className={className}>
+ {children}
+ </StreamdownFallback>
+ }
+ >
+ <StreamdownImpl className={className} {...props}>
+ {children}
+ </StreamdownImpl>
+ </Suspense>
+ );
 }

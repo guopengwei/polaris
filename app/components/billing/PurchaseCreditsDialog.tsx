@@ -201,7 +201,7 @@ export function PurchaseCreditsDialog({
                     type="button"
                     onClick={() => handlePresetSelect(pkg.credits)}
                     className={cn(
-                      "relative rounded-lg border-2 p-3 text-center transition-all",
+                      "relative rounded-lg border-2 p-3 text-center transition",
                       creditState.selectedPreset === pkg.credits &&
                         !creditState.useCustom
                         ? "border-primary bg-primary/5"

@@ -42,7 +42,7 @@ export function CandidAssessmentTab({
       {/* Summary of Report Sections */}
       <SectionCard
         title={t.quickReference.title}
-        icon={<HeartPulseIcon className="size-5 text-blue-600" />}
+        icon={<HeartPulseIcon className="size-5 text-info" />}
       >
         <div className="space-y-4 text-sm">
           <div>

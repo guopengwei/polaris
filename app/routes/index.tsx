@@ -175,7 +175,7 @@ function LandingHeader({
   return (
     <header className="sticky top-0 z-app-header pt-safe">
       <Container maxWidth="7xl" className="py-3 sm:py-4">
-        <div className="grid grid-cols-2 items-center gap-x-3 gap-y-3 rounded-2xl border border-border/60 bg-background/95 px-3 py-3 shadow-sm backdrop-blur-sm sm:px-4 sm:py-3.5 xl:grid-cols-[auto_1fr_auto]">
+        <div className="grid grid-cols-2 items-center gap-x-3 gap-y-3 rounded-2xl border border-border/60 bg-background px-3 py-3 shadow-sm sm:px-4 sm:py-3.5 xl:grid-cols-[auto_1fr_auto]">
           <Link
             to="/"
             className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -275,7 +275,7 @@ function HeroSection({ hero }: HeroSectionProps) {
     <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
       <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-30 dark:opacity-20" />
       <Container maxWidth="7xl">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-border/60 bg-background/85 p-6 text-center shadow-sm backdrop-blur-sm sm:p-10 lg:p-12">
+        <div className="mx-auto max-w-4xl rounded-3xl border border-border/60 bg-background p-6 text-center shadow-sm sm:p-10 lg:p-12">
           <FadeIn delay={0.1}>
             <Badge
               variant="outline"
@@ -321,7 +321,7 @@ function HeroSection({ hero }: HeroSectionProps) {
               <ScrollReveal
                 key={badge}
                 delay={0.5 + index * 0.1}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/15 bg-background/70 px-3 py-2.5 text-foreground text-sm shadow-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/15 bg-background px-3 py-2.5 text-foreground text-sm shadow-sm"
               >
                 <CheckCircleIcon className="size-4 text-primary" aria-hidden />
                 <span>{badge}</span>
@@ -629,7 +629,7 @@ function LandingFooter({
   legalText,
 }: LandingFooterProps) {
   return (
-    <footer className="border-border/40 border-t bg-background/80 py-12">
+    <footer className="border-border/40 border-t bg-background py-12">
       <Container maxWidth="7xl">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
