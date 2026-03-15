@@ -369,7 +369,12 @@ function PatientRow({
             </span>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" className="h-8 text-xs" asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="min-h-11 text-xs md:min-h-8"
+              asChild
+            >
               <Link
                 to={`/dashboard/messages?relationshipId=${relationship.id}`}
                 prefetch="intent"
@@ -377,7 +382,12 @@ function PatientRow({
                 {t.viewMessages}
               </Link>
             </Button>
-            <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-11 text-xs md:min-h-8"
+              asChild
+            >
               <Link
                 to={`/dashboard/caregiver/${relationship.patientId}`}
                 prefetch="intent"
@@ -421,7 +431,12 @@ function PendingRow({
             {t.invited}{" "}
             {formatRelativeTime(relationship.invitedAt) || t.justNow}
           </p>
-          <Button variant="default" size="sm" className="h-8 text-xs" asChild>
+          <Button
+            variant="default"
+            size="sm"
+            className="min-h-11 text-xs md:min-h-8"
+            asChild
+          >
             <Link to={"/dashboard/patients"} prefetch="intent">
               {t.reviewInvitation}
             </Link>

@@ -106,14 +106,14 @@ export async function getSupportPatientSummary({
       .limit(4),
     (() => {
       const prioritySortExpr = sql<number>`
-        CASE ${todo.priority}
-          WHEN 'urgent' THEN 4
-          WHEN 'high' THEN 3
-          WHEN 'normal' THEN 2
-          WHEN 'low' THEN 1
-          ELSE 0
-        END
-      `;
+ CASE ${todo.priority}
+ WHEN 'urgent' THEN 4
+ WHEN 'high' THEN 3
+ WHEN 'normal' THEN 2
+ WHEN 'low' THEN 1
+ ELSE 0
+ END
+ `;
       return db
         .select({
           id: todo.id,

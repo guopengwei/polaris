@@ -18,10 +18,10 @@ export function DiagnosticReviewTab({
   const t =
     useTranslations().dashboard.secondOpinionPage.report.diagnosticReview;
   const assessmentVariants = {
-    high: { className: "text-green-600", label: t.assessment.high },
+    high: { className: "text-success", label: t.assessment.high },
     moderate: { className: "text-amber-600", label: t.assessment.moderate },
     needs_verification: {
-      className: "text-red-600",
+      className: "text-destructive",
       label: t.assessment.needsVerification,
     },
   };
@@ -126,13 +126,13 @@ export function DiagnosticReviewTab({
         report.diagnosticCertainty.assessment === "high" && (
           <SectionCard
             title={t.titles.summary}
-            icon={<ClipboardCheckIcon className="size-5 text-green-600" />}
+            icon={<ClipboardCheckIcon className="size-5 text-success" />}
           >
-            <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
-              <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
+            <div className="rounded-lg border-green-500 border-l-4 bg-success/5 p-4 dark:bg-green-950">
+              <p className="break-words font-semibold text-sm text-success-foreground dark:text-green-100">
                 {t.summary.goodTitle}
               </p>
-              <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
+              <p className="mt-2 break-words text-sm text-success-foreground dark:text-green-200">
                 {t.summary.goodDescription}
               </p>
             </div>

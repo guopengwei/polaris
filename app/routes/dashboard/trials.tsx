@@ -1057,7 +1057,7 @@ export default function TrialsRoute({
           />
 
           <section className="space-y-4 pt-6">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.share.selectedTrials}
             </h2>
             <div className="space-y-4">
@@ -1068,19 +1068,19 @@ export default function TrialsRoute({
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="break-words font-semibold text-base text-gray-900">
+                      <h3 className="break-words font-semibold text-base text-foreground">
                         {trial.title}
                       </h3>
-                      <p className="mt-1 text-gray-500 text-xs">
+                      <p className="mt-1 text-muted-foreground text-xs">
                         {t.detailModal.labels.nctId}:{" "}
                         <span className="font-mono">{trial.nctId}</span>
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-gray-500 text-xs">
+                      <p className="text-muted-foreground text-xs">
                         {t.detailModal.labels.score}
                       </p>
-                      <p className="font-semibold text-base text-gray-900">
+                      <p className="font-semibold text-base text-foreground">
                         {trial.rankingScore ?? "—"}
                       </p>
                     </div>
@@ -1089,44 +1089,44 @@ export default function TrialsRoute({
                   <dl className="mt-3 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-xs">
                     {trial.phase ? (
                       <>
-                        <dt className="text-gray-500">
+                        <dt className="text-muted-foreground">
                           {t.detailModal.labels.phase}
                         </dt>
-                        <dd className="text-gray-900">{trial.phase}</dd>
+                        <dd className="text-foreground">{trial.phase}</dd>
                       </>
                     ) : null}
                     {trial.location ? (
                       <>
-                        <dt className="text-gray-500">
+                        <dt className="text-muted-foreground">
                           {t.detailModal.labels.location}
                         </dt>
-                        <dd className="text-gray-900">{trial.location}</dd>
+                        <dd className="text-foreground">{trial.location}</dd>
                       </>
                     ) : null}
                     {trial.status ? (
                       <>
-                        <dt className="text-gray-500">
+                        <dt className="text-muted-foreground">
                           {t.detailModal.labels.status}
                         </dt>
-                        <dd className="text-gray-900">{trial.status}</dd>
+                        <dd className="text-foreground">{trial.status}</dd>
                       </>
                     ) : null}
                     {trial.decision ? (
                       <>
-                        <dt className="text-gray-500">
+                        <dt className="text-muted-foreground">
                           {t.detailModal.labels.decision}
                         </dt>
-                        <dd className="text-gray-900">{trial.decision}</dd>
+                        <dd className="text-foreground">{trial.decision}</dd>
                       </>
                     ) : null}
                   </dl>
 
                   {trial.rationale ? (
                     <div className="mt-3 space-y-1">
-                      <p className="font-semibold text-gray-900 text-sm">
+                      <p className="font-semibold text-foreground text-sm">
                         {t.detailModal.labels.rationale}
                       </p>
-                      <p className="whitespace-pre-wrap text-gray-700 text-sm">
+                      <p className="whitespace-pre-wrap text-muted-foreground text-sm">
                         {trial.rationale}
                       </p>
                     </div>
@@ -1135,7 +1135,7 @@ export default function TrialsRoute({
                   <p className="mt-3 text-xs">
                     <a
                       href={`https://clinicaltrials.gov/study/${trial.nctId}`}
-                      className="text-blue-600 underline"
+                      className="text-info underline"
                     >
                       {t.detailModal.viewOnCtGov}
                     </a>
@@ -1377,7 +1377,7 @@ function TrialsHero({
     <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <SparklesIcon className="h-4 w-4" />
             {t.matching.title}
           </div>
@@ -1399,7 +1399,7 @@ function TrialsHero({
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1fr_auto]">
-        <div className="space-y-4 rounded-xl border border-border/60 bg-background/60 p-5 shadow-sm dark:bg-background/40">
+        <div className="space-y-4 rounded-xl border border-border/60 bg-background p-5 shadow-sm dark:bg-background/40">
           <div className="text-muted-foreground text-sm">
             <p className="font-medium text-slate-900 dark:text-slate-100">
               {jobMatchesDescription}
@@ -1436,7 +1436,7 @@ function TrialsHero({
 
         <div
           className={cn(
-            "space-y-4 rounded-xl border border-border/60 bg-background/60 p-4 shadow-sm sm:p-5 lg:min-w-[400px] dark:bg-background/40",
+            "space-y-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm sm:p-5 lg:min-w-[400px] dark:bg-background/40",
             hideFormOnMobile && "hidden md:block",
           )}
         >
@@ -1852,7 +1852,7 @@ function TrialCard({
   return (
     <Card
       className={cn(
-        "group relative flex flex-col overflow-hidden transition-all hover:border-primary/50 hover:shadow-md",
+        "group relative flex flex-col overflow-hidden transition hover:border-primary/50 hover:shadow-md",
         isSelected && "border-primary ring-1 ring-primary/20",
       )}
     >
@@ -1863,7 +1863,7 @@ function TrialCard({
           aria-label={formatTemplate(t.card.selectAria, {
             title: trial.title,
           })}
-          className="border-muted-foreground/40 bg-white/80 backdrop-blur-sm transition-colors data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-slate-950/80"
+          className="border-muted-foreground/40 bg-white transition-colors data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-slate-950"
         />
       </div>
 

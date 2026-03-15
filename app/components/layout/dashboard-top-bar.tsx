@@ -37,7 +37,7 @@ export function DashboardTopBar({
         )}
       >
         <Container maxWidth="120rem" align="start" padding="none">
-          <div className="relative flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background/95 px-2 py-2 shadow-sm backdrop-blur-sm sm:px-3">
+          <div className="relative flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background px-2 py-2 shadow-sm sm:px-3">
             <div className="flex flex-1 items-center gap-3 text-sm">
               {!isDashboardRoot ? (
                 <MobileBackButton className="size-10 md:hidden" />
@@ -81,7 +81,7 @@ export function DashboardTopBar({
       {children ? (
         <div className="px-4 pb-3 sm:px-6 md:pb-4 lg:px-8 print:hidden">
           <Container maxWidth="120rem" align="start" padding="none">
-            <div className="rounded-2xl border border-border/60 bg-background/70 px-3 py-3 shadow-sm backdrop-blur-sm sm:px-4">
+            <div className="rounded-2xl border border-border/60 bg-background px-3 py-3 shadow-sm sm:px-4">
               <div className="flex flex-col gap-3">{children}</div>
             </div>
           </Container>

@@ -170,15 +170,15 @@ function SourceStatus({
     <div
       className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${
         isReady
-          ? "border-green-200 bg-green-50/50 dark:border-green-900/50 dark:bg-green-900/20"
-          : "border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50"
+          ? "border-green-200 bg-success/5 dark:border-green-900/50 dark:bg-green-900/20"
+          : "border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900"
       }`}
     >
       <div className="flex items-center gap-3">
         <div
           className={`flex size-8 items-center justify-center rounded-full border ${
             isReady
-              ? "border-green-200 bg-green-100 text-green-600 dark:border-green-900 dark:bg-green-900/50 dark:text-green-400"
+              ? "border-success/30 bg-success/20 text-success"
               : "border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
           }`}
         >

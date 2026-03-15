@@ -33,7 +33,7 @@ export function AiTipBadge({
         toneStyles[tone],
       )}
     >
-      <div className="flex size-7 items-center justify-center rounded-full bg-white/70 text-sky-500 shadow-sm dark:bg-black/30 dark:text-sky-200">
+      <div className="flex size-7 items-center justify-center rounded-full bg-white text-sky-500 shadow-sm dark:bg-black/30 dark:text-sky-200">
         <SparklesIcon className="size-4" aria-hidden />
       </div>
       <div className="space-y-1">

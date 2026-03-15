@@ -1028,15 +1028,17 @@ export default function DeepSearchDashboardPage() {
           />
           {reportSummary.userQuery ? (
             <div className="mt-4 space-y-1 rounded-lg border p-4">
-              <p className="font-semibold text-gray-900 text-sm">
+              <p className="font-semibold text-foreground text-sm">
                 {t.reportModal.clinicalQuestionTitle}
               </p>
-              <p className="text-gray-700 text-sm">{reportSummary.userQuery}</p>
+              <p className="text-muted-foreground text-sm">
+                {reportSummary.userQuery}
+              </p>
             </div>
           ) : null}
 
           <section className="mt-6 space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.reportViewer.mainReport.title}
             </h2>
             {reportSummary.fullReport ? (
@@ -1048,17 +1050,17 @@ export default function DeepSearchDashboardPage() {
                 {reportSummary.fullReport}
               </Markdown>
             ) : (
-              <p className="text-gray-500 text-sm">
+              <p className="text-muted-foreground text-sm">
                 {t.reportViewer.mainReport.pending}
               </p>
             )}
           </section>
 
           <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.reportViewer.references.title}
             </h2>
-            <p className="text-gray-500 text-sm">
+            <p className="text-muted-foreground text-sm">
               {t.reportViewer.references.description}
             </p>
             {citationsMarkdown ? (
@@ -1070,7 +1072,9 @@ export default function DeepSearchDashboardPage() {
                 {citationsMarkdown}
               </Markdown>
             ) : (
-              <p className="text-gray-500 text-sm">{t.citations.empty}</p>
+              <p className="text-muted-foreground text-sm">
+                {t.citations.empty}
+              </p>
             )}
           </section>
 

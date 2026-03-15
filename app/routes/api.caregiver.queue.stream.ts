@@ -50,8 +50,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         //
         // Example:
         // const unsubscribe = queueUpdates.subscribe(user.id, (update) => {
-        //   const message = `data: ${JSON.stringify(update)}\n\n`;
-        //   controller.enqueue(encoder.encode(message));
+        // const message = `data: ${JSON.stringify(update)}\n\n`;
+        // controller.enqueue(encoder.encode(message));
         // });
 
         // Clean up on close

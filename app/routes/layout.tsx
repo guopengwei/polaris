@@ -145,7 +145,7 @@ export default function AuthenticatedLayout({
           {isFullShellRoute ? null : (
             <header
               ref={headerRef}
-              className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-md"
+              className="sticky top-0 z-app-header border-border/40 border-b bg-background pt-safe"
             >
               <Container
                 maxWidth="120rem"

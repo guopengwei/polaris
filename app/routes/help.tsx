@@ -55,7 +55,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
       </button>
       <div
         className={cn(
-          "overflow-hidden transition-all duration-200",
+          "overflow-hidden transition duration-200",
           isOpen ? "max-h-96 pb-4" : "max-h-0",
         )}
       >

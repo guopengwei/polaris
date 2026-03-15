@@ -424,7 +424,7 @@ function UploadRow({
       </div>
       <div className="h-1.5 w-full rounded-full bg-muted">
         <div
-          className={`h-1.5 rounded-full ${progressBarColor} transition-all`}
+          className={`h-1.5 rounded-full ${progressBarColor} transition`}
           style={{ width: `${entry.progress}%` }}
         />
       </div>

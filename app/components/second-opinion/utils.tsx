@@ -361,9 +361,9 @@ export function SectionCard({
 // Info callout component
 export function InfoCallout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border-blue-500 border-l-4 bg-blue-50 p-4 dark:bg-blue-950">
+    <div className="rounded-lg border-blue-500 border-l-4 bg-info/5 p-4 dark:bg-blue-950">
       <div className="flex gap-3">
-        <InfoIcon className="mt-0.5 size-5 flex-shrink-0 text-blue-600" />
+        <InfoIcon className="mt-0.5 size-5 flex-shrink-0 text-info" />
         <div className="text-sm">{children}</div>
       </div>
     </div>

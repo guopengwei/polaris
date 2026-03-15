@@ -579,7 +579,7 @@ function BiomarkerCardView({
                     ?
                   </button>
                 </HoverCardTrigger>
-                <HoverCardContent className="w-80 text-sm">
+                <HoverCardContent className="w-80 max-w-[90vw] text-sm">
                   <p>{description}</p>
                 </HoverCardContent>
               </HoverCard>
@@ -710,7 +710,7 @@ function BiomarkerRow({
                     ?
                   </button>
                 </HoverCardTrigger>
-                <HoverCardContent className="w-80 text-sm">
+                <HoverCardContent className="w-80 max-w-[90vw] text-sm">
                   <p>{description}</p>
                 </HoverCardContent>
               </HoverCard>
@@ -838,7 +838,11 @@ function BiomarkerEntryDialog() {
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm" className="min-h-9" data-biomarker-trigger>
+        <Button
+          size="sm"
+          className="min-h-11 md:min-h-9"
+          data-biomarker-trigger
+        >
           <PlusIcon className="mr-2 size-4" aria-hidden />
           <span className="hidden sm:inline">{t.dialog.trigger}</span>
           <span className="sm:hidden">

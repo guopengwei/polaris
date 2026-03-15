@@ -15,7 +15,7 @@ export type MessageResponseProps = ComponentProps<"div"> & {
  *
  * Notes:
  * - Uses a plain-text fallback during SSR / before hydration to avoid hydration
- *   mismatches.
+ * mismatches.
  * - Lazily loads the Markdown renderer only when content looks like markdown.
  */
 const MarkdownImpl = lazy(async () => {

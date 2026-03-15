@@ -153,7 +153,7 @@ export function InlineDocumentDate({
           onBlur={() => {
             submitDate(draftDate);
           }}
-          className="h-11 w-full min-w-0 max-w-full rounded-md border-dashed bg-background/95 px-2 text-sm shadow-none"
+          className="h-11 w-full min-w-0 max-w-full rounded-md border-dashed bg-background px-2 text-sm shadow-none"
         />
       </div>
     );

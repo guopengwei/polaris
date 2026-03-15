@@ -25,7 +25,7 @@ export function WorkspaceActionCard({
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-xl border border-border/40 bg-background/70 p-4",
+        "flex gap-3 rounded-xl border border-border/40 bg-background p-4",
         className,
       )}
     >

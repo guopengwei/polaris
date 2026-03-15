@@ -51,7 +51,7 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
     <li
       key={todo.id}
       className={cn(
-        "p-4 transition-all",
+        "p-4 transition",
         "mb-3 rounded-xl border border-border/60 bg-card shadow-sm hover:bg-accent md:mb-0 md:rounded-none md:border-0 md:border-b md:bg-transparent md:shadow-none",
         isChecked && "opacity-80",
       )}

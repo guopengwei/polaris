@@ -641,7 +641,7 @@ function SecondOpinionHero({
     <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10 print:hidden">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
+          <div className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
             <SparklesIcon className="h-4 w-4" />
             {t.title}
           </div>
@@ -667,14 +667,14 @@ function SecondOpinionHero({
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div>
             <p className="text-muted-foreground text-xs">
               {t.section.defaultQuestionsIntro}
             </p>
           </div>
           <div className="sm:hidden">
-            <details className="rounded-lg border border-slate-200 bg-white/80 p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
+            <details className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900">
               <summary className="cursor-pointer font-semibold text-foreground">
                 {t.section.viewDefaultQuestions}
               </summary>
@@ -742,7 +742,7 @@ function SecondOpinionHero({
           </div>
         </div>
 
-        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="space-y-1">
             <p className="font-semibold text-foreground text-sm">
               {latestAnalysisTimestamp
@@ -907,7 +907,7 @@ function QuestionListItem({
   description: string;
 }) {
   return (
-    <div className="space-y-1 rounded-lg border border-slate-100 bg-white/80 p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
+    <div className="space-y-1 rounded-lg border border-slate-100 bg-white p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900">
       <p className="font-medium text-foreground">{title}</p>
       <p className="text-muted-foreground leading-relaxed">{description}</p>
     </div>
@@ -1278,35 +1278,35 @@ function SecondOpinionDisplay({
                         <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
                           <TabsTrigger
                             value="overview"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                             title={t.tabs.overview}
                           >
                             {t.tabs.overview}
                           </TabsTrigger>
                           <TabsTrigger
                             value="diagnosis"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                             title={t.tabs.diagnosis}
                           >
                             {t.tabs.diagnosis}
                           </TabsTrigger>
                           <TabsTrigger
                             value="treatment"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                             title={t.tabs.treatment}
                           >
                             {t.tabs.treatment}
                           </TabsTrigger>
                           <TabsTrigger
                             value="critical"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                             title={t.tabs.critical}
                           >
                             {t.tabs.critical}
                           </TabsTrigger>
                           <TabsTrigger
                             value="actions"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                             title={t.tabs.actions}
                           >
                             {t.tabs.actions}
@@ -1314,7 +1314,7 @@ function SecondOpinionDisplay({
                           {canViewCandid ? (
                             <TabsTrigger
                               value="candid"
-                              className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background/70 data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                              className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
                               title={t.tabs.candid}
                             >
                               {t.tabs.candid}
@@ -1360,35 +1360,35 @@ function SecondOpinionDisplay({
 
         <div className="hidden space-y-10 print:block">
           <section className="space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.tabs.overview}
             </h2>
             <ExecutiveSummaryTab report={report} />
           </section>
 
           <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.tabs.diagnosis}
             </h2>
             <DiagnosticReviewTab report={report} />
           </section>
 
           <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.tabs.treatment}
             </h2>
             <TreatmentOptionsTab report={report} />
           </section>
 
           <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.tabs.critical}
             </h2>
             <CriticalIssuesTab report={report} />
           </section>
 
           <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-gray-900 text-lg">
+            <h2 className="font-semibold text-foreground text-lg">
               {t.tabs.actions}
             </h2>
             <ActionPlanTab report={report} />
@@ -1396,7 +1396,7 @@ function SecondOpinionDisplay({
 
           {canViewCandid ? (
             <section className="print-break-before-page space-y-3">
-              <h2 className="font-semibold text-gray-900 text-lg">
+              <h2 className="font-semibold text-foreground text-lg">
                 {t.tabs.candid}
               </h2>
               <CandidAssessmentTab report={report} />

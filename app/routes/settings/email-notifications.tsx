@@ -75,7 +75,7 @@ export default function EmailNotificationSettingsRoute({
   return (
     <SettingsLayout title={t.title} description={t.description}>
       <div className="space-y-6 px-4 py-6 sm:px-6">
-        <Card className="border-border/60 bg-background/70 shadow-sm">
+        <Card className="border-border/60 bg-background shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Mail className="size-4" /> {t.cardTitle}
@@ -84,7 +84,7 @@ export default function EmailNotificationSettingsRoute({
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-4">
-              <div className="flex min-h-16 items-center justify-between rounded-xl border border-border/60 bg-background/70 px-4 py-3">
+              <div className="flex min-h-16 items-center justify-between rounded-xl border border-border/60 bg-background px-4 py-3">
                 <div className="space-y-0.5">
                   <Label className="font-medium text-base">
                     {t.enableLabel}
@@ -157,7 +157,7 @@ export default function EmailNotificationSettingsRoute({
         </Card>
 
         {enabled && (
-          <Card className="border-border/60 bg-background/70 shadow-sm">
+          <Card className="border-border/60 bg-background shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <BellIcon className="size-4" /> {t.categoriesLabel}
@@ -172,7 +172,7 @@ export default function EmailNotificationSettingsRoute({
                   return (
                     <div
                       key={key}
-                      className="flex min-h-16 items-start justify-between space-x-4 rounded-xl border border-border/60 bg-background/70 px-4 py-3"
+                      className="flex min-h-16 items-start justify-between space-x-4 rounded-xl border border-border/60 bg-background px-4 py-3"
                     >
                       <div className="space-y-0.5">
                         <Label className="font-medium">

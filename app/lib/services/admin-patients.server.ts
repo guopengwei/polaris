@@ -386,7 +386,7 @@ export async function deleteAdminPatient(patientId: string): Promise<void> {
   try {
     // Phase 1: Pre-delete tables with deep cascade chains.
     // These parent tables cascade to many children, causing excessive row
-    // reads when deleted via the user-level CASCADE.  Removing them first
+    // reads when deleted via the user-level CASCADE. Removing them first
     // keeps each individual operation lightweight enough for D1 basic plan.
     await retryDbOperation(() =>
       db.batch([

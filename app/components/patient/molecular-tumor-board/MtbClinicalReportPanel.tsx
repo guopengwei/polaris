@@ -79,7 +79,7 @@ export function MtbClinicalReportPanel({
 
   return (
     <div className="flex flex-col border-t print:hidden">
-      <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-10 border-b bg-background">
         <div className="scrollbar-hide scroll-momentum flex items-center gap-1 overflow-x-auto p-2 md:flex-wrap md:overflow-visible">
           {tabs.map((tab) => {
             const isActive = activeTabData?.value === tab.value;

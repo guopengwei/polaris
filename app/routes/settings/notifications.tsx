@@ -182,7 +182,7 @@ export default function NotificationSettingsRoute() {
   return (
     <SettingsLayout title={t.title} description={t.description}>
       <div className="space-y-6 px-4 py-6 sm:px-6">
-        <Card className="border-border/60 bg-background/70 shadow-sm">
+        <Card className="border-border/60 bg-background shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BellIcon className="size-4" /> {t.form.cardTitle}
@@ -192,7 +192,7 @@ export default function NotificationSettingsRoute() {
           <CardContent>
             <Form method="POST" className="space-y-6">
               <input type="hidden" name="intent" value="update-preferences" />
-              <div className="rounded-xl border border-border/60 bg-background/70 p-3 sm:p-4">
+              <div className="rounded-xl border border-border/60 bg-background p-3 sm:p-4">
                 <Label className="flex min-h-11 items-start gap-3">
                   <Checkbox
                     name="enabled"
@@ -300,7 +300,7 @@ export default function NotificationSettingsRoute() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 bg-background/70 shadow-sm">
+        <Card className="border-border/60 bg-background shadow-sm">
           <CardHeader>
             <CardTitle className="text-base">{t.upcoming.title}</CardTitle>
             <CardDescription>{t.upcoming.description}</CardDescription>

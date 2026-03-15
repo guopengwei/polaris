@@ -561,7 +561,7 @@ function TimelineSkeleton() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Skeleton className="h-9 w-60" />
+        <Skeleton className="h-9 w-full sm:w-60" />
         <div className="flex gap-2">
           <Skeleton className="h-9 w-28" />
           <Skeleton className="h-9 w-28" />

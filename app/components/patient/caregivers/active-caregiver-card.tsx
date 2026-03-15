@@ -248,9 +248,7 @@ export function ActiveCaregiverCard({
                   </h4>
                   <div className="space-y-3">
                     <PermissionItem
-                      icon={
-                        <CheckCircleIcon className="size-5 text-green-600" />
-                      }
+                      icon={<CheckCircleIcon className="size-5 text-success" />}
                       label={t.card.permissionsSheet.items.viewDocuments.label}
                       description={
                         t.card.permissionsSheet.items.viewDocuments.description
@@ -259,7 +257,7 @@ export function ActiveCaregiverCard({
                     <PermissionItem
                       icon={
                         canEdit ? (
-                          <CheckCircleIcon className="size-5 text-green-600" />
+                          <CheckCircleIcon className="size-5 text-success" />
                         ) : (
                           <ShieldAlertIcon className="size-5 text-muted-foreground" />
                         )
@@ -274,9 +272,7 @@ export function ActiveCaregiverCard({
                       disabled={!canEdit}
                     />
                     <PermissionItem
-                      icon={
-                        <CheckCircleIcon className="size-5 text-green-600" />
-                      }
+                      icon={<CheckCircleIcon className="size-5 text-success" />}
                       label={t.card.permissionsSheet.items.readMessages.label}
                       description={
                         t.card.permissionsSheet.items.readMessages.description
@@ -285,7 +281,7 @@ export function ActiveCaregiverCard({
                     <PermissionItem
                       icon={
                         canEdit ? (
-                          <CheckCircleIcon className="size-5 text-green-600" />
+                          <CheckCircleIcon className="size-5 text-success" />
                         ) : (
                           <ShieldAlertIcon className="size-5 text-muted-foreground" />
                         )
@@ -297,9 +293,7 @@ export function ActiveCaregiverCard({
                       disabled={!canEdit}
                     />
                     <PermissionItem
-                      icon={
-                        <CheckCircleIcon className="size-5 text-green-600" />
-                      }
+                      icon={<CheckCircleIcon className="size-5 text-success" />}
                       label={t.card.permissionsSheet.items.viewTasks.label}
                       description={
                         t.card.permissionsSheet.items.viewTasks.description
@@ -308,7 +302,7 @@ export function ActiveCaregiverCard({
                     <PermissionItem
                       icon={
                         canEdit ? (
-                          <CheckCircleIcon className="size-5 text-green-600" />
+                          <CheckCircleIcon className="size-5 text-success" />
                         ) : (
                           <ShieldAlertIcon className="size-5 text-muted-foreground" />
                         )

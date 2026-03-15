@@ -445,19 +445,34 @@ function SummaryTab({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader as="h2" size="md" title={pageTitle} />
         <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
-          <Button asChild size="sm" variant="outline" className="h-8 shadow-sm">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="min-h-11 shadow-sm md:min-h-8"
+          >
             <Link to={`${caregiverBase}/documents`}>
               <FileTextIcon className="mr-2 size-3.5" />
               {t.overview.buttons.documents}
             </Link>
           </Button>
-          <Button asChild size="sm" variant="outline" className="h-8 shadow-sm">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="min-h-11 shadow-sm md:min-h-8"
+          >
             <Link to={`${caregiverBase}/tasks`}>
               <ListTodoIcon className="mr-2 size-3.5" />
               {t.overview.buttons.tasks}
             </Link>
           </Button>
-          <Button asChild size="sm" variant="outline" className="h-8 shadow-sm">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="min-h-11 shadow-sm md:min-h-8"
+          >
             <Link to={messagesHref}>
               <MessageSquareIcon className="mr-2 size-3.5" />
               {t.overview.buttons.messages}
@@ -541,7 +556,7 @@ function SummaryTab({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="flex flex-col transition-all hover:shadow-md">
+        <Card className="flex flex-col transition hover:shadow-md">
           <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <FileTextIcon className="size-4" />
@@ -589,7 +604,7 @@ function SummaryTab({
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col transition-all hover:shadow-md">
+        <Card className="flex flex-col transition hover:shadow-md">
           <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <ListTodoIcon className="size-4" />
@@ -651,7 +666,7 @@ function SummaryTab({
         </Card>
       </div>
 
-      <Card className="transition-all hover:shadow-md">
+      <Card className="transition hover:shadow-md">
         <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
           <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <MessageSquareIcon className="size-4" />
@@ -738,7 +753,7 @@ function InsightCard({
   icon?: React.ElementType;
 }) {
   return (
-    <Card className="flex flex-col transition-all hover:shadow-md">
+    <Card className="flex flex-col transition hover:shadow-md">
       <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
         {Icon && (
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

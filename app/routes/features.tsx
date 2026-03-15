@@ -136,7 +136,7 @@ export default function FeaturesRoute() {
                   return (
                     <div
                       key={item.title}
-                      className="group hover:-translate-y-1 relative flex flex-col gap-4 rounded-3xl border border-border/60 bg-background p-8 shadow-sm transition-all duration-300 hover:border-primary/20 hover:shadow-xl"
+                      className="group hover:-translate-y-1 relative flex flex-col gap-4 rounded-3xl border border-border/60 bg-background p-8 shadow-sm transition duration-300 hover:border-primary/20 hover:shadow-xl"
                     >
                       <div className="flex size-12 items-center justify-center rounded-xl bg-muted transition-colors group-hover:bg-primary/10">
                         <ItemIcon className="size-6 text-muted-foreground transition-colors group-hover:text-primary" />
@@ -231,7 +231,7 @@ export default function FeaturesRoute() {
                 <Button
                   size="xl"
                   variant="default"
-                  className="w-full bg-white text-primary hover:bg-white/90 sm:w-auto"
+                  className="w-full bg-white text-primary hover:bg-white sm:w-auto"
                   asChild
                 >
                   <Link to={href("/auth/sign-up")}>

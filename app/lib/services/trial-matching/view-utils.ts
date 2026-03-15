@@ -13,7 +13,7 @@ export type TrialMatchingProgress = {
 /**
  * Compute real progress from job state.
  *
- * Layout:  0-10 waiting  |  10-40 searching  |  40-95 analyzing  |  95-100 saving
+ * Layout: 0-10 waiting | 10-40 searching | 40-95 analyzing | 95-100 saving
  *
  * During "processing", liveMatchCount tracks how many trial records have been
  * written so far. The first batch (provisional heuristic matches) lands quickly

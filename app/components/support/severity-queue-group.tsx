@@ -16,10 +16,10 @@ const severityColors: Record<AttentionSeverity, string> = {
 };
 
 const severityTextColors: Record<AttentionSeverity, string> = {
-  critical: "text-red-700 dark:text-red-400",
+  critical: "text-destructive dark:text-destructive",
   high: "text-orange-700 dark:text-orange-400",
-  medium: "text-yellow-700 dark:text-yellow-400",
-  low: "text-gray-700 dark:text-gray-400",
+  medium: "text-warning dark:text-warning",
+  low: "text-muted-foreground dark:text-muted-foreground",
 };
 
 export function SeverityQueueGroup({

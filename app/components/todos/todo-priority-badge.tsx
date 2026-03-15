@@ -28,9 +28,9 @@ const priorityStyles: Record<
     border: "border-amber-300",
   },
   urgent: {
-    bg: "bg-red-100",
-    text: "text-red-700",
-    border: "border-red-300",
+    bg: "bg-destructive/10",
+    text: "text-destructive",
+    border: "border-destructive/30",
   },
 };
 
