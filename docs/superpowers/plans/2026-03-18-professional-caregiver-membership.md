@@ -811,6 +811,7 @@ Create `wrangler.pro-reports.jsonc`:
 
 ```jsonc
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-pro-reports",
   "main": "workers/pro-reports/index.ts",
   "compatibility_date": "2025-04-04",
@@ -828,7 +829,7 @@ Create `wrangler.pro-reports.jsonc`:
     { "binding": "DB", "database_name": "polaris", "database_id": "" }
   ],
   "kv_namespaces": [
-    { "binding": "KV", "id": "" }
+    { "binding": "APP_KV", "id": "" }
   ],
   "r2_buckets": [
     { "binding": "R2", "bucket_name": "polaris-storage" }
@@ -933,9 +934,8 @@ Create `workers/pro-reports/index.ts`:
 
 ```typescript
 import { claimLlmJob, completeLlmJob, failLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { getDatabaseBinding, getR2Binding } from "@workers/shared/bindings";
-import { drizzle } from "drizzle-orm/d1";
-import * as schema from "~/lib/database/schema";
+import { getR2Binding } from "@workers/shared/bindings";
+import { getWorkerDb } from "@workers/shared/db";
 import { processHisExport } from "./his-export";
 import { processPatientEducation } from "./patient-education";
 import { eq, and } from "drizzle-orm";
@@ -943,7 +943,8 @@ import {
   guidelineJobs,
   guidelineAnalysisRuns,
 } from "~/lib/database/schema";
-import { getOrCreatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { GoogleGenAI } from "@google/genai";
 
 export default {
   async queue(
@@ -956,18 +957,24 @@ export default {
         jobId: string;
       };
 
-      const d1 = getDatabaseBinding(env);
-      const db = drizzle(d1, { schema });
+      const db = getWorkerDb(env);
       const r2 = getR2Binding(env);
+      const traceId = crypto.randomUUID();
 
       try {
-        const job = await claimLlmJob(db, jobId, "pro-reports");
+        const claimed = await claimLlmJob(db, {
+          jobId,
+          worker: "pro-reports",
+          traceId,
+          leaseMs: 10 * 60_000,
+        });
 
-        if (!job) {
+        if (!claimed) {
           message.ack();
           continue;
         }
 
+        const { job } = claimed;
         const payload = JSON.parse(job.payload);
 
         if (type === "his_export") {
@@ -978,18 +985,27 @@ export default {
 
         message.ack();
       } catch (error) {
-        await failLlmJob(db, jobId, "pro-reports", String(error));
+        try {
+          await failLlmJob(db, {
+            jobId,
+            attempt: 1,
+            traceId,
+            error: String(error),
+          });
+        } catch {
+          // failLlmJob itself failed - let the queue retry
+        }
         message.retry();
       }
     }
   },
 };
 
-async function processHisExportJob(
-  db: ReturnType<typeof drizzle>,
+export async function processHisExportJob(
+  db: ReturnType<typeof getWorkerDb>,
   r2: R2Bucket,
   env: Env,
-  job: { id: string; payload: string },
+  job: { id: string; payload: string; attempt: number; traceId: string },
   payload: {
     patientId: string;
     userId: string;
@@ -1026,14 +1042,15 @@ async function processHisExportJob(
   }
 
   // Build patient context using existing snapshot utility
-  const patientContext = await getOrCreatePatientContextSnapshot(
-    db, payload.patientId
-  );
+  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
+  if (!snapshot) {
+    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  }
 
   // Generate HIS/EMR content
   const result = await processHisExport({
     guidelineAnalysis: analysisRun.analysis,
-    patientContext,
+    patientContext: snapshot,
     language: payload.language,
     generateContent: (prompt) => callGemini(env, prompt),
   });
@@ -1043,14 +1060,19 @@ async function processHisExportJob(
   await r2.put(resultKey, JSON.stringify(result));
 
   // Complete job with resultRef pointing to R2 key
-  await completeLlmJob(db, job.id, "pro-reports", resultKey);
+  await completeLlmJob(db, {
+    jobId: job.id,
+    attempt: job.attempt,
+    traceId: job.traceId,
+    resultRef: resultKey,
+  });
 }
 
 async function processPatientEducationJob(
-  db: ReturnType<typeof drizzle>,
+  db: ReturnType<typeof getWorkerDb>,
   r2: R2Bucket,
   env: Env,
-  job: { id: string; payload: string },
+  job: { id: string; payload: string; attempt: number; traceId: string },
   payload: {
     patientId: string;
     userId: string;
@@ -1062,16 +1084,14 @@ async function processPatientEducationJob(
 }
 
 async function callGemini(env: Env, prompt: string): Promise<string> {
-  // Use direct Gemini API pattern matching molecular-tumor-board/guideline workers.
-  // Check existing workers for exact Gemini SDK initialization and API key usage.
-  // The pattern uses env.GEMINI_API_KEY with the Google Generative AI SDK.
-  const { GoogleGenerativeAI } = await import("@google/generative-ai");
-  const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({
+  // Use @google/genai SDK - the package used throughout the codebase.
+  // Do NOT use @google/generative-ai (different package, not in package.json).
+  const genAI = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
+  const response = await genAI.models.generateContent({
     model: env.GEMINI_MODEL ?? "gemini-3-flash-preview",
+    contents: prompt,
   });
-  const result = await model.generateContent(prompt);
-  return result.response.text();
+  return response.text ?? "";
 }
 ```
 
@@ -1190,24 +1210,26 @@ In `workers/pro-reports/index.ts`, replace the `processPatientEducationJob` stub
 
 ```typescript
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { getQueueBinding } from "@workers/shared/bindings";
 
 async function processPatientEducationJob(
-  db: ReturnType<typeof drizzle>,
+  db: ReturnType<typeof getWorkerDb>,
   r2: R2Bucket,
   env: Env,
-  job: { id: string; payload: string },
+  job: { id: string; payload: string; attempt: number; traceId: string },
   payload: {
     patientId: string;
     userId: string;
     language: string;
   }
 ) {
-  const patientContext = await getOrCreatePatientContextSnapshot(
-    db, payload.patientId
-  );
+  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
+  if (!snapshot) {
+    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  }
 
   const result = await processPatientEducation({
-    patientContext,
+    patientContext: snapshot,
     language: payload.language,
     generateContent: (prompt) => callGemini(env, prompt),
   });
@@ -1217,10 +1239,15 @@ async function processPatientEducationJob(
   await r2.put(resultKey, result.markdown);
 
   // Complete job with resultRef
-  await completeLlmJob(db, job.id, "pro-reports", resultKey);
+  await completeLlmJob(db, {
+    jobId: job.id,
+    attempt: job.attempt,
+    traceId: job.traceId,
+    resultRef: resultKey,
+  });
 
   // Enqueue PDF generation
-  // NOTE: Add "patient-education" to the reportType union in workers/shared/report-pdf.ts
+  // NOTE: "patient-education" must be added to reportType union in workers/shared/report-pdf.ts (Task 8 Step 0)
   const pdfQueue = getQueueBinding(env, "pdf");
   await enqueueReportPdfJob({
     queue: pdfQueue,
@@ -1869,51 +1896,27 @@ git add -A
 git commit -m "feat: add pro-reports worker configuration and queue bindings"
 ```
 
----
+- [ ] **Step 7: Update deploy scripts**
 
-### Task 10: Polling Endpoint Update
+Add the pro-reports worker to the deploy-all scripts in `package.json` or `scripts/deploy`:
 
-**Files:**
-- Modify: `app/routes/api/poll.explore-jobs.ts`
-
-- [ ] **Step 1: Update poll endpoint to include Pro job statuses**
-
-In `app/routes/api/poll.explore-jobs.ts`, add Pro job status to the signature:
-
-```typescript
-// Add imports
-import {
-  getHisExportStatus,
-  getPatientEducationStatus,
-} from "~/lib/services/pro-reports.server";
-
-// Inside the loader, after existing status fetches:
-// Only include Pro statuses if user is professional
-const proSignature = user.isProfessional
-  ? await (async () => {
-      const [hisJob, eduJob] = await Promise.all([
-        getHisExportStatus(patientId),
-        getPatientEducationStatus(patientId),
-      ]);
-      return `|his:${hisJob?.status ?? "none"}|edu:${eduJob?.status ?? "none"}`;
-    })()
-  : "";
-
-// Append to the existing signature string:
-const signature = `${existingSignature}${proSignature}`;
+```bash
+# Add to deploy:all, deploy:all:staging, deploy:all:production:
+wrangler deploy -c wrangler.pro-reports.jsonc
 ```
 
-- [ ] **Step 2: Verify typecheck passes**
+Follow the existing pattern for how other workers are included in the deploy scripts.
 
-Run: `pnpm typecheck`
-Expected: PASS
-
-- [ ] **Step 3: Commit**
+- [ ] **Step 8: Commit**
 
 ```bash
 git add -A
-git commit -m "feat: include pro report statuses in explore polling endpoint"
+git commit -m "chore: add pro-reports worker to deploy scripts"
 ```
+
+---
+
+### ~~Task 10: Polling Endpoint Update~~ (Merged into Task 7)
 
 ---
 
