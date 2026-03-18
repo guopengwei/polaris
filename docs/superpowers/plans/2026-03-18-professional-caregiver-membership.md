@@ -649,6 +649,7 @@ export async function scheduleHisExportJob(
     id: jobId,
     worker: "pro-reports",
     jobType: "his_export",
+    patientId: input.patientId,
     status: "queued",
     priority: "interactive",
     payload: JSON.stringify({
@@ -690,6 +691,7 @@ export async function schedulePatientEducationJob(
     id: jobId,
     worker: "pro-reports",
     jobType: "patient_education",
+    patientId: input.patientId,
     status: "queued",
     priority: "interactive",
     payload: JSON.stringify({
@@ -935,7 +937,7 @@ Create `workers/pro-reports/index.ts`:
 ```typescript
 import { claimLlmJob, completeLlmJob, failLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { getR2Binding } from "@workers/shared/bindings";
-import { getWorkerDb } from "@workers/shared/db";
+import { getWorkerDb } from "@workers/shared/database";
 import { processHisExport } from "./his-export";
 import { processPatientEducation } from "./patient-education";
 import { eq, and } from "drizzle-orm";
@@ -1211,6 +1213,7 @@ In `workers/pro-reports/index.ts`, replace the `processPatientEducationJob` stub
 ```typescript
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { getQueueBinding } from "@workers/shared/bindings";
+import { createLogger } from "@workers/shared/logger";
 
 async function processPatientEducationJob(
   db: ReturnType<typeof getWorkerDb>,
@@ -1251,7 +1254,7 @@ async function processPatientEducationJob(
   const pdfQueue = getQueueBinding(env, "pdf");
   await enqueueReportPdfJob({
     queue: pdfQueue,
-    logger: console,
+    logger: createLogger("pro-reports", { jobId: job.id }),
     reportType: "patient-education",
     reportId: job.id,
     patientId: payload.patientId,
