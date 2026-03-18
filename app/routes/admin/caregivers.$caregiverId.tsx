@@ -145,7 +145,10 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     switch (payload.intent) {
       case "admin:caregiver:update": {
-        await updateAdminCaregiver(payload);
+        await updateAdminCaregiver({
+          ...payload,
+          adminId: user.id,
+        });
         return data<AdminCaregiverActionResponse>({
           status: "success",
           submission: submission.reply(),

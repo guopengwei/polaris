@@ -61,6 +61,12 @@ export function createAdminCaregiverSchemas(dictionary: TranslationDictionary) {
     name: nameField.optional(),
     email: emailField.optional(),
     role: roleField.optional(),
+    isProfessional: z.preprocess((value) => {
+      if (value === undefined) return undefined;
+      if (value === true || value === "true" || value === "on") return true;
+      if (value === false || value === "false") return false;
+      return value;
+    }, z.boolean().optional()),
   });
 
   const adminCaregiverDeleteSchema = z.object({

@@ -70,6 +70,7 @@ export type AdminCaregiverSummary = {
   email: string;
   emailVerified: boolean;
   role: CaregiverRole;
+  isProfessional: boolean;
   banned: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -91,6 +92,9 @@ export type AdminCaregiverConnection = {
 };
 
 export type AdminCaregiverDetail = AdminCaregiverSummary & {
+  professionalGrantedBy: string | null;
+  professionalGrantedAt: Date | null;
+  professionalGrantedByName: string | null;
   connections: AdminCaregiverConnection[];
 };
 
@@ -102,9 +106,11 @@ export type CreateAdminCaregiverInput = {
 
 export type UpdateAdminCaregiverInput = {
   caregiverId: string;
+  adminId: string;
   name?: string;
   email?: string;
   role?: CaregiverRole;
+  isProfessional?: boolean;
 };
 
 export type CreateCaregiverConnectionInput = {
@@ -135,6 +141,9 @@ type CaregiverRow = {
   email: string;
   emailVerified: boolean;
   role: string;
+  isProfessional: boolean;
+  professionalGrantedBy: string | null;
+  professionalGrantedAt: Date | null;
   banned: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -148,6 +157,7 @@ export async function listAdminCaregivers(): Promise<AdminCaregiverSummary[]> {
       email: user.email,
       emailVerified: user.emailVerified,
       role: user.role,
+      isProfessional: user.isProfessional,
       banned: user.banned,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
@@ -164,6 +174,7 @@ export async function listAdminCaregivers(): Promise<AdminCaregiverSummary[]> {
     email: row.email,
     emailVerified: Boolean(row.emailVerified),
     role: row.role as CaregiverRole,
+    isProfessional: Boolean(row.isProfessional),
     banned: Boolean(row.banned),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -180,12 +191,19 @@ export async function getAdminCaregiver(
   }
 
   const counts = await fetchPatientCounts([caregiverId]);
+  const grantingAdmin = row.professionalGrantedBy
+    ? await db.query.user.findFirst({
+        columns: { name: true },
+        where: eq(user.id, row.professionalGrantedBy),
+      })
+    : null;
   const summary: AdminCaregiverSummary = {
     id: row.id,
     name: row.name,
     email: row.email,
     emailVerified: Boolean(row.emailVerified),
     role: row.role as CaregiverRole,
+    isProfessional: Boolean(row.isProfessional),
     banned: Boolean(row.banned),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -196,6 +214,9 @@ export async function getAdminCaregiver(
 
   return {
     ...summary,
+    professionalGrantedBy: row.professionalGrantedBy,
+    professionalGrantedAt: row.professionalGrantedAt,
+    professionalGrantedByName: grantingAdmin?.name ?? null,
     connections,
   };
 }
@@ -271,6 +292,18 @@ export async function updateAdminCaregiver(
       throw new Error("invalid-role");
     }
     updates.role = input.role;
+  }
+
+  if (input.isProfessional !== undefined) {
+    if (input.isProfessional) {
+      updates.isProfessional = true;
+      updates.professionalGrantedBy = input.adminId;
+      updates.professionalGrantedAt = new Date();
+    } else {
+      updates.isProfessional = false;
+      updates.professionalGrantedBy = null;
+      updates.professionalGrantedAt = null;
+    }
   }
 
   const now = new Date();
@@ -538,6 +571,9 @@ async function fetchCaregiverRow(
       email: user.email,
       emailVerified: user.emailVerified,
       role: user.role,
+      isProfessional: user.isProfessional,
+      professionalGrantedBy: user.professionalGrantedBy,
+      professionalGrantedAt: user.professionalGrantedAt,
       banned: user.banned,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
