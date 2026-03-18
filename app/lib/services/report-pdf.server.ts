@@ -5,6 +5,7 @@ import { db } from "~/lib/database/db.server";
 import {
   deepSearchReports,
   guidelineAnalysisRuns,
+  llmJobs,
   molecularTumorBoardReports,
   secondOpinionReports,
   trialMatchingJobs,
@@ -227,6 +228,32 @@ export async function resolveReportPdfRecord(input: {
         state: resolveState(pdfRow?.pdfKey),
         fileName: buildReportPdfFileName(input.reportType, job.id),
         updatedAt: toIso(pdfRow?.createdAt ?? job.updatedAt),
+      };
+    }
+    case "patient-education": {
+      const row = await db.query.llmJobs.findFirst({
+        where: and(
+          eq(llmJobs.id, reportId),
+          eq(llmJobs.worker, "pro-reports"),
+          eq(llmJobs.jobType, "patient_education"),
+        ),
+        columns: {
+          id: true,
+          patientId: true,
+          pdfKey: true,
+          updatedAt: true,
+        },
+      });
+
+      if (!row) return null;
+      return {
+        reportType: input.reportType,
+        reportId: row.id,
+        patientId: row.patientId,
+        pdfKey: row.pdfKey ?? null,
+        state: resolveState(row.pdfKey),
+        fileName: buildReportPdfFileName(input.reportType, row.id),
+        updatedAt: toIso(row.updatedAt),
       };
     }
     default:

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   deepSearchReports,
   guidelineAnalysisRuns,
+  llmJobs,
   molecularTumorBoardReports,
   secondOpinionReports,
   trialSearchPdfs,
@@ -36,6 +37,7 @@ describe("report PDF database view contracts", () => {
   });
 
   it("adds PDF columns to report tables", () => {
+    expect(llmJobs.pdfKey).toBeDefined();
     expect(guidelineAnalysisRuns.pdfKey).toBeDefined();
     expect(secondOpinionReports.pdfKey).toBeDefined();
     expect(deepSearchReports.pdfKey).toBeDefined();

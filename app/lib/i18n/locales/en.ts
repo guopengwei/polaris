@@ -3540,6 +3540,14 @@ export const en = {
       patientEducationDescription:
         "Generate a plain-language report for patients to take home.",
       proFeatureCost: "{credits} credits",
+      hisExportFields: {
+        diagnosis: "Diagnosis",
+        staging: "Staging",
+        treatmentPlan: "Treatment plan",
+        medications: "Medications",
+        biomarkers: "Biomarkers",
+        narrative: "Narrative",
+      },
       copyToClipboard: "Copy to clipboard",
       copiedToClipboard: "Copied!",
       downloadPdf: "Download PDF",

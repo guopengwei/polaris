@@ -27,6 +27,15 @@ import {
 } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import {
+  getHisExportResult,
+  getHisExportStatus,
+  getLatestCompletedGuideline,
+  getPatientEducationResult,
+  getPatientEducationStatus,
+  scheduleHisExportJob,
+  schedulePatientEducationJob,
+} from "~/lib/services/pro-reports.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
@@ -58,7 +67,30 @@ type GuidelineRecommendation = {
   confidence: number;
 };
 
+type ProxyExploreActionData =
+  | RunAllActionData
+  | {
+      success: true;
+      intent:
+        | typeof SCHEDULE_HIS_EXPORT_INTENT
+        | typeof SCHEDULE_PATIENT_EDUCATION_INTENT;
+      jobId: string;
+    }
+  | {
+      success: false;
+      intent?:
+        | typeof RUN_ALL_INTENT
+        | typeof SCHEDULE_HIS_EXPORT_INTENT
+        | typeof SCHEDULE_PATIENT_EDUCATION_INTENT;
+      error: string;
+      creditBalance?: number;
+      freeTrialRemaining?: number;
+      failedTools?: RunAllToolId[];
+    };
+
 const RUN_ALL_INTENT = "run-all";
+const SCHEDULE_HIS_EXPORT_INTENT = "scheduleHisExport";
+const SCHEDULE_PATIENT_EDUCATION_INTENT = "schedulePatientEducation";
 
 export { meta };
 
@@ -80,6 +112,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     user,
   });
   const aiLanguage = languageResolution.language;
+  const isProfessional =
+    "isProfessional" in user &&
+    Boolean((user as { isProfessional?: boolean }).isProfessional);
 
   const [
     guidelineStatus,
@@ -89,6 +124,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     molecularTasks,
     latestSecondOpinionJob,
     latestSecondOpinionReport,
+    latestGuideline,
+    hisExportJob,
+    patientEducationJob,
   ] = await Promise.all([
     getPatientGuidelineStatus(proxyPatient.id, aiLanguage),
     listDeepSearchReports(proxyPatient.id, { limit: 1 }),
@@ -119,6 +157,24 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       ),
       orderBy: (report, { desc: orderDesc }) => [orderDesc(report.generatedAt)],
     }),
+    isProfessional
+      ? getLatestCompletedGuideline(proxyPatient.id)
+      : Promise.resolve(null),
+    isProfessional
+      ? getHisExportStatus(proxyPatient.id)
+      : Promise.resolve(null),
+    isProfessional
+      ? getPatientEducationStatus(proxyPatient.id)
+      : Promise.resolve(null),
+  ]);
+
+  const [hisExportResult, patientEducationResult] = await Promise.all([
+    isProfessional
+      ? getHisExportResult(hisExportJob?.resultRef)
+      : Promise.resolve(null),
+    isProfessional
+      ? getPatientEducationResult(patientEducationJob?.resultRef)
+      : Promise.resolve(null),
   ]);
 
   const deepSearchReportCount = deepSearchTotals.at(0)?.total ?? 0;
@@ -152,6 +208,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       latestTask: latestMolecularTask,
     },
     secondOpinion,
+    language: aiLanguage,
+    isProfessional,
+    latestGuideline,
+    hisExportJob,
+    hisExportResult,
+    patientEducationJob,
+    patientEducationResult,
   });
 }
 
@@ -173,6 +236,10 @@ export async function action({
       { status: 400 },
     );
   }
+
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  const normalizedIntent = typeof intent === "string" ? intent : undefined;
 
   try {
     const { user } = await requireUser(request);
@@ -197,10 +264,14 @@ export async function action({
           method: request.method,
           error: runtimeError instanceof Error ? runtimeError.message : null,
         });
-        return data<RunAllActionData>(
+        return data<ProxyExploreActionData>(
           {
             success: false,
-            intent: RUN_ALL_INTENT,
+            intent:
+              normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
+              normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
+                ? normalizedIntent
+                : RUN_ALL_INTENT,
             error: uiCopy.errors.serverConfiguration,
           },
           { status: 500 },
@@ -208,23 +279,69 @@ export async function action({
       }
     }
 
-    const formData = await request.formData();
-    const intent = formData.get("intent");
-    if (intent !== RUN_ALL_INTENT) {
-      return data<RunAllActionData>(
-        {
-          success: false,
-          error: "unknown_intent",
-        },
-        { status: 400 },
-      );
-    }
-
     const languageResolution = await resolveEffectiveAiLanguageResolution({
       request,
       user,
     });
     const language = languageResolution.language;
+
+    if (normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT) {
+      const guidelineJobId = formData.get("guidelineJobId");
+      if (typeof guidelineJobId !== "string" || !guidelineJobId.trim()) {
+        return data<ProxyExploreActionData>(
+          {
+            success: false,
+            intent: SCHEDULE_HIS_EXPORT_INTENT,
+            error: uiCopy.common.messages.invalidRequest,
+          },
+          { status: 400 },
+        );
+      }
+
+      const jobId = await scheduleHisExportJob(env, {
+        patientId: proxyPatient.id,
+        userId: billingUserId,
+        userRole: user.role,
+        language,
+        guidelineJobId: guidelineJobId.trim(),
+      });
+
+      return data<ProxyExploreActionData>({
+        success: true,
+        intent: SCHEDULE_HIS_EXPORT_INTENT,
+        jobId,
+      });
+    }
+
+    if (normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT) {
+      const jobId = await schedulePatientEducationJob(env, {
+        patientId: proxyPatient.id,
+        userId: billingUserId,
+        userRole: user.role,
+        language,
+      });
+
+      return data<ProxyExploreActionData>({
+        success: true,
+        intent: SCHEDULE_PATIENT_EDUCATION_INTENT,
+        jobId,
+      });
+    }
+
+    if (normalizedIntent !== RUN_ALL_INTENT) {
+      return data<ProxyExploreActionData>(
+        {
+          success: false,
+          intent:
+            normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
+            normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
+              ? normalizedIntent
+              : undefined,
+          error: "unknown_intent",
+        },
+        { status: 400 },
+      );
+    }
 
     recordAiLanguageResolution({
       env,
@@ -407,10 +524,14 @@ export async function action({
       throw error;
     }
     if (error instanceof PaymentRequiredError) {
-      return data<RunAllActionData>(
+      return data<ProxyExploreActionData>(
         {
           success: false,
-          intent: RUN_ALL_INTENT,
+          intent:
+            normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
+            normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
+              ? normalizedIntent
+              : RUN_ALL_INTENT,
           error: "payment_required",
           creditBalance: error.creditBalance,
           freeTrialRemaining: error.freeTrialRemaining,
@@ -419,11 +540,15 @@ export async function action({
       );
     }
 
-    console.error("Proxy explore run-all action error", error);
-    return data<RunAllActionData>(
+    console.error("Proxy explore action error", error);
+    return data<ProxyExploreActionData>(
       {
         success: false,
-        intent: RUN_ALL_INTENT,
+        intent:
+          normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
+          normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
+            ? normalizedIntent
+            : RUN_ALL_INTENT,
         error:
           error instanceof Error ? error.message : uiCopy.errors.unexpected,
       },

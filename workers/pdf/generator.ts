@@ -67,6 +67,15 @@ function resolvePdfPresentation(data: LoadedReportData): {
           },
         ],
       };
+    case "patient-education":
+      return {
+        title: "Patient Education Report",
+        subtitle: "Plain-language take-home summary",
+        metadata: [
+          { label: "Report ID", value: data.reportId },
+          { label: "Language", value: data.language },
+        ],
+      };
     default:
       throw new PdfWorkerError(
         `Unsupported report type: ${data.reportType}`,

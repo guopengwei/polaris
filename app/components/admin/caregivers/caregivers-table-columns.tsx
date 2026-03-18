@@ -59,7 +59,7 @@ export function getCaregiverColumns({
             variant="secondary"
             className="w-fit bg-amber-100 text-amber-800"
           >
-            Pro
+            {t.filters.professionalBadge}
           </Badge>
         ) : null,
       filterFn: (row, id, value) =>

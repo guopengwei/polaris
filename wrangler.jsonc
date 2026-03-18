@@ -86,6 +86,10 @@
       {
         "queue": "polaris-molecular-tumor-board",
         "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+      },
+      {
+        "queue": "polaris-pro-reports-queue",
+        "binding": "PRO_REPORTS_QUEUE"
       }
     ]
   },

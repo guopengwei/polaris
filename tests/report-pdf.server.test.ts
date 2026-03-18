@@ -1,0 +1,88 @@
+import { randomUUID } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { llmJobs, user } from "~/lib/database/schema";
+import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
+import { createTestContext } from "./utils/test-env";
+
+describe("report-pdf.server patient education", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>> | null = null;
+
+  beforeEach(async () => {
+    context = await createTestContext({ seed: false });
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+  });
+
+  afterEach(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+    context = null;
+  });
+
+  it("resolves patient education PDFs from llm jobs", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+    const pdfKey = `reports/${patientId}/patient-education/${jobId}.pdf`;
+
+    await context?.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Patient Education PDF",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context?.db.insert(llmJobs).values({
+      id: jobId,
+      worker: "pro-reports",
+      jobType: "patient_education",
+      patientId,
+      requestedBy: null,
+      status: "completed",
+      phase: "default",
+      priority: "interactive",
+      attempt: 1,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: randomUUID(),
+      idempotencyKey: `patient_education:${patientId}`,
+      payload: null,
+      resultRef: `pro-reports/patient-education/${jobId}.md`,
+      pdfKey,
+      lastError: null,
+      availableAt: now,
+      queuedAt: now,
+      claimedAt: now,
+      leaseExpiresAt: null,
+      completedAt: now,
+      legacyTable: null,
+      legacyJobId: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const record = await resolveReportPdfRecord({
+      reportType: "patient-education",
+      reportId: jobId,
+    });
+
+    expect(record).toMatchObject({
+      reportType: "patient-education",
+      reportId: jobId,
+      patientId,
+      pdfKey,
+      state: "ready",
+      fileName: `patient-education-${jobId}.pdf`,
+    });
+  });
+});
