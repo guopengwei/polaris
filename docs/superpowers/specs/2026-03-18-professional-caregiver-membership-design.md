@@ -15,6 +15,8 @@ Add a "Professional" membership tier to the caregiver role. Only admins can gran
 ### 1. HIS/EMR Clinical Input Generator
 Generates structured clinical data + narrative clinical note for oncologists to copy directly into Hospital Information Systems or Electronic Medical Record systems.
 
+- **Input**: Uses the completed guideline analysis report as primary clinical source, supplemented by patient context snapshot (demographics, biomarkers)
+- **Prerequisite**: A completed guideline analysis must exist for the patient
 - **Output**: On-screen display with per-section copy-to-clipboard
   - Structured fields: diagnosis, staging, biomarkers, medications, treatment plan
   - Narrative clinical note (consultation/progress note style)
@@ -114,6 +116,7 @@ Existing Explore Tools page: `/dashboard/proxy/:id/explore`
 ### HIS/EMR Input Card
 - Title: "Clinical Input for EMR"
 - Cost badge: "9 credits"
+- **Prerequisite**: Requires a completed guideline analysis report for the patient. If none exists, the card shows a disabled state with a message prompting the caregiver to run guideline analysis first.
 - Button triggers `scheduleHisExportJob`
 - Polling via `useTargetedPolling`
 - On completion: structured fields in table/grid + narrative in text block, each with "Copy to clipboard" button
@@ -152,11 +155,13 @@ Single worker handling both report types via distinct queue message types.
 **Sweeper**: Automatically covered by stuck-job sweeper
 
 ### HIS/EMR Export Flow
-1. Route action → `scheduleHisExportJob(env, { patientId, userId, userRole, language })`
-2. Worker claims job, builds patient context snapshot (`buildPatientContext`)
-3. Gemini prompt: request structured JSON fields + narrative clinical note
-4. Store JSON result in R2, set `resultRef` to R2 key
-5. Mark complete → frontend polls and renders
+1. Route action validates a completed guideline analysis exists for the patient; rejects if none found
+2. Route action → `scheduleHisExportJob(env, { patientId, userId, userRole, language, guidelineJobId })`
+3. Worker claims job, fetches the guideline analysis result from R2 (via `guidelineJobId`'s `resultRef`)
+4. Worker also builds patient context snapshot (`buildPatientContext`) for supplementary demographics/biomarkers
+5. Gemini prompt: uses guideline report as primary clinical input + patient context for structured JSON fields and narrative clinical note
+6. Store JSON result in R2, set `resultRef` to R2 key
+7. Mark complete → frontend polls and renders
 
 ### Patient Education Flow
 1. Route action → `schedulePatientEducationJob(env, { patientId, userId, userRole, language })`
