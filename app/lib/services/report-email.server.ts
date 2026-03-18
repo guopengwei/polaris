@@ -19,6 +19,7 @@ const REPORT_EMAIL_LABELS: Record<ReportPdfType, string> = {
   "deep-search": "Deep Search",
   mtb: "Molecular Tumor Board",
   "trial-search": "Trial Search",
+  "patient-education": "Patient Education",
 };
 
 export function getReportEmailLabel(reportType: ReportPdfType): string {

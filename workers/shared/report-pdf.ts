@@ -13,7 +13,8 @@ type EnqueueReportPdfJobInput = {
     | "second-opinion"
     | "deep-search"
     | "mtb"
-    | "trial-search";
+    | "trial-search"
+    | "patient-education";
   reportId: string;
   patientId: string;
   language: string;

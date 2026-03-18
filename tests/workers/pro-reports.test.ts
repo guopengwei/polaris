@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { processHisExport } from "@workers/pro-reports/his-export";
 import { processHisExportJob } from "@workers/pro-reports/index";
+import { processPatientEducation } from "@workers/pro-reports/patient-education";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guidelineJobs, user } from "~/lib/database/schema";
 import { createTestContext } from "../utils/test-env";
@@ -73,6 +74,28 @@ describe("processHisExport", () => {
         },
       ),
     ).rejects.toThrow("CROSS_PATIENT_MISMATCH");
+  });
+});
+
+describe("processPatientEducation", () => {
+  it("generates plain-language patient education content", async () => {
+    const result = await processPatientEducation({
+      patientContext: {
+        demographics: {
+          dateOfBirth: "1960-01-01",
+          diagnosis: "NSCLC",
+        },
+        biomarkers: [{ name: "EGFR", value: "Positive" }],
+      },
+      language: "en",
+      generateContent: vi
+        .fn()
+        .mockResolvedValue(
+          "# Understanding Your Diagnosis\n\nYou have been diagnosed with NSCLC.",
+        ),
+    });
+
+    expect(result.markdown).toContain("Understanding Your Diagnosis");
   });
 });
 

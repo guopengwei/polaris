@@ -4,6 +4,7 @@ export const REPORT_PDF_TYPES = [
   "deep-search",
   "mtb",
   "trial-search",
+  "patient-education",
 ] as const;
 
 export type ReportPdfType = (typeof REPORT_PDF_TYPES)[number];
