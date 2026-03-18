@@ -500,6 +500,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
   const paymentQueue = createMemoryQueue();
   const campaignExportQueue = createMemoryQueue();
   const reportPdfQueue = createMemoryQueue();
+  const proReportsQueue = createMemoryQueue();
   const trialMatchingQueue = createMemoryQueue();
   const molecularTumorBoardQueue = createMemoryQueue();
   const metricsDataset = createMetricsDataset();
@@ -537,6 +538,8 @@ export async function createTestContext(options: TestContextOptions = {}) {
   (env as Env & { AI_QUEUE: Queue }).AI_QUEUE = aiQueue;
   (env as Env & { TRIAL_MATCHING_QUEUE: Queue }).TRIAL_MATCHING_QUEUE =
     trialMatchingQueue;
+  (env as Env & { PRO_REPORTS_QUEUE: Queue }).PRO_REPORTS_QUEUE =
+    proReportsQueue;
   (
     env as Env & {
       MOLECULAR_TUMOR_BOARD_QUEUE: Queue;
@@ -577,6 +580,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
       payment: paymentQueue,
       campaignExport: campaignExportQueue,
       pdf: reportPdfQueue,
+      proReports: proReportsQueue,
       trialMatching: trialMatchingQueue,
       molecularTumorBoard: molecularTumorBoardQueue,
     },
@@ -603,6 +607,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
       payment: Queue & { drain(): unknown[] };
       campaignExport: Queue & { drain(): unknown[] };
       pdf: Queue & { drain(): unknown[] };
+      proReports: Queue & { drain(): unknown[] };
       trialMatching: Queue & { drain(): unknown[] };
       molecularTumorBoard: Queue & { drain(): unknown[] };
     };
