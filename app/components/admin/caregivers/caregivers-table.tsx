@@ -6,6 +6,7 @@ import type {
 } from "@tanstack/react-table";
 import {
   getCoreRowModel,
+  getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -100,6 +101,7 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
     onPaginationChange: setPagination,
     getPaginationRowModel: getPaginationRowModel(),
   });
@@ -200,6 +202,11 @@ function CaregiverMobileCard({
             <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
               {roleLabel}
             </Badge>
+            {caregiver.isProfessional ? (
+              <Badge className="h-5 bg-amber-100 px-1.5 text-[10px] text-amber-800">
+                {t.filters.professionalBadge}
+              </Badge>
+            ) : null}
             <Badge
               variant={caregiver.banned ? "destructive" : "outline"}
               className={cn(

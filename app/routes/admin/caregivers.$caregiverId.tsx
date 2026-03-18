@@ -55,7 +55,7 @@ import {
 } from "~/components/ui/table";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -72,6 +72,7 @@ import {
   updateAdminCaregiver,
   updateCaregiverConnection,
 } from "~/lib/services/admin-caregivers.server";
+import { formatDate } from "~/lib/utils";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
@@ -212,6 +213,7 @@ export async function action({ request }: ActionFunctionArgs) {
 export default function AdminCaregiverDetailRoute() {
   const { caregiver } = useLoaderData<LoaderData>();
   const translations = useTranslations();
+  const { language } = useI18n();
   const t = translations.admin.caregivers;
   const isMobile = useIsMobile();
   const revalidator = useRevalidator();
@@ -226,6 +228,9 @@ export default function AdminCaregiverDetailRoute() {
     formatRelativeTime(caregiver.createdAt) || t.table.notAvailable;
   const updatedRelative =
     formatRelativeTime(caregiver.updatedAt) || t.table.notAvailable;
+  const professionalGrantedAtLabel = caregiver.professionalGrantedAt
+    ? formatDate(caregiver.professionalGrantedAt, "MMM d, yyyy", language)
+    : null;
 
   useEffect(() => {
     if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
@@ -285,6 +290,39 @@ export default function AdminCaregiverDetailRoute() {
               value={translations.common.roles[caregiver.role]}
               icon={ShieldCheckIcon}
             />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <ShieldCheckIcon className="h-3.5 w-3.5" />
+                <p className="font-bold text-[10px] uppercase tracking-wider">
+                  {t.detail.professionalLabel}
+                </p>
+              </div>
+              <div className="pl-5.5 text-sm">
+                {caregiver.isProfessional ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge className="bg-amber-100 text-amber-800">
+                      {t.professionalBadge}
+                    </Badge>
+                    {caregiver.professionalGrantedByName &&
+                    professionalGrantedAtLabel ? (
+                      <span className="text-muted-foreground">
+                        {formatTranslation(
+                          t.detail.professionalGrantedByTemplate,
+                          {
+                            name: caregiver.professionalGrantedByName,
+                            date: professionalGrantedAtLabel,
+                          },
+                        )}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground">
+                    {t.notProfessional}
+                  </span>
+                )}
+              </div>
+            </div>
             <ProfileField
               label={t.detail.statusLabel}
               value={

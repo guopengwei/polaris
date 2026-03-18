@@ -50,6 +50,22 @@ export function getCaregiverColumns({
       ),
     },
     {
+      header: t.columns.professional,
+      accessorKey: "isProfessional",
+      size: 120,
+      cell: ({ row }) =>
+        row.original.isProfessional ? (
+          <Badge
+            variant="secondary"
+            className="w-fit bg-amber-100 text-amber-800"
+          >
+            Pro
+          </Badge>
+        ) : null,
+      filterFn: (row, id, value) =>
+        Array.isArray(value) && value.includes(String(row.getValue(id))),
+    },
+    {
       header: t.columns.patients,
       accessorKey: "patients",
       size: 200,
