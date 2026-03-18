@@ -1,0 +1,332 @@
+import { getQueueBinding } from "@workers/shared/bindings";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createLlmJobQueueMessage } from "@workers/shared/queues";
+import { and, desc, eq } from "drizzle-orm";
+import {
+  HIS_EXPORT_CREDITS,
+  PATIENT_EDUCATION_CREDITS,
+} from "~/lib/constants/credits";
+import { db } from "~/lib/database/db.server";
+import {
+  guidelineJobs,
+  llmJobs,
+  user as userTable,
+} from "~/lib/database/schema";
+import {
+  PaymentRequiredError,
+  processJobPayment,
+  refundPaymentRecord,
+} from "./payment-gate.server";
+
+type EnvWithProReportsQueue = Env & {
+  PRO_REPORTS_QUEUE?: Queue;
+};
+
+type ProReportJobType = "his_export" | "patient_education";
+
+type ProReportStatus = Pick<
+  typeof llmJobs.$inferSelect,
+  | "id"
+  | "jobType"
+  | "status"
+  | "resultRef"
+  | "lastError"
+  | "queuedAt"
+  | "claimedAt"
+  | "completedAt"
+  | "createdAt"
+  | "updatedAt"
+>;
+
+type HisExportInput = {
+  patientId: string;
+  userId: string;
+  userRole: string;
+  language: string;
+  guidelineJobId: string;
+};
+
+type PatientEducationInput = {
+  patientId: string;
+  userId: string;
+  userRole: string;
+  language: string;
+};
+
+type ScheduleProReportInput = {
+  env: EnvWithProReportsQueue;
+  patientId: string;
+  userId: string;
+  userRole: string;
+  language: string;
+  jobType: ProReportJobType;
+  creditsRequired: number;
+  idempotencyKey: string;
+  payload: Record<string, unknown>;
+};
+
+export async function getLatestCompletedGuideline(patientId: string) {
+  const [guidelineJob] = await db
+    .select({
+      id: guidelineJobs.id,
+      guidelineId: guidelineJobs.guidelineId,
+      language: guidelineJobs.language,
+      completedAt: guidelineJobs.completedAt,
+      createdAt: guidelineJobs.createdAt,
+      updatedAt: guidelineJobs.updatedAt,
+    })
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.type, "analysis"),
+        eq(guidelineJobs.status, "completed"),
+      ),
+    )
+    .orderBy(
+      desc(guidelineJobs.completedAt),
+      desc(guidelineJobs.updatedAt),
+      desc(guidelineJobs.createdAt),
+    )
+    .limit(1);
+
+  return guidelineJob ?? null;
+}
+
+export async function getHisExportStatus(patientId: string) {
+  return getLatestProReportStatus(patientId, "his_export");
+}
+
+export async function getPatientEducationStatus(patientId: string) {
+  return getLatestProReportStatus(patientId, "patient_education");
+}
+
+export async function scheduleHisExportJob(
+  env: EnvWithProReportsQueue,
+  input: HisExportInput,
+): Promise<string> {
+  await requireProfessional(input.userId);
+
+  const guidelineJob = await db.query.guidelineJobs.findFirst({
+    where: and(
+      eq(guidelineJobs.id, input.guidelineJobId),
+      eq(guidelineJobs.patientId, input.patientId),
+      eq(guidelineJobs.type, "analysis"),
+      eq(guidelineJobs.status, "completed"),
+    ),
+  });
+
+  if (!guidelineJob) {
+    throw new Error("GUIDELINE_NOT_FOUND");
+  }
+
+  return scheduleProReportJob({
+    env,
+    patientId: input.patientId,
+    userId: input.userId,
+    userRole: input.userRole,
+    language: input.language,
+    jobType: "his_export",
+    creditsRequired: HIS_EXPORT_CREDITS,
+    idempotencyKey: `his_export:${input.patientId}:${input.guidelineJobId}`,
+    payload: {
+      patientId: input.patientId,
+      userId: input.userId,
+      language: input.language,
+      guidelineJobId: input.guidelineJobId,
+    },
+  });
+}
+
+export async function schedulePatientEducationJob(
+  env: EnvWithProReportsQueue,
+  input: PatientEducationInput,
+): Promise<string> {
+  await requireProfessional(input.userId);
+
+  return scheduleProReportJob({
+    env,
+    patientId: input.patientId,
+    userId: input.userId,
+    userRole: input.userRole,
+    language: input.language,
+    jobType: "patient_education",
+    creditsRequired: PATIENT_EDUCATION_CREDITS,
+    idempotencyKey: `patient_education:${input.patientId}`,
+    payload: {
+      patientId: input.patientId,
+      userId: input.userId,
+      language: input.language,
+    },
+  });
+}
+
+async function requireProfessional(userId: string): Promise<void> {
+  const [caregiver] = await db
+    .select({
+      isProfessional: userTable.isProfessional,
+    })
+    .from(userTable)
+    .where(eq(userTable.id, userId))
+    .limit(1);
+
+  if (!caregiver?.isProfessional) {
+    throw new Error("PROFESSIONAL_REQUIRED");
+  }
+}
+
+async function getLatestProReportStatus(
+  patientId: string,
+  jobType: ProReportJobType,
+): Promise<ProReportStatus | null> {
+  const [job] = await db
+    .select({
+      id: llmJobs.id,
+      jobType: llmJobs.jobType,
+      status: llmJobs.status,
+      resultRef: llmJobs.resultRef,
+      lastError: llmJobs.lastError,
+      queuedAt: llmJobs.queuedAt,
+      claimedAt: llmJobs.claimedAt,
+      completedAt: llmJobs.completedAt,
+      createdAt: llmJobs.createdAt,
+      updatedAt: llmJobs.updatedAt,
+    })
+    .from(llmJobs)
+    .where(
+      and(
+        eq(llmJobs.patientId, patientId),
+        eq(llmJobs.worker, "pro-reports"),
+        eq(llmJobs.jobType, jobType),
+      ),
+    )
+    .orderBy(desc(llmJobs.updatedAt), desc(llmJobs.createdAt))
+    .limit(1);
+
+  return job ?? null;
+}
+
+async function findExistingProReportJob(idempotencyKey: string) {
+  const [job] = await db
+    .select({
+      id: llmJobs.id,
+      status: llmJobs.status,
+    })
+    .from(llmJobs)
+    .where(
+      and(
+        eq(llmJobs.worker, "pro-reports"),
+        eq(llmJobs.idempotencyKey, idempotencyKey),
+      ),
+    )
+    .limit(1);
+
+  return job ?? null;
+}
+
+async function scheduleProReportJob(
+  input: ScheduleProReportInput,
+): Promise<string> {
+  const queue = getQueueBinding(input.env, "proReports");
+  if (!queue) {
+    throw new Error("PRO_REPORTS_QUEUE binding is not configured");
+  }
+
+  const existingJob = await findExistingProReportJob(input.idempotencyKey);
+  if (existingJob && existingJob.status !== "failed") {
+    return existingJob.id;
+  }
+
+  const now = new Date();
+  const jobId = existingJob?.id ?? crypto.randomUUID();
+  const traceId = crypto.randomUUID();
+  let paymentRecordId: string | null = null;
+
+  try {
+    const paymentResult = await processJobPayment(
+      input.userId,
+      input.userRole,
+      jobId,
+      input.jobType,
+      input.creditsRequired,
+    );
+
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    if (existingJob) {
+      await db
+        .update(llmJobs)
+        .set({
+          patientId: input.patientId,
+          requestedBy: input.userId,
+          status: "queued",
+          phase: "default",
+          priority: "interactive",
+          attempt: 0,
+          maxAttempts: 5,
+          sweepAttempts: 0,
+          traceId,
+          idempotencyKey: input.idempotencyKey,
+          payload: JSON.stringify(input.payload),
+          resultRef: null,
+          lastError: null,
+          availableAt: now,
+          queuedAt: now,
+          claimedAt: null,
+          leaseExpiresAt: null,
+          completedAt: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(llmJobs.id, existingJob.id),
+            eq(llmJobs.worker, "pro-reports"),
+          ),
+        );
+    } else {
+      await createLlmJob(db, {
+        id: jobId,
+        worker: "pro-reports",
+        jobType: input.jobType,
+        patientId: input.patientId,
+        requestedBy: input.userId,
+        phase: "default",
+        priority: "interactive",
+        maxAttempts: 5,
+        traceId,
+        idempotencyKey: input.idempotencyKey,
+        payload: input.payload,
+        availableAt: now,
+        queuedAt: now,
+      });
+    }
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "pro-reports",
+      jobType: input.jobType,
+      phase: "default",
+      attempt: 0,
+      traceId,
+    });
+
+    await queue.send(message);
+
+    return jobId;
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, `${input.jobType}_error`);
+    }
+    throw error;
+  }
+}
+
+export { PaymentRequiredError };

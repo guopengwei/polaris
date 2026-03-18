@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { user } from "~/lib/database/schema";
+import { guidelineJobs, llmJobs, user } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
+import {
+  scheduleHisExportJob,
+  schedulePatientEducationJob,
+} from "~/lib/services/pro-reports.server";
 import { createTestContext } from "../utils/test-env";
 
 describe("admin caregiver pro toggle", () => {
@@ -109,6 +113,199 @@ describe("admin caregiver pro toggle", () => {
   });
 });
 
+describe("pro report scheduling", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>> | null = null;
+
+  beforeEach(async () => {
+    context = await createTestContext();
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+  });
+
+  afterEach(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+    context = null;
+  });
+
+  it("rejects HIS export for non-professional caregivers", async () => {
+    const caregiverId = await seedCaregiver(context, {
+      isProfessional: false,
+    });
+
+    await expect(
+      scheduleHisExportJob(context?.env as Env, {
+        patientId: "patient-1",
+        userId: caregiverId,
+        userRole: "caregiver_oncologist",
+        language: "en",
+        guidelineJobId: "guideline-1",
+      }),
+    ).rejects.toThrow("PROFESSIONAL_REQUIRED");
+  });
+
+  it("rejects HIS export when the guideline job is missing", async () => {
+    const caregiverId = await seedCaregiver(context, {
+      isProfessional: true,
+    });
+
+    await expect(
+      scheduleHisExportJob(context?.env as Env, {
+        patientId: "patient-1",
+        userId: caregiverId,
+        userRole: "caregiver_oncologist",
+        language: "en",
+        guidelineJobId: "missing-guideline",
+      }),
+    ).rejects.toThrow("GUIDELINE_NOT_FOUND");
+  });
+
+  it("schedules HIS export for professional caregivers with a valid guideline", async () => {
+    const caregiverId = await seedCaregiver(context, {
+      isProfessional: true,
+    });
+    const patientId = await seedPatient(context);
+    const guidelineJobId = await seedGuidelineJob(context, patientId);
+
+    const jobId = await scheduleHisExportJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+      guidelineJobId,
+    });
+
+    expect(jobId).toBeTruthy();
+
+    const canonicalJob = await context?.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, jobId),
+    });
+    expect(canonicalJob?.worker).toBe("pro-reports");
+    expect(canonicalJob?.jobType).toBe("his_export");
+  });
+
+  it("rejects patient education for non-professional caregivers", async () => {
+    const caregiverId = await seedCaregiver(context, {
+      isProfessional: false,
+    });
+
+    await expect(
+      schedulePatientEducationJob(context?.env as Env, {
+        patientId: "patient-1",
+        userId: caregiverId,
+        userRole: "caregiver_oncologist",
+        language: "en",
+      }),
+    ).rejects.toThrow("PROFESSIONAL_REQUIRED");
+  });
+
+  it("schedules patient education for professional caregivers", async () => {
+    const caregiverId = await seedCaregiver(context, {
+      isProfessional: true,
+    });
+    const patientId = await seedPatient(context);
+
+    const jobId = await schedulePatientEducationJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+    });
+
+    expect(jobId).toBeTruthy();
+
+    const canonicalJob = await context?.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, jobId),
+    });
+    expect(canonicalJob?.worker).toBe("pro-reports");
+    expect(canonicalJob?.jobType).toBe("patient_education");
+  });
+});
+
 function uniqueEmail(prefix: string) {
   return `${prefix}-${randomUUID()}@example.com`;
+}
+
+async function seedCaregiver(
+  context: Awaited<ReturnType<typeof createTestContext>> | null,
+  input: { isProfessional: boolean },
+) {
+  const caregiverId = randomUUID();
+  const now = new Date();
+
+  await context?.db.insert(user).values({
+    id: caregiverId,
+    name: "Caregiver",
+    email: uniqueEmail("caregiver"),
+    emailVerified: true,
+    role: "caregiver_oncologist",
+    isProfessional: input.isProfessional,
+    banned: false,
+    banReason: null,
+    banExpires: null,
+    image: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return caregiverId;
+}
+
+async function seedPatient(
+  context: Awaited<ReturnType<typeof createTestContext>> | null,
+) {
+  const patientId = randomUUID();
+  const now = new Date();
+
+  await context?.db.insert(user).values({
+    id: patientId,
+    name: "Patient",
+    email: uniqueEmail("patient"),
+    emailVerified: true,
+    role: "patient",
+    banned: false,
+    banReason: null,
+    banExpires: null,
+    image: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return patientId;
+}
+
+async function seedGuidelineJob(
+  context: Awaited<ReturnType<typeof createTestContext>> | null,
+  patientId: string,
+) {
+  const guidelineJobId = randomUUID();
+  const now = new Date();
+
+  await context?.db.insert(guidelineJobs).values({
+    id: guidelineJobId,
+    type: "analysis",
+    patientId,
+    guidelineId: "nccn-nsclc",
+    contextHash: "ctx-guideline",
+    questionHash: null,
+    language: "en",
+    status: "completed",
+    attempts: 1,
+    maxAttempts: 5,
+    lastError: null,
+    resultId: null,
+    payload: null,
+    result: null,
+    pdfKey: null,
+    queuedAt: now,
+    startedAt: now,
+    completedAt: now,
+    nextAttemptAt: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return guidelineJobId;
 }
