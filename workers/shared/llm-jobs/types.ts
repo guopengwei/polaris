@@ -6,6 +6,7 @@ export const LLM_JOB_WORKERS = [
   "guideline",
   "second-opinion",
   "trial-matcher",
+  "pro-reports",
 ] as const;
 
 export type LlmJobWorker = (typeof LLM_JOB_WORKERS)[number];

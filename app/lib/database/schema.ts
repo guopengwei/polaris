@@ -27,6 +27,13 @@ export const user = sqliteTable(
     // Account-level preference for UI + AI response language.
     preferredLanguage: text("preferredLanguage"),
     isProxy: integer("is_proxy", { mode: "boolean" }).notNull().default(false),
+    isProfessional: integer("is_professional", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    professionalGrantedBy: text("professional_granted_by"),
+    professionalGrantedAt: integer("professional_granted_at", {
+      mode: "timestamp",
+    }),
     proxyOwnerId: text("proxy_owner_id").references(
       (): AnySQLiteColumn => user.id,
     ),
@@ -2132,6 +2139,8 @@ export const SERVICE_TYPE_VALUES = [
   "deep_search",
   "trial_matcher",
   "molecular_tumor_board",
+  "his_export",
+  "patient_education",
 ] as const;
 
 /**
