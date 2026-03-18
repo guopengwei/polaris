@@ -17,6 +17,7 @@ import {
 import {
   deepSearchReports,
   guidelineAnalysisRuns,
+  llmJobs,
   patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
@@ -77,6 +78,7 @@ describe("pdf worker", () => {
   });
 
   beforeEach(async () => {
+    await context.db.delete(llmJobs).run();
     await context.db.delete(guidelineAnalysisRuns).run();
     await context.db.delete(deepSearchReports).run();
     await context.db.delete(patientContextSnapshots).run();
@@ -174,6 +176,92 @@ describe("pdf worker", () => {
     const r2Object = await context.env.R2.get(updatedRun.pdfKey);
     expect(r2Object).not.toBeNull();
     expect(await r2Object?.arrayBuffer()).toBeTruthy();
+  });
+
+  it("writes a patient education PDF to R2 and persists pdf_key", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+    const resultRef = `pro-reports/patient-education/${jobId}.md`;
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "PDF Test Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.env.R2.put(
+      resultRef,
+      "# Understanding Your Diagnosis\n\nThis is a plain-language summary.",
+    );
+
+    await context.db.insert(llmJobs).values({
+      id: jobId,
+      worker: "pro-reports",
+      jobType: "patient_education",
+      patientId,
+      requestedBy: null,
+      status: "completed",
+      phase: "default",
+      priority: "interactive",
+      attempt: 1,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: randomUUID(),
+      idempotencyKey: `patient_education:${patientId}`,
+      payload: JSON.stringify({
+        patientId,
+        userId: randomUUID(),
+        language: "en",
+      }),
+      resultRef,
+      pdfKey: null,
+      lastError: null,
+      availableAt: now,
+      queuedAt: now,
+      claimedAt: now,
+      leaseExpiresAt: null,
+      completedAt: now,
+      legacyTable: null,
+      legacyJobId: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const message = createReportPdfQueueMessage({
+      reportType: "patient-education",
+      reportId: jobId,
+      patientId,
+      language: "en",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await pdfWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const [updatedJob] = await context.db
+      .select()
+      .from(llmJobs)
+      .where(eq(llmJobs.id, jobId));
+
+    expect(updatedJob?.pdfKey).toBe(
+      `reports/${patientId}/patient-education/${jobId}.pdf`,
+    );
   });
 
   it("marks deep-search report as failed when report body is missing", async () => {

@@ -4,6 +4,7 @@ import {
   clinicalTrialMatches,
   deepSearchReports,
   guidelineAnalysisRuns,
+  llmJobs,
   molecularTumorBoardReports,
   secondOpinionReports,
   trialMatchingJobs,
@@ -246,6 +247,67 @@ async function loadMtbReport(
   };
 }
 
+async function loadPatientEducationReport(
+  env: PdfWorkerEnv,
+  message: ReportPdfQueueMessage,
+): Promise<LoadedReportData> {
+  const db = getWorkerDb(env);
+  const row = await db
+    .select({
+      id: llmJobs.id,
+      patientId: llmJobs.patientId,
+      status: llmJobs.status,
+      resultRef: llmJobs.resultRef,
+    })
+    .from(llmJobs)
+    .where(
+      and(
+        eq(llmJobs.id, message.reportId),
+        eq(llmJobs.patientId, message.patientId),
+        eq(llmJobs.worker, "pro-reports"),
+        eq(llmJobs.jobType, "patient_education"),
+      ),
+    )
+    .limit(1)
+    .then((rows) => rows[0] ?? null);
+
+  if (!row) {
+    throw new PdfWorkerError(
+      `patient-education report ${message.reportId} not found`,
+      false,
+    );
+  }
+
+  assertCompletedStatus("patient-education", row.id, row.status);
+
+  if (!row.resultRef) {
+    throw new PdfWorkerError(
+      `patient-education report ${row.id} has no renderable content`,
+      false,
+    );
+  }
+
+  const object = await env.R2.get(row.resultRef);
+  if (!object) {
+    throw new PdfWorkerError(
+      `patient-education report ${row.id} content is missing`,
+      false,
+    );
+  }
+
+  const markdown = toMarkdown(await object.text());
+  assertMarkdownPresent("patient-education", row.id, markdown);
+
+  return {
+    reportType: "patient-education",
+    reportId: row.id,
+    patientId: row.patientId,
+    language: message.language,
+    title: "Patient Education Report",
+    markdown,
+  };
+}
+
 function parseStringArray(source: string | null): string[] {
   if (!source) {
     return [];
@@ -367,6 +429,8 @@ export async function loadReportData(
       return loadDeepSearchReport(env, message);
     case "mtb":
       return loadMtbReport(env, message);
+    case "patient-education":
+      return loadPatientEducationReport(env, message);
     case "trial-search":
       return loadTrialSearchReport(env, message);
     default:
@@ -427,6 +491,19 @@ export async function persistPdfKey(
           and(
             eq(molecularTumorBoardReports.id, data.reportId),
             eq(molecularTumorBoardReports.patientId, data.patientId),
+          ),
+        );
+      return;
+    case "patient-education":
+      await db
+        .update(llmJobs)
+        .set({ pdfKey, updatedAt: now })
+        .where(
+          and(
+            eq(llmJobs.id, data.reportId),
+            eq(llmJobs.patientId, data.patientId),
+            eq(llmJobs.worker, "pro-reports"),
+            eq(llmJobs.jobType, "patient_education"),
           ),
         );
       return;
@@ -518,6 +595,19 @@ export async function markPdfFailed(
           and(
             eq(molecularTumorBoardReports.id, message.reportId),
             eq(molecularTumorBoardReports.patientId, message.patientId),
+          ),
+        );
+      return;
+    case "patient-education":
+      await db
+        .update(llmJobs)
+        .set({ pdfKey: "failed", updatedAt: now })
+        .where(
+          and(
+            eq(llmJobs.id, message.reportId),
+            eq(llmJobs.patientId, message.patientId),
+            eq(llmJobs.worker, "pro-reports"),
+            eq(llmJobs.jobType, "patient_education"),
           ),
         );
       return;

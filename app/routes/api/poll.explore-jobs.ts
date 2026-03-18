@@ -11,11 +11,18 @@ import {
   isPendingPollingStatus,
 } from "~/lib/services/llm-jobs.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import {
+  getHisExportStatus,
+  getPatientEducationStatus,
+} from "~/lib/services/pro-reports.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
+  const isProfessional =
+    "isProfessional" in user &&
+    Boolean((user as { isProfessional?: boolean }).isProfessional);
   const url = new URL(request.url);
   const patientIdParam = url.searchParams.get("patientId");
 
@@ -41,12 +48,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
     trialJob,
     latestMolecularTask,
     secondOpinion,
+    hisExportJob,
+    patientEducationJob,
   ] = await Promise.all([
     getGuidelinePollingStatus(patientId, language),
     listDeepSearchReports(patientId, { limit: 1 }),
     getLatestTrialMatchingPollingJob(patientId),
     getLatestMolecularTumorBoardPollingTask(patientId),
     getSecondOpinionPollingSnapshot(patientId, language),
+    isProfessional ? getHisExportStatus(patientId) : Promise.resolve(null),
+    isProfessional
+      ? getPatientEducationStatus(patientId)
+      : Promise.resolve(null),
   ]);
 
   const latestDeepSearch = deepSearchReports[0] ?? null;
@@ -100,6 +113,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
       latestMolecularTask?.status ?? "",
       molecularUpdatedAt ?? "",
     ].join("|"),
+    [
+      "hisExport",
+      hisExportJob?.id ?? "",
+      hisExportJob?.status ?? "",
+      hisExportJob?.updatedAt?.toString() ?? "",
+    ].join("|"),
+    [
+      "patientEducation",
+      patientEducationJob?.id ?? "",
+      patientEducationJob?.status ?? "",
+      patientEducationJob?.updatedAt?.toString() ?? "",
+    ].join("|"),
   ].join("~");
 
   const hasPendingJobs =
@@ -107,7 +132,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     isPendingPollingStatus(secondOpinion.state) ||
     isPendingPollingStatus(latestDeepSearch?.status) ||
     isPendingPollingStatus(trialJob?.status) ||
-    isPendingPollingStatus(latestMolecularTask?.status);
+    isPendingPollingStatus(latestMolecularTask?.status) ||
+    isPendingPollingStatus(hisExportJob?.status) ||
+    isPendingPollingStatus(patientEducationJob?.status);
 
   return data({
     signature,

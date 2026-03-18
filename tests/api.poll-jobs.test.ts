@@ -28,6 +28,11 @@ vi.mock("~/lib/services/deep-search-worker.server", () => ({
   listDeepSearchReports: vi.fn(),
 }));
 
+vi.mock("~/lib/services/pro-reports.server", () => ({
+  getHisExportStatus: vi.fn(),
+  getPatientEducationStatus: vi.fn(),
+}));
+
 vi.mock("~/lib/services/molecular-tumor-board.server", () => ({
   listMolecularTumorBoardTasks: vi.fn(),
 }));
@@ -65,6 +70,10 @@ import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-boa
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import {
+  getHisExportStatus,
+  getPatientEducationStatus,
+} from "~/lib/services/pro-reports.server";
+import {
   buildReportPdfPollSignature,
   resolveReportPdfRecord,
 } from "~/lib/services/report-pdf.server";
@@ -93,6 +102,8 @@ describe("poll job APIs", () => {
       updatedAt: null,
     } as never);
     vi.mocked(listDeepSearchReports).mockResolvedValue([] as never);
+    vi.mocked(getHisExportStatus).mockResolvedValue(null as never);
+    vi.mocked(getPatientEducationStatus).mockResolvedValue(null as never);
     vi.mocked(listMolecularTumorBoardTasks).mockResolvedValue([] as never);
     vi.mocked(getLatestTrialMatchingJob).mockResolvedValue(null as never);
     vi.mocked(db.query.guidelineJobs.findFirst).mockResolvedValue(
@@ -198,6 +209,57 @@ describe("poll job APIs", () => {
     expect(getPatientGuidelineStatus).toHaveBeenCalledWith("proxy-1", "es");
     expect(response.data.hasPendingJobs).toBe(true);
     expect(response.data.signature).toContain("processing");
+  });
+
+  it("includes professional report status signatures for professional caregivers", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+        isProfessional: true,
+      },
+    } as never);
+    vi.mocked(getUserLanguage).mockResolvedValue("es" as never);
+    vi.mocked(getHisExportStatus).mockResolvedValue({
+      id: "his-job-1",
+      status: "processing",
+      resultRef: null,
+      lastError: null,
+      queuedAt: new Date("2026-03-18T01:00:00.000Z"),
+      claimedAt: new Date("2026-03-18T01:01:00.000Z"),
+      completedAt: null,
+      createdAt: new Date("2026-03-18T01:00:00.000Z"),
+      updatedAt: new Date("2026-03-18T01:02:00.000Z"),
+    } as never);
+    vi.mocked(getPatientEducationStatus).mockResolvedValue({
+      id: "edu-job-1",
+      status: "completed",
+      resultRef: "pro-reports/patient-education/edu-job-1.md",
+      lastError: null,
+      queuedAt: new Date("2026-03-18T00:00:00.000Z"),
+      claimedAt: new Date("2026-03-18T00:01:00.000Z"),
+      completedAt: new Date("2026-03-18T00:02:00.000Z"),
+      createdAt: new Date("2026-03-18T00:00:00.000Z"),
+      updatedAt: new Date("2026-03-18T00:02:00.000Z"),
+    } as never);
+
+    const request = new Request(
+      "https://polaris.test/api/poll/explore-jobs?patientId=proxy-1",
+    );
+    const response = (await explorePollLoader({ request } as never)) as {
+      data: {
+        hasPendingJobs: boolean;
+        signature: string;
+      };
+    };
+
+    expect(getHisExportStatus).toHaveBeenCalledWith("proxy-1");
+    expect(getPatientEducationStatus).toHaveBeenCalledWith("proxy-1");
+    expect(response.data.hasPendingJobs).toBe(true);
+    expect(response.data.signature).toContain("hisExport|his-job-1|processing");
+    expect(response.data.signature).toContain(
+      "patientEducation|edu-job-1|completed",
+    );
   });
 
   it("returns idle state for explore polling when no jobs are active (self-patient)", async () => {

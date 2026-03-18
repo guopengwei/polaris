@@ -42,6 +42,7 @@ function findWranglerConfigs() {
     "wrangler.payments.jsonc",
     "wrangler.notifications.jsonc",
     "wrangler.pdf.jsonc",
+    "wrangler.pro-reports.jsonc",
     "wrangler.trials.jsonc",
     "wrangler.payouts.jsonc",
     "wrangler.cohorts.jsonc",

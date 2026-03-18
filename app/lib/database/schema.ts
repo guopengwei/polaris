@@ -895,6 +895,7 @@ export const llmJobs = sqliteTable(
     idempotencyKey: text("idempotency_key"),
     payload: text("payload"),
     resultRef: text("result_ref"),
+    pdfKey: text("pdf_key"),
     lastError: text("last_error"),
     availableAt: integer("available_at", { mode: "timestamp" }).notNull(),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),

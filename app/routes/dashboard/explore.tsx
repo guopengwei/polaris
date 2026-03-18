@@ -23,6 +23,8 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
+import { HisExportCard } from "~/components/explore/his-export-card";
+import { PatientEducationCard } from "~/components/explore/patient-education-card";
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
 import { Badge } from "~/components/ui/badge";
@@ -96,6 +98,70 @@ type ToolCard = {
   stats?: ToolStat[];
 };
 
+type ProReportJob = {
+  id: string;
+  status: string;
+  resultRef: string | null;
+  pdfKey: string | null;
+  lastError: string | null;
+  queuedAt: string | Date | null;
+  claimedAt: string | Date | null;
+  completedAt: string | Date | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
+type LatestGuidelineSummary = {
+  id: string;
+  guidelineId: string | null;
+  language: string | null;
+  completedAt: string | Date | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
+type HisExportResult = {
+  structured: {
+    diagnosis: string;
+    staging: string;
+    biomarkers: Array<{
+      name: string;
+      value: string;
+      unit: string;
+    }>;
+    medications: string[];
+    treatmentPlan: string;
+  };
+  narrative: string;
+};
+
+type ExploreLoaderData = {
+  guidelineStatus: Awaited<ReturnType<typeof getPatientGuidelineStatus>>;
+  deepSearch: {
+    latestReport:
+      | Awaited<ReturnType<typeof listDeepSearchReports>>[number]
+      | null;
+    reportCount: number;
+  };
+  trials: {
+    job: Awaited<ReturnType<typeof getLatestTrialMatchingJob>>;
+    updatedAt: string | null;
+  };
+  molecularTumorBoard: {
+    latestTask:
+      | Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>[number]
+      | null;
+  };
+  secondOpinion: ReturnType<typeof resolveSecondOpinionStatus>;
+  language: string;
+  isProfessional: boolean;
+  latestGuideline: LatestGuidelineSummary | null;
+  hisExportJob: ProReportJob | null;
+  hisExportResult: HisExportResult | null;
+  patientEducationJob: ProReportJob | null;
+  patientEducationResult: string | null;
+};
+
 export type RunAllToolId =
   | "guidelineAnalysis"
   | "secondOpinion"
@@ -114,6 +180,22 @@ export type RunAllActionData =
   | {
       success: false;
       intent?: "run-all";
+      error: string;
+      creditBalance?: number;
+      freeTrialRemaining?: number;
+      failedTools?: RunAllToolId[];
+    };
+
+type ExploreActionData =
+  | RunAllActionData
+  | {
+      success: true;
+      intent: "scheduleHisExport" | "schedulePatientEducation";
+      jobId: string;
+    }
+  | {
+      success: false;
+      intent?: "run-all" | "scheduleHisExport" | "schedulePatientEducation";
       error: string;
       creditBalance?: number;
       freeTrialRemaining?: number;
@@ -213,6 +295,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       latestTask: latestMolecularTask,
     },
     secondOpinion,
+    language: aiLanguage,
+    isProfessional: false,
+    latestGuideline: null,
+    hisExportJob: null,
+    hisExportResult: null,
+    patientEducationJob: null,
+    patientEducationResult: null,
   });
 }
 
@@ -227,8 +316,14 @@ export default function ExploreRoute() {
     trials,
     molecularTumorBoard,
     secondOpinion,
-  } = useLoaderData<typeof loader>();
-  const actionData = useActionData<RunAllActionData>();
+    isProfessional,
+    latestGuideline,
+    hisExportJob,
+    hisExportResult,
+    patientEducationJob,
+    patientEducationResult,
+  } = useLoaderData<typeof loader>() as ExploreLoaderData;
+  const actionData = useActionData<ExploreActionData>();
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const sidebar = translations.dashboard.sidebar.items;
@@ -274,12 +369,37 @@ export default function ExploreRoute() {
     if (IN_PROGRESS_STATUSES.has(secondOpinion.state)) {
       items.push({ queuedAt: secondOpinion.updatedAt });
     }
+    if (hisExportJob && IN_PROGRESS_STATUSES.has(hisExportJob.status)) {
+      items.push({
+        queuedAt: resolveUpdatedAt(
+          hisExportJob.queuedAt,
+          hisExportJob.claimedAt,
+          hisExportJob.updatedAt,
+          hisExportJob.createdAt,
+        ),
+      });
+    }
+    if (
+      patientEducationJob &&
+      IN_PROGRESS_STATUSES.has(patientEducationJob.status)
+    ) {
+      items.push({
+        queuedAt: resolveUpdatedAt(
+          patientEducationJob.queuedAt,
+          patientEducationJob.claimedAt,
+          patientEducationJob.updatedAt,
+          patientEducationJob.createdAt,
+        ),
+      });
+    }
     return items;
   }, [
     deepSearch.latestReport,
     guidelineStatus.state,
     guidelineStatus.updatedAt,
+    hisExportJob,
     molecularTumorBoard.latestTask,
+    patientEducationJob,
     secondOpinion.state,
     secondOpinion.updatedAt,
     trials.job,
@@ -694,6 +814,20 @@ export default function ExploreRoute() {
           </Card>
         ))}
       </div>
+
+      {proxyPatientId && isProfessional ? (
+        <div className="grid gap-4 xl:grid-cols-2">
+          <HisExportCard
+            latestGuideline={latestGuideline}
+            job={hisExportJob}
+            result={hisExportResult}
+          />
+          <PatientEducationCard
+            job={patientEducationJob}
+            result={patientEducationResult}
+          />
+        </div>
+      ) : null}
 
       <PageFeedback page="dashboard_explore" />
     </div>

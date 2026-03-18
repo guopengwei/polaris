@@ -1,4 +1,4 @@
-import { getQueueBinding } from "@workers/shared/bindings";
+import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq } from "drizzle-orm";
@@ -30,6 +30,7 @@ type ProReportStatus = Pick<
   | "jobType"
   | "status"
   | "resultRef"
+  | "pdfKey"
   | "lastError"
   | "queuedAt"
   | "claimedAt"
@@ -37,6 +38,21 @@ type ProReportStatus = Pick<
   | "createdAt"
   | "updatedAt"
 >;
+
+type HisExportResult = {
+  structured: {
+    diagnosis: string;
+    staging: string;
+    biomarkers: Array<{
+      name: string;
+      value: string;
+      unit: string;
+    }>;
+    medications: string[];
+    treatmentPlan: string;
+  };
+  narrative: string;
+};
 
 type HisExportInput = {
   patientId: string;
@@ -99,6 +115,48 @@ export async function getHisExportStatus(patientId: string) {
 
 export async function getPatientEducationStatus(patientId: string) {
   return getLatestProReportStatus(patientId, "patient_education");
+}
+
+export async function getHisExportResult(
+  resultRef: string | null | undefined,
+  env?: Env,
+): Promise<HisExportResult | null> {
+  if (!resultRef) {
+    return null;
+  }
+
+  const object = await getR2Binding(env).get(resultRef);
+  if (!object) {
+    return null;
+  }
+
+  const raw = await object.text();
+  if (!raw.trim()) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(raw) as HisExportResult;
+  } catch {
+    return null;
+  }
+}
+
+export async function getPatientEducationResult(
+  resultRef: string | null | undefined,
+  env?: Env,
+): Promise<string | null> {
+  if (!resultRef) {
+    return null;
+  }
+
+  const object = await getR2Binding(env).get(resultRef);
+  if (!object) {
+    return null;
+  }
+
+  const raw = await object.text();
+  return raw.trim() ? raw : null;
 }
 
 export async function scheduleHisExportJob(
@@ -185,6 +243,7 @@ async function getLatestProReportStatus(
       jobType: llmJobs.jobType,
       status: llmJobs.status,
       resultRef: llmJobs.resultRef,
+      pdfKey: llmJobs.pdfKey,
       lastError: llmJobs.lastError,
       queuedAt: llmJobs.queuedAt,
       claimedAt: llmJobs.claimedAt,
