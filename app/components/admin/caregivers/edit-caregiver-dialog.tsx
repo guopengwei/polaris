@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { Switch } from "~/components/ui/switch";
 import { DEFAULT_CAREGIVER_USER_ROLE } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminCaregiverDetail } from "~/lib/services/admin-caregivers.server";
@@ -45,6 +46,9 @@ export function EditCaregiverDialog({
   onSuccess,
 }: EditCaregiverDialogProps) {
   const [open, setOpen] = useState(false);
+  const [isProfessional, setIsProfessional] = useState(
+    caregiver.isProfessional,
+  );
   const translations = useTranslations();
   const t = translations.admin.caregivers;
   // Simple property access - no need for useMemo
@@ -92,6 +96,12 @@ export function EditCaregiverDialog({
     t.edit.toasts.updateFailed,
   ]);
 
+  useEffect(() => {
+    if (open) {
+      setIsProfessional(caregiver.isProfessional);
+    }
+  }, [caregiver.isProfessional, open]);
+
   return (
     <ResponsiveDialog
       open={open}
@@ -127,6 +137,11 @@ export function EditCaregiverDialog({
           <input
             {...getInputProps(fields.caregiverId, { type: "hidden" })}
             value={caregiver.id}
+          />
+          <input
+            type="hidden"
+            name={fields.isProfessional.name}
+            value={String(isProfessional)}
           />
           <div className="space-y-2">
             <Label htmlFor={fields.name.id}>{t.create.fullName}</Label>
@@ -168,6 +183,21 @@ export function EditCaregiverDialog({
               </SelectContent>
             </Select>
             <ErrorList errors={fields.role.errors} />
+          </div>
+          <div className="flex items-center justify-between rounded-lg border p-4">
+            <div className="space-y-0.5 pr-4">
+              <Label htmlFor={fields.isProfessional.id}>
+                {t.edit.professionalMembership}
+              </Label>
+              <p className="text-muted-foreground text-sm">
+                {t.edit.professionalMembershipDescription}
+              </p>
+            </div>
+            <Switch
+              id={fields.isProfessional.id}
+              checked={isProfessional}
+              onCheckedChange={setIsProfessional}
+            />
           </div>
           <ResponsiveDialogFooter>
             <Button

@@ -1888,6 +1888,9 @@ export const en = {
     },
     caregivers: {
       pageTitle: "Caregivers",
+      professional: "Professional",
+      professionalBadge: "Pro",
+      notProfessional: "Not Professional",
       activeRecordsTemplate: {
         singular: "1 caregiver.",
         pluralTemplate: "{count} caregivers.",
@@ -1918,6 +1921,8 @@ export const en = {
         joinedTemplate: "Joined {relative}",
         lastUpdatedTemplate: "Last updated {relative}",
         roleLabel: "Role",
+        professionalLabel: "Membership",
+        professionalGrantedByTemplate: "Granted by {name} on {date}",
         statusLabel: "Status",
         statusActive: "Active",
         statusBanned: "Banned",
@@ -1949,6 +1954,9 @@ export const en = {
         title: "Edit caregiver",
         description:
           "Update caregiver details. Changes apply to all connected patients.",
+        professionalMembership: "Professional membership",
+        professionalMembershipDescription:
+          "Grant access to exclusive professional tools (HIS/EMR Export and Patient Education Reports).",
         save: "Save changes",
         saving: "Saving…",
         toasts: {
@@ -1966,8 +1974,14 @@ export const en = {
         },
         columns: {
           caregiver: "Caregiver",
+          professional: "Professional",
           patients: "Patients",
           createdAt: "Created",
+        },
+        filters: {
+          professional: "Professional",
+          professionalBadge: "Pro",
+          notProfessional: "Not Professional",
         },
         patients: {
           activeTemplate: "Active: {count}",
@@ -3516,6 +3530,19 @@ export const en = {
       pageTitle: "Explore tools",
       pageDescription:
         "Extra tools you can use when you’re ready for more detail.",
+      hisExport: "Clinical Input for EMR",
+      hisExportDescription:
+        "Generate structured clinical data and narrative notes for HIS/EMR systems.",
+      hisExportRequiresGuideline:
+        "Run guideline analysis first to enable this feature.",
+      hisExportGuidelineDate: "Based on guideline analysis from {date}",
+      patientEducation: "Patient Education Report",
+      patientEducationDescription:
+        "Generate a plain-language report for patients to take home.",
+      proFeatureCost: "{credits} credits",
+      copyToClipboard: "Copy to clipboard",
+      copiedToClipboard: "Copied!",
+      downloadPdf: "Download PDF",
       openTool: "Open",
       runAll: {
         title: "Run all analyses",
