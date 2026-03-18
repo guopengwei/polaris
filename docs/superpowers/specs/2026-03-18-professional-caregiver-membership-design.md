@@ -38,17 +38,27 @@ Generates a plain-language (6th–8th grade reading level) actionable report for
 **`user` table** — three new columns:
 | Column | Type | Default | Description |
 |--------|------|---------|-------------|
-| `isProfessional` | `integer` (boolean) | `0` (false) | Pro membership flag |
+| `isProfessional` | `integer("is_professional", { mode: "boolean" })` | `false` | Pro membership flag (matches `isProxy` pattern) |
 | `professionalGrantedBy` | `text` (nullable) | `null` | FK to `user.id` — which admin granted Pro |
 | `professionalGrantedAt` | `integer` (nullable) | `null` | Timestamp when Pro was granted |
 
 When Pro is revoked, `professionalGrantedBy` and `professionalGrantedAt` are set to `null`.
+
+### Migration
+
+Run `pnpm db:generate` to create the migration, then `pnpm db:apply` / `pnpm db:apply-prod`. All three columns are nullable or have defaults, so the migration is backward-compatible (`ALTER TABLE ADD COLUMN`).
 
 ### LLM Job Service Types
 
 Two new `serviceType` values for `llmJobs`:
 - `his_export`
 - `patient_education`
+
+These must be added to `SERVICE_TYPE_VALUES` in `schema.ts` (used by `creditTransactions` and `jobPaymentRecords`).
+
+### LLM Job Worker Registration
+
+Add `"pro-reports"` to `LLM_JOB_WORKERS` in `workers/shared/llm-jobs/types.ts`. This registers the worker with the runtime and enables automatic stuck-job sweeper coverage.
 
 ### Credit Constants (`app/lib/constants/credits.ts`)
 
@@ -59,8 +69,10 @@ export const PATIENT_EDUCATION_CREDITS = 9;
 
 ### Storage
 
-- **HIS/EMR export**: Result stored as JSON in `llmJobs.result`. No R2 storage.
-- **Patient education**: Markdown result in `llmJobs.result`. PDF stored in R2 via existing PDF worker.
+- **HIS/EMR export**: Result stored as JSON in R2, with `llmJobs.resultRef` pointing to the R2 key. No PDF generation.
+- **Patient education**: Markdown result stored in R2 via `resultRef`. PDF also stored in R2 via existing PDF worker pipeline.
+
+This follows the existing `llmJobs` pattern — `resultRef` is the output pointer, not an inline `result` column.
 
 ---
 
@@ -96,6 +108,8 @@ Existing Explore Tools page: `/dashboard/proxy/:id/explore`
 - Route loader checks `user.isProfessional`
 - If `false`: Pro cards are not rendered (no teaser/upgrade prompt)
 - If `true`: Two new cards appear alongside existing tools (Guidelines, Second Opinion, Trials, MTB)
+- Pro cards appear only on the proxy explore route (`/dashboard/proxy/:id/explore`). The patient explore route (`/dashboard/explore`) is unchanged.
+- Pro tools are excluded from the "Run All" action. They are triggered individually.
 
 ### HIS/EMR Input Card
 - Title: "Clinical Input for EMR"
@@ -110,6 +124,12 @@ Existing Explore Tools page: `/dashboard/proxy/:id/explore`
 - Button triggers `schedulePatientEducationJob`
 - Polling via `useTargetedPolling`
 - On completion: on-screen preview + "Download PDF" button
+
+### Polling
+Extend the existing `/api/poll/explore` endpoint to include `his_export` and `patient_education` job status in its signature, gated behind `isProfessional`.
+
+### Idempotency
+Use `idempotencyKey: \`{serviceType}:{patientId}\`` to prevent duplicate concurrent generations for the same patient, consistent with existing worker patterns.
 
 ### Credit Check
 - Before dispatch: verify sufficient balance
@@ -135,14 +155,14 @@ Single worker handling both report types via distinct queue message types.
 1. Route action → `scheduleHisExportJob(env, { patientId, userId, userRole, language })`
 2. Worker claims job, builds patient context snapshot (`buildPatientContext`)
 3. Gemini prompt: request structured JSON fields + narrative clinical note
-4. Store JSON result in `llmJobs.result`
+4. Store JSON result in R2, set `resultRef` to R2 key
 5. Mark complete → frontend polls and renders
 
 ### Patient Education Flow
 1. Route action → `schedulePatientEducationJob(env, { patientId, userId, userRole, language })`
 2. Worker claims job, builds patient context snapshot (`buildPatientContext`)
 3. Gemini prompt: request plain-language (6th–8th grade) patient education content
-4. Store markdown result in `llmJobs.result`
+4. Store markdown result in R2, set `resultRef` to R2 key
 5. Enqueue PDF via `enqueueReportPdf()` to existing PDF worker
 6. Mark complete → frontend polls and renders preview + download
 
@@ -166,7 +186,7 @@ Both `scheduleHisExportJob` and `schedulePatientEducationJob` verify `user.isPro
 
 ### Credit Billing
 - Follows `processJobPayment` pattern
-- Credits charged to caregiver, or `proxyOwnerId` for proxy patients
+- Credits are charged to the caregiver who owns the proxy patient (`proxyOwnerId`), consistent with existing billing behavior
 - 9 credits reserved on dispatch, committed on completion, refunded on failure
 
 ### PHI Handling
@@ -182,6 +202,7 @@ Both `scheduleHisExportJob` and `schedulePatientEducationJob` verify `user.isPro
 When admin sets `isProfessional = false`:
 - Existing completed jobs remain in `llmJobs` and are viewable
 - Server-side gate blocks new generation only
+- In-flight jobs (`queued`/`processing`) at the time of revocation are allowed to complete. The Pro gate only applies at dispatch time.
 
 ---
 
@@ -193,8 +214,8 @@ When admin sets `isProfessional = false`:
 - Server-side Pro gate — non-Pro caregivers rejected from schedule functions
 
 ### Worker Tests
-- HIS export: mock Gemini, verify structured + narrative JSON in `llmJobs.result`
-- Patient education: mock Gemini, verify markdown result + PDF enqueue call
+- HIS export: mock Gemini, verify structured + narrative JSON stored in R2 with `resultRef` set
+- Patient education: mock Gemini, verify markdown result in R2 + PDF enqueue call
 - Failure/retry: verify credits refunded on job failure
 
 ### Route Tests
