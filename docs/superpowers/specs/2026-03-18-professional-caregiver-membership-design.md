@@ -117,6 +117,7 @@ Existing Explore Tools page: `/dashboard/proxy/:id/explore`
 - Title: "Clinical Input for EMR"
 - Cost badge: "9 credits"
 - **Prerequisite**: Requires a completed guideline analysis report for the patient. If none exists, the card shows a disabled state with a message prompting the caregiver to run guideline analysis first.
+- **Staleness info**: Displays the guideline report's `completedAt` date on the card so the caregiver can assess freshness before generating.
 - Button triggers `scheduleHisExportJob`
 - Polling via `useTargetedPolling`
 - On completion: structured fields in table/grid + narrative in text block, each with "Copy to clipboard" button
@@ -132,7 +133,8 @@ Existing Explore Tools page: `/dashboard/proxy/:id/explore`
 Extend the existing `/api/poll/explore` endpoint to include `his_export` and `patient_education` job status in its signature, gated behind `isProfessional`.
 
 ### Idempotency
-Use `idempotencyKey: \`{serviceType}:{patientId}\`` to prevent duplicate concurrent generations for the same patient, consistent with existing worker patterns.
+- Patient education: `patient_education:{patientId}` — standard pattern
+- HIS export: `his_export:{patientId}:{guidelineJobId}` — includes guideline version so a new export can be generated after guideline regeneration
 
 ### Credit Check
 - Before dispatch: verify sufficient balance
@@ -155,13 +157,14 @@ Single worker handling both report types via distinct queue message types.
 **Sweeper**: Automatically covered by stuck-job sweeper
 
 ### HIS/EMR Export Flow
-1. Route action validates a completed guideline analysis exists for the patient; rejects if none found
-2. Route action → `scheduleHisExportJob(env, { patientId, userId, userRole, language, guidelineJobId })`
-3. Worker claims job, fetches the guideline analysis result from R2 (via `guidelineJobId`'s `resultRef`)
-4. Worker also builds patient context snapshot (`buildPatientContext`) for supplementary demographics/biomarkers
-5. Gemini prompt: uses guideline report as primary clinical input + patient context for structured JSON fields and narrative clinical note
-6. Store JSON result in R2, set `resultRef` to R2 key
-7. Mark complete → frontend polls and renders
+1. Route action validates a completed guideline analysis exists for the patient: query `guidelineJobs` where `patientId` matches, `type = 'analysis'`, `status = 'completed'`, ordered by `completedAt DESC`, take the most recent. Language matching is not required — the HIS export LLM prompt handles translation.
+2. Route action → `scheduleHisExportJob(env, { patientId, userId, userRole, language, guidelineJobId })`. The `guidelineJobId` is serialized into `llmJobs.payload` for traceability and worker retrieval.
+3. Worker claims job, validates that `guidelineJobs.patientId` for the provided `guidelineJobId` matches the `patientId` on the HIS export job (cross-patient guard).
+4. Worker reads `guidelineJobs.resultId` to get the `guidelineAnalysisRuns.id`, then fetches the analysis content from `guidelineAnalysisRuns.analysis` (inline text, not R2).
+5. Worker also builds patient context snapshot (`buildPatientContext`) for supplementary demographics/biomarkers.
+6. Gemini prompt: uses guideline report as primary clinical input + patient context for structured JSON fields and narrative clinical note.
+7. Store JSON result in R2, set `resultRef` to R2 key.
+8. Mark complete → frontend polls and renders.
 
 ### Patient Education Flow
 1. Route action → `schedulePatientEducationJob(env, { patientId, userId, userRole, language })`
@@ -220,11 +223,15 @@ When admin sets `isProfessional = false`:
 
 ### Worker Tests
 - HIS export: mock Gemini, verify structured + narrative JSON stored in R2 with `resultRef` set
+- HIS export: verify cross-patient guard rejects when `guidelineJobs.patientId` does not match job `patientId`
+- HIS export: verify rejection when `guidelineJobId` references a non-existent or non-completed guideline job
 - Patient education: mock Gemini, verify markdown result in R2 + PDF enqueue call
 - Failure/retry: verify credits refunded on job failure
 
 ### Route Tests
 - Explore Tools loader: Pro cards present when `isProfessional = true`, absent when `false`
+- HIS/EMR card: disabled state when no completed guideline analysis exists
+- HIS/EMR card: shows guideline `completedAt` date when guideline exists
 - Action handlers: credit check, Pro gate, job scheduling
 
 ### Integration Tests
