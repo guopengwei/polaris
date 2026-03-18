@@ -30,6 +30,7 @@ const REPORT_FILE_PREFIX: Record<ReportPdfType, string> = {
   "deep-search": "deep-search",
   mtb: "molecular-tumor-board",
   "trial-search": "trial-search",
+  "patient-education": "patient-education",
 };
 
 function toIso(

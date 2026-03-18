@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { getR2Binding } from "@workers/shared/bindings";
+import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import {
   claimLlmJob,
@@ -7,16 +7,19 @@ import {
   failLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
+import { createLogger } from "@workers/shared/logger";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertLlmJobQueueMessage,
   type LlmJobQueueMessage,
 } from "@workers/shared/queues";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq } from "drizzle-orm";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
+import { processPatientEducation } from "./patient-education";
 
 const DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
@@ -57,6 +60,10 @@ type PatientEducationPayload = {
 type ProReportPayload = HisExportPayload | PatientEducationPayload;
 
 type ProcessHisExportJobOptions = {
+  generateContent?: (prompt: string) => Promise<string>;
+};
+
+type ProcessPatientEducationJobOptions = {
   generateContent?: (prompt: string) => Promise<string>;
 };
 
@@ -218,14 +225,43 @@ export async function processHisExportJob(
   return resultKey;
 }
 
-async function processPatientEducationJob(
-  _db: ReturnType<typeof getWorkerDb>,
-  _r2: R2Bucket,
-  _env: ProReportsWorkerEnv,
-  _job: HisExportJob,
-  _payload: PatientEducationPayload,
+export async function processPatientEducationJob(
+  db: ReturnType<typeof getWorkerDb>,
+  r2: R2Bucket,
+  env: ProReportsWorkerEnv,
+  job: HisExportJob,
+  payload: PatientEducationPayload,
+  options: ProcessPatientEducationJobOptions = {},
 ): Promise<string> {
-  throw new Error("NOT_IMPLEMENTED");
+  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
+  if (!snapshot) {
+    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  }
+
+  const result = await processPatientEducation({
+    patientContext: snapshot,
+    language: payload.language,
+    generateContent:
+      options.generateContent ?? ((prompt) => generateGeminiText(env, prompt)),
+  });
+
+  const resultKey = `pro-reports/patient-education/${job.id}.md`;
+  await r2.put(resultKey, result.markdown);
+
+  await enqueueReportPdfJob({
+    queue: getQueueBinding(env, "pdf"),
+    logger: createLogger("pro-reports", { jobId: job.id }),
+    reportType: "patient-education",
+    reportId: job.id,
+    patientId: payload.patientId,
+    language: payload.language,
+    traceId: job.traceId,
+    metadata: {
+      sourceJobId: job.id,
+    },
+  });
+
+  return resultKey;
 }
 
 function hydrateProReportPayloadFromCanonicalJob(
