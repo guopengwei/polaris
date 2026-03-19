@@ -572,6 +572,7 @@ All auth functions accept `request.headers` to ensure explicit, testable authent
 - **Horizontal Scaling**: Workers auto-scale based on request volume
 - **Queue Capacity**: Cloudflare Queues handle burst traffic with retry logic
 - **Database**: D1 supports up to 10GB per database with read replicas
+  - **Migration limitation**: D1 remote migrations do not support `CREATE TEMP TABLE`, multi-statement transactions, or CTEs with side effects. Keep migration files to simple DDL statements. Pre-checks (e.g., duplicate detection) should be run separately via `wrangler d1 execute`.
 - **Storage**: R2 provides unlimited document storage with 11 9's durability
 - **Rate Limiting**: Configurable per-user and per-endpoint limits
 
