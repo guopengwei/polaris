@@ -43,7 +43,7 @@ import {
   getLatestTrialMatchingJob,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
-import { requireUser } from "~/middlewares/auth-guard";
+import { isUserProfessional, requireUser } from "~/middlewares/auth-guard";
 import type {
   RunAllActionData,
   RunAllToolId,
@@ -92,6 +92,13 @@ const RUN_ALL_INTENT = "run-all";
 const SCHEDULE_HIS_EXPORT_INTENT = "scheduleHisExport";
 const SCHEDULE_PATIENT_EDUCATION_INTENT = "schedulePatientEducation";
 
+function resolveErrorIntent(normalizedIntent: string | undefined) {
+  return normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
+    normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
+    ? normalizedIntent
+    : RUN_ALL_INTENT;
+}
+
 export { meta };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -112,9 +119,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     user,
   });
   const aiLanguage = languageResolution.language;
-  const isProfessional =
-    "isProfessional" in user &&
-    Boolean((user as { isProfessional?: boolean }).isProfessional);
+  const isProfessional = isUserProfessional(user);
 
   const [
     guidelineStatus,
@@ -267,11 +272,7 @@ export async function action({
         return data<ProxyExploreActionData>(
           {
             success: false,
-            intent:
-              normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
-              normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
-                ? normalizedIntent
-                : RUN_ALL_INTENT,
+            intent: resolveErrorIntent(normalizedIntent),
             error: uiCopy.errors.serverConfiguration,
           },
           { status: 500 },
@@ -527,11 +528,7 @@ export async function action({
       return data<ProxyExploreActionData>(
         {
           success: false,
-          intent:
-            normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
-            normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
-              ? normalizedIntent
-              : RUN_ALL_INTENT,
+          intent: resolveErrorIntent(normalizedIntent),
           error: "payment_required",
           creditBalance: error.creditBalance,
           freeTrialRemaining: error.freeTrialRemaining,
@@ -544,11 +541,7 @@ export async function action({
     return data<ProxyExploreActionData>(
       {
         success: false,
-        intent:
-          normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
-          normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
-            ? normalizedIntent
-            : RUN_ALL_INTENT,
+        intent: resolveErrorIntent(normalizedIntent),
         error:
           error instanceof Error ? error.message : uiCopy.errors.unexpected,
       },

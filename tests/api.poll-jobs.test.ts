@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: vi.fn(),
+  isUserProfessional: (user: { isProfessional?: boolean }) =>
+    Boolean(user?.isProfessional),
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({

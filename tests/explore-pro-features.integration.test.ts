@@ -39,6 +39,8 @@ const mockListMolecularTumorBoardTasks = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
+  isUserProfessional: (user: { isProfessional?: boolean }) =>
+    Boolean(user?.isProfessional),
 }));
 
 vi.mock("~/lib/i18n/server", () => ({

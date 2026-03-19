@@ -120,20 +120,7 @@ type LatestGuidelineSummary = {
   updatedAt: string | Date;
 };
 
-type HisExportResult = {
-  structured: {
-    diagnosis: string;
-    staging: string;
-    biomarkers: Array<{
-      name: string;
-      value: string;
-      unit: string;
-    }>;
-    medications: string[];
-    treatmentPlan: string;
-  };
-  narrative: string;
-};
+import type { HisExportResult } from "~/lib/services/pro-reports.server";
 
 type ExploreLoaderData = {
   guidelineStatus: Awaited<ReturnType<typeof getPatientGuidelineStatus>>;
@@ -296,6 +283,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     },
     secondOpinion,
     language: aiLanguage,
+    // Pro tools are only available on proxy patient routes (caregiver context).
+    // Self-serve patients never see professional features.
     isProfessional: false,
     latestGuideline: null,
     hisExportJob: null,

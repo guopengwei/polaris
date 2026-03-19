@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
+import type { HisExportResult } from "~/lib/services/pro-reports.server";
 import { cn } from "~/lib/utils";
 
 type LatestGuidelineSummary = {
@@ -22,21 +23,6 @@ type ProReportJob = {
   id: string;
   status: string;
   lastError: string | null;
-};
-
-type HisExportResult = {
-  structured: {
-    diagnosis: string;
-    staging: string;
-    biomarkers: Array<{
-      name: string;
-      value: string;
-      unit: string;
-    }>;
-    medications: string[];
-    treatmentPlan: string;
-  };
-  narrative: string;
 };
 
 type HisExportCardProps = {

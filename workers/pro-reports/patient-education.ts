@@ -1,3 +1,5 @@
+import { ThinkingLevel } from "@google/genai";
+
 export type PatientEducationInput = {
   patientContext: unknown;
   language: string;
@@ -51,3 +53,10 @@ Guidelines:
 - Include actionable advice the patient can follow today
 - Preserve clinical accuracy while simplifying language`;
 }
+
+export const PATIENT_EDUCATION_GENERATION_CONFIG = {
+  maxOutputTokens: 8192,
+  thinkingConfig: {
+    thinkingLevel: ThinkingLevel.MEDIUM,
+  },
+} as const;

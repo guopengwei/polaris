@@ -19,7 +19,10 @@ import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
-import { processPatientEducation } from "./patient-education";
+import {
+  PATIENT_EDUCATION_GENERATION_CONFIG,
+  processPatientEducation,
+} from "./patient-education";
 
 const DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
@@ -127,7 +130,7 @@ export default {
             },
             payload as HisExportPayload,
           );
-        } else {
+        } else if (claimed.job.jobType === "patient_education") {
           resultRef = await processPatientEducationJob(
             db,
             r2,
@@ -138,6 +141,10 @@ export default {
               traceId: guard.traceId,
             },
             payload as PatientEducationPayload,
+          );
+        } else {
+          throw new Error(
+            `UNSUPPORTED_PRO_REPORT_JOB_TYPE:${claimed.job.jobType}`,
           );
         }
 
@@ -242,7 +249,9 @@ export async function processPatientEducationJob(
     patientContext: snapshot,
     language: payload.language,
     generateContent:
-      options.generateContent ?? ((prompt) => generateGeminiText(env, prompt)),
+      options.generateContent ??
+      ((prompt) =>
+        generateGeminiText(env, prompt, PATIENT_EDUCATION_GENERATION_CONFIG)),
   });
 
   const resultKey = `pro-reports/patient-education/${job.id}.md`;
@@ -326,6 +335,7 @@ async function loadGuidelineAnalysis(
 async function generateGeminiText(
   env: ProReportsWorkerEnv,
   prompt: string,
+  config: Record<string, unknown> = HIS_EXPORT_GENERATION_CONFIG,
 ): Promise<string> {
   if (!env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY is not configured");
@@ -338,7 +348,7 @@ async function generateGeminiText(
   const response = await client.models.generateContent({
     model: env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: HIS_EXPORT_GENERATION_CONFIG,
+    config,
   });
 
   const text = getResponseText(response).trim();
