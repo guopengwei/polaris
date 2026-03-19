@@ -23,6 +23,7 @@ This directory contains Technical Design Documents (TDDs) and Request for Commen
 | 005 | [Trial Matcher Overhaul](./005-trial-matcher-overhaul.md) | Implemented | Codex |
 | 006 | [Proxy Patients Feature Design](../plans/2026-02-26-proxy-patients-design.md) | Implemented | Codex |
 | 007 | [Sidebar Mobile Microinteractions Design](../plans/2026-02-27-sidebar-mobile-microinteractions-design.md) | Implemented | Codex |
-| 008 | [Professional Report PDF Generation Design](../plans/2026-02-27-professional-report-printing-design.md) | Accepted | Codex |
+| 008 | [Professional Report PDF Generation Design](../plans/2026-02-27-professional-report-printing-design.md) | Implemented | Codex |
+| 009 | [Professional Caregiver Membership Design](../superpowers/specs/2026-03-18-professional-caregiver-membership-design.md) | Implemented | Codex |
 
-> Entries 006+ link to `docs/plans/` where design docs are co-located with their implementation plans.
+> Entries 006+ link to `docs/plans/` or `docs/superpowers/specs/` where design docs are co-located with their implementation plans.

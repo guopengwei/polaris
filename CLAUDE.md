@@ -78,7 +78,8 @@ Polaris is a healthcare patient management platform built as a full-stack monore
 14. Second Opinion Worker (`wrangler.second-opinion.jsonc`) - Second opinion workflows using standalone AI analysis based on the latest patient context snapshot, allowing for custom focus questions.
 15. PDF Worker (`wrangler.pdf.jsonc`) - Asynchronous generation of professional medical PDF reports using `@react-pdf/pdfkit` with support for global languages (CJK) and custom markdown parsing.
 16. Analytics Monitors (`wrangler.analytics-*.jsonc`) - Specialized monitor workers for Cost, Streaming, Doc Ingestion, and Queue Reliability.
-17. Stuck-Job Sweeper - Shared logic in `workers/shared/llm-jobs/sweeper.ts` that detects and re-queues stuck AI tasks across all reasoning workers (MTB, Trials, Guidelines, Second Opinion, AI).
+17. Pro Reports Worker (`wrangler.pro-reports.jsonc`) - Exclusive to Professional caregivers. Generates HIS/EMR-ready clinical data and plain-language patient education reports using Gemini 3-Flash.
+18. Stuck-Job Sweeper - Shared logic in `workers/shared/llm-jobs/sweeper.ts` that detects and re-queues stuck AI tasks across all reasoning workers (MTB, Trials, Guidelines, Second Opinion, AI, Pro Reports).
 
 ### Worker Communication
 Workers communicate via two mechanisms:
@@ -175,6 +176,7 @@ Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`
 - **Terminology**: Use "Summary" instead of "Quick Take" for patient-facing AI results. The legacy "Quick Take" branding and secondary metadata (Highlights, Entities) have been removed from the primary document detail view to simplify the patient experience. A new **Clinical Implications** field surfaces key medical takeaways directly in the summary. Inline document date editing allows manual correction and ensures chronological alignment of associated structured data.
 - **Enhanced Patient Context**: The system-wide patient context snapshot (used by AI features) now includes aggregated clinical entities (diagnoses, treatments, medications) from all "ready" documents and patient demographics (diagnosis, stage, date of birth) from the profile. Snapshots use smart truncation (24k char budget) and include up to 3 historical readings per biomarker.
 - **One-Click Proxy Analysis**: Caregivers can trigger a full suite of AI reports (Guidelines, Second Opinion, Trials, MTB) in a single action from the Explore Tools page for proxy patients. The system persists the recommended guideline selection before parallelizing subsequent tasks.
+- **Professional Membership**: Caregivers can be granted "Professional" status by admins, unlocking exclusive AI tools on the Explore page: **HIS/EMR Clinical Input Generator** (structured JSON + narrative notes for medical systems) and **Patient Education Report** (plain-language take-home reports with PDF support).
 - Use `useTranslations()` for UI copy; `formatTranslation()` for interpolation; `formatPluralTranslation()` for pluralization.
 - Pass `useI18n().language` to `formatDate(...)` for user-facing dates
 - See `docs/architecture/localization.md`

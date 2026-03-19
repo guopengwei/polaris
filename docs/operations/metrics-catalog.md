@@ -39,7 +39,7 @@ All events use one index and stable blob/double slots:
 | Metric | Emitted by | `blob6` | `blob7` | `blob8` | `double1..N` | Owner | Alert / dashboard use |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `http.request` | all request workers | HTTP status code | normalized route path | method | `double1=durationMs`, `double2=statusCode` | Platform | latency/error by route and method |
-| `queue.job` | queue consumers (AI, doc, notifications, trial, etc.) | queue status (`queued`, `processing`, `succeeded`, `failed`) | queue name | job type | `double1=durationMs`, `double2=attempts` | Platform + owning team | queue reliability/SLO views (`failed` includes retryable + terminal failures) |
+| `queue.job` | queue consumers (AI, doc, notifications, trial, pro-reports, etc.) | queue status (`queued`, `processing`, `succeeded`, `failed`) | queue name | job type | `double1=durationMs`, `double2=attempts` | Platform + owning team | queue reliability/SLO views (`failed` includes retryable + terminal failures) |
 | `db.query` | app + workers database access wrappers | query status | operation (`run`,`all`,`first`,`raw`,`batch`,`exec`) | _unused_ | `double1=count`, `double2=durationMs` | Platform | D1 volume/cost trend and latency slices |
 | `r2.operation` | app + workers R2 access wrappers | operation status | operation (`get`,`put`,`delete`,`head`,`list`,...) | _unused_ | `double1=count`, `double2=durationMs` | Platform | R2 volume/cost trend and latency slices |
 | `gemini.call` | app chat API | optional status | feature | model | `double1=requestTokens`, `double2=responseTokens` | AI Platform | LLM usage + cost model inputs |

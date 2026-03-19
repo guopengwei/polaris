@@ -6,5 +6,5 @@ together.
 ## Index
 
 - **[System overview](./system-overview.md)**: Architecture diagram and core components.
-- **[Workers](./workers/README.md)**: Per-worker responsibilities and queues.
+- **[Workers](./workers/README.md)**: Per-worker responsibilities and queues (Doc, AI, Guideline, Second Opinion, MTB, Trial Matcher, PDF, Pro Reports).
 - **[Localization](./localization.md)**: UI language, dictionaries, and date formatting.
