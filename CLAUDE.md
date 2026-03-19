@@ -162,6 +162,8 @@ Auth functions from `app/middlewares/auth-guard.ts`:
 ### Database Access
 Import the lazy-proxy singleton: `import { db } from "~/lib/database/db.server"`. It auto-resolves the D1 binding at call time. Schema tables are in `app/lib/database/schema.ts`. Use Drizzle query builder with `eq`, `and`, `desc`, etc. from `drizzle-orm`.
 
+**D1 Migration Limitation**: Cloudflare D1 does not support `CREATE TEMP TABLE` in remote migrations. Avoid temp tables, CTEs with side effects, and multi-statement transactions in migration files. If a migration needs a pre-check (e.g., duplicate detection before adding a unique index), run the check as a separate `wrangler d1 execute` command, then apply the DDL migration normally.
+
 ### Localization
 - 14 languages supported; `en` locale (`app/lib/i18n/locales/en.ts`) is the canonical type source
 - **Account Preference**: The `user.preferredLanguage` field is the source of truth for all roles. Resolution is centralized in `user-language.server.ts`.
