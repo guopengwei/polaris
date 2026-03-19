@@ -19,6 +19,7 @@ Polaris is composed of multiple specialized Cloudflare Workers. Each worker hand
 - **[Molecular Tumor Board Worker](./molecular-tumor-board-worker.md)**: Paired pathology/genomics deep research with credit gating.
 - **[Trial Matcher Worker](./trial-matcher-worker.md)**: Clinical trial matching engine using a multi-phase asynchronous pipeline for scalability and progress tracking.
 - **[PDF Worker](./pdf-worker.md)**: Asynchronous generation of professional medical PDF reports.
+- **[Pro Reports Worker](./pro-reports-worker.md)**: Exclusive AI-powered reporting for Professional caregivers (HIS/EMR export, patient education).
 - **AI Resilience**: All reasoning workers utilize a shared **Canonical LLM Job Runtime** and automated **Stuck-Job Sweepers** (logic in `workers/shared/llm-jobs/`) to ensure high availability and self-healing.
 
 ## Business Logic

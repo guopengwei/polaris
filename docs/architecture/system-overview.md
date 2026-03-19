@@ -22,8 +22,9 @@ The backend logic is distributed across several micro-workers:
 *   **`trial-matcher`**: Matches patients to clinical trials using a multi-phase asynchronous pipeline (`search`, `assess`, `finalize`) with KV checkpointing for scalability and progress tracking.
 *   **`second-opinion`**: Generates AI-powered second opinions based on the latest patient data snapshot, supporting custom focus questions and standalone execution (decoupled from baseline guideline runs).
 *   **`pdf`**: Asynchronously generates professional medical PDF reports for all AI analysis results using `@react-pdf/pdfkit` with support for global languages (CJK) and structured clinical formatting.
+*   **`pro-reports`**: Exclusive to **Professional caregivers**. Generates HIS/EMR-ready clinical data and plain-language patient education reports using **Gemini 3-Flash**.
 *   **`analytics` (Monitors)**: Specialized workers (Cost, Stream, Queue) that query the Analytics Engine to trigger operational alerts.
-*   **AI Resilience (LLM Job Runtime & Sweepers)**: A shared system for managing background AI task lifecycles. reasoning workers (MTB, Trials, Guidelines, Second Opinion, AI) use a canonical `llm_jobs` table for state tracking. Scheduled **Stuck-Job Sweepers** automatically detect and re-queue tasks that have stalled or become stuck in 'queued' or 'processing' states, ensuring self-healing and high reliability.
+*   **AI Resilience (LLM Job Runtime & Sweepers)**: A shared system for managing background AI task lifecycles. reasoning workers (MTB, Trials, Guidelines, Second Opinion, AI, Pro Reports) use a canonical `llm_jobs` table for state tracking. Scheduled **Stuck-Job Sweepers** automatically detect and re-queue tasks that have stalled or become stuck in 'queued' or 'processing' states, ensuring self-healing and high reliability.
 
 ### 2. Data Storage
 
@@ -42,6 +43,7 @@ Polaris uses Cloudflare Queues to decouple heavy processing from the user reques
 *   `polaris-trials`: Clinical trial matching assessments.
 *   `polaris-second-opinion`: Synthesizing second opinion reports.
 *   `polaris-report-pdf`: Generating professional PDF reports.
+*   `polaris-pro-reports`: Generating HIS/EMR clinical data and patient education reports.
 
 ## Diagram
 
@@ -59,6 +61,7 @@ graph TD
     Queue --> TumorBoardWorker[Molecular Tumor Board Worker]
     Queue --> TrialMatcherWorker[Trial Matcher Worker]
     Queue --> PDFWorker[PDF Worker]
+    Queue --> ProReportsWorker[Pro Reports Worker]
     
     DocWorker --> R2[(R2 Storage)]
     DocWorker --> D1
@@ -77,6 +80,10 @@ graph TD
 
     PDFWorker --> R2
     PDFWorker --> D1
+
+    ProReportsWorker --> D1
+    ProReportsWorker --> R2
+    ProReportsWorker --> GeminiFlash[Gemini (gemini-3-flash-preview)]
 
     %% Observability
     AppWorker -.-> AE[(Analytics Engine)]

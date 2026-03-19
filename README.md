@@ -126,12 +126,18 @@ Polaris employs a microservices architecture with specialized workers:
     - Allows users to submit specific focus questions for clinical review.
 
 15. PDF Worker (`workers/pdf/index.ts`)
-    - Asynchronously generates production-grade PDF versions of all AI reports (Guidelines, Second Opinion, Deep Search, MTB, Trials).
+    - Asynchronously generates production-grade PDF versions of all AI reports (Guidelines, Second Opinion, Deep Search, MTB, Trials, Patient Education).
     - Uses `@react-pdf/pdfkit` for high-performance, edge-compatible PDF rendering with support for CJK characters (Chinese, Japanese, Korean) via dynamic font loading from R2.
     - Employs a custom markdown-to-PDF orchestration layer that handles complex clinical data structures, tables, and nested lists.
     - Stores generated PDFs in R2 for authenticated download and secure email delivery.
 
-16. Analytics Monitors (`workers/analytics/*.ts`)
+16. Pro Reports Worker (`workers/pro-reports/index.ts`)
+    - Exclusive to Professional caregivers.
+    - Generates HIS/EMR-ready clinical data and narrative notes from guideline analysis reports.
+    - Produces plain-language patient education reports with actionable take-home advice.
+    - Integrates with the shared PDF worker for professional report generation and uses the canonical LLM job runtime for resilience.
+
+17. Analytics Monitors (`workers/analytics/*.ts`)
     - Specialized monitor workers that feed data into Cloudflare Analytics Engine.
     - Includes monitors for Cost, Streaming reliability, Doc Ingestion success, and Queue Reliability.
     - Supports synthetic smoke probes for non-production environment verification.
@@ -180,6 +186,13 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Professional Caregiver Membership (March 2026)**:
+- **Exclusive AI Tools**: Introduced a "Professional" membership tier for caregivers, granting access to two new AI-powered tools: **HIS/EMR Clinical Input Generator** and **Patient Education Report**.
+- **Clinical Documentation Support**: Professional caregivers can now generate structured clinical data and narrative consultation notes from guideline analysis reports, optimized for direct entry into Hospital Information Systems (HIS) or Electronic Medical Records (EMR).
+- **Patient-Centric Reports**: Added the ability to generate plain-language, actionable take-home reports for patients at a 6th-8th grade reading level, complete with downloadable PDF versions.
+- **Admin Grant Workflow**: Implemented an admin-only toggle in the caregiver management suite to grant or revoke Professional status, with full audit logging of membership changes.
+- **Dedicated Worker Pipeline**: Deployed a new `pro-reports` worker utilizing the canonical LLM job runtime for high reliability and automated stuck-job recovery.
 
 **AI Resilience (March 2026)**:
 - **Canonical LLM Job Runtime**: Introduced a centralized system for managing background AI task lifecycles (Molecular Tumor Board, Clinical Trial Matching, Guideline Analysis, Second Opinion, and Deep Research).
@@ -395,6 +408,7 @@ A comprehensive patient workspace for caregivers with permission-based access co
 - **Timeline Generation**: Chronological health event reconstruction from documents
 - **Biomarker Tracking**: Automated parsing and trending of lab results
 - **Guideline Matching**: NCCN protocol analysis with personalized recommendations
+- **Professional AI Tools**: HIS/EMR clinical input generation and plain-language patient education reports (exclusive to Professional caregivers).
 - **Molecular Tumor Board**: Pairs pathology and genomics reports using Gemini 3.1 Pro + Search grounding to generate multidisciplinary summaries, pathway analysis, and therapy considerations (paywall-gated credits).
 - **Deep Search**: Multi-step research workflows with question refinement using Gemini 3.1 Pro.
 - **Professional PDF Generation**: Automated rendering of medical reports into downloadable PDF format with support for secure email delivery.
@@ -472,8 +486,8 @@ If you extend the pipeline (new entity types, alternative guideline sources, etc
 
 Polaris supports three primary user roles:
 - **Patient**: Manages personal health data, invites caregivers, uses AI assistant
-- **Caregivers** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools. Now includes the ability to manage **Proxy Patients**.
-- **Admin**: Platform administration and user management
+- **Caregivers** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools. Now includes the ability to manage **Proxy Patients** and a **Professional** membership tier for advanced clinical and education reporting.
+- **Admin**: Platform administration and user management. Includes the ability to grant or revoke Professional status for caregivers.
 
 ### Proxy Patients
 Proxy patients are a specialized category of patient records managed entirely by a caregiver.
