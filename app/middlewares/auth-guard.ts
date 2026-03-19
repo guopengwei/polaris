@@ -89,6 +89,21 @@ export async function requireUser(
   return session;
 }
 
+/**
+ * Check if a session user has professional membership.
+ * Better Auth's session type doesn't include custom DB columns like
+ * `isProfessional`, so we use a runtime property check.
+ */
+export function isUserProfessional(
+  user: NonNullable<AuthServerSession>["user"],
+): boolean {
+  return (
+    !!user &&
+    "isProfessional" in user &&
+    Boolean((user as { isProfessional?: boolean }).isProfessional)
+  );
+}
+
 function toEpochMillis(value: unknown) {
   if (!value) return 0;
   if (value instanceof Date) {

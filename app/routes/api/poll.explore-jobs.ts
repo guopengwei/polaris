@@ -16,13 +16,11 @@ import {
   getPatientEducationStatus,
 } from "~/lib/services/pro-reports.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
-import { requireUser } from "~/middlewares/auth-guard";
+import { isUserProfessional, requireUser } from "~/middlewares/auth-guard";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
-  const isProfessional =
-    "isProfessional" in user &&
-    Boolean((user as { isProfessional?: boolean }).isProfessional);
+  const isProfessional = isUserProfessional(user);
   const url = new URL(request.url);
   const patientIdParam = url.searchParams.get("patientId");
 

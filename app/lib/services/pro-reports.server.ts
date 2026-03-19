@@ -24,7 +24,7 @@ type EnvWithProReportsQueue = Env & {
 
 type ProReportJobType = "his_export" | "patient_education";
 
-type ProReportStatus = Pick<
+export type ProReportStatus = Pick<
   typeof llmJobs.$inferSelect,
   | "id"
   | "jobType"
@@ -39,7 +39,7 @@ type ProReportStatus = Pick<
   | "updatedAt"
 >;
 
-type HisExportResult = {
+export type HisExportResult = {
   structured: {
     diagnosis: string;
     staging: string;
