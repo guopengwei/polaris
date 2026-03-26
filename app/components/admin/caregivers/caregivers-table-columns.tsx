@@ -20,15 +20,24 @@ import { ProfessionalMembershipToggle } from "./professional-membership-toggle";
 
 type ColumnOptions = {
   onDelete: (caregiver: AdminCaregiverSummary) => void;
+  onMembershipChange: (
+    caregiver: AdminCaregiverSummary,
+    nextValue: boolean,
+  ) => void;
+  isMembershipUpdating: boolean;
   t: TranslationDictionary["admin"]["caregivers"]["table"];
   roles: TranslationDictionary["common"]["roles"];
+  membershipLabel: string;
   formatCreatedAt: (value: Date) => string;
 };
 
 export function getCaregiverColumns({
   onDelete,
+  onMembershipChange,
+  isMembershipUpdating,
   t,
   roles,
+  membershipLabel,
   formatCreatedAt,
 }: ColumnOptions): ColumnDef<AdminCaregiverSummary>[] {
   return [
@@ -56,10 +65,10 @@ export function getCaregiverColumns({
       size: 160,
       cell: ({ row }) => (
         <ProfessionalMembershipToggle
-          caregiverId={row.original.id}
-          initialProfessional={row.original.isProfessional}
-          onUpdated={() => {}}
-          onBusyChange={() => {}}
+          checked={row.original.isProfessional}
+          disabled={isMembershipUpdating}
+          membershipLabel={membershipLabel}
+          onChange={(nextValue) => onMembershipChange(row.original, nextValue)}
         />
       ),
       filterFn: (row, id, value) =>

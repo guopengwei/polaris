@@ -49,11 +49,23 @@ export type CaregiverTableData = AdminCaregiverSummary[];
 type CaregiversTableProps = {
   data: CaregiverTableData;
   onDelete: (caregiver: AdminCaregiverSummary) => void;
+  onMembershipChange: (
+    caregiver: AdminCaregiverSummary,
+    nextValue: boolean,
+  ) => void;
+  isMembershipUpdating: boolean;
 };
 
-export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
+export function CaregiversTable({
+  data,
+  onDelete,
+  onMembershipChange,
+  isMembershipUpdating,
+}: CaregiversTableProps) {
   const translations = useTranslations();
   const t = translations.admin.caregivers.table;
+  const professionalLabel =
+    translations.admin.caregivers.detail.professionalLabel;
   const emailVerifiedT = translations.admin.users.table.emailVerified;
   const statusT = translations.admin.users.table.status;
   const commonActions = translations.common.actions;
@@ -82,11 +94,22 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
     () =>
       getCaregiverColumns({
         onDelete,
+        onMembershipChange,
+        isMembershipUpdating,
         t,
         roles: translations.common.roles,
+        membershipLabel: professionalLabel,
         formatCreatedAt,
       }),
-    [formatCreatedAt, onDelete, t, translations.common.roles],
+    [
+      formatCreatedAt,
+      isMembershipUpdating,
+      onDelete,
+      onMembershipChange,
+      professionalLabel,
+      t,
+      translations.common.roles,
+    ],
   );
 
   const table = useReactTable({
@@ -118,20 +141,22 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
         statusT={statusT}
         roles={translations.common.roles}
         commonActions={commonActions}
-        professionalLabel={
-          translations.admin.caregivers.detail.professionalLabel
-        }
+        professionalLabel={professionalLabel}
+        onMembershipChange={onMembershipChange}
+        isMembershipUpdating={isMembershipUpdating}
       />
     ),
     [
       onDelete,
+      onMembershipChange,
+      isMembershipUpdating,
       formatCreatedAt,
       t,
       emailVerifiedT,
       statusT,
       translations.common.roles,
       commonActions,
-      translations.admin.caregivers.detail.professionalLabel,
+      professionalLabel,
     ],
   );
 
@@ -159,6 +184,8 @@ function CaregiverMobileCard({
   roles,
   commonActions,
   professionalLabel,
+  onMembershipChange,
+  isMembershipUpdating,
 }: {
   row: Row<AdminCaregiverSummary>;
   onDelete: (caregiver: AdminCaregiverSummary) => void;
@@ -173,6 +200,11 @@ function CaregiverMobileCard({
   roles: ReturnType<typeof useTranslations>["common"]["roles"];
   commonActions: ReturnType<typeof useTranslations>["common"]["actions"];
   professionalLabel: string;
+  onMembershipChange: (
+    caregiver: AdminCaregiverSummary,
+    nextValue: boolean,
+  ) => void;
+  isMembershipUpdating: boolean;
 }) {
   const navigate = useNavigate();
   const caregiver = row.original;
@@ -231,11 +263,11 @@ function CaregiverMobileCard({
             }}
           >
             <ProfessionalMembershipToggle
-              caregiverId={caregiver.id}
-              initialProfessional={caregiver.isProfessional}
+              checked={caregiver.isProfessional}
+              disabled={isMembershipUpdating}
               membershipLabel={professionalLabel}
-              onUpdated={() => {}}
-              onBusyChange={() => {}}
+              showLabel={true}
+              onChange={(nextValue) => onMembershipChange(caregiver, nextValue)}
             />
           </div>
           <p className="truncate text-muted-foreground text-xs">
