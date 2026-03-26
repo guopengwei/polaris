@@ -206,6 +206,7 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 | `wrangler.deep-search.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |
 | `wrangler.guideline.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY, RESEND_API_KEY |
 | `wrangler.second-opinion.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY, RESEND_API_KEY |
+| `wrangler.pro-reports.jsonc` | GEMINI_API_KEY |
 | `wrangler.payments.jsonc` | RESEND_API_KEY |
 | `wrangler.payouts.jsonc` | RESEND_API_KEY |
 | `wrangler.notifications.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, RESEND_API_KEY |
