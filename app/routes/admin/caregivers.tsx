@@ -22,6 +22,7 @@ import {
   getAdminCaregiverErrorStatus,
   isAdminCaregiverErrorCode,
   listAdminCaregivers,
+  updateAdminCaregiver,
 } from "~/lib/services/admin-caregivers.server";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -87,6 +88,17 @@ export async function action({ request }: ActionFunctionArgs) {
       }
       case "admin:caregiver:delete": {
         await deleteAdminCaregiver(payload.caregiverId);
+        return data<AdminCaregiverActionResponse>({
+          status: "success",
+          submission: submission.reply(),
+        });
+      }
+      case "admin:caregiver:update": {
+        const { intent: _intent, ...updateData } = payload;
+        await updateAdminCaregiver({
+          ...updateData,
+          adminId: user.id,
+        });
         return data<AdminCaregiverActionResponse>({
           status: "success",
           submission: submission.reply(),
