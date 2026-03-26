@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -11,6 +11,7 @@ import { CaregiversTable } from "~/components/admin/caregivers/caregivers-table"
 import { CreateCaregiverDialog } from "~/components/admin/caregivers/create-caregiver-dialog";
 import { PageHeader } from "~/components/layout/page-header";
 import { Card, CardContent } from "~/components/ui/card";
+import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
@@ -135,13 +136,36 @@ export default function AdminCaregiversRoute() {
   const { caregivers } = useLoaderData<LoaderData>();
   const t = useTranslations().admin.caregivers;
   const revalidator = useRevalidator();
+  const [pendingMembershipUpdate, setPendingMembershipUpdate] = useState<{
+    caregiverId: string;
+    nextValue: boolean;
+  } | null>(null);
   const createFetcher = useFetcher<AdminCaregiverActionResponse>({
     key: "admin-caregiver-create",
   });
   const deleteFetcher = useFetcher<AdminCaregiverActionResponse>({
     key: "admin-caregiver-delete",
   });
+  const membershipFetcher = useFetcher<AdminCaregiverActionResponse>({
+    key: "admin-caregiver-membership",
+  });
   const lastDeleteDataRef = useRef(deleteFetcher.data);
+  const lastMembershipDataRef = useRef(membershipFetcher.data);
+
+  const displayedCaregivers = useMemo(() => {
+    if (!pendingMembershipUpdate) {
+      return caregivers;
+    }
+
+    return caregivers.map((caregiver) =>
+      caregiver.id === pendingMembershipUpdate.caregiverId
+        ? {
+            ...caregiver,
+            isProfessional: pendingMembershipUpdate.nextValue,
+          }
+        : caregiver,
+    );
+  }, [caregivers, pendingMembershipUpdate]);
 
   useEffect(() => {
     if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
@@ -167,6 +191,47 @@ export default function AdminCaregiversRoute() {
     t.toasts.deleteFailed,
   ]);
 
+  useEffect(() => {
+    const response = consumeFetcherDataOnce(
+      membershipFetcher.state,
+      membershipFetcher.data,
+      lastMembershipDataRef,
+    );
+
+    if (!response) {
+      return;
+    }
+
+    if (response.status === "success") {
+      toast.success(response.message ?? t.edit.toasts.updated);
+      revalidator.revalidate();
+      return;
+    }
+
+    setPendingMembershipUpdate(null);
+    toast.error(response.message ?? t.edit.toasts.updateFailed);
+  }, [
+    membershipFetcher.state,
+    membershipFetcher.data,
+    revalidator,
+    t.edit.toasts.updated,
+    t.edit.toasts.updateFailed,
+  ]);
+
+  useEffect(() => {
+    if (!pendingMembershipUpdate) {
+      return;
+    }
+
+    const caregiver = caregivers.find(
+      (entry) => entry.id === pendingMembershipUpdate.caregiverId,
+    );
+
+    if (caregiver?.isProfessional === pendingMembershipUpdate.nextValue) {
+      setPendingMembershipUpdate(null);
+    }
+  }, [caregivers, pendingMembershipUpdate]);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -188,12 +253,25 @@ export default function AdminCaregiversRoute() {
       <Card className="border-border/60 shadow-sm">
         <CardContent className="p-4 sm:p-5">
           <CaregiversTable
-            data={caregivers}
+            data={displayedCaregivers}
+            isMembershipUpdating={membershipFetcher.state !== "idle"}
             onDelete={(caregiver) => {
               const formData = new FormData();
               formData.append("intent", "admin:caregiver:delete");
               formData.append("caregiverId", caregiver.id);
               deleteFetcher.submit(formData, { method: "post" });
+            }}
+            onMembershipChange={(caregiver, nextValue) => {
+              setPendingMembershipUpdate({
+                caregiverId: caregiver.id,
+                nextValue,
+              });
+
+              const formData = new FormData();
+              formData.append("intent", "admin:caregiver:update");
+              formData.append("caregiverId", caregiver.id);
+              formData.append("isProfessional", String(nextValue));
+              membershipFetcher.submit(formData, { method: "post" });
             }}
           />
         </CardContent>

@@ -3,74 +3,61 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 
-const mockSubmit = vi.fn();
-
 vi.mock("~/components/ui/alert-dialog", () => ({
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialog: ({ children, open }: any) =>
     open ? <div>{children}</div> : null,
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogAction: ({ children, onClick }: any) => (
     <button type="button" onClick={onClick}>
       {children}
     </button>
   ),
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogCancel: ({ children, onClick }: any) => (
     <button type="button" onClick={onClick}>
       {children}
     </button>
   ),
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogContent: ({ children }: any) => <div>{children}</div>,
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogDescription: ({ children }: any) => <div>{children}</div>,
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogFooter: ({ children }: any) => <div>{children}</div>,
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogHeader: ({ children }: any) => <div>{children}</div>,
-  // biome-ignore lint/suspicious/noExplicitAny: mock
+  // biome-ignore lint/suspicious/noExplicitAny: test double
   AlertDialogTitle: ({ children }: any) => <div>{children}</div>,
 }));
-
-vi.mock("react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react-router")>();
-  return {
-    ...actual,
-    useFetcher: () => ({
-      state: "idle",
-      data: undefined,
-      submit: mockSubmit,
-    }),
-  };
-});
 
 describe("professional membership toggle", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("submits immediately when granting membership", async () => {
+  it("calls onChange immediately when granting membership", async () => {
     const { ProfessionalMembershipToggle } = await import(
       "~/components/admin/caregivers/professional-membership-toggle"
     );
+    const onChange = vi.fn();
 
     let renderer: ReturnType<typeof create> | undefined;
     act(() => {
       renderer = create(
         <I18nProvider language="en" dictionary={en}>
           <ProfessionalMembershipToggle
-            caregiverId="caregiver-1"
-            initialProfessional={false}
+            checked={false}
             membershipLabel={en.admin.caregivers.detail.professionalLabel}
-            onUpdated={() => {}}
-            onBusyChange={() => {}}
+            onChange={onChange}
           />
         </I18nProvider>,
       );
     });
 
-    if (!renderer) throw new Error("renderer undefined");
+    if (!renderer) {
+      throw new Error("renderer undefined");
+    }
 
     const toggle = renderer.root.find(
       (node) =>
@@ -82,36 +69,31 @@ describe("professional membership toggle", () => {
       toggle.props.onCheckedChange(true);
     });
 
-    const call = mockSubmit.mock.calls[0];
-    if (!call) throw new Error("mockSubmit not called");
-    const formData = call[0] as FormData;
-
-    expect(formData.get("intent")).toBe("admin:caregiver:update");
-    expect(formData.get("caregiverId")).toBe("caregiver-1");
-    expect(formData.get("isProfessional")).toBe("true");
+    expect(onChange).toHaveBeenCalledWith(true);
   });
 
   it("requires confirmation before revoking membership", async () => {
     const { ProfessionalMembershipToggle } = await import(
       "~/components/admin/caregivers/professional-membership-toggle"
     );
+    const onChange = vi.fn();
 
     let renderer: ReturnType<typeof create> | undefined;
     act(() => {
       renderer = create(
         <I18nProvider language="en" dictionary={en}>
           <ProfessionalMembershipToggle
-            caregiverId="caregiver-1"
-            initialProfessional={true}
+            checked={true}
             membershipLabel={en.admin.caregivers.detail.professionalLabel}
-            onUpdated={() => {}}
-            onBusyChange={() => {}}
+            onChange={onChange}
           />
         </I18nProvider>,
       );
     });
 
-    if (!renderer) throw new Error("renderer undefined");
+    if (!renderer) {
+      throw new Error("renderer undefined");
+    }
 
     const toggle = renderer.root.find(
       (node) =>
@@ -123,7 +105,7 @@ describe("professional membership toggle", () => {
       toggle.props.onCheckedChange(false);
     });
 
-    expect(mockSubmit).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
 
     const confirm = renderer.root.findByProps({
       children: en.admin.caregivers.table.membershipDialog.confirm,
@@ -133,9 +115,6 @@ describe("professional membership toggle", () => {
       confirm.props.onClick();
     });
 
-    const call = mockSubmit.mock.calls[0];
-    if (!call) throw new Error("mockSubmit not called");
-    const formData = call[0] as FormData;
-    expect(formData.get("isProfessional")).toBe("false");
+    expect(onChange).toHaveBeenCalledWith(false);
   });
 });

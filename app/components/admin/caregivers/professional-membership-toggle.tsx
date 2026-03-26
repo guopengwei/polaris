@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { useFetcher } from "react-router";
-import { toast } from "sonner";
+import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,77 +11,28 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Switch } from "~/components/ui/switch";
 import { useTranslations } from "~/lib/i18n/context";
-import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
 
 interface ProfessionalMembershipToggleProps {
-  caregiverId: string;
-  initialProfessional: boolean;
+  checked: boolean;
+  disabled?: boolean;
   membershipLabel?: string;
-  onUpdated: () => void;
-  onBusyChange: (caregiverId: string, isBusy: boolean) => void;
+  showLabel?: boolean;
+  onChange: (nextValue: boolean) => void;
 }
 
 export function ProfessionalMembershipToggle({
-  caregiverId,
-  initialProfessional,
+  checked,
+  disabled = false,
   membershipLabel,
-  onUpdated,
-  onBusyChange,
+  showLabel = false,
+  onChange,
 }: ProfessionalMembershipToggleProps) {
   const t = useTranslations().admin.caregivers;
-  const fetcher = useFetcher<AdminCaregiverActionResponse>();
-  const [optimisticProfessional, setOptimisticProfessional] =
-    useState(initialProfessional);
   const [showRevokeDialog, setShowRevokeDialog] = useState(false);
-  const lastDataRef = useRef(fetcher.data);
-
-  useEffect(() => {
-    setOptimisticProfessional(initialProfessional);
-  }, [initialProfessional]);
-
-  useEffect(() => {
-    const isBusy = fetcher.state !== "idle";
-    onBusyChange(caregiverId, isBusy);
-  }, [fetcher.state, caregiverId, onBusyChange]);
-
-  useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
-      return;
-    }
-    if (fetcher.data === lastDataRef.current) {
-      return;
-    }
-
-    lastDataRef.current = fetcher.data;
-
-    if (fetcher.data.status === "success") {
-      toast.success(t.edit.toasts.updated);
-      onUpdated();
-    } else if (fetcher.data.status === "error") {
-      toast.error(t.edit.toasts.updateFailed);
-      setOptimisticProfessional(initialProfessional);
-    }
-  }, [
-    fetcher.state,
-    fetcher.data,
-    initialProfessional,
-    onUpdated,
-    t.edit.toasts.updated,
-    t.edit.toasts.updateFailed,
-  ]);
-
-  const submitChange = (nextValue: boolean) => {
-    const formData = new FormData();
-    formData.append("intent", "admin:caregiver:update");
-    formData.append("caregiverId", caregiverId);
-    formData.append("isProfessional", String(nextValue));
-    fetcher.submit(formData, { method: "post" });
-  };
 
   const handleCheckedChange = (checked: boolean) => {
     if (checked) {
-      setOptimisticProfessional(true);
-      submitChange(true);
+      onChange(true);
     } else {
       setShowRevokeDialog(true);
     }
@@ -91,8 +40,7 @@ export function ProfessionalMembershipToggle({
 
   const handleRevokeConfirm = () => {
     setShowRevokeDialog(false);
-    setOptimisticProfessional(false);
-    submitChange(false);
+    onChange(false);
   };
 
   const handleRevokeCancel = () => {
@@ -103,12 +51,12 @@ export function ProfessionalMembershipToggle({
     <>
       <div className="flex items-center gap-2">
         <Switch
-          checked={optimisticProfessional}
+          checked={checked}
           onCheckedChange={handleCheckedChange}
-          disabled={fetcher.state !== "idle"}
+          disabled={disabled}
           aria-label={membershipLabel}
         />
-        {membershipLabel && (
+        {showLabel && membershipLabel && (
           <span className="font-medium text-sm">{membershipLabel}</span>
         )}
       </div>
