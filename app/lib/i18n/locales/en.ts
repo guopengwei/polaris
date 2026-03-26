@@ -1991,6 +1991,12 @@ export const en = {
           open: "Open",
           remove: "Remove",
         },
+        membershipDialog: {
+          title: "Revoke professional membership?",
+          description:
+            "This caregiver will lose access to professional-only tools. Existing patient data stays unchanged.",
+          confirm: "Revoke membership",
+        },
         deleteDialog: {
           title: "Delete caregiver account?",
           description:
