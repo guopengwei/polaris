@@ -42,6 +42,7 @@ import type { AdminCaregiverSummary } from "~/lib/services/admin-caregivers.serv
 import { cn } from "~/lib/utils";
 import { getCaregiverColumns } from "./caregivers-table-columns";
 import { CaregiversTableToolbar } from "./caregivers-table-toolbar";
+import { ProfessionalMembershipToggle } from "./professional-membership-toggle";
 
 export type CaregiverTableData = AdminCaregiverSummary[];
 
@@ -117,6 +118,9 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
         statusT={statusT}
         roles={translations.common.roles}
         commonActions={commonActions}
+        professionalLabel={
+          translations.admin.caregivers.detail.professionalLabel
+        }
       />
     ),
     [
@@ -127,6 +131,7 @@ export function CaregiversTable({ data, onDelete }: CaregiversTableProps) {
       statusT,
       translations.common.roles,
       commonActions,
+      translations.admin.caregivers.detail.professionalLabel,
     ],
   );
 
@@ -153,6 +158,7 @@ function CaregiverMobileCard({
   statusT,
   roles,
   commonActions,
+  professionalLabel,
 }: {
   row: Row<AdminCaregiverSummary>;
   onDelete: (caregiver: AdminCaregiverSummary) => void;
@@ -166,6 +172,7 @@ function CaregiverMobileCard({
   >["admin"]["users"]["table"]["status"];
   roles: ReturnType<typeof useTranslations>["common"]["roles"];
   commonActions: ReturnType<typeof useTranslations>["common"]["actions"];
+  professionalLabel: string;
 }) {
   const navigate = useNavigate();
   const caregiver = row.original;
@@ -202,11 +209,6 @@ function CaregiverMobileCard({
             <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
               {roleLabel}
             </Badge>
-            {caregiver.isProfessional ? (
-              <Badge className="h-5 bg-amber-100 px-1.5 text-[10px] text-amber-800">
-                {t.filters.professionalBadge}
-              </Badge>
-            ) : null}
             <Badge
               variant={caregiver.banned ? "destructive" : "outline"}
               className={cn(
@@ -216,6 +218,25 @@ function CaregiverMobileCard({
             >
               {statusLabel}
             </Badge>
+          </div>
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: stop propagation for embedded interactive control */}
+          <div
+            className="flex h-8 items-center pt-1"
+            role="presentation"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+              }
+            }}
+          >
+            <ProfessionalMembershipToggle
+              caregiverId={caregiver.id}
+              initialProfessional={caregiver.isProfessional}
+              membershipLabel={professionalLabel}
+              onUpdated={() => {}}
+              onBusyChange={() => {}}
+            />
           </div>
           <p className="truncate text-muted-foreground text-xs">
             {caregiver.email}
