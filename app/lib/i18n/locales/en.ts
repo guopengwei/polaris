@@ -3824,6 +3824,32 @@ export const en = {
       supportingPatients: "You’re supporting {count} patients.",
       description:
         "This is your space to manage invitations, review updates, and communicate securely.",
+      professionalMembership: {
+        title: "Membership",
+        enabledBadge: "Professional",
+        disabledBadge: "Standard",
+        enabledDescription:
+          "Professional membership is active. You can access HIS/EMR Clinical Input Generator and Patient Education tools from this dashboard.",
+        disabledDescription:
+          "Professional membership is not active on this account yet.",
+      },
+      professionalTools: {
+        title: "Professional tools",
+        badge: "Professional",
+        description:
+          "Launch clinician-facing reports for proxy patients directly from your dashboard.",
+        hisExportTitle: "HIS/EMR Clinical Input Generator",
+        hisExportDescription:
+          "Generate structured clinical input and narrative notes suitable for medical systems.",
+        patientEducationTitle: "Patient Education Report",
+        patientEducationDescription:
+          "Create plain-language take-home education materials for patients and families.",
+        launchTitle: "Launch for a proxy patient",
+        launchLabel: "Open {name} Explore",
+        patientNameFallback: "proxy patient",
+        noProxyPatients:
+          "Create a proxy patient to unlock these tools in a patient-specific workspace.",
+      },
       activePatients: "Active patients",
       secureAccess: "You have secure access",
       pendingInvitations: "Pending invitations",

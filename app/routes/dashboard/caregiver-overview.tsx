@@ -11,6 +11,7 @@ import {
   CreditSummaryCard,
 } from "~/components/caregiver/dashboard/credit-summary-card";
 import { PriorityInbox } from "~/components/caregiver/dashboard/priority-inbox";
+import { ProfessionalToolsPanel } from "~/components/caregiver/dashboard/professional-tools-panel";
 import { QuickActions } from "~/components/caregiver/dashboard/quick-actions";
 import { UpcomingTasks } from "~/components/caregiver/dashboard/upcoming-tasks";
 import { CreateProxyPatientDialog } from "~/components/caregiver/proxy/create-proxy-patient-dialog";
@@ -57,6 +58,7 @@ type LoaderData = {
     id: string;
     name: string;
     email: string;
+    isProfessional: boolean;
   };
   patients: CaregiverRelationshipWithUsers[];
   threads: MessageThreadWithParticipants[];
@@ -140,6 +142,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       id: user.id,
       name: user.name ?? user.email ?? t.dashboard.caregiver.nameFallback,
       email: user.email ?? "",
+      isProfessional: Boolean(user.isProfessional),
     },
     patients,
     threads,
@@ -197,10 +200,36 @@ export default function SupportTeamOverviewRoute({
           }
           description={overviewDescription}
         />
+        <Card className="border-border/60 bg-muted/20">
+          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <p className="font-medium text-sm">
+                {t.professionalMembership.title}
+              </p>
+              <p className="text-muted-foreground text-sm">
+                {caregiver.isProfessional
+                  ? t.professionalMembership.enabledDescription
+                  : t.professionalMembership.disabledDescription}
+              </p>
+            </div>
+            <Badge
+              variant={caregiver.isProfessional ? "default" : "secondary"}
+              className="w-fit"
+            >
+              {caregiver.isProfessional
+                ? t.professionalMembership.enabledBadge
+                : t.professionalMembership.disabledBadge}
+            </Badge>
+          </CardContent>
+        </Card>
         <QuickActions />
       </div>
 
       <CreditSummaryCard summary={creditSummary} to="/settings/credits" />
+
+      {caregiver.isProfessional ? (
+        <ProfessionalToolsPanel proxyPatients={proxyPatients} />
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard

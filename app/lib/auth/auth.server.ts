@@ -163,6 +163,9 @@ const options = {
           output: preferredLanguageValidator,
         },
       }),
+      isProfessional: createFieldAttribute("boolean", {
+        required: false,
+      }),
       isProxy: createFieldAttribute("boolean", {
         required: false,
       }),
