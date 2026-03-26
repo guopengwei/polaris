@@ -13,3 +13,6 @@
 
 # Legacy Next.js export
 /old_system/
+
+# Worktrees
+.worktrees/
