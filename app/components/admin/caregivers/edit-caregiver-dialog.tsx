@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -25,6 +25,7 @@ import {
 } from "~/components/ui/select";
 import { Switch } from "~/components/ui/switch";
 import { DEFAULT_CAREGIVER_USER_ROLE } from "~/lib/constants/roles";
+import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminCaregiverDetail } from "~/lib/services/admin-caregivers.server";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
@@ -58,6 +59,7 @@ export function EditCaregiverDialog({
     key: `edit-caregiver-${caregiver.id}`,
   });
   const isSubmitting = fetcher.state !== "idle";
+  const lastDataRef = useRef(fetcher.data);
 
   const [form, fields] = useForm({
     id: `admin-caregiver-update-${caregiver.id}`,
@@ -77,16 +79,22 @@ export function EditCaregiverDialog({
   });
 
   useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
+    const response = consumeFetcherDataOnce(
+      fetcher.state,
+      fetcher.data,
+      lastDataRef,
+    );
+
+    if (!response) {
       return;
     }
 
-    if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message ?? t.edit.toasts.updated);
+    if (response.status === "success") {
+      toast.success(response.message ?? t.edit.toasts.updated);
       setOpen(false);
       onSuccess?.();
-    } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message ?? t.edit.toasts.updateFailed);
+    } else if (response.status === "error") {
+      toast.error(response.message ?? t.edit.toasts.updateFailed);
     }
   }, [
     fetcher.state,
