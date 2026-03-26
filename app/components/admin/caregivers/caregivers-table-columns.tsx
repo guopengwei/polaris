@@ -16,6 +16,7 @@ import { Button, buttonVariants } from "~/components/ui/button";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import type { AdminCaregiverSummary } from "~/lib/services/admin-caregivers.server";
 import { cn } from "~/lib/utils";
+import { ProfessionalMembershipToggle } from "./professional-membership-toggle";
 
 type ColumnOptions = {
   onDelete: (caregiver: AdminCaregiverSummary) => void;
@@ -52,16 +53,15 @@ export function getCaregiverColumns({
     {
       header: t.columns.professional,
       accessorKey: "isProfessional",
-      size: 120,
-      cell: ({ row }) =>
-        row.original.isProfessional ? (
-          <Badge
-            variant="secondary"
-            className="w-fit bg-amber-100 text-amber-800"
-          >
-            {t.filters.professionalBadge}
-          </Badge>
-        ) : null,
+      size: 160,
+      cell: ({ row }) => (
+        <ProfessionalMembershipToggle
+          caregiverId={row.original.id}
+          initialProfessional={row.original.isProfessional}
+          onUpdated={() => {}}
+          onBusyChange={() => {}}
+        />
+      ),
       filterFn: (row, id, value) =>
         Array.isArray(value) && value.includes(String(row.getValue(id))),
     },

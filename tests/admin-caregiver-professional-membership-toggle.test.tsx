@@ -5,7 +5,6 @@ import { en } from "~/lib/i18n/locales/en";
 
 const mockSubmit = vi.fn();
 
-// biome-ignore lint/suspicious/noExplicitAny: mock
 vi.mock("~/components/ui/alert-dialog", () => ({
   // biome-ignore lint/suspicious/noExplicitAny: mock
   AlertDialog: ({ children, open }: any) =>
