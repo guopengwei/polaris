@@ -199,7 +199,7 @@ async function pushSecret(secretName, value, envName, configPath, dryRun) {
  * Worker-specific secret mappings
  * Only push secrets that are actually used by each worker
  */
-const WORKER_SECRETS = {
+export const WORKER_SECRETS = {
   "wrangler.jsonc": [
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
@@ -232,6 +232,7 @@ const WORKER_SECRETS = {
     "RESEND_API_KEY",
   ],
   "wrangler.molecular-tumor-board.jsonc": ["GEMINI_API_KEY"],
+  "wrangler.pro-reports.jsonc": ["GEMINI_API_KEY"],
   "wrangler.notifications.jsonc": [
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
@@ -331,7 +332,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error("Failed to push secrets", error);
-  process.exitCode = 1;
-});
+if (import.meta.url === new URL(process.argv[1], "file:").href) {
+  main().catch((error) => {
+    console.error("Failed to push secrets", error);
+    process.exitCode = 1;
+  });
+}
