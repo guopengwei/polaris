@@ -242,6 +242,37 @@ describe("proxy explore pro features", () => {
     expect(mockGetPatientEducationStatus).not.toHaveBeenCalled();
   });
 
+  it("treats caregivers without session professional membership as non-professional", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+      },
+    });
+
+    const { loader } = await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+    );
+
+    const result = (await loader({
+      request: new Request(
+        "https://polaris.test/dashboard/proxy/proxy-1/explore",
+      ),
+      params: { proxyPatientId: "proxy-1" },
+    } as never)) as {
+      data: {
+        isProfessional: boolean;
+        latestGuideline: unknown;
+      };
+    };
+
+    expect(result.data.isProfessional).toBe(false);
+    expect(result.data.latestGuideline).toBeNull();
+    expect(mockGetLatestCompletedGuideline).not.toHaveBeenCalled();
+    expect(mockGetHisExportStatus).not.toHaveBeenCalled();
+    expect(mockGetPatientEducationStatus).not.toHaveBeenCalled();
+  });
+
   it("schedules HIS export from the proxy explore action", async () => {
     mockScheduleHisExportJob.mockResolvedValue("his-export-job-1");
 

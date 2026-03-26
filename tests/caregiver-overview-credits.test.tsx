@@ -134,6 +134,7 @@ describe("caregiver overview credits", () => {
         role: "caregiver_support",
         name: "Ari",
         email: "ari@example.com",
+        isProfessional: false,
       },
     });
     mockResolveEffectiveAiLanguage.mockResolvedValue("en");
@@ -181,6 +182,31 @@ describe("caregiver overview credits", () => {
     });
   });
 
+  it("includes professional membership in the caregiver overview payload", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+        name: "Ari",
+        email: "ari@example.com",
+        isProfessional: true,
+      },
+    });
+
+    const { loader } = await import("~/routes/dashboard/caregiver-overview");
+    const result = (await loader({
+      request: new Request("https://polaris.test/dashboard/caregiver/overview"),
+    } as never)) as {
+      data: {
+        caregiver?: {
+          isProfessional?: boolean;
+        };
+      };
+    };
+
+    expect(result.data.caregiver?.isProfessional).toBe(true);
+  });
+
   it("keeps the overview alive when the credit lookup fails", async () => {
     mockGetCreditBalance.mockRejectedValue(new Error("boom"));
 
@@ -217,6 +243,7 @@ describe("caregiver overview credits", () => {
                   id: "caregiver-1",
                   name: "Ari",
                   email: "ari@example.com",
+                  isProfessional: true,
                 },
                 patients: [],
                 threads: [],
@@ -251,5 +278,62 @@ describe("caregiver overview credits", () => {
 
     expect(links).toHaveLength(1);
     expect(JSON.stringify(renderer.toJSON())).toContain("Buy credits");
+    expect(JSON.stringify(renderer.toJSON())).toContain("Professional");
+    expect(JSON.stringify(renderer.toJSON())).toContain("Professional tools");
+    expect(JSON.stringify(renderer.toJSON())).toContain(
+      "HIS/EMR Clinical Input Generator",
+    );
+    expect(JSON.stringify(renderer.toJSON())).toContain(
+      "Patient Education Report",
+    );
+  });
+
+  it("hides professional tools for non-professional caregivers", async () => {
+    const { default: SupportTeamOverviewRoute } = await import(
+      "~/routes/dashboard/caregiver-overview"
+    );
+
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = create(
+        <I18nProvider language="en" dictionary={en}>
+          <SupportTeamOverviewRoute
+            loaderData={
+              {
+                caregiver: {
+                  id: "caregiver-1",
+                  name: "Ari",
+                  email: "ari@example.com",
+                  isProfessional: false,
+                },
+                patients: [],
+                threads: [],
+                priorityItems: [],
+                upcomingTasks: [],
+                recentActivity: [],
+                auditResourceTypes: [],
+                proxyPatients: [],
+                metaTitle: "Caregiver Home",
+                creditSummary: {
+                  status: "ready",
+                  balance: 18,
+                  freeTrialRemaining: 36,
+                  freeTrialLimit: 36,
+                  lifetimeUsed: 0,
+                },
+              } as never
+            }
+          />
+        </I18nProvider>,
+      );
+    });
+
+    if (!renderer) {
+      throw new Error("renderer not created");
+    }
+
+    expect(JSON.stringify(renderer.toJSON())).not.toContain(
+      "Professional tools",
+    );
   });
 });
