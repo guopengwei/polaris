@@ -1350,6 +1350,12 @@ export const id: TranslationDictionaryOverride = {
           open: "Buka",
           remove: "Hapus",
         },
+        membershipDialog: {
+          title: "Cabut keanggotaan profesional?",
+          description:
+            "Pendamping ini akan kehilangan akses ke alat khusus profesional. Data pasien yang sudah ada tetap tidak berubah.",
+          confirm: "Cabut keanggotaan",
+        },
         deleteDialog: {
           title: "Hapus akun pendamping?",
           description:
@@ -3503,6 +3509,32 @@ export const id: TranslationDictionaryOverride = {
       supportingPatients: "Anda mendampingi {count} pasien.",
       description:
         "Ruang untuk mengelola undangan, meninjau pembaruan, dan berkomunikasi dengan aman.",
+      professionalMembership: {
+        title: "Keanggotaan",
+        enabledBadge: "Profesional",
+        disabledBadge: "Standar",
+        enabledDescription:
+          "Keanggotaan profesional aktif. Anda dapat mengakses Generator Input Klinis HIS/EMR dan alat Edukasi Pasien dari dasbor ini.",
+        disabledDescription:
+          "Keanggotaan profesional belum aktif pada akun ini.",
+      },
+      professionalTools: {
+        title: "Alat profesional",
+        badge: "Profesional",
+        description:
+          "Luncurkan laporan untuk klinisi bagi pasien proxy langsung dari dasbor Anda.",
+        hisExportTitle: "Generator Input Klinis HIS/EMR",
+        hisExportDescription:
+          "Buat input klinis terstruktur dan catatan naratif yang cocok untuk sistem medis.",
+        patientEducationTitle: "Laporan Edukasi Pasien",
+        patientEducationDescription:
+          "Buat materi edukasi pulang dengan bahasa sederhana untuk pasien dan keluarga.",
+        launchTitle: "Luncurkan untuk pasien proxy",
+        launchLabel: "Buka Explore {name}",
+        patientNameFallback: "pasien proxy",
+        noProxyPatients:
+          "Buat pasien proxy untuk membuka alat ini di ruang kerja khusus pasien.",
+      },
       activePatients: "Pasien aktif",
       secureAccess: "Akses aman aktif",
       pendingInvitations: "Undangan tertunda",

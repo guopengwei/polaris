@@ -1826,6 +1826,12 @@ export const vi: TranslationDictionaryOverride = {
           open: "Mở",
           remove: "Xóa",
         },
+        membershipDialog: {
+          title: "Thu hồi tư cách thành viên chuyên nghiệp?",
+          description:
+            "Người chăm sóc này sẽ mất quyền truy cập vào các công cụ chỉ dành cho thành viên chuyên nghiệp. Dữ liệu bệnh nhân hiện có sẽ không thay đổi.",
+          confirm: "Thu hồi tư cách",
+        },
         deleteDialog: {
           title: "Xóa tài khoản người chăm sóc?",
           description:
@@ -3530,6 +3536,32 @@ export const vi: TranslationDictionaryOverride = {
       supportingPatients: "Bạn đang đồng hành cùng {count} bệnh nhân.",
       description:
         "Đây là không gian dành riêng cho bạn để quản lý các kết nối, cập nhật thông tin và trao đổi một cách an toàn.",
+      professionalMembership: {
+        title: "Thành viên",
+        enabledBadge: "Chuyên nghiệp",
+        disabledBadge: "Tiêu chuẩn",
+        enabledDescription:
+          "Tư cách thành viên chuyên nghiệp đang hoạt động. Bạn có thể truy cập Trình tạo dữ liệu lâm sàng HIS/EMR và các công cụ Giáo dục bệnh nhân từ bảng điều khiển này.",
+        disabledDescription:
+          "Tư cách thành viên chuyên nghiệp vẫn chưa được kích hoạt cho tài khoản này.",
+      },
+      professionalTools: {
+        title: "Công cụ chuyên nghiệp",
+        badge: "Chuyên nghiệp",
+        description:
+          "Khởi chạy các báo cáo dành cho bác sĩ lâm sàng cho bệnh nhân proxy ngay từ bảng điều khiển của bạn.",
+        hisExportTitle: "Trình tạo dữ liệu lâm sàng HIS/EMR",
+        hisExportDescription:
+          "Tạo dữ liệu lâm sàng có cấu trúc và ghi chú tường thuật phù hợp với hệ thống y tế.",
+        patientEducationTitle: "Báo cáo giáo dục bệnh nhân",
+        patientEducationDescription:
+          "Tạo tài liệu hướng dẫn bằng ngôn ngữ đơn giản để bệnh nhân và gia đình mang về.",
+        launchTitle: "Khởi chạy cho bệnh nhân proxy",
+        launchLabel: "Mở Explore của {name}",
+        patientNameFallback: "bệnh nhân proxy",
+        noProxyPatients:
+          "Tạo bệnh nhân proxy để mở khóa các công cụ này trong không gian làm việc dành riêng cho bệnh nhân.",
+      },
       activePatients: "Bệnh nhân đang hoạt động",
       secureAccess: "Bạn có quyền truy cập an toàn",
       pendingInvitations: "Lời mời đang chờ xử lý",

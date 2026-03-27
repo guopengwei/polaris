@@ -1759,6 +1759,12 @@ export const zh: TranslationDictionaryOverride = {
           open: "打开",
           remove: "移除",
         },
+        membershipDialog: {
+          title: "撤销专业会员资格？",
+          description:
+            "该照护者将失去专业专属工具的访问权限。现有患者数据不会发生变化。",
+          confirm: "撤销会员资格",
+        },
         deleteDialog: {
           title: "删除照护者账户？",
           description: "这将移除该照护者及其患者关联。此操作无法撤销。",
@@ -3490,6 +3496,29 @@ export const zh: TranslationDictionaryOverride = {
       supportingPatient: "您正在支持 {count} 位患者。",
       supportingPatients: "您正在支持 {count} 位患者。",
       description: "在这里，您可以管理邀请、查看更新并进行安全沟通。",
+      professionalMembership: {
+        title: "会员资格",
+        enabledBadge: "专业版",
+        disabledBadge: "标准版",
+        enabledDescription:
+          "专业会员资格已启用。您可以从此仪表板访问 HIS/EMR 临床输入生成器和患者教育工具。",
+        disabledDescription: "此账号尚未启用专业会员资格。",
+      },
+      professionalTools: {
+        title: "专业工具",
+        badge: "专业版",
+        description: "可直接从仪表板为代理患者启动面向临床人员的报告。",
+        hisExportTitle: "HIS/EMR 临床输入生成器",
+        hisExportDescription:
+          "生成适用于医疗系统的结构化临床输入和叙述性备注。",
+        patientEducationTitle: "患者教育报告",
+        patientEducationDescription:
+          "为患者及家属创建通俗易懂、可带回家的教育材料。",
+        launchTitle: "为代理患者启动",
+        launchLabel: "打开 {name} 的 Explore",
+        patientNameFallback: "代理患者",
+        noProxyPatients: "创建代理患者后，即可在患者专属工作区中使用这些工具。",
+      },
       activePatients: "活跃患者",
       secureAccess: "安全访问权限",
       pendingInvitations: "待处理邀请",

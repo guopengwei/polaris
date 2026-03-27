@@ -1373,6 +1373,12 @@ export const de: TranslationDictionaryOverride = {
           open: "Öffnen",
           remove: "Entfernen",
         },
+        membershipDialog: {
+          title: "Professionelle Mitgliedschaft widerrufen?",
+          description:
+            "Diese Betreuungsperson verliert den Zugriff auf professionelle Werkzeuge. Bereits vorhandene Patientendaten bleiben unverändert.",
+          confirm: "Mitgliedschaft widerrufen",
+        },
         deleteDialog: {
           title: "Konto der Betreuungsperson löschen?",
           description:
@@ -3711,6 +3717,32 @@ export const de: TranslationDictionaryOverride = {
       supportingPatients: "Sie begleiten aktuell {count} Patienten.",
       description:
         "Hier verwalten Sie Einladungen, sehen Updates und kommunizieren sicher mit den Patienten.",
+      professionalMembership: {
+        title: "Mitgliedschaft",
+        enabledBadge: "Professionell",
+        disabledBadge: "Standard",
+        enabledDescription:
+          "Die professionelle Mitgliedschaft ist aktiv. Sie können den HIS/EMR-Generator für klinische Eingaben und Patientenedukations-Tools von diesem Dashboard aus nutzen.",
+        disabledDescription:
+          "Für dieses Konto ist noch keine professionelle Mitgliedschaft aktiv.",
+      },
+      professionalTools: {
+        title: "Professionelle Werkzeuge",
+        badge: "Professionell",
+        description:
+          "Starten Sie klinikorientierte Berichte für Proxy-Patienten direkt über Ihr Dashboard.",
+        hisExportTitle: "HIS/EMR-Generator für klinische Eingaben",
+        hisExportDescription:
+          "Erstellen Sie strukturierte klinische Eingaben und narrative Notizen für medizinische Systeme.",
+        patientEducationTitle: "Patientenedukationsbericht",
+        patientEducationDescription:
+          "Erstellen Sie leicht verständliche Informationsunterlagen für Patienten und Angehörige.",
+        launchTitle: "Für einen Proxy-Patienten starten",
+        launchLabel: "{name} Explore öffnen",
+        patientNameFallback: "Proxy-Patient",
+        noProxyPatients:
+          "Erstellen Sie einen Proxy-Patienten, um diese Werkzeuge in einem patientenspezifischen Arbeitsbereich freizuschalten.",
+      },
       activePatients: "Aktive Begleitungen",
       secureAccess: "Sicherer Zugriff",
       pendingInvitations: "Offene Einladungen",
