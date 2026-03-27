@@ -1791,6 +1791,32 @@ export const sw: TranslationDictionaryOverride = {
       supportingPatients: "Unawasaidia wagonjwa {count}.",
       description:
         "Hapa ndipo pa kusimamia mialiko, kukagua masasisho, na kuwasiliana kwa usalama.",
+      professionalMembership: {
+        title: "Uanachama",
+        enabledBadge: "Mtaalamu",
+        disabledBadge: "Kawaida",
+        enabledDescription:
+          "Uanachama wa kitaalamu umewezeshwa. Unaweza kutumia Kizalishaji cha Maingizo ya Kliniki cha HIS/EMR na zana za Elimu ya Mgonjwa kutoka dashibodi hii.",
+        disabledDescription:
+          "Uanachama wa kitaalamu bado haujawezeshwa kwenye akaunti hii.",
+      },
+      professionalTools: {
+        title: "Zana za kitaalamu",
+        badge: "Mtaalamu",
+        description:
+          "Anzisha ripoti za kimatibabu za wagonjwa wa proksi moja kwa moja kutoka dashibodi yako.",
+        hisExportTitle: "Kizalishaji cha Maingizo ya Kliniki cha HIS/EMR",
+        hisExportDescription:
+          "Tengeneza maingizo ya kliniki yaliyopangwa na maelezo simulizi yanayofaa kwa mifumo ya kitabibu.",
+        patientEducationTitle: "Ripoti ya Elimu ya Mgonjwa",
+        patientEducationDescription:
+          "Unda nyenzo za elimu za lugha rahisi za kubeba nyumbani kwa wagonjwa na familia.",
+        launchTitle: "Anzisha kwa mgonjwa wa proksi",
+        launchLabel: "Fungua Explore ya {name}",
+        patientNameFallback: "mgonjwa wa proksi",
+        noProxyPatients:
+          "Unda mgonjwa wa proksi ili kufungua zana hizi ndani ya nafasi mahususi ya mgonjwa.",
+      },
       activePatients: "Wagonjwa wanaoendelea",
       secureAccess: "Una ufikiaji salama",
       pendingInvitations: "Mialiko inayosubiri",
@@ -5789,6 +5815,12 @@ export const sw: TranslationDictionaryOverride = {
         actions: {
           open: "Fungua",
           remove: "Ondoa",
+        },
+        membershipDialog: {
+          title: "Ufutwe uanachama wa kitaalamu?",
+          description:
+            "Mlezi huyu atapoteza ufikiaji wa zana za wataalamu pekee. Data iliyopo ya wagonjwa haitabadilika.",
+          confirm: "Futa uanachama",
         },
         deleteDialog: {
           title: "Ufute akaunti ya mwanachama?",

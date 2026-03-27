@@ -1329,6 +1329,12 @@ export const ko: TranslationDictionaryOverride = {
           open: "열기",
           remove: "삭제",
         },
+        membershipDialog: {
+          title: "전문가 멤버십을 해지할까요?",
+          description:
+            "이 케어기버는 전문가 전용 도구에 대한 접근 권한을 잃게 됩니다. 기존 환자 데이터는 그대로 유지됩니다.",
+          confirm: "멤버십 해지",
+        },
         deleteDialog: {
           title: "보호자 계정을 삭제하시겠습니까?",
           description:
@@ -3437,6 +3443,32 @@ export const ko: TranslationDictionaryOverride = {
       supportingPatients: "{count}명의 환자를 지원하고 있습니다.",
       description:
         "초대 관리, 환자 상태 확인, 소통을 한 곳에서 편리하게 진행하세요.",
+      professionalMembership: {
+        title: "멤버십",
+        enabledBadge: "전문가",
+        disabledBadge: "표준",
+        enabledDescription:
+          "전문가 멤버십이 활성화되어 있습니다. 이 대시보드에서 HIS/EMR 임상 입력 생성기와 환자 교육 도구를 사용할 수 있습니다.",
+        disabledDescription:
+          "이 계정에서는 아직 전문가 멤버십이 활성화되어 있지 않습니다.",
+      },
+      professionalTools: {
+        title: "전문가 도구",
+        badge: "전문가",
+        description:
+          "대시보드에서 프록시 환자용 임상의 보고서를 바로 실행할 수 있습니다.",
+        hisExportTitle: "HIS/EMR 임상 입력 생성기",
+        hisExportDescription:
+          "의료 시스템에 적합한 구조화된 임상 입력과 서술형 노트를 생성합니다.",
+        patientEducationTitle: "환자 교육 보고서",
+        patientEducationDescription:
+          "환자와 가족을 위한 쉬운 언어의 교육 자료를 작성합니다.",
+        launchTitle: "프록시 환자용으로 실행",
+        launchLabel: "{name} Explore 열기",
+        patientNameFallback: "프록시 환자",
+        noProxyPatients:
+          "프록시 환자를 생성하면 환자별 작업 공간에서 이 도구를 사용할 수 있습니다.",
+      },
       activePatients: "현재 지원 중인 환자",
       secureAccess: "보안 접근 권한 보유",
       pendingInvitations: "대기 중인 초대",

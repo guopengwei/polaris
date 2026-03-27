@@ -1359,6 +1359,12 @@ export const es: TranslationDictionaryOverride = {
           open: "Abrir",
           remove: "Eliminar",
         },
+        membershipDialog: {
+          title: "¿Revocar la membresía profesional?",
+          description:
+            "Este cuidador perderá el acceso a las herramientas exclusivas para profesionales. Los datos existentes de los pacientes no cambiarán.",
+          confirm: "Revocar membresía",
+        },
         deleteDialog: {
           title: "¿Eliminar cuenta de cuidador?",
           description:
@@ -3696,6 +3702,32 @@ export const es: TranslationDictionaryOverride = {
       supportingPatients: "Estás cuidando a {count} pacientes.",
       description:
         "Este es tu espacio para gestionar invitaciones, revisar actualizaciones y comunicarte de forma segura.",
+      professionalMembership: {
+        title: "Membresía",
+        enabledBadge: "Profesional",
+        disabledBadge: "Estándar",
+        enabledDescription:
+          "La membresía profesional está activa. Puedes acceder al generador de entrada clínica HIS/EMR y a las herramientas de educación para pacientes desde este panel.",
+        disabledDescription:
+          "La membresía profesional aún no está activa en esta cuenta.",
+      },
+      professionalTools: {
+        title: "Herramientas profesionales",
+        badge: "Profesional",
+        description:
+          "Inicia informes orientados a clínicos para pacientes proxy directamente desde tu panel.",
+        hisExportTitle: "Generador de entrada clínica HIS/EMR",
+        hisExportDescription:
+          "Genera entradas clínicas estructuradas y notas narrativas aptas para sistemas médicos.",
+        patientEducationTitle: "Informe de educación para el paciente",
+        patientEducationDescription:
+          "Crea materiales educativos en lenguaje sencillo para que pacientes y familias se los lleven.",
+        launchTitle: "Iniciar para un paciente proxy",
+        launchLabel: "Abrir Explore de {name}",
+        patientNameFallback: "paciente proxy",
+        noProxyPatients:
+          "Crea un paciente proxy para desbloquear estas herramientas en un espacio específico del paciente.",
+      },
       activePatients: "Pacientes activos",
       secureAccess: "Acceso seguro",
       pendingInvitations: "Invitaciones pendientes",

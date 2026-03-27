@@ -1354,6 +1354,12 @@ export const ms: TranslationDictionaryOverride = {
           open: "Buka",
           remove: "Buang",
         },
+        membershipDialog: {
+          title: "Batalkan keahlian profesional?",
+          description:
+            "Penjaga ini akan kehilangan akses kepada alat khusus profesional. Data pesakit sedia ada kekal tidak berubah.",
+          confirm: "Batalkan keahlian",
+        },
         deleteDialog: {
           title: "Padam akaun penjaga?",
           description:
@@ -3510,6 +3516,31 @@ export const ms: TranslationDictionaryOverride = {
       supportingPatients: "Anda menyokong {count} pesakit.",
       description:
         "Ini ruang anda untuk mengurus jemputan, menyemak kemas kini, dan berkomunikasi dengan selamat.",
+      professionalMembership: {
+        title: "Keahlian",
+        enabledBadge: "Profesional",
+        disabledBadge: "Standard",
+        enabledDescription:
+          "Keahlian profesional aktif. Anda boleh mengakses Penjana Input Klinikal HIS/EMR dan alat Pendidikan Pesakit daripada papan pemuka ini.",
+        disabledDescription: "Keahlian profesional belum aktif pada akaun ini.",
+      },
+      professionalTools: {
+        title: "Alat profesional",
+        badge: "Profesional",
+        description:
+          "Lancarkan laporan untuk klinikal bagi pesakit proksi terus dari papan pemuka anda.",
+        hisExportTitle: "Penjana Input Klinikal HIS/EMR",
+        hisExportDescription:
+          "Jana input klinikal berstruktur dan nota naratif yang sesuai untuk sistem perubatan.",
+        patientEducationTitle: "Laporan Pendidikan Pesakit",
+        patientEducationDescription:
+          "Cipta bahan pendidikan ringkas untuk dibawa pulang oleh pesakit dan keluarga.",
+        launchTitle: "Lancarkan untuk pesakit proksi",
+        launchLabel: "Buka Explore {name}",
+        patientNameFallback: "pesakit proksi",
+        noProxyPatients:
+          "Cipta pesakit proksi untuk membuka alat ini dalam ruang kerja khusus pesakit.",
+      },
       activePatients: "Pesakit aktif",
       secureAccess: "Anda mempunyai akses selamat",
       pendingInvitations: "Jemputan belum selesai",

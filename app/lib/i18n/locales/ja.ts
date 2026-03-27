@@ -1346,6 +1346,12 @@ export const ja: TranslationDictionaryOverride = {
           open: "開く",
           remove: "削除",
         },
+        membershipDialog: {
+          title: "プロフェッショナル会員資格を取り消しますか？",
+          description:
+            "この介護者はプロフェッショナル専用ツールにアクセスできなくなります。既存の患者データは変更されません。",
+          confirm: "会員資格を取り消す",
+        },
         deleteDialog: {
           title: "介護者アカウントを削除しますか？",
           description:
@@ -3472,6 +3478,32 @@ export const ja: TranslationDictionaryOverride = {
       supportingPatients: "{count}人の患者様をサポート中",
       description:
         "招待の管理、最新情報の確認、メッセージのやり取りができます。",
+      professionalMembership: {
+        title: "メンバーシップ",
+        enabledBadge: "プロフェッショナル",
+        disabledBadge: "標準",
+        enabledDescription:
+          "プロフェッショナル会員資格が有効です。このダッシュボードから HIS/EMR 臨床入力ジェネレーターと患者教育ツールを利用できます。",
+        disabledDescription:
+          "このアカウントではまだプロフェッショナル会員資格が有効ではありません。",
+      },
+      professionalTools: {
+        title: "プロフェッショナルツール",
+        badge: "プロフェッショナル",
+        description:
+          "代理患者向けの臨床家用レポートをダッシュボードから直接開始できます。",
+        hisExportTitle: "HIS/EMR 臨床入力ジェネレーター",
+        hisExportDescription:
+          "医療システム向けの構造化された臨床入力と記述メモを生成します。",
+        patientEducationTitle: "患者向け教育レポート",
+        patientEducationDescription:
+          "患者さんやご家族向けの平易な持ち帰り用資料を作成します。",
+        launchTitle: "代理患者向けに開始",
+        launchLabel: "{name} の Explore を開く",
+        patientNameFallback: "代理患者",
+        noProxyPatients:
+          "代理患者を作成すると、患者専用ワークスペースでこれらのツールを利用できます。",
+      },
       activePatients: "アクセス可能な患者様",
       secureAccess: "アクセス権あり",
       pendingInvitations: "招待が届いています",

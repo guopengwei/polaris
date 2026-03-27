@@ -1726,6 +1726,12 @@ export const ar: TranslationDictionaryOverride = {
           open: "فتح",
           remove: "إزالة",
         },
+        membershipDialog: {
+          title: "هل تريد إلغاء العضوية المهنية؟",
+          description:
+            "سيفقد هذا مقدم الرعاية إمكانية الوصول إلى الأدوات المخصصة للأعضاء المهنيين فقط. ستبقى بيانات المرضى الحالية كما هي.",
+          confirm: "إلغاء العضوية",
+        },
         deleteDialog: {
           title: "حذف حساب مقدم الرعاية؟",
           description:
@@ -3618,6 +3624,31 @@ export const ar: TranslationDictionaryOverride = {
       supportingPatients: "أنت سند لـ {count} مريض.",
       description:
         "مساحتك المخصصة لإدارة الدعوات، متابعة التحديثات، والتواصل الآمن مع من تدعمهم.",
+      professionalMembership: {
+        title: "العضوية",
+        enabledBadge: "مهني",
+        disabledBadge: "قياسي",
+        enabledDescription:
+          "العضوية المهنية مفعلة. يمكنك الوصول إلى مولّد الإدخال السريري HIS/EMR وأدوات تثقيف المرضى من هذه اللوحة.",
+        disabledDescription: "العضوية المهنية غير مفعلة لهذا الحساب حتى الآن.",
+      },
+      professionalTools: {
+        title: "الأدوات المهنية",
+        badge: "مهني",
+        description:
+          "شغّل التقارير المخصصة للأطباء لمرضى الوكالة مباشرة من لوحة التحكم.",
+        hisExportTitle: "مولّد الإدخال السريري HIS/EMR",
+        hisExportDescription:
+          "أنشئ مدخلات سريرية منظمة وملاحظات سردية مناسبة للأنظمة الطبية.",
+        patientEducationTitle: "تقرير تثقيف المريض",
+        patientEducationDescription:
+          "أنشئ مواد تثقيفية مبسطة يمكن للمرضى والعائلات اصطحابها معهم.",
+        launchTitle: "تشغيله لمريض وكالة",
+        launchLabel: "فتح مساحة الاستكشاف لـ {name}",
+        patientNameFallback: "مريض وكالة",
+        noProxyPatients:
+          "أنشئ مريض وكالة لفتح هذه الأدوات داخل مساحة عمل خاصة بالمريض.",
+      },
       activePatients: "مرضى تدعمهم حاليًا",
       secureAccess: "وصول آمن",
       pendingInvitations: "دعوات بانتظارك",

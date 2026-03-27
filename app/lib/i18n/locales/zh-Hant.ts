@@ -1760,6 +1760,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
           open: "開啟",
           remove: "移除",
         },
+        membershipDialog: {
+          title: "撤銷專業會員資格？",
+          description:
+            "此照護者將失去專業專屬工具的存取權限。現有患者資料不會變更。",
+          confirm: "撤銷會員資格",
+        },
         deleteDialog: {
           title: "確定要刪除照護者帳戶？",
           description: "此操作將移除該照護者及其患者關聯。此操作無法復原。",
@@ -3340,6 +3346,29 @@ export const zh_Hant: TranslationDictionaryOverride = {
       supportingPatient: "您正在支援 {count} 位患者。",
       supportingPatients: "您正在支援 {count} 位患者。",
       description: "您可在此管理邀請、查看更新並進行安全溝通。",
+      professionalMembership: {
+        title: "會員資格",
+        enabledBadge: "專業版",
+        disabledBadge: "標準版",
+        enabledDescription:
+          "專業會員資格已啟用。您可以從此儀表板使用 HIS/EMR 臨床輸入產生器與患者教育工具。",
+        disabledDescription: "此帳號尚未啟用專業會員資格。",
+      },
+      professionalTools: {
+        title: "專業工具",
+        badge: "專業版",
+        description: "可直接從儀表板為代理患者啟動面向臨床人員的報告。",
+        hisExportTitle: "HIS/EMR 臨床輸入產生器",
+        hisExportDescription:
+          "產生適用於醫療系統的結構化臨床輸入與敘述式備註。",
+        patientEducationTitle: "患者教育報告",
+        patientEducationDescription:
+          "為患者與家屬建立淺白易懂、可帶回家的教育資料。",
+        launchTitle: "為代理患者啟動",
+        launchLabel: "開啟 {name} 的 Explore",
+        patientNameFallback: "代理患者",
+        noProxyPatients: "建立代理患者後，即可在患者專屬工作區中使用這些工具。",
+      },
       activePatients: "活躍患者",
       secureAccess: "安全存取權限",
       pendingInvitations: "待處理邀請",

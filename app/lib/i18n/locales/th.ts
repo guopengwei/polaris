@@ -1766,6 +1766,12 @@ export const th: TranslationDictionaryOverride = {
           open: "เปิด",
           remove: "ลบ",
         },
+        membershipDialog: {
+          title: "เพิกถอนสมาชิกแบบมืออาชีพหรือไม่?",
+          description:
+            "ผู้ดูแลรายนี้จะสูญเสียสิทธิ์เข้าถึงเครื่องมือสำหรับสมาชิกมืออาชีพเท่านั้น ข้อมูลผู้ป่วยที่มีอยู่จะไม่เปลี่ยนแปลง",
+          confirm: "เพิกถอนสมาชิก",
+        },
         deleteDialog: {
           title: "ลบบัญชีผู้ดูแล?",
           description:
@@ -3368,6 +3374,31 @@ export const th: TranslationDictionaryOverride = {
       supportingPatients: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
       description:
         "นี่คือพื้นที่ของคุณในการจัดการคำเชิญ ตรวจสอบการอัปเดต และสื่อสารอย่างปลอดภัย",
+      professionalMembership: {
+        title: "สมาชิก",
+        enabledBadge: "มืออาชีพ",
+        disabledBadge: "มาตรฐาน",
+        enabledDescription:
+          "สมาชิกแบบมืออาชีพเปิดใช้งานแล้ว คุณสามารถใช้ตัวสร้างข้อมูลคลินิก HIS/EMR และเครื่องมือให้ความรู้ผู้ป่วยได้จากแดชบอร์ดนี้",
+        disabledDescription: "บัญชีนี้ยังไม่ได้เปิดใช้งานสมาชิกแบบมืออาชีพ",
+      },
+      professionalTools: {
+        title: "เครื่องมือสำหรับมืออาชีพ",
+        badge: "มืออาชีพ",
+        description:
+          "เปิดใช้รายงานสำหรับบุคลากรทางคลินิกของผู้ป่วยพร็อกซีได้โดยตรงจากแดชบอร์ด",
+        hisExportTitle: "ตัวสร้างข้อมูลคลินิก HIS/EMR",
+        hisExportDescription:
+          "สร้างข้อมูลคลินิกแบบมีโครงสร้างและบันทึกเชิงบรรยายที่เหมาะกับระบบการแพทย์",
+        patientEducationTitle: "รายงานให้ความรู้ผู้ป่วย",
+        patientEducationDescription:
+          "สร้างสื่อความรู้ภาษาง่ายสำหรับผู้ป่วยและครอบครัวเพื่อนำกลับบ้าน",
+        launchTitle: "เปิดใช้สำหรับผู้ป่วยพร็อกซี",
+        launchLabel: "เปิด Explore ของ {name}",
+        patientNameFallback: "ผู้ป่วยพร็อกซี",
+        noProxyPatients:
+          "สร้างผู้ป่วยพร็อกซีเพื่อปลดล็อกเครื่องมือเหล่านี้ในพื้นที่ทำงานเฉพาะผู้ป่วย",
+      },
       activePatients: "ผู้ป่วยที่ใช้งานอยู่",
       secureAccess: "คุณมีการเข้าถึงที่ปลอดภัย",
       pendingInvitations: "คำเชิญที่รอดำเนินการ",
