@@ -9,13 +9,63 @@ import {
   isValidDateString,
   safeParseDateOrDefault,
 } from "~/lib/clinical/date-utils";
-import { parseInternationalDate } from "~/lib/clinical/international-date-parser";
+import {
+  extractDatesFromText,
+  parseInternationalDate,
+} from "~/lib/clinical/international-date-parser";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
 const MODEL_NAME = "gemini-3-flash-preview";
 const MAX_CONTEXT_LENGTH = 32_000;
+const DATE_SEARCH_WINDOW = 120;
+const PRIOR_DATE_CONTEXT_PATTERN =
+  /\b(prior|previous|compare[ds]?|comparison|reference|historical)\b/u;
+
+const DOCUMENT_DATE_LABEL_PRIORITIES = [
+  {
+    priority: 1,
+    labels: [
+      "date reported",
+      "reported date",
+      "report date",
+      "date of report",
+      "date issued",
+      "issued date",
+      "date signed",
+      "signed date",
+      "date finalized",
+      "date finalised",
+      "report finalized",
+      "report finalised",
+      "finalized date",
+      "finalised date",
+    ],
+  },
+  {
+    priority: 2,
+    labels: [
+      "collection date",
+      "date collected",
+      "specimen date",
+      "specimen collected",
+      "specimen collection date",
+      "collected on",
+    ],
+  },
+  {
+    priority: 3,
+    labels: [
+      "service date",
+      "procedure date",
+      "exam date",
+      "examination date",
+      "scan date",
+      "visit date",
+    ],
+  },
+] as const;
 
 const ALLOWED_EVENT_TYPES = new Set([
   "diagnosis",
@@ -147,7 +197,17 @@ export async function extractStructuredInsights(
     return emptyStructuredResult();
   }
 
-  return normaliseStructuredPayload(parsed, options.fallbackDate);
+  const normalised = normaliseStructuredPayload(parsed, options.fallbackDate);
+  const documentDate = resolveDocumentDate(parsed.documentDate, text);
+
+  if (documentDate === normalised.documentDate) {
+    return normalised;
+  }
+
+  return {
+    ...normalised,
+    documentDate,
+  };
 }
 
 function buildContextHeader(context?: PatientExtractionContext | null): string {
@@ -231,7 +291,7 @@ Rules:
 DOCUMENT DATE EXTRACTION (CRITICAL):
 Extract the document/report date as "documentDate" in YYYY-MM-DD format using this strict priority order:
 
-Priority 1: Report finalized/issued/signed date (e.g., "Report Date:", "Date Issued:", "Finalized:", "Date Signed:")
+Priority 1: Report finalized/issued/signed/reported date (e.g., "Report Date:", "Date Reported:", "Date Issued:", "Finalized:", "Date Signed:")
 Priority 2: Specimen collection date (ONLY if no report date exists, e.g., "Collection Date:", "Specimen Date:")
 Priority 3: Service/procedure date (ONLY if neither above exists, e.g., "Exam Date:", "Procedure Date:", "Service Date:")
 
@@ -508,6 +568,89 @@ function normaliseDateOnly(value: unknown): string | null {
   return formatIsoDate(date);
 }
 
+function resolveDocumentDate(
+  value: unknown,
+  documentText?: string | null,
+): string | null {
+  const normalizedValue = normaliseDateOnly(value);
+  const inferred = inferDocumentDateFromText(documentText);
+
+  if (!inferred) {
+    return normalizedValue;
+  }
+
+  if (inferred.priority === 1) {
+    return inferred.date;
+  }
+
+  return normalizedValue ?? inferred.date;
+}
+
+function inferDocumentDateFromText(
+  documentText?: string | null,
+): { date: string; priority: number } | null {
+  if (typeof documentText !== "string") {
+    return null;
+  }
+
+  const lines = documentText
+    .split(/\r?\n/gu)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length === 0) {
+    return null;
+  }
+
+  for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
+    for (let index = 0; index < lines.length; index += 1) {
+      const snippet = [
+        lines[index],
+        lines[index + 1] ?? "",
+        lines[index + 2] ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const date = findDateNearLabels(snippet, config.labels);
+      if (date) {
+        return {
+          date,
+          priority: config.priority,
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+function findDateNearLabels(
+  text: string,
+  labels: readonly string[],
+): string | null {
+  const lower = text.toLowerCase();
+
+  for (const label of labels) {
+    const start = lower.indexOf(label);
+    if (start === -1) {
+      continue;
+    }
+
+    const prefix = lower.slice(Math.max(0, start - 32), start);
+    if (PRIOR_DATE_CONTEXT_PATTERN.test(prefix)) {
+      continue;
+    }
+
+    const window = text.slice(start, start + DATE_SEARCH_WINDOW);
+    const [date] = extractDatesFromText(window);
+    if (date) {
+      return date;
+    }
+  }
+
+  return null;
+}
+
 function normaliseStructuredPayloadForTests(
   payload: unknown,
   fallbackDate?: string | Date | number | null,
@@ -524,5 +667,6 @@ export const __private__ = {
   buildStructuredPrompt,
   buildContextHeader,
   normaliseStructuredPayload: normaliseStructuredPayloadForTests,
+  resolveDocumentDate,
   isStrictNumericString,
 };
