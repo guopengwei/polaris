@@ -222,4 +222,39 @@ describe("proxy settings route", () => {
     expect(result.data.error).toBe("Invalid request");
     expect(mockDeleteProxyPatient).not.toHaveBeenCalled();
   });
+
+  it("skips proxy layout revalidation when deleting the active proxy patient", async () => {
+    const route = (await import(
+      "~/routes/dashboard/proxy.$proxyPatientId/_layout"
+    )) as {
+      shouldRevalidate?: (args: {
+        currentUrl: URL;
+        currentParams: { proxyPatientId?: string };
+        nextUrl: URL;
+        nextParams: { proxyPatientId?: string };
+        formMethod?: string;
+        formAction?: string;
+        formData?: FormData;
+        defaultShouldRevalidate: boolean;
+      }) => boolean;
+    };
+
+    const formData = new FormData();
+    formData.set("intent", "delete-proxy-patient");
+
+    expect(
+      route.shouldRevalidate?.({
+        currentUrl: new URL(
+          "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        ),
+        currentParams: { proxyPatientId: "proxy-1" },
+        nextUrl: new URL("https://polaris.test/dashboard/caregiver/overview"),
+        nextParams: {},
+        formMethod: "POST",
+        formAction: "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        formData,
+        defaultShouldRevalidate: true,
+      }),
+    ).toBe(false);
+  });
 });
