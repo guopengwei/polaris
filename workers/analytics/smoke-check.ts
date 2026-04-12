@@ -35,7 +35,7 @@ export interface AnalyticsSmokeSummary {
 
 const SMOKE_SQL = `
 SELECT
-  COALESCE(SUM(_sample_interval), 0) AS event_count,
+  SUM(_sample_interval) AS event_count,
   MAX(timestamp) AS latest_seen_at
 FROM polaris_metrics
 WHERE endsWith(index1, ':analytics.synthetic_smoke')
@@ -159,7 +159,7 @@ export async function runAnalyticsSmokeCheck(
 
   try {
     const rows = await executeAnalyticsQuery<{
-      event_count: number;
+      event_count: number | null;
       latest_seen_at?: string | null;
     }>(env, renderSmokeSql(windowHours), fetchImpl);
     const row = rows[0] ?? { event_count: 0, latest_seen_at: null };

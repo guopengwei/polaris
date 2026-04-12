@@ -27,8 +27,8 @@ export interface StreamingSummary {
 
 const STREAMING_SQL_TEMPLATE = `
 SELECT
-  COALESCE(MAX(double2), 0) AS max_bytes,
-  COALESCE(MAX(double1), 0) AS max_duration_ms
+  MAX(double2) AS max_bytes,
+  MAX(double1) AS max_duration_ms
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':streaming_operation')
@@ -71,11 +71,14 @@ export async function runStreamingCheck(
 
   const windowHours = resolveWindowHours();
 
-  let rows: Array<{ max_bytes: number; max_duration_ms: number }> = [];
+  let rows: Array<{
+    max_bytes: number | null;
+    max_duration_ms: number | null;
+  }> = [];
   try {
     rows = await executeAnalyticsQuery<{
-      max_bytes: number;
-      max_duration_ms: number;
+      max_bytes: number | null;
+      max_duration_ms: number | null;
     }>(env, renderStreamingSql(windowHours), fetchImpl);
   } catch (error) {
     await notifyAnalyticsQueryFailure({
