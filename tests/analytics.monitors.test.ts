@@ -104,6 +104,64 @@ describe("analytics monitors", () => {
     );
   });
 
+  it("normalizes null aggregate rows from cost queries", async () => {
+    const context = await createTestContext({ seed: false });
+    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
+    context.env.ANALYTICS_API_TOKEN = "token";
+
+    const makeResponse = (result: unknown) =>
+      new Response(JSON.stringify({ data: result }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        makeResponse([
+          {
+            request_tokens: null,
+            response_tokens: null,
+            call_count: null,
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(
+        makeResponse([
+          {
+            request_count: null,
+            total_duration_ms: null,
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(makeResponse([{ query_count: null }]))
+      .mockResolvedValueOnce(makeResponse([{ operation_count: null }]));
+
+    const summary = await runCostCheck(context.env, {
+      fetchImpl: fetchMock,
+    });
+
+    expect(summary.usage).toEqual({
+      gemini: {
+        request_tokens: 0,
+        response_tokens: 0,
+        call_count: 0,
+      },
+      workers: {
+        request_count: 0,
+        total_duration_ms: 0,
+      },
+      d1: {
+        query_count: 0,
+      },
+      r2: {
+        operation_count: 0,
+      },
+    });
+    expect(summary.estimatedTotalUsd).toBe(0);
+    expect(summary.alertTriggered).toBe(false);
+  });
+
   it("flags streaming payload thresholds", async () => {
     const context = await createTestContext({ seed: false });
     context.env.ANALYTICS_ACCOUNT_ID = "acct_1";

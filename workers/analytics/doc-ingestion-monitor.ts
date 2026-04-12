@@ -33,28 +33,22 @@ const DEFAULT_WINDOW_HOURS = 1;
 
 const DOC_FAILURE_SQL_TEMPLATE = `
 SELECT
-  COALESCE(SUM(_sample_interval), 0) AS total_count,
-  COALESCE(
-    SUM(
-      _sample_interval * if(
-        lower(blob6) = 'failed'
-        OR position('"status":"failed"' IN lower(blob4)) > 0,
-        1,
-        0
-      )
-    ),
-    0
+  SUM(_sample_interval) AS total_count,
+  SUM(
+    _sample_interval * if(
+      lower(blob6) = 'failed'
+      OR position('"status":"failed"' IN lower(blob4)) > 0,
+      1,
+      0
+    )
   ) AS failure_count,
-  COALESCE(
-    SUM(
-      _sample_interval * if(
-        lower(blob6) = 'manual_review'
-        OR position('"status":"manual_review"' IN lower(blob4)) > 0,
-        1,
-        0
-      )
-    ),
-    0
+  SUM(
+    _sample_interval * if(
+      lower(blob6) = 'manual_review'
+      OR position('"status":"manual_review"' IN lower(blob4)) > 0,
+      1,
+      0
+    )
   ) AS manual_review_count
 FROM polaris_metrics
 WHERE endsWith(index1, ':doc.gemini_extraction')
@@ -103,16 +97,16 @@ export async function runDocIngestionCheck(
   );
 
   let rows: Array<{
-    total_count: number;
-    failure_count: number;
-    manual_review_count: number;
+    total_count: number | null;
+    failure_count: number | null;
+    manual_review_count: number | null;
   }> = [];
 
   try {
     rows = await executeAnalyticsQuery<{
-      total_count: number;
-      failure_count: number;
-      manual_review_count: number;
+      total_count: number | null;
+      failure_count: number | null;
+      manual_review_count: number | null;
     }>(env, renderDocIngestionSql(windowHours), fetchImpl);
   } catch (error) {
     await notifyAnalyticsQueryFailure({

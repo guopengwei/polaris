@@ -39,4 +39,21 @@ describe("analytics monitor SQL contracts", () => {
   it("keeps queue reliability monitor SQL stable", () => {
     expect(normaliseSql(renderQueueReliabilitySql(6, 200))).toMatchSnapshot();
   });
+
+  it("avoids unsupported Analytics Engine SQL helpers", () => {
+    const statements = [
+      renderCostSql(24).gemini,
+      renderCostSql(24).workers,
+      renderCostSql(24).d1,
+      renderCostSql(24).r2,
+      renderStreamingSql(6),
+      renderDocIngestionSql(24),
+      renderSmokeSql(6),
+      renderQueueReliabilitySql(6, 200),
+    ].map(normaliseSql);
+
+    for (const statement of statements) {
+      expect(statement).not.toContain("COALESCE(");
+    }
+  });
 });

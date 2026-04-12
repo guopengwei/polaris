@@ -44,9 +44,9 @@ export interface CostSummary {
 
 const GEMINI_SQL_TEMPLATE = `
 SELECT
-  COALESCE(SUM(_sample_interval * double1), 0) AS request_tokens,
-  COALESCE(SUM(_sample_interval * double2), 0) AS response_tokens,
-  COALESCE(SUM(_sample_interval), 0) AS call_count
+  SUM(_sample_interval * double1) AS request_tokens,
+  SUM(_sample_interval * double2) AS response_tokens,
+  SUM(_sample_interval) AS call_count
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':gemini_call')
@@ -57,8 +57,8 @@ WHERE (
 
 const WORKER_SQL_TEMPLATE = `
 SELECT
-  COALESCE(SUM(_sample_interval), 0) AS request_count,
-  COALESCE(SUM(_sample_interval * double1), 0) AS total_duration_ms
+  SUM(_sample_interval) AS request_count,
+  SUM(_sample_interval * double1) AS total_duration_ms
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':http.request')
@@ -69,10 +69,7 @@ WHERE (
 
 const D1_SQL_TEMPLATE = `
 SELECT
-  COALESCE(
-    SUM(_sample_interval * if(double1 > 0, double1, 1)),
-    0
-  ) AS query_count
+  SUM(_sample_interval * if(double1 > 0, double1, 1)) AS query_count
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':db_query')
@@ -83,10 +80,7 @@ WHERE (
 
 const R2_SQL_TEMPLATE = `
 SELECT
-  COALESCE(
-    SUM(_sample_interval * if(double1 > 0, double1, 1)),
-    0
-  ) AS operation_count
+  SUM(_sample_interval * if(double1 > 0, double1, 1)) AS operation_count
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':r2_operation')
@@ -115,6 +109,10 @@ function resolveWindow(env: CostMonitorEnv): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 24;
 }
 
+function toZeroIfNull(value: number | null | undefined): number {
+  return value ?? 0;
+}
+
 export async function runCostCheck(
   env: CostMonitorEnv,
   options: {
@@ -136,31 +134,33 @@ export async function runCostCheck(
   const sql = renderCostSql(windowHours);
 
   let geminiRows: Array<{
-    request_tokens: number;
-    response_tokens: number;
-    call_count: number;
+    request_tokens: number | null;
+    response_tokens: number | null;
+    call_count: number | null;
   }> = [];
-  let workerRows: Array<{ request_count: number; total_duration_ms: number }> =
-    [];
-  let d1Rows: Array<{ query_count: number }> = [];
-  let r2Rows: Array<{ operation_count: number }> = [];
+  let workerRows: Array<{
+    request_count: number | null;
+    total_duration_ms: number | null;
+  }> = [];
+  let d1Rows: Array<{ query_count: number | null }> = [];
+  let r2Rows: Array<{ operation_count: number | null }> = [];
 
   try {
     geminiRows = await executeAnalyticsQuery<{
-      request_tokens: number;
-      response_tokens: number;
-      call_count: number;
+      request_tokens: number | null;
+      response_tokens: number | null;
+      call_count: number | null;
     }>(env, sql.gemini, fetchImpl);
     workerRows = await executeAnalyticsQuery<{
-      request_count: number;
-      total_duration_ms: number;
+      request_count: number | null;
+      total_duration_ms: number | null;
     }>(env, sql.workers, fetchImpl);
-    d1Rows = await executeAnalyticsQuery<{ query_count: number }>(
+    d1Rows = await executeAnalyticsQuery<{ query_count: number | null }>(
       env,
       sql.d1,
       fetchImpl,
     );
-    r2Rows = await executeAnalyticsQuery<{ operation_count: number }>(
+    r2Rows = await executeAnalyticsQuery<{ operation_count: number | null }>(
       env,
       sql.r2,
       fetchImpl,
@@ -177,14 +177,21 @@ export async function runCostCheck(
   }
 
   const usage: UsageSnapshot = {
-    gemini: geminiRows[0] ?? {
-      request_tokens: 0,
-      response_tokens: 0,
-      call_count: 0,
+    gemini: {
+      request_tokens: toZeroIfNull(geminiRows[0]?.request_tokens),
+      response_tokens: toZeroIfNull(geminiRows[0]?.response_tokens),
+      call_count: toZeroIfNull(geminiRows[0]?.call_count),
     },
-    workers: workerRows[0] ?? { request_count: 0, total_duration_ms: 0 },
-    d1: d1Rows[0] ?? { query_count: 0 },
-    r2: r2Rows[0] ?? { operation_count: 0 },
+    workers: {
+      request_count: toZeroIfNull(workerRows[0]?.request_count),
+      total_duration_ms: toZeroIfNull(workerRows[0]?.total_duration_ms),
+    },
+    d1: {
+      query_count: toZeroIfNull(d1Rows[0]?.query_count),
+    },
+    r2: {
+      operation_count: toZeroIfNull(r2Rows[0]?.operation_count),
+    },
   };
 
   const rates = {

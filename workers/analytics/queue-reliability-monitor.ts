@@ -56,19 +56,13 @@ const DEFAULT_MAX_GROUPS = 200;
 
 const QUEUE_RELIABILITY_SQL_TEMPLATE = `
 SELECT
-  COALESCE(blob7, 'unknown_queue') AS queue_name,
-  COALESCE(blob8, 'unknown_job') AS job_type,
-  COALESCE(SUM(_sample_interval), 0) AS total_count,
-  COALESCE(
-    SUM(_sample_interval * if(lower(blob6) = 'failed', 1, 0)),
-    0
-  ) AS failure_count,
-  COALESCE(
-    SUM(_sample_interval * if(lower(blob6) = 'succeeded', 1, 0)),
-    0
-  ) AS success_count,
-  COALESCE(SUM(_sample_interval * double2), 0) AS total_attempts,
-  COALESCE(MAX(double2), 0) AS max_attempts
+  blob7 AS queue_name,
+  blob8 AS job_type,
+  SUM(_sample_interval) AS total_count,
+  SUM(_sample_interval * if(lower(blob6) = 'failed', 1, 0)) AS failure_count,
+  SUM(_sample_interval * if(lower(blob6) = 'succeeded', 1, 0)) AS success_count,
+  SUM(_sample_interval * double2) AS total_attempts,
+  MAX(double2) AS max_attempts
 FROM polaris_metrics
 WHERE endsWith(index1, ':queue.job')
   AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR
@@ -239,24 +233,24 @@ export async function runQueueReliabilityCheck(
   );
 
   let rows: Array<{
-    queue_name: string;
-    job_type: string;
-    total_count: number;
-    failure_count: number;
-    success_count: number;
-    total_attempts: number;
-    max_attempts: number;
+    queue_name: string | null;
+    job_type: string | null;
+    total_count: number | null;
+    failure_count: number | null;
+    success_count: number | null;
+    total_attempts: number | null;
+    max_attempts: number | null;
   }> = [];
 
   try {
     rows = await executeAnalyticsQuery<{
-      queue_name: string;
-      job_type: string;
-      total_count: number;
-      failure_count: number;
-      success_count: number;
-      total_attempts: number;
-      max_attempts: number;
+      queue_name: string | null;
+      job_type: string | null;
+      total_count: number | null;
+      failure_count: number | null;
+      success_count: number | null;
+      total_attempts: number | null;
+      max_attempts: number | null;
     }>(env, renderQueueReliabilitySql(windowHours, maxGroups), fetchImpl);
   } catch (error) {
     await notifyAnalyticsQueryFailure({
