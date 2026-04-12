@@ -78,4 +78,49 @@ describe("structured extraction - report date priority", () => {
     });
     expect(result.documentDate).toBeNull();
   });
+
+  it("falls back to Date Reported when the model omits documentDate", () => {
+    const documentText = [
+      "Specimen Collected: 20/07/2025",
+      "Date Reported: 27/07/2025",
+      "Compared to prior CT from 11/04/2026.",
+    ].join("\n");
+
+    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+      "2025-07-27",
+    );
+  });
+
+  it("uses collection date labels only when no report date label exists", () => {
+    const documentText = [
+      "Specimen Date: 20/07/2025",
+      "Service Date: 27/07/2025",
+    ].join("\n");
+
+    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+      "2025-07-20",
+    );
+  });
+
+  it("ignores prior report labels when a current report date is present", () => {
+    const documentText = [
+      "Previous report date: 20/07/2025",
+      "Date Reported: 27/07/2025",
+    ].join("\n");
+
+    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+      "2025-07-27",
+    );
+  });
+
+  it("ignores prior Date Reported labels when selecting the current date", () => {
+    const documentText = [
+      "Prior Date Reported: 20/07/2025",
+      "Date Reported: 27/07/2025",
+    ].join("\n");
+
+    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+      "2025-07-27",
+    );
+  });
 });
