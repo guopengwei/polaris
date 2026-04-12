@@ -34,6 +34,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { getAssistantMessageContentClassName } from "~/lib/assistant/message-styles";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
@@ -705,10 +706,8 @@ export default function AssistantWorkspaceRoute({
                         )}
 
                         <MessageContent
-                          className={cn(
-                            message.role === "user"
-                              ? "group-[.is-user]:!text-primary-foreground rounded-2xl bg-primary px-5 py-3.5 text-primary-foreground shadow-sm"
-                              : "rounded-2xl bg-card px-5 py-3.5 shadow-sm ring-1 ring-border/60",
+                          className={getAssistantMessageContentClassName(
+                            message.role,
                           )}
                         >
                           {message.parts.map((part, index) => {
