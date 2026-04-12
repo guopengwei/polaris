@@ -5,7 +5,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { useMemo } from "react";
-import { data, Link } from "react-router";
+import { data, Form, href, Link } from "react-router";
 import {
   type CaregiverCreditSummary,
   CreditSummaryCard,
@@ -551,19 +551,47 @@ function ProxyPatientsSection({
                       {formatRelativeTime(proxyPatient.createdAt) || t.justNow}
                     </p>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-xs"
-                    asChild
-                  >
-                    <Link
-                      to={`/dashboard/proxy/${proxyPatient.id}/documents`}
-                      prefetch="intent"
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Button
+                      variant="outline"
+                      className="h-11 w-full text-xs sm:text-sm"
+                      asChild
                     >
-                      {proxyT.settings}
-                    </Link>
-                  </Button>
+                      <Link
+                        to={`/dashboard/proxy/${proxyPatient.id}/documents`}
+                        prefetch="intent"
+                      >
+                        {proxyT.settings}
+                      </Link>
+                    </Button>
+                    <Form
+                      method="post"
+                      action={href(
+                        "/dashboard/proxy/:proxyPatientId/settings",
+                        { proxyPatientId: proxyPatient.id },
+                      )}
+                      onSubmit={(event) => {
+                        if (typeof window === "undefined") return;
+                        const confirmed = window.confirm(proxyT.deleteConfirm);
+                        if (!confirmed) {
+                          event.preventDefault();
+                        }
+                      }}
+                    >
+                      <input
+                        type="hidden"
+                        name="intent"
+                        value="delete-proxy-patient"
+                      />
+                      <Button
+                        type="submit"
+                        variant="destructive"
+                        className="h-11 w-full text-xs sm:text-sm"
+                      >
+                        {proxyT.deleteButton}
+                      </Button>
+                    </Form>
+                  </div>
                 </CardContent>
               </Card>
             );
