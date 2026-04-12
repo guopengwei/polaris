@@ -17,6 +17,7 @@ import type {
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 import { logger } from "~/lib/utils/logger.server";
 
 const SUPPORT_INVITE_DAYS = 14;
@@ -798,17 +799,31 @@ async function fetchLatestDiagnoses(patientIds: string[]) {
     )
     .orderBy(desc(documentEntities.createdAt));
 
-  return rows.reduce<Map<string, string>>((map, row) => {
-    if (map.has(row.patientId)) {
-      return map;
-    }
+  const groupedValues = rows.reduce<Map<string, string[]>>((map, row) => {
     const value = row.value.trim();
     if (!value) {
       return map;
     }
-    map.set(row.patientId, value.slice(0, 190));
+    const existingValues = map.get(row.patientId);
+    if (existingValues) {
+      existingValues.push(value);
+      return map;
+    }
+    map.set(row.patientId, [value]);
     return map;
   }, new Map());
+
+  return Array.from(groupedValues.entries()).reduce<Map<string, string>>(
+    (map, [patientId, values]) => {
+      const diagnosis = selectPrimaryOncologyDiagnosis(values);
+      if (!diagnosis) {
+        return map;
+      }
+      map.set(patientId, diagnosis);
+      return map;
+    },
+    new Map(),
+  );
 }
 
 function extractDiagnosisStage(value: string) {

@@ -13,6 +13,7 @@ import {
   timelineEvents,
 } from "~/lib/database/schema";
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
+import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -477,7 +478,7 @@ async function syncPatientProfileFromStructuredData({
   diagnoses: string[];
   now: Date;
 }) {
-  const primaryDiagnosis = selectFirstNonEmpty(diagnoses);
+  const primaryDiagnosis = selectPrimaryOncologyDiagnosis(diagnoses);
   if (!primaryDiagnosis) {
     return;
   }
@@ -527,16 +528,6 @@ async function syncPatientProfileFromStructuredData({
       updatedAt: now,
     })
     .where(eq(patientProfiles.patientId, patientId));
-}
-
-function selectFirstNonEmpty(values: string[]) {
-  for (const value of values) {
-    if (typeof value !== "string") continue;
-    const trimmed = value.trim();
-    if (!trimmed) continue;
-    return trimmed.slice(0, 190);
-  }
-  return null;
 }
 
 function extractDiagnosisStage(value: string) {

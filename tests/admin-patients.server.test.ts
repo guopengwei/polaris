@@ -194,8 +194,166 @@ describe("admin patient service", () => {
     );
     expect(detail?.profile.diagnosisStage).toBe("III");
   });
+
+  it("prefers oncology diagnoses over newer incidental findings in admin fallback", async () => {
+    const baseTime = new Date();
+    const patientId = randomUUID();
+    const email = uniqueEmail("patient-oncology-priority");
+
+    await context?.db.insert(user).values({
+      id: patientId,
+      name: "Priority Patient",
+      email,
+      emailVerified: true,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      image: null,
+      createdAt: baseTime,
+      updatedAt: baseTime,
+    });
+
+    await seedDiagnosisEntity(context, {
+      patientId,
+      diagnosis: "Stage III colorectal cancer",
+      createdAt: new Date(baseTime.getTime()),
+      title: "Pathology report",
+    });
+    await seedDiagnosisEntity(context, {
+      patientId,
+      diagnosis: "Polycythemia",
+      createdAt: new Date(baseTime.getTime() + 60_000),
+      title: "Lab report",
+    });
+
+    const summaries = await listAdminPatients();
+    const found = summaries.find((entry) => entry.email === email);
+    expect(found?.profile.primaryDiagnosis).toBe("Stage III colorectal cancer");
+    expect(found?.profile.diagnosisStage).toBe("III");
+
+    const detail = await getAdminPatient(patientId);
+    expect(detail?.profile.primaryDiagnosis).toBe(
+      "Stage III colorectal cancer",
+    );
+    expect(detail?.profile.diagnosisStage).toBe("III");
+  });
+
+  it("does not derive admin fallback diagnosis from incidental findings alone", async () => {
+    const baseTime = new Date();
+    const patientId = randomUUID();
+    const email = uniqueEmail("patient-incidental-only");
+
+    await context?.db.insert(user).values({
+      id: patientId,
+      name: "Incidental Patient",
+      email,
+      emailVerified: true,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      image: null,
+      createdAt: baseTime,
+      updatedAt: baseTime,
+    });
+
+    await seedDiagnosisEntity(context, {
+      patientId,
+      diagnosis: "Polycythemia",
+      createdAt: new Date(baseTime.getTime()),
+      title: "Lab report",
+    });
+    await seedDiagnosisEntity(context, {
+      patientId,
+      diagnosis: "Hypoalbuminemia",
+      createdAt: new Date(baseTime.getTime() + 60_000),
+      title: "Chemistry panel",
+    });
+
+    const summaries = await listAdminPatients();
+    const found = summaries.find((entry) => entry.email === email);
+    expect(found?.profile.primaryDiagnosis).toBeNull();
+    expect(found?.profile.diagnosisStage).toBeNull();
+
+    const detail = await getAdminPatient(patientId);
+    expect(detail?.profile.primaryDiagnosis).toBeNull();
+    expect(detail?.profile.diagnosisStage).toBeNull();
+  });
 });
 
 function uniqueEmail(prefix: string) {
   return `${prefix}-${randomUUID()}@example.com`;
+}
+
+async function seedDiagnosisEntity(
+  context: Awaited<ReturnType<typeof createTestContext>> | null,
+  {
+    patientId,
+    diagnosis,
+    createdAt,
+    title,
+  }: {
+    patientId: string;
+    diagnosis: string;
+    createdAt: Date;
+    title: string;
+  },
+) {
+  const documentId = randomUUID();
+  const jobId = randomUUID();
+
+  await context?.db.insert(documents).values({
+    id: documentId,
+    patientId,
+    title,
+    documentType: "application/pdf",
+    sourceType: "upload",
+    storageKey: `docs/${documentId}.pdf`,
+    checksum: randomUUID().replace(/-/g, ""),
+    contentType: "application/pdf",
+    sizeBytes: 1024,
+    language: "en",
+    status: "ready",
+    priority: "standard",
+    version: 1,
+    uploadedBy: patientId,
+    uploadedAt: createdAt,
+    archivedAt: null,
+    metadata: null,
+    createdAt,
+    updatedAt: createdAt,
+  });
+
+  await context?.db.insert(documentProcessingJobs).values({
+    id: jobId,
+    documentId,
+    patientId,
+    jobType: "ingest",
+    status: "completed",
+    priority: "standard",
+    attempts: 1,
+    maxAttempts: 5,
+    lastError: null,
+    traceId: randomUUID(),
+    payload: null,
+    result: null,
+    queuedAt: createdAt,
+    startedAt: createdAt,
+    completedAt: createdAt,
+    updatedAt: createdAt,
+  });
+
+  await context?.db.insert(documentEntities).values({
+    id: randomUUID(),
+    documentId,
+    patientId,
+    jobId,
+    entityType: "diagnosis",
+    value: diagnosis,
+    confidence: null,
+    metadata: null,
+    createdAt,
+    updatedAt: createdAt,
+  });
 }
