@@ -2,7 +2,14 @@ import { eq } from "drizzle-orm";
 import { CalendarClockIcon, SparklesIcon, UploadCloudIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { createContext, useContext, useMemo } from "react";
-import { data, href, Link, Outlet, redirect } from "react-router";
+import {
+  data,
+  href,
+  Link,
+  Outlet,
+  redirect,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
 import { Container } from "~/components/layout/container";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
@@ -26,6 +33,25 @@ export type ProxyLayoutContext = {
 };
 
 const ProxyContext = createContext<ProxyLayoutContext | null>(null);
+
+export function shouldRevalidate({
+  formAction,
+  formData,
+  formMethod,
+  currentParams,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  if (
+    formMethod?.toUpperCase() === "POST" &&
+    formData?.get("intent") === "delete-proxy-patient" &&
+    currentParams.proxyPatientId &&
+    isDeletingCurrentProxyPatient(formAction, currentParams.proxyPatientId)
+  ) {
+    return false;
+  }
+
+  return defaultShouldRevalidate;
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
@@ -180,4 +206,23 @@ export function useProxyContext() {
     throw new Error("useProxyContext must be used inside a proxy layout");
   }
   return context;
+}
+
+function isDeletingCurrentProxyPatient(
+  formAction: string | undefined,
+  currentProxyPatientId: string,
+) {
+  if (!formAction) {
+    return false;
+  }
+
+  try {
+    const actionUrl = new URL(formAction, "http://localhost");
+    return (
+      actionUrl.pathname ===
+      `/dashboard/proxy/${currentProxyPatientId}/settings`
+    );
+  } catch {
+    return false;
+  }
 }
