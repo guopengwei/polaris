@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { isRecognizedBiomarkerName } from "~/lib/clinical/biomarkers";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -127,16 +128,58 @@ export async function persistStructuredData({
 
   const biomarkerRows =
     structured.biomarkers.length > 0
-      ? structured.biomarkers.map((biomarker) => {
-          if (biomarker.type === "qualitative") {
-            // Qualitative biomarkers - no unit conversion
-            const value = biomarker.value.toLowerCase();
-            const negativePhrase =
-              /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent)/i;
-            const positiveSignal =
-              /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
+      ? structured.biomarkers
+          .filter((biomarker) => isRecognizedBiomarkerName(biomarker.name))
+          .map((biomarker) => {
+            if (biomarker.type === "qualitative") {
+              // Qualitative biomarkers - no unit conversion
+              const value = biomarker.value.toLowerCase();
+              const negativePhrase =
+                /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent)/i;
+              const positiveSignal =
+                /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
+              const isFlagged =
+                !negativePhrase.test(value) && positiveSignal.test(value);
+
+              return {
+                id: crypto.randomUUID(),
+                patientId,
+                documentId,
+                sourceJobId: jobId,
+                biomarker: biomarker.name,
+                resultType: "qualitative" as const,
+                value: null,
+                stringValue: biomarker.value,
+                unit: "",
+                referenceMin: null,
+                referenceMax: null,
+                isFlagged,
+                observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
+                createdAt: now,
+                updatedAt: now,
+              };
+            }
+
+            // Numeric biomarkers - apply unit standardization
+            const extractedMin = biomarker.referenceMin;
+            const extractedMax = biomarker.referenceMax;
+            const extractedUnit = biomarker.unit ?? "";
+
+            // Standardize the value and unit
+            const standardized = standardizeBiomarker(
+              biomarker.name,
+              biomarker.value,
+              extractedUnit,
+              extractedMin ?? null,
+              extractedMax ?? null,
+            );
+
+            // Check if value is outside either reference bound
             const isFlagged =
-              !negativePhrase.test(value) && positiveSignal.test(value);
+              (standardized.referenceMin != null &&
+                standardized.value < standardized.referenceMin) ||
+              (standardized.referenceMax != null &&
+                standardized.value > standardized.referenceMax);
 
             return {
               id: crypto.randomUUID(),
@@ -144,59 +187,28 @@ export async function persistStructuredData({
               documentId,
               sourceJobId: jobId,
               biomarker: biomarker.name,
-              resultType: "qualitative" as const,
-              value: null,
-              stringValue: biomarker.value,
-              unit: "",
-              referenceMin: null,
-              referenceMax: null,
+              resultType: "numeric" as const,
+              value: standardized.value,
+              stringValue: null,
+              unit: standardized.unit,
+              referenceMin: standardized.referenceMin,
+              referenceMax: standardized.referenceMax,
               isFlagged,
               observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
               createdAt: now,
               updatedAt: now,
             };
-          }
-
-          // Numeric biomarkers - apply unit standardization
-          const extractedMin = biomarker.referenceMin;
-          const extractedMax = biomarker.referenceMax;
-          const extractedUnit = biomarker.unit ?? "";
-
-          // Standardize the value and unit
-          const standardized = standardizeBiomarker(
-            biomarker.name,
-            biomarker.value,
-            extractedUnit,
-            extractedMin ?? null,
-            extractedMax ?? null,
-          );
-
-          // Check if value is outside either reference bound
-          const isFlagged =
-            (standardized.referenceMin != null &&
-              standardized.value < standardized.referenceMin) ||
-            (standardized.referenceMax != null &&
-              standardized.value > standardized.referenceMax);
-
-          return {
-            id: crypto.randomUUID(),
-            patientId,
-            documentId,
-            sourceJobId: jobId,
-            biomarker: biomarker.name,
-            resultType: "numeric" as const,
-            value: standardized.value,
-            stringValue: null,
-            unit: standardized.unit,
-            referenceMin: standardized.referenceMin,
-            referenceMax: standardized.referenceMax,
-            isFlagged,
-            observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
-            createdAt: now,
-            updatedAt: now,
-          };
-        })
+          })
       : [];
+
+  if (biomarkerRows.length < structured.biomarkers.length) {
+    logger?.info?.("Filtered non-biomarker structured findings", {
+      documentId,
+      jobId,
+      extractedBiomarkers: structured.biomarkers.length,
+      persistedBiomarkers: biomarkerRows.length,
+    });
+  }
 
   const entityRows = [
     ...structured.entities.diagnoses.map((value) => ({

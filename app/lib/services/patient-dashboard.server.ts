@@ -1,6 +1,9 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
-import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import {
+  isRecognizedBiomarkerName,
+  normalizeBiomarkerName,
+} from "~/lib/clinical/biomarkers";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import { db } from "~/lib/database/db.server";
 import {
@@ -610,19 +613,24 @@ export async function getPatientBiomarkers(
     limit,
   });
 
-  return rows.map((row) => ({
-    id: row.id,
-    biomarker: row.biomarker,
-    resultType: row.resultType,
-    value: row.value,
-    stringValue: row.stringValue,
-    unit: row.unit,
-    referenceMin: row.referenceMin,
-    referenceMax: row.referenceMax,
-    isFlagged: Boolean(row.isFlagged),
-    observedAt: row.observedAt,
-    documentId: row.documentId,
-  }));
+  return rows
+    .filter(
+      (row) =>
+        row.documentId === null || isRecognizedBiomarkerName(row.biomarker),
+    )
+    .map((row) => ({
+      id: row.id,
+      biomarker: row.biomarker,
+      resultType: row.resultType,
+      value: row.value,
+      stringValue: row.stringValue,
+      unit: row.unit,
+      referenceMin: row.referenceMin,
+      referenceMax: row.referenceMax,
+      isFlagged: Boolean(row.isFlagged),
+      observedAt: row.observedAt,
+      documentId: row.documentId,
+    }));
 }
 
 export async function createBiomarkerReading(params: {
