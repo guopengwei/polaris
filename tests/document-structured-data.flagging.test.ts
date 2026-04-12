@@ -14,6 +14,7 @@ import {
   biomarkerResults,
   documentProcessingJobs,
   documents,
+  patientProfiles,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
@@ -397,5 +398,56 @@ describe("biomarker is_flagged logic", () => {
       .where(eq(biomarkerResults.documentId, documentId));
     expect(secondBiomarkerRows).toHaveLength(1);
     expect(secondBiomarkerRows[0]?.observedAt).toBe("2025-09-01");
+  });
+
+  it("prefers oncologic diagnoses when backfilling the patient profile", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        entities: {
+          diagnoses: [
+            "Polycythemia",
+            "Suspected hepatocellular carcinoma (HCC)",
+          ],
+          treatments: [],
+          medications: [],
+        },
+      },
+    });
+
+    const profile = await ctx.db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, patientId),
+    });
+
+    expect(profile?.primaryDiagnosis).toBe(
+      "Suspected hepatocellular carcinoma (HCC)",
+    );
+  });
+
+  it("does not backfill the patient profile from incidental lab diagnoses alone", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        entities: {
+          diagnoses: ["Polycythemia", "Hypoalbuminemia"],
+          treatments: [],
+          medications: [],
+        },
+      },
+    });
+
+    const profile = await ctx.db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, patientId),
+    });
+
+    expect(profile).toBeUndefined();
   });
 });
