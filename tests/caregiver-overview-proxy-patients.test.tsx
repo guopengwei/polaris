@@ -271,6 +271,7 @@ describe("caregiver overview proxy patients", () => {
 
     const snapshot = JSON.stringify(renderer.toJSON());
     expect(snapshot).toContain("Open dashboard");
-    expect(snapshot).toContain("Delete Proxy Patient");
+    expect(snapshot).toContain("Delete");
+    expect(snapshot).not.toContain("Delete Proxy Patient");
   });
 });

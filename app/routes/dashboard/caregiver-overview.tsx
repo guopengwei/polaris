@@ -500,7 +500,8 @@ function ProxyPatientsSection({
 }: {
   proxyPatients: ProxyPatientListItem[];
 }) {
-  const { caregiver: t } = useTranslations().dashboard;
+  const { common, dashboard } = useTranslations();
+  const { caregiver: t } = dashboard;
   const proxyT = t.proxy;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "auto" });
 
@@ -551,10 +552,10 @@ function ProxyPatientsSection({
                       {formatRelativeTime(proxyPatient.createdAt) || t.justNow}
                     </p>
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <Button
                       variant="outline"
-                      className="h-11 w-full text-xs sm:text-sm"
+                      className="h-11 w-full text-xs sm:flex-1 sm:text-sm"
                       asChild
                     >
                       <Link
@@ -565,6 +566,7 @@ function ProxyPatientsSection({
                       </Link>
                     </Button>
                     <Form
+                      className="w-full sm:w-auto"
                       method="post"
                       action={href(
                         "/dashboard/proxy/:proxyPatientId/settings",
@@ -586,9 +588,9 @@ function ProxyPatientsSection({
                       <Button
                         type="submit"
                         variant="destructive"
-                        className="h-11 w-full text-xs sm:text-sm"
+                        className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
                       >
-                        {proxyT.deleteButton}
+                        {common.actions.delete}
                       </Button>
                     </Form>
                   </div>
