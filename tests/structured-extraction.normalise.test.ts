@@ -104,4 +104,33 @@ describe("structured extraction normalization", () => {
       },
     ]);
   });
+
+  it("drops microbiology culture findings from biomarkers", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        biomarkers: [
+          {
+            name: "Aerobic culture",
+            value: "Negative",
+            date: "2025-01-15",
+          },
+          {
+            name: "KRAS",
+            value: "No somatic mutation detected (wild-type)",
+            date: "2025-01-15",
+          },
+        ],
+      },
+      "2025-01-20",
+    );
+
+    expect(result.biomarkers).toEqual([
+      {
+        type: "qualitative",
+        name: "KRAS",
+        value: "No somatic mutation detected (wild-type)",
+        observedAt: "2025-01-15",
+      },
+    ]);
+  });
 });

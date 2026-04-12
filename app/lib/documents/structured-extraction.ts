@@ -1,6 +1,9 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
-import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import {
+  isRecognizedBiomarkerName,
+  normalizeBiomarkerName,
+} from "~/lib/clinical/biomarkers";
 import {
   formatIsoDate,
   isValidDateString,
@@ -310,6 +313,7 @@ function normaliseStructuredPayload(
         .map((entry): StructuredBiomarker | null => {
           if (!entry?.name) return null;
           const name = normalizeBiomarkerName(entry.name);
+          if (!isRecognizedBiomarkerName(name)) return null;
           const observedAt = resolveObservedDate(entry.date, fallbackObserved);
 
           if (!observedAt) return null;

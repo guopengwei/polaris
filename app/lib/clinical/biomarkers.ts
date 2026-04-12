@@ -97,6 +97,13 @@ const RAW_GENETIC_HINTS = [
   "FGFR3",
   "KIT",
   "PDGFRA",
+  "MMR",
+  "DMMR",
+  "PMMR",
+  "MLH1",
+  "MSH2",
+  "MSH6",
+  "PMS2",
   "MSI",
   "MICROSATELLITE",
   "TMB",
@@ -562,6 +569,7 @@ const BIOMARKER_DESCRIPTION_ALIASES: Record<string, string> = {
 const KNOWN_BIOMARKER_NAMES = new Set<string>([
   ...Object.keys(BIOMARKER_REFERENCE_RANGES),
   ...Object.keys(BIOMARKER_DESCRIPTIONS),
+  ...Object.keys(BIOMARKER_DESCRIPTION_ALIASES),
 ]);
 
 const NORMALISED_WHITELIST = new Set(
@@ -573,6 +581,8 @@ const NORMALISED_IHC = new Set(
 const NORMALISED_GENETIC_HINTS = RAW_GENETIC_HINTS.map((value) =>
   normalizeBiomarkerName(value),
 );
+const MICROBIOLOGY_NON_BIOMARKER_PATTERN =
+  /\b(?:culture|microbiology|organism|gram stain|susceptibility|aerobic|anaerobic|fungal|yeast|bacteria|bacterial|mycology|ova and parasite|acid fast|afb)\b/i;
 
 export const DYNAMIC_BIOMARKER_WHITELIST = [...NORMALISED_WHITELIST];
 
@@ -624,6 +634,20 @@ export function isTrendableBiomarker(name: string): boolean {
   return !isGeneticMarker(normalised);
 }
 
+export function isRecognizedBiomarkerName(name: string): boolean {
+  const normalised = normalizeBiomarkerName(name);
+  if (!normalised || isMicrobiologyNonBiomarker(normalised)) {
+    return false;
+  }
+  if (KNOWN_BIOMARKER_NAMES.has(normalised)) {
+    return true;
+  }
+  if (NORMALISED_IHC.has(normalised)) {
+    return true;
+  }
+  return isGeneticMarker(normalised);
+}
+
 function isGeneticMarker(name: string): boolean {
   for (const hint of NORMALISED_GENETIC_HINTS) {
     if (name.includes(hint)) {
@@ -634,6 +658,10 @@ function isGeneticMarker(name: string): boolean {
     return true;
   }
   return false;
+}
+
+function isMicrobiologyNonBiomarker(name: string): boolean {
+  return MICROBIOLOGY_NON_BIOMARKER_PATTERN.test(name);
 }
 
 function stripSpecimenQualifiers(name: string): string {

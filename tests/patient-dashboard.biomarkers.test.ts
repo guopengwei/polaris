@@ -1,0 +1,138 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { biomarkerResults, documents, user } from "~/lib/database/schema";
+
+import { createTestContext } from "./utils/test-env";
+
+describe("patient dashboard biomarker filtering", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  let getPatientBiomarkers: typeof import("~/lib/services/patient-dashboard.server").getPatientBiomarkers;
+
+  const patientId = randomUUID();
+  const documentId = randomUUID();
+
+  beforeAll(async () => {
+    context = await createTestContext();
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+    const module = await import("~/lib/services/patient-dashboard.server");
+    getPatientBiomarkers = module.getPatientBiomarkers;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    const now = new Date();
+
+    await context.db.delete(biomarkerResults);
+    await context.db.delete(documents);
+    await context.db.delete(user);
+
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Biomarker Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      storageKey: `test/${documentId}`,
+      checksum: "abc123",
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      status: "ready",
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  it("hides auto-extracted culture findings but keeps manual entries", async () => {
+    const now = new Date();
+
+    await context.db.insert(biomarkerResults).values([
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        biomarker: "Aerobic Culture",
+        resultType: "qualitative",
+        value: null,
+        stringValue: "Negative",
+        unit: "",
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: "2026-04-10",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        biomarker: "KRAS",
+        resultType: "qualitative",
+        value: null,
+        stringValue: "No somatic mutation detected (wild-type)",
+        unit: "",
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: "2026-04-10",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        biomarker: "Aerobic Culture",
+        resultType: "qualitative",
+        value: null,
+        stringValue: "Manually added note",
+        unit: "",
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: "2026-04-11",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const rows = await getPatientBiomarkers(patientId, { limit: 10 });
+
+    expect(
+      rows.some(
+        (row) =>
+          row.documentId === documentId && row.biomarker === "Aerobic Culture",
+      ),
+    ).toBe(false);
+    expect(
+      rows.some(
+        (row) => row.documentId === documentId && row.biomarker === "KRAS",
+      ),
+    ).toBe(true);
+    expect(
+      rows.some(
+        (row) => row.documentId === null && row.biomarker === "Aerobic Culture",
+      ),
+    ).toBe(true);
+  });
+});

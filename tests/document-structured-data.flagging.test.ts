@@ -219,6 +219,30 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.isFlagged).toBe(false);
   });
 
+  it("does not persist microbiology culture findings as biomarkers", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "qualitative",
+          name: "Aerobic Culture",
+          value: "Negative",
+          observedAt: "2025-08-25",
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(0);
+  });
+
   it("flags numeric biomarker above referenceMax with both bounds present", async () => {
     await persistStructuredData({
       db: ctx.db,
