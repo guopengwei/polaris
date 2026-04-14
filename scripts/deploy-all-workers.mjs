@@ -43,6 +43,7 @@ function findWranglerConfigs() {
     "wrangler.notifications.jsonc",
     "wrangler.pdf.jsonc",
     "wrangler.pro-reports.jsonc",
+    "wrangler.gemini-proxy.jsonc",
     "wrangler.trials.jsonc",
     "wrangler.payouts.jsonc",
     "wrangler.cohorts.jsonc",

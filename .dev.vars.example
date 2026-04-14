@@ -30,6 +30,9 @@ CAMPAIGN_EXPORT_ENCRYPTION_KEY="replace-with-campaign-export-encryption-key"
 # Static bearer token required for calling the internal API worker endpoints.
 API_AUTH_TOKEN="replace-with-api-auth-token"
 
+# Static bearer token required for calling the Gemini proxy worker.
+PROXY_API_TOKEN="replace-with-proxy-api-token"
+
 # API key for Resend email service (https://resend.com/api-keys).
 RESEND_API_KEY="replace-with-resend-api-key"
 
