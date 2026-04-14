@@ -11,6 +11,37 @@ const projectRoot = dirname(dirname(__filename));
 const MAX_RETRIES = 5;
 const RETRY_DELAY = 5000;
 
+// Deploy order based on dependencies (service bindings)
+export const DEPLOYMENT_ORDER = [
+  // Phase 1: Service workers (bound by main app)
+  "wrangler.guideline.jsonc",
+  "wrangler.deep-search.jsonc",
+  "wrangler.ai.jsonc",
+  "wrangler.doc.jsonc",
+  "wrangler.api.jsonc",
+
+  // Phase 2: Main application (depends on services)
+  "wrangler.jsonc",
+
+  // Phase 3: Queue consumers (independent)
+  "wrangler.payments.jsonc",
+  "wrangler.notifications.jsonc",
+  "wrangler.pdf.jsonc",
+  "wrangler.pro-reports.jsonc",
+  "wrangler.gemini-proxy.jsonc",
+  "wrangler.trials.jsonc",
+  "wrangler.payouts.jsonc",
+  "wrangler.cohorts.jsonc",
+  "wrangler.exports.jsonc",
+
+  // Phase 4: Analytics workers (independent)
+  "wrangler.analytics-cost.jsonc",
+  "wrangler.analytics-stream.jsonc",
+  "wrangler.analytics-doc-ingestion.jsonc",
+  "wrangler.analytics-queue.jsonc",
+  "wrangler.analytics-smoke.jsonc",
+];
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -26,37 +57,6 @@ function sleep(ms) {
 function findWranglerConfigs() {
   const entries = readdirSync(projectRoot, { withFileTypes: true });
 
-  // Deploy order based on dependencies (service bindings)
-  const deploymentOrder = [
-    // Phase 1: Service workers (bound by main app)
-    "wrangler.guideline.jsonc",
-    "wrangler.deep-search.jsonc",
-    "wrangler.ai.jsonc",
-    "wrangler.doc.jsonc",
-    "wrangler.api.jsonc",
-
-    // Phase 2: Main application (depends on services)
-    "wrangler.jsonc",
-
-    // Phase 3: Queue consumers (independent)
-    "wrangler.payments.jsonc",
-    "wrangler.notifications.jsonc",
-    "wrangler.pdf.jsonc",
-    "wrangler.pro-reports.jsonc",
-    "wrangler.gemini-proxy.jsonc",
-    "wrangler.trials.jsonc",
-    "wrangler.payouts.jsonc",
-    "wrangler.cohorts.jsonc",
-    "wrangler.exports.jsonc",
-
-    // Phase 4: Analytics workers (independent)
-    "wrangler.analytics-cost.jsonc",
-    "wrangler.analytics-stream.jsonc",
-    "wrangler.analytics-doc-ingestion.jsonc",
-    "wrangler.analytics-queue.jsonc",
-    "wrangler.analytics-smoke.jsonc",
-  ];
-
   const allConfigs = entries
     .filter(
       (entry) =>
@@ -69,8 +69,8 @@ function findWranglerConfigs() {
 
   // Sort by deployment order, append any unexpected configs at the end
   return allConfigs.sort((a, b) => {
-    const indexA = deploymentOrder.indexOf(a);
-    const indexB = deploymentOrder.indexOf(b);
+    const indexA = DEPLOYMENT_ORDER.indexOf(a);
+    const indexB = DEPLOYMENT_ORDER.indexOf(b);
 
     // If both are in the order list, sort by position
     if (indexA !== -1 && indexB !== -1) {
@@ -289,7 +289,9 @@ async function main() {
   console.log(`\n${"=".repeat(60)}\n`);
 }
 
-main().catch((error) => {
-  console.error("\n❌ Deployment failed:", error.message);
-  process.exitCode = 1;
-});
+if (import.meta.url === new URL(process.argv[1], "file:").href) {
+  main().catch((error) => {
+    console.error("\n❌ Deployment failed:", error.message);
+    process.exitCode = 1;
+  });
+}
