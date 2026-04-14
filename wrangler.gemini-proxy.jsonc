@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-gemini-proxy",
+  "main": "./workers/gemini-proxy/index.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  // Configure GEMINI_API_KEY + PROXY_API_TOKEN via `.dev.vars` / `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development"
+      }
+    }
+  }
+}
