@@ -103,11 +103,13 @@ export default {
       return jsonResponse(401, { error: "unauthorized" });
     }
 
+    const method = request.method.toUpperCase();
     const contentType =
       request.headers.get("content-type")?.toLowerCase() ?? "";
-    const isJsonProxyRequest = contentType.includes("application/json");
+    const isJsonBody = contentType.includes("application/json");
+    const shouldProxy = method === "GET" || method === "HEAD" || isJsonBody;
 
-    if (!isJsonProxyRequest) {
+    if (!shouldProxy) {
       return jsonResponse(501, { error: "not_implemented" });
     }
 

@@ -68,15 +68,38 @@ describe("gemini proxy worker guard rails", () => {
     });
   });
 
-  it("returns 501 when path, config, and auth are valid", async () => {
-    const response = await callWorker("/v1beta/models", {
+  it("proxies authenticated GET requests to Gemini", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models?foo=bar&key=caller-key", {
       headers: { authorization: "Bearer proxy-token" },
     });
 
-    expect(response.status).toBe(501);
-    await expect(response.json()).resolves.toEqual({
-      error: "not_implemented",
-    });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ success: true });
+
+    const call = fetchMock.mock.calls[0] as
+      | [RequestInfo | URL, ...unknown[]]
+      | undefined;
+    expect(call).toBeDefined();
+    if (!call) throw new Error("expected upstream request");
+    const forwarded = call[0];
+    expect(forwarded).toBeInstanceOf(Request);
+    const upstreamRequest = forwarded as Request;
+
+    expect(upstreamRequest.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models?foo=bar",
+    );
+    expect(upstreamRequest.headers.get("authorization")).toBeNull();
+    expect(upstreamRequest.headers.get("x-goog-api-key")).toBe(
+      "real-gemini-key",
+    );
   });
 
   it("returns 404 for paths outside Gemini REST prefixes", async () => {
@@ -117,7 +140,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-2.5-flash:generateContent?alt=sse&key=caller-key",
+      "/v1beta/models/gemini-2.5-flash:generateContent?key=caller-key",
       {
         method: "POST",
         headers: {
@@ -157,7 +180,7 @@ describe("gemini proxy worker json forwarding", () => {
     const upstreamRequest = forwarded as Request;
 
     expect(upstreamRequest.url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?alt=sse",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
     );
     expect(upstreamRequest.headers.get("x-goog-api-key")).toBe(
       "real-gemini-key",
@@ -201,5 +224,25 @@ describe("gemini proxy worker json forwarding", () => {
       '{"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED"}}',
     );
     expect(response.headers.get("content-type")).toContain("application/json");
+  });
+
+  it("returns 502 when upstream fetch fails", async () => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new Error("oops");
+    }) as typeof fetch;
+
+    const response = await callWorker("/v1beta/models", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer proxy-token",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      error: "upstream_fetch_failed",
+    });
   });
 });
