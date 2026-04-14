@@ -1,0 +1,70 @@
+export type GeminiProxyEnv = {
+  GEMINI_API_KEY?: string;
+  PROXY_API_TOKEN?: string;
+  ENVIRONMENT?: string;
+};
+
+const ALLOWED_PREFIXES = [
+  "/v1/",
+  "/v1beta/",
+  "/upload/v1/",
+  "/upload/v1beta/",
+] as const;
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8" },
+  });
+}
+
+function extractBearerToken(header: string | null): string | null {
+  if (!header) return null;
+  const [scheme, value] = header.split(" ", 2);
+  if (scheme?.toLowerCase() !== "bearer" || !value) {
+    return null;
+  }
+  return value.trim() || null;
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let index = 0; index < a.length; index += 1) {
+    result |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  }
+  return result === 0;
+}
+
+function isAllowedGeminiPath(pathname: string): boolean {
+  return ALLOWED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+export default {
+  async fetch(
+    request: Request,
+    env: GeminiProxyEnv,
+    _ctx: ExecutionContext,
+  ): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/health") {
+      return jsonResponse(200, { status: "ok" });
+    }
+
+    if (!isAllowedGeminiPath(url.pathname)) {
+      return jsonResponse(404, { error: "not_found" });
+    }
+
+    if (!env.GEMINI_API_KEY || !env.PROXY_API_TOKEN) {
+      return jsonResponse(500, { error: "proxy_not_configured" });
+    }
+
+    const provided = extractBearerToken(request.headers.get("authorization"));
+    if (!provided || !timingSafeEqual(provided, env.PROXY_API_TOKEN)) {
+      return jsonResponse(401, { error: "unauthorized" });
+    }
+
+    return jsonResponse(501, { error: "not_implemented" });
+  },
+} satisfies ExportedHandler<GeminiProxyEnv>;
