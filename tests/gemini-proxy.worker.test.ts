@@ -288,11 +288,17 @@ describe("gemini proxy worker json forwarding", () => {
 
   it("preserves streaming upstream responses", async () => {
     const encoder = new TextEncoder();
+    let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+    let streamClosed = false;
     const stream = new ReadableStream({
-      start(controller) {
+      start(ctrl) {
+        controller = ctrl;
+        const originalClose = ctrl.close.bind(ctrl);
+        ctrl.close = () => {
+          streamClosed = true;
+          originalClose();
+        };
         controller.enqueue(encoder.encode("data: first\\n\\n"));
-        controller.enqueue(encoder.encode("data: second\\n\\n"));
-        controller.close();
       },
     });
 
@@ -320,7 +326,16 @@ describe("gemini proxy worker json forwarding", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/event-stream");
-    await expect(response.text()).resolves.toBe(
+    expect(streamClosed).toBe(false);
+
+    if (!controller) {
+      throw new Error("stream controller missing");
+    }
+    const textPromise = response.text();
+    controller.enqueue(encoder.encode("data: second\\n\\n"));
+    controller.close();
+
+    await expect(textPromise).resolves.toBe(
       "data: first\\n\\ndata: second\\n\\n",
     );
   });
