@@ -88,3 +88,118 @@ describe("gemini proxy worker guard rails", () => {
     await expect(response.json()).resolves.toEqual({ error: "not_found" });
   });
 });
+
+describe("gemini proxy worker json forwarding", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    globalThis.fetch = originalFetch;
+  });
+
+  it("sanitizes auth and forwards JSON requests to Google", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                role: "model",
+                parts: [{ text: "pong" }],
+              },
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "content-type": "application/json; charset=utf-8" },
+        },
+      );
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker(
+      "/v1beta/models/gemini-2.5-flash:generateContent?alt=sse&key=caller-key",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/json",
+          "x-goog-api-key": "caller-gemini-key",
+          "x-goog-api-client": "genai-js/1.0.0",
+          "x-request-id": "req-123",
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "ping" }] }],
+        }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      candidates: [
+        {
+          content: {
+            role: "model",
+            parts: [{ text: "pong" }],
+          },
+        },
+      ],
+    });
+
+    const call = fetchMock.mock.calls[0] as
+      | [RequestInfo | URL, ...unknown[]]
+      | undefined;
+    expect(call).toBeDefined();
+    if (!call) {
+      throw new Error("expected upstream request");
+    }
+    const forwarded = call[0];
+    expect(forwarded).toBeInstanceOf(Request);
+    const upstreamRequest = forwarded as Request;
+
+    expect(upstreamRequest.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?alt=sse",
+    );
+    expect(upstreamRequest.headers.get("x-goog-api-key")).toBe(
+      "real-gemini-key",
+    );
+    expect(upstreamRequest.headers.get("authorization")).toBeNull();
+    expect(upstreamRequest.headers.get("x-goog-api-client")).toBe(
+      "genai-js/1.0.0",
+    );
+    expect(await upstreamRequest.text()).toContain('"ping"');
+  });
+
+  it("passes Google JSON errors through unchanged", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 429,
+            message: "Quota exceeded",
+            status: "RESOURCE_EXHAUSTED",
+          },
+        }),
+        {
+          status: 429,
+          headers: { "content-type": "application/json; charset=utf-8" },
+        },
+      );
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer proxy-token",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+
+    expect(response.status).toBe(429);
+    await expect(response.text()).resolves.toBe(
+      '{"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED"}}',
+    );
+    expect(response.headers.get("content-type")).toContain("application/json");
+  });
+});
