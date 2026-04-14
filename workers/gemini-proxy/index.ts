@@ -28,10 +28,12 @@ function extractBearerToken(header: string | null): string | null {
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let result = 0;
-  for (let index = 0; index < a.length; index += 1) {
-    result |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  const length = Math.max(a.length, b.length);
+  let result = a.length ^ b.length;
+  for (let index = 0; index < length; index += 1) {
+    const charCodeA = a.charCodeAt(index) || 0;
+    const charCodeB = b.charCodeAt(index) || 0;
+    result |= charCodeA ^ charCodeB;
   }
   return result === 0;
 }

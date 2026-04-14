@@ -68,6 +68,17 @@ describe("gemini proxy worker guard rails", () => {
     });
   });
 
+  it("returns 501 when path, config, and auth are valid", async () => {
+    const response = await callWorker("/v1beta/models", {
+      headers: { authorization: "Bearer proxy-token" },
+    });
+
+    expect(response.status).toBe(501);
+    await expect(response.json()).resolves.toEqual({
+      error: "not_implemented",
+    });
+  });
+
   it("returns 404 for paths outside Gemini REST prefixes", async () => {
     const response = await callWorker("/metrics", {
       headers: { authorization: "Bearer proxy-token" },
