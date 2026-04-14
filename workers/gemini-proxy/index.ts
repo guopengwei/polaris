@@ -11,6 +11,42 @@ const ALLOWED_PREFIXES = [
   "/upload/v1beta/",
 ] as const;
 
+const UPSTREAM_ORIGIN = "https://generativelanguage.googleapis.com";
+
+function buildUpstreamUrl(requestUrl: URL): URL {
+  const upstream = new URL(requestUrl.pathname, UPSTREAM_ORIGIN);
+  const searchParams = new URLSearchParams(requestUrl.search);
+  searchParams.delete("key");
+  upstream.search = searchParams.toString();
+  return upstream;
+}
+
+function buildUpstreamHeaders(request: Request, env: GeminiProxyEnv): Headers {
+  const headers = new Headers(request.headers);
+  headers.delete("authorization");
+  headers.delete("x-goog-api-key");
+  headers.delete("host");
+  headers.delete("content-length");
+  headers.set("x-goog-api-key", env.GEMINI_API_KEY as string);
+  return headers;
+}
+
+async function buildForwardRequest(
+  request: Request,
+  env: GeminiProxyEnv,
+): Promise<Request> {
+  const init: RequestInit = {
+    method: request.method,
+    headers: buildUpstreamHeaders(request, env),
+  };
+
+  if (!["GET", "HEAD"].includes(request.method.toUpperCase())) {
+    init.body = await request.text();
+  }
+
+  return new Request(buildUpstreamUrl(new URL(request.url)), init);
+}
+
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -67,6 +103,29 @@ export default {
       return jsonResponse(401, { error: "unauthorized" });
     }
 
-    return jsonResponse(501, { error: "not_implemented" });
+    const contentType =
+      request.headers.get("content-type")?.toLowerCase() ?? "";
+    const isJsonProxyRequest = contentType.includes("application/json");
+
+    if (!isJsonProxyRequest) {
+      return jsonResponse(501, { error: "not_implemented" });
+    }
+
+    try {
+      const upstreamRequest = await buildForwardRequest(request, env);
+      const upstreamResponse = await fetch(upstreamRequest);
+      const responseBody = await upstreamResponse.text();
+
+      return new Response(responseBody, {
+        status: upstreamResponse.status,
+        headers: {
+          "content-type":
+            upstreamResponse.headers.get("content-type") ??
+            "application/json; charset=utf-8",
+        },
+      });
+    } catch (_error) {
+      return jsonResponse(502, { error: "upstream_fetch_failed" });
+    }
   },
 } satisfies ExportedHandler<GeminiProxyEnv>;
