@@ -76,6 +76,16 @@ function extractBearerToken(header: string | null): string | null {
   return value.trim() || null;
 }
 
+function extractClientToken(request: Request, url: URL): string | null {
+  const apiKey = request.headers.get("x-goog-api-key");
+  if (apiKey) return apiKey;
+
+  const keyParam = url.searchParams.get("key");
+  if (keyParam) return keyParam;
+
+  return extractBearerToken(request.headers.get("authorization"));
+}
+
 function timingSafeEqual(a: string, b: string): boolean {
   const length = Math.max(a.length, b.length);
   let result = a.length ^ b.length;
@@ -111,7 +121,7 @@ export default {
       return jsonResponse(500, { error: "proxy_not_configured" });
     }
 
-    const provided = extractBearerToken(request.headers.get("authorization"));
+    const provided = extractClientToken(request, url);
     if (!provided || !timingSafeEqual(provided, env.PROXY_API_TOKEN)) {
       return jsonResponse(401, { error: "unauthorized" });
     }
