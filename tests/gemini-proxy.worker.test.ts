@@ -102,6 +102,32 @@ describe("gemini proxy worker guard rails", () => {
     );
   });
 
+  it("forces manual redirect handling when proxying", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models", {
+      headers: { authorization: "Bearer proxy-token" },
+    });
+
+    expect(response.status).toBe(200);
+
+    const call = fetchMock.mock.calls[0] as
+      | [RequestInfo | URL, ...unknown[]]
+      | undefined;
+    expect(call).toBeDefined();
+    if (!call) throw new Error("expected upstream request");
+    const forwarded = call[0];
+    const upstreamRequest = forwarded as Request;
+
+    expect(upstreamRequest.redirect).toBe("manual");
+  });
+
   it("returns 404 for paths outside Gemini REST prefixes", async () => {
     const response = await callWorker("/metrics", {
       headers: { authorization: "Bearer proxy-token" },
@@ -190,6 +216,59 @@ describe("gemini proxy worker json forwarding", () => {
       "genai-js/1.0.0",
     );
     expect(await upstreamRequest.text()).toContain('"ping"');
+  });
+
+  it("strips hop-by-hop headers while preserving safe headers", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer proxy-token",
+        connection: "keep-alive",
+        "keep-alive": "timeout=5",
+        "proxy-authorization": "Basic abc",
+        te: "trailers",
+        trailer: "Expires",
+        "transfer-encoding": "chunked",
+        upgrade: "websocket",
+        "content-type": "application/json",
+        "x-goog-api-client": "genai-js/1.0.0",
+      },
+      body: JSON.stringify({ contents: [] }),
+    });
+
+    expect(response.status).toBe(200);
+
+    const call = fetchMock.mock.calls[0] as
+      | [RequestInfo | URL, ...unknown[]]
+      | undefined;
+    expect(call).toBeDefined();
+    if (!call) {
+      throw new Error("expected upstream request");
+    }
+    const forwarded = call[0];
+    const upstreamRequest = forwarded as Request;
+
+    expect(upstreamRequest.headers.get("connection")).toBeNull();
+    expect(upstreamRequest.headers.get("keep-alive")).toBeNull();
+    expect(upstreamRequest.headers.get("proxy-authorization")).toBeNull();
+    expect(upstreamRequest.headers.get("te")).toBeNull();
+    expect(upstreamRequest.headers.get("trailer")).toBeNull();
+    expect(upstreamRequest.headers.get("transfer-encoding")).toBeNull();
+    expect(upstreamRequest.headers.get("upgrade")).toBeNull();
+    expect(upstreamRequest.headers.get("content-type")).toBe(
+      "application/json",
+    );
+    expect(upstreamRequest.headers.get("x-goog-api-client")).toBe(
+      "genai-js/1.0.0",
+    );
   });
 
   it("passes Google JSON errors through unchanged", async () => {

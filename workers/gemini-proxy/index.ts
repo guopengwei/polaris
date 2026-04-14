@@ -27,6 +27,13 @@ function buildUpstreamHeaders(request: Request, env: GeminiProxyEnv): Headers {
   headers.delete("x-goog-api-key");
   headers.delete("host");
   headers.delete("content-length");
+  headers.delete("connection");
+  headers.delete("keep-alive");
+  headers.delete("proxy-authorization");
+  headers.delete("te");
+  headers.delete("trailer");
+  headers.delete("transfer-encoding");
+  headers.delete("upgrade");
   headers.set("x-goog-api-key", env.GEMINI_API_KEY as string);
   return headers;
 }
@@ -42,6 +49,7 @@ function buildUpstreamRequest(request: Request, env: GeminiProxyEnv): Request {
   const init: RequestInitWithDuplex = {
     method: request.method,
     headers: buildUpstreamHeaders(request, env),
+    redirect: "manual",
   };
 
   if (shouldForwardBody(request.method)) {
