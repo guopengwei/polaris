@@ -59,13 +59,51 @@ describe("gemini proxy worker guard rails", () => {
     });
   });
 
-  it("returns 401 when bearer auth is missing", async () => {
+  it("returns 401 when no auth is provided", async () => {
     const response = await callWorker("/v1beta/models");
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({
       error: "unauthorized",
     });
+  });
+
+  it("authenticates via x-goog-api-key header", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models", {
+      headers: { "x-goog-api-key": "proxy-token" },
+    });
+
+    expect(response.status).toBe(200);
+  });
+
+  it("authenticates via key query parameter", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models?key=proxy-token");
+
+    expect(response.status).toBe(200);
+  });
+
+  it("rejects wrong x-goog-api-key", async () => {
+    const response = await callWorker("/v1beta/models", {
+      headers: { "x-goog-api-key": "wrong-token" },
+    });
+
+    expect(response.status).toBe(401);
   });
 
   it("proxies authenticated GET requests to Gemini", async () => {
@@ -77,9 +115,12 @@ describe("gemini proxy worker guard rails", () => {
     });
     globalThis.fetch = fetchMock as typeof fetch;
 
-    const response = await callWorker("/v1beta/models?foo=bar&key=caller-key", {
-      headers: { authorization: "Bearer proxy-token" },
-    });
+    const response = await callWorker(
+      "/v1beta/models?foo=bar&key=proxy-token",
+      {
+        headers: { "x-goog-api-key": "proxy-token" },
+      },
+    );
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ success: true });
@@ -166,13 +207,12 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-2.5-flash:generateContent?key=caller-key",
+      "/v1beta/models/gemini-2.5-flash:generateContent?key=proxy-token",
       {
         method: "POST",
         headers: {
-          authorization: "Bearer proxy-token",
           "content-type": "application/json",
-          "x-goog-api-key": "caller-gemini-key",
+          "x-goog-api-key": "proxy-token",
           "x-goog-api-client": "genai-js/1.0.0",
           "x-request-id": "req-123",
         },
@@ -336,11 +376,11 @@ describe("gemini proxy worker json forwarding", () => {
 
     const uploadBytes = new Uint8Array([1, 2, 3, 4]);
     const response = await callWorker(
-      "/upload/v1beta/files?uploadType=media&key=caller-key",
+      "/upload/v1beta/files?uploadType=media&key=proxy-token",
       {
         method: "POST",
         headers: {
-          authorization: "Bearer proxy-token",
+          "x-goog-api-key": "proxy-token",
           "content-type": "application/octet-stream",
         },
         body: uploadBytes,
