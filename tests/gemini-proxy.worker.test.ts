@@ -245,4 +245,99 @@ describe("gemini proxy worker json forwarding", () => {
       error: "upstream_fetch_failed",
     });
   });
+
+  it("forwards upload request bodies without parsing", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ name: "files/123" }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const uploadBytes = new Uint8Array([1, 2, 3, 4]);
+    const response = await callWorker(
+      "/upload/v1beta/files?uploadType=media&key=caller-key",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/octet-stream",
+        },
+        body: uploadBytes,
+      },
+    );
+
+    expect(response.status).toBe(200);
+
+    const call = fetchMock.mock.calls[0] as [RequestInfo | URL] | undefined;
+    expect(call).toBeDefined();
+    if (!call) throw new Error("expected upstream request");
+    const forwarded = call[0];
+    const upstreamRequest = forwarded as Request;
+    expect(upstreamRequest.url).toBe(
+      "https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=media",
+    );
+    expect(upstreamRequest.headers.get("content-type")).toBe(
+      "application/octet-stream",
+    );
+    expect(
+      Array.from(new Uint8Array(await upstreamRequest.arrayBuffer())),
+    ).toEqual([1, 2, 3, 4]);
+  });
+
+  it("preserves streaming upstream responses", async () => {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode("data: first\\n\\n"));
+        controller.enqueue(encoder.encode("data: second\\n\\n"));
+        controller.close();
+      },
+    });
+
+    const fetchMock = vi.fn(async () => {
+      return new Response(stream, {
+        status: 200,
+        headers: { "content-type": "text/event-stream" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker(
+      "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "stream please" }] }],
+        }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/event-stream");
+    await expect(response.text()).resolves.toBe(
+      "data: first\\n\\ndata: second\\n\\n",
+    );
+  });
+
+  it("returns 502 when the upstream fetch throws before Google responds", async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new Error("socket hang up");
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker("/v1beta/models", {
+      headers: { authorization: "Bearer proxy-token" },
+    });
+
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      error: "upstream_fetch_failed",
+    });
+  });
 });

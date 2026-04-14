@@ -31,17 +31,22 @@ function buildUpstreamHeaders(request: Request, env: GeminiProxyEnv): Headers {
   return headers;
 }
 
-async function buildForwardRequest(
-  request: Request,
-  env: GeminiProxyEnv,
-): Promise<Request> {
-  const init: RequestInit = {
+type RequestInitWithDuplex = RequestInit & { duplex?: "half" };
+
+function shouldForwardBody(method: string): boolean {
+  const normalized = method.toUpperCase();
+  return normalized !== "GET" && normalized !== "HEAD";
+}
+
+function buildUpstreamRequest(request: Request, env: GeminiProxyEnv): Request {
+  const init: RequestInitWithDuplex = {
     method: request.method,
     headers: buildUpstreamHeaders(request, env),
   };
 
-  if (!["GET", "HEAD"].includes(request.method.toUpperCase())) {
-    init.body = await request.text();
+  if (shouldForwardBody(request.method)) {
+    init.body = request.body;
+    init.duplex = "half";
   }
 
   return new Request(buildUpstreamUrl(new URL(request.url)), init);
@@ -103,29 +108,9 @@ export default {
       return jsonResponse(401, { error: "unauthorized" });
     }
 
-    const method = request.method.toUpperCase();
-    const contentType =
-      request.headers.get("content-type")?.toLowerCase() ?? "";
-    const isJsonBody = contentType.includes("application/json");
-    const shouldProxy = method === "GET" || method === "HEAD" || isJsonBody;
-
-    if (!shouldProxy) {
-      return jsonResponse(501, { error: "not_implemented" });
-    }
-
     try {
-      const upstreamRequest = await buildForwardRequest(request, env);
-      const upstreamResponse = await fetch(upstreamRequest);
-      const responseBody = await upstreamResponse.text();
-
-      return new Response(responseBody, {
-        status: upstreamResponse.status,
-        headers: {
-          "content-type":
-            upstreamResponse.headers.get("content-type") ??
-            "application/json; charset=utf-8",
-        },
-      });
+      const upstreamRequest = buildUpstreamRequest(request, env);
+      return await fetch(upstreamRequest);
     } catch (_error) {
       return jsonResponse(502, { error: "upstream_fetch_failed" });
     }
