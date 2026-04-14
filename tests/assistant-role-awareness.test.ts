@@ -143,7 +143,7 @@ describe("assistant role awareness", () => {
     it("generates patient welcome message", () => {
       const message = buildRoleAwareWelcomeMessage(
         "patient",
-        new Date("2025-01-15"),
+        new Date(2025, 0, 15, 12),
       );
 
       expect(message).toContain("Hi there");
@@ -154,7 +154,7 @@ describe("assistant role awareness", () => {
     it("generates caregiver welcome message with patient name", () => {
       const message = buildRoleAwareWelcomeMessage(
         DEFAULT_CAREGIVER_ROLE,
-        new Date("2025-01-15"),
+        new Date(2025, 0, 15, 12),
         undefined,
         "John Doe",
       );

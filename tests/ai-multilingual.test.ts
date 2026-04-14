@@ -123,7 +123,7 @@ describe("Multilingual AI Support", () => {
   });
 
   describe("buildRoleAwareWelcomeMessage", () => {
-    const testDate = new Date("2024-01-15");
+    const testDate = new Date(2024, 0, 15, 12);
 
     it("includes language instruction in welcome message for non-English", () => {
       const message = buildRoleAwareWelcomeMessage(

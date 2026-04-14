@@ -61,7 +61,7 @@ vi.mock("~/lib/documents/structured-extraction", async () => {
       clinicalImplications: "Manual implications",
       documentDate: "2024-01-01",
       entities: {
-        diagnoses: ["Manual diagnosis"],
+        diagnoses: ["Stage II lung cancer"],
         treatments: [],
         medications: [],
       },
@@ -146,7 +146,7 @@ describe("document insights service", () => {
     const profile = await context.db.query.patientProfiles.findFirst({
       where: eq(patientProfiles.patientId, patientId),
     });
-    expect(profile?.primaryDiagnosis).toBe("Manual diagnosis");
+    expect(profile?.primaryDiagnosis).toBe("Stage II lung cancer");
   });
 
   it("completes manual review workflow and refreshes context", async () => {
