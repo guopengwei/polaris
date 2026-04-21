@@ -11,7 +11,7 @@ import { PageTransition } from "~/components/ui/page-transition";
 import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -43,6 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function AuthenticatedLayout({
   loaderData,
 }: Route.ComponentProps) {
+  const { language } = useI18n();
   const { dashboard: dashboardT } = useTranslations();
   const location = useLocation();
   const isDashboardRoute = location.pathname.startsWith("/dashboard");
@@ -118,6 +119,7 @@ export default function AuthenticatedLayout({
       description: formatCountTranslation(
         balanceT.creditDeductedToastMessage,
         deductedCredits,
+        language,
       ),
       id: "credit-deduction-toast",
     });
@@ -126,6 +128,7 @@ export default function AuthenticatedLayout({
     freeTrialCredits,
     paidCredits,
     showCreditBalance,
+    language,
   ]);
 
   const todosLabel = dashboardT.bottomNav.items.todos;

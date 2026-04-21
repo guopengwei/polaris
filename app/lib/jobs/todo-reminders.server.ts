@@ -11,6 +11,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
@@ -166,7 +167,7 @@ async function queueTodoReminderEmail(
     language,
     firstName: recipientFirstName,
     title: todoData.title,
-    dueDate: new Intl.DateTimeFormat(language, {
+    dueDate: new Intl.DateTimeFormat(getIntlLocaleTag(language), {
       dateStyle: "full",
       timeStyle: "short",
     }).format(todoData.dueDate),

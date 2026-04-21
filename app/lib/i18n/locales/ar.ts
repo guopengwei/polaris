@@ -72,6 +72,7 @@ export const ar: TranslationDictionaryOverride = {
       upload: "رفع",
       search: "بحث",
       filter: "تصفية",
+      sort: "ترتيب",
       addFilter: "إضافة عامل تصفية",
       export: "تصدير",
       remove: "إزالة",
@@ -299,6 +300,8 @@ export const ar: TranslationDictionaryOverride = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# لقطة سياق المريض",
+        patientDemographics: "## البيانات الديموغرافية للمريض",
+        clinicalEntities: "## الكيانات السريرية (من المستندات)",
         documentSummaries: "## ملخصات المستندات",
         selfReports: "## التقارير الذاتية",
         biomarkers: "## المؤشرات الحيوية",
@@ -320,6 +323,7 @@ export const ar: TranslationDictionaryOverride = {
           headers: {
             biomarker: "المؤشر الحيوي",
             value: "القيمة",
+            range: "النطاق",
             flagged: "مُعلّم",
             observed: "تمت ملاحظته",
           },
@@ -361,6 +365,21 @@ export const ar: TranslationDictionaryOverride = {
         recent: "مؤخرًا",
         sourceChat: "دردشة المساعد",
         sourceDeepSearch: "بحث عميق",
+      },
+      profile: {
+        primaryDiagnosis: "التشخيص الأساسي",
+        stage: "المرحلة",
+        dateOfBirth: "تاريخ الميلاد",
+        careFacility: "مرفق الرعاية",
+        oncologyLead: "طبيب الأورام المسؤول",
+      },
+      entities: {
+        diagnoses: "التشخيصات",
+        treatments: "العلاجات",
+        medications: "الأدوية",
+      },
+      labels: {
+        clinicalImplications: "الآثار السريرية",
       },
       documentSummaryUnavailableTemplate: "الملخص غير متوفر بعد للمستند {id}",
       updatedTemplate: " _(تم التحديث {date})_",
@@ -1060,6 +1079,7 @@ export const ar: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "أدخل رقمًا صالحًا.",
       valueRequired: "القيمة مطلوبة.",
+      valueTooLong: "القيمة طويلة جدًا (500 حرفًا كحد أقصى).",
       observationDateRequired: "تاريخ الملاحظة مطلوب.",
       dateInvalid: "أدخل تاريخًا صالحًا.",
       biomarkerNameRequired: "أدخل اسم المؤشر الحيوي.",
@@ -1072,6 +1092,11 @@ export const ar: TranslationDictionaryOverride = {
       severityInvalid: "اختر مستوى الشدة.",
       noteTooLong: "يرجى إبقاء الملاحظة أقل من 2000 حرف.",
       noteOrSymptomRequired: "يرجى إضافة ملاحظة أو عرض للتسجيل.",
+      idRequired: "المعرّف مطلوب.",
+      eventTypeInvalid: "اختر نوع حدث صالحًا.",
+      titleRequired: "العنوان مطلوب.",
+      titleTooLong: "العنوان طويل جدًا (200 حرف كحد أقصى).",
+      descriptionTooLong: "الوصف طويل جدًا (1000 حرف كحد أقصى).",
     },
     adminPatients: {
       patientNameRequired: "اسم المريض مطلوب.",
@@ -1634,11 +1659,16 @@ export const ar: TranslationDictionaryOverride = {
       relativeFallback: "مؤخرًا",
     },
     caregivers: {
+      professional: "مهني",
+      professionalBadge: "Pro",
+      notProfessional: "غير مهني",
       detail: {
         deleteAccount: "حذف حساب مقدّم الرعاية",
         joinedTemplate: "انضم {relative}",
         lastUpdatedTemplate: "آخر تحديث {relative}",
         roleLabel: "الدور",
+        professionalLabel: "العضوية",
+        professionalGrantedByTemplate: "ممنوحة بواسطة {name} بتاريخ {date}",
         statusLabel: "الحالة",
         statusActive: "نشط",
         statusBanned: "محظور",
@@ -1698,6 +1728,9 @@ export const ar: TranslationDictionaryOverride = {
         title: "تعديل مقدم الرعاية",
         description:
           "تحديث تفاصيل مقدم الرعاية. تُطبَّق التغييرات على جميع المرضى المرتبطين.",
+        professionalMembership: "العضوية المهنية",
+        professionalMembershipDescription:
+          "تمنح الوصول إلى أدوات حصرية للمهنيين (تصدير HIS/EMR وتقارير تثقيف المرضى).",
         save: "حفظ التغييرات",
         saving: "جارٍ الحفظ…",
         toasts: {
@@ -1715,8 +1748,14 @@ export const ar: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "مقدم الرعاية",
+          professional: "مهني",
           patients: "المرضى",
           createdAt: "تاريخ الإنشاء",
+        },
+        filters: {
+          professional: "مهني",
+          professionalBadge: "Pro",
+          notProfessional: "غير مهني",
         },
         patients: {
           activeTemplate: "نشط: {count}",
@@ -3219,6 +3258,26 @@ export const ar: TranslationDictionaryOverride = {
       pageTitle: "استكشاف الأدوات",
       pageDescription:
         "أدوات إضافية يمكنك استخدامها عندما تكون مستعدًا لمزيد من التفاصيل.",
+      hisExport: "إدخال سريري لنظام EMR",
+      hisExportDescription:
+        "أنشئ بيانات سريرية منظمة وملاحظات سردية لأنظمة HIS/EMR.",
+      hisExportRequiresGuideline: "شغّل تحليل الإرشادات أولاً لتفعيل هذه الميزة.",
+      hisExportGuidelineDate: "استنادًا إلى تحليل الإرشادات بتاريخ {date}",
+      patientEducation: "تقرير تثقيف المريض",
+      patientEducationDescription:
+        "أنشئ تقريرًا بلغة مبسطة يمكن للمريض أخذه معه إلى المنزل.",
+      proFeatureCost: "{credits} أرصدة",
+      hisExportFields: {
+        diagnosis: "التشخيص",
+        staging: "التدريج",
+        treatmentPlan: "خطة العلاج",
+        medications: "الأدوية",
+        biomarkers: "المؤشرات الحيوية",
+        narrative: "السرد",
+      },
+      copyToClipboard: "نسخ إلى الحافظة",
+      copiedToClipboard: "تم النسخ!",
+      downloadPdf: "تنزيل PDF",
       openTool: "فتح",
       runAll: {
         title: "تشغيل جميع التحليلات",
@@ -3313,7 +3372,7 @@ export const ar: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "ابدأ أول بحث عميق لك",
         placeholderDescription:
-          "أخبرنا بما تريد البحث عنه وسنقوم بتشغيل سير عمل AI + Google Search المكون من 3 جولات من أجلك.",
+          "أخبرنا بما تريد البحث عنه وسنقوم بتشغيل سير عمل AI + بحث Google المكون من 3 جولات من أجلك.",
         badges: {
           geminiWithSearch: "AI + بحث Google",
           rounds: "الجولات: 3",
@@ -3961,6 +4020,7 @@ export const ar: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "أضف نسخة Markdown منسقة وسهلة القراءة للمريض والمساعد.",
         tabs: {
+          summary: "الملخص",
           fullText: "النص الكامل",
           original: "الأصل",
           review: "المراجعة",
@@ -4791,6 +4851,14 @@ export const ar: TranslationDictionaryOverride = {
           processing: "نبحث الآن عن أفضل الخيارات، قد يستغرق ذلك دقائق.",
           queued: "طلبك في قائمة الانتظار.",
           idle: "ابدأ البحث للعثور على تجارب تناسب حالتك.",
+        },
+        progressPhases: {
+          waiting: "جارٍ تجهيز طلب المطابقة…",
+          searching: "جارٍ البحث في ClinicalTrials.gov عن الدراسات المناسبة…",
+          analyzing: "جارٍ تحليل {count} تجربة مقارنةً بملفك…",
+          saving: "جارٍ إنهاء النتائج…",
+          done: "اكتملت المطابقة.",
+          error: "حدث خطأ أثناء المطابقة.",
         },
         matches: {
           singular: "{count} تجربة محفوظة.",
@@ -6999,6 +7067,17 @@ export const ar: TranslationDictionaryOverride = {
         actions: {
           showMore: "عرض المزيد",
           showLess: "عرض أقل",
+        },
+        resourceTypes: {
+          patient_workspace: "مساحة عمل المريض",
+          document: "مستند",
+          message: "رسالة",
+          message_thread: "سلسلة رسائل",
+          task: "مهمة",
+          caregiver_access: "وصول مقدم الرعاية",
+          audit_log: "سجل التدقيق",
+          data_campaign: "حملة بيانات",
+          credits: "أرصدة",
         },
         roles: {
           admin: "مسؤول",

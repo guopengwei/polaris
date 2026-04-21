@@ -43,7 +43,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   await requireUser(request);
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
-    throw new Response("Proxy patient id is required", { status: 400 });
+    throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
   // Ownership already validated by the parent layout loader via resolveProxyContext.
@@ -57,7 +57,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const { user } = await requireUser(request);
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
-    throw new Response("Proxy patient id is required", { status: 400 });
+    throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);

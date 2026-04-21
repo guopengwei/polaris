@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 interface BiomarkerHistoryChartProps {
@@ -34,6 +35,7 @@ export function BiomarkerHistoryChart({
 }: BiomarkerHistoryChartProps) {
   const dictionary = useTranslations();
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [containerSize, setContainerSize] = useState({
     width: 0,
@@ -43,33 +45,33 @@ export function BiomarkerHistoryChart({
 
   const dateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         month: "short",
         day: "numeric",
         year: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         month: "short",
         day: "numeric",
         year: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const axisDateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         month: "short",
         day: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         month: "short",
         day: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const computed = useMemo(() => {
     const numericData = data.filter(

@@ -5,7 +5,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { getRunsFromCredits } from "~/lib/constants/credits";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation } from "~/lib/i18n/format";
 
 export type CaregiverCreditSummary =
@@ -27,6 +27,7 @@ export function CreditSummaryCard({
   summary: CaregiverCreditSummary;
   to: string;
 }) {
+  const { language } = useI18n();
   const { dashboard } = useTranslations();
   const cardT = dashboard.caregiver.creditsCard;
 
@@ -57,6 +58,7 @@ export function CreditSummaryCard({
   const analysesCopy = formatCountTranslation(
     cardT.analysesRemaining,
     analysesRemaining,
+    language,
   );
   const freeTrialProgressCopy = cardT.freeTrialProgress
     .replace("{remaining}", String(summary.freeTrialRemaining))

@@ -34,6 +34,7 @@ import {
 import { env as appEnv } from "~/lib/env.server";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
@@ -199,7 +200,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           firstName: notificationRecipient.name || "there",
           title: submission.value.title,
           dueDate: dueDateValue
-            ? new Intl.DateTimeFormat(language, {
+            ? new Intl.DateTimeFormat(getIntlLocaleTag(language), {
                 dateStyle: "full",
                 timeStyle: "short",
               }).format(dueDateValue)

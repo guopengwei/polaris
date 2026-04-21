@@ -109,7 +109,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
-    throw new Response("Proxy patient id is required", { status: 400 });
+    throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
@@ -249,7 +249,7 @@ export async function action({
   try {
     const { user } = await requireUser(request);
     if (!isCaregiverRole(user.role)) {
-      throw new Response("Forbidden", { status: 403 });
+      throw new Response("forbidden", { status: 403 });
     }
 
     const { proxyPatient, billingUserId } = await resolveProxyContext(

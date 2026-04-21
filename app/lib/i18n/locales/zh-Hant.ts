@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const zh_Hant: TranslationDictionaryOverride = {
@@ -6803,6 +6804,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
           supportTeam: "照護者",
           unknown: "未知",
         },
+        resourceTypes: {
+          patient_workspace: "患者工作空間",
+          document: "文件",
+          message: "訊息",
+          message_thread: "訊息線程",
+          task: "任務",
+          caregiver_access: "照護存取",
+          audit_log: "稽核日誌",
+          data_campaign: "資料活動",
+          credits: "積分",
+        },
       },
       relativeFallback: "最近",
     },
@@ -7210,3 +7222,131 @@ export const zh_Hant: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(zh_Hant.common!.actions!, {
+  sort: "排序",
+});
+
+Object.assign(zh_Hant.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## 病患人口統計",
+  clinicalEntities: "## 臨床實體（來自文件）",
+});
+
+Object.assign(
+  zh_Hant.common!.patientContextSnapshot!.tables!.biomarkers!.headers!,
+  {
+    range: "範圍",
+  },
+);
+
+zh_Hant.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "主要診斷",
+  stage: "分期",
+  dateOfBirth: "出生日期",
+  careFacility: "醫療機構",
+  oncologyLead: "主治腫瘤科醫師",
+};
+
+zh_Hant.common!.patientContextSnapshot!.entities = {
+  diagnoses: "診斷",
+  treatments: "治療",
+  medications: "用藥",
+};
+
+zh_Hant.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "臨床意義",
+};
+
+Object.assign(zh_Hant.validation!.patientInsights!, {
+  valueTooLong: "數值過長（最多 500 個字元）。",
+  idRequired: "ID 為必填項。",
+  eventTypeInvalid: "請選擇有效的事件類型。",
+  titleRequired: "標題為必填項。",
+  titleTooLong: "標題過長（最多 200 個字元）。",
+  descriptionTooLong: "描述過長（最多 1000 個字元）。",
+});
+
+Object.assign(zh_Hant.admin!.caregivers!, {
+  professional: "專業版",
+  professionalBadge: "專業版",
+  notProfessional: "非專業版",
+});
+
+Object.assign(zh_Hant.admin!.caregivers!.detail!, {
+  professionalLabel: "會員資格",
+  professionalGrantedByTemplate: "{date} 由 {name} 授予",
+});
+
+Object.assign(zh_Hant.admin!.caregivers!.edit!, {
+  professionalMembership: "專業會員資格",
+  professionalMembershipDescription:
+    "授予專業專屬工具的存取權限（HIS/EMR 匯出與患者教育報告）。",
+});
+
+Object.assign(zh_Hant.admin!.caregivers!.table!.columns!, {
+  professional: "專業版",
+});
+
+zh_Hant.admin!.caregivers!.table!.filters = {
+  professional: "專業版",
+  professionalBadge: "專業版",
+  notProfessional: "非專業版",
+};
+
+Object.assign(zh_Hant.dashboard!.explore!, {
+  hisExport: "EMR 臨床輸入",
+  hisExportDescription: "為 HIS/EMR 系統產生結構化臨床資料與敘述式備註。",
+  hisExportRequiresGuideline: "請先執行指引分析以啟用此功能。",
+  hisExportGuidelineDate: "根據 {date} 的指引分析",
+  patientEducation: "患者教育報告",
+  patientEducationDescription: "產生患者可帶回家的淺白報告。",
+  proFeatureCost: "{credits} 點數",
+  copyToClipboard: "複製到剪貼簿",
+  copiedToClipboard: "已複製！",
+  downloadPdf: "下載 PDF",
+});
+
+zh_Hant.dashboard!.explore!.hisExportFields = {
+  diagnosis: "診斷",
+  staging: "分期",
+  treatmentPlan: "治療計畫",
+  medications: "用藥",
+  biomarkers: "生物標記",
+  narrative: "敘述",
+};
+
+Object.assign(zh_Hant.dashboard!.documents!.detail!.tabs!, {
+  summary: "摘要",
+});
+
+zh_Hant.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "正在準備您的配對請求…",
+  searching: "正在 ClinicalTrials.gov 搜尋相關研究…",
+  analyzing: "正在根據您的資料分析 {count} 個試驗…",
+  saving: "正在完成結果整理…",
+  done: "配對完成。",
+  error: "配對時發生錯誤。",
+};
+
+zh_Hant.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "有 {count} 則未讀訊息{suffix}等待您回覆。";
+
+zh_Hant.dashboard!.trials!.grouping!.trialCount = "{count} 項臨床試驗{s}";
+zh_Hant.dashboard!.trials!.payment!.availableCredits =
+  "可用點數：{count} 點{s}";
+zh_Hant.dashboard!.trials!.payment!.freeRunsLeft =
+  "剩餘 {runs} 個免費點數{s_runs}（{credits} 個試用點數{s}）";
+zh_Hant.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "可用點數：{balance} 點{s}";
+zh_Hant.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "剩餘 {remaining} 個免費點數{s_runs}（{total} 個免費試用點數{s_credits}）";
+zh_Hant.dashboard!.deepSearch!.credits!.available = "可用 {count} 點數{s}";
+zh_Hant.dashboard!.deepSearch!.credits!.freeTrial =
+  "剩餘 {runs} 個免費點數{s_runs}（{credits} 個免費試用點數{s_credits}）";
+
+zh_Hant.dashboard!.marketplace!.consent!.exports!.actions!.downloadAria =
+  "下載 {format} 匯出檔";
+zh_Hant.dashboard!.marketplace!.consent!.exports!.actions!.expiresLabel =
+  "連結將於 {date} 到期";
+zh_Hant.dashboard!.marketplace!.consent!.payoutReferences!.copyLabel =
+  "複製付款參考編號 {reference}";

@@ -15,13 +15,15 @@ const styles = StyleSheet.create({
   },
 });
 
-export function MedicalDisclaimer() {
+export type MedicalDisclaimerProps = {
+  label: string;
+  text: string;
+};
+
+export function MedicalDisclaimer({ label, text }: MedicalDisclaimerProps) {
   return (
     <View style={styles.root}>
-      <Text style={styles.text}>
-        This report is informational and does not replace advice from a licensed
-        clinician. Confirm all decisions with your care team.
-      </Text>
+      <Text style={styles.text}>{`${label} ${text}`}</Text>
     </View>
   );
 }

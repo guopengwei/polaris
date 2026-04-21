@@ -72,6 +72,7 @@ export const de: TranslationDictionaryOverride = {
       upload: "Hochladen",
       search: "Suchen",
       filter: "Filtern",
+      sort: "Sortieren",
       addFilter: "Filter hinzufügen",
       export: "Exportieren",
       remove: "Entfernen",
@@ -301,6 +302,8 @@ export const de: TranslationDictionaryOverride = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# Patientenkontext-Snapshot",
+        patientDemographics: "## Patientendemografie",
+        clinicalEntities: "## Klinische Entitäten (aus Dokumenten)",
         documentSummaries: "## Dokumentzusammenfassungen",
         selfReports: "## Selbstberichte",
         biomarkers: "## Biomarker",
@@ -322,6 +325,7 @@ export const de: TranslationDictionaryOverride = {
           headers: {
             biomarker: "Biomarker",
             value: "Wert",
+            range: "Bereich",
             flagged: "Markiert",
             observed: "Beobachtet",
           },
@@ -363,6 +367,21 @@ export const de: TranslationDictionaryOverride = {
         recent: "kürzlich",
         sourceChat: "Assistent-Chat",
         sourceDeepSearch: "Tiefenrecherche",
+      },
+      profile: {
+        primaryDiagnosis: "Hauptdiagnose",
+        stage: "Stadium",
+        dateOfBirth: "Geburtsdatum",
+        careFacility: "Behandlungseinrichtung",
+        oncologyLead: "Leitender Onkologe",
+      },
+      entities: {
+        diagnoses: "Diagnosen",
+        treatments: "Behandlungen",
+        medications: "Medikamente",
+      },
+      labels: {
+        clinicalImplications: "Klinische Implikationen",
       },
       documentSummaryUnavailableTemplate:
         "Zusammenfassung für Dokument {id} ist noch nicht verfügbar",
@@ -1085,6 +1104,7 @@ export const de: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "Bitte geben Sie eine gültige Zahl ein.",
       valueRequired: "Wert ist erforderlich.",
+      valueTooLong: "Der Wert ist zu lang (max. 500 Zeichen).",
       observationDateRequired: "Beobachtungsdatum ist erforderlich.",
       dateInvalid: "Bitte geben Sie ein gültiges Datum ein.",
       biomarkerNameRequired: "Bitte geben Sie einen Biomarker-Namen ein.",
@@ -1098,6 +1118,11 @@ export const de: TranslationDictionaryOverride = {
       noteTooLong: "Bitte halten Sie die Notiz unter 2000 Zeichen.",
       noteOrSymptomRequired:
         "Bitte fügen Sie eine Notiz oder ein Symptom hinzu.",
+      idRequired: "ID ist erforderlich.",
+      eventTypeInvalid: "Bitte wählen Sie einen gültigen Ereignistyp.",
+      titleRequired: "Titel ist erforderlich.",
+      titleTooLong: "Der Titel ist zu lang (max. 200 Zeichen).",
+      descriptionTooLong: "Die Beschreibung ist zu lang (max. 1000 Zeichen).",
     },
     adminPatients: {
       patientNameRequired: "Patientenname ist erforderlich.",
@@ -1277,11 +1302,16 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
+      professional: "Professionell",
+      professionalBadge: "Pro",
+      notProfessional: "Nicht professionell",
       detail: {
         deleteAccount: "Betreuerkonto löschen",
         joinedTemplate: "Beigetreten {relative}",
         lastUpdatedTemplate: "Zuletzt aktualisiert {relative}",
         roleLabel: "Rolle",
+        professionalLabel: "Mitgliedschaft",
+        professionalGrantedByTemplate: "Gewährt von {name} am {date}",
         statusLabel: "Status",
         statusActive: "Aktiv",
         statusBanned: "Gesperrt",
@@ -1345,6 +1375,9 @@ export const de: TranslationDictionaryOverride = {
         title: "Betreuungsperson bearbeiten",
         description:
           "Änderungen an den Details der Betreuungsperson. Änderungen gelten für alle verbundenen Patienten.",
+        professionalMembership: "Professionelle Mitgliedschaft",
+        professionalMembershipDescription:
+          "Gewährt Zugriff auf exklusive Werkzeuge für Fachpersonen (HIS/EMR-Export und Patientenaufklärungsberichte).",
         save: "Änderungen speichern",
         saving: "Wird gespeichert…",
         toasts: {
@@ -1362,8 +1395,14 @@ export const de: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "Betreuungsperson",
+          professional: "Professionell",
           patients: "Patienten",
           createdAt: "Erstellt",
+        },
+        filters: {
+          professional: "Professionell",
+          professionalBadge: "Pro",
+          notProfessional: "Nicht professionell",
         },
         patients: {
           activeTemplate: "Aktiv: {count}",
@@ -3476,6 +3515,27 @@ export const de: TranslationDictionaryOverride = {
       pageTitle: "Tools entdecken",
       pageDescription:
         "Zusätzliche Tools, wenn Sie bereit für mehr Details sind.",
+      hisExport: "Klinische Eingabe für EMR",
+      hisExportDescription:
+        "Erstellen Sie strukturierte klinische Daten und narrative Notizen für HIS/EMR-Systeme.",
+      hisExportRequiresGuideline:
+        "Führen Sie zuerst die Leitlinienanalyse aus, um diese Funktion zu aktivieren.",
+      hisExportGuidelineDate: "Basierend auf der Leitlinienanalyse vom {date}",
+      patientEducation: "Patientenaufklärungsbericht",
+      patientEducationDescription:
+        "Erstellen Sie einen Bericht in einfacher Sprache für Patienten zum Mitnehmen.",
+      proFeatureCost: "{credits} Guthaben",
+      hisExportFields: {
+        diagnosis: "Diagnose",
+        staging: "Stadieneinteilung",
+        treatmentPlan: "Behandlungsplan",
+        medications: "Medikamente",
+        biomarkers: "Biomarker",
+        narrative: "Narrativer Text",
+      },
+      copyToClipboard: "In die Zwischenablage kopieren",
+      copiedToClipboard: "Kopiert!",
+      downloadPdf: "PDF herunterladen",
       openTool: "Öffnen",
       runAll: {
         title: "Alle Analysen ausführen",
@@ -3910,6 +3970,7 @@ export const de: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Korrigieren oder ergänzen Sie die Zusammenfassung für Patienten und den Assistenten.",
         tabs: {
+          summary: "Zusammenfassung",
           fullText: "Volltext",
           original: "Original",
           review: "Überprüfung",
@@ -4764,6 +4825,15 @@ export const de: TranslationDictionaryOverride = {
           processing: "Suche läuft – das kann einen Moment dauern.",
           queued: "In Warteschlange für die nächste Suche.",
           idle: "Starten Sie den Abgleich, um Empfehlungen zu erhalten.",
+        },
+        progressPhases: {
+          waiting: "Ihre Suchanfrage wird vorbereitet…",
+          searching:
+            "ClinicalTrials.gov wird nach passenden Studien durchsucht…",
+          analyzing: "Analysiere {count} Studien anhand Ihres Profils…",
+          saving: "Ergebnisse werden finalisiert…",
+          done: "Abgleich abgeschlossen.",
+          error: "Beim Abgleich ist ein Fehler aufgetreten.",
         },
         matches: {
           singular: "{count} Studie gefunden.",
@@ -7214,6 +7284,17 @@ export const de: TranslationDictionaryOverride = {
         actions: {
           showMore: "Mehr anzeigen",
           showLess: "Weniger anzeigen",
+        },
+        resourceTypes: {
+          patient_workspace: "Patienten-Arbeitsbereich",
+          document: "Dokument",
+          message: "Nachricht",
+          message_thread: "Nachrichten-Thread",
+          task: "Aufgabe",
+          caregiver_access: "Betreuer-Zugriff",
+          audit_log: "Audit-Log",
+          data_campaign: "Datenkampagne",
+          credits: "Guthaben",
         },
         roles: {
           admin: "Administrator",

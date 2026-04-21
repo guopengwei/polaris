@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const zh: TranslationDictionaryOverride = {
@@ -6808,6 +6809,17 @@ export const zh: TranslationDictionaryOverride = {
           supportTeam: "照护者",
           unknown: "未知",
         },
+        resourceTypes: {
+          patient_workspace: "患者工作区",
+          document: "文档",
+          message: "消息",
+          message_thread: "消息线程",
+          task: "任务",
+          caregiver_access: "照护访问",
+          audit_log: "审计日志",
+          data_campaign: "数据活动",
+          credits: "积分",
+        },
       },
       relativeFallback: "最近",
     },
@@ -7216,3 +7228,117 @@ export const zh: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(zh.common!.actions!, {
+  sort: "排序",
+});
+
+Object.assign(zh.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## 患者人口统计",
+  clinicalEntities: "## 临床实体（来自文档）",
+});
+
+Object.assign(zh.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "范围",
+});
+
+zh.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "主要诊断",
+  stage: "分期",
+  dateOfBirth: "出生日期",
+  careFacility: "就诊机构",
+  oncologyLead: "肿瘤科主治医生",
+};
+
+zh.common!.patientContextSnapshot!.entities = {
+  diagnoses: "诊断",
+  treatments: "治疗",
+  medications: "用药",
+};
+
+zh.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "临床意义",
+};
+
+Object.assign(zh.validation!.patientInsights!, {
+  valueTooLong: "数值过长（最多 500 个字符）。",
+  idRequired: "ID 为必填项。",
+  eventTypeInvalid: "请选择有效的事件类型。",
+  titleRequired: "标题为必填项。",
+  titleTooLong: "标题过长（最多 200 个字符）。",
+  descriptionTooLong: "描述过长（最多 1000 个字符）。",
+});
+
+Object.assign(zh.admin!.caregivers!, {
+  professional: "专业",
+  professionalBadge: "专业版",
+  notProfessional: "非专业",
+});
+
+Object.assign(zh.admin!.caregivers!.detail!, {
+  professionalLabel: "会员资格",
+  professionalGrantedByTemplate: "{date} 由 {name} 授予",
+});
+
+Object.assign(zh.admin!.caregivers!.edit!, {
+  professionalMembership: "专业会员资格",
+  professionalMembershipDescription:
+    "授予专属专业工具的访问权限（HIS/EMR 导出和患者教育报告）。",
+});
+
+Object.assign(zh.admin!.caregivers!.table!.columns!, {
+  professional: "专业",
+});
+
+zh.admin!.caregivers!.table!.filters = {
+  professional: "专业",
+  professionalBadge: "专业版",
+  notProfessional: "非专业",
+};
+
+Object.assign(zh.dashboard!.explore!, {
+  hisExport: "EMR 临床输入",
+  hisExportDescription: "为 HIS/EMR 系统生成结构化临床数据和叙述性备注。",
+  hisExportRequiresGuideline: "请先运行指南分析以启用此功能。",
+  hisExportGuidelineDate: "基于 {date} 的指南分析",
+  patientEducation: "患者教育报告",
+  patientEducationDescription: "生成便于患者带回家的通俗报告。",
+  proFeatureCost: "{credits} 积分",
+  copyToClipboard: "复制到剪贴板",
+  copiedToClipboard: "已复制！",
+  downloadPdf: "下载 PDF",
+});
+
+zh.dashboard!.explore!.hisExportFields = {
+  diagnosis: "诊断",
+  staging: "分期",
+  treatmentPlan: "治疗计划",
+  medications: "用药",
+  biomarkers: "生物标志物",
+  narrative: "叙述",
+};
+
+Object.assign(zh.dashboard!.documents!.detail!.tabs!, {
+  summary: "摘要",
+});
+
+zh.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "正在准备您的匹配请求…",
+  searching: "正在 ClinicalTrials.gov 上搜索相关研究…",
+  analyzing: "正在根据您的资料分析 {count} 项试验…",
+  saving: "正在完成结果整理…",
+  done: "匹配已完成。",
+  error: "匹配时遇到错误。",
+};
+
+zh.dashboard!.trials!.grouping!.trialCount = "{count} 项临床试验{s}";
+zh.dashboard!.trials!.payment!.availableCredits = "可用积分：{count} 积分{s}";
+zh.dashboard!.trials!.payment!.freeRunsLeft =
+  "剩余 {runs} 个免费积分{s_runs}（{credits} 个试用积分{s}）";
+zh.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "可用 {balance} 积分{s}";
+zh.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "剩余 {remaining} 个免费积分{s_runs}（{total} 个免费试用积分{s_credits}）";
+zh.dashboard!.deepSearch!.credits!.available = "可用 {count} 积分{s}";
+zh.dashboard!.deepSearch!.credits!.freeTrial =
+  "剩余 {runs} 个免费积分{s_runs}（{credits} 个免费试用积分{s_credits}）";

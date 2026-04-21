@@ -4,6 +4,7 @@ import {
 } from "@workers/shared/queues";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import {
   REPORT_EMAIL_RATE_LIMIT,
@@ -55,6 +56,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   }
 
   const { user } = await requireUser(request);
+  const { language } = await resolveRequestLanguage(request);
   const reportType = parseReportPdfType(params.reportType);
   const reportId = params.reportId?.trim();
 
@@ -138,6 +140,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
   const message = createReportEmailQueueMessage({
     to: parsedPayload.data.to,
+    language,
     reportType,
     reportId,
     patientId: record.patientId,

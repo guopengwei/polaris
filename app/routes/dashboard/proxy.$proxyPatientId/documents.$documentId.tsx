@@ -66,7 +66,7 @@ export const handle = {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {
-    throw new Response("Forbidden", { status: 403 });
+    throw new Response("forbidden", { status: 403 });
   }
 
   const { language } = await resolveRequestLanguage(request);
@@ -90,7 +90,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {
-    throw new Response("Forbidden", { status: 403 });
+    throw new Response("forbidden", { status: 403 });
   }
 
   const { language } = await resolveRequestLanguage(request);

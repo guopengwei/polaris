@@ -50,6 +50,7 @@ import {
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   formatBiomarkerDate,
@@ -443,13 +444,16 @@ function TimelinePanel({
   const isMobile = useIsMobile();
   const [isExpanded, setIsExpanded] = useState(false);
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const dateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+      return new Intl.DateTimeFormat(localeTag, { dateStyle: "medium" });
     } catch {
-      return new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
+        dateStyle: "medium",
+      });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const shouldCollapse = isMobile && events.length > 2;
   return (

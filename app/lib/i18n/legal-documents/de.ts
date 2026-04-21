@@ -279,7 +279,7 @@ export const legalDocuments = {
         ],
       },
       {
-        heading: "Incident Response",
+        heading: "Reaktion auf Sicherheitsvorfälle",
         content: [
           "Wir unterhalten einen Incident-Response-Plan, um schnell auf Sicherheitsereignisse reagieren zu können. Im unwahrscheinlichen Fall einer Datenschutzverletzung werden wir betroffene Benutzer gemäß geltendem Recht benachrichtigen.",
           "Wenn Sie eine Sicherheitslücke entdecken, melden Sie diese bitte an security@polaris.dpath.ai.",

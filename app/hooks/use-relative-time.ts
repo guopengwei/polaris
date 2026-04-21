@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { useI18n } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 
 type RelativeTimeUnit =
   | "second"
@@ -94,14 +95,17 @@ export function useRelativeTimeFormatter(options?: {
 }) {
   const { language } = useI18n();
   const numeric: RelativeTimeNumeric = options?.numeric ?? "auto";
+  const localeTag = React.useMemo(() => getIntlLocaleTag(language), [language]);
 
   const formatter = React.useMemo(() => {
     try {
-      return new Intl.RelativeTimeFormat(language, { numeric });
+      return new Intl.RelativeTimeFormat(localeTag, { numeric });
     } catch {
-      return new Intl.RelativeTimeFormat("en", { numeric });
+      return new Intl.RelativeTimeFormat(getIntlLocaleTag(undefined), {
+        numeric,
+      });
     }
-  }, [language, numeric]);
+  }, [localeTag, numeric]);
 
   return React.useCallback(
     (value: RelativeTimeInput | null | undefined) => {
@@ -124,6 +128,7 @@ export function useRelativeTimeFormatter(options?: {
 
 export function useRelativeTimeDistanceFormatter() {
   const { language } = useI18n();
+  const localeTag = React.useMemo(() => getIntlLocaleTag(language), [language]);
 
   const formatters = React.useMemo(() => {
     const create = (nextLanguage: string) => {
@@ -140,11 +145,11 @@ export function useRelativeTimeDistanceFormatter() {
     };
 
     try {
-      return create(language);
+      return create(localeTag);
     } catch {
-      return create("en");
+      return create(getIntlLocaleTag(undefined));
     }
-  }, [language]);
+  }, [localeTag]);
 
   return React.useCallback(
     (value: RelativeTimeInput | null | undefined) => {

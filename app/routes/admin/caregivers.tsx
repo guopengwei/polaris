@@ -12,7 +12,7 @@ import { CreateCaregiverDialog } from "~/components/admin/caregivers/create-care
 import { PageHeader } from "~/components/layout/page-header";
 import { Card, CardContent } from "~/components/ui/card";
 import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -134,6 +134,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function AdminCaregiversRoute() {
   const { caregivers } = useLoaderData<LoaderData>();
+  const { language } = useI18n();
   const t = useTranslations().admin.caregivers;
   const revalidator = useRevalidator();
   const [pendingMembershipUpdate, setPendingMembershipUpdate] = useState<{
@@ -240,6 +241,7 @@ export default function AdminCaregiversRoute() {
         description={formatCountTranslation(
           t.activeRecordsTemplate,
           caregivers.length,
+          language,
         )}
         actionsClassName="w-full sm:w-auto"
         actions={

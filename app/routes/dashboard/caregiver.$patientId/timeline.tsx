@@ -28,6 +28,7 @@ import {
   TimelineVisualization,
 } from "~/components/ui/timeline-visualization";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getPatientTimeline,
@@ -152,6 +153,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   const translations = useTranslations();
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const { supportWorkspace, dashboard } = translations;
   const common = translations.common;
   const t = supportWorkspace.timeline;
@@ -172,33 +174,33 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   const eventDateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const monthYearFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         month: "long",
         year: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         month: "long",
         year: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const formatEventDate = useMemo(() => {
     return (value: string) => {

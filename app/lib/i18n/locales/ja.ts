@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ja: TranslationDictionaryOverride = {
@@ -7084,6 +7085,17 @@ export const ja: TranslationDictionaryOverride = {
           supportTeam: "介護者",
           unknown: "不明",
         },
+        resourceTypes: {
+          patient_workspace: "患者ワークスペース",
+          document: "ドキュメント",
+          message: "メッセージ",
+          message_thread: "メッセージスレッド",
+          task: "タスク",
+          caregiver_access: "介護アクセス",
+          audit_log: "監査ログ",
+          data_campaign: "データキャンペーン",
+          credits: "クレジット",
+        },
       },
       relativeFallback: "最近",
     },
@@ -7511,3 +7523,124 @@ export const ja: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(ja.common!.actions!, {
+  sort: "並べ替え",
+});
+
+Object.assign(ja.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## 患者基本情報",
+  clinicalEntities: "## 臨床エンティティ（文書から抽出）",
+});
+
+Object.assign(ja.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "範囲",
+});
+
+ja.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "主診断",
+  stage: "病期",
+  dateOfBirth: "生年月日",
+  careFacility: "医療機関",
+  oncologyLead: "主治腫瘍医",
+};
+
+ja.common!.patientContextSnapshot!.entities = {
+  diagnoses: "診断",
+  treatments: "治療",
+  medications: "薬剤",
+};
+
+ja.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "臨床的意義",
+};
+
+Object.assign(ja.validation!.patientInsights!, {
+  valueTooLong: "値が長すぎます（最大500文字）。",
+  idRequired: "IDは必須です。",
+  eventTypeInvalid: "有効なイベント種別を選択してください。",
+  titleRequired: "タイトルは必須です。",
+  titleTooLong: "タイトルが長すぎます（最大200文字）。",
+  descriptionTooLong: "説明が長すぎます（最大1000文字）。",
+});
+
+Object.assign(ja.admin!.caregivers!, {
+  professional: "専門職",
+  professionalBadge: "プロ",
+  notProfessional: "一般",
+});
+
+Object.assign(ja.admin!.caregivers!.detail!, {
+  professionalLabel: "メンバーシップ",
+  professionalGrantedByTemplate: "{date}に{name}によって付与",
+});
+
+Object.assign(ja.admin!.caregivers!.edit!, {
+  professionalMembership: "専門メンバーシップ",
+  professionalMembershipDescription:
+    "限定の専門ツール（HIS/EMRエクスポートと患者教育レポート）へのアクセスを付与します。",
+});
+
+Object.assign(ja.admin!.caregivers!.table!.columns!, {
+  professional: "専門職",
+});
+
+ja.admin!.caregivers!.table!.filters = {
+  professional: "専門職",
+  professionalBadge: "プロ",
+  notProfessional: "一般",
+};
+
+Object.assign(ja.dashboard!.explore!, {
+  hisExport: "EMR向け臨床入力",
+  hisExportDescription:
+    "HIS/EMRシステム向けの構造化された臨床データと記述ノートを生成します。",
+  hisExportRequiresGuideline:
+    "この機能を有効にするには、先にガイドライン分析を実行してください。",
+  hisExportGuidelineDate: "{date}のガイドライン分析に基づく",
+  patientEducation: "患者向け教育レポート",
+  patientEducationDescription:
+    "患者が持ち帰れる平易な言葉のレポートを生成します。",
+  proFeatureCost: "{credits}クレジット",
+  copyToClipboard: "クリップボードにコピー",
+  copiedToClipboard: "コピーしました！",
+  downloadPdf: "PDFをダウンロード",
+});
+
+ja.dashboard!.explore!.hisExportFields = {
+  diagnosis: "診断",
+  staging: "病期",
+  treatmentPlan: "治療計画",
+  medications: "薬剤",
+  biomarkers: "バイオマーカー",
+  narrative: "記述",
+};
+
+Object.assign(ja.dashboard!.documents!.detail!.tabs!, {
+  summary: "要約",
+});
+
+ja.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "マッチング依頼を準備しています…",
+  searching: "関連する試験をClinicalTrials.govで検索しています…",
+  analyzing: "{count}件の試験をあなたのプロフィールと照合して分析しています…",
+  saving: "結果を確定しています…",
+  done: "マッチングが完了しました。",
+  error: "マッチング中にエラーが発生しました。",
+};
+
+ja.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "返信待ちの未読メッセージ{suffix}が{count}件あります。";
+
+ja.dashboard!.trials!.grouping!.trialCount = "{count}件の臨床試験{s}";
+ja.dashboard!.trials!.payment!.availableCredits =
+  "利用可能なクレジットは{count}クレジット{s}です";
+ja.dashboard!.trials!.payment!.freeRunsLeft =
+  "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s}）";
+ja.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "{balance}クレジット{s}利用可能";
+ja.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "{remaining}件の無料クレジット{s_runs}が残っています（合計{total}件の無料トライアルクレジット{s_credits}）";
+ja.dashboard!.deepSearch!.credits!.available = "{count}クレジット{s}利用可能";
+ja.dashboard!.deepSearch!.credits!.freeTrial =
+  "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s_credits}）";

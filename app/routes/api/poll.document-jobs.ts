@@ -18,10 +18,22 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const patientIdParam = url.searchParams.get("patientId");
 
   if (!documentId) {
-    return data({ error: "documentId is required" }, { status: 400 });
+    return data(
+      {
+        error: "document_id_required",
+        errorCode: "document_id_required",
+      },
+      { status: 400 },
+    );
   }
   if (patientIdParam !== null && !patientIdParam.trim()) {
-    return data({ error: "patientId is required" }, { status: 400 });
+    return data(
+      {
+        error: "patient_id_required",
+        errorCode: "patient_id_required",
+      },
+      { status: 400 },
+    );
   }
   const expectedPatientId = patientIdParam?.trim() ?? null;
 
@@ -39,7 +51,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     !document ||
     (expectedPatientId && expectedPatientId !== document.patientId)
   ) {
-    return data({ error: "Document not found" }, { status: 404 });
+    return data(
+      {
+        error: "document_not_found",
+        errorCode: "document_not_found",
+      },
+      { status: 404 },
+    );
   }
 
   await assertPatientAccess(user.id, user.role, document.patientId);

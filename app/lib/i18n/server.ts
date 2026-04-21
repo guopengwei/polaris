@@ -93,8 +93,35 @@ function parseAcceptLanguage(header: string) {
   const seen = new Set<string>();
   return header
     .split(",")
-    .map((value) => value.split(";")[0]?.trim())
-    .filter((value): value is string => Boolean(value))
+    .map((value, index) => {
+      const [rawLocale = "", ...params] = value.split(";");
+      const locale = rawLocale.trim();
+      let quality = 1;
+
+      for (const param of params) {
+        const trimmed = param.trim();
+        if (!trimmed.startsWith("q=")) {
+          continue;
+        }
+        const parsed = Number.parseFloat(trimmed.slice(2));
+        if (Number.isFinite(parsed)) {
+          quality = Math.max(0, Math.min(1, parsed));
+        }
+      }
+
+      return { locale, quality, index };
+    })
+    .filter(
+      (entry): entry is { locale: string; quality: number; index: number } =>
+        Boolean(entry.locale) && entry.quality > 0,
+    )
+    .sort((left, right) => {
+      if (right.quality !== left.quality) {
+        return right.quality - left.quality;
+      }
+      return left.index - right.index;
+    })
+    .map((entry) => entry.locale)
     .flatMap(expandLocaleCandidate)
     .filter((locale): locale is string => {
       if (!locale || seen.has(locale)) {

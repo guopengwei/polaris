@@ -5,6 +5,7 @@ import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { hasCaregiverCapability } from "~/lib/services/caregiver-access.server";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
@@ -237,7 +238,7 @@ async function handleCreate(
       firstName: notificationRecipient.name || "there",
       title,
       dueDate: dueDateValue
-        ? new Intl.DateTimeFormat(language, {
+        ? new Intl.DateTimeFormat(getIntlLocaleTag(language), {
             dateStyle: "full",
             timeStyle: "short",
           }).format(dueDateValue)

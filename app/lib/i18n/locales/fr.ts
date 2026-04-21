@@ -73,6 +73,7 @@ export const fr: TranslationDictionaryOverride = {
       upload: "Téléverser",
       search: "Rechercher",
       filter: "Filtrer",
+      sort: "Trier",
       addFilter: "Ajouter un filtre",
       export: "Exporter",
       remove: "Retirer",
@@ -304,6 +305,8 @@ export const fr: TranslationDictionaryOverride = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# Instantané du contexte patient",
+        patientDemographics: "## Données démographiques du patient",
+        clinicalEntities: "## Entités cliniques (issues des documents)",
         documentSummaries: "## Résumés de documents",
         selfReports: "## Auto-déclarations",
         biomarkers: "## Biomarqueurs",
@@ -325,6 +328,7 @@ export const fr: TranslationDictionaryOverride = {
           headers: {
             biomarker: "Biomarqueur",
             value: "Valeur",
+            range: "Plage",
             flagged: "Signalé",
             observed: "Observé",
           },
@@ -366,6 +370,21 @@ export const fr: TranslationDictionaryOverride = {
         recent: "récent",
         sourceChat: "chat de l’assistant",
         sourceDeepSearch: "recherche approfondie",
+      },
+      profile: {
+        primaryDiagnosis: "Diagnostic principal",
+        stage: "Stade",
+        dateOfBirth: "Date de naissance",
+        careFacility: "Établissement de soins",
+        oncologyLead: "Oncologue référent",
+      },
+      entities: {
+        diagnoses: "Diagnostics",
+        treatments: "Traitements",
+        medications: "Médicaments",
+      },
+      labels: {
+        clinicalImplications: "Implications cliniques",
       },
       documentSummaryUnavailableTemplate:
         "Résumé non disponible pour le document {id}",
@@ -1084,6 +1103,7 @@ export const fr: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "Saisissez un nombre valide.",
       valueRequired: "La valeur est requise.",
+      valueTooLong: "La valeur est trop longue (500 caractères max.).",
       observationDateRequired: "La date d’observation est requise.",
       dateInvalid: "Saisissez une date valide.",
       biomarkerNameRequired: "Saisissez un nom de biomarqueur.",
@@ -1096,6 +1116,12 @@ export const fr: TranslationDictionaryOverride = {
       severityInvalid: "Sélectionnez un niveau de sévérité.",
       noteTooLong: "Gardez la note sous 2000 caractères.",
       noteOrSymptomRequired: "Ajoutez une note ou un symptôme à enregistrer.",
+      idRequired: "L’identifiant est requis.",
+      eventTypeInvalid: "Sélectionnez un type d’événement valide.",
+      titleRequired: "Le titre est requis.",
+      titleTooLong: "Le titre est trop long (200 caractères max.).",
+      descriptionTooLong:
+        "La description est trop longue (1000 caractères max.).",
     },
     adminPatients: {
       patientNameRequired: "Le nom du patient est requis.",
@@ -1275,11 +1301,16 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
+      professional: "Professionnel",
+      professionalBadge: "Pro",
+      notProfessional: "Non professionnel",
       detail: {
         deleteAccount: "Supprimer le compte de l’aidant",
         joinedTemplate: "Inscrit {relative}",
         lastUpdatedTemplate: "Dernière mise à jour {relative}",
         roleLabel: "Rôle",
+        professionalLabel: "Adhésion",
+        professionalGrantedByTemplate: "Accordée par {name} le {date}",
         statusLabel: "Statut",
         statusActive: "Actif",
         statusBanned: "Banni",
@@ -1340,6 +1371,9 @@ export const fr: TranslationDictionaryOverride = {
         title: "Modifier l'aidant",
         description:
           "Mettre à jour les informations de l'aidant. Les modifications s'appliquent à tous les patients connectés.",
+        professionalMembership: "Adhésion professionnelle",
+        professionalMembershipDescription:
+          "Accorde l’accès à des outils exclusifs pour les professionnels (export HIS/EMR et rapports d’éducation patient).",
         save: "Enregistrer les modifications",
         saving: "Enregistrement…",
         toasts: {
@@ -1357,8 +1391,14 @@ export const fr: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "Aidant",
+          professional: "Professionnel",
           patients: "Patients",
           createdAt: "Créé le",
+        },
+        filters: {
+          professional: "Professionnel",
+          professionalBadge: "Pro",
+          notProfessional: "Non professionnel",
         },
         patients: {
           activeTemplate: "Actifs : {count}",
@@ -1792,7 +1832,7 @@ export const fr: TranslationDictionaryOverride = {
         statusSelectLabel: "Statut de la campagne",
         statuses: {
           draft: "Brouillon",
-          active: "Active",
+          active: "Actif",
           paused: "En pause",
           archived: "Archivée",
           completed: "Terminée",
@@ -3470,6 +3510,27 @@ export const fr: TranslationDictionaryOverride = {
       pageTitle: "Explorer les outils",
       pageDescription:
         "Des outils supplémentaires quand vous souhaitez plus de détails.",
+      hisExport: "Entrée clinique pour HIS/EMR",
+      hisExportDescription:
+        "Générez des données cliniques structurées et des notes narratives pour les systèmes HIS/EMR.",
+      hisExportRequiresGuideline:
+        "Lancez d’abord l’analyse des directives pour activer cette fonctionnalité.",
+      hisExportGuidelineDate: "Basé sur l’analyse des directives du {date}",
+      patientEducation: "Rapport d’éducation du patient",
+      patientEducationDescription:
+        "Générez un rapport en langage clair que le patient pourra emporter.",
+      proFeatureCost: "{credits} crédits",
+      hisExportFields: {
+        diagnosis: "Diagnostic",
+        staging: "Stadification",
+        treatmentPlan: "Plan de traitement",
+        medications: "Médicaments",
+        biomarkers: "Biomarqueurs",
+        narrative: "Narratif",
+      },
+      copyToClipboard: "Copier dans le presse-papiers",
+      copiedToClipboard: "Copié !",
+      downloadPdf: "Télécharger le PDF",
       openTool: "Ouvrir",
       runAll: {
         title: "Lancer toutes les analyses",
@@ -3895,6 +3956,7 @@ export const fr: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Saisissez ici le texte corrigé pour le patient et l'assistant.",
         tabs: {
+          summary: "Résumé",
           fullText: "Texte complet",
           original: "Original",
           review: "Révision",
@@ -4568,7 +4630,7 @@ export const fr: TranslationDictionaryOverride = {
       showingCount: "{filtered} événements affichés sur {total}.",
       actions: {
         print: "Imprimer",
-        exportCsv: "Export CSV",
+        exportCsv: "Exporter en CSV",
       },
       empty:
         "Aucun événement trouvé. Polaris ajoutera automatiquement les prochains documents traités.",
@@ -4744,6 +4806,14 @@ export const fr: TranslationDictionaryOverride = {
           processing: "Recherche en cours… cela peut prendre quelques minutes.",
           queued: "Votre demande est en file d'attente.",
           idle: "Lancez la recherche pour obtenir des suggestions d'essais.",
+        },
+        progressPhases: {
+          waiting: "Préparation de votre demande de recherche…",
+          searching: "Recherche d’essais pertinents sur ClinicalTrials.gov…",
+          analyzing: "Analyse de {count} essais selon votre profil…",
+          saving: "Finalisation des résultats…",
+          done: "Recherche terminée.",
+          error: "La recherche a rencontré une erreur.",
         },
         matches: {
           singular: "{count} essai identifié.",
@@ -4935,7 +5005,7 @@ export const fr: TranslationDictionaryOverride = {
           "Vous n'avez pas assez de crédits pour lancer la recherche. Chaque analyse coûte {credits} crédits.",
         availableCredits: "{count} crédit{s} disponible{s}",
         freeRunsLeft:
-          "{runs} essai{s} gratuit{s} restant{s} ({credits} crédit{s} d'essai)",
+          "{runs} essai{s_runs} gratuit{s} restant{s} ({credits} crédit{s} d'essai)",
         purchaseButton: "Acheter des crédits",
       },
       filters: {
@@ -5077,7 +5147,7 @@ export const fr: TranslationDictionaryOverride = {
       breadcrumb: "Recherche avancée",
       pageTitle: "Recherche avancée",
       pageDescription:
-        "Combinez une recherche IA et Google Search pour identifier de nouvelles pistes thérapeutiques et accéder aux dernières preuves cliniques pertinentes pour votre dossier.",
+        "Combinez une recherche IA et la Recherche Google pour identifier de nouvelles pistes thérapeutiques et accéder aux dernières preuves cliniques pertinentes pour votre dossier.",
       reportModal: {
         userQuestionLabel: "Question de l’utilisateur",
         reportTitle: "Rapport Polaris de recherche avancée",
@@ -5105,9 +5175,9 @@ export const fr: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Lancez votre première recherche avancée",
         placeholderDescription:
-          "Dites-nous quoi chercher et nous lancerons une analyse en 3 étapes avec IA + Google Search.",
+          "Dites-nous quoi chercher et nous lancerons une analyse en 3 étapes avec IA + Recherche Google.",
         badges: {
-          geminiWithSearch: "IA + Google Search",
+          geminiWithSearch: "IA + Recherche Google",
           rounds: "3 étapes d'analyse",
           references: "Sources citées & vérifiées",
         },
@@ -7193,6 +7263,17 @@ export const fr: TranslationDictionaryOverride = {
           showMore: "Afficher plus",
           showLess: "Afficher moins",
         },
+        resourceTypes: {
+          patient_workspace: "Espace patient",
+          document: "Document",
+          message: "Message",
+          message_thread: "Fil de messages",
+          task: "Tâche",
+          caregiver_access: "Accès aidant",
+          audit_log: "Journal d’audit",
+          data_campaign: "Campagne de données",
+          credits: "Crédits",
+        },
         roles: {
           admin: "Administrateur",
           patient: "Patient",
@@ -7451,7 +7532,7 @@ export const fr: TranslationDictionaryOverride = {
               title:
                 "Réunion de concertation pluridisciplinaire (RCP) moléculaire",
               description:
-                "Analyse approfondie des rapports de pathologie et de génomique avec ancrage Google Search pour les dernières recherches.",
+                "Analyse approfondie des rapports de pathologie et de génomique avec ancrage Recherche Google pour les dernières recherches.",
             },
             {
               title: "Second avis par IA",

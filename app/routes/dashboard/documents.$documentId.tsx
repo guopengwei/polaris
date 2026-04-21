@@ -65,6 +65,7 @@ type DocumentDetailData = Exclude<DocumentDetail, null>;
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 
@@ -174,20 +175,21 @@ function parseIsoDateTime(value: string) {
 
 function useDateTimeFormatter() {
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
 
   const formatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         dateStyle: "medium",
         timeStyle: "short",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         dateStyle: "medium",
         timeStyle: "short",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   return useCallback(
     (value: string) => {

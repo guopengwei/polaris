@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 export const reportEmailRequestSchema = z.object({
   to: z.string().trim().email(),
@@ -13,35 +16,62 @@ export const REPORT_EMAIL_RATE_LIMIT = {
   maxRequests: 5,
 } as const;
 
-const REPORT_EMAIL_LABELS: Record<ReportPdfType, string> = {
-  guideline: "Guideline Analysis",
-  "second-opinion": "Second Opinion",
-  "deep-search": "Deep Search",
-  mtb: "Molecular Tumor Board",
-  "trial-search": "Trial Search",
-  "patient-education": "Patient Education",
+const REPORT_EMAIL_TITLES: Record<
+  ReportPdfType,
+  (dictionary: TranslationDictionary) => string
+> = {
+  guideline: (dictionary) => dictionary.dashboard.guidelines.printHeader.title,
+  "second-opinion": (dictionary) =>
+    dictionary.dashboard.secondOpinionPage.printHeader.title,
+  "deep-search": (dictionary) =>
+    dictionary.dashboard.deepSearch.reportModal.reportTitle,
+  mtb: (dictionary) =>
+    dictionary.dashboard.molecularTumorBoard.printHeader.title,
+  "trial-search": (dictionary) => dictionary.dashboard.trials.printHeader.title,
+  "patient-education": (dictionary) =>
+    dictionary.dashboard.explore.patientEducation,
 };
 
-export function getReportEmailLabel(reportType: ReportPdfType): string {
-  return REPORT_EMAIL_LABELS[reportType];
+function getReportEmailCopy(reportType: ReportPdfType, language: LanguageCode) {
+  const dictionary = getMergedDictionary(language);
+
+  return {
+    title: REPORT_EMAIL_TITLES[reportType](dictionary),
+    referenceLabel: dictionary.common.reports.fields.reference,
+    tagline: dictionary.common.reports.tagline,
+    url: dictionary.common.reports.url,
+  };
 }
 
-export function buildReportEmailSubject(reportType: ReportPdfType): string {
-  return `Polaris Health - ${getReportEmailLabel(reportType)} Report`;
+export function getReportEmailLabel(
+  reportType: ReportPdfType,
+  language: LanguageCode = DEFAULT_LANGUAGE,
+): string {
+  return getReportEmailCopy(reportType, language).title;
+}
+
+export function buildReportEmailSubject(
+  reportType: ReportPdfType,
+  language: LanguageCode = DEFAULT_LANGUAGE,
+): string {
+  return getReportEmailLabel(reportType, language);
 }
 
 export function buildReportEmailHtml(input: {
   reportType: ReportPdfType;
   reportId: string;
+  language?: LanguageCode;
 }): string {
-  const label = getReportEmailLabel(input.reportType);
+  const copy = getReportEmailCopy(
+    input.reportType,
+    input.language ?? DEFAULT_LANGUAGE,
+  );
   return [
     '<div style="font-family: Arial, sans-serif; max-width: 640px;">',
-    `<h2>${label} Report</h2>`,
-    "<p>Your requested report PDF is attached to this email.</p>",
-    `<p><strong>Report ID:</strong> ${input.reportId}</p>`,
-    "<p>Please handle this document as sensitive health information.</p>",
-    "<p>— Polaris Health</p>",
+    `<h2>${copy.title}</h2>`,
+    `<p>${copy.tagline}</p>`,
+    `<p><strong>${copy.referenceLabel}:</strong> ${input.reportId}</p>`,
+    `<p><a href="${copy.url}">${copy.url}</a></p>`,
     "</div>",
   ].join("");
 }
@@ -49,15 +79,18 @@ export function buildReportEmailHtml(input: {
 export function buildReportEmailText(input: {
   reportType: ReportPdfType;
   reportId: string;
+  language?: LanguageCode;
 }): string {
+  const copy = getReportEmailCopy(
+    input.reportType,
+    input.language ?? DEFAULT_LANGUAGE,
+  );
   return [
-    `${getReportEmailLabel(input.reportType)} Report`,
+    copy.title,
     "",
-    "Your requested report PDF is attached to this email.",
-    `Report ID: ${input.reportId}`,
+    copy.tagline,
+    `${copy.referenceLabel}: ${input.reportId}`,
     "",
-    "Please handle this document as sensitive health information.",
-    "",
-    "Polaris Health",
+    copy.url,
   ].join("\n");
 }

@@ -29,6 +29,7 @@ import {
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   getCreditBalance,
@@ -74,6 +75,7 @@ export default function CreditSettingsRoute() {
   const { balance, transactions } = useLoaderData<typeof loader>();
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const t = useTranslations();
   const settingsT = t.dashboard.settings.pages.credits;
   const transactionT = t.dashboard.billing.transactions;
@@ -82,19 +84,19 @@ export default function CreditSettingsRoute() {
 
   const dateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const formatTransactionDate = useMemo(() => {
     return (value: unknown) => {

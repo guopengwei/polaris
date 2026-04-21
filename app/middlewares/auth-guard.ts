@@ -24,6 +24,15 @@ function getAuthRequestInfo(input: Request | Headers) {
   return { headers: input, url: null };
 }
 
+async function getRequestUiCopy(requestOrHeaders: Request | Headers) {
+  const languageRequest =
+    requestOrHeaders instanceof Request
+      ? requestOrHeaders
+      : new Request("http://localhost", { headers: requestOrHeaders });
+  const { language } = await resolveRequestLanguage(languageRequest);
+  return getMergedDictionary(language);
+}
+
 // Get current session explicitly from request headers
 export async function getCurrentSession(
   headers: Headers,
@@ -57,33 +66,39 @@ export async function requireUser(
     if (shouldRedirect) {
       throw redirect(href("/auth/sign-in"));
     }
-    const languageRequest =
-      requestOrHeaders instanceof Request
-        ? requestOrHeaders
-        : new Request("http://localhost", { headers });
-    const { language } = await resolveRequestLanguage(languageRequest);
-    const uiCopy = getMergedDictionary(language);
-    throw data({ error: uiCopy.common.messages.unauthorized }, { status: 401 });
+    const uiCopy = await getRequestUiCopy(requestOrHeaders);
+    throw data(
+      {
+        error: uiCopy.common.messages.unauthorized,
+        errorCode: "unauthorized",
+      },
+      { status: 401 },
+    );
   }
 
   if (!session.user || !isValidUserRole(session.user.role)) {
     if (shouldRedirect) {
       throw redirect(`${href("/auth/complete-profile")}?reason=role_required`);
     }
-    const languageRequest =
-      requestOrHeaders instanceof Request
-        ? requestOrHeaders
-        : new Request("http://localhost", { headers });
-    const { language } = await resolveRequestLanguage(languageRequest);
-    const uiCopy = getMergedDictionary(language);
+    const uiCopy = await getRequestUiCopy(requestOrHeaders);
     throw data(
-      { error: uiCopy.common.messages.profileIncomplete },
+      {
+        error: uiCopy.common.messages.profileIncomplete,
+        errorCode: "profile_incomplete",
+      },
       { status: 403 },
     );
   }
 
   if (session.user.isProxy) {
-    throw new Response("Proxy users cannot authenticate", { status: 403 });
+    const uiCopy = await getRequestUiCopy(requestOrHeaders);
+    throw data(
+      {
+        error: uiCopy.common.messages.forbidden,
+        errorCode: "proxy_authentication_forbidden",
+      },
+      { status: 403 },
+    );
   }
 
   return session;

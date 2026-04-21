@@ -19,6 +19,7 @@ import {
   reminderDeliveries,
   reminderSchedules,
 } from "~/lib/database/schema";
+import { isLanguageCode } from "~/lib/i18n/config";
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
 import {
@@ -500,7 +501,10 @@ async function processReportEmailDelivery(
 ) {
   const db = getWorkerDb(env);
   const deliveryKey = buildReportEmailDeliveryKey(message);
-  const subject = buildReportEmailSubject(message.reportType);
+  const language = isLanguageCode(message.language)
+    ? message.language
+    : undefined;
+  const subject = buildReportEmailSubject(message.reportType, language);
   const now = new Date();
 
   await db
@@ -620,10 +624,12 @@ async function processReportEmailDelivery(
     const html = buildReportEmailHtml({
       reportType: message.reportType,
       reportId: message.reportId,
+      language,
     });
     const text = buildReportEmailText({
       reportType: message.reportType,
       reportId: message.reportId,
+      language,
     });
     const filename =
       message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;

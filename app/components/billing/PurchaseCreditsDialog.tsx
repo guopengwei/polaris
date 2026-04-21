@@ -126,7 +126,11 @@ export function PurchaseCreditsDialog({
 
   const totalPriceCents = effectiveCredits * basePriceCents;
   const analysisCount = Math.floor(effectiveCredits / CREDITS_PER_ANALYSIS);
-  const analysisLabel = formatCountTranslation(t.analysisCount, analysisCount);
+  const analysisLabel = formatCountTranslation(
+    t.analysisCount,
+    analysisCount,
+    language,
+  );
 
   const handlePresetSelect = (credits: number) => {
     dispatch({ type: "SELECT_PRESET", credits });
@@ -221,6 +225,7 @@ export function PurchaseCreditsDialog({
                       {formatCountTranslation(
                         t.analysisCount,
                         pkgAnalysisCount,
+                        language,
                       )}
                     </p>
                     {creditState.selectedPreset === pkg.credits &&

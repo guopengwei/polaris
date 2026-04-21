@@ -6,7 +6,7 @@ import { CreatePatientDialog } from "~/components/admin/patients/create-patient-
 import { PatientsTable } from "~/components/admin/patients/patients-table";
 import { PageHeader } from "~/components/layout/page-header";
 import { Card, CardContent } from "~/components/ui/card";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -128,6 +128,7 @@ export default function AdminPatientsRoute({
   loaderData,
 }: Route.ComponentProps) {
   const { patients } = loaderData;
+  const { language } = useI18n();
   const t = useTranslations().admin.patients;
   const revalidator = useRevalidator();
   const createFetcher = useFetcher<AdminPatientActionResponse>({
@@ -177,6 +178,7 @@ export default function AdminPatientsRoute({
         description={formatCountTranslation(
           t.activeRecordsTemplate,
           patients.length,
+          language,
         )}
         actionsClassName="w-full sm:w-auto"
         actions={

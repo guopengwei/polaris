@@ -37,6 +37,7 @@ import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   getCreditBalance,
@@ -175,8 +176,8 @@ type LoaderData = {
 
 type RootEnvData = { ENV?: { CREDIT_PRICE_CENTS?: number } };
 
-function formatPrice(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
+function formatPrice(cents: number, localeTag: string): string {
+  return (cents / 100).toLocaleString(localeTag, {
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   });
@@ -187,10 +188,12 @@ export default function BillingPage() {
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100;
-  const pricePerCreditDisplay = formatPrice(basePriceCents);
+  const pricePerCreditDisplay = formatPrice(basePriceCents, localeTag);
   const pricePerAnalysisDisplay = formatPrice(
     basePriceCents * CREDITS_PER_ANALYSIS,
+    localeTag,
   );
   const { dashboard } = useTranslations();
   const t = dashboard.billing;
@@ -199,19 +202,19 @@ export default function BillingPage() {
 
   const dateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const formatTransactionDate = useMemo(() => {
     return (value: unknown) => {

@@ -65,6 +65,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
@@ -257,6 +258,7 @@ export default function BiomarkersRoute({
 
 function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const td = useTranslations().dashboard;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
@@ -265,11 +267,13 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
   const formatRelativeTime = useRelativeTimeFormatter();
   const dateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+      return new Intl.DateTimeFormat(localeTag, { dateStyle: "medium" });
     } catch {
-      return new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
+        dateStyle: "medium",
+      });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const normalizedReadings = useMemo(
     () =>

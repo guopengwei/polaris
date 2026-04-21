@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ms: TranslationDictionaryOverride = {
@@ -7202,6 +7203,17 @@ export const ms: TranslationDictionaryOverride = {
           supportTeam: "Penjaga",
           unknown: "Tidak diketahui",
         },
+        resourceTypes: {
+          patient_workspace: "Ruang Kerja Pesakit",
+          document: "Dokumen",
+          message: "Mesej",
+          message_thread: "Utas Mesej",
+          task: "Tugasan",
+          caregiver_access: "Akses Penjaga",
+          audit_log: "Log Audit",
+          data_campaign: "Kempen Data",
+          credits: "Kredit",
+        },
       },
       relativeFallback: "baru-baru ini",
     },
@@ -7634,3 +7646,129 @@ export const ms: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(ms.common!.actions!, {
+  sort: "Isih",
+});
+
+Object.assign(ms.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## Demografi pesakit",
+  clinicalEntities: "## Entiti klinikal (daripada dokumen)",
+});
+
+Object.assign(ms.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "Julat",
+});
+
+ms.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "Diagnosis utama",
+  stage: "Tahap",
+  dateOfBirth: "Tarikh lahir",
+  careFacility: "Fasiliti rawatan",
+  oncologyLead: "Pakar onkologi utama",
+};
+
+ms.common!.patientContextSnapshot!.entities = {
+  diagnoses: "Diagnosis",
+  treatments: "Rawatan",
+  medications: "Ubat",
+};
+
+ms.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "Implikasi klinikal",
+};
+
+Object.assign(ms.validation!.patientInsights!, {
+  valueTooLong: "Nilai terlalu panjang (maksimum 500 aksara).",
+  idRequired: "ID diperlukan.",
+  eventTypeInvalid: "Pilih jenis peristiwa yang sah.",
+  titleRequired: "Tajuk diperlukan.",
+  titleTooLong: "Tajuk terlalu panjang (maksimum 200 aksara).",
+  descriptionTooLong: "Perihalan terlalu panjang (maksimum 1000 aksara).",
+});
+
+Object.assign(ms.admin!.caregivers!, {
+  professional: "Profesional",
+  professionalBadge: "Pro",
+  notProfessional: "Bukan Profesional",
+});
+
+Object.assign(ms.admin!.caregivers!.detail!, {
+  professionalLabel: "Keahlian",
+  professionalGrantedByTemplate: "Diberikan oleh {name} pada {date}",
+});
+
+Object.assign(ms.admin!.caregivers!.edit!, {
+  professionalMembership: "Keahlian profesional",
+  professionalMembershipDescription:
+    "Berikan akses kepada alat profesional eksklusif (Eksport HIS/EMR dan Laporan Pendidikan Pesakit).",
+});
+
+Object.assign(ms.admin!.caregivers!.table!.columns!, {
+  professional: "Profesional",
+});
+
+ms.admin!.caregivers!.table!.filters = {
+  professional: "Profesional",
+  professionalBadge: "Pro",
+  notProfessional: "Bukan Profesional",
+};
+
+Object.assign(ms.dashboard!.explore!, {
+  hisExport: "Input Klinikal untuk EMR",
+  hisExportDescription:
+    "Jana data klinikal berstruktur dan nota naratif untuk sistem HIS/EMR.",
+  hisExportRequiresGuideline:
+    "Jalankan analisis garis panduan dahulu untuk mengaktifkan ciri ini.",
+  hisExportGuidelineDate: "Berdasarkan analisis garis panduan pada {date}",
+  patientEducation: "Laporan Pendidikan Pesakit",
+  patientEducationDescription:
+    "Jana laporan bahasa mudah untuk pesakit bawa pulang.",
+  proFeatureCost: "{credits} kredit",
+  copyToClipboard: "Salin ke papan keratan",
+  copiedToClipboard: "Disalin!",
+  downloadPdf: "Muat turun PDF",
+});
+
+ms.dashboard!.explore!.hisExportFields = {
+  diagnosis: "Diagnosis",
+  staging: "Peringkatan",
+  treatmentPlan: "Pelan rawatan",
+  medications: "Ubat",
+  biomarkers: "Biomarker",
+  narrative: "Naratif",
+};
+
+Object.assign(ms.dashboard!.documents!.detail!.tabs!, {
+  summary: "Ringkasan",
+});
+
+ms.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "Sedang menyediakan permintaan padanan anda…",
+  searching: "Sedang mencari kajian yang relevan di ClinicalTrials.gov…",
+  analyzing: "Sedang menganalisis {count} ujian terhadap profil anda…",
+  saving: "Sedang memuktamadkan keputusan…",
+  done: "Padanan selesai.",
+  error: "Padanan mengalami ralat.",
+};
+
+ms.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "{count} mesej{suffix} belum dibaca menunggu respons anda.";
+
+ms.dashboard!.selfReports!.page!.countTemplate = "{count} laporan{s} ditemui";
+ms.dashboard!.trials!.grouping!.trialCount = "{count} ujian klinikal{s}";
+ms.dashboard!.trials!.payment!.availableCredits = "{count} kredit{s} tersedia";
+ms.dashboard!.trials!.payment!.freeRunsLeft =
+  "{runs} kredit{s_runs} percuma lagi ({credits} kredit{s} percubaan)";
+ms.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "{balance} kredit{s} tersedia";
+ms.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "{remaining} kredit{s_runs} percuma lagi ({total} kredit{s_credits} percubaan percuma)";
+ms.dashboard!.deepSearch!.credits!.available = "{count} kredit{s} tersedia";
+ms.dashboard!.deepSearch!.credits!.freeTrial =
+  "{runs} kredit{s_runs} percuma lagi ({credits} kredit{s_credits} percubaan percuma)";
+
+ms.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
+  "Carian Mendalam";
+ms.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
+  "Lembaga Tumor Molekul";

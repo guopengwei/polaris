@@ -1,6 +1,7 @@
 import { View } from "@react-pdf/renderer";
 
 import type { LoadedReportData } from "../types";
+import { resolvePdfPresentation } from "../utils/localization";
 import { ReportShell } from "./shared/report-shell";
 import { RichText } from "./shared/rich-text";
 
@@ -9,14 +10,16 @@ type MtbReportTemplateProps = {
 };
 
 export function MtbReportTemplate({ data }: MtbReportTemplateProps) {
+  const presentation = resolvePdfPresentation(data);
+
   return (
     <ReportShell
-      title="Molecular Tumor Board Report"
-      subtitle="Case synthesis and recommendations"
-      metadata={[
-        { label: "Report ID", value: data.reportId },
-        { label: "Language", value: data.language },
-      ]}
+      title={presentation.title}
+      subtitle={presentation.subtitle}
+      metadata={presentation.metadata}
+      footerLabel={presentation.footerLabel}
+      pageLabelTemplate={presentation.pageLabelTemplate}
+      medicalDisclaimer={presentation.medicalDisclaimer}
     >
       <View>
         <RichText markdown={data.markdown} />

@@ -1,4 +1,6 @@
 import PDFDocument from "@react-pdf/pdfkit/lib/pdfkit.browser.js";
+import { formatTranslation } from "~/lib/i18n/format";
+import type { LanguageDirection } from "~/lib/i18n/types";
 
 import { parseMarkdownToBlocks } from "./markdown-parser";
 
@@ -32,6 +34,13 @@ type RenderPdfInput = {
   subtitle: string;
   metadata: PdfMetadata[];
   markdown: string;
+  footerLabel?: string;
+  pageLabelTemplate?: string;
+  medicalDisclaimer?: {
+    label: string;
+    text: string;
+  };
+  direction?: LanguageDirection;
   cjkFontBytes?: Uint8Array | null;
 };
 
@@ -86,9 +95,6 @@ const FOOTER_TEXT_COLOR = "#64748b";
 const DISCLAIMER_BORDER_COLOR = "#cbd5e1";
 const DISCLAIMER_TITLE_COLOR = "#334155";
 const DISCLAIMER_TEXT_COLOR = "#475569";
-const MEDICAL_DISCLAIMER_TEXT =
-  "This report is informational and does not replace advice from a licensed " +
-  "clinician. Confirm all decisions with your care team.";
 
 type FontSet = {
   body: string;
@@ -121,6 +127,33 @@ function normalizeText(text: string): string {
 
 function pageContentWidth(doc: PdfDoc): number {
   return doc.page.width - doc.page.margins.left - doc.page.margins.right;
+}
+
+function resolveTextAlign(direction: LanguageDirection | undefined) {
+  return direction === "rtl" ? "right" : "left";
+}
+
+function fitTextToWidth(doc: PdfDoc, text: string, maxWidth: number): string {
+  const normalized = normalizeText(text);
+  if (!normalized || maxWidth <= 0) {
+    return "";
+  }
+
+  if (doc.widthOfString(normalized) <= maxWidth) {
+    return normalized;
+  }
+
+  const suffix = "...";
+  let end = normalized.length;
+  while (end > 0) {
+    const candidate = `${normalized.slice(0, end).trimEnd()}${suffix}`;
+    if (doc.widthOfString(candidate) <= maxWidth) {
+      return candidate;
+    }
+    end -= 1;
+  }
+
+  return suffix;
 }
 
 export function containsCjkText(value: string): boolean {
@@ -162,11 +195,12 @@ function resolveFontSet(input: {
 
 function writeReportHeader(
   doc: PdfDoc,
-  input: Pick<RenderPdfInput, "title" | "subtitle">,
+  input: Pick<RenderPdfInput, "direction" | "title" | "subtitle">,
   fonts: FontSet,
 ) {
   const width = pageContentWidth(doc);
   const left = doc.page.margins.left;
+  const align = resolveTextAlign(input.direction);
 
   doc
     .font(fonts.heading)
@@ -174,6 +208,7 @@ function writeReportHeader(
     .fillColor(HEADER_TITLE_COLOR)
     .text(input.title, {
       width,
+      align,
       paragraphGap: 4,
     });
 
@@ -184,6 +219,7 @@ function writeReportHeader(
       .fillColor(HEADER_SUBTITLE_COLOR)
       .text(input.subtitle.trim(), {
         width,
+        align,
         paragraphGap: 4,
       });
   }
@@ -202,6 +238,7 @@ function writeReportHeader(
 
 function writeMetadataSection(
   doc: PdfDoc,
+  direction: LanguageDirection | undefined,
   metadata: PdfMetadata[],
   fonts: FontSet,
 ) {
@@ -210,6 +247,7 @@ function writeMetadataSection(
   }
 
   const width = pageContentWidth(doc);
+  const align = resolveTextAlign(direction);
   for (const entry of metadata) {
     const value = normalizeText(entry.value);
     if (!value) continue;
@@ -219,15 +257,22 @@ function writeMetadataSection(
       .fillColor("#334155")
       .text(`${entry.label}: ${value}`, {
         width,
+        align,
         paragraphGap: 2,
       });
   }
   doc.moveDown(0.6);
 }
 
-function writeMarkdownContent(doc: PdfDoc, markdown: string, fonts: FontSet) {
+function writeMarkdownContent(
+  doc: PdfDoc,
+  direction: LanguageDirection | undefined,
+  markdown: string,
+  fonts: FontSet,
+) {
   const blocks = parseMarkdownToBlocks(markdown);
   const width = pageContentWidth(doc);
+  const align = resolveTextAlign(direction);
 
   for (const block of blocks) {
     switch (block.type) {
@@ -238,6 +283,7 @@ function writeMarkdownContent(doc: PdfDoc, markdown: string, fonts: FontSet) {
           .fillColor("#0f172a")
           .text(block.text, {
             width,
+            align,
             paragraphGap: 8,
           });
         break;
@@ -248,7 +294,7 @@ function writeMarkdownContent(doc: PdfDoc, markdown: string, fonts: FontSet) {
           .fillColor("#1e293b")
           .text(block.text, {
             width,
-            align: "left",
+            align,
             lineGap: 2,
             paragraphGap: 6,
           });
@@ -264,6 +310,7 @@ function writeMarkdownContent(doc: PdfDoc, markdown: string, fonts: FontSet) {
             .fillColor("#1e293b")
             .text(`${prefix} ${item}`, {
               width,
+              align,
               indent: 8,
               lineGap: 2,
               paragraphGap: 4,
@@ -283,6 +330,7 @@ function writeMarkdownContent(doc: PdfDoc, markdown: string, fonts: FontSet) {
             .fillColor(isHeader ? "#0f172a" : "#334155")
             .text(text, {
               width,
+              align,
               lineGap: 1.5,
               paragraphGap: 3,
             });
@@ -307,19 +355,31 @@ function writeMarkdownContent(doc: PdfDoc, markdown: string, fonts: FontSet) {
   }
 }
 
-function writeMedicalDisclaimer(doc: PdfDoc, fonts: FontSet) {
+function writeMedicalDisclaimer(
+  doc: PdfDoc,
+  input: Pick<RenderPdfInput, "direction" | "medicalDisclaimer">,
+  fonts: FontSet,
+) {
+  const disclaimer = input.medicalDisclaimer;
+  if (!disclaimer) {
+    return;
+  }
+
   const width = pageContentWidth(doc);
   const left = doc.page.margins.left;
   const padding = 8;
   const boxWidth = width;
   const textWidth = boxWidth - padding * 2;
-  const title = "Medical Disclaimer";
+  const align = resolveTextAlign(input.direction);
+  const title = normalizeText(disclaimer.label);
+  const bodyText = normalizeText(disclaimer.text);
   const bodyOptions: PdfTextOptions = {
     width: textWidth,
+    align,
     lineGap: 1.5,
   };
-  const titleHeight = doc.heightOfString(title, { width: textWidth });
-  const textHeight = doc.heightOfString(MEDICAL_DISCLAIMER_TEXT, bodyOptions);
+  const titleHeight = doc.heightOfString(title, { width: textWidth, align });
+  const textHeight = doc.heightOfString(bodyText, bodyOptions);
   const boxHeight = padding + titleHeight + 4 + textHeight + padding;
   const availableHeight = doc.page.height - doc.page.margins.bottom - doc.y;
 
@@ -344,17 +404,25 @@ function writeMedicalDisclaimer(doc: PdfDoc, fonts: FontSet) {
     .fillColor(DISCLAIMER_TITLE_COLOR)
     .text(title, left + padding, top + padding, {
       width: textWidth,
+      align,
       paragraphGap: 2,
     })
     .font(fonts.metadata)
     .fontSize(8.75)
     .fillColor(DISCLAIMER_TEXT_COLOR)
-    .text(MEDICAL_DISCLAIMER_TEXT, left + padding, doc.y, bodyOptions);
+    .text(bodyText, left + padding, doc.y, bodyOptions);
 
   doc.moveDown(0.6);
 }
 
-function writePageFooters(doc: PdfDoc, fonts: FontSet) {
+function writePageFooters(
+  doc: PdfDoc,
+  input: Pick<
+    RenderPdfInput,
+    "direction" | "footerLabel" | "pageLabelTemplate"
+  >,
+  fonts: FontSet,
+) {
   const pageRange = doc.bufferedPageRange();
   for (let pageOffset = 0; pageOffset < pageRange.count; pageOffset += 1) {
     const pageNumber = pageRange.start + pageOffset;
@@ -365,8 +433,33 @@ function writePageFooters(doc: PdfDoc, fonts: FontSet) {
     const right = page.width - page.margins.right;
     const dividerY = page.height - page.margins.bottom + 6;
     const textY = dividerY + 6;
-    const label = `Page ${pageOffset + 1} of ${pageRange.count}`;
-    const labelWidth = doc.widthOfString(label);
+    const pageLabel = formatTranslation(
+      input.pageLabelTemplate ?? "Page {page} of {total}",
+      {
+        page: pageOffset + 1,
+        total: pageRange.count,
+      },
+    );
+
+    doc.font(fonts.metadata).fontSize(9);
+
+    const safePageLabel = fitTextToWidth(
+      doc,
+      pageLabel,
+      (right - left) / 2 - 12,
+    );
+    const pageLabelWidth = doc.widthOfString(safePageLabel);
+    const footerLabel = fitTextToWidth(
+      doc,
+      input.footerLabel ?? input.pageLabelTemplate ?? "Polaris",
+      right - left - pageLabelWidth - 24,
+    );
+    const footerLabelWidth = doc.widthOfString(footerLabel);
+    const isRtl = input.direction === "rtl";
+    const leftLabel = isRtl ? safePageLabel : footerLabel;
+    const rightLabel = isRtl ? footerLabel : safePageLabel;
+    const leftLabelX = left;
+    const rightLabelWidth = isRtl ? footerLabelWidth : pageLabelWidth;
 
     doc
       .save()
@@ -378,8 +471,8 @@ function writePageFooters(doc: PdfDoc, fonts: FontSet) {
       .font(fonts.metadata)
       .fontSize(9)
       .fillColor(FOOTER_TEXT_COLOR)
-      .text("Polaris Report", left, textY, { lineBreak: false })
-      .text(label, right - labelWidth, textY, { lineBreak: false })
+      .text(leftLabel, leftLabelX, textY, { lineBreak: false })
+      .text(rightLabel, right - rightLabelWidth, textY, { lineBreak: false })
       .restore();
   }
 
@@ -445,10 +538,10 @@ export async function renderPdfWithPdfKit(
   });
 
   writeReportHeader(doc, input, fonts);
-  writeMetadataSection(doc, input.metadata, fonts);
-  writeMarkdownContent(doc, input.markdown, fonts);
-  writeMedicalDisclaimer(doc, fonts);
-  writePageFooters(doc, fonts);
+  writeMetadataSection(doc, input.direction, input.metadata, fonts);
+  writeMarkdownContent(doc, input.direction, input.markdown, fonts);
+  writeMedicalDisclaimer(doc, input, fonts);
+  writePageFooters(doc, input, fonts);
   doc.end();
 
   return bytesPromise;
