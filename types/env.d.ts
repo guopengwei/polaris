@@ -3,7 +3,8 @@ declare namespace Cloudflare {
     BETTER_AUTH_SECRET: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
-    RESEND_API_KEY: string;
+    EMAIL_SENDER_NAME: string;
+    EMAIL_SENDER_ADDRESS: string;
   }
 }
 
@@ -12,6 +13,7 @@ declare namespace NodeJS {
     BETTER_AUTH_SECRET: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
-    RESEND_API_KEY: string;
+    EMAIL_SENDER_NAME: string;
+    EMAIL_SENDER_ADDRESS: string;
   }
 }

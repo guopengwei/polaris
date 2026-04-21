@@ -14,6 +14,12 @@
       "id": "f1966aed7e5744ddbd8b95f2f8bb65ca"
     }
   ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -45,6 +51,8 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "PAYMENT_PROVIDER_BASE_URL": "https://payments.sandbox.example"
+    "PAYMENT_PROVIDER_BASE_URL": "https://payments.sandbox.example",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   }
 }

@@ -11,34 +11,58 @@
   "analytics_engine_datasets": [
     { "binding": "METRICS", "dataset": "polaris-metrics" }
   ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
   "triggers": {
     "crons": ["*/30 * * * *"]
   },
-  // Secrets (ANALYTICS_API_TOKEN, RESEND_API_KEY) flow via `.dev.vars` / `wrangler secret put`
+  // Secrets (ANALYTICS_API_TOKEN and standard platform secrets) flow via `.dev.vars` / `wrangler secret put`
   "vars": {
     "ENVIRONMENT": "production",
     "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
     "ANALYTICS_SMOKE_ENABLED": "false",
     "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
-    "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false"
+    "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   },
   "env": {
     "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "staging",
         "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
         "ANALYTICS_SMOKE_ENABLED": "true",
         "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
-        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "true"
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "true",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
       }
     },
     "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "development",
         "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
         "ANALYTICS_SMOKE_ENABLED": "true",
         "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
-        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false"
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
       }
     }
   }

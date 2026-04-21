@@ -11,10 +11,16 @@
   "analytics_engine_datasets": [
     { "binding": "METRICS", "dataset": "polaris-metrics" }
   ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *"]
   },
-  // Secrets (ANALYTICS_API_TOKEN, RESEND_API_KEY) flow via `.dev.vars` / `wrangler secret put`
+  // Secrets (ANALYTICS_API_TOKEN and standard platform secrets) flow via `.dev.vars` / `wrangler secret put`
   "vars": {
     "ENVIRONMENT": "production",
     "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
@@ -23,10 +29,18 @@
     "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
     "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
     "COST_ALERT_THRESHOLD_USD": "250",
-    "COST_WINDOW_HOURS": "24"
+    "COST_WINDOW_HOURS": "24",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   },
   "env": {
     "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "staging",
         "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
@@ -35,10 +49,18 @@
         "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
         "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
         "COST_ALERT_THRESHOLD_USD": "100",
-        "COST_WINDOW_HOURS": "24"
+        "COST_WINDOW_HOURS": "24",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
       }
     },
     "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "development",
         "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
@@ -47,7 +69,9 @@
         "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
         "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
         "COST_ALERT_THRESHOLD_USD": "50",
-        "COST_WINDOW_HOURS": "24"
+        "COST_WINDOW_HOURS": "24",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
       }
     }
   }
