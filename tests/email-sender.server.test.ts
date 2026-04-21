@@ -77,19 +77,60 @@ describe("email-sender.server", () => {
   });
 
   it("uses the shared transport for verification email rendering", async () => {
+    const verificationUrl = "https://polaris.test/verify?token=abc";
+
     await sendVerificationEmail({
       to: "patient@example.com",
       firstName: "Pat",
-      verificationUrl: "https://polaris.test/verify?token=abc",
-      language: "en",
+      verificationUrl,
+      language: "es",
     });
 
-    expect(sendMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: "patient@example.com",
-        subject: expect.any(String),
-        html: expect.stringContaining("https://polaris.test/verify?token=abc"),
-      }),
+    expect(sendMock).toHaveBeenCalledOnce();
+
+    const [message] = sendMock.mock.calls[0] ?? [];
+
+    expect(message).toMatchObject({
+      to: "patient@example.com",
+      subject: "Verifica tu cuenta de Polaris",
+      text: `Bienvenido a Polaris
+
+Hola Pat,
+
+¡Gracias por registrarte en Polaris! Para completar tu registro y comenzar a gestionar tu información de salud, por favor verifica tu dirección de correo electrónico haciendo clic en el botón de abajo.
+
+${verificationUrl}
+
+Importante: Este enlace de verificación caducará en 24 horas por tu seguridad.
+
+Si no has creado una cuenta en Polaris, por favor ignora este correo electrónico.
+
+© 2025 Polaris. Todos los derechos reservados.`,
+    });
+
+    expect(message?.html).toContain("Bienvenido a Polaris");
+    expect(message?.html).toContain(
+      "Verifica tu dirección de correo electrónico",
     );
+    expect(message?.html).toContain("Hola Pat,");
+    expect(message?.html).toContain(
+      "¡Gracias por registrarte en Polaris! Para completar tu registro y comenzar a gestionar tu información de salud, por favor verifica tu dirección de correo electrónico haciendo clic en el botón de abajo.",
+    );
+    expect(message?.html).toContain(
+      "Verificar dirección de correo electrónico",
+    );
+    expect(message?.html).toContain(
+      "O copia y pega este enlace en tu navegador:",
+    );
+    expect(message?.html).toContain(
+      "Importante:</strong> Este enlace de verificación caducará en 24 horas por tu seguridad.",
+    );
+    expect(message?.html).toContain(
+      "Si no has creado una cuenta en Polaris, por favor ignora este correo electrónico.",
+    );
+    expect(message?.html).toContain(
+      "© 2025 Polaris. Todos los derechos reservados.",
+    );
+    expect(message?.html).toContain(verificationUrl);
   });
 });
