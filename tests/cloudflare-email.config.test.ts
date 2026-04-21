@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const ALLOWED_SENDER_ADDRESS = "support@polaris.dpath.ai";
 const SENDER_NAME = "Polaris Health";
+const LEGACY_RESEND_TOKENS = ["RESEND_API_KEY", "Resend"] as const;
 
 const workerConfigFiles = [
   "wrangler.jsonc",
@@ -80,6 +81,12 @@ function readWranglerConfig(path: (typeof workerConfigFiles)[number]) {
   return parseJsonc<WranglerConfig>(readFileSync(path, "utf8"));
 }
 
+function expectNoLegacyResendReferences(content: string) {
+  for (const token of LEGACY_RESEND_TOKENS) {
+    expect(content).not.toContain(token);
+  }
+}
+
 describe("Cloudflare email configuration", () => {
   it.each(
     workerConfigFiles,
@@ -136,5 +143,27 @@ describe("Cloudflare email configuration", () => {
     expect(packageJson.devDependencies).not.toHaveProperty("resend");
     expect(readme).not.toContain("RESEND_API_KEY");
     expect(readme).not.toContain("Resend");
+  });
+
+  it("removes Resend-specific operational and setup references", () => {
+    const devVarsExample = readFileSync(".dev.vars.example", "utf8");
+    const pushSecrets = readFileSync("scripts/env/push-secrets.mjs", "utf8");
+    const pushMissingSecrets = readFileSync(
+      "scripts/env/push-missing-secrets.sh",
+      "utf8",
+    );
+    const scriptsReadme = readFileSync("scripts/README.md", "utf8");
+    const sharedBindings = readFileSync("workers/shared/bindings.ts", "utf8");
+    const notificationsWorker = readFileSync(
+      "workers/notifications/index.ts",
+      "utf8",
+    );
+
+    expectNoLegacyResendReferences(devVarsExample);
+    expectNoLegacyResendReferences(pushSecrets);
+    expectNoLegacyResendReferences(pushMissingSecrets);
+    expectNoLegacyResendReferences(scriptsReadme);
+    expectNoLegacyResendReferences(sharedBindings);
+    expectNoLegacyResendReferences(notificationsWorker);
   });
 });

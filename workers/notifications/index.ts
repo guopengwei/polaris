@@ -30,7 +30,6 @@ import {
 
 export type NotificationWorkerEnv = Env & {
   NOTIFICATION_QUEUE?: Queue;
-  RESEND_API_KEY?: string;
   EMAIL_SENDER_NAME?: string;
   EMAIL_SENDER_ADDRESS?: string;
 };
