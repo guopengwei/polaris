@@ -18,6 +18,7 @@ export const INVITATION_RESEND_RATE_LIMIT_HOURS = 24;
 
 // Real-time updates
 export const QUEUE_STREAM_HEARTBEAT_INTERVAL_MS = 30000; // 30 seconds
+export const QUEUE_STREAM_POLL_INTERVAL_MS = 5000; // 5 seconds
 export const QUEUE_STREAM_MAX_RECONNECT_ATTEMPTS = 5;
 
 // Attention event expiry

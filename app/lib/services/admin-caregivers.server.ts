@@ -4,6 +4,8 @@ import {
   type CaregiverRole,
   isCaregiverRole,
   isPatientRole,
+  mapCaregiverAccessLevelToRole,
+  resolveCaregiverAccessLevel,
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -400,7 +402,7 @@ export async function addCaregiverConnection(
     status,
     relationship: normalizeNullable(input.relationship),
     accessLevel: input.accessLevel,
-    role: mapAccessLevelToRole(input.accessLevel),
+    role: mapCaregiverAccessLevelToRole(input.accessLevel),
     invitationExpiresAt:
       status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
     invitedBy: input.actorId,
@@ -461,7 +463,7 @@ export async function updateCaregiverConnection(
 
   if (input.accessLevel) {
     updates.accessLevel = input.accessLevel;
-    updates.role = mapAccessLevelToRole(input.accessLevel);
+    updates.role = mapCaregiverAccessLevelToRole(input.accessLevel);
   }
 
   if (input.status && input.status !== relationship.status) {
@@ -529,6 +531,7 @@ export async function listCaregiverConnections(
       patientName: user.name,
       patientEmail: user.email,
       status: patientCaregivers.status,
+      role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
       relationship: patientCaregivers.relationship,
       invitedAt: patientCaregivers.invitedAt,
@@ -552,7 +555,10 @@ export async function listCaregiverConnections(
     patientName: row.patientName,
     patientEmail: row.patientEmail,
     status: row.status as CaregiverRelationshipStatus,
-    accessLevel: row.accessLevel as CaregiverAccessLevel,
+    accessLevel: resolveCaregiverAccessLevel({
+      role: row.role,
+      accessLevel: row.accessLevel,
+    }) as CaregiverAccessLevel,
     relationship: row.relationship,
     invitedAt: row.invitedAt,
     acceptedAt: row.acceptedAt ?? null,
@@ -633,10 +639,4 @@ function addDays(date: Date, days: number) {
   const result = new Date(date);
   result.setDate(result.getDate() + days);
   return result;
-}
-
-function mapAccessLevelToRole(
-  accessLevel: CaregiverAccessLevel,
-): "view" | "manage" {
-  return accessLevel === "edit" ? "manage" : "view";
 }

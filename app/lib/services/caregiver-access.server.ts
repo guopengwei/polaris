@@ -1,5 +1,9 @@
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 
+import {
+  mapCaregiverAccessLevelToRole,
+  resolveCaregiverAccessLevel,
+} from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, todo, user } from "~/lib/database/schema";
 import type { SupportTaskItem } from "~/lib/types/support";
@@ -111,11 +115,17 @@ export async function inviteCaregiver({
   if (existing) {
     // If relationship was revoked, reactivate it
     if (existing.status === "revoked") {
+      const restoredAccessLevel = resolveCaregiverAccessLevel({
+        role: existing.role,
+        accessLevel: existing.accessLevel,
+      });
       await db
         .update(patientCaregivers)
         .set({
           status: "pending",
           relationship: relationship ?? existing.relationship,
+          accessLevel: restoredAccessLevel,
+          role: mapCaregiverAccessLevelToRole(restoredAccessLevel),
           invitedBy,
           invitedAt: now,
           invitationExpiresAt: expiresAt,
@@ -139,6 +149,7 @@ export async function inviteCaregiver({
     status: "pending",
     relationship: relationship ?? null,
     accessLevel: "view",
+    role: "view",
     invitedBy,
     invitedAt: now,
     invitationExpiresAt: expiresAt,
@@ -285,6 +296,7 @@ export async function getPatientCaregivers(
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
       relationship: patientCaregivers.relationship,
+      role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
@@ -333,7 +345,10 @@ export async function getPatientCaregivers(
       caregiverId: r.caregiverId,
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
-      accessLevel: r.accessLevel as CaregiverAccessLevel,
+      accessLevel: resolveCaregiverAccessLevel({
+        role: r.role,
+        accessLevel: r.accessLevel,
+      }) as CaregiverAccessLevel,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       invitationExpiresAt: r.invitationExpiresAt,
@@ -370,6 +385,7 @@ export async function getCaregiverPatients(
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
       relationship: patientCaregivers.relationship,
+      role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
@@ -419,7 +435,10 @@ export async function getCaregiverPatients(
       caregiverId: r.caregiverId,
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
-      accessLevel: r.accessLevel as CaregiverAccessLevel,
+      accessLevel: resolveCaregiverAccessLevel({
+        role: r.role,
+        accessLevel: r.accessLevel,
+      }) as CaregiverAccessLevel,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       invitationExpiresAt: r.invitationExpiresAt,
@@ -464,14 +483,23 @@ export async function updateCaregiverAccessLevel({
     throw new Error("forbidden");
   }
 
-  if (relationship.accessLevel === accessLevel) {
+  const currentAccessLevel = resolveCaregiverAccessLevel({
+    role: relationship.role,
+    accessLevel: relationship.accessLevel,
+  });
+
+  if (currentAccessLevel === accessLevel) {
     return;
   }
 
   const now = new Date();
   await db
     .update(patientCaregivers)
-    .set({ accessLevel, updatedAt: now })
+    .set({
+      accessLevel,
+      role: mapCaregiverAccessLevelToRole(accessLevel),
+      updatedAt: now,
+    })
     .where(eq(patientCaregivers.id, relationshipId));
 }
 
@@ -525,6 +553,7 @@ export async function getRelationship(
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
       relationship: patientCaregivers.relationship,
+      role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
@@ -564,7 +593,10 @@ export async function getRelationship(
     caregiverId: r.caregiverId,
     status: r.status as CaregiverRelationshipStatus,
     relationship: r.relationship,
-    accessLevel: r.accessLevel as CaregiverAccessLevel,
+    accessLevel: resolveCaregiverAccessLevel({
+      role: r.role,
+      accessLevel: r.accessLevel,
+    }) as CaregiverAccessLevel,
     invitedBy: r.invitedBy,
     invitedAt: r.invitedAt,
     invitationExpiresAt: r.invitationExpiresAt,

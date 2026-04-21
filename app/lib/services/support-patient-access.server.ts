@@ -1,7 +1,13 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
-import { isCaregiverRole, type UserRole } from "~/lib/constants/roles";
+import {
+  hasCaregiverManagePermission,
+  isCaregiverRole,
+  mapCaregiverAccessLevelToRole,
+  resolveCaregiverAccessLevel,
+  type UserRole,
+} from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   patientCaregivers,
@@ -92,7 +98,10 @@ export async function getSupportPatientAccessSummary({
       caregiverAccess: viewerRelationship
         ? {
             id: viewerRelationship.id,
-            accessLevel: viewerRelationship.accessLevel as CaregiverAccessLevel,
+            accessLevel: resolveCaregiverAccessLevel({
+              role: viewerRelationship.role,
+              accessLevel: viewerRelationship.accessLevel,
+            }) as CaregiverAccessLevel,
             status: viewerRelationship.status as CaregiverRelationshipStatus,
             acceptedAt: iso(viewerRelationship.acceptedAt),
             invitedAt: iso(viewerRelationship.invitedAt),
@@ -102,7 +111,10 @@ export async function getSupportPatientAccessSummary({
       canRequestElevation:
         Boolean(viewerRelationship) &&
         viewerRelationship?.status === "accepted" &&
-        viewerRelationship?.accessLevel !== "edit",
+        !hasCaregiverManagePermission({
+          role: viewerRelationship?.role,
+          accessLevel: viewerRelationship?.accessLevel,
+        }),
     },
     caregivers: caregivers.map((caregiver) => ({
       ...caregiver,
@@ -142,7 +154,10 @@ export async function canManageSupportPatient({
     ),
   });
 
-  return relationship?.accessLevel === "edit";
+  return hasCaregiverManagePermission({
+    role: relationship?.role,
+    accessLevel: relationship?.accessLevel,
+  });
 }
 
 async function fetchCaregivers(patientId: string): Promise<
@@ -164,6 +179,7 @@ async function fetchCaregivers(patientId: string): Promise<
       caregiverId: patientCaregivers.caregiverId,
       name: users.name,
       email: users.email,
+      role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
       status: patientCaregivers.status,
       invitedAt: patientCaregivers.invitedAt,
@@ -185,7 +201,10 @@ async function fetchCaregivers(patientId: string): Promise<
     caregiverId: row.caregiverId,
     name: row.name,
     email: row.email,
-    accessLevel: row.accessLevel as CaregiverAccessLevel,
+    accessLevel: resolveCaregiverAccessLevel({
+      role: row.role,
+      accessLevel: row.accessLevel,
+    }) as CaregiverAccessLevel,
     status: row.status as CaregiverRelationshipStatus,
     invitedAt: row.invitedAt ?? null,
     acceptedAt: row.acceptedAt ?? null,
@@ -358,7 +377,12 @@ export async function requestSupportAccessElevation({
     throw new Error("caregiver-not-active");
   }
 
-  if (relationship.accessLevel === "edit") {
+  const relationshipAccessLevel = resolveCaregiverAccessLevel({
+    role: relationship.role,
+    accessLevel: relationship.accessLevel,
+  });
+
+  if (relationshipAccessLevel === "edit") {
     throw new Error("already-has-manage-access");
   }
 
@@ -371,7 +395,7 @@ export async function requestSupportAccessElevation({
     action: "request_manage_access",
     metadata: JSON.stringify({
       requestedLevel: "manage",
-      previousLevel: relationship.accessLevel,
+      previousLevel: relationshipAccessLevel,
     }),
     createdAt: new Date(),
   });
@@ -400,10 +424,19 @@ export async function approveSupportManageAccess({
     relationshipId,
   });
 
-  if (context.relationship.accessLevel !== "edit") {
+  const previousAccessLevel = resolveCaregiverAccessLevel({
+    role: context.relationship.role,
+    accessLevel: context.relationship.accessLevel,
+  });
+
+  if (previousAccessLevel !== "edit") {
     await db
       .update(patientCaregivers)
-      .set({ accessLevel: "edit", updatedAt: new Date() })
+      .set({
+        accessLevel: "edit",
+        role: mapCaregiverAccessLevelToRole("edit"),
+        updatedAt: new Date(),
+      })
       .where(eq(patientCaregivers.id, relationshipId));
   }
 
@@ -413,7 +446,7 @@ export async function approveSupportManageAccess({
     relationshipId,
     decision: "approve_manage_access",
     request: context.request,
-    previousLevel: context.relationship.accessLevel,
+    previousLevel: previousAccessLevel,
   });
 
   await notifyCaregiverManageAccessDecision({
@@ -446,7 +479,10 @@ export async function denySupportManageAccess({
     relationshipId,
     decision: "deny_manage_access",
     request: context.request,
-    previousLevel: context.relationship.accessLevel,
+    previousLevel: resolveCaregiverAccessLevel({
+      role: context.relationship.role,
+      accessLevel: context.relationship.accessLevel,
+    }),
   });
 
   await notifyCaregiverManageAccessDecision({
@@ -470,6 +506,7 @@ export async function getManageAccessRequests(
         caregiverEmail: users.email,
         requestedAt: supportAuditEntries.createdAt,
         metadata: supportAuditEntries.metadata,
+        role: patientCaregivers.role,
         accessLevel: patientCaregivers.accessLevel,
       })
       .from(supportAuditEntries)
@@ -548,7 +585,12 @@ export async function getManageAccessRequests(
           resolvedDecision.action === "approve_manage_access"
             ? "granted"
             : "denied";
-      } else if (request.accessLevel === "edit") {
+      } else if (
+        resolveCaregiverAccessLevel({
+          role: request.role,
+          accessLevel: request.accessLevel,
+        }) === "edit"
+      ) {
         status = "granted";
       }
       return {
