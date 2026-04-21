@@ -13,7 +13,7 @@ type EmailRuntimeEnv = {
 export type OutboundEmailMessage = Omit<SendEmailMessageBuilder, "from">;
 
 const DEFAULT_SENDER_NAME = "Polaris Health";
-const DEFAULT_SENDER_ADDRESS = "support@dpath.ai";
+const DEFAULT_SENDER_ADDRESS = "support@polaris.dpath.ai";
 
 export function resolveSenderIdentity(
   env: EmailRuntimeEnv,

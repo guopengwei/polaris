@@ -3,6 +3,15 @@ import { resolveSenderIdentity, sendEmailMessage } from "@workers/shared/email";
 import { describe, expect, it, vi } from "vitest";
 
 describe("shared Cloudflare email transport", () => {
+  it("falls back to the verified Cloudflare sender identity", async () => {
+    const env = {} as Env;
+
+    expect(resolveSenderIdentity(env)).toEqual({
+      email: "support@polaris.dpath.ai",
+      name: "Polaris Health",
+    });
+  });
+
   it("uses sender env values and forwards attachments", async () => {
     const send = vi.fn().mockResolvedValue({ messageId: "email-1" });
     const env = {
