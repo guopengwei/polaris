@@ -1,9 +1,19 @@
 import { randomUUID } from "node:crypto";
-import type { Env } from "@workers/shared/bindings";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
-import { user } from "~/lib/database/schema";
+import type { Env, SendEmailBinding } from "@workers/shared/bindings";
+import { eq } from "drizzle-orm";
 import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
+import { emailNotifications, user } from "~/lib/database/schema";
+import {
+  createEmailService,
   resolveNotificationRecipient,
   resolveNotificationRecipientUser,
 } from "~/lib/services/email-notifications.server";
@@ -28,6 +38,7 @@ describe("email notification recipient resolution", () => {
 
   beforeEach(async () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
+    await context.db.delete(emailNotifications).run();
     await context.db.delete(user).run();
   });
 
@@ -125,5 +136,42 @@ describe("email notification recipient resolution", () => {
   it("returns null when the patient does not exist", async () => {
     const email = await resolveNotificationRecipient(randomUUID());
     expect(email).toBeNull();
+  });
+
+  it("sends templated notifications through the Cloudflare EMAIL binding", async () => {
+    const sendMock = vi.fn().mockResolvedValue({ messageId: "email-3" });
+    runtime.__CLOUDFLARE_ENV__ = {
+      ...context.env,
+      EMAIL: { send: sendMock } as SendEmailBinding,
+      EMAIL_SENDER_NAME: "Polaris Health",
+      EMAIL_SENDER_ADDRESS: "support@example.com",
+    } as Env;
+
+    const service = createEmailService(runtime.__CLOUDFLARE_ENV__);
+
+    await service.sendTemplatedEmail(
+      "patient@example.com",
+      "todo_created",
+      {
+        firstName: "Pat",
+        title: "Book CT",
+        todosUrl: "https://polaris.test/todos",
+      },
+      { language: "en" },
+    );
+
+    expect(sendMock).toHaveBeenCalledOnce();
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "patient@example.com",
+        subject: expect.stringContaining("Book CT"),
+      }),
+    );
+
+    const stored = await context.db.query.emailNotifications.findFirst({
+      where: eq(emailNotifications.to, "patient@example.com"),
+    });
+
+    expect(stored?.status).toBe("sent");
   });
 });
