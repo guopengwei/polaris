@@ -82,6 +82,28 @@ type AuditLogOptions = {
   metadata?: Record<string, unknown>;
 };
 
+async function writeSupportAuditEntry(
+  entry: typeof supportAuditEntries.$inferInsert,
+  context: {
+    action: string;
+    resourceType: string;
+    patientId: string;
+    actorId: string;
+  },
+) {
+  try {
+    await db.insert(supportAuditEntries).values(entry);
+  } catch (error) {
+    console.error("Failed to write support audit entry", {
+      action: context.action,
+      resourceType: context.resourceType,
+      patientId: context.patientId,
+      actorId: context.actorId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 /**
  * Wraps an operation with audit logging
  * @param options - Audit log options including context, action, and resource details
@@ -101,39 +123,48 @@ export async function withAuditLog<T>(
   } = options;
 
   try {
-    // Execute the operation
     const result = await callback();
-
-    // Log the successful operation
-    await db.insert(supportAuditEntries).values({
-      id: crypto.randomUUID(),
-      actorId: context.user.id,
-      patientId: context.patientId,
-      resourceType,
-      resourceId,
-      action,
-      metadata: JSON.stringify(metadata),
-      createdAt: new Date(),
-    });
-
+    await writeSupportAuditEntry(
+      {
+        id: crypto.randomUUID(),
+        actorId: context.user.id,
+        patientId: context.patientId,
+        resourceType,
+        resourceId,
+        action,
+        metadata: JSON.stringify(metadata),
+        createdAt: new Date(),
+      },
+      {
+        action,
+        resourceType,
+        patientId: context.patientId,
+        actorId: context.user.id,
+      },
+    );
     return result;
   } catch (error) {
-    // Log the failed operation
-    await db.insert(supportAuditEntries).values({
-      id: crypto.randomUUID(),
-      actorId: context.user.id,
-      patientId: context.patientId,
-      resourceType,
-      resourceId,
-      action: `${action}_failed`,
-      metadata: JSON.stringify({
-        ...metadata,
-        error: error instanceof Error ? error.message : "Unknown error",
-      }),
-      createdAt: new Date(),
-    });
-
-    // Re-throw the error
+    await writeSupportAuditEntry(
+      {
+        id: crypto.randomUUID(),
+        actorId: context.user.id,
+        patientId: context.patientId,
+        resourceType,
+        resourceId,
+        action: `${action}_failed`,
+        metadata: JSON.stringify({
+          ...metadata,
+          error: error instanceof Error ? error.message : "Unknown error",
+        }),
+        createdAt: new Date(),
+      },
+      {
+        action: `${action}_failed`,
+        resourceType,
+        patientId: context.patientId,
+        actorId: context.user.id,
+      },
+    );
     throw error;
   }
 }

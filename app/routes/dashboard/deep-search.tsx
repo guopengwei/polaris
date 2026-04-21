@@ -1,7 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { CopyIcon, HistoryIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Components } from "react-markdown";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -39,6 +38,7 @@ import {
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Markdown } from "~/components/ui/markdown";
+import type { MarkdownComponents } from "~/components/ui/markdown-types";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
@@ -128,7 +128,7 @@ const printMarkdownComponents = {
       {...props}
     />
   ),
-} satisfies Components;
+} satisfies MarkdownComponents;
 
 type RouteContext = {
   cloudflare: {

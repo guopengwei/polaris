@@ -111,7 +111,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  requireRateLimit(
+  await requireRateLimit(
     createRateLimitKey(user.id, "report_email", `${reportType}:${reportId}`),
     REPORT_EMAIL_RATE_LIMIT,
     "Too many report email requests",

@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
-import type { Components } from "react-markdown";
 
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
+import type { MarkdownComponents } from "~/components/ui/markdown-types";
 import { cn } from "~/lib/utils";
 
 import { MtbReferencesPanel } from "./MtbReferencesPanel";
@@ -33,7 +33,7 @@ export function MtbClinicalReportPanel({
   activeTab: string;
   onSelectTab: (tabValue: string) => void;
   reportMarkdownClassName: string;
-  reportMarkdownComponents: Components;
+  reportMarkdownComponents: MarkdownComponents;
   openReferencesLabel: string;
   openSourceLabel: string;
   emptyReferencesLabel: string;

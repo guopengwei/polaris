@@ -184,12 +184,13 @@ export function BottomNavigation({
 
  if (item.href) {
  return (
- <Link
- key={item.id}
- to={item.href}
- prefetch="intent"
- className={className}
- aria-current={active ? "page" : undefined}
+           <Link
+             key={item.id}
+             to={item.href}
+             discover="none"
+             prefetch="intent"
+             className={className}
+             aria-current={active ? "page" : undefined}
  >
  {content}
  </Link>

@@ -1,32 +1,53 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { requestRateLimits } from "~/lib/database/schema";
 import {
   checkRateLimit,
   createRateLimitKey,
   requireRateLimit,
 } from "~/lib/utils/rate-limit.server";
+import { createTestContext } from "./utils/test-env";
 
 describe("Rate Limiting", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  const runtime = globalThis as typeof globalThis & {
+    __CLOUDFLARE_ENV__?: unknown;
+  };
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+  });
+
+  beforeEach(async () => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
+    await context.db.delete(requestRateLimits).run();
+  });
+
+  afterAll(() => {
+    context?.dispose();
+    delete runtime.__CLOUDFLARE_ENV__;
+  });
+
   describe("checkRateLimit", () => {
-    it("should allow requests within limit", () => {
+    it("should allow requests within limit", async () => {
       const key = "test-user:action";
       const config = { windowMs: 60000, maxRequests: 5 };
 
-      const result = checkRateLimit(key, config);
+      const result = await checkRateLimit(key, config);
 
       expect(result.allowed).toBe(true);
       expect(result.remaining).toBe(4);
     });
 
-    it("should block requests exceeding limit", () => {
+    it("should block requests exceeding limit", async () => {
       const key = "test-user:spam";
       const config = { windowMs: 60000, maxRequests: 2 };
 
       // First request - allowed
-      checkRateLimit(key, config);
+      await checkRateLimit(key, config);
       // Second request - allowed
-      checkRateLimit(key, config);
+      await checkRateLimit(key, config);
       // Third request - blocked
-      const result = checkRateLimit(key, config);
+      const result = await checkRateLimit(key, config);
 
       expect(result.allowed).toBe(false);
       expect(result.remaining).toBe(0);
@@ -38,29 +59,29 @@ describe("Rate Limiting", () => {
       const config = { windowMs: 100, maxRequests: 2 }; // 100ms window
 
       // Use up limit
-      checkRateLimit(key, config);
-      checkRateLimit(key, config);
+      await checkRateLimit(key, config);
+      await checkRateLimit(key, config);
 
       // Wait for window to expire
       await new Promise((resolve) => setTimeout(resolve, 150));
 
       // Should be allowed again
-      const result = checkRateLimit(key, config);
+      const result = await checkRateLimit(key, config);
       expect(result.allowed).toBe(true);
     });
 
-    it("should track different keys independently", () => {
+    it("should track different keys independently", async () => {
       const config = { windowMs: 60000, maxRequests: 2 };
 
-      checkRateLimit("user1:action", config);
-      checkRateLimit("user1:action", config);
+      await checkRateLimit("user1:action", config);
+      await checkRateLimit("user1:action", config);
 
       // user1 is at limit
-      const user1Result = checkRateLimit("user1:action", config);
+      const user1Result = await checkRateLimit("user1:action", config);
       expect(user1Result.allowed).toBe(false);
 
       // user2 should still be allowed
-      const user2Result = checkRateLimit("user2:action", config);
+      const user2Result = await checkRateLimit("user2:action", config);
       expect(user2Result.allowed).toBe(true);
     });
   });
@@ -78,17 +99,19 @@ describe("Rate Limiting", () => {
   });
 
   describe("requireRateLimit", () => {
-    it("should throw 429 error when limit exceeded", () => {
+    it("should throw 429 error when limit exceeded", async () => {
       const key = "test-user:require";
       const config = { windowMs: 60000, maxRequests: 1 };
       const message = "too_many_requests";
 
       // First request - allowed
-      expect(() => requireRateLimit(key, config, message)).not.toThrow();
+      await expect(
+        requireRateLimit(key, config, message),
+      ).resolves.toBeUndefined();
 
       // Second request - should throw
       try {
-        requireRateLimit(key, config, message);
+        await requireRateLimit(key, config, message);
         expect.fail("Should have thrown 429 error");
       } catch (error) {
         expect(error).toBeInstanceOf(Response);

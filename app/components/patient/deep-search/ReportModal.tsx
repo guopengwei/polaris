@@ -1,6 +1,5 @@
 import { CopyIcon } from "lucide-react";
 import { useState } from "react";
-import type { Components } from "react-markdown";
 import { toast } from "sonner";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
@@ -9,6 +8,7 @@ import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
+import type { MarkdownComponents } from "~/components/ui/markdown-types";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -74,7 +74,7 @@ const printMarkdownComponents = {
       {...props}
     />
   ),
-} satisfies Components;
+} satisfies MarkdownComponents;
 
 export function DeepSearchReportModal({
   open,

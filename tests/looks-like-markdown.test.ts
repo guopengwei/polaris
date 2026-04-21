@@ -12,5 +12,7 @@ describe("looksLikeMarkdown", () => {
 
   it("returns false for plain text", () => {
     expect(looksLikeMarkdown("Just some words.")).toBe(false);
+    expect(looksLikeMarkdown("Paragraph one.\n\nParagraph two.")).toBe(false);
+    expect(looksLikeMarkdown("$$x^2$$")).toBe(false);
   });
 });

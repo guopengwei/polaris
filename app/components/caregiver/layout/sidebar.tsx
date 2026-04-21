@@ -89,6 +89,7 @@ function SidebarNavItem({ item }: { item: NavItem }) {
         <NavLink
           to={item.to}
           end={item.end}
+          discover="none"
           className="flex w-full items-center gap-3"
           prefetch="intent"
         >
@@ -141,6 +142,7 @@ export function SupportTeamSidebar({
             >
               <Link
                 to="/dashboard"
+                discover="none"
                 prefetch="intent"
                 className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
               >
@@ -159,7 +161,7 @@ export function SupportTeamSidebar({
               className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/documents" prefetch="intent">
+              <Link to="/dashboard/documents" discover="none" prefetch="intent">
                 <PlusIcon className="size-4" />
                 <span>{t.uploadDocument}</span>
               </Link>
@@ -170,7 +172,7 @@ export function SupportTeamSidebar({
               className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/patients" prefetch="intent">
+              <Link to="/dashboard/patients" discover="none" prefetch="intent">
                 <UserPlusIcon className="size-4" />
                 <span>{t.sidebarCaregiver.items.myPatients}</span>
               </Link>
@@ -181,7 +183,7 @@ export function SupportTeamSidebar({
               className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/messages" prefetch="intent">
+              <Link to="/dashboard/messages" discover="none" prefetch="intent">
                 <MessageSquareIcon className="size-4" />
                 <span>{t.sidebarCaregiver.items.messages}</span>
               </Link>
@@ -209,6 +211,7 @@ export function SupportTeamSidebar({
                   <Link
                     to="/dashboard/caregiver/overview"
                     className="flex w-full items-center gap-3 text-sm"
+                    discover="none"
                     prefetch="intent"
                   >
                     <UsersIcon className="size-4 shrink-0" aria-hidden />
@@ -238,6 +241,7 @@ export function SupportTeamSidebar({
                     <Link
                       to={`/dashboard/caregiver/${patient.id}`}
                       className="flex h-auto min-h-11 flex-col items-start gap-0 py-2"
+                      discover="none"
                       prefetch="intent"
                     >
                       <div className="flex w-full items-center gap-2">

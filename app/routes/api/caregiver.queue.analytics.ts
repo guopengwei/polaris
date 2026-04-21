@@ -19,7 +19,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   try {
-    requireRateLimit(
+    await requireRateLimit(
       createRateLimitKey(user.id, "queue_analytics"),
       {
         windowMs: 60_000,

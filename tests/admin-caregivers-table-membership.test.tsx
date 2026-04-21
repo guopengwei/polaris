@@ -1,4 +1,4 @@
-import { act, create } from "react-test-renderer";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -52,18 +52,23 @@ describe("CaregiversTable membership controls", () => {
       "~/components/admin/caregivers/caregivers-table"
     );
 
-    act(() => {
-      create(
-        <I18nProvider language="en" dictionary={en}>
-          <CaregiversTable
-            data={[createCaregiver()]}
-            onDelete={() => {}}
-            onMembershipChange={() => {}}
-            isMembershipUpdating={false}
-          />
-        </I18nProvider>,
-      );
-    });
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <CaregiversTable
+          data={[createCaregiver()]}
+          onDelete={() => {}}
+          onMembershipChange={() => {}}
+          isMembershipUpdating={false}
+        />
+      </I18nProvider>,
+    );
+
+    expect(
+      screen.getByText(en.admin.caregivers.detail.professionalLabel, {
+        exact: false,
+        selector: "button",
+      }),
+    ).toBeTruthy();
 
     expect(membershipToggleMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -78,18 +83,23 @@ describe("CaregiversTable membership controls", () => {
       "~/components/admin/caregivers/caregivers-table"
     );
 
-    act(() => {
-      create(
-        <I18nProvider language="en" dictionary={en}>
-          <CaregiversTable
-            data={[createCaregiver()]}
-            onDelete={() => {}}
-            onMembershipChange={() => {}}
-            isMembershipUpdating={false}
-          />
-        </I18nProvider>,
-      );
-    });
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <CaregiversTable
+          data={[createCaregiver()]}
+          onDelete={() => {}}
+          onMembershipChange={() => {}}
+          isMembershipUpdating={false}
+        />
+      </I18nProvider>,
+    );
+
+    expect(
+      screen.getByText(en.admin.caregivers.detail.professionalLabel, {
+        exact: false,
+        selector: "button",
+      }),
+    ).toBeTruthy();
 
     expect(membershipToggleMock).toHaveBeenCalledWith(
       expect.objectContaining({

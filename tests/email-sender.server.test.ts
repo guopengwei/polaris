@@ -60,7 +60,7 @@ describe("email-sender.server", () => {
   it("returns a configuration error when EMAIL is missing", async () => {
     runtime.__CLOUDFLARE_ENV__ = {
       ...context.env,
-      EMAIL: undefined,
+      EMAIL: undefined as unknown as SendEmailBinding,
     };
 
     const result = await sendEmail({

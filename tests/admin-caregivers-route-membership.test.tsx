@@ -1,6 +1,5 @@
+import { act, render } from "@testing-library/react";
 import type React from "react";
-import type { ReactTestRenderer } from "react-test-renderer";
-import { act, create } from "react-test-renderer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRevalidate = vi.fn();
@@ -185,9 +184,7 @@ describe("AdminCaregiversRoute membership updates", () => {
       "~/routes/admin/caregivers"
     );
 
-    act(() => {
-      create(<AdminCaregiversRoute />);
-    });
+    render(<AdminCaregiversRoute />);
 
     act(() => {
       capturedTableProps?.onMembershipChange(
@@ -216,10 +213,7 @@ describe("AdminCaregiversRoute membership updates", () => {
       "~/routes/admin/caregivers"
     );
 
-    let renderer: ReactTestRenderer | undefined;
-    act(() => {
-      renderer = create(<AdminCaregiversRoute />);
-    });
+    const { rerender } = render(<AdminCaregiversRoute />);
 
     act(() => {
       capturedTableProps?.onMembershipChange(
@@ -233,9 +227,7 @@ describe("AdminCaregiversRoute membership updates", () => {
 
     membershipFetcher.data = { status: "success" } as const;
 
-    act(() => {
-      renderer?.update(<AdminCaregiversRoute />);
-    });
+    rerender(<AdminCaregiversRoute />);
 
     expect(toastSuccess).toHaveBeenCalledWith("Updated");
     expect(mockRevalidate).toHaveBeenCalledTimes(1);

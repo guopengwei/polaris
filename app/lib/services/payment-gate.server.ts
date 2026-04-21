@@ -1,3 +1,7 @@
+import {
+  finalizeJobPayment as finalizeSharedJobPayment,
+  refundJobPaymentRecord,
+} from "@workers/shared/payment";
 import { and, eq } from "drizzle-orm";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isAdminRole } from "~/lib/constants/roles";
@@ -7,9 +11,7 @@ import {
   jobPaymentRecords,
 } from "~/lib/database/schema";
 import {
-  confirmCreditUsage,
   getCreditBalance,
-  refundCredits,
   reserveCredits,
   type ServiceType,
 } from "./credits.server";
@@ -215,66 +217,7 @@ export async function finalizeJobPayment(
   serviceType: ServiceType,
   success: boolean,
 ): Promise<void> {
-  // Find the payment record for this job
-  const paymentRecord = await db.query.jobPaymentRecords.findFirst({
-    where: and(
-      eq(jobPaymentRecords.jobId, jobId),
-      eq(jobPaymentRecords.serviceType, serviceType),
-    ),
-  });
-
-  if (!paymentRecord) {
-    // No payment record found - could be an old job or admin job
-    console.log(`No payment record found for job ${jobId} (${serviceType})`);
-    return;
-  }
-
-  // Admin jobs don't need finalization
-  if (paymentRecord.paymentStatus === "free_admin") {
-    return;
-  }
-
-  // Already finalized
-  if (
-    paymentRecord.paymentStatus === "charged" ||
-    paymentRecord.paymentStatus === "refunded"
-  ) {
-    return;
-  }
-
-  const now = new Date();
-
-  if (success) {
-    // Job succeeded - confirm the credit usage
-    if (paymentRecord.reservationTransactionId) {
-      await confirmCreditUsage(paymentRecord.reservationTransactionId, jobId);
-    }
-
-    await db
-      .update(jobPaymentRecords)
-      .set({
-        paymentStatus: "charged",
-        updatedAt: now,
-      })
-      .where(eq(jobPaymentRecords.id, paymentRecord.id));
-  } else {
-    // Job failed - refund the credits
-    if (paymentRecord.reservationTransactionId) {
-      await refundCredits(
-        paymentRecord.reservationTransactionId,
-        jobId,
-        "Job failed",
-      );
-    }
-
-    await db
-      .update(jobPaymentRecords)
-      .set({
-        paymentStatus: "refunded",
-        updatedAt: now,
-      })
-      .where(eq(jobPaymentRecords.id, paymentRecord.id));
-  }
+  await finalizeSharedJobPayment(db, jobId, serviceType, success);
 }
 
 /**
@@ -285,34 +228,7 @@ export async function refundPaymentRecord(
   paymentRecordId: string,
   reason: string,
 ): Promise<void> {
-  const record = await db.query.jobPaymentRecords.findFirst({
-    where: eq(jobPaymentRecords.id, paymentRecordId),
-  });
-  if (!record) return;
-  if (
-    record.paymentStatus === "refunded" ||
-    record.paymentStatus === "charged" ||
-    record.paymentStatus === "free_admin"
-  ) {
-    return;
-  }
-
-  if (record.reservationTransactionId) {
-    await refundCredits(
-      record.reservationTransactionId,
-      record.jobId ?? "unknown",
-      reason,
-    );
-  }
-
-  const now = new Date();
-  await db
-    .update(jobPaymentRecords)
-    .set({
-      paymentStatus: "refunded",
-      updatedAt: now,
-    })
-    .where(eq(jobPaymentRecords.id, paymentRecordId));
+  await refundJobPaymentRecord(db, paymentRecordId, reason);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { act, create, type ReactTestInstance } from "react-test-renderer";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -19,41 +19,33 @@ describe("caregiver credit summary card", () => {
       "~/components/caregiver/dashboard/credit-summary-card"
     );
 
-    let renderer: ReturnType<typeof create> | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <CreditSummaryCard
-            summary={{
-              status: "ready",
-              balance: 36,
-              freeTrialRemaining: 18,
-              freeTrialLimit: 200,
-              lifetimeUsed: 164,
-            }}
-            to="/settings/credits"
-          />
-        </I18nProvider>,
-      );
-    });
-
-    if (!renderer) {
-      throw new Error("renderer not created");
-    }
-
-    const tree = JSON.stringify(renderer.toJSON());
-    const links = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "a" && node.props.href === "/settings/credits",
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <CreditSummaryCard
+          summary={{
+            status: "ready",
+            balance: 36,
+            freeTrialRemaining: 18,
+            freeTrialLimit: 200,
+            lifetimeUsed: 164,
+          }}
+          to="/settings/credits"
+        />
+      </I18nProvider>,
     );
 
-    expect(tree).toContain("Credits");
+    const buyCreditsLink = screen.getByRole("link", {
+      name: en.dashboard.caregiver.creditsCard.cta,
+    });
+
+    expect(
+      screen.getByText(en.dashboard.caregiver.creditsCard.title),
+    ).toBeTruthy();
     // 36 credits / 9 per analysis = 4 analyses remaining
-    expect(tree).toContain("4");
-    expect(tree).toContain("analyses remaining");
-    expect(tree).toContain("Buy credits");
-    expect(tree).toContain("free credits remaining");
-    expect(links).toHaveLength(1);
+    expect(screen.getByText("4")).toBeTruthy();
+    expect(screen.getByText(/analyses remaining/i)).toBeTruthy();
+    expect(screen.getByText("18 of 200 free credits remaining")).toBeTruthy();
+    expect(buyCreditsLink.getAttribute("href")).toBe("/settings/credits");
   });
 
   it("renders the unavailable fallback without the free-trial copy", async () => {
@@ -61,25 +53,18 @@ describe("caregiver credit summary card", () => {
       "~/components/caregiver/dashboard/credit-summary-card"
     );
 
-    let renderer: ReturnType<typeof create> | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <CreditSummaryCard
-            summary={{ status: "unavailable" }}
-            to="/settings/credits"
-          />
-        </I18nProvider>,
-      );
-    });
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <CreditSummaryCard
+          summary={{ status: "unavailable" }}
+          to="/settings/credits"
+        />
+      </I18nProvider>,
+    );
 
-    if (!renderer) {
-      throw new Error("renderer not created");
-    }
-
-    const tree = JSON.stringify(renderer.toJSON());
-
-    expect(tree).toContain("Credits unavailable");
-    expect(tree).not.toContain("free credits");
+    expect(
+      screen.getByText(en.dashboard.caregiver.creditsCard.unavailable),
+    ).toBeTruthy();
+    expect(screen.queryByText(/free credits/i)).toBeNull();
   });
 });

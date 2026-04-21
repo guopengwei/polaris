@@ -35,7 +35,7 @@ describe("UX analytics routes", () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "user-1", role: "patient" },
     } as never);
-    vi.mocked(requireRateLimit).mockImplementation(() => {});
+    vi.mocked(requireRateLimit).mockImplementation(async () => {});
     vi.mocked(recordUxEvent).mockResolvedValue(undefined);
     vi.mocked(recordUxFeedback).mockResolvedValue(undefined);
   });
@@ -81,7 +81,7 @@ describe("UX analytics routes", () => {
     });
 
     it("propagates rate limit responses", async () => {
-      vi.mocked(requireRateLimit).mockImplementationOnce(() => {
+      vi.mocked(requireRateLimit).mockImplementationOnce(async () => {
         throw new Response("Too many", { status: 429 });
       });
 
@@ -145,7 +145,7 @@ describe("UX analytics routes", () => {
     });
 
     it("propagates rate limit responses", async () => {
-      vi.mocked(requireRateLimit).mockImplementationOnce(() => {
+      vi.mocked(requireRateLimit).mockImplementationOnce(async () => {
         throw new Response("Too many", { status: 429 });
       });
 

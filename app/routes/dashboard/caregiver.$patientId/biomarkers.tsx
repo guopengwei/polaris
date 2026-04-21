@@ -63,7 +63,7 @@ import {
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
+import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   createBiomarkerReading,

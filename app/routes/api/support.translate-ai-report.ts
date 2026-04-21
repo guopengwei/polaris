@@ -97,7 +97,7 @@ export async function action({ request }: ActionFunctionArgs) {
       requireManage: false,
     });
 
-    requireRateLimit(
+    await requireRateLimit(
       createRateLimitKey(context.user.id, "support_translate_ai_report"),
       { windowMs: 60_000, maxRequests: 30 },
       uiCopy.common.messages.tooManyRequests,

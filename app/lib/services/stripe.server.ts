@@ -31,6 +31,15 @@ export type FulfillCheckoutSessionPurchaseOptions = {
   ) => Promise<void>;
 };
 
+type StripeCustomerClient = {
+  customers: Pick<Stripe["customers"], "create">;
+};
+
+type GetOrCreateStripeCustomerOptions = {
+  executor?: StripeExecutor;
+  stripe?: StripeCustomerClient;
+};
+
 /**
  * Get the Stripe client instance (singleton)
  */
@@ -62,8 +71,10 @@ export async function getOrCreateStripeCustomer(
   userId: string,
   email: string,
   name?: string,
+  options: GetOrCreateStripeCustomerOptions = {},
 ): Promise<string> {
-  const existingCustomer = await db.query.stripeCustomers.findFirst({
+  const executor = options.executor ?? db;
+  const existingCustomer = await executor.query.stripeCustomers.findFirst({
     where: eq(stripeCustomers.userId, userId),
   });
 
@@ -71,26 +82,41 @@ export async function getOrCreateStripeCustomer(
     return existingCustomer.stripeCustomerId;
   }
 
-  const stripe = getStripeClient();
-  const customer = await stripe.customers.create({
-    email,
-    name: name || undefined,
-    metadata: {
-      userId,
+  const stripe = options.stripe ?? getStripeClient();
+  const customer = await stripe.customers.create(
+    {
+      email,
+      name: name || undefined,
+      metadata: {
+        userId,
+      },
     },
-  });
+    {
+      idempotencyKey: `stripe-customer:${userId}`,
+    },
+  );
 
   const now = new Date();
-  await db.insert(stripeCustomers).values({
-    id: crypto.randomUUID(),
-    userId,
-    stripeCustomerId: customer.id,
-    email,
-    createdAt: now,
-    updatedAt: now,
-  });
+  await executor
+    .insert(stripeCustomers)
+    .values({
+      id: crypto.randomUUID(),
+      userId,
+      stripeCustomerId: customer.id,
+      email,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
 
-  return customer.id;
+  const persistedCustomer = await executor.query.stripeCustomers.findFirst({
+    where: eq(stripeCustomers.userId, userId),
+  });
+  if (!persistedCustomer) {
+    throw new Error(`stripe_customer_persist_failed:${userId}`);
+  }
+
+  return persistedCustomer.stripeCustomerId;
 }
 
 /**
