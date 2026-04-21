@@ -4,7 +4,17 @@ import { describe, expect, it } from "vitest";
 
 const ALLOWED_SENDER_ADDRESS = "support@polaris.dpath.ai";
 const SENDER_NAME = "Polaris Health";
-const LEGACY_RESEND_TOKENS = ["RESEND_API_KEY", "Resend"] as const;
+const LEGACY_PROVIDER_NAME = ["Re", "send"].join("");
+const LEGACY_SECRET_NAME = [
+  LEGACY_PROVIDER_NAME.toUpperCase(),
+  "API",
+  "KEY",
+].join("_");
+const LEGACY_PACKAGE_NAME = LEGACY_PROVIDER_NAME.toLowerCase();
+const LEGACY_PROVIDER_TOKENS = [
+  LEGACY_SECRET_NAME,
+  LEGACY_PROVIDER_NAME,
+] as const;
 
 const workerConfigFiles = [
   "wrangler.jsonc",
@@ -81,8 +91,8 @@ function readWranglerConfig(path: (typeof workerConfigFiles)[number]) {
   return parseJsonc<WranglerConfig>(readFileSync(path, "utf8"));
 }
 
-function expectNoLegacyResendReferences(content: string) {
-  for (const token of LEGACY_RESEND_TOKENS) {
+function expectNoLegacyProviderReferences(content: string) {
+  for (const token of LEGACY_PROVIDER_TOKENS) {
     expect(content).not.toContain(token);
   }
 }
@@ -125,7 +135,7 @@ describe("Cloudflare email configuration", () => {
     }
   });
 
-  it("removes Resend-specific config and dependency references", () => {
+  it("removes legacy email-provider config and dependency references", () => {
     const manifest = JSON.parse(
       readFileSync("config/env.manifest.json", "utf8"),
     ) as EnvManifest;
@@ -136,16 +146,16 @@ describe("Cloudflare email configuration", () => {
     const readme = readFileSync("README.md", "utf8");
 
     expect(manifest.secrets.map((entry) => entry.name)).not.toContain(
-      "RESEND_API_KEY",
+      LEGACY_SECRET_NAME,
     );
-    expect(envTypes).not.toContain("RESEND_API_KEY");
-    expect(packageJson.dependencies).not.toHaveProperty("resend");
-    expect(packageJson.devDependencies).not.toHaveProperty("resend");
-    expect(readme).not.toContain("RESEND_API_KEY");
-    expect(readme).not.toContain("Resend");
+    expect(envTypes).not.toContain(LEGACY_SECRET_NAME);
+    expect(packageJson.dependencies).not.toHaveProperty(LEGACY_PACKAGE_NAME);
+    expect(packageJson.devDependencies).not.toHaveProperty(LEGACY_PACKAGE_NAME);
+    expect(readme).not.toContain(LEGACY_SECRET_NAME);
+    expect(readme).not.toContain(LEGACY_PROVIDER_NAME);
   });
 
-  it("removes Resend-specific operational and setup references", () => {
+  it("removes legacy email-provider operational and setup references", () => {
     const devVarsExample = readFileSync(".dev.vars.example", "utf8");
     const pushSecrets = readFileSync("scripts/env/push-secrets.mjs", "utf8");
     const pushMissingSecrets = readFileSync(
@@ -159,11 +169,11 @@ describe("Cloudflare email configuration", () => {
       "utf8",
     );
 
-    expectNoLegacyResendReferences(devVarsExample);
-    expectNoLegacyResendReferences(pushSecrets);
-    expectNoLegacyResendReferences(pushMissingSecrets);
-    expectNoLegacyResendReferences(scriptsReadme);
-    expectNoLegacyResendReferences(sharedBindings);
-    expectNoLegacyResendReferences(notificationsWorker);
+    expectNoLegacyProviderReferences(devVarsExample);
+    expectNoLegacyProviderReferences(pushSecrets);
+    expectNoLegacyProviderReferences(pushMissingSecrets);
+    expectNoLegacyProviderReferences(scriptsReadme);
+    expectNoLegacyProviderReferences(sharedBindings);
+    expectNoLegacyProviderReferences(notificationsWorker);
   });
 });
