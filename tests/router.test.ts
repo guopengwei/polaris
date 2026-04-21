@@ -1,4 +1,7 @@
-import type { BindingRegistry } from "@workers/shared/bindings";
+import type {
+  BindingRegistry,
+  SendEmailBinding,
+} from "@workers/shared/bindings";
 import type { WorkerContext } from "@workers/shared/context";
 import { createLogger } from "@workers/shared/logger";
 import { type RouteContext, Router } from "@workers/shared/router";
@@ -24,6 +27,10 @@ const metricsStub: AnalyticsEngineDataset = {
   writeDataPoint: vi.fn(),
 };
 
+const emailStub = {
+  send: vi.fn(async () => ({ messageId: "email-1" })),
+} as unknown as SendEmailBinding;
+
 const baseEnv = {
   APP_KV: kvStub,
   ALLOWED_ORIGINS: "http://localhost:5173",
@@ -48,7 +55,9 @@ const baseEnv = {
   DOC_SERVICE: fetcherStub,
   AI_SERVICE: fetcherStub,
   METRICS: metricsStub,
-  RESEND_API_KEY: "",
+  EMAIL: emailStub,
+  EMAIL_SENDER_NAME: "Polaris Health",
+  EMAIL_SENDER_ADDRESS: "support@polaris.dpath.ai",
   ANALYTICS_ACCOUNT_ID: "",
   ANALYTICS_API_TOKEN: "",
   COST_RATE_GEMINI_PER_1K_TOKENS: "",

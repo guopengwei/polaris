@@ -18,6 +18,12 @@
       "id": "f1966aed7e5744ddbd8b95f2f8bb65ca"
     }
   ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -57,6 +63,8 @@
     "ENVIRONMENT": "production",
     "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
     "GENAI_PROVIDER_MODE": "auto",
-    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
+    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   }
 }

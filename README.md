@@ -203,7 +203,7 @@ Polaris employs a microservices architecture with specialized workers:
 **Professional Report PDF Generation (Feb 2026)**:
 - **Asynchronous PDF Engine**: Introduced a dedicated `pdf-worker` that generates high-quality medical reports using `@react-pdf/renderer` when AI tasks complete.
 - **R2 Persistence**: All generated reports are stored securely in R2 with authenticated access controls.
-- **Email Delivery**: Added support for sending PDF reports directly to clinicians or patients via the notification worker with Resend integration.
+- **Email Delivery**: Added support for sending PDF reports directly to clinicians or patients via the notification worker using Cloudflare Email bindings.
 - **Split Action Menu**: Updated report UIs with a consistent "Download / Email / Print" split menu, featuring real-time status polling for PDF generation.
 
 **Explore Tools "Run All" for Proxy Patients (March 2026)**:
@@ -701,8 +701,8 @@ rg -n "analytics_engine_datasets|METRICS|polaris-metrics" wrangler*.jsonc
 ```
 
 3. **Configure and push Polaris secrets**
-   - Add required values to `.dev.vars` (`ANALYTICS_API_TOKEN`,
-     `RESEND_API_KEY`, and standard platform secrets).
+   - Add required values to `.dev.vars` (`ANALYTICS_API_TOKEN` and
+     standard platform secrets).
    - Validate and push:
 
 ```bash

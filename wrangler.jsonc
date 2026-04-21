@@ -28,6 +28,12 @@
       "preview_id": "app_kv_preview_id"
     }
   ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
 
   // D1 databases configuration.
   "d1_databases": [
