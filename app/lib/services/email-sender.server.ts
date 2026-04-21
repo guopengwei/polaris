@@ -1,14 +1,15 @@
 import { env } from "cloudflare:workers";
-import type { Env } from "@workers/shared/bindings";
-import { Resend } from "resend";
+import type { Env, SendEmailBinding } from "@workers/shared/bindings";
+import { sendEmailMessage } from "@workers/shared/email";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 
-type EmailWorkerEnv = Env & {
-  RESEND_API_KEY: string;
-  EMAIL_SENDER_NAME?: string;
-  EMAIL_SENDER_ADDRESS?: string;
+type EmailWorkerEnv = Pick<
+  Env,
+  "EMAIL" | "EMAIL_SENDER_NAME" | "EMAIL_SENDER_ADDRESS"
+> & {
+  EMAIL?: SendEmailBinding;
 };
 
 export interface EmailMessage {
@@ -36,62 +37,28 @@ function getEmailCopy(language?: LanguageCode) {
   return getMergedDictionary(resolveEmailLanguage(language)).emails;
 }
 
-/**
- * Send an email using Resend
- * https://resend.com/docs/send-with-cloudflare-workers
- *
- * Note: This uses the Resend API which requires:
- * 1. RESEND_API_KEY environment variable
- * 2. Verified sender domain in Resend dashboard
- */
 export async function sendEmail(
   message: EmailMessage,
 ): Promise<EmailSendResult> {
   try {
     const runtimeEnv = env as EmailWorkerEnv;
-    const senderName = runtimeEnv.EMAIL_SENDER_NAME ?? "Polaris Health";
-    const senderAddress = runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@dpath.ai";
-
-    // Check if Resend API key is available
-    if (!runtimeEnv.RESEND_API_KEY) {
-      console.error(
-        "RESEND_API_KEY not found. Please add it to your environment variables.",
-      );
-      return {
-        success: false,
-        error: "Email service not configured. Please set up Resend API key.",
-      };
-    }
-
-    // Initialize Resend client with API key
-    const resend = new Resend(runtimeEnv.RESEND_API_KEY);
-
-    // Send email using Resend API
-    const { data, error } = await resend.emails.send({
-      from: `${senderName} <${senderAddress}>`,
-      to: message.to,
-      subject: message.subject,
-      html: message.html,
-      text: message.text,
-    });
-
-    if (error) {
-      console.error("Email sending error:", error);
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
+    const messageId = await sendEmailMessage(runtimeEnv, message);
 
     return {
       success: true,
-      messageId: data.id,
+      messageId,
     };
   } catch (error) {
     console.error("Email sending error:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Unknown error",
+      error:
+        error instanceof Error &&
+        error.message === "EMAIL binding is not configured"
+          ? "Email service not configured."
+          : error instanceof Error
+            ? error.message
+            : "Unknown error",
     };
   }
 }
