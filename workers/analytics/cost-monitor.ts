@@ -69,7 +69,7 @@ WHERE (
 
 const D1_SQL_TEMPLATE = `
 SELECT
-  SUM(_sample_interval * if(double1 > 0, double1, 1)) AS query_count
+  SUM(_sample_interval * if(double1 > 0, double1, 1.0)) AS query_count
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':db_query')
@@ -80,7 +80,7 @@ WHERE (
 
 const R2_SQL_TEMPLATE = `
 SELECT
-  SUM(_sample_interval * if(double1 > 0, double1, 1)) AS operation_count
+  SUM(_sample_interval * if(double1 > 0, double1, 1.0)) AS operation_count
 FROM polaris_metrics
 WHERE (
     endsWith(index1, ':r2_operation')

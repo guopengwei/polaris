@@ -24,6 +24,13 @@ describe("analytics monitor SQL contracts", () => {
     }).toMatchSnapshot();
   });
 
+  it("renders floating-point fallback counts for Analytics Engine IF branches", () => {
+    const sql = renderCostSql(24);
+
+    expect(normaliseSql(sql.d1)).toContain("if(double1 > 0, double1, 1.0)");
+    expect(normaliseSql(sql.r2)).toContain("if(double1 > 0, double1, 1.0)");
+  });
+
   it("keeps streaming monitor SQL stable", () => {
     expect(normaliseSql(renderStreamingSql(6))).toMatchSnapshot();
   });
