@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
+import { sendEmailMessage } from "@workers/shared/email";
 import { jsonResponse } from "@workers/shared/http";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
@@ -13,7 +14,6 @@ import {
   type ReportEmailQueueMessage,
 } from "@workers/shared/queues";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
-import { Resend } from "resend";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
@@ -265,19 +265,12 @@ async function processReportEmailDelivery(
   message: ReportEmailQueueMessage,
   logger: WorkerLogger,
 ) {
-  if (!env.RESEND_API_KEY) {
-    throw new Error("RESEND_API_KEY is missing");
-  }
-
   const pdfObject = await env.R2.get(message.pdfR2Key);
   if (!pdfObject) {
     throw new Error(`PDF object not found: ${message.pdfR2Key}`);
   }
 
   const pdfBuffer = Buffer.from(await pdfObject.arrayBuffer());
-  const resend = new Resend(env.RESEND_API_KEY);
-  const senderName = env.EMAIL_SENDER_NAME ?? "Polaris Health";
-  const senderAddress = env.EMAIL_SENDER_ADDRESS ?? "support@dpath.ai";
   const subject = buildReportEmailSubject(message.reportType);
   const html = buildReportEmailHtml({
     reportType: message.reportType,
@@ -290,8 +283,7 @@ async function processReportEmailDelivery(
   const filename =
     message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;
 
-  const { error } = await resend.emails.send({
-    from: `${senderName} <${senderAddress}>`,
+  await sendEmailMessage(env, {
     to: message.to,
     subject,
     html,
@@ -300,14 +292,11 @@ async function processReportEmailDelivery(
       {
         filename,
         content: pdfBuffer.toString("base64"),
-        contentType: "application/pdf",
+        type: "application/pdf",
+        disposition: "attachment",
       },
     ],
   });
-
-  if (error) {
-    throw new Error(error.message);
-  }
 
   logger.info("Sent report email with PDF attachment", {
     reportType: message.reportType,

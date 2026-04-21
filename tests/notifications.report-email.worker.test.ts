@@ -10,18 +10,6 @@ import {
   vi,
 } from "vitest";
 
-const { resendSendMock } = vi.hoisted(() => ({
-  resendSendMock: vi.fn(),
-}));
-
-vi.mock("resend", () => ({
-  Resend: class {
-    emails = {
-      send: resendSendMock,
-    };
-  },
-}));
-
 vi.mock("~/lib/jobs/todo-reminders.server", () => ({
   processTodoReminders: vi.fn(),
 }));
@@ -31,11 +19,14 @@ vi.mock("~/lib/jobs/process-email-notifications.server", () => ({
 }));
 
 import notificationWorker from "@workers/notifications";
+import type { Env, SendEmailBinding } from "@workers/shared/bindings";
 import {
   createReportEmailQueueMessage,
   type ReportEmailQueueMessage,
 } from "@workers/shared/queues";
 import { createTestContext } from "./utils/test-env";
+
+const sendMock = vi.fn();
 
 function createExecutionContext() {
   const tasks: Promise<unknown>[] = [];
@@ -82,18 +73,19 @@ describe("notifications worker report_email queue path", () => {
     context = await createTestContext({ seed: false });
     (
       context.env as typeof context.env & {
-        RESEND_API_KEY?: string;
+        EMAIL?: SendEmailBinding;
         EMAIL_SENDER_NAME?: string;
         EMAIL_SENDER_ADDRESS?: string;
       }
-    ).RESEND_API_KEY = "test-resend-key";
+    ).EMAIL = { send: sendMock };
     (
-      context.env as typeof context.env & {
+      context.env as Env & {
         EMAIL_SENDER_NAME?: string;
+        EMAIL_SENDER_ADDRESS?: string;
       }
     ).EMAIL_SENDER_NAME = "Polaris Health";
     (
-      context.env as typeof context.env & {
+      context.env as Env & {
         EMAIL_SENDER_ADDRESS?: string;
       }
     ).EMAIL_SENDER_ADDRESS = "support@example.com";
@@ -104,7 +96,7 @@ describe("notifications worker report_email queue path", () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    sendMock.mockReset();
   });
 
   it("fetches the PDF from R2 and sends a report email attachment", async () => {
@@ -112,10 +104,7 @@ describe("notifications worker report_email queue path", () => {
     const pdfBytes = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]);
     await context.env.R2.put(pdfKey, pdfBytes);
 
-    resendSendMock.mockResolvedValue({
-      data: { id: "email-1" },
-      error: null,
-    });
+    sendMock.mockResolvedValue({ messageId: "email-4" });
 
     const payload = createReportEmailQueueMessage({
       to: "doctor@example.com",
@@ -137,23 +126,23 @@ describe("notifications worker report_email queue path", () => {
 
     expect(ack).toHaveBeenCalledOnce();
     expect(retry).not.toHaveBeenCalled();
-    expect(resendSendMock).toHaveBeenCalledOnce();
+    expect(sendMock).toHaveBeenCalledOnce();
 
-    const emailArgs = resendSendMock.mock.calls[0]?.[0] as {
-      to: string;
-      subject: string;
-      attachments?: Array<{ filename: string; content: string }>;
+    const emailArgs = sendMock.mock.calls[0]?.[0] as {
+      attachments?: Array<{
+        filename: string;
+        content: string;
+        type: string;
+      }>;
     };
 
-    expect(emailArgs.to).toBe("doctor@example.com");
-    expect(emailArgs.subject).toContain("Guideline Analysis");
-    expect(emailArgs.attachments).toHaveLength(1);
-    expect(emailArgs.attachments?.[0]?.filename).toBe(
-      "guideline-analysis-report-1.pdf",
-    );
-
-    const encoded = emailArgs.attachments?.[0]?.content ?? "";
-    expect(Buffer.from(encoded, "base64")).toEqual(Buffer.from(pdfBytes));
+    expect(emailArgs.attachments?.[0]).toMatchObject({
+      filename: "guideline-analysis-report-1.pdf",
+      type: "application/pdf",
+    });
+    expect(
+      Buffer.from(emailArgs.attachments?.[0]?.content ?? "", "base64"),
+    ).toEqual(Buffer.from(pdfBytes));
   });
 
   it("retries the message when the PDF object is missing", async () => {
@@ -176,6 +165,6 @@ describe("notifications worker report_email queue path", () => {
 
     expect(ack).not.toHaveBeenCalled();
     expect(retry).toHaveBeenCalledOnce();
-    expect(resendSendMock).not.toHaveBeenCalled();
+    expect(sendMock).not.toHaveBeenCalled();
   });
 });
