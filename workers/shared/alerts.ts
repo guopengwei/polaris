@@ -1,4 +1,5 @@
-import { Resend } from "resend";
+import type { Env } from "./bindings";
+import { hasEmailBinding, sendEmailMessage } from "./email";
 import type { WorkerLogger } from "./logger";
 
 export type AlertSeverity = "info" | "warning" | "critical";
@@ -16,11 +17,9 @@ export interface AlertDispatcher {
 }
 
 const ALERT_RECIPIENT = "daniel.w@dpath.ai";
-const FALLBACK_SENDER_NAME = "Polaris Health";
-const FALLBACK_SENDER_ADDRESS = "support@dpath.ai";
 
 type AlertEmailEnv = Env & {
-  RESEND_API_KEY?: string;
+  EMAIL?: Env["EMAIL"];
   EMAIL_SENDER_NAME?: string;
   EMAIL_SENDER_ADDRESS?: string;
 };
@@ -81,15 +80,11 @@ export function createAlertDispatcher(
   worker: string,
 ): AlertDispatcher {
   const alertEnv = env as AlertEmailEnv;
-  const apiKey = alertEnv.RESEND_API_KEY;
-  const senderName = alertEnv.EMAIL_SENDER_NAME ?? FALLBACK_SENDER_NAME;
-  const senderAddress =
-    alertEnv.EMAIL_SENDER_ADDRESS ?? FALLBACK_SENDER_ADDRESS;
 
-  if (!apiKey) {
+  if (!hasEmailBinding(alertEnv)) {
     return {
       async notify(payload: AlertPayload) {
-        logger.debug("Alert dispatcher noop (missing RESEND_API_KEY)", {
+        logger.debug("Alert dispatcher noop (missing EMAIL binding)", {
           worker,
           severity: payload.severity,
           message: payload.message,
@@ -98,14 +93,11 @@ export function createAlertDispatcher(
     };
   }
 
-  const resend = new Resend(apiKey);
-
   return {
     async notify(payload: AlertPayload) {
       try {
         const { subject, html, text } = formatAlertEmail(payload);
-        await resend.emails.send({
-          from: `${senderName} <${senderAddress}>`,
+        await sendEmailMessage(alertEnv, {
           to: ALERT_RECIPIENT,
           subject,
           html,
