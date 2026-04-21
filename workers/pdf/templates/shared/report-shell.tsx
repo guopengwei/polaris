@@ -1,7 +1,10 @@
 import { Document, Page, StyleSheet, View } from "@react-pdf/renderer";
 import type React from "react";
 
-import { MedicalDisclaimer } from "./medical-disclaimer";
+import {
+  MedicalDisclaimer,
+  type MedicalDisclaimerProps,
+} from "./medical-disclaimer";
 import { MetadataBlock, type MetadataItem } from "./metadata-block";
 import { PageFooter } from "./page-footer";
 import { PageHeader } from "./page-header";
@@ -24,6 +27,9 @@ type ReportShellProps = {
   title: string;
   subtitle?: string;
   metadata?: MetadataItem[];
+  footerLabel: string;
+  pageLabelTemplate: string;
+  medicalDisclaimer: MedicalDisclaimerProps;
   children: React.ReactNode;
 };
 
@@ -31,6 +37,9 @@ export function ReportShell({
   title,
   subtitle,
   metadata = [],
+  footerLabel,
+  pageLabelTemplate,
+  medicalDisclaimer,
   children,
 }: ReportShellProps) {
   return (
@@ -39,8 +48,8 @@ export function ReportShell({
         <PageHeader title={title} subtitle={subtitle} />
         <MetadataBlock items={metadata} />
         <View style={styles.content}>{children}</View>
-        <MedicalDisclaimer />
-        <PageFooter />
+        <MedicalDisclaimer {...medicalDisclaimer} />
+        <PageFooter label={footerLabel} pageLabelTemplate={pageLabelTemplate} />
       </Page>
     </Document>
   );

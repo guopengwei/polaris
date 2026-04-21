@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const id: TranslationDictionaryOverride = {
@@ -7183,6 +7184,17 @@ export const id: TranslationDictionaryOverride = {
           supportTeam: "Pendamping",
           unknown: "Tidak diketahui",
         },
+        resourceTypes: {
+          patient_workspace: "Ruang Kerja Pasien",
+          document: "Dokumen",
+          message: "Pesan",
+          message_thread: "Percakapan Pesan",
+          task: "Tugas",
+          caregiver_access: "Akses Pengasuh",
+          audit_log: "Log Audit",
+          data_campaign: "Kampanye Data",
+          credits: "Kredit",
+        },
       },
       relativeFallback: "baru-baru ini",
     },
@@ -7616,3 +7628,128 @@ export const id: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(id.common!.actions!, {
+  sort: "Urutkan",
+});
+
+Object.assign(id.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## Demografi pasien",
+  clinicalEntities: "## Entitas klinis (dari dokumen)",
+});
+
+Object.assign(id.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "Rentang",
+});
+
+id.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "Diagnosis utama",
+  stage: "Stadium",
+  dateOfBirth: "Tanggal lahir",
+  careFacility: "Fasilitas perawatan",
+  oncologyLead: "Dokter onkologi utama",
+};
+
+id.common!.patientContextSnapshot!.entities = {
+  diagnoses: "Diagnosis",
+  treatments: "Pengobatan",
+  medications: "Obat-obatan",
+};
+
+id.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "Implikasi klinis",
+};
+
+Object.assign(id.validation!.patientInsights!, {
+  valueTooLong: "Nilai terlalu panjang (maksimal 500 karakter).",
+  idRequired: "ID wajib diisi.",
+  eventTypeInvalid: "Pilih jenis peristiwa yang valid.",
+  titleRequired: "Judul wajib diisi.",
+  titleTooLong: "Judul terlalu panjang (maksimal 200 karakter).",
+  descriptionTooLong: "Deskripsi terlalu panjang (maksimal 1000 karakter).",
+});
+
+Object.assign(id.admin!.caregivers!, {
+  professional: "Profesional",
+  professionalBadge: "Pro",
+  notProfessional: "Bukan Profesional",
+});
+
+Object.assign(id.admin!.caregivers!.detail!, {
+  professionalLabel: "Keanggotaan",
+  professionalGrantedByTemplate: "Diberikan oleh {name} pada {date}",
+});
+
+Object.assign(id.admin!.caregivers!.edit!, {
+  professionalMembership: "Keanggotaan profesional",
+  professionalMembershipDescription:
+    "Berikan akses ke alat profesional eksklusif (Ekspor HIS/EMR dan Laporan Edukasi Pasien).",
+});
+
+Object.assign(id.admin!.caregivers!.table!.columns!, {
+  professional: "Profesional",
+});
+
+id.admin!.caregivers!.table!.filters = {
+  professional: "Profesional",
+  professionalBadge: "Pro",
+  notProfessional: "Bukan Profesional",
+};
+
+Object.assign(id.dashboard!.explore!, {
+  hisExport: "Input Klinis untuk EMR",
+  hisExportDescription:
+    "Hasilkan data klinis terstruktur dan catatan naratif untuk sistem HIS/EMR.",
+  hisExportRequiresGuideline:
+    "Jalankan analisis panduan terlebih dahulu untuk mengaktifkan fitur ini.",
+  hisExportGuidelineDate: "Berdasarkan analisis panduan dari {date}",
+  patientEducation: "Laporan Edukasi Pasien",
+  patientEducationDescription:
+    "Buat laporan berbahasa sederhana yang dapat dibawa pulang oleh pasien.",
+  proFeatureCost: "{credits} kredit",
+  copyToClipboard: "Salin ke papan klip",
+  copiedToClipboard: "Tersalin!",
+  downloadPdf: "Unduh PDF",
+});
+
+id.dashboard!.explore!.hisExportFields = {
+  diagnosis: "Diagnosis",
+  staging: "Stadium",
+  treatmentPlan: "Rencana pengobatan",
+  medications: "Obat-obatan",
+  biomarkers: "Biomarker",
+  narrative: "Narasi",
+};
+
+Object.assign(id.dashboard!.documents!.detail!.tabs!, {
+  summary: "Ringkasan",
+});
+
+id.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "Menyiapkan permintaan pencocokan Anda…",
+  searching: "Mencari studi yang relevan di ClinicalTrials.gov…",
+  analyzing: "Menganalisis {count} uji klinis terhadap profil Anda…",
+  saving: "Menyelesaikan hasil…",
+  done: "Pencocokan selesai.",
+  error: "Terjadi kesalahan saat pencocokan.",
+};
+
+id.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "{count} pesan{suffix} belum dibaca menunggu respons Anda.";
+
+id.dashboard!.trials!.grouping!.trialCount = "{count} uji klinis{s}";
+id.dashboard!.trials!.payment!.availableCredits = "{count} kredit{s} tersedia";
+id.dashboard!.trials!.payment!.freeRunsLeft =
+  "{runs} kredit{s_runs} gratis tersisa ({credits} kredit{s} percobaan gratis)";
+id.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "{balance} kredit{s} tersedia";
+id.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "{remaining} kredit{s_runs} gratis tersisa ({total} kredit{s_credits} percobaan gratis)";
+id.dashboard!.deepSearch!.credits!.available = "{count} kredit{s} tersedia";
+id.dashboard!.deepSearch!.credits!.freeTrial =
+  "{runs} kredit{s_runs} gratis tersisa ({credits} kredit{s_credits} percobaan gratis)";
+
+id.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
+  "Pencarian mendalam";
+id.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
+  "Dewan Tumor Molekuler";

@@ -33,7 +33,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const patientIdParam = url.searchParams.get("patientId");
 
   if (patientIdParam !== null && !patientIdParam.trim()) {
-    return data({ error: "patientId is required" }, { status: 400 });
+    return data(
+      {
+        error: "patient_id_required",
+        errorCode: "patient_id_required",
+      },
+      { status: 400 },
+    );
   }
 
   const patientId = patientIdParam?.trim() ?? user.id;

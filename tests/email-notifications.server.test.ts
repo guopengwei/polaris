@@ -138,7 +138,7 @@ describe("email notification recipient resolution", () => {
     expect(email).toBeNull();
   });
 
-  it("sends templated notifications through the Cloudflare EMAIL binding", async () => {
+  it("sends localized task reminder notifications through the Cloudflare EMAIL binding", async () => {
     const sendMock = vi.fn().mockResolvedValue({ messageId: "email-3" });
     runtime.__CLOUDFLARE_ENV__ = {
       ...context.env,
@@ -157,14 +157,16 @@ describe("email notification recipient resolution", () => {
         title: "Book CT",
         todosUrl: "https://polaris.test/todos",
       },
-      { language: "en" },
+      { language: "es" },
     );
 
     expect(sendMock).toHaveBeenCalledOnce();
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "patient@example.com",
-        subject: expect.stringContaining("Book CT"),
+        subject: "Nueva tarea: Book CT",
+        html: expect.stringContaining("Hola Pat,"),
+        text: expect.stringContaining("Ver tareas"),
       }),
     );
 
@@ -180,6 +182,7 @@ describe("email notification recipient resolution", () => {
       .first<{ created_at: unknown }>();
 
     expect(stored?.status).toBe("sent");
+    expect(stored?.subject).toBe("Nueva tarea: Book CT");
     expect(stored?.createdAt).toBeInstanceOf(Date);
     expect(rawStored?.created_at).toEqual(expect.any(Number));
   });

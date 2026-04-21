@@ -72,6 +72,7 @@ export const sw: TranslationDictionaryOverride = {
       upload: "Pakia",
       search: "Tafuta",
       filter: "Chuja",
+      sort: "Panga",
       addFilter: "Ongeza kichujio",
       export: "Hamisha",
       remove: "Ondoa",
@@ -372,6 +373,8 @@ export const sw: TranslationDictionaryOverride = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# Muhtasari wa muktadha wa mgonjwa",
+        patientDemographics: "## Taarifa za mgonjwa",
+        clinicalEntities: "## Vitu vya kitabibu (kutoka kwenye hati)",
         documentSummaries: "## Muhtasari wa hati",
         selfReports: "## Ripoti binafsi",
         biomarkers: "## Vihashiria vya kibiolojia",
@@ -393,6 +396,7 @@ export const sw: TranslationDictionaryOverride = {
           headers: {
             biomarker: "Kihashiria cha kibiolojia",
             value: "Thamani",
+            range: "Kiwango",
             flagged: "Imewekewa alama",
             observed: "Imeonekana",
           },
@@ -434,6 +438,21 @@ export const sw: TranslationDictionaryOverride = {
         recent: "hivi karibuni",
         sourceChat: "Mazungumzo ya msaidizi",
         sourceDeepSearch: "Utafutaji wa kina",
+      },
+      profile: {
+        primaryDiagnosis: "Utambuzi mkuu",
+        stage: "Hatua",
+        dateOfBirth: "Tarehe ya kuzaliwa",
+        careFacility: "Kituo cha huduma",
+        oncologyLead: "Msimamizi wa onkolojia",
+      },
+      entities: {
+        diagnoses: "Utambuzi",
+        treatments: "Matibabu",
+        medications: "Dawa",
+      },
+      labels: {
+        clinicalImplications: "Athari za kitabibu",
       },
       documentSummaryUnavailableTemplate:
         "Muhtasari bado haujapatikana kwa hati {id}",
@@ -1367,6 +1386,28 @@ export const sw: TranslationDictionaryOverride = {
       pageTitle: "Gundua zana",
       pageDescription:
         "Zana za ziada unazoweza kutumia ukiwa tayari kwa maelezo zaidi.",
+      hisExport: "Ingizo la kitabibu kwa HIS/EMR",
+      hisExportDescription:
+        "Tengeneza data za kitabibu zilizopangwa na maelezo simulizi kwa mifumo ya HIS/EMR.",
+      hisExportRequiresGuideline:
+        "Endesha kwanza uchambuzi wa mwongozo ili kuwasha kipengele hiki.",
+      hisExportGuidelineDate:
+        "Kulingana na uchambuzi wa mwongozo wa tarehe {date}",
+      patientEducation: "Ripoti ya elimu ya mgonjwa",
+      patientEducationDescription:
+        "Tengeneza ripoti ya lugha rahisi kwa mgonjwa kubeba kwenda nyumbani.",
+      proFeatureCost: "krediti {credits}",
+      hisExportFields: {
+        diagnosis: "Utambuzi",
+        staging: "Uainishaji wa hatua",
+        treatmentPlan: "Mpango wa matibabu",
+        medications: "Dawa",
+        biomarkers: "Vihashiria vya kibiolojia",
+        narrative: "Maelezo simulizi",
+      },
+      copyToClipboard: "Nakili kwenye ubao wa kunakili",
+      copiedToClipboard: "Imenakiliwa!",
+      downloadPdf: "Pakua PDF",
       openTool: "Fungua",
       runAll: {
         title: "Tekeleza uchambuzi wote",
@@ -1463,6 +1504,17 @@ export const sw: TranslationDictionaryOverride = {
         actions: {
           showMore: "Onyesha zaidi",
           showLess: "Onyesha chache",
+        },
+        resourceTypes: {
+          patient_workspace: "Eneo la Mgonjwa",
+          document: "Hati",
+          message: "Ujumbe",
+          message_thread: "Mjadala wa Ujumbe",
+          task: "Kazi",
+          caregiver_access: "Ufikiaji wa Mtunzaji",
+          audit_log: "Logi ya Ukaguzi",
+          data_campaign: "Kampeni ya data",
+          credits: "Krediti",
         },
         roles: {
           admin: "Msimamizi",
@@ -1979,6 +2031,7 @@ export const sw: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Ongeza Markdown iliyosafishwa unayotaka wagonjwa na wasaidizi wasome.",
         tabs: {
+          summary: "Muhtasari",
           fullText: "Maandishi kamili",
           original: "Asili",
           review: "Kagua",
@@ -2062,7 +2115,7 @@ export const sw: TranslationDictionaryOverride = {
         extractionStrategyLabel: "Mkakati",
         extractionReviewedLabel: "Imekaguliwa",
         manualReviewLabel: "Ukaguzi wa mkono",
-        geminiPdfLabel: "AI PDF",
+        geminiPdfLabel: "PDF ya AI",
         geminiImageLabel: "AI Picha",
         downloadOriginal: "Pakua asili",
         addNotePlaceholder: "Ongeza dokezo au uchunguzi…",
@@ -2083,7 +2136,7 @@ export const sw: TranslationDictionaryOverride = {
         priority: "umuhimu",
         version: "v{version}",
         uploadedLabel: "Imepakiwa",
-        checksum: "Checksum",
+        checksum: "Jumla ya ukaguzi",
         lastUpdate: "Sasisho la mwisho",
         archived: "Imehifadhiwa",
         downloadOriginalButton: "Pakua asili",
@@ -3625,7 +3678,7 @@ export const sw: TranslationDictionaryOverride = {
       breadcrumb: "Utafutaji wa Kina",
       pageTitle: "Utafutaji wa Kina",
       pageDescription:
-        "Endesha mchakato wa hatua kwa hatua wa AI + Google Search ili kupata chaguo mpya za matibabu, ushahidi wa kliniki na marejeo yanayolingana na wasifu wako.",
+        "Endesha mchakato wa hatua kwa hatua wa AI + Utafutaji wa Google ili kupata chaguo mpya za matibabu, ushahidi wa kliniki na marejeo yanayolingana na wasifu wako.",
       reportModal: {
         userQuestionLabel: "Swali la mtumiaji",
         reportTitle: "Ripoti ya Utafutaji wa Kina ya Polaris",
@@ -3641,7 +3694,7 @@ export const sw: TranslationDictionaryOverride = {
         button: "Anza Utafutaji wa Kina",
         buttonLoading: "Inaaanzisha Utafutaji wa Kina…",
         helper:
-          "Tutaendesha mtiririko wa AI + Google Search wa mizunguko 3: anza kwa upana, chunguza kwa kina dalili zenye matumaini, kisha thibitisha kwa masomo ya visa na majaribio.",
+          "Tutaendesha mtiririko wa AI + Utafutaji wa Google wa mizunguko 3: anza kwa upana, chunguza kwa kina dalili zenye matumaini, kisha thibitisha kwa masomo ya visa na majaribio.",
         suggestionsLabel: "Unahitaji wazo?",
         suggestions: [
           "Ni chaguo gani za hivi karibuni za matibabu kwa aina na hatua ya saratani yangu?",
@@ -3651,9 +3704,9 @@ export const sw: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Anzisha Utafutaji wako wa Kina wa kwanza",
         placeholderDescription:
-          "Tuambie tutafiti nini na tutaendesha mtiririko wa mizunguko 3 wa AI + Google Search kwa ajili yako.",
+          "Tuambie tutafiti nini na tutaendesha mtiririko wa mizunguko 3 wa AI + Utafutaji wa Google kwa ajili yako.",
         badges: {
-          geminiWithSearch: "AI + Google Search",
+          geminiWithSearch: "AI + Utafutaji wa Google",
           rounds: "Mizunguko: 3",
           references:
             "Marejeo: marejeo ya ndani ya maandishi + vyanzo vilivyochaguliwa",
@@ -4092,6 +4145,14 @@ export const sw: TranslationDictionaryOverride = {
             "Inasubiri foleni kutekeleza ombi la hivi karibuni la ulinganishaji.",
           idle: "Endesha ulinganishaji wa majaribio ya kliniki ili kuzalisha mapendekezo.",
         },
+        progressPhases: {
+          waiting: "Inaandaa ombi lako la ulinganishaji…",
+          searching: "Inatafuta tafiti zinazofaa kwenye ClinicalTrials.gov…",
+          analyzing: "Inachambua majaribio {count} kulingana na wasifu wako…",
+          saving: "Inakamilisha matokeo…",
+          done: "Ulinganishaji umekamilika.",
+          error: "Ulinganishaji ulikumbana na hitilafu.",
+        },
         matches: {
           singular:
             "{count} jaribio la kliniki limehifadhiwa kutoka uendeshaji wa mwisho.",
@@ -4231,7 +4292,7 @@ export const sw: TranslationDictionaryOverride = {
           sourceResearch: "Utafiti wa kina",
           statusUnknown: "Hali haijulikani",
           phasePrefix: "Hatua {phase}",
-          remote: "Remote",
+          remote: "Kwa mbali",
           scoreLabel: "Alama {score}",
           lastAssessed: "Ilitathminiwa mwisho {time}",
           origin: "Chanzo: {origin}",
@@ -4435,7 +4496,7 @@ export const sw: TranslationDictionaryOverride = {
         executiveSummary: "Muhtasari wa utendaji",
         diagnosis: "Utambuzi",
         oneLineSummary: "Muhtasari wa mstari mmoja",
-        tnmStaging: "TNM staging",
+        tnmStaging: "Uainishaji wa TNM",
         molecularProfile: "Wasifu wa molekuli",
         criticalDataGaps: "Mapengo muhimu ya data",
         treatmentStrategy: "Mkakati wa matibabu",
@@ -4500,14 +4561,14 @@ export const sw: TranslationDictionaryOverride = {
             title: "Muhtasari wa utambuzi",
           },
           tnm: {
-            title: "Uchambuzi wa kina wa TNM staging",
+            title: "Uchambuzi wa kina wa uainishaji wa TNM",
             tumor: "T - Uvimbe",
             visualImplication: "Maana ya mwonekano:",
             nodes: "N - Tezi za limfu",
             prognosticImplication: "Maana ya utabiri:",
             metastasis: "M - Uenezaji (metastasis)",
             clinicalStage: "Kundi la hatua ya kliniki",
-            notAvailable: "Taarifa za TNM staging hazipatikani",
+            notAvailable: "Taarifa za uainishaji wa TNM hazipatikani",
             notAvailableDesc:
               "Maelezo ya hatua hayakupatikana kwenye rekodi zako za matibabu. Tafadhali jadili na daktari wako wa saratani ili kupata taarifa kamili za hatua.",
           },
@@ -4588,7 +4649,7 @@ export const sw: TranslationDictionaryOverride = {
             diagnosis: {
               title: "Utambuzi sahihi",
               description:
-                "TNM staging, wasifu wa molekuli, na mapengo ya data yaliyotambuliwa",
+                "Uainishaji wa TNM, wasifu wa molekuli, na mapengo ya data yaliyotambuliwa",
             },
             treatment: {
               title: "Mkakati wa matibabu",
@@ -5725,6 +5786,9 @@ export const sw: TranslationDictionaryOverride = {
     },
     caregivers: {
       pageTitle: "Wanachama wa Timu ya Watunzaji",
+      professional: "Mtaalamu",
+      professionalBadge: "Pro",
+      notProfessional: "Si mtaalamu",
       activeRecordsTemplate: {
         singular: "Mwanachama 1 wa timu ya watunzaji.",
         pluralTemplate: "Wanachama {count} wa timu ya watunzaji.",
@@ -5756,6 +5820,8 @@ export const sw: TranslationDictionaryOverride = {
         joinedTemplate: "Alijiunga {relative}",
         lastUpdatedTemplate: "Ilisasishwa mwisho {relative}",
         roleLabel: "Jukumu",
+        professionalLabel: "Uanachama",
+        professionalGrantedByTemplate: "Umetolewa na {name} tarehe {date}",
         statusLabel: "Hali",
         statusActive: "Inatumika",
         statusBanned: "Imefungiwa",
@@ -5788,6 +5854,9 @@ export const sw: TranslationDictionaryOverride = {
         title: "Hariri mwanachama wa timu ya watunzaji",
         description:
           "Sasisha maelezo ya mwanachama. Mabadiliko yatatumika kwa wagonjwa wote waliounganishwa.",
+        professionalMembership: "Uanachama wa kitaalamu",
+        professionalMembershipDescription:
+          "Hutoa ufikiaji wa zana za kipekee za wataalamu (usafirishaji wa HIS/EMR na ripoti za elimu ya mgonjwa).",
         save: "Hifadhi mabadiliko",
         saving: "Inahifadhi…",
         toasts: {
@@ -5805,8 +5874,14 @@ export const sw: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "Mwanachama",
+          professional: "Mtaalamu",
           patients: "Wagonjwa",
           createdAt: "Imeundwa",
+        },
+        filters: {
+          professional: "Mtaalamu",
+          professionalBadge: "Pro",
+          notProfessional: "Si mtaalamu",
         },
         patients: {
           activeTemplate: "Hai: {count}",
@@ -6820,7 +6895,7 @@ export const sw: TranslationDictionaryOverride = {
         uploadedTemplate: "Imepakiwa {relative} · {type}",
       },
       metadata: {
-        title: "Metadata",
+        title: "Metadata ya hati",
         type: "Aina",
         source: "Chanzo",
         priority: "Kipaumbele",
@@ -7371,6 +7446,7 @@ export const sw: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "Weka nambari sahihi.",
       valueRequired: "Thamani inahitajika.",
+      valueTooLong: "Thamani ni ndefu sana (upeo wa herufi 500).",
       observationDateRequired: "Tarehe ya uchunguzi inahitajika.",
       dateInvalid: "Weka tarehe sahihi.",
       biomarkerNameRequired: "Weka jina la biomarker.",
@@ -7383,6 +7459,11 @@ export const sw: TranslationDictionaryOverride = {
       severityInvalid: "Chagua kiwango cha ukali.",
       noteTooLong: "Weka dokezo liwe chini ya herufi 2000.",
       noteOrSymptomRequired: "Tafadhali weka dokezo au dalili ili kurekodi.",
+      idRequired: "Kitambulisho kinahitajika.",
+      eventTypeInvalid: "Chagua aina halali ya tukio.",
+      titleRequired: "Kichwa kinahitajika.",
+      titleTooLong: "Kichwa ni kirefu sana (upeo wa herufi 200).",
+      descriptionTooLong: "Maelezo ni marefu sana (upeo wa herufi 1000).",
     },
     adminPatients: {
       patientNameRequired: "Jina la mgonjwa linahitajika.",

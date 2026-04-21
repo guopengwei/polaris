@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { getRunsFromCredits } from "~/lib/constants/credits";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 
 export interface CreditBalanceData {
@@ -39,19 +39,23 @@ export function CreditBalance({
       billing: { balance: t },
     },
   } = useTranslations();
+  const { language } = useI18n();
   const availableCredits = data.balance;
   const freeTrialRunsRemaining = getRunsFromCredits(data.freeTrialRemaining);
   const compactCreditCopy = formatCountTranslation(
     t.compactLabel,
     availableCredits,
+    language,
   );
   const freeTrialBadgeCopy = formatCountTranslation(
     t.freeTrialBadge,
-    freeTrialRunsRemaining,
+    data.freeTrialRemaining,
+    language,
   );
   const availableCopy = formatCountTranslation(
     t.readyToUseTemplate,
     availableCredits,
+    language,
   );
   const reservedCopy =
     data.reservedBalance > 0
@@ -62,10 +66,12 @@ export function CreditBalance({
   const freeTrialRunsCopy = formatCountTranslation(
     t.freeTrialRunsTemplate,
     freeTrialRunsRemaining,
+    language,
   );
   const freeTrialCreditsCopy = formatCountTranslation(
     t.freeTrialCreditsTemplate,
     data.freeTrialRemaining,
+    language,
   );
 
   if (compact) {

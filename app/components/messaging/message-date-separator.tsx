@@ -1,4 +1,5 @@
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 
 interface MessageDateSeparatorProps {
   date: Date;
@@ -7,8 +8,9 @@ interface MessageDateSeparatorProps {
 export function MessageDateSeparator({ date }: MessageDateSeparatorProps) {
   const { language } = useI18n();
   const t = useTranslations().dashboard.messages;
+  const localeTag = getIntlLocaleTag(language);
 
-  const label = formatDayLabel(date, language, t.dateSeparator);
+  const label = formatDayLabel(date, localeTag, t.dateSeparator);
 
   return (
     <div className="flex items-center gap-3 py-2" aria-hidden="true">
@@ -21,7 +23,7 @@ export function MessageDateSeparator({ date }: MessageDateSeparatorProps) {
 
 function formatDayLabel(
   date: Date,
-  language: string,
+  localeTag: string,
   labels: { today: string; yesterday: string },
 ): string {
   const now = new Date();
@@ -35,13 +37,13 @@ function formatDayLabel(
   if (diffDays === 1) return labels.yesterday;
 
   try {
-    return new Intl.DateTimeFormat(language, {
+    return new Intl.DateTimeFormat(localeTag, {
       year: "numeric",
       month: "long",
       day: "numeric",
     }).format(date);
   } catch {
-    return new Intl.DateTimeFormat("en", {
+    return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
       year: "numeric",
       month: "long",
       day: "numeric",

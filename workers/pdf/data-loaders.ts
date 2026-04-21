@@ -10,6 +10,7 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import { formatCountTranslation } from "~/lib/i18n/format";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
 import {
@@ -18,6 +19,11 @@ import {
   PdfWorkerError,
 } from "./types";
 import { composeGuidelineMarkdown } from "./utils/guideline-markdown";
+import {
+  resolvePdfLocalization,
+  resolvePdfPresentation,
+  trimTranslatedLabel,
+} from "./utils/localization";
 import { composeSecondOpinionMarkdown } from "./utils/second-opinion-markdown";
 
 function toMarkdown(value: string | null | undefined): string {
@@ -96,20 +102,27 @@ async function loadGuidelineReport(
   }
 
   assertCompletedStatus("guideline", row.id, row.status);
+  const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const markdown = composeGuidelineMarkdown({
     summary: toMarkdown(row.summary),
     analysis: toMarkdown(row.analysis),
+    dictionary: localization.dictionary,
   });
 
   assertMarkdownPresent("guideline", row.id, markdown);
+  const presentation = resolvePdfPresentation({
+    reportType: "guideline",
+    reportId: row.id,
+    language: localization.language,
+  });
 
   return {
     reportType: "guideline",
     reportId: row.id,
     patientId: row.patientId,
-    language: row.language,
-    title: "Guideline Analysis",
+    language: localization.language,
+    title: presentation.title,
     markdown,
   };
 }
@@ -145,18 +158,25 @@ async function loadSecondOpinionReport(
   }
 
   assertCompletedStatus("second-opinion", row.id, row.status);
+  const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const markdown = composeSecondOpinionMarkdown({
     report: toMarkdown(row.report),
+    dictionary: localization.dictionary,
   });
   assertMarkdownPresent("second-opinion", row.id, markdown);
+  const presentation = resolvePdfPresentation({
+    reportType: "second-opinion",
+    reportId: row.id,
+    language: localization.language,
+  });
 
   return {
     reportType: "second-opinion",
     reportId: row.id,
     patientId: row.patientId,
-    language: row.language,
-    title: "Second Opinion",
+    language: localization.language,
+    title: presentation.title,
     markdown,
   };
 }
@@ -194,13 +214,19 @@ async function loadDeepSearchReport(
 
   const markdown = toMarkdown(row.fullReport);
   assertMarkdownPresent("deep-search", row.id, markdown);
+  const localization = resolvePdfLocalization(message.language);
+  const presentation = resolvePdfPresentation({
+    reportType: "deep-search",
+    reportId: row.id,
+    language: localization.language,
+  });
 
   return {
     reportType: "deep-search",
     reportId: row.id,
     patientId: row.patientId,
-    language: message.language,
-    title: "Deep Search Report",
+    language: localization.language,
+    title: presentation.title,
     markdown,
   };
 }
@@ -236,13 +262,19 @@ async function loadMtbReport(
 
   const markdown = toMarkdown(row.reportMarkdown);
   assertMarkdownPresent("mtb", row.id, markdown);
+  const localization = resolvePdfLocalization(row.language);
+  const presentation = resolvePdfPresentation({
+    reportType: "mtb",
+    reportId: row.id,
+    language: localization.language,
+  });
 
   return {
     reportType: "mtb",
     reportId: row.id,
     patientId: row.patientId,
-    language: row.language,
-    title: "Molecular Tumor Board",
+    language: localization.language,
+    title: presentation.title,
     markdown,
   };
 }
@@ -297,13 +329,19 @@ async function loadPatientEducationReport(
 
   const markdown = toMarkdown(await object.text());
   assertMarkdownPresent("patient-education", row.id, markdown);
+  const localization = resolvePdfLocalization(message.language);
+  const presentation = resolvePdfPresentation({
+    reportType: "patient-education",
+    reportId: row.id,
+    language: localization.language,
+  });
 
   return {
     reportType: "patient-education",
     reportId: row.id,
     patientId: row.patientId,
-    language: message.language,
-    title: "Patient Education Report",
+    language: localization.language,
+    title: presentation.title,
     markdown,
   };
 }
@@ -328,6 +366,8 @@ async function loadTrialSearchReport(
   message: ReportPdfQueueMessage,
 ): Promise<LoadedReportData> {
   const db = getWorkerDb(env);
+  const localization = resolvePdfLocalization(message.language);
+  const { dictionary } = localization;
 
   const job = await db
     .select({
@@ -375,6 +415,24 @@ async function loadTrialSearchReport(
     )
     .orderBy(desc(clinicalTrialMatches.rankingScore));
 
+  const unknownLabel = dictionary.common.messages.unknown;
+  const statusLabel = trimTranslatedLabel(
+    dictionary.common.reports.fields.status,
+  );
+  const locationLabel = trimTranslatedLabel(
+    dictionary.dashboard.trials.eligibility.labels.location,
+  );
+  const decisionLabel = trimTranslatedLabel(
+    dictionary.dashboard.trials.filterBar.decision,
+  );
+  const rationaleLabel = trimTranslatedLabel(
+    dictionary.dashboard.secondOpinionPage.report.treatmentOptions.labels
+      .rationale,
+  );
+  const matchedCriteriaLabel = trimTranslatedLabel(
+    dictionary.dashboard.trials.eligibility.labels.matchedCriteria,
+  );
+
   const sections = matches.map((match, index) => {
     const criteria = parseStringArray(match.matchedCriteria)
       .map((item) => `- ${item}`)
@@ -382,34 +440,52 @@ async function loadTrialSearchReport(
 
     const parts = [
       `## ${index + 1}. ${match.trialTitle}`,
-      `NCT ID: ${match.nctId}`,
-      `Status: ${match.trialStatus ?? "Unknown"}`,
-      `Location: ${match.location ?? "Unknown"}`,
-      `Decision: ${match.decision}`,
-      `Rationale: ${match.rationale ?? "No rationale provided."}`,
+      `NCT: ${match.nctId}`,
+      `${statusLabel}: ${match.trialStatus ?? unknownLabel}`,
+      `${locationLabel}: ${match.location ?? unknownLabel}`,
+      `${decisionLabel}: ${match.decision}`,
     ];
 
+    if (match.rationale) {
+      parts.push(`${rationaleLabel}: ${match.rationale}`);
+    }
+
     if (criteria) {
-      parts.push(`Matched Criteria:\n${criteria}`);
+      parts.push(`${matchedCriteriaLabel}:\n${criteria}`);
     }
 
     return parts.join("\n\n");
   });
 
+  const summary =
+    job.matchCount > 0
+      ? formatCountTranslation(
+          dictionary.dashboard.trials.matching.matches,
+          job.matchCount,
+          localization.language,
+        )
+      : dictionary.dashboard.trials.matching.matches.none;
+
   const markdown = [
-    "# Trial Matching Report",
-    `Matched trials: ${job.matchCount}`,
+    `# ${dictionary.dashboard.trials.printHeader.subtitle}`,
+    summary,
     sections.length > 0
       ? sections.join("\n\n")
-      : "No eligible trials were matched for the selected context.",
+      : dictionary.dashboard.trials.matching.matches.none,
   ].join("\n\n");
+  const presentation = resolvePdfPresentation({
+    reportType: "trial-search",
+    reportId: job.id,
+    language: localization.language,
+    matchCount: job.matchCount,
+  });
 
   return {
     reportType: "trial-search",
     reportId: job.id,
     patientId: job.patientId,
-    language: message.language,
-    title: "Trial Matching Report",
+    language: localization.language,
+    title: presentation.title,
     markdown,
     contextHash: job.contextHash,
     matchCount: job.matchCount,

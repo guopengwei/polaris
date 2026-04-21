@@ -1,6 +1,6 @@
 import { CoinsIcon, GiftIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { cn } from "~/lib/utils";
 
@@ -14,15 +14,21 @@ export function CreditBalanceBadge({
   className?: string;
 }) {
   const t = useTranslations();
+  const { language } = useI18n();
   const billingT = t.dashboard.billing.balance;
   const [isBalanceAnimating, setIsBalanceAnimating] = useState(false);
   const [isFreeTrialAnimating, setIsFreeTrialAnimating] = useState(false);
   const previousBalanceRef = useRef(balance);
   const previousFreeTrialRef = useRef(freeTrialCredits);
-  const balanceCopy = formatCountTranslation(billingT.compactLabel, balance);
+  const balanceCopy = formatCountTranslation(
+    billingT.compactLabel,
+    balance,
+    language,
+  );
   const freeTrialCopy = formatCountTranslation(
     billingT.freeTrialBadge,
     freeTrialCredits,
+    language,
   );
 
   useEffect(() => {

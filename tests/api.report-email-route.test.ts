@@ -15,6 +15,11 @@ vi.mock("~/lib/services/report-pdf.server", () => ({
   resolveReportPdfRecord: vi.fn(),
 }));
 
+vi.mock("~/lib/i18n/server", () => ({
+  resolveRequestLanguage: vi.fn(),
+}));
+
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -45,6 +50,11 @@ describe("report email route", () => {
     } as never);
 
     vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
+    vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      language: "es",
+      effectiveLanguage: "es",
+      source: "header",
+    } as never);
 
     vi.mocked(resolveReportPdfRecord).mockResolvedValue({
       reportType: "guideline",
@@ -208,6 +218,7 @@ describe("report email route", () => {
       expect.objectContaining({
         type: "report_email",
         to: "doctor@example.com",
+        language: "es",
         reportType: "guideline",
         reportId: "report-1",
         patientId: "patient-1",

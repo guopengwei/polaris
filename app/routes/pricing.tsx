@@ -24,6 +24,7 @@ import {
 } from "~/lib/constants/credits";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { Route } from "./+types/pricing";
 
@@ -51,12 +52,12 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   ];
 };
 
-function formatUsd(cents: number, language: string): string {
+function formatUsd(cents: number, localeTag: string): string {
   const amount = cents / 100;
   const minimumFractionDigits = cents % 100 === 0 ? 0 : 2;
 
   try {
-    return new Intl.NumberFormat(language, {
+    return new Intl.NumberFormat(localeTag, {
       style: "currency",
       currency: "USD",
       minimumFractionDigits,
@@ -75,6 +76,7 @@ function formatUsd(cents: number, language: string): string {
 export default function PricingRoute() {
   const { staticPages } = useTranslations();
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const pricing = staticPages.pricing;
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const pricePerCreditCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100;
@@ -121,14 +123,14 @@ export default function PricingRoute() {
   const pricePerCreditCopy = formatTranslation(
     pricing.summary.pricePerCreditTemplate,
     {
-      price: formatUsd(pricePerCreditCents, language),
+      price: formatUsd(pricePerCreditCents, localeTag),
     },
   );
   const advancedRunCopy = formatTranslation(
     pricing.summary.advancedRunTemplate,
     {
       credits: String(advancedRunCredits),
-      price: formatUsd(pricePerCreditCents * advancedRunCredits, language),
+      price: formatUsd(pricePerCreditCents * advancedRunCredits, localeTag),
     },
   );
   const labels = pricing.labels;
@@ -199,6 +201,7 @@ export default function PricingRoute() {
               pricePerCreditCents={pricePerCreditCents}
               labels={labels}
               language={language}
+              localeTag={localeTag}
             />
             <PricingTierCard
               title={pricing.tiers.advanced.title}
@@ -207,6 +210,7 @@ export default function PricingRoute() {
               pricePerCreditCents={pricePerCreditCents}
               labels={labels}
               language={language}
+              localeTag={localeTag}
             />
           </div>
         </Container>
@@ -248,6 +252,7 @@ function PricingTierCard({
   pricePerCreditCents,
   labels,
   language,
+  localeTag,
 }: {
   title: string;
   description: string;
@@ -262,6 +267,7 @@ function PricingTierCard({
     estimatedCostTemplate: string;
   };
   language: string;
+  localeTag: string;
 }) {
   return (
     <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-8">
@@ -273,11 +279,12 @@ function PricingTierCard({
           const creditsCopy = formatCountTranslation(
             labels.credits,
             item.credits,
+            language,
           );
           const estimatedCostCopy = formatTranslation(
             labels.estimatedCostTemplate,
             {
-              price: formatUsd(pricePerCreditCents * item.credits, language),
+              price: formatUsd(pricePerCreditCents * item.credits, localeTag),
               unit: item.copy.unit,
             },
           );

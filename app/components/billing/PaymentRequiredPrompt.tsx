@@ -10,7 +10,7 @@ import { Link } from "react-router";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 import { PurchaseCreditsDialog } from "./PurchaseCreditsDialog";
 
@@ -34,6 +34,7 @@ export function PaymentRequiredPrompt({
       billing: { paymentRequired: t },
     },
   } = useTranslations();
+  const { language } = useI18n();
   const serviceName = serviceNameProp ?? t.serviceNameFallback;
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
 
@@ -52,15 +53,21 @@ export function PaymentRequiredPrompt({
     0,
     Math.floor(freeTrialRemaining / creditsRequired),
   );
-  const balanceCopy = formatCountTranslation(t.balanceLabel, creditBalance);
+  const balanceCopy = formatCountTranslation(
+    t.balanceLabel,
+    creditBalance,
+    language,
+  );
   const freeTrialCopy = formatTranslation(t.freeTrialLabel, {
     runsLabel: formatCountTranslation(
       t.freeTrialRunsLabel,
       freeTrialRunsRemaining,
+      language,
     ),
     creditsLabel: formatCountTranslation(
       t.freeTrialCreditsLabel,
       freeTrialRemaining,
+      language,
     ),
   });
 

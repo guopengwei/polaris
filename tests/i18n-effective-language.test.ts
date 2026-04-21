@@ -46,6 +46,26 @@ describe("i18n effective AI language", () => {
       expect(result.source).toBe("header");
     });
 
+    it("respects q-values in Accept-Language ordering", async () => {
+      const request = new Request("https://polaris.test/", {
+        headers: { "accept-language": "en-US;q=0.7,fr-FR;q=0.9,es-ES;q=0.8" },
+      });
+      const result = await resolveRequestLanguage(request);
+
+      expect(result.language).toBe("fr");
+      expect(result.source).toBe("header");
+    });
+
+    it("maps weighted Traditional Chinese aliases correctly", async () => {
+      const request = new Request("https://polaris.test/", {
+        headers: { "accept-language": "zh-CN;q=0.5,zh-HK;q=0.9,en;q=0.8" },
+      });
+      const result = await resolveRequestLanguage(request);
+
+      expect(result.language).toBe("zh-Hant");
+      expect(result.source).toBe("header");
+    });
+
     it("falls back to default language when Accept-Language is unsupported", async () => {
       const request = new Request("https://polaris.test/", {
         headers: { "accept-language": "xx-YY,xx;q=0.9" },

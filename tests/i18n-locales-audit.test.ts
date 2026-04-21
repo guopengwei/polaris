@@ -4,6 +4,7 @@ import {
   dictionaries,
   fallbackDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
+import { localePricingOverrides } from "~/lib/i18n/pricing-locales";
 import type {
   TranslationDictionary,
   TranslationDictionaryOverride,
@@ -38,6 +39,13 @@ function collectMustachePlaceholders(text: string): Set<string> {
   return placeholders;
 }
 
+const OPTIONAL_INFLECTION_PLACEHOLDERS = new Set([
+  "s",
+  "s_runs",
+  "s_credits",
+  "suffix",
+]);
+
 function expectSamePlaceholders(
   overrideText: string,
   baseText: string,
@@ -53,8 +61,15 @@ function expectSamePlaceholders(
   const baseCurlyList = [...baseCurly].sort();
 
   if (mode === "equal") {
-    expect(overrideCurlyList, `Placeholder mismatch at ${path}`).toEqual(
-      baseCurlyList,
+    expect(
+      overrideCurlyList.filter(
+        (placeholder) => !OPTIONAL_INFLECTION_PLACEHOLDERS.has(placeholder),
+      ),
+      `Placeholder mismatch at ${path}`,
+    ).toEqual(
+      baseCurlyList.filter(
+        (placeholder) => !OPTIONAL_INFLECTION_PLACEHOLDERS.has(placeholder),
+      ),
     );
 
     const overrideMustache = collectMustachePlaceholders(overrideText);
@@ -161,6 +176,60 @@ function auditOverride({
   errors.push(`${path}: unsupported value type`);
 }
 
+function auditCoverage({
+  overrideValue,
+  baseValue,
+  path,
+  errors,
+}: {
+  overrideValue: unknown;
+  baseValue: unknown;
+  path: string;
+  errors: string[];
+}) {
+  if (
+    typeof baseValue === "string" ||
+    typeof baseValue === "number" ||
+    typeof baseValue === "boolean" ||
+    baseValue === null
+  ) {
+    if (overrideValue === undefined) {
+      errors.push(`${path}: missing translation`);
+    }
+    return;
+  }
+
+  if (Array.isArray(baseValue)) {
+    if (!Array.isArray(overrideValue)) {
+      errors.push(`${path}: missing array translation`);
+      return;
+    }
+    for (let index = 0; index < baseValue.length; index++) {
+      auditCoverage({
+        overrideValue: overrideValue[index],
+        baseValue: baseValue[index],
+        path: `${path}[${index}]`,
+        errors,
+      });
+    }
+    return;
+  }
+
+  if (isPlainObject(baseValue)) {
+    const nextOverride = isPlainObject(overrideValue)
+      ? overrideValue
+      : undefined;
+    for (const [key, childBase] of Object.entries(baseValue)) {
+      auditCoverage({
+        overrideValue: nextOverride?.[key],
+        baseValue: childBase,
+        path: `${path}.${key}`,
+        errors,
+      });
+    }
+  }
+}
+
 describe("i18n locale overrides", () => {
   it("stay within the en.ts dictionary shape and preserve placeholders", () => {
     const baseDictionary: TranslationDictionary = fallbackDictionary;
@@ -176,7 +245,46 @@ describe("i18n locale overrides", () => {
         baseValue: baseDictionary,
         path: languageCode,
         errors,
-        placeholderMode: languageCode === "sw" ? "equal" : "subset",
+        placeholderMode: "equal",
+      });
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  it("cover every leaf from en.ts in each non-English locale", () => {
+    const baseDictionary: TranslationDictionary = fallbackDictionary;
+    const errors: string[] = [];
+
+    for (const [languageCode, override] of Object.entries(dictionaries)) {
+      if (languageCode === "en") {
+        continue;
+      }
+
+      auditCoverage({
+        overrideValue: override as TranslationDictionaryOverride,
+        baseValue: baseDictionary,
+        path: languageCode,
+        errors,
+      });
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  it("keep pricing overrides within the dictionary shape and preserve placeholders", () => {
+    const baseDictionary: TranslationDictionary = fallbackDictionary;
+    const errors: string[] = [];
+
+    for (const [languageCode, override] of Object.entries(
+      localePricingOverrides,
+    )) {
+      auditOverride({
+        overrideValue: override as TranslationDictionaryOverride,
+        baseValue: baseDictionary,
+        path: `pricing.${languageCode}`,
+        errors,
+        placeholderMode: "equal",
       });
     }
 

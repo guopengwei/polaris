@@ -135,6 +135,9 @@ describe("notifications worker report_email queue path", () => {
     expect(sendMock).toHaveBeenCalledOnce();
 
     const emailArgs = sendMock.mock.calls[0]?.[0] as {
+      subject?: string;
+      html?: string;
+      text?: string;
       attachments?: Array<{
         filename: string;
         content: ArrayBuffer;
@@ -142,6 +145,9 @@ describe("notifications worker report_email queue path", () => {
       }>;
     };
 
+    expect(emailArgs.subject).toBe("Polaris Guideline Analysis Report");
+    expect(emailArgs.html).toContain("<strong>Reference:</strong> report-1");
+    expect(emailArgs.text).toContain("Reference: report-1");
     expect(emailArgs.attachments?.[0]).toMatchObject({
       filename: "guideline-analysis-report-1.pdf",
       type: "application/pdf",
@@ -160,6 +166,45 @@ describe("notifications worker report_email queue path", () => {
     expect(emailNotification?.status).toBe("sent");
     expect(emailNotification?.providerMessageId).toBe("email-4");
     expect(emailNotification?.retryCount).toBe(1);
+  });
+
+  it("uses the queued language for localized report email copy", async () => {
+    const pdfKey = "reports/patient-1/guideline/report-es.pdf";
+    await context.env.R2.put(pdfKey, new Uint8Array([37, 80, 68, 70]));
+
+    sendMock.mockResolvedValue({ messageId: "email-es" });
+
+    const payload = createReportEmailQueueMessage({
+      to: "doctor@example.com",
+      language: "es",
+      reportType: "guideline",
+      reportId: "report-es",
+      patientId: "patient-1",
+      pdfR2Key: pdfKey,
+      requestedBy: "patient-1",
+    });
+
+    const execution = createExecutionContext();
+    await notificationWorker.queue(
+      createMessageBatch(payload, {
+        attempts: 1,
+        ack: vi.fn(),
+        retry: vi.fn(),
+      }),
+      context.env,
+      execution,
+    );
+    await execution.flush();
+
+    const emailArgs = sendMock.mock.calls.at(-1)?.[0] as {
+      subject?: string;
+      html?: string;
+      text?: string;
+    };
+
+    expect(emailArgs.subject).toBe("Informe de análisis de guías de Polaris");
+    expect(emailArgs.html).toContain("<strong>Referencia:</strong> report-es");
+    expect(emailArgs.text).toContain("Referencia: report-es");
   });
 
   it("retries the message when the PDF object is missing", async () => {

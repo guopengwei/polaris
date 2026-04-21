@@ -10,7 +10,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const since = url.searchParams.get("since");
 
   if (!since) {
-    return data({ error: "since is required" }, { status: 400 });
+    return data(
+      {
+        error: "since_required",
+        errorCode: "since_required",
+      },
+      { status: 400 },
+    );
   }
 
   const updates = await getThreadUpdates({

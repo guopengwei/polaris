@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: pricing override augmentation mutates guaranteed base branches
 import type { LanguageCode, TranslationDictionaryOverride } from "./types";
 
 type NonEnglishLanguageCode = Exclude<LanguageCode, "en">;
@@ -1388,3 +1389,28 @@ export const localePricingOverrides: Record<
     },
   },
 };
+
+localePricingOverrides.id.staticPages!.pricing!.tiers!.advanced!.items!
+  .secondOpinion!.title = "Opini kedua";
+localePricingOverrides.id.staticPages!.pricing!.tiers!.advanced!.items!
+  .deepSearch!.title = "Pencarian mendalam";
+localePricingOverrides.id.staticPages!.pricing!.tiers!.advanced!.items!
+  .molecularTumorBoard!.title = "Dewan Tumor Molekuler";
+
+localePricingOverrides.ja.staticPages!.pricing!.tiers!.advanced!.items!
+  .deepSearch!.title = "ディープサーチ";
+localePricingOverrides.ja.staticPages!.pricing!.tiers!.advanced!.items!
+  .molecularTumorBoard!.title = "分子腫瘍ボード";
+
+localePricingOverrides.ms.staticPages!.pricing!.tiers!.advanced!.items!
+  .molecularTumorBoard!.title = "Lembaga Tumor Molekul";
+
+localePricingOverrides.th.staticPages!.pricing!.tiers!.advanced!.items!
+  .deepSearch!.title = "การค้นหาเชิงลึก";
+localePricingOverrides.th.staticPages!.pricing!.tiers!.advanced!.items!
+  .molecularTumorBoard!.title = "คณะกรรมการเนื้องอกระดับโมเลกุล";
+
+localePricingOverrides.vi.staticPages!.pricing!.tiers!.advanced!.items!
+  .deepSearch!.title = "Tìm kiếm chuyên sâu";
+localePricingOverrides.vi.staticPages!.pricing!.tiers!.advanced!.items!
+  .molecularTumorBoard!.title = "Hội đồng Khối u Phân tử";

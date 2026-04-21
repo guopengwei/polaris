@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { scanSourceText } from "../scripts/i18n/scan-hardcoded-strings.mjs";
 
-function scanText(sourceText: string) {
+function scanText(
+  sourceText: string,
+  {
+    sourceFilePath = "virtual.tsx",
+    projectRelativePath = "app/routes/virtual.tsx",
+  }: {
+    sourceFilePath?: string;
+    projectRelativePath?: string;
+  } = {},
+) {
   return scanSourceText({
     sourceText,
-    sourceFilePath: "virtual.tsx",
-    projectRelativePath: "app/routes/virtual.tsx",
+    sourceFilePath,
+    projectRelativePath,
   });
 }
 
@@ -62,6 +71,45 @@ describe("i18n hardcoded-string scanner", () => {
         );
       }
     `);
+
+    expect(findings).toEqual([]);
+  });
+
+  it("flags hardcoded email/template properties in ts files", () => {
+    const findings = scanText(
+      `
+        export const template = {
+          subject: "Reminder: Your task is due soon",
+          html: "<p>Open Support Workspace</p>",
+        };
+      `,
+      {
+        sourceFilePath: "virtual.ts",
+        projectRelativePath: "app/lib/services/virtual.ts",
+      },
+    );
+
+    expect(findings).toHaveLength(2);
+    expect(findings.map((finding) => finding.context)).toEqual(
+      expect.arrayContaining(["object-property", "object-property"]),
+    );
+    expect(findings.map((finding) => finding.detail)).toEqual(
+      expect.arrayContaining(["subject", "html"]),
+    );
+  });
+
+  it("ignores machine-readable error codes in ts files", () => {
+    const findings = scanText(
+      `
+        export function loader() {
+          return data({ error: "forbidden" }, { status: 403 });
+        }
+      `,
+      {
+        sourceFilePath: "virtual.ts",
+        projectRelativePath: "app/routes/api/virtual.ts",
+      },
+    );
 
     expect(findings).toEqual([]);
   });

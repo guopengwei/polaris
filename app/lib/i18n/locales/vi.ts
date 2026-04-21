@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const vi: TranslationDictionaryOverride = {
@@ -3368,7 +3369,17 @@ export const vi: TranslationDictionaryOverride = {
           supportTeam: "Đội hỗ trợ",
           unknown: "Không xác định",
         },
-        resourceTypes: {},
+        resourceTypes: {
+          patient_workspace: "Không gian làm việc của bệnh nhân",
+          document: "Tài liệu",
+          message: "Tin nhắn",
+          message_thread: "Luồng tin nhắn",
+          task: "Công việc",
+          caregiver_access: "Quyền truy cập của người chăm sóc",
+          audit_log: "Nhật ký kiểm toán",
+          data_campaign: "Chiến dịch dữ liệu",
+          credits: "Điểm",
+        },
       },
       relativeFallback: "gần đây",
     },
@@ -7595,3 +7606,132 @@ export const vi: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(vi.common!.actions!, {
+  sort: "Sắp xếp",
+});
+
+Object.assign(vi.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## Thông tin nhân khẩu học của bệnh nhân",
+  clinicalEntities: "## Thực thể lâm sàng (từ tài liệu)",
+});
+
+Object.assign(vi.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "Khoảng",
+});
+
+vi.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "Chẩn đoán chính",
+  stage: "Giai đoạn",
+  dateOfBirth: "Ngày sinh",
+  careFacility: "Cơ sở điều trị",
+  oncologyLead: "Bác sĩ ung bướu phụ trách",
+};
+
+vi.common!.patientContextSnapshot!.entities = {
+  diagnoses: "Chẩn đoán",
+  treatments: "Điều trị",
+  medications: "Thuốc",
+};
+
+vi.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "Hàm ý lâm sàng",
+};
+
+Object.assign(vi.validation!.patientInsights!, {
+  valueTooLong: "Giá trị quá dài (tối đa 500 ký tự).",
+  idRequired: "ID là bắt buộc.",
+  eventTypeInvalid: "Chọn loại sự kiện hợp lệ.",
+  titleRequired: "Tiêu đề là bắt buộc.",
+  titleTooLong: "Tiêu đề quá dài (tối đa 200 ký tự).",
+  descriptionTooLong: "Mô tả quá dài (tối đa 1000 ký tự).",
+});
+
+Object.assign(vi.admin!.caregivers!, {
+  professional: "Chuyên gia",
+  professionalBadge: "Pro",
+  notProfessional: "Không chuyên gia",
+});
+
+Object.assign(vi.admin!.caregivers!.detail!, {
+  professionalLabel: "Gói thành viên",
+  professionalGrantedByTemplate: "Do {name} cấp vào {date}",
+});
+
+Object.assign(vi.admin!.caregivers!.edit!, {
+  professionalMembership: "Gói thành viên chuyên gia",
+  professionalMembershipDescription:
+    "Cấp quyền truy cập vào các công cụ chuyên gia độc quyền (Xuất HIS/EMR và Báo cáo Giáo dục Bệnh nhân).",
+});
+
+Object.assign(vi.admin!.caregivers!.table!.columns!, {
+  professional: "Chuyên gia",
+});
+
+vi.admin!.caregivers!.table!.filters = {
+  professional: "Chuyên gia",
+  professionalBadge: "Pro",
+  notProfessional: "Không chuyên gia",
+};
+
+Object.assign(vi.dashboard!.explore!, {
+  hisExport: "Dữ liệu lâm sàng cho EMR",
+  hisExportDescription:
+    "Tạo dữ liệu lâm sàng có cấu trúc và ghi chú tường thuật cho hệ thống HIS/EMR.",
+  hisExportRequiresGuideline:
+    "Hãy chạy phân tích hướng dẫn trước để bật tính năng này.",
+  hisExportGuidelineDate: "Dựa trên phân tích hướng dẫn từ {date}",
+  patientEducation: "Báo cáo Giáo dục Bệnh nhân",
+  patientEducationDescription:
+    "Tạo báo cáo ngôn ngữ dễ hiểu để bệnh nhân mang về nhà.",
+  proFeatureCost: "{credits} tín dụng",
+  copyToClipboard: "Sao chép vào bảng tạm",
+  copiedToClipboard: "Đã sao chép!",
+  downloadPdf: "Tải PDF",
+});
+
+vi.dashboard!.explore!.hisExportFields = {
+  diagnosis: "Chẩn đoán",
+  staging: "Giai đoạn",
+  treatmentPlan: "Kế hoạch điều trị",
+  medications: "Thuốc",
+  biomarkers: "Chỉ dấu sinh học",
+  narrative: "Tường thuật",
+};
+
+Object.assign(vi.dashboard!.documents!.detail!.tabs!, {
+  summary: "Tóm tắt",
+});
+
+vi.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "Đang chuẩn bị yêu cầu ghép của bạn…",
+  searching: "Đang tìm các nghiên cứu phù hợp trên ClinicalTrials.gov…",
+  analyzing: "Đang phân tích {count} thử nghiệm theo hồ sơ của bạn…",
+  saving: "Đang hoàn tất kết quả…",
+  done: "Đã ghép xong.",
+  error: "Đã xảy ra lỗi khi ghép.",
+};
+
+vi.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "{count} tin nhắn{suffix} chưa đọc đang chờ phản hồi.";
+
+vi.dashboard!.selfReports!.page!.countTemplate = "Tìm thấy {count} báo cáo{s}";
+vi.dashboard!.trials!.grouping!.trialCount = "{count} thử nghiệm lâm sàng{s}";
+vi.dashboard!.trials!.payment!.availableCredits = "Hiện có {count} tín dụng{s}";
+vi.dashboard!.trials!.payment!.freeRunsLeft =
+  "Còn {runs} tín dụng{s_runs} miễn phí ({credits} tín dụng{s} dùng thử)";
+vi.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "{balance} tín dụng{s} khả dụng";
+vi.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "Còn {remaining} tín dụng{s_runs} miễn phí ({total} tín dụng{s_credits} dùng thử miễn phí)";
+vi.dashboard!.deepSearch!.credits!.available = "{count} tín dụng{s} khả dụng";
+vi.dashboard!.deepSearch!.credits!.freeTrial =
+  "Còn {runs} tín dụng{s_runs} miễn phí ({credits} tín dụng{s_credits} dùng thử miễn phí)";
+
+vi.staticPages!.help!.faqs![10] = {
+  ...vi.staticPages!.help!.faqs![10]!,
+  question: "Ai có thể xem thông tin sức khỏe của tôi?",
+};
+
+vi.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
+  "Tìm kiếm chuyên sâu";

@@ -74,6 +74,7 @@ export const reportEmailQueueMessageSchema = z.object({
   version: z.literal(1),
   type: z.literal("report_email"),
   to: z.string().email(),
+  language: z.string().min(2).optional(),
   reportType: reportPdfTypeSchema,
   reportId: z.string().min(8),
   patientId: z.string().min(8),

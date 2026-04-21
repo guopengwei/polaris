@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const th: TranslationDictionaryOverride = {
@@ -6882,6 +6883,17 @@ export const th: TranslationDictionaryOverride = {
           supportTeam: "ผู้ดูแล",
           unknown: "ไม่ทราบ",
         },
+        resourceTypes: {
+          patient_workspace: "พื้นที่ทำงานผู้ป่วย",
+          document: "เอกสาร",
+          message: "ข้อความ",
+          message_thread: "ห้องแชท",
+          task: "งาน",
+          caregiver_access: "การเข้าถึงของผู้ดูแล",
+          audit_log: "บันทึกการตรวจสอบ",
+          data_campaign: "แคมเปญข้อมูล",
+          credits: "เครดิต",
+        },
       },
       relativeFallback: "เมื่อเร็วๆ นี้",
     },
@@ -7300,3 +7312,127 @@ export const th: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(th.common!.actions!, {
+  sort: "เรียงลำดับ",
+});
+
+Object.assign(th.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## ข้อมูลประชากรของผู้ป่วย",
+  clinicalEntities: "## รายการข้อมูลทางคลินิก (จากเอกสาร)",
+});
+
+Object.assign(th.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "ช่วงค่า",
+});
+
+th.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "การวินิจฉัยหลัก",
+  stage: "ระยะโรค",
+  dateOfBirth: "วันเดือนปีเกิด",
+  careFacility: "สถานพยาบาล",
+  oncologyLead: "แพทย์มะเร็งวิทยาหลัก",
+};
+
+th.common!.patientContextSnapshot!.entities = {
+  diagnoses: "การวินิจฉัย",
+  treatments: "การรักษา",
+  medications: "ยา",
+};
+
+th.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "นัยสำคัญทางคลินิก",
+};
+
+Object.assign(th.validation!.patientInsights!, {
+  valueTooLong: "ค่ายาวเกินไป (สูงสุด 500 อักขระ)",
+  idRequired: "ต้องระบุ ID",
+  eventTypeInvalid: "เลือกประเภทเหตุการณ์ที่ถูกต้อง",
+  titleRequired: "ต้องระบุชื่อเรื่อง",
+  titleTooLong: "ชื่อเรื่องยาวเกินไป (สูงสุด 200 อักขระ)",
+  descriptionTooLong: "คำอธิบายยาวเกินไป (สูงสุด 1000 อักขระ)",
+});
+
+Object.assign(th.admin!.caregivers!, {
+  professional: "ผู้เชี่ยวชาญ",
+  professionalBadge: "โปร",
+  notProfessional: "ไม่ใช่ผู้เชี่ยวชาญ",
+});
+
+Object.assign(th.admin!.caregivers!.detail!, {
+  professionalLabel: "สมาชิกภาพ",
+  professionalGrantedByTemplate: "มอบโดย {name} เมื่อ {date}",
+});
+
+Object.assign(th.admin!.caregivers!.edit!, {
+  professionalMembership: "สมาชิกภาพผู้เชี่ยวชาญ",
+  professionalMembershipDescription:
+    "มอบสิทธิ์เข้าถึงเครื่องมือสำหรับผู้เชี่ยวชาญโดยเฉพาะ (การส่งออก HIS/EMR และรายงานความรู้สำหรับผู้ป่วย)",
+});
+
+Object.assign(th.admin!.caregivers!.table!.columns!, {
+  professional: "ผู้เชี่ยวชาญ",
+});
+
+th.admin!.caregivers!.table!.filters = {
+  professional: "ผู้เชี่ยวชาญ",
+  professionalBadge: "โปร",
+  notProfessional: "ไม่ใช่ผู้เชี่ยวชาญ",
+};
+
+Object.assign(th.dashboard!.explore!, {
+  hisExport: "ข้อมูลทางคลินิกสำหรับ EMR",
+  hisExportDescription:
+    "สร้างข้อมูลทางคลินิกแบบมีโครงสร้างและบันทึกเชิงบรรยายสำหรับระบบ HIS/EMR",
+  hisExportRequiresGuideline: "เรียกใช้การวิเคราะห์แนวทางก่อนเพื่อเปิดใช้งานฟีเจอร์นี้",
+  hisExportGuidelineDate: "อ้างอิงจากการวิเคราะห์แนวทางเมื่อ {date}",
+  patientEducation: "รายงานความรู้สำหรับผู้ป่วย",
+  patientEducationDescription: "สร้างรายงานภาษาง่ายสำหรับให้ผู้ป่วยนำกลับบ้าน",
+  proFeatureCost: "{credits} เครดิต",
+  copyToClipboard: "คัดลอกไปยังคลิปบอร์ด",
+  copiedToClipboard: "คัดลอกแล้ว!",
+  downloadPdf: "ดาวน์โหลด PDF",
+});
+
+th.dashboard!.explore!.hisExportFields = {
+  diagnosis: "การวินิจฉัย",
+  staging: "การจัดระยะโรค",
+  treatmentPlan: "แผนการรักษา",
+  medications: "ยา",
+  biomarkers: "ตัวบ่งชี้ชีวภาพ",
+  narrative: "บันทึกเชิงบรรยาย",
+};
+
+Object.assign(th.dashboard!.documents!.detail!.tabs!, {
+  summary: "สรุป",
+});
+
+th.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "กำลังเตรียมคำขอจับคู่ของคุณ…",
+  searching: "กำลังค้นหาการศึกษาที่เกี่ยวข้องใน ClinicalTrials.gov…",
+  analyzing: "กำลังวิเคราะห์การทดลอง {count} รายการเทียบกับโปรไฟล์ของคุณ…",
+  saving: "กำลังสรุปผลลัพธ์…",
+  done: "จับคู่เสร็จสมบูรณ์",
+  error: "เกิดข้อผิดพลาดระหว่างการจับคู่",
+};
+
+th.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "มีข้อความ{suffix}ที่ยังไม่อ่าน {count} รายการรอการตอบกลับ";
+
+th.dashboard!.selfReports!.page!.countTemplate = "พบรายงาน {count} ฉบับ{s}";
+th.dashboard!.trials!.grouping!.trialCount = "{count} การทดลองทางคลินิก{s}";
+th.dashboard!.trials!.payment!.availableCredits = "มีเครดิต {count} เครดิต{s}";
+th.dashboard!.trials!.payment!.freeRunsLeft =
+  "เหลือเครดิตฟรี {runs} เครดิต{s_runs} ({credits} เครดิต{s} สำหรับทดลองใช้ฟรี)";
+th.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "มีเครดิต {balance} เครดิต{s} พร้อมใช้";
+th.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "เหลือเครดิตฟรี {remaining} เครดิต{s_runs} ({total} เครดิต{s_credits} สำหรับทดลองใช้ฟรี)";
+th.dashboard!.deepSearch!.credits!.available = "มีเครดิต {count} เครดิต{s}";
+th.dashboard!.deepSearch!.credits!.freeTrial =
+  "เหลือเครดิตฟรี {runs} เครดิต{s_runs} ({credits} เครดิต{s_credits} สำหรับทดลองใช้ฟรี)";
+
+th.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
+  "การค้นหาเชิงลึก";
+th.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
+  "คณะกรรมการเนื้องอกระดับโมเลกุล";

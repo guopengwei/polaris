@@ -6,83 +6,12 @@ import {
   type PdfWorkerEnv,
   PdfWorkerError,
 } from "./types";
+import { resolvePdfPresentation } from "./utils/localization";
 import { containsCjkText, renderPdfWithPdfKit } from "./utils/pdfkit-renderer";
 
 const CJK_FONT_R2_KEY = "system/fonts/NotoSansCJKsc-Regular.otf";
 let cjkFontBytesCache: Uint8Array | null = null;
 let cjkFontLoadPromise: Promise<Uint8Array | null> | null = null;
-
-function resolvePdfPresentation(data: LoadedReportData): {
-  title: string;
-  subtitle: string;
-  metadata: Array<{ label: string; value: string }>;
-} {
-  switch (data.reportType) {
-    case "guideline":
-      return {
-        title: "Guideline Analysis Report",
-        subtitle: "Clinical guideline alignment summary",
-        metadata: [
-          { label: "Report ID", value: data.reportId },
-          { label: "Language", value: data.language },
-        ],
-      };
-    case "second-opinion":
-      return {
-        title: "Second Opinion Report",
-        subtitle: "Independent treatment perspective",
-        metadata: [
-          { label: "Report ID", value: data.reportId },
-          { label: "Language", value: data.language },
-        ],
-      };
-    case "deep-search":
-      return {
-        title: "Deep Search Report",
-        subtitle: "Evidence synthesis and source review",
-        metadata: [
-          { label: "Report ID", value: data.reportId },
-          { label: "Language", value: data.language },
-        ],
-      };
-    case "mtb":
-      return {
-        title: "Molecular Tumor Board Report",
-        subtitle: "Genomic interpretation and treatment implications",
-        metadata: [
-          { label: "Report ID", value: data.reportId },
-          { label: "Language", value: data.language },
-        ],
-      };
-    case "trial-search":
-      return {
-        title: "Trial Matching Report",
-        subtitle: "Potential clinical trial opportunities",
-        metadata: [
-          { label: "Report ID", value: data.reportId },
-          { label: "Language", value: data.language },
-          {
-            label: "Matched Trials",
-            value: String(data.matchCount ?? 0),
-          },
-        ],
-      };
-    case "patient-education":
-      return {
-        title: "Patient Education Report",
-        subtitle: "Plain-language take-home summary",
-        metadata: [
-          { label: "Report ID", value: data.reportId },
-          { label: "Language", value: data.language },
-        ],
-      };
-    default:
-      throw new PdfWorkerError(
-        `Unsupported report type: ${data.reportType}`,
-        false,
-      );
-  }
-}
 
 async function loadCjkFontBytes(env: PdfWorkerEnv): Promise<Uint8Array | null> {
   if (cjkFontBytesCache) {
@@ -125,6 +54,10 @@ async function renderPdfBytes(
     presentation.title,
     presentation.subtitle,
     ...presentation.metadata.map((entry) => `${entry.label}: ${entry.value}`),
+    presentation.footerLabel,
+    presentation.pageLabelTemplate,
+    presentation.medicalDisclaimer.label,
+    presentation.medicalDisclaimer.text,
     data.markdown,
   ].join("\n");
 
@@ -137,6 +70,10 @@ async function renderPdfBytes(
     subtitle: presentation.subtitle,
     metadata: presentation.metadata,
     markdown: data.markdown,
+    footerLabel: presentation.footerLabel,
+    pageLabelTemplate: presentation.pageLabelTemplate,
+    medicalDisclaimer: presentation.medicalDisclaimer,
+    direction: presentation.direction,
     cjkFontBytes,
   });
 }

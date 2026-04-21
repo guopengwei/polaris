@@ -35,6 +35,7 @@ import {
   type EffectiveAiLanguageResolution,
   resolveEffectiveAiLanguageResolution,
 } from "~/lib/i18n/effective-language.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -378,6 +379,7 @@ function SecondOpinionContent({
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
   const [selectedReportId, setSelectedReportId] = useState<string | null>(
@@ -404,19 +406,19 @@ function SecondOpinionContent({
 
   const analysisDateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const selectedReport = useMemo(
     () => reports.find((entry) => entry.id === selectedReportId) ?? null,

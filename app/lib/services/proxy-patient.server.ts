@@ -18,6 +18,13 @@ export type CreateProxyPatientInput = z.infer<
   caregiverId: string;
 };
 
+export type ProxyPatientErrorCode =
+  | "proxy_patient_not_found"
+  | "proxy_patient_invalid_target"
+  | "proxy_patient_owner_missing"
+  | "proxy_patient_access_denied"
+  | "proxy_patient_limit_reached";
+
 function normalizeOptional(value: string | undefined): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
@@ -32,19 +39,19 @@ export async function resolveProxyContext(
   });
 
   if (!proxyPatient) {
-    throw new Response("Proxy patient not found", { status: 404 });
+    throw new Response("proxy_patient_not_found", { status: 404 });
   }
 
   if (!proxyPatient.isProxy) {
-    throw new Response("Target user is not a proxy patient", { status: 400 });
+    throw new Response("proxy_patient_invalid_target", { status: 400 });
   }
 
   if (!proxyPatient.proxyOwnerId) {
-    throw new Response("Proxy patient owner is missing", { status: 400 });
+    throw new Response("proxy_patient_owner_missing", { status: 400 });
   }
 
   if (proxyPatient.proxyOwnerId !== caregiverId) {
-    throw new Response("Proxy patient does not belong to caregiver", {
+    throw new Response("proxy_patient_access_denied", {
       status: 403,
     });
   }
@@ -132,10 +139,7 @@ export async function createProxyPatient({
 }: CreateProxyPatientInput): Promise<string> {
   const existingProxyPatients = await getProxyPatients(caregiverId);
   if (existingProxyPatients.length >= MAX_PROXY_PATIENTS_PER_CAREGIVER) {
-    throw new Response(
-      `Maximum of ${MAX_PROXY_PATIENTS_PER_CAREGIVER} proxy patients reached`,
-      { status: 429 },
-    );
+    throw new Response("proxy_patient_limit_reached", { status: 429 });
   }
 
   const proxyPatientId = crypto.randomUUID();
@@ -192,10 +196,7 @@ export async function createProxyPatient({
       .update(user)
       .set({ banned: true, banReason: "limit_exceeded", updatedAt: new Date() })
       .where(eq(user.id, proxyPatientId));
-    throw new Response(
-      `Maximum of ${MAX_PROXY_PATIENTS_PER_CAREGIVER} proxy patients reached`,
-      { status: 429 },
-    );
+    throw new Response("proxy_patient_limit_reached", { status: 429 });
   }
 
   return proxyPatientId;

@@ -1,5 +1,11 @@
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import {
+  fallbackDictionary,
+  type TranslationDictionary,
+} from "~/lib/i18n/dictionaries.sync.server";
+
+import { trimTranslatedLabel } from "./localization";
 
 function normalizeText(value: string): string {
   return value.replace(/\s+/gu, " ").trim();
@@ -17,18 +23,95 @@ function formatLabel(value: string): string {
 
 function formatAssessment(
   value: GuidelineAnalysisPayload["overallAssessment"],
+  dictionary: TranslationDictionary,
 ): string {
+  const labels =
+    dictionary.dashboard.guidelines.components.executiveSummary.assessment;
+
   switch (value) {
     case "compliant":
-      return "Compliant";
+      return labels.compliant;
     case "partially_compliant":
-      return "Partially Compliant";
+      return labels.partiallyCompliant;
     case "needs_optimization":
-      return "Needs Optimization";
+      return labels.needsOptimization;
     case "critical_gaps":
-      return "Critical Gaps";
+      return labels.criticalGaps;
     default:
       return formatLabel(String(value));
+  }
+}
+
+function formatUrgency(
+  value: string,
+  dictionary: TranslationDictionary,
+): string {
+  const urgency = dictionary.dashboard.guidelines.components.utils.urgency;
+
+  switch (value) {
+    case "immediate":
+      return urgency.immediate;
+    case "high":
+      return urgency.high;
+    case "moderate":
+      return urgency.moderate;
+    default:
+      return urgency.unknown;
+  }
+}
+
+function formatMarkerType(
+  value: string,
+  dictionary: TranslationDictionary,
+): string {
+  const markerType =
+    dictionary.dashboard.guidelines.components.utils.markerType;
+
+  switch (value) {
+    case "prognostic":
+      return markerType.prognostic;
+    case "predictive":
+      return markerType.predictive;
+    case "both":
+      return markerType.both;
+    default:
+      return markerType.unknown;
+  }
+}
+
+function formatFamilialPattern(
+  value: string,
+  dictionary: TranslationDictionary,
+): string {
+  const patterns = dictionary.dashboard.guidelines.components.holistic.patterns;
+
+  switch (value) {
+    case "likely_familial":
+      return patterns.likelyFamilial;
+    case "possibly_familial":
+      return patterns.possiblyFamilial;
+    case "likely_sporadic":
+      return patterns.likelySporadic;
+    default:
+      return formatLabel(value);
+  }
+}
+
+function formatPriority(
+  value: string,
+  dictionary: TranslationDictionary,
+): string {
+  const priority = dictionary.dashboard.guidelines.components.utils.priority;
+
+  switch (value) {
+    case "critical":
+      return priority.critical;
+    case "important":
+      return priority.important;
+    case "helpful":
+      return priority.helpful;
+    default:
+      return priority.unknown;
   }
 }
 
@@ -61,12 +144,25 @@ function parseGuidelinePayload(
 function formatStructuredGuidelineAnalysis(input: {
   payload: GuidelineAnalysisPayload;
   summary: string;
+  dictionary: TranslationDictionary;
+  useLegacyEnglishCopy?: boolean;
 }): string {
-  const { payload, summary } = input;
+  const { payload, summary, dictionary, useLegacyEnglishCopy = false } = input;
+  const guidelineT = dictionary.dashboard.guidelines;
+  const markdownT = guidelineT.markdown;
+  const labelT = markdownT.labels;
+  const treatmentPathT = guidelineT.components.utils.treatmentPath;
+  const priorityLabel = trimTranslatedLabel(dictionary.todos.form.priority);
+  const assessmentLabel = trimTranslatedLabel(
+    dictionary.common.reports.fields.assessment,
+  );
+  const complianceScoreLabel = trimTranslatedLabel(
+    dictionary.common.reports.fields.complianceScore,
+  );
   const lines: string[] = [
-    "## Overall Assessment",
-    `- Assessment: ${formatAssessment(payload.overallAssessment)}`,
-    `- Compliance Score: ${payload.complianceScore}%`,
+    `## ${guidelineT.components.executiveSummary.overallAssessment.title}`,
+    `- ${assessmentLabel}: ${formatAssessment(payload.overallAssessment, dictionary)}`,
+    `- ${complianceScoreLabel}: ${payload.complianceScore}%`,
   ];
 
   if (
@@ -74,10 +170,14 @@ function formatStructuredGuidelineAnalysis(input: {
     (!hasText(summary) ||
       !hasComparableContent(summary, payload.executiveSummary))
   ) {
-    lines.push("", "## Executive Summary", payload.executiveSummary.trim());
+    lines.push(
+      "",
+      `## ${markdownT.executiveSummary}`,
+      payload.executiveSummary,
+    );
   }
 
-  lines.push("", "## Diagnosis");
+  lines.push("", `## ${markdownT.diagnosis}`);
 
   if (hasText(payload.diagnosis.oneLineSummary)) {
     lines.push(payload.diagnosis.oneLineSummary.trim());
@@ -87,73 +187,96 @@ function formatStructuredGuidelineAnalysis(input: {
     const { tnmStaging } = payload.diagnosis;
     lines.push(
       "",
-      "### TNM Staging",
-      `- Tumor: ${normalizeText(tnmStaging.tumor.description)}`,
-      `- Nodes: ${normalizeText(tnmStaging.nodes.description)}`,
-      `- Metastasis: ${normalizeText(tnmStaging.metastasis.description)}`,
-      `- Clinical Stage: ${normalizeText(tnmStaging.clinicalStage)}`,
-      `- Stage Explanation: ${normalizeText(tnmStaging.stageExplanation)}`,
+      `### ${useLegacyEnglishCopy ? "TNM Staging" : markdownT.tnmStaging}`,
+      `- ${labelT.tumor}: ${normalizeText(tnmStaging.tumor.description)}`,
+      `- ${labelT.nodes}: ${normalizeText(tnmStaging.nodes.description)}`,
+      `- ${labelT.metastasis}: ${normalizeText(tnmStaging.metastasis.description)}`,
+      `- ${labelT.clinicalStage}: ${normalizeText(tnmStaging.clinicalStage)}`,
+      `- ${labelT.stageExplanation}: ${normalizeText(tnmStaging.stageExplanation)}`,
     );
 
     if (hasText(tnmStaging.tumor.visualImplication)) {
       lines.push(
-        `- Tumor Visual Implication: ${normalizeText(tnmStaging.tumor.visualImplication)}`,
+        `- ${labelT.visualImplication}: ${normalizeText(tnmStaging.tumor.visualImplication)}`,
       );
     }
     if (hasText(tnmStaging.nodes.prognosticImplication)) {
       lines.push(
-        `- Node Prognostic Implication: ${normalizeText(tnmStaging.nodes.prognosticImplication)}`,
+        `- ${labelT.prognosticImplication}: ${normalizeText(tnmStaging.nodes.prognosticImplication)}`,
       );
     }
   }
 
   if (payload.diagnosis.molecularProfile.length > 0) {
-    lines.push("", "### Molecular Profile");
-    lines.push("| Biomarker | Result | Type | Significance |");
+    lines.push(
+      "",
+      `### ${
+        useLegacyEnglishCopy ? "Molecular Profile" : markdownT.molecularProfile
+      }`,
+    );
+    lines.push(
+      `| ${labelT.biomarker} | ${labelT.result} | ${labelT.type} | ${labelT.significance} |`,
+    );
     lines.push("| --- | --- | --- | --- |");
 
     for (const marker of payload.diagnosis.molecularProfile) {
       lines.push(
-        `| ${escapeTableCell(marker.biomarker)} | ${escapeTableCell(marker.result)} | ${escapeTableCell(formatLabel(marker.markerType))} | ${escapeTableCell(marker.significance)} |`,
+        `| ${escapeTableCell(marker.biomarker)} | ${escapeTableCell(marker.result)} | ${escapeTableCell(formatMarkerType(marker.markerType, dictionary))} | ${escapeTableCell(marker.significance)} |`,
       );
     }
   }
 
   if (payload.diagnosis.criticalDataGaps.length > 0) {
-    lines.push("", "### Critical Data Gaps");
+    lines.push(
+      "",
+      `### ${
+        useLegacyEnglishCopy ? "Critical Data Gaps" : markdownT.criticalDataGaps
+      }`,
+    );
     for (const gap of payload.diagnosis.criticalDataGaps) {
       lines.push(
-        `- **${normalizeText(gap.missingTest)}** (Urgency: ${formatLabel(gap.urgency)}): ${normalizeText(gap.rationale)}`,
+        `- **${normalizeText(gap.missingTest)}** (${labelT.urgency}: ${formatUrgency(gap.urgency, dictionary)}): ${normalizeText(gap.rationale)}`,
       );
     }
   }
 
-  lines.push("", "## Treatment Strategy");
+  lines.push(
+    "",
+    `## ${
+      useLegacyEnglishCopy ? "Treatment Strategy" : markdownT.treatmentStrategy
+    }`,
+  );
 
   if (payload.treatmentStrategy.decisionTree.length > 0) {
-    lines.push("### Treatment Paths");
+    lines.push(
+      `### ${useLegacyEnglishCopy ? "Treatment Paths" : markdownT.treatmentPaths}`,
+    );
     for (const [
       index,
       path,
     ] of payload.treatmentStrategy.decisionTree.entries()) {
       const details: string[] = [];
       if (hasText(path.mechanism)) {
-        details.push(`Mechanism: ${normalizeText(path.mechanism)}`);
+        details.push(
+          `${trimTranslatedLabel(treatmentPathT.mechanism)}: ${normalizeText(path.mechanism)}`,
+        );
       }
       if (hasText(path.evidenceLevel)) {
-        details.push(`Evidence Level: ${normalizeText(path.evidenceLevel)}`);
+        details.push(
+          `${trimTranslatedLabel(treatmentPathT.evidence)}: ${normalizeText(path.evidenceLevel)}`,
+        );
       }
       if (hasText(path.nccnCategory)) {
-        details.push(`NCCN Category: ${normalizeText(path.nccnCategory)}`);
+        details.push(`NCCN ${normalizeText(path.nccnCategory)}`);
       }
       if (path.protocol.length > 0) {
         details.push(
-          `Protocol: ${path.protocol.map(normalizeText).join(", ")}`,
+          `${trimTranslatedLabel(treatmentPathT.protocol)}: ${path.protocol.map(normalizeText).join(", ")}`,
         );
       }
       if (path.contraindicationWarnings.length > 0) {
         details.push(
-          `Contraindications: ${path.contraindicationWarnings.map(normalizeText).join("; ")}`,
+          `${trimTranslatedLabel(treatmentPathT.contraindications)}: ${path.contraindicationWarnings.map(normalizeText).join("; ")}`,
         );
       }
 
@@ -163,8 +286,17 @@ function formatStructuredGuidelineAnalysis(input: {
   }
 
   if (payload.treatmentStrategy.visualTimeline.length > 0) {
-    lines.push("", "### Suggested Timeline");
-    lines.push("| Phase | Estimated Duration | Description |");
+    lines.push(
+      "",
+      `### ${
+        useLegacyEnglishCopy
+          ? "Suggested Timeline"
+          : markdownT.suggestedTimeline
+      }`,
+    );
+    lines.push(
+      `| ${labelT.phase} | ${labelT.estimatedDuration} | ${labelT.description} |`,
+    );
     lines.push("| --- | --- | --- |");
 
     const sortedTimeline = [...payload.treatmentStrategy.visualTimeline].sort(
@@ -178,7 +310,14 @@ function formatStructuredGuidelineAnalysis(input: {
   }
 
   if (payload.treatmentStrategy.clinicalTrialKeywords.length > 0) {
-    lines.push("", "### Clinical Trial Keywords");
+    lines.push(
+      "",
+      `### ${
+        useLegacyEnglishCopy
+          ? "Clinical Trial Keywords"
+          : markdownT.clinicalTrialKeywords
+      }`,
+    );
     for (const entry of payload.treatmentStrategy.clinicalTrialKeywords) {
       lines.push(
         `- **${normalizeText(entry.mutation)}** (${normalizeText(entry.phase)}): ${entry.keywords.map(normalizeText).join(", ")}`,
@@ -186,23 +325,34 @@ function formatStructuredGuidelineAnalysis(input: {
     }
   }
 
-  lines.push("", "## Toxicity & Safety");
+  lines.push(
+    "",
+    `## ${
+      useLegacyEnglishCopy ? "Toxicity & Safety" : markdownT.toxicitySafety
+    }`,
+  );
 
   if (payload.toxicityManagement.sideEffectMatrix.length > 0) {
-    lines.push("### Side Effect Matrix");
+    lines.push(
+      `### ${
+        useLegacyEnglishCopy ? "Side Effect Matrix" : markdownT.sideEffectMatrix
+      }`,
+    );
     for (const profile of payload.toxicityManagement.sideEffectMatrix) {
       const details: string[] = [];
       if (profile.acute.length > 0) {
-        details.push(`Acute: ${profile.acute.map(normalizeText).join("; ")}`);
+        details.push(
+          `${labelT.acute}: ${profile.acute.map(normalizeText).join("; ")}`,
+        );
       }
       if (profile.cumulative.length > 0) {
         details.push(
-          `Cumulative: ${profile.cumulative.map(normalizeText).join("; ")}`,
+          `${labelT.cumulative}: ${profile.cumulative.map(normalizeText).join("; ")}`,
         );
       }
       if (profile.longTerm.length > 0) {
         details.push(
-          `Long Term: ${profile.longTerm.map(normalizeText).join("; ")}`,
+          `${labelT.longTerm}: ${profile.longTerm.map(normalizeText).join("; ")}`,
         );
       }
       const suffix = details.length > 0 ? `: ${details.join(" | ")}` : "";
@@ -211,33 +361,60 @@ function formatStructuredGuidelineAnalysis(input: {
   }
 
   if (payload.toxicityManagement.prehabilitationPlan.length > 0) {
-    lines.push("", "### Prehabilitation Plan");
+    lines.push(
+      "",
+      `### ${
+        useLegacyEnglishCopy
+          ? "Prehabilitation Plan"
+          : markdownT.prehabilitationPlan
+      }`,
+    );
     for (const action of payload.toxicityManagement.prehabilitationPlan) {
       lines.push(
-        `- **${normalizeText(action.action)}** (Timing: ${normalizeText(action.timing)}): ${normalizeText(action.rationale)}`,
+        `- **${normalizeText(action.action)}** (${labelT.timing}: ${normalizeText(action.timing)}): ${normalizeText(action.rationale)}`,
       );
     }
   }
 
-  lines.push("", "## Holistic Care");
+  lines.push(
+    "",
+    `## ${useLegacyEnglishCopy ? "Holistic Care" : markdownT.holisticCare}`,
+  );
 
   const nutrition = payload.holisticCare.nutritionalStrategy;
   if (hasText(nutrition.dietaryApproach)) {
-    lines.push("### Nutrition Strategy");
     lines.push(
-      `- Dietary Approach: ${normalizeText(nutrition.dietaryApproach)}`,
+      `### ${
+        useLegacyEnglishCopy
+          ? "Nutrition Strategy"
+          : markdownT.nutritionStrategy
+      }`,
+    );
+    lines.push(
+      `- ${labelT.dietaryApproach}: ${normalizeText(nutrition.dietaryApproach)}`,
     );
   }
 
   if (nutrition.specificRecommendations.length > 0) {
     for (const recommendation of nutrition.specificRecommendations) {
-      lines.push(`- Recommendation: ${normalizeText(recommendation)}`);
+      lines.push(
+        `- ${labelT.recommendations}: ${normalizeText(recommendation)}`,
+      );
     }
   }
 
   if (nutrition.supplementInteractions.length > 0) {
-    lines.push("", "### Supplement Interactions");
-    lines.push("| Supplement | Interaction | Recommendation |");
+    lines.push(
+      "",
+      `### ${
+        useLegacyEnglishCopy
+          ? "Supplement Interactions"
+          : markdownT.supplementInteractions
+      }`,
+    );
+    lines.push(
+      `| ${trimTranslatedLabel(guidelineT.components.holistic.nutritional.table.supplement)} | ${labelT.interaction} | ${labelT.recommendations} |`,
+    );
     lines.push("| --- | --- | --- |");
     for (const interaction of nutrition.supplementInteractions) {
       lines.push(
@@ -252,34 +429,46 @@ function formatStructuredGuidelineAnalysis(input: {
     hasText(psychosocial.caregiverGuidance) ||
     hasText(psychosocial.familialPattern)
   ) {
-    lines.push("", "### Psychosocial");
+    lines.push(
+      "",
+      `### ${useLegacyEnglishCopy ? "Psychosocial" : markdownT.psychosocial}`,
+    );
   }
 
   if (hasText(psychosocial.heritableRiskAnalysis)) {
     lines.push(
-      `- Heritable Risk Analysis: ${normalizeText(psychosocial.heritableRiskAnalysis)}`,
+      `- ${labelT.heritableRiskAnalysis}: ${normalizeText(psychosocial.heritableRiskAnalysis)}`,
     );
   }
   if (hasText(psychosocial.familialPattern)) {
     lines.push(
-      `- Familial Pattern: ${formatLabel(psychosocial.familialPattern)}`,
+      `- ${labelT.familialPattern}: ${formatFamilialPattern(psychosocial.familialPattern, dictionary)}`,
     );
   }
   if (hasText(psychosocial.caregiverGuidance)) {
     lines.push(
-      `- Caregiver Guidance: ${normalizeText(psychosocial.caregiverGuidance)}`,
+      `- ${labelT.caregiverGuidance}: ${normalizeText(psychosocial.caregiverGuidance)}`,
     );
   }
 
   if (payload.questionsForDoctor.length > 0) {
-    lines.push("", "## Questions for Doctor");
+    lines.push(
+      "",
+      `## ${
+        useLegacyEnglishCopy
+          ? "Questions for Doctor"
+          : guidelineT.analysis.patientOverview.questionsTitle
+      }`,
+    );
     for (const [index, question] of payload.questionsForDoctor.entries()) {
       const details: string[] = [];
       if (hasText(question.priority)) {
-        details.push(`Priority: ${formatLabel(question.priority)}`);
+        details.push(
+          `${priorityLabel}: ${formatPriority(question.priority, dictionary)}`,
+        );
       }
       if (hasText(question.context)) {
-        details.push(`Context: ${normalizeText(question.context)}`);
+        details.push(`${labelT.context}: ${normalizeText(question.context)}`);
       }
       const suffix = details.length > 0 ? ` (${details.join(" | ")})` : "";
       lines.push(`${index + 1}. ${normalizeText(question.question)}${suffix}`);
@@ -292,9 +481,12 @@ function formatStructuredGuidelineAnalysis(input: {
 export function composeGuidelineMarkdown(input: {
   summary: string;
   analysis: string;
+  dictionary?: TranslationDictionary;
 }): string {
   const summary = input.summary.trim();
   const analysis = input.analysis.trim();
+  const dictionary = input.dictionary ?? fallbackDictionary;
+  const useLegacyEnglishCopy = !input.dictionary;
 
   if (!analysis) {
     return summary;
@@ -308,6 +500,8 @@ export function composeGuidelineMarkdown(input: {
   const structuredAnalysis = formatStructuredGuidelineAnalysis({
     payload,
     summary,
+    dictionary,
+    useLegacyEnglishCopy,
   });
 
   if (!structuredAnalysis) {

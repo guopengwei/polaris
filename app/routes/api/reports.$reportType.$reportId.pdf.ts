@@ -8,13 +8,23 @@ import {
 } from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
+function createJsonErrorResponse(errorCode: string, status: number) {
+  return new Response(JSON.stringify({ error: errorCode, errorCode }), {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8",
+    },
+  });
+}
+
 export async function loader({ request, params, context }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   const reportType = parseReportPdfType(params.reportType);
   const reportId = params.reportId?.trim();
 
   if (!reportType || !reportId) {
-    return new Response("Report not found", { status: 404 });
+    return createJsonErrorResponse("report_not_found", 404);
   }
 
   const record = await resolveReportPdfRecord({
@@ -23,21 +33,21 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
   });
 
   if (!record) {
-    return new Response("Report not found", { status: 404 });
+    return createJsonErrorResponse("report_not_found", 404);
   }
 
   await assertPatientAccess(user.id, user.role, record.patientId);
 
   if (record.state === "generating") {
-    return new Response("PDF is still generating", { status: 409 });
+    return createJsonErrorResponse("pdf_generating", 409);
   }
 
   if (record.state === "failed") {
-    return new Response("PDF generation failed", { status: 410 });
+    return createJsonErrorResponse("pdf_unavailable", 410);
   }
 
   if (!record.pdfKey) {
-    return new Response("PDF is still generating", { status: 409 });
+    return createJsonErrorResponse("pdf_generating", 409);
   }
 
   const runtimeEnv = (context as { cloudflare?: { env?: Env } } | undefined)
@@ -46,7 +56,7 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
   const object = await r2.get(record.pdfKey);
 
   if (!object) {
-    return new Response("PDF file not found", { status: 404 });
+    return createJsonErrorResponse("pdf_unavailable", 404);
   }
 
   const contentDispositionFileName = record.fileName.replace(/"/g, "'");

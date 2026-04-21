@@ -31,6 +31,7 @@ import {
 } from "~/components/ui/timeline-visualization";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   getPatientTimeline,
@@ -154,6 +155,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   const t = useTimelineTranslations();
   const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const { proxyPatientId } = useParams();
   const filterSelectId = useId();
   const [eventType, setEventType] = useState<string>("all");
@@ -164,25 +166,27 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   const eventDateFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+      return new Intl.DateTimeFormat(localeTag, { dateStyle: "medium" });
     } catch {
-      return new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
+        dateStyle: "medium",
+      });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const monthYearFormatter = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(localeTag, {
         month: "long",
         year: "numeric",
       });
     } catch {
-      return new Intl.DateTimeFormat("en", {
+      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         month: "long",
         year: "numeric",
       });
     }
-  }, [language]);
+  }, [localeTag]);
 
   const formatEventDate = useMemo(() => {
     return (value: string) => {

@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "@react-pdf/renderer";
+import { formatTranslation } from "~/lib/i18n/format";
 
 const styles = StyleSheet.create({
   root: {
@@ -18,14 +19,22 @@ const styles = StyleSheet.create({
   },
 });
 
-export function PageFooter() {
+type PageFooterProps = {
+  label: string;
+  pageLabelTemplate: string;
+};
+
+export function PageFooter({ label, pageLabelTemplate }: PageFooterProps) {
   return (
     <View style={styles.root} fixed>
-      <Text style={styles.text}>Polaris Report</Text>
+      <Text style={styles.text}>{label}</Text>
       <Text
         style={styles.text}
         render={({ pageNumber, totalPages }) =>
-          `Page ${pageNumber} of ${totalPages}`
+          formatTranslation(pageLabelTemplate, {
+            page: pageNumber,
+            total: totalPages,
+          })
         }
       />
     </View>

@@ -9,9 +9,9 @@ import ts from "typescript";
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = dirname(dirname(dirname(__filename)));
 
-const SCAN_ROOT = join(projectRoot, "app");
+const SCAN_ROOTS = [join(projectRoot, "app"), join(projectRoot, "workers")];
 
-const SUPPORTED_EXTENSIONS = new Set([".tsx", ".jsx"]);
+const SUPPORTED_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
 
 const IGNORE_COMMENT = "i18n-scan-ignore";
 const IGNORE_NEXT_LINE_COMMENT = "i18n-scan-ignore-next-line";
@@ -44,6 +44,7 @@ const USER_FACING_CALLS = new Set([
 ]);
 
 const USER_FACING_META_KEYS = new Set(["title", "description"]);
+const USER_FACING_OBJECT_KEYS = new Set(["subject", "html", "heading"]);
 
 const CODE_LIKE_LITERAL_PATTERNS = [
   /^https?:\/\//i,
@@ -52,8 +53,9 @@ const CODE_LIKE_LITERAL_PATTERNS = [
   /^\/?[a-z0-9._-]+(?:\/[a-z0-9._-]+)+$/i,
   /^\.?\.\//,
   /^#[0-9a-f]{3,8}$/i,
+  /^\d+[hdwm]$/i,
   /^[A-Z0-9_]{2,}$/,
-  /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/,
+  /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/,
 ];
 
 function normalizeText(text) {
@@ -199,7 +201,15 @@ function looksLikeTailwindClassList(text) {
     return false;
   }
 
-  return tokens.some((token) => token.includes("-") || token.includes(":"));
+  if (!tokens.every((token) => token === token.toLowerCase())) {
+    return false;
+  }
+
+  const utilityTokenCount = tokens.filter(
+    (token) => token.includes("-") || token.includes(":"),
+  ).length;
+
+  return utilityTokenCount >= 2;
 }
 
 function isLikelyUserFacingText(rawText) {
@@ -263,11 +273,21 @@ function shouldSkipSourceFile(filePath) {
 
   const relativePath = relative(projectRoot, filePath).replaceAll("\\", "/");
 
-  if (relativePath.startsWith("app/lib/i18n/locales/")) {
+  if (relativePath.startsWith("app/lib/i18n/")) {
     return true;
   }
 
-  if (relativePath === "app/lib/i18n/context.tsx") {
+  if (relativePath === "app/lib/assistant/prompts.ts") {
+    return true;
+  }
+
+  if (
+    relativePath === "app/lib/database/schema.ts" ||
+    relativePath === "app/lib/services/email-notifications.server.ts" ||
+    relativePath === "app/lib/services/messaging.server.ts" ||
+    relativePath === "workers/molecular-tumor-board/index.ts" ||
+    relativePath === "workers/pdf/utils/pdfkit-renderer.ts"
+  ) {
     return true;
   }
 
@@ -414,16 +434,25 @@ function classifyLiteralNode(node, sourceFile) {
 
     const key = getPropertyNameText(propertyAssignment.name, sourceFile);
 
-    if (!USER_FACING_META_KEYS.has(key)) {
-      return null;
-    }
+    if (USER_FACING_META_KEYS.has(key)) {
+      if (!isInsideMetaFunction(node)) {
+        return null;
+      }
 
-    if (isInsideMetaFunction(node)) {
       return {
         context: "meta",
         detail: key,
       };
     }
+
+    if (!USER_FACING_OBJECT_KEYS.has(key)) {
+      return null;
+    }
+
+    return {
+      context: "object-property",
+      detail: key,
+    };
   }
 
   return null;
@@ -447,6 +476,19 @@ function getFindingPosition(sourceFile, node) {
   };
 }
 
+function getScriptKind(sourceFilePath) {
+  switch (extname(sourceFilePath)) {
+    case ".ts":
+      return ts.ScriptKind.TS;
+    case ".js":
+      return ts.ScriptKind.JS;
+    case ".jsx":
+      return ts.ScriptKind.JSX;
+    default:
+      return ts.ScriptKind.TSX;
+  }
+}
+
 export function scanSourceText({
   sourceText,
   sourceFilePath,
@@ -457,7 +499,7 @@ export function scanSourceText({
     sourceText,
     ts.ScriptTarget.Latest,
     true,
-    ts.ScriptKind.TSX,
+    getScriptKind(sourceFilePath),
   );
 
   const ignoredLines = getIgnoredLines(sourceText);
@@ -560,7 +602,10 @@ function parseCliOptions(argv) {
 export async function runI18nScan(
   cliOptions = parseCliOptions(process.argv.slice(2)),
 ) {
-  const sourceFiles = await collectSourceFiles(SCAN_ROOT);
+  const sourceFiles = [];
+  for (const scanRoot of SCAN_ROOTS) {
+    sourceFiles.push(...(await collectSourceFiles(scanRoot)));
+  }
   const findings = [];
 
   for (const sourceFilePath of sourceFiles) {

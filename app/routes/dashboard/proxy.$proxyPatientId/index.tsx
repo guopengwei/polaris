@@ -4,7 +4,7 @@ import type { Route } from "./+types/index";
 export async function loader({ params }: Route.LoaderArgs) {
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
-    throw new Response("Proxy patient id is required", { status: 400 });
+    throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
   throw redirect(`/dashboard/proxy/${proxyPatientId}/documents`);

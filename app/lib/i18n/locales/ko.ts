@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ko: TranslationDictionaryOverride = {
@@ -7008,6 +7009,17 @@ export const ko: TranslationDictionaryOverride = {
           supportTeam: "보호자",
           unknown: "알 수 없음",
         },
+        resourceTypes: {
+          patient_workspace: "환자 워크스페이스",
+          document: "문서",
+          message: "메시지",
+          message_thread: "메시지 스레드",
+          task: "작업",
+          caregiver_access: "돌봄 접근",
+          audit_log: "감사 로그",
+          data_campaign: "데이터 캠페인",
+          credits: "크레딧",
+        },
       },
       relativeFallback: "최근",
     },
@@ -7435,3 +7447,123 @@ export const ko: TranslationDictionaryOverride = {
     },
   },
 };
+
+Object.assign(ko.common!.actions!, {
+  sort: "정렬",
+});
+
+Object.assign(ko.common!.patientContextSnapshot!.headings!, {
+  patientDemographics: "## 환자 인구통계",
+  clinicalEntities: "## 임상 엔터티(문서 기반)",
+});
+
+Object.assign(ko.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
+  range: "범위",
+});
+
+ko.common!.patientContextSnapshot!.profile = {
+  primaryDiagnosis: "주 진단",
+  stage: "병기",
+  dateOfBirth: "생년월일",
+  careFacility: "진료 기관",
+  oncologyLead: "주치 종양 전문의",
+};
+
+ko.common!.patientContextSnapshot!.entities = {
+  diagnoses: "진단",
+  treatments: "치료",
+  medications: "약물",
+};
+
+ko.common!.patientContextSnapshot!.labels = {
+  clinicalImplications: "임상적 함의",
+};
+
+Object.assign(ko.validation!.patientInsights!, {
+  valueTooLong: "값이 너무 깁니다(최대 500자).",
+  idRequired: "ID는 필수입니다.",
+  eventTypeInvalid: "유효한 이벤트 유형을 선택해 주세요.",
+  titleRequired: "제목은 필수입니다.",
+  titleTooLong: "제목이 너무 깁니다(최대 200자).",
+  descriptionTooLong: "설명이 너무 깁니다(최대 1000자).",
+});
+
+Object.assign(ko.admin!.caregivers!, {
+  professional: "전문가",
+  professionalBadge: "프로",
+  notProfessional: "일반",
+});
+
+Object.assign(ko.admin!.caregivers!.detail!, {
+  professionalLabel: "멤버십",
+  professionalGrantedByTemplate: "{date}에 {name}님이 부여함",
+});
+
+Object.assign(ko.admin!.caregivers!.edit!, {
+  professionalMembership: "전문가 멤버십",
+  professionalMembershipDescription:
+    "전용 전문가 도구(HIS/EMR 내보내기 및 환자 교육 보고서)에 대한 접근 권한을 부여합니다.",
+});
+
+Object.assign(ko.admin!.caregivers!.table!.columns!, {
+  professional: "전문가",
+});
+
+ko.admin!.caregivers!.table!.filters = {
+  professional: "전문가",
+  professionalBadge: "프로",
+  notProfessional: "일반",
+};
+
+Object.assign(ko.dashboard!.explore!, {
+  hisExport: "EMR용 임상 입력",
+  hisExportDescription:
+    "HIS/EMR 시스템용 구조화된 임상 데이터와 서술형 메모를 생성합니다.",
+  hisExportRequiresGuideline:
+    "이 기능을 사용하려면 먼저 가이드라인 분석을 실행해 주세요.",
+  hisExportGuidelineDate: "{date}의 가이드라인 분석 기준",
+  patientEducation: "환자 교육 보고서",
+  patientEducationDescription:
+    "환자가 집에 가져갈 수 있는 쉬운 설명의 보고서를 생성합니다.",
+  proFeatureCost: "{credits} 크레딧",
+  copyToClipboard: "클립보드에 복사",
+  copiedToClipboard: "복사됨!",
+  downloadPdf: "PDF 다운로드",
+});
+
+ko.dashboard!.explore!.hisExportFields = {
+  diagnosis: "진단",
+  staging: "병기",
+  treatmentPlan: "치료 계획",
+  medications: "약물",
+  biomarkers: "바이오마커",
+  narrative: "서술",
+};
+
+Object.assign(ko.dashboard!.documents!.detail!.tabs!, {
+  summary: "요약",
+});
+
+ko.dashboard!.trials!.matching!.progressPhases = {
+  waiting: "매칭 요청을 준비하고 있습니다…",
+  searching: "관련 연구를 ClinicalTrials.gov에서 검색하고 있습니다…",
+  analyzing: "{count}건의 임상시험을 프로필과 대조해 분석하고 있습니다…",
+  saving: "결과를 마무리하고 있습니다…",
+  done: "매칭이 완료되었습니다.",
+  error: "매칭 중 오류가 발생했습니다.",
+};
+
+ko.supportWorkspace!.summary!.messages!.unreadTemplate =
+  "응답을 기다리는 읽지 않은 메시지{suffix}가 {count}건 있습니다";
+
+ko.dashboard!.trials!.grouping!.trialCount = "{count}건의 임상시험{s}";
+ko.dashboard!.trials!.payment!.availableCredits = "{count} 크레딧{s} 사용 가능";
+ko.dashboard!.trials!.payment!.freeRunsLeft =
+  "{runs}개의 무료 크레딧{s_runs} 남음 ({credits}개의 무료 체험 크레딧{s})";
+ko.dashboard!.secondOpinionPage!.credits!.availableBalance =
+  "{balance} 크레딧{s} 사용 가능";
+ko.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
+  "{remaining}개의 무료 크레딧{s_runs} 남음 ({total}개의 무료 체험 크레딧{s_credits})";
+ko.dashboard!.deepSearch!.credits!.available = "{count} 크레딧{s} 사용 가능";
+ko.dashboard!.deepSearch!.credits!.freeTrial =
+  "{runs}개의 무료 크레딧{s_runs} 남음 ({credits}개의 무료 체험 크레딧{s_credits})";
