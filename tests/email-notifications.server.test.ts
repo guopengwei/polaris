@@ -171,7 +171,16 @@ describe("email notification recipient resolution", () => {
     const stored = await context.db.query.emailNotifications.findFirst({
       where: eq(emailNotifications.to, "patient@example.com"),
     });
+    const rawStored = await context.env.DB.prepare(`
+      SELECT created_at
+      FROM email_notifications
+      WHERE "to" = ?1
+    `)
+      .bind("patient@example.com")
+      .first<{ created_at: unknown }>();
 
     expect(stored?.status).toBe("sent");
+    expect(stored?.createdAt).toBeInstanceOf(Date);
+    expect(rawStored?.created_at).toEqual(expect.any(Number));
   });
 });

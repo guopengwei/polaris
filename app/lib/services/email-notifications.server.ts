@@ -1191,7 +1191,7 @@ export class EmailNotificationService {
     notification: EmailNotification,
   ): Promise<void> {
     try {
-      const createdAt = new Date().toISOString();
+      const createdAt = Math.floor(Date.now() / 1000);
       await this.env.DB.prepare(`
  INSERT INTO email_notifications (
  id, "to", subject, template, data, priority, scheduled_at,
