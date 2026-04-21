@@ -3,7 +3,6 @@ import { Container } from "~/components/layout/container";
 import { StaticPageLayout } from "~/components/static-page-layout";
 import { ScrollReveal } from "~/components/ui/reveal";
 import { AppInfo } from "~/lib/config";
-import { legalDocuments } from "~/lib/i18n/legal-documents";
 import { loadLegalDocuments } from "~/lib/i18n/legal-documents-loader";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getLegalDocument } from "~/lib/legal/documents";
@@ -11,6 +10,12 @@ import type { Route } from "./+types/terms";
 
 type LoaderData = {
   documents: Awaited<ReturnType<typeof loadLegalDocuments>>;
+};
+
+const TERMS_META_FALLBACK = {
+  title: "Terms of Service",
+  description:
+    "These terms govern your access to and use of the Polaris platform, including our web application, mobile interfaces, and AI-powered services.",
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -23,7 +28,7 @@ export const meta: Route.MetaFunction = ({ data }) => {
   const loaderData = data as LoaderData | undefined;
   const document = loaderData?.documents
     ? getLegalDocument(loaderData.documents, "terms")
-    : getLegalDocument(legalDocuments.en, "terms");
+    : TERMS_META_FALLBACK;
   const title = `${document.title} | ${AppInfo.name}`;
   const description = document.description;
   const url = "https://polaris.dpath.ai/terms";

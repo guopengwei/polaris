@@ -6,7 +6,6 @@ import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { Container } from "~/components/layout/container";
 import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
-import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
 import { Button } from "~/components/ui/button";
 import { PageTransition } from "~/components/ui/page-transition";
 import { ToastProvider } from "~/components/ui/toast";
@@ -132,84 +131,91 @@ export default function AuthenticatedLayout({
   const todosLabel = dashboardT.bottomNav.items.todos;
 
   return (
-    <QueryClientProviderWrapper>
-      <ToastProvider>
-        <div
-          ref={layoutRef}
-          style={
-            {
-              "--app-header-height": defaultHeaderHeight,
-            } as CSSProperties
-          }
-        >
-          {isFullShellRoute ? null : (
-            <header
-              ref={headerRef}
-              className="sticky top-0 z-app-header border-border/40 border-b bg-background pt-safe"
+    <ToastProvider>
+      <div
+        ref={layoutRef}
+        style={
+          {
+            "--app-header-height": defaultHeaderHeight,
+          } as CSSProperties
+        }
+      >
+        {isFullShellRoute ? null : (
+          <header
+            ref={headerRef}
+            className="sticky top-0 z-app-header border-border/40 border-b bg-background pt-safe"
+          >
+            <Container
+              maxWidth="120rem"
+              className="grid grid-cols-2 items-center gap-x-3 gap-y-2 py-3 sm:flex sm:justify-between sm:gap-3 sm:py-4"
             >
-              <Container
-                maxWidth="120rem"
-                className="grid grid-cols-2 items-center gap-x-3 gap-y-2 py-3 sm:flex sm:justify-between sm:gap-3 sm:py-4"
+              <Link
+                to={href("/dashboard")}
+                discover="none"
+                className="flex items-center gap-2"
               >
-                <Link
-                  to={href("/dashboard")}
-                  className="flex items-center gap-2"
-                >
-                  <AppLogo compact />
-                </Link>
-                <div className="flex items-center justify-end gap-2 sm:hidden">
-                  <Button variant="ghost" size="icon" asChild>
-                    <Link to="/dashboard/todos" aria-label={todosLabel}>
-                      <CircleFadingPlusIcon />
-                    </Link>
-                  </Button>
-                  <UserNav />
-                </div>
-                <div className="col-span-2 flex flex-wrap items-center gap-2 sm:hidden">
-                  {showCreditBalance ? (
-                    <CreditBalanceBadge
-                      balance={paidCredits}
-                      freeTrialCredits={freeTrialCredits}
-                      className="max-w-full flex-wrap gap-x-2 gap-y-1"
-                    />
-                  ) : null}
-                  <div className="ml-auto flex items-center gap-2">
-                    <ColorSchemeToggle />
-                  </div>
-                </div>
-                <div className="hidden items-center gap-4 sm:flex">
-                  {showCreditBalance ? (
-                    <CreditBalanceBadge
-                      balance={paidCredits}
-                      freeTrialCredits={freeTrialCredits}
-                    />
-                  ) : null}
-                  <Button variant="ghost" size="icon" asChild>
-                    <Link to="/dashboard/todos" aria-label={todosLabel}>
-                      <CircleFadingPlusIcon />
-                    </Link>
-                  </Button>
+                <AppLogo compact />
+              </Link>
+              <div className="flex items-center justify-end gap-2 sm:hidden">
+                <Button variant="ghost" size="icon" asChild>
+                  <Link
+                    to="/dashboard/todos"
+                    discover="none"
+                    aria-label={todosLabel}
+                  >
+                    <CircleFadingPlusIcon />
+                  </Link>
+                </Button>
+                <UserNav />
+              </div>
+              <div className="col-span-2 flex flex-wrap items-center gap-2 sm:hidden">
+                {showCreditBalance ? (
+                  <CreditBalanceBadge
+                    balance={paidCredits}
+                    freeTrialCredits={freeTrialCredits}
+                    className="max-w-full flex-wrap gap-x-2 gap-y-1"
+                  />
+                ) : null}
+                <div className="ml-auto flex items-center gap-2">
                   <ColorSchemeToggle />
-                  <UserNav />
                 </div>
-              </Container>
-            </header>
-          )}
-          <main className="w-full">
-            {isFullShellRoute ? (
+              </div>
+              <div className="hidden items-center gap-4 sm:flex">
+                {showCreditBalance ? (
+                  <CreditBalanceBadge
+                    balance={paidCredits}
+                    freeTrialCredits={freeTrialCredits}
+                  />
+                ) : null}
+                <Button variant="ghost" size="icon" asChild>
+                  <Link
+                    to="/dashboard/todos"
+                    discover="none"
+                    aria-label={todosLabel}
+                  >
+                    <CircleFadingPlusIcon />
+                  </Link>
+                </Button>
+                <ColorSchemeToggle />
+                <UserNav />
+              </div>
+            </Container>
+          </header>
+        )}
+        <main className="w-full">
+          {isFullShellRoute ? (
+            <PageTransition type="fade" duration={250}>
+              <Outlet />
+            </PageTransition>
+          ) : (
+            <Container maxWidth="120rem" className="pb-8">
               <PageTransition type="fade" duration={250}>
                 <Outlet />
               </PageTransition>
-            ) : (
-              <Container maxWidth="120rem" className="pb-8">
-                <PageTransition type="fade" duration={250}>
-                  <Outlet />
-                </PageTransition>
-              </Container>
-            )}
-          </main>
-        </div>
-      </ToastProvider>
-    </QueryClientProviderWrapper>
+            </Container>
+          )}
+        </main>
+      </div>
+    </ToastProvider>
   );
 }

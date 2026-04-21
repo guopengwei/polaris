@@ -1,9 +1,4 @@
-import {
-  act,
-  create,
-  type ReactTestInstance,
-  type ReactTestRenderer,
-} from "react-test-renderer";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRequireUser = vi.fn();
@@ -191,21 +186,9 @@ describe("settings menu", () => {
 
     const { Menu } = await import("~/components/settings/settings-menu");
 
-    let renderer: ReactTestRenderer | undefined;
-    act(() => {
-      renderer = create(<Menu />);
-    });
+    render(<Menu />);
 
-    if (!renderer) {
-      throw new Error("renderer not created");
-    }
-
-    const creditLinks = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "a" && node.props.href === "/settings/credits",
-    );
-
-    expect(creditLinks).toHaveLength(1);
-    expect(JSON.stringify(renderer.toJSON())).toContain("Credits");
+    const creditLink = screen.getByRole("link", { name: "Credits" });
+    expect(creditLink.getAttribute("href")).toBe("/settings/credits");
   });
 });

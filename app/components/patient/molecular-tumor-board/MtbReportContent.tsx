@@ -1,11 +1,10 @@
-import type { Components } from "react-markdown";
-
 import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
 import { MolecularTumorBoardPatientOverview } from "~/components/patient/molecular-tumor-board/MolecularTumorBoardPatientOverview";
 import type { ReportViewMode } from "~/components/patient/report-view-mode-toggle";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { CardContent } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
+import type { MarkdownComponents } from "~/components/ui/markdown-types";
 import {
   findMolecularTumorBoardTabMarkdown,
   type MolecularTumorBoardReportTabWithShortLabel,
@@ -54,7 +53,7 @@ export function MtbReportContent({
   viewMode: ReportViewMode;
   onChangeViewMode: (mode: ReportViewMode) => void;
   reportMarkdownClassName: string;
-  reportMarkdownComponents: Components;
+  reportMarkdownComponents: MarkdownComponents;
   openReferencesLabel: string;
   openSourceLabel: string;
   emptyReferencesLabel: string;

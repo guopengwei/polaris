@@ -142,6 +142,7 @@ function SidebarNavItem({ item }: { item: NavItem }) {
         <NavLink
           to={item.to}
           end={item.end}
+          discover="none"
           className="flex w-full items-center gap-3"
           prefetch="intent"
         >
@@ -196,6 +197,7 @@ export function PatientSidebar({
             >
               <Link
                 to={basePath}
+                discover="none"
                 prefetch="intent"
                 className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
               >
@@ -216,6 +218,7 @@ export function PatientSidebar({
             >
               <Link
                 to={buildPatientPath(basePath, "documents")}
+                discover="none"
                 prefetch="intent"
               >
                 <PlusIcon className="size-4" />
@@ -231,6 +234,7 @@ export function PatientSidebar({
               >
                 <Link
                   to={buildPatientPath(basePath, "caregivers")}
+                  discover="none"
                   prefetch="intent"
                 >
                   <UserPlusIcon className="size-4" />
@@ -247,6 +251,7 @@ export function PatientSidebar({
               >
                 <Link
                   to={buildPatientPath(basePath, "messages")}
+                  discover="none"
                   prefetch="intent"
                 >
                   <MessageSquareIcon className="size-4" />

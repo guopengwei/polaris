@@ -1,6 +1,5 @@
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import type React from "react";
-import type { ReactTestInstance, ReactTestRenderer } from "react-test-renderer";
-import { act, create } from "react-test-renderer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/lib/i18n/context", () => ({
@@ -85,147 +84,99 @@ vi.mock("~/hooks/use-relative-time", () => ({
   useRelativeTimeFormatter: () => () => "moments ago",
 }));
 
-(
-  globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
 import { ConversationSidebar } from "~/components/messaging/redesign/conversation-sidebar";
 import { MessageBubble } from "~/components/messaging/redesign/message-bubble";
 import { MessageComposer } from "~/components/messaging/redesign/message-composer";
 
 describe("messaging composer and touch targets", () => {
-  let textareaMock: {
-    focus: ReturnType<typeof vi.fn>;
-    scrollHeight: number;
-    style: { height: string };
-  };
-
   beforeEach(() => {
-    textareaMock = {
-      focus: vi.fn(),
-      scrollHeight: 120,
-      style: { height: "" },
-    };
+    vi.clearAllMocks();
   });
 
-  it("does not clear the draft until the send succeeds", () => {
+  it("does not clear the draft until the send succeeds", async () => {
     const submit = vi.fn();
-    let renderer!: ReactTestRenderer;
-    act(() => {
-      renderer = create(
-        <MessageComposer
-          threadId="thread-1"
-          fetcher={
-            {
-              state: "idle",
-              data: undefined,
-              submit,
-            } as never
-          }
-        />,
-        {
-          createNodeMock: (element) => {
-            if (element.type === "textarea") {
-              return textareaMock;
-            }
-            return {};
-          },
-        },
-      );
-    });
+    const { getByLabelText, getByRole, rerender } = render(
+      <MessageComposer
+        threadId="thread-1"
+        fetcher={
+          {
+            state: "idle",
+            data: undefined,
+            submit,
+          } as never
+        }
+      />,
+    );
 
-    act(() => {
-      findTextarea(renderer.root).props.onChange({
-        target: { value: "hello" },
-      });
-    });
-
-    act(() => {
-      findForm(renderer.root).props.onSubmit({ preventDefault() {} });
-    });
+    const textarea = getByLabelText("Message") as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: "hello" } });
+    fireEvent.click(getByRole("button", { name: "Send message" }));
 
     expect(submit).toHaveBeenCalledTimes(1);
-    expect(findTextarea(renderer.root).props.value).toBe("hello");
+    expect(textarea.value).toBe("hello");
 
-    act(() => {
-      renderer.update(
-        <MessageComposer
-          threadId="thread-1"
-          fetcher={
-            {
-              state: "idle",
-              data: { status: "success" },
-              submit,
-            } as never
-          }
-        />,
-      );
-    });
+    rerender(
+      <MessageComposer
+        threadId="thread-1"
+        fetcher={
+          {
+            state: "idle",
+            data: { status: "success" },
+            submit,
+          } as never
+        }
+      />,
+    );
 
-    expect(findTextarea(renderer.root).props.value).toBe("");
+    await waitFor(() =>
+      expect((getByLabelText("Message") as HTMLTextAreaElement).value).toBe(""),
+    );
   });
 
   it("recomputes textarea height as the draft changes", () => {
-    let renderer!: ReactTestRenderer;
-    act(() => {
-      renderer = create(
-        <MessageComposer
-          threadId="thread-1"
-          fetcher={{ state: "idle", data: undefined, submit: vi.fn() } as never}
-        />,
-        {
-          createNodeMock: (element) => {
-            if (element.type === "textarea") {
-              return textareaMock;
-            }
-            return {};
-          },
-        },
-      );
+    const { getByLabelText } = render(
+      <MessageComposer
+        threadId="thread-1"
+        fetcher={{ state: "idle", data: undefined, submit: vi.fn() } as never}
+      />,
+    );
+
+    const textarea = getByLabelText("Message") as HTMLTextAreaElement;
+    setTextareaScrollHeight(textarea, 148);
+    fireEvent.change(textarea, {
+      target: { value: "line 1\nline 2\nline 3" },
     });
 
-    textareaMock.scrollHeight = 148;
-
-    act(() => {
-      findTextarea(renderer.root).props.onChange({
-        target: { value: "line 1\nline 2\nline 3" },
-      });
-    });
-
-    expect(textareaMock.style.height).toBe("148px");
+    expect(textarea.style.height).toBe("148px");
   });
 
   it("uses accessible touch target sizes for messaging controls", () => {
-    let sidebarRenderer!: ReactTestRenderer;
-    act(() => {
-      sidebarRenderer = create(
-        <ConversationSidebar
-          threads={[]}
-          userRole="patient"
-          showArchived={false}
-          onToggleArchived={() => {}}
-          onSelectThread={() => {}}
-        />,
-      );
-    });
+    const sidebar = render(
+      <ConversationSidebar
+        threads={[]}
+        userRole="patient"
+        showArchived={false}
+        onToggleArchived={() => {}}
+        onSelectThread={() => {}}
+      />,
+    );
 
-    const sidebarInput = sidebarRenderer.root.findByType("input");
-    expect(sidebarInput.props.className).toContain("h-11");
+    const sidebarInput = sidebar.getByPlaceholderText("Search");
+    expect(sidebarInput.className).toContain("h-11");
 
-    let bubbleRenderer!: ReactTestRenderer;
-    act(() => {
-      bubbleRenderer = create(
-        <MessageBubble
-          message={createMessage()}
-          isOwn={true}
-          userRole="patient"
-        />,
-      );
-    });
+    sidebar.unmount();
 
-    const actionButton = bubbleRenderer.root.findAllByType("button")[0];
-    expect(actionButton?.props.className).toContain("h-11");
-    expect(actionButton?.props.className).toContain("w-11");
+    const bubble = render(
+      <MessageBubble
+        message={createMessage()}
+        isOwn={true}
+        userRole="patient"
+      />,
+    );
+
+    const actionButton = bubble.container.querySelector("button");
+    expect(actionButton?.className).toContain("h-11");
+    expect(actionButton?.className).toContain("w-11");
   });
 });
 
@@ -250,10 +201,12 @@ function createMessage() {
   };
 }
 
-function findTextarea(root: ReactTestInstance) {
-  return root.findByType("textarea");
-}
-
-function findForm(root: ReactTestInstance) {
-  return root.findByType("form");
+function setTextareaScrollHeight(
+  element: HTMLTextAreaElement,
+  scrollHeight: number,
+) {
+  Object.defineProperty(element, "scrollHeight", {
+    configurable: true,
+    value: scrollHeight,
+  });
 }

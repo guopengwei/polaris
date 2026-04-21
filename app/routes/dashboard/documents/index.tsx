@@ -3,6 +3,7 @@ import { data, href, redirect, useRevalidator } from "react-router";
 import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import { PageHeader } from "~/components/layout/page-header";
+import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -63,12 +64,14 @@ export default function DocumentsRoute({
         title={t.pageTitle}
         description={t.pageDescription}
       />
-      <DocumentsClient
-        patientId={patientId}
-        initialStatus={initialStatus}
-        onPaymentRequired={handlePaymentRequired}
-        onUploadComplete={handleUploadComplete}
-      />
+      <QueryClientProviderWrapper>
+        <DocumentsClient
+          patientId={patientId}
+          initialStatus={initialStatus}
+          onPaymentRequired={handlePaymentRequired}
+          onUploadComplete={handleUploadComplete}
+        />
+      </QueryClientProviderWrapper>
       <ScrollToTop />
       <PurchaseCreditsDialog
         open={showPurchaseDialog}

@@ -7,7 +7,6 @@ import {
   RefreshCwIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Components } from "react-markdown";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -46,6 +45,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import type { MarkdownComponents } from "~/components/ui/markdown-types";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { Separator } from "~/components/ui/separator";
 import {
@@ -128,7 +128,7 @@ const reportMarkdownComponents = {
       {...props}
     />
   ),
-} satisfies Components;
+} satisfies MarkdownComponents;
 
 type RouteContext = {
   cloudflare: { env: Env };

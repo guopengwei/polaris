@@ -3,6 +3,7 @@
  * Client-facing code should use async loaders to keep bundles lean.
  */
 import { mergeDictionaries } from "./merge";
+import { localePricingOverrides } from "./pricing-locales";
 import type {
   LanguageCode,
   TranslationDictionary,
@@ -52,5 +53,10 @@ export function getMergedDictionary(
   if (language === "en") {
     return fallbackDictionary;
   }
-  return mergeDictionaries(fallbackDictionary, dictionaries[language]);
+  const merged = mergeDictionaries(fallbackDictionary, dictionaries[language]);
+  const pricingOverride = localePricingOverrides[language];
+  if (!pricingOverride) {
+    return merged;
+  }
+  return mergeDictionaries(merged, pricingOverride);
 }

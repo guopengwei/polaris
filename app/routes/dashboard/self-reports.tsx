@@ -54,7 +54,7 @@ import {
   capitalize,
   composeSelfReportSummary,
   formatSelfReportRecordedDate,
-} from "~/lib/patient-insights/summaries";
+} from "~/lib/patient-insights/self-report-summary";
 import {
   createSelfReportEntry,
   getPatientSelfReports,

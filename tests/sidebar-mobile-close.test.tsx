@@ -1,4 +1,4 @@
-import { act, create } from "react-test-renderer";
+import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 // ─── Mock react-router ────────────────────────────────────────────────────────
@@ -35,10 +35,6 @@ vi.mock("~/lib/i18n/context", () => ({
 
 import { SidebarProvider, useSidebar } from "~/components/ui/sidebar";
 
-(
-  globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
 describe("SidebarProvider — mobile auto-close on navigation", () => {
   it("exposes setOpenMobile in context when mounted on mobile", () => {
     let capturedSetOpenMobile: ((v: boolean) => void) | null = null;
@@ -52,13 +48,11 @@ describe("SidebarProvider — mobile auto-close on navigation", () => {
     mockIsMobile = true;
     mockNavigationState.state = "idle";
 
-    act(() => {
-      create(
-        <SidebarProvider>
-          <Observer />
-        </SidebarProvider>,
-      );
-    });
+    render(
+      <SidebarProvider>
+        <Observer />
+      </SidebarProvider>,
+    );
 
     expect(capturedSetOpenMobile).not.toBeNull();
   });
@@ -68,13 +62,11 @@ describe("SidebarProvider — mobile auto-close on navigation", () => {
     mockNavigationState.state = "loading";
 
     expect(() => {
-      act(() => {
-        create(
-          <SidebarProvider>
-            <div />
-          </SidebarProvider>,
-        );
-      });
+      render(
+        <SidebarProvider>
+          <div />
+        </SidebarProvider>,
+      );
     }).not.toThrow();
   });
 });

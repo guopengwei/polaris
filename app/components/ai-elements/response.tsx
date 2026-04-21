@@ -1,6 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { lazy, Suspense } from "react";
-
+import { Markdown } from "~/components/ui/markdown";
 import { useHydrated } from "~/hooks/use-hydrated";
 import { looksLikeMarkdown } from "~/lib/markdown/looks-like-markdown";
 import { cn } from "~/lib/utils";
@@ -18,11 +17,6 @@ export type MessageResponseProps = ComponentProps<"div"> & {
  * mismatches.
  * - Lazily loads the Markdown renderer only when content looks like markdown.
  */
-const MarkdownImpl = lazy(async () => {
-  const mod = await import("~/components/ui/markdown");
-  return { default: mod.Markdown };
-});
-
 function MarkdownFallback({
   children,
   className,
@@ -67,9 +61,7 @@ export const MessageResponse = ({
 
   return (
     <div {...props} className={cn(className)}>
-      <Suspense fallback={<MarkdownFallback>{children}</MarkdownFallback>}>
-        <MarkdownImpl>{children}</MarkdownImpl>
-      </Suspense>
+      <Markdown>{children}</Markdown>
     </div>
   );
 };

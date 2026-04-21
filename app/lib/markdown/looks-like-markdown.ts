@@ -9,8 +9,6 @@ const MARKDOWN_HINTS = [
   /^\s*>\s+/m, // blockquotes
   /\[[^\]]+\]\([^)]+\)/, // links
   /!\[[^\]]*\]\([^)]+\)/, // images
-  /\$\$[\s\S]*\$\$/, // math blocks
-  /\n{2,}/, // multiple paragraphs separated by blank lines
   /^\|.+\|$/m, // table rows
 ] as const;
 

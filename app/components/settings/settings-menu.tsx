@@ -91,6 +91,7 @@ export function Menu() {
             <NavLink
               key={item.title}
               to={item.url}
+              discover="none"
               prefetch="intent"
               className={({ isActive }) =>
                 cn(

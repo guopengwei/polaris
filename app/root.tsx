@@ -15,6 +15,7 @@ import { GeneralErrorBoundary } from "./components/error-boundary";
 import { ProgressBar } from "./components/progress-bar";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { useNonce } from "./hooks/use-nonce";
+import { serverAuth } from "./lib/auth/auth.server";
 import {
   ColorSchemeScript,
   useColorScheme,
@@ -28,12 +29,17 @@ import {
   isLanguageCode,
 } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
-import { en as fallbackDictionary } from "./lib/i18n/locales/en";
+import {
+  fallbackDictionary,
+  getMergedDictionary,
+} from "./lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage, serializeLanguage } from "./lib/i18n/server";
 import type { LanguageCode } from "./lib/i18n/types";
 import { serializeJsonForScript } from "./lib/security/script";
+import { setUserLanguage } from "./lib/services/user-language.server";
 import { useTextSize } from "./lib/text-size/components";
 import { parseTextSize } from "./lib/text-size/server";
+import { reportError } from "./lib/utils/error-reporting.server";
 import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
@@ -73,7 +79,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   // When authenticated, the account-level preference is the source of truth for
   // UI language (and should not be overridden via URL/cookie toggles).
   try {
-    const { serverAuth } = await import("./lib/auth/auth.server");
     const session = await serverAuth.api.getSession({
       headers: request.headers,
     });
@@ -97,9 +102,6 @@ export async function loader({ request }: Route.LoaderArgs) {
         bootstrapLanguage = fallbackResolution.language;
       }
 
-      const { setUserLanguage } = await import(
-        "./lib/services/user-language.server"
-      );
       await setUserLanguage(session.user.id, bootstrapLanguage);
       language = bootstrapLanguage;
       sessionLanguageCookie = await serializeLanguage(bootstrapLanguage);
@@ -109,21 +111,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   try {
-    const { loadMergedDictionary } = await import(
-      "./lib/i18n/dictionaries.lazy"
-    );
-    dictionary = await loadMergedDictionary(language);
+    dictionary = getMergedDictionary(language);
   } catch (error) {
     language = DEFAULT_LANGUAGE;
-    try {
-      const { reportError } = await import(
-        "./lib/utils/error-reporting.server"
-      );
-      reportError("Failed to load i18n dictionary", error, {
-        operation: "loadI18nDictionary",
-        language,
-      });
-    } catch {}
+    reportError("Failed to load i18n dictionary", error, {
+      operation: "loadI18nDictionary",
+      language,
+    });
   }
 
   const responseHeaders = new Headers(headers);
@@ -140,6 +134,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 type LoaderData = Route.ComponentProps["loaderData"];
+const EMPTY_DICTIONARY = {} as NonNullable<LoaderData["dictionary"]>;
 
 export function Layout({
   children,
@@ -234,7 +229,7 @@ function I18nProviderWithSync({
 
   if (!dictionary) {
     language = DEFAULT_LANGUAGE;
-    dictionary = fallbackDictionary;
+    dictionary = EMPTY_DICTIONARY;
   }
 
   const languageMetadata = getLanguageMetadata(language);

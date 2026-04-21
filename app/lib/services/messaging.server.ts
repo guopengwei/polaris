@@ -2,11 +2,16 @@ import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
+  emailNotifications,
   messages,
   messageThreads,
   patientCaregivers,
   user,
 } from "~/lib/database/schema";
+import {
+  getNotificationPreferencesForUser,
+  resolveNotificationRecipientUser,
+} from "~/lib/services/email-notifications.server";
 
 export type MessageThread = {
   id: string;
@@ -712,12 +717,6 @@ export async function queueMessageNotification({
   const recipientId =
     senderRole === "patient" ? thread.caregiverId : thread.patientId;
 
-  // Lazy-import to avoid circular deps
-  const {
-    getNotificationPreferencesForUser,
-    resolveNotificationRecipientUser,
-  } = await import("~/lib/services/email-notifications.server");
-
   const resolvedRecipient =
     senderRole === "caregiver"
       ? await resolveNotificationRecipientUser(thread.patientId)
@@ -738,8 +737,6 @@ export async function queueMessageNotification({
       where: eq(user.id, recipientUserId),
     }));
   if (!recipient) return;
-
-  const { emailNotifications } = await import("~/lib/database/schema");
 
   const now = new Date();
   const messageUrl = `/dashboard/messages?threadId=${threadId}`;

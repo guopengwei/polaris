@@ -3,7 +3,6 @@ import { Container } from "~/components/layout/container";
 import { StaticPageLayout } from "~/components/static-page-layout";
 import { ScrollReveal } from "~/components/ui/reveal";
 import { AppInfo } from "~/lib/config";
-import { legalDocuments } from "~/lib/i18n/legal-documents";
 import { loadLegalDocuments } from "~/lib/i18n/legal-documents-loader";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getLegalDocument } from "~/lib/legal/documents";
@@ -11,6 +10,12 @@ import type { Route } from "./+types/privacy";
 
 type LoaderData = {
   documents: Awaited<ReturnType<typeof loadLegalDocuments>>;
+};
+
+const PRIVACY_META_FALLBACK = {
+  title: "Privacy Policy",
+  description:
+    "Your privacy is paramount. This policy details how Polaris collects, protects, uses, and shares your sensitive health data.",
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -23,7 +28,7 @@ export const meta: Route.MetaFunction = ({ data }) => {
   const loaderData = data as LoaderData | undefined;
   const document = loaderData?.documents
     ? getLegalDocument(loaderData.documents, "privacy")
-    : getLegalDocument(legalDocuments.en, "privacy");
+    : PRIVACY_META_FALLBACK;
   const title = `${document.title} | ${AppInfo.name}`;
   const description = document.description;
   const url = "https://polaris.dpath.ai/privacy";

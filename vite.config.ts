@@ -26,17 +26,14 @@ export default defineConfig(({ command }) => ({
     reactRouter(),
     tsconfigPaths(),
   ],
-  // `react-router build` uses Vite's Environment API. Disable dep optimization
-  // during build to avoid Cloudflare hot-channel assertions (no WS in build).
-  optimizeDeps:
-    command === "build"
-      ? { disabled: true, noDiscovery: true, include: [] }
-      : undefined,
+  // `react-router build` uses Vite's Environment API. Keep dependency
+  // discovery disabled during build to avoid Cloudflare hot-channel asserts.
+  optimizeDeps: command === "build" ? { noDiscovery: true } : undefined,
   environments:
     command === "build"
       ? {
           ssr: {
-            optimizeDeps: { disabled: true, noDiscovery: true, include: [] },
+            optimizeDeps: { noDiscovery: true },
           },
         }
       : undefined,

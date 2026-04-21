@@ -1,6 +1,5 @@
-import type { ReactTestRendererJSON } from "react-test-renderer";
-import { act, create } from "react-test-renderer";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/hooks/use-reduced-motion", () => ({
   useReducedMotion: () => false,
@@ -21,11 +20,8 @@ vi.mock("~/components/messaging/redesign/message-bubble", () => ({
   ),
 }));
 
-(
-  globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
 const scrollIntoView = vi.fn();
+const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
 
 class MockIntersectionObserver {
   observe() {}
@@ -40,97 +36,88 @@ import { MessageList } from "~/components/messaging/redesign/message-list";
 describe("MessageList", () => {
   beforeEach(() => {
     scrollIntoView.mockReset();
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
+  });
+
+  afterAll(() => {
+    if (originalScrollIntoView) {
+      Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+        configurable: true,
+        value: originalScrollIntoView,
+      });
+      return;
+    }
+
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   });
 
   it("scrolls on appended messages", () => {
-    let renderer: ReturnType<typeof create> | undefined;
-    act(() => {
-      renderer = create(
-        <MessageList
-          messages={[createMessage("m1")]}
-          userId="patient-1"
-          userRole="patient"
-          hasMore={false}
-          isLoadingMore={false}
-          onLoadMore={() => {}}
-          unreadCount={0}
-        />,
-        {
-          createNodeMock: createNodeMockFactory(scrollIntoView) as never,
-        },
-      );
-    });
+    const { rerender } = render(
+      <MessageList
+        messages={[createMessage("m1")]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        unreadCount={0}
+      />,
+    );
 
     scrollIntoView.mockClear();
 
-    act(() => {
-      renderer?.update(
-        <MessageList
-          messages={[createMessage("m1"), createMessage("m2")]}
-          userId="patient-1"
-          userRole="patient"
-          hasMore={false}
-          isLoadingMore={false}
-          onLoadMore={() => {}}
-          unreadCount={0}
-        />,
-      );
-    });
+    rerender(
+      <MessageList
+        messages={[createMessage("m1"), createMessage("m2")]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        unreadCount={0}
+      />,
+    );
 
     expect(scrollIntoView).toHaveBeenCalled();
   });
 
   it("does not scroll when older history is prepended", () => {
-    let renderer: ReturnType<typeof create> | undefined;
-    act(() => {
-      renderer = create(
-        <MessageList
-          messages={[createMessage("m2"), createMessage("m3")]}
-          userId="patient-1"
-          userRole="patient"
-          hasMore={false}
-          isLoadingMore={false}
-          onLoadMore={() => {}}
-          unreadCount={0}
-        />,
-        {
-          createNodeMock: createNodeMockFactory(scrollIntoView) as never,
-        },
-      );
-    });
+    const { rerender } = render(
+      <MessageList
+        messages={[createMessage("m2"), createMessage("m3")]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        unreadCount={0}
+      />,
+    );
 
     scrollIntoView.mockClear();
 
-    act(() => {
-      renderer?.update(
-        <MessageList
-          messages={[
-            createMessage("m1"),
-            createMessage("m2"),
-            createMessage("m3"),
-          ]}
-          userId="patient-1"
-          userRole="patient"
-          hasMore={false}
-          isLoadingMore={false}
-          onLoadMore={() => {}}
-          unreadCount={0}
-        />,
-      );
-    });
+    rerender(
+      <MessageList
+        messages={[
+          createMessage("m1"),
+          createMessage("m2"),
+          createMessage("m3"),
+        ]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        unreadCount={0}
+      />,
+    );
 
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });
-
-function createNodeMockFactory(scrollSpy: ReturnType<typeof vi.fn>) {
-  return (element: { type: unknown; props: { className?: string } }) => {
-    if (element.type === "div" && element.props.className === "h-px") {
-      return { scrollIntoView: scrollSpy };
-    }
-    return {} as ReactTestRendererJSON;
-  };
-}
 
 function createMessage(id: string) {
   const createdAt = new Date("2026-03-08T12:00:00Z");

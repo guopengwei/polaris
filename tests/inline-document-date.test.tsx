@@ -1,9 +1,5 @@
-import {
-  act,
-  create,
-  type ReactTestInstance,
-  type ReactTestRenderer,
-} from "react-test-renderer";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const submitMock = vi.fn();
@@ -56,47 +52,34 @@ describe("InlineDocumentDate", () => {
   });
 
   function renderInlineDocumentDate(documentDate: string | null = null) {
-    const state: { renderer: ReactTestRenderer | null } = { renderer: null };
-    act(() => {
-      state.renderer = create(
-        <InlineDocumentDate documentId="doc-1" documentDate={documentDate} />,
-      );
-    });
-    if (!state.renderer) {
-      throw new Error("renderer not created");
+    render(
+      <InlineDocumentDate documentId="doc-1" documentDate={documentDate} />,
+    );
+  }
+
+  function getDateInput() {
+    const input = document.querySelector("input[name='documentDate']");
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("date input not found");
     }
-    return state.renderer;
+    return input;
   }
 
   it("renders missing-date state", () => {
-    const renderer = renderInlineDocumentDate();
+    renderInlineDocumentDate();
 
-    const textNodes = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "span" && node.children.includes("Set date"),
-    );
-    expect(textNodes.length).toBeGreaterThan(0);
+    expect(screen.getByText("Set date")).toBeDefined();
   });
 
-  it("submits selected date via PATCH on blur", () => {
-    const renderer = renderInlineDocumentDate();
+  it("submits selected date via PATCH on blur", async () => {
+    const user = userEvent.setup();
+    renderInlineDocumentDate();
 
-    const button = renderer.root.findByType("button");
-    act(() => {
-      button.props.onClick({
-        preventDefault() {},
-        stopPropagation() {},
-      });
-    });
+    await user.click(screen.getByRole("button", { name: /Date:/ }));
 
-    const input = renderer.root.findByType("input");
-    act(() => {
-      input.props.onChange({ target: { value: "2025-02-14" } });
-    });
-
-    act(() => {
-      input.props.onBlur();
-    });
+    const input = getDateInput();
+    fireEvent.change(input, { target: { value: "2025-02-14" } });
+    fireEvent.blur(input);
 
     expect(submitMock).toHaveBeenCalledWith(
       { documentDate: "2025-02-14" },
@@ -107,25 +90,15 @@ describe("InlineDocumentDate", () => {
     );
   });
 
-  it("submits empty date to clear existing value", () => {
-    const renderer = renderInlineDocumentDate("2025-02-14");
+  it("submits empty date to clear existing value", async () => {
+    const user = userEvent.setup();
+    renderInlineDocumentDate("2025-02-14");
 
-    const button = renderer.root.findByType("button");
-    act(() => {
-      button.props.onClick({
-        preventDefault() {},
-        stopPropagation() {},
-      });
-    });
+    await user.click(screen.getByRole("button", { name: /Date:/ }));
 
-    const input = renderer.root.findByType("input");
-    act(() => {
-      input.props.onChange({ target: { value: "" } });
-    });
-
-    act(() => {
-      input.props.onBlur();
-    });
+    const input = getDateInput();
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.blur(input);
 
     expect(submitMock).toHaveBeenCalledWith(
       { documentDate: "" },

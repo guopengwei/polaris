@@ -54,7 +54,7 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   formatBiomarkerDate,
   formatSelfReportRecordedDate,
-} from "~/lib/patient-insights/summaries";
+} from "~/lib/patient-insights/date-format";
 import {
   getPatientDashboardOverview,
   type PatientOverviewData,

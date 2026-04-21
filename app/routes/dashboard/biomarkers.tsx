@@ -66,7 +66,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
+import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
   createBiomarkerReading,
   getPatientBiomarkers,

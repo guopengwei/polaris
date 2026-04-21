@@ -1,6 +1,5 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type React from "react";
-import type { ReactTestRenderer } from "react-test-renderer";
-import { act, create } from "react-test-renderer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockSetSearchParams = vi.fn();
@@ -12,11 +11,6 @@ const mockFetcher = {
   submit: vi.fn(),
 };
 let mockSearchParams = new URLSearchParams();
-let capturedSidebarProps:
-  | {
-      onSelectThread: (threadId: string) => void;
-    }
-  | undefined;
 let lastMessageListProps:
   | {
       hasMore: boolean;
@@ -75,7 +69,6 @@ vi.mock("~/components/messaging/redesign/conversation-sidebar", () => ({
   ConversationSidebar: (props: {
     onSelectThread: (threadId: string) => void;
   }) => {
-    capturedSidebarProps = props;
     return (
       <button type="button" onClick={() => props.onSelectThread("thread-2")}>
         pick
@@ -163,10 +156,6 @@ vi.mock("~/lib/i18n/context", () => ({
   }),
 }));
 
-(
-  globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
 describe("dashboard messages route", () => {
   beforeEach(() => {
     mockSetSearchParams.mockReset();
@@ -176,7 +165,6 @@ describe("dashboard messages route", () => {
     mockFetcher.data = undefined;
     mockFetcher.formData = null;
     mockSearchParams = new URLSearchParams();
-    capturedSidebarProps = undefined;
     lastMessageListProps = undefined;
     vi.restoreAllMocks();
   });
@@ -187,17 +175,12 @@ describe("dashboard messages route", () => {
       "~/routes/dashboard/messages"
     );
 
-    act(() => {
-      create(
-        <MessagesRoute
-          loaderData={createLoaderData({ includeArchived: true })}
-        />,
-      );
-    });
-
-    act(() => {
-      capturedSidebarProps?.onSelectThread("thread-2");
-    });
+    render(
+      <MessagesRoute
+        loaderData={createLoaderData({ includeArchived: true })}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "pick" }));
 
     const nextParams = mockSetSearchParams.mock
       .calls[0]?.[0] as URLSearchParams;
@@ -217,44 +200,41 @@ describe("dashboard messages route", () => {
       json: async () => ({ messages: [createMessage("older-1")] }),
     }) as typeof fetch;
 
-    let renderer: ReactTestRenderer | undefined;
     try {
-      await act(async () => {
-        renderer = create(
-          <ConversationView
-            thread={createThread({ id: "thread-1" })}
-            messages={Array.from({ length: 100 }, (_, index) =>
-              createMessage(`m-${index}`),
-            )}
-            userRole="patient"
-            userId="patient-1"
-            unreadCount={0}
-            fetcher={mockFetcher as never}
-          />,
-        );
+      const { rerender } = render(
+        <ConversationView
+          thread={createThread({ id: "thread-1" })}
+          messages={Array.from({ length: 100 }, (_, index) =>
+            createMessage(`m-${index}`),
+          )}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "load more" }));
+
+      await waitFor(() =>
+        expect(lastMessageListProps?.messages).toHaveLength(101),
+      );
+
+      rerender(
+        <ConversationView
+          thread={createThread({ id: "thread-2" })}
+          messages={[createMessage("fresh-1")]}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(lastMessageListProps?.messages).toHaveLength(1);
+        expect(lastMessageListProps?.hasMore).toBe(false);
       });
-
-      await act(async () => {
-        await lastMessageListProps?.onLoadMore();
-      });
-
-      expect(lastMessageListProps?.messages).toHaveLength(101);
-
-      await act(async () => {
-        renderer?.update(
-          <ConversationView
-            thread={createThread({ id: "thread-2" })}
-            messages={[createMessage("fresh-1")]}
-            userRole="patient"
-            userId="patient-1"
-            unreadCount={0}
-            fetcher={mockFetcher as never}
-          />,
-        );
-      });
-
-      expect(lastMessageListProps?.messages).toHaveLength(1);
-      expect(lastMessageListProps?.hasMore).toBe(false);
     } finally {
       globalThis.fetch = originalFetch;
     }

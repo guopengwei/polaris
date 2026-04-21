@@ -79,6 +79,7 @@ const SidebarMenuLink = ({
       >
         <Link
           to={item.url}
+          discover="none"
           prefetch="intent"
           onClick={() => setOpenMobile(false)}
           className="flex w-full items-center gap-3"
@@ -135,6 +136,7 @@ const SidebarMenuCollapsible = ({
                 >
                   <Link
                     to={subItem.url}
+                    discover="none"
                     prefetch="intent"
                     onClick={() => setOpenMobile(false)}
                     className="flex w-full items-center gap-3"
@@ -197,6 +199,7 @@ const SidebarMenuCollapsedDropdown = ({
             <DropdownMenuItem key={`${sub.title}-${sub.url}`} asChild>
               <Link
                 to={sub.url}
+                discover="none"
                 prefetch="intent"
                 className={isActiveLink(href, sub.url) ? "bg-secondary" : ""}
               >

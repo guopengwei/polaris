@@ -1,4 +1,5 @@
-import { act, create } from "react-test-renderer";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -41,33 +42,23 @@ describe("professional membership toggle", () => {
       "~/components/admin/caregivers/professional-membership-toggle"
     );
     const onChange = vi.fn();
+    const user = userEvent.setup();
 
-    let renderer: ReturnType<typeof create> | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <ProfessionalMembershipToggle
-            checked={false}
-            membershipLabel={en.admin.caregivers.detail.professionalLabel}
-            onChange={onChange}
-          />
-        </I18nProvider>,
-      );
-    });
-
-    if (!renderer) {
-      throw new Error("renderer undefined");
-    }
-
-    const toggle = renderer.root.find(
-      (node) =>
-        node.props?.checked === false &&
-        typeof node.props?.onCheckedChange === "function",
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <ProfessionalMembershipToggle
+          checked={false}
+          membershipLabel={en.admin.caregivers.detail.professionalLabel}
+          onChange={onChange}
+        />
+      </I18nProvider>,
     );
 
-    act(() => {
-      toggle.props.onCheckedChange(true);
-    });
+    await user.click(
+      screen.getByRole("switch", {
+        name: en.admin.caregivers.detail.professionalLabel,
+      }),
+    );
 
     expect(onChange).toHaveBeenCalledWith(true);
   });
@@ -77,43 +68,31 @@ describe("professional membership toggle", () => {
       "~/components/admin/caregivers/professional-membership-toggle"
     );
     const onChange = vi.fn();
+    const user = userEvent.setup();
 
-    let renderer: ReturnType<typeof create> | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <ProfessionalMembershipToggle
-            checked={true}
-            membershipLabel={en.admin.caregivers.detail.professionalLabel}
-            onChange={onChange}
-          />
-        </I18nProvider>,
-      );
-    });
-
-    if (!renderer) {
-      throw new Error("renderer undefined");
-    }
-
-    const toggle = renderer.root.find(
-      (node) =>
-        node.props?.checked === true &&
-        typeof node.props?.onCheckedChange === "function",
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <ProfessionalMembershipToggle
+          checked={true}
+          membershipLabel={en.admin.caregivers.detail.professionalLabel}
+          onChange={onChange}
+        />
+      </I18nProvider>,
     );
 
-    act(() => {
-      toggle.props.onCheckedChange(false);
-    });
+    await user.click(
+      screen.getByRole("switch", {
+        name: en.admin.caregivers.detail.professionalLabel,
+      }),
+    );
 
     expect(onChange).not.toHaveBeenCalled();
 
-    const confirm = renderer.root.findByProps({
-      children: en.admin.caregivers.table.membershipDialog.confirm,
+    const confirm = screen.getByRole("button", {
+      name: en.admin.caregivers.table.membershipDialog.confirm,
     });
 
-    act(() => {
-      confirm.props.onClick();
-    });
+    await user.click(confirm);
 
     expect(onChange).toHaveBeenCalledWith(false);
   });

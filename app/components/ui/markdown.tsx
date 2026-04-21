@@ -3,15 +3,15 @@ import {
  lazy,
  type ComponentProps,
 } from "react";
-import type { Components } from "react-markdown";
 
 import { looksLikeMarkdown } from "~/lib/markdown/looks-like-markdown";
 import { cn } from "~/lib/utils";
+import type { MarkdownComponents } from "./markdown-types";
 
 export type MarkdownProps = {
  children?: string;
  className?: string;
- components?: Components;
+ components?: MarkdownComponents;
  forceMarkdown?: boolean;
 };
 

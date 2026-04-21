@@ -1,9 +1,4 @@
-import {
-  act,
-  create,
-  type ReactTestInstance,
-  type ReactTestRenderer,
-} from "react-test-renderer";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -232,60 +227,64 @@ describe("caregiver overview credits", () => {
       "~/routes/dashboard/caregiver-overview"
     );
 
-    let renderer: ReactTestRenderer | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <SupportTeamOverviewRoute
-            loaderData={
-              {
-                caregiver: {
-                  id: "caregiver-1",
-                  name: "Ari",
-                  email: "ari@example.com",
-                  isProfessional: true,
-                },
-                patients: [],
-                threads: [],
-                priorityItems: [],
-                upcomingTasks: [],
-                recentActivity: [],
-                auditResourceTypes: [],
-                proxyPatients: [],
-                metaTitle: "Caregiver Home",
-                creditSummary: {
-                  status: "ready",
-                  balance: 18,
-                  freeTrialRemaining: 36,
-                  freeTrialLimit: 36,
-                  lifetimeUsed: 0,
-                },
-              } as never
-            }
-          />
-        </I18nProvider>,
-      );
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <SupportTeamOverviewRoute
+          loaderData={
+            {
+              caregiver: {
+                id: "caregiver-1",
+                name: "Ari",
+                email: "ari@example.com",
+                isProfessional: true,
+              },
+              patients: [],
+              threads: [],
+              priorityItems: [],
+              upcomingTasks: [],
+              recentActivity: [],
+              auditResourceTypes: [],
+              proxyPatients: [],
+              metaTitle: "Caregiver Home",
+              creditSummary: {
+                status: "ready",
+                balance: 18,
+                freeTrialRemaining: 36,
+                freeTrialLimit: 36,
+                lifetimeUsed: 0,
+              },
+            } as never
+          }
+        />
+      </I18nProvider>,
+    );
+
+    const manageCreditsLink = screen.getByRole("link", {
+      name: en.dashboard.caregiver.creditsCard.cta,
     });
 
-    if (!renderer) {
-      throw new Error("renderer not created");
-    }
-
-    const links = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "a" && node.props.href === "/settings/credits",
-    );
-
-    expect(links).toHaveLength(1);
-    expect(JSON.stringify(renderer.toJSON())).toContain("Buy credits");
-    expect(JSON.stringify(renderer.toJSON())).toContain("Professional");
-    expect(JSON.stringify(renderer.toJSON())).toContain("Professional tools");
-    expect(JSON.stringify(renderer.toJSON())).toContain(
-      "HIS/EMR Clinical Input Generator",
-    );
-    expect(JSON.stringify(renderer.toJSON())).toContain(
-      "Patient Education Report",
-    );
+    expect(manageCreditsLink.getAttribute("href")).toBe("/settings/credits");
+    expect(
+      screen.getByText(
+        en.dashboard.caregiver.professionalMembership.enabledDescription,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByText(
+        en.dashboard.caregiver.professionalMembership.enabledBadge,
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByText(en.dashboard.caregiver.professionalTools.title),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(en.dashboard.caregiver.professionalTools.hisExportTitle),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        en.dashboard.caregiver.professionalTools.patientEducationTitle,
+      ),
+    ).toBeTruthy();
   });
 
   it("hides professional tools for non-professional caregivers", async () => {
@@ -293,47 +292,40 @@ describe("caregiver overview credits", () => {
       "~/routes/dashboard/caregiver-overview"
     );
 
-    let renderer: ReactTestRenderer | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <SupportTeamOverviewRoute
-            loaderData={
-              {
-                caregiver: {
-                  id: "caregiver-1",
-                  name: "Ari",
-                  email: "ari@example.com",
-                  isProfessional: false,
-                },
-                patients: [],
-                threads: [],
-                priorityItems: [],
-                upcomingTasks: [],
-                recentActivity: [],
-                auditResourceTypes: [],
-                proxyPatients: [],
-                metaTitle: "Caregiver Home",
-                creditSummary: {
-                  status: "ready",
-                  balance: 18,
-                  freeTrialRemaining: 36,
-                  freeTrialLimit: 36,
-                  lifetimeUsed: 0,
-                },
-              } as never
-            }
-          />
-        </I18nProvider>,
-      );
-    });
-
-    if (!renderer) {
-      throw new Error("renderer not created");
-    }
-
-    expect(JSON.stringify(renderer.toJSON())).not.toContain(
-      "Professional tools",
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <SupportTeamOverviewRoute
+          loaderData={
+            {
+              caregiver: {
+                id: "caregiver-1",
+                name: "Ari",
+                email: "ari@example.com",
+                isProfessional: false,
+              },
+              patients: [],
+              threads: [],
+              priorityItems: [],
+              upcomingTasks: [],
+              recentActivity: [],
+              auditResourceTypes: [],
+              proxyPatients: [],
+              metaTitle: "Caregiver Home",
+              creditSummary: {
+                status: "ready",
+                balance: 18,
+                freeTrialRemaining: 36,
+                freeTrialLimit: 36,
+                lifetimeUsed: 0,
+              },
+            } as never
+          }
+        />
+      </I18nProvider>,
     );
+
+    expect(
+      screen.queryByText(en.dashboard.caregiver.professionalTools.title),
+    ).toBeNull();
   });
 });

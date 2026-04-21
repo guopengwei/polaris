@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { en } from "~/lib/i18n/locales/en";
-import {
-  composeBiomarkerSummary,
-  composeSelfReportSummary,
-  formatSelfReportRecordedDate,
-} from "~/lib/patient-insights/summaries";
+import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
+import { formatSelfReportRecordedDate } from "~/lib/patient-insights/date-format";
+import { composeSelfReportSummary } from "~/lib/patient-insights/self-report-summary";
 import type {
   PatientBiomarkerReading,
   PatientSelfReport,

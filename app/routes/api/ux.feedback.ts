@@ -25,7 +25,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   try {
-    requireRateLimit(
+    await requireRateLimit(
       createRateLimitKey(user.id, "ux_feedback"),
       {
         windowMs: 60_000,

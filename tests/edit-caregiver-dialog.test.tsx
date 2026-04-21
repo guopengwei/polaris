@@ -1,5 +1,5 @@
+import { render, waitFor } from "@testing-library/react";
 import type React from "react";
-import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -39,14 +39,20 @@ vi.mock("sonner", () => ({
 
 vi.mock("@conform-to/react", () => ({
   getFormProps: () => ({}),
-  getInputProps: (field: {
-    id: string;
-    initialValue?: string;
-    name: string;
-  }) => ({
+  getInputProps: (
+    field: {
+      id: string;
+      initialValue?: string;
+      name: string;
+    },
+    options?: { type?: string },
+  ) => ({
     id: field.id,
     name: field.name,
-    defaultValue: field.initialValue,
+    ...(field.initialValue !== undefined && options?.type !== "hidden"
+      ? { defaultValue: field.initialValue }
+      : {}),
+    ...(options?.type ? { type: options.type, readOnly: true } : {}),
   }),
   useForm: (options: {
     defaultValue?: Record<string, string | undefined>;
@@ -195,54 +201,38 @@ describe("EditCaregiverDialog", () => {
       connections: [],
     } as AdminCaregiverDetail;
 
-    let renderer: ReactTestRenderer | undefined;
     const firstOnSuccess = vi.fn();
 
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <EditCaregiverDialog
-            caregiver={caregiver}
-            onSuccess={firstOnSuccess}
-          />
-        </I18nProvider>,
-      );
-    });
-
-    if (!renderer) {
-      throw new Error("renderer not created");
-    }
-    const rendered = renderer;
+    const { rerender } = render(
+      <I18nProvider language="en" dictionary={en}>
+        <EditCaregiverDialog caregiver={caregiver} onSuccess={firstOnSuccess} />
+      </I18nProvider>,
+    );
 
     const successResponse = { status: "success" } as const;
     mockFetcher.data = successResponse;
 
-    act(() => {
-      rendered.update(
-        <I18nProvider language="en" dictionary={en}>
-          <EditCaregiverDialog
-            caregiver={caregiver}
-            onSuccess={firstOnSuccess}
-          />
-        </I18nProvider>,
-      );
-    });
+    rerender(
+      <I18nProvider language="en" dictionary={en}>
+        <EditCaregiverDialog caregiver={caregiver} onSuccess={firstOnSuccess} />
+      </I18nProvider>,
+    );
 
-    expect(toastSuccess).toHaveBeenCalledTimes(1);
-    expect(firstOnSuccess).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(toastSuccess).toHaveBeenCalledTimes(1);
+      expect(firstOnSuccess).toHaveBeenCalledTimes(1);
+    });
 
     const secondOnSuccess = vi.fn();
 
-    act(() => {
-      rendered.update(
-        <I18nProvider language="en" dictionary={en}>
-          <EditCaregiverDialog
-            caregiver={caregiver}
-            onSuccess={secondOnSuccess}
-          />
-        </I18nProvider>,
-      );
-    });
+    rerender(
+      <I18nProvider language="en" dictionary={en}>
+        <EditCaregiverDialog
+          caregiver={caregiver}
+          onSuccess={secondOnSuccess}
+        />
+      </I18nProvider>,
+    );
 
     expect(toastSuccess).toHaveBeenCalledTimes(1);
     expect(firstOnSuccess).toHaveBeenCalledTimes(1);

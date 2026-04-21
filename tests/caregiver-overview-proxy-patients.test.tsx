@@ -1,9 +1,4 @@
-import {
-  act,
-  create,
-  type ReactTestInstance,
-  type ReactTestRenderer,
-} from "react-test-renderer";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -186,92 +181,76 @@ describe("caregiver overview proxy patients", () => {
       "~/routes/dashboard/caregiver-overview"
     );
 
-    let renderer: ReactTestRenderer | undefined;
-    act(() => {
-      renderer = create(
-        <I18nProvider language="en" dictionary={en}>
-          <SupportTeamOverviewRoute
-            loaderData={
-              {
-                caregiver: {
-                  id: "caregiver-1",
-                  name: "Ari",
-                  email: "ari@example.com",
-                  isProfessional: false,
+    const { container } = render(
+      <I18nProvider language="en" dictionary={en}>
+        <SupportTeamOverviewRoute
+          loaderData={
+            {
+              caregiver: {
+                id: "caregiver-1",
+                name: "Ari",
+                email: "ari@example.com",
+                isProfessional: false,
+              },
+              patients: [],
+              threads: [],
+              priorityItems: [],
+              upcomingTasks: [],
+              recentActivity: [],
+              auditResourceTypes: [],
+              metaTitle: "Caregiver Home",
+              creditSummary: {
+                status: "ready",
+                balance: 18,
+                freeTrialRemaining: 36,
+                freeTrialLimit: 36,
+                lifetimeUsed: 0,
+              },
+              proxyPatients: [
+                {
+                  id: "proxy-1",
+                  name: "Proxy Patient",
+                  email: "proxy@example.com",
+                  createdAt: new Date("2026-04-10T12:00:00.000Z"),
+                  preferredName: "Proxy Patient",
+                  dateOfBirth: null,
+                  primaryDiagnosis: "Breast Cancer",
+                  diagnosisStage: "Stage II",
                 },
-                patients: [],
-                threads: [],
-                priorityItems: [],
-                upcomingTasks: [],
-                recentActivity: [],
-                auditResourceTypes: [],
-                metaTitle: "Caregiver Home",
-                creditSummary: {
-                  status: "ready",
-                  balance: 18,
-                  freeTrialRemaining: 36,
-                  freeTrialLimit: 36,
-                  lifetimeUsed: 0,
-                },
-                proxyPatients: [
-                  {
-                    id: "proxy-1",
-                    name: "Proxy Patient",
-                    email: "proxy@example.com",
-                    createdAt: new Date("2026-04-10T12:00:00.000Z"),
-                    preferredName: "Proxy Patient",
-                    dateOfBirth: null,
-                    primaryDiagnosis: "Breast Cancer",
-                    diagnosisStage: "Stage II",
-                  },
-                ],
-              } as never
-            }
-          />
-        </I18nProvider>,
-      );
-    });
+              ],
+            } as never
+          }
+        />
+      </I18nProvider>,
+    );
 
-    if (!renderer) {
-      throw new Error("renderer not created");
+    const openDashboardLink = screen.getByRole("link", {
+      name: en.dashboard.caregiver.proxy.settings,
+    });
+    expect(openDashboardLink.getAttribute("href")).toBe(
+      "/dashboard/proxy/proxy-1/documents",
+    );
+
+    const deleteForm = container.querySelector(
+      'form[action="/dashboard/proxy/proxy-1/settings"][method="post"]',
+    );
+
+    if (!(deleteForm instanceof HTMLFormElement)) {
+      throw new Error("delete form not found");
     }
 
-    const openDashboardLinks = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "a" &&
-        node.props.href === "/dashboard/proxy/proxy-1/documents",
+    const hiddenInput = deleteForm.querySelector(
+      'input[name="intent"][value="delete-proxy-patient"]',
     );
+    expect(hiddenInput).toBeTruthy();
 
-    expect(openDashboardLinks).toHaveLength(1);
+    const deleteButton = within(deleteForm).getByRole("button", {
+      name: en.common.actions.delete,
+    });
 
-    const deleteForms = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "form" &&
-        node.props.action === "/dashboard/proxy/proxy-1/settings" &&
-        node.props.method === "post",
-    );
-
-    expect(deleteForms).toHaveLength(1);
-
-    const hiddenInputs = renderer.root.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "input" &&
-        node.props.name === "intent" &&
-        node.props.value === "delete-proxy-patient",
-    );
-
-    expect(hiddenInputs).toHaveLength(1);
-
-    const deleteButtons = deleteForms[0]?.findAll(
-      (node: ReactTestInstance) =>
-        node.type === "button" && node.props.type === "submit",
-    );
-
-    expect(deleteButtons).toHaveLength(1);
-
-    const snapshot = JSON.stringify(renderer.toJSON());
-    expect(snapshot).toContain("Open dashboard");
-    expect(snapshot).toContain("Delete");
-    expect(snapshot).not.toContain("Delete Proxy Patient");
+    expect(deleteButton.getAttribute("type")).toBe("submit");
+    expect(
+      screen.queryByText(en.dashboard.caregiver.proxy.deleteButton),
+    ).toBeNull();
   });
 });

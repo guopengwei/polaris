@@ -55,7 +55,7 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   capitalize,
   formatSelfReportRecordedDate,
-} from "~/lib/patient-insights/summaries";
+} from "~/lib/patient-insights/self-report-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   createSelfReportEntry,

@@ -820,6 +820,18 @@ export const externalApiRateLimits = sqliteTable("external_api_rate_limits", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
+export const requestRateLimits = sqliteTable(
+  "request_rate_limits",
+  {
+    bucket: text("bucket").primaryKey(),
+    count: integer("request_count").notNull(),
+    resetAt: integer("reset_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("request_rate_limits_reset_idx").on(table.resetAt)],
+);
+
 export const patientContextSnapshots = sqliteTable(
   "patient_context_snapshots",
   {

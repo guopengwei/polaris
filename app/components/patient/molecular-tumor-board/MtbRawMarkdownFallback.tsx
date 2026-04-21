@@ -1,8 +1,7 @@
-import type { Components } from "react-markdown";
-
 import { MtbReportStatusPlaceholder } from "~/components/patient/molecular-tumor-board/MtbReportStatusPlaceholder";
 import { CardContent } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
+import type { MarkdownComponents } from "~/components/ui/markdown-types";
 
 type MtbTaskStatus = "queued" | "processing" | "failed" | "completed";
 
@@ -22,7 +21,7 @@ export function MtbRawMarkdownFallback({
   reportMarkdown: string | null;
   reportStatus: MtbTaskStatus;
   reportMarkdownClassName: string;
-  reportMarkdownComponents: Components;
+  reportMarkdownComponents: MarkdownComponents;
   processingHint: string;
   queuedHint: string;
   failedHint: string;

@@ -3,6 +3,7 @@ import { data, useRevalidator } from "react-router";
 import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import { PageHeader } from "~/components/layout/page-header";
+import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isCaregiverRole } from "~/lib/constants/roles";
@@ -59,13 +60,15 @@ export default function ProxyDocumentsRoute({
         title={t.pageTitle}
         description={t.pageDescription}
       />
-      <DocumentsClient
-        patientId={patientId}
-        initialStatus={initialStatus}
-        onPaymentRequired={handlePaymentRequired}
-        onUploadComplete={handleUploadComplete}
-        documentsBasePath={`/dashboard/proxy/${proxyPatientId}/documents`}
-      />
+      <QueryClientProviderWrapper>
+        <DocumentsClient
+          patientId={patientId}
+          initialStatus={initialStatus}
+          onPaymentRequired={handlePaymentRequired}
+          onUploadComplete={handleUploadComplete}
+          documentsBasePath={`/dashboard/proxy/${proxyPatientId}/documents`}
+        />
+      </QueryClientProviderWrapper>
       <ScrollToTop />
       <PurchaseCreditsDialog
         open={showPurchaseDialog}

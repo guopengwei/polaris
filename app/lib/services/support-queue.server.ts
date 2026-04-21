@@ -15,7 +15,7 @@ import {
   patientProfiles,
   todo,
 } from "~/lib/database/schema";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { fallbackDictionary } from "~/lib/i18n/fallback-dictionary";
 import { getCaregiverPatients } from "~/lib/services/caregiver-access.server";
 import type {
   AttentionSummaryEntry,

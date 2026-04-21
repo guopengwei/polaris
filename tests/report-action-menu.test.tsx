@@ -1,6 +1,5 @@
+import { fireEvent, render, screen } from "@testing-library/react";
 import type React from "react";
-import type { ReactTestRenderer } from "react-test-renderer";
-import { act, create } from "react-test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("~/components/ui/dropdown-menu", () => ({
@@ -36,10 +35,6 @@ vi.mock("~/components/ui/dropdown-menu", () => ({
 
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 
-(
-  globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
 const labels = {
   downloadPdf: "Download PDF",
   emailReport: "Email report",
@@ -51,131 +46,111 @@ const labels = {
 
 describe("ReportActionMenu", () => {
   it("shows download as the primary action when a PDF is ready", () => {
-    let renderer!: ReactTestRenderer;
+    render(
+      <ReportActionMenu
+        downloadHref="/api/reports/guideline/abc/pdf"
+        onEmail={vi.fn()}
+        onPrint={vi.fn()}
+        isPdfReady
+        isPdfGenerating={false}
+        isPdfFailed={false}
+        labels={labels}
+        forceMenuContentMount
+      />,
+    );
 
-    act(() => {
-      renderer = create(
-        <ReportActionMenu
-          downloadHref="/api/reports/guideline/abc/pdf"
-          onEmail={vi.fn()}
-          onPrint={vi.fn()}
-          isPdfReady
-          isPdfGenerating={false}
-          isPdfFailed={false}
-          labels={labels}
-          forceMenuContentMount
-        />,
-      );
-    });
+    const primary = screen.getByTestId(
+      "report-action-primary",
+    ) as HTMLButtonElement;
+    const downloadItem = screen.getByTestId(
+      "report-action-download-item",
+    ) as HTMLButtonElement;
+    const emailItem = screen.getByTestId(
+      "report-action-email-item",
+    ) as HTMLButtonElement;
+    const printItem = screen.getByTestId(
+      "report-action-print-item",
+    ) as HTMLButtonElement;
 
-    const primary = renderer.root.findByProps({
-      "data-testid": "report-action-primary",
-    });
-    const downloadItem = renderer.root.findByProps({
-      "data-testid": "report-action-download-item",
-    });
-    const emailItem = renderer.root.findByProps({
-      "data-testid": "report-action-email-item",
-    });
-    const printItem = renderer.root.findByProps({
-      "data-testid": "report-action-print-item",
-    });
-
-    expect(primary.props.disabled).toBe(false);
+    expect(primary.disabled).toBe(false);
     expect(
-      renderer.root
-        .findByProps({ "data-testid": "report-action-primary-label" })
-        .children.join(""),
+      screen.getByTestId("report-action-primary-label").textContent,
     ).toContain(labels.downloadPdf);
-    expect(downloadItem.props.disabled).toBe(false);
-    expect(emailItem.props.disabled).toBe(false);
-    expect(printItem.props.disabled).toBeUndefined();
+    expect(downloadItem.disabled).toBe(false);
+    expect(emailItem.disabled).toBe(false);
+    expect(printItem.disabled).toBe(false);
   });
 
   it("disables download/email while PDF is generating", () => {
-    let renderer!: ReactTestRenderer;
+    render(
+      <ReportActionMenu
+        downloadHref="/api/reports/guideline/abc/pdf"
+        onEmail={vi.fn()}
+        onPrint={vi.fn()}
+        isPdfReady={false}
+        isPdfGenerating
+        isPdfFailed={false}
+        labels={labels}
+        forceMenuContentMount
+      />,
+    );
 
-    act(() => {
-      renderer = create(
-        <ReportActionMenu
-          downloadHref="/api/reports/guideline/abc/pdf"
-          onEmail={vi.fn()}
-          onPrint={vi.fn()}
-          isPdfReady={false}
-          isPdfGenerating
-          isPdfFailed={false}
-          labels={labels}
-          forceMenuContentMount
-        />,
-      );
-    });
+    const primary = screen.getByTestId(
+      "report-action-primary",
+    ) as HTMLButtonElement;
+    const downloadItem = screen.getByTestId(
+      "report-action-download-item",
+    ) as HTMLButtonElement;
+    const emailItem = screen.getByTestId(
+      "report-action-email-item",
+    ) as HTMLButtonElement;
+    const printItem = screen.getByTestId(
+      "report-action-print-item",
+    ) as HTMLButtonElement;
 
-    const primary = renderer.root.findByProps({
-      "data-testid": "report-action-primary",
-    });
-    const downloadItem = renderer.root.findByProps({
-      "data-testid": "report-action-download-item",
-    });
-    const emailItem = renderer.root.findByProps({
-      "data-testid": "report-action-email-item",
-    });
-    const printItem = renderer.root.findByProps({
-      "data-testid": "report-action-print-item",
-    });
-
-    expect(primary.props.disabled).toBe(true);
+    expect(primary.disabled).toBe(true);
     expect(
-      renderer.root
-        .findByProps({ "data-testid": "report-action-primary-label" })
-        .children.join(""),
+      screen.getByTestId("report-action-primary-label").textContent,
     ).toContain(labels.generatingPdf);
-    expect(downloadItem.props.disabled).toBe(true);
-    expect(emailItem.props.disabled).toBe(true);
-    expect(printItem.props.disabled).toBeUndefined();
+    expect(downloadItem.disabled).toBe(true);
+    expect(emailItem.disabled).toBe(true);
+    expect(printItem.disabled).toBe(false);
   });
 
   it("shows unavailable state and keeps print available on failure", () => {
     const onEmail = vi.fn();
     const onPrint = vi.fn();
 
-    let renderer!: ReactTestRenderer;
+    render(
+      <ReportActionMenu
+        downloadHref="/api/reports/guideline/abc/pdf"
+        onEmail={onEmail}
+        onPrint={onPrint}
+        isPdfReady={false}
+        isPdfGenerating={false}
+        isPdfFailed
+        labels={labels}
+        forceMenuContentMount
+      />,
+    );
 
-    act(() => {
-      renderer = create(
-        <ReportActionMenu
-          downloadHref="/api/reports/guideline/abc/pdf"
-          onEmail={onEmail}
-          onPrint={onPrint}
-          isPdfReady={false}
-          isPdfGenerating={false}
-          isPdfFailed
-          labels={labels}
-          forceMenuContentMount
-        />,
-      );
-    });
+    const primary = screen.getByTestId(
+      "report-action-primary",
+    ) as HTMLButtonElement;
+    const emailItem = screen.getByTestId(
+      "report-action-email-item",
+    ) as HTMLButtonElement;
+    const printItem = screen.getByTestId(
+      "report-action-print-item",
+    ) as HTMLButtonElement;
 
-    const primary = renderer.root.findByProps({
-      "data-testid": "report-action-primary",
-    });
-    const emailItem = renderer.root.findByProps({
-      "data-testid": "report-action-email-item",
-    });
-    const printItem = renderer.root.findByProps({
-      "data-testid": "report-action-print-item",
-    });
+    fireEvent.click(printItem);
 
-    act(() => {
-      printItem.props.onSelect({ preventDefault() {} });
-    });
-
-    expect(primary.props.disabled).toBe(true);
+    expect(primary.disabled).toBe(true);
     expect(
-      renderer.root
-        .findByProps({ "data-testid": "report-action-primary-label" })
-        .children.join(""),
+      screen.getByTestId("report-action-primary-label").textContent,
     ).toContain(labels.pdfUnavailable);
-    expect(emailItem.props.disabled).toBe(true);
+    expect(emailItem.disabled).toBe(true);
     expect(onEmail).not.toHaveBeenCalled();
     expect(onPrint).toHaveBeenCalledTimes(1);
   });
