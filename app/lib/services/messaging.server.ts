@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -8,6 +8,10 @@ import {
   patientCaregivers,
   user,
 } from "~/lib/database/schema";
+import {
+  type CaregiverAccessLevel,
+  hasCaregiverCapability,
+} from "~/lib/services/caregiver-access.server";
 import {
   getNotificationPreferencesForUser,
   resolveNotificationRecipientUser,
@@ -63,6 +67,49 @@ export type MessageThreadWithParticipants = MessageThread & {
 
 function buildMessagePreview(content: string): string {
   return content.length > 100 ? `${content.substring(0, 100)}...` : content;
+}
+
+async function getActiveCaregiverRelationshipIds(caregiverId: string) {
+  const relationships = await db.query.patientCaregivers.findMany({
+    where: and(
+      eq(patientCaregivers.caregiverId, caregiverId),
+      eq(patientCaregivers.status, "accepted"),
+      isNull(patientCaregivers.deletedAt),
+    ),
+    columns: { id: true },
+  });
+
+  return relationships.map((relationship) => relationship.id);
+}
+
+async function assertThreadAccess({
+  thread,
+  userId,
+  requiredCaregiverAccessLevel = "view",
+}: {
+  thread: typeof messageThreads.$inferSelect;
+  userId: string;
+  requiredCaregiverAccessLevel?: CaregiverAccessLevel;
+}) {
+  if (thread.patientId !== userId && thread.caregiverId !== userId) {
+    throw new Error("thread-access-denied");
+  }
+
+  if (thread.caregiverId !== userId) {
+    return "patient" as const;
+  }
+
+  const hasAccess = await hasCaregiverCapability({
+    patientId: thread.patientId,
+    caregiverId: userId,
+    requiredAccessLevel: requiredCaregiverAccessLevel,
+  });
+
+  if (!hasAccess) {
+    throw new Error("thread-access-denied");
+  }
+
+  return "caregiver" as const;
 }
 
 async function syncThreadUnreadCounts(threadId: string, now: Date) {
@@ -231,15 +278,26 @@ export async function sendMessage({
     throw new Error("thread-not-found");
   }
 
-  // Verify sender is part of the thread
-  if (thread.patientId !== senderId && thread.caregiverId !== senderId) {
-    throw new Error("thread-access-denied");
-  }
-
-  // Verify sender role matches
-  const expectedRole = thread.patientId === senderId ? "patient" : "caregiver";
+  const expectedRole = await assertThreadAccess({
+    thread,
+    userId: senderId,
+    requiredCaregiverAccessLevel: "view",
+  });
   if (senderRole !== expectedRole) {
     throw new Error("sender-role-mismatch");
+  }
+
+  const activeRelationship = await db.query.patientCaregivers.findFirst({
+    where: and(
+      eq(patientCaregivers.id, thread.relationshipId),
+      eq(patientCaregivers.status, "accepted"),
+      isNull(patientCaregivers.deletedAt),
+    ),
+    columns: { id: true },
+  });
+
+  if (!activeRelationship) {
+    throw new Error("thread-access-denied");
   }
 
   // Sanitize content
@@ -339,9 +397,7 @@ export async function getThreadMessages({
     throw new Error("thread-not-found");
   }
 
-  if (thread.patientId !== userId && thread.caregiverId !== userId) {
-    throw new Error("thread-access-denied");
-  }
+  await assertThreadAccess({ thread, userId });
 
   // Fetch messages in chronological order (oldest first)
   const messageList = await db.query.messages.findMany({
@@ -391,9 +447,11 @@ export async function markMessagesAsRead({
     throw new Error("thread-not-found");
   }
 
-  if (thread.patientId !== userId && thread.caregiverId !== userId) {
-    throw new Error("thread-access-denied");
-  }
+  await assertThreadAccess({
+    thread,
+    userId,
+    requiredCaregiverAccessLevel: userRole === "caregiver" ? "view" : undefined,
+  });
 
   const now = new Date();
   let markedCount = 0;
@@ -479,6 +537,15 @@ export async function getUserThreads({
       ? eq(messageThreads.patientId, userId)
       : eq(messageThreads.caregiverId, userId),
   ];
+
+  if (userRole === "caregiver") {
+    const relationshipIds = await getActiveCaregiverRelationshipIds(userId);
+    if (relationshipIds.length === 0) {
+      return [];
+    }
+
+    conditions.push(inArray(messageThreads.relationshipId, relationshipIds));
+  }
 
   if (!includeArchived) {
     conditions.push(
@@ -579,9 +646,11 @@ export async function toggleThreadArchive({
     throw new Error("thread-not-found");
   }
 
-  if (thread.patientId !== userId && thread.caregiverId !== userId) {
-    throw new Error("thread-access-denied");
-  }
+  await assertThreadAccess({
+    thread,
+    userId,
+    requiredCaregiverAccessLevel: userRole === "caregiver" ? "view" : undefined,
+  });
 
   const now = new Date();
 
@@ -622,6 +691,21 @@ export async function deleteMessage({
     throw new Error("message-not-found");
   }
 
+  const thread = await db.query.messageThreads.findFirst({
+    where: eq(messageThreads.id, message.threadId),
+  });
+
+  if (!thread) {
+    throw new Error("thread-not-found");
+  }
+
+  await assertThreadAccess({
+    thread,
+    userId,
+    requiredCaregiverAccessLevel:
+      thread.caregiverId === userId ? "view" : undefined,
+  });
+
   // Only the sender can delete their message
   if (message.senderId !== userId) {
     throw new Error("message-delete-forbidden");
@@ -658,6 +742,14 @@ export async function getThreadUpdates({
   updatedThreadIds: string[];
   totalUnread: number;
 }> {
+  let relationshipIds: string[] | null = null;
+  if (userRole === "caregiver") {
+    relationshipIds = await getActiveCaregiverRelationshipIds(userId);
+    if (relationshipIds.length === 0) {
+      return { updatedThreadIds: [], totalUnread: 0 };
+    }
+  }
+
   const ownerCol =
     userRole === "patient"
       ? messageThreads.patientId
@@ -669,7 +761,13 @@ export async function getThreadUpdates({
       : messageThreads.archivedByCaregiver;
 
   const threads = await db.query.messageThreads.findMany({
-    where: and(eq(ownerCol, userId), eq(archivedCol, false)),
+    where: and(
+      eq(ownerCol, userId),
+      eq(archivedCol, false),
+      relationshipIds
+        ? inArray(messageThreads.relationshipId, relationshipIds)
+        : sql`1 = 1`,
+    ),
     columns: {
       id: true,
       lastMessageAt: true,

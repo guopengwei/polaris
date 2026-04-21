@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -31,7 +31,8 @@ export async function readSupportQueueStreamState(
         eq(patientCaregivers.status, "accepted"),
         isNull(patientCaregivers.deletedAt),
       ),
-    );
+    )
+    .orderBy(asc(patientCaregivers.patientId), asc(patientCaregivers.id));
 
   const patientIds = relationships.map(
     (relationship) => relationship.patientId,
@@ -55,6 +56,10 @@ export async function readSupportQueueStreamState(
                 inArray(patientAttentionEvents.patientId, patientIds),
                 eq(patientAttentionEvents.status, "open"),
               ),
+            )
+            .orderBy(
+              asc(patientAttentionEvents.patientId),
+              asc(patientAttentionEvents.id),
             ),
           db
             .select({
@@ -69,8 +74,10 @@ export async function readSupportQueueStreamState(
               and(
                 eq(messageThreads.caregiverId, caregiverId),
                 inArray(messageThreads.patientId, patientIds),
+                gt(messageThreads.unreadCountCaregiver, 0),
               ),
-            ),
+            )
+            .orderBy(asc(messageThreads.patientId), asc(messageThreads.id)),
           db
             .select({
               id: todo.id,
@@ -85,7 +92,8 @@ export async function readSupportQueueStreamState(
                 eq(todo.completed, false),
                 isNull(todo.deletedAt),
               ),
-            ),
+            )
+            .orderBy(asc(todo.patientId), asc(todo.id)),
           db
             .select({
               id: documents.id,
@@ -99,64 +107,54 @@ export async function readSupportQueueStreamState(
                 inArray(documents.patientId, patientIds),
                 inArray(documents.status, ["pending", "processing", "failed"]),
               ),
-            ),
+            )
+            .orderBy(asc(documents.patientId), asc(documents.id)),
         ]);
 
-  const snapshot = JSON.stringify({
-    relationships: relationships
-      .map((relationship) =>
-        [
-          relationship.id,
-          relationship.patientId,
-          relationship.role,
-          toTimestamp(relationship.updatedAt),
-        ].join(":"),
-      )
-      .sort(),
-    attentionEvents: attentionEvents
-      .map((event) =>
-        [
-          event.id,
-          event.patientId,
-          event.reason,
-          event.severity ?? "medium",
-          toTimestamp(event.updatedAt),
-        ].join(":"),
-      )
-      .sort(),
-    unreadThreads: unreadThreads
-      .filter((thread) => Number(thread.unreadCountCaregiver ?? 0) > 0)
-      .map((thread) =>
-        [
-          thread.id,
-          thread.patientId,
-          Number(thread.unreadCountCaregiver ?? 0),
-          toTimestamp(thread.lastMessageAt),
-          toTimestamp(thread.updatedAt),
-        ].join(":"),
-      )
-      .sort(),
-    openTodos: openTodos
-      .map((item) =>
-        [
-          item.id,
-          item.patientId,
-          toTimestamp(item.dueDate),
-          toTimestamp(item.updatedAt),
-        ].join(":"),
-      )
-      .sort(),
-    actionableDocuments: actionableDocuments
-      .map((document) =>
-        [
-          document.id,
-          document.patientId,
-          document.status,
-          toTimestamp(document.updatedAt),
-        ].join(":"),
-      )
-      .sort(),
-  });
+  const snapshot = [
+    `relationships=${joinCursorEntries(relationships, (relationship) =>
+      [
+        relationship.id,
+        relationship.patientId,
+        relationship.role,
+        toTimestamp(relationship.updatedAt),
+      ].join(":"),
+    )}`,
+    `attentionEvents=${joinCursorEntries(attentionEvents, (event) =>
+      [
+        event.id,
+        event.patientId,
+        event.reason,
+        event.severity ?? "medium",
+        toTimestamp(event.updatedAt),
+      ].join(":"),
+    )}`,
+    `unreadThreads=${joinCursorEntries(unreadThreads, (thread) =>
+      [
+        thread.id,
+        thread.patientId,
+        Number(thread.unreadCountCaregiver ?? 0),
+        toTimestamp(thread.lastMessageAt),
+        toTimestamp(thread.updatedAt),
+      ].join(":"),
+    )}`,
+    `openTodos=${joinCursorEntries(openTodos, (item) =>
+      [
+        item.id,
+        item.patientId,
+        toTimestamp(item.dueDate),
+        toTimestamp(item.updatedAt),
+      ].join(":"),
+    )}`,
+    `actionableDocuments=${joinCursorEntries(actionableDocuments, (document) =>
+      [
+        document.id,
+        document.patientId,
+        document.status,
+        toTimestamp(document.updatedAt),
+      ].join(":"),
+    )}`,
+  ].join(";");
 
   return {
     caregiverId,
@@ -166,6 +164,13 @@ export async function readSupportQueueStreamState(
 
 function toTimestamp(value: Date | null | undefined): number {
   return value instanceof Date ? value.getTime() : 0;
+}
+
+function joinCursorEntries<T>(
+  rows: T[],
+  serialize: (row: T) => string,
+): string {
+  return rows.map(serialize).join("|");
 }
 
 async function hashCursor(snapshot: string): Promise<string> {

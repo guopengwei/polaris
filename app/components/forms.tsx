@@ -106,7 +106,7 @@ export function PasswordField({
           onClick={() => setIsVisible(!isVisible)}
           className="absolute inset-y-0 right-0 flex h-full items-center justify-center pr-3 text-muted-foreground/80 hover:bg-transparent"
           aria-label={isVisible ? passwordField.hide : passwordField.show}
-          tabIndex={-1}
+          aria-pressed={isVisible}
         >
           {isVisible ? (
             <EyeOffIcon size={16} aria-hidden="true" />

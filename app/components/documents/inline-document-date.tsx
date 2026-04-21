@@ -38,6 +38,7 @@ export function InlineDocumentDate({
   const fetcher = useFetcher<DocumentMutationResponse>();
   const isSubmitting = fetcher.state !== "idle";
   const wasSubmitting = useRef(false);
+  const hasCommittedCurrentEditRef = useRef(false);
   const [isEditing, setIsEditing] = useState(false);
   const [draftDate, setDraftDate] = useState(documentDate ?? "");
 
@@ -69,17 +70,25 @@ export function InlineDocumentDate({
   };
 
   const closeEditor = () => {
+    hasCommittedCurrentEditRef.current = false;
     setDraftDate(documentDate ?? "");
     setIsEditing(false);
   };
 
   const submitDate = (nextDate: string) => {
+    if (hasCommittedCurrentEditRef.current) {
+      return;
+    }
+
     const normalizedNextDate = nextDate.trim();
     const currentDate = documentDate ?? "";
     if (normalizedNextDate === currentDate) {
+      hasCommittedCurrentEditRef.current = false;
       setIsEditing(false);
       return;
     }
+
+    hasCommittedCurrentEditRef.current = true;
     fetcher.submit(
       { documentDate: normalizedNextDate },
       {
@@ -165,6 +174,7 @@ export function InlineDocumentDate({
       onClick={(event) => {
         stopEvent(event);
         if (!isSubmitting) {
+          hasCommittedCurrentEditRef.current = false;
           setIsEditing(true);
         }
       }}

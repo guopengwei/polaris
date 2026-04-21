@@ -9,7 +9,7 @@ import {
   assertPaymentQueueMessage,
   type PaymentQueueMessage,
 } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 import {
   integrationDeadLetters,
   paymentBatches,
@@ -25,6 +25,7 @@ export type PaymentWorkerEnv = Env & {
 
 const PAYMENT_QUEUE_NAME = "polaris-payments";
 const MAX_PAYMENT_ATTEMPTS = 5;
+const PAYMENT_SUBMISSION_LEASE_MS = 10 * 60_000;
 
 class PaymentProviderError extends Error {
   constructor(
@@ -36,10 +37,32 @@ class PaymentProviderError extends Error {
   }
 }
 
+class PaymentSubmissionInFlightError extends Error {
+  constructor(readonly retryDelaySeconds: number) {
+    super("Payment batch submission is already in progress");
+    this.name = "PaymentSubmissionInFlightError";
+  }
+}
+
 function computeRetryDelay(attempt: number): number {
   const baseDelay = 60;
   const delay = baseDelay * 2 ** Math.max(attempt - 1, 0);
   return Math.min(delay, 30 * 60);
+}
+
+function computeLeaseRetryDelay(
+  leaseExpiresAt: Date,
+  now = Date.now(),
+): number {
+  const remainingMs = leaseExpiresAt.getTime() - now;
+  if (remainingMs <= 0) {
+    return 5;
+  }
+  return Math.max(5, Math.min(300, Math.ceil(remainingMs / 1000)));
+}
+
+function buildPaymentSubmissionKey(batchId: string): string {
+  return `payment-batch:${batchId}`;
 }
 
 function parseBatchMetadata(
@@ -122,6 +145,7 @@ async function fetchPaymentBatch(env: PaymentWorkerEnv, batchId: string) {
 async function submitPaymentBatch(
   env: PaymentWorkerEnv,
   message: PaymentQueueMessage,
+  idempotencyKey: string,
 ) {
   const baseUrl = resolveProviderBaseUrl(env);
   const apiKey = resolveProviderApiKey(env);
@@ -131,12 +155,16 @@ async function submitPaymentBatch(
     headers: {
       "content-type": "application/json",
       Authorization: `Bearer ${apiKey}`,
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify({
       batchId: message.batchId,
       processor: message.processor,
       submittedBy: message.submittedBy,
-      metadata: message.metadata ?? {},
+      metadata: {
+        ...(message.metadata ?? {}),
+        idempotencyKey,
+      },
     }),
   });
 
@@ -193,9 +221,12 @@ async function processPaymentMessage(
     return;
   }
 
-  // Idempotency guard: if the batch is already processed/submitted, do not
-  // re-submit to the provider when the queue delivers a duplicate message.
-  if (batchData.batch.status !== "pending") {
+  if (
+    batchData.batch.status === "submitted" ||
+    batchData.batch.status === "reconciled" ||
+    batchData.batch.status === "failed" ||
+    batchData.batch.status === "canceled"
+  ) {
     logger.info("Skipping payment batch; status is not pending", {
       batchId: message.batchId,
       status: batchData.batch.status,
@@ -203,14 +234,90 @@ async function processPaymentMessage(
     return;
   }
 
+  const now = new Date();
   const baseMetadata = parseBatchMetadata(batchData.batch.metadata);
+  const idempotencyKey = buildPaymentSubmissionKey(message.batchId);
+  const leaseExpiresAt = new Date(now.getTime() + PAYMENT_SUBMISSION_LEASE_MS);
+
+  if (
+    batchData.batch.status === "submitting" &&
+    batchData.batch.submissionLeaseExpiresAt &&
+    batchData.batch.submissionLeaseExpiresAt.getTime() > now.getTime()
+  ) {
+    throw new PaymentSubmissionInFlightError(
+      computeLeaseRetryDelay(batchData.batch.submissionLeaseExpiresAt),
+    );
+  }
+
   const metadataWithoutLastError: Record<string, unknown> = {
     ...baseMetadata,
   };
   delete metadataWithoutLastError.lastError;
+  metadataWithoutLastError.submission = {
+    idempotencyKey,
+    claimedAt: now.toISOString(),
+    leaseExpiresAt: leaseExpiresAt.toISOString(),
+    traceId: message.traceId ?? null,
+    queuedAt: message.queuedAt ?? null,
+  };
+
+  const claimedBatch = await db
+    .update(paymentBatches)
+    .set({
+      status: "submitting",
+      retryAttempts: attempts,
+      submissionLeaseExpiresAt: leaseExpiresAt,
+      updatedAt: now,
+      metadata: JSON.stringify(metadataWithoutLastError),
+    })
+    .where(
+      and(
+        eq(paymentBatches.id, message.batchId),
+        or(
+          eq(paymentBatches.status, "pending"),
+          and(
+            eq(paymentBatches.status, "submitting"),
+            or(
+              isNull(paymentBatches.submissionLeaseExpiresAt),
+              lte(paymentBatches.submissionLeaseExpiresAt, now),
+            ),
+          ),
+        ),
+      ),
+    )
+    .returning({ id: paymentBatches.id });
+
+  if (claimedBatch.length === 0) {
+    const refreshedBatch = await db
+      .select({
+        status: paymentBatches.status,
+        submissionLeaseExpiresAt: paymentBatches.submissionLeaseExpiresAt,
+      })
+      .from(paymentBatches)
+      .where(eq(paymentBatches.id, message.batchId))
+      .limit(1)
+      .then((rows) => rows[0] ?? null);
+
+    if (
+      refreshedBatch?.status === "submitting" &&
+      refreshedBatch.submissionLeaseExpiresAt &&
+      refreshedBatch.submissionLeaseExpiresAt.getTime() > now.getTime()
+    ) {
+      throw new PaymentSubmissionInFlightError(
+        computeLeaseRetryDelay(refreshedBatch.submissionLeaseExpiresAt),
+      );
+    }
+
+    logger.info("Skipping payment batch after claim race", {
+      batchId: message.batchId,
+      status: refreshedBatch?.status ?? "missing",
+    });
+    return;
+  }
+
   let providerResult: Awaited<ReturnType<typeof submitPaymentBatch>>;
   try {
-    providerResult = await submitPaymentBatch(env, message);
+    providerResult = await submitPaymentBatch(env, message, idempotencyKey);
   } catch (error) {
     const failure =
       error instanceof PaymentProviderError
@@ -219,6 +326,12 @@ async function processPaymentMessage(
     const failureTime = new Date();
     const errorMetadata = {
       ...baseMetadata,
+      submission: {
+        idempotencyKey,
+        claimedAt: now.toISOString(),
+        failedAt: failureTime.toISOString(),
+        traceId: message.traceId ?? null,
+      },
       lastError: {
         message: failure.message,
         retryable: failure.retryable,
@@ -232,6 +345,7 @@ async function processPaymentMessage(
       .set({
         retryAttempts: attempts,
         status: failure.retryable ? "pending" : "failed",
+        submissionLeaseExpiresAt: null,
         updatedAt: failureTime,
         metadata: JSON.stringify(errorMetadata),
       })
@@ -252,7 +366,7 @@ async function processPaymentMessage(
     throw failure;
   }
 
-  const now = new Date();
+  const completedAt = new Date();
   const providerStatus =
     providerResult.status === "reconciled" ? "reconciled" : "submitted";
   const successMetadata = {
@@ -260,7 +374,13 @@ async function processPaymentMessage(
     provider: {
       status: providerResult.status ?? "submitted",
       reference: providerResult.reference ?? null,
-      submittedAt: now.toISOString(),
+      submittedAt: completedAt.toISOString(),
+    },
+    submission: {
+      idempotencyKey,
+      claimedAt: now.toISOString(),
+      completedAt: completedAt.toISOString(),
+      traceId: message.traceId ?? null,
     },
   };
 
@@ -268,9 +388,10 @@ async function processPaymentMessage(
     .update(paymentBatches)
     .set({
       status: providerStatus,
-      submittedAt: now,
+      submittedAt: completedAt,
       retryAttempts: 0,
-      updatedAt: now,
+      submissionLeaseExpiresAt: null,
+      updatedAt: completedAt,
       metadata: JSON.stringify(successMetadata),
     })
     .where(eq(paymentBatches.id, message.batchId));
@@ -279,7 +400,7 @@ async function processPaymentMessage(
     .update(paymentBatchItems)
     .set({
       status: providerStatus === "reconciled" ? "completed" : "processing",
-      updatedAt: now,
+      updatedAt: completedAt,
       metadata: providerResult.reference
         ? JSON.stringify({ providerReference: providerResult.reference })
         : null,
@@ -341,6 +462,27 @@ async function handleQueue(
       });
       message.ack();
     } catch (error) {
+      if (error instanceof PaymentSubmissionInFlightError) {
+        metrics.queueJob({
+          queue: "PAYMENT_QUEUE",
+          jobType: "payment_batch",
+          status: "failed",
+          durationMs: context.now() - start,
+          attempts: message.attempts,
+          error: error.message,
+          traceId: context.traceId,
+          requestId: context.requestId,
+        });
+
+        logger.warn("Payment batch submission already leased", {
+          attempts: message.attempts,
+          retryDelaySeconds: error.retryDelaySeconds,
+        });
+
+        message.retry({ delaySeconds: error.retryDelaySeconds });
+        continue;
+      }
+
       const failure =
         error instanceof PaymentProviderError
           ? error
@@ -373,6 +515,12 @@ async function handleQueue(
       }
 
       message.ack();
+      await markPaymentBatchDeadLettered(
+        env,
+        payload,
+        failure,
+        message.attempts,
+      );
       await recordPaymentDeadLetter(env, payload, failure, message.attempts);
       await alerts.notify({
         worker: "payment-worker",
@@ -387,6 +535,51 @@ async function handleQueue(
       });
     }
   }
+}
+
+async function markPaymentBatchDeadLettered(
+  env: PaymentWorkerEnv,
+  payload: PaymentQueueMessage,
+  error: Error,
+  attempts: number,
+) {
+  const db = getWorkerDb(env);
+  const now = new Date();
+  const baseMetadata = await db
+    .select({ metadata: paymentBatches.metadata })
+    .from(paymentBatches)
+    .where(eq(paymentBatches.id, payload.batchId))
+    .limit(1)
+    .then((rows) => parseBatchMetadata(rows[0]?.metadata));
+
+  await db
+    .update(paymentBatches)
+    .set({
+      status: "failed",
+      retryAttempts: attempts,
+      submissionLeaseExpiresAt: null,
+      updatedAt: now,
+      metadata: JSON.stringify({
+        ...baseMetadata,
+        deadLetter: {
+          queueName: PAYMENT_QUEUE_NAME,
+          attempts,
+          occurredAt: now.toISOString(),
+          error: error.message,
+        },
+      }),
+    })
+    .where(eq(paymentBatches.id, payload.batchId));
+
+  await db
+    .update(paymentBatchItems)
+    .set({
+      status: "failed",
+      errorCode: "dead_lettered",
+      errorMessage: error.message,
+      updatedAt: now,
+    })
+    .where(eq(paymentBatchItems.batchId, payload.batchId));
 }
 
 async function handleFetch(

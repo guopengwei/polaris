@@ -299,6 +299,119 @@ describe("notification worker integration", () => {
     }
   });
 
+  it("does not duplicate reminder deliveries across consecutive scheduled runs", async () => {
+    const { db } = context;
+    const worker = notificationWorkerModule.default;
+
+    const runNow = new Date(Date.now() - 60_000);
+    const scheduleId = "rem_sched_dedupe";
+    await db.insert(reminderSchedules).values({
+      id: scheduleId,
+      patientId: PATIENT_ID,
+      scheduleType: "daily_digest",
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: serialiseChannels(["email", "sms"]),
+      active: true,
+      nextRunAt: runNow,
+      lastRunAt: null,
+      metadata: JSON.stringify({ template: "daily_digest_v1" }),
+      createdAt: new Date(Date.now() - 120_000),
+      updatedAt: new Date(Date.now() - 120_000),
+    });
+
+    const controller = {
+      scheduledTime: Date.now(),
+      cron: "*/15 * * * *",
+      noRetry() {},
+    } as ScheduledController;
+
+    await worker.scheduled(controller, env, createExecutionContext());
+    await worker.scheduled(controller, env, createExecutionContext());
+
+    const messages = context.queues.notification
+      .drain()
+      .map((message) => assertReminderQueueMessage(message));
+    expect(messages).toHaveLength(2);
+
+    const deliveries = await db
+      .select()
+      .from(reminderDeliveries)
+      .where(eq(reminderDeliveries.scheduleId, scheduleId));
+    expect(deliveries).toHaveLength(2);
+  });
+
+  it("re-enqueues pending reminder deliveries after a prior scheduling failure", async () => {
+    const { db } = context;
+    const worker = notificationWorkerModule.default;
+    const scheduleId = "rem_sched_recovery";
+    const scheduledFor = new Date(Date.now() - 5 * 60_000);
+    const futureNextRun = calculateNextRun({
+      cadence: "daily",
+      sendMinutes: 480,
+      referenceDate: scheduledFor,
+    });
+
+    await db.insert(reminderSchedules).values({
+      id: scheduleId,
+      patientId: PATIENT_ID,
+      scheduleType: "daily_digest",
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: serialiseChannels(["email"]),
+      active: true,
+      nextRunAt: futureNextRun,
+      lastRunAt: scheduledFor,
+      metadata: JSON.stringify({ template: "daily_digest_v1" }),
+      createdAt: scheduledFor,
+      updatedAt: scheduledFor,
+    });
+
+    await db.insert(reminderDeliveries).values({
+      id: `reminder:${scheduleId}:email:${scheduledFor.getTime()}`,
+      deliveryKey: `reminder:${scheduleId}:email:${scheduledFor.getTime()}`,
+      scheduleId,
+      patientId: PATIENT_ID,
+      channel: "email",
+      status: "pending",
+      scheduledFor,
+      sentAt: null,
+      dispatchLeaseExpiresAt: null,
+      queueEnqueuedAt: null,
+      payload: JSON.stringify({ template: "daily_digest_v1" }),
+      error: "queue send failed",
+      createdAt: scheduledFor,
+      updatedAt: scheduledFor,
+    });
+
+    const controller = {
+      scheduledTime: Date.now(),
+      cron: "*/15 * * * *",
+      noRetry() {},
+    } as ScheduledController;
+
+    const execution = createExecutionContext();
+    await worker.scheduled(controller, env, execution);
+    await execution.flush();
+
+    const messages = context.queues.notification
+      .drain()
+      .map((message) => assertReminderQueueMessage(message));
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.deliveryId).toBe(
+      `reminder:${scheduleId}:email:${scheduledFor.getTime()}`,
+    );
+
+    const [delivery] = await db
+      .select()
+      .from(reminderDeliveries)
+      .where(eq(reminderDeliveries.id, messages[0]?.deliveryId ?? ""));
+    expect(delivery?.status).toBe("queued");
+    expect(delivery?.queueEnqueuedAt).not.toBeNull();
+  });
+
   it("marks deliveries as sent when queue messages are processed", async () => {
     const { db } = context;
     const worker = notificationWorkerModule.default;

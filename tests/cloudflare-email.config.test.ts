@@ -49,6 +49,7 @@ const senderConfiguredWorkerFiles = [
 ] as const;
 
 const namedEnvironmentWorkerFiles = [
+  "wrangler.payments.jsonc",
   "wrangler.analytics-cost.jsonc",
   "wrangler.analytics-doc-ingestion.jsonc",
   "wrangler.analytics-queue.jsonc",

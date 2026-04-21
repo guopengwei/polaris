@@ -79,37 +79,6 @@ pnpm env:push:production
 
 ---
 
-### `env:cleanup`
-
-Scans all workers for unused secrets (dry-run mode).
-
-```bash
-pnpm env:cleanup
-```
-
-**Purpose:** Identifies secrets that are no longer needed by workers based on the manifest and worker-specific secret mappings.
-
-**Output:**
-- Lists all unused secrets across all workers
-- Shows expected vs actual secret counts per worker
-- Does not delete anything (dry-run mode)
-
----
-
-### `env:cleanup:confirm`
-
-Removes unused secrets from all workers.
-
-```bash
-pnpm env:cleanup:confirm
-```
-
-**Purpose:** Actually deletes unused secrets identified by the cleanup script.
-
-**⚠️ Warning:** This will permanently delete secrets from Cloudflare. Review the dry-run output first.
-
----
-
 ## Deployment Scripts
 
 ### `deploy:all`
@@ -258,22 +227,10 @@ The scripts use optimized secret mappings to only push necessary secrets to each
    pnpm deploy:all:production
    ```
 
-### Cleaning Up Old Secrets
-
-1. Check for unused secrets:
-   ```bash
-   pnpm env:cleanup
-   ```
-
-2. Review the output, then remove unused secrets:
-   ```bash
-   pnpm env:cleanup:confirm
-   ```
-
 ### Adding a New Secret
 
 1. Add to `config/env.manifest.json` under `secrets` array
-2. Update worker-specific mappings in `scripts/env/push-secrets.mjs` and `scripts/env/cleanup.mjs`
+2. Update worker-specific mappings in `scripts/env/push-secrets.mjs`
 3. Regenerate `.dev.vars.example`:
    ```bash
    pnpm env:generate
@@ -480,7 +437,6 @@ scripts/
 │   ├── generate.mjs                    # Generate .dev.vars.example
 │   ├── check.mjs                       # Validate .dev.vars
 │   ├── push-secrets.mjs                # Push secrets to workers
-│   └── cleanup.mjs                     # Remove unused secrets
 ├── gemini/
 │   └── scan-pdf.mjs                    # PDF analysis with Gemini
 └── perf/
@@ -517,8 +473,6 @@ pnpm deploy:all:production # Deploy all workers
 
 ### Maintenance
 ```bash
-pnpm env:cleanup           # Check for unused secrets
-pnpm env:cleanup:confirm   # Remove unused secrets
 pnpm typecheck             # Type checking
 pnpm lint                  # Linting and formatting
 ```
@@ -528,9 +482,8 @@ pnpm lint                  # Linting and formatting
 ## Tips & Best Practices
 
 - ✅ Always run `env:check` before pushing secrets
-- ✅ Use `--dry-run` flags when testing deployment/cleanup scripts
+- ✅ Use `--dry-run` flags when testing deployment scripts
 - ✅ Keep `.dev.vars` out of version control (it's in `.gitignore`)
-- ✅ Review `env:cleanup` output carefully before confirming deletions
 - ✅ The deployment order matters - service workers must be deployed before the main app
 - ✅ Run `queue:process-stuck` regularly if documents get stuck
 - ✅ Use `loadtest` to verify performance before production deployments

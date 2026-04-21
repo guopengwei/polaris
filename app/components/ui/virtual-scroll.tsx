@@ -3,7 +3,6 @@ import {
  useEffect,
  useMemo,
  useCallback,
- useReducer,
  useState,
  type ReactNode,
  type CSSProperties
@@ -39,7 +38,6 @@ export function VirtualScroll({
  onScroll
 }: VirtualScrollProps) {
  const containerRef = useRef<HTMLDivElement>(null);
- const scrollElementRef = useRef<HTMLDivElement>(null);
  const [scrollTop, setScrollTop] = useState(0);
  const [containerHeight, setContainerHeight] = useState(0);
 
@@ -66,34 +64,57 @@ export function VirtualScroll({
 
  // Calculate visible range
  const { startIndex, endIndex } = useMemo(() => {
- if (containerHeight === 0) return { startIndex: 0, endIndex: 0 };
+ if (containerHeight === 0 || items.length === 0) {
+ return { startIndex: 0, endIndex: -1 };
+ }
 
- let start = 0;
- let end = items.length - 1;
-
- // Binary search for start index
+ const findNearestStartIndex = (offset: number) => {
+ let nearestIndex = 0;
  let left = 0;
- let right = items.length - 1;
+ let right = itemMetadata.length - 1;
+
  while (left <= right) {
  const mid = Math.floor((left + right) / 2);
- if (itemMetadata[mid] && itemMetadata[mid].offset <= scrollTop) {
- start = mid;
+ const metadata = itemMetadata[mid];
+ if (!metadata) {
+ break;
+ }
+ if (metadata.offset <= offset) {
+ nearestIndex = mid;
  left = mid + 1;
  } else {
  right = mid - 1;
  }
  }
 
- // Find end index based on visible area
- const visibleEnd = scrollTop + containerHeight;
- end = start;
- while (end < items.length) {
- const metadata = itemMetadata[end];
- if (!metadata || metadata.offset >= visibleEnd) {
+ return nearestIndex;
+ };
+
+ const findNearestEndIndex = (offset: number) => {
+ let nearestIndex = 0;
+ let left = 0;
+ let right = itemMetadata.length - 1;
+
+ while (left <= right) {
+ const mid = Math.floor((left + right) / 2);
+ const metadata = itemMetadata[mid];
+ if (!metadata) {
  break;
  }
- end++;
+ if (metadata.offset < offset) {
+ nearestIndex = mid;
+ left = mid + 1;
+ } else {
+ right = mid - 1;
  }
+ }
+
+ return nearestIndex;
+ };
+
+ const start = findNearestStartIndex(scrollTop);
+ const visibleEnd = scrollTop + containerHeight;
+ const end = Math.max(start, findNearestEndIndex(visibleEnd));
 
  // Apply overscan
  return {
@@ -125,22 +146,23 @@ export function VirtualScroll({
  return () => resizeObserver.disconnect();
  }, []);
 
- // Restore scroll position
- useEffect(() => {
- if (scrollElementRef.current && scrollTop !== 0) {
- scrollElementRef.current.scrollTop = scrollTop;
- }
- }, [scrollTop]);
-
  const visibleItems = useMemo(() => {
  const result: Array<{ item: VirtualScrollItem; index: number; style: CSSProperties }> = [];
+
+ if (endIndex < startIndex) {
+ return result;
+ }
 
  for (let i = startIndex; i <= endIndex; i++) {
  const item = items[i];
  const metadata = itemMetadata[i];
 
+ if (!item || !metadata) {
+ continue;
+ }
+
  result.push({
- item: item!,
+ item,
  index: i,
  style: {
  position: 'absolute',
@@ -163,7 +185,6 @@ export function VirtualScroll({
  onScroll={handleScroll}
  >
  <div
- ref={scrollElementRef}
  className="relative"
  style={{ height: totalHeight }}
  >

@@ -51,8 +51,37 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "PAYMENT_PROVIDER_BASE_URL": "https://payments.sandbox.example",
     "EMAIL_SENDER_NAME": "Polaris Health",
     "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+  },
+  "env": {
+    "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "PAYMENT_PROVIDER_BASE_URL": "https://payments.sandbox.example",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    },
+    "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development",
+        "PAYMENT_PROVIDER_BASE_URL": "https://payments.sandbox.example",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    }
   }
 }

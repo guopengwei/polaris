@@ -55,7 +55,10 @@ export async function loader({
         uiCopy,
         errorsT.failedToGetThreads,
       );
-      return data({ error: message }, { status: 400 });
+      return data(
+        { error: message },
+        { status: resolveMessagingErrorStatus(error) },
+      );
     }
   }
 
@@ -73,7 +76,10 @@ export async function loader({
         uiCopy,
         errorsT.failedToGetThread,
       );
-      return data({ error: message }, { status: 400 });
+      return data(
+        { error: message },
+        { status: resolveMessagingErrorStatus(error) },
+      );
     }
   }
 
@@ -96,7 +102,10 @@ export async function loader({
         uiCopy,
         errorsT.failedToGetMessages,
       );
-      return data({ error: message }, { status: 400 });
+      return data(
+        { error: message },
+        { status: resolveMessagingErrorStatus(error) },
+      );
     }
   }
 
@@ -117,7 +126,10 @@ export async function loader({
       uiCopy,
       errorsT.failedToGetThreads,
     );
-    return data({ error: message }, { status: 400 });
+    return data(
+      { error: message },
+      { status: resolveMessagingErrorStatus(error) },
+    );
   }
 }
 
@@ -166,7 +178,7 @@ export async function action({
             errorsT.failedToSendMessage,
           ),
         },
-        { status: 400 },
+        { status: resolveMessagingErrorStatus(error) },
       );
     }
   }
@@ -193,7 +205,10 @@ export async function action({
         uiCopy,
         errorsT.failedToMarkRead,
       );
-      return data({ error: message }, { status: 400 });
+      return data(
+        { error: message },
+        { status: resolveMessagingErrorStatus(error) },
+      );
     }
   }
 
@@ -221,7 +236,10 @@ export async function action({
         uiCopy,
         errorsT.failedToArchiveThread,
       );
-      return data({ error: message }, { status: 400 });
+      return data(
+        { error: message },
+        { status: resolveMessagingErrorStatus(error) },
+      );
     }
   }
 
@@ -244,7 +262,10 @@ export async function action({
         uiCopy,
         errorsT.failedToDeleteMessage,
       );
-      return data({ error: message }, { status: 400 });
+      return data(
+        { error: message },
+        { status: resolveMessagingErrorStatus(error) },
+      );
     }
   }
 
@@ -275,4 +296,19 @@ function resolveMessagingErrorMessage(
   }
 
   return fallback;
+}
+
+function resolveMessagingErrorStatus(error: unknown) {
+  if (
+    error instanceof Error &&
+    [
+      "relationship-access-denied",
+      "thread-access-denied",
+      "message-delete-forbidden",
+    ].includes(error.message)
+  ) {
+    return 403;
+  }
+
+  return 400;
 }

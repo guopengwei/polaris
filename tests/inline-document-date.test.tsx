@@ -108,4 +108,25 @@ describe("InlineDocumentDate", () => {
       },
     );
   });
+
+  it("deduplicates enter + blur submission for the same edit", async () => {
+    const user = userEvent.setup();
+    renderInlineDocumentDate();
+
+    await user.click(screen.getByRole("button", { name: /Date:/ }));
+
+    const input = getDateInput();
+    fireEvent.change(input, { target: { value: "2025-02-14" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.blur(input);
+
+    expect(submitMock).toHaveBeenCalledTimes(1);
+    expect(submitMock).toHaveBeenCalledWith(
+      { documentDate: "2025-02-14" },
+      {
+        method: "PATCH",
+        action: "/api/documents/doc-1",
+      },
+    );
+  });
 });
