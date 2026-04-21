@@ -1,4 +1,3 @@
-import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import {
   afterAll,
@@ -131,7 +130,7 @@ describe("notifications worker report_email queue path", () => {
     const emailArgs = sendMock.mock.calls[0]?.[0] as {
       attachments?: Array<{
         filename: string;
-        content: string;
+        content: ArrayBuffer;
         type: string;
       }>;
     };
@@ -140,9 +139,10 @@ describe("notifications worker report_email queue path", () => {
       filename: "guideline-analysis-report-1.pdf",
       type: "application/pdf",
     });
+    expect(emailArgs.attachments?.[0]?.content).toBeInstanceOf(ArrayBuffer);
     expect(
-      Buffer.from(emailArgs.attachments?.[0]?.content ?? "", "base64"),
-    ).toEqual(Buffer.from(pdfBytes));
+      new Uint8Array(emailArgs.attachments?.[0]?.content ?? new ArrayBuffer(0)),
+    ).toEqual(pdfBytes);
   });
 
   it("retries the message when the PDF object is missing", async () => {

@@ -1,4 +1,3 @@
-import { Buffer } from "node:buffer";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { sendEmailMessage } from "@workers/shared/email";
@@ -269,7 +268,7 @@ async function processReportEmailDelivery(
     throw new Error(`PDF object not found: ${message.pdfR2Key}`);
   }
 
-  const pdfBuffer = Buffer.from(await pdfObject.arrayBuffer());
+  const pdfBytes = await pdfObject.arrayBuffer();
   const subject = buildReportEmailSubject(message.reportType);
   const html = buildReportEmailHtml({
     reportType: message.reportType,
@@ -290,7 +289,7 @@ async function processReportEmailDelivery(
     attachments: [
       {
         filename,
-        content: pdfBuffer.toString("base64"),
+        content: pdfBytes,
         type: "application/pdf",
         disposition: "attachment",
       },
