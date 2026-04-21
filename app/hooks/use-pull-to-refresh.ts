@@ -20,6 +20,23 @@ export function usePullToRefresh({
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
   const startY = useRef(0);
   const currentY = useRef(0);
+  const isTrackingPullRef = useRef(false);
+  const pullDistanceRef = useRef(0);
+  const onRefreshRef = useRef(onRefresh);
+  const thresholdRef = useRef(threshold);
+  const revalidateRef = useRef(revalidator.revalidate);
+
+  useEffect(() => {
+    onRefreshRef.current = onRefresh;
+  }, [onRefresh]);
+
+  useEffect(() => {
+    thresholdRef.current = threshold;
+  }, [threshold]);
+
+  useEffect(() => {
+    revalidateRef.current = revalidator.revalidate;
+  }, [revalidator.revalidate]);
 
   useEffect(() => {
     if (disabled || typeof window === "undefined") return;
@@ -42,10 +59,12 @@ export function usePullToRefresh({
 
       startY.current = e.touches[0]?.clientY ?? 0;
       currentY.current = startY.current;
+      isTrackingPullRef.current = true;
+      pullDistanceRef.current = 0;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (startY.current === 0 || window.scrollY > 0) return;
+      if (!isTrackingPullRef.current || window.scrollY > 0) return;
 
       currentY.current = e.touches[0]?.clientY ?? 0;
       const distance = currentY.current - startY.current;
@@ -55,10 +74,12 @@ export function usePullToRefresh({
         e.preventDefault();
 
         // Use easing for pull distance (diminishing returns)
+        const nextThreshold = thresholdRef.current;
         const easedDistance = Math.min(
           distance * 0.5,
-          threshold + (distance - threshold) * 0.2,
+          nextThreshold + (distance - nextThreshold) * 0.2,
         );
+        pullDistanceRef.current = easedDistance;
 
         if (rafId) {
           cancelAnimationFrame(rafId);
@@ -72,14 +93,17 @@ export function usePullToRefresh({
     };
 
     const handleTouchEnd = async () => {
-      if (pullDistance >= threshold) {
+      const reachedThreshold = pullDistanceRef.current >= thresholdRef.current;
+
+      if (reachedThreshold) {
         // Trigger refresh
         try {
-          if (onRefresh) {
+          const refresh = onRefreshRef.current;
+          if (refresh) {
             setIsManualRefreshing(true);
-            await onRefresh();
+            await refresh();
           } else {
-            revalidator.revalidate();
+            revalidateRef.current();
           }
         } catch (error) {
           console.error("Pull-to-refresh failed:", error);
@@ -91,6 +115,8 @@ export function usePullToRefresh({
       // Reset state
       startY.current = 0;
       currentY.current = 0;
+      isTrackingPullRef.current = false;
+      pullDistanceRef.current = 0;
       setPullDistance(0);
       setIsPulling(false);
 
@@ -117,7 +143,7 @@ export function usePullToRefresh({
         cancelAnimationFrame(rafId);
       }
     };
-  }, [disabled, onRefresh, pullDistance, revalidator, threshold]);
+  }, [disabled]);
 
   return {
     isPulling,

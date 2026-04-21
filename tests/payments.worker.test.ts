@@ -11,7 +11,11 @@ import {
   vi,
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
-import { paymentBatches, paymentBatchItems } from "~/lib/database/schema";
+import {
+  integrationDeadLetters,
+  paymentBatches,
+  paymentBatchItems,
+} from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -34,13 +38,13 @@ function createExecutionContext() {
 
 const ADMIN_ID = adminDefaults.id;
 
-function createMessageBatch<T>(items: T[]): MessageBatch<T> {
+function createMessageBatch<T>(items: T[], attempts = 0): MessageBatch<T> {
   return {
     queue: "polaris-payments",
     messages: items.map((body) => ({
       id: randomUUID(),
       timestamp: new Date(),
-      attempts: 0,
+      attempts,
       body,
       ack: vi.fn(),
       retry: vi.fn(),
@@ -77,6 +81,7 @@ describe("payments worker", () => {
       .set({
         status: "pending",
         submittedAt: null,
+        submissionLeaseExpiresAt: null,
         retryAttempts: 0,
         updatedAt: now,
       })
@@ -90,6 +95,7 @@ describe("payments worker", () => {
         updatedAt: now,
       })
       .where(eq(paymentBatchItems.batchId, "batch_001"));
+    await db.delete(integrationDeadLetters).run();
     context.metrics.drain();
   });
 
@@ -156,6 +162,9 @@ describe("payments worker", () => {
     expect((options?.headers as Record<string, string>)?.Authorization).toBe(
       "Bearer test-provider-token",
     );
+    expect(
+      (options?.headers as Record<string, string>)?.["Idempotency-Key"],
+    ).toBe("payment-batch:batch_001");
     expect((options?.headers as Record<string, string>)?.["content-type"]).toBe(
       "application/json",
     );
@@ -200,5 +209,80 @@ describe("payments worker", () => {
     expect(message).toBeDefined();
     expect(message?.ack).toHaveBeenCalledTimes(1);
     expect(message?.retry).not.toHaveBeenCalled();
+  });
+
+  it("retries when the batch is already leased for submission", async () => {
+    const leaseExpiresAt = new Date(Date.now() + 2 * 60_000);
+    await context.db
+      .update(paymentBatches)
+      .set({
+        status: "submitting",
+        submissionLeaseExpiresAt: leaseExpiresAt,
+        updatedAt: new Date(),
+      })
+      .where(eq(paymentBatches.id, "batch_001"));
+
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const queueMessage = createPaymentQueueMessage({
+      batchId: "batch_001",
+      processor: "tango-card",
+      submittedBy: ADMIN_ID,
+    });
+    const batch = createMessageBatch([queueMessage], 2);
+    const execution = createExecutionContext();
+
+    await paymentModule.queue(batch, env, execution);
+    await execution.flush();
+
+    const [message] = batch.messages;
+    expect(message?.ack).not.toHaveBeenCalled();
+    expect(message?.retry).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("marks exhausted retryable failures as failed and writes a dead letter", async () => {
+    env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+    env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
+
+    globalThis.fetch = vi.fn(async () => {
+      return new Response(JSON.stringify({ message: "upstream unavailable" }), {
+        status: 503,
+        headers: { "content-type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+
+    const queueMessage = createPaymentQueueMessage({
+      batchId: "batch_001",
+      processor: "tango-card",
+      submittedBy: ADMIN_ID,
+    });
+    const batch = createMessageBatch([queueMessage], 5);
+    const execution = createExecutionContext();
+
+    await paymentModule.queue(batch, env, execution);
+    await execution.flush();
+
+    const [message] = batch.messages;
+    expect(message?.ack).toHaveBeenCalledTimes(1);
+    expect(message?.retry).not.toHaveBeenCalled();
+
+    const [updatedBatch] = await context.db
+      .select()
+      .from(paymentBatches)
+      .where(eq(paymentBatches.id, "batch_001"));
+    expect(updatedBatch?.status).toBe("failed");
+    expect(updatedBatch?.submissionLeaseExpiresAt).toBeNull();
+
+    const batchItems = await context.db
+      .select()
+      .from(paymentBatchItems)
+      .where(eq(paymentBatchItems.batchId, "batch_001"));
+    expect(batchItems.every((item) => item.status === "failed")).toBe(true);
+
+    const deadLetters = await context.db.select().from(integrationDeadLetters);
+    expect(deadLetters).toHaveLength(1);
+    expect(deadLetters[0]?.queueName).toBe("polaris-payments");
   });
 });

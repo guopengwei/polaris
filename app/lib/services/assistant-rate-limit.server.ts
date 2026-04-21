@@ -24,6 +24,72 @@ function resolveWindow(now = Date.now()) {
   };
 }
 
+async function incrementExistingBucket({
+  bucketKey,
+  start,
+  end,
+  now,
+}: {
+  bucketKey: string;
+  start: Date;
+  end: Date;
+  now: Date;
+}) {
+  const updated = await db
+    .update(assistantRateLimits)
+    .set({
+      used: sql`${assistantRateLimits.used} + 1`,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(assistantRateLimits.bucketKey, bucketKey),
+        eq(assistantRateLimits.windowStart, start),
+        eq(assistantRateLimits.windowEnd, end),
+        sql`${assistantRateLimits.used} < ${assistantRateLimits.allowance}`,
+      ),
+    )
+    .returning({ id: assistantRateLimits.id });
+
+  return updated.length > 0;
+}
+
+async function insertNewBucket({
+  bucketKey,
+  start,
+  end,
+  now,
+}: {
+  bucketKey: string;
+  start: Date;
+  end: Date;
+  now: Date;
+}) {
+  const inserted = await db
+    .insert(assistantRateLimits)
+    .values({
+      id: crypto.randomUUID(),
+      bucketKey,
+      windowStart: start,
+      windowEnd: end,
+      allowance: DEFAULT_ALLOWANCE,
+      used: 1,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing({
+      target: [
+        assistantRateLimits.bucketKey,
+        assistantRateLimits.windowStart,
+        assistantRateLimits.windowEnd,
+      ],
+    })
+    .returning({ id: assistantRateLimits.id });
+
+  return inserted.length > 0;
+}
+
 export async function enforceAssistantRateLimit(
   patientId: string,
 ): Promise<void> {
@@ -31,52 +97,19 @@ export async function enforceAssistantRateLimit(
   const { start, end } = resolveWindow();
   const now = new Date();
 
-  // D1 does not support BEGIN/COMMIT transactions.
-  // Use db.batch() with max 2 operations for atomic read+write.
-  const selectQuery = db
-    .select()
-    .from(assistantRateLimits)
-    .where(
-      and(
-        eq(assistantRateLimits.bucketKey, bucketKey),
-        eq(assistantRateLimits.windowStart, start),
-        eq(assistantRateLimits.windowEnd, end),
-      ),
-    )
-    .limit(1);
-
-  const [rows] = await db.batch([selectQuery] as const);
-  const existing = rows[0];
-
-  if (existing) {
-    if (existing.used >= existing.allowance) {
-      throw new AssistantRateLimitError();
-    }
-    const updateQuery = db
-      .update(assistantRateLimits)
-      .set({
-        used: sql`${assistantRateLimits.used} + 1`,
-        updatedAt: now,
-      })
-      .where(eq(assistantRateLimits.id, existing.id));
-
-    await db.batch([updateQuery] as const);
+  if (await incrementExistingBucket({ bucketKey, start, end, now })) {
     return;
   }
 
-  const insertQuery = db.insert(assistantRateLimits).values({
-    id: crypto.randomUUID(),
-    bucketKey,
-    windowStart: start,
-    windowEnd: end,
-    allowance: DEFAULT_ALLOWANCE,
-    used: 1,
-    metadata: null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  if (await insertNewBucket({ bucketKey, start, end, now })) {
+    return;
+  }
 
-  await db.batch([insertQuery] as const);
+  if (await incrementExistingBucket({ bucketKey, start, end, now })) {
+    return;
+  }
+
+  throw new AssistantRateLimitError();
 }
 
 // Re-export batch size limit for use in other services

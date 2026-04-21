@@ -36,6 +36,125 @@
       "when": 1766241572176,
       "tag": "0004_large_red_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1776773373238,
+      "tag": "0005_update_trial_matching_assessment_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0006_add_campaign_export_job_patient_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0007_add_reward_ledger_export_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0008_update_guideline_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0009_add_user_preferred_language",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0010_add_document_insights_clinical_implications",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0011_harden_trial_matching_concurrency",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0012_add_document_date",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0013_decouple_second_opinion_analysis_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0014_add_proxy_patient_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0015_add_report_pdf_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0016_harden_stripe_webhook_idempotency",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1776773373239,
+      "tag": "0017_add_llm_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1776773373240,
+      "tag": "0018_add_professional_caregiver_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1776773373240,
+      "tag": "0019_add_llm_jobs_pdf_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1776774581410,
+      "tag": "0020_add_request_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1776792504718,
+      "tag": "0021_queue_delivery_idempotency",
+      "breakpoints": true
     }
   ]
 }

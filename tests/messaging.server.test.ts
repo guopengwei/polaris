@@ -262,6 +262,34 @@ describe("messaging service", () => {
     expect(message.readByCaregiver).toBe(true);
   });
 
+  it("allows caregiver messaging while the relationship remains view-only", async () => {
+    const { caregiverId, relationshipId } = await seedPatientAndCaregiver();
+
+    await context.db
+      .update(patientCaregivers)
+      .set({
+        role: "view",
+        accessLevel: "view",
+        updatedAt: new Date(),
+      })
+      .where(eq(patientCaregivers.id, relationshipId));
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: caregiverId,
+    });
+
+    const message = await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "Hello from view-access caregiver.",
+    });
+
+    expect(message.senderRole).toBe("caregiver");
+    expect(message.content).toBe("Hello from view-access caregiver.");
+  });
+
   it("updates thread metadata when message sent", async () => {
     const { patientId, relationshipId } = await seedPatientAndCaregiver();
 
@@ -506,6 +534,69 @@ describe("messaging service", () => {
 
     expect(threads).toHaveLength(1);
     expect(threads[0]?.caregiver.email).toBe("caregiver@example.com");
+  });
+
+  it("removes caregiver thread access when the relationship is revoked", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "Initial message before revocation.",
+    });
+
+    await context.db
+      .update(patientCaregivers)
+      .set({
+        status: "revoked",
+        revokedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(patientCaregivers.id, relationshipId));
+
+    await expect(
+      getThreadMessages({
+        threadId: thread.id,
+        userId: caregiverId,
+      }),
+    ).rejects.toThrow("thread-access-denied");
+
+    await expect(
+      sendMessage({
+        threadId: thread.id,
+        senderId: caregiverId,
+        senderRole: "caregiver",
+        content: "Can I still reply?",
+      }),
+    ).rejects.toThrow("thread-access-denied");
+
+    await expect(
+      sendMessage({
+        threadId: thread.id,
+        senderId: patientId,
+        senderRole: "patient",
+        content: "Can I still send?",
+      }),
+    ).rejects.toThrow("thread-access-denied");
+
+    const caregiverThreads = await getUserThreads({
+      userId: caregiverId,
+      userRole: "caregiver",
+    });
+    const patientMessages = await getThreadMessages({
+      threadId: thread.id,
+      userId: patientId,
+    });
+
+    expect(caregiverThreads).toHaveLength(0);
+    expect(patientMessages).toHaveLength(1);
   });
 
   it("archives and unarchives threads", async () => {

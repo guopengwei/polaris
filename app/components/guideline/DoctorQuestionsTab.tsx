@@ -4,7 +4,7 @@ import {
   ClipboardCopyIcon,
   MessageCircleQuestionIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
@@ -25,6 +25,52 @@ export function DoctorQuestionsTab({
   const t = useTranslations().dashboard.guidelines.components.doctorQuestions;
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const guidelineQuestions = guidelineReference?.sections.questionsToAsk;
+  const { criticalQuestions, importantQuestions, helpfulQuestions } =
+    useMemo(() => {
+      const groupedQuestions = {
+        criticalQuestions: [] as DoctorQuestion[],
+        importantQuestions: [] as DoctorQuestion[],
+        helpfulQuestions: [] as DoctorQuestion[],
+      };
+
+      questions.forEach((question) => {
+        if (question.priority === "critical") {
+          groupedQuestions.criticalQuestions.push(question);
+          return;
+        }
+
+        if (question.priority === "important") {
+          groupedQuestions.importantQuestions.push(question);
+          return;
+        }
+
+        groupedQuestions.helpfulQuestions.push(question);
+      });
+
+      return {
+        criticalQuestions: groupedQuestions.criticalQuestions.map(
+          (question, index) => ({
+            question,
+            globalIndex: index,
+          }),
+        ),
+        importantQuestions: groupedQuestions.importantQuestions.map(
+          (question, index) => ({
+            question,
+            globalIndex: groupedQuestions.criticalQuestions.length + index,
+          }),
+        ),
+        helpfulQuestions: groupedQuestions.helpfulQuestions.map(
+          (question, index) => ({
+            question,
+            globalIndex:
+              groupedQuestions.criticalQuestions.length +
+              groupedQuestions.importantQuestions.length +
+              index,
+          }),
+        ),
+      };
+    }, [questions]);
   const guidelineMeta = (() => {
     if (!guidelineReference) return null;
     if (guidelineReference.version && guidelineReference.updatedAt) {
@@ -50,13 +96,6 @@ export function DoctorQuestionsTab({
     navigator.clipboard.writeText(allQuestions);
     toast.success(t.toasts.allCopied);
   };
-
-  // Group questions by priority
-  const criticalQuestions = questions.filter((q) => q.priority === "critical");
-  const importantQuestions = questions.filter(
-    (q) => q.priority === "important",
-  );
-  const helpfulQuestions = questions.filter((q) => q.priority === "helpful");
 
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
@@ -93,14 +132,14 @@ export function DoctorQuestionsTab({
           </p>
 
           <div className="space-y-4">
-            {criticalQuestions.map((q) => (
+            {criticalQuestions.map(({ question, globalIndex }) => (
               <QuestionCard
-                key={q.question}
-                question={q}
-                index={criticalQuestions.indexOf(q)}
-                isCopied={copiedIndex === criticalQuestions.indexOf(q)}
+                key={question.question}
+                question={question}
+                index={globalIndex}
+                isCopied={copiedIndex === globalIndex}
                 onCopy={() =>
-                  handleCopyQuestion(q.question, criticalQuestions.indexOf(q))
+                  handleCopyQuestion(question.question, globalIndex)
                 }
                 t={t}
               />
@@ -127,20 +166,18 @@ export function DoctorQuestionsTab({
           </p>
 
           <div className="space-y-4">
-            {importantQuestions.map((q) => {
-              const globalIndex =
-                criticalQuestions.length + importantQuestions.indexOf(q);
-              return (
-                <QuestionCard
-                  key={q.question}
-                  question={q}
-                  index={globalIndex}
-                  isCopied={copiedIndex === globalIndex}
-                  onCopy={() => handleCopyQuestion(q.question, globalIndex)}
-                  t={t}
-                />
-              );
-            })}
+            {importantQuestions.map(({ question, globalIndex }) => (
+              <QuestionCard
+                key={question.question}
+                question={question}
+                index={globalIndex}
+                isCopied={copiedIndex === globalIndex}
+                onCopy={() =>
+                  handleCopyQuestion(question.question, globalIndex)
+                }
+                t={t}
+              />
+            ))}
           </div>
         </div>
       )}
@@ -162,22 +199,18 @@ export function DoctorQuestionsTab({
           </p>
 
           <div className="space-y-4">
-            {helpfulQuestions.map((q) => {
-              const globalIndex =
-                criticalQuestions.length +
-                importantQuestions.length +
-                helpfulQuestions.indexOf(q);
-              return (
-                <QuestionCard
-                  key={q.question}
-                  question={q}
-                  index={globalIndex}
-                  isCopied={copiedIndex === globalIndex}
-                  onCopy={() => handleCopyQuestion(q.question, globalIndex)}
-                  t={t}
-                />
-              );
-            })}
+            {helpfulQuestions.map(({ question, globalIndex }) => (
+              <QuestionCard
+                key={question.question}
+                question={question}
+                index={globalIndex}
+                isCopied={copiedIndex === globalIndex}
+                onCopy={() =>
+                  handleCopyQuestion(question.question, globalIndex)
+                }
+                t={t}
+              />
+            ))}
           </div>
         </div>
       )}

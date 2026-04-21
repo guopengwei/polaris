@@ -47,6 +47,36 @@ export type CaregiverRelationshipWithUsers = CaregiverRelationship & {
   caregiver: CaregiverInfo;
 };
 
+const INVITATION_EXPIRY_MS = 14 * 24 * 60 * 60 * 1000;
+
+function buildInvitationExpiry(now: Date) {
+  return new Date(now.getTime() + INVITATION_EXPIRY_MS);
+}
+
+function isInvitationExpired(
+  invitationExpiresAt: Date | null,
+  now = new Date(),
+) {
+  return (
+    invitationExpiresAt !== null &&
+    invitationExpiresAt.getTime() <= now.getTime()
+  );
+}
+
+function resolveRelationshipAccessLevel(input: {
+  role: string | null;
+  accessLevel: string | null;
+}) {
+  if (input.role === null && input.accessLevel === null) {
+    return "edit" as const;
+  }
+
+  return resolveCaregiverAccessLevel({
+    role: input.role,
+    accessLevel: input.accessLevel,
+  }) as CaregiverAccessLevel;
+}
+
 /**
  * Invite a caregiver to access a patient's data.
  * Creates a pending relationship that the caregiver must accept.
@@ -109,16 +139,15 @@ export async function inviteCaregiver({
   });
 
   const now = new Date();
-  // Set invitation to expire in 14 days
-  const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  const expiresAt = buildInvitationExpiry(now);
 
   if (existing) {
-    // If relationship was revoked, reactivate it
-    if (existing.status === "revoked") {
-      const restoredAccessLevel = resolveCaregiverAccessLevel({
-        role: existing.role,
-        accessLevel: existing.accessLevel,
-      });
+    if (
+      existing.status === "revoked" ||
+      (existing.status === "pending" &&
+        isInvitationExpired(existing.invitationExpiresAt, now))
+    ) {
+      const restoredAccessLevel = resolveRelationshipAccessLevel(existing);
       await db
         .update(patientCaregivers)
         .set({
@@ -191,7 +220,7 @@ export async function resendInvitation({
   }
 
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  const expiresAt = buildInvitationExpiry(now);
 
   await db
     .update(patientCaregivers)
@@ -231,6 +260,10 @@ export async function acceptInvitation({
   }
 
   const now = new Date();
+  if (isInvitationExpired(relationship.invitationExpiresAt, now)) {
+    throw new Error("invitation-expired");
+  }
+
   await db
     .update(patientCaregivers)
     .set({
@@ -345,10 +378,7 @@ export async function getPatientCaregivers(
       caregiverId: r.caregiverId,
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
-      accessLevel: resolveCaregiverAccessLevel({
-        role: r.role,
-        accessLevel: r.accessLevel,
-      }) as CaregiverAccessLevel,
+      accessLevel: resolveRelationshipAccessLevel(r),
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       invitationExpiresAt: r.invitationExpiresAt,
@@ -435,10 +465,7 @@ export async function getCaregiverPatients(
       caregiverId: r.caregiverId,
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
-      accessLevel: resolveCaregiverAccessLevel({
-        role: r.role,
-        accessLevel: r.accessLevel,
-      }) as CaregiverAccessLevel,
+      accessLevel: resolveRelationshipAccessLevel(r),
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       invitationExpiresAt: r.invitationExpiresAt,
@@ -483,10 +510,7 @@ export async function updateCaregiverAccessLevel({
     throw new Error("forbidden");
   }
 
-  const currentAccessLevel = resolveCaregiverAccessLevel({
-    role: relationship.role,
-    accessLevel: relationship.accessLevel,
-  });
+  const currentAccessLevel = resolveRelationshipAccessLevel(relationship);
 
   if (currentAccessLevel === accessLevel) {
     return;
@@ -514,17 +538,35 @@ export async function hasCaregiverAccess({
   patientId: string;
   caregiverId: string;
 }): Promise<boolean> {
+  return hasCaregiverCapability({
+    patientId,
+    caregiverId,
+    requiredAccessLevel: "view",
+  });
+}
+
+export async function hasCaregiverCapability({
+  patientId,
+  caregiverId,
+  requiredAccessLevel = "view",
+}: {
+  patientId: string;
+  caregiverId: string;
+  requiredAccessLevel?: CaregiverAccessLevel;
+}): Promise<boolean> {
   const relationship = await db.query.patientCaregivers.findFirst({
     where: and(
       eq(patientCaregivers.patientId, patientId),
       eq(patientCaregivers.caregiverId, caregiverId),
-      eq(patientCaregivers.status, "accepted"),
       isNull(patientCaregivers.deletedAt),
     ),
   });
 
-  if (relationship) {
-    return true;
+  if (relationship?.status === "accepted") {
+    const accessLevel = resolveRelationshipAccessLevel(relationship);
+    if (requiredAccessLevel === "view" || accessLevel === "edit") {
+      return true;
+    }
   }
 
   const proxyPatient = await db.query.user.findFirst({
@@ -593,10 +635,7 @@ export async function getRelationship(
     caregiverId: r.caregiverId,
     status: r.status as CaregiverRelationshipStatus,
     relationship: r.relationship,
-    accessLevel: resolveCaregiverAccessLevel({
-      role: r.role,
-      accessLevel: r.accessLevel,
-    }) as CaregiverAccessLevel,
+    accessLevel: resolveRelationshipAccessLevel(r),
     invitedBy: r.invitedBy,
     invitedAt: r.invitedAt,
     invitationExpiresAt: r.invitationExpiresAt,

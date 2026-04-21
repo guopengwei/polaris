@@ -1216,15 +1216,28 @@ export const reminderDeliveries = sqliteTable(
       .default("pending"),
     scheduledFor: integer("scheduled_for", { mode: "timestamp" }).notNull(),
     sentAt: integer("sent_at", { mode: "timestamp" }),
+    deliveryKey: text("delivery_key"),
+    dispatchLeaseExpiresAt: integer("dispatch_lease_expires_at", {
+      mode: "timestamp",
+    }),
+    queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
     payload: text("payload"),
     error: text("error"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
+    uniqueIndex("reminder_deliveries_key_unique")
+      .on(table.deliveryKey)
+      .where(sql`${table.deliveryKey} IS NOT NULL`),
     index("reminder_deliveries_schedule_idx").on(table.scheduleId),
     index("reminder_deliveries_status_idx").on(table.status),
     index("reminder_deliveries_scheduled_idx").on(table.scheduledFor),
+    index("reminder_deliveries_dispatch_idx").on(
+      table.status,
+      table.dispatchLeaseExpiresAt,
+      table.scheduledFor,
+    ),
   ],
 );
 
@@ -1692,7 +1705,14 @@ export const paymentBatches = sqliteTable(
     id: text("id").primaryKey(),
     processor: text("processor").notNull(),
     status: text("status", {
-      enum: ["pending", "submitted", "reconciled", "failed", "canceled"],
+      enum: [
+        "pending",
+        "submitting",
+        "submitted",
+        "reconciled",
+        "failed",
+        "canceled",
+      ],
     })
       .notNull()
       .default("pending"),
@@ -1700,13 +1720,22 @@ export const paymentBatches = sqliteTable(
       onDelete: "set null",
     }),
     submittedAt: integer("submitted_at", { mode: "timestamp" }),
+    submissionLeaseExpiresAt: integer("submission_lease_expires_at", {
+      mode: "timestamp",
+    }),
     notes: text("notes"),
     metadata: text("metadata"),
     retryAttempts: integer("retry_attempts").notNull().default(0),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
-  (table) => [index("payment_batches_status_idx").on(table.status)],
+  (table) => [
+    index("payment_batches_status_idx").on(table.status),
+    index("payment_batches_submission_lease_idx").on(
+      table.status,
+      table.submissionLeaseExpiresAt,
+    ),
+  ],
 );
 
 export const paymentBatchItems = sqliteTable(
@@ -1967,18 +1996,29 @@ export const emailNotifications = sqliteTable(
       .default("normal"),
     scheduledAt: integer("scheduled_at", { mode: "timestamp" }),
     status: text("status", {
-      enum: ["pending", "sent", "failed", "cancelled"],
+      enum: ["pending", "processing", "sent", "failed", "cancelled"],
     })
       .notNull()
       .default("pending"),
     retryCount: integer("retry_count").notNull().default(0),
+    idempotencyKey: text("idempotency_key"),
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp" }),
     lastError: text("last_error"),
+    providerMessageId: text("provider_message_id"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }),
     sentAt: integer("sent_at", { mode: "timestamp" }),
   },
   (table) => [
+    uniqueIndex("email_notifications_idempotency_unique")
+      .on(table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
     index("email_notifications_to_idx").on(table.to),
     index("email_notifications_status_idx").on(table.status),
+    index("email_notifications_lease_idx").on(
+      table.status,
+      table.leaseExpiresAt,
+    ),
     index("email_notifications_priority_idx").on(table.priority),
     index("email_notifications_scheduled_at_idx").on(table.scheduledAt),
     index("email_notifications_created_at_idx").on(table.createdAt),

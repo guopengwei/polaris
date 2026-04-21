@@ -239,6 +239,69 @@ describe("dashboard messages route", () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  it("ignores stale pagination responses after switching threads", async () => {
+    const actual = await vi.importActual<
+      typeof import("~/components/messaging/redesign/conversation-view")
+    >("~/components/messaging/redesign/conversation-view");
+    const { ConversationView } = actual;
+
+    const originalFetch = globalThis.fetch;
+    let resolveFetch:
+      | ((value: {
+          ok: boolean;
+          json: () => Promise<{ messages: ReturnType<typeof createMessage>[] }>;
+        }) => void)
+      | undefined;
+
+    globalThis.fetch = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    ) as typeof fetch;
+
+    try {
+      const { rerender } = render(
+        <ConversationView
+          thread={createThread({ id: "thread-1" })}
+          messages={Array.from({ length: 100 }, (_, index) =>
+            createMessage(`m-${index}`),
+          )}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "load more" }));
+
+      rerender(
+        <ConversationView
+          thread={createThread({ id: "thread-2" })}
+          messages={[createMessage("fresh-1")]}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      resolveFetch?.({
+        ok: true,
+        json: async () => ({ messages: [createMessage("stale-1")] }),
+      });
+
+      await waitFor(() => {
+        expect(lastMessageListProps?.messages).toHaveLength(1);
+        expect(lastMessageListProps?.messages[0]?.id).toBe("fresh-1");
+        expect(lastMessageListProps?.hasMore).toBe(false);
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
 
 function createLoaderData(

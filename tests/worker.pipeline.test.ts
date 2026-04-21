@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { AiWorkerEnv } from "@workers/ai";
 import type { ApiWorkerEnv } from "@workers/api";
 import type { DocumentWorkerEnv } from "@workers/doc";
@@ -6,6 +6,7 @@ import {
   type AiQueueMessage,
   assertAiQueueMessage,
   assertDocumentMessage,
+  assertLlmJobQueueMessage,
   type DocumentQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
@@ -28,6 +29,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  llmJobs,
   timelineEvents,
 } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
@@ -335,5 +337,108 @@ describe("worker mesh integration", () => {
     expect(documentDetail.insight.summary).toBe(
       "Assistant Quick Take: therapy stable, monitor labs.",
     );
+  });
+
+  it("leaves runtime-v2 follow-up queued for sweeper recovery when enqueue fails", async () => {
+    (
+      env as typeof env & {
+        LLM_JOB_RUNTIME_V2_AI?: string;
+      }
+    ).LLM_JOB_RUNTIME_V2_AI = "true";
+
+    const sampleDocumentBody = "Runtime-v2 follow-up recovery test document.";
+    const encoder = new TextEncoder();
+    const documentBytes = encoder.encode(sampleDocumentBody);
+    const checksum = createHash("sha256").update(documentBytes).digest("hex");
+    const storageKey = `documents/${randomUUID()}/runtime-v2.pdf`;
+
+    await env.R2.put(storageKey, sampleDocumentBody);
+    pipelineGeminiMock.mockResolvedValueOnce({
+      markdown: "# Runtime V2\nRecovered by sweeper.",
+      summary: "Assistant Quick Take: recover runtime-v2 follow-up.",
+      rawResponse: { id: "runtime-v2-recovery" },
+      model: "gemini-3-flash-preview",
+      latencyMs: 800,
+      documentType: "Clinical report",
+      documentTypeSource: "inline",
+    });
+
+    const request = new Request("https://api.test/v1/documents", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer test-token",
+      },
+      body: JSON.stringify({
+        patientId: "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
+        title: "Runtime V2 Recovery",
+        documentType: "clinical_report",
+        storageKey,
+        checksum,
+        contentType: "application/pdf",
+        sizeBytes: documentBytes.byteLength,
+        priority: "high",
+        uploadedBy: adminDefaults.id,
+      }),
+    });
+
+    const createExecution = createExecutionContext();
+    const response = await apiWorker.fetch(
+      request,
+      env as unknown as ApiWorkerEnv,
+      createExecution,
+    );
+    await createExecution.flush();
+    expect(response.status).toBe(201);
+
+    const body = (await response.json()) as {
+      documentId: string;
+      jobId: string;
+    };
+
+    const documentMessages = queues.document
+      .drain()
+      .map((message) => assertDocumentMessage(message));
+    expect(documentMessages).toHaveLength(1);
+
+    const sendSpy = vi
+      .spyOn(queues.ai, "send")
+      .mockRejectedValueOnce(new Error("queue unavailable"));
+
+    await docWorker.queue(
+      createMessageBatch<DocumentQueueMessage>(documentMessages),
+      env as unknown as DocumentWorkerEnv,
+      createExecutionContext(),
+    );
+
+    sendSpy.mockRestore();
+    expect(queues.ai.drain()).toHaveLength(0);
+
+    const followUpKey = `doc:${body.documentId}:${body.jobId}`;
+    const [llmJob] = await db
+      .select()
+      .from(llmJobs)
+      .where(eq(llmJobs.idempotencyKey, followUpKey))
+      .limit(1);
+    expect(llmJob?.status).toBe("queued");
+    expect(llmJob?.lastError).toContain("queue unavailable");
+
+    const scheduledExecution = createExecutionContext();
+    await aiWorker.scheduled(
+      {
+        cron: "*/5 * * * *",
+        scheduledTime: Date.now() + 8 * 60_000,
+        noRetry() {},
+      } as ScheduledEvent,
+      env as unknown as AiWorkerEnv,
+      scheduledExecution,
+    );
+    await scheduledExecution.flush();
+
+    const requeuedMessages = queues.ai
+      .drain()
+      .map((message) => assertLlmJobQueueMessage(message));
+    expect(requeuedMessages).toHaveLength(1);
+    expect(requeuedMessages[0]?.jobId).toBe(llmJob?.id);
   });
 });

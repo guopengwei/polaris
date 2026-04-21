@@ -12,8 +12,13 @@ import {
   type ReminderQueueMessage,
   type ReportEmailQueueMessage,
 } from "@workers/shared/queues";
-import { and, eq, isNotNull, lte } from "drizzle-orm";
-import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
+import { and, eq, isNotNull, isNull, lte, or } from "drizzle-orm";
+import {
+  emailNotifications,
+  integrationDeadLetters,
+  reminderDeliveries,
+  reminderSchedules,
+} from "~/lib/database/schema";
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
 import {
@@ -37,6 +42,49 @@ type NotificationQueueMessage = ReminderQueueMessage | ReportEmailQueueMessage;
 
 const MAX_SCHEDULE_BATCH = 25;
 const NOTIFICATION_QUEUE_NAME = "NOTIFICATION_QUEUE";
+const NOTIFICATION_DEAD_LETTER_QUEUE = "polaris-notifications";
+const MAX_REMINDER_DISPATCH_BATCH = 50;
+const REMINDER_DISPATCH_LEASE_MS = 5 * 60_000;
+const MAX_REPORT_EMAIL_ATTEMPTS = 5;
+const REPORT_EMAIL_LEASE_MS = 10 * 60_000;
+
+class NotificationQueueError extends Error {
+  constructor(
+    message: string,
+    readonly retryable = true,
+    readonly delaySeconds = 60,
+  ) {
+    super(message);
+    this.name = "NotificationQueueError";
+  }
+}
+
+function computeLeaseRetryDelay(
+  leaseExpiresAt: Date,
+  now = Date.now(),
+): number {
+  const remainingMs = leaseExpiresAt.getTime() - now;
+  if (remainingMs <= 0) {
+    return 5;
+  }
+  return Math.max(5, Math.min(300, Math.ceil(remainingMs / 1000)));
+}
+
+function buildReminderDeliveryKey(
+  scheduleId: string,
+  channel: string,
+  scheduledFor: Date,
+): string {
+  return `reminder:${scheduleId}:${channel}:${scheduledFor.getTime()}`;
+}
+
+function buildReportEmailDeliveryKey(message: ReportEmailQueueMessage): string {
+  return `report-email:${message.traceId}`;
+}
+
+function normalizeEmailAddress(value: string): string {
+  return value.trim().toLowerCase();
+}
 
 async function enqueueDueReminders(
   context: ReturnType<typeof createWorkerContext<NotificationWorkerEnv>>,
@@ -106,66 +154,33 @@ async function enqueueDueReminders(
       }
 
       const scheduledForDate = toDate(schedule.nextRunAt) ?? now;
-      const metadata = schedule.metadata
-        ? parseMaybeJson(schedule.metadata)
-        : undefined;
-
+      const scheduleCursor = schedule.nextRunAt ?? scheduledForDate;
       for (const channel of channels) {
-        const deliveryId = crypto.randomUUID();
+        const deliveryKey = buildReminderDeliveryKey(
+          schedule.id,
+          channel,
+          scheduledForDate,
+        );
 
         await db
           .insert(reminderDeliveries)
           .values({
-            id: deliveryId,
+            id: deliveryKey,
+            deliveryKey,
             scheduleId: schedule.id,
             patientId: schedule.patientId,
             channel,
-            status: "queued",
+            status: "pending",
             scheduledFor: scheduledForDate,
             sentAt: null,
+            dispatchLeaseExpiresAt: null,
+            queueEnqueuedAt: null,
             payload: schedule.metadata,
             error: null,
             createdAt: now,
             updatedAt: now,
           })
-          .onConflictDoUpdate({
-            target: [reminderDeliveries.id],
-            set: {
-              status: "queued",
-              updatedAt: now,
-              error: null,
-            },
-          });
-
-        const message = createReminderQueueMessage({
-          deliveryId,
-          scheduleId: schedule.id,
-          patientId: schedule.patientId,
-          cadence: schedule.cadence,
-          channels: [channel],
-          scheduledFor: Math.floor(scheduledForDate.getTime() / 1000),
-          metadata,
-        });
-
-        await enqueueReminderMessage(queue, message);
-        queuedDeliveries += 1;
-        metrics.queueJob({
-          queue: NOTIFICATION_QUEUE_NAME,
-          jobType: "reminder_delivery",
-          status: "queued",
-          durationMs: 0,
-          attempts: 0,
-          traceId: deliveryId,
-          requestId: context.requestId,
-        });
-
-        logger.info("Queued reminder delivery", {
-          deliveryId,
-          scheduleId: schedule.id,
-          patientId: schedule.patientId,
-          channel,
-          scheduledFor: scheduledForDate.toISOString(),
-        });
+          .onConflictDoNothing();
       }
 
       const nextRunDate = calculateNextRun({
@@ -174,21 +189,40 @@ async function enqueueDueReminders(
         referenceDate: scheduledForDate,
       });
 
-      await db
+      const claimedSchedule = await db
         .update(reminderSchedules)
         .set({
           lastRunAt: scheduledForDate,
           nextRunAt: nextRunDate,
           updatedAt: now,
         })
-        .where(eq(reminderSchedules.id, schedule.id));
+        .where(
+          and(
+            eq(reminderSchedules.id, schedule.id),
+            eq(reminderSchedules.active, true),
+            eq(reminderSchedules.nextRunAt, scheduleCursor),
+          ),
+        )
+        .returning({ id: reminderSchedules.id });
+
+      if (claimedSchedule.length === 0) {
+        logger.info("Skipping reminder schedule after claim race", {
+          scheduleId: schedule.id,
+          patientId: schedule.patientId,
+          scheduledFor: scheduledForDate.toISOString(),
+        });
+        continue;
+      }
+
+      processed += 1;
     }
 
-    processed += dueSchedules.length;
     if (dueSchedules.length < MAX_SCHEDULE_BATCH) {
       break;
     }
   }
+
+  queuedDeliveries += await dispatchPendingReminderDeliveries(context, metrics);
 
   metrics.record("notifications.reminder_scheduling", {
     dims: { status: "completed" },
@@ -210,6 +244,147 @@ async function enqueueDueReminders(
   }
 }
 
+async function dispatchPendingReminderDeliveries(
+  context: ReturnType<typeof createWorkerContext<NotificationWorkerEnv>>,
+  metrics: ReturnType<typeof createMetricsDispatcher>,
+): Promise<number> {
+  const queue = context.env.NOTIFICATION_QUEUE;
+  const logger = context.logger;
+  const db = getWorkerDb(context.env);
+
+  if (!queue) {
+    return 0;
+  }
+
+  const now = new Date();
+  const pendingDeliveries = await db
+    .select({
+      id: reminderDeliveries.id,
+      scheduleId: reminderDeliveries.scheduleId,
+      patientId: reminderDeliveries.patientId,
+      channel: reminderDeliveries.channel,
+      scheduledFor: reminderDeliveries.scheduledFor,
+      payload: reminderDeliveries.payload,
+      cadence: reminderSchedules.cadence,
+    })
+    .from(reminderDeliveries)
+    .innerJoin(
+      reminderSchedules,
+      eq(reminderDeliveries.scheduleId, reminderSchedules.id),
+    )
+    .where(
+      and(
+        eq(reminderDeliveries.status, "pending"),
+        lte(reminderDeliveries.scheduledFor, now),
+        or(
+          isNull(reminderDeliveries.dispatchLeaseExpiresAt),
+          lte(reminderDeliveries.dispatchLeaseExpiresAt, now),
+        ),
+      ),
+    )
+    .orderBy(reminderDeliveries.scheduledFor)
+    .limit(MAX_REMINDER_DISPATCH_BATCH);
+
+  let queuedDeliveries = 0;
+
+  for (const delivery of pendingDeliveries) {
+    const claimTime = new Date();
+    const leaseExpiresAt = new Date(
+      claimTime.getTime() + REMINDER_DISPATCH_LEASE_MS,
+    );
+    const claimedDelivery = await db
+      .update(reminderDeliveries)
+      .set({
+        dispatchLeaseExpiresAt: leaseExpiresAt,
+        updatedAt: claimTime,
+      })
+      .where(
+        and(
+          eq(reminderDeliveries.id, delivery.id),
+          eq(reminderDeliveries.status, "pending"),
+          or(
+            isNull(reminderDeliveries.dispatchLeaseExpiresAt),
+            lte(reminderDeliveries.dispatchLeaseExpiresAt, claimTime),
+          ),
+        ),
+      )
+      .returning({ id: reminderDeliveries.id });
+
+    if (claimedDelivery.length === 0) {
+      continue;
+    }
+
+    const scheduledForDate = toDate(delivery.scheduledFor) ?? claimTime;
+    const metadata = delivery.payload
+      ? parseMaybeJson(delivery.payload)
+      : undefined;
+    const message = createReminderQueueMessage({
+      deliveryId: delivery.id,
+      scheduleId: delivery.scheduleId,
+      patientId: delivery.patientId,
+      cadence: delivery.cadence,
+      channels: [delivery.channel],
+      scheduledFor: Math.floor(scheduledForDate.getTime() / 1000),
+      metadata,
+    });
+
+    try {
+      await enqueueReminderMessage(queue, message);
+      const queuedAt = new Date();
+      await db
+        .update(reminderDeliveries)
+        .set({
+          status: "queued",
+          queueEnqueuedAt: queuedAt,
+          dispatchLeaseExpiresAt: null,
+          error: null,
+          updatedAt: queuedAt,
+        })
+        .where(eq(reminderDeliveries.id, delivery.id));
+
+      queuedDeliveries += 1;
+      metrics.queueJob({
+        queue: NOTIFICATION_QUEUE_NAME,
+        jobType: "reminder_delivery",
+        status: "queued",
+        durationMs: 0,
+        attempts: 0,
+        traceId: delivery.id,
+        requestId: context.requestId,
+      });
+
+      logger.info("Queued reminder delivery", {
+        deliveryId: delivery.id,
+        scheduleId: delivery.scheduleId,
+        patientId: delivery.patientId,
+        channel: delivery.channel,
+        scheduledFor: scheduledForDate.toISOString(),
+      });
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      const failedAt = new Date();
+      await db
+        .update(reminderDeliveries)
+        .set({
+          status: "pending",
+          dispatchLeaseExpiresAt: null,
+          error: failure.message,
+          updatedAt: failedAt,
+        })
+        .where(eq(reminderDeliveries.id, delivery.id));
+
+      logger.error("Failed to enqueue reminder delivery", {
+        deliveryId: delivery.id,
+        scheduleId: delivery.scheduleId,
+        patientId: delivery.patientId,
+        error: failure.message,
+      });
+    }
+  }
+
+  return queuedDeliveries;
+}
+
 async function processReminderDelivery(
   env: NotificationWorkerEnv,
   message: ReminderQueueMessage,
@@ -218,15 +393,41 @@ async function processReminderDelivery(
   const db = getWorkerDb(env);
   const now = new Date();
 
-  await db
+  const updatedDelivery = await db
     .update(reminderDeliveries)
     .set({
       status: "sent",
       sentAt: now,
       error: null,
+      dispatchLeaseExpiresAt: null,
       updatedAt: now,
     })
-    .where(eq(reminderDeliveries.id, message.deliveryId));
+    .where(
+      and(
+        eq(reminderDeliveries.id, message.deliveryId),
+        or(
+          eq(reminderDeliveries.status, "pending"),
+          eq(reminderDeliveries.status, "queued"),
+        ),
+      ),
+    )
+    .returning({ id: reminderDeliveries.id });
+
+  if (updatedDelivery.length === 0) {
+    const [existingDelivery] = await db
+      .select({ status: reminderDeliveries.status })
+      .from(reminderDeliveries)
+      .where(eq(reminderDeliveries.id, message.deliveryId))
+      .limit(1);
+
+    logger.info("Skipping reminder delivery state update", {
+      deliveryId: message.deliveryId,
+      patientId: message.patientId,
+      channels: message.channels,
+      status: existingDelivery?.status ?? "missing",
+    });
+    return;
+  }
 
   logger.info("Marked reminder as sent", {
     deliveryId: message.deliveryId,
@@ -258,50 +459,244 @@ function traceIdForPayload(payload: NotificationQueueMessage) {
   return isReportEmailMessage(payload) ? payload.traceId : payload.deliveryId;
 }
 
+function normalizeNotificationError(error: unknown): NotificationQueueError {
+  if (error instanceof NotificationQueueError) {
+    return error;
+  }
+
+  const failure = error instanceof Error ? error : new Error(String(error));
+  if (failure.message === "EMAIL binding is not configured") {
+    return new NotificationQueueError(failure.message, false, 0);
+  }
+
+  return new NotificationQueueError(failure.message, true, 60);
+}
+
+async function recordNotificationDeadLetter(
+  env: NotificationWorkerEnv,
+  payload: ReportEmailQueueMessage,
+  error: Error,
+  attempts: number,
+) {
+  const db = getWorkerDb(env);
+  const now = new Date();
+  await db.insert(integrationDeadLetters).values({
+    id: crypto.randomUUID(),
+    queueName: NOTIFICATION_DEAD_LETTER_QUEUE,
+    payload: JSON.stringify(payload),
+    lastError: error.message,
+    attempts,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
 async function processReportEmailDelivery(
   env: NotificationWorkerEnv,
   message: ReportEmailQueueMessage,
   logger: WorkerLogger,
+  attempts: number,
 ) {
-  const pdfObject = await env.R2.get(message.pdfR2Key);
-  if (!pdfObject) {
-    throw new Error(`PDF object not found: ${message.pdfR2Key}`);
+  const db = getWorkerDb(env);
+  const deliveryKey = buildReportEmailDeliveryKey(message);
+  const subject = buildReportEmailSubject(message.reportType);
+  const now = new Date();
+
+  await db
+    .insert(emailNotifications)
+    .values({
+      id: deliveryKey,
+      to: normalizeEmailAddress(message.to),
+      subject,
+      template: "report_email",
+      data: JSON.stringify({
+        reportType: message.reportType,
+        reportId: message.reportId,
+        patientId: message.patientId,
+        pdfR2Key: message.pdfR2Key,
+        requestedBy: message.requestedBy,
+        fileName: message.fileName ?? null,
+        traceId: message.traceId,
+        queuedAt: message.queuedAt,
+      }),
+      priority: "normal",
+      scheduledAt: toDate(message.queuedAt) ?? now,
+      status: "pending",
+      retryCount: 0,
+      idempotencyKey: deliveryKey,
+      leaseExpiresAt: null,
+      lastError: null,
+      providerMessageId: null,
+      createdAt: now,
+      updatedAt: now,
+      sentAt: null,
+    })
+    .onConflictDoNothing();
+
+  const leaseExpiresAt = new Date(now.getTime() + REPORT_EMAIL_LEASE_MS);
+  const claimedNotification = await db
+    .update(emailNotifications)
+    .set({
+      status: "processing",
+      retryCount: attempts,
+      leaseExpiresAt,
+      lastError: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(emailNotifications.id, deliveryKey),
+        or(
+          eq(emailNotifications.status, "pending"),
+          and(
+            eq(emailNotifications.status, "processing"),
+            or(
+              isNull(emailNotifications.leaseExpiresAt),
+              lte(emailNotifications.leaseExpiresAt, now),
+            ),
+          ),
+        ),
+      ),
+    )
+    .returning({ id: emailNotifications.id });
+
+  if (claimedNotification.length === 0) {
+    const [existingNotification] = await db
+      .select({
+        status: emailNotifications.status,
+        leaseExpiresAt: emailNotifications.leaseExpiresAt,
+      })
+      .from(emailNotifications)
+      .where(eq(emailNotifications.id, deliveryKey))
+      .limit(1);
+
+    if (existingNotification?.status === "sent") {
+      logger.info("Skipping duplicate report email delivery", {
+        deliveryKey,
+        reportType: message.reportType,
+        reportId: message.reportId,
+        to: message.to,
+      });
+      return;
+    }
+
+    if (existingNotification?.status === "failed") {
+      logger.warn("Skipping report email delivery after terminal failure", {
+        deliveryKey,
+        reportType: message.reportType,
+        reportId: message.reportId,
+        to: message.to,
+      });
+      return;
+    }
+
+    if (
+      existingNotification?.status === "processing" &&
+      existingNotification.leaseExpiresAt &&
+      existingNotification.leaseExpiresAt.getTime() > now.getTime()
+    ) {
+      throw new NotificationQueueError(
+        "Report email delivery is already in progress",
+        true,
+        computeLeaseRetryDelay(existingNotification.leaseExpiresAt),
+      );
+    }
+
+    throw new NotificationQueueError(
+      "Report email delivery could not be claimed",
+      true,
+      30,
+    );
   }
 
-  const pdfBytes = await pdfObject.arrayBuffer();
-  const subject = buildReportEmailSubject(message.reportType);
-  const html = buildReportEmailHtml({
-    reportType: message.reportType,
-    reportId: message.reportId,
-  });
-  const text = buildReportEmailText({
-    reportType: message.reportType,
-    reportId: message.reportId,
-  });
-  const filename =
-    message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;
+  try {
+    const pdfObject = await env.R2.get(message.pdfR2Key);
+    if (!pdfObject) {
+      throw new Error(`PDF object not found: ${message.pdfR2Key}`);
+    }
 
-  await sendEmailMessage(env, {
-    to: message.to,
-    subject,
-    html,
-    text,
-    attachments: [
-      {
-        filename,
-        content: pdfBytes,
-        type: "application/pdf",
-        disposition: "attachment",
-      },
-    ],
-  });
+    const pdfBytes = await pdfObject.arrayBuffer();
+    const html = buildReportEmailHtml({
+      reportType: message.reportType,
+      reportId: message.reportId,
+    });
+    const text = buildReportEmailText({
+      reportType: message.reportType,
+      reportId: message.reportId,
+    });
+    const filename =
+      message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;
 
-  logger.info("Sent report email with PDF attachment", {
-    reportType: message.reportType,
-    reportId: message.reportId,
-    patientId: message.patientId,
-    to: message.to,
-  });
+    const providerMessageId = await sendEmailMessage(env, {
+      to: message.to,
+      subject,
+      html,
+      text,
+      attachments: [
+        {
+          filename,
+          content: pdfBytes,
+          type: "application/pdf",
+          disposition: "attachment",
+        },
+      ],
+    });
+
+    const sentAt = new Date();
+    await db
+      .update(emailNotifications)
+      .set({
+        status: "sent",
+        retryCount: attempts,
+        leaseExpiresAt: null,
+        lastError: null,
+        providerMessageId,
+        sentAt,
+        updatedAt: sentAt,
+      })
+      .where(eq(emailNotifications.id, deliveryKey));
+
+    logger.info("Sent report email with PDF attachment", {
+      deliveryKey,
+      reportType: message.reportType,
+      reportId: message.reportId,
+      patientId: message.patientId,
+      to: message.to,
+      providerMessageId,
+    });
+  } catch (error) {
+    const failure = normalizeNotificationError(error);
+    const failedAt = new Date();
+    if (failure.retryable && attempts < MAX_REPORT_EMAIL_ATTEMPTS) {
+      await db
+        .update(emailNotifications)
+        .set({
+          status: "pending",
+          retryCount: attempts,
+          leaseExpiresAt: null,
+          lastError: failure.message,
+          updatedAt: failedAt,
+        })
+        .where(eq(emailNotifications.id, deliveryKey));
+
+      throw failure;
+    }
+
+    await db
+      .update(emailNotifications)
+      .set({
+        status: "failed",
+        retryCount: attempts,
+        leaseExpiresAt: null,
+        lastError: failure.message,
+        updatedAt: failedAt,
+      })
+      .where(eq(emailNotifications.id, deliveryKey));
+
+    await recordNotificationDeadLetter(env, message, failure, attempts);
+    throw new NotificationQueueError(failure.message, false, 0);
+  }
 }
 
 function parseMaybeJson(input: string): Record<string, unknown> | undefined {
@@ -369,7 +764,7 @@ async function handleQueue(
 
     try {
       if (isReportEmailMessage(payload)) {
-        await processReportEmailDelivery(env, payload, logger);
+        await processReportEmailDelivery(env, payload, logger, msg.attempts);
       } else {
         await processReminderDelivery(env, payload, logger);
       }
@@ -385,11 +780,12 @@ async function handleQueue(
         requestId: context.requestId,
       });
     } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
+      const failure = normalizeNotificationError(error);
       logger.error("Notification queue processing failed", {
         jobType,
         traceId,
         error: failure.message,
+        retryable: failure.retryable,
       });
       metrics.queueJob({
         queue: NOTIFICATION_QUEUE_NAME,
@@ -401,7 +797,12 @@ async function handleQueue(
         requestId: context.requestId,
         error: failure.message,
       });
-      msg.retry({ delaySeconds: 60 });
+
+      if (failure.retryable) {
+        msg.retry({ delaySeconds: failure.delaySeconds });
+      } else {
+        msg.ack();
+      }
     }
   }
 }

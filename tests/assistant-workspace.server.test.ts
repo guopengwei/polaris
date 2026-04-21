@@ -149,4 +149,40 @@ describe("assistant workspace services", () => {
     expect(usage[0]?.tokensPrompt).toBe(320);
     expect(usage[0]?.tokensCompletion).toBe(650);
   });
+
+  it("merges concurrent usage counter updates into one daily row", async () => {
+    const { db } = context;
+    const patientId = await seedUser();
+
+    await Promise.all([
+      updateUsageCounters(patientId, {
+        prompts: 1,
+        responses: 0,
+        tokensPrompt: 100,
+        tokensCompletion: 0,
+      }),
+      updateUsageCounters(patientId, {
+        prompts: 2,
+        responses: 1,
+        tokensPrompt: 200,
+        tokensCompletion: 300,
+      }),
+      updateUsageCounters(patientId, {
+        prompts: 3,
+        responses: 1,
+        tokensPrompt: 50,
+        tokensCompletion: 25,
+      }),
+    ]);
+
+    const usage = await db.query.assistantUsageDaily.findMany({
+      where: eq(assistantUsageDaily.patientId, patientId),
+    });
+
+    expect(usage).toHaveLength(1);
+    expect(usage[0]?.prompts).toBe(6);
+    expect(usage[0]?.responses).toBe(2);
+    expect(usage[0]?.tokensPrompt).toBe(350);
+    expect(usage[0]?.tokensCompletion).toBe(325);
+  });
 });

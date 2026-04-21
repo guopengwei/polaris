@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, MoreVerticalIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { useFetcher } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
@@ -44,8 +44,16 @@ export function ConversationView({
   const [olderMessages, setOlderMessages] = useState<Message[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(messages.length >= 100);
+  const activeThreadIdRef = useRef(thread.id);
+  const paginationRequestIdRef = useRef(0);
+  const paginationAbortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    activeThreadIdRef.current = thread.id;
+    paginationRequestIdRef.current += 1;
+    paginationAbortControllerRef.current?.abort();
+    paginationAbortControllerRef.current = null;
+
     if (!thread.id) {
       setHasMore(false);
       return;
@@ -86,17 +94,32 @@ export function ConversationView({
   // Pagination Logic
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore) return;
+    const requestedThreadId = thread.id;
+    const requestId = paginationRequestIdRef.current + 1;
+    const abortController = new AbortController();
+
+    paginationRequestIdRef.current = requestId;
+    paginationAbortControllerRef.current = abortController;
     setLoadingMore(true);
 
     try {
       const offset = olderMessages.length + messages.length;
       const res = await fetch(
         `/api/messages?threadId=${thread.id}&offset=${offset}&limit=50`,
+        { signal: abortController.signal },
       );
       if (!res.ok) return;
 
       const body = (await res.json()) as { messages?: Message[] };
       const fetched = body.messages ?? [];
+
+      if (
+        abortController.signal.aborted ||
+        activeThreadIdRef.current !== requestedThreadId ||
+        paginationRequestIdRef.current !== requestId
+      ) {
+        return;
+      }
 
       if (fetched.length < 50) setHasMore(false);
       if (fetched.length > 0) {
@@ -116,8 +139,22 @@ export function ConversationView({
         }));
         setOlderMessages((prev) => [...parsed, ...prev]);
       }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      throw error;
     } finally {
-      setLoadingMore(false);
+      if (paginationAbortControllerRef.current === abortController) {
+        paginationAbortControllerRef.current = null;
+      }
+
+      if (
+        activeThreadIdRef.current === requestedThreadId &&
+        paginationRequestIdRef.current === requestId
+      ) {
+        setLoadingMore(false);
+      }
     }
   }, [loadingMore, hasMore, olderMessages.length, messages.length, thread.id]);
 

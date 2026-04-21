@@ -33,7 +33,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, or, sql } from "drizzle-orm";
 import {
   aiTasks,
   biomarkerResults,
@@ -1135,45 +1135,64 @@ async function enqueueAiFollowUp(
     const failure = error instanceof Error ? error : new Error(String(error));
     const failureTime = new Date();
     if (runtimeV2Enabled) {
-      const [failedJob] = await db
+      await db
+        .update(aiTasks)
+        .set({
+          status: "queued",
+          lastError: failure.message,
+          traceId: null,
+          queuedAt: failureTime,
+          startedAt: null,
+          completedAt: null,
+          updatedAt: failureTime,
+        })
+        .where(eq(aiTasks.id, resolvedTaskId));
+
+      const [recoveredJob] = await db
         .update(llmJobs)
         .set({
-          status: "failed",
+          status: "queued",
           lastError: failure.message,
-          completedAt: failureTime,
+          traceId: null,
+          claimedAt: null,
+          leaseExpiresAt: null,
+          completedAt: null,
+          availableAt: failureTime,
+          queuedAt: failureTime,
           updatedAt: failureTime,
         })
         .where(
           and(
             eq(llmJobs.id, resolvedTaskId),
             eq(llmJobs.worker, "ai"),
-            eq(llmJobs.status, "queued"),
+            or(eq(llmJobs.status, "queued"), eq(llmJobs.status, "processing")),
           ),
         )
         .returning({
           attempt: llmJobs.attempt,
           sweepAttempts: llmJobs.sweepAttempts,
         });
-      if (failedJob) {
-        metrics.record("llm_job.failed", {
+      if (recoveredJob) {
+        metrics.record("llm_job.enqueue_recovery", {
           dims: {
             worker: "ai",
             jobType: task.taskType,
             phase: "default",
-            status: "failed",
+            status: "queued",
             reason: "enqueue_failed",
           },
           values: {
             count: 1,
-            attempt: failedJob.attempt,
-            sweepAttempts: failedJob.sweepAttempts,
+            attempt: recoveredJob.attempt,
+            sweepAttempts: recoveredJob.sweepAttempts,
           },
           traceId: messageTraceId,
+          requestId: message.jobId,
           error: failure.message,
         });
       }
       logger.warn(
-        "Canonical AI follow-up enqueue failed; sweeper recovery may be needed",
+        "Canonical AI follow-up enqueue deferred for sweeper recovery",
         {
           taskId: resolvedTaskId,
           documentId: message.documentId,

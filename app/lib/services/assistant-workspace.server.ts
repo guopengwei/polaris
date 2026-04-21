@@ -17,6 +17,7 @@ import {
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { hasCaregiverAccess } from "~/lib/services/caregiver-access.server";
 
 type AssistantSessionRecord = typeof assistantSessions.$inferSelect;
 type AssistantMessageRecord = typeof assistantMessages.$inferSelect;
@@ -353,16 +354,10 @@ export async function verifyCaregiverAccess(
   caregiverId: string,
   patientId: string,
 ): Promise<boolean> {
-  const relationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.caregiverId, caregiverId),
-      eq(patientCaregivers.patientId, patientId),
-      eq(patientCaregivers.status, "accepted"),
-      isNull(patientCaregivers.deletedAt),
-    ),
+  return hasCaregiverAccess({
+    caregiverId,
+    patientId,
   });
-
-  return relationship !== undefined;
 }
 
 export function generatePromptSuggestions(
@@ -460,39 +455,30 @@ export async function updateUsageCounters(
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date();
 
-  const existing = await db.query.assistantUsageDaily.findFirst({
-    where: and(
-      eq(assistantUsageDaily.patientId, patientId),
-      eq(assistantUsageDaily.usageDate, today),
-    ),
-  });
-
-  if (existing) {
-    await db
-      .update(assistantUsageDaily)
-      .set({
-        prompts: existing.prompts + prompts,
-        responses: existing.responses + responses,
-        tokensPrompt: existing.tokensPrompt + tokensPrompt,
-        tokensCompletion: existing.tokensCompletion + tokensCompletion,
+  await db
+    .insert(assistantUsageDaily)
+    .values({
+      id: crypto.randomUUID(),
+      patientId,
+      usageDate: today,
+      prompts,
+      responses,
+      tokensPrompt,
+      tokensCompletion,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [assistantUsageDaily.patientId, assistantUsageDaily.usageDate],
+      set: {
+        prompts: sql`${assistantUsageDaily.prompts} + ${prompts}`,
+        responses: sql`${assistantUsageDaily.responses} + ${responses}`,
+        tokensPrompt: sql`${assistantUsageDaily.tokensPrompt} + ${tokensPrompt}`,
+        tokensCompletion: sql`${assistantUsageDaily.tokensCompletion} + ${tokensCompletion}`,
         updatedAt: now,
-      })
-      .where(eq(assistantUsageDaily.id, existing.id))
-      .run();
-    return;
-  }
-
-  await db.insert(assistantUsageDaily).values({
-    id: crypto.randomUUID(),
-    patientId,
-    usageDate: today,
-    prompts,
-    responses,
-    tokensPrompt,
-    tokensCompletion,
-    createdAt: now,
-    updatedAt: now,
-  });
+      },
+    })
+    .run();
 }
 
 function deriveTitleFromPrompt(prompt: string, fallbackTitle: string) {

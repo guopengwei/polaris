@@ -23,6 +23,11 @@ import {
   createReportEmailQueueMessage,
   type ReportEmailQueueMessage,
 } from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+import {
+  emailNotifications,
+  integrationDeadLetters,
+} from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 
 const sendMock = vi.fn();
@@ -94,8 +99,10 @@ describe("notifications worker report_email queue path", () => {
     context?.dispose();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     sendMock.mockReset();
+    await context.db.delete(integrationDeadLetters).run();
+    await context.db.delete(emailNotifications).run();
   });
 
   it("fetches the PDF from R2 and sends a report email attachment", async () => {
@@ -143,6 +150,16 @@ describe("notifications worker report_email queue path", () => {
     expect(
       new Uint8Array(emailArgs.attachments?.[0]?.content ?? new ArrayBuffer(0)),
     ).toEqual(pdfBytes);
+
+    const [emailNotification] = await context.db
+      .select()
+      .from(emailNotifications)
+      .where(eq(emailNotifications.id, `report-email:${payload.traceId}`))
+      .limit(1);
+
+    expect(emailNotification?.status).toBe("sent");
+    expect(emailNotification?.providerMessageId).toBe("email-4");
+    expect(emailNotification?.retryCount).toBe(1);
   });
 
   it("retries the message when the PDF object is missing", async () => {
@@ -166,5 +183,91 @@ describe("notifications worker report_email queue path", () => {
     expect(ack).not.toHaveBeenCalled();
     expect(retry).toHaveBeenCalledOnce();
     expect(sendMock).not.toHaveBeenCalled();
+
+    const [emailNotification] = await context.db
+      .select()
+      .from(emailNotifications)
+      .where(eq(emailNotifications.id, `report-email:${payload.traceId}`))
+      .limit(1);
+
+    expect(emailNotification?.status).toBe("pending");
+    expect(emailNotification?.lastError).toContain("PDF object not found");
+    expect(emailNotification?.retryCount).toBe(2);
+  });
+
+  it("does not resend a report email when the same queue message is redelivered", async () => {
+    const pdfKey = "reports/patient-1/guideline/report-duplicate.pdf";
+    await context.env.R2.put(pdfKey, new Uint8Array([1, 2, 3, 4]));
+    sendMock.mockResolvedValue({ messageId: "email-dedupe" });
+
+    const payload = createReportEmailQueueMessage({
+      to: "doctor@example.com",
+      reportType: "guideline",
+      reportId: "report-2",
+      patientId: "patient-1",
+      pdfR2Key: pdfKey,
+      requestedBy: "patient-1",
+    });
+
+    const firstBatch = createMessageBatch(payload, {
+      attempts: 1,
+      ack: vi.fn(),
+      retry: vi.fn(),
+    });
+    await notificationWorker.queue(
+      firstBatch,
+      context.env,
+      createExecutionContext(),
+    );
+
+    const secondBatch = createMessageBatch(payload, {
+      attempts: 2,
+      ack: vi.fn(),
+      retry: vi.fn(),
+    });
+    await notificationWorker.queue(
+      secondBatch,
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(firstBatch.messages[0]?.ack).toHaveBeenCalledOnce();
+    expect(secondBatch.messages[0]?.ack).toHaveBeenCalledOnce();
+    expect(secondBatch.messages[0]?.retry).not.toHaveBeenCalled();
+  });
+
+  it("dead-letters terminal report email failures", async () => {
+    const payload = createReportEmailQueueMessage({
+      to: "doctor@example.com",
+      reportType: "guideline",
+      reportId: "report-3",
+      patientId: "patient-1",
+      pdfR2Key: "reports/patient-1/guideline/missing-terminal.pdf",
+      requestedBy: "patient-1",
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(payload, { attempts: 5, ack, retry });
+    const execution = createExecutionContext();
+
+    await notificationWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const [emailNotification] = await context.db
+      .select()
+      .from(emailNotifications)
+      .where(eq(emailNotifications.id, `report-email:${payload.traceId}`))
+      .limit(1);
+    expect(emailNotification?.status).toBe("failed");
+    expect(emailNotification?.retryCount).toBe(5);
+
+    const deadLetters = await context.db.select().from(integrationDeadLetters);
+    expect(deadLetters).toHaveLength(1);
+    expect(deadLetters[0]?.queueName).toBe("polaris-notifications");
   });
 });

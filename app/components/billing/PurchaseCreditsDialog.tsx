@@ -1,5 +1,5 @@
 import { CheckIcon, LoaderIcon, SparklesIcon } from "lucide-react";
-import { useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer } from "react";
 import { useFetcher, useRouteLoaderData } from "react-router";
 
 import { Button } from "~/components/ui/button";
@@ -111,6 +111,8 @@ export function PurchaseCreditsDialog({
 
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state !== "idle";
+  const checkoutUrl =
+    typeof fetcher.data?.url === "string" ? fetcher.data.url : null;
 
   const parsedCustomCredits = Number.parseInt(creditState.customCredits, 10);
   const customCreditsValue = Number.isNaN(parsedCustomCredits)
@@ -161,10 +163,11 @@ export function PurchaseCreditsDialog({
     });
   };
 
-  // Handle successful checkout - redirect to Stripe
-  if (fetcher.data?.url) {
-    window.location.href = fetcher.data.url;
-  }
+  useEffect(() => {
+    if (checkoutUrl) {
+      window.location.assign(checkoutUrl);
+    }
+  }, [checkoutUrl]);
 
   const isValidPurchase = effectiveCredits >= MIN_CREDITS;
 

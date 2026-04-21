@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -16,6 +17,7 @@ import {
   getCaregiverPatients,
   getPatientCaregivers,
   hasCaregiverAccess,
+  hasCaregiverCapability,
   inviteCaregiver,
   revokeAccess,
   updateCaregiverAccessLevel,
@@ -176,6 +178,79 @@ describe("caregiver access service", () => {
     expect(relationships[0]?.acceptedAt).toBeTruthy();
   });
 
+  it("does not allow expired invitations to be accepted", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+
+    await context.db
+      .update(patientCaregivers)
+      .set({
+        invitationExpiresAt: new Date(Date.now() - 60_000),
+        updatedAt: new Date(),
+      })
+      .where(eq(patientCaregivers.id, relationshipId));
+
+    await expect(
+      acceptInvitation({
+        relationshipId,
+        caregiverId,
+      }),
+    ).rejects.toThrow("invitation-expired");
+
+    const relationship = await context.db.query.patientCaregivers.findFirst({
+      where: (table, { eq: isEqual }) => isEqual(table.id, relationshipId),
+    });
+
+    expect(relationship?.status).toBe("pending");
+    expect(relationship?.acceptedAt).toBeNull();
+  });
+
+  it("reissues expired pending invitations instead of rejecting them as duplicates", async () => {
+    const patientId = await seedPatient();
+    await seedCaregiver();
+
+    const firstInvite = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      relationship: "Friend",
+      invitedBy: patientId,
+    });
+
+    await context.db
+      .update(patientCaregivers)
+      .set({
+        invitationExpiresAt: new Date(Date.now() - 60_000),
+        updatedAt: new Date(),
+      })
+      .where(eq(patientCaregivers.id, firstInvite.relationshipId));
+
+    const secondInvite = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      relationship: "Sibling",
+      invitedBy: patientId,
+    });
+
+    expect(secondInvite.relationshipId).toBe(firstInvite.relationshipId);
+
+    const relationship = await context.db.query.patientCaregivers.findFirst({
+      where: (table, { eq: isEqual }) =>
+        isEqual(table.id, firstInvite.relationshipId),
+    });
+
+    expect(relationship?.status).toBe("pending");
+    expect(relationship?.relationship).toBe("Sibling");
+    expect(
+      (relationship?.invitationExpiresAt?.getTime() ?? 0) > Date.now(),
+    ).toBe(true);
+  });
+
   it("verifies caregiver has access after acceptance", async () => {
     const patientId = await seedPatient();
     const caregiverId = await seedCaregiver();
@@ -201,6 +276,33 @@ describe("caregiver access service", () => {
       patientId,
     });
     expect(afterAccess).toBe(true);
+  });
+
+  it("distinguishes caregiver view access from edit capability", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+
+    await acceptInvitation({ relationshipId, caregiverId });
+
+    const hasViewCapability = await hasCaregiverCapability({
+      patientId,
+      caregiverId,
+      requiredAccessLevel: "view",
+    });
+    const hasEditCapability = await hasCaregiverCapability({
+      patientId,
+      caregiverId,
+      requiredAccessLevel: "edit",
+    });
+
+    expect(hasViewCapability).toBe(true);
+    expect(hasEditCapability).toBe(false);
   });
 
   it("revokes caregiver access", async () => {

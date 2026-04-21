@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -19,11 +19,12 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.ai.jsonc",
   "wrangler.doc.jsonc",
   "wrangler.api.jsonc",
+  "wrangler.second-opinion.jsonc",
 
   // Phase 2: Main application (depends on services)
   "wrangler.jsonc",
 
-  // Phase 3: Queue consumers (independent)
+  // Phase 3: Queue consumers and scheduled workers (independent)
   "wrangler.payments.jsonc",
   "wrangler.notifications.jsonc",
   "wrangler.pdf.jsonc",
@@ -33,6 +34,8 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.payouts.jsonc",
   "wrangler.cohorts.jsonc",
   "wrangler.exports.jsonc",
+  "wrangler.molecular-tumor-board.jsonc",
+  "wrangler.cleanup.jsonc",
 
   // Phase 4: Analytics workers (independent)
   "wrangler.analytics-cost.jsonc",
@@ -46,15 +49,31 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function parseJsonc(content) {
+  return Function(`"use strict"; return (${content});`)();
+}
+
+function readWranglerConfig(configPath) {
+  const absoluteConfigPath = join(projectRoot, configPath);
+  return parseJsonc(readFileSync(absoluteConfigPath, "utf8"));
+}
+
+export function resolveDeploymentEnvironment(envName) {
+  if (!envName || envName === "production") {
+    return undefined;
+  }
+  return envName;
+}
+
 /**
  * Find all wrangler config files in the project root
  * Workers are deployed in a specific order to respect service bindings:
- * 1. Service workers (guideline, deep-search, ai, doc, api) - deployed first as they're bound to main app
+ * 1. Service workers (guideline, deep-search, ai, doc, api, second-opinion) - deployed first as they're bound to main app
  * 2. Main app - depends on service workers
- * 3. Queue consumers - can be deployed in any order
+ * 3. Queue consumers and scheduled workers - can be deployed in any order
  * 4. Analytics workers - can be deployed in any order
  */
-function findWranglerConfigs() {
+export function findWranglerConfigs() {
   const entries = readdirSync(projectRoot, { withFileTypes: true });
 
   const allConfigs = entries
@@ -86,10 +105,21 @@ function findWranglerConfigs() {
   });
 }
 
+export function findConfigsMissingEnvironment(configPaths, envName) {
+  if (!envName) {
+    return [];
+  }
+
+  return configPaths.filter((configPath) => {
+    const config = readWranglerConfig(configPath);
+    return !config.env || !(envName in config.env);
+  });
+}
+
 /**
  * Parse command line arguments
  */
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const options = {
     env: undefined,
     dryRun: false,
@@ -99,10 +129,13 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--") {
-      // End of options
-    } else if (arg === "--env" || arg === "-e") {
+      break;
+    }
+    if (arg === "--env" || arg === "-e") {
       options.env = argv[index + 1];
       index += 1;
+    } else if (arg.startsWith("--env=")) {
+      options.env = arg.slice("--env=".length);
     } else if (arg === "--dry-run") {
       options.dryRun = true;
     } else if (arg === "--skip-build") {
@@ -124,8 +157,11 @@ function execCommand(command, args, cwd = projectRoot) {
 
     const child = spawn(command, args, {
       cwd,
+      env: {
+        ...process.env,
+        WRANGLER_LOG_PATH: ".wrangler/logs",
+      },
       stdio: "inherit",
-      shell: true,
     });
 
     child.on("error", reject);
@@ -142,16 +178,18 @@ function execCommand(command, args, cwd = projectRoot) {
 /**
  * Deploy a single worker
  */
-async function deployWorker(configPath, envName, dryRun) {
-  const args = ["wrangler", "deploy"];
-
-  if (configPath !== "wrangler.jsonc") {
-    args.push("--config", configPath);
-  }
+export function buildDeployArgs(configPath, envName) {
+  const args = ["exec", "wrangler", "deploy", "--config", configPath];
 
   if (envName) {
     args.push("--env", envName);
   }
+
+  return args;
+}
+
+async function deployWorker(configPath, envName, dryRun) {
+  const args = buildDeployArgs(configPath, envName);
 
   if (dryRun) {
     console.log(`ℹ️  [dry-run] Would deploy: pnpm ${args.join(" ")}`);
@@ -197,6 +235,8 @@ async function deployWorker(configPath, envName, dryRun) {
  */
 async function main() {
   const { env, dryRun, skipBuild } = parseArgs(process.argv.slice(2));
+  const deploymentEnv = resolveDeploymentEnvironment(env);
+  const environmentLabel = deploymentEnv ?? "production";
 
   console.log("🚀 Polaris Multi-Worker Deployment");
   console.log("===================================\n");
@@ -205,29 +245,38 @@ async function main() {
     console.log("🔍 DRY RUN MODE - No actual deployments will occur\n");
   }
 
-  if (env) {
-    console.log(`📦 Environment: ${env}`);
-  } else {
-    console.log("📦 Environment: default (production)");
-  }
+  console.log(`📦 Environment: ${environmentLabel}`);
 
-  // Step 1: Build the application (only for main app)
-  if (!skipBuild) {
-    console.log("\n📦 Building application...");
-    if (!dryRun) {
-      await execCommand("pnpm", ["react-router", "build"]);
-    } else {
-      console.log("ℹ️  [dry-run] Would run: pnpm react-router build");
-    }
-  } else {
-    console.log("\n⏭️  Skipping build (--skip-build flag provided)");
-  }
-
-  // Step 2: Find all wrangler configs
+  // Step 1: Find all wrangler configs
   const wranglerConfigs = findWranglerConfigs();
 
   if (wranglerConfigs.length === 0) {
     throw new Error("❌ No wrangler config files found!");
+  }
+
+  const missingEnvironmentConfigs = findConfigsMissingEnvironment(
+    wranglerConfigs,
+    deploymentEnv,
+  );
+  if (missingEnvironmentConfigs.length > 0) {
+    throw new Error(
+      [
+        `Cannot deploy to named environment "${deploymentEnv}" because these configs do not define env.${deploymentEnv}:`,
+        ...missingEnvironmentConfigs.map((configPath) => `- ${configPath}`),
+      ].join("\n"),
+    );
+  }
+
+  // Step 2: Build the application (only for main app)
+  if (!skipBuild) {
+    console.log("\n📦 Building application...");
+    if (!dryRun) {
+      await execCommand("pnpm", ["build"]);
+    } else {
+      console.log("ℹ️  [dry-run] Would run: pnpm build");
+    }
+  } else {
+    console.log("\n⏭️  Skipping build (--skip-build flag provided)");
   }
 
   console.log(`\n📋 Found ${wranglerConfigs.length} worker(s) to deploy:`);
@@ -243,7 +292,7 @@ async function main() {
 
   for (const config of wranglerConfigs) {
     try {
-      await deployWorker(config, env, dryRun);
+      await deployWorker(config, deploymentEnv, dryRun);
       successCount++;
       console.log(`✅ Successfully deployed: ${config}\n`);
     } catch (error) {

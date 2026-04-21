@@ -823,13 +823,20 @@ describe("document worker binary ingest", () => {
         .from(llmJobs)
         .where(eq(llmJobs.patientId, patientId))
         .limit(1);
+      const [legacyTask] = await context.db
+        .select()
+        .from(aiTasks)
+        .where(eq(aiTasks.patientId, patientId))
+        .limit(1);
       const metricPoints = context.metrics.drain();
 
-      expect(canonicalJob?.status).toBe("failed");
+      expect(canonicalJob?.status).toBe("queued");
       expect(canonicalJob?.lastError).toContain("queue unavailable");
+      expect(legacyTask?.status).toBe("queued");
+      expect(legacyTask?.lastError).toContain("queue unavailable");
       expect(
         metricPoints.some(
-          (point) => point.indexes?.[0] === "doc:llm_job.failed",
+          (point) => point.indexes?.[0] === "doc:llm_job.enqueue_recovery",
         ),
       ).toBe(true);
     } finally {

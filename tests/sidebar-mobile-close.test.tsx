@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 // ─── Mock react-router ────────────────────────────────────────────────────────
@@ -68,5 +68,67 @@ describe("SidebarProvider — mobile auto-close on navigation", () => {
         </SidebarProvider>,
       );
     }).not.toThrow();
+  });
+
+  it("does not toggle the desktop shortcut while typing in an input", () => {
+    let latestOpen = true;
+
+    function Observer() {
+      const { open } = useSidebar();
+      latestOpen = open;
+      return <input aria-label="Search" />;
+    }
+
+    mockIsMobile = false;
+    mockNavigationState.state = "idle";
+
+    const { getByLabelText } = render(
+      <SidebarProvider defaultOpen>
+        <Observer />
+      </SidebarProvider>,
+    );
+
+    const input = getByLabelText("Search");
+    fireEvent(
+      input,
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "b",
+        ctrlKey: true,
+      }),
+    );
+
+    expect(latestOpen).toBe(true);
+  });
+
+  it("still toggles the desktop shortcut outside typing contexts", () => {
+    let latestOpen = true;
+
+    function Observer() {
+      const { open } = useSidebar();
+      latestOpen = open;
+      return <button type="button">Outside</button>;
+    }
+
+    mockIsMobile = false;
+    mockNavigationState.state = "idle";
+
+    const { getByRole } = render(
+      <SidebarProvider defaultOpen>
+        <Observer />
+      </SidebarProvider>,
+    );
+
+    const button = getByRole("button", { name: "Outside" });
+    fireEvent(
+      button,
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "b",
+        ctrlKey: true,
+      }),
+    );
+
+    expect(latestOpen).toBe(false);
   });
 });

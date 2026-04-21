@@ -30,6 +30,22 @@ const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
+function isTypingContext(target: EventTarget | null) {
+ if (!(target instanceof HTMLElement)) {
+ return false;
+ }
+
+ if (target.isContentEditable || target.closest("[contenteditable]:not([contenteditable='false'])")) {
+ return true;
+ }
+
+ if (target.closest("input, textarea, select, [role='textbox']")) {
+ return true;
+ }
+
+ return false;
+}
+
 type SidebarContextProps = {
  state: "expanded" | "collapsed";
  open: boolean;
@@ -106,7 +122,8 @@ function SidebarProvider({
  const handleKeyDown = (event: KeyboardEvent) => {
  if (
  event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
- (event.metaKey || event.ctrlKey)
+ (event.metaKey || event.ctrlKey) &&
+ !isTypingContext(event.target)
  ) {
  event.preventDefault();
  toggleSidebar();
