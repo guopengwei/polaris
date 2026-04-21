@@ -199,24 +199,24 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 
 | Worker | Required Secrets |
 |--------|-----------------|
-| `wrangler.jsonc` (Main App) | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, API_AUTH_TOKEN, RESEND_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET |
+| `wrangler.jsonc` (Main App) | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, API_AUTH_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET |
 | `wrangler.api.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, API_AUTH_TOKEN |
 | `wrangler.doc.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |
 | `wrangler.ai.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
 | `wrangler.deep-search.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |
-| `wrangler.guideline.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY, RESEND_API_KEY |
-| `wrangler.second-opinion.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY, RESEND_API_KEY |
+| `wrangler.guideline.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY |
+| `wrangler.second-opinion.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY |
 | `wrangler.pro-reports.jsonc` | GEMINI_API_KEY |
-| `wrangler.payments.jsonc` | RESEND_API_KEY |
-| `wrangler.payouts.jsonc` | RESEND_API_KEY |
-| `wrangler.notifications.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, RESEND_API_KEY |
-| `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
-| `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
-| `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
-| `wrangler.analytics-queue.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
-| `wrangler.analytics-smoke.jsonc` | ANALYTICS_API_TOKEN, RESEND_API_KEY |
-| `wrangler.exports.jsonc` | RESEND_API_KEY |
-| `wrangler.cohorts.jsonc` | RESEND_API_KEY |
+| `wrangler.payments.jsonc` | PAYMENT_PROVIDER_API_KEY |
+| `wrangler.payouts.jsonc` | None |
+| `wrangler.notifications.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
+| `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN |
+| `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN |
+| `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN |
+| `wrangler.analytics-queue.jsonc` | ANALYTICS_API_TOKEN |
+| `wrangler.analytics-smoke.jsonc` | ANALYTICS_API_TOKEN |
+| `wrangler.exports.jsonc` | None |
+| `wrangler.cohorts.jsonc` | None |
 | `wrangler.trials.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
 | `wrangler.molecular-tumor-board.jsonc` | GEMINI_API_KEY |
 

@@ -61,7 +61,6 @@ type WorkerEnv = Cloudflare.Env & {
   GOOGLE_CLIENT_SECRET?: string;
   LLM_CACHE_ENCRYPTION_KEYS?: string;
   PAYMENT_PROVIDER_BASE_URL?: string;
-  RESEND_API_KEY?: string;
   STREAMING_ALERT_MAX_BYTES?: string;
   STREAMING_ALERT_MAX_DURATION_MS?: string;
   STRIPE_SECRET_KEY?: string;
