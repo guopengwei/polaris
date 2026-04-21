@@ -1195,8 +1195,8 @@ export class EmailNotificationService {
       await this.env.DB.prepare(`
  INSERT INTO email_notifications (
  id, "to", subject, template, data, priority, scheduled_at,
- status, retry_count, last_error, created_at, sent_at
- ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+ status, retry_count, last_error, created_at
+ ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
  `)
         .bind(
           notification.id,
@@ -1204,13 +1204,12 @@ export class EmailNotificationService {
           notification.subject,
           notification.template,
           JSON.stringify(notification.data),
-          notification.priority ?? "normal",
+          notification.priority,
           notification.scheduledAt ?? null,
           notification.status,
-          notification.retryCount ?? 0,
+          notification.retryCount,
           notification.lastError ?? null,
           createdAt,
-          null,
         )
         .run();
     } catch (error) {
