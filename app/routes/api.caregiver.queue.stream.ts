@@ -1,7 +1,11 @@
 import type { LoaderFunctionArgs } from "react-router";
-import { QUEUE_STREAM_HEARTBEAT_INTERVAL_MS } from "~/lib/constants/support-workspace";
+import {
+  QUEUE_STREAM_HEARTBEAT_INTERVAL_MS,
+  QUEUE_STREAM_POLL_INTERVAL_MS,
+} from "~/lib/constants/support-workspace";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { readSupportQueueStreamState } from "~/lib/services/support-queue-stream.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import { getCurrentUser } from "~/middlewares/auth-guard";
 
@@ -26,40 +30,90 @@ export async function loader({ request }: LoaderFunctionArgs) {
       start(controller) {
         const encoder = new TextEncoder();
 
-        // Send initial connection message
-        const initMessage = `data: ${JSON.stringify({ type: "connected", ts: Date.now() })}\n\n`;
-        controller.enqueue(encoder.encode(initMessage));
+        let closed = false;
+        let pollInFlight = false;
+        let lastCursor: string | null = null;
 
-        // Set up heartbeat to keep connection alive
-        const heartbeatInterval = setInterval(() => {
+        const enqueue = (payload: Record<string, unknown>) => {
+          if (closed) {
+            return false;
+          }
+
           try {
-            const heartbeat = `data: ${JSON.stringify({ type: "heartbeat", ts: Date.now() })}\n\n`;
-            controller.enqueue(encoder.encode(heartbeat));
+            controller.enqueue(
+              encoder.encode(`data: ${JSON.stringify(payload)}\n\n`),
+            );
+            return true;
           } catch (error) {
-            clearInterval(heartbeatInterval);
-            reportError("support_queue_stream_heartbeat_failed", error, {
+            reportError("support_queue_stream_enqueue_failed", error, {
+              userId: user.id,
+            });
+            return false;
+          }
+        };
+
+        const closeStream = () => {
+          if (closed) {
+            return;
+          }
+          closed = true;
+          clearInterval(heartbeatInterval);
+          clearInterval(pollInterval);
+          controller.close();
+        };
+
+        const initialize = async () => {
+          try {
+            const initialState = await readSupportQueueStreamState(user.id);
+            lastCursor = initialState.cursor;
+          } catch (error) {
+            reportError("support_queue_stream_state_init_failed", error, {
               userId: user.id,
             });
           }
+
+          if (!enqueue({ type: "connected", ts: Date.now() })) {
+            closeStream();
+          }
+        };
+
+        const heartbeatInterval = setInterval(() => {
+          if (!enqueue({ type: "heartbeat", ts: Date.now() })) {
+            closeStream();
+          }
         }, QUEUE_STREAM_HEARTBEAT_INTERVAL_MS);
 
-        // Note: In a real implementation, you would:
-        // 1. Subscribe to a pub/sub system (e.g., Cloudflare Durable Objects, Pub/Sub)
-        // 2. Listen for queue update events
-        // 3. Send updates when queue changes
-        //
-        // Example:
-        // const unsubscribe = queueUpdates.subscribe(user.id, (update) => {
-        // const message = `data: ${JSON.stringify(update)}\n\n`;
-        // controller.enqueue(encoder.encode(message));
-        // });
+        const pollInterval = setInterval(async () => {
+          if (closed || pollInFlight) {
+            return;
+          }
 
-        // Clean up on close
-        request.signal.addEventListener("abort", () => {
-          clearInterval(heartbeatInterval);
-          // unsubscribe(); // Unsubscribe from queue updates
-          controller.close();
-        });
+          pollInFlight = true;
+          try {
+            const nextState = await readSupportQueueStreamState(user.id);
+            if (nextState.cursor !== lastCursor) {
+              lastCursor = nextState.cursor;
+              if (
+                !enqueue({
+                  type: "queue:update",
+                  ts: Date.now(),
+                  cursor: nextState.cursor,
+                })
+              ) {
+                closeStream();
+              }
+            }
+          } catch (error) {
+            reportError("support_queue_stream_poll_failed", error, {
+              userId: user.id,
+            });
+          } finally {
+            pollInFlight = false;
+          }
+        }, QUEUE_STREAM_POLL_INTERVAL_MS);
+
+        request.signal.addEventListener("abort", closeStream, { once: true });
+        void initialize();
       },
     });
 
@@ -79,19 +133,3 @@ export async function loader({ request }: LoaderFunctionArgs) {
     });
   }
 }
-
-/**
- * TODO: Implement proper pub/sub for queue updates
- *
- * Options for Cloudflare Workers:
- * 1. Durable Objects - Maintain active connections and broadcast updates
- * 2. Cloudflare Pub/Sub - When available
- * 3. Polling fallback - Client polls queue API if SSE not supported
- *
- * For now, this returns a heartbeat stream. Real updates should be
- * triggered by:
- * - New messages
- * - New documents
- * - Task updates
- * - Attention event changes
- */

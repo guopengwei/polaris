@@ -18,6 +18,7 @@ import {
   hasCaregiverAccess,
   inviteCaregiver,
   revokeAccess,
+  updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -272,6 +273,62 @@ describe("caregiver access service", () => {
     const patients = await getCaregiverPatients(caregiverId);
     expect(patients).toHaveLength(2);
     expect(patients.every((p) => p.status === "accepted")).toBe(true);
+  });
+
+  it("derives relationship access level from the authoritative role field", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    await context.db.insert(patientCaregivers).values({
+      id: randomUUID(),
+      patientId,
+      caregiverId,
+      status: "accepted",
+      role: "manage",
+      accessLevel: "view",
+      invitedAt: new Date(),
+      acceptedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const patientCaregiversList = await getPatientCaregivers(patientId);
+    const caregiverPatients = await getCaregiverPatients(caregiverId);
+
+    expect(patientCaregiversList[0]?.accessLevel).toBe("edit");
+    expect(caregiverPatients[0]?.accessLevel).toBe("edit");
+  });
+
+  it("updates both the legacy and authoritative permission fields", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const relationshipId = randomUUID();
+    await context.db.insert(patientCaregivers).values({
+      id: relationshipId,
+      patientId,
+      caregiverId,
+      status: "accepted",
+      role: "view",
+      accessLevel: "view",
+      invitedAt: new Date(),
+      acceptedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await updateCaregiverAccessLevel({
+      relationshipId,
+      actorId: patientId,
+      accessLevel: "edit",
+    });
+
+    const relationship = await context.db.query.patientCaregivers.findFirst({
+      where: (table, { eq }) => eq(table.id, relationshipId),
+    });
+
+    expect(relationship?.accessLevel).toBe("edit");
+    expect(relationship?.role).toBe("manage");
   });
 
   it("prevents duplicate invitations", async () => {

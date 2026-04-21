@@ -1,7 +1,5 @@
-/**
- * Error reporting utility for monitoring critical errors
- * This can be integrated with external monitoring services (Sentry, Datadog, etc.)
- */
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 
 import { redactForLogging } from "~/lib/utils/redaction.server";
 
@@ -12,11 +10,108 @@ export interface ErrorContext {
   [key: string]: unknown;
 }
 
-/**
- * Reports a critical error that should be monitored
- * Currently logs to console with structured format, but can be extended
- * to send to external monitoring services
- */
+function formatErrorForMetrics(error: unknown): string {
+  if (error instanceof Error) {
+    return error.stack ?? `${error.name}: ${error.message}`;
+  }
+
+  if (typeof error === "string") {
+    return error;
+  }
+
+  if (typeof error === "object" && error !== null) {
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+
+  return String(error);
+}
+
+function resolveTelemetryEnvironment(): string {
+  if (
+    typeof process !== "undefined" &&
+    process.env &&
+    typeof process.env.NODE_ENV === "string" &&
+    process.env.NODE_ENV.trim()
+  ) {
+    return process.env.NODE_ENV;
+  }
+
+  try {
+    const baseUrl = getRuntimeEnv().APP_BASE_URL;
+    if (!baseUrl) {
+      return "unknown";
+    }
+    const hostname = new URL(baseUrl).hostname.toLowerCase();
+    if (hostname === "localhost" || hostname.endsWith(".localhost")) {
+      return "development";
+    }
+    if (
+      hostname.includes("staging") ||
+      hostname.includes("preview") ||
+      hostname.includes("dev")
+    ) {
+      return "staging";
+    }
+    return "production";
+  } catch {
+    return "unknown";
+  }
+}
+
+function recordTelemetry(options: {
+  level: "error" | "warning";
+  severity: "critical" | "warning";
+  event: string;
+  error?: unknown;
+  context?: ErrorContext;
+}): void {
+  try {
+    const env = getRuntimeEnv();
+    const metrics = createMetricsDispatcher({
+      dataset: env.METRICS,
+      scope: "app",
+    });
+    const operation =
+      typeof options.context?.operation === "string" &&
+      options.context.operation.trim()
+        ? options.context.operation
+        : "unknown";
+    const traceId =
+      typeof options.context?.traceId === "string"
+        ? options.context.traceId
+        : undefined;
+    const requestId =
+      typeof options.context?.requestId === "string"
+        ? options.context.requestId
+        : undefined;
+
+    metrics.record(`${options.level}.reported`, {
+      dims: {
+        severity: options.severity,
+        event: options.event,
+        operation,
+        environment: resolveTelemetryEnvironment(),
+        hasUserId: typeof options.context?.userId === "string",
+      },
+      values: {
+        count: 1,
+      },
+      traceId,
+      requestId,
+      error:
+        options.error === undefined
+          ? undefined
+          : formatErrorForMetrics(options.error),
+    });
+  } catch {
+    // Logging remains the fallback when runtime bindings are unavailable.
+  }
+}
+
 export function reportError(
   message: string,
   error: unknown,
@@ -36,8 +131,13 @@ export function reportError(
     timestamp: new Date().toISOString(),
   };
 
-  // TODO: Integrate with external monitoring service (e.g., Sentry)
-  // Example: Sentry.captureException(error, { extra: context });
+  recordTelemetry({
+    level: "error",
+    severity: "critical",
+    event: message,
+    error,
+    context,
+  });
 
   console.error("[CRITICAL ERROR]", JSON.stringify(errorDetails, null, 2));
 }
@@ -52,6 +152,12 @@ export function reportWarning(message: string, details?: ErrorContext): void {
     timestamp: new Date().toISOString(),
   };
 
-  // TODO: Integrate with external monitoring service
+  recordTelemetry({
+    level: "warning",
+    severity: "warning",
+    event: message,
+    context: details,
+  });
+
   console.warn("[WARNING]", JSON.stringify(warningDetails, null, 2));
 }

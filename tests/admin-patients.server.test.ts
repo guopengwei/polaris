@@ -4,6 +4,7 @@ import {
   documentEntities,
   documentProcessingJobs,
   documents,
+  patientCaregivers,
   user,
 } from "~/lib/database/schema";
 import {
@@ -106,6 +107,45 @@ describe("admin patient service", () => {
     expect(connection?.relationship).toBe("Sister");
     expect(connection?.accessLevel).toBe("edit");
     expect(connection?.status).toBe("accepted");
+  });
+
+  it("derives admin support connection access level from the authoritative role field", async () => {
+    const patient = await createAdminPatient({
+      name: "Role Source Of Truth",
+      email: uniqueEmail("patient-role"),
+    });
+
+    const caregiverId = randomUUID();
+    await context?.db.insert(user).values({
+      id: caregiverId,
+      name: "Role Caregiver",
+      email: uniqueEmail("caregiver-role"),
+      emailVerified: true,
+      role: "caregiver_support",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      image: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await context?.db.insert(patientCaregivers).values({
+      id: randomUUID(),
+      patientId: patient.id,
+      caregiverId,
+      status: "accepted",
+      role: "manage",
+      accessLevel: "view",
+      relationship: "Friend",
+      invitedAt: new Date(),
+      acceptedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const detail = await getAdminPatient(patient.id);
+    expect(detail?.supportTeamConnections[0]?.accessLevel).toBe("edit");
   });
 
   it("falls back to structured diagnoses when profile is empty", async () => {

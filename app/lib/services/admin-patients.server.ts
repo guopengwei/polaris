@@ -1,6 +1,10 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
-import { isCaregiverRole } from "~/lib/constants/roles";
+import {
+  isCaregiverRole,
+  mapCaregiverAccessLevelToRole,
+  resolveCaregiverAccessLevel,
+} from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   getFullErrorDetails,
@@ -497,7 +501,7 @@ export async function addSupportConnection(
     status,
     relationship: normalizeNullable(input.relationship),
     accessLevel: input.accessLevel,
-    role: mapAccessLevelToRole(input.accessLevel),
+    role: mapCaregiverAccessLevelToRole(input.accessLevel),
     invitationExpiresAt:
       status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
     invitedBy: input.actorId,
@@ -556,7 +560,7 @@ export async function updateSupportConnection(
 
   if (input.accessLevel) {
     updates.accessLevel = input.accessLevel;
-    updates.role = mapAccessLevelToRole(input.accessLevel);
+    updates.role = mapCaregiverAccessLevelToRole(input.accessLevel);
   }
 
   if (input.status && input.status !== relationship.status) {
@@ -681,6 +685,7 @@ async function listSupportConnections(
       caregiverName: user.name,
       caregiverEmail: user.email,
       status: patientCaregivers.status,
+      role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
       relationship: patientCaregivers.relationship,
       invitedAt: patientCaregivers.invitedAt,
@@ -703,7 +708,10 @@ async function listSupportConnections(
     caregiverName: row.caregiverName,
     caregiverEmail: row.caregiverEmail,
     status: row.status as CaregiverRelationshipStatus,
-    accessLevel: row.accessLevel as CaregiverAccessLevel,
+    accessLevel: resolveCaregiverAccessLevel({
+      role: row.role,
+      accessLevel: row.accessLevel,
+    }) as CaregiverAccessLevel,
     relationship: row.relationship,
     invitedAt: row.invitedAt ?? null,
     acceptedAt: row.acceptedAt ?? null,
@@ -860,12 +868,6 @@ function mapStageNumberToRoman(value: string) {
     default:
       return "";
   }
-}
-
-function mapAccessLevelToRole(
-  accessLevel: CaregiverAccessLevel,
-): "view" | "manage" {
-  return accessLevel === "edit" ? "manage" : "view";
 }
 
 function deriveNameFromEmail(email: string) {

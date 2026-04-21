@@ -117,6 +117,9 @@ export const CAREGIVER_PERMISSION_ROLES = ["view", "manage"] as const;
 export type CaregiverPermissionRole =
   (typeof CAREGIVER_PERMISSION_ROLES)[number];
 export type CaregiverPermissionRoleInput = CaregiverPermissionRole | "edit";
+export const CAREGIVER_ACCESS_LEVELS = ["view", "edit"] as const;
+export type CaregiverAccessLevelValue =
+  (typeof CAREGIVER_ACCESS_LEVELS)[number];
 
 export type CaregiverPermissionConfig = {
   capabilities: {
@@ -156,6 +159,66 @@ export function normalizeCaregiverPermissionRole(
     return "manage";
   }
   return role;
+}
+
+export function isCaregiverPermissionRole(
+  value: unknown,
+): value is CaregiverPermissionRole {
+  return (
+    typeof value === "string" &&
+    CAREGIVER_PERMISSION_ROLES.includes(value as CaregiverPermissionRole)
+  );
+}
+
+export function isCaregiverAccessLevel(
+  value: unknown,
+): value is CaregiverAccessLevelValue {
+  return (
+    typeof value === "string" &&
+    CAREGIVER_ACCESS_LEVELS.includes(value as CaregiverAccessLevelValue)
+  );
+}
+
+export function mapCaregiverAccessLevelToRole(
+  accessLevel: CaregiverAccessLevelValue,
+): CaregiverPermissionRole {
+  return accessLevel === "edit" ? "manage" : "view";
+}
+
+export function mapCaregiverRoleToAccessLevel(
+  role: CaregiverPermissionRoleInput,
+): CaregiverAccessLevelValue {
+  return normalizeCaregiverPermissionRole(role) === "manage" ? "edit" : "view";
+}
+
+export function resolveCaregiverPermissionRole(input: {
+  role?: unknown;
+  accessLevel?: unknown;
+}): CaregiverPermissionRole {
+  if (isCaregiverPermissionRole(input.role)) {
+    return input.role;
+  }
+  if (input.role === "edit") {
+    return "manage";
+  }
+  if (isCaregiverAccessLevel(input.accessLevel)) {
+    return mapCaregiverAccessLevelToRole(input.accessLevel);
+  }
+  return "view";
+}
+
+export function resolveCaregiverAccessLevel(input: {
+  role?: unknown;
+  accessLevel?: unknown;
+}): CaregiverAccessLevelValue {
+  return mapCaregiverRoleToAccessLevel(resolveCaregiverPermissionRole(input));
+}
+
+export function hasCaregiverManagePermission(input: {
+  role?: unknown;
+  accessLevel?: unknown;
+}): boolean {
+  return resolveCaregiverPermissionRole(input) === "manage";
 }
 
 export function getCaregiverPermissionConfig(
