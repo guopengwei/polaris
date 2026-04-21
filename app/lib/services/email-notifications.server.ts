@@ -1,6 +1,6 @@
-import type { Env } from "@workers/shared/bindings";
+import type { Env, SendEmailBinding } from "@workers/shared/bindings";
+import { sendEmailMessage } from "@workers/shared/email";
 import { and, count, desc, eq } from "drizzle-orm";
-import { Resend } from "resend";
 import { z } from "zod";
 
 import { db } from "~/lib/database/db.server";
@@ -13,10 +13,11 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 
-type EmailWorkerEnv = Env & {
-  RESEND_API_KEY?: string;
-  EMAIL_SENDER_NAME?: string;
-  EMAIL_SENDER_ADDRESS?: string;
+type EmailWorkerEnv = Pick<
+  Env,
+  "EMAIL" | "EMAIL_SENDER_NAME" | "EMAIL_SENDER_ADDRESS"
+> & {
+  EMAIL?: SendEmailBinding;
 };
 
 export interface EmailNotification {
@@ -1190,11 +1191,12 @@ export class EmailNotificationService {
     notification: EmailNotification,
   ): Promise<void> {
     try {
+      const createdAt = new Date().toISOString();
       await this.env.DB.prepare(`
  INSERT INTO email_notifications (
- id, to, subject, template, data, priority, scheduled_at,
- status, retry_count, last_error
- ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+ id, "to", subject, template, data, priority, scheduled_at,
+ status, retry_count, last_error, created_at, sent_at
+ ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
  `)
         .bind(
           notification.id,
@@ -1202,11 +1204,13 @@ export class EmailNotificationService {
           notification.subject,
           notification.template,
           JSON.stringify(notification.data),
-          notification.priority,
-          notification.scheduledAt,
+          notification.priority ?? "normal",
+          notification.scheduledAt ?? null,
           notification.status,
-          notification.retryCount,
-          notification.lastError,
+          notification.retryCount ?? 0,
+          notification.lastError ?? null,
+          createdAt,
+          null,
         )
         .run();
     } catch (error) {
@@ -1334,28 +1338,14 @@ export class EmailNotificationService {
     textBody: string;
   }): Promise<boolean> {
     const runtimeEnv = this.env as EmailWorkerEnv;
-    const apiKey = runtimeEnv.RESEND_API_KEY;
-    if (!apiKey) {
-      throw new Error("RESEND_API_KEY is not configured");
-    }
-
-    const senderName = runtimeEnv.EMAIL_SENDER_NAME ?? "Polaris Health";
-    const senderAddress = runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@dpath.ai";
-
-    const resend = new Resend(apiKey);
-    const { data, error } = await resend.emails.send({
-      from: `${senderName} <${senderAddress}>`,
+    const messageId = await sendEmailMessage(runtimeEnv, {
       to: email.to,
       subject: email.subject,
       html: email.htmlBody,
       text: email.textBody,
     });
 
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return Boolean(data?.id);
+    return Boolean(messageId);
   }
 
   private replaceTemplateVariables(
