@@ -9,6 +9,7 @@ import {
   type FetchLike,
   notifyAnalyticsQueryFailure,
   parseNumber,
+  toFiniteNumber,
 } from "./utils";
 
 export type DocIngestionMonitorEnv = Env & {
@@ -95,16 +96,16 @@ export async function runDocIngestionCheck(
   );
 
   let rows: Array<{
-    total_count: number | null;
-    failure_count: number | null;
-    manual_review_count: number | null;
+    total_count: number | string | null;
+    failure_count: number | string | null;
+    manual_review_count: number | string | null;
   }> = [];
 
   try {
     rows = await executeAnalyticsQuery<{
-      total_count: number | null;
-      failure_count: number | null;
-      manual_review_count: number | null;
+      total_count: number | string | null;
+      failure_count: number | string | null;
+      manual_review_count: number | string | null;
     }>(env, renderDocIngestionSql(windowHours), fetchImpl);
   } catch (error) {
     await notifyAnalyticsQueryFailure({
@@ -122,9 +123,9 @@ export async function runDocIngestionCheck(
     failure_count: 0,
     manual_review_count: 0,
   };
-  const totalCount = row.total_count ?? 0;
-  const failureCount = row.failure_count ?? 0;
-  const manualReviewCount = row.manual_review_count ?? 0;
+  const totalCount = toFiniteNumber(row.total_count);
+  const failureCount = toFiniteNumber(row.failure_count);
+  const manualReviewCount = toFiniteNumber(row.manual_review_count);
   const problematicCount = failureCount + manualReviewCount;
   const failureRate = totalCount > 0 ? problematicCount / totalCount : 0;
 

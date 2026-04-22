@@ -75,6 +75,35 @@ describe("analytics contracts", () => {
     ).rejects.toThrow(/data array/i);
   });
 
+  it("retries transient non-JSON analytics responses", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response("<!DOCTYPE html><html><body>temporary edge error</body>", {
+          status: 200,
+          headers: { "content-type": "text/html" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [{ value: 1 }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+
+    const rows = await executeAnalyticsQuery<{ value: number }>(
+      {
+        ANALYTICS_ACCOUNT_ID: "acct_1",
+        ANALYTICS_API_TOKEN: "token",
+      } as unknown as Env,
+      "SELECT 1 AS value",
+      fetchMock,
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(rows).toEqual([{ value: 1 }]);
+  });
+
   it("writes metrics with exactly one index", () => {
     const { dataset, points } = createMetricCapture();
     const metrics = createMetricsDispatcher({
