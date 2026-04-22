@@ -9,7 +9,7 @@ exports[`analytics monitor SQL contracts > keeps cost monitor SQL stable 1`] = `
 }
 `;
 
-exports[`analytics monitor SQL contracts > keeps doc ingestion monitor SQL stable 1`] = `"SELECT SUM(_sample_interval) AS total_count, SUM( _sample_interval * if( lower(blob6) = 'failed' OR position('"status":"failed"' IN lower(blob4)) > 0, 1, 0 ) ) AS failure_count, SUM( _sample_interval * if( lower(blob6) = 'manual_review' OR position('"status":"manual_review"' IN lower(blob4)) > 0, 1, 0 ) ) AS manual_review_count FROM polaris_metrics WHERE endsWith(index1, ':doc.gemini_extraction') AND timestamp >= NOW() - INTERVAL '24' HOUR;"`;
+exports[`analytics monitor SQL contracts > keeps doc ingestion monitor SQL stable 1`] = `"SELECT SUM(_sample_interval) AS total_count, SUM( _sample_interval * if( lower(blob6) = 'failed', 1, 0 ) ) AS failure_count, SUM( _sample_interval * if( lower(blob6) = 'manual_review', 1, 0 ) ) AS manual_review_count FROM polaris_metrics WHERE endsWith(index1, ':doc.gemini_extraction') AND timestamp >= NOW() - INTERVAL '24' HOUR;"`;
 
 exports[`analytics monitor SQL contracts > keeps queue reliability monitor SQL stable 1`] = `"SELECT blob7 AS queue_name, blob8 AS job_type, SUM(_sample_interval) AS total_count, SUM(_sample_interval * if(lower(blob6) = 'failed', 1, 0)) AS failure_count, SUM(_sample_interval * if(lower(blob6) = 'succeeded', 1, 0)) AS success_count, SUM(_sample_interval * double2) AS total_attempts, MAX(double2) AS max_attempts FROM polaris_metrics WHERE endsWith(index1, ':queue.job') AND timestamp >= NOW() - INTERVAL '6' HOUR GROUP BY blob7, blob8 ORDER BY failure_count DESC, total_count DESC LIMIT 200;"`;
 

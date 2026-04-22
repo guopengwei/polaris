@@ -197,7 +197,10 @@ describe("analytics monitors", () => {
     const fetchMock = vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
       const sql = String(init?.body ?? "");
       expect(sql).toContain("lower(blob6) = 'failed'");
+      expect(sql).toContain("lower(blob6) = 'manual_review'");
       expect(sql).toContain("endsWith(index1, ':doc.gemini_extraction')");
+      expect(sql).not.toContain("blob4");
+      expect(sql).not.toContain("position(");
 
       return new Response(
         JSON.stringify({

@@ -36,16 +36,14 @@ SELECT
   SUM(_sample_interval) AS total_count,
   SUM(
     _sample_interval * if(
-      lower(blob6) = 'failed'
-      OR position('"status":"failed"' IN lower(blob4)) > 0,
+      lower(blob6) = 'failed',
       1,
       0
     )
   ) AS failure_count,
   SUM(
     _sample_interval * if(
-      lower(blob6) = 'manual_review'
-      OR position('"status":"manual_review"' IN lower(blob4)) > 0,
+      lower(blob6) = 'manual_review',
       1,
       0
     )

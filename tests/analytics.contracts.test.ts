@@ -361,6 +361,39 @@ describe("analytics contracts", () => {
     expect(points[6]?.blobs?.[2]).toBe("bucket timeout");
   });
 
+  it("stores doc extraction status in structured blobs", () => {
+    const { dataset, points } = createMetricCapture();
+    const metrics = createMetricsDispatcher({
+      dataset,
+      scope: "doc",
+    });
+
+    metrics.record("doc.gemini_extraction", {
+      dims: {
+        status: "manual_review",
+        strategy: "gemini_pdf",
+        extractionMethod: "gemini_structured",
+      },
+      values: {
+        latencyMs: 1250,
+        sizeBytes: 4096,
+      },
+      traceId: "trace_1",
+      requestId: "job_1",
+      error: "structured extraction returned empty entities",
+    });
+
+    expect(points).toHaveLength(1);
+    expect(points[0]?.indexes).toEqual(["doc:doc.gemini_extraction"]);
+    expect(points[0]?.doubles).toEqual([1250, 4096]);
+    expect(points[0]?.blobs?.[5]).toBe("manual_review");
+    expect(points[0]?.blobs?.[6]).toBe("gemini_pdf");
+    expect(points[0]?.blobs?.[7]).toBe("gemini_structured");
+
+    const dims = JSON.parse(blobToString(points[0]?.blobs?.[3]) || "{}");
+    expect(dims.status).toBe("manual_review");
+  });
+
   it("keeps structured columns stable for canonical llm job metrics", () => {
     const { dataset, points } = createMetricCapture();
     const metrics = createMetricsDispatcher({
