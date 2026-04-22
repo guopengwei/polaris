@@ -45,6 +45,16 @@ describe("analytics utils", () => {
     ).toBe(false);
   });
 
+  it("does not classify non-JSON HTML responses as SQL syntax failures", () => {
+    expect(
+      isAnalyticsQuerySyntaxError(
+        new Error(
+          "Analytics query returned non-JSON response: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+        ),
+      ),
+    ).toBe(false);
+  });
+
   it("classifies syntax failures as critical", async () => {
     const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
     const logger = createLoggerMock();

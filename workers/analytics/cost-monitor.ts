@@ -7,6 +7,7 @@ import {
   type FetchLike,
   notifyAnalyticsQueryFailure,
   parseNumber,
+  toFiniteNumber,
 } from "./utils";
 
 export type CostMonitorEnv = Env & {
@@ -109,10 +110,6 @@ function resolveWindow(env: CostMonitorEnv): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 24;
 }
 
-function toZeroIfNull(value: number | null | undefined): number {
-  return value ?? 0;
-}
-
 export async function runCostCheck(
   env: CostMonitorEnv,
   options: {
@@ -134,37 +131,33 @@ export async function runCostCheck(
   const sql = renderCostSql(windowHours);
 
   let geminiRows: Array<{
-    request_tokens: number | null;
-    response_tokens: number | null;
-    call_count: number | null;
+    request_tokens: number | string | null;
+    response_tokens: number | string | null;
+    call_count: number | string | null;
   }> = [];
   let workerRows: Array<{
-    request_count: number | null;
-    total_duration_ms: number | null;
+    request_count: number | string | null;
+    total_duration_ms: number | string | null;
   }> = [];
-  let d1Rows: Array<{ query_count: number | null }> = [];
-  let r2Rows: Array<{ operation_count: number | null }> = [];
+  let d1Rows: Array<{ query_count: number | string | null }> = [];
+  let r2Rows: Array<{ operation_count: number | string | null }> = [];
 
   try {
     geminiRows = await executeAnalyticsQuery<{
-      request_tokens: number | null;
-      response_tokens: number | null;
-      call_count: number | null;
+      request_tokens: number | string | null;
+      response_tokens: number | string | null;
+      call_count: number | string | null;
     }>(env, sql.gemini, fetchImpl);
     workerRows = await executeAnalyticsQuery<{
-      request_count: number | null;
-      total_duration_ms: number | null;
+      request_count: number | string | null;
+      total_duration_ms: number | string | null;
     }>(env, sql.workers, fetchImpl);
-    d1Rows = await executeAnalyticsQuery<{ query_count: number | null }>(
-      env,
-      sql.d1,
-      fetchImpl,
-    );
-    r2Rows = await executeAnalyticsQuery<{ operation_count: number | null }>(
-      env,
-      sql.r2,
-      fetchImpl,
-    );
+    d1Rows = await executeAnalyticsQuery<{
+      query_count: number | string | null;
+    }>(env, sql.d1, fetchImpl);
+    r2Rows = await executeAnalyticsQuery<{
+      operation_count: number | string | null;
+    }>(env, sql.r2, fetchImpl);
   } catch (error) {
     await notifyAnalyticsQueryFailure({
       alerts,
@@ -178,19 +171,19 @@ export async function runCostCheck(
 
   const usage: UsageSnapshot = {
     gemini: {
-      request_tokens: toZeroIfNull(geminiRows[0]?.request_tokens),
-      response_tokens: toZeroIfNull(geminiRows[0]?.response_tokens),
-      call_count: toZeroIfNull(geminiRows[0]?.call_count),
+      request_tokens: toFiniteNumber(geminiRows[0]?.request_tokens),
+      response_tokens: toFiniteNumber(geminiRows[0]?.response_tokens),
+      call_count: toFiniteNumber(geminiRows[0]?.call_count),
     },
     workers: {
-      request_count: toZeroIfNull(workerRows[0]?.request_count),
-      total_duration_ms: toZeroIfNull(workerRows[0]?.total_duration_ms),
+      request_count: toFiniteNumber(workerRows[0]?.request_count),
+      total_duration_ms: toFiniteNumber(workerRows[0]?.total_duration_ms),
     },
     d1: {
-      query_count: toZeroIfNull(d1Rows[0]?.query_count),
+      query_count: toFiniteNumber(d1Rows[0]?.query_count),
     },
     r2: {
-      operation_count: toZeroIfNull(r2Rows[0]?.operation_count),
+      operation_count: toFiniteNumber(r2Rows[0]?.operation_count),
     },
   };
 

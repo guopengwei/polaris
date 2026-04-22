@@ -162,6 +162,73 @@ describe("analytics monitors", () => {
     expect(summary.alertTriggered).toBe(false);
   });
 
+  it("normalizes string aggregate rows from cost queries", async () => {
+    const context = await createTestContext({ seed: false });
+    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
+    context.env.ANALYTICS_API_TOKEN = "token";
+    context.env.COST_ALERT_THRESHOLD_USD = "1";
+    context.env.COST_RATE_GEMINI_PER_1K_TOKENS = "0.002";
+    context.env.COST_RATE_WORKER_PER_MILLION_REQUESTS = "0.15";
+    context.env.COST_RATE_D1_PER_MILLION_QUERIES = "1.0";
+    context.env.COST_RATE_R2_PER_MILLION_OPERATIONS = "0.36";
+
+    const makeResponse = (result: unknown) =>
+      new Response(JSON.stringify({ data: result }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        makeResponse([
+          {
+            request_tokens: "1000",
+            response_tokens: "1000",
+            call_count: "2",
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(
+        makeResponse([
+          {
+            request_count: "1000000",
+            total_duration_ms: "450000",
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(makeResponse([{ query_count: "350000" }]))
+      .mockResolvedValueOnce(makeResponse([{ operation_count: "450000" }]));
+
+    const summary = await runCostCheck(context.env, {
+      fetchImpl: fetchMock,
+    });
+
+    expect(summary.usage).toEqual({
+      gemini: {
+        request_tokens: 1000,
+        response_tokens: 1000,
+        call_count: 2,
+      },
+      workers: {
+        request_count: 1_000_000,
+        total_duration_ms: 450_000,
+      },
+      d1: {
+        query_count: 350_000,
+      },
+      r2: {
+        operation_count: 450_000,
+      },
+    });
+    expect(summary.estimatedGeminiUsd).toBeCloseTo(0.004, 4);
+    expect(summary.estimatedWorkerUsd).toBeCloseTo(0.15, 4);
+    expect(summary.estimatedD1Usd).toBeCloseTo(0.35, 4);
+    expect(summary.estimatedR2Usd).toBeCloseTo(0.162, 4);
+    expect(summary.estimatedTotalUsd).toBeCloseTo(0.666, 4);
+    expect(summary.alertTriggered).toBe(false);
+  });
+
   it("flags streaming payload thresholds", async () => {
     const context = await createTestContext({ seed: false });
     context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
@@ -233,6 +300,41 @@ describe("analytics monitors", () => {
     expect(summary.alertTriggered).toBe(true);
     expect(alerts.notify).toHaveBeenCalledTimes(1);
     expect(summary.failureRate).toBeCloseTo(0.07);
+  });
+
+  it("normalizes string aggregates for the doc ingestion monitor", async () => {
+    const context = await createTestContext({ seed: false });
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      DOC_FAILURE_ALERT_THRESHOLD: "0.05",
+    } as unknown as typeof context.env;
+
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              total_count: "100",
+              failure_count: "4",
+              manual_review_count: "3",
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+
+    const summary = await runDocIngestionCheck(env, {
+      fetchImpl: fetchMock,
+    });
+
+    expect(summary.totalCount).toBe(100);
+    expect(summary.failureCount).toBe(4);
+    expect(summary.manualReviewCount).toBe(3);
+    expect(summary.failureRate).toBeCloseTo(0.07);
+    expect(summary.alertTriggered).toBe(true);
   });
 
   it("alerts on non-syntax query failures for doc ingestion monitor", async () => {
