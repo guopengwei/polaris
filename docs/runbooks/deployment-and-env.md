@@ -76,7 +76,9 @@ pnpm deploy:all:dry-run
 Use Wrangler directly when you need to limit blast radius:
 
 ```bash
-pnpm wrangler deploy --config wrangler.<target>.jsonc
+pnpm build
+pnpm exec wrangler deploy --config build/server/wrangler.json # main app
+pnpm exec wrangler deploy --config wrangler.<target>.jsonc    # other workers
 ```
 
 ## Environment Notes

@@ -52,7 +52,19 @@ describe("deploy-all-workers script", () => {
       "wrangler",
       "deploy",
       "--config",
-      "wrangler.jsonc",
+      "build/server/wrangler.json",
+      "--env",
+      "staging",
+    ]);
+  });
+
+  it("keeps non-app workers on their source Wrangler configs", () => {
+    expect(buildDeployArgs("wrangler.api.jsonc", "staging")).toEqual([
+      "exec",
+      "wrangler",
+      "deploy",
+      "--config",
+      "wrangler.api.jsonc",
       "--env",
       "staging",
     ]);

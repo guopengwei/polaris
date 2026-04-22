@@ -10,6 +10,8 @@ const projectRoot = dirname(dirname(__filename));
 
 const MAX_RETRIES = 5;
 const RETRY_DELAY = 5000;
+export const APP_SOURCE_CONFIG = "wrangler.jsonc";
+export const APP_BUILD_CONFIG = "build/server/wrangler.json";
 
 // Deploy order based on dependencies (service bindings)
 export const DEPLOYMENT_ORDER = [
@@ -179,13 +181,27 @@ function execCommand(command, args, cwd = projectRoot) {
  * Deploy a single worker
  */
 export function buildDeployArgs(configPath, envName) {
-  const args = ["exec", "wrangler", "deploy", "--config", configPath];
+  const args = [
+    "exec",
+    "wrangler",
+    "deploy",
+    "--config",
+    resolveDeployConfigPath(configPath),
+  ];
 
   if (envName) {
     args.push("--env", envName);
   }
 
   return args;
+}
+
+export function resolveDeployConfigPath(configPath) {
+  if (configPath === APP_SOURCE_CONFIG) {
+    return APP_BUILD_CONFIG;
+  }
+
+  return configPath;
 }
 
 async function deployWorker(configPath, envName, dryRun) {

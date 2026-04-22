@@ -123,6 +123,7 @@ The smoke worker defaults to disabled in production and enabled in non-prod.
 - Continues on error (deploys remaining workers)
 - Comprehensive summary report
 - Build once, deploy many
+- Deploys the main app from `build/server/wrangler.json` after the React Router build
 
 ---
 
