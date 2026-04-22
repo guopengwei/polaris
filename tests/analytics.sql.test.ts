@@ -39,6 +39,15 @@ describe("analytics monitor SQL contracts", () => {
     expect(normaliseSql(renderDocIngestionSql(24))).toMatchSnapshot();
   });
 
+  it("uses structured status columns for doc ingestion counts", () => {
+    const sql = normaliseSql(renderDocIngestionSql(24));
+
+    expect(sql).toContain("lower(blob6) = 'failed'");
+    expect(sql).toContain("lower(blob6) = 'manual_review'");
+    expect(sql).not.toContain("blob4");
+    expect(sql).not.toContain("position(");
+  });
+
   it("keeps smoke monitor SQL stable", () => {
     expect(normaliseSql(renderSmokeSql(6))).toMatchSnapshot();
   });
