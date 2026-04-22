@@ -1,35 +1,28 @@
 import { env as cloudflareModuleEnv } from "cloudflare:workers";
 import { createMetricsDispatcher, type MetricsDispatcher } from "./metrics";
 
-export type SendEmailAddress = string | { email: string; name: string };
+export type SendEmailAddress = string | EmailAddress;
 
-export type SendEmailAttachment = {
-  content: string | ArrayBuffer;
-  filename: string;
-  type: string;
-  disposition: "attachment" | "inline";
-  contentId?: string;
-};
+export type SendEmailAttachment = EmailAttachment;
 
 export type SendEmailMessageBuilder = {
-  to: string | string[];
   from: SendEmailAddress;
+  to: string | string[];
   subject: string;
-  html?: string;
-  text?: string;
+  replyTo?: SendEmailAddress;
   cc?: string | string[];
   bcc?: string | string[];
-  replyTo?: SendEmailAddress;
-  attachments?: SendEmailAttachment[];
   headers?: Record<string, string>;
+  text?: string;
+  html?: string;
+  attachments?: SendEmailAttachment[];
 };
 
-export type SendEmailResult = {
-  messageId: string;
-};
+export type SendEmailResult = EmailSendResult;
 
 export type SendEmailBinding = {
-  send(message: SendEmailMessageBuilder): Promise<SendEmailResult>;
+  send(message: EmailMessage): Promise<SendEmailResult>;
+  send(builder: SendEmailMessageBuilder): Promise<SendEmailResult>;
 };
 
 type WorkerEnv = Cloudflare.Env & {

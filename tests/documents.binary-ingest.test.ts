@@ -190,6 +190,12 @@ describe("document worker binary ingest", () => {
           retry() {},
         },
       ],
+      metadata: {
+        metrics: {
+          backlogCount: 1,
+          backlogBytes: 0,
+        },
+      },
       ackAll() {},
       retryAll() {},
     };
@@ -369,6 +375,12 @@ describe("document worker binary ingest", () => {
           retry() {},
         },
       ],
+      metadata: {
+        metrics: {
+          backlogCount: 1,
+          backlogBytes: 0,
+        },
+      },
       ackAll() {},
       retryAll() {},
     };
@@ -523,6 +535,12 @@ describe("document worker binary ingest", () => {
         ack() {},
         retry() {},
       })),
+      metadata: {
+        metrics: {
+          backlogCount: documentsToProcess.length,
+          backlogBytes: 0,
+        },
+      },
       ackAll() {},
       retryAll() {},
     };
@@ -643,6 +661,12 @@ describe("document worker binary ingest", () => {
           retry() {},
         },
       ],
+      metadata: {
+        metrics: {
+          backlogCount: 1,
+          backlogBytes: 0,
+        },
+      },
       ackAll() {},
       retryAll() {},
     };
@@ -808,6 +832,12 @@ describe("document worker binary ingest", () => {
             retry() {},
           },
         ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
         ackAll() {},
         retryAll() {},
       };

@@ -19,8 +19,17 @@ const dbStub = {
 
 const fetcherStub = { fetch: vi.fn() } as unknown as Fetcher;
 const queueStub: Queue = {
-  send: vi.fn(async () => {}),
-  sendBatch: vi.fn(async () => {}),
+  metrics: vi.fn(async () => ({ backlogCount: 0, backlogBytes: 0 })),
+  send: vi.fn(async () => ({
+    metadata: {
+      metrics: { backlogCount: 0, backlogBytes: 0 },
+    },
+  })),
+  sendBatch: vi.fn(async () => ({
+    metadata: {
+      metrics: { backlogCount: 0, backlogBytes: 0 },
+    },
+  })),
 };
 
 const metricsStub: AnalyticsEngineDataset = {

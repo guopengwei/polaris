@@ -105,6 +105,9 @@ vi.mock("~/components/ui/card", () => ({
 }));
 
 vi.mock("~/lib/i18n/context", () => ({
+  useI18n: () => ({
+    language: "en",
+  }),
   useTranslations: () => ({
     admin: {
       caregivers: {

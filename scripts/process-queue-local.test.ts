@@ -72,6 +72,12 @@ describe("Manual Queue Processing", () => {
           console.log(`🔄 Message retried: ${body.jobId}`);
         },
       })),
+      metadata: {
+        metrics: {
+          backlogCount: documentMessages.length,
+          backlogBytes: 0,
+        },
+      },
       ackAll() {
         console.log("✅ All messages acknowledged");
       },

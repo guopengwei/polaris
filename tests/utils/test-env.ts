@@ -374,21 +374,30 @@ function createMemoryR2(): R2Bucket {
 
 function createMemoryQueue() {
   const messages: unknown[] = [];
+  const metrics = () => ({
+    backlogCount: messages.length,
+    backlogBytes: 0,
+  });
   return {
+    async metrics() {
+      return metrics();
+    },
     async send(body: unknown) {
       messages.push(body);
+      return { metadata: { metrics: metrics() } };
     },
-    async sendBatch(batch: { body: unknown }[]) {
+    async sendBatch(batch: Iterable<MessageSendRequest<unknown>>) {
       for (const item of batch) {
         messages.push(item.body);
       }
+      return { metadata: { metrics: metrics() } };
     },
     drain() {
       const drained = [...messages];
       messages.length = 0;
       return drained;
     },
-  } as unknown as Queue & { drain(): unknown[] };
+  } as Queue & { drain(): unknown[] };
 }
 
 function createMetricsDataset() {

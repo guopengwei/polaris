@@ -56,6 +56,12 @@ function createMessageBatch<T>(messages: T[]): MessageBatch<T> {
       ack: vi.fn(),
       retry: vi.fn(),
     })),
+    metadata: {
+      metrics: {
+        backlogCount: messages.length,
+        backlogBytes: 0,
+      },
+    },
     ackAll() {},
     retryAll() {},
   } as MessageBatch<T>;

@@ -77,6 +77,12 @@ function createMessageBatch<T>(items: T[]): MessageBatch<T> {
       ack() {},
       retry() {},
     })),
+    metadata: {
+      metrics: {
+        backlogCount: items.length,
+        backlogBytes: 0,
+      },
+    },
     ackAll() {},
     retryAll() {},
   } as MessageBatch<T>;

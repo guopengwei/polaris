@@ -39,11 +39,15 @@ describe("requireUser proxy guard", () => {
       await requireUser(new Headers({ accept: "application/json" }));
       throw new Error("Expected requireUser to throw");
     } catch (error) {
-      expect(error).toBeInstanceOf(Response);
-      expect((error as Response).status).toBe(403);
-      await expect((error as Response).text()).resolves.toBe(
-        "Proxy users cannot authenticate",
-      );
+      expect(error).toMatchObject({
+        type: "DataWithResponseInit",
+        data: {
+          errorCode: "proxy_authentication_forbidden",
+        },
+        init: {
+          status: 403,
+        },
+      });
     }
   });
 

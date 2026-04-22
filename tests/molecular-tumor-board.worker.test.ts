@@ -70,6 +70,12 @@ function createMessageBatch(
         retry: options.retry,
       },
     ],
+    metadata: {
+      metrics: {
+        backlogCount: 1,
+        backlogBytes: 0,
+      },
+    },
     ackAll() {},
     retryAll() {},
   } as MessageBatch<MolecularTumorBoardQueueMessage>;
