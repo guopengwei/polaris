@@ -127,6 +127,12 @@ describe("Process Stuck Document", () => {
           console.log(`🔄 Message retried: ${body.jobId}`);
         },
       })),
+      metadata: {
+        metrics: {
+          backlogCount: drainedMessages.length,
+          backlogBytes: 0,
+        },
+      },
       ackAll() {
         console.log("✅ All recovered messages acknowledged");
       },

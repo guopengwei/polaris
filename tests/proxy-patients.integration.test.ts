@@ -342,8 +342,15 @@ describe("proxy patients integration", () => {
       await mockedRequireUser(new Headers({ accept: "application/json" }));
       throw new Error("Expected requireUser to throw");
     } catch (error) {
-      expect(error).toBeInstanceOf(Response);
-      expect((error as Response).status).toBe(403);
+      expect(error).toMatchObject({
+        type: "DataWithResponseInit",
+        data: {
+          errorCode: "proxy_authentication_forbidden",
+        },
+        init: {
+          status: 403,
+        },
+      });
     } finally {
       vi.doUnmock("~/lib/auth/auth.server");
       vi.doUnmock("~/lib/env.server");

@@ -7,14 +7,23 @@ type LoggerStub = {
 };
 
 function createQueueStub(sent: unknown[]) {
+  const metrics = () => ({
+    backlogCount: sent.length,
+    backlogBytes: 0,
+  });
   return {
+    async metrics() {
+      return metrics();
+    },
     async send(body: unknown) {
       sent.push(body);
+      return { metadata: { metrics: metrics() } };
     },
-    async sendBatch(batch: { body: unknown }[]) {
+    async sendBatch(batch: Iterable<MessageSendRequest<unknown>>) {
       for (const item of batch) {
         sent.push(item.body);
       }
+      return { metadata: { metrics: metrics() } };
     },
   } as Queue;
 }

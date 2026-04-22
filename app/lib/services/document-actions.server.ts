@@ -18,10 +18,7 @@ import type { LanguageCode } from "~/lib/i18n/types";
 
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
 type DocumentQueueEnv = {
-  DOCUMENT_QUEUE?: {
-    send(body: unknown): Promise<void>;
-    sendBatch(messages: { body: unknown }[]): Promise<void>;
-  };
+  DOCUMENT_QUEUE?: Queue;
 };
 
 export class DocumentActionError extends Error {
