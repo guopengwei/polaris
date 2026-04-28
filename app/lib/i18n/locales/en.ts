@@ -592,16 +592,16 @@ export const en = {
       titleTemplate:
         "{app} | AI Healthcare Assistant for Patients & Caregivers",
       description:
-        "Empower your healthcare journey with {app}. AI-driven clinical analysis, clinical trial matching, and secure medical record management for patients and caregivers.",
+        "Empower your healthcare journey with {app}. Care guidance, clinical trial matching, caregiver-led second opinions, deep research, and molecular tumor board support.",
       keywords:
-        "AI healthcare, medical record organizer, clinical trials, patient empowerment, caregiver support, healthcare analysis, Polaris Health",
+        "AI healthcare, care guidance, clinical trials, second opinion, deep research, molecular tumor board, medical record organizer, caregiver support, Polaris Health",
     },
     hero: {
       badge: "Get everything you need to know",
       title: "AI-driven individualized clinical analysis",
       highlight: "Your decisions, empowered by our support.",
       description:
-        "Polaris is always here for you and your family. Our rigorously trained AI delivers clear, personalized insights so you can make informed, confident decisions at every step of treatment.",
+        "Polaris helps patients and families organize records, understand care guidance, find clinical trials, and work with caregivers who can run advanced reviews like Second Opinion, Deep Research, and Molecular Tumor Board.",
       primaryCta: "Start Your Journey",
       secondaryCta: "Learn How We Help",
       trustBadges: [
@@ -613,49 +613,49 @@ export const en = {
     },
     patients: {
       badge: "For Patients and Families",
-      heading: "Discovering better treatment options, together.",
+      heading: "Start with the tools patients can use directly.",
       description:
-        "Polaris combines advanced AI analysis with expert support—from understanding a diagnosis to exploring clinical trials that bring new hope. Optional R&D contribution programs let you share de-identified data on your terms and track compensation.",
+        "Patients get a clearer path through care guidance, clinical trial matching, and optional research contribution programs. Advanced clinical review tools remain available through invited caregivers.",
       cta: "Start Your Patient Journey",
       features: {
         aiCompanion: {
-          title: "Your Personal AI Health Companion",
+          title: "Care guidance",
           description:
-            "Your AI companion is here to listen and understand your complete health history. It helps clarify research, explain test results, prepare you for appointments, and gently guide you toward personalized treatment options and clinical trials.",
+            "Match your records against evidence-based guideline pathways, see what information was used, and turn the output into questions for your care team.",
         },
         supportTeam: {
-          title: "Your Support Circle, Always Close",
+          title: "Clinical trials",
           description:
-            "You're never alone on this journey. Easily invite family and friends to help manage appointments, track your progress, and make important decisions with you, together.",
+            "Surface recruiting studies that may fit your diagnosis, biomarkers, location, and treatment history, then review eligibility details before discussing options with clinicians.",
         },
         documentHub: {
-          title: "Your Secure Document Hub",
+          title: "Research contribution",
           description:
-            "A safe and simple place to upload, organize, and share your medical documents. From lab results to imaging reports, everything is organized and accessible when you need it.",
+            "Opt in to share de-identified data with approved research programs, control consent, and track compensation when a campaign is available.",
         },
       },
     },
     caregivers: {
-      badge: "For Your Caregivers",
-      heading: "Support your loved ones with clarity and confidence.",
+      badge: "Caregiver-only clinical tools",
+      heading: "Advanced reviews are introduced as caregiver workflows.",
       description:
-        "Whether you're family, a friend, or a professional caregiver, Polaris provides you with the tools and information you need to offer the best possible support.",
+        "Family, support, and professional caregivers can help patients interpret complex records with tools that are intentionally not exposed as direct patient actions.",
       cta: "Join Caregivers",
       features: {
         monitor: {
-          title: "A Clear View of Their Journey",
+          title: "Second Opinion",
           description:
-            "A single, shared home page shows you the status of each patient who has invited you, so you can stay informed at a glance without needing to call or message.",
+            "Review the patient record, guideline context, and current treatment plan to identify alternative options, overlooked details, and discussion points for the treating team.",
         },
         coordinate: {
-          title: "Seamless Care Coordination",
+          title: "Deep Research",
           description:
-            "Communicate directly and securely with patients. Receive real-time updates on symptoms, medications, and appointments, all in one place.",
+            "Run focused research on a clinical question and receive a sourced synthesis that caregivers can use to prepare for appointments or specialist conversations.",
         },
         assistant: {
-          title: "An AI Assistant for Your Team",
+          title: "Molecular Tumor Board",
           description:
-            "Receive data-driven insights and trend analysis to prepare for doctor visits. Feel confident knowing what questions to ask and how to best support them.",
+            "Combine pathology and genomic findings into a structured review of biomarkers, therapies, trials, and evidence that may matter for the case.",
         },
       },
     },

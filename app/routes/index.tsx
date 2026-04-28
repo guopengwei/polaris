@@ -1,12 +1,13 @@
 import {
   ArrowRightIcon,
-  BrainCircuitIcon,
   CheckCircleIcon,
+  ClipboardCheckIcon,
   FileTextIcon,
-  HeartHandshakeIcon,
-  MessageSquareIcon,
+  FlaskConicalIcon,
+  MicroscopeIcon,
+  SearchIcon,
   StarIcon,
-  UsersIcon,
+  StethoscopeIcon,
 } from "lucide-react";
 import type React from "react";
 import { href, Link } from "react-router";
@@ -38,18 +39,18 @@ const PATIENT_FEATURES: Array<{
   key: PatientFeatureKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { key: "aiCompanion", icon: BrainCircuitIcon },
-  { key: "supportTeam", icon: HeartHandshakeIcon },
-  { key: "documentHub", icon: FileTextIcon },
+  { key: "aiCompanion", icon: ClipboardCheckIcon },
+  { key: "supportTeam", icon: StethoscopeIcon },
+  { key: "documentHub", icon: MicroscopeIcon },
 ];
 
 const CAREGIVER_FEATURES: Array<{
   key: CaregiverFeatureKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { key: "monitor", icon: UsersIcon },
-  { key: "coordinate", icon: MessageSquareIcon },
-  { key: "assistant", icon: BrainCircuitIcon },
+  { key: "monitor", icon: FileTextIcon },
+  { key: "coordinate", icon: SearchIcon },
+  { key: "assistant", icon: FlaskConicalIcon },
 ];
 
 const TESTIMONIALS: TestimonialKey[] = ["sarah", "david", "jennifer"];
