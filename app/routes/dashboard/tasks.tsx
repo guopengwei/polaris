@@ -42,7 +42,7 @@ import { getUserLanguage } from "~/lib/services/user-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
-import type { Route } from "./+types/todos";
+import type { Route } from "./+types/tasks";
 
 type DashboardTodo = SelectTodo & { patientName?: string };
 type PatientOption = { id: string; name: string };

@@ -1,5 +1,4 @@
 import { and, eq } from "drizzle-orm";
-import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import {
   data,
   Link,
@@ -29,6 +28,7 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
+import type { Route } from "./+types/_layout";
 
 type LoaderData = {
   patient: {
@@ -68,7 +68,7 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   "molecular-tumor-board": "molecular-tumor-board",
 };
 
-export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
+export const meta: Route.MetaFunction = ({ data, matches }) => {
   const t = getMetaDictionary(matches).supportWorkspace.layout;
   const suffix = data?.patient?.name
     ? ` – ${data.patient.name}`
@@ -78,7 +78,7 @@ export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   return [{ title: `${t.metaTitle}${suffix}` }];
 };
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
   const patientId = params.patientId;
   if (!patientId) {
     throw new Response(null, { status: 400 });

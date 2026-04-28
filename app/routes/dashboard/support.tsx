@@ -51,7 +51,7 @@ import { getSupportQueue } from "~/lib/services/support-queue.server";
 import type { PatientQueueItem, SupportTaskItem } from "~/lib/types/support";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import { requireUser } from "~/middlewares/auth-guard";
-import type { Route } from "./+types/caregiver-overview";
+import type { Route } from "./+types/support";
 
 type LoaderData = {
   caregiver: {
