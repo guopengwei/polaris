@@ -623,11 +623,17 @@ export const id: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "Alat klinis khusus pendamping",
-      heading: "Tinjauan lanjutan diperkenalkan sebagai alur kerja pendamping.",
+      heading:
+        "Analisis pendamping menghubungkan rencana onkologi dengan dukungan harian.",
       description:
-        "Keluarga, pendukung, dan pendamping profesional dapat membantu pasien menafsirkan rekam medis yang kompleks dengan alat yang sengaja tidak ditampilkan sebagai tindakan langsung pasien.",
+        "Keluarga, pendukung, dan pendamping profesional dapat meninjau konteks pedoman tumor NCCN bersama panduan perawatan suportif bagi pendamping, lalu menyiapkan pertanyaan dan tindakan perawatan yang lebih aman bersama pasien.",
       cta: "Bergabung dengan Tim Pengasuh",
       features: {
+        guidelineAnalysis: {
+          title: "Analisis pedoman untuk pendamping",
+          description:
+            "Lihat diagnosis, stadium, biomarker, jalur pengobatan, dan linimasa bersama daftar pantau berbasis panduan perawatan, langkah persiapan, dan pertanyaan pendamping.",
+        },
         monitor: {
           title: "Opini Kedua",
           description:

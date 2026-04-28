@@ -648,11 +648,16 @@ export const de: TranslationDictionaryOverride = {
     caregivers: {
       badge: "Klinische Werkzeuge nur für Betreuungspersonen",
       heading:
-        "Erweiterte Prüfungen werden als Abläufe für Betreuungspersonen eingeführt.",
+        "Die Analyse für Betreuungspersonen verbindet den onkologischen Plan mit täglicher Unterstützung.",
       description:
-        "Familienangehörige, unterstützende und professionelle Betreuungspersonen können Patienten helfen, komplexe Unterlagen zu verstehen, mit Werkzeugen, die bewusst nicht als direkte Patientenaktionen angeboten werden.",
+        "Familienangehörige, unterstützende und professionelle Betreuungspersonen können den NCCN-Tumorleitlinienkontext zusammen mit unterstützenden Pflegehinweisen prüfen und daraus sicherere Fragen und Betreuungsaufgaben mit dem Patienten vorbereiten.",
       cta: "Einem Betreuungsteam beitreten",
       features: {
+        guidelineAnalysis: {
+          title: "Leitlinienanalyse für Betreuungspersonen",
+          description:
+            "Sehen Sie Diagnose, Stadium, Biomarker, Behandlungspfade und Zeitplan zusammen mit careguide-basierten Beobachtungslisten, Vorbereitungsschritten und Fragen für Betreuungspersonen.",
+        },
         monitor: {
           title: "Zweitmeinung",
           description:

@@ -637,11 +637,17 @@ export const en = {
     },
     caregivers: {
       badge: "Caregiver-only clinical tools",
-      heading: "Advanced reviews are introduced as caregiver workflows.",
+      heading:
+        "Caregiver analysis connects the oncology plan to daily support.",
       description:
-        "Family, support, and professional caregivers can help patients interpret complex records with tools that are intentionally not exposed as direct patient actions.",
+        "Family, support, and professional caregivers can review NCCN tumor guideline context alongside caregiver supportive-care guidance, then prepare safer questions and care actions with the patient.",
       cta: "Join Caregivers",
       features: {
+        guidelineAnalysis: {
+          title: "Caregiver guideline analysis",
+          description:
+            "See the diagnosis, staging, biomarkers, treatment paths, and timeline together with careguide-based watchlists, preparation steps, and caregiver questions.",
+        },
         monitor: {
           title: "Second Opinion",
           description:

@@ -625,11 +625,17 @@ export const ms: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "Alat klinikal khusus untuk penjaga",
-      heading: "Semakan lanjutan diperkenalkan sebagai aliran kerja penjaga.",
+      heading:
+        "Analisis penjaga menghubungkan pelan onkologi dengan sokongan harian.",
       description:
-        "Ahli keluarga, penyokong, dan penjaga profesional boleh membantu pesakit mentafsir rekod kompleks menggunakan alat yang sengaja tidak dipaparkan sebagai tindakan langsung pesakit.",
+        "Keluarga, penyokong dan penjaga profesional boleh menyemak konteks garis panduan tumor NCCN bersama panduan penjagaan sokongan untuk penjaga, kemudian menyediakan soalan dan tindakan penjagaan yang lebih selamat bersama pesakit.",
       cta: "Sertai Pasukan Penjaga",
       features: {
+        guidelineAnalysis: {
+          title: "Analisis garis panduan penjaga",
+          description:
+            "Lihat diagnosis, peringkat, biomarker, laluan rawatan dan garis masa bersama senarai pemantauan berasaskan panduan penjagaan, langkah persediaan dan soalan penjaga.",
+        },
         monitor: {
           title: "Pendapat Kedua",
           description:

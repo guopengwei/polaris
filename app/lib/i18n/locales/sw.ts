@@ -782,11 +782,16 @@ export const sw: TranslationDictionaryOverride = {
     caregivers: {
       badge: "Zana za kliniki kwa watunzaji pekee",
       heading:
-        "Mapitio ya kina yanatambulishwa kama mtiririko wa kazi wa watunzaji.",
+        "Uchambuzi kwa watunzaji unaunganisha mpango wa oncology na msaada wa kila siku.",
       description:
-        "Familia, wasaidizi, na watunzaji wa kitaalamu wanaweza kuwasaidia wagonjwa kuelewa rekodi ngumu kwa zana ambazo kwa makusudi hazijawekwa kama vitendo vya moja kwa moja vya mgonjwa.",
+        "Familia, wasaidizi, na watunzaji wa kitaalamu wanaweza kukagua muktadha wa miongozo ya uvimbe ya NCCN pamoja na mwongozo wa uangalizi wa kusaidia watunzaji, kisha kuandaa maswali na hatua za uangalizi salama zaidi pamoja na mgonjwa.",
       cta: "Jiunge na Timu ya Watunzaji",
       features: {
+        guidelineAnalysis: {
+          title: "Uchambuzi wa mwongozo kwa watunzaji",
+          description:
+            "Ona utambuzi, hatua ya ugonjwa, biomaka, njia za matibabu, na ratiba pamoja na orodha za ufuatiliaji zinazotokana na mwongozo wa uangalizi, hatua za maandalizi, na maswali ya watunzaji.",
+        },
         monitor: {
           title: "Maoni ya Pili",
           description:

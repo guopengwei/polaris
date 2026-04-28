@@ -645,11 +645,16 @@ export const es: TranslationDictionaryOverride = {
     caregivers: {
       badge: "Herramientas clínicas solo para cuidadores",
       heading:
-        "Las revisiones avanzadas se presentan como flujos de trabajo para cuidadores.",
+        "El análisis para cuidadores conecta el plan oncológico con el apoyo diario.",
       description:
-        "Familiares, personas de apoyo y cuidadores profesionales pueden ayudar a los pacientes a interpretar registros complejos con herramientas que intencionalmente no aparecen como acciones directas para el paciente.",
+        "Familiares, personas de apoyo y cuidadores profesionales pueden revisar el contexto de las guías tumorales NCCN junto con la guía de cuidados de apoyo para cuidadores, y preparar con el paciente preguntas y acciones de cuidado más seguras.",
       cta: "Únete a un equipo de cuidadores",
       features: {
+        guidelineAnalysis: {
+          title: "Análisis de guías para cuidadores",
+          description:
+            "Consulta diagnóstico, estadificación, biomarcadores, rutas de tratamiento y cronograma junto con listas de vigilancia basadas en la guía de cuidados, pasos de preparación y preguntas para cuidadores.",
+        },
         monitor: {
           title: "Segunda opinión",
           description:
