@@ -79,6 +79,7 @@ async function loadGuidelineReport(
     .select({
       id: guidelineAnalysisRuns.id,
       patientId: guidelineAnalysisRuns.patientId,
+      audience: guidelineAnalysisRuns.audience,
       status: guidelineAnalysisRuns.status,
       summary: guidelineAnalysisRuns.summary,
       analysis: guidelineAnalysisRuns.analysis,
@@ -107,6 +108,7 @@ async function loadGuidelineReport(
   const markdown = composeGuidelineMarkdown({
     summary: toMarkdown(row.summary),
     analysis: toMarkdown(row.analysis),
+    audience: row.audience,
     dictionary: localization.dictionary,
   });
 

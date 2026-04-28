@@ -1,4 +1,7 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
+import type {
+  GuidelineAnalysisAudience,
+  GuidelineAnalysisPayload,
+} from "@workers/guideline/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
@@ -18,6 +21,7 @@ export type GuidelineSections = {
 export type GuidelineAnalysisView = {
   id: string;
   guidelineId: string;
+  audience: GuidelineAnalysisAudience;
   contextHash: string;
   language: string;
   pdfKey: string | null;
@@ -36,6 +40,7 @@ export type GuidelineJobView = {
   id: string;
   type: GuidelineJobType;
   guidelineId: string | null;
+  audience: GuidelineAnalysisAudience;
   contextHash: string | null;
   questionHash: string | null;
   language: string | null;
@@ -58,6 +63,7 @@ export type GuidelineJobView = {
 
 type GuidelineQueryFilters = {
   language?: LanguageCode;
+  audience?: GuidelineAnalysisAudience;
 };
 
 export async function fetchGuidelineAnalyses(
@@ -65,15 +71,20 @@ export async function fetchGuidelineAnalyses(
   filters: GuidelineQueryFilters = {},
 ): Promise<GuidelineAnalysisView[]> {
   const language = filters.language;
+  const audience = filters.audience ?? "patient";
   const whereClause = language
     ? and(
         eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(guidelineAnalysisRuns.audience, audience),
         eq(
           sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
           language,
         ),
       )
-    : eq(guidelineAnalysisRuns.patientId, patientId);
+    : and(
+        eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(guidelineAnalysisRuns.audience, audience),
+      );
 
   const rows = await db
     .select()
@@ -89,6 +100,7 @@ export async function fetchGuidelineAnalyses(
     return {
       id: run.id,
       guidelineId: run.guidelineId,
+      audience: run.audience,
       contextHash: run.contextHash,
       language: run.language ?? DEFAULT_LANGUAGE,
       pdfKey: run.pdfKey ?? null,
@@ -108,9 +120,11 @@ export async function fetchGuidelineJobs(
   filters: GuidelineQueryFilters = {},
 ): Promise<GuidelineJobView[]> {
   const language = filters.language;
+  const audience = filters.audience ?? "patient";
   const whereClause = language
     ? and(
         eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.audience, audience),
         inArray(guidelineJobs.type, ["analysis", "recommendation"]),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
@@ -119,6 +133,7 @@ export async function fetchGuidelineJobs(
       )
     : and(
         eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.audience, audience),
         inArray(guidelineJobs.type, ["analysis", "recommendation"]),
       );
 
@@ -133,6 +148,7 @@ export async function fetchGuidelineJobs(
       and(
         eq(guidelineJobs.patientId, guidelineAnalysisRuns.patientId),
         eq(guidelineJobs.guidelineId, guidelineAnalysisRuns.guidelineId),
+        eq(guidelineJobs.audience, guidelineAnalysisRuns.audience),
         eq(guidelineJobs.contextHash, guidelineAnalysisRuns.contextHash),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
@@ -148,6 +164,7 @@ export async function fetchGuidelineJobs(
     id: row.job.id,
     type: row.job.type as GuidelineJobType,
     guidelineId: row.job.guidelineId,
+    audience: row.job.audience,
     contextHash: row.job.contextHash,
     questionHash: row.job.questionHash,
     language: row.job.language,

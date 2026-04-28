@@ -96,6 +96,7 @@ export async function getLatestCompletedGuideline(patientId: string) {
       and(
         eq(guidelineJobs.patientId, patientId),
         eq(guidelineJobs.type, "analysis"),
+        eq(guidelineJobs.audience, "patient"),
         eq(guidelineJobs.status, "completed"),
       ),
     )
@@ -170,6 +171,7 @@ export async function scheduleHisExportJob(
       eq(guidelineJobs.id, input.guidelineJobId),
       eq(guidelineJobs.patientId, input.patientId),
       eq(guidelineJobs.type, "analysis"),
+      eq(guidelineJobs.audience, "patient"),
       eq(guidelineJobs.status, "completed"),
     ),
   });

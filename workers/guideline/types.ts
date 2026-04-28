@@ -1,5 +1,10 @@
 // Shared guideline types used by both workers and UI components.
 
+export type GuidelineAnalysisAudience = "patient" | "caregiver";
+
+export const DEFAULT_GUIDELINE_ANALYSIS_AUDIENCE: GuidelineAnalysisAudience =
+  "patient";
+
 export type TNMStaging = {
   tumor: {
     description: string;

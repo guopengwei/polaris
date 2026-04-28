@@ -31,6 +31,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   const url = new URL(request.url);
   const patientIdParam = url.searchParams.get("patientId");
+  const audienceParam = url.searchParams.get("audience");
 
   if (patientIdParam !== null && !patientIdParam.trim()) {
     return data(
@@ -56,6 +57,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const jobs = await fetchGuidelinePollingJobs(patientId, {
     language,
+    ...(audienceParam === "caregiver"
+      ? { audience: "caregiver" as const }
+      : {}),
   });
 
   return data({

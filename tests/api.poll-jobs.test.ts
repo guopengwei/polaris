@@ -155,6 +155,28 @@ describe("poll job APIs", () => {
     });
   });
 
+  it("passes caregiver audience for caregiver guideline polling", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+    vi.mocked(getUserLanguage).mockResolvedValue("es" as never);
+
+    const request = new Request(
+      "https://polaris.test/api/poll/guideline-jobs?patientId=proxy-1&audience=caregiver",
+    );
+    await guidelinePollLoader({ request } as never);
+
+    expect(assertPatientAccess).toHaveBeenCalledWith(
+      "caregiver-1",
+      "caregiver_support",
+      "proxy-1",
+    );
+    expect(fetchGuidelineJobs).toHaveBeenCalledWith("proxy-1", {
+      language: "es",
+      audience: "caregiver",
+    });
+  });
+
   it("supports caregiver polling for trial jobs with explicit patient id", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "caregiver-1", role: "caregiver_support" },

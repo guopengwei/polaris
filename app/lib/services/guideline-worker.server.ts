@@ -1,3 +1,4 @@
+import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
@@ -28,6 +29,7 @@ type GuidelineWorkerAnalysis = {
   id: string;
   patientId: string;
   guidelineId: string;
+  audience?: GuidelineAnalysisAudience;
   contextHash: string;
   snapshotId: string;
   summary: string | null;
@@ -110,6 +112,7 @@ export async function triggerGuidelineAnalysis(
   input: {
     patientId: string;
     guidelineId: string;
+    audience?: GuidelineAnalysisAudience;
     force?: boolean;
     language?: string;
   },
@@ -260,6 +263,7 @@ export async function scheduleGuidelineAnalysisJob(
   input: {
     patientId: string;
     guidelineId: string;
+    audience?: GuidelineAnalysisAudience;
     userId: string;
     userRole: string;
     force?: boolean;
@@ -279,6 +283,7 @@ export async function scheduleGuidelineAnalysisJob(
   }
 
   const requestedLanguage = input.language ?? "en";
+  const requestedAudience = input.audience ?? "patient";
   const forceFlag = Boolean(input.force);
 
   if (!forceFlag) {
@@ -287,6 +292,7 @@ export async function scheduleGuidelineAnalysisJob(
       guidelineId: input.guidelineId,
       contextHash: snapshot.inputHash,
       requestedLanguage,
+      requestedAudience,
     });
     if (completedRun) {
       return {
@@ -304,6 +310,7 @@ export async function scheduleGuidelineAnalysisJob(
     guidelineId: input.guidelineId,
     contextHash: snapshot.inputHash,
     requestedLanguage,
+    requestedAudience,
     requestedForce: forceFlag,
   });
 
@@ -365,6 +372,7 @@ export async function scheduleGuidelineAnalysisJob(
         body: {
           patientId: input.patientId,
           guidelineId: input.guidelineId,
+          audience: requestedAudience,
           force: forceFlag,
           language: requestedLanguage,
           languageRequest: input.languageRequest,
@@ -405,6 +413,7 @@ export async function fetchGuidelineAnalysis(
   input: {
     patientId: string;
     guidelineId: string;
+    audience?: GuidelineAnalysisAudience;
     contextHash?: string;
     language?: string;
   },
@@ -418,6 +427,9 @@ export async function fetchGuidelineAnalysis(
   }
   if (input.language) {
     params.set("language", input.language);
+  }
+  if (input.audience) {
+    params.set("audience", input.audience);
   }
   return requestGuidelineWorker<GuidelineAnalysisResponse>(
     env,
@@ -534,6 +546,7 @@ async function findCompletedAnalysisRun(input: {
   guidelineId: string;
   contextHash: string;
   requestedLanguage: string;
+  requestedAudience: GuidelineAnalysisAudience;
 }): Promise<{ id: string } | null> {
   const [run] = await db
     .select({ id: guidelineAnalysisRuns.id })
@@ -542,6 +555,7 @@ async function findCompletedAnalysisRun(input: {
       and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.requestedAudience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.requestedLanguage),
         eq(guidelineAnalysisRuns.status, "completed"),
@@ -557,6 +571,7 @@ async function findReusableAnalysisJob(input: {
   guidelineId: string;
   contextHash: string;
   requestedLanguage: string;
+  requestedAudience: GuidelineAnalysisAudience;
   requestedForce: boolean;
 }): Promise<(GuidelineJobRow & { result?: unknown }) | null> {
   const [job] = await db
@@ -566,6 +581,7 @@ async function findReusableAnalysisJob(input: {
       and(
         eq(guidelineJobs.patientId, input.patientId),
         eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.audience, input.requestedAudience),
         eq(guidelineJobs.contextHash, input.contextHash),
         eq(guidelineJobs.type, "analysis"),
       ),

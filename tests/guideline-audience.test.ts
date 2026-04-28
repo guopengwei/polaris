@@ -1,0 +1,124 @@
+import { performGuidelineAnalysis } from "@workers/guideline/shared";
+import { resolveGuidelineContent } from "@workers/shared/guideline-content";
+import { createGuidelineQueueMessage } from "@workers/shared/queues";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("~/lib/guidelines/nccn-data.server", () => ({
+  resolveGuidelinePromptContext: vi.fn(() => {
+    return "Disease-specific NCCN patient guideline excerpt.";
+  }),
+}));
+
+function validGuidelinePayload() {
+  return {
+    diagnosis: {
+      oneLineSummary: "Caregiver-ready summary.",
+      tnmStaging: null,
+      molecularProfile: [],
+      criticalDataGaps: [],
+    },
+    treatmentStrategy: {
+      decisionTree: [],
+      visualTimeline: [],
+      clinicalTrialKeywords: [],
+    },
+    toxicityManagement: {
+      sideEffectMatrix: [],
+      prehabilitationPlan: [],
+    },
+    holisticCare: {
+      nutritionalStrategy: {
+        dietaryApproach: "Follow the oncology team's instructions.",
+        specificRecommendations: [],
+        supplementInteractions: [],
+      },
+      psychosocial: {
+        heritableRiskAnalysis: "No inherited risk assessment available.",
+        familialPattern: "likely_sporadic",
+        caregiverGuidance: "Track symptoms and know when to call for help.",
+      },
+    },
+    questionsForDoctor: [
+      {
+        question: "Which symptoms should trigger an urgent call?",
+        context: "The caregiver needs clear escalation thresholds.",
+        priority: "critical",
+      },
+    ],
+    overallAssessment: "partially_compliant",
+    complianceScore: 72,
+    executiveSummary: "Caregiver-ready summary.",
+  };
+}
+
+describe("guideline audience separation", () => {
+  it("keeps guideline queue messages audience-aware", () => {
+    const patientMessage = createGuidelineQueueMessage({
+      jobId: "job-patient-123",
+      type: "analysis",
+      patientId: "patient-123",
+      guidelineId: "Pancreatic Cancer",
+      contextHash: "context-123",
+      traceId: "trace-patient-123",
+    });
+    const caregiverMessage = createGuidelineQueueMessage({
+      jobId: "job-caregiver-123",
+      type: "analysis",
+      patientId: "patient-123",
+      guidelineId: "Pancreatic Cancer",
+      contextHash: "context-123",
+      audience: "caregiver",
+      traceId: "trace-caregiver-123",
+    });
+
+    expect(patientMessage.audience).toBe("patient");
+    expect(caregiverMessage.audience).toBe("caregiver");
+  });
+
+  it("adds the caregiver supportive care guide only for caregiver analysis", () => {
+    const patientContent = resolveGuidelineContent("Pancreatic Cancer");
+    const caregiverContent = resolveGuidelineContent(
+      "Pancreatic Cancer",
+      "caregiver",
+    );
+
+    expect(patientContent).not.toContain("Your core job as a caregiver");
+    expect(caregiverContent).toContain("Your core job as a caregiver");
+    expect(caregiverContent).toContain("One-page caregiver checklist");
+  });
+
+  it("builds caregiver prompts from caregiver role and supportive care context", async () => {
+    let capturedPrompt = "";
+    const generateContent = vi.fn(async (request: { contents: unknown[] }) => {
+      const content = request.contents[0] as {
+        parts: Array<{ text: string }>;
+      };
+      capturedPrompt = content.parts[0]?.text ?? "";
+      return { text: JSON.stringify(validGuidelinePayload()) };
+    });
+    const client = {
+      models: {
+        generateContent,
+      },
+    };
+
+    await performGuidelineAnalysis(
+      client as never,
+      "Patient has metastatic pancreatic cancer and fatigue.",
+      "Pancreatic Cancer",
+      "Disease-specific NCCN patient guideline excerpt.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      {
+        audience: "caregiver",
+        caregiverGuideContent:
+          "Caregiver guide excerpt: Your core job as a caregiver is to notice changes early.",
+      } as never,
+    );
+
+    expect(capturedPrompt).toContain("Caregiver guide excerpt");
+    expect(capturedPrompt).toContain("Caregiver Support");
+    expect(capturedPrompt).toContain("notice changes early");
+    expect(capturedPrompt).not.toContain("360-Degree Patient Strategy Report");
+  });
+});

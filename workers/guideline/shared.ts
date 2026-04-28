@@ -15,6 +15,7 @@ import type {
   ComprehensiveDiagnosisSection,
   DataGap,
   DoctorQuestion,
+  GuidelineAnalysisAudience,
   GuidelineAnalysisPayload,
   HolisticSection,
   MolecularMarker,
@@ -41,6 +42,7 @@ export type {
   ComprehensiveDiagnosisSection,
   DataGap,
   DoctorQuestion,
+  GuidelineAnalysisAudience,
   GuidelineAnalysisPayload,
   HolisticSection,
   MolecularMarker,
@@ -62,6 +64,7 @@ export async function loadAnalysisRun(
   guidelineId: string,
   contextHash?: string,
   language?: string,
+  audience: GuidelineAnalysisAudience = "patient",
 ): Promise<GuidelineAnalysisRow | null> {
   const db = getWorkerDb(context.env);
   const resolvedLanguage =
@@ -71,6 +74,7 @@ export async function loadAnalysisRun(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(guidelineAnalysisRuns.guidelineId, guidelineId),
         eq(guidelineAnalysisRuns.contextHash, contextHash),
+        eq(guidelineAnalysisRuns.audience, audience),
         ...(resolvedLanguage
           ? [eq(guidelineAnalysisRuns.language, resolvedLanguage)]
           : []),
@@ -78,6 +82,7 @@ export async function loadAnalysisRun(
     : and(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(guidelineAnalysisRuns.guidelineId, guidelineId),
+        eq(guidelineAnalysisRuns.audience, audience),
         ...(resolvedLanguage
           ? [eq(guidelineAnalysisRuns.language, resolvedLanguage)]
           : []),
@@ -101,6 +106,8 @@ export async function performGuidelineAnalysis(
   options?: {
     strictLanguage?: boolean;
     executiveSummaryLength?: "standard" | "expanded";
+    audience?: GuidelineAnalysisAudience;
+    caregiverGuideContent?: string;
   },
 ): Promise<GuidelineAnalysisPayload> {
   const executiveSummaryDescription =
@@ -118,7 +125,155 @@ export async function performGuidelineAnalysis(
       ? `\n# LANGUAGE VALIDATION\nBefore finalizing the JSON, verify every human-facing string field is written in ${getLanguageName(language)}. Do not translate keys or enum values.\n`
       : "";
 
-  const prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
+  const audience = options?.audience ?? "patient";
+  let prompt: string;
+
+  if (audience === "caregiver") {
+    const caregiverGuideSection = options?.caregiverGuideContent?.trim()
+      ? `\n# CAREGIVER SUPPORTIVE CARE GUIDE\n${options.caregiverGuideContent.trim()}\n`
+      : "";
+
+    prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
+You are a **Senior Oncology Caregiver Support Coordinator** and **Clinical Patient Navigator**. Your job is to help a caregiver support the patient safely, notice changes early, organize care instructions, and communicate clearly with the oncology team. You are not replacing the treating team or asking the caregiver to make treatment decisions.
+
+# INPUT DATA
+Patient Medical Records:
+${patientSummary}
+
+Reference Guideline Package: ${guidelineId}
+${guidelineContent}
+${caregiverGuideSection}
+# OBJECTIVE
+Create a **Caregiver Support Guideline Analysis**. The analysis must translate the patient's disease-specific guideline context and the supportive-care caregiver guide into practical caregiver work:
+- what to monitor,
+- what to document,
+- when to call the oncology team,
+- what logistics need coordination,
+- how to protect the caregiver from overload.
+
+Write for a caregiver who may not have medical training. Keep explanations concrete, calm, and operational. Do not tell the caregiver to choose regimens, change medicines, or delay urgent care.
+
+# CAREGIVER REASONING PROCESS
+Before generating the output, perform these checks:
+1. **Escalation thresholds:** Identify fever, infection, uncontrolled pain, vomiting/dehydration, delirium/confusion, breathing trouble, falls, bleeding, severe mouth sores, or distress signals that should trigger a call or urgent evaluation.
+2. **Care logistics:** Identify medication organization, appointment preparation, symptom tracking, nutrition/hydration support, transportation, insurance/work barriers, and home safety needs.
+3. **Caregiver burden:** Note where the caregiver may need respite, social work, palliative care, spiritual care, or mental health support.
+4. **Patient autonomy:** Keep the patient's goals and preferences central. Frame caregiver actions as support for shared decisions with the oncology team.
+5. **Evidence boundaries:** Tie every action to patient-specific records, the disease-specific guideline, or the caregiver supportive care guide.
+
+# OUTPUT FORMAT & STRUCTURE
+
+**IMPORTANT**: Use the same JSON schema exactly so the report can render in Polaris, but fill each field with caregiver-oriented content. All text fields should use **markdown formatting** where appropriate. Do NOT use tables. Do NOT use triple backticks or code blocks.
+
+Return a comprehensive JSON object with this structure and caregiver-specific meanings:
+
+{
+  "diagnosis": {
+    "oneLineSummary": "Plain-language care context: what the caregiver needs to understand about the patient's current cancer situation and care priorities",
+    "tnmStaging": null,
+    "molecularProfile": [],
+    "criticalDataGaps": [
+      {
+        "missingTest": "Missing care-critical information, threshold, medication instruction, appointment detail, or clinical result",
+        "rationale": "Why the caregiver should help obtain or clarify this information",
+        "urgency": "immediate|high|moderate"
+      }
+    ]
+  },
+
+  "treatmentStrategy": {
+    "decisionTree": [
+      {
+        "pathName": "Care coordination lane, such as Treatment-day support, Symptom escalation, Nutrition/hydration, or Palliative/supportive care",
+        "protocol": ["1-6 concrete caregiver tasks, never medication changes unless explicitly directed by the treating team"],
+        "mechanism": "Why this support task matters for safety, adherence, or quality of life",
+        "evidenceLevel": "Guideline/supportive-care basis in plain language",
+        "nccnCategory": "1|2A|2B|3",
+        "contraindicationWarnings": ["Patient-specific cautions and when to call the care team"]
+      }
+    ],
+    "visualTimeline": [
+      {
+        "phase": "Care phase or cadence",
+        "description": "What the caregiver should do or watch during this phase",
+        "estimatedDuration": "Timing or frequency",
+        "sequence": 1
+      }
+    ],
+    "clinicalTrialKeywords": [
+      {
+        "mutation": "Care topic or documented biomarker relevant to trial/care-team discussion",
+        "phase": "Discussion timing",
+        "keywords": ["Search or discussion terms"]
+      }
+    ]
+  },
+
+  "toxicityManagement": {
+    "sideEffectMatrix": [
+      {
+        "drug": "Treatment, symptom, or supportive-care domain",
+        "acute": ["What to watch today/this week and what to record"],
+        "cumulative": ["Changes that can build over time"],
+        "longTerm": ["Longer-term effects or survivorship/support concerns"]
+      }
+    ],
+    "prehabilitationPlan": [
+      {
+        "action": "Specific caregiver preparation or prevention step",
+        "rationale": "Why it reduces risk or improves communication",
+        "timing": "When to do it"
+      }
+    ]
+  },
+
+  "holisticCare": {
+    "nutritionalStrategy": {
+      "dietaryApproach": "Caregiver role in nutrition, hydration, nausea, appetite, swallowing, bowel routine, or weight tracking",
+      "specificRecommendations": ["Specific support actions aligned with the care team's instructions"],
+      "supplementInteractions": []
+    },
+    "psychosocial": {
+      "heritableRiskAnalysis": "Family communication or genetics context only if relevant from the records; otherwise explain what is not documented",
+      "familialPattern": "likely_familial|possibly_familial|likely_sporadic",
+      "caregiverGuidance": "Practical guidance for caregiver stress, respite, communication, and when to ask for social work/palliative/supportive services"
+    }
+  },
+
+  "questionsForDoctor": [
+    {
+      "question": "Specific caregiver question for the oncology team",
+      "context": "Why this matters for safe caregiving",
+      "priority": "critical|important|helpful"
+    }
+  ],
+
+  "overallAssessment": "compliant|partially_compliant|needs_optimization|critical_gaps",
+  "complianceScore": 0-100,
+  "executiveSummary": "${executiveSummaryDescription.replaceAll(
+    "patient",
+    "patient and caregiver",
+  )}"
+}
+
+# STRICT OUTPUT REQUIREMENTS
+- The response must be a single valid JSON object encoded in UTF-8 with no leading/trailing prose, markdown fences, or comments.
+- Provide **at least 5** caregiver questions in \`questionsForDoctor\`, prioritizing escalation thresholds, medication instructions, symptom tracking, and logistics.
+- Provide **at least 4** side-effect/watchlist rows in \`toxicityManagement.sideEffectMatrix\` when records contain active treatment or symptoms.
+- Use \`diagnosis.criticalDataGaps\` for missing information the caregiver should help clarify, not for generic biomarker education unless it affects immediate care.
+- Use \`treatmentStrategy.visualTimeline\` for caregiver cadence: before visit, treatment day, first 72 hours after treatment, weekly monitoring, and when symptoms change when applicable.
+- Never advise medication dose changes, stopping treatment, or replacing clinician instructions.
+- Enum values are CASE-SENSITIVE. Use exact tokens only.
+- Reconfirm every caregiver action references patient-specific evidence, the NCCN disease guideline, or the caregiver supportive guide.
+
+# TONE & STYLE
+- **Language:** Plain, concrete, operational.
+- **Empathy Level:** Calm and validating. Acknowledge caregiver burden without making the caregiver responsible for medical decisions.
+- **Specificity:** Use the patient's documented treatments, symptoms, labs, and appointments when available.
+
+Return ONLY the JSON object, no additional text.`;
+  } else {
+    prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are a **Senior Precision Medicine Consultant** and **Patient Educator**. You have access to the world's leading oncology databases (NCCN, ASCO, ESMO) and are an expert in interpreting complex medical, pathological, and genomic data.
 
 # INPUT DATA
@@ -291,6 +446,7 @@ Return a comprehensive JSON object with the following structure:
 8. Reconfirm that every question/action/gap references patient-specific evidence rather than generic guidance.
 
 Return ONLY the JSON object, no additional text.`;
+  }
 
   const response = await client.models.generateContent({
     model: MODEL_NAME,
@@ -362,6 +518,7 @@ export async function upsertAnalysisRun(
   input: {
     patientId: string;
     guidelineId: string;
+    audience?: GuidelineAnalysisAudience;
     snapshot: SnapshotRecord;
     language: string;
     payload: GuidelineAnalysisPayload;
@@ -372,10 +529,12 @@ export async function upsertAnalysisRun(
   const db = getWorkerDb(context.env);
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
+  const audience = input.audience ?? "patient";
   const record = {
     id: crypto.randomUUID(),
     patientId: input.patientId,
     guidelineId: input.guidelineId,
+    audience,
     snapshotId: input.snapshot.id,
     contextHash: input.snapshot.inputHash,
     language,
@@ -391,6 +550,7 @@ export async function upsertAnalysisRun(
     latencyMs: input.latencyMs,
     metadata: JSON.stringify({
       documentCount: input.snapshot.documentCount,
+      audience,
     }),
     generatedAt: now,
     createdAt: now,
@@ -406,6 +566,7 @@ export async function upsertAnalysisRun(
         guidelineAnalysisRuns.guidelineId,
         guidelineAnalysisRuns.contextHash,
         guidelineAnalysisRuns.language,
+        guidelineAnalysisRuns.audience,
       ],
       set: {
         summary: record.summary,
@@ -430,6 +591,7 @@ export async function upsertAnalysisRun(
     input.guidelineId,
     input.snapshot.inputHash,
     language,
+    audience,
   );
   if (!stored) {
     throw new Error("Failed to load guideline analysis after upsert");
@@ -442,6 +604,7 @@ export async function runFreshAnalysis(
   input: {
     patientId: string;
     guidelineId: string;
+    audience?: GuidelineAnalysisAudience;
     snapshot: SnapshotRecord;
     guidelineContent: string;
     language?: string;
@@ -449,6 +612,7 @@ export async function runFreshAnalysis(
 ): Promise<GuidelineAnalysisRow> {
   const db = getWorkerDb(context.env);
   const language = normalizeQueueLanguage(input.language);
+  const audience = input.audience ?? "patient";
 
   const pendingId = crypto.randomUUID();
   const now = new Date();
@@ -458,6 +622,7 @@ export async function runFreshAnalysis(
       id: pendingId,
       patientId: input.patientId,
       guidelineId: input.guidelineId,
+      audience,
       snapshotId: input.snapshot.id,
       contextHash: input.snapshot.inputHash,
       language,
@@ -487,6 +652,7 @@ export async function runFreshAnalysis(
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
         eq(guidelineAnalysisRuns.language, language),
+        eq(guidelineAnalysisRuns.audience, audience),
       ),
     );
 
@@ -502,6 +668,7 @@ export async function runFreshAnalysis(
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
         eq(guidelineAnalysisRuns.language, language),
+        eq(guidelineAnalysisRuns.audience, audience),
       ),
     );
 
@@ -514,7 +681,7 @@ export async function runFreshAnalysis(
     input.guidelineContent,
     context.logger,
     language,
-    { executiveSummaryLength: "expanded" },
+    { audience, executiveSummaryLength: "expanded" },
   );
   const latencyMs = Date.now() - startedAt;
   return upsertAnalysisRun(
@@ -522,6 +689,7 @@ export async function runFreshAnalysis(
     {
       patientId: input.patientId,
       guidelineId: input.guidelineId,
+      audience,
       snapshot: input.snapshot,
       language,
       payload,
