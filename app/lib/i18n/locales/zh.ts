@@ -2043,7 +2043,7 @@ export const zh: TranslationDictionaryOverride = {
         messages: "消息",
         tasks: "任务",
         access: "访问",
-        marketplace: "研发贡献",
+        "research-contribution": "研发贡献",
         guidelines: "指南解读",
         trials: "临床试验",
         biomarkers: "生物标志物",

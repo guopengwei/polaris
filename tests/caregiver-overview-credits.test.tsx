@@ -153,7 +153,7 @@ describe("caregiver overview credits", () => {
   });
 
   it("includes caregiver credit summary in the overview payload", async () => {
-    const { loader } = await import("~/routes/dashboard/caregiver-overview");
+    const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
       request: new Request("https://polaris.test/dashboard/caregiver/overview"),
     } as never)) as {
@@ -188,7 +188,7 @@ describe("caregiver overview credits", () => {
       },
     });
 
-    const { loader } = await import("~/routes/dashboard/caregiver-overview");
+    const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
       request: new Request("https://polaris.test/dashboard/caregiver/overview"),
     } as never)) as {
@@ -205,7 +205,7 @@ describe("caregiver overview credits", () => {
   it("keeps the overview alive when the credit lookup fails", async () => {
     mockGetCreditBalance.mockRejectedValue(new Error("boom"));
 
-    const { loader } = await import("~/routes/dashboard/caregiver-overview");
+    const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
       request: new Request("https://polaris.test/dashboard/caregiver/overview"),
     } as never)) as {
@@ -224,7 +224,7 @@ describe("caregiver overview credits", () => {
 
   it("renders a manage credits link on the overview page", async () => {
     const { default: SupportTeamOverviewRoute } = await import(
-      "~/routes/dashboard/caregiver-overview"
+      "~/routes/dashboard/support"
     );
 
     render(
@@ -289,7 +289,7 @@ describe("caregiver overview credits", () => {
 
   it("hides professional tools for non-professional caregivers", async () => {
     const { default: SupportTeamOverviewRoute } = await import(
-      "~/routes/dashboard/caregiver-overview"
+      "~/routes/dashboard/support"
     );
 
     render(

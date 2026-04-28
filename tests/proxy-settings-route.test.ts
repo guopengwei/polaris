@@ -75,7 +75,7 @@ describe("proxy settings route", () => {
     });
 
     const { loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
     );
 
     const result = (await loader({
@@ -104,7 +104,7 @@ describe("proxy settings route", () => {
     });
 
     const { loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
     );
 
     try {
@@ -134,7 +134,7 @@ describe("proxy settings route", () => {
     });
 
     const { loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
     );
 
     try {
@@ -162,7 +162,7 @@ describe("proxy settings route", () => {
     mockDeleteProxyPatient.mockResolvedValue(undefined);
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
     );
 
     const formData = new FormData();
@@ -198,7 +198,7 @@ describe("proxy settings route", () => {
     });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/settings"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
     );
 
     const formData = new FormData();
@@ -225,7 +225,7 @@ describe("proxy settings route", () => {
 
   it("skips proxy layout revalidation when deleting the active proxy patient", async () => {
     const route = (await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/_layout"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/_layout"
     )) as {
       shouldRevalidate?: (args: {
         currentUrl: URL;

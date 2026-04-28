@@ -90,9 +90,12 @@ export const handle = {
   ) => {
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/managed-patients/:proxyPatientId/molecular-tumor-board", {
-          proxyPatientId,
-        })
+      ? href(
+          "/dashboard/managed-patients/:proxyPatientId/molecular-tumor-board",
+          {
+            proxyPatientId,
+          },
+        )
       : href("/dashboard/support");
 
     return {

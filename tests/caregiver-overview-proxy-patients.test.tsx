@@ -178,7 +178,7 @@ describe("caregiver overview proxy patients", () => {
 
   it("renders a direct delete action beside open dashboard for proxy cards", async () => {
     const { default: SupportTeamOverviewRoute } = await import(
-      "~/routes/dashboard/caregiver-overview"
+      "~/routes/dashboard/support"
     );
 
     const { container } = render(

@@ -2051,7 +2051,7 @@ export const th: TranslationDictionaryOverride = {
         messages: "ข้อความ",
         tasks: "งาน",
         access: "การเข้าถึง",
-        marketplace: "การสนับสนุน R&D",
+        "research-contribution": "การสนับสนุน R&D",
         guidelines: "การตีความแนวทาง",
         trials: "การทดลองทางคลินิก",
         biomarkers: "ตัวชี้วัดทางชีวภาพ",

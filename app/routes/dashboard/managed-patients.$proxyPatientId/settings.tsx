@@ -52,7 +52,9 @@ export const handle = {
   ) => {
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/managed-patients/:proxyPatientId/settings", { proxyPatientId })
+      ? href("/dashboard/managed-patients/:proxyPatientId/settings", {
+          proxyPatientId,
+        })
       : href("/dashboard/support");
 
     return {
@@ -172,9 +174,7 @@ export default function ProxyPatientSettingsRoute() {
         })}
         actions={
           <Button asChild variant="outline" size="sm">
-            <Link to={href("/dashboard/support")}>
-              {proxyT.backToOverview}
-            </Link>
+            <Link to={href("/dashboard/support")}>{proxyT.backToOverview}</Link>
           </Button>
         }
       />

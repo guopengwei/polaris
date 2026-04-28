@@ -672,7 +672,9 @@ export default function ExploreRoute() {
       title: sidebar.trials,
       description: t.tools.trials.description,
       to: proxyPatientId
-        ? href("/dashboard/managed-patients/:proxyPatientId/trials", { proxyPatientId })
+        ? href("/dashboard/managed-patients/:proxyPatientId/trials", {
+            proxyPatientId,
+          })
         : href("/dashboard/trials"),
       icon: FlaskConicalIcon,
       status: trialStatusInfo,
@@ -688,9 +690,12 @@ export default function ExploreRoute() {
       title: sidebar.molecularTumorBoard,
       description: t.tools.molecularTumorBoard.description,
       to: proxyPatientId
-        ? href("/dashboard/managed-patients/:proxyPatientId/molecular-tumor-board", {
-            proxyPatientId,
-          })
+        ? href(
+            "/dashboard/managed-patients/:proxyPatientId/molecular-tumor-board",
+            {
+              proxyPatientId,
+            },
+          )
         : href("/dashboard/molecular-tumor-board"),
       icon: MicroscopeIcon,
       status: tumorBoardStatusInfo,

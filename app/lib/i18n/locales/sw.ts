@@ -6467,7 +6467,7 @@ export const sw: TranslationDictionaryOverride = {
         messages: "Ujumbe",
         tasks: "Kazi",
         access: "Ufikiaji",
-        marketplace: "Mchango wa R&D",
+        "research-contribution": "Mchango wa R&D",
         guidelines: "Tafsiri za Miongozo",
         trials: "Majaribio ya Kliniki",
         biomarkers: "Vihashiria vya kibaolojia",

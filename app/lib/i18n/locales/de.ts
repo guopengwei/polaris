@@ -2198,7 +2198,7 @@ export const de: TranslationDictionaryOverride = {
         messages: "Nachrichten",
         tasks: "Aufgaben",
         access: "Zugriff",
-        marketplace: "Daten-Spende",
+        "research-contribution": "Daten-Spende",
         guidelines: "Leitlinien-Interpretationen",
         trials: "Klinische Studien",
         biomarkers: "Biomarker",

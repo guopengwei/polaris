@@ -25,7 +25,11 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useTranslations } from "~/lib/i18n/context";
-import { patientRoutes, supportPatientRoutes, supportRoutes } from "~/lib/routes";
+import {
+  patientRoutes,
+  supportPatientRoutes,
+  supportRoutes,
+} from "~/lib/routes";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
 

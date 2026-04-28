@@ -2124,7 +2124,7 @@ export const id: TranslationDictionaryOverride = {
         messages: "Pesan",
         tasks: "Tugas",
         access: "Akses",
-        marketplace: "Kontribusi R&D",
+        "research-contribution": "Kontribusi R&D",
         guidelines: "Interpretasi Pedoman",
         trials: "Uji Klinis",
         biomarkers: "Biomarker",

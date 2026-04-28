@@ -82,7 +82,9 @@ export const handle = {
   ) => {
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/managed-patients/:proxyPatientId/assistant", { proxyPatientId })
+      ? href("/dashboard/managed-patients/:proxyPatientId/assistant", {
+          proxyPatientId,
+        })
       : href("/dashboard/support");
 
     return {

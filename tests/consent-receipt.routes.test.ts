@@ -125,7 +125,7 @@ describe("consent receipt routes", () => {
     }));
 
     const { loader } = await import(
-      "~/routes/dashboard/rnd-contribution.receipt.$consentId"
+      "~/routes/dashboard/research-contribution.receipt.$consentId"
     );
 
     const request = new Request(

@@ -2121,7 +2121,7 @@ export const ja: TranslationDictionaryOverride = {
         messages: "メッセージ",
         tasks: "タスク",
         access: "アクセス",
-        marketplace: "研究協力",
+        "research-contribution": "研究協力",
         guidelines: "ガイドライン解釈",
         trials: "臨床試験",
         biomarkers: "バイオマーカー",

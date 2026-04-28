@@ -156,7 +156,7 @@ describe("professional caregiver explore integration", () => {
     mockRequireUser.mockResolvedValue({ user: caregiver });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -230,7 +230,7 @@ describe("professional caregiver explore integration", () => {
     mockRequireUser.mockResolvedValue({ user: caregiver });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -305,7 +305,7 @@ describe("professional caregiver explore integration", () => {
     mockRequireUser.mockResolvedValue({ user: caregiver });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -352,7 +352,7 @@ describe("professional caregiver explore integration", () => {
     mockRequireUser.mockResolvedValue({ user: caregiver });
 
     const { action, loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();

@@ -14,11 +14,11 @@ import {
   supportAuditEntries,
   user as users,
 } from "~/lib/database/schema";
+import { patientRoutes, supportRoutes } from "~/lib/routes";
 import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
-import { patientRoutes, supportRoutes } from "~/lib/routes";
 import { createEmailService } from "~/lib/services/email-notifications.server";
 
 type CaregiverSummary = {

@@ -402,7 +402,9 @@ export default function MolecularTumorBoardRoute() {
   } = useLoaderData<typeof loader>();
   const { proxyPatientId } = useParams();
   const openDocumentsHref = proxyPatientId
-    ? href("/dashboard/managed-patients/:proxyPatientId/documents", { proxyPatientId })
+    ? href("/dashboard/managed-patients/:proxyPatientId/documents", {
+        proxyPatientId,
+      })
     : href("/dashboard/documents");
   const startFetcher = useFetcher<ActionResult>();
   const refreshFetcher = useFetcher<ActionResult>();

@@ -2119,7 +2119,7 @@ export const vi: TranslationDictionaryOverride = {
         messages: "Tin nhắn",
         tasks: "Công việc",
         access: "Quyền truy cập",
-        marketplace: "Đóng góp R&D",
+        "research-contribution": "Đóng góp R&D",
         guidelines: "Diễn giải hướng dẫn",
         trials: "Thử nghiệm lâm sàng",
         biomarkers: "Chỉ số sinh học",

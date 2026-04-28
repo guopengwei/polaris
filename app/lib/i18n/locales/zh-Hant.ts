@@ -2044,7 +2044,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         messages: "訊息",
         tasks: "任務",
         access: "權限",
-        marketplace: "研發貢獻",
+        "research-contribution": "研發貢獻",
         guidelines: "指南解讀",
         trials: "臨床試驗",
         biomarkers: "生物標記",
