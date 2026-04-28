@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { performGuidelineAnalysis } from "@workers/guideline/shared";
 import {
   resolveCaregiverGuideContent,
@@ -55,6 +57,22 @@ function validGuidelinePayload() {
 }
 
 describe("guideline audience separation", () => {
+  it("renders caregiver guideline analysis content on the proxy route", () => {
+    const source = readFileSync(
+      join(
+        process.cwd(),
+        "app/routes/dashboard/proxy.$proxyPatientId/guidelines.tsx",
+      ),
+      "utf8",
+    );
+
+    expect(source).not.toContain('from "~/routes/dashboard/guidelines"');
+    expect(source).not.toContain("export default GuidelinesPage");
+    expect(source).toContain("CaregiverGuidelinesContent");
+    expect(source).toContain('audience: "caregiver"');
+    expect(source).toContain('feature: "guidelines.analysis.support"');
+  });
+
   it("keeps guideline queue messages audience-aware", () => {
     const patientMessage = createGuidelineQueueMessage({
       jobId: "job-patient-123",
