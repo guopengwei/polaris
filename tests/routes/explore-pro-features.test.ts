@@ -193,7 +193,7 @@ describe("proxy explore pro features", () => {
 
     const result = (await loader({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
       ),
       params: { proxyPatientId: "proxy-1" },
     } as never)) as {
@@ -225,7 +225,7 @@ describe("proxy explore pro features", () => {
 
     const result = (await loader({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
       ),
       params: { proxyPatientId: "proxy-1" },
     } as never)) as {
@@ -256,7 +256,7 @@ describe("proxy explore pro features", () => {
 
     const result = (await loader({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
       ),
       params: { proxyPatientId: "proxy-1" },
     } as never)) as {
@@ -286,7 +286,7 @@ describe("proxy explore pro features", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
         {
           method: "POST",
           body: formData,
@@ -331,7 +331,7 @@ describe("proxy explore pro features", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
         {
           method: "POST",
           body: formData,

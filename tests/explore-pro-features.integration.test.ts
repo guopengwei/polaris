@@ -165,7 +165,7 @@ describe("professional caregiver explore integration", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy/explore",
         {
           method: "POST",
           body: formData,
@@ -238,7 +238,7 @@ describe("professional caregiver explore integration", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy/explore",
         {
           method: "POST",
           body: formData,
@@ -314,7 +314,7 @@ describe("professional caregiver explore integration", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy/explore",
         {
           method: "POST",
           body: formData,
@@ -360,7 +360,7 @@ describe("professional caregiver explore integration", () => {
 
     const actionResult = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy/explore",
         {
           method: "POST",
           body: formData,
@@ -392,7 +392,7 @@ describe("professional caregiver explore integration", () => {
 
     const loaderResult = (await loader({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy/explore",
+        "https://polaris.test/dashboard/managed-patients/proxy/explore",
       ),
       params: { proxyPatientId },
     } as never)) as {

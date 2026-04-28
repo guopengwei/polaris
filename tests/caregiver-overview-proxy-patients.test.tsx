@@ -228,11 +228,11 @@ describe("caregiver overview proxy patients", () => {
       name: en.dashboard.caregiver.proxy.settings,
     });
     expect(openDashboardLink.getAttribute("href")).toBe(
-      "/dashboard/proxy/proxy-1/documents",
+      "/dashboard/managed-patients/proxy-1/documents",
     );
 
     const deleteForm = container.querySelector(
-      'form[action="/dashboard/proxy/proxy-1/settings"][method="post"]',
+      'form[action="/dashboard/managed-patients/proxy-1/settings"][method="post"]',
     );
 
     if (!(deleteForm instanceof HTMLFormElement)) {
