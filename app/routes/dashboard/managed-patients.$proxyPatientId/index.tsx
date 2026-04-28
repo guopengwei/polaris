@@ -7,7 +7,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
-  throw redirect(`/dashboard/proxy/${proxyPatientId}/documents`);
+  throw redirect(`/dashboard/managed-patients/${proxyPatientId}/documents`);
 }
 
 export default function ProxyPatientIndexRoute() {

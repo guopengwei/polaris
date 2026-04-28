@@ -37,6 +37,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
@@ -192,8 +193,8 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 
         const language = await getUserLanguage(notificationRecipient.userId);
         const todosUrl = notificationRecipient.isProxyTarget
-          ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${patientId}/tasks`
-          : `${appEnv.APP_BASE_URL}/dashboard/todos`;
+          ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(patientId)}`
+          : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`;
 
         const emailData = {
           language,

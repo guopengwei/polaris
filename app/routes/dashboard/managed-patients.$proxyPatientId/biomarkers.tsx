@@ -34,7 +34,7 @@ export const handle = {
   ) => ({
     label: t("dashboard.biomarkers.breadcrumb"),
     to: loaderData?.proxyPatientId
-      ? href("/dashboard/proxy/:proxyPatientId/biomarkers", {
+      ? href("/dashboard/managed-patients/:proxyPatientId/biomarkers", {
           proxyPatientId: loaderData.proxyPatientId,
         })
       : undefined,

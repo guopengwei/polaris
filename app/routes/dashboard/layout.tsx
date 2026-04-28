@@ -23,6 +23,7 @@ import {
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
+import { patientRoutes } from "~/lib/routes";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -212,7 +213,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       },
       {
         label: t.inviteSupportTeam,
-        to: href("/dashboard/caregivers"),
+        to: patientRoutes.caregivers(),
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
     ],

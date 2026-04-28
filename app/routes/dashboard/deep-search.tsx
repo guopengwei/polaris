@@ -175,7 +175,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw new Response("forbidden", { status: 403 });
   }
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
@@ -237,7 +237,7 @@ export async function action({
       throw new Response("forbidden", { status: 403 });
     }
     if (!isPatientRole(user.role)) {
-      throw redirect("/dashboard/caregiver/overview");
+      throw redirect("/dashboard/support");
     }
 
     let env = context.cloudflare?.env as Env | undefined;
@@ -344,7 +344,7 @@ export async function action({
 export default function DeepSearchDashboardPage() {
   const { proxyPatientId } = useParams();
   const deepSearchBasePath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/deep-search`
+    ? `/dashboard/managed-patients/${proxyPatientId}/deep-search`
     : DEEP_SEARCH_ROUTE;
   const { patientId, reports, activeReport, startNewSearch, patientName } =
     useLoaderData<typeof loader>();

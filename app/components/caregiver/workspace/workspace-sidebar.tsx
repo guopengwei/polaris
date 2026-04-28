@@ -19,6 +19,7 @@ import {
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { useTranslations } from "~/lib/i18n/context";
+import { supportPatientRoutes } from "~/lib/routes";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import { cn } from "~/lib/utils";
 import { WorkspaceNavCategory } from "./workspace-nav-category";
@@ -64,7 +65,7 @@ function WorkspaceNavItem({
       messages: "messages",
       tasks: "tasks",
       access: "access",
-      marketplace: "rnd-contribution",
+      marketplace: "research-contribution",
       guidelines: "guidelines",
       trials: "trials",
       biomarkers: "biomarkers",
@@ -76,7 +77,8 @@ function WorkspaceNavItem({
       "molecular-tumor-board": "molecular-tumor-board",
     };
     const segment = segments[tab];
-    return `/dashboard/caregiver/${patientId}${segment ? `/${segment}` : ""}`;
+    const workspacePath = supportPatientRoutes.workspace(patientId);
+    return segment ? `${workspacePath}/${segment}` : workspacePath;
   };
 
   const Icon = TAB_ICONS[tab];

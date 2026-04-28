@@ -127,7 +127,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const language = await resolveEffectiveAiLanguage({ request, user });
   const t = getMergedDictionary(language).dashboard.biomarkers;
@@ -143,7 +143,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const language = await resolveEffectiveAiLanguage({ request, user });

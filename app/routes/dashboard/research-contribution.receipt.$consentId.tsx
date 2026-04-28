@@ -34,7 +34,7 @@ export const meta: MetaFunction = ({ matches }) => {
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const consentId = params.consentId;
@@ -106,7 +106,7 @@ export default function RndContributionReceiptRoute({
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link to="/dashboard/rnd-contribution">
+            <Link to="/dashboard/research-contribution">
               <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
               {commonActions.back}
             </Link>

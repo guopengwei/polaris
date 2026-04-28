@@ -18,6 +18,7 @@ import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
+import { patientRoutes, supportRoutes } from "~/lib/routes";
 import { createEmailService } from "~/lib/services/email-notifications.server";
 
 type CaregiverSummary = {
@@ -294,7 +295,7 @@ async function notifyPatientManageAccessRequest({
 
   const emailService = createEmailService(env);
   const baseUrl = env.APP_BASE_URL ?? "https://polaris.dpath.ai";
-  const dashboardUrl = `${baseUrl}/dashboard/caregivers`;
+  const dashboardUrl = `${baseUrl}${patientRoutes.caregivers()}`;
 
   try {
     await emailService.sendTemplatedEmail(
@@ -333,7 +334,7 @@ async function notifyCaregiverManageAccessDecision({
 
   const emailService = createEmailService(env);
   const baseUrl = env.APP_BASE_URL ?? "https://polaris.dpath.ai";
-  const dashboardUrl = `${baseUrl}/dashboard/caregiver`;
+  const dashboardUrl = `${baseUrl}${supportRoutes.queue()}`;
   const decisionLabel = decision === "approved" ? "approved" : "denied";
 
   try {

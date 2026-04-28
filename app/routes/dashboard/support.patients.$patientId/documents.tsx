@@ -19,6 +19,7 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { supportPatientRoutes } from "~/lib/routes";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
 import {
@@ -88,7 +89,7 @@ function DocumentsTab({
   }>();
   const previewPath =
     selected && patientId
-      ? `/dashboard/caregiver/${patientId}/documents/${selected.id}/preview`
+      ? supportPatientRoutes.documentPreview(patientId, selected.id)
       : null;
 
   useEffect(() => {

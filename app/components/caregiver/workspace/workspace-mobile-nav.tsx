@@ -11,6 +11,7 @@ import {
   SheetTrigger,
 } from "~/components/ui/sheet";
 import { useTranslations } from "~/lib/i18n/context";
+import { supportPatientRoutes } from "~/lib/routes";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import { cn } from "~/lib/utils";
 import { WorkspaceSidebar } from "./workspace-sidebar";
@@ -46,7 +47,7 @@ export function WorkspaceMobileNav({
       messages: "messages",
       tasks: "tasks",
       access: "access",
-      marketplace: "rnd-contribution",
+      marketplace: "research-contribution",
       guidelines: "guidelines",
       trials: "trials",
       biomarkers: "biomarkers",
@@ -59,7 +60,8 @@ export function WorkspaceMobileNav({
     };
 
     const segment = segments[tab];
-    return `/dashboard/caregiver/${patientId}${segment ? `/${segment}` : ""}`;
+    const workspacePath = supportPatientRoutes.workspace(patientId);
+    return segment ? `${workspacePath}/${segment}` : workspacePath;
   };
 
   useEffect(() => {

@@ -13,6 +13,7 @@ import {
 import { env as appEnv } from "~/lib/env.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 
@@ -263,8 +264,8 @@ async function processDueSoonReminders(env?: Env) {
         env,
         {
           todosUrl: primaryRecipient.isProxyTarget
-            ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${todoData.patientId}/tasks`
-            : `${appEnv.APP_BASE_URL}/todos`,
+            ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(todoData.patientId)}`
+            : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`,
         },
       );
       if (patientResult === "queued") queued++;
@@ -367,8 +368,8 @@ async function processDueUrgentReminders(env?: Env) {
         env,
         {
           todosUrl: primaryRecipient.isProxyTarget
-            ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${todoData.patientId}/tasks`
-            : `${appEnv.APP_BASE_URL}/todos`,
+            ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(todoData.patientId)}`
+            : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`,
         },
       );
       if (patientResult === "queued") queued++;

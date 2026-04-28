@@ -52,8 +52,8 @@ export const handle = {
   ) => {
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/proxy/:proxyPatientId/settings", { proxyPatientId })
-      : href("/dashboard/caregiver/overview");
+      ? href("/dashboard/managed-patients/:proxyPatientId/settings", { proxyPatientId })
+      : href("/dashboard/support");
 
     return {
       label: t("dashboard.caregiver.proxy.settingsTitle"),
@@ -65,7 +65,7 @@ export const handle = {
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language } = await resolveRequestLanguage(request);
@@ -104,7 +104,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export async function action({ request, params }: Route.ActionArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language } = await resolveRequestLanguage(request);
@@ -129,7 +129,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   await deleteProxyPatient(user.id, proxyPatientId);
-  return redirect(href("/dashboard/caregiver/overview"));
+  return redirect(href("/dashboard/support"));
 }
 
 export default function ProxyPatientSettingsRoute() {
@@ -172,7 +172,7 @@ export default function ProxyPatientSettingsRoute() {
         })}
         actions={
           <Button asChild variant="outline" size="sm">
-            <Link to={href("/dashboard/caregiver/overview")}>
+            <Link to={href("/dashboard/support")}>
               {proxyT.backToOverview}
             </Link>
           </Button>

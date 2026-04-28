@@ -84,7 +84,7 @@ export const handle = {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const nctId = params.nctId;
 
@@ -107,7 +107,7 @@ export async function action({
 }: Route.ActionArgs & { context: { cloudflare: { env: Env } } }) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const formData = await request.formData();
@@ -193,7 +193,7 @@ export default function TrialDetailRoute({
   const t = translations.dashboard.trials;
   const commonT = translations.common;
   const trialsBasePath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/trials`
+    ? `/dashboard/managed-patients/${proxyPatientId}/trials`
     : href("/dashboard/trials");
   const { language } = useI18n();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });

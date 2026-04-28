@@ -4,22 +4,23 @@ import { Link } from "react-router";
 import { DashboardTopBar } from "~/components/layout/dashboard-top-bar";
 import { Button } from "~/components/ui/button";
 import { useTranslations } from "~/lib/i18n/context";
+import { supportRoutes } from "~/lib/routes";
 
 export const SupportTeamHeader = memo(function SupportTeamHeader() {
   const { dashboard: t } = useTranslations();
   const actions = [
     {
-      to: "/dashboard/patients",
+      to: supportRoutes.patients(),
       label: t.sidebarCaregiver.items.myPatients,
       icon: <UsersIcon className="size-4" aria-hidden />,
     },
     {
-      to: "/dashboard/messages",
+      to: supportRoutes.messages(),
       label: t.sidebarCaregiver.items.messages,
       icon: <MessageSquareIcon className="size-4" aria-hidden />,
     },
     {
-      to: "/dashboard/todos",
+      to: supportRoutes.tasks(),
       label: t.sidebarCaregiver.items.todos,
       icon: <ListTodoIcon className="size-4" aria-hidden />,
     },

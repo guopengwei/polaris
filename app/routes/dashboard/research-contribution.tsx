@@ -155,7 +155,7 @@ type ExportActionResponse =
 type ActionResponse = ConsentActionResponse | ExportActionResponse;
 
 const LAYOUT_ROUTE_ID = "routes/dashboard/layout";
-const RND_CONTRIBUTION_ROUTE = "/dashboard/rnd-contribution" as const;
+const RND_CONTRIBUTION_ROUTE = "/dashboard/research-contribution" as const;
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.marketplace.pageTitle },
@@ -203,7 +203,7 @@ function resolveStatusBadge(status: string): StatusVariant {
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
@@ -223,7 +223,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);

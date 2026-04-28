@@ -13,6 +13,7 @@ import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation } from "~/lib/i18n/format";
+import { patientRoutes } from "~/lib/routes";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -162,7 +163,7 @@ export default function AuthenticatedLayout({
               <div className="flex items-center justify-end gap-2 sm:hidden">
                 <Button variant="ghost" size="icon" asChild>
                   <Link
-                    to="/dashboard/todos"
+                    to={patientRoutes.tasks()}
                     discover="none"
                     aria-label={todosLabel}
                   >
@@ -192,7 +193,7 @@ export default function AuthenticatedLayout({
                 ) : null}
                 <Button variant="ghost" size="icon" asChild>
                   <Link
-                    to="/dashboard/todos"
+                    to={patientRoutes.tasks()}
                     discover="none"
                     aria-label={todosLabel}
                   >

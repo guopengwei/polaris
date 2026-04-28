@@ -168,7 +168,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw new Response("forbidden", { status: 403 });
   }
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const languageResolution = await resolveEffectiveAiLanguageResolution({
@@ -304,7 +304,7 @@ export async function action({
       throw new Response("forbidden", { status: 403 });
     }
     if (!isPatientRole(user.role)) {
-      throw redirect("/dashboard/caregiver/overview");
+      throw redirect("/dashboard/support");
     }
 
     let env = context.cloudflare?.env as Env | undefined;
@@ -404,7 +404,7 @@ export default function SecondOpinionPage() {
     ? `/api/poll/second-opinion-jobs?patientId=${encodeURIComponent(proxyPatientId)}`
     : "/api/poll/second-opinion-jobs";
   const guidelinesPath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/guidelines`
+    ? `/dashboard/managed-patients/${proxyPatientId}/guidelines`
     : "/dashboard/guidelines";
   const {
     reports,

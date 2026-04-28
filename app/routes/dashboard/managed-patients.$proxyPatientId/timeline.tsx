@@ -15,7 +15,7 @@ export const handle = {
   ) => ({
     label: t("dashboard.timeline.breadcrumb"),
     to: loaderData?.proxyPatientId
-      ? href("/dashboard/proxy/:proxyPatientId/timeline", {
+      ? href("/dashboard/managed-patients/:proxyPatientId/timeline", {
           proxyPatientId: loaderData.proxyPatientId,
         })
       : undefined,

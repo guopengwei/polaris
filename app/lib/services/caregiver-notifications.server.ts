@@ -9,6 +9,7 @@ import {
   notificationAudienceMap,
   notificationPriorityMap,
 } from "~/lib/constants/notifications";
+import { patientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { createEmailService } from "~/lib/services/email-notifications.server";
 import { logger } from "~/lib/utils/logger.server";
 
@@ -104,8 +105,8 @@ function buildTemplateData(
     caregiverEmail: payload.caregiverEmail,
     relationship: payload.relationship || "",
     dashboardUrl: `${baseUrl}/dashboard`,
-    caregiversUrl: `${baseUrl}/dashboard/caregivers`,
-    supportWorkspaceUrl: `${baseUrl}/dashboard/caregiver/${payload.patientId}`,
+    caregiversUrl: `${baseUrl}${patientRoutes.caregivers()}`,
+    supportWorkspaceUrl: `${baseUrl}${supportPatientRoutes.workspace(payload.patientId)}`,
   };
 
   // Add event-specific data
@@ -118,7 +119,7 @@ function buildTemplateData(
       data.newExpirationDate = payload.invitationExpiresAt
         ? format(new Date(payload.invitationExpiresAt), "MMMM d, yyyy")
         : "";
-      data.acceptInvitationUrl = `${baseUrl}/dashboard/caregivers?accept=${payload.relationshipId}`;
+      data.acceptInvitationUrl = `${baseUrl}${patientRoutes.caregivers()}?accept=${payload.relationshipId}`;
       break;
 
     case "caregiver.permission_updated":

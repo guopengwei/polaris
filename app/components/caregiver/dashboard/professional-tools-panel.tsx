@@ -4,6 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
+import { managedPatientRoutes } from "~/lib/routes";
 
 type ProxyPatient = {
   id: string;
@@ -61,7 +62,7 @@ export function ProfessionalToolsPanel({
             <div className="flex flex-wrap gap-3">
               {proxyPatients.map((patient) => (
                 <Button key={patient.id} asChild variant="outline">
-                  <Link to={`/dashboard/proxy/${patient.id}/explore`}>
+                  <Link to={managedPatientRoutes.explore(patient.id)}>
                     {t.launchLabel.replace(
                       "{name}",
                       getPatientName(patient, t.patientNameFallback),

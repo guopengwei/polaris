@@ -26,6 +26,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import type { Route } from "./+types/_layout";
@@ -163,7 +164,7 @@ export default function SupportPatientWorkspaceLayout() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <MobileBackButton fallbackTo="/dashboard/caregiver" />
+        <MobileBackButton fallbackTo={supportRoutes.queue()} />
 
         <Card className="overflow-hidden border-border/60 bg-background shadow-sm">
           <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start sm:justify-between">
@@ -264,8 +265,8 @@ export function usePatientWorkspaceContext() {
 
 function resolveTabFromPath(pathname: string): PatientWorkspaceTab {
   const segments = pathname.split("/").filter(Boolean);
-  const caregiverIndex = segments.indexOf("caregiver");
-  const patientIndex = caregiverIndex >= 0 ? caregiverIndex + 1 : -1;
+  const patientsIndex = segments.indexOf("patients");
+  const patientIndex = patientsIndex >= 0 ? patientsIndex + 1 : -1;
   const tabIndex = patientIndex >= 0 ? patientIndex + 1 : -1;
   const tabSegment =
     tabIndex >= 0 && tabIndex < segments.length ? segments[tabIndex] : null;
@@ -280,7 +281,7 @@ function resolveTabFromPath(pathname: string): PatientWorkspaceTab {
 function buildTabPath(patientId: string, tab: PatientWorkspaceTab) {
   const segment = TAB_SEGMENTS[tab];
   if (!segment) {
-    return `/dashboard/caregiver/${patientId}`;
+    return supportPatientRoutes.workspace(patientId);
   }
-  return `/dashboard/caregiver/${patientId}/${segment}`;
+  return `${supportPatientRoutes.workspace(patientId)}/${segment}`;
 }

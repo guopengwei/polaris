@@ -7,6 +7,7 @@ import { env as appEnv } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
 import { hasCaregiverCapability } from "~/lib/services/caregiver-access.server";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
@@ -231,8 +232,8 @@ async function handleCreate(
 
     const language = await getUserLanguage(notificationRecipient.userId);
     const todosUrl = notificationRecipient.isProxyTarget
-      ? `${appEnv.APP_BASE_URL}/dashboard/proxy/${patientId}/tasks`
-      : `${appEnv.APP_BASE_URL}/todos`;
+      ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(patientId)}`
+      : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`;
     const emailData = {
       language,
       firstName: notificationRecipient.name || "there",

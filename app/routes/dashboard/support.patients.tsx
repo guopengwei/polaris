@@ -14,6 +14,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { supportPatientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 
 function usePatientTranslations() {
   const translations = useTranslations().dashboard.patients;
@@ -43,7 +44,7 @@ type LoaderData = {
   };
 };
 
-const PATIENTS_ROUTE = "/dashboard/patients" as const;
+const PATIENTS_ROUTE = supportRoutes.patients();
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.patients.pageTitle },
@@ -242,7 +243,7 @@ function PatientCard({
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="default" size="sm" asChild>
             <Link
-              to={`/dashboard/caregiver/${relationship.patientId}`}
+              to={supportPatientRoutes.workspace(relationship.patientId)}
               prefetch="intent"
             >
               <FolderOpenIcon className="mr-2 size-4" />
@@ -251,7 +252,10 @@ function PatientCard({
           </Button>
           <Button variant="outline" size="sm" asChild>
             <Link
-              to={`/dashboard/messages?relationshipId=${relationship.id}`}
+              to={withQuery(
+                supportRoutes.messages(),
+                new URLSearchParams({ relationshipId: relationship.id }),
+              )}
               prefetch="intent"
             >
               <MessageSquareIcon className="mr-2 size-4" />

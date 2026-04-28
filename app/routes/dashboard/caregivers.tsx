@@ -31,6 +31,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { patientRoutes } from "~/lib/routes";
 import {
   type CaregiverAccessLevel,
   type CaregiverRelationshipWithUsers,
@@ -71,7 +72,7 @@ type LoaderData = {
   metaTitle: string;
 };
 
-const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
+const CAREGIVERS_ROUTE = patientRoutes.caregivers();
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   const fallbackTitle =
     getMetaDictionary(matches).dashboard.caregivers.metaTitle;
