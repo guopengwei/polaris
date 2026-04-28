@@ -191,7 +191,9 @@ describe("dashboard R&D contribution loader", () => {
       "~/routes/dashboard/research-contribution"
     );
 
-    const request = new Request("http://localhost/dashboard/rnd-contribution");
+    const request = new Request(
+      "http://localhost/dashboard/research-contribution",
+    );
     const response = await rndContributionLoader({ request } as never);
 
     expect(response.data.matches).toHaveLength(1);

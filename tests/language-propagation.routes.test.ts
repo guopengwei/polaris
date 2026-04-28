@@ -118,7 +118,7 @@ describe("Route language propagation", () => {
     formData.append("language", "en");
 
     const request = new Request(
-      "https://polaris.test/dashboard/caregiver/patient-1/deep-search",
+      "https://polaris.test/dashboard/support/patients/patient-1/deep-search",
       {
         method: "POST",
         headers: { "accept-language": "fr-FR,fr;q=0.9,en;q=0.8" },

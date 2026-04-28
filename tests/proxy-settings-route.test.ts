@@ -80,7 +80,7 @@ describe("proxy settings route", () => {
 
     const result = (await loader({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
       ),
       params: { proxyPatientId: "proxy-1" },
     } as never)) as {
@@ -110,7 +110,7 @@ describe("proxy settings route", () => {
     try {
       await loader({
         request: new Request(
-          "https://polaris.test/dashboard/proxy/proxy-1/settings",
+          "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
         ),
         params: { proxyPatientId: "proxy-1" },
       } as never);
@@ -119,9 +119,7 @@ describe("proxy settings route", () => {
       expect(error).toBeInstanceOf(Response);
       const response = error as Response;
       expect(response.status).toBe(302);
-      expect(response.headers.get("Location")).toBe(
-        "/dashboard/caregiver/overview",
-      );
+      expect(response.headers.get("Location")).toBe("/dashboard/support");
     }
   });
 
@@ -139,7 +137,9 @@ describe("proxy settings route", () => {
 
     try {
       await loader({
-        request: new Request("https://polaris.test/dashboard/proxy/settings"),
+        request: new Request(
+          "https://polaris.test/dashboard/managed-patients/settings",
+        ),
         params: {},
       } as never);
       throw new Error("Expected loader to throw a 400 response");
@@ -170,7 +170,7 @@ describe("proxy settings route", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
         {
           method: "POST",
           body: formData,
@@ -184,9 +184,7 @@ describe("proxy settings route", () => {
       "proxy-1",
     );
     expect(result.status).toBe(302);
-    expect(result.headers.get("Location")).toBe(
-      "/dashboard/caregiver/overview",
-    );
+    expect(result.headers.get("Location")).toBe("/dashboard/support");
   });
 
   it("returns 400 action data for invalid intents", async () => {
@@ -206,7 +204,7 @@ describe("proxy settings route", () => {
 
     const result = (await action({
       request: new Request(
-        "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
         {
           method: "POST",
           body: formData,
@@ -245,13 +243,14 @@ describe("proxy settings route", () => {
     expect(
       route.shouldRevalidate?.({
         currentUrl: new URL(
-          "https://polaris.test/dashboard/proxy/proxy-1/settings",
+          "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
         ),
         currentParams: { proxyPatientId: "proxy-1" },
-        nextUrl: new URL("https://polaris.test/dashboard/caregiver/overview"),
+        nextUrl: new URL("https://polaris.test/dashboard/support"),
         nextParams: {},
         formMethod: "POST",
-        formAction: "https://polaris.test/dashboard/proxy/proxy-1/settings",
+        formAction:
+          "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
         formData,
         defaultShouldRevalidate: true,
       }),

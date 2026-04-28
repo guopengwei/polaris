@@ -129,7 +129,7 @@ describe("consent receipt routes", () => {
     );
 
     const request = new Request(
-      `http://localhost/dashboard/rnd-contribution/receipt/${consent.id}?format=json`,
+      `http://localhost/dashboard/research-contribution/receipt/${consent.id}?format=json`,
     );
     const response = await loader({
       request,

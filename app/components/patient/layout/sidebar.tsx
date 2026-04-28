@@ -138,7 +138,7 @@ function useNavItems(options: NavOptions): NavItem[] {
       },
       {
         label: t.marketplace,
-        to: buildPatientPath(options.basePath, "rnd-contribution"),
+        to: buildPatientPath(options.basePath, "research-contribution"),
         icon: MicroscopeIcon,
       },
     );

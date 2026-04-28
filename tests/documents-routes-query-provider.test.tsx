@@ -106,7 +106,7 @@ describe("documents route query provider boundaries", () => {
     render(<ProxyDocumentsRoute {...props} />);
 
     expect(screen.getByTestId("documents-client").textContent).toBe(
-      "patient-2:/dashboard/proxy/proxy-1/documents",
+      "patient-2:/dashboard/managed-patients/proxy-1/documents",
     );
   });
 });

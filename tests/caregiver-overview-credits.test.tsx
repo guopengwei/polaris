@@ -155,7 +155,7 @@ describe("caregiver overview credits", () => {
   it("includes caregiver credit summary in the overview payload", async () => {
     const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
-      request: new Request("https://polaris.test/dashboard/caregiver/overview"),
+      request: new Request("https://polaris.test/dashboard/support"),
     } as never)) as {
       data: {
         creditSummary?: {
@@ -190,7 +190,7 @@ describe("caregiver overview credits", () => {
 
     const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
-      request: new Request("https://polaris.test/dashboard/caregiver/overview"),
+      request: new Request("https://polaris.test/dashboard/support"),
     } as never)) as {
       data: {
         caregiver?: {
@@ -207,7 +207,7 @@ describe("caregiver overview credits", () => {
 
     const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
-      request: new Request("https://polaris.test/dashboard/caregiver/overview"),
+      request: new Request("https://polaris.test/dashboard/support"),
     } as never)) as {
       data: {
         creditSummary?: { status: string };
