@@ -39,7 +39,7 @@ const TAB_ICONS: Record<PatientWorkspaceTab, LucideIcon> = {
   "deep-search": Search,
   "second-opinion": Stethoscope,
   access: Shield,
-  marketplace: Globe,
+  "research-contribution": Globe,
 };
 
 // Extract nav item to separate component for proper reconciliation
@@ -65,7 +65,7 @@ function WorkspaceNavItem({
       messages: "messages",
       tasks: "tasks",
       access: "access",
-      marketplace: "research-contribution",
+      "research-contribution": "research-contribution",
       guidelines: "guidelines",
       trials: "trials",
       biomarkers: "biomarkers",
@@ -312,7 +312,7 @@ export function WorkspaceSidebar({
           onSelect={onSelect}
         />
         <ConditionalNavItem
-          tab="marketplace"
+          tab="research-contribution"
           tabs={tabs}
           patientId={patientId}
           currentTab={currentTab}

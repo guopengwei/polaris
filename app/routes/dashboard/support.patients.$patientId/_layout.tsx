@@ -57,7 +57,7 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   messages: "messages",
   tasks: "tasks",
   access: "access",
-  marketplace: "rnd-contribution",
+  "research-contribution": "research-contribution",
   guidelines: "guidelines",
   trials: "trials",
   biomarkers: "biomarkers",
@@ -140,7 +140,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       "deep-search",
       "second-opinion",
       "access",
-      "marketplace",
+      "research-contribution",
     ],
     unreadCounts: {
       messages: thread?.unreadCountCaregiver ?? 0,
