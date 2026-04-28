@@ -2237,6 +2237,36 @@ export const vi: TranslationDictionaryOverride = {
         },
       },
       noReport: "Không có dữ liệu báo cáo tổng hợp.",
+      caregiverReport: {
+        summaryTitle: "Tóm tắt hỗ trợ người chăm sóc",
+        readinessTemplate: "Mức sẵn sàng {score}%",
+        tumorGuidelineTitle: "Phân tích hướng dẫn ung bướu NCCN",
+        tumorGuidelineDescription:
+          "Xem chẩn đoán, giai đoạn, dấu ấn sinh học, các hướng điều trị và dòng thời gian để việc hỗ trợ chăm sóc luôn gắn với kế hoạch ung bướu.",
+        clarifyTitle: "Làm rõ trước khi việc chăm sóc khó hơn",
+        clarifyWithCareTeam: "Làm rõ với nhóm chăm sóc",
+        watchlistTitle: "Danh sách theo dõi và leo thang xử trí",
+        watchNow: "Theo dõi ngay",
+        trackOverTime: "Theo dõi theo thời gian",
+        longerTermConcern: "Mối lo dài hạn hơn",
+        watchlistEmpty:
+          "Chưa tạo danh sách theo dõi cụ thể. Hãy xem lại kế hoạch chăm sóc với nhóm ung bướu trước khi cho rằng không có nhu cầu theo dõi.",
+        careCadenceTitle: "Nhịp chăm sóc và dòng thời gian điều trị",
+        cadenceEmpty:
+          "Chưa tạo nhịp chăm sóc. Hãy hỏi nhóm chăm sóc cần theo dõi gì trước các lần khám, sau điều trị và khi triệu chứng thay đổi.",
+        coordinationTitle: "Kế hoạch chuẩn bị và điều phối",
+        coordinationEmpty:
+          "Chưa tạo bước chuẩn bị nào. Hãy hỏi nhóm ung bướu cần sắp xếp gì trước lần khám hoặc điều trị tiếp theo.",
+        tasks: "Việc cần làm",
+        cautions: "Lưu ý thận trọng",
+        whyItMatters: "Vì sao quan trọng",
+        preparationSteps: "Các bước chuẩn bị",
+        questionsTitle: "Câu hỏi cho nhóm chăm sóc",
+        supportTitle: "Hỗ trợ người chăm sóc",
+        nutritionTitle: "Dinh dưỡng và sự thoải mái",
+        supportActions: "Hành động hỗ trợ",
+        stressTitle: "Căng thẳng và hỗ trợ dự phòng",
+      },
       toasts: {
         analysisStarted: "Đã bắt đầu phân tích hướng dẫn.",
       },

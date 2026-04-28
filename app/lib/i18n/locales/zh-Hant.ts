@@ -2154,6 +2154,36 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
       },
       noReport: "沒有可用的完整報告資料。",
+      caregiverReport: {
+        summaryTitle: "照護者支持簡報",
+        readinessTemplate: "準備度 {score}%",
+        tumorGuidelineTitle: "NCCN 腫瘤指南解讀分析",
+        tumorGuidelineDescription:
+          "查看診斷、分期、生物標記、治療路徑和時間軸，確保照護支持始終與腫瘤治療計畫保持一致。",
+        clarifyTitle: "在照護變得更困難前先釐清",
+        clarifyWithCareTeam: "與照護團隊釐清",
+        watchlistTitle: "觀察清單和升級處理",
+        watchNow: "現在觀察",
+        trackOverTime: "持續追蹤",
+        longerTermConcern: "較長期關注",
+        watchlistEmpty:
+          "未產生具體觀察清單。在假設無需監測之前，請先與腫瘤團隊核對照護計畫。",
+        careCadenceTitle: "照護節奏和治療時間軸",
+        cadenceEmpty:
+          "未產生照護節奏。請詢問照護團隊在就診前、治療後以及症狀變化時應監測什麼。",
+        coordinationTitle: "準備和協調計畫",
+        coordinationEmpty:
+          "未產生準備步驟。請詢問腫瘤團隊在下次就診或治療前需要安排什麼。",
+        tasks: "任務",
+        cautions: "注意事項",
+        whyItMatters: "為什麼重要",
+        preparationSteps: "準備步驟",
+        questionsTitle: "給照護團隊的問題",
+        supportTitle: "照護者支持",
+        nutritionTitle: "營養和舒適",
+        supportActions: "支持行動",
+        stressTitle: "壓力和備用支持",
+      },
       toasts: {
         analysisStarted: "已開始指南分析。",
       },

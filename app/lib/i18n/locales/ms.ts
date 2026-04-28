@@ -2249,6 +2249,36 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
       noReport: "Tiada data laporan komprehensif tersedia.",
+      caregiverReport: {
+        summaryTitle: "Ringkasan sokongan penjaga",
+        readinessTemplate: "Kesediaan {score}%",
+        tumorGuidelineTitle: "Analisis garis panduan tumor NCCN",
+        tumorGuidelineDescription:
+          "Semak diagnosis, tahap penyakit, biomarker, laluan rawatan dan garis masa supaya sokongan penjaga kekal selaras dengan pelan onkologi.",
+        clarifyTitle: "Jelaskan sebelum penjagaan menjadi lebih sukar",
+        clarifyWithCareTeam: "Jelaskan dengan pasukan penjagaan",
+        watchlistTitle: "Senarai pemantauan dan eskalasi",
+        watchNow: "Pantau sekarang",
+        trackOverTime: "Jejak dari semasa ke semasa",
+        longerTermConcern: "Kebimbangan jangka lebih panjang",
+        watchlistEmpty:
+          "Tiada senarai pemantauan khusus dijana. Semak pelan penjagaan dengan pasukan onkologi sebelum menganggap tiada keperluan pemantauan.",
+        careCadenceTitle: "Rentak penjagaan dan garis masa rawatan",
+        cadenceEmpty:
+          "Tiada rentak penjagaan dijana. Tanya pasukan penjagaan perkara yang perlu dipantau sebelum lawatan, selepas rawatan dan apabila simptom berubah.",
+        coordinationTitle: "Pelan persediaan dan penyelarasan",
+        coordinationEmpty:
+          "Tiada langkah persediaan dijana. Tanya pasukan onkologi perkara yang perlu diatur sebelum lawatan atau rawatan seterusnya.",
+        tasks: "Tugas",
+        cautions: "Peringatan",
+        whyItMatters: "Mengapa ini penting",
+        preparationSteps: "Langkah persediaan",
+        questionsTitle: "Soalan untuk pasukan penjagaan",
+        supportTitle: "Sokongan penjaga",
+        nutritionTitle: "Pemakanan dan keselesaan",
+        supportActions: "Tindakan sokongan",
+        stressTitle: "Tekanan dan sokongan sandaran",
+      },
       toasts: {
         analysisStarted: "Analisis garis panduan bermula.",
       },

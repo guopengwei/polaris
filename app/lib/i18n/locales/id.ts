@@ -2242,6 +2242,36 @@ export const id: TranslationDictionaryOverride = {
         },
       },
       noReport: "Tidak ada data laporan komprehensif yang tersedia.",
+      caregiverReport: {
+        summaryTitle: "Ringkasan dukungan caregiver",
+        readinessTemplate: "Kesiapan {score}%",
+        tumorGuidelineTitle: "Analisis pedoman tumor NCCN",
+        tumorGuidelineDescription:
+          "Tinjau diagnosis, stadium, biomarker, jalur pengobatan, dan linimasa agar dukungan caregiver tetap selaras dengan rencana onkologi.",
+        clarifyTitle: "Klarifikasi sebelum perawatan menjadi lebih sulit",
+        clarifyWithCareTeam: "Klarifikasi dengan tim perawatan",
+        watchlistTitle: "Daftar pantau dan eskalasi",
+        watchNow: "Pantau sekarang",
+        trackOverTime: "Pantau seiring waktu",
+        longerTermConcern: "Kekhawatiran jangka lebih panjang",
+        watchlistEmpty:
+          "Tidak ada daftar pantau khusus yang dibuat. Tinjau rencana perawatan dengan tim onkologi sebelum menganggap tidak ada kebutuhan pemantauan.",
+        careCadenceTitle: "Ritme perawatan dan linimasa pengobatan",
+        cadenceEmpty:
+          "Tidak ada ritme perawatan yang dibuat. Tanyakan kepada tim perawatan apa yang perlu dipantau sebelum kunjungan, setelah pengobatan, dan saat gejala berubah.",
+        coordinationTitle: "Rencana persiapan dan koordinasi",
+        coordinationEmpty:
+          "Tidak ada langkah persiapan yang dibuat. Tanyakan kepada tim onkologi apa yang perlu diatur sebelum kunjungan atau pengobatan berikutnya.",
+        tasks: "Tugas",
+        cautions: "Perhatian",
+        whyItMatters: "Mengapa ini penting",
+        preparationSteps: "Langkah persiapan",
+        questionsTitle: "Pertanyaan untuk tim perawatan",
+        supportTitle: "Dukungan caregiver",
+        nutritionTitle: "Nutrisi dan kenyamanan",
+        supportActions: "Tindakan dukungan",
+        stressTitle: "Stres dan dukungan cadangan",
+      },
       toasts: {
         analysisStarted: "Analisis pedoman dimulai.",
       },

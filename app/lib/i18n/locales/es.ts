@@ -2304,6 +2304,36 @@ export const es: TranslationDictionaryOverride = {
         },
       },
       noReport: "No hay datos de informe completo disponibles.",
+      caregiverReport: {
+        summaryTitle: "Resumen de apoyo para cuidadores",
+        readinessTemplate: "Preparación {score}%",
+        tumorGuidelineTitle: "Análisis de guía tumoral NCCN",
+        tumorGuidelineDescription:
+          "Revisa el diagnóstico, la estadificación, los biomarcadores, las rutas de tratamiento y el calendario para que el apoyo del cuidador siga conectado con el plan oncológico.",
+        clarifyTitle: "Aclara esto antes de que el cuidado se complique",
+        clarifyWithCareTeam: "Aclarar con el equipo de atención",
+        watchlistTitle: "Vigilancia y escalamiento",
+        watchNow: "Vigilar ahora",
+        trackOverTime: "Seguir con el tiempo",
+        longerTermConcern: "Preocupación a más largo plazo",
+        watchlistEmpty:
+          "No se generó una lista de vigilancia específica. Revisa el plan de cuidado con el equipo de oncología antes de asumir que no hay necesidades de monitoreo.",
+        careCadenceTitle: "Ritmo de cuidado y calendario de tratamiento",
+        cadenceEmpty:
+          "No se generó un ritmo de cuidado. Pregunta al equipo qué vigilar antes de las visitas, después del tratamiento y cuando cambien los síntomas.",
+        coordinationTitle: "Plan de preparación y coordinación",
+        coordinationEmpty:
+          "No se generaron pasos de preparación. Pregunta al equipo de oncología qué debe organizarse antes de la próxima visita o tratamiento.",
+        tasks: "Tareas",
+        cautions: "Precauciones",
+        whyItMatters: "Por qué importa",
+        preparationSteps: "Pasos de preparación",
+        questionsTitle: "Preguntas para el equipo de atención",
+        supportTitle: "Apoyo para cuidadores",
+        nutritionTitle: "Nutrición y comodidad",
+        supportActions: "Acciones de apoyo",
+        stressTitle: "Estrés y apoyo de respaldo",
+      },
       toasts: {
         analysisStarted: "Análisis de interpretación de guías iniciado.",
       },

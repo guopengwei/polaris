@@ -2208,6 +2208,36 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
       noReport: "종합 보고서 데이터가 없습니다.",
+      caregiverReport: {
+        summaryTitle: "돌봄 제공자 지원 요약",
+        readinessTemplate: "준비도 {score}%",
+        tumorGuidelineTitle: "NCCN 종양 가이드라인 분석",
+        tumorGuidelineDescription:
+          "진단, 병기, 바이오마커, 치료 경로, 일정을 확인하여 돌봄 지원이 종양 치료 계획과 연결되도록 하세요.",
+        clarifyTitle: "돌봄이 더 어려워지기 전에 확인할 사항",
+        clarifyWithCareTeam: "진료팀에 확인",
+        watchlistTitle: "관찰 목록과 긴급 연락 기준",
+        watchNow: "지금 관찰",
+        trackOverTime: "시간에 따라 추적",
+        longerTermConcern: "장기적인 우려",
+        watchlistEmpty:
+          "구체적인 관찰 목록이 생성되지 않았습니다. 모니터링이 필요 없다고 판단하기 전에 종양팀과 치료 계획을 확인하세요.",
+        careCadenceTitle: "돌봄 주기와 치료 일정",
+        cadenceEmpty:
+          "돌봄 주기가 생성되지 않았습니다. 방문 전, 치료 후, 증상 변화 시 무엇을 관찰해야 하는지 진료팀에 문의하세요.",
+        coordinationTitle: "준비 및 조정 계획",
+        coordinationEmpty:
+          "준비 단계가 생성되지 않았습니다. 다음 방문 또는 치료 전 무엇을 준비해야 하는지 종양팀에 문의하세요.",
+        tasks: "작업",
+        cautions: "주의사항",
+        whyItMatters: "중요한 이유",
+        preparationSteps: "준비 단계",
+        questionsTitle: "진료팀에 물어볼 질문",
+        supportTitle: "돌봄 제공자 지원",
+        nutritionTitle: "영양과 편안함",
+        supportActions: "지원 행동",
+        stressTitle: "스트레스와 예비 지원",
+      },
       toasts: {
         analysisStarted: "가이드라인 분석을 시작했습니다.",
       },

@@ -2690,6 +2690,36 @@ export const en = {
         },
       },
       noReport: "No comprehensive report data available.",
+      caregiverReport: {
+        summaryTitle: "Caregiver support brief",
+        readinessTemplate: "Readiness {score}%",
+        tumorGuidelineTitle: "NCCN tumor guideline analysis",
+        tumorGuidelineDescription:
+          "Review the diagnosis, staging, biomarkers, treatment paths, and timeline so caregiving support stays connected to the oncology plan.",
+        clarifyTitle: "Clarify before caregiving gets harder",
+        clarifyWithCareTeam: "Clarify with the care team",
+        watchlistTitle: "Watchlist and escalation",
+        watchNow: "Watch now",
+        trackOverTime: "Track over time",
+        longerTermConcern: "Longer-term concern",
+        watchlistEmpty:
+          "No specific watchlist was generated. Review the care plan with the oncology team before assuming there are no monitoring needs.",
+        careCadenceTitle: "Care cadence and treatment timeline",
+        cadenceEmpty:
+          "No cadence was generated. Ask the care team what to monitor before visits, after treatment, and when symptoms change.",
+        coordinationTitle: "Preparation and coordination plan",
+        coordinationEmpty:
+          "No preparation steps were generated. Ask the oncology team what needs to be organized before the next visit or treatment.",
+        tasks: "Tasks",
+        cautions: "Cautions",
+        whyItMatters: "Why it matters",
+        preparationSteps: "Preparation steps",
+        questionsTitle: "Care-team questions",
+        supportTitle: "Caregiver support",
+        nutritionTitle: "Nutrition and comfort",
+        supportActions: "Support actions",
+        stressTitle: "Stress and backup support",
+      },
       toasts: {
         analysisStarted: "Guideline interpretation analysis started.",
       },

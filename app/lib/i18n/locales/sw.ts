@@ -6587,6 +6587,36 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
       noReport: "Hakuna data ya ripoti ya kina inayopatikana.",
+      caregiverReport: {
+        summaryTitle: "Muhtasari wa msaada kwa mlezi",
+        readinessTemplate: "Utayari {score}%",
+        tumorGuidelineTitle: "Uchambuzi wa mwongozo wa uvimbe wa NCCN",
+        tumorGuidelineDescription:
+          "Kagua utambuzi, hatua ya ugonjwa, alama za kibayolojia, njia za matibabu, na ratiba ili msaada wa uangalizi ubaki umeunganishwa na mpango wa oncology.",
+        clarifyTitle: "Fafanua kabla uangalizi haujawa mgumu zaidi",
+        clarifyWithCareTeam: "Fafanua na timu ya uangalizi",
+        watchlistTitle: "Orodha ya kufuatilia na kuongeza hatua",
+        watchNow: "Fuatilia sasa",
+        trackOverTime: "Fuatilia kwa muda",
+        longerTermConcern: "Jambo la muda mrefu la kuzingatia",
+        watchlistEmpty:
+          "Hakuna orodha mahususi ya kufuatilia iliyotengenezwa. Kagua mpango wa uangalizi na timu ya oncology kabla ya kudhani hakuna mahitaji ya ufuatiliaji.",
+        careCadenceTitle: "Mtiririko wa uangalizi na ratiba ya matibabu",
+        cadenceEmpty:
+          "Hakuna mtiririko uliotengenezwa. Uliza timu ya uangalizi nini cha kufuatilia kabla ya miadi, baada ya matibabu, na dalili zinapobadilika.",
+        coordinationTitle: "Mpango wa maandalizi na uratibu",
+        coordinationEmpty:
+          "Hakuna hatua za maandalizi zilizotengenezwa. Uliza timu ya oncology nini kinahitaji kupangwa kabla ya miadi au matibabu yanayofuata.",
+        tasks: "Kazi",
+        cautions: "Tahadhari",
+        whyItMatters: "Kwa nini ni muhimu",
+        preparationSteps: "Hatua za maandalizi",
+        questionsTitle: "Maswali kwa timu ya uangalizi",
+        supportTitle: "Msaada kwa mlezi",
+        nutritionTitle: "Lishe na faraja",
+        supportActions: "Hatua za msaada",
+        stressTitle: "Msongo na msaada wa akiba",
+      },
       toasts: {
         analysisStarted: "Uchambuzi wa tafsiri ya mwongozo umeanza.",
       },

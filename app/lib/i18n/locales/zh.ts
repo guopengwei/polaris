@@ -2152,6 +2152,36 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       noReport: "暂无完整报告数据。",
+      caregiverReport: {
+        summaryTitle: "照护者支持简报",
+        readinessTemplate: "准备度 {score}%",
+        tumorGuidelineTitle: "NCCN 肿瘤指南解读分析",
+        tumorGuidelineDescription:
+          "查看诊断、分期、生物标志物、治疗路径和时间线，确保照护支持始终与肿瘤治疗计划保持一致。",
+        clarifyTitle: "在照护变得更困难前先澄清",
+        clarifyWithCareTeam: "与照护团队澄清",
+        watchlistTitle: "观察清单和升级处理",
+        watchNow: "现在观察",
+        trackOverTime: "持续跟踪",
+        longerTermConcern: "较长期关注",
+        watchlistEmpty:
+          "未生成具体观察清单。在假设无需监测之前，请先与肿瘤团队核对照护计划。",
+        careCadenceTitle: "照护节奏和治疗时间线",
+        cadenceEmpty:
+          "未生成照护节奏。请询问照护团队在就诊前、治疗后以及症状变化时应监测什么。",
+        coordinationTitle: "准备和协调计划",
+        coordinationEmpty:
+          "未生成准备步骤。请询问肿瘤团队在下次就诊或治疗前需要安排什么。",
+        tasks: "任务",
+        cautions: "注意事项",
+        whyItMatters: "为什么重要",
+        preparationSteps: "准备步骤",
+        questionsTitle: "给照护团队的问题",
+        supportTitle: "照护者支持",
+        nutritionTitle: "营养和舒适",
+        supportActions: "支持行动",
+        stressTitle: "压力和备用支持",
+      },
       toasts: {
         analysisStarted: "已开始指南解读分析。",
       },

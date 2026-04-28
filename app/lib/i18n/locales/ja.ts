@@ -2238,6 +2238,36 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
       noReport: "包括的レポートのデータはありません。",
+      caregiverReport: {
+        summaryTitle: "介護者向けサポート要約",
+        readinessTemplate: "準備度 {score}%",
+        tumorGuidelineTitle: "NCCN腫瘍ガイドライン分析",
+        tumorGuidelineDescription:
+          "診断、病期、バイオマーカー、治療方針、タイムラインを確認し、介護支援が腫瘍治療計画とつながるようにします。",
+        clarifyTitle: "介護が難しくなる前に確認すること",
+        clarifyWithCareTeam: "ケアチームに確認",
+        watchlistTitle: "観察リストと緊急連絡の目安",
+        watchNow: "今すぐ観察",
+        trackOverTime: "経時的に記録",
+        longerTermConcern: "長期的な懸念",
+        watchlistEmpty:
+          "具体的な観察リストは生成されませんでした。監視が不要と考える前に、腫瘍チームとケア計画を確認してください。",
+        careCadenceTitle: "ケアの流れと治療タイムライン",
+        cadenceEmpty:
+          "ケアの流れは生成されませんでした。受診前、治療後、症状が変わった時に何を観察するかをケアチームに確認してください。",
+        coordinationTitle: "準備と調整の計画",
+        coordinationEmpty:
+          "準備ステップは生成されませんでした。次回の受診または治療前に何を整理すべきかを腫瘍チームに確認してください。",
+        tasks: "タスク",
+        cautions: "注意点",
+        whyItMatters: "重要な理由",
+        preparationSteps: "準備ステップ",
+        questionsTitle: "ケアチームへの質問",
+        supportTitle: "介護者サポート",
+        nutritionTitle: "栄養と快適さ",
+        supportActions: "サポート行動",
+        stressTitle: "ストレスと代替サポート",
+      },
       toasts: {
         analysisStarted: "ガイドライン分析を開始しました。",
       },

@@ -2251,6 +2251,36 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       noReport: "لا تتوفر بيانات تقرير شامل.",
+      caregiverReport: {
+        summaryTitle: "موجز دعم مقدم الرعاية",
+        readinessTemplate: "الجاهزية {score}%",
+        tumorGuidelineTitle: "تحليل إرشادات NCCN للورم",
+        tumorGuidelineDescription:
+          "راجع التشخيص والتصنيف المرحلي والمؤشرات الحيوية ومسارات العلاج والجدول الزمني حتى يبقى دعم الرعاية مرتبطًا بخطة الأورام.",
+        clarifyTitle: "وضّح الأمور قبل أن تصبح الرعاية أصعب",
+        clarifyWithCareTeam: "وضّح مع فريق الرعاية",
+        watchlistTitle: "قائمة المراقبة والتصعيد",
+        watchNow: "راقب الآن",
+        trackOverTime: "تابع مع الوقت",
+        longerTermConcern: "مشكلة على المدى الأطول",
+        watchlistEmpty:
+          "لم يتم إنشاء قائمة مراقبة محددة. راجع خطة الرعاية مع فريق الأورام قبل افتراض عدم وجود احتياجات للمراقبة.",
+        careCadenceTitle: "إيقاع الرعاية والجدول الزمني للعلاج",
+        cadenceEmpty:
+          "لم يتم إنشاء إيقاع للرعاية. اسأل فريق الرعاية عمّا يجب مراقبته قبل الزيارات وبعد العلاج وعند تغيّر الأعراض.",
+        coordinationTitle: "خطة التحضير والتنسيق",
+        coordinationEmpty:
+          "لم يتم إنشاء خطوات تحضير. اسأل فريق الأورام عمّا يجب تنظيمه قبل الزيارة أو العلاج التالي.",
+        tasks: "المهام",
+        cautions: "تنبيهات",
+        whyItMatters: "لماذا يهم",
+        preparationSteps: "خطوات التحضير",
+        questionsTitle: "أسئلة لفريق الرعاية",
+        supportTitle: "دعم مقدم الرعاية",
+        nutritionTitle: "التغذية والراحة",
+        supportActions: "إجراءات الدعم",
+        stressTitle: "التوتر والدعم الاحتياطي",
+      },
       toasts: {
         analysisStarted: "بدأ تحليل الإرشادات.",
       },
