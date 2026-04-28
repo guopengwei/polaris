@@ -625,11 +625,16 @@ export const vi: TranslationDictionaryOverride = {
     caregivers: {
       badge: "Công cụ lâm sàng chỉ dành cho người chăm sóc",
       heading:
-        "Các đánh giá nâng cao được giới thiệu như quy trình của người chăm sóc.",
+        "Phân tích cho người chăm sóc kết nối kế hoạch ung bướu với hỗ trợ hằng ngày.",
       description:
-        "Gia đình, người hỗ trợ và người chăm sóc chuyên nghiệp có thể giúp bệnh nhân diễn giải hồ sơ phức tạp bằng các công cụ được chủ ý không hiển thị như hành động trực tiếp của bệnh nhân.",
+        "Gia đình, người hỗ trợ và người chăm sóc chuyên nghiệp có thể xem bối cảnh hướng dẫn ung bướu NCCN cùng hướng dẫn chăm sóc hỗ trợ cho người chăm sóc, rồi cùng bệnh nhân chuẩn bị câu hỏi và hành động chăm sóc an toàn hơn.",
       cta: "Tham gia Nhóm người chăm sóc",
       features: {
+        guidelineAnalysis: {
+          title: "Phân tích hướng dẫn cho người chăm sóc",
+          description:
+            "Xem chẩn đoán, giai đoạn, dấu ấn sinh học, hướng điều trị và dòng thời gian cùng danh sách theo dõi dựa trên hướng dẫn chăm sóc, các bước chuẩn bị và câu hỏi của người chăm sóc.",
+        },
         monitor: {
           title: "Ý kiến thứ hai",
           description:

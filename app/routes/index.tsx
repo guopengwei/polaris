@@ -1,5 +1,6 @@
 import {
   ArrowRightIcon,
+  BookOpenCheckIcon,
   CheckCircleIcon,
   ClipboardCheckIcon,
   FileTextIcon,
@@ -31,7 +32,11 @@ import { serializeJsonForScript } from "~/lib/security/script";
 import type { Route } from "./+types";
 
 type PatientFeatureKey = "aiCompanion" | "supportTeam" | "documentHub";
-type CaregiverFeatureKey = "monitor" | "coordinate" | "assistant";
+type CaregiverFeatureKey =
+  | "guidelineAnalysis"
+  | "monitor"
+  | "coordinate"
+  | "assistant";
 type TestimonialKey = "sarah" | "david" | "jennifer";
 type HowItWorksKey = "create" | "connect" | "manage";
 
@@ -48,6 +53,7 @@ const CAREGIVER_FEATURES: Array<{
   key: CaregiverFeatureKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
+  { key: "guidelineAnalysis", icon: BookOpenCheckIcon },
   { key: "monitor", icon: FileTextIcon },
   { key: "coordinate", icon: SearchIcon },
   { key: "assistant", icon: FlaskConicalIcon },
@@ -418,7 +424,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
         <StaggerGrid
           key={language}
           staggerDelay={0.15}
-          className="grid grid-cols-1 gap-8 md:grid-cols-3"
+          className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4"
         >
           {CAREGIVER_FEATURES.map((feature) => {
             const copy = caregivers.features[feature.key];

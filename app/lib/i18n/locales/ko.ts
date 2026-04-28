@@ -618,11 +618,16 @@ export const ko: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "보호자 전용 임상 도구",
-      heading: "고급 검토는 보호자 워크플로로 제공됩니다.",
+      heading: "돌봄 제공자 분석은 종양 치료 계획과 일상 지원을 연결합니다.",
       description:
-        "가족, 지원자, 전문 보호자는 환자의 직접 작업으로 노출되지 않도록 설계된 도구를 사용해 환자가 복잡한 기록을 이해하도록 도울 수 있습니다.",
+        "가족, 지원자, 전문 돌봄 제공자는 NCCN 종양 가이드라인 맥락과 돌봄 제공자 지원 케어 지침을 함께 검토한 뒤, 환자와 함께 더 안전한 질문과 돌봄 행동을 준비할 수 있습니다.",
       cta: "돌봄팀에 참여하기",
       features: {
+        guidelineAnalysis: {
+          title: "돌봄 제공자 가이드라인 분석",
+          description:
+            "진단, 병기, 바이오마커, 치료 경로, 일정과 careguide 기반 관찰 목록, 준비 단계, 돌봄 제공자 질문을 함께 확인합니다.",
+        },
         monitor: {
           title: "세컨드 오피니언",
           description:

@@ -609,11 +609,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "僅供照護者使用的臨床工具",
-      heading: "進階審查會以照護者工作流程的形式提供。",
+      heading: "照護者分析會將腫瘤治療計畫與日常支持連結起來。",
       description:
-        "家屬、支援者與專業照護者可使用特意不作為患者直接操作呈現的工具，協助患者解讀複雜記錄。",
+        "家屬、支援者與專業照護者可以同時查看 NCCN 腫瘤指南背景和照護者支持性照護指南，並與患者一起準備更安全的問題和照護行動。",
       cta: "加入照護團隊",
       features: {
+        guidelineAnalysis: {
+          title: "照護者指南分析",
+          description:
+            "查看診斷、分期、生物標記、治療路徑和時間軸，並結合基於照護指南的觀察清單、準備步驟和照護者問題。",
+        },
         monitor: {
           title: "第二意見",
           description:

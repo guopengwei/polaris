@@ -649,11 +649,16 @@ export const fr: TranslationDictionaryOverride = {
     caregivers: {
       badge: "Outils cliniques réservés aux aidants",
       heading:
-        "Les revues avancées sont proposées comme parcours pour aidants.",
+        "L’analyse pour aidants relie le plan d’oncologie au soutien quotidien.",
       description:
-        "Les aidants familiaux, de soutien ou professionnels peuvent aider les patients à interpréter des dossiers complexes avec des outils volontairement non présentés comme des actions directes pour le patient.",
+        "Les aidants familiaux, de soutien ou professionnels peuvent examiner le contexte des recommandations tumorales NCCN avec les recommandations de soins de soutien pour aidants, puis préparer avec le patient des questions et actions de soins plus sûres.",
       cta: "Rejoindre une équipe d'aidants",
       features: {
+        guidelineAnalysis: {
+          title: "Analyse des recommandations pour aidants",
+          description:
+            "Consultez diagnostic, stade, biomarqueurs, parcours de traitement et calendrier avec des listes de surveillance basées sur le guide d’aide, des étapes de préparation et des questions pour aidants.",
+        },
         monitor: {
           title: "Second avis",
           description:

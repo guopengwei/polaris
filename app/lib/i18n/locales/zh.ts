@@ -609,11 +609,16 @@ export const zh: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "仅供照护者使用的临床工具",
-      heading: "高级评审以照护者工作流的形式提供。",
+      heading: "照护者分析将肿瘤治疗计划与日常支持连接起来。",
       description:
-        "家属、支持人员和专业照护者可以使用特意不作为患者直接操作呈现的工具，帮助患者解读复杂记录。",
+        "家属、支持人员和专业照护者可以同时查看 NCCN 肿瘤指南背景和照护者支持性护理指南，并与患者一起准备更安全的问题和照护行动。",
       cta: "加入照护团队",
       features: {
+        guidelineAnalysis: {
+          title: "照护者指南分析",
+          description:
+            "查看诊断、分期、生物标志物、治疗路径和时间线，并结合基于照护指南的观察清单、准备步骤和照护者问题。",
+        },
         monitor: {
           title: "第二意见",
           description:
