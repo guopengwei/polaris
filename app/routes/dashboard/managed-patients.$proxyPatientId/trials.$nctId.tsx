@@ -34,7 +34,9 @@ export const handle = {
     const label = loaderData?.title ?? t("dashboard.trials.detailModal.title");
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/managed-patients/:proxyPatientId/trials", { proxyPatientId })
+      ? href("/dashboard/managed-patients/:proxyPatientId/trials", {
+          proxyPatientId,
+        })
       : href("/dashboard/support");
 
     return [{ label: t("dashboard.trials.breadcrumb"), to }, { label }];

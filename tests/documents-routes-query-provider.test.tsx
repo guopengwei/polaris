@@ -79,7 +79,7 @@ vi.mock("~/components/documents/documents-client", () => ({
 }));
 
 import DocumentsRoute from "~/routes/dashboard/documents/index";
-import ProxyDocumentsRoute from "~/routes/dashboard/proxy.$proxyPatientId/documents";
+import ProxyDocumentsRoute from "~/routes/dashboard/managed-patients.$proxyPatientId/documents";
 
 describe("documents route query provider boundaries", () => {
   it("wraps the patient documents route in a query client provider", () => {

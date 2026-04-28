@@ -65,7 +65,10 @@ const dashboardRoutes = prefix("dashboard", [
           "messages",
           "routes/dashboard/support.patients.$patientId/messages.tsx",
         ),
-        route("tasks", "routes/dashboard/support.patients.$patientId/tasks.tsx"),
+        route(
+          "tasks",
+          "routes/dashboard/support.patients.$patientId/tasks.tsx",
+        ),
         route(
           "tasks/:taskId/activity",
           "routes/dashboard/support.patients.$patientId/tasks.$taskId.activity.ts",
@@ -74,7 +77,10 @@ const dashboardRoutes = prefix("dashboard", [
           "guidelines",
           "routes/dashboard/support.patients.$patientId/guidelines.tsx",
         ),
-        route("trials", "routes/dashboard/support.patients.$patientId/trials.tsx"),
+        route(
+          "trials",
+          "routes/dashboard/support.patients.$patientId/trials.tsx",
+        ),
         route(
           "second-opinion",
           "routes/dashboard/support.patients.$patientId/second-opinion.tsx",
@@ -95,7 +101,10 @@ const dashboardRoutes = prefix("dashboard", [
           "self-reports",
           "routes/dashboard/support.patients.$patientId/self-reports.tsx",
         ),
-        route("access", "routes/dashboard/support.patients.$patientId/access.tsx"),
+        route(
+          "access",
+          "routes/dashboard/support.patients.$patientId/access.tsx",
+        ),
         route(
           "research-contribution/receipt/:consentId",
           "routes/dashboard/support.patients.$patientId/research-contribution.receipt.$consentId.tsx",
@@ -154,7 +163,10 @@ const dashboardManagedPatientRoutes = prefix("dashboard", [
         "guidelines",
         "routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
       ),
-      route("trials", "routes/dashboard/managed-patients.$proxyPatientId/trials.tsx"),
+      route(
+        "trials",
+        "routes/dashboard/managed-patients.$proxyPatientId/trials.tsx",
+      ),
       route(
         "trials/:nctId",
         "routes/dashboard/managed-patients.$proxyPatientId/trials.$nctId.tsx",

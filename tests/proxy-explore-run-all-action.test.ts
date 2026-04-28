@@ -202,7 +202,7 @@ describe("proxy explore run-all action", () => {
     });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -309,7 +309,7 @@ describe("proxy explore run-all action", () => {
     );
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -357,7 +357,7 @@ describe("proxy explore run-all action", () => {
     });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -408,7 +408,7 @@ describe("proxy explore run-all action", () => {
     });
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -465,7 +465,7 @@ describe("proxy explore run-all action", () => {
     mockStartMolecularTumorBoardTask.mockRejectedValue(new Error("mtb failed"));
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();

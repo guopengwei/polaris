@@ -61,7 +61,7 @@ describe("guideline audience separation", () => {
     const source = readFileSync(
       join(
         process.cwd(),
-        "app/routes/dashboard/proxy.$proxyPatientId/guidelines.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
       ),
       "utf8",
     );

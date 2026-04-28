@@ -181,9 +181,12 @@ export default function ProxyDashboardLayout({
                   |
                 </span>
                 <Link
-                  to={href("/dashboard/managed-patients/:proxyPatientId/settings", {
-                    proxyPatientId: proxyPatient.id,
-                  })}
+                  to={href(
+                    "/dashboard/managed-patients/:proxyPatientId/settings",
+                    {
+                      proxyPatientId: proxyPatient.id,
+                    },
+                  )}
                   className="font-medium text-primary hover:underline"
                   prefetch="intent"
                 >

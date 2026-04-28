@@ -188,7 +188,7 @@ describe("proxy explore pro features", () => {
     });
 
     const { loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const result = (await loader({
@@ -220,7 +220,7 @@ describe("proxy explore pro features", () => {
     });
 
     const { loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const result = (await loader({
@@ -251,7 +251,7 @@ describe("proxy explore pro features", () => {
     });
 
     const { loader } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const result = (await loader({
@@ -277,7 +277,7 @@ describe("proxy explore pro features", () => {
     mockScheduleHisExportJob.mockResolvedValue("his-export-job-1");
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();
@@ -323,7 +323,7 @@ describe("proxy explore pro features", () => {
     );
 
     const { action } = await import(
-      "~/routes/dashboard/proxy.$proxyPatientId/explore"
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
 
     const formData = new FormData();

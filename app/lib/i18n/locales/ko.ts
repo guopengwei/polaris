@@ -2091,7 +2091,7 @@ export const ko: TranslationDictionaryOverride = {
         messages: "메시지",
         tasks: "작업",
         access: "접근 권한",
-        marketplace: "R&D 기여",
+        "research-contribution": "R&D 기여",
         guidelines: "가이드라인 해석",
         trials: "임상시험",
         biomarkers: "바이오마커",

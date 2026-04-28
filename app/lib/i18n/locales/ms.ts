@@ -2131,7 +2131,7 @@ export const ms: TranslationDictionaryOverride = {
         messages: "Mesej",
         tasks: "Tugasan",
         access: "Akses",
-        marketplace: "Sumbangan R&D",
+        "research-contribution": "Sumbangan R&D",
         guidelines: "Tafsiran Garis Panduan",
         trials: "Ujian Klinikal",
         biomarkers: "Biomarker",

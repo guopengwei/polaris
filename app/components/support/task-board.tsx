@@ -26,8 +26,8 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
-import { supportPatientRoutes } from "~/lib/routes";
 import type { TranslationDictionary } from "~/lib/i18n/types";
+import { supportPatientRoutes } from "~/lib/routes";
 import type {
   SupportTaskBoard,
   SupportTaskColumn,

@@ -51,7 +51,9 @@ export const handle = {
       t("dashboard.documents.detail.documentDetail");
     const proxyPatientId = loaderData?.document?.patientId;
     const to = proxyPatientId
-      ? href("/dashboard/managed-patients/:proxyPatientId/documents", { proxyPatientId })
+      ? href("/dashboard/managed-patients/:proxyPatientId/documents", {
+          proxyPatientId,
+        })
       : href("/dashboard/support");
     return [
       {

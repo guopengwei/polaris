@@ -188,7 +188,7 @@ describe("dashboard R&D contribution loader", () => {
     }));
 
     const { loader: rndContributionLoader } = await import(
-      "~/routes/dashboard/rnd-contribution"
+      "~/routes/dashboard/research-contribution"
     );
 
     const request = new Request("http://localhost/dashboard/rnd-contribution");

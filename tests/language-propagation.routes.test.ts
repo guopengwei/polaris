@@ -50,8 +50,8 @@ import {
 } from "~/lib/services/support-workspace-features.server";
 import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
-import { action as supportDeepSearchAction } from "~/routes/dashboard/caregiver.$patientId/deep-search";
 import { action as patientGuidelinesAction } from "~/routes/dashboard/guidelines";
+import { action as supportDeepSearchAction } from "~/routes/dashboard/support.patients.$patientId/deep-search";
 
 describe("Route language propagation", () => {
   beforeEach(() => {

@@ -2136,7 +2136,7 @@ export const ar: TranslationDictionaryOverride = {
         messages: "الرسائل",
         tasks: "المهام",
         access: "الوصول",
-        marketplace: "المساهمة",
+        "research-contribution": "المساهمة",
         guidelines: "تفسيرات الإرشادات",
         trials: "التجارب السريرية",
         biomarkers: "المؤشرات الحيوية",

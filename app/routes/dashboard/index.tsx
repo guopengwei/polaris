@@ -52,11 +52,11 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { patientRoutes, supportRoutes } from "~/lib/routes";
 import {
   formatBiomarkerDate,
   formatSelfReportRecordedDate,
 } from "~/lib/patient-insights/date-format";
+import { patientRoutes } from "~/lib/routes";
 import {
   getPatientDashboardOverview,
   type PatientOverviewData,

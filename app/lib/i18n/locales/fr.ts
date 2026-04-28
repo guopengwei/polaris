@@ -2180,7 +2180,7 @@ export const fr: TranslationDictionaryOverride = {
         messages: "Messages",
         tasks: "Tâches",
         access: "Accès",
-        marketplace: "Contribution R&D",
+        "research-contribution": "Contribution R&D",
         guidelines: "Interprétations des recommandations",
         trials: "Essais cliniques",
         biomarkers: "Biomarqueurs",

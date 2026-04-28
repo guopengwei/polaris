@@ -31,7 +31,11 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { managedPatientRoutes, supportPatientRoutes, supportRoutes } from "~/lib/routes";
+import {
+  managedPatientRoutes,
+  supportPatientRoutes,
+  supportRoutes,
+} from "~/lib/routes";
 import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
