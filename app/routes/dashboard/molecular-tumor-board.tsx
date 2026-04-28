@@ -170,7 +170,6 @@ export const meta: MetaFunction = ({ matches }) => [
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [
-    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
     {
       label: t("dashboard.molecularTumorBoard.breadcrumb"),
       to: MOLECULAR_TUMOR_BOARD_ROUTE,
@@ -229,6 +228,12 @@ export async function loader({
   context,
 }: LoaderFunctionArgs & { context: RouteContext }) {
   const { user } = await requireUser(request);
+  const isDirectPatientToolRequest =
+    new URL(request.url).pathname.replace(/\/$/, "") ===
+    MOLECULAR_TUMOR_BOARD_ROUTE;
+  if (isPatientRole(user.role) && isDirectPatientToolRequest) {
+    throw new Response("forbidden", { status: 403 });
+  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
@@ -264,6 +269,12 @@ export async function action({
 
   try {
     const { user } = await requireUser(request);
+    const isDirectPatientToolRequest =
+      new URL(request.url).pathname.replace(/\/$/, "") ===
+      MOLECULAR_TUMOR_BOARD_ROUTE;
+    if (isPatientRole(user.role) && isDirectPatientToolRequest) {
+      throw new Response("forbidden", { status: 403 });
+    }
     if (!isPatientRole(user.role)) {
       throw redirect("/dashboard/caregiver/overview");
     }

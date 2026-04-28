@@ -156,13 +156,17 @@ export const meta: MetaFunction<typeof loader> = ({ data, matches }) => [
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [
-    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
     { label: t("dashboard.secondOpinionPage.breadcrumb"), to: ROUTE_PATH },
   ],
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
+  const isDirectPatientToolRequest =
+    new URL(request.url).pathname.replace(/\/$/, "") === ROUTE_PATH;
+  if (isPatientRole(user.role) && isDirectPatientToolRequest) {
+    throw new Response("forbidden", { status: 403 });
+  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
@@ -294,6 +298,11 @@ export async function action({
 }: ActionFunctionArgs & { context: RouteLoaderContext }) {
   try {
     const { user } = await requireUser(request);
+    const isDirectPatientToolRequest =
+      new URL(request.url).pathname.replace(/\/$/, "") === ROUTE_PATH;
+    if (isPatientRole(user.role) && isDirectPatientToolRequest) {
+      throw new Response("forbidden", { status: 403 });
+    }
     if (!isPatientRole(user.role)) {
       throw redirect("/dashboard/caregiver/overview");
     }

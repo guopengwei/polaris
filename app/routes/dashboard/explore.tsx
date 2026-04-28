@@ -202,9 +202,15 @@ export const handle = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
+  const isDirectPatientExploreRequest =
+    new URL(request.url).pathname.replace(/\/$/, "") === EXPLORE_ROUTE;
+  if (isPatientRole(user.role) && isDirectPatientExploreRequest) {
+    throw redirect("/dashboard/guidelines");
+  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
+
   const languageResolution = await resolveEffectiveAiLanguageResolution({
     request,
     user,

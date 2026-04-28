@@ -1,10 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import {
-  CalendarClockIcon,
-  CompassIcon,
-  UploadCloudIcon,
-  UsersIcon,
-} from "lucide-react";
+import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { data, href, Outlet } from "react-router";
@@ -220,11 +215,6 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         to: href("/dashboard/caregivers"),
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
-      {
-        label: t.explore.breadcrumb,
-        to: "/dashboard/explore",
-        icon: <CompassIcon className="size-4" aria-hidden />,
-      },
     ],
     [t],
   );
@@ -288,7 +278,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         } as CSSProperties
       }
     >
-      <PatientSidebar profile={profile} />
+      <PatientSidebar profile={profile} hideExplore showExploreToolLinks />
       <SidebarInset>
         <PatientHeader
           greeting={greeting}

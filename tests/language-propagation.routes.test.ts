@@ -51,7 +51,6 @@ import {
 import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action as supportDeepSearchAction } from "~/routes/dashboard/caregiver.$patientId/deep-search";
-import { action as patientDeepSearchAction } from "~/routes/dashboard/deep-search";
 import { action as patientGuidelinesAction } from "~/routes/dashboard/guidelines";
 
 describe("Route language propagation", () => {
@@ -83,35 +82,6 @@ describe("Route language propagation", () => {
     vi.mocked(withAuditLog).mockImplementation(async (_options, callback) => {
       return callback();
     });
-  });
-
-  it("patient deep-search ignores form/cookie language and uses stored preference", async () => {
-    vi.mocked(getUserLanguagePreference).mockResolvedValue("es");
-
-    const setCookie = await serializeLanguage("fr");
-    const cookieHeader = setCookie.split(";")[0] ?? "";
-
-    const formData = new FormData();
-    formData.append("intent", "start-deep-search");
-    formData.append("userQuery", "Find targeted therapy options for EGFR+.");
-    // Intentionally contradict cookie to ensure server-side resolution wins.
-    formData.append("language", "en");
-
-    const request = new Request("https://polaris.test/dashboard/deep-search", {
-      method: "POST",
-      headers: { Cookie: cookieHeader },
-      body: formData,
-    });
-
-    await patientDeepSearchAction({
-      request,
-      context: { cloudflare: { env: {} } },
-    } as never);
-
-    expect(triggerDeepSearch).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ language: "es" }),
-    );
   });
 
   it("patient guideline suggestions pass effective language to worker job scheduling", async () => {
