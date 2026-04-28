@@ -1,23 +1,28 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, eq, ne, sql } from "drizzle-orm";
-import { data, href } from "react-router";
+import { eq } from "drizzle-orm";
+import { BookOpenCheckIcon } from "lucide-react";
+import type { MetaFunction } from "react-router";
+import { data, href, useLoaderData } from "react-router";
+import { CaregiverGuidelinesContent } from "~/components/guideline/CaregiverGuidelinesContent";
+import { PageHeader } from "~/components/layout/page-header";
+import { Card, CardContent } from "~/components/ui/card";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import {
-  guidelineAnalysisRuns,
-  guidelineJobs,
-  patientContextSnapshots,
-  userGuidelineSelections,
-} from "~/lib/database/schema";
+import { userGuidelineSelections } from "~/lib/database/schema";
 import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
 } from "~/lib/guidelines/nccn-data.server";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import {
+  type EffectiveAiLanguageResolution,
+  resolveEffectiveAiLanguageResolution,
+} from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -28,19 +33,15 @@ import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
 } from "~/lib/services/guideline-worker.server";
-import {
-  ensureLatestSnapshot,
-  getSnapshotDataHash,
-} from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import {
-  getProxyPatientName,
-  resolveProxyContext,
-} from "~/lib/services/proxy-patient.server";
+  getUserLanguage,
+  getUserLanguagePreference,
+} from "~/lib/services/user-language.server";
 import { recordUxEvent } from "~/lib/services/ux-analytics.server";
 import { parseFormString } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
-import GuidelinesPage, { meta } from "~/routes/dashboard/guidelines";
 import type { Route } from "./+types/guidelines";
 
 type GuidelineRecommendation = {
@@ -51,16 +52,11 @@ type GuidelineRecommendation = {
 
 type LoaderData = {
   patient: { name: string | null };
-  hasLanguageMismatchData: boolean;
-  snapshotHash: string | null;
-  latestSnapshotDataHash: string | null;
-  latestSnapshotDocumentCount: number | null;
-  analysisSnapshotDocumentCount: number | null;
-  analysisSnapshotDataHash: string | null;
+  patientAiLanguage: LanguageCode;
+  supportAiLanguage: LanguageCode;
   selectedGuidelineId: string | null;
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
-  allAnalyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   guidelineSummaries: NccnGuidelineSummary[];
   proxyPatientId: string;
@@ -116,7 +112,9 @@ type RouteLoaderContext = {
   };
 };
 
-export { meta };
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.guidelines.pageTitle },
+];
 
 export const handle = {
   breadcrumb: (
@@ -149,12 +147,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
-  const languageResolution = await resolveEffectiveAiLanguageResolution({
-    request,
-    user,
-  });
-  const aiLanguage = languageResolution.language;
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const [proxyPatientLanguageResolution, caregiverLanguageResolution] =
+    await Promise.all([
+      resolveProxyPatientAiLanguage(request, proxyPatient.id),
+      resolveEffectiveAiLanguageResolution({ request, user }),
+    ]);
+  const patientAiLanguage = proxyPatientLanguageResolution.language;
+  const supportAiLanguage = caregiverLanguageResolution.language;
 
   const { getNccnGuidelineReference, getNccnGuidelineSummaries } = await import(
     "~/lib/guidelines/nccn.server"
@@ -164,7 +164,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const selection = await db
     .select()
     .from(userGuidelineSelections)
-    .where(eq(userGuidelineSelections.patientId, proxyPatientId))
+    .where(eq(userGuidelineSelections.patientId, proxyPatient.id))
     .limit(1);
 
   const selectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
@@ -172,92 +172,31 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ? getNccnGuidelineReference(selectedGuidelineId)
     : null;
 
-  const [allAnalyses, jobs, snapshot, hasMismatchRuns, hasMismatchJobs] =
-    await Promise.all([
-      fetchGuidelineAnalyses(proxyPatientId, { language: aiLanguage }),
-      fetchGuidelineJobs(proxyPatientId, { language: aiLanguage }),
-      ensureLatestSnapshot(db, proxyPatientId, { language: aiLanguage }),
-      db
-        .select({ one: sql<number>`1` })
-        .from(guidelineAnalysisRuns)
-        .where(
-          and(
-            eq(guidelineAnalysisRuns.patientId, proxyPatientId),
-            eq(guidelineAnalysisRuns.audience, "patient"),
-            ne(
-              sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
-              aiLanguage,
-            ),
-          ),
-        )
-        .limit(1)
-        .then((rows) => rows.length > 0),
-      db
-        .select({ one: sql<number>`1` })
-        .from(guidelineJobs)
-        .where(
-          and(
-            eq(guidelineJobs.patientId, proxyPatientId),
-            eq(guidelineJobs.audience, "patient"),
-            ne(
-              sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
-              aiLanguage,
-            ),
-          ),
-        )
-        .limit(1)
-        .then((rows) => rows.length > 0),
-    ]);
-  const hasLanguageMismatchData = hasMismatchRuns || hasMismatchJobs;
-  const snapshotHash = snapshot?.inputHash ?? null;
-  const latestSnapshotDataHash = getSnapshotDataHash(
-    snapshot?.metadata ?? null,
-  );
-  const latestSnapshotDocumentCount = snapshot?.documentCount ?? null;
+  const [allAnalyses, jobs] = await Promise.all([
+    fetchGuidelineAnalyses(proxyPatient.id, {
+      language: patientAiLanguage,
+      audience: "caregiver",
+    }),
+    fetchGuidelineJobs(proxyPatient.id, {
+      language: patientAiLanguage,
+      audience: "caregiver",
+    }),
+  ]);
 
   const currentAnalysis = selectedGuidelineId
     ? (allAnalyses.find((a) => a.guidelineId === selectedGuidelineId) ?? null)
     : null;
 
-  let analysisSnapshotDocumentCount: number | null = null;
-  let analysisSnapshotDataHash: string | null = null;
-  if (currentAnalysis?.contextHash) {
-    if (snapshot && snapshot.inputHash === currentAnalysis.contextHash) {
-      analysisSnapshotDocumentCount = snapshot.documentCount;
-      analysisSnapshotDataHash = latestSnapshotDataHash;
-    } else {
-      const analysisSnapshot = await db.query.patientContextSnapshots.findFirst(
-        {
-          where: and(
-            eq(patientContextSnapshots.patientId, proxyPatientId),
-            eq(patientContextSnapshots.inputHash, currentAnalysis.contextHash),
-          ),
-        },
-      );
-      analysisSnapshotDocumentCount = analysisSnapshot?.documentCount ?? null;
-      analysisSnapshotDataHash = getSnapshotDataHash(
-        analysisSnapshot?.metadata ?? null,
-      );
-    }
-  }
-
-  const proxyPatientName = await getProxyPatientName(proxyPatientId);
-
   return data<LoaderData>({
-    patient: { name: proxyPatientName },
-    hasLanguageMismatchData,
-    snapshotHash,
-    latestSnapshotDataHash,
-    latestSnapshotDocumentCount,
-    analysisSnapshotDocumentCount,
-    analysisSnapshotDataHash,
+    patient: { name: proxyPatient.name },
+    patientAiLanguage,
+    supportAiLanguage,
     selectedGuidelineId,
     selectedGuidelineReference,
     currentAnalysis,
-    allAnalyses,
     jobs,
     guidelineSummaries,
-    proxyPatientId,
+    proxyPatientId: proxyPatient.id,
   });
 }
 
@@ -315,13 +254,13 @@ export async function action({
 
     if (intent === "get-suggestions") {
       try {
-        const languageResolution = await resolveEffectiveAiLanguageResolution({
+        const languageResolution = await resolveProxyPatientAiLanguage(
           request,
-          user,
-        });
+          proxyPatient.id,
+        );
         recordAiLanguageResolution({
           env,
-          feature: "guidelines.recommendation",
+          feature: "guidelines.recommendation.support",
           userRole: user.role,
           resolution: languageResolution,
         });
@@ -425,13 +364,13 @@ export async function action({
         );
       }
       try {
-        const languageResolution = await resolveEffectiveAiLanguageResolution({
+        const languageResolution = await resolveProxyPatientAiLanguage(
           request,
-          user,
-        });
+          proxyPatient.id,
+        );
         recordAiLanguageResolution({
           env,
-          feature: "guidelines.analysis",
+          feature: "guidelines.analysis.support",
           userRole: user.role,
           resolution: languageResolution,
         });
@@ -439,6 +378,7 @@ export async function action({
         const job = await scheduleGuidelineAnalysisJob(env, {
           patientId: proxyPatient.id,
           guidelineId,
+          audience: "caregiver",
           userId: billingUserId,
           userRole: user.role,
           force: formData.get("force") === "1",
@@ -514,6 +454,70 @@ function extractRecommendationResultsFromPayload(
   return parsed.recommendations ?? [];
 }
 
-export default GuidelinesPage;
+async function resolveProxyPatientAiLanguage(
+  request: Request,
+  proxyPatientId: string,
+): Promise<EffectiveAiLanguageResolution> {
+  const [requestResolution, storedPreference, language] = await Promise.all([
+    resolveRequestLanguage(request),
+    getUserLanguagePreference(proxyPatientId),
+    getUserLanguage(proxyPatientId),
+  ]);
+
+  return {
+    language,
+    requestLanguage: requestResolution.language,
+    requestSource: requestResolution.source,
+    storedPreference,
+    effectiveSource: storedPreference ? "stored" : "default",
+  };
+}
+
+export default function ProxyCaregiverGuidelinesPage() {
+  const {
+    patientAiLanguage,
+    supportAiLanguage,
+    selectedGuidelineId,
+    selectedGuidelineReference,
+    currentAnalysis,
+    jobs,
+    guidelineSummaries,
+    proxyPatientId,
+  } = useLoaderData<typeof loader>();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.guidelines;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <BookOpenCheckIcon className="size-5" aria-hidden />
+            {t.cardTitle}
+          </span>
+        }
+        description={t.cardDescription}
+      />
+
+      <Card>
+        <CardContent>
+          <CaregiverGuidelinesContent
+            patientId={proxyPatientId}
+            patientAiLanguage={patientAiLanguage}
+            supportAiLanguage={supportAiLanguage}
+            selectedGuidelineId={selectedGuidelineId}
+            selectedGuidelineReference={selectedGuidelineReference}
+            currentAnalysis={currentAnalysis}
+            jobs={jobs}
+            canManage
+            guidelineSummaries={guidelineSummaries}
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";
