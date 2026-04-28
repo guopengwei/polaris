@@ -578,9 +578,9 @@ export const vi: TranslationDictionaryOverride = {
       titleTemplate:
         "{app} | Trợ lý Sức khỏe AI cho Bệnh nhân & Người chăm sóc",
       description:
-        "Trao quyền cho hành trình sức khỏe của bạn với {app}. Phân tích lâm sàng dựa trên AI, kết nối thử nghiệm lâm sàng và quản lý hồ sơ y tế an toàn cho bệnh nhân và người chăm sóc.",
+        "Trao quyền cho hành trình chăm sóc sức khỏe của bạn với {app}. Hướng dẫn chăm sóc, kết nối thử nghiệm lâm sàng, ý kiến thứ hai do người chăm sóc thực hiện, nghiên cứu chuyên sâu và hỗ trợ hội đồng u bướu phân tử.",
       keywords:
-        "AI y tế, quản lý hồ sơ y tế, thử nghiệm lâm sàng, trao quyền cho bệnh nhân, hỗ trợ người chăm sóc, phân tích sức khỏe, Polaris Health",
+        "AI y tế, hướng dẫn chăm sóc, thử nghiệm lâm sàng, ý kiến thứ hai, nghiên cứu chuyên sâu, hội đồng u bướu phân tử, quản lý hồ sơ y tế, hỗ trợ người chăm sóc, Polaris Health",
     },
     hero: {
       badge: "Trao quyền cho Bệnh nhân & Người chăm sóc",
@@ -588,7 +588,7 @@ export const vi: TranslationDictionaryOverride = {
       highlight:
         "Hành trình Sức khỏe của Bạn, Được tiếp sức bởi Thông tin từ AI.",
       description:
-        "Polaris là đối tác tận tâm của bạn trong việc đưa ra các quyết định sức khỏe phức tạp. AI được đào tạo nghiêm ngặt của chúng tôi cung cấp những hiểu biết rõ ràng và cá nhân hóa, giúp bạn và gia đình tiến bước với sự tự tin và minh bạch.",
+        "Polaris giúp bệnh nhân và gia đình sắp xếp hồ sơ, hiểu hướng dẫn chăm sóc, tìm thử nghiệm lâm sàng và làm việc với người chăm sóc có thể thực hiện các đánh giá nâng cao như Ý kiến thứ hai, Nghiên cứu chuyên sâu và Hội đồng u bướu phân tử.",
       primaryCta: "Bắt đầu Hành trình của Bạn",
       secondaryCta: "Polaris Giúp đỡ Như thế nào",
       trustBadges: [
@@ -600,50 +600,50 @@ export const vi: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Dành cho Bệnh nhân & Gia đình",
-      heading: "Cùng nhau tìm kiếm các lựa chọn điều trị tốt hơn.",
+      heading: "Bắt đầu với các công cụ bệnh nhân có thể dùng trực tiếp.",
       description:
-        "Polaris kết hợp phân tích AI tiên tiến với sự hỗ trợ của chuyên gia—từ việc hiểu rõ chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới. Các chương trình đóng góp R&D tự nguyện cho phép bạn chia sẻ dữ liệu đã được ẩn danh theo điều kiện của bạn và theo dõi thù lao.",
+        "Bệnh nhân có lộ trình rõ ràng hơn qua hướng dẫn chăm sóc, kết nối thử nghiệm lâm sàng và các chương trình đóng góp nghiên cứu tự nguyện. Các công cụ đánh giá lâm sàng nâng cao vẫn có sẵn thông qua người chăm sóc được mời.",
       cta: "Bắt đầu hành trình của bạn",
       features: {
         aiCompanion: {
-          title: "Trợ lý sức khỏe AI cá nhân",
+          title: "Hướng dẫn chăm sóc",
           description:
-            "Một người bạn đồng hành AI luôn lắng nghe và thấu hiểu câu chuyện của bạn. Hệ thống giúp làm rõ các nghiên cứu phức tạp, giải thích kết quả xét nghiệm, chuẩn bị kỹ lưỡng cho các cuộc hẹn và nhẹ nhàng hướng dẫn bạn tới các lựa chọn điều trị phù hợp nhất.",
+            "Đối chiếu hồ sơ của bạn với các lộ trình hướng dẫn dựa trên bằng chứng, xem thông tin nào đã được sử dụng và chuyển kết quả thành câu hỏi cho đội ngũ chăm sóc của bạn.",
         },
         supportTeam: {
-          title: "Mạng lưới hỗ trợ luôn bên cạnh",
+          title: "Thử nghiệm lâm sàng",
           description:
-            "Bạn không bao giờ phải chiến đấu một mình. Dễ dàng mời gia đình và bạn bè cùng quản lý cuộc hẹn, theo dõi tiến trình và chia sẻ gánh nặng trong những quyết định quan trọng.",
+            "Tìm các nghiên cứu đang tuyển người có thể phù hợp với chẩn đoán, dấu ấn sinh học, địa điểm và lịch sử điều trị của bạn, rồi xem chi tiết điều kiện tham gia trước khi trao đổi lựa chọn với bác sĩ.",
         },
         documentHub: {
-          title: "Kho lưu trữ tài liệu an toàn",
+          title: "Đóng góp nghiên cứu",
           description:
-            "Nơi lưu trữ an toàn và ngăn nắp cho mọi hồ sơ y tế. Từ kết quả xét nghiệm đến hình ảnh chẩn đoán, tất cả đều được sắp xếp khoa học và sẵn sàng bất cứ khi nào bạn cần.",
+            "Chọn chia sẻ dữ liệu đã khử định danh với các chương trình nghiên cứu được phê duyệt, kiểm soát sự đồng ý và theo dõi thù lao khi có chiến dịch.",
         },
       },
     },
     caregivers: {
-      badge: "Dành cho Nhóm người chăm sóc của bạn",
+      badge: "Công cụ lâm sàng chỉ dành cho người chăm sóc",
       heading:
-        "Hỗ trợ những người thân yêu của bạn một cách rõ ràng và tự tin.",
+        "Các đánh giá nâng cao được giới thiệu như quy trình của người chăm sóc.",
       description:
-        "Dù bạn là gia đình, bạn bè hay thành viên nhóm người chăm sóc chuyên nghiệp, Polaris đều cung cấp cho bạn các công cụ và thông tin cần thiết để đưa ra sự hỗ trợ tốt nhất có thể.",
+        "Gia đình, người hỗ trợ và người chăm sóc chuyên nghiệp có thể giúp bệnh nhân diễn giải hồ sơ phức tạp bằng các công cụ được chủ ý không hiển thị như hành động trực tiếp của bệnh nhân.",
       cta: "Tham gia Nhóm người chăm sóc",
       features: {
         monitor: {
-          title: "Cái nhìn toàn diện về hành trình điều trị",
+          title: "Ý kiến thứ hai",
           description:
-            "Trang chủ chung giúp bạn theo dõi trạng thái của mọi bệnh nhân mà bạn hỗ trợ, nắm bắt thông tin nhanh chóng mà không cần những cuộc gọi hay tin nhắn rời rạc.",
+            "Xem xét hồ sơ bệnh nhân, bối cảnh hướng dẫn và kế hoạch điều trị hiện tại để xác định lựa chọn thay thế, chi tiết có thể bị bỏ sót và điểm thảo luận với đội ngũ điều trị.",
         },
         coordinate: {
-          title: "Phối hợp chăm sóc liền mạch",
+          title: "Nghiên cứu chuyên sâu",
           description:
-            "Trao đổi trực tiếp và an toàn với bệnh nhân. Cập nhật thời gian thực về triệu chứng, thuốc men và lịch hẹn, tất cả được quy về một mối.",
+            "Thực hiện nghiên cứu tập trung về một câu hỏi lâm sàng và nhận bản tổng hợp có nguồn dẫn mà người chăm sóc có thể dùng để chuẩn bị cho cuộc hẹn hoặc trao đổi với chuyên gia.",
         },
         assistant: {
-          title: "Trợ lý AI đắc lực",
+          title: "Hội đồng u bướu phân tử",
           description:
-            "Nhận thông tin chi tiết dựa trên dữ liệu và phân tích xu hướng để chuẩn bị tốt nhất cho các lần thăm khám. Tự tin hơn khi biết rõ cần hỏi gì và làm thế nào để hỗ trợ hiệu quả nhất.",
+            "Kết hợp kết quả bệnh lý và gen học thành một đánh giá có cấu trúc về dấu ấn sinh học, liệu pháp, thử nghiệm và bằng chứng có thể quan trọng với ca bệnh.",
         },
       },
     },

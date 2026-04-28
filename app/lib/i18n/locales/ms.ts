@@ -580,16 +580,16 @@ export const ms: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Pembantu Kesihatan AI untuk Pesakit & Penjaga",
       description:
-        "Perkasakan perjalanan kesihatan anda dengan {app}. Analisis klinikal dipacu AI, pemadanan ujian klinikal dan pengurusan rekod perubatan yang selamat untuk pesakit dan penjaga.",
+        "Perkasakan perjalanan kesihatan anda dengan {app}. Panduan penjagaan, pemadanan ujian klinikal, pendapat kedua yang dipimpin penjaga, penyelidikan mendalam dan sokongan lembaga tumor molekul.",
       keywords:
-        "AI kesihatan, penyusun rekod perubatan, ujian klinikal, pemerkasaan pesakit, sokongan penjaga, analisis penjagaan kesihatan, Polaris Health",
+        "AI kesihatan, panduan penjagaan, ujian klinikal, pendapat kedua, penyelidikan mendalam, lembaga tumor molekul, pengurus rekod perubatan, sokongan penjaga, Polaris Health",
     },
     hero: {
       badge: "Memperkasa Pesakit & Penjaga",
       title: "Analisis Klinikal Individu Berasaskan AI",
       highlight: "Perjalanan Kesihatan Anda, Diperkasakan oleh Cerapan AI.",
       description:
-        "Polaris ialah rakan kongsi dedikasi anda dalam mengemudi keputusan kesihatan yang kompleks. AI kami yang dilatih secara ketat memberikan pandangan yang jelas dan diperibadikan, membantu anda dan keluarga anda melangkah ke hadapan dengan penuh keyakinan dan kejelasan.",
+        "Polaris membantu pesakit dan keluarga menyusun rekod, memahami panduan penjagaan, mencari ujian klinikal, dan bekerjasama dengan penjaga yang boleh menjalankan semakan lanjutan seperti Pendapat Kedua, Penyelidikan Mendalam, dan Lembaga Tumor Molekul.",
       primaryCta: "Mulakan Perjalanan Anda",
       secondaryCta: "Cara Polaris Membantu",
       trustBadges: [
@@ -601,49 +601,49 @@ export const ms: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Untuk Pesakit & Keluarga",
-      heading: "Temui pilihan rawatan yang lebih baik, bersama-sama.",
+      heading: "Mulakan dengan alat yang boleh digunakan terus oleh pesakit.",
       description:
-        "Polaris menggabungkan analisis AI yang canggih dengan sokongan pakar—daripada memahami diagnosis hingga meneroka ujian klinikal yang mungkin membuka harapan baharu. Program sumbangan R&D pilihan membolehkan anda berkongsi data tanpa pengenalan mengikut terma anda dan menjejak pampasan.",
+        "Pesakit mendapat laluan yang lebih jelas melalui panduan penjagaan, pemadanan ujian klinikal, dan program sumbangan penyelidikan pilihan. Alat semakan klinikal lanjutan kekal tersedia melalui penjaga yang dijemput.",
       cta: "Mulakan perjalanan pesakit anda",
       features: {
         aiCompanion: {
-          title: "Teman AI kesihatan peribadi anda",
+          title: "Panduan penjagaan",
           description:
-            "Teman AI anda sedia mendengar dan memahami keseluruhan kisah kesihatan anda. Ia membantu menjelaskan penyelidikan, menerangkan keputusan ujian, mempersiapkan anda untuk janji temu, dan membimbing anda dengan lembut ke arah pilihan rawatan yang diperibadikan serta ujian klinikal yang sesuai.",
+            "Padankan rekod anda dengan laluan garis panduan berasaskan bukti, lihat maklumat yang digunakan, dan tukarkan output menjadi soalan untuk pasukan penjagaan anda.",
         },
         supportTeam: {
-          title: "Rangkaian sokongan anda, sentiasa di sisi",
+          title: "Ujian klinikal",
           description:
-            "Anda tidak bersendirian dalam perjalanan ini. Jemput keluarga dan rakan dengan mudah untuk membantu mengurus janji temu, menjejaki kemajuan, dan membuat keputusan penting bersama-sama.",
+            "Kenal pasti kajian yang sedang merekrut dan mungkin sesuai dengan diagnosis, biomarker, lokasi, serta sejarah rawatan anda, kemudian semak butiran kelayakan sebelum membincangkan pilihan dengan klinisyen.",
         },
         documentHub: {
-          title: "Hab dokumen selamat anda",
+          title: "Sumbangan penyelidikan",
           description:
-            "Tempat yang selamat dan mudah untuk memuat naik, menyusun dan berkongsi rekod perubatan anda. Dari keputusan makmal hingga laporan pengimejan, semuanya tersusun dan boleh dicapai bila-bila masa anda perlukan.",
+            "Pilih untuk berkongsi data tanpa pengenalan dengan program penyelidikan yang diluluskan, kawal persetujuan, dan jejak pampasan apabila kempen tersedia.",
         },
       },
     },
     caregivers: {
-      badge: "Untuk Pasukan Penjaga Anda",
-      heading: "Sokong orang tersayang anda dengan kejelasan dan keyakinan.",
+      badge: "Alat klinikal khusus untuk penjaga",
+      heading: "Semakan lanjutan diperkenalkan sebagai aliran kerja penjaga.",
       description:
-        "Sama ada anda ahli keluarga, rakan, atau ahli pasukan penjaga profesional, Polaris menyediakan anda alat dan maklumat yang anda perlukan untuk menawarkan sokongan yang terbaik.",
+        "Ahli keluarga, penyokong, dan penjaga profesional boleh membantu pesakit mentafsir rekod kompleks menggunakan alat yang sengaja tidak dipaparkan sebagai tindakan langsung pesakit.",
       cta: "Sertai Pasukan Penjaga",
       features: {
         monitor: {
-          title: "Gambaran jelas tentang perjalanan mereka",
+          title: "Pendapat Kedua",
           description:
-            "Laman utama bersama menunjukkan status setiap pesakit yang menjemput anda, supaya anda sentiasa tahu perkembangan mereka tanpa perlu kerap menelefon atau menghantar mesej.",
+            "Semak rekod pesakit, konteks garis panduan, dan pelan rawatan semasa untuk mengenal pasti pilihan alternatif, butiran yang terlepas pandang, dan perkara perbincangan untuk pasukan rawatan.",
         },
         coordinate: {
-          title: "Penyelarasan penjagaan yang lancar",
+          title: "Penyelidikan Mendalam",
           description:
-            "Berhubung terus dan selamat dengan pesakit. Terima kemas kini masa nyata tentang gejala, ubat-ubatan dan janji temu—semuanya di satu tempat.",
+            "Jalankan penyelidikan berfokus tentang soalan klinikal dan terima sintesis bersumber yang boleh digunakan penjaga untuk bersedia menghadapi janji temu atau perbualan dengan pakar.",
         },
         assistant: {
-          title: "Pembantu AI untuk pasukan anda",
+          title: "Lembaga Tumor Molekul",
           description:
-            "Dapatkan pandangan berasaskan data serta analisis trend untuk membantu anda bersedia menghadapi lawatan doktor. Anda akan lebih yakin tentang soalan yang wajar ditanya dan cara terbaik menyokong mereka.",
+            "Gabungkan penemuan patologi dan genomik dalam semakan berstruktur tentang biomarker, terapi, ujian, dan bukti yang mungkin penting untuk kes tersebut.",
         },
       },
     },

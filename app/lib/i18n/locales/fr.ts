@@ -602,16 +602,16 @@ export const fr: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Assistant de santé IA pour patients et aidants",
       description:
-        "Donnez une nouvelle dimension à votre parcours de soins avec {app}. Analyse clinique par IA, recherche d'essais cliniques et gestion sécurisée de vos dossiers médicaux.",
+        "Renforcez votre parcours de soins avec {app}. Orientation des soins, mise en relation avec des essais cliniques, seconds avis pilotés par les aidants, recherche approfondie et appui de comité moléculaire des tumeurs.",
       keywords:
-        "IA santé, gestion dossier médical, essais cliniques, autonomisation patient, soutien aux aidants, analyse médicale, Polaris Health",
+        "IA santé, orientation des soins, essais cliniques, second avis, recherche approfondie, comité moléculaire des tumeurs, gestion de dossier médical, soutien aux aidants, Polaris Health",
     },
     hero: {
       badge: "Tout ce qu'il faut savoir, à portée de main",
       title: "Analyse clinique personnalisée par IA",
       highlight: "Vos décisions, éclairées par notre expertise.",
       description:
-        "Polaris accompagne les patients et leurs familles. Notre IA, entraînée avec rigueur, délivre des éclairages clairs et personnalisés pour vous aider à décider sereinement à chaque étape du traitement.",
+        "Polaris aide les patients et leurs familles à organiser les dossiers, comprendre l’orientation des soins, trouver des essais cliniques et travailler avec des aidants capables de lancer des revues avancées comme le second avis, la recherche approfondie et le comité moléculaire des tumeurs.",
       primaryCta: "Commencer mon parcours",
       secondaryCta: "En savoir plus",
       trustBadges: [
@@ -623,49 +623,51 @@ export const fr: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Pour les patients et leurs familles",
-      heading: "Ensemble, découvrons de meilleures options de traitement.",
+      heading:
+        "Commencez par les outils que les patients peuvent utiliser directement.",
       description:
-        "Polaris allie une analyse IA avancée à un soutien expert — de la compréhension d’un diagnostic à l’exploration d’essais cliniques porteurs d’espoir. Des programmes optionnels de contribution R&D vous permettent de partager des données désidentifiées selon vos conditions et de suivre la compensation.",
+        "Les patients disposent d’un parcours plus clair grâce à l’orientation des soins, à la mise en relation avec des essais cliniques et aux programmes optionnels de contribution à la recherche. Les outils avancés de revue clinique restent accessibles par l’intermédiaire des aidants invités.",
       cta: "Commencer mon parcours patient",
       features: {
         aiCompanion: {
-          title: "Votre compagnon santé IA",
+          title: "Orientation des soins",
           description:
-            "Votre compagnon IA écoute et comprend l’intégralité de votre histoire médicale. Il éclaire vos recherches, décrypte vos résultats, vous prépare aux rendez-vous et vous guide vers des traitements personnalisés et des essais cliniques.",
+            "Comparez vos dossiers à des parcours de recommandations fondées sur les preuves, voyez quelles informations ont été utilisées et transformez le résultat en questions pour votre équipe soignante.",
         },
         supportTeam: {
-          title: "Votre cercle de soutien, toujours présent",
+          title: "Essais cliniques",
           description:
-            "Vous n’êtes jamais seul(e). Invitez facilement famille et amis pour gérer ensemble les rendez-vous, suivre vos progrès et prendre les décisions importantes.",
+            "Repérez les études en recrutement susceptibles de correspondre à votre diagnostic, à vos biomarqueurs, à votre localisation et à vos traitements passés, puis examinez les critères d’éligibilité avant d’en parler aux cliniciens.",
         },
         documentHub: {
-          title: "Votre espace documentaire sécurisé",
+          title: "Contribution à la recherche",
           description:
-            "Un lieu sûr et simple pour déposer, classer et partager vos documents médicaux. Résultats de labo, imagerie… tout est organisé et accessible dès que vous en avez besoin.",
+            "Choisissez de partager des données désidentifiées avec des programmes de recherche approuvés, gardez le contrôle du consentement et suivez la compensation lorsqu’une campagne est disponible.",
         },
       },
     },
     caregivers: {
-      badge: "Pour votre équipe d'aidants",
-      heading: "Soutenez vos proches avec clarté et confiance.",
+      badge: "Outils cliniques réservés aux aidants",
+      heading:
+        "Les revues avancées sont proposées comme parcours pour aidants.",
       description:
-        "Que vous soyez un membre de la famille, un ami ou un membre professionnel de l'équipe d'aidants, Polaris vous offre les outils et les informations dont vous avez besoin pour offrir le meilleur soutien possible.",
+        "Les aidants familiaux, de soutien ou professionnels peuvent aider les patients à interpréter des dossiers complexes avec des outils volontairement non présentés comme des actions directes pour le patient.",
       cta: "Rejoindre une équipe d'aidants",
       features: {
         monitor: {
-          title: "Une vision claire du parcours",
+          title: "Second avis",
           description:
-            "Une page d’accueil partagée vous indique l’état de chaque patient vous ayant invité. Restez informé(e) en un coup d’œil, sans multiplier les appels ou SMS.",
+            "Examinez le dossier du patient, le contexte des recommandations et le plan de traitement actuel afin d’identifier des options alternatives, des détails négligés et des points à discuter avec l’équipe traitante.",
         },
         coordinate: {
-          title: "Coordination des soins fluide",
+          title: "Recherche approfondie",
           description:
-            "Communiquez directement et sereinement avec les patients. Recevez des mises à jour temps réel sur les symptômes, traitements et rendez-vous, le tout au même endroit.",
+            "Lancez une recherche ciblée sur une question clinique et recevez une synthèse sourcée que les aidants peuvent utiliser pour préparer des rendez-vous ou des échanges avec des spécialistes.",
         },
         assistant: {
-          title: "Un assistant IA pour votre équipe",
+          title: "Comité moléculaire des tumeurs",
           description:
-            "Accédez à des analyses de données et de tendances pour préparer les visites médicales. Abordez chaque étape avec confiance, en sachant quelles questions poser et comment aider au mieux.",
+            "Combinez les résultats pathologiques et génomiques dans une revue structurée des biomarqueurs, traitements, essais et preuves pouvant compter pour le dossier.",
         },
       },
     },
