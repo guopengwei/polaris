@@ -15,82 +15,94 @@ const dashboardRoutes = prefix("dashboard", [
     route("trials/:nctId", "routes/dashboard/trials.$nctId.tsx"),
     route("guidelines", "routes/dashboard/guidelines.tsx"),
     route("second-opinion", "routes/dashboard/second-opinion.tsx"),
-    route("rnd-contribution", "routes/dashboard/rnd-contribution.tsx"),
     route(
-      "rnd-contribution/receipt/:consentId",
-      "routes/dashboard/rnd-contribution.receipt.$consentId.tsx",
+      "research-contribution",
+      "routes/dashboard/research-contribution.tsx",
     ),
-    route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
+    route(
+      "research-contribution/receipt/:consentId",
+      "routes/dashboard/research-contribution.receipt.$consentId.tsx",
+    ),
     route("deep-search", "routes/dashboard/deep-search.tsx"),
     route(
       "molecular-tumor-board",
       "routes/dashboard/molecular-tumor-board.tsx",
     ),
     route("billing", "routes/dashboard/billing.tsx"),
-    route("caregiver", "routes/dashboard/caregiver.tsx"),
+    route("support", "routes/dashboard/support.tsx"),
+    route("support/queue", "routes/dashboard/support.queue.tsx"),
+    route("support/patients", "routes/dashboard/support.patients.tsx"),
+    route("support/tasks", "routes/dashboard/tasks.tsx", {
+      id: "routes/dashboard/support.tasks",
+    }),
+    route("support/messages", "routes/dashboard/messages.tsx", {
+      id: "routes/dashboard/support.messages",
+    }),
     route(
-      "caregiver/:patientId",
-      "routes/dashboard/caregiver.$patientId/_layout.tsx",
+      "support/patients/:patientId",
+      "routes/dashboard/support.patients.$patientId/_layout.tsx",
       [
-        index("routes/dashboard/caregiver.$patientId/summary.tsx"),
-        route("timeline", "routes/dashboard/caregiver.$patientId/timeline.tsx"),
+        index("routes/dashboard/support.patients.$patientId/summary.tsx"),
+        route(
+          "timeline",
+          "routes/dashboard/support.patients.$patientId/timeline.tsx",
+        ),
         route(
           "biomarkers",
-          "routes/dashboard/caregiver.$patientId/biomarkers.tsx",
+          "routes/dashboard/support.patients.$patientId/biomarkers.tsx",
         ),
         route(
           "documents",
-          "routes/dashboard/caregiver.$patientId/documents.tsx",
+          "routes/dashboard/support.patients.$patientId/documents.tsx",
           [
             route(
               ":documentId/preview",
-              "routes/dashboard/caregiver.$patientId/documents.$documentId.preview.tsx",
+              "routes/dashboard/support.patients.$patientId/documents.$documentId.preview.tsx",
             ),
           ],
         ),
-        route("messages", "routes/dashboard/caregiver.$patientId/messages.tsx"),
-        route("tasks", "routes/dashboard/caregiver.$patientId/tasks.tsx"),
+        route(
+          "messages",
+          "routes/dashboard/support.patients.$patientId/messages.tsx",
+        ),
+        route("tasks", "routes/dashboard/support.patients.$patientId/tasks.tsx"),
+        route(
+          "tasks/:taskId/activity",
+          "routes/dashboard/support.patients.$patientId/tasks.$taskId.activity.ts",
+        ),
         route(
           "guidelines",
-          "routes/dashboard/caregiver.$patientId/guidelines.tsx",
+          "routes/dashboard/support.patients.$patientId/guidelines.tsx",
         ),
-        route("trials", "routes/dashboard/caregiver.$patientId/trials.tsx"),
+        route("trials", "routes/dashboard/support.patients.$patientId/trials.tsx"),
         route(
           "second-opinion",
-          "routes/dashboard/caregiver.$patientId/second-opinion.tsx",
+          "routes/dashboard/support.patients.$patientId/second-opinion.tsx",
         ),
         route(
           "deep-search",
-          "routes/dashboard/caregiver.$patientId/deep-search.tsx",
+          "routes/dashboard/support.patients.$patientId/deep-search.tsx",
         ),
         route(
           "molecular-tumor-board",
-          "routes/dashboard/caregiver.$patientId/molecular-tumor-board.tsx",
+          "routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
         ),
         route(
           "assistant",
-          "routes/dashboard/caregiver.$patientId/assistant.tsx",
+          "routes/dashboard/support.patients.$patientId/assistant.tsx",
         ),
         route(
           "self-reports",
-          "routes/dashboard/caregiver.$patientId/self-reports.tsx",
+          "routes/dashboard/support.patients.$patientId/self-reports.tsx",
         ),
-        route("access", "routes/dashboard/caregiver.$patientId/access.tsx"),
+        route("access", "routes/dashboard/support.patients.$patientId/access.tsx"),
         route(
-          "rnd-contribution/receipt/:consentId",
-          "routes/dashboard/caregiver.$patientId/rnd-contribution.receipt.$consentId.tsx",
-        ),
-        route(
-          "rnd-contribution",
-          "routes/dashboard/caregiver.$patientId/rnd-contribution.tsx",
+          "research-contribution/receipt/:consentId",
+          "routes/dashboard/support.patients.$patientId/research-contribution.receipt.$consentId.tsx",
         ),
         route(
-          "marketplace/receipt/:consentId",
-          "routes/dashboard/caregiver.$patientId/marketplace.receipt.$consentId.tsx",
-        ),
-        route(
-          "marketplace",
-          "routes/dashboard/caregiver.$patientId/marketplace.tsx",
+          "research-contribution",
+          "routes/dashboard/support.patients.$patientId/research-contribution.tsx",
         ),
       ],
     ),
@@ -101,66 +113,76 @@ const dashboardRoutes = prefix("dashboard", [
     ),
     route("messages", "routes/dashboard/messages.tsx"),
     route("caregivers", "routes/dashboard/caregivers.tsx"),
-    route("caregiver/overview", "routes/dashboard/caregiver-overview.tsx"),
-    route("patients", "routes/dashboard/patients.tsx"),
     route("timeline", "routes/dashboard/timeline.tsx"),
     route("biomarkers", "routes/dashboard/biomarkers.tsx"),
     route("self-reports", "routes/dashboard/self-reports.tsx"),
-    route("todos", "routes/dashboard/todos.tsx"),
+    route("tasks", "routes/dashboard/tasks.tsx"),
   ]),
 ]);
 
-const dashboardProxyRoutes = prefix("dashboard", [
+const dashboardManagedPatientRoutes = prefix("dashboard", [
   route(
-    "proxy/:proxyPatientId",
-    "routes/dashboard/proxy.$proxyPatientId/_layout.tsx",
+    "managed-patients/:proxyPatientId",
+    "routes/dashboard/managed-patients.$proxyPatientId/_layout.tsx",
     [
-      index("routes/dashboard/proxy.$proxyPatientId/index.tsx"),
+      index("routes/dashboard/managed-patients.$proxyPatientId/index.tsx"),
       route(
         "documents",
-        "routes/dashboard/proxy.$proxyPatientId/documents.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/documents.tsx",
       ),
       route(
         "documents/:documentId",
-        "routes/dashboard/proxy.$proxyPatientId/documents.$documentId.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/documents.$documentId.tsx",
       ),
       route(
         "biomarkers",
-        "routes/dashboard/proxy.$proxyPatientId/biomarkers.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx",
       ),
-      route("timeline", "routes/dashboard/proxy.$proxyPatientId/timeline.tsx"),
-      route("tasks", "routes/dashboard/proxy.$proxyPatientId/tasks.tsx"),
-      route("explore", "routes/dashboard/proxy.$proxyPatientId/explore.tsx"),
+      route(
+        "timeline",
+        "routes/dashboard/managed-patients.$proxyPatientId/timeline.tsx",
+      ),
+      route(
+        "tasks",
+        "routes/dashboard/managed-patients.$proxyPatientId/tasks.tsx",
+      ),
+      route(
+        "explore",
+        "routes/dashboard/managed-patients.$proxyPatientId/explore.tsx",
+      ),
       route(
         "guidelines",
-        "routes/dashboard/proxy.$proxyPatientId/guidelines.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
       ),
-      route("trials", "routes/dashboard/proxy.$proxyPatientId/trials.tsx"),
+      route("trials", "routes/dashboard/managed-patients.$proxyPatientId/trials.tsx"),
       route(
         "trials/:nctId",
-        "routes/dashboard/proxy.$proxyPatientId/trials.$nctId.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/trials.$nctId.tsx",
       ),
       route(
         "deep-search",
-        "routes/dashboard/proxy.$proxyPatientId/deep-search.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/deep-search.tsx",
       ),
       route(
         "second-opinion",
-        "routes/dashboard/proxy.$proxyPatientId/second-opinion.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx",
       ),
       route(
         "molecular-tumor-board",
-        "routes/dashboard/proxy.$proxyPatientId/molecular-tumor-board.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/molecular-tumor-board.tsx",
       ),
       route(
         "self-reports",
-        "routes/dashboard/proxy.$proxyPatientId/self-reports.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx",
       ),
       route(
         "assistant",
-        "routes/dashboard/proxy.$proxyPatientId/assistant.tsx",
+        "routes/dashboard/managed-patients.$proxyPatientId/assistant.tsx",
       ),
-      route("settings", "routes/dashboard/proxy.$proxyPatientId/settings.tsx"),
+      route(
+        "settings",
+        "routes/dashboard/managed-patients.$proxyPatientId/settings.tsx",
+      ),
     ],
   ),
 ]);
@@ -181,7 +203,7 @@ const settingsRoutes = prefix("settings", [
 
 const authenticatedRoutes = layout("routes/layout.tsx", [
   ...dashboardRoutes,
-  ...dashboardProxyRoutes,
+  ...dashboardManagedPatientRoutes,
   ...settingsRoutes,
 ]);
 
