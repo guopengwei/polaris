@@ -15,6 +15,9 @@ import { guidelineJobs, llmJobs, user } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 
 vi.mock("@workers/shared/guideline-content", () => ({
+  resolveCaregiverGuideContent() {
+    return "mock-caregiver-guide-content";
+  },
   resolveGuidelineContent() {
     return "mock-guideline-content";
   },

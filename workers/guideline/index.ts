@@ -4,7 +4,10 @@ import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { createGeminiClient } from "@workers/shared/gemini";
-import { resolveGuidelineContent } from "@workers/shared/guideline-content";
+import {
+  resolveCaregiverGuideContent,
+  resolveGuidelineContent,
+} from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2GuidelineEnabled } from "@workers/shared/llm-jobs/flags";
@@ -86,6 +89,12 @@ type LanguageContext = {
 
 function normalizeGuidelineAudience(value: unknown): GuidelineAnalysisAudience {
   return value === "caregiver" ? "caregiver" : "patient";
+}
+
+function resolveCaregiverGuideContentForAudience(
+  audience: GuidelineAnalysisAudience,
+): string | undefined {
+  return audience === "caregiver" ? resolveCaregiverGuideContent() : undefined;
 }
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
@@ -649,10 +658,12 @@ async function runAnalysisJob(
     throw new Error("Guideline analysis job missing guidelineId");
   }
   const audience = normalizeGuidelineAudience(payload.audience ?? job.audience);
-  const guidelineContent = resolveGuidelineContent(guidelineId, audience);
+  const guidelineContent = resolveGuidelineContent(guidelineId);
   if (!guidelineContent) {
     throw new Error(`Unknown guideline identifier: ${guidelineId}`);
   }
+  const caregiverGuideContent =
+    resolveCaregiverGuideContentForAudience(audience);
 
   const contextHash = job.contextHash;
   if (!contextHash) {
@@ -735,6 +746,7 @@ async function runAnalysisJob(
     jobLanguage,
     {
       audience,
+      caregiverGuideContent,
       executiveSummaryLength: "expanded",
     },
   );
@@ -776,6 +788,7 @@ async function runAnalysisJob(
       jobLanguage,
       {
         audience,
+        caregiverGuideContent,
         strictLanguage: true,
         executiveSummaryLength: "expanded",
       },
@@ -1347,13 +1360,15 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   });
   const audience = normalizeGuidelineAudience(rawAudience);
 
-  const guidelineContent = resolveGuidelineContent(guidelineId, audience);
+  const guidelineContent = resolveGuidelineContent(guidelineId);
   if (!guidelineContent) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
       expose: true,
     });
   }
+  const caregiverGuideContent =
+    resolveCaregiverGuideContentForAudience(audience);
 
   const snapshot = await loadLatestSnapshot(context, patientId);
   if (!snapshot) {
@@ -1396,6 +1411,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     resolvedLanguage,
     {
       audience,
+      caregiverGuideContent,
       executiveSummaryLength: "expanded",
     },
   );
@@ -2197,7 +2213,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
         } satisfies LanguageContext)
       : undefined;
   const audience = normalizeGuidelineAudience(rawAudience);
-  if (!resolveGuidelineContent(guidelineId, audience)) {
+  if (!resolveGuidelineContent(guidelineId)) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
       expose: true,

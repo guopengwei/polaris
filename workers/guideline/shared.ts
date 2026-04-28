@@ -1,6 +1,7 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
+import { resolveCaregiverGuideContent } from "@workers/shared/guideline-content";
 import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RouteContext } from "@workers/shared/router";
@@ -687,7 +688,12 @@ export async function runFreshAnalysis(
     input.guidelineContent,
     context.logger,
     language,
-    { audience, executiveSummaryLength: "expanded" },
+    {
+      audience,
+      caregiverGuideContent:
+        audience === "caregiver" ? resolveCaregiverGuideContent() : undefined,
+      executiveSummaryLength: "expanded",
+    },
   );
   const latencyMs = Date.now() - startedAt;
   return upsertAnalysisRun(

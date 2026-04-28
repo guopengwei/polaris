@@ -1,5 +1,8 @@
 import { performGuidelineAnalysis } from "@workers/guideline/shared";
-import { resolveGuidelineContent } from "@workers/shared/guideline-content";
+import {
+  resolveCaregiverGuideContent,
+  resolveGuidelineContent,
+} from "@workers/shared/guideline-content";
 import { createGuidelineQueueMessage } from "@workers/shared/queues";
 import { describe, expect, it, vi } from "vitest";
 
@@ -75,16 +78,16 @@ describe("guideline audience separation", () => {
     expect(caregiverMessage.audience).toBe("caregiver");
   });
 
-  it("adds the caregiver supportive care guide only for caregiver analysis", () => {
-    const patientContent = resolveGuidelineContent("Pancreatic Cancer");
-    const caregiverContent = resolveGuidelineContent(
-      "Pancreatic Cancer",
-      "caregiver",
-    );
+  it("keeps disease guideline and caregiver guide as separate prompt sources", () => {
+    const guidelineContent = resolveGuidelineContent("Pancreatic Cancer");
+    const caregiverGuideContent = resolveCaregiverGuideContent();
 
-    expect(patientContent).not.toContain("Your core job as a caregiver");
-    expect(caregiverContent).toContain("Your core job as a caregiver");
-    expect(caregiverContent).toContain("One-page caregiver checklist");
+    expect(guidelineContent).toBe(
+      "Disease-specific NCCN patient guideline excerpt.",
+    );
+    expect(guidelineContent).not.toContain("Your core job as a caregiver");
+    expect(caregiverGuideContent).toContain("Your core job as a caregiver");
+    expect(caregiverGuideContent).toContain("One-page caregiver checklist");
   });
 
   it("builds caregiver prompts from caregiver role and supportive care context", async () => {
@@ -117,6 +120,8 @@ describe("guideline audience separation", () => {
     );
 
     expect(capturedPrompt).toContain("Caregiver guide excerpt");
+    expect(capturedPrompt).toContain("Disease-specific NCCN patient guideline");
+    expect(capturedPrompt).toContain("# CAREGIVER SUPPORTIVE CARE GUIDE");
     expect(capturedPrompt).toContain("Caregiver Support");
     expect(capturedPrompt).toContain("notice changes early");
     expect(capturedPrompt).not.toContain("360-Degree Patient Strategy Report");
