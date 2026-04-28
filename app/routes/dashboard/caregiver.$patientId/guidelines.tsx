@@ -15,6 +15,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { DiagnosisTab } from "~/components/guideline/DiagnosisTab";
+import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
+import { PriorityBadge, UrgencyBadge } from "~/components/guideline/utils";
 import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
@@ -872,11 +875,14 @@ function CaregiverGuidelineReport({
   const timeline = [...report.treatmentStrategy.visualTimeline].sort(
     (left, right) => left.sequence - right.sequence,
   );
-  const careLanes = report.treatmentStrategy.decisionTree;
   const prepActions = report.toxicityManagement.prehabilitationPlan;
   const questions = report.questionsForDoctor;
   const nutrition = report.holisticCare.nutritionalStrategy;
   const psychosocial = report.holisticCare.psychosocial;
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.guidelines.caregiverReport;
+  const assessmentT =
+    translations.dashboard.guidelines.components.executiveSummary.assessment;
 
   return (
     <div className="space-y-5">
@@ -885,7 +891,7 @@ function CaregiverGuidelineReport({
           <div className="space-y-2">
             <div className="flex items-center gap-2 font-semibold text-sm">
               <HeartHandshakeIcon className="size-4 text-primary" />
-              Caregiver support brief
+              {t.summaryTitle}
             </div>
             <Markdown className="max-w-3xl text-sm leading-relaxed">
               {report.executiveSummary}
@@ -893,11 +899,31 @@ function CaregiverGuidelineReport({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Badge variant="secondary">
-              Readiness {report.complianceScore}%
+              {t.readinessTemplate.replace(
+                "{score}",
+                String(report.complianceScore),
+              )}
             </Badge>
-            <AssessmentBadge assessment={report.overallAssessment} />
+            <AssessmentBadge
+              assessment={report.overallAssessment}
+              labels={assessmentT}
+            />
           </div>
         </div>
+      </section>
+
+      <section className="space-y-4 rounded-lg border border-border/70 bg-background p-4">
+        <div>
+          <div className="flex items-center gap-2 font-semibold text-base">
+            <BookOpenCheckIcon className="size-4 text-primary" />
+            {t.tumorGuidelineTitle}
+          </div>
+          <p className="mt-1 text-muted-foreground text-sm">
+            {t.tumorGuidelineDescription}
+          </p>
+        </div>
+        <DiagnosisTab diagnosis={report.diagnosis} />
+        <TreatmentStrategyTab strategy={report.treatmentStrategy} />
       </section>
 
       {urgentGaps.length > 0 ? (
@@ -905,7 +931,7 @@ function CaregiverGuidelineReport({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <AlertTriangleIcon className="size-4 text-amber-700 dark:text-amber-300" />
-              Clarify before caregiving gets harder
+              {t.clarifyTitle}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -916,13 +942,7 @@ function CaregiverGuidelineReport({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-sm">{gap.missingTest}</p>
-                  <Badge
-                    variant={
-                      gap.urgency === "immediate" ? "destructive" : "outline"
-                    }
-                  >
-                    {gap.urgency}
-                  </Badge>
+                  <UrgencyBadge urgency={gap.urgency} />
                 </div>
                 <Markdown className="mt-2 text-muted-foreground text-sm">
                   {gap.rationale}
@@ -938,7 +958,7 @@ function CaregiverGuidelineReport({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <StethoscopeIcon className="size-4 text-primary" />
-              Watchlist and escalation
+              {t.watchlistTitle}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -949,21 +969,20 @@ function CaregiverGuidelineReport({
                   className="rounded-md border border-border/60 p-3"
                 >
                   <p className="font-medium text-sm">{item.drug}</p>
-                  <CaregiverBulletGroup label="Watch now" items={item.acute} />
+                  <CaregiverBulletGroup label={t.watchNow} items={item.acute} />
                   <CaregiverBulletGroup
-                    label="Track over time"
+                    label={t.trackOverTime}
                     items={item.cumulative}
                   />
                   <CaregiverBulletGroup
-                    label="Longer-term concern"
+                    label={t.longerTermConcern}
                     items={item.longTerm}
                   />
                 </div>
               ))
             ) : (
               <p className="text-muted-foreground text-sm">
-                No specific watchlist was generated. Review the care plan with
-                the oncology team before assuming there are no monitoring needs.
+                {t.watchlistEmpty}
               </p>
             )}
           </CardContent>
@@ -973,7 +992,7 @@ function CaregiverGuidelineReport({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <CalendarCheckIcon className="size-4 text-primary" />
-              Care cadence
+              {t.careCadenceTitle}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -998,10 +1017,7 @@ function CaregiverGuidelineReport({
                 </div>
               ))
             ) : (
-              <p className="text-muted-foreground text-sm">
-                No cadence was generated. Ask the care team what to monitor
-                before visits, after treatment, and when symptoms change.
-              </p>
+              <p className="text-muted-foreground text-sm">{t.cadenceEmpty}</p>
             )}
           </CardContent>
         </Card>
@@ -1011,38 +1027,28 @@ function CaregiverGuidelineReport({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <ListChecksIcon className="size-4 text-primary" />
-            Coordination plan
+            {t.coordinationTitle}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
-          {[
-            ...careLanes,
-            ...prepActions.map((action) => ({
-              pathName: action.action,
-              mechanism: action.rationale,
-              protocol: [action.timing],
-              evidenceLevel: "",
-              nccnCategory: "",
-              contraindicationWarnings: [],
-            })),
-          ].map((lane) => (
-            <div
-              key={`${lane.pathName}-${lane.mechanism}`}
-              className="rounded-md border border-border/60 p-3"
-            >
-              <p className="font-medium text-sm">{lane.pathName}</p>
-              {lane.mechanism ? (
+          {prepActions.length > 0 ? (
+            prepActions.map((action) => (
+              <div
+                key={`${action.action}-${action.timing}`}
+                className="rounded-md border border-border/60 p-3"
+              >
+                <p className="font-medium text-sm">{action.action}</p>
                 <Markdown className="mt-2 text-muted-foreground text-sm">
-                  {lane.mechanism}
+                  {action.rationale}
                 </Markdown>
-              ) : null}
-              <CaregiverBulletGroup label="Tasks" items={lane.protocol} />
-              <CaregiverBulletGroup
-                label="Cautions"
-                items={lane.contraindicationWarnings}
-              />
-            </div>
-          ))}
+                <CaregiverBulletGroup label={t.tasks} items={[action.timing]} />
+              </div>
+            ))
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {t.coordinationEmpty}
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -1051,7 +1057,7 @@ function CaregiverGuidelineReport({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <MessageCircleQuestionIcon className="size-4 text-primary" />
-              Care-team questions
+              {t.questionsTitle}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -1062,7 +1068,7 @@ function CaregiverGuidelineReport({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-sm">{question.question}</p>
-                  <Badge variant="outline">{question.priority}</Badge>
+                  <PriorityBadge priority={question.priority} />
                 </div>
                 <Markdown className="mt-2 text-muted-foreground text-sm">
                   {question.context}
@@ -1076,22 +1082,22 @@ function CaregiverGuidelineReport({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <HeartHandshakeIcon className="size-4 text-primary" />
-              Caregiver support
+              {t.supportTitle}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <p className="font-medium text-sm">Nutrition and comfort</p>
+              <p className="font-medium text-sm">{t.nutritionTitle}</p>
               <Markdown className="mt-2 text-muted-foreground text-sm">
                 {nutrition.dietaryApproach}
               </Markdown>
               <CaregiverBulletGroup
-                label="Support actions"
+                label={t.supportActions}
                 items={nutrition.specificRecommendations}
               />
             </div>
             <div>
-              <p className="font-medium text-sm">Stress and backup support</p>
+              <p className="font-medium text-sm">{t.stressTitle}</p>
               <Markdown className="mt-2 text-muted-foreground text-sm">
                 {psychosocial.caregiverGuidance}
               </Markdown>
@@ -1143,11 +1149,26 @@ function CaregiverBulletGroup({
 
 function AssessmentBadge({
   assessment,
+  labels,
 }: {
   assessment: GuidelineAnalysisPayload["overallAssessment"];
+  labels: {
+    compliant: string;
+    partiallyCompliant: string;
+    needsOptimization: string;
+    criticalGaps: string;
+  };
 }) {
   const variant = assessment === "critical_gaps" ? "destructive" : "outline";
-  return <Badge variant={variant}>{assessment.replaceAll("_", " ")}</Badge>;
+  const label =
+    assessment === "compliant"
+      ? labels.compliant
+      : assessment === "partially_compliant"
+        ? labels.partiallyCompliant
+        : assessment === "needs_optimization"
+          ? labels.needsOptimization
+          : labels.criticalGaps;
+  return <Badge variant={variant}>{label}</Badge>;
 }
 
 function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {

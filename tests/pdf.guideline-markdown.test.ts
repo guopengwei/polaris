@@ -139,13 +139,13 @@ describe("guideline markdown composition", () => {
     expect(markdown).toContain("- Bullet item");
   });
 
-  it("uses caregiver-oriented headings for caregiver reports", () => {
+  it("includes tumor guideline analysis and caregiver support for caregiver reports", () => {
     const markdown = composeGuidelineMarkdown({
       summary: "Caregiver opening summary.",
       audience: "caregiver",
       analysis: JSON.stringify({
         diagnosis: {
-          oneLineSummary: "Care context",
+          oneLineSummary: "Pancreatic cancer diagnosis context",
           tnmStaging: null,
           molecularProfile: [],
           criticalDataGaps: [
@@ -159,10 +159,10 @@ describe("guideline markdown composition", () => {
         treatmentStrategy: {
           decisionTree: [
             {
-              pathName: "Treatment-day support",
-              protocol: ["Bring medication list"],
-              mechanism: "Keeps instructions organized",
-              evidenceLevel: "Supportive care",
+              pathName: "Gemcitabine-based treatment discussion",
+              protocol: ["Confirm regimen and intent with oncology"],
+              mechanism: "Explains the likely systemic treatment plan",
+              evidenceLevel: "NCCN-aligned systemic therapy option",
               nccnCategory: "2A",
               contraindicationWarnings: ["Call before changing medicines"],
             },
@@ -186,7 +186,13 @@ describe("guideline markdown composition", () => {
               longTerm: [],
             },
           ],
-          prehabilitationPlan: [],
+          prehabilitationPlan: [
+            {
+              action: "Prepare visit notes",
+              rationale: "Keeps treatment questions organized",
+              timing: "Before the next oncology visit",
+            },
+          ],
         },
         holisticCare: {
           nutritionalStrategy: {
@@ -213,10 +219,13 @@ describe("guideline markdown composition", () => {
       }),
     });
 
-    expect(markdown).toContain("## Caregiver Support Brief");
-    expect(markdown).toContain("## Watchlist And Escalation");
-    expect(markdown).toContain("## Coordination Plan");
-    expect(markdown).toContain("## Care-Team Questions");
-    expect(markdown).not.toContain("## Treatment Strategy");
+    expect(markdown).toContain("## Caregiver support brief");
+    expect(markdown).toContain("## NCCN tumor guideline analysis");
+    expect(markdown).toContain("### Diagnosis");
+    expect(markdown).toContain("### Treatment strategy");
+    expect(markdown).toContain("Gemcitabine-based treatment discussion");
+    expect(markdown).toContain("## Watchlist and escalation");
+    expect(markdown).toContain("## Preparation and coordination plan");
+    expect(markdown).toContain("## Care-team questions");
   });
 });

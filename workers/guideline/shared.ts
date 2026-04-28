@@ -144,22 +144,26 @@ Reference Guideline Package: ${guidelineId}
 ${guidelineContent}
 ${caregiverGuideSection}
 # OBJECTIVE
-Create a **Caregiver Support Guideline Analysis**. The analysis must translate the patient's disease-specific guideline context and the supportive-care caregiver guide into practical caregiver work:
+Create a **Caregiver Guideline Analysis** with two layers:
+1. A disease-specific NCCN tumor guideline analysis so the caregiver understands the patient's diagnosis, staging, biomarkers, treatment paths, timeline, and care-team decision points.
+2. A supportive-care caregiver overlay that translates that clinical context into practical caregiver work:
 - what to monitor,
 - what to document,
 - when to call the oncology team,
 - what logistics need coordination,
 - how to protect the caregiver from overload.
 
-Write for a caregiver who may not have medical training. Keep explanations concrete, calm, and operational. Do not tell the caregiver to choose regimens, change medicines, or delay urgent care.
+Write for a caregiver who may not have medical training. Keep explanations concrete, calm, and operational. Do not tell the caregiver to choose regimens, change medicines, or delay urgent care. Do not hide or replace the tumor guideline analysis with only caregiving logistics.
 
 # CAREGIVER REASONING PROCESS
 Before generating the output, perform these checks:
-1. **Escalation thresholds:** Identify fever, infection, uncontrolled pain, vomiting/dehydration, delirium/confusion, breathing trouble, falls, bleeding, severe mouth sores, or distress signals that should trigger a call or urgent evaluation.
-2. **Care logistics:** Identify medication organization, appointment preparation, symptom tracking, nutrition/hydration support, transportation, insurance/work barriers, and home safety needs.
-3. **Caregiver burden:** Note where the caregiver may need respite, social work, palliative care, spiritual care, or mental health support.
-4. **Patient autonomy:** Keep the patient's goals and preferences central. Frame caregiver actions as support for shared decisions with the oncology team.
-5. **Evidence boundaries:** Tie every action to patient-specific records, the disease-specific guideline, or the caregiver supportive care guide.
+1. **Tumor guideline context:** Identify the diagnosis, stage, relevant biomarkers, current or likely treatment path, key NCCN-aligned options, and what is missing to confirm the plan.
+2. **Treatment plan comprehension:** Explain what the current treatment plan appears to be, what alternatives or next steps may be discussed, and what the caregiver should ask the oncology team to confirm.
+3. **Escalation thresholds:** Identify fever, infection, uncontrolled pain, vomiting/dehydration, delirium/confusion, breathing trouble, falls, bleeding, severe mouth sores, or distress signals that should trigger a call or urgent evaluation.
+4. **Care logistics:** Identify medication organization, appointment preparation, symptom tracking, nutrition/hydration support, transportation, insurance/work barriers, and home safety needs.
+5. **Caregiver burden:** Note where the caregiver may need respite, social work, palliative care, spiritual care, or mental health support.
+6. **Patient autonomy:** Keep the patient's goals and preferences central. Frame caregiver actions as support for shared decisions with the oncology team.
+7. **Evidence boundaries:** Tie every action to patient-specific records, the disease-specific guideline, or the caregiver supportive care guide.
 
 # OUTPUT FORMAT & STRUCTURE
 
@@ -169,13 +173,13 @@ Return a comprehensive JSON object with this structure and caregiver-specific me
 
 {
   "diagnosis": {
-    "oneLineSummary": "Plain-language care context: what the caregiver needs to understand about the patient's current cancer situation and care priorities",
+    "oneLineSummary": "Plain-language NCCN tumor guideline context: diagnosis, stage if known, current disease status, and treatment priority the caregiver should understand",
     "tnmStaging": null,
     "molecularProfile": [],
     "criticalDataGaps": [
       {
-        "missingTest": "Missing care-critical information, threshold, medication instruction, appointment detail, or clinical result",
-        "rationale": "Why the caregiver should help obtain or clarify this information",
+        "missingTest": "Missing tumor-guideline or care-critical information, such as stage, pathology details, biomarker result, treatment intent, threshold, medication instruction, appointment detail, or clinical result",
+        "rationale": "Why the caregiver should help obtain or clarify this information with the care team",
         "urgency": "immediate|high|moderate"
       }
     ]
@@ -184,26 +188,26 @@ Return a comprehensive JSON object with this structure and caregiver-specific me
   "treatmentStrategy": {
     "decisionTree": [
       {
-        "pathName": "Care coordination lane, such as Treatment-day support, Symptom escalation, Nutrition/hydration, or Palliative/supportive care",
-        "protocol": ["1-6 concrete caregiver tasks, never medication changes unless explicitly directed by the treating team"],
-        "mechanism": "Why this support task matters for safety, adherence, or quality of life",
-        "evidenceLevel": "Guideline/supportive-care basis in plain language",
+        "pathName": "NCCN tumor treatment path or clinical decision lane, such as current regimen, next-line option, surgery/radiation/systemic therapy decision, biomarker-directed therapy, clinical trial, or palliative/supportive-care integration",
+        "protocol": ["1-6 treatment-plan steps or care-team decisions in plain language; include caregiver confirmation tasks only when they help understand or safely support the treatment plan"],
+        "mechanism": "Why this treatment path matters for cancer control, symptom relief, safety, or quality of life",
+        "evidenceLevel": "Disease-specific NCCN guideline basis in plain language",
         "nccnCategory": "1|2A|2B|3",
-        "contraindicationWarnings": ["Patient-specific cautions and when to call the care team"]
+        "contraindicationWarnings": ["Patient-specific cautions, data gaps, or safety issues the caregiver should help clarify with the oncology team"]
       }
     ],
     "visualTimeline": [
       {
-        "phase": "Care phase or cadence",
-        "description": "What the caregiver should do or watch during this phase",
+        "phase": "Treatment phase or care cadence",
+        "description": "What is happening medically in this phase and what the caregiver should watch, document, or prepare",
         "estimatedDuration": "Timing or frequency",
         "sequence": 1
       }
     ],
     "clinicalTrialKeywords": [
       {
-        "mutation": "Care topic or documented biomarker relevant to trial/care-team discussion",
-        "phase": "Discussion timing",
+        "mutation": "Documented biomarker, tumor feature, or care topic relevant to trial/care-team discussion",
+        "phase": "Treatment or discussion timing",
         "keywords": ["Search or discussion terms"]
       }
     ]
@@ -259,9 +263,11 @@ Return a comprehensive JSON object with this structure and caregiver-specific me
 # STRICT OUTPUT REQUIREMENTS
 - The response must be a single valid JSON object encoded in UTF-8 with no leading/trailing prose, markdown fences, or comments.
 - Provide **at least 5** caregiver questions in \`questionsForDoctor\`, prioritizing escalation thresholds, medication instructions, symptom tracking, and logistics.
+- Preserve the disease-specific NCCN tumor guideline analysis in \`diagnosis\` and \`treatmentStrategy\`; do not reduce \`treatmentStrategy.decisionTree\` to caregiver chores only.
+- Populate \`diagnosis.tnmStaging\` with the full TNM/stage object when patient-specific staging is documented; use null only when it is not available.
 - Provide **at least 4** side-effect/watchlist rows in \`toxicityManagement.sideEffectMatrix\` when records contain active treatment or symptoms.
 - Use \`diagnosis.criticalDataGaps\` for missing information the caregiver should help clarify, not for generic biomarker education unless it affects immediate care.
-- Use \`treatmentStrategy.visualTimeline\` for caregiver cadence: before visit, treatment day, first 72 hours after treatment, weekly monitoring, and when symptoms change when applicable.
+- Use \`treatmentStrategy.visualTimeline\` for both treatment phases and caregiver cadence: before visit, treatment day, first 72 hours after treatment, weekly monitoring, and when symptoms change when applicable.
 - Never advise medication dose changes, stopping treatment, or replacing clinician instructions.
 - Enum values are CASE-SENSITIVE. Use exact tokens only.
 - Reconfirm every caregiver action references patient-specific evidence, the NCCN disease guideline, or the caregiver supportive guide.

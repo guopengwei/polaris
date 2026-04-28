@@ -2313,6 +2313,37 @@ export const fr: TranslationDictionaryOverride = {
         },
       },
       noReport: "Aucune donnée de rapport complet disponible.",
+      caregiverReport: {
+        summaryTitle: "Synthèse de soutien pour l’aidant",
+        readinessTemplate: "Préparation {score}%",
+        tumorGuidelineTitle: "Analyse des recommandations tumorales NCCN",
+        tumorGuidelineDescription:
+          "Consultez le diagnostic, le stade, les biomarqueurs, les options de traitement et le calendrier afin que le soutien de l’aidant reste aligné sur le plan oncologique.",
+        clarifyTitle:
+          "Clarifier avant que l’aide au quotidien ne devienne plus difficile",
+        clarifyWithCareTeam: "Clarifier avec l’équipe de soins",
+        watchlistTitle: "Surveillance et escalade",
+        watchNow: "Surveiller maintenant",
+        trackOverTime: "Suivre dans le temps",
+        longerTermConcern: "Préoccupation à plus long terme",
+        watchlistEmpty:
+          "Aucune liste de surveillance spécifique n’a été générée. Revoyez le plan de soins avec l’équipe d’oncologie avant de supposer qu’aucune surveillance n’est nécessaire.",
+        careCadenceTitle: "Rythme de soins et calendrier de traitement",
+        cadenceEmpty:
+          "Aucun rythme n’a été généré. Demandez à l’équipe de soins ce qu’il faut surveiller avant les visites, après le traitement et lorsque les symptômes changent.",
+        coordinationTitle: "Plan de préparation et de coordination",
+        coordinationEmpty:
+          "Aucune étape de préparation n’a été générée. Demandez à l’équipe d’oncologie ce qui doit être organisé avant la prochaine visite ou le prochain traitement.",
+        tasks: "Tâches",
+        cautions: "Précautions",
+        whyItMatters: "Pourquoi c’est important",
+        preparationSteps: "Étapes de préparation",
+        questionsTitle: "Questions pour l’équipe de soins",
+        supportTitle: "Soutien à l’aidant",
+        nutritionTitle: "Nutrition et confort",
+        supportActions: "Actions de soutien",
+        stressTitle: "Stress et soutien de relais",
+      },
       toasts: {
         analysisStarted: "Analyse des recommandations lancée.",
       },

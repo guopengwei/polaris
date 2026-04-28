@@ -2321,6 +2321,36 @@ export const de: TranslationDictionaryOverride = {
         },
       },
       noReport: "Keine vollständigen Berichtsdaten verfügbar.",
+      caregiverReport: {
+        summaryTitle: "Kurzübersicht für Betreuungspersonen",
+        readinessTemplate: "Bereitschaft {score}%",
+        tumorGuidelineTitle: "NCCN-Tumorleitlinienanalyse",
+        tumorGuidelineDescription:
+          "Diagnose, Staging, Biomarker, Behandlungswege und Zeitplan prüfen, damit die Unterstützung zur onkologischen Planung passt.",
+        clarifyTitle: "Klären, bevor die Betreuung schwieriger wird",
+        clarifyWithCareTeam: "Mit dem Behandlungsteam klären",
+        watchlistTitle: "Beobachtungsliste und Eskalation",
+        watchNow: "Jetzt beobachten",
+        trackOverTime: "Im Verlauf verfolgen",
+        longerTermConcern: "Längerfristiges Anliegen",
+        watchlistEmpty:
+          "Es wurde keine spezifische Beobachtungsliste erstellt. Besprechen Sie den Betreuungsplan mit dem Onkologieteam, bevor Sie davon ausgehen, dass keine Überwachung nötig ist.",
+        careCadenceTitle: "Betreuungsrhythmus und Behandlungszeitplan",
+        cadenceEmpty:
+          "Es wurde kein Rhythmus erstellt. Fragen Sie das Behandlungsteam, was vor Terminen, nach der Behandlung und bei Symptomänderungen zu beobachten ist.",
+        coordinationTitle: "Vorbereitungs- und Koordinationsplan",
+        coordinationEmpty:
+          "Es wurden keine Vorbereitungsschritte erstellt. Fragen Sie das Onkologieteam, was vor dem nächsten Termin oder der nächsten Behandlung organisiert werden muss.",
+        tasks: "Aufgaben",
+        cautions: "Vorsichtshinweise",
+        whyItMatters: "Warum das wichtig ist",
+        preparationSteps: "Vorbereitungsschritte",
+        questionsTitle: "Fragen an das Behandlungsteam",
+        supportTitle: "Unterstützung für Betreuungspersonen",
+        nutritionTitle: "Ernährung und Wohlbefinden",
+        supportActions: "Unterstützende Maßnahmen",
+        stressTitle: "Stress und Ersatzunterstützung",
+      },
       toasts: {
         analysisStarted: "Leitlinienanalyse gestartet.",
       },
