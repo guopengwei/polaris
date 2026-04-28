@@ -736,16 +736,16 @@ export const sw: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Msaidizi wa Afya wa AI kwa Wagonjwa na Watunzaji",
       description:
-        "Imarisha safari yako ya afya na {app}. Uchambuzi wa kliniki unaoendeshwa na AI, ulinganishaji wa majaribio ya kliniki, na usimamizi salama wa rekod za matibabu kwa wagonjwa na watunzaji.",
+        "Imarisha safari yako ya afya na {app}. Mwongozo wa utunzaji, ulinganishaji wa majaribio ya kliniki, maoni ya pili yanayoongozwa na mtunzaji, utafiti wa kina, na msaada wa bodi ya uvimbe ya molekuli.",
       keywords:
-        "AI ya huduma ya afya, mratibu wa rekodi za matibabu, majaribio ya kliniki, uwezeshaji wa wagonjwa, usaidizi wa watunzaji, uchambuzi wa afya, Polaris Health",
+        "AI ya huduma ya afya, mwongozo wa utunzaji, majaribio ya kliniki, maoni ya pili, utafiti wa kina, bodi ya uvimbe ya molekuli, mpangaji wa rekodi za matibabu, usaidizi wa mtunzaji, Polaris Health",
     },
     hero: {
       badge: "Kuwawezesha Wagonjwa na Watunzaji",
       title: "Uchambuzi wa Kliniki wa Mtu Binafsi Unaoendeshwa na AI",
       highlight: "Safari Yako ya Afya, Inayoimarishwa na Maarifa ya AI.",
       description:
-        "Polaris ni mshirika wako aliyejitolea katika kufanya maamuzi magumu ya afya. AI yetu iliyofunzwa kwa ukali hutoa maarifa wazi na ya kibinafsi, ikikusaidia wewe na familia yako kusonga mbele kwa ujasiri na uwazi.",
+        "Polaris huwasaidia wagonjwa na familia kupanga rekodi, kuelewa mwongozo wa utunzaji, kupata majaribio ya kliniki, na kufanya kazi na watunzaji wanaoweza kuendesha mapitio ya kina kama Maoni ya Pili, Utafiti wa Kina, na Bodi ya Uvimbe ya Molekuli.",
       primaryCta: "Anza Safari Yako",
       secondaryCta: "Jinsi Polaris Inavyosaidia",
       trustBadges: [
@@ -757,49 +757,50 @@ export const sw: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Kwa Wagonjwa na Familia",
-      heading: "Kugundua chaguo bora za matibabu, pamoja.",
+      heading: "Anza na zana ambazo wagonjwa wanaweza kutumia moja kwa moja.",
       description:
-        "Polaris inachanganya uchambuzi wa juu wa AI na usaidizi wa wataalamu—kuanzia kuelewa utambuzi hadi kuchunguza majaribio ya kliniki yanayoleta matumaini mapya. Programu za hiari za mchango wa R&D hukuruhusu kushiriki data isiyotambulika kwa masharti yako na kufuatilia fidia.",
+        "Wagonjwa hupata njia iliyo wazi zaidi kupitia mwongozo wa utunzaji, ulinganishaji wa majaribio ya kliniki, na programu za hiari za kuchangia utafiti. Zana za mapitio ya juu ya kliniki bado zinapatikana kupitia watunzaji walioalikwa.",
       cta: "Anza Safari Yako ya Mgonjwa",
       features: {
         aiCompanion: {
-          title: "Msaidizi wako binafsi wa afya wa AI",
+          title: "Mwongozo wa utunzaji",
           description:
-            "Msaidizi wako wa AI yupo kusikiliza na kuelewa historia yako yote ya afya. Husaidia kufafanua utafiti, kueleza matokeo ya vipimo, kukutayarisha kwa miadi, na kukuongoza kwa upole kuelekea chaguo za matibabu na majaribio ya kliniki yaliyo binafsi.",
+            "Linganisha rekodi zako na njia za miongozo inayotegemea ushahidi, ona taarifa zilizotumiwa, kisha geuza matokeo kuwa maswali kwa timu yako ya utunzaji.",
         },
         supportTeam: {
-          title: "Mzunguko wako wa usaidizi, karibu kila wakati",
+          title: "Majaribio ya kliniki",
           description:
-            "Huko peke yako kwenye safari hii. Alika kwa urahisi familia na marafiki kusaidia kusimamia miadi, kufuatilia maendeleo yako, na kufanya maamuzi muhimu pamoja nawe.",
+            "Onyesha tafiti zinazowaandikisha washiriki ambazo zinaweza kufaa utambuzi wako, biomaka, eneo, na historia ya matibabu, kisha pitia maelezo ya ustahiki kabla ya kujadili chaguo na madaktari.",
         },
         documentHub: {
-          title: "Kituo chako salama cha hati",
+          title: "Mchango wa utafiti",
           description:
-            "Mahali salama na rahisi kupakia, kupanga, na kushiriki hati zako za matibabu. Kuanzia matokeo ya maabara hadi ripoti za picha, kila kitu kimepangwa na kinapatikana unapokihitaji.",
+            "Chagua kushiriki data isiyotambulika na programu za utafiti zilizoidhinishwa, dhibiti idhini, na fuatilia fidia kampeni inapopatikana.",
         },
       },
     },
     caregivers: {
-      badge: "Kwa Timu Yako ya Watunzaji",
-      heading: "Saidia wapendwa wako kwa uwazi na ujasiri.",
+      badge: "Zana za kliniki kwa watunzaji pekee",
+      heading:
+        "Mapitio ya kina yanatambulishwa kama mtiririko wa kazi wa watunzaji.",
       description:
-        "Iwe wewe ni mwanafamilia, rafiki, au mwanachama wa timu ya watunzaji ya kitaalamu, Polaris hukupa zana na taarifa unazohitaji ili kutoa usaidizi bora iwezekanavyo.",
+        "Familia, wasaidizi, na watunzaji wa kitaalamu wanaweza kuwasaidia wagonjwa kuelewa rekodi ngumu kwa zana ambazo kwa makusudi hazijawekwa kama vitendo vya moja kwa moja vya mgonjwa.",
       cta: "Jiunge na Timu ya Watunzaji",
       features: {
         monitor: {
-          title: "Mwonekano wazi wa safari yao",
+          title: "Maoni ya Pili",
           description:
-            "Ukurasa mmoja wa nyumbani unaoshirikiwa unaonyesha hali ya kila mgonjwa aliyekualika, ili ubaki na taarifa kwa muhtasari bila kuhitaji kupiga simu au kutuma ujumbe.",
+            "Pitia rekodi ya mgonjwa, muktadha wa miongozo, na mpango wa sasa wa matibabu ili kutambua chaguo mbadala, maelezo yaliyopuuzwa, na hoja za kujadili na timu ya matibabu.",
         },
         coordinate: {
-          title: "Uratibu wa huduma usio na vikwazo",
+          title: "Utafiti wa Kina",
           description:
-            "Wasiliana moja kwa moja na kwa usalama na wagonjwa. Pokea masasisho ya muda halisi kuhusu dalili, dawa, na miadi—yote mahali pamoja.",
+            "Endesha utafiti uliolengwa kuhusu swali la kliniki na upokee muhtasari wenye vyanzo ambao watunzaji wanaweza kutumia kujiandaa kwa miadi au mazungumzo na wataalamu.",
         },
         assistant: {
-          title: "Msaidizi wa AI kwa timu yako",
+          title: "Bodi ya Uvimbe ya Molekuli",
           description:
-            "Pata maarifa yanayoendeshwa na data na uchambuzi wa mienendo ili kujiandaa kwa miadi za daktari. Jisikie na ujasiri ukijua maswali ya kuuliza na jinsi ya kuwasaidia vyema.",
+            "Unganisha matokeo ya patholojia na genomiki katika pitio lenye muundo la biomaka, tiba, majaribio, na ushahidi unaoweza kuwa muhimu kwa kesi.",
         },
       },
     },

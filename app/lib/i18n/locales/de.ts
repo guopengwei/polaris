@@ -601,16 +601,16 @@ export const de: TranslationDictionaryOverride = {
       titleTemplate:
         "{app} | KI-Gesundheitsassistent für Patienten & Angehörige",
       description:
-        "Stärken Sie Ihren Gesundheitsweg mit {app}. KI-gestützte klinische Analyse, Matching von klinischen Studien und sicheres Management medizinischer Unterlagen.",
+        "Stärken Sie Ihren Gesundheitsweg mit {app}. Behandlungsorientierung, Matching mit klinischen Studien, von Betreuungspersonen angestoßene Zweitmeinungen, vertiefte Recherche und Unterstützung durch ein molekulares Tumorboard.",
       keywords:
-        "KI Gesundheit, medizinische Akten, klinische Studien, Patientenstärkung, Unterstützung für Angehörige, Gesundheitsanalyse, Polaris Health",
+        "KI Gesundheit, Behandlungsorientierung, klinische Studien, Zweitmeinung, vertiefte Recherche, molekulares Tumorboard, medizinische Aktenverwaltung, Unterstützung für Betreuungspersonen, Polaris Health",
     },
     hero: {
       badge: "Alles Wissenswerte im Blick",
       title: "KI-gestützte individuelle klinische Analyse",
       highlight: "Ihre Entscheidungen, gestärkt durch unsere Expertise.",
       description:
-        "Polaris begleitet Patienten und ihre Familien. Unsere fundierte KI liefert klare, personalisierte Einblicke, damit Sie in jeder Phase Ihrer Behandlung informierte und sichere Entscheidungen treffen können.",
+        "Polaris hilft Patienten und Familien, Unterlagen zu ordnen, Behandlungsorientierung zu verstehen, klinische Studien zu finden und mit Betreuungspersonen zusammenzuarbeiten, die erweiterte Prüfungen wie Zweitmeinung, vertiefte Recherche und molekulares Tumorboard durchführen können.",
       primaryCta: "Jetzt starten",
       secondaryCta: "Mehr erfahren",
       trustBadges: [
@@ -622,49 +622,51 @@ export const de: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Für Patienten & Angehörige",
-      heading: "Gemeinsam die besten Wege finden.",
+      heading:
+        "Beginnen Sie mit Werkzeugen, die Patienten direkt nutzen können.",
       description:
-        "Polaris verbindet moderne KI-Analyse mit professioneller Unterstützung – vom Verstehen der Diagnose bis hin zur Suche nach klinischen Studien, die neue Hoffnung geben. Optionale F&E-Spendenprogramme ermöglichen es Ihnen, de-identifizierte Daten nach Ihren Bedingungen zu teilen und die Vergütung zu verfolgen.",
+        "Patienten erhalten durch Behandlungsorientierung, Matching mit klinischen Studien und optionale Forschungsbeiträge einen klareren Weg. Erweiterte klinische Prüfwerkzeuge bleiben über eingeladene Betreuungspersonen verfügbar.",
       cta: "Starten Sie Ihre Reise",
       features: {
         aiCompanion: {
-          title: "Ihr persönlicher Gesundheitsbegleiter",
+          title: "Behandlungsorientierung",
           description:
-            "Ihr KI-Begleiter hört zu und versteht Ihre gesamte Geschichte. Er ordnet Forschungsergebnisse ein, erklärt Laborwerte, bereitet Sie auf Arztgespräche vor und weist sanft auf passende Behandlungsoptionen hin.",
+            "Gleichen Sie Ihre Unterlagen mit evidenzbasierten Leitlinienpfaden ab, sehen Sie, welche Informationen genutzt wurden, und verwandeln Sie das Ergebnis in Fragen für Ihr Behandlungsteam.",
         },
         supportTeam: {
-          title: "Ihr Kreis der Unterstützung",
+          title: "Klinische Studien",
           description:
-            "Sie sind nicht allein. Laden Sie Familie und Freunde ein, um gemeinsam Termine zu planen, Fortschritte zu sehen und wichtige Entscheidungen zu tragen.",
+            "Finden Sie rekrutierende Studien, die zu Diagnose, Biomarkern, Standort und Behandlungshistorie passen könnten, und prüfen Sie anschließend die Einschlusskriterien, bevor Sie Optionen mit Ärzten besprechen.",
         },
         documentHub: {
-          title: "Alle Dokumente an einem sicheren Ort",
+          title: "Forschungsbeitrag",
           description:
-            "Ein geschützter Bereich für Ihre medizinischen Unterlagen. Ob Laborberichte oder Arztbriefe – alles ist ordentlich sortiert und genau dann griffbereit, wenn Sie es brauchen.",
+            "Entscheiden Sie sich aktiv dafür, de-identifizierte Daten mit genehmigten Forschungsprogrammen zu teilen, verwalten Sie Ihre Einwilligung und verfolgen Sie Vergütungen, wenn eine Kampagne verfügbar ist.",
         },
       },
     },
     caregivers: {
-      badge: "Für Ihr Betreuungsteam",
-      heading: "Unterstützen Sie Ihre Lieben mit Klarheit und Zuversicht.",
+      badge: "Klinische Werkzeuge nur für Betreuungspersonen",
+      heading:
+        "Erweiterte Prüfungen werden als Abläufe für Betreuungspersonen eingeführt.",
       description:
-        "Egal, ob Sie Familie, ein Freund oder ein professionelles Mitglied des Betreuungsteams sind, Polaris bietet Ihnen die Werkzeuge und Informationen, die Sie benötigen, um die bestmögliche Unterstützung zu bieten.",
+        "Familienangehörige, unterstützende und professionelle Betreuungspersonen können Patienten helfen, komplexe Unterlagen zu verstehen, mit Werkzeugen, die bewusst nicht als direkte Patientenaktionen angeboten werden.",
       cta: "Einem Betreuungsteam beitreten",
       features: {
         monitor: {
-          title: "Alles Wichtige im Blick",
+          title: "Zweitmeinung",
           description:
-            "Eine gemeinsame Startseite zeigt Ihnen, wie es den Patienten geht, die Sie unterstützen. So bleiben Sie informiert, ohne ständig nachfragen zu müssen.",
+            "Prüfen Sie Patientenakte, Leitlinienkontext und aktuellen Behandlungsplan, um alternative Optionen, übersehene Details und Gesprächspunkte für das behandelnde Team zu identifizieren.",
         },
         coordinate: {
-          title: "Einfache Abstimmung",
+          title: "Vertiefte Recherche",
           description:
-            "Tauschen Sie sich sicher aus und erhalten Sie Updates zu Symptomen, Medikamenten und Terminen – alles zentral an einem Ort.",
+            "Führen Sie eine fokussierte Recherche zu einer klinischen Frage durch und erhalten Sie eine quellenbasierte Synthese, mit der Betreuungspersonen Termine oder Fachgespräche vorbereiten können.",
         },
         assistant: {
-          title: "KI-Unterstützung für das Team",
+          title: "Molekulares Tumorboard",
           description:
-            "Nutzen Sie datengestützte Einblicke, um Arztbesuche vorzubereiten. So wissen Sie genau, welche Fragen wichtig sind und wie Sie am besten helfen können.",
+            "Führen Sie Pathologie- und Genombefunde zu einer strukturierten Prüfung von Biomarkern, Therapien, Studien und Evidenz zusammen, die für den Fall relevant sein könnten.",
         },
       },
     },

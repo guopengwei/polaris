@@ -598,16 +598,16 @@ export const es: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Empoderando a los pacientes",
       description:
-        "{app} ayuda a pacientes y equipos de apoyo a organizar historiales médicos, hacer seguimiento de biomarcadores, interpretar guías clínicas, obtener información adicional con búsqueda profunda e investigación, y explorar opciones de ensayos clínicos.",
+        "Empodera tu recorrido de salud con {app}. Orientación de cuidados, coincidencia con ensayos clínicos, segundas opiniones dirigidas por cuidadores, investigación profunda y apoyo de comité molecular de tumores.",
       keywords:
-        "IA en salud, organizador de registros médicos, ensayos clínicos, empoderamiento del paciente, apoyo al cuidador, análisis de salud, Polaris Health",
+        "IA en salud, orientación de cuidados, ensayos clínicos, segunda opinión, investigación profunda, comité molecular de tumores, organizador de registros médicos, apoyo al cuidador, Polaris Health",
     },
     hero: {
       badge: "Todo lo que necesitas saber, en un solo lugar",
       title: "Análisis clínico individualizado impulsado por IA",
       highlight: "Empoderamos tus decisiones de salud.",
       description:
-        "Polaris te acompaña a ti y a tu familia. Nuestra IA avanzada ofrece información clara y personalizada para que tomes decisiones informadas y seguras en cada etapa de tu tratamiento.",
+        "Polaris ayuda a pacientes y familias a organizar historiales, entender la orientación de cuidados, encontrar ensayos clínicos y trabajar con cuidadores que pueden ejecutar revisiones avanzadas como Segunda opinión, Investigación profunda y Comité molecular de tumores.",
       primaryCta: "Empieza tu camino gratis",
       secondaryCta: "Cómo podemos ayudarte",
       trustBadges: [
@@ -619,49 +619,51 @@ export const es: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Para Pacientes y Familias",
-      heading: "Encontremos juntos las mejores opciones de tratamiento.",
+      heading:
+        "Empieza con las herramientas que los pacientes pueden usar directamente.",
       description:
-        "Polaris une la potencia de la IA con el apoyo experto. Desde entender un diagnóstico hasta descubrir ensayos clínicos, somos tu socio en salud.",
+        "Los pacientes obtienen un camino más claro mediante orientación de cuidados, coincidencia con ensayos clínicos y programas opcionales de contribución a la investigación. Las herramientas clínicas avanzadas siguen disponibles a través de cuidadores invitados.",
       cta: "Inicia tu camino hoy",
       features: {
         aiCompanion: {
-          title: "Tu Compañero de Salud IA",
+          title: "Orientación de cuidados",
           description:
-            "Una IA que comprende tu historial completo. Explica resultados complejos, te prepara para las citas médicas y te guía hacia tratamientos personalizados y ensayos clínicos adecuados para ti.",
+            "Compara tus registros con rutas de guías basadas en evidencia, ve qué información se utilizó y convierte el resultado en preguntas para tu equipo de atención.",
         },
         supportTeam: {
-          title: "Tu Círculo de Apoyo",
+          title: "Ensayos clínicos",
           description:
-            "Nunca estarás solo. Invita a familiares y amigos para gestionar citas, seguir tu progreso y tomar las decisiones importantes en equipo.",
+            "Encuentra estudios en reclutamiento que puedan ajustarse a tu diagnóstico, biomarcadores, ubicación e historial de tratamiento; luego revisa los detalles de elegibilidad antes de conversar las opciones con tus médicos.",
         },
         documentHub: {
-          title: "Expediente Seguro y Organizado",
+          title: "Contribución a la investigación",
           description:
-            "Sube y comparte tus informes médicos con total seguridad. Todo ordenado y accesible cuando tú o tus médicos lo necesiten.",
+            "Opta por compartir datos desidentificados con programas de investigación aprobados, controla tu consentimiento y haz seguimiento de la compensación cuando haya una campaña disponible.",
         },
       },
     },
     caregivers: {
-      badge: "Para tu equipo de cuidadores",
-      heading: "Brinda apoyo a tus seres queridos con claridad y confianza.",
+      badge: "Herramientas clínicas solo para cuidadores",
+      heading:
+        "Las revisiones avanzadas se presentan como flujos de trabajo para cuidadores.",
       description:
-        "Ya seas familiar, amigo o miembro profesional del equipo de cuidadores, Polaris te ofrece las herramientas y la información que necesitas para dar el mejor apoyo posible.",
+        "Familiares, personas de apoyo y cuidadores profesionales pueden ayudar a los pacientes a interpretar registros complejos con herramientas que intencionalmente no aparecen como acciones directas para el paciente.",
       cta: "Únete a un equipo de cuidadores",
       features: {
         monitor: {
-          title: "Una visión clara de su situación",
+          title: "Segunda opinión",
           description:
-            "Una página de inicio compartida te muestra el estado de cada paciente que te ha invitado, manteniéndote informado de un vistazo sin necesidad de llamadas o mensajes constantes.",
+            "Revisa el expediente del paciente, el contexto de las guías y el plan de tratamiento actual para identificar alternativas, detalles pasados por alto y puntos de conversación para el equipo tratante.",
         },
         coordinate: {
-          title: "Coordinación de cuidados fluida",
+          title: "Investigación profunda",
           description:
-            "Comunícate de forma directa y segura con los pacientes. Recibe actualizaciones en tiempo real sobre síntomas, medicamentos y citas, todo en un solo lugar.",
+            "Ejecuta una investigación enfocada sobre una pregunta clínica y recibe una síntesis con fuentes que los cuidadores pueden usar para preparar citas o conversaciones con especialistas.",
         },
         assistant: {
-          title: "Un asistente de IA para el equipo",
+          title: "Comité molecular de tumores",
           description:
-            "Obtén información basada en datos y análisis de tendencias para preparar las visitas médicas. Siente la seguridad de saber qué preguntar y cómo apoyar mejor.",
+            "Combina hallazgos patológicos y genómicos en una revisión estructurada de biomarcadores, terapias, ensayos y evidencia que podrían ser relevantes para el caso.",
         },
       },
     },

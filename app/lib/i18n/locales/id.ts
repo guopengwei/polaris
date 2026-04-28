@@ -578,16 +578,16 @@ export const id: TranslationDictionaryOverride = {
     meta: {
       titleTemplate: "{app} | Asisten Kesehatan AI untuk Pasien & Pengasuh",
       description:
-        "Berdayakan perjalanan kesehatan Anda dengan {app}. Analisis klinis berbasis AI, pencocokan uji klinis, dan pengelolaan rekam medis yang aman untuk pasien dan pengasuh.",
+        "Berdayakan perjalanan kesehatan Anda dengan {app}. Panduan perawatan, pencocokan uji klinis, opini kedua yang dipimpin pendamping, riset mendalam, dan dukungan dewan tumor molekuler.",
       keywords:
-        "AI layanan kesehatan, pengatur rekam medis, uji klinis, pemberdayaan pasien, dukungan pengasuh, analisis kesehatan, Polaris Health",
+        "AI layanan kesehatan, panduan perawatan, uji klinis, opini kedua, riset mendalam, dewan tumor molekuler, pengelola rekam medis, dukungan pendamping, Polaris Health",
     },
     hero: {
       badge: "Memberdayakan Pasien & Pengasuh",
       title: "Analisis Klinis Individual Berbasis AI",
       highlight: "Perjalanan Kesehatan Anda, Didorong oleh Wawasan AI.",
       description:
-        "Polaris adalah mitra setia Anda dalam menavigasi keputusan kesehatan yang kompleks. AI kami yang terlatih secara ketat memberikan wawasan yang jelas dan personal, membantu Anda dan keluarga melangkah maju dengan percaya diri dan kejelasan.",
+        "Polaris membantu pasien dan keluarga mengatur rekam medis, memahami panduan perawatan, menemukan uji klinis, dan bekerja dengan pendamping yang dapat menjalankan tinjauan lanjutan seperti Opini Kedua, Riset Mendalam, dan Dewan Tumor Molekuler.",
       primaryCta: "Mulai Perjalanan Anda",
       secondaryCta: "Cara Polaris Membantu",
       trustBadges: [
@@ -599,49 +599,49 @@ export const id: TranslationDictionaryOverride = {
     },
     patients: {
       badge: "Untuk Pasien & Keluarga",
-      heading: "Menemukan pilihan pengobatan yang lebih baik, bersama-sama.",
+      heading: "Mulai dengan alat yang dapat digunakan langsung oleh pasien.",
       description:
-        "Polaris memadukan analisis AI canggih dengan dukungan ahli—mulai dari memahami diagnosis hingga menelusuri uji klinis yang membawa harapan baru. Program kontribusi R&D opsional memungkinkan Anda membagikan data tanpa identitas sesuai kendali Anda dan melacak kompensasi.",
+        "Pasien mendapatkan jalur yang lebih jelas melalui panduan perawatan, pencocokan uji klinis, dan program kontribusi riset opsional. Alat tinjauan klinis lanjutan tetap tersedia melalui pendamping yang diundang.",
       cta: "Mulai Perjalanan Anda",
       features: {
         aiCompanion: {
-          title: "Pendamping Kesehatan AI Pribadi",
+          title: "Panduan perawatan",
           description:
-            "Pendamping AI Anda hadir untuk mendengarkan dan memahami riwayat kesehatan Anda secara utuh. Ia membantu memperjelas riset, menjelaskan hasil tes, mempersiapkan janji temu, dan dengan lembut memandu Anda menuju pilihan pengobatan serta uji klinis yang sesuai.",
+            "Cocokkan rekam medis Anda dengan jalur pedoman berbasis bukti, lihat informasi apa yang digunakan, lalu ubah hasilnya menjadi pertanyaan untuk tim perawatan Anda.",
         },
         supportTeam: {
-          title: "Lingkaran Dukungan, Selalu di Sisi Anda",
+          title: "Uji klinis",
           description:
-            "Anda tidak pernah sendiri dalam perjalanan ini. Undang keluarga dan teman dengan mudah untuk membantu mengelola janji temu, memantau kemajuan, dan mengambil keputusan penting bersama-sama.",
+            "Temukan studi yang sedang merekrut dan mungkin sesuai dengan diagnosis, biomarker, lokasi, serta riwayat pengobatan Anda, lalu tinjau detail kelayakan sebelum mendiskusikan opsi dengan klinisi.",
         },
         documentHub: {
-          title: "Pusat Dokumen Aman",
+          title: "Kontribusi riset",
           description:
-            "Wadah aman dan ringkas untuk mengunggah, mengatur, dan berbagi dokumen medis. Mulai dari hasil lab hingga laporan pencitraan, semuanya tertata rapi dan dapat diakses kapan pun Anda butuhkan.",
+            "Pilih untuk membagikan data tanpa identitas dengan program riset yang disetujui, kendalikan persetujuan, dan pantau kompensasi saat kampanye tersedia.",
         },
       },
     },
     caregivers: {
-      badge: "Untuk Tim Pengasuh Anda",
-      heading: "Dukung orang yang Anda cintai dengan kejelasan dan keyakinan.",
+      badge: "Alat klinis khusus pendamping",
+      heading: "Tinjauan lanjutan diperkenalkan sebagai alur kerja pendamping.",
       description:
-        "Baik Anda keluarga, teman, atau anggota tim pengasuh profesional, Polaris memberi Anda alat dan informasi yang Anda butuhkan untuk menawarkan dukungan terbaik.",
+        "Keluarga, pendukung, dan pendamping profesional dapat membantu pasien menafsirkan rekam medis yang kompleks dengan alat yang sengaja tidak ditampilkan sebagai tindakan langsung pasien.",
       cta: "Bergabung dengan Tim Pengasuh",
       features: {
         monitor: {
-          title: "Gambaran Jelas Perjalanan Mereka",
+          title: "Opini Kedua",
           description:
-            "Satu beranda bersama menampilkan status setiap pasien yang mengundang Anda, sehingga Anda tetap terinformasi sekilas tanpa perlu sering menelepon atau mengirim pesan.",
+            "Tinjau rekam medis pasien, konteks pedoman, dan rencana pengobatan saat ini untuk mengidentifikasi opsi alternatif, detail yang terlewat, dan poin diskusi bagi tim perawatan.",
         },
         coordinate: {
-          title: "Koordinasi Perawatan yang Mulus",
+          title: "Riset Mendalam",
           description:
-            "Berkomunikasi secara langsung dan aman dengan pasien. Terima pembaruan waktu nyata tentang gejala, obat-obatan, dan janji temu di satu tempat.",
+            "Jalankan riset terfokus pada pertanyaan klinis dan terima sintesis bersumber yang dapat digunakan pendamping untuk mempersiapkan janji temu atau percakapan dengan spesialis.",
         },
         assistant: {
-          title: "Asisten AI untuk Tim Anda",
+          title: "Dewan Tumor Molekuler",
           description:
-            "Dapatkan wawasan berbasis data dan analisis tren untuk mempersiapkan kunjungan dokter. Rasa percaya diri muncul karena Anda tahu pertanyaan apa yang harus diajukan dan cara terbaik mendukung mereka.",
+            "Gabungkan temuan patologi dan genomik ke dalam tinjauan terstruktur atas biomarker, terapi, uji klinis, dan bukti yang mungkin penting untuk kasus tersebut.",
         },
       },
     },
