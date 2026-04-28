@@ -88,7 +88,7 @@ export default function ProxyDashboardLayout({
   const { dashboard: t } = useTranslations();
   const { user, proxyPatient, profile, billingUserId } = loaderData;
 
-  const basePath = `/dashboard/proxy/${proxyPatient.id}`;
+  const basePath = `/dashboard/managed-patients/${proxyPatient.id}`;
   const displayName =
     profile?.preferredName ?? proxyPatient.name ?? proxyPatient.id;
   const greeting = displayName
@@ -146,7 +146,7 @@ export default function ProxyDashboardLayout({
           tasksSegment="tasks"
           backTo={{
             label: t.caregiver.proxy.backToOverview,
-            to: href("/dashboard/caregiver/overview"),
+            to: href("/dashboard/support"),
           }}
         />
         <SidebarInset>
@@ -171,7 +171,7 @@ export default function ProxyDashboardLayout({
                   |
                 </span>
                 <Link
-                  to={href("/dashboard/caregiver/overview")}
+                  to={href("/dashboard/support")}
                   className="font-medium text-primary hover:underline"
                   prefetch="intent"
                 >
@@ -181,7 +181,7 @@ export default function ProxyDashboardLayout({
                   |
                 </span>
                 <Link
-                  to={href("/dashboard/proxy/:proxyPatientId/settings", {
+                  to={href("/dashboard/managed-patients/:proxyPatientId/settings", {
                     proxyPatientId: proxyPatient.id,
                   })}
                   className="font-medium text-primary hover:underline"
@@ -220,7 +220,7 @@ function isDeletingCurrentProxyPatient(
     const actionUrl = new URL(formAction, "http://localhost");
     return (
       actionUrl.pathname ===
-      `/dashboard/proxy/${currentProxyPatientId}/settings`
+      `/dashboard/managed-patients/${currentProxyPatientId}/settings`
     );
   } catch {
     return false;

@@ -124,7 +124,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   return data({
     reportsPromise: getPatientSelfReports(user.id, { limit: 120 }),
@@ -135,7 +135,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language } = await resolveRequestLanguage(request);

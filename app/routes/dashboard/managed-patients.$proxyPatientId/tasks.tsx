@@ -170,4 +170,4 @@ async function getTodoOwnership(todoId: string) {
   return record.at(0) ?? null;
 }
 
-export { default } from "~/routes/dashboard/todos";
+export { default } from "~/routes/dashboard/tasks";

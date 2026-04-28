@@ -8,6 +8,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
+import { supportPatientRoutes } from "~/lib/routes";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -113,7 +114,7 @@ export default function SupportMarketplaceReceiptRoute({
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link to={`/dashboard/caregiver/${patient.id}/rnd-contribution`}>
+            <Link to={supportPatientRoutes.researchContribution(patient.id)}>
               <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
               {commonActions.back}
             </Link>

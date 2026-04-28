@@ -25,6 +25,7 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useTranslations } from "~/lib/i18n/context";
+import { patientRoutes, supportPatientRoutes, supportRoutes } from "~/lib/routes";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
 
@@ -52,24 +53,24 @@ function useNavItems(unreadCounts?: {
   return [
     {
       label: t.overview,
-      to: "/dashboard/caregiver/overview",
+      to: supportRoutes.hub(),
       icon: LayoutDashboardIcon,
       end: true,
     },
     {
       label: t.myPatients,
-      to: "/dashboard/patients",
+      to: supportRoutes.patients(),
       icon: UsersIcon,
     },
     {
       label: t.todos,
-      to: "/dashboard/todos",
+      to: supportRoutes.tasks(),
       icon: ListTodoIcon,
       unreadCount: unreadCounts?.todos,
     },
     {
       label: t.messages,
-      to: "/dashboard/messages",
+      to: supportRoutes.messages(),
       icon: MessageSquareIcon,
       unreadCount: unreadCounts?.messages,
     },
@@ -161,7 +162,11 @@ export function SupportTeamSidebar({
               className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/documents" discover="none" prefetch="intent">
+              <Link
+                to={patientRoutes.documents()}
+                discover="none"
+                prefetch="intent"
+              >
                 <PlusIcon className="size-4" />
                 <span>{t.uploadDocument}</span>
               </Link>
@@ -172,7 +177,11 @@ export function SupportTeamSidebar({
               className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/patients" discover="none" prefetch="intent">
+              <Link
+                to={supportRoutes.patients()}
+                discover="none"
+                prefetch="intent"
+              >
                 <UserPlusIcon className="size-4" />
                 <span>{t.sidebarCaregiver.items.myPatients}</span>
               </Link>
@@ -183,7 +192,11 @@ export function SupportTeamSidebar({
               className="h-auto min-h-11 flex-col gap-1 py-2 text-[11px]"
               asChild
             >
-              <Link to="/dashboard/messages" discover="none" prefetch="intent">
+              <Link
+                to={supportRoutes.messages()}
+                discover="none"
+                prefetch="intent"
+              >
                 <MessageSquareIcon className="size-4" />
                 <span>{t.sidebarCaregiver.items.messages}</span>
               </Link>
@@ -209,7 +222,7 @@ export function SupportTeamSidebar({
                   tooltip={t.sidebarCaregiver.proxyPatients}
                 >
                   <Link
-                    to="/dashboard/caregiver/overview"
+                    to={supportRoutes.hub()}
                     className="flex w-full items-center gap-3 text-sm"
                     discover="none"
                     prefetch="intent"
@@ -239,7 +252,7 @@ export function SupportTeamSidebar({
                 <SidebarMenuItem key={patient.id}>
                   <SidebarMenuButton asChild tooltip={patient.name}>
                     <Link
-                      to={`/dashboard/caregiver/${patient.id}`}
+                      to={supportPatientRoutes.workspace(patient.id)}
                       className="flex h-auto min-h-11 flex-col items-start gap-0 py-2"
                       discover="none"
                       prefetch="intent"

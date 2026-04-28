@@ -33,6 +33,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { supportRoutes, withQuery } from "~/lib/routes";
 import {
   getSupportQueue,
   type SupportQueueQuickFilterValue,
@@ -162,7 +163,7 @@ export default function SupportQueueRoute() {
       const query = params.toString();
       if (!query) return;
       hasAppliedPrefsRef.current = true;
-      navigate(`/dashboard/caregiver?${query}`, { replace: true });
+      navigate(withQuery(supportRoutes.queue(), query), { replace: true });
     } catch {
       // ignore bad stored values
     }
@@ -196,7 +197,7 @@ export default function SupportQueueRoute() {
         params.delete("q");
       }
       const query = params.toString();
-      return `/dashboard/caregiver${query ? `?${query}` : ""}`;
+      return withQuery(supportRoutes.queue(), query);
     },
     [location.search, search],
   );
@@ -215,7 +216,7 @@ export default function SupportQueueRoute() {
         params.set("page", String(nextPage));
       }
       const query = params.toString();
-      navigate(`/dashboard/caregiver${query ? `?${query}` : ""}`, {
+      navigate(withQuery(supportRoutes.queue(), query), {
         replace: false,
       });
     },

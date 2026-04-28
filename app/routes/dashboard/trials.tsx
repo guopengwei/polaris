@@ -152,7 +152,7 @@ export const handle = {
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const allTrials = await getPatientTrialMatches(user.id);
 
@@ -207,7 +207,7 @@ export async function action({
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
@@ -447,10 +447,10 @@ export default function TrialsRoute({
   const { trials: rawTrials, filters, job, patientName } = loaderData;
   const { proxyPatientId } = useParams();
   const trialsBasePath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/trials`
+    ? `/dashboard/managed-patients/${proxyPatientId}/trials`
     : TRIALS_ROUTE;
   const documentsBasePath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    ? `/dashboard/managed-patients/${proxyPatientId}/documents`
     : "/dashboard/documents";
   const trialJobsPollUrl = proxyPatientId
     ? `/api/poll/trial-jobs?patientId=${encodeURIComponent(proxyPatientId)}`

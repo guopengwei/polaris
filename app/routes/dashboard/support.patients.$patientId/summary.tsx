@@ -34,6 +34,7 @@ import { aiTasks, llmJobs } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { supportPatientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import {
   normalizeSecondOpinionReport,
   type SecondOpinionFallbackCopy,
@@ -411,11 +412,14 @@ function SummaryTab({
     unreadMessages,
     recentMessages,
   } = summary;
-  const caregiverBase = `/dashboard/caregiver/${patient.id}`;
+  const caregiverBase = supportPatientRoutes.workspace(patient.id);
   const defaultThreadId = recentMessages[0]?.threadId ?? null;
   const messagesHref = defaultThreadId
-    ? `/dashboard/messages?threadId=${defaultThreadId}`
-    : "/dashboard/messages";
+    ? withQuery(
+        supportRoutes.messages(),
+        new URLSearchParams({ threadId: defaultThreadId }),
+      )
+    : supportRoutes.messages();
   const secondOpinionFallbackCopy =
     translations.dashboard.secondOpinionPage.report.fallback;
   const secondOpinionDescription = secondOpinionSummary?.report

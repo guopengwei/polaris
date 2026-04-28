@@ -195,7 +195,7 @@ export const handle = {
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const languageResolution = await resolveEffectiveAiLanguageResolution({
     request,
@@ -319,7 +319,7 @@ export async function action({
   try {
     const { user } = await requireUser(request);
     if (!isPatientRole(user.role)) {
-      throw redirect("/dashboard/caregiver/overview");
+      throw redirect("/dashboard/support");
     }
 
     let env = context.cloudflare?.env as Env | undefined;

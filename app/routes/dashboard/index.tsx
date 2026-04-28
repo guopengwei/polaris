@@ -52,6 +52,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { patientRoutes, supportRoutes } from "~/lib/routes";
 import {
   formatBiomarkerDate,
   formatSelfReportRecordedDate,
@@ -80,7 +81,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   return data({ overviewPromise: getPatientDashboardOverview(user.id) });
 }
@@ -134,7 +135,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
         summary: formatTranslation(t.mobileSummary.withTasks, {
           count: metrics.pendingTodos,
         }),
-        nextStepTo: href("/dashboard/todos"),
+        nextStepTo: patientRoutes.tasks(),
       };
     }
 
@@ -280,12 +281,12 @@ function HeroSection({
       case "invite":
         return {
           label: translations.inviteSupportTeam,
-          to: href("/dashboard/caregivers"),
+          to: patientRoutes.caregivers(),
         };
       case "tasks":
         return {
           label: t.nextSteps.addTask,
-          to: href("/dashboard/todos"),
+          to: patientRoutes.tasks(),
         };
       default:
         return {
@@ -592,7 +593,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
           <CoachState
             title={todosT.emptyState.title}
             description={todosT.emptyState.description}
-            action={{ label: todosT.addTask, to: href("/dashboard/todos") }}
+            action={{ label: todosT.addTask, to: patientRoutes.tasks() }}
           />
         ) : (
           <ul className="space-y-2">
@@ -658,7 +659,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
             className="min-h-10 w-full"
             asChild
           >
-            <Link to={href("/dashboard/todos")} prefetch="intent">
+            <Link to={patientRoutes.tasks()} prefetch="intent">
               {todosT.viewAllTasks}
             </Link>
           </Button>

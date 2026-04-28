@@ -31,6 +31,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { managedPatientRoutes, supportPatientRoutes, supportRoutes } from "~/lib/routes";
 import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
@@ -82,7 +83,7 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
     label: t("dashboard.caregiver.breadcrumb"),
-    to: "/dashboard/caregiver/overview",
+    to: supportRoutes.hub(),
   }),
 };
 
@@ -418,7 +419,7 @@ function PatientRow({
               asChild
             >
               <Link
-                to={`/dashboard/caregiver/${relationship.patientId}`}
+                to={supportPatientRoutes.workspace(relationship.patientId)}
                 prefetch="intent"
               >
                 {patients.card.actions.viewWorkspace}
@@ -466,7 +467,7 @@ function PendingRow({
             className="min-h-11 text-xs md:min-h-8"
             asChild
           >
-            <Link to={"/dashboard/patients"} prefetch="intent">
+            <Link to={supportRoutes.patients()} prefetch="intent">
               {t.reviewInvitation}
             </Link>
           </Button>
@@ -559,7 +560,7 @@ function ProxyPatientsSection({
                       asChild
                     >
                       <Link
-                        to={`/dashboard/proxy/${proxyPatient.id}/documents`}
+                        to={managedPatientRoutes.documents(proxyPatient.id)}
                         prefetch="intent"
                       >
                         {proxyT.settings}
@@ -569,7 +570,7 @@ function ProxyPatientsSection({
                       className="w-full sm:w-auto"
                       method="post"
                       action={href(
-                        "/dashboard/proxy/:proxyPatientId/settings",
+                        "/dashboard/managed-patients/:proxyPatientId/settings",
                         { proxyPatientId: proxyPatient.id },
                       )}
                       onSubmit={(event) => {

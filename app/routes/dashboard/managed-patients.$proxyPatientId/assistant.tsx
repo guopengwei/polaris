@@ -63,7 +63,7 @@ type AssistantWorkspaceInsights = {
 export { meta };
 
 function getAssistantBasePath(proxyPatientId: string) {
-  return `/dashboard/proxy/${proxyPatientId}/assistant`;
+  return `/dashboard/managed-patients/${proxyPatientId}/assistant`;
 }
 
 function getAssistantSessionPath(
@@ -82,8 +82,8 @@ export const handle = {
   ) => {
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/proxy/:proxyPatientId/assistant", { proxyPatientId })
-      : href("/dashboard/caregiver/overview");
+      ? href("/dashboard/managed-patients/:proxyPatientId/assistant", { proxyPatientId })
+      : href("/dashboard/support");
 
     return {
       label: t("dashboard.assistant.breadcrumb"),
@@ -95,7 +95,7 @@ export const handle = {
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language } = await resolveRequestLanguage(request);
@@ -180,7 +180,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const { user } = await requireUser(request);
 
   if (!isCaregiverRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const { language } = await resolveRequestLanguage(request);

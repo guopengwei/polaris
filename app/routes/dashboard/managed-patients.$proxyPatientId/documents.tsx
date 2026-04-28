@@ -66,7 +66,7 @@ export default function ProxyDocumentsRoute({
           initialStatus={initialStatus}
           onPaymentRequired={handlePaymentRequired}
           onUploadComplete={handleUploadComplete}
-          documentsBasePath={`/dashboard/proxy/${proxyPatientId}/documents`}
+          documentsBasePath={`/dashboard/managed-patients/${proxyPatientId}/documents`}
         />
       </QueryClientProviderWrapper>
       <ScrollToTop />

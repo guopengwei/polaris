@@ -208,7 +208,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard/guidelines");
   }
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
 
   const languageResolution = await resolveEffectiveAiLanguageResolution({
@@ -630,7 +630,7 @@ export default function ExploreRoute() {
       title: sidebar.guidelines,
       description: t.tools.guidelines.description,
       to: proxyPatientId
-        ? href("/dashboard/proxy/:proxyPatientId/guidelines", {
+        ? href("/dashboard/managed-patients/:proxyPatientId/guidelines", {
             proxyPatientId,
           })
         : href("/dashboard/guidelines"),
@@ -642,7 +642,7 @@ export default function ExploreRoute() {
       title: translations.dashboard.getSecondOpinion,
       description: t.tools.secondOpinion.description,
       to: proxyPatientId
-        ? href("/dashboard/proxy/:proxyPatientId/second-opinion", {
+        ? href("/dashboard/managed-patients/:proxyPatientId/second-opinion", {
             proxyPatientId,
           })
         : href("/dashboard/second-opinion"),
@@ -654,7 +654,7 @@ export default function ExploreRoute() {
       title: sidebar.deepSearch,
       description: t.tools.deepSearch.description,
       to: proxyPatientId
-        ? href("/dashboard/proxy/:proxyPatientId/deep-search", {
+        ? href("/dashboard/managed-patients/:proxyPatientId/deep-search", {
             proxyPatientId,
           })
         : href("/dashboard/deep-search"),
@@ -672,7 +672,7 @@ export default function ExploreRoute() {
       title: sidebar.trials,
       description: t.tools.trials.description,
       to: proxyPatientId
-        ? href("/dashboard/proxy/:proxyPatientId/trials", { proxyPatientId })
+        ? href("/dashboard/managed-patients/:proxyPatientId/trials", { proxyPatientId })
         : href("/dashboard/trials"),
       icon: FlaskConicalIcon,
       status: trialStatusInfo,
@@ -688,7 +688,7 @@ export default function ExploreRoute() {
       title: sidebar.molecularTumorBoard,
       description: t.tools.molecularTumorBoard.description,
       to: proxyPatientId
-        ? href("/dashboard/proxy/:proxyPatientId/molecular-tumor-board", {
+        ? href("/dashboard/managed-patients/:proxyPatientId/molecular-tumor-board", {
             proxyPatientId,
           })
         : href("/dashboard/molecular-tumor-board"),
@@ -706,7 +706,7 @@ export default function ExploreRoute() {
       id: "marketplace",
       title: sidebar.marketplace,
       description: t.tools.marketplace.description,
-      to: href("/dashboard/rnd-contribution"), // proxy patients don't have direct rnd yet
+      to: href("/dashboard/research-contribution"), // proxy patients don't have direct rnd yet
       icon: MicroscopeIcon,
     },
   ];

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import type { AttentionSeverity } from "~/lib/constants/attention";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
+import { supportPatientRoutes } from "~/lib/routes";
 import type { PatientQueueItem } from "~/lib/types/support";
 import { AttentionReasonIcon } from "./attention-reason-icons";
 import { SLACountdown } from "./sla-countdown";
@@ -155,7 +156,7 @@ export function PatientQueueCard({
           onClick={() => onSelect?.(patientId)}
         >
           <Link
-            to={`/dashboard/caregiver/${patientId}`}
+            to={supportPatientRoutes.workspace(patientId)}
             prefetch="intent"
             aria-label={formatTranslation(t.patientCard.openWorkspaceAria, {
               name: displayName,

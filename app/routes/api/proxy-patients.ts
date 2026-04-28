@@ -3,6 +3,7 @@ import { data, redirect } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { managedPatientRoutes } from "~/lib/routes";
 import {
   createProxyPatient,
   createProxyPatientSchema,
@@ -97,7 +98,7 @@ export async function action({ request }: Route.ActionArgs) {
       preferredLanguage: submission.value.preferredLanguage ?? undefined,
     });
 
-    return redirect(`/dashboard/proxy/${proxyPatientId}/documents`);
+    return redirect(managedPatientRoutes.documents(proxyPatientId));
   } catch (error) {
     if (error instanceof Response && error.status === 429) {
       return data<ActionData>(

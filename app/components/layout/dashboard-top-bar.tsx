@@ -10,6 +10,7 @@ import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
 import { UserNav } from "~/components/user-nav";
 import { useTranslations } from "~/lib/i18n/context";
+import { patientRoutes } from "~/lib/routes";
 import { cn } from "~/lib/utils";
 
 export function DashboardTopBar({
@@ -67,7 +68,7 @@ export function DashboardTopBar({
                 asChild
                 className="hidden sm:inline-flex sm:size-10"
               >
-                <Link to="/dashboard/todos" aria-label={todosLabel}>
+                <Link to={patientRoutes.tasks()} aria-label={todosLabel}>
                   <CircleFadingPlusIcon />
                 </Link>
               </Button>

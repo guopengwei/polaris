@@ -32,7 +32,7 @@ export const handle = {
   ) => ({
     label: t("dashboard.selfReports.breadcrumb"),
     to: loaderData?.proxyPatientId
-      ? href("/dashboard/proxy/:proxyPatientId/self-reports", {
+      ? href("/dashboard/managed-patients/:proxyPatientId/self-reports", {
           proxyPatientId: loaderData.proxyPatientId,
         })
       : undefined,

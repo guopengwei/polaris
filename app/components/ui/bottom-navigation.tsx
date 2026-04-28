@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslations } from "~/lib/i18n/context";
+import { patientRoutes, supportRoutes } from "~/lib/routes";
 import { cn } from "~/lib/utils";
 import { useSidebar } from "./sidebar";
 
@@ -42,20 +43,20 @@ export function BottomNavigation({
  {
  id: "patients",
  icon: UsersIcon,
- href: "/dashboard/patients",
- match: "/dashboard/patients",
+ href: supportRoutes.patients(),
+ match: supportRoutes.patients(),
  },
  {
  id: "messages",
  icon: MessageSquareIcon,
- href: "/dashboard/messages",
- match: "/dashboard/messages",
+ href: supportRoutes.messages(),
+ match: supportRoutes.messages(),
  },
  {
  id: "todos",
  icon: ListTodoIcon,
- href: "/dashboard/todos",
- match: "/dashboard/todos",
+ href: supportRoutes.tasks(),
+ match: supportRoutes.tasks(),
  },
  {
  id: "documents",
@@ -104,26 +105,26 @@ export function BottomNavigation({
  {
  id: "home",
  icon: HomeIcon,
- href: "/dashboard",
- match: ["/dashboard", "/dashboard/"],
+ href: patientRoutes.home(),
+ match: [patientRoutes.home(), `${patientRoutes.home()}/`],
  },
  {
  id: "documents",
  icon: FileTextIcon,
- href: "/dashboard/documents",
- match: "/dashboard/documents",
+ href: patientRoutes.documents(),
+ match: patientRoutes.documents(),
  },
  {
  id: "todos",
  icon: ListTodoIcon,
- href: "/dashboard/todos",
- match: "/dashboard/todos",
+ href: patientRoutes.tasks(),
+ match: patientRoutes.tasks(),
  },
  {
  id: "messages",
  icon: MessageSquareIcon,
- href: "/dashboard/messages",
- match: "/dashboard/messages",
+ href: patientRoutes.messages(),
+ match: patientRoutes.messages(),
  },
  {
  id: "more",

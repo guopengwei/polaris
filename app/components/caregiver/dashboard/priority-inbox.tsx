@@ -4,6 +4,7 @@ import { PatientQueueCard } from "~/components/support/patient-queue-card";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
+import { supportRoutes } from "~/lib/routes";
 import type { PatientQueueItem } from "~/lib/types/support";
 
 export function PriorityInbox({ items }: { items: PatientQueueItem[] }) {
@@ -30,7 +31,7 @@ export function PriorityInbox({ items }: { items: PatientQueueItem[] }) {
             size="sm"
             className="text-muted-foreground"
           >
-            <Link to="/dashboard/caregiver">
+            <Link to={supportRoutes.queue()}>
               {t.viewAll}
               <ArrowRightIcon className="ml-2 size-4" />
             </Link>

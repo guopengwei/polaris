@@ -33,6 +33,7 @@ import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { managedPatientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getTumorBoardSources,
@@ -92,9 +93,9 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const patientId = params.patientId ?? null;
   const proxyPatientId = params.proxyPatientId ?? null;
   const documentsPath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    ? managedPatientRoutes.documents(proxyPatientId)
     : patientId
-      ? `/dashboard/caregiver/${patientId}/documents`
+      ? supportPatientRoutes.documents(patientId)
       : null;
   const translations = useTranslations();
   const t = translations.supportWorkspace.molecularTumorBoard;

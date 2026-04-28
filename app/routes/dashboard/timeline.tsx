@@ -62,7 +62,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   return data({
     timelinePromise: getPatientTimeline(user.id, { limit: 120 }),
@@ -161,7 +161,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   const [eventType, setEventType] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"classic" | "enhanced">("classic");
   const documentsBasePath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    ? `/dashboard/managed-patients/${proxyPatientId}/documents`
     : "/dashboard/documents";
 
   const eventDateFormatter = useMemo(() => {

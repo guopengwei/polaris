@@ -118,7 +118,7 @@ export const handle = {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
@@ -204,7 +204,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
-    throw redirect("/dashboard/caregiver/overview");
+    throw redirect("/dashboard/support");
   }
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
@@ -364,7 +364,7 @@ export default function DocumentDetailRoute({
   );
   const hasPendingJobs = pendingJobs.length > 0;
   const documentsBasePath = proxyPatientId
-    ? `/dashboard/proxy/${proxyPatientId}/documents`
+    ? `/dashboard/managed-patients/${proxyPatientId}/documents`
     : "/dashboard/documents";
   const pollingUrl = hasPendingJobs
     ? proxyPatientId

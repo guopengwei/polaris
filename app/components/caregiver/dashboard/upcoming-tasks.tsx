@@ -4,6 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
+import { supportPatientRoutes } from "~/lib/routes";
 import type { SupportTaskItem } from "~/lib/types/support";
 
 type TaskWithPatient = SupportTaskItem & {
@@ -57,7 +58,7 @@ export function UpcomingTasks({ tasks }: { tasks: TaskWithPatient[] }) {
                   <div className="space-y-1">
                     <p className="font-medium text-sm">
                       <Link
-                        to={`/dashboard/caregiver/${task.patientId}/tasks`}
+                        to={supportPatientRoutes.tasks(task.patientId)}
                         className="hover:underline"
                       >
                         {task.title}

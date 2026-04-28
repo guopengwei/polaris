@@ -26,6 +26,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
+import { supportPatientRoutes } from "~/lib/routes";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import type {
   SupportTaskBoard,
@@ -37,7 +38,7 @@ import {
   SUPPORT_TASK_COLUMNS,
   SUPPORT_TASK_PRIORITIES,
 } from "~/lib/types/support";
-import type { TaskActivityLoaderData } from "~/routes/dashboard/caregiver.$patientId/tasks.$taskId.activity";
+import type { TaskActivityLoaderData } from "~/routes/dashboard/support.patients.$patientId/tasks.$taskId.activity";
 
 type SupportTaskBoardProps = {
   columns: SupportTaskBoard;
@@ -698,7 +699,7 @@ function TaskDetailSheet({
   useEffect(() => {
     if (task && patientId) {
       activityFetcher.load(
-        `/dashboard/caregiver/${patientId}/tasks/${task.id}/activity`,
+        supportPatientRoutes.taskActivity(patientId, task.id),
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

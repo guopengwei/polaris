@@ -63,8 +63,8 @@ export const handle = {
   ) => {
     const proxyPatientId = loaderData?.proxyPatientId;
     const to = proxyPatientId
-      ? href("/dashboard/proxy/:proxyPatientId/deep-search", { proxyPatientId })
-      : href("/dashboard/caregiver/overview");
+      ? href("/dashboard/managed-patients/:proxyPatientId/deep-search", { proxyPatientId })
+      : href("/dashboard/support");
 
     return {
       label: t("dashboard.deepSearch.breadcrumb"),
