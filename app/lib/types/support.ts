@@ -28,7 +28,7 @@ export type PatientWorkspaceTab =
   | "messages"
   | "tasks"
   | "access"
-  | "marketplace"
+  | "research-contribution"
   | "guidelines"
   | "trials"
   | "biomarkers"

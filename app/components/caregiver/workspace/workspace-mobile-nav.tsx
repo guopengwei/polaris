@@ -47,7 +47,7 @@ export function WorkspaceMobileNav({
       messages: "messages",
       tasks: "tasks",
       access: "access",
-      marketplace: "research-contribution",
+      "research-contribution": "research-contribution",
       guidelines: "guidelines",
       trials: "trials",
       biomarkers: "biomarkers",

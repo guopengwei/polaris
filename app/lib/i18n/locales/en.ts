@@ -2571,7 +2571,7 @@ export const en = {
         messages: "Messages",
         tasks: "Tasks",
         access: "Access",
-        marketplace: "R&D Contribution",
+        "research-contribution": "Research contribution",
         guidelines: "Guideline Interpretations",
         trials: "Clinical Trials",
         biomarkers: "Biomarkers",
@@ -3649,8 +3649,8 @@ export const en = {
       sidebarTitle: "Support Team",
       recentPatients: "Recent Patients",
       supportHub: "Support hub",
-      proxyPatients: "Proxy Patients",
-      proxyPatientsCountTemplate: "Proxy Patients ({count})",
+      proxyPatients: "Managed patients",
+      proxyPatientsCountTemplate: "Managed patients ({count})",
       patientsCountTemplate: "People I support ({count})",
       items: {
         overview: "Home",
@@ -3956,9 +3956,9 @@ export const en = {
         freeTrialProgress: "{remaining} of {total} free credits remaining",
       },
       proxy: {
-        sectionTitle: "Proxy Patients",
-        createButton: "Create Proxy Patient",
-        createTitle: "Create Proxy Patient",
+        sectionTitle: "Managed patients",
+        createButton: "Create managed patient",
+        createTitle: "Create managed patient",
         createDescription:
           "Create a patient account that you manage on their behalf.",
         creating: "Creating…",
