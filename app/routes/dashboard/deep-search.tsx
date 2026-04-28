@@ -163,16 +163,21 @@ export const meta: MetaFunction = ({ matches }) => [
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [
-    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
     { label: t("dashboard.deepSearch.breadcrumb"), to: DEEP_SEARCH_ROUTE },
   ],
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
+  const isDirectPatientToolRequest =
+    new URL(request.url).pathname.replace(/\/$/, "") === DEEP_SEARCH_ROUTE;
+  if (isPatientRole(user.role) && isDirectPatientToolRequest) {
+    throw new Response("forbidden", { status: 403 });
+  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver/overview");
   }
+
   const { language: uiLanguage } = await resolveRequestLanguage(request);
 
   const url = new URL(request.url);
@@ -226,6 +231,11 @@ export async function action({
 
   try {
     const { user } = await requireUser(request);
+    const isDirectPatientToolRequest =
+      new URL(request.url).pathname.replace(/\/$/, "") === DEEP_SEARCH_ROUTE;
+    if (isPatientRole(user.role) && isDirectPatientToolRequest) {
+      throw new Response("forbidden", { status: 403 });
+    }
     if (!isPatientRole(user.role)) {
       throw redirect("/dashboard/caregiver/overview");
     }

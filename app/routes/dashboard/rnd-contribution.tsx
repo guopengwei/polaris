@@ -163,7 +163,6 @@ export const meta: MetaFunction = ({ matches }) => [
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [
-    { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
     {
       label: t("dashboard.marketplace.breadcrumb"),
       to: RND_CONTRIBUTION_ROUTE,

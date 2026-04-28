@@ -2,12 +2,15 @@ import type { LucideIcon } from "lucide-react";
 import {
   ActivityIcon,
   ArrowLeftIcon,
+  BookOpenCheckIcon,
   CalendarClockIcon,
   CompassIcon,
   FileTextIcon,
+  FlaskConicalIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareIcon,
+  MicroscopeIcon,
   NotebookPenIcon,
   PlusIcon,
   SparklesIcon,
@@ -46,6 +49,7 @@ type NavOptions = {
   hideMessages: boolean;
   hideCaregivers: boolean;
   hideExplore: boolean;
+  showExploreToolLinks: boolean;
   tasksSegment: "todos" | "tasks";
 };
 
@@ -120,6 +124,26 @@ function useNavItems(options: NavOptions): NavItem[] {
     });
   }
 
+  if (options.showExploreToolLinks) {
+    baseItems.push(
+      {
+        label: t.guidelines,
+        to: buildPatientPath(options.basePath, "guidelines"),
+        icon: BookOpenCheckIcon,
+      },
+      {
+        label: t.trials,
+        to: buildPatientPath(options.basePath, "trials"),
+        icon: FlaskConicalIcon,
+      },
+      {
+        label: t.marketplace,
+        to: buildPatientPath(options.basePath, "rnd-contribution"),
+        icon: MicroscopeIcon,
+      },
+    );
+  }
+
   baseItems.push({
     label: t.assistant,
     to: buildPatientPath(options.basePath, "assistant"),
@@ -160,6 +184,7 @@ export function PatientSidebar({
   hideMessages = false,
   hideCaregivers = false,
   hideExplore = false,
+  showExploreToolLinks = false,
   tasksSegment = "todos",
   backTo,
   ...props
@@ -169,6 +194,7 @@ export function PatientSidebar({
   hideMessages?: boolean;
   hideCaregivers?: boolean;
   hideExplore?: boolean;
+  showExploreToolLinks?: boolean;
   tasksSegment?: "todos" | "tasks";
   backTo?: { label: string; to: string; icon?: LucideIcon };
 }) {
@@ -177,6 +203,7 @@ export function PatientSidebar({
     hideMessages,
     hideCaregivers,
     hideExplore,
+    showExploreToolLinks,
     tasksSegment,
   });
   const { isMobile } = useSidebar();

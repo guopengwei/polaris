@@ -325,8 +325,8 @@ function HeroSection({
             className="w-full sm:w-auto"
             asChild
           >
-            <Link to="/dashboard/explore" prefetch="intent">
-              {translations.explore.breadcrumb}
+            <Link to="/dashboard/guidelines" prefetch="intent">
+              {translations.sidebar.items.guidelines}
             </Link>
           </Button>
           <Button

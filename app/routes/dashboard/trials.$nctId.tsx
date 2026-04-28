@@ -72,7 +72,6 @@ export const handle = {
   ) => {
     const label = loaderData?.title ?? t("dashboard.trials.detailModal.title");
     return [
-      { label: t("dashboard.explore.breadcrumb"), to: "/dashboard/explore" },
       {
         label: t("dashboard.trials.breadcrumb"),
         to: href("/dashboard/trials"),
