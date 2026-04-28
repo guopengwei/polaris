@@ -183,6 +183,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         .where(
           and(
             eq(guidelineAnalysisRuns.patientId, proxyPatientId),
+            eq(guidelineAnalysisRuns.audience, "patient"),
             ne(
               sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
               aiLanguage,
@@ -197,6 +198,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         .where(
           and(
             eq(guidelineJobs.patientId, proxyPatientId),
+            eq(guidelineJobs.audience, "patient"),
             ne(
               sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
               aiLanguage,

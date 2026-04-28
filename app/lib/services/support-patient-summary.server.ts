@@ -83,7 +83,10 @@ export async function getSupportPatientSummary({
     recentMessages,
   ] = await Promise.all([
     db.query.guidelineAnalysisRuns.findFirst({
-      where: eq(guidelineAnalysisRuns.patientId, patientId),
+      where: and(
+        eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(guidelineAnalysisRuns.audience, "patient"),
+      ),
       orderBy: (run, { desc: orderDesc }) => [
         orderDesc(run.generatedAt),
         orderDesc(run.createdAt),

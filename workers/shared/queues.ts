@@ -152,6 +152,7 @@ export const guidelineQueueMessageSchema = z.object({
   jobId: z.string().min(8),
   type: z.enum(["recommendation", "analysis"]),
   patientId: z.string().min(8),
+  audience: z.enum(["patient", "caregiver"]).optional().default("patient"),
   guidelineId: z.string().min(1).optional(),
   contextHash: z.string().min(8).optional(),
   limit: z.number().int().positive().max(10).optional(),
@@ -606,11 +607,12 @@ export async function enqueueSingleTrialAssessmentMessage(
 export function createGuidelineQueueMessage(
   input: Omit<
     GuidelineQueueMessage,
-    "version" | "queuedAt" | "traceId" | "language"
+    "version" | "queuedAt" | "traceId" | "language" | "audience"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly language?: string;
+    readonly audience?: GuidelineQueueMessage["audience"];
     readonly metadata?: Record<string, unknown>;
   },
 ): GuidelineQueueMessage {

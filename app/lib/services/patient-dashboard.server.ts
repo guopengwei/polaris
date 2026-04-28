@@ -258,15 +258,20 @@ export async function getPatientGuidelineStatus(
   const runWhere = language
     ? and(
         eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(guidelineAnalysisRuns.audience, "patient"),
         eq(
           sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
           language,
         ),
       )
-    : eq(guidelineAnalysisRuns.patientId, patientId);
+    : and(
+        eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(guidelineAnalysisRuns.audience, "patient"),
+      );
   const jobWhere = language
     ? and(
         eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.audience, "patient"),
         eq(guidelineJobs.type, "analysis"),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
@@ -275,6 +280,7 @@ export async function getPatientGuidelineStatus(
       )
     : and(
         eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.audience, "patient"),
         eq(guidelineJobs.type, "analysis"),
       );
 
@@ -1214,7 +1220,10 @@ export async function getPatientDashboardOverview(
       .orderBy(desc(todo.dueDate), desc(todo.createdAt))
       .limit(6),
     db.query.guidelineAnalysisRuns.findFirst({
-      where: eq(guidelineAnalysisRuns.patientId, patientId),
+      where: and(
+        eq(guidelineAnalysisRuns.patientId, patientId),
+        eq(guidelineAnalysisRuns.audience, "patient"),
+      ),
       orderBy: (run, { desc: orderDesc }) => [
         orderDesc(run.generatedAt),
         orderDesc(run.createdAt),
@@ -1223,6 +1232,7 @@ export async function getPatientDashboardOverview(
     db.query.guidelineJobs.findFirst({
       where: and(
         eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.audience, "patient"),
         eq(guidelineJobs.type, "analysis"),
       ),
       orderBy: (job, { desc: orderDesc }) => [orderDesc(job.queuedAt)],

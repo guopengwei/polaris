@@ -1,3 +1,4 @@
+import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   isLlmJobRuntimeV2GuidelineEnabled,
@@ -42,6 +43,11 @@ import {
 } from "~/lib/services/trial-matching.worker.server";
 
 const POLLING_PENDING_STATUSES = new Set(["pending", "queued", "processing"]);
+
+type GuidelinePollingFilters = {
+  language?: LanguageCode;
+  audience?: GuidelineAnalysisAudience;
+};
 
 type CanonicalStatus = NonNullable<(typeof llmJobs.$inferSelect)["status"]>;
 
@@ -109,7 +115,7 @@ export function isPendingPollingStatus(status: string | null | undefined) {
 
 export async function fetchGuidelinePollingJobs(
   patientId: string,
-  filters: { language?: LanguageCode } = {},
+  filters: GuidelinePollingFilters = {},
 ): Promise<GuidelineJobView[]> {
   const legacyJobs = await fetchGuidelineJobs(patientId, filters);
   if (!getLlmJobPollingFlags().guideline) {
@@ -121,9 +127,14 @@ export async function fetchGuidelinePollingJobs(
     worker: "guideline",
     jobTypes: ["analysis", "recommendation"],
   });
-  const filteredCanonical = canonicalRows.filter((row) =>
-    matchesLanguage(safeParseObject(row.payload), filters.language),
-  );
+  const audience = filters.audience ?? "patient";
+  const filteredCanonical = canonicalRows.filter((row) => {
+    const payload = safeParseObject(row.payload);
+    return (
+      matchesLanguage(payload, filters.language) &&
+      (asString(payload?.audience) ?? "patient") === audience
+    );
+  });
   if (filteredCanonical.length === 0) {
     return legacyJobs;
   }
@@ -141,6 +152,9 @@ export async function fetchGuidelinePollingJobs(
       id: row.id,
       type: row.jobType === "recommendation" ? "recommendation" : "analysis",
       guidelineId: legacy?.guidelineId ?? asString(payload?.guidelineId),
+      audience:
+        legacy?.audience ??
+        (asString(payload?.audience) === "caregiver" ? "caregiver" : "patient"),
       contextHash: legacy?.contextHash ?? asString(payload?.contextHash),
       questionHash: legacy?.questionHash ?? asString(payload?.questionHash),
       language: legacy?.language ?? asString(payload?.language) ?? null,

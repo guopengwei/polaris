@@ -1344,6 +1344,9 @@ export const guidelineAnalysisRuns = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     guidelineId: text("guideline_id").notNull(),
+    audience: text("audience", { enum: ["patient", "caregiver"] })
+      .notNull()
+      .default("patient"),
     snapshotId: text("snapshot_id")
       .notNull()
       .references(() => patientContextSnapshots.id, { onDelete: "cascade" }),
@@ -1379,9 +1382,11 @@ export const guidelineAnalysisRuns = sqliteTable(
       table.guidelineId,
       table.contextHash,
       table.language,
+      table.audience,
     ),
     index("guideline_analysis_patient_idx").on(table.patientId),
     index("guideline_analysis_guideline_idx").on(table.guidelineId),
+    index("guideline_analysis_audience_idx").on(table.audience),
   ],
 );
 
@@ -1461,6 +1466,9 @@ export const guidelineJobs = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     guidelineId: text("guideline_id"),
+    audience: text("audience", { enum: ["patient", "caregiver"] })
+      .notNull()
+      .default("patient"),
     contextHash: text("context_hash"),
     questionHash: text("question_hash"),
     language: text("language").notNull().default("en"),
@@ -1487,6 +1495,7 @@ export const guidelineJobs = sqliteTable(
     index("guideline_jobs_patient_idx").on(table.patientId),
     index("guideline_jobs_status_idx").on(table.status),
     index("guideline_jobs_guideline_idx").on(table.guidelineId),
+    index("guideline_jobs_audience_idx").on(table.audience),
   ],
 );
 

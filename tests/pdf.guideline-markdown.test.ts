@@ -138,4 +138,85 @@ describe("guideline markdown composition", () => {
     expect(markdown).toContain("## Existing Section");
     expect(markdown).toContain("- Bullet item");
   });
+
+  it("uses caregiver-oriented headings for caregiver reports", () => {
+    const markdown = composeGuidelineMarkdown({
+      summary: "Caregiver opening summary.",
+      audience: "caregiver",
+      analysis: JSON.stringify({
+        diagnosis: {
+          oneLineSummary: "Care context",
+          tnmStaging: null,
+          molecularProfile: [],
+          criticalDataGaps: [
+            {
+              missingTest: "Fever plan",
+              rationale: "Clarify when to call.",
+              urgency: "immediate",
+            },
+          ],
+        },
+        treatmentStrategy: {
+          decisionTree: [
+            {
+              pathName: "Treatment-day support",
+              protocol: ["Bring medication list"],
+              mechanism: "Keeps instructions organized",
+              evidenceLevel: "Supportive care",
+              nccnCategory: "2A",
+              contraindicationWarnings: ["Call before changing medicines"],
+            },
+          ],
+          visualTimeline: [
+            {
+              phase: "After treatment",
+              description: "Track temperature and intake.",
+              estimatedDuration: "72 hours",
+              sequence: 1,
+            },
+          ],
+          clinicalTrialKeywords: [],
+        },
+        toxicityManagement: {
+          sideEffectMatrix: [
+            {
+              drug: "Fever or infection",
+              acute: ["Check oral temperature"],
+              cumulative: [],
+              longTerm: [],
+            },
+          ],
+          prehabilitationPlan: [],
+        },
+        holisticCare: {
+          nutritionalStrategy: {
+            dietaryApproach: "Track hydration.",
+            specificRecommendations: [],
+            supplementInteractions: [],
+          },
+          psychosocial: {
+            heritableRiskAnalysis: "Not documented.",
+            familialPattern: "likely_sporadic",
+            caregiverGuidance: "Ask for respite before crisis.",
+          },
+        },
+        questionsForDoctor: [
+          {
+            question: "What fever threshold should trigger a call?",
+            context: "Caregiver needs clear escalation instructions.",
+            priority: "critical",
+          },
+        ],
+        overallAssessment: "partially_compliant",
+        complianceScore: 70,
+        executiveSummary: "Caregiver opening summary.",
+      }),
+    });
+
+    expect(markdown).toContain("## Caregiver Support Brief");
+    expect(markdown).toContain("## Watchlist And Escalation");
+    expect(markdown).toContain("## Coordination Plan");
+    expect(markdown).toContain("## Care-Team Questions");
+    expect(markdown).not.toContain("## Treatment Strategy");
+  });
 });

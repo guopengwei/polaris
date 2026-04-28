@@ -1,4 +1,7 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
+import type {
+  GuidelineAnalysisAudience,
+  GuidelineAnalysisPayload,
+} from "@workers/guideline/types";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import {
   fallbackDictionary,
@@ -478,9 +481,159 @@ function formatStructuredGuidelineAnalysis(input: {
   return lines.join("\n").trim();
 }
 
+function formatStructuredCaregiverGuidelineAnalysis(input: {
+  payload: GuidelineAnalysisPayload;
+  summary: string;
+  dictionary: TranslationDictionary;
+}): string {
+  const { payload, summary, dictionary } = input;
+  const labelT = dictionary.dashboard.guidelines.markdown.labels;
+  const priorityLabel = trimTranslatedLabel(dictionary.todos.form.priority);
+  const assessmentLabel = trimTranslatedLabel(
+    dictionary.common.reports.fields.assessment,
+  );
+  const complianceScoreLabel = trimTranslatedLabel(
+    dictionary.common.reports.fields.complianceScore,
+  );
+  const lines: string[] = [
+    "## Caregiver Support Brief",
+    `- ${assessmentLabel}: ${formatAssessment(payload.overallAssessment, dictionary)}`,
+    `- ${complianceScoreLabel}: ${payload.complianceScore}%`,
+  ];
+
+  if (
+    hasText(payload.executiveSummary) &&
+    (!hasText(summary) ||
+      !hasComparableContent(summary, payload.executiveSummary))
+  ) {
+    lines.push("", payload.executiveSummary);
+  }
+
+  if (payload.diagnosis.criticalDataGaps.length > 0) {
+    lines.push("", "## Clarify With The Care Team");
+    for (const gap of payload.diagnosis.criticalDataGaps) {
+      lines.push(
+        `- **${normalizeText(gap.missingTest)}** (${labelT.urgency}: ${formatUrgency(gap.urgency, dictionary)}): ${normalizeText(gap.rationale)}`,
+      );
+    }
+  }
+
+  if (payload.toxicityManagement.sideEffectMatrix.length > 0) {
+    lines.push("", "## Watchlist And Escalation");
+    for (const profile of payload.toxicityManagement.sideEffectMatrix) {
+      lines.push(`- **${normalizeText(profile.drug)}**`);
+      if (profile.acute.length > 0) {
+        lines.push(
+          `  - Watch now: ${profile.acute.map(normalizeText).join("; ")}`,
+        );
+      }
+      if (profile.cumulative.length > 0) {
+        lines.push(
+          `  - Track over time: ${profile.cumulative
+            .map(normalizeText)
+            .join("; ")}`,
+        );
+      }
+      if (profile.longTerm.length > 0) {
+        lines.push(
+          `  - Longer-term concern: ${profile.longTerm
+            .map(normalizeText)
+            .join("; ")}`,
+        );
+      }
+    }
+  }
+
+  if (payload.treatmentStrategy.visualTimeline.length > 0) {
+    lines.push("", "## Care Cadence");
+    const sortedTimeline = [...payload.treatmentStrategy.visualTimeline].sort(
+      (a, b) => a.sequence - b.sequence,
+    );
+    for (const phase of sortedTimeline) {
+      lines.push(
+        `${phase.sequence}. **${normalizeText(phase.phase)}** (${normalizeText(
+          phase.estimatedDuration,
+        )}): ${normalizeText(phase.description)}`,
+      );
+    }
+  }
+
+  if (payload.treatmentStrategy.decisionTree.length > 0) {
+    lines.push("", "## Coordination Plan");
+    for (const lane of payload.treatmentStrategy.decisionTree) {
+      lines.push(`- **${normalizeText(lane.pathName)}**`);
+      if (hasText(lane.mechanism)) {
+        lines.push(`  - Why it matters: ${normalizeText(lane.mechanism)}`);
+      }
+      if (lane.protocol.length > 0) {
+        lines.push(`  - Tasks: ${lane.protocol.map(normalizeText).join("; ")}`);
+      }
+      if (lane.contraindicationWarnings.length > 0) {
+        lines.push(
+          `  - Cautions: ${lane.contraindicationWarnings
+            .map(normalizeText)
+            .join("; ")}`,
+        );
+      }
+    }
+  }
+
+  if (payload.toxicityManagement.prehabilitationPlan.length > 0) {
+    lines.push("", "## Preparation Steps");
+    for (const action of payload.toxicityManagement.prehabilitationPlan) {
+      lines.push(
+        `- **${normalizeText(action.action)}** (${labelT.timing}: ${normalizeText(action.timing)}): ${normalizeText(action.rationale)}`,
+      );
+    }
+  }
+
+  const nutrition = payload.holisticCare.nutritionalStrategy;
+  const psychosocial = payload.holisticCare.psychosocial;
+  if (
+    hasText(nutrition.dietaryApproach) ||
+    nutrition.specificRecommendations.length > 0 ||
+    hasText(psychosocial.caregiverGuidance)
+  ) {
+    lines.push("", "## Caregiver Support");
+  }
+  if (hasText(nutrition.dietaryApproach)) {
+    lines.push(
+      `- Nutrition and comfort: ${normalizeText(nutrition.dietaryApproach)}`,
+    );
+  }
+  for (const recommendation of nutrition.specificRecommendations) {
+    lines.push(`  - ${normalizeText(recommendation)}`);
+  }
+  if (hasText(psychosocial.caregiverGuidance)) {
+    lines.push(
+      `- Stress and backup support: ${normalizeText(psychosocial.caregiverGuidance)}`,
+    );
+  }
+
+  if (payload.questionsForDoctor.length > 0) {
+    lines.push("", "## Care-Team Questions");
+    for (const [index, question] of payload.questionsForDoctor.entries()) {
+      const details: string[] = [];
+      if (hasText(question.priority)) {
+        details.push(
+          `${priorityLabel}: ${formatPriority(question.priority, dictionary)}`,
+        );
+      }
+      if (hasText(question.context)) {
+        details.push(`${labelT.context}: ${normalizeText(question.context)}`);
+      }
+      const suffix = details.length > 0 ? ` (${details.join(" | ")})` : "";
+      lines.push(`${index + 1}. ${normalizeText(question.question)}${suffix}`);
+    }
+  }
+
+  return lines.join("\n").trim();
+}
+
 export function composeGuidelineMarkdown(input: {
   summary: string;
   analysis: string;
+  audience?: GuidelineAnalysisAudience | string | null;
   dictionary?: TranslationDictionary;
 }): string {
   const summary = input.summary.trim();
@@ -497,12 +650,19 @@ export function composeGuidelineMarkdown(input: {
     return [summary, analysis].filter(Boolean).join("\n\n").trim();
   }
 
-  const structuredAnalysis = formatStructuredGuidelineAnalysis({
-    payload,
-    summary,
-    dictionary,
-    useLegacyEnglishCopy,
-  });
+  const structuredAnalysis =
+    input.audience === "caregiver"
+      ? formatStructuredCaregiverGuidelineAnalysis({
+          payload,
+          summary,
+          dictionary,
+        })
+      : formatStructuredGuidelineAnalysis({
+          payload,
+          summary,
+          dictionary,
+          useLegacyEnglishCopy,
+        });
 
   if (!structuredAnalysis) {
     return [summary, analysis].filter(Boolean).join("\n\n").trim();

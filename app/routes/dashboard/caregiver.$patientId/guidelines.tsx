@@ -1,25 +1,30 @@
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
-import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  BookOpenCheckIcon,
+  CalendarCheckIcon,
+  HeartHandshakeIcon,
+  ListChecksIcon,
+  MessageCircleQuestionIcon,
+  SparklesIcon,
+  StethoscopeIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
-import { DiagnosisTab } from "~/components/guideline/DiagnosisTab";
-import { DoctorQuestionsTab } from "~/components/guideline/DoctorQuestionsTab";
-import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab";
-import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
-import { ToxicityTab } from "~/components/guideline/ToxicityTab";
-import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -27,7 +32,6 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import {
   buildReportPdfDownloadPath,
@@ -40,6 +44,7 @@ import type {
   NccnGuidelineView,
 } from "~/lib/guidelines/nccn-data.server";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
@@ -161,9 +166,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   // Get all analyses and jobs for this patient
   const allAnalyses = await fetchGuidelineAnalyses(patientId, {
     language: patientAiLanguage,
+    audience: "caregiver",
   });
   const jobs = await fetchGuidelineJobs(patientId, {
     language: patientAiLanguage,
+    audience: "caregiver",
   });
 
   // Get current analysis for selected guideline
@@ -390,6 +397,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
           return await scheduleGuidelineAnalysisJob(env, {
             patientId,
             guidelineId,
+            audience: "caregiver",
             userId: context.user.id,
             userRole: context.user.role,
             force: formData.get("force") === "1",
@@ -517,6 +525,20 @@ function GuidelinesContent({
   );
 
   const lastDataRef = useRef(fetcher.data);
+  const pollingSignatureRef = useRef<string | null>(null);
+  const pendingJobs = useMemo(
+    () => jobs.filter((job) => isGuidelineJobPending(job)),
+    [jobs],
+  );
+  const guidelineJobsPollUrl = `/api/poll/guideline-jobs?patientId=${encodeURIComponent(
+    patientId,
+  )}&audience=caregiver`;
+
+  useEffect(() => {
+    if (pendingJobs.length === 0) {
+      pollingSignatureRef.current = null;
+    }
+  }, [pendingJobs.length]);
 
   // Handle action results
   useEffect(() => {
@@ -557,6 +579,23 @@ function GuidelinesContent({
     translations.errors.operationFailed,
   ]);
 
+  useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
+    url: pendingJobs.length > 0 ? guidelineJobsPollUrl : null,
+    isEnabled: pendingJobs.length > 0,
+    pendingItems: pendingJobs,
+    onData: (payload) => {
+      if (!payload?.signature) return;
+      if (pollingSignatureRef.current === null) {
+        pollingSignatureRef.current = payload.signature;
+        return;
+      }
+      if (pollingSignatureRef.current !== payload.signature) {
+        pollingSignatureRef.current = payload.signature;
+        revalidator.revalidate();
+      }
+    },
+  });
+
   if (!selectedGuidelineId) {
     return (
       <div className="space-y-4">
@@ -579,9 +618,7 @@ function GuidelinesContent({
   }
 
   const activeJob = jobs.find(
-    (j) =>
-      j.guidelineId === selectedGuidelineId &&
-      (j.status === "queued" || j.status === "processing"),
+    (j) => j.guidelineId === selectedGuidelineId && isGuidelineJobPending(j),
   );
 
   if (activeJob) {
@@ -639,7 +676,6 @@ function GuidelineAnalysisViewComponent({
   analysis: GuidelineAnalysisView;
   guidelineReference: NccnGuidelineView | null;
 }) {
-  const [activeTab, setActiveTab] = useState("overview");
   const [displayLanguageMode, setDisplayLanguageMode] = useState<
     "patient" | "my"
   >("patient");
@@ -649,9 +685,8 @@ function GuidelineAnalysisViewComponent({
     Record<string, GuidelineAnalysisPayload>
   >({});
   const { user } = useAuthUser();
-  const { common, dashboard, supportWorkspace } = useTranslations();
+  const { common, supportWorkspace } = useTranslations();
   const reportPdfActions = common.reportPdfActions;
-  const tabsT = dashboard.guidelines.analysis.tabs;
   const t = supportWorkspace.guidelines;
   const baseReport = analysis.comprehensiveReport;
   const isPdfReady = Boolean(analysis.pdfKey && analysis.pdfKey !== "failed");
@@ -787,72 +822,10 @@ function GuidelineAnalysisViewComponent({
           {t.languageToggle.translating}
         </div>
       ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="border-b bg-muted/5 px-4 py-3">
-            <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-2 overflow-x-auto bg-transparent p-0">
-              <TabsTrigger
-                value="overview"
-                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {tabsT.overview}
-              </TabsTrigger>
-              <TabsTrigger
-                value="diagnosis"
-                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {tabsT.diagnosis}
-              </TabsTrigger>
-              <TabsTrigger
-                value="treatment"
-                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {tabsT.treatment}
-              </TabsTrigger>
-              <TabsTrigger
-                value="toxicity"
-                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {tabsT.toxicity}
-              </TabsTrigger>
-              <TabsTrigger
-                value="holistic"
-                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {tabsT.holistic}
-              </TabsTrigger>
-              <TabsTrigger
-                value="questions"
-                className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
-              >
-                {tabsT.questions}
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          <TabsContent value="overview" className="mt-4">
-            <ExecutiveSummaryTab
-              report={report}
-              guidelineReference={guidelineReference}
-            />
-          </TabsContent>
-          <TabsContent value="diagnosis" className="mt-4">
-            <DiagnosisTab diagnosis={report.diagnosis} />
-          </TabsContent>
-          <TabsContent value="treatment" className="mt-4">
-            <TreatmentStrategyTab strategy={report.treatmentStrategy} />
-          </TabsContent>
-          <TabsContent value="toxicity" className="mt-4">
-            <ToxicityTab toxicity={report.toxicityManagement} />
-          </TabsContent>
-          <TabsContent value="holistic" className="mt-4">
-            <HolisticCareTab holistic={report.holisticCare} />
-          </TabsContent>
-          <TabsContent value="questions" className="mt-4">
-            <DoctorQuestionsTab
-              questions={report.questionsForDoctor || []}
-              guidelineReference={guidelineReference}
-            />
-          </TabsContent>
-        </Tabs>
+        <CaregiverGuidelineReport
+          report={report}
+          guidelineReference={guidelineReference}
+        />
       )}
 
       <ReportEmailDialog
@@ -883,6 +856,303 @@ function GuidelineAnalysisViewComponent({
       />
     </div>
   );
+}
+
+function CaregiverGuidelineReport({
+  report,
+  guidelineReference,
+}: {
+  report: GuidelineAnalysisPayload;
+  guidelineReference: NccnGuidelineView | null;
+}) {
+  const urgentGaps = report.diagnosis.criticalDataGaps.filter(
+    (gap) => gap.urgency === "immediate" || gap.urgency === "high",
+  );
+  const watchlist = report.toxicityManagement.sideEffectMatrix;
+  const timeline = [...report.treatmentStrategy.visualTimeline].sort(
+    (left, right) => left.sequence - right.sequence,
+  );
+  const careLanes = report.treatmentStrategy.decisionTree;
+  const prepActions = report.toxicityManagement.prehabilitationPlan;
+  const questions = report.questionsForDoctor;
+  const nutrition = report.holisticCare.nutritionalStrategy;
+  const psychosocial = report.holisticCare.psychosocial;
+
+  return (
+    <div className="space-y-5">
+      <section className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-semibold text-sm">
+              <HeartHandshakeIcon className="size-4 text-primary" />
+              Caregiver support brief
+            </div>
+            <Markdown className="max-w-3xl text-sm leading-relaxed">
+              {report.executiveSummary}
+            </Markdown>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Badge variant="secondary">
+              Readiness {report.complianceScore}%
+            </Badge>
+            <AssessmentBadge assessment={report.overallAssessment} />
+          </div>
+        </div>
+      </section>
+
+      {urgentGaps.length > 0 ? (
+        <Card className="border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <AlertTriangleIcon className="size-4 text-amber-700 dark:text-amber-300" />
+              Clarify before caregiving gets harder
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {urgentGaps.map((gap) => (
+              <div
+                key={`${gap.missingTest}-${gap.urgency}`}
+                className="rounded-md border border-amber-200/80 bg-background/70 p-3"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium text-sm">{gap.missingTest}</p>
+                  <Badge
+                    variant={
+                      gap.urgency === "immediate" ? "destructive" : "outline"
+                    }
+                  >
+                    {gap.urgency}
+                  </Badge>
+                </div>
+                <Markdown className="mt-2 text-muted-foreground text-sm">
+                  {gap.rationale}
+                </Markdown>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <StethoscopeIcon className="size-4 text-primary" />
+              Watchlist and escalation
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {watchlist.length > 0 ? (
+              watchlist.map((item) => (
+                <div
+                  key={item.drug}
+                  className="rounded-md border border-border/60 p-3"
+                >
+                  <p className="font-medium text-sm">{item.drug}</p>
+                  <CaregiverBulletGroup label="Watch now" items={item.acute} />
+                  <CaregiverBulletGroup
+                    label="Track over time"
+                    items={item.cumulative}
+                  />
+                  <CaregiverBulletGroup
+                    label="Longer-term concern"
+                    items={item.longTerm}
+                  />
+                </div>
+              ))
+            ) : (
+              <p className="text-muted-foreground text-sm">
+                No specific watchlist was generated. Review the care plan with
+                the oncology team before assuming there are no monitoring needs.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CalendarCheckIcon className="size-4 text-primary" />
+              Care cadence
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {timeline.length > 0 ? (
+              timeline.map((phase) => (
+                <div
+                  key={`${phase.sequence}-${phase.phase}`}
+                  className="flex gap-3"
+                >
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary text-xs">
+                    {phase.sequence}
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-medium text-sm">{phase.phase}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {phase.estimatedDuration}
+                    </p>
+                    <Markdown className="text-sm leading-relaxed">
+                      {phase.description}
+                    </Markdown>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-muted-foreground text-sm">
+                No cadence was generated. Ask the care team what to monitor
+                before visits, after treatment, and when symptoms change.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ListChecksIcon className="size-4 text-primary" />
+            Coordination plan
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3 md:grid-cols-2">
+          {[
+            ...careLanes,
+            ...prepActions.map((action) => ({
+              pathName: action.action,
+              mechanism: action.rationale,
+              protocol: [action.timing],
+              evidenceLevel: "",
+              nccnCategory: "",
+              contraindicationWarnings: [],
+            })),
+          ].map((lane) => (
+            <div
+              key={`${lane.pathName}-${lane.mechanism}`}
+              className="rounded-md border border-border/60 p-3"
+            >
+              <p className="font-medium text-sm">{lane.pathName}</p>
+              {lane.mechanism ? (
+                <Markdown className="mt-2 text-muted-foreground text-sm">
+                  {lane.mechanism}
+                </Markdown>
+              ) : null}
+              <CaregiverBulletGroup label="Tasks" items={lane.protocol} />
+              <CaregiverBulletGroup
+                label="Cautions"
+                items={lane.contraindicationWarnings}
+              />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <MessageCircleQuestionIcon className="size-4 text-primary" />
+              Care-team questions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {questions.map((question) => (
+              <div
+                key={question.question}
+                className="rounded-md border border-border/60 p-3"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium text-sm">{question.question}</p>
+                  <Badge variant="outline">{question.priority}</Badge>
+                </div>
+                <Markdown className="mt-2 text-muted-foreground text-sm">
+                  {question.context}
+                </Markdown>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <HeartHandshakeIcon className="size-4 text-primary" />
+              Caregiver support
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <p className="font-medium text-sm">Nutrition and comfort</p>
+              <Markdown className="mt-2 text-muted-foreground text-sm">
+                {nutrition.dietaryApproach}
+              </Markdown>
+              <CaregiverBulletGroup
+                label="Support actions"
+                items={nutrition.specificRecommendations}
+              />
+            </div>
+            <div>
+              <p className="font-medium text-sm">Stress and backup support</p>
+              <Markdown className="mt-2 text-muted-foreground text-sm">
+                {psychosocial.caregiverGuidance}
+              </Markdown>
+            </div>
+            {guidelineReference?.sections.keyPoints ? (
+              <div className="rounded-md border border-border/60 bg-muted/20 p-3">
+                <p className="font-medium text-sm">
+                  {guidelineReference.sections.keyPoints.heading}
+                </p>
+                <Markdown className="mt-2 line-clamp-6 text-muted-foreground text-sm">
+                  {guidelineReference.sections.keyPoints.content}
+                </Markdown>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function CaregiverBulletGroup({
+  label,
+  items,
+}: {
+  label: string;
+  items: string[];
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <div className="mt-3 space-y-1">
+      <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+        {label}
+      </p>
+      <ul className="space-y-1 text-sm">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2">
+            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/70" />
+            <Markdown className="min-w-0 text-sm leading-relaxed">
+              {item}
+            </Markdown>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function AssessmentBadge({
+  assessment,
+}: {
+  assessment: GuidelineAnalysisPayload["overallAssessment"];
+}) {
+  const variant = assessment === "critical_gaps" ? "destructive" : "outline";
+  return <Badge variant={variant}>{assessment.replaceAll("_", " ")}</Badge>;
+}
+
+function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
+  if (!job) return false;
+  return job.status === "queued" || job.status === "processing";
 }
 
 function GuidelineSelectorDialog({

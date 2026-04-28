@@ -65,6 +65,7 @@ import {
   GUIDELINE_MAX_JOB_LATENCY_MS,
 } from "./retry";
 import {
+  type GuidelineAnalysisAudience,
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
   type GuidelineWorkerEnv,
@@ -82,6 +83,10 @@ type LanguageContext = {
   languageStoredPreference?: string | null;
   languageEffectiveSource?: string | null;
 };
+
+function normalizeGuidelineAudience(value: unknown): GuidelineAnalysisAudience {
+  return value === "caregiver" ? "caregiver" : "patient";
+}
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
 const GUIDELINE_QUEUE_NAME = "polaris-guideline";
@@ -136,6 +141,7 @@ function hydrateGuidelineMessageFromCanonicalJob(
     typeof payload.language === "string"
       ? payload.language
       : normalizeQueueLanguage(null);
+  const audience = normalizeGuidelineAudience(payload.audience);
 
   const rawMetadata =
     payload.metadata && typeof payload.metadata === "object"
@@ -146,6 +152,7 @@ function hydrateGuidelineMessageFromCanonicalJob(
     jobId: job.id,
     type,
     patientId: job.patientId,
+    audience,
     guidelineId,
     contextHash,
     limit,
@@ -435,10 +442,14 @@ async function handleQueue(
           job.guidelineId,
           job.contextHash,
           job.language,
+          normalizeGuidelineAudience(payload.audience ?? job.audience),
         );
         await markGuidelineAnalysisRunFailure(routeContext, {
           patientId: job.patientId,
           guidelineId: job.guidelineId,
+          audience: normalizeGuidelineAudience(
+            payload.audience ?? job.audience,
+          ),
           contextHash: job.contextHash,
           language: job.language,
           previous: previousRun,
@@ -637,7 +648,8 @@ async function runAnalysisJob(
   if (!guidelineId) {
     throw new Error("Guideline analysis job missing guidelineId");
   }
-  const guidelineContent = resolveGuidelineContent(guidelineId);
+  const audience = normalizeGuidelineAudience(payload.audience ?? job.audience);
+  const guidelineContent = resolveGuidelineContent(guidelineId, audience);
   if (!guidelineContent) {
     throw new Error(`Unknown guideline identifier: ${guidelineId}`);
   }
@@ -662,6 +674,7 @@ async function runAnalysisJob(
     guidelineId,
     snapshot.inputHash,
     jobLanguage,
+    audience,
   );
   if (existing?.status === "completed" && !payload.force) {
     logger.info("Returning cached guideline analysis", {
@@ -675,6 +688,7 @@ async function runAnalysisJob(
   await ensureGuidelineAnalysisRunSeed(context, {
     patientId: job.patientId,
     guidelineId,
+    audience,
     snapshot,
     language: jobLanguage,
   });
@@ -687,6 +701,7 @@ async function runAnalysisJob(
       guidelineId,
       contextHash: snapshot.inputHash,
       language: jobLanguage,
+      audience,
     });
   }
 
@@ -698,6 +713,7 @@ async function runAnalysisJob(
     guidelineId,
     contextHash: snapshot.inputHash,
     language: jobLanguage,
+    audience,
     stage: "loading_context",
   });
 
@@ -706,6 +722,7 @@ async function runAnalysisJob(
     guidelineId,
     contextHash: snapshot.inputHash,
     language: jobLanguage,
+    audience,
     stage: "analyzing_compliance",
   });
 
@@ -716,7 +733,10 @@ async function runAnalysisJob(
     guidelineContent,
     logger,
     jobLanguage,
-    { executiveSummaryLength: "expanded" },
+    {
+      audience,
+      executiveSummaryLength: "expanded",
+    },
   );
   const guardrailText = [
     analysis.executiveSummary ?? "",
@@ -754,7 +774,11 @@ async function runAnalysisJob(
       guidelineContent,
       logger,
       jobLanguage,
-      { strictLanguage: true, executiveSummaryLength: "expanded" },
+      {
+        audience,
+        strictLanguage: true,
+        executiveSummaryLength: "expanded",
+      },
     );
 
     const retriedText = [
@@ -808,6 +832,7 @@ async function runAnalysisJob(
     {
       patientId: job.patientId,
       guidelineId,
+      audience,
       snapshot,
       language: jobLanguage,
       payload: analysis,
@@ -823,6 +848,7 @@ async function ensureGuidelineAnalysisRunSeed(
   input: {
     patientId: string;
     guidelineId: string;
+    audience: GuidelineAnalysisAudience;
     snapshot: SnapshotRecord;
     language: string;
   },
@@ -835,6 +861,7 @@ async function ensureGuidelineAnalysisRunSeed(
       id: crypto.randomUUID(),
       patientId: input.patientId,
       guidelineId: input.guidelineId,
+      audience: input.audience,
       snapshotId: input.snapshot.id,
       contextHash: input.snapshot.inputHash,
       language: normalizeQueueLanguage(input.language),
@@ -858,6 +885,7 @@ async function updateGuidelineAnalysisStage(
   input: {
     patientId: string;
     guidelineId: string;
+    audience: GuidelineAnalysisAudience;
     contextHash: string;
     language: string;
     stage: "loading_context" | "analyzing_compliance";
@@ -871,6 +899,7 @@ async function updateGuidelineAnalysisStage(
       and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.language),
       ),
@@ -882,6 +911,7 @@ async function resetFailedGuidelineAnalysisRun(
   input: {
     patientId: string;
     guidelineId: string;
+    audience: GuidelineAnalysisAudience;
     contextHash: string;
     language: string;
   },
@@ -899,6 +929,7 @@ async function resetFailedGuidelineAnalysisRun(
       and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.language),
         eq(guidelineAnalysisRuns.status, "failed"),
@@ -911,6 +942,7 @@ async function markGuidelineAnalysisRunFailure(
   input: {
     patientId: string;
     guidelineId: string;
+    audience: GuidelineAnalysisAudience;
     contextHash: string;
     language: string;
     previous: GuidelineAnalysisRow | null;
@@ -928,6 +960,7 @@ async function markGuidelineAnalysisRunFailure(
         and(
           eq(guidelineAnalysisRuns.patientId, input.patientId),
           eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+          eq(guidelineAnalysisRuns.audience, input.audience),
           eq(guidelineAnalysisRuns.contextHash, input.contextHash),
           eq(guidelineAnalysisRuns.language, input.language),
         ),
@@ -942,6 +975,7 @@ async function markGuidelineAnalysisRunFailure(
       and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.language),
       ),
@@ -1292,19 +1326,28 @@ async function handleRecommendGuidelines(context: GuidelineRouteContext) {
 
 async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, force, language } = await parseJsonBody<{
+  const {
+    patientId,
+    guidelineId,
+    force,
+    language,
+    audience: rawAudience,
+  } = await parseJsonBody<{
     patientId: string;
     guidelineId: string;
     force?: boolean;
     language?: string;
+    audience?: string;
   }>(context.request, {
     patientId: "string",
     guidelineId: "string",
     force: "boolean?",
     language: "string?",
+    audience: "string?",
   });
+  const audience = normalizeGuidelineAudience(rawAudience);
 
-  const guidelineContent = resolveGuidelineContent(guidelineId);
+  const guidelineContent = resolveGuidelineContent(guidelineId, audience);
   if (!guidelineContent) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
@@ -1328,6 +1371,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     guidelineId,
     snapshot.inputHash,
     resolvedLanguage,
+    audience,
   );
   if (existing?.status === "completed" && !force) {
     return jsonResponse({
@@ -1350,7 +1394,10 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     guidelineContent,
     logger,
     resolvedLanguage,
-    { executiveSummaryLength: "expanded" },
+    {
+      audience,
+      executiveSummaryLength: "expanded",
+    },
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -1359,6 +1406,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     {
       patientId,
       guidelineId,
+      audience,
       snapshot,
       language: resolvedLanguage,
       payload: analysis,
@@ -1386,6 +1434,7 @@ async function handleGetGuidelineAnalysis(context: GuidelineRouteContext) {
   }
   const contextHash = url.searchParams.get("contextHash") ?? undefined;
   const language = url.searchParams.get("language") ?? undefined;
+  const audience = normalizeGuidelineAudience(url.searchParams.get("audience"));
 
   const run = await loadAnalysisRun(
     context,
@@ -1393,6 +1442,7 @@ async function handleGetGuidelineAnalysis(context: GuidelineRouteContext) {
     guidelineId,
     contextHash,
     language,
+    audience,
   );
   if (!run) {
     throw new HttpError(404, "Guideline analysis not found", {
@@ -1639,6 +1689,7 @@ async function loadLatestInFlightAnalysisJob(
     contextHash: string;
     language?: string;
     force: boolean;
+    audience: GuidelineAnalysisAudience;
   },
 ): Promise<GuidelineJobRow | null> {
   const db = getWorkerDb(context.env);
@@ -1650,6 +1701,7 @@ async function loadLatestInFlightAnalysisJob(
       and(
         eq(guidelineJobs.patientId, input.patientId),
         eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.audience, input.audience),
         eq(guidelineJobs.contextHash, input.contextHash),
         eq(guidelineJobs.type, "analysis"),
         eq(guidelineJobs.language, resolvedLanguage),
@@ -1678,6 +1730,7 @@ async function loadLatestCompletedAnalysisJob(
     guidelineId: string;
     contextHash: string;
     language?: string;
+    audience: GuidelineAnalysisAudience;
   },
 ): Promise<(GuidelineJobRow & { result: unknown | null }) | null> {
   const db = getWorkerDb(context.env);
@@ -1689,6 +1742,7 @@ async function loadLatestCompletedAnalysisJob(
       and(
         eq(guidelineJobs.patientId, input.patientId),
         eq(guidelineJobs.guidelineId, input.guidelineId),
+        eq(guidelineJobs.audience, input.audience),
         eq(guidelineJobs.contextHash, input.contextHash),
         eq(guidelineJobs.type, "analysis"),
         eq(guidelineJobs.language, resolvedLanguage),
@@ -1722,6 +1776,7 @@ async function createGuidelineJob(
         type: "recommendation";
         patientId: string;
         limit: number;
+        audience?: GuidelineAnalysisAudience;
         snapshot?: SnapshotRecord;
         language?: string;
         languageContext?: LanguageContext;
@@ -1730,6 +1785,7 @@ async function createGuidelineJob(
         type: "analysis";
         patientId: string;
         guidelineId: string;
+        audience?: GuidelineAnalysisAudience;
         snapshot?: SnapshotRecord;
         force?: boolean;
         language?: string;
@@ -1757,9 +1813,11 @@ async function createGuidelineJob(
   const jobId = crypto.randomUUID();
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
+  const audience = input.audience ?? "patient";
   const payload: Record<string, unknown> = {
     force: "force" in input ? (input.force ?? false) : undefined,
     limit: input.type === "recommendation" ? input.limit : undefined,
+    audience,
   };
   if (input.languageContext) {
     payload.languageContext = input.languageContext;
@@ -1769,6 +1827,7 @@ async function createGuidelineJob(
     type: input.type,
     patientId: input.patientId,
     guidelineId: "guidelineId" in input ? input.guidelineId : null,
+    audience,
     contextHash: snapshot.inputHash,
     language,
     status: "queued",
@@ -1792,6 +1851,7 @@ async function createGuidelineJob(
       maxAttempts: 5,
       payload: {
         type: input.type,
+        audience,
         guidelineId: "guidelineId" in input ? input.guidelineId : undefined,
         contextHash: snapshot.inputHash,
         force: "force" in input ? (input.force ?? false) : undefined,
@@ -1812,6 +1872,7 @@ async function createGuidelineJob(
     jobId,
     type: input.type,
     patientId: input.patientId,
+    audience,
     guidelineId: "guidelineId" in input ? input.guidelineId : undefined,
     contextHash: snapshot.inputHash,
     limit: input.type === "recommendation" ? input.limit : undefined,
@@ -1960,6 +2021,7 @@ function serializeAnalysis(row: GuidelineAnalysisRow) {
     id: row.id,
     patientId: row.patientId,
     guidelineId: row.guidelineId,
+    audience: row.audience,
     contextHash: row.contextHash,
     snapshotId: row.snapshotId,
     language: row.language,
@@ -2096,6 +2158,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     guidelineId,
     force,
     language,
+    audience: rawAudience,
     languageRequest,
     languageRequestSource,
     languageStoredPreference,
@@ -2105,6 +2168,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     guidelineId: string;
     force?: boolean;
     language?: string;
+    audience?: string;
     languageRequest?: string;
     languageRequestSource?: string;
     languageStoredPreference?: string;
@@ -2114,6 +2178,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     guidelineId: "string",
     force: "boolean?",
     language: "string?",
+    audience: "string?",
     languageRequest: "string?",
     languageRequestSource: "string?",
     languageStoredPreference: "string?",
@@ -2131,7 +2196,8 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
           languageEffectiveSource: languageEffectiveSource ?? null,
         } satisfies LanguageContext)
       : undefined;
-  if (!resolveGuidelineContent(guidelineId)) {
+  const audience = normalizeGuidelineAudience(rawAudience);
+  if (!resolveGuidelineContent(guidelineId, audience)) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
       expose: true,
@@ -2154,6 +2220,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
       guidelineId,
       contextHash: snapshot.inputHash,
       language,
+      audience,
     });
     if (completedJob?.result) {
       return jsonResponse({
@@ -2171,6 +2238,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
       guidelineId,
       snapshot.inputHash,
       language,
+      audience,
     );
     if (existingRun?.status === "completed") {
       return jsonResponse({
@@ -2189,6 +2257,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     contextHash: snapshot.inputHash,
     language,
     force: forceFlag,
+    audience,
   });
   if (inFlight) {
     return jsonResponse({
@@ -2203,6 +2272,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     type: "analysis",
     patientId,
     guidelineId,
+    audience,
     snapshot,
     force: forceFlag,
     language,

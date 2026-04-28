@@ -216,12 +216,14 @@ export async function findAnalysisRun(
     ? and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, "patient"),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, language),
       )
     : and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, "patient"),
         eq(guidelineAnalysisRuns.language, language),
       );
   const records = await db
