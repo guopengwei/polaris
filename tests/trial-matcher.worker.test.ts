@@ -104,6 +104,7 @@ describe("trial matcher worker payment settlement", () => {
     await db.delete(user).run();
     context.queues.trialMatching.drain();
     context.queues.pdf.drain();
+    context.metrics.drain();
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
     ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "false";
@@ -1150,6 +1151,14 @@ describe("trial matcher worker payment settlement", () => {
     expect(canonicalJob?.attempt).toBe(1);
     expect(canonicalJob?.phase).toBe("assess");
     expect(canonicalJob?.traceId).toBeNull();
+    expect(
+      context.metrics
+        .drain()
+        .some(
+          (point) =>
+            point.indexes?.[0] === "trial-matcher:llm_job.phase_advanced",
+        ),
+    ).toBe(true);
 
     const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
       where: (table, { eq }) => eq(table.id, jobId),

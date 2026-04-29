@@ -85,4 +85,66 @@ describe("report-pdf.server patient education", () => {
       fileName: `patient-education-${jobId}.pdf`,
     });
   });
+
+  it("does not report unfinished patient education analysis as PDF generation", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+
+    await context?.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Patient Education Processing PDF",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context?.db.insert(llmJobs).values({
+      id: jobId,
+      worker: "pro-reports",
+      jobType: "patient_education",
+      patientId,
+      requestedBy: null,
+      status: "processing",
+      phase: "generation",
+      priority: "interactive",
+      attempt: 1,
+      maxAttempts: 5,
+      sweepAttempts: 0,
+      traceId: randomUUID(),
+      idempotencyKey: `patient_education:${patientId}`,
+      payload: null,
+      resultRef: null,
+      pdfKey: null,
+      lastError: null,
+      availableAt: now,
+      queuedAt: now,
+      claimedAt: now,
+      leaseExpiresAt: null,
+      completedAt: null,
+      legacyTable: null,
+      legacyJobId: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const record = await resolveReportPdfRecord({
+      reportType: "patient-education",
+      reportId: jobId,
+    });
+
+    expect(record).toMatchObject({
+      reportType: "patient-education",
+      reportId: jobId,
+      patientId,
+      pdfKey: null,
+      state: "not_requested",
+    });
+  });
 });

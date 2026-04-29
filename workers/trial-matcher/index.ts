@@ -8,6 +8,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
 import {
+  advanceLlmJobPhase,
   claimLlmJob,
   completeLlmJob,
   failLlmJob,
@@ -38,7 +39,7 @@ import { ZodError } from "zod";
 import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
-  llmJobs,
+  type llmJobs,
   patientContextSnapshots,
   trialMatchingJobs,
 } from "~/lib/database/schema";
@@ -812,16 +813,50 @@ async function queueCanonicalContinuation(
   phase: "search" | "assess" | "finalize",
 ): Promise<boolean> {
   const db = getWorkerDb(context.env);
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "trial-matcher",
+    logger: context.logger.child({ channel: "canonical-continuation" }),
+  });
+  const nowMs = Date.now();
+  const advanced = await advanceLlmJobPhase(
+    db,
+    {
+      jobId: canonicalRuntime.guard.jobId,
+      attempt: canonicalRuntime.guard.attempt,
+      traceId: canonicalRuntime.guard.traceId,
+      phase,
+      nowMs,
+    },
+    {
+      metrics,
+      requestId: context.requestId,
+      traceId: context.traceId,
+    },
+  );
+  if (!advanced) {
+    context.logger.warn(
+      "Skipped stale canonical continuation phase write for trial matcher",
+      {
+        jobId: canonicalRuntime.guard.jobId,
+        attempt: canonicalRuntime.guard.attempt,
+        phase,
+      },
+    );
+    return false;
+  }
+
   const rescheduled = await rescheduleLlmJob(
     db,
     {
       jobId: canonicalRuntime.guard.jobId,
       attempt: canonicalRuntime.guard.attempt,
       traceId: canonicalRuntime.guard.traceId,
-      availableAt: new Date(),
+      availableAt: new Date(nowMs),
       error: null,
     },
     {
+      metrics,
       requestId: context.requestId,
       traceId: context.traceId,
     },
@@ -837,21 +872,6 @@ async function queueCanonicalContinuation(
     );
     return false;
   }
-
-  await db
-    .update(llmJobs)
-    .set({
-      phase,
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(llmJobs.id, canonicalRuntime.guard.jobId),
-        eq(llmJobs.status, "queued"),
-        eq(llmJobs.attempt, canonicalRuntime.guard.attempt),
-      ),
-    )
-    .run();
 
   await queue.send(
     createLlmJobQueueMessage({

@@ -15,6 +15,7 @@ import {
 } from "~/components/ui/status-badge";
 import { DEFAULT_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { useTranslations } from "~/lib/i18n/context";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import type {
   DeepSearchReportView,
   DeepSearchRoundDetails,
@@ -100,9 +101,7 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge
               status={badgeStatus}
-              pulse={
-                report.status === "processing" || report.status === "queued"
-              }
+              pulse={isActiveOrPendingLlmJobStatus(report.status)}
             >
               {getStatusMessage()}
             </StatusBadge>

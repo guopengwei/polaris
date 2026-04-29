@@ -19,6 +19,10 @@ import {
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
+  isActiveOrPendingLlmJobStatus,
+  isTerminalLlmJobViewStatus,
+} from "~/lib/llm-jobs/view";
+import {
   fetchGuidelineJobs,
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
@@ -41,8 +45,6 @@ import {
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
 } from "~/lib/services/trial-matching.worker.server";
-
-const POLLING_PENDING_STATUSES = new Set(["pending", "queued", "processing"]);
 
 type GuidelinePollingFilters = {
   language?: LanguageCode;
@@ -109,8 +111,7 @@ export function getLlmJobPollingFlags(): LlmJobPollingFlags {
 }
 
 export function isPendingPollingStatus(status: string | null | undefined) {
-  if (!status) return false;
-  return POLLING_PENDING_STATUSES.has(status);
+  return isActiveOrPendingLlmJobStatus(status);
 }
 
 export async function fetchGuidelinePollingJobs(
@@ -605,7 +606,7 @@ function normalizeLegacyCompatibleStatus(
 }
 
 function isTerminalPollingStatus(status: string | null | undefined) {
-  return status === "completed" || status === "failed";
+  return isTerminalLlmJobViewStatus(status);
 }
 
 function shouldPreferFreshTerminalStatus(

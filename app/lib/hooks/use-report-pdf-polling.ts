@@ -3,6 +3,11 @@ import { useRevalidator } from "react-router";
 
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
+import {
+  type ReportPdfState,
+  resolveReportPdfState,
+  shouldPollReportPdfState,
+} from "~/lib/report-pdf/state";
 
 type UseReportPdfPollingOptions = {
   reportType: ReportPdfType | null | undefined;
@@ -14,7 +19,7 @@ type UseReportPdfPollingOptions = {
 
 type ReportPdfPollPayload = {
   signature?: string;
-  state?: "ready" | "generating" | "failed" | "missing";
+  state?: ReportPdfState;
 };
 
 export function useReportPdfPolling({
@@ -28,13 +33,16 @@ export function useReportPdfPolling({
   const previousSignatureRef = useRef<string | null>(null);
 
   const normalizedReportId = reportId?.trim() ?? "";
+  const pdfState = resolveReportPdfState({
+    reportStatus,
+    pdfKey,
+  });
 
   const shouldPoll =
     isEnabled &&
     Boolean(reportType) &&
     normalizedReportId.length > 0 &&
-    reportStatus === "completed" &&
-    !pdfKey;
+    shouldPollReportPdfState(pdfState);
 
   const pollUrl = useMemo(() => {
     if (!shouldPoll || !reportType) {
@@ -83,6 +91,7 @@ export function useReportPdfPolling({
 
   return {
     isPolling: shouldPoll,
+    pdfState,
     pollUrl,
   };
 }

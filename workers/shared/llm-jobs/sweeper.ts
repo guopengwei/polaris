@@ -4,6 +4,10 @@ import { and, eq, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
+import {
+  applyLlmJobTransition,
+  type LlmJobMachineSnapshot,
+} from "~/lib/llm-jobs/fsm";
 
 import type { LlmJobWorker } from "./types";
 
@@ -61,6 +65,40 @@ function recordSweepMetric(
   });
 }
 
+function createSweepSnapshot(input: {
+  readonly status: LlmJobMachineSnapshot["status"];
+  readonly phase: string;
+  readonly attempt: number;
+  readonly maxAttempts: number;
+  readonly sweepAttempts: number;
+  readonly traceId: string | null;
+  readonly availableAt: Date | null;
+  readonly queuedAt: Date | null;
+  readonly claimedAt: Date | null;
+  readonly leaseExpiresAt: Date | null;
+  readonly completedAt: Date | null;
+  readonly resultRef: string | null;
+  readonly lastError: string | null;
+  readonly updatedAt: Date | null;
+}): LlmJobMachineSnapshot {
+  return {
+    status: input.status,
+    phase: input.phase,
+    attempt: input.attempt,
+    maxAttempts: input.maxAttempts,
+    sweepAttempts: input.sweepAttempts,
+    traceId: input.traceId,
+    availableAt: input.availableAt,
+    queuedAt: input.queuedAt,
+    claimedAt: input.claimedAt,
+    leaseExpiresAt: input.leaseExpiresAt,
+    completedAt: input.completedAt,
+    resultRef: input.resultRef,
+    lastError: input.lastError,
+    updatedAt: input.updatedAt,
+  };
+}
+
 export async function sweepStuckLlmJobs(
   db: DrizzleD1Database<typeof schema>,
   queue: Queue,
@@ -87,7 +125,16 @@ export async function sweepStuckLlmJobs(
       phase: llmJobs.phase,
       status: llmJobs.status,
       attempt: llmJobs.attempt,
+      maxAttempts: llmJobs.maxAttempts,
       sweepAttempts: llmJobs.sweepAttempts,
+      traceId: llmJobs.traceId,
+      availableAt: llmJobs.availableAt,
+      queuedAt: llmJobs.queuedAt,
+      claimedAt: llmJobs.claimedAt,
+      leaseExpiresAt: llmJobs.leaseExpiresAt,
+      completedAt: llmJobs.completedAt,
+      resultRef: llmJobs.resultRef,
+      lastError: llmJobs.lastError,
       updatedAt: llmJobs.updatedAt,
     })
     .from(llmJobs)
@@ -118,16 +165,22 @@ export async function sweepStuckLlmJobs(
 
   for (const job of staleJobs) {
     if (job.sweepAttempts >= maxSweepAttempts) {
+      const next = applyLlmJobTransition(createSweepSnapshot(job), {
+        type: "sweep_fail",
+        error: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
+        now,
+      });
+
       const failed = await db
         .update(llmJobs)
         .set({
-          status: "failed",
-          lastError: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
-          completedAt: now,
-          traceId: null,
-          claimedAt: null,
-          leaseExpiresAt: null,
-          updatedAt: now,
+          status: next.status,
+          lastError: next.lastError,
+          completedAt: next.completedAt,
+          traceId: next.traceId,
+          claimedAt: next.claimedAt,
+          leaseExpiresAt: next.leaseExpiresAt,
+          updatedAt: next.updatedAt,
         })
         .where(
           and(
@@ -145,10 +198,10 @@ export async function sweepStuckLlmJobs(
           worker: job.worker,
           jobType: job.jobType,
           phase: job.phase,
-          status: "failed",
+          status: next.status,
           values: {
             attempt: job.attempt,
-            sweepAttempts: job.sweepAttempts,
+            sweepAttempts: next.sweepAttempts,
           },
           dims: {
             reason: "sweep_retry_cap",
@@ -158,17 +211,23 @@ export async function sweepStuckLlmJobs(
       continue;
     }
 
+    const next = applyLlmJobTransition(createSweepSnapshot(job), {
+      type: "sweep_requeue",
+      now,
+      sweepAttempts: job.sweepAttempts + 1,
+    });
+
     const reclaimed = await db
       .update(llmJobs)
       .set({
-        status: "queued",
-        sweepAttempts: job.sweepAttempts + 1,
-        traceId: null,
-        claimedAt: null,
-        leaseExpiresAt: null,
-        completedAt: null,
-        lastError: null,
-        updatedAt: job.updatedAt,
+        status: next.status,
+        sweepAttempts: next.sweepAttempts,
+        traceId: next.traceId,
+        claimedAt: next.claimedAt,
+        leaseExpiresAt: next.leaseExpiresAt,
+        completedAt: next.completedAt,
+        lastError: next.lastError,
+        updatedAt: next.updatedAt,
       })
       .where(
         and(
@@ -191,7 +250,7 @@ export async function sweepStuckLlmJobs(
       status: "reclaimed",
       values: {
         attempt: job.attempt,
-        sweepAttempts: job.sweepAttempts + 1,
+        sweepAttempts: next.sweepAttempts,
       },
     });
 
@@ -216,9 +275,9 @@ export async function sweepStuckLlmJobs(
         .where(
           and(
             eq(llmJobs.id, job.id),
-            eq(llmJobs.status, "queued"),
-            eq(llmJobs.sweepAttempts, job.sweepAttempts + 1),
-            eq(llmJobs.updatedAt, job.updatedAt),
+            eq(llmJobs.status, next.status),
+            eq(llmJobs.sweepAttempts, next.sweepAttempts),
+            eq(llmJobs.updatedAt, next.updatedAt),
           ),
         )
         .run();
@@ -231,7 +290,7 @@ export async function sweepStuckLlmJobs(
         status: "queued",
         values: {
           attempt: job.attempt,
-          sweepAttempts: job.sweepAttempts + 1,
+          sweepAttempts: next.sweepAttempts,
         },
         dims: {
           reason: "sweeper",
@@ -252,7 +311,7 @@ export async function sweepStuckLlmJobs(
         status: "requeue_send_failed",
         values: {
           attempt: job.attempt,
-          sweepAttempts: job.sweepAttempts + 1,
+          sweepAttempts: next.sweepAttempts,
         },
         error: message,
       });

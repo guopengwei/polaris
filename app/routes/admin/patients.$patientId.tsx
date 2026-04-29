@@ -69,6 +69,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
   type AdminPatientDetail,
   type AdminSupportConnection,
@@ -227,7 +228,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     };
 
     if (existing) {
-      if (existing.status === "queued" || existing.status === "processing") {
+      if (isActiveOrPendingLlmJobStatus(existing.status)) {
         clinicalSummaryTask = {
           taskId: existing.id,
           status: existing.status as ClinicalSummaryStatus,
@@ -509,7 +510,7 @@ export async function action({ request }: Route.ActionArgs) {
       };
 
       if (existing) {
-        if (existing.status === "queued" || existing.status === "processing") {
+        if (isActiveOrPendingLlmJobStatus(existing.status)) {
           return data<ClinicalSummaryRegenerateResponse>({
             status: "success",
             taskId: existing.id,
@@ -954,8 +955,7 @@ export default function AdminPatientDetailRoute({
                   className="min-h-11 px-4 md:min-h-9 md:px-3"
                   disabled={
                     clinicalSummaryFetcher.state !== "idle" ||
-                    clinicalSummaryTask?.status === "queued" ||
-                    clinicalSummaryTask?.status === "processing"
+                    isActiveOrPendingLlmJobStatus(clinicalSummaryTask?.status)
                   }
                 >
                   <RefreshCwIcon className="mr-2 h-4 w-4" />

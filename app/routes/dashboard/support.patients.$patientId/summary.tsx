@@ -34,6 +34,7 @@ import { aiTasks, llmJobs } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { supportPatientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import {
   normalizeSecondOpinionReport,
@@ -183,7 +184,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     };
 
     if (existing) {
-      if (existing.status === "queued" || existing.status === "processing") {
+      if (isActiveOrPendingLlmJobStatus(existing.status)) {
         clinicalSummaryTask = {
           taskId: existing.id,
           status: existing.status as ClinicalSummaryStatus,

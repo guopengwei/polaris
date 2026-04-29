@@ -39,6 +39,7 @@ import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
@@ -46,6 +47,7 @@ import {
   type SecondOpinionJobView,
   type SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
@@ -443,8 +445,8 @@ function SecondOpinionContent({
       return true;
     });
     // First try to find active job
-    const active = filtered.find(
-      (j) => j.status === "queued" || j.status === "processing",
+    const active = filtered.find((j) =>
+      isActiveOrPendingLlmJobStatus(j.status),
     );
     if (active) return active;
     // Otherwise return most recent completed job (fallback to latest attempt).
@@ -455,10 +457,7 @@ function SecondOpinionContent({
 
   const pendingJobs = useMemo(() => {
     if (!relevantJob) return [];
-    if (
-      relevantJob.status !== "queued" &&
-      relevantJob.status !== "processing"
-    ) {
+    if (!isActiveOrPendingLlmJobStatus(relevantJob.status)) {
       return [];
     }
     return [relevantJob];
@@ -506,10 +505,7 @@ function SecondOpinionContent({
   };
 
   // Show progress if there's an active job
-  if (
-    relevantJob &&
-    (relevantJob.status === "queued" || relevantJob.status === "processing")
-  ) {
+  if (relevantJob && isActiveOrPendingLlmJobStatus(relevantJob.status)) {
     return (
       <SecondOpinionProgressCard
         job={relevantJob}
@@ -654,11 +650,13 @@ function SecondOpinionReport({
   const t = translations.supportWorkspace.secondOpinion;
   const reportPdfActions = translations.common.reportPdfActions;
   const tabs = translations.dashboard.secondOpinionPage.tabs;
-  const isPdfReady = Boolean(
-    reportRecord.pdfKey && reportRecord.pdfKey !== "failed",
-  );
-  const isPdfFailed = reportRecord.pdfKey === "failed";
-  const isPdfGenerating = !reportRecord.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: reportRecord.status,
+    pdfKey: reportRecord.pdfKey,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = buildReportPdfDownloadPath(
     "second-opinion",
     reportRecord.id,

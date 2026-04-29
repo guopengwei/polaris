@@ -78,6 +78,8 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
@@ -478,11 +480,13 @@ export default function MolecularTumorBoardRoute() {
   const sectionParam = searchParams.get("section");
 
   const selectedTask = tasks[0] ?? null;
-  const isPdfReady = Boolean(
-    selectedTask?.pdfKey && selectedTask.pdfKey !== "failed",
-  );
-  const isPdfFailed = selectedTask?.pdfKey === "failed";
-  const isPdfGenerating = Boolean(selectedTask) && !selectedTask?.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: selectedTask?.status ?? null,
+    pdfKey: selectedTask?.pdfKey ?? null,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = selectedTask
     ? buildReportPdfDownloadPath("mtb", selectedTask.taskId)
     : null;
@@ -776,13 +780,12 @@ export default function MolecularTumorBoardRoute() {
   }, [viewMode]);
 
   const isRevalidating = revalidator.state !== "idle";
-  const activeTasks = tasks.filter(
-    (task) => task.status === "queued" || task.status === "processing",
+  const activeTasks = tasks.filter((task) =>
+    isActiveOrPendingLlmJobStatus(task.status),
   );
   const pollingTasks = tasks.filter(
     (task) =>
-      task.status === "queued" ||
-      task.status === "processing" ||
+      isActiveOrPendingLlmJobStatus(task.status) ||
       (task.status === "completed" && !task.reportMarkdown),
   );
   const hasActiveTask = activeTasks.length > 0;
@@ -854,8 +857,7 @@ export default function MolecularTumorBoardRoute() {
       ? (selectedTask.status as StatusBadgeProps["status"])
       : "pending";
 
-  const reportPulse =
-    selectedTask?.status === "processing" || selectedTask?.status === "queued";
+  const reportPulse = isActiveOrPendingLlmJobStatus(selectedTask?.status);
 
   return (
     <div className="flex flex-col gap-8">

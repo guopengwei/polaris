@@ -38,6 +38,8 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getPatientTrialMatches,
@@ -221,10 +223,7 @@ export default function SupportPatientTrialsRoute() {
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
-  const isRunning =
-    job?.status === "pending" ||
-    job?.status === "queued" ||
-    job?.status === "processing";
+  const isRunning = isActiveOrPendingLlmJobStatus(job?.status);
   // Hide stale results while a new matching run is in progress
   const trials = isRunning ? [] : rawTrials;
 
@@ -286,10 +285,7 @@ function TrialMatchingSection({
   const [assessmentLimit, setAssessmentLimit] = useState(5);
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
-  const isRunning =
-    job?.status === "pending" ||
-    job?.status === "queued" ||
-    job?.status === "processing";
+  const isRunning = isActiveOrPendingLlmJobStatus(job?.status);
   const showReportActions = Boolean(job && job.status === "completed");
   const reportDownloadHref = job
     ? buildReportPdfDownloadPath("trial-search", job.id)
@@ -298,9 +294,13 @@ function TrialMatchingSection({
     ? buildReportPdfEmailPath("trial-search", job.id)
     : null;
   const trialPdfKey = job?.trialSearchPdfKey ?? null;
-  const isPdfReady = Boolean(trialPdfKey && trialPdfKey !== "failed");
-  const isPdfFailed = trialPdfKey === "failed";
-  const isPdfGenerating = job?.status === "completed" && !trialPdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: job?.status ?? null,
+    pdfKey: trialPdfKey,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
 
   useReportPdfPolling({
     reportType: "trial-search",

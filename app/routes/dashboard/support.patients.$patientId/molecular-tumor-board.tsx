@@ -33,6 +33,7 @@ import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { managedPatientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
@@ -106,11 +107,13 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
 
   const selectedTask = tasks[0] ?? null;
-  const isPdfReady = Boolean(
-    selectedTask?.pdfKey && selectedTask.pdfKey !== "failed",
-  );
-  const isPdfFailed = selectedTask?.pdfKey === "failed";
-  const isPdfGenerating = Boolean(selectedTask) && !selectedTask?.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: selectedTask?.status ?? null,
+    pdfKey: selectedTask?.pdfKey ?? null,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = selectedTask
     ? buildReportPdfDownloadPath("mtb", selectedTask.taskId)
     : null;

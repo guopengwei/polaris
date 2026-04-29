@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  advanceLlmJobPhase,
   cancelLlmJob,
   claimLlmJob,
   completeLlmJob,
@@ -263,6 +264,36 @@ describe("shared llm job runtime contract", () => {
     expect(
       Math.abs((job?.availableAt?.getTime() ?? 0) - nextAvailableAt.getTime()),
     ).toBeLessThan(1_000);
+  });
+
+  it("advances the phase for the current processing attempt only", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+
+    const claimed = await claimJob(jobId);
+    expect(claimed).not.toBeNull();
+
+    const staleAdvance = await advanceLlmJobPhase(context.db, {
+      jobId,
+      attempt: (claimed?.job.attempt ?? 0) + 1,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      phase: "stale_phase",
+    });
+    const advanced = await advanceLlmJobPhase(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      phase: "gemini_extraction",
+    });
+    const job = await readJob(jobId);
+
+    expect(staleAdvance).toBe(false);
+    expect(advanced).toBe(true);
+    expect(job?.status).toBe("processing");
+    expect(job?.phase).toBe("gemini_extraction");
   });
 
   it("skips stale completion after the job is reclaimed", async () => {

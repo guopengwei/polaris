@@ -75,6 +75,8 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -190,9 +192,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const reports = await listDeepSearchReports(user.id);
   const pendingReportId =
-    reports.find(
-      (report) => report.status === "processing" || report.status === "queued",
-    )?.id ?? null;
+    reports.find((report) => isActiveOrPendingLlmJobStatus(report.status))
+      ?.id ?? null;
   let fallbackId: string | null = null;
 
   if (!startNewSearch && requestedReportId) {
@@ -380,9 +381,9 @@ export default function DeepSearchDashboardPage() {
 
   // Derive view states
   const emptyState = reports.length === 0;
-  const isProgressView =
-    activeReport?.report.status === "processing" ||
-    activeReport?.report.status === "queued";
+  const isProgressView = isActiveOrPendingLlmJobStatus(
+    activeReport?.report.status,
+  );
   const showHistoryEmptyState = filteredReports.length === 0;
   const paymentRequiredToastMessage = t.newSearch.paymentRequiredToast;
   const suggestionsLabel = t.newSearch.suggestionsLabel;
@@ -553,18 +554,20 @@ export default function DeepSearchDashboardPage() {
 
   const reportSummary = viewerProps.report;
   const citations = viewerProps.citations;
-  const isPdfReady = Boolean(
-    reportSummary?.pdfKey && reportSummary.pdfKey !== "failed",
-  );
-  const isPdfFailed = reportSummary?.pdfKey === "failed";
-  const isPdfGenerating = Boolean(reportSummary) && !reportSummary?.pdfKey;
+  const reportStatus = reportSummary?.status ?? null;
+  const pdfState = resolveReportPdfState({
+    reportStatus,
+    pdfKey: reportSummary?.pdfKey ?? null,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = reportSummary
     ? buildReportPdfDownloadPath("deep-search", reportSummary.id)
     : null;
   const reportEmailEndpoint = reportSummary
     ? buildReportPdfEmailPath("deep-search", reportSummary.id)
     : null;
-  const reportStatus = reportSummary?.status ?? null;
   useReportPdfPolling({
     reportType: "deep-search",
     reportId: reportSummary?.id ?? null,

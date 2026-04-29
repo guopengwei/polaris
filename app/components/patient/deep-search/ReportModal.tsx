@@ -30,6 +30,7 @@ import {
 } from "~/lib/constants/report-pdf";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
@@ -89,9 +90,13 @@ export function DeepSearchReportModal({
   const reportCopy = dictionary.common.reports;
   const reportPdfActions = dictionary.common.reportPdfActions;
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
-  const isPdfReady = Boolean(report?.pdfKey && report.pdfKey !== "failed");
-  const isPdfFailed = report?.pdfKey === "failed";
-  const isPdfGenerating = Boolean(report) && !report?.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: report?.status ?? null,
+    pdfKey: report?.pdfKey ?? null,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = report
     ? buildReportPdfDownloadPath("deep-search", report.id)
     : null;

@@ -80,6 +80,8 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
   buildTrialShareSummary,
   getPatientTrialMatchById,
@@ -455,7 +457,7 @@ export default function TrialsRoute({
   const trialJobsPollUrl = proxyPatientId
     ? `/api/poll/trial-jobs?patientId=${encodeURIComponent(proxyPatientId)}`
     : "/api/poll/trial-jobs";
-  const isJobRunning = job?.status === "queued" || job?.status === "processing";
+  const isJobRunning = isActiveOrPendingLlmJobStatus(job?.status);
   // Hide stale results while a new matching run is in progress
   const trials = isJobRunning ? [] : rawTrials;
   const t = useTrialsTranslations();
@@ -517,10 +519,7 @@ export default function TrialsRoute({
   const wasAssessing = useRef(false);
   const pollingSignatureRef = useRef<string | null>(null);
   const pendingJobs = useMemo(
-    () =>
-      job && (job.status === "queued" || job.status === "processing")
-        ? [job]
-        : [],
+    () => (job && isActiveOrPendingLlmJobStatus(job.status) ? [job] : []),
     [job],
   );
   const shouldShowReportActions = Boolean(job && job.status === "completed");
@@ -531,9 +530,13 @@ export default function TrialsRoute({
     ? buildReportPdfEmailPath("trial-search", job.id)
     : null;
   const trialPdfKey = job?.trialSearchPdfKey ?? null;
-  const isTrialPdfReady = Boolean(trialPdfKey && trialPdfKey !== "failed");
-  const isTrialPdfFailed = trialPdfKey === "failed";
-  const isTrialPdfGenerating = job?.status === "completed" && !trialPdfKey;
+  const trialPdfState = resolveReportPdfState({
+    reportStatus: job?.status ?? null,
+    pdfKey: trialPdfKey,
+  });
+  const isTrialPdfReady = trialPdfState === "ready";
+  const isTrialPdfFailed = trialPdfState === "failed";
+  const isTrialPdfGenerating = trialPdfState === "generating";
 
   useReportPdfPolling({
     reportType: "trial-search",
@@ -934,10 +937,7 @@ export default function TrialsRoute({
     toast.error(t.matching.paymentRequiredToast);
   }, [paymentRequired, t.matching.paymentRequiredToast]);
 
-  const showJobProgress =
-    job?.status === "queued" ||
-    job?.status === "processing" ||
-    job?.status === "pending";
+  const showJobProgress = isActiveOrPendingLlmJobStatus(job?.status);
   const progressInfo =
     showJobProgress && job
       ? getTrialMatchingProgress(
