@@ -66,7 +66,7 @@ describe("landing page feature introductions", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Advanced reviews are introduced as caregiver workflows.",
+        name: "Caregiver analysis connects the oncology plan to daily support.",
       }),
     ).toBeTruthy();
     expect(
@@ -77,7 +77,9 @@ describe("landing page feature introductions", () => {
       screen.getByRole("heading", { name: "Molecular Tumor Board" }),
     ).toBeTruthy();
     expect(
-      screen.getByText(/not exposed as direct patient actions/i),
+      screen.getByText(
+        /advanced clinical review tools remain available through invited caregivers/i,
+      ),
     ).toBeTruthy();
   });
 });
