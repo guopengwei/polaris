@@ -35,6 +35,7 @@ async function callWorker(
 
 describe("gemini proxy worker guard rails", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     globalThis.fetch = originalFetch;
   });
@@ -181,6 +182,7 @@ describe("gemini proxy worker guard rails", () => {
 
 describe("gemini proxy worker json forwarding", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     globalThis.fetch = originalFetch;
   });
@@ -256,6 +258,44 @@ describe("gemini proxy worker json forwarding", () => {
       "genai-js/1.0.0",
     );
     expect(await upstreamRequest.text()).toContain('"ping"');
+  });
+
+  it("caps client requested server timeout below the Cloudflare 524 window", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker(
+      "/v1beta/models/gemini-3.1-pro-preview:generateContent",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/json",
+          "x-server-timeout": "600",
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "think carefully" }] }],
+        }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+
+    const call = fetchMock.mock.calls[0] as
+      | [RequestInfo | URL, ...unknown[]]
+      | undefined;
+    expect(call).toBeDefined();
+    if (!call) {
+      throw new Error("expected upstream request");
+    }
+    const upstreamRequest = call[0] as Request;
+
+    expect(upstreamRequest.headers.get("x-server-timeout")).toBe("110");
   });
 
   it("strips hop-by-hop headers while preserving safe headers", async () => {
@@ -365,6 +405,54 @@ describe("gemini proxy worker json forwarding", () => {
     });
   });
 
+  it("returns 504 when the upstream stays silent past the proxy timeout", async () => {
+    vi.useFakeTimers();
+
+    const capturedSignals: AbortSignal[] = [];
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const signal =
+        typeof input === "object" && input !== null && "signal" in input
+          ? input.signal
+          : null;
+      if (signal) {
+        capturedSignals.push(signal);
+      }
+      return new Promise<Response>((_resolve, reject) => {
+        signal?.addEventListener("abort", () => {
+          reject(new DOMException("The operation was aborted.", "AbortError"));
+        });
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const responsePromise = callWorker(
+      "/v1beta/models/gemini-3.1-pro-preview:generateContent",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "slow request" }] }],
+        }),
+      },
+    );
+
+    await vi.advanceTimersByTimeAsync(111_000);
+    await Promise.resolve();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(capturedSignals[0]?.aborted).toBe(true);
+
+    const response = await responsePromise;
+
+    expect(response.status).toBe(504);
+    await expect(response.json()).resolves.toEqual({
+      error: "upstream_timeout",
+    });
+  });
+
   it("forwards upload request bodies without parsing", async () => {
     const fetchMock = vi.fn(async () => {
       return new Response(JSON.stringify({ name: "files/123" }), {
@@ -456,6 +544,111 @@ describe("gemini proxy worker json forwarding", () => {
 
     await expect(textPromise).resolves.toBe(
       "data: first\\n\\ndata: second\\n\\n",
+    );
+  });
+
+  it("does not apply the non-streaming timeout to streamGenerateContent requests", async () => {
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    const fetchMock = vi.fn(async () => {
+      return new Response("data: first\\n\\n", {
+        status: 200,
+        headers: { "content-type": "text/event-stream" },
+      });
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker(
+      "/v1beta/models/gemini-3.1-pro-preview:streamGenerateContent?alt=sse",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "stream please" }] }],
+        }),
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(setTimeoutSpy).not.toHaveBeenCalledWith(
+      expect.any(Function),
+      110_000,
+    );
+  });
+
+  it("does not abort streaming upstream responses at the non-streaming timeout", async () => {
+    vi.useFakeTimers();
+
+    const encoder = new TextEncoder();
+    let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+    const capturedSignals: AbortSignal[] = [];
+    const stream = new ReadableStream({
+      start(ctrl) {
+        controller = ctrl;
+        ctrl.enqueue(encoder.encode("data: first\\n\\n"));
+      },
+    });
+
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const signal =
+        typeof input === "object" && input !== null && "signal" in input
+          ? input.signal
+          : null;
+      if (signal) {
+        capturedSignals.push(signal);
+      }
+      return Promise.resolve(
+        new Response(stream, {
+          status: 200,
+          headers: { "content-type": "text/event-stream" },
+        }),
+      );
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const response = await callWorker(
+      "/v1beta/models/gemini-3.1-pro-preview:streamGenerateContent?alt=sse",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer proxy-token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "stream slowly" }] }],
+        }),
+      },
+    );
+
+    await vi.advanceTimersByTimeAsync(600_000);
+    await Promise.resolve();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(capturedSignals[0]?.aborted).not.toBe(true);
+
+    const call = fetchMock.mock.calls[0] as
+      | [RequestInfo | URL, ...unknown[]]
+      | undefined;
+    expect(call).toBeDefined();
+    if (!call) {
+      throw new Error("expected upstream request");
+    }
+    expect((call[0] as Request).url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:streamGenerateContent?alt=sse",
+    );
+
+    if (!controller) {
+      throw new Error("stream controller missing");
+    }
+    const textPromise = response.text();
+    controller.enqueue(encoder.encode("data: done\\n\\n"));
+    controller.close();
+
+    await expect(textPromise).resolves.toBe(
+      "data: first\\n\\ndata: done\\n\\n",
     );
   });
 
