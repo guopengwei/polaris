@@ -842,6 +842,16 @@ async function processSecondOpinionJob(
     return existingJob;
   }
 
+  const recoveredSecondOpinionJob = await recoverCompletedSecondOpinionJob(
+    context,
+    existingJob,
+    payload,
+    logger,
+  );
+  if (recoveredSecondOpinionJob) {
+    return recoveredSecondOpinionJob;
+  }
+
   // If the job is already marked as processing and this delivery attempt is not
   // newer than what we've recorded, treat it as a concurrent duplicate.
   if (
@@ -880,6 +890,58 @@ async function processSecondOpinionJob(
   return markSecondOpinionJobCompleted(context, job, {
     resultId: result.id,
     result: serializeSecondOpinion(result),
+  });
+}
+
+async function recoverCompletedSecondOpinionJob(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+  payload: SecondOpinionQueueMessage,
+  logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
+): Promise<SecondOpinionJobRow | null> {
+  if (job.type !== "second-opinion") {
+    return null;
+  }
+
+  const guidelineId = payload.guidelineId ?? job.guidelineId;
+  const contextHash = payload.contextHash ?? job.contextHash;
+  const questionHash = payload.questionHash ?? job.questionHash;
+  if (!guidelineId || !contextHash || !questionHash) {
+    return null;
+  }
+
+  const language = normaliseSecondOpinionLanguage(
+    payload.language ?? job.language,
+  );
+  const report = await loadSecondOpinion(
+    context,
+    job.patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+    language,
+  );
+
+  if (report?.status !== "completed") {
+    return null;
+  }
+
+  const reportGeneratedAt =
+    report.generatedAt?.getTime() ?? report.updatedAt?.getTime() ?? 0;
+  const jobQueuedAt = job.queuedAt.getTime();
+  if (payload.force && reportGeneratedAt < jobQueuedAt) {
+    return null;
+  }
+
+  logger.info("Recovering completed second-opinion report for pending job", {
+    reportId: report.id,
+    jobStatus: job.status,
+    jobAttempts: job.attempts ?? 0,
+  });
+
+  return markSecondOpinionJobCompleted(context, job, {
+    resultId: report.id,
+    result: serializeSecondOpinion(report),
   });
 }
 

@@ -559,6 +559,16 @@ async function processGuidelineJob(
     return existingJob;
   }
 
+  const recoveredAnalysisJob = await recoverCompletedAnalysisJob(
+    context,
+    existingJob,
+    payload,
+    logger,
+  );
+  if (recoveredAnalysisJob) {
+    return recoveredAnalysisJob;
+  }
+
   // If the job is already marked as processing and this delivery attempt is not
   // newer than what we've recorded, treat it as a concurrent duplicate.
   if (
@@ -612,6 +622,59 @@ async function processGuidelineJob(
     default:
       throw new Error(`Unsupported guideline job type: ${payload.type}`);
   }
+}
+
+async function recoverCompletedAnalysisJob(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  payload: GuidelineQueueMessage,
+  logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+): Promise<GuidelineJobRow | null> {
+  if (payload.type !== "analysis") {
+    return null;
+  }
+
+  const guidelineId = payload.guidelineId ?? job.guidelineId;
+  if (!guidelineId || !job.contextHash) {
+    return null;
+  }
+
+  const canonicalGuidelineId =
+    resolveCanonicalNccnGuidelineId(guidelineId) ?? guidelineId;
+  const audience = normalizeGuidelineAudience(payload.audience ?? job.audience);
+  const language = normalizeQueueLanguage(payload.language ?? job.language);
+  const analysis = await loadAnalysisRun(
+    context,
+    job.patientId,
+    canonicalGuidelineId,
+    job.contextHash,
+    language,
+    audience,
+  );
+
+  if (analysis?.status !== "completed") {
+    return null;
+  }
+
+  const analysisGeneratedAt =
+    analysis.generatedAt?.getTime() ?? analysis.updatedAt?.getTime() ?? 0;
+  const jobQueuedAt = job.queuedAt.getTime();
+  if (payload.force && analysisGeneratedAt < jobQueuedAt) {
+    return null;
+  }
+
+  logger.info("Recovering completed guideline analysis for pending job", {
+    analysisId: analysis.id,
+    jobStatus: job.status,
+    jobAttempts: job.attempts ?? 0,
+  });
+
+  return markGuidelineJobCompleted(
+    context,
+    job,
+    { resultId: analysis.id, result: serializeAnalysis(analysis) },
+    "analysis",
+  );
 }
 
 async function runRecommendationJob(
