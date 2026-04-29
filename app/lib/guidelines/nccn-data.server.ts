@@ -1,12 +1,8 @@
+import { NCCN_MARKDOWN_FILES } from "../../../config/NCCN/catalog";
 import {
   getGuidelineAliasSearchPhrases,
   resolveCanonicalGuidelineId,
 } from "./nccn-aliases";
-
-const NCCN_MARKDOWN_MODULES = import.meta.glob("../../../config/NCCN/*.md", {
-  eager: true,
-  import: "default",
-}) as Record<string, string>;
 
 export type NccnGuidelineSection = {
   heading: string;
@@ -61,14 +57,9 @@ type GuidelineFileEntry = {
   content: string;
 };
 
-const GUIDELINE_FILES: GuidelineFileEntry[] = Object.entries(
-  NCCN_MARKDOWN_MODULES,
-)
-  .map(([path, content]) => ({
-    fileName: path.split("/").at(-1) ?? path,
-    content,
-  }))
-  .sort((left, right) => left.fileName.localeCompare(right.fileName));
+const GUIDELINE_FILES: GuidelineFileEntry[] = [...NCCN_MARKDOWN_FILES].sort(
+  (left, right) => left.fileName.localeCompare(right.fileName),
+);
 
 function parseHeading(markdown: string) {
   const lines = markdown.split(/\r?\n/);
