@@ -144,4 +144,42 @@ describe("guideline audience separation", () => {
     expect(capturedPrompt).toContain("notice changes early");
     expect(capturedPrompt).not.toContain("360-Degree Patient Strategy Report");
   });
+
+  it("builds patient prompts around clinician guideline sections, not patient-guide sections", async () => {
+    let capturedPrompt = "";
+    const generateContent = vi.fn(async (request: { contents: unknown[] }) => {
+      const content = request.contents[0] as {
+        parts: Array<{ text: string }>;
+      };
+      capturedPrompt = content.parts[0]?.text ?? "";
+      return { text: JSON.stringify(validGuidelinePayload()) };
+    });
+    const client = {
+      models: {
+        generateContent,
+      },
+    };
+
+    await performGuidelineAnalysis(
+      client as never,
+      "Patient has pancreatic adenocarcinoma and jaundice.",
+      "Pancreatic Adenocarcinoma",
+      [
+        "# NCCN Guideline Reference: Pancreatic Adenocarcinoma",
+        "## Disease Scope",
+        "## Initial Evaluation and Diagnosis",
+        "## Biomarkers, Germline Testing, and Molecular Profiling",
+        "## Primary Treatment Pathways",
+      ].join("\n\n"),
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "patient" } as never,
+    );
+
+    expect(capturedPrompt).toContain("# CLINICIAN NCCN GUIDELINE SECTIONS");
+    expect(capturedPrompt).toContain("Disease Scope");
+    expect(capturedPrompt).toContain("Biomarkers");
+    expect(capturedPrompt).not.toContain("# PATIENT-FACING GUIDELINE SECTIONS");
+    expect(capturedPrompt).not.toContain("NCCN patient guide");
+  });
 });

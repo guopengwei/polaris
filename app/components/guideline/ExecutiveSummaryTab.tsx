@@ -35,6 +35,12 @@ export function ExecutiveSummaryTab({
   const common = translations.common;
   const guidelineKeyPoints = guidelineReference?.sections.keyPoints;
   const guidelineGlossary = guidelineReference?.sections.glossary;
+  const guidelineReferenceSections =
+    guidelineReference?.referenceSections.filter(
+      (section) =>
+        section.heading !== guidelineKeyPoints?.heading &&
+        section.heading !== guidelineGlossary?.heading,
+    ) ?? [];
   const guidelineMeta = (() => {
     if (!guidelineReference) return null;
     if (guidelineReference.version && guidelineReference.updatedAt) {
@@ -126,7 +132,9 @@ export function ExecutiveSummaryTab({
         </CardContent>
       </Card>
 
-      {(guidelineKeyPoints || guidelineGlossary) && (
+      {(guidelineKeyPoints ||
+        guidelineGlossary ||
+        guidelineReferenceSections.length > 0) && (
         <Card>
           <CardHeader>
             <CardTitle>{guidelineReference?.title}</CardTitle>
@@ -155,6 +163,14 @@ export function ExecutiveSummaryTab({
                 </Markdown>
               </div>
             ) : null}
+            {guidelineReferenceSections.slice(0, 4).map((section) => (
+              <div key={section.heading} className="space-y-2">
+                <h4 className="font-semibold text-sm">{section.heading}</h4>
+                <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-6 space-y-2 text-muted-foreground">
+                  {section.content}
+                </Markdown>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}

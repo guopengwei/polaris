@@ -1,155 +1,195 @@
-<!-- Source: Small Bowel Adenocarcinoma.md -->
+# Small Bowel Adenocarcinoma
 
-# Small Bowel Adenocarcinoma - Version 3.2024 (April 30, 2024)
+Source: NCCN Guidelines, Version 2.2026, April 7, 2026.
 
-## Chapters
+## Scope
 
-### Chapter 1: About Small Bowel Adenocarcinoma
-#### Key points
-*   **Definition:** Small bowel adenocarcinomas start in mucus-making cells on the inner lining of the small bowel.
-*   **Clinical Trials:** Seeking treatment within a clinical trial is encouraged for these uncommon cancers.
-*   **Anatomy and Symptoms:**
-    *   **Duodenum:** The first part of the small bowel; more than 50% of small bowel adenocarcinomas start here. Tumors can block food passage, causing vomiting.
-    *   **Jejunum and Ileum:** Lower sections. Tumors may cause nausea, vomiting, constipation, cramping, and abdominal pain.
-    *   **Gastrointestinal (GI) Bleeding:** Common; blood loss causes iron deficiency anemia (fatigue, weakness, pale skin).
-*   **Progression:** If untreated, cancer grows through the bowel wall toward other organs/tissues and can spread via lymph or blood to lymph nodes or distant organs.
-*   **Prognosis:** Surgery is the only way to cure it. Relapse (recurrence) occurs in about 1 in 3 people after surgery.
+These recommendations apply to small bowel adenocarcinoma (SBA), including duodenal, jejunal, and ileal primaries. They do not cover small bowel GIST, neuroendocrine tumors, lymphomas, or ampullary adenocarcinoma. Management is organized by anatomic site, resectability/metastatic status, and mismatch repair/microsatellite status.
 
-### Chapter 2: Who Gets Small Bowel Adenocarcinoma?
-#### Key points
-*   **Diagnosis:** Often diagnosed at an earlier age and later stage than colorectal cancer because there is no standard screening method.
-*   **Risk Factors:**
-    *   **Lifestyle:** Alcohol, tobacco, low-fiber diet, high intake of red or processed meats, and sugary drinks.
-    *   **Inflammatory Bowel Disease (IBD):** Ulcerative colitis and Crohn’s disease increase risk, especially in the ileum.
-    *   **Celiac Disease:** May raise the risk of small bowel adenocarcinoma.
-    *   **Hereditary Syndromes:**
-        *   **Lynch Syndrome:** Caused by inherited mutations in mismatch repair (MMR) genes.
-        *   **Peutz-Jeghers Syndrome:** Causes polyps in the jejunum and ileum where cancer can start.
-        *   **Familial Adenomatous Polyposis (FAP):** Rare syndrome causing numerous polyps that can become invasive.
+Clinical trial enrollment is encouraged whenever appropriate because SBA-specific prospective evidence is limited and many systemic therapy recommendations are extrapolated from colorectal cancer.
 
-### Chapter 3: Testing and Treatment Planning
-#### Key points
-*   **Imaging:**
-    *   **Computed Tomography (CT):** Main imaging test for staging. Recommended scans include chest, abdomen, and pelvis (usually with contrast).
-    *   **MRI:** Used if CT contrast cannot be used or if CT images are unclear.
-*   **Endoscopy Procedures:**
-    *   **Esophagogastroduodenoscopy (EGD):** Recommended for suspected tumors in the duodenum.
-    *   **Endoscopic Ultrasound (EUS):** Used during EGD if tumor location or extent is unclear, or to biopsy nearby lymph nodes.
-    *   **Balloon Enteroscopy:** Used when the bowel is narrowed by scar tissue (strictures), often from IBD.
-    *   **Capsule Endoscopy:** Swallowing a tiny camera; used if other imaging/endoscopy cannot find the problem.
-*   **Biopsy and Tissue Testing:**
-    *   **Mismatch Repair (MMR) Testing:** **All small bowel adenocarcinomas must be tested.**
-        *   **dMMR/MSI-H:** Mismatch repair deficiency or microsatellite instability-high (abnormal).
-        *   **pMMR/MSS:** Mismatch repair proficient or microsatellite stable (normal).
-    *   **Lynch Syndrome:** If the cancer is dMMR/MSI-H, testing for Lynch syndrome (via blood or saliva) is required.
-*   **Blood Tests:**
-    *   **General Health:** Complete blood count (CBC) and comprehensive metabolic panel (CMP).
-    *   **Tumor Markers:** CA 19-9 and CEA. High levels at diagnosis often indicate a higher cancer stage.
-*   **Fertility:** Discuss fertility preservation options with the care team before starting treatment if you wish to have children later.
-*   **Genetic Counseling:** Recommended if an inherited syndrome is suspected.
+## Initial Workup and Diagnosis
 
-### Chapter 4: Treatment for Non-metastatic Cancer (Stage 1, 2, and 3)
-#### Key points
-*   **Resection (Surgery):** Recommended if the cancer is resectable. Nearby lymph nodes are also removed.
-    *   **Whipple Procedure:** Often for tumors in the duodenum.
-    *   **Segmentectomy:** Often for tumors in the jejunum or ileum.
-*   **Treatment Logic by Stage:**
-    *   **Stage 1:** Observation is recommended after surgery.
-    *   **Stage 2 (T3 or T4, N0, M0):**
-        *   If dMMR or MSI-H: Observation is recommended.
-        *   If pMMR or MSS: May be observed or treated with chemotherapy.
-    *   **Stage 3 (Node Positive):** Chemotherapy is recommended after surgery. Radiation may be added.
-*   **Unresectable Non-metastatic Cancer:**
-    1.  Initial treatment: Chemotherapy.
-    2.  If chemotherapy makes the tumor resectable: Surgery.
-    3.  If it remains unresectable: Chemoradiation or continued/different systemic therapy.
-    4.  **Bowel Obstruction:** Must be unblocked (surgery or stent) before starting systemic therapy.
+- Imaging: abdomen/pelvis CT or MRI and chest CT. Abdomen/pelvis CT should generally use IV and oral contrast unless contraindicated. MRI/MR enterography may substitute when CT contrast is not suitable or when small bowel visualization is inadequate.
+- FDG-PET/CT is not routine. It may be considered only when CT or MRI findings are equivocal, including concern for peritoneal disease.
+- For suspected duodenal disease, perform EGD with EUS when needed for tissue diagnosis, pretherapeutic staging, or distinction from ampullary, distal bile duct, or pancreatic head primaries. MRCP may help when biliary obstruction makes the site of origin unclear.
+- Push or device-assisted enteroscopy can be considered for selected strictures or hard-to-reach lesions and can allow biopsy. Capsule endoscopy can be considered if imaging and other endoscopy fail to identify a suspected primary, but it is not preferred for initial diagnosis because it cannot biopsy and is contraindicated with obstruction or strictures.
+- Baseline labs and markers: CBC, chemistry profile, CEA, and CA 19-9.
+- Obtain biopsy with pathology review when feasible before resection.
+- Test all newly diagnosed SBA for MMR or MSI. Depending on tumor site and history, assess for celiac disease and Crohn's disease.
+- Counsel all patients about familial cancer risk and consider genetic risk assessment, including Lynch syndrome, FAP, Peutz-Jeghers syndrome, and other polyposis syndromes.
+- Before capecitabine or other fluoropyrimidine exposure, consider DPYD testing according to fluoropyrimidine toxicity guidance unless treatment is urgently needed.
+- Screen for distress and social needs as part of care planning.
 
-#### Chemotherapy Regimens
-| Regimen | Components |
-| :--- | :--- |
-| **FOLFOX** | Leucovorin + fluorouracil + oxaliplatin |
-| **CAPEOX** | Capecitabine + oxaliplatin |
-| **FOLFIRI** | Leucovorin + fluorouracil + irinotecan |
-| **FOLFIRINOX** | Leucovorin + fluorouracil + irinotecan + oxaliplatin |
-| **5-FU/LV** | Fluorouracil + leucovorin |
-| **Capecitabine** | Capecitabine |
+## Pathology, Staging, and Risk Stratification
 
-**Side Effect Notes:**
-*   **Oxaliplatin ("OX"):** Can cause permanent nerve damage (neuropathy) in fingers and toes.
-*   **Irinotecan ("IRI"):** Causes abdominal cramping, nausea, diarrhea, and hair loss.
-*   **Capecitabine:** Can cause hand-foot syndrome (redness, swelling, pain, or blisters on palms/soles).
+Pathology reports should include primary site, grade, tumor depth, number of nodes examined and positive, margin status, lymphovascular invasion, MMR/MSI status, evidence of celiac disease or Crohn's disease, and polyps.
 
-### Chapter 5: Surveillance after Surgery
-#### Key points
-*   **Purpose:** To check for recurrence or new cancer growth.
-*   **Schedule:**
-    *   **Physical exam and blood tests (CEA/CA 19-9):** Every 3 to 6 months for the first 2 years; then every 6 months for the next 3 years.
-    *   **CT (Chest, Abdomen, Pelvis):** Every 6 to 12 months for the first 2 years; then once a year for the next 3 to 5 years.
-*   **Special Cases:** People with IBD or Lynch syndrome may require more intensive surveillance, including endoscopy.
+Key AJCC 8th edition staging concepts:
 
-### Chapter 6: Metastatic (Stage 4) Cancer
-#### Key points
-*   **Definition:** Cancer has spread to distant organs (liver, lungs, abdominal lining). Surgery (metastasectomy) is rarely an option.
-*   **Biomarker Testing:** All metastatic SBA should be tested for:
-    *   dMMR/MSI-H
-    *   *BRAF* mutations
-    *   HER2 gene amplifications
-    *   **Next-Generation Sequencing (NGS):** Used to find rare biomarkers like *POLE/POLD1*, *RET* fusions, *NTRK* fusions, and TMB-H.
-*   **Systemic Therapy Logic:**
-    *   **First-line for dMMR/MSI-H or *POLE/POLD1*:** Checkpoint inhibitor immunotherapy (Nivolumab, Nivolumab + Ipilimumab, Pembrolizumab, or Dostarlimab-gxly).
-    *   **First-line for others:** Chemotherapy. If recent FOLFOX/CAPEOX was used, avoid further oxaliplatin to prevent nerve damage. Options include irinotecan-based regimens, docetaxel, or paclitaxel.
+- Tis: high-grade dysplasia/carcinoma in situ.
+- T1: lamina propria or submucosa invasion.
+- T2: muscularis propria invasion.
+- T3: through muscularis propria into subserosa or nonperitonealized perimuscular tissue.
+- T4: perforates visceral peritoneum or directly invades other organs/structures.
+- N1: 1-2 positive regional nodes; N2: 3 or more positive regional nodes.
+- Stage I: T1-2 N0 M0; stage IIA: T3 N0 M0; stage IIB: T4 N0 M0; stage IIIA: any T N1 M0; stage IIIB: any T N2 M0; stage IV: any T any N M1.
 
-#### Biomarker-Based Targeted Therapy
-| Biomarker | Targeted Therapies |
-| :--- | :--- |
-| **dMMR/MSI-H or POLE/POLD1** | Dostarlimab-gxly, Nivolumab ± Ipilimumab, Pembrolizumab |
-| **BRAF V600E mutation** | Dabrafenib + trametinib |
-| **TMB-H** | Pembrolizumab |
-| **NTRK gene fusion** | Entrectinib or Larotrectinib |
-| **RET gene fusion** | Selpercatinib |
-| **HER2 gene amplification** | Fam-trastuzumab deruxtecan-nxki |
+Adequate nodal evaluation is important. The surgical goal is resection and evaluation of at least 8 lymph nodes when possible. High-risk stage II features include close or positive margins, inadequate lymph node sampling (less than 5 nodes for duodenal tumors or less than 8 nodes for jejunal/ileal tumors), tumor perforation, and consideration of lymphovascular invasion, perineural invasion, or poor differentiation.
 
-### Chapter 7: Survivorship
-#### Key points
-*   **Survivorship Care Plan:** Should include treatment history, potential late effects, and monitoring recommendations.
-*   **Nerve Damage:** If oxaliplatin-induced pain is persistent, duloxetine, gabapentin, or pregabalin may help.
-*   **Healthy Habits:**
-    *   Exercise: At least 150 minutes per week.
-    *   Diet: Rich in plant-based foods; gluten-free if celiac.
-    *   Screening: Continue standard screenings for other cancers (breast, prostate, skin).
+## Biomarkers and Molecular Testing
 
-## Key points (all chapters)
-*   Small bowel adenocarcinoma is rare and often diagnosed at advanced stages; clinical trials are encouraged.
-*   Surgery is the primary curative treatment, but recurrence occurs in about 33% of cases.
-*   **MMR/MSI testing is mandatory for all patients.**
-*   Staging is primarily done via CT scans of the chest, abdomen, and pelvis.
-*   Treatment for Stage 2 depends on MMR status (dMMR usually means observation; pMMR may include chemotherapy).
-*   Stage 3 and unresectable cases typically require chemotherapy.
-*   Metastatic (Stage 4) treatment is driven by biomarker testing (NGS), with immunotherapy preferred for dMMR/MSI-H or *POLE/POLD1* mutations.
+- Universal MMR/MSI testing is recommended for newly diagnosed SBA because dMMR/MSI-H status affects prognosis, Lynch syndrome evaluation, and systemic treatment selection.
+- In metastatic or recurrent disease, perform biomarker testing rapidly, preferably through broad multigene panel testing.
+- Metastatic/recurrent testing should include RAS/KRAS, BRAF V600E, HER2 (ERBB2) overexpression or amplification, MMR/MSI if not already done, TMB, POLE/POLD1, RET fusions, and NTRK1/2/3 fusions.
+- dMMR/MSI-H and POLE/POLD1 ultra-hypermutated tumors are treated as immunotherapy-sensitive categories in several settings.
 
-## Questions to ask (all chapters)
-*   Do you consult NCCN recommendations?
-*   How do my age and health affect my options?
-*   What are the benefits and risks of each option?
-*   When will I know the results of biomarker testing?
-*   Am I a candidate for surgery? What type?
-*   How likely is the cancer to return?
-*   What follow-up testing is needed?
-*   Where has the cancer spread?
-*   Does my cancer have biomarkers?
-*   What is my prognosis?
-*   Am I a candidate for a clinical trial?
+## Primary Treatment: Resectable Disease
 
-## Words to know (glossary)
-*   **Adenocarcinoma:** Cancer that starts in mucus-making cells.
-*   **dMMR/MSI-H:** Mismatch repair deficiency or microsatellite instability-high; indicates the cell's repair system is not working correctly.
-*   **pMMR/MSS:** Mismatch repair proficient or microsatellite stable; indicates a normal repair system.
-*   **Whipple Procedure:** A complex surgery often used for duodenal tumors involving the removal of part of the small bowel, pancreas, and gallbladder.
-*   **Segmentectomy:** Surgery to remove a section of the small bowel.
-*   **NGS (Next-Generation Sequencing):** A type of testing that looks at many genes at once to find specific mutations.
-*   **Neuropathy:** Nerve damage often causing tingling or pain in the hands and feet.
-*   **TMB-H:** Tumor Mutational Burden-High.
+### Duodenum, pMMR/MSS
 
-## Resources
-*   [unclear]
+- Resectable disease: resection with en bloc removal of regional lymph nodes, followed by stage-directed adjuvant therapy and surveillance.
+- Distant metastatic disease: manage obstruction with palliative diversion or stenting if needed, then follow the metastatic pathway.
+
+### Duodenum, dMMR/MSI-H or POLE/POLD1 Ultra-Hypermutated
+
+- Resectable disease: resection with en bloc regional lymph node removal, or consider neoadjuvant checkpoint inhibitor immunotherapy for T4 or bulky primary tumors.
+- Distant metastatic disease: manage obstruction with palliative diversion or stenting if needed, then follow the metastatic pathway.
+
+### Jejunum or Ileum, pMMR/MSS
+
+- Resectable disease: resection with en bloc regional lymph node removal, followed by stage-directed adjuvant therapy and surveillance.
+- Distant metastatic disease: manage obstruction with palliative diversion if needed, then follow the metastatic pathway.
+
+### Jejunum or Ileum, dMMR/MSI-H or POLE/POLD1 Ultra-Hypermutated
+
+- Resectable disease: resection with en bloc regional lymph node removal, or consider neoadjuvant checkpoint inhibitor immunotherapy for T4 or bulky primary tumors.
+- Distant metastatic disease: manage obstruction with palliative diversion if needed, then follow the metastatic pathway.
+
+## Primary Treatment: Locally Unresectable or Medically Inoperable Disease
+
+For all sites, reassess during therapy for conversion to resectability. If conversion occurs, proceed to surgery; if not, continue systemic or palliative management as appropriate.
+
+- Duodenum, pMMR/MSS: palliative diversion or stent if obstructed, plus one of FOLFOX, CAPEOX, fluorouracil/leucovorin, capecitabine, FOLFIRINOX, or chemoradiation with capecitabine or infusional fluorouracil. Preoperative chemoradiation is mainly considered if disease remains unresectable after induction chemotherapy.
+- Duodenum, dMMR/MSI-H or POLE/POLD1 ultra-hypermutated: palliative diversion or stent if obstructed, plus checkpoint inhibitor immunotherapy, FOLFOX, CAPEOX, FOLFIRINOX, or chemoradiation with capecitabine or infusional fluorouracil.
+- Jejunum/ileum, pMMR/MSS: palliative diversion or bypass if obstructed, plus FOLFOX, CAPEOX, fluorouracil/leucovorin, capecitabine, or FOLFIRINOX.
+- Jejunum/ileum, dMMR/MSI-H or POLE/POLD1 ultra-hypermutated: palliative diversion or bypass if obstructed, plus checkpoint inhibitor immunotherapy, FOLFOX, CAPEOX, or FOLFIRINOX.
+
+## Surgical Principles
+
+- Complete intraoperative staging of the abdomen, especially mesentery, omentum, and peritoneum.
+- Diagnostic laparoscopy is not routine for clearly resectable early-stage disease, but may be used when occult peritoneal or metastatic disease is suspected and findings would change management.
+- Duodenal tumors: consider pancreaticoduodenectomy, especially for tumors in the second portion of the duodenum or tumors involving the ampulla or pancreas. Pylorus preservation is acceptable unless a hereditary condition argues otherwise. Minimally invasive pancreaticoduodenectomy should be limited to experienced surgeons.
+- Limited duodenal segmentectomy can be considered selectively, especially some first, third, or fourth portion lesions without hereditary syndrome, but attention to lymph node dissection and margin status is critical.
+- If duodenal margins are concerning, frozen section can be considered. If margins are less than 5 mm, consider re-excision when feasible.
+- Jejunal/ileal tumors: segmentectomy is preferred. Resect nodes to the origin of feeding vessels; biopsy or remove suspicious nodes outside the planned field when possible. Aim for 5-10 cm bowel margins. Distal ileal tumors should be treated with terminal ileal resection and right hemicolectomy.
+
+## Adjuvant Therapy and Surveillance After Curative-Intent Resection
+
+### pMMR/MSS Duodenum or Jejunum/Ileum
+
+- T1-2 N0 M0: observation.
+- T3 N0 M0 without high-risk features: observation, or consider fluorouracil/leucovorin or capecitabine.
+- T3 N0 M0 with high-risk features or T4 N0 M0: observation, FOLFOX or CAPEOX for 3-6 months, or fluorouracil/leucovorin or capecitabine for 6 months.
+- Any T with N1-2: FOLFOX or CAPEOX for 3-6 months, or fluorouracil/leucovorin or capecitabine for 6 months.
+- For duodenal cancers with positive margins, consider sequential chemoradiation with capecitabine or infusional fluorouracil after systemic therapy.
+
+### dMMR/MSI-H or POLE/POLD1 Ultra-Hypermutated Duodenum or Jejunum/Ileum
+
+- T1-3 N0 M0: observation.
+- T4 N0 M0: observation, FOLFOX plus atezolizumab, CAPEOX plus atezolizumab, or FOLFOX/CAPEOX for 3-6 months.
+- Any T with N1-2: FOLFOX plus atezolizumab, CAPEOX plus atezolizumab, or FOLFOX/CAPEOX for 3-6 months.
+- The role of adjuvant immunotherapy after prior neoadjuvant immunotherapy is undefined.
+- For duodenal cancers with positive margins, consider sequential chemoradiation with capecitabine or infusional fluorouracil.
+
+### Post-Treatment Surveillance Schedule
+
+For both pMMR/MSS and dMMR/MSI-H/POLE pathways:
+
+- History and physical examination every 3-6 months for 2 years, then every 6 months to complete 5 years.
+- CEA and/or CA 19-9 every 3-6 months for 2 years, then every 6 months to complete 5 years.
+- Chest/abdomen/pelvis CT every 6-12 months for 2 years, then annually during years 3-5.
+- Routine FDG-PET/CT is not indicated.
+- Routine capsule endoscopy is not indicated.
+- Consider more intensive or tailored surveillance for patients with Crohn's disease, Lynch syndrome, FAP, Peutz-Jeghers syndrome, or other high-risk familial syndromes.
+
+## Metastatic, Recurrent, or Serial Biomarker Elevation
+
+### Workup
+
+- Metastatic adenocarcinoma: chest/abdomen/pelvis CT, CBC, chemistry profile, CEA, CA 19-9, and rapid broad biomarker testing as described above.
+- Serial biomarker elevation: perform physical examination, endoscopic evaluation as clinically appropriate, and chest/abdomen/pelvis CT with contrast.
+- If biomarker elevation workup is negative, consider FDG-PET/CT and repeat biomarker assessment plus contrast CT in about 3 months.
+- If evaluation is positive, manage as metastatic disease.
+
+### Metastatic Systemic Therapy: pMMR/MSS
+
+Initial therapy when intensive treatment is appropriate:
+
+- FOLFOX, CAPEOX, FOLFIRI, or FOLFIRINOX, each with or without bevacizumab.
+- For BRAF V600E-mutated disease, FOLFOX plus encorafenib and either cetuximab or panitumumab is an option.
+
+Initial therapy when intensive treatment is not recommended:
+
+- Capecitabine with or without bevacizumab.
+- Fluorouracil/leucovorin with or without bevacizumab.
+
+If prior FOLFOX/CAPEOX was given in the adjuvant setting within 12 months or oxaliplatin is contraindicated:
+
+- FOLFIRI with or without bevacizumab.
+- Taxane-based chemotherapy.
+- For BRAF V600E-mutated disease, dabrafenib/trametinib or FOLFOX plus encorafenib and cetuximab/panitumumab.
+- For tissue TMB-high disease (>10 mut/Mb), pembrolizumab.
+
+Subsequent therapy if not previously used:
+
+- CAPEOX, FOLFOX, FOLFIRI, or irinotecan, each with or without bevacizumab.
+- Taxane-based chemotherapy.
+- BRAF V600E: dabrafenib/trametinib, encorafenib plus cetuximab or panitumumab, or FOLFOX plus encorafenib and cetuximab/panitumumab.
+- HER2 (ERBB2) overexpression/amplification with RAS and BRAF wild type: pertuzumab plus trastuzumab or tucatinib plus trastuzumab.
+- HER2 IHC 3+ overexpression: fam-trastuzumab deruxtecan-nxki; consider pulmonary toxicity risk.
+- Tissue TMB-high (>10 mut/Mb): pembrolizumab.
+- NTRK1/2/3 fusion: larotrectinib, entrectinib, or repotrectinib.
+- RET fusion: selpercatinib.
+- KRAS G12C: sotorasib or adagrasib, with or without cetuximab or panitumumab.
+- Best supportive care is appropriate when disease status or patient goals favor it.
+
+### Immunotherapy-Sensitive Disease
+
+For dMMR/MSI-H or POLE/POLD1 ultra-hypermutated disease, checkpoint inhibitor immunotherapy is an option in any line if not previously given. Listed options include:
+
+- PD-1 inhibitors: pembrolizumab, nivolumab, dostarlimab-gxly, cemiplimab-rwlc, penpulimab-kcqx, retifanlimab-dlwr, tislelizumab-jsgr, and toripalimab-tpzi.
+- PD-L1 inhibitors: atezolizumab, avelumab, cosibelimab-ipdl, and durvalumab.
+- PD-1/CTLA-4 combination: ipilimumab plus nivolumab. Nivolumab plus ipilimumab may be considered after prior checkpoint inhibitor monotherapy in selected cases.
+
+### Metastases Directed Management
+
+- Potentially resectable visceral or peritoneal metastases are uncommon. Consider metastasectomy or cytoreductive surgery only in highly selected patients after multidisciplinary review at an experienced center.
+- Limited visceral metastases may be considered for resection when technically feasible and consistent with patient goals.
+- Unresectable peritoneal metastases are generally treated palliatively with systemic therapy.
+- Cytoreduction may be considered for resectable peritoneal carcinomatosis, including synchronous primary/peritoneal disease in selected cases. Evidence supporting HIPEC in SBA is very limited, and it should not be treated as routine standard management.
+
+### Systemic Therapy Notes
+
+- Many regimens are extrapolated from colorectal cancer evidence.
+- Oxaliplatin discontinuation should be strongly considered after 3-4 months, or sooner for significant neurotoxicity, while maintaining other active agents until progression. Oxaliplatin can be reintroduced if it was stopped for neurotoxicity rather than progression and symptoms sufficiently recover.
+- Bevacizumab has been reported as safe in advanced SBA, but efficacy is not proven.
+- Older adults should have geriatric assessment to help estimate treatment risk.
+- EGFR antibodies alone are not recommended as general SBA therapy; their use in this guideline is within specific targeted combinations such as BRAF V600E or KRAS G12C pathways.
+
+## Radiation Therapy
+
+- Duodenal adenocarcinoma: after resection, chemoradiation after chemotherapy should generally be reserved for positive margins. Preoperative chemoradiation can be considered when duodenal disease remains unresectable after induction chemotherapy.
+- Radiation decisions should involve a multidisciplinary team, preferably at a high-volume center.
+- Use concurrent fluoropyrimidine-based chemotherapy when radiation is delivered.
+- 3D conformal RT is acceptable; IMRT and image guidance should be considered to limit normal tissue toxicity.
+- Typical dose range is 45-54 Gy in 1.8-2 Gy fractions, respecting adjacent small bowel constraints.
+- Jejunal/ileal adenocarcinoma: radiation is generally not indicated and should be considered only in highly selected cases by a multidisciplinary team.
+
+## Supportive Care and Survivorship
+
+- Palliate malignant obstruction with diversion, bypass, or stenting based on site and feasibility.
+- Provide a survivorship care plan after curative-intent therapy, including a summary of diagnostic procedures, surgery, systemic therapy, radiation, expected long-term toxicities, surveillance schedule, health behavior recommendations, and fertility counseling when relevant.
+- Monitor and manage distress, pain, fatigue, sexual dysfunction, and oxaliplatin-related neuropathy. For neuropathy, duloxetine, pregabalin, or gabapentin should be reserved for painful neuropathy rather than numbness/tingling alone; nonpharmacologic strategies such as activity, acupuncture, heat, or ice may be considered.
+- Lifestyle guidance: avoid gluten in confirmed celiac disease, maintain a healthy body weight, eat a plant-forward diet, exercise regularly, avoid tobacco and alcohol, and keep up with age- and sex-appropriate preventive care and cancer screening.
+- Patients with Crohn's disease and prior SBA remain at increased risk for additional SBAs; consider surveillance screening tailored to risk and anatomy.

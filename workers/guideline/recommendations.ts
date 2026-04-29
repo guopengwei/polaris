@@ -1,3 +1,10 @@
+import {
+  getGuidelineAliasSearchPhrases,
+  normalizeGuidelineIdentifier,
+  resolveCanonicalGuidelineId,
+  tokenizeGuidelineIdentifier,
+} from "~/lib/guidelines/nccn-aliases";
+
 export type GuidelineRecommendation = {
   guidelineId: string;
   rationale: string;
@@ -17,21 +24,6 @@ const RECOMMENDATION_CONTAINER_KEYS = [
   "json",
   "payload",
 ] as const;
-
-const KEYWORD_STOP_WORDS = new Set([
-  "adult",
-  "advanced",
-  "cancer",
-  "cell",
-  "children",
-  "early",
-  "guideline",
-  "guidelines",
-  "in",
-  "locally",
-  "stage",
-  "the",
-]);
 
 type GuidelineLookup = {
   exact: Set<string>;
@@ -91,9 +83,7 @@ export function buildGuidelineRecommendationFallback(
   excludedGuidelineIds: ReadonlySet<string> = new Set<string>(),
 ): GuidelineRecommendation[] {
   const boundedLimit = clampLimit(limit);
-  const summaryTokens = new Set(
-    tokenize(normalizeGuidelineIdentifier(summary)),
-  );
+  const summaryTokens = new Set(tokenizeGuidelineIdentifier(summary));
 
   return guidelineNames
     .filter((guidelineId) => !excludedGuidelineIds.has(guidelineId))
@@ -281,10 +271,18 @@ function createGuidelineLookup(
     const existing = normalized.get(key);
     if (existing === undefined) {
       normalized.set(key, guidelineId);
-      continue;
-    }
-    if (existing !== guidelineId) {
+    } else if (existing !== guidelineId) {
       normalized.set(key, null);
+    }
+
+    for (const alias of getGuidelineAliasSearchPhrases(guidelineId)) {
+      const aliasKey = normalizeGuidelineIdentifier(alias);
+      const aliasExisting = normalized.get(aliasKey);
+      if (aliasExisting === undefined) {
+        normalized.set(aliasKey, guidelineId);
+      } else if (aliasExisting !== guidelineId) {
+        normalized.set(aliasKey, null);
+      }
     }
   }
 
@@ -304,6 +302,13 @@ function resolveGuidelineId(
     return trimmed;
   }
 
+  const canonicalMatch = resolveCanonicalGuidelineId(trimmed, [
+    ...lookup.exact,
+  ]);
+  if (canonicalMatch) {
+    return canonicalMatch;
+  }
+
   const lowerMatch = lookup.lower.get(trimmed.toLowerCase());
   if (lowerMatch) {
     return lowerMatch;
@@ -318,35 +323,24 @@ function resolveGuidelineId(
   return normalizedMatch;
 }
 
-function normalizeGuidelineIdentifier(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/\bnccn\b/gu, " ")
-    .replace(/\bguidelines?\b/gu, " ")
-    .replace(/&/gu, " and ")
-    .replace(/[^a-z0-9]+/gu, " ")
-    .trim()
-    .replace(/\s+/gu, " ");
-}
-
-function tokenize(value: string): string[] {
-  if (!value) {
-    return [];
-  }
-  return value.split(" ").filter(Boolean);
-}
-
 function scoreGuidelineAgainstSummary(
   guidelineId: string,
   summaryTokens: ReadonlySet<string>,
 ): number {
-  const tokens = tokenize(normalizeGuidelineIdentifier(guidelineId));
+  const tokens = [
+    ...tokenizeGuidelineIdentifier(guidelineId),
+    ...getGuidelineAliasSearchPhrases(guidelineId).flatMap((alias) =>
+      tokenizeGuidelineIdentifier(alias),
+    ),
+  ];
   let score = 0;
+  const seen = new Set<string>();
 
   for (const token of tokens) {
-    if (token.length < 4 || KEYWORD_STOP_WORDS.has(token)) {
+    if (seen.has(token)) {
       continue;
     }
+    seen.add(token);
     if (summaryTokens.has(token)) {
       score += token.length;
     }

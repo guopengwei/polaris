@@ -158,9 +158,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const patientAiLanguage = proxyPatientLanguageResolution.language;
   const supportAiLanguage = caregiverLanguageResolution.language;
 
-  const { getNccnGuidelineReference, getNccnGuidelineSummaries } = await import(
-    "~/lib/guidelines/nccn.server"
-  );
+  const {
+    getNccnGuidelineReference,
+    getNccnGuidelineSummaries,
+    resolveNccnGuidelineId,
+  } = await import("~/lib/guidelines/nccn.server");
   const guidelineSummaries = getNccnGuidelineSummaries();
 
   const selection = await db
@@ -169,7 +171,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     .where(eq(userGuidelineSelections.patientId, proxyPatient.id))
     .limit(1);
 
-  const selectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const storedSelectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const selectedGuidelineId = storedSelectedGuidelineId
+    ? (resolveNccnGuidelineId(storedSelectedGuidelineId) ??
+      storedSelectedGuidelineId)
+    : null;
   const selectedGuidelineReference = selectedGuidelineId
     ? getNccnGuidelineReference(selectedGuidelineId)
     : null;
@@ -186,7 +192,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   ]);
 
   const currentAnalysis = selectedGuidelineId
-    ? (allAnalyses.find((a) => a.guidelineId === selectedGuidelineId) ?? null)
+    ? (allAnalyses.find(
+        (a) =>
+          a.guidelineId === selectedGuidelineId ||
+          a.guidelineId === storedSelectedGuidelineId,
+      ) ?? null)
     : null;
 
   return data<LoaderData>({
@@ -335,26 +345,35 @@ export async function action({
           { status: 400 },
         );
       }
+      const { resolveNccnGuidelineId } = await import(
+        "~/lib/guidelines/nccn.server"
+      );
+      const canonicalGuidelineId =
+        resolveNccnGuidelineId(guidelineId) ?? guidelineId;
 
       const now = new Date();
       await db
         .insert(userGuidelineSelections)
         .values({
           patientId: proxyPatient.id,
-          selectedGuidelineId: guidelineId,
+          selectedGuidelineId: canonicalGuidelineId,
           selectedAt: now,
           updatedAt: now,
         })
         .onConflictDoUpdate({
           target: [userGuidelineSelections.patientId],
           set: {
-            selectedGuidelineId: guidelineId,
+            selectedGuidelineId: canonicalGuidelineId,
             selectedAt: now,
             updatedAt: now,
           },
         });
 
-      return data<ActionData>({ success: true, intent, guidelineId });
+      return data<ActionData>({
+        success: true,
+        intent,
+        guidelineId: canonicalGuidelineId,
+      });
     }
 
     if (intent === "run-analysis") {
@@ -365,6 +384,11 @@ export async function action({
           { status: 400 },
         );
       }
+      const { resolveNccnGuidelineId } = await import(
+        "~/lib/guidelines/nccn.server"
+      );
+      const canonicalGuidelineId =
+        resolveNccnGuidelineId(guidelineId) ?? guidelineId;
       try {
         const languageResolution = await resolveProxyPatientAiLanguage(
           request,
@@ -379,7 +403,7 @@ export async function action({
         const language = languageResolution.language;
         const job = await scheduleGuidelineAnalysisJob(env, {
           patientId: proxyPatient.id,
-          guidelineId,
+          guidelineId: canonicalGuidelineId,
           audience: "caregiver",
           userId: billingUserId,
           userRole: user.role,
@@ -392,7 +416,7 @@ export async function action({
         return data<ActionData>({
           success: true,
           intent,
-          guidelineId,
+          guidelineId: canonicalGuidelineId,
           jobId: job.jobId,
           queued: job.queued,
           cached: job.cached,
@@ -403,7 +427,7 @@ export async function action({
             success: false,
             intent: "run-analysis",
             error: "payment_required",
-            guidelineId,
+            guidelineId: canonicalGuidelineId,
             creditBalance: analysisError.creditBalance,
             freeTrialRemaining: analysisError.freeTrialRemaining,
           });
@@ -419,7 +443,7 @@ export async function action({
           {
             success: false,
             intent,
-            guidelineId,
+            guidelineId: canonicalGuidelineId,
             error: isSnapshotError ? "snapshot_missing" : "analysis_failed",
           },
           { status: 500 },
