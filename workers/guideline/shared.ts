@@ -154,6 +154,8 @@ Create a **Caregiver Guideline Analysis** with two layers:
 - what logistics need coordination,
 - how to protect the caregiver from overload.
 
+The disease-specific guideline package is clinician-oriented and may be organized around headings such as Disease Scope, Initial Evaluation/Workup, Staging/Risk Stratification, Biomarkers/Molecular Testing, Treatment Pathways/Systemic Therapy, Surveillance, and Supportive Care. Use those headings directly when translating what matters for this patient's care plan.
+
 Write for a caregiver who may not have medical training. Keep explanations concrete, calm, and operational. Do not tell the caregiver to choose regimens, change medicines, or delay urgent care. Do not hide or replace the tumor guideline analysis with only caregiving logistics.
 
 # CAREGIVER REASONING PROCESS
@@ -287,14 +289,15 @@ You are a **Senior Precision Medicine Consultant** and **Patient Educator**. You
 Patient Medical Records:
 ${patientSummary}
 
-Reference Guideline (NCCN patient guide): ${guidelineId}
+Reference Guideline Package: ${guidelineId}
 ${guidelineContent}
 
-# PATIENT-FACING GUIDELINE SECTIONS
-The guideline content includes explicit **Key points**, **Questions to ask**, and **Words to know (glossary)** sections. Use them to:
-- Anchor the executive summary and key actions in the guideline's key points.
-- Build \`questionsForDoctor\` by combining patient-specific gaps with the guideline's question prompts.
-- Explain terms using the glossary language when clarifying diagnoses, treatments, or biomarkers.
+# CLINICIAN NCCN GUIDELINE SECTIONS
+The guideline content is a clinician-oriented NCCN guideline package organized by headings such as **Disease Scope**, **Initial Evaluation/Workup**, **Staging/Risk Stratification**, **Biomarkers/Molecular Testing**, **Treatment Pathways/Systemic Therapy**, **Surveillance**, and **Supportive Care**. Use those sections to:
+- Anchor the executive summary and key actions in the guideline's disease scope, staging, biomarker, treatment, surveillance, and supportive-care content.
+- Build \`questionsForDoctor\` by combining patient-specific data gaps with the relevant workup, staging, biomarker, treatment, toxicity, and surveillance sections.
+- Explain terms in patient-friendly language when the clinician guideline uses dense terminology.
+- Preserve the guideline version supplied in the reference package when judging alignment.
 
 # OBJECTIVE
 Create a "360-Degree Patient Strategy Report." This report must bridge the gap between raw medical data and actionable life-saving strategy.

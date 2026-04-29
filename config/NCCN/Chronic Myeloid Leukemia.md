@@ -1,214 +1,190 @@
-<!-- Source: Chronic Myeloid Leukemia.md -->
+# Chronic Myeloid Leukemia
 
-# Chronic Myeloid Leukemia - Version 1.2025 (August 8, 2024)
+Source: NCCN Clinical Practice Guidelines in Oncology, Version 1.2026, dated July 16, 2025.
 
-## Chapters
+## Disease Scope
 
-### Chapter 1: About CML
-**Chronic myeloid leukemia (CML)** is a blood cancer characterized by the overproduction of white blood cells (granulocytes). It is a "chronic" cancer, meaning it typically worsens slowly. CML arises from blood stem cells in the bone marrow that produce an increased amount of myeloid progenitor cells.
+- Applies to chronic myeloid leukemia (CML), including chronic phase (CP-CML), accelerated phase (AP-CML), and blast phase (BP-CML).
+- Diagnostic pathway centers on Philadelphia chromosome positivity and/or BCR::ABL1 positivity.
+- If both Philadelphia chromosome and BCR::ABL1 testing are negative, evaluate for atypical BCR::ABL1 transcripts or alternative myeloid neoplasms. Referral to a center with rare hematologic malignancy expertise is recommended for atypical transcripts.
 
-CML is caused by a specific abnormal gene (**BCR::ABL1**) created when pieces of chromosome 9 and chromosome 22 trade places. This results in a shortened chromosome 22 called the **Philadelphia (Ph) chromosome**. If the Ph chromosome or the *BCR::ABL1* gene is not present, the diagnosis is not CML.
+## Initial Workup and Diagnosis
 
-**Blood Components:**
-*   **Red blood cells (RBCs):** Carry oxygen.
-*   **White blood cells (WBCs):** Fight infection (includes granulocytes: neutrophils, eosinophils, and basophils).
-*   **Platelets (PLTs):** Control bleeding.
+- History and physical, including spleen size by palpation in centimeters below the costal margin.
+- CBC with differential and chemistry profile, including uric acid.
+- Bone marrow aspirate and biopsy for morphology and cytogenetics. Cytogenetics should evaluate at least 20 metaphases when possible.
+- Quantitative RT-PCR for BCR::ABL1 on peripheral blood using the International Scale (IS).
+- Hepatitis B panel before tyrosine kinase inhibitor (TKI) therapy because HBV reactivation has been reported with TKIs.
+- Assess psychosocial distress and social determinants of health.
+- If bone marrow cytogenetics cannot be obtained, FISH on marrow or blood can be used, with adequate interphase nuclei.
+- Hydroxyurea is the preferred temporary cytoreductive option for very high WBC count while awaiting TKI start. Leukapheresis is rarely needed, but may be used for high-risk presentations such as persistent priapism, shortness of breath, or transient ischemic attack.
 
-#### Key points
-*   CML is caused by the *BCR::ABL1* gene and the Philadelphia chromosome.
-*   It is a slow-growing cancer of the white blood cells.
+## Risk Stratification and Phase Assignment
 
-### Chapter 2: Tests
-#### General Health Tests
-*   **Medical History:** Record of health issues, symptoms, and all medications/supplements (to check for drug interactions).
-*   **Family History:** Assessment of blood relatives' health history.
-*   **Physical Exam:** Includes checking for an enlarged spleen (a sign of CML) and enlarged lymph nodes.
-*   **Blood Tests:**
-    *   **Complete Blood Count (CBC) and Differential:** Measures RBCs, WBCs, and platelets. CML often shows high WBC and/or high PLT counts.
-    *   **Chemistry Profile:** Measures substances from organs.
-    *   **Creatinine:** Assesses kidney function.
-    *   **Uric Acid:** Measures cell turnover; high levels (hyperuricemia) can cause kidney damage or gout. Allopurinol may be prescribed.
-    *   **Hepatitis B Panel:** Required because some treatments can reactivate the virus.
-    *   **HLA Typing:** Blood test to match a donor for a hematopoietic cell transplant (HCT).
-    *   **Liver Function Tests (LFTs):** Checks liver health.
-    *   **Pregnancy Test:** Required for those who can become pregnant before starting treatment.
-*   **Heart Tests:**
-    *   **Electrocardiogram (ECG/EKG):** Monitors heart rate and rhythm, specifically the **QTc interval**.
-    *   **Echocardiogram:** Measures ejection fraction (heart pumping strength).
+- For CP-CML, calculate a baseline risk score. The guideline lists Sokal, Hasford/Euro, and EUTOS long-term survival (ELTS) methods.
+- Management distinguishes low-risk disease from intermediate- or high-risk disease when selecting first-line therapy.
+- Sokal categories: low <0.8, intermediate 0.8 to 1.2, high >1.2.
+- Hasford/Euro categories: low <=780, intermediate >780 to <=1480, high >1480.
+- ELTS categories: low <=1.5680, intermediate >1.5680 to <=2.2185, high >2.2185.
+- Major-route additional cytogenetic abnormalities in Philadelphia-positive cells can worsen prognosis, especially in advanced phase. These include trisomy 8, isochromosome 17q, second Philadelphia chromosome, trisomy 19, and chromosome 3 abnormalities.
 
-#### Bone Marrow Tests
-Required to diagnose CML and determine the phase.
-*   **Bone Marrow Aspirate:** Removal of liquid marrow and cells.
-*   **Bone Marrow Biopsy:** Removal of a core sample of bone/marrow tissue.
-*   **Flow Cytometry:** Identifies and counts specific cell types to differentiate blood cancers.
+## Advanced Phase Definitions
 
-#### Testing for CML Biomarkers and Genetic Changes
-*   **Karyotype (Cytogenetics):** A picture of chromosomes to identify the Ph chromosome [t(9;22)] or other abnormalities.
-*   **Fluorescence in situ hybridization (FISH):** Uses dyes to detect the *BCR::ABL1* translocation.
-*   **Next-generation sequencing (NGS):** Detailed DNA sequencing to find mutations that other methods might miss.
-*   **qPCR (IS):** Quantitative reverse transcriptase PCR using the **International Scale (IS)**.
-    *   **Gold Standard:** Used to measure the proportion of *BCR::ABL1* cells.
-    *   **Schedule:** Done at diagnosis and frequently during treatment to monitor progress.
+- NCCN recommends using modified MD Anderson Cancer Center criteria for AP-CML and International Bone Marrow Transplant Registry criteria for BP-CML; ICC and WHO criteria are not recommended for this purpose.
+- AP-CML features include peripheral blood myeloblasts 15% to <30%, myeloblasts plus promyelocytes >=30%, peripheral blood basophils >=20%, platelet count <=100 x 10^9/L unrelated to therapy, or additional clonal cytogenetic abnormalities in Philadelphia-positive cells.
+- Myeloid BP-CML includes >=30% blasts in blood and/or marrow or extramedullary leukemic infiltrates.
+- Lymphoid BP-CML is defined by any increase in lymphoblasts in blood or marrow.
 
-#### Key points
-*   Diagnosis is confirmed via bone marrow aspirate and biopsy.
-*   Genetic/biomarker tests determine prognosis and target treatment.
-*   qPCR (IS) is the most important test for monitoring treatment response.
-*   Mutation testing may be needed for advanced phase CML or if treatment stops working.
+## Biomarkers and Molecular Testing
 
-#### Questions to ask
-*   What type of cancer do I have? What does this mean for my prognosis?
-*   What tests will I have, and how often?
-*   Will my insurance pay for this test?
+- Establish BCR::ABL1 transcript type at diagnosis; transcript type affects treatment selection because asciminib lacks clinical activity in CML lacking ABL1 exon 2, including b2(e13)a3 and b3(e14)a3 isoforms.
+- Use qPCR on the International Scale for monitoring.
+- BCR::ABL1 kinase domain mutation testing is indicated when response milestones are not met, with loss of hematologic response, loss of complete cytogenetic response or its molecular correlate, BCR::ABL1 >1%, a 1-log transcript increase with loss of major molecular response (MMR), or progression to AP-CML/BP-CML.
+- Consider a broader myeloid mutation panel when resistance is suspected and no BCR::ABL1 kinase domain mutation is detected.
+- In BP-CML, use flow cytometry to determine lineage. For lymphoid BP-CML, evaluate for CNS involvement; lumbar puncture and CNS prophylaxis are recommended.
 
-### Chapter 3: Overview of Therapies
-#### Care Team
-CML treatment involves a multidisciplinary team, including:
-*   **Hematologist/Hematologic Oncologist:** Expert in blood cancers.
-*   **Medical Oncologist:** Expert in systemic drug therapy.
-*   **Pathologist/Hematopathologist:** Expert in analyzing biopsy cells.
+## Initial Treatment of Chronic Phase CML
 
-#### Three Phases of CML
-Phases are based on the percentage of immature white blood cells (**blasts**) in the blood and bone marrow.
-*   **Chronic Phase (CP-CML):** <15% myeloblasts. Responds best to treatment.
-*   **Accelerated Phase (AP-CML):** 15%–29% myeloblasts, or other criteria (e.g., basophils $\ge$ 20%, low platelets not caused by treatment).
-*   **Blast Phase (BP-CML):** $\ge$ 30% blasts or blasts found in tissues outside bone marrow/blood. Life-threatening and difficult to treat.
-    *   **Myeloid BP-CML:** High myeloblasts ($\ge$ 30%).
-    *   **Lymphoid BP-CML:** Any abnormal lymphoblasts are concerning.
+Treatment selection should incorporate BCR::ABL1 transcript type, age, comorbidities, TKI toxicity profile, dosing schedule, drug interactions, treatment goal, cost, and patient preference.
 
-#### Systemic Therapy
-*   **Targeted Therapy (Tyrosine Kinase Inhibitors - TKIs):** The primary treatment for CML. They block the BCR::ABL1 protein.
-    *   **Imatinib (Gleevec):** 1st generation; long-studied; good for older patients or low-risk CP-CML. Generic available.
-    *   **Bosutinib (Bosulif):** 2nd generation; avoid if liver or GI issues exist.
-    *   **Dasatinib (Sprycel):** 2nd generation; avoid if lung/breathing issues exist. Generic available.
-    *   **Nilotinib (Tasigna):** 2nd generation; avoid if heart issues or electrolyte abnormalities exist. Risk of QT prolongation and sudden death.
-    *   **Asciminib (Scemblix):** Different class; used for T315I mutation or as 3rd-line therapy. Avoid in pancreatitis.
-    *   **Ponatinib (Iclusig):** 3rd generation; preferred for T315I mutation; used as 2nd or 3rd line. Serious side effects possible.
-*   **Steroids:** Used in some cases, particularly lymphoid blast phase.
+### Low-Risk CP-CML
 
-#### Hematopoietic Cell Transplant (HCT)
-*   **Allogeneic HCT:** Uses donor stem cells. Only this type is used for CML.
-*   **Process:** Includes "conditioning" (chemotherapy/radiation) to destroy marrow before transplant.
-*   **Engraftment:** Takes 2–4 weeks for new cells to grow.
-*   **Risks:** Infection, relapse, and **Graft-Versus-Host Disease (GVHD)**.
+- Preferred options include imatinib, bosutinib, dasatinib, nilotinib, asciminib, or a clinical trial.
+- Imatinib, bosutinib, dasatinib, nilotinib, and asciminib are listed as category 1 options in this setting.
 
-#### Key points
-*   CML is usually treated with TKIs.
-*   HCT is an option for some, replacing damaged marrow with healthy donor cells.
-*   Clinical trials should be considered as a treatment option.
+### Intermediate- or High-Risk CP-CML
 
-#### Questions to ask
-*   What phase is my CML?
-*   Am I a candidate for a clinical trial?
-*   How will side effects be managed?
+- Preferred first-line options are bosutinib, dasatinib, nilotinib, asciminib, or a clinical trial.
+- Imatinib is an "other recommended" option and may be favored for older patients or those with comorbidities such as cardiovascular disease.
+- Second-generation TKIs and asciminib are favored when rapid and deep molecular response is an important treatment goal, including potential future treatment-free remission or family planning.
 
-### Chapter 4: Chronic Phase
-#### Risk Groups
-Risk is calculated using age, spleen size, and blood counts to produce a Sokal, Hasford (EURO), or EUTOS (ELTS) score.
+### General TKI Notes
 
-| Risk Group | Sokal Score | Hasford Score | EUTOS Score |
-| :--- | :--- | :--- | :--- |
-| **Low** | < 0.8 | $\le$ 780 | $\le$ 1.5680 |
-| **Intermediate** | 0.8 – 1.2 | 781 – 1480 | 1.5680 – 2.2185 |
-| **High** | > 1.2 | > 1480 | > 2.2185 |
+- TKI formulations, dosage forms, and strengths are not automatically interchangeable; follow the product-specific prescribing information.
+- FDA-approved generics can substitute for corresponding brand-name products, but close monitoring is recommended during transitions, especially for drugs with narrow therapeutic windows such as nilotinib and bosutinib.
+- Starting some first-line TKIs at lower doses or reducing dose after an optimal response may reduce long-term toxicity in selected patients, but the minimum effective dose and best de-escalation strategy are not firmly established.
 
-#### Primary Treatment
-*   **Low Risk:** Imatinib (or generic), 2nd-generation TKI (bosutinib, dasatinib, nilotinib), or clinical trial.
-*   **Intermediate or High Risk:** Preferred: 2nd-generation TKI. Options: Imatinib or clinical trial.
+## Early Response Milestones and Treatment Changes
 
-#### Response Milestones (using qPCR IS)
-The goal is to reach specific *BCR::ABL1* levels within set timeframes:
-*   **Early Molecular Response (EMR):** *BCR::ABL1* < 10% at 3 and 6 months.
-*   **Complete Cytogenetic Response (CCyR):** *BCR::ABL1* $\le$ 1% (absence of Ph chromosome) by 12 months.
-*   **Major Molecular Response (MMR):** *BCR::ABL1* < 0.1%.
-*   **Deep Molecular Response (DMR):** *BCR::ABL1* $\le$ 0.01%.
+Use BCR::ABL1 IS values at 3, 6, and 12 months, interpreted in clinical context.
 
-**Milestone Logic:**
-*   **If at 3 months:** > 10% = Possible TKI resistance.
-*   **If at 6 months:** > 10% = TKI resistance.
-*   **If at 12 months:**
-    *   > 10% = TKI resistance.
-    *   1% – 10% = Possible TKI resistance.
-    *   0.1% – 1% = Milestone met for long-term survival; milestone **not** met if the goal is treatment-free remission.
+- At 3 months, BCR::ABL1 <=10% is generally acceptable. A value >10% suggests possible resistance, but a value only slightly above 10% or with steep decline from baseline may justify continuing the same TKI with close reassessment.
+- At 6 months, BCR::ABL1 >10% is considered TKI-resistant disease and should prompt switch to an alternate TKI other than imatinib and evaluation for allogeneic HCT.
+- At 12 months, BCR::ABL1 >1% suggests possible resistance; consider switch to an alternate TKI or continue the same TKI if complete cytogenetic response is achieved.
+- BCR::ABL1 >0.1% to 1% at 12 months is TKI-sensitive but may not be optimal if the goal is treatment-free remission. Shared decision-making is recommended.
+- BCR::ABL1 <=0.1% at 12 months is optimal for deep response goals and is associated with high likelihood of later deep molecular response.
+- Before switching therapy for suboptimal response, evaluate adherence, drug interactions, and consider BCR::ABL1 kinase domain mutation testing. Bone marrow cytogenetics can assess additional cytogenetic abnormalities and complete cytogenetic response.
+- Referral to a CML specialty center and/or clinical trial is appropriate for resistant disease.
 
-#### Treatment-Free Remission (TFR)
-*   **Eligibility:** Possible for some who achieve deep, stable milestones.
-*   **Monitoring:** Requires frequent blood tests.
-*   **Restart Criteria:** If *BCR::ABL1* increases above 0.1%, treatment must restart.
+## Mutation-Directed TKI Selection
 
-### Chapter 5: Advanced Phase
-#### Definitions of Advanced Phase
-*   **Accelerated Phase (AP):**
-    *   Blasts: 15%–29%.
-    *   Blasts + Promyelocytes: $\ge$ 30%.
-    *   Basophils: $\ge$ 20%.
-    *   Platelets: $\le$ 100 x 10⁹/L.
-    *   New mutations in Ph+ cells.
-*   **Blast Phase (BP):**
-    *   Blasts: $\ge$ 30% in blood or marrow.
-    *   Extramedullary disease (blasts in other organs).
+- Imatinib-resistant disease should be treated with an alternate TKI selected by mutation profile and patient factors.
+- Resistance after asciminib, bosutinib, dasatinib, or nilotinib should generally be managed with an alternate TKI other than imatinib, guided by mutation profile.
+- Ponatinib is preferred when resistant disease has no identifiable BCR::ABL1 kinase domain mutation.
+- Asciminib is an option for CP-CML or AP-CML with T315I mutation and for previously treated CP-CML or AP-CML.
+- Ponatinib is an option for T315I in any phase and is preferred for AP-CML/BP-CML with T315I. It is also an option after resistance or intolerance to at least two prior TKIs in CP-CML, or in AP-CML/BP-CML when no other TKI is indicated. Lower starting doses and response-based dose reductions can reduce cardiovascular toxicity risk.
 
-#### Treatment: Accelerated Phase
-*   **Goal:** Prevent progression to blast phase.
-*   **Options:** Clinical trial or TKIs (Bosutinib, Dasatinib, Nilotinib, Ponatinib). Imatinib or Asciminib used in some cases.
-*   **Long-term:** Allogeneic HCT is often needed for control.
+Avoid or do not rely on the following TKIs for listed mutations or variants:
 
-#### Treatment: Blast Phase
-*   **Myeloid BP-CML:** Treated with TKI + intensive chemotherapy.
-*   **Lymphoid BP-CML:** Treated with TKI + chemotherapy/steroids.
-*   **Follow-up:** Successful initial treatment should be followed by an allogeneic HCT.
+- Asciminib: A337T, P465S, M244V, F359V/I/C, and ABL1 exon 2-lacking variants such as b2(e13)a3 or b3(e14)a3.
+- Bosutinib: T315I, V299L, G250E, or F317L. Nilotinib may be preferred over bosutinib for F317L.
+- Dasatinib: T315I/A, F317L/V/I/C, or V299L.
+- Nilotinib: T315I, Y253H, E255K/V, or F359V/C/I.
+- Ponatinib and allogeneic HCT: no listed single contraindicated mutation, although uncommon compound mutations can confer ponatinib resistance.
 
-#### Post-Transplant Monitoring
-*   **Schedule:** qPCR every 3 months for 2 years, then every 3–6 months.
-*   **Relapse/Residual Disease:** If Ph+ or *BCR::ABL1* remains, options include TKIs or **Donor Lymphocyte Infusion (DLI)**.
+## Treatment of Advanced Phase CML
 
-#### Key points
-*   Advanced phases are defined by increased blasts and additional mutations.
-*   Mutation testing is critical before starting advanced phase treatment to select the correct TKI.
-*   HCT offers the best chance for remission following blast phase treatment.
+### AP-CML
 
-## Key points (all chapters)
-*   CML is caused by the *BCR::ABL1* gene and the Philadelphia chromosome.
-*   Diagnosis is confirmed via bone marrow aspirate and biopsy.
-*   Genetic/biomarker tests determine prognosis and target treatment.
-*   qPCR (IS) is the most important test for monitoring treatment response.
-*   Mutation testing may be needed for advanced phase CML or if treatment stops working.
-*   CML is usually treated with TKIs.
-*   HCT is an option for some, replacing damaged marrow with healthy donor cells.
-*   Clinical trials should be considered as a treatment option.
-*   Advanced phases are defined by increased blasts and additional mutations.
-*   Mutation testing is critical before starting advanced phase treatment to select the correct TKI.
-*   HCT offers the best chance for remission following blast phase treatment.
+- Treatment choice depends on prior TKI exposure, mutation/variant profile, response history, and transplant candidacy.
+- Preferred options are a clinical trial, a second-generation TKI, or ponatinib. Imatinib is useful only when second- or third-generation TKIs are contraindicated and is not recommended after progression on prior TKI therapy.
+- Asciminib is useful in selected circumstances.
+- Evaluate for allogeneic HCT. For AP-CML at diagnosis, treat with an AP-CML dose of TKI and assess response; consider HCT if 3-, 6-, or 12-month response milestones are not achieved.
+- Lack of response or progression should prompt allogeneic HCT evaluation.
 
-## Questions to ask (all chapters)
-*   What type of cancer do I have? What does this mean for my prognosis?
-*   What tests will I have, and how often?
-*   Will my insurance pay for this test?
-*   What phase is my CML?
-*   Am I a candidate for a clinical trial?
-*   How will side effects be managed?
+### BP-CML
 
-## Words to know (glossary)
-*   **Allogeneic HCT:** A transplant using stem cells from a donor.
-*   **Basophils:** A type of white blood cell; high levels can indicate advanced phase CML.
-*   **BCR::ABL1:** The abnormal gene that causes CML.
-*   **Blasts:** Immature white blood cells; their percentage determines the phase of CML.
-*   **CCyR (Complete Cytogenetic Response):** *BCR::ABL1* $\le$ 1% (absence of Ph chromosome).
-*   **DLI (Donor Lymphocyte Infusion):** An infusion of a donor's T cells to help fight remaining cancer cells after a transplant.
-*   **DMR (Deep Molecular Response):** *BCR::ABL1* $\le$ 0.01%.
-*   **EMR (Early Molecular Response):** *BCR::ABL1* < 10% at 3 and 6 months.
-*   **Extramedullary disease:** Cancer (blasts) found in tissues or organs outside the bone marrow or blood.
-*   **FISH (Fluorescence in situ hybridization):** A test using dyes to detect the *BCR::ABL1* gene.
-*   **GVHD (Graft-Versus-Host Disease):** A condition where donor immune cells attack the recipient's body.
-*   **HLA Typing:** A test to match patients and donors for HCT.
-*   **Karyotype:** A test to look at the size, shape, and number of chromosomes.
-*   **MMR (Major Molecular Response):** *BCR::ABL1* < 0.1%.
-*   **NGS (Next-generation sequencing):** A detailed test to find genetic mutations.
-*   **Philadelphia (Ph) chromosome:** An abnormal chromosome 22 found in CML cells.
-*   **qPCR (IS):** A highly sensitive test to measure *BCR::ABL1* levels on an International Scale.
-*   **QTc interval:** A measurement of the heart's electrical cycle; some TKIs can affect this.
-*   **TFR (Treatment-Free Remission):** Stopping TKI treatment under close monitoring after achieving a deep, stable response.
-*   **TKI (Tyrosine Kinase Inhibitor):** A type of targeted therapy that blocks the BCR::ABL1 protein.
+- Selection depends on blast lineage and mutation profile.
+- Lymphoid BP-CML: preferred treatment is ALL-type induction chemotherapy plus a TKI. If not a candidate for induction, TKI plus steroids is an option.
+- Myeloid BP-CML: preferred treatment is AML-type induction chemotherapy plus a TKI. If not a candidate for induction, TKI alone is an option.
+- A second- or third-generation TKI is preferred with induction; imatinib may be considered only if those agents are contraindicated.
+- For patients achieving remission, allogeneic HCT is recommended when feasible. Non-transplant candidates may receive consolidation chemotherapy and TKI maintenance.
+- Disease progression to advanced phase while already on TKI therapy carries a worse prognosis than de novo advanced-phase presentation.
 
-## Resources
-[No resources provided in the source text]
+## Allogeneic Hematopoietic Cell Transplantation
+
+- Indications include CP-CML with resistance and/or intolerance to all available TKIs, progression to AP-CML during TKI therapy, and BP-CML after morphologic remission.
+- Outcomes depend on age, comorbidities, donor type, disease status at transplant, and transplant center experience.
+- After HCT with complete cytogenetic response, monitor peripheral blood qPCR every 3 months for 2 years, then every 3 to 6 months.
+- Consider at least 1 year of post-HCT TKI therapy for patients transplanted after AP-CML or BP-CML.
+- If post-HCT testing is positive, cytogenetic response is incomplete, or relapse occurs, discuss TKI with or without donor lymphocyte infusion with the transplant team, using prior therapy, mutation profile, and post-HCT morbidity to guide choice. Clinical trial is also an option.
+
+## Response, Relapse, and Monitoring
+
+- Complete hematologic response means normalized peripheral counts, no immature myeloid cells in blood, no disease symptoms/signs, and resolution of palpable splenomegaly.
+- Complete cytogenetic response means no Philadelphia-positive metaphases; major cytogenetic response means 0% to 35% Philadelphia-positive metaphases.
+- Early molecular response is BCR::ABL1 <=10% at 3 and 6 months.
+- MMR is BCR::ABL1 <=0.1% IS or an equivalent >=3-log reduction if IS is unavailable.
+- Deep molecular response includes MR4.0, BCR::ABL1 <=0.01%, and MR4.5, BCR::ABL1 <=0.0032%.
+- Relapse includes loss of hematologic response, loss of complete cytogenetic response or molecular correlate with BCR::ABL1 >1%, or a 1-log BCR::ABL1 rise with loss of MMR. Loss of MMR alone while cytogenetic response is maintained does not automatically mean inadequate response.
+
+Monitoring schedule:
+
+- CBC every 1 to 2 weeks for the first 1 to 2 months, or until blood counts are stably normalized; then as clinically indicated, especially if cytopenias persist.
+- Bone marrow cytogenetics at diagnosis; repeat if milestones are missed, hematologic response is lost, complete cytogenetic response or molecular correlate is lost, or BCR::ABL1 rises above 1%.
+- qPCR using IS at diagnosis and every 3 months after treatment starts. After BCR::ABL1 <=1% is achieved, continue every 3 months for 2 years, then every 3 to 6 months.
+- If BCR::ABL1 rises by 1 log while MMR is present, repeat qPCR in 1 to 3 months.
+
+## Treatment-Free Remission and TKI Discontinuation
+
+TKI discontinuation should be limited to carefully selected patients after specialist review and informed consent, with discussion of relapse risk, withdrawal symptoms, and the need for strict monitoring.
+
+Criteria outside a clinical trial:
+
+- CP-CML only, with no history of AP-CML or BP-CML.
+- Approved TKI therapy for at least 3 years.
+- Prior quantifiable BCR::ABL1 transcript.
+- Stable MR4.0, BCR::ABL1 <=0.01% IS, for at least 2 years, documented by at least 4 tests spaced at least 3 months apart.
+- Access to reliable qPCR with at least MR4.5 sensitivity and results available within 2 weeks.
+
+Monitoring and restart:
+
+- Molecular monitoring every 1 to 2 months for the first 6 months, every 2 months during months 7 to 12, and every 3 months indefinitely if MMR persists.
+- Resume TKI within 4 weeks of MMR loss.
+- After restarting, monitor monthly until MMR is regained, then every 3 months indefinitely.
+- If MMR is not regained after 3 months of restarting therapy, perform BCR::ABL1 kinase domain mutation testing and continue monthly molecular monitoring for another 6 months.
+- Consult a CML expert if a significant discontinuation-related adverse event occurs, if AP-CML/BP-CML develops, or if MMR is not regained after 3 months.
+
+## Pregnancy, Fertility, and Breastfeeding
+
+- In patients assigned male at birth, TKI therapy does not need to be stopped when pregnancy is planned with a partner; available data do not show increased fetal abnormality or miscarriage rates in partners.
+- In patients assigned female at birth, TKI therapy should be stopped before natural conception and generally avoided during pregnancy, especially in the first trimester, because of miscarriage and fetal abnormality risk.
+- Conception while actively taking a TKI is strongly discouraged.
+- Before attempting pregnancy, counsel on risks and benefits of TKI interruption, possible TKI restart, and options if CML recurs. Referral to a CML specialty center and high-risk obstetrics is recommended.
+- Discuss fertility preservation before starting TKI therapy. TKI should be stopped before oocyte retrieval, but the optimal interval is not defined; at least 1 month off therapy is commonly recommended.
+- If CML treatment is needed during pregnancy, interferon is preferred. Peginterferon alfa-2a and ropeginterferon alfa-2b are available in the United States, although CML pregnancy data for ropeginterferon are very limited.
+- Hydroxyurea is not recommended during pregnancy, especially in the first trimester.
+- Leukapheresis can be used for rising WBC and/or platelet counts when needed; specific trigger thresholds are not defined.
+- Low-dose aspirin or low-molecular-weight heparin can be considered for thrombocytosis.
+- During pregnancy, monitor CBC with differential monthly and qPCR every 1 to 3 months.
+- TKI therapy can restart after delivery, but breastfeeding is not recommended while on a TKI because TKIs enter breast milk. Breastfeeding off TKI may be considered in patients with durable deep molecular response and close monitoring; confirmed MMR loss should end breastfeeding and prompt TKI restart.
+
+## Clinically Important Supportive Care and TKI Safety
+
+- Switch to an alternate TKI for important non-hematologic toxicity when feasible, including arterial/vascular events, refractory severe hypertension, pulmonary hypertension, recurrent pleural or pericardial effusions despite dose reduction, recurrent pancreatitis, persistent moderate to severe nephrotoxicity, significant liver test abnormalities, gastrointestinal bleeding, immune-mediated toxicity, or clinically important neurotoxicity.
+- Cardiovascular and arterial events are more common with nilotinib and ponatinib. Severe hypertension is more associated with ponatinib and asciminib. Pulmonary hypertension and recurrent effusions are most associated with dasatinib. Pancreatitis is more common with nilotinib, ponatinib, and asciminib. Hyperglycemia is most associated with nilotinib. Liver test abnormalities are more common with bosutinib and imatinib.
+- Assess and manage cardiovascular risk factors such as diabetes, hypertension, hyperlipidemia, smoking, and estrogen exposure. Cardiology referral is recommended for patients with cardiovascular risk factors or vascular events.
+- For QT prolongation risk, correct hypokalemia and hypomagnesemia, avoid other QT-prolonging agents when possible, and use ECG monitoring at baseline, after initiation, periodically, and after dose changes.
+- For persistent cytopenias, growth factor support may be considered. Bone marrow evaluation should be considered to rule out AP-CML, BP-CML, or a therapy-related/emergent myeloid neoplasm.
+- Hold TKI and manage supportively for serious pulmonary, cardiac, pancreatic, hepatic, renal, or immune-mediated events; switch therapy when toxicity persists or recurs despite appropriate supportive care and dose adjustment.
+
+## Drug Interaction Highlights
+
+- Take a complete medication and supplement history at every visit.
+- Acid suppression can lower exposure to bosutinib, dasatinib, and nilotinib. Avoid PPIs and H2 blockers with bosutinib and nilotinib when possible; if necessary, separate H2 blocker timing according to product guidance. Antacids should be separated from bosutinib, dasatinib, and nilotinib by at least 2 hours. A pH-independent dasatinib formulation is available for adult CML when acid suppression is needed.
+- Several cardiovascular drugs can increase exposure and arrhythmia risk with TKIs, especially diltiazem, verapamil, amiodarone, simvastatin, and atorvastatin. Consider alternative cardiovascular medications or TKI dose adjustment where appropriate; avoid nilotinib with these interacting agents when possible.
+- Strong CYP3A4-interacting anti-infectives, including azole antifungals, clarithromycin/telithromycin, and ritonavir, can increase TKI exposure; consider alternative anti-infectives or TKI dose adjustment.
+- Fluoroquinolones can add QTc risk with some TKIs; monitor QTc or use caution.
+- St. John's wort decreases TKI exposure and should be avoided.
+- Grapefruit, star fruit, black mulberry/raspberry, wild grape, and pomegranate can increase TKI exposure and should be avoided.
+- Curcumin/turmeric, ginkgo biloba, and green tea extract may increase exposure; strongly consider discontinuing these supplements.

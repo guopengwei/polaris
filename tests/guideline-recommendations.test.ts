@@ -7,10 +7,10 @@ import { describe, expect, it } from "vitest";
 
 const GUIDELINES = [
   "Acute Myeloid Leukemia",
-  "Breast Cancer Invasive Breast Cancer",
+  "Breast Cancer",
   "Colon Cancer",
-  "Pancreatic Cancer",
-  "Non-Small Cell Lung Cancer - Metastatic",
+  "Pancreatic Adenocarcinoma",
+  "Non-Small Cell Lung Cancer",
 ] as const;
 
 describe("extractGuidelineRecommendations", () => {
@@ -33,15 +33,37 @@ describe("extractGuidelineRecommendations", () => {
     const result = extractGuidelineRecommendations(parsed, GUIDELINES, 5);
     expect(result).toEqual([
       {
-        guidelineId: "Pancreatic Cancer",
+        guidelineId: "Pancreatic Adenocarcinoma",
         rationale: "Primary diagnosis is PDAC.",
         confidence: 0.92,
       },
       {
-        guidelineId: "Non-Small Cell Lung Cancer - Metastatic",
+        guidelineId: "Non-Small Cell Lung Cancer",
         rationale: "Lung primary with distant spread.",
         confidence: 0.71,
       },
+    ]);
+  });
+
+  it("maps legacy stage-specific guideline names to broad 2026 guideline names", () => {
+    const parsed = [
+      {
+        guidelineId: "Breast Cancer Metastatic Breast Cancer",
+        rationale: "Stage IV breast cancer with HER2-low disease.",
+        confidence: 0.9,
+      },
+      {
+        guidelineId: "Non-Small Cell Lung Cancer - Early and Locally Advanced",
+        rationale: "Stage IIIA NSCLC is being evaluated for chemoradiation.",
+        confidence: 0.85,
+      },
+    ];
+
+    const result = extractGuidelineRecommendations(parsed, GUIDELINES, 5);
+
+    expect(result.map((recommendation) => recommendation.guidelineId)).toEqual([
+      "Breast Cancer",
+      "Non-Small Cell Lung Cancer",
     ]);
   });
 });
@@ -52,7 +74,7 @@ describe("buildGuidelineRecommendationFallback", () => {
       "Biopsy confirms pancreatic adenocarcinoma with hepatic metastases.";
     const result = buildGuidelineRecommendationFallback(summary, GUIDELINES, 3);
 
-    expect(result[0]?.guidelineId).toBe("Pancreatic Cancer");
+    expect(result[0]?.guidelineId).toBe("Pancreatic Adenocarcinoma");
   });
 });
 
@@ -60,7 +82,7 @@ describe("mergeGuidelineRecommendations", () => {
   it("fills to the requested limit with keyword-ranked fallback entries", () => {
     const primary = [
       {
-        guidelineId: "Pancreatic Cancer",
+        guidelineId: "Pancreatic Adenocarcinoma",
         rationale: "Top clinical match.",
         confidence: 0.94,
       },
@@ -80,7 +102,7 @@ describe("mergeGuidelineRecommendations", () => {
 
     expect(mergeGuidelineRecommendations(primary, fallback, 3)).toEqual([
       {
-        guidelineId: "Pancreatic Cancer",
+        guidelineId: "Pancreatic Adenocarcinoma",
         rationale: "Top clinical match.",
         confidence: 0.94,
       },

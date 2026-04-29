@@ -55,7 +55,11 @@ import {
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
-import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data.server";
+import {
+  getNccnGuidelineAliasHints,
+  NCCN_GUIDELINE_IDS,
+  resolveCanonicalNccnGuidelineId,
+} from "~/lib/guidelines/nccn-data.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
   buildGuidelineRecommendationFallback,
@@ -657,8 +661,10 @@ async function runAnalysisJob(
   if (!guidelineId) {
     throw new Error("Guideline analysis job missing guidelineId");
   }
+  const canonicalGuidelineId =
+    resolveCanonicalNccnGuidelineId(guidelineId) ?? guidelineId;
   const audience = normalizeGuidelineAudience(payload.audience ?? job.audience);
-  const guidelineContent = resolveGuidelineContent(guidelineId);
+  const guidelineContent = resolveGuidelineContent(canonicalGuidelineId);
   if (!guidelineContent) {
     throw new Error(`Unknown guideline identifier: ${guidelineId}`);
   }
@@ -682,7 +688,7 @@ async function runAnalysisJob(
   const existing = await loadAnalysisRun(
     context,
     job.patientId,
-    guidelineId,
+    canonicalGuidelineId,
     snapshot.inputHash,
     jobLanguage,
     audience,
@@ -698,7 +704,7 @@ async function runAnalysisJob(
   // queue processing (e.g. before a completed analysis is available).
   await ensureGuidelineAnalysisRunSeed(context, {
     patientId: job.patientId,
-    guidelineId,
+    guidelineId: canonicalGuidelineId,
     audience,
     snapshot,
     language: jobLanguage,
@@ -709,7 +715,7 @@ async function runAnalysisJob(
   if (existing?.status === "failed") {
     await resetFailedGuidelineAnalysisRun(context, {
       patientId: job.patientId,
-      guidelineId,
+      guidelineId: canonicalGuidelineId,
       contextHash: snapshot.inputHash,
       language: jobLanguage,
       audience,
@@ -721,7 +727,7 @@ async function runAnalysisJob(
 
   await updateGuidelineAnalysisStage(context, {
     patientId: job.patientId,
-    guidelineId,
+    guidelineId: canonicalGuidelineId,
     contextHash: snapshot.inputHash,
     language: jobLanguage,
     audience,
@@ -730,7 +736,7 @@ async function runAnalysisJob(
 
   await updateGuidelineAnalysisStage(context, {
     patientId: job.patientId,
-    guidelineId,
+    guidelineId: canonicalGuidelineId,
     contextHash: snapshot.inputHash,
     language: jobLanguage,
     audience,
@@ -740,7 +746,7 @@ async function runAnalysisJob(
   let analysis = await performGuidelineAnalysis(
     client,
     snapshot.summary,
-    guidelineId,
+    canonicalGuidelineId,
     guidelineContent,
     logger,
     jobLanguage,
@@ -782,7 +788,7 @@ async function runAnalysisJob(
     const retried = await performGuidelineAnalysis(
       client,
       snapshot.summary,
-      guidelineId,
+      canonicalGuidelineId,
       guidelineContent,
       logger,
       jobLanguage,
@@ -844,7 +850,7 @@ async function runAnalysisJob(
     context,
     {
       patientId: job.patientId,
-      guidelineId,
+      guidelineId: canonicalGuidelineId,
       audience,
       snapshot,
       language: jobLanguage,
@@ -1358,9 +1364,11 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     language: "string?",
     audience: "string?",
   });
+  const canonicalGuidelineId =
+    resolveCanonicalNccnGuidelineId(guidelineId) ?? guidelineId;
   const audience = normalizeGuidelineAudience(rawAudience);
 
-  const guidelineContent = resolveGuidelineContent(guidelineId);
+  const guidelineContent = resolveGuidelineContent(canonicalGuidelineId);
   if (!guidelineContent) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
@@ -1383,7 +1391,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   const existing = await loadAnalysisRun(
     context,
     patientId,
-    guidelineId,
+    canonicalGuidelineId,
     snapshot.inputHash,
     resolvedLanguage,
     audience,
@@ -1397,7 +1405,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
 
   const logger = context.logger.child({
     patientId,
-    guidelineId,
+    guidelineId: canonicalGuidelineId,
     contextHash: snapshot.inputHash,
   });
   const startedAt = Date.now();
@@ -1405,7 +1413,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   const analysis = await performGuidelineAnalysis(
     client,
     snapshot.summary,
-    guidelineId,
+    canonicalGuidelineId,
     guidelineContent,
     logger,
     resolvedLanguage,
@@ -1421,7 +1429,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     context,
     {
       patientId,
-      guidelineId,
+      guidelineId: canonicalGuidelineId,
       audience,
       snapshot,
       language: resolvedLanguage,
@@ -1933,6 +1941,14 @@ async function createGuidelineRecommendations(
 ): Promise<GuidelineRecommendation[]> {
   const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
   const guidelineNames = NCCN_GUIDELINE_IDS;
+  const aliasHints = guidelineNames
+    .map((guidelineId) => {
+      const aliases = getNccnGuidelineAliasHints(guidelineId);
+      if (aliases.length === 0) return null;
+      return `- ${guidelineId}: ${aliases.join(", ")}`;
+    })
+    .filter((line): line is string => Boolean(line))
+    .join("\n");
   const resolvedLanguage = normalizeQueueLanguage(language);
   const languageName = getLanguageName(resolvedLanguage);
   const languageInstruction =
@@ -1947,6 +1963,7 @@ ${summary}
 
 Available NCCN Guidelines:
 ${guidelineNames.join(", ")}
+${aliasHints ? `\nCommon legacy names and abbreviations:\n${aliasHints}` : ""}
 
 Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, ordered by relevance (most relevant first). The output MUST be valid JSON (no markdown, prose, comments, or trailing text) and must contain **exactly ${boundedLimit} objects** even if confidence is low. Format:
 [
@@ -1968,9 +1985,9 @@ Output requirements:
 
 Important:
 - Use exact guideline names from the list
+- The available guideline names are broad clinician guideline packages, so do not invent old stage-specific names.
 - For multi-organ involvement (e.g., "adenocarcinoma of pancreas/stomach/duodenum"), identify the PRIMARY site and rank that guideline first
-- Consider medical terminology (e.g., "pancreas" organ matches "Pancreatic Cancer" guideline)
-- If patient has pancreatic adenocarcinoma (PDAC), "Pancreatic Cancer" should be the top match
+- Consider medical terminology and listed aliases/abbreviations when mapping patient diagnoses to current guideline names.
 - Order by clinical relevance, not alphabetically`;
 
   try {

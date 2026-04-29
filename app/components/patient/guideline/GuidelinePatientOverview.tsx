@@ -45,6 +45,10 @@ export function GuidelinePatientOverview({
   } = useTranslations();
   const t = tg.analysis.patientOverview;
   const guidelineKeyPoints = guidelineReference?.sections.keyPoints;
+  const primaryGuidelineSection =
+    guidelineKeyPoints ??
+    guidelineReference?.sections.diseaseScope ??
+    guidelineReference?.referenceSections[0];
   const guidelineMeta = (() => {
     if (!guidelineReference) return null;
     if (guidelineReference.version && guidelineReference.updatedAt) {
@@ -164,12 +168,12 @@ export function GuidelinePatientOverview({
         </CardContent>
       </Card>
 
-      {guidelineKeyPoints ? (
+      {primaryGuidelineSection ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BookOpenCheckIcon className="size-4" aria-hidden />
-              {guidelineKeyPoints.heading}
+              {primaryGuidelineSection.heading}
             </CardTitle>
             {guidelineMeta ? (
               <CardDescription>{guidelineMeta}</CardDescription>
@@ -177,7 +181,7 @@ export function GuidelinePatientOverview({
           </CardHeader>
           <CardContent>
             <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-6 text-sm leading-relaxed">
-              {guidelineKeyPoints.content}
+              {primaryGuidelineSection.content}
             </Markdown>
           </CardContent>
         </Card>

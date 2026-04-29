@@ -25,6 +25,10 @@ export function DoctorQuestionsTab({
   const t = useTranslations().dashboard.guidelines.components.doctorQuestions;
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const guidelineQuestions = guidelineReference?.sections.questionsToAsk;
+  const guidelineReferenceSections =
+    !guidelineQuestions && guidelineReference
+      ? guidelineReference.referenceSections.slice(0, 3)
+      : [];
   const { criticalQuestions, importantQuestions, helpfulQuestions } =
     useMemo(() => {
       const groupedQuestions = {
@@ -237,6 +241,30 @@ export function DoctorQuestionsTab({
             <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
               {guidelineQuestions.content}
             </Markdown>
+          </SectionCard>
+        </>
+      ) : null}
+
+      {guidelineReferenceSections.length > 0 ? (
+        <>
+          {questions.length > 0 && <Separator />}
+          <SectionCard
+            title={guidelineReference?.title ?? ""}
+            icon={<BookOpenCheckIcon className="size-5 text-primary" />}
+          >
+            {guidelineMeta ? (
+              <p className="text-muted-foreground text-xs">{guidelineMeta}</p>
+            ) : null}
+            <div className="space-y-4">
+              {guidelineReferenceSections.map((section) => (
+                <div key={section.heading} className="space-y-2">
+                  <h4 className="font-semibold text-sm">{section.heading}</h4>
+                  <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-6 space-y-2 text-muted-foreground">
+                    {section.content}
+                  </Markdown>
+                </div>
+              ))}
+            </div>
           </SectionCard>
         </>
       ) : null}

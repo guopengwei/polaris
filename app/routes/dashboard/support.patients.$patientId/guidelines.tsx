@@ -126,7 +126,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     .where(eq(userGuidelineSelections.patientId, patientId))
     .limit(1);
 
-  const selectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const {
+    getNccnGuidelineReference,
+    getNccnGuidelineSummaries,
+    resolveNccnGuidelineId,
+  } = await import("~/lib/guidelines/nccn.server");
+  const storedSelectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const selectedGuidelineId = storedSelectedGuidelineId
+    ? (resolveNccnGuidelineId(storedSelectedGuidelineId) ??
+      storedSelectedGuidelineId)
+    : null;
 
   // Get all analyses and jobs for this patient
   const allAnalyses = await fetchGuidelineAnalyses(patientId, {
@@ -140,12 +149,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   // Get current analysis for selected guideline
   const currentAnalysis = selectedGuidelineId
-    ? (allAnalyses.find((a) => a.guidelineId === selectedGuidelineId) ?? null)
+    ? (allAnalyses.find(
+        (a) =>
+          a.guidelineId === selectedGuidelineId ||
+          a.guidelineId === storedSelectedGuidelineId,
+      ) ?? null)
     : null;
 
-  const { getNccnGuidelineReference, getNccnGuidelineSummaries } = await import(
-    "~/lib/guidelines/nccn.server"
-  );
   const guidelineSummaries = getNccnGuidelineSummaries();
   const selectedGuidelineReference = selectedGuidelineId
     ? getNccnGuidelineReference(selectedGuidelineId)
@@ -281,13 +291,18 @@ export async function action({ request, params }: ActionFunctionArgs) {
           { status: 400 },
         );
       }
+      const { resolveNccnGuidelineId } = await import(
+        "~/lib/guidelines/nccn.server"
+      );
+      const canonicalGuidelineId =
+        resolveNccnGuidelineId(guidelineId) ?? guidelineId;
 
       await withAuditLog(
         {
           context,
           action: "select_guideline",
           resourceType: "guideline",
-          resourceId: guidelineId,
+          resourceId: canonicalGuidelineId,
         },
         async () => {
           const now = new Date();
@@ -295,14 +310,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
             .insert(userGuidelineSelections)
             .values({
               patientId,
-              selectedGuidelineId: guidelineId,
+              selectedGuidelineId: canonicalGuidelineId,
               selectedAt: now,
               updatedAt: now,
             })
             .onConflictDoUpdate({
               target: [userGuidelineSelections.patientId],
               set: {
-                selectedGuidelineId: guidelineId,
+                selectedGuidelineId: canonicalGuidelineId,
                 selectedAt: now,
                 updatedAt: now,
               },
@@ -313,7 +328,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data<ActionData>({
         success: true,
         intent: "select-guideline",
-        guidelineId,
+        guidelineId: canonicalGuidelineId,
       });
     }
 
@@ -337,6 +352,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
           { status: 400 },
         );
       }
+      const { resolveNccnGuidelineId } = await import(
+        "~/lib/guidelines/nccn.server"
+      );
+      const canonicalGuidelineId =
+        resolveNccnGuidelineId(guidelineId) ?? guidelineId;
 
       const languageResolution = await resolveSupportPatientAiLanguage(
         request,
@@ -355,13 +375,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
           context,
           action: "trigger_guideline_analysis",
           resourceType: "guideline",
-          resourceId: guidelineId,
+          resourceId: canonicalGuidelineId,
           metadata: { language },
         },
         async () => {
           return await scheduleGuidelineAnalysisJob(env, {
             patientId,
-            guidelineId,
+            guidelineId: canonicalGuidelineId,
             audience: "caregiver",
             userId: context.user.id,
             userRole: context.user.role,
@@ -374,7 +394,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data<ActionData>({
         success: true,
         intent: "run-analysis",
-        guidelineId,
+        guidelineId: canonicalGuidelineId,
         jobId: job.jobId,
       });
     }

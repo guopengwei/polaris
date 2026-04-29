@@ -1,66 +1,29 @@
-// This file is generated from config/NCCN markdown files.
-// Source of truth: markdown files in config/NCCN/.
-import Acute_Lymphoblastic_Leukemia_in_Adult from "../../../config/NCCN/Acute Lymphoblastic Leukemia in Adult.md";
-import Acute_Lymphoblastic_Leukemia_in_Children from "../../../config/NCCN/Acute Lymphoblastic Leukemia in Children.md";
-import Acute_Myeloid_Leukemia from "../../../config/NCCN/Acute Myeloid Leukemia.md";
-import Adrenal_Tumors from "../../../config/NCCN/Adrenal Tumors.md";
-import Anal_Cancer from "../../../config/NCCN/Anal Cancer.md";
-import Basal_Cell_Skin_Cancer from "../../../config/NCCN/Basal Cell Skin Cancer.md";
-import Bladder_Cancer from "../../../config/NCCN/Bladder Cancer.md";
-import Bone_Cancer from "../../../config/NCCN/Bone Cancer.md";
-import Brain_Cancer_Glioma from "../../../config/NCCN/Brain Cancer Glioma.md";
-import Breast_Cancer_Ductal_Carcinoma_In_Situ from "../../../config/NCCN/Breast Cancer Ductal Carcinoma In Situ.md";
-import Breast_Cancer_Inflammatory_Breast_Cancer from "../../../config/NCCN/Breast Cancer Inflammatory Breast Cancer.md";
-import Breast_Cancer_Invasive_Breast_Cancer from "../../../config/NCCN/Breast Cancer Invasive Breast Cancer.md";
-import Breast_Cancer_Metastatic_Breast_Cancer from "../../../config/NCCN/Breast Cancer Metastatic Breast Cancer.md";
-import Cervical_Cancer from "../../../config/NCCN/Cervical Cancer.md";
-import Chronic_Lymphocytic_Leukemia from "../../../config/NCCN/Chronic Lymphocytic Leukemia.md";
-import Chronic_Myeloid_Leukemia from "../../../config/NCCN/Chronic Myeloid Leukemia.md";
-import Colon_Cancer from "../../../config/NCCN/Colon Cancer.md";
-import Cutaneous_B_Cell_Lymphomas from "../../../config/NCCN/Cutaneous B-Cell Lymphomas.md";
-import Cutaneous_T_Cell_Lymphomas from "../../../config/NCCN/Cutaneous T-Cell Lymphomas.md";
-import Diffuse_Large_B_Cell_Lymphomas from "../../../config/NCCN/Diffuse Large B-Cell Lymphomas.md";
-import Esophageal_Cancer from "../../../config/NCCN/Esophageal Cancer.md";
-import Follicular_Lymphoma from "../../../config/NCCN/Follicular Lymphoma.md";
-import Gallbladder_and_Bile_Duct_Cancers from "../../../config/NCCN/Gallbladder and Bile Duct Cancers.md";
-import Gastrointestinal_Stromal_Tumors from "../../../config/NCCN/Gastrointestinal Stromal Tumors.md";
-import Hodgkin_Lymphoma_in_Adults from "../../../config/NCCN/Hodgkin Lymphoma in Adults.md";
-import Hodgkin_Lymphoma_in_Children from "../../../config/NCCN/Hodgkin Lymphoma in Children.md";
-import Kidney_Cancer from "../../../config/NCCN/Kidney Cancer.md";
-import Liver_Cancer from "../../../config/NCCN/Liver Cancer.md";
-import Mantle_Cell_Lymphoma from "../../../config/NCCN/Mantle Cell Lymphoma.md";
-import Marginal_Zone_Lymphomas from "../../../config/NCCN/Marginal Zone Lymphomas.md";
-import Melanoma from "../../../config/NCCN/Melanoma.md";
-import Mouth_Cancer from "../../../config/NCCN/Mouth Cancer.md";
-import Multiple_Myeloma from "../../../config/NCCN/Multiple Myeloma.md";
-import Myelodysplastic_Syndromes from "../../../config/NCCN/Myelodysplastic Syndromes.md";
-import Myeloproliferative_Neoplasms from "../../../config/NCCN/Myeloproliferative Neoplasms.md";
-import Nasopharyngeal_Cancer from "../../../config/NCCN/Nasopharyngeal Cancer.md";
-import Neuroendocrine_Tumors from "../../../config/NCCN/Neuroendocrine Tumors.md";
-import Non_Small_Cell_Lung_Cancer_Early_and_Locally_Advanced from "../../../config/NCCN/Non-Small Cell Lung Cancer - Early and Locally Advanced.md";
-import Non_Small_Cell_Lung_Cancer_Metastatic from "../../../config/NCCN/Non-Small Cell Lung Cancer - Metastatic.md";
-import Ovarian_Cancer from "../../../config/NCCN/Ovarian Cancer.md";
-import Pancreatic_Cancer from "../../../config/NCCN/Pancreatic Cancer.md";
-import Peripheral_T_Cell_Lymphoma from "../../../config/NCCN/Peripheral T-Cell Lymphoma.md";
-import Pleural_Mesothelioma from "../../../config/NCCN/Pleural Mesothelioma.md";
-import Primary_Central_Nervous_System_Lymphoma from "../../../config/NCCN/Primary Central Nervous System Lymphoma.md";
-import Prostate_Cancer_Advanced_Stage from "../../../config/NCCN/Prostate Cancer: Advanced Stage.md";
-import Prostate_Cancer_Early_Stage from "../../../config/NCCN/Prostate Cancer: Early Stage.md";
-import Rectal_Cancer from "../../../config/NCCN/Rectal Cancer.md";
-import Small_Bowel_Adenocarcinoma from "../../../config/NCCN/Small Bowel Adenocarcinoma.md";
-import Small_Cell_Lung_Cancer from "../../../config/NCCN/Small Cell Lung Cancer.md";
-import Soft_Tissue_Sarcoma from "../../../config/NCCN/Soft Tissue Sarcoma.md";
-import Squamous_Cell_Skin_Cancer from "../../../config/NCCN/Squamous Cell Skin Cancer.md";
-import Stomach_Cancer from "../../../config/NCCN/Stomach Cancer.md";
-import Systemic_Mastocytosis from "../../../config/NCCN/Systemic Mastocytosis.md";
-import Throat_Cancer from "../../../config/NCCN/Throat Cancer.md";
-import Thyroid_Cancer from "../../../config/NCCN/Thyroid Cancer.md";
-import Uterine_Cancer from "../../../config/NCCN/Uterine Cancer.md";
-import Waldenstr_m_Macroglobulinemia from "../../../config/NCCN/Waldenström Macroglobulinemia.md";
+import {
+  getGuidelineAliasSearchPhrases,
+  resolveCanonicalGuidelineId,
+} from "./nccn-aliases";
+
+const NCCN_MARKDOWN_MODULES = import.meta.glob("../../../config/NCCN/*.md", {
+  eager: true,
+  import: "default",
+}) as Record<string, string>;
 
 export type NccnGuidelineSection = {
   heading: string;
   content: string;
+};
+
+export type NccnGuidelineSections = {
+  keyPoints?: NccnGuidelineSection;
+  questionsToAsk?: NccnGuidelineSection;
+  glossary?: NccnGuidelineSection;
+  diseaseScope?: NccnGuidelineSection;
+  initialEvaluation?: NccnGuidelineSection;
+  staging?: NccnGuidelineSection;
+  biomarkers?: NccnGuidelineSection;
+  treatment?: NccnGuidelineSection;
+  supportiveCare?: NccnGuidelineSection;
+  followUp?: NccnGuidelineSection;
 };
 
 export type NccnGuidelineReference = {
@@ -71,11 +34,8 @@ export type NccnGuidelineReference = {
   updatedAt: string | null;
   chapterTitles: string[];
   markdown: string;
-  sections: {
-    keyPoints?: NccnGuidelineSection;
-    questionsToAsk?: NccnGuidelineSection;
-    glossary?: NccnGuidelineSection;
-  };
+  sections: NccnGuidelineSections;
+  referenceSections: NccnGuidelineSection[];
 };
 
 export type NccnGuidelineView = {
@@ -84,11 +44,8 @@ export type NccnGuidelineView = {
   heading: string | null;
   version: string | null;
   updatedAt: string | null;
-  sections: {
-    keyPoints?: NccnGuidelineSection;
-    questionsToAsk?: NccnGuidelineSection;
-    glossary?: NccnGuidelineSection;
-  };
+  sections: NccnGuidelineSections;
+  referenceSections: NccnGuidelineSection[];
 };
 
 export type NccnGuidelineSummary = {
@@ -104,170 +61,81 @@ type GuidelineFileEntry = {
   content: string;
 };
 
-const GUIDELINE_FILES: GuidelineFileEntry[] = [
-  {
-    fileName: "Acute Lymphoblastic Leukemia in Adult.md",
-    content: Acute_Lymphoblastic_Leukemia_in_Adult,
-  },
-  {
-    fileName: "Acute Lymphoblastic Leukemia in Children.md",
-    content: Acute_Lymphoblastic_Leukemia_in_Children,
-  },
-  { fileName: "Acute Myeloid Leukemia.md", content: Acute_Myeloid_Leukemia },
-  { fileName: "Adrenal Tumors.md", content: Adrenal_Tumors },
-  { fileName: "Anal Cancer.md", content: Anal_Cancer },
-  { fileName: "Basal Cell Skin Cancer.md", content: Basal_Cell_Skin_Cancer },
-  { fileName: "Bladder Cancer.md", content: Bladder_Cancer },
-  { fileName: "Bone Cancer.md", content: Bone_Cancer },
-  { fileName: "Brain Cancer Glioma.md", content: Brain_Cancer_Glioma },
-  {
-    fileName: "Breast Cancer Ductal Carcinoma In Situ.md",
-    content: Breast_Cancer_Ductal_Carcinoma_In_Situ,
-  },
-  {
-    fileName: "Breast Cancer Inflammatory Breast Cancer.md",
-    content: Breast_Cancer_Inflammatory_Breast_Cancer,
-  },
-  {
-    fileName: "Breast Cancer Invasive Breast Cancer.md",
-    content: Breast_Cancer_Invasive_Breast_Cancer,
-  },
-  {
-    fileName: "Breast Cancer Metastatic Breast Cancer.md",
-    content: Breast_Cancer_Metastatic_Breast_Cancer,
-  },
-  { fileName: "Cervical Cancer.md", content: Cervical_Cancer },
-  {
-    fileName: "Chronic Lymphocytic Leukemia.md",
-    content: Chronic_Lymphocytic_Leukemia,
-  },
-  {
-    fileName: "Chronic Myeloid Leukemia.md",
-    content: Chronic_Myeloid_Leukemia,
-  },
-  { fileName: "Colon Cancer.md", content: Colon_Cancer },
-  {
-    fileName: "Cutaneous B-Cell Lymphomas.md",
-    content: Cutaneous_B_Cell_Lymphomas,
-  },
-  {
-    fileName: "Cutaneous T-Cell Lymphomas.md",
-    content: Cutaneous_T_Cell_Lymphomas,
-  },
-  {
-    fileName: "Diffuse Large B-Cell Lymphomas.md",
-    content: Diffuse_Large_B_Cell_Lymphomas,
-  },
-  { fileName: "Esophageal Cancer.md", content: Esophageal_Cancer },
-  { fileName: "Follicular Lymphoma.md", content: Follicular_Lymphoma },
-  {
-    fileName: "Gallbladder and Bile Duct Cancers.md",
-    content: Gallbladder_and_Bile_Duct_Cancers,
-  },
-  {
-    fileName: "Gastrointestinal Stromal Tumors.md",
-    content: Gastrointestinal_Stromal_Tumors,
-  },
-  {
-    fileName: "Hodgkin Lymphoma in Adults.md",
-    content: Hodgkin_Lymphoma_in_Adults,
-  },
-  {
-    fileName: "Hodgkin Lymphoma in Children.md",
-    content: Hodgkin_Lymphoma_in_Children,
-  },
-  { fileName: "Kidney Cancer.md", content: Kidney_Cancer },
-  { fileName: "Liver Cancer.md", content: Liver_Cancer },
-  { fileName: "Mantle Cell Lymphoma.md", content: Mantle_Cell_Lymphoma },
-  {
-    fileName: "Marginal Zone Lymphomas.md",
-    content: Marginal_Zone_Lymphomas,
-  },
-  { fileName: "Melanoma.md", content: Melanoma },
-  { fileName: "Mouth Cancer.md", content: Mouth_Cancer },
-  { fileName: "Multiple Myeloma.md", content: Multiple_Myeloma },
-  {
-    fileName: "Myelodysplastic Syndromes.md",
-    content: Myelodysplastic_Syndromes,
-  },
-  {
-    fileName: "Myeloproliferative Neoplasms.md",
-    content: Myeloproliferative_Neoplasms,
-  },
-  { fileName: "Nasopharyngeal Cancer.md", content: Nasopharyngeal_Cancer },
-  {
-    fileName: "Neuroendocrine Tumors.md",
-    content: Neuroendocrine_Tumors,
-  },
-  {
-    fileName: "Non-Small Cell Lung Cancer - Early and Locally Advanced.md",
-    content: Non_Small_Cell_Lung_Cancer_Early_and_Locally_Advanced,
-  },
-  {
-    fileName: "Non-Small Cell Lung Cancer - Metastatic.md",
-    content: Non_Small_Cell_Lung_Cancer_Metastatic,
-  },
-  { fileName: "Ovarian Cancer.md", content: Ovarian_Cancer },
-  { fileName: "Pancreatic Cancer.md", content: Pancreatic_Cancer },
-  {
-    fileName: "Peripheral T-Cell Lymphoma.md",
-    content: Peripheral_T_Cell_Lymphoma,
-  },
-  { fileName: "Pleural Mesothelioma.md", content: Pleural_Mesothelioma },
-  {
-    fileName: "Primary Central Nervous System Lymphoma.md",
-    content: Primary_Central_Nervous_System_Lymphoma,
-  },
-  {
-    fileName: "Prostate Cancer: Advanced Stage.md",
-    content: Prostate_Cancer_Advanced_Stage,
-  },
-  {
-    fileName: "Prostate Cancer: Early Stage.md",
-    content: Prostate_Cancer_Early_Stage,
-  },
-  { fileName: "Rectal Cancer.md", content: Rectal_Cancer },
-  {
-    fileName: "Small Bowel Adenocarcinoma.md",
-    content: Small_Bowel_Adenocarcinoma,
-  },
-  { fileName: "Small Cell Lung Cancer.md", content: Small_Cell_Lung_Cancer },
-  { fileName: "Soft Tissue Sarcoma.md", content: Soft_Tissue_Sarcoma },
-  {
-    fileName: "Squamous Cell Skin Cancer.md",
-    content: Squamous_Cell_Skin_Cancer,
-  },
-  { fileName: "Stomach Cancer.md", content: Stomach_Cancer },
-  { fileName: "Systemic Mastocytosis.md", content: Systemic_Mastocytosis },
-  { fileName: "Throat Cancer.md", content: Throat_Cancer },
-  { fileName: "Thyroid Cancer.md", content: Thyroid_Cancer },
-  { fileName: "Uterine Cancer.md", content: Uterine_Cancer },
-  {
-    fileName: "Waldenström Macroglobulinemia.md",
-    content: Waldenstr_m_Macroglobulinemia,
-  },
-];
+const GUIDELINE_FILES: GuidelineFileEntry[] = Object.entries(
+  NCCN_MARKDOWN_MODULES,
+)
+  .map(([path, content]) => ({
+    fileName: path.split("/").at(-1) ?? path,
+    content,
+  }))
+  .sort((left, right) => left.fileName.localeCompare(right.fileName));
 
 function parseHeading(markdown: string) {
-  const headingLine = markdown
-    .split(/\r?\n/)
-    .find((line) => line.trim().startsWith("# "));
-  if (!headingLine) {
-    return { heading: null, title: "", version: null, updatedAt: null };
-  }
-  const heading = headingLine.replace(/^#\s+/, "").trim();
-  const match = heading.match(
-    /^(.*?)\s*-\s*Version\s*([^()]+)(?:\(([^)]+)\))?$/i,
-  );
-  if (match) {
+  const lines = markdown.split(/\r?\n/);
+  const headingLine = lines.find((line) => line.trim().startsWith("# "));
+  const heading = headingLine?.replace(/^#\s+/, "").trim() ?? null;
+  const sourceLine =
+    lines.find((line) => line.trim().toLowerCase().startsWith("source:")) ??
+    null;
+  const sourceMeta = parseSourceMetadata(sourceLine);
+
+  if (!heading) {
     return {
-      heading,
-      title: match[1]?.trim() ?? heading,
-      version: match[2]?.trim() ?? null,
-      updatedAt: match[3]?.trim() ?? null,
+      heading: null,
+      title: "",
+      version: sourceMeta.version,
+      updatedAt: sourceMeta.updatedAt,
     };
   }
-  return { heading, title: heading, version: null, updatedAt: null };
+
+  const headingMeta = heading.match(
+    /^(.*?)\s*-\s*Version\s*([^()]+)(?:\(([^)]+)\))?$/i,
+  );
+  if (headingMeta) {
+    return {
+      heading,
+      title: headingMeta[1]?.trim() ?? heading,
+      version: headingMeta[2]?.trim() ?? sourceMeta.version,
+      updatedAt: headingMeta[3]?.trim() ?? sourceMeta.updatedAt,
+    };
+  }
+
+  return {
+    heading,
+    title: heading,
+    version: sourceMeta.version,
+    updatedAt: sourceMeta.updatedAt,
+  };
+}
+
+function parseSourceMetadata(sourceLine: string | null): {
+  version: string | null;
+  updatedAt: string | null;
+} {
+  if (!sourceLine) {
+    return { version: null, updatedAt: null };
+  }
+
+  const source = sourceLine.replace(/^source:\s*/i, "").trim();
+  const versionMatch = source.match(/\bVersion\s+([0-9]+(?:\.[0-9]+)*)/i);
+  if (!versionMatch) {
+    return { version: null, updatedAt: null };
+  }
+  const version = versionMatch[1]?.trim() ?? null;
+  if (!version) return { version: null, updatedAt: null };
+
+  const versionStart = versionMatch.index ?? source.indexOf(version);
+  const versionEnd = versionStart + versionMatch[0].length;
+  const afterVersion = source.slice(versionEnd);
+  const dateMatch = afterVersion.match(
+    /^\s*(?:,|[-\u2013\u2014]+)\s*(?:dated\s*)?([^.\n]+?)(?:\.|$)/i,
+  );
+  const updatedAt = dateMatch?.[1]?.trim() ?? null;
+
+  return {
+    version,
+    updatedAt,
+  };
 }
 
 function parseSections(markdown: string): NccnGuidelineSection[] {
@@ -276,6 +144,27 @@ function parseSections(markdown: string): NccnGuidelineSection[] {
   lines.forEach((line, index) => {
     const match = line.match(/^(#{2,6})\s+(.+)$/);
     const title = match?.[2]?.trim();
+    if (title) {
+      headings.push({ title, line: index });
+    }
+  });
+
+  return headings
+    .map((heading, index) => {
+      const start = heading.line + 1;
+      const end = headings[index + 1]?.line ?? lines.length;
+      const content = lines.slice(start, end).join("\n").trim();
+      return { heading: heading.title, content };
+    })
+    .filter((section) => section.content.length > 0);
+}
+
+function parseTopLevelSections(markdown: string): NccnGuidelineSection[] {
+  const lines = markdown.split(/\r?\n/);
+  const headings: Array<{ title: string; line: number }> = [];
+  lines.forEach((line, index) => {
+    const match = line.match(/^##\s+(.+)$/);
+    const title = match?.[1]?.trim();
     if (title) {
       headings.push({ title, line: index });
     }
@@ -309,12 +198,18 @@ function pickSection(
 
 function parseChapterTitles(markdown: string): string[] {
   const lines = markdown.split(/\r?\n/);
-  return lines
+  const chapterTitles = lines
     .map((line) => {
       const match = line.match(/^###\s+Chapter\s+\d+:\s*(.+)$/i);
       return match?.[1]?.trim() ?? null;
     })
     .filter((value): value is string => Boolean(value));
+
+  if (chapterTitles.length > 0) {
+    return chapterTitles;
+  }
+
+  return parseTopLevelSections(markdown).map((section) => section.heading);
 }
 
 function formatGuidelineMetaLabel(guideline: {
@@ -333,24 +228,68 @@ function formatGuidelineMetaLabel(guideline: {
   return null;
 }
 
+function deriveStructuredSections(
+  allSections: NccnGuidelineSection[],
+  topLevelSections: NccnGuidelineSection[],
+): NccnGuidelineSections {
+  const structuredSource =
+    topLevelSections.length > 0 ? topLevelSections : allSections;
+  const keyPoints = pickSection(
+    allSections,
+    /key points/i,
+    /all chapters|all chapter|all sections|all topics/i,
+  );
+  const questionsToAsk = pickSection(
+    allSections,
+    /questions to ask/i,
+    /all chapters|all chapter|all sections|all topics/i,
+  );
+  const glossary = pickSection(allSections, /words to know|glossary/i);
+
+  return {
+    keyPoints,
+    questionsToAsk,
+    glossary,
+    diseaseScope: pickSection(structuredSource, /\b(disease\s+scope|scope)\b/i),
+    initialEvaluation: pickSection(
+      structuredSource,
+      /\b(initial|presentation|evaluation|workup|diagnos)\b/i,
+      /\b(initial|workup|diagnos)\b/i,
+    ),
+    staging: pickSection(
+      structuredSource,
+      /\b(staging|risk stratification|resectability|risk groups?)\b/i,
+    ),
+    biomarkers: pickSection(
+      structuredSource,
+      /\b(biomarkers?|molecular|genomic|germline|pathology)\b/i,
+      /\b(biomarkers?|molecular|germline)\b/i,
+    ),
+    treatment: pickSection(
+      structuredSource,
+      /\b(treatment|therapy|management|systemic)\b/i,
+      /\b(primary treatment|treatment pathways|frontline|systemic therapy)\b/i,
+    ),
+    supportiveCare: pickSection(
+      structuredSource,
+      /\b(supportive|toxicity|safety|palliative|survivorship)\b/i,
+    ),
+    followUp: pickSection(
+      structuredSource,
+      /\b(surveillance|follow-up|follow up|monitoring|response assessment)\b/i,
+    ),
+  };
+}
+
 const NCCN_GUIDELINES: Record<string, NccnGuidelineReference> = {};
 
 for (const entry of GUIDELINE_FILES) {
   const baseName = entry.fileName.replace(/\.md$/, "");
   const id = baseName;
   const parsed = parseHeading(entry.content);
-  const sections = parseSections(entry.content);
-  const keyPoints = pickSection(
-    sections,
-    /key points/i,
-    /all chapters|all chapter|all sections|all topics/i,
-  );
-  const questionsToAsk = pickSection(
-    sections,
-    /questions to ask/i,
-    /all chapters|all chapter|all sections|all topics/i,
-  );
-  const glossary = pickSection(sections, /words to know|glossary/i);
+  const allSections = parseSections(entry.content);
+  const topLevelSections = parseTopLevelSections(entry.content);
+  const sections = deriveStructuredSections(allSections, topLevelSections);
   const chapterTitles = parseChapterTitles(entry.content);
   const title =
     parsed.title && parsed.title.trim().split(/\s+/).length >= 2
@@ -365,18 +304,26 @@ for (const entry of GUIDELINE_FILES) {
     updatedAt: parsed.updatedAt,
     chapterTitles,
     markdown: entry.content,
-    sections: {
-      keyPoints,
-      questionsToAsk,
-      glossary,
-    },
+    sections,
+    referenceSections: getNccnGuidelineReferenceSectionGroups({
+      sections,
+      topLevelSections,
+    }),
   };
 }
 
-export const NCCN_GUIDELINE_IDS = Object.keys(NCCN_GUIDELINES).sort();
+export const NCCN_GUIDELINE_IDS = Object.keys(NCCN_GUIDELINES).sort((a, b) =>
+  a.localeCompare(b),
+);
+
+export function resolveCanonicalNccnGuidelineId(id: string): string | null {
+  return resolveCanonicalGuidelineId(id, NCCN_GUIDELINE_IDS);
+}
 
 export function getNccnGuideline(id: string): NccnGuidelineReference | null {
-  return NCCN_GUIDELINES[id] ?? null;
+  const canonicalId = resolveCanonicalNccnGuidelineId(id);
+  if (!canonicalId) return null;
+  return NCCN_GUIDELINES[canonicalId] ?? null;
 }
 
 export function listNccnGuidelines(): NccnGuidelineSummary[] {
@@ -399,34 +346,74 @@ export function resolveGuidelinePromptContext(
   if (!guideline) return null;
   const blocks: string[] = [];
   blocks.push(`# NCCN Guideline Reference: ${guideline.title}`);
-  if (guideline.version || guideline.updatedAt) {
-    const meta = formatGuidelineMetaLabel(guideline);
-    if (meta) {
-      blocks.push(`Version details: ${meta}`);
-    }
+  const meta = formatGuidelineMetaLabel(guideline);
+  if (meta) {
+    blocks.push(`Version details: ${meta}`);
   }
   if (guideline.chapterTitles.length > 0) {
-    blocks.push("Chapters:");
+    blocks.push("Clinician guideline section map:");
     blocks.push(
       guideline.chapterTitles.map((title) => `- ${title}`).join("\n"),
     );
   }
-  if (guideline.sections.keyPoints) {
-    blocks.push(`\n## ${guideline.sections.keyPoints.heading}`);
-    blocks.push(guideline.sections.keyPoints.content);
+
+  const contentSections =
+    guideline.referenceSections.length > 0
+      ? guideline.referenceSections
+      : parseTopLevelSections(guideline.markdown);
+  for (const section of contentSections) {
+    blocks.push(`\n## ${section.heading}`);
+    blocks.push(section.content);
   }
-  if (guideline.sections.questionsToAsk) {
-    blocks.push(`\n## ${guideline.sections.questionsToAsk.heading}`);
-    blocks.push(guideline.sections.questionsToAsk.content);
-  }
-  if (guideline.sections.glossary) {
-    blocks.push(`\n## ${guideline.sections.glossary.heading}`);
-    blocks.push(guideline.sections.glossary.content);
-  }
-  blocks.push("\n## Full Guideline Markdown");
-  blocks.push(guideline.markdown);
 
   const combined = blocks.join("\n\n").trim();
   if (combined.length <= maxLength) return combined;
-  return combined.slice(0, maxLength);
+  return combined.slice(0, maxLength).trim();
+}
+
+export function getNccnGuidelineAliasHints(id: string): string[] {
+  const canonicalId = resolveCanonicalNccnGuidelineId(id);
+  if (!canonicalId) return [];
+  return getGuidelineAliasSearchPhrases(canonicalId);
+}
+
+export function getNccnGuidelineReferenceSectionGroups(
+  guideline:
+    | NccnGuidelineReference
+    | {
+        sections: NccnGuidelineSections;
+        topLevelSections?: NccnGuidelineSection[];
+      },
+): NccnGuidelineSection[] {
+  const sections = guideline.sections;
+  const topLevelSections =
+    "topLevelSections" in guideline ? guideline.topLevelSections : undefined;
+  const ordered = [
+    sections.keyPoints,
+    sections.diseaseScope,
+    sections.initialEvaluation,
+    sections.staging,
+    sections.biomarkers,
+    sections.treatment,
+    sections.supportiveCare,
+    sections.followUp,
+    sections.questionsToAsk,
+    sections.glossary,
+  ];
+  const selected = dedupeSections(ordered);
+  if (selected.length > 0) return selected;
+  return dedupeSections(topLevelSections ?? []);
+}
+
+function dedupeSections(
+  sections: Array<NccnGuidelineSection | undefined>,
+): NccnGuidelineSection[] {
+  const selected: NccnGuidelineSection[] = [];
+  const seen = new Set<string>();
+  for (const section of sections) {
+    if (!section || seen.has(section.heading)) continue;
+    seen.add(section.heading);
+    selected.push(section);
+  }
+  return selected;
 }

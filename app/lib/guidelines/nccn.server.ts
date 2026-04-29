@@ -1,8 +1,10 @@
 import {
   getNccnGuideline,
+  getNccnGuidelineAliasHints,
   listNccnGuidelines,
   type NccnGuidelineSummary,
   type NccnGuidelineView,
+  resolveCanonicalNccnGuidelineId,
 } from "./nccn-data.server";
 
 let cachedGuidelineIds: string[] | null = null;
@@ -33,4 +35,12 @@ export function getNccnGuidelineReference(
     ...rest
   } = guideline;
   return rest;
+}
+
+export function resolveNccnGuidelineId(guidelineId: string): string | null {
+  return resolveCanonicalNccnGuidelineId(guidelineId);
+}
+
+export function getNccnGuidelineAliases(guidelineId: string): string[] {
+  return getNccnGuidelineAliasHints(guidelineId);
 }
