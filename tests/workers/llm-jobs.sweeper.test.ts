@@ -255,9 +255,7 @@ describe("shared llm job sweeper", () => {
       expect(job?.availableAt?.getTime()).toBeLessThanOrEqual(
         staleTime.getTime() + 1_000,
       );
-      expect(job?.updatedAt?.getTime()).toBeLessThanOrEqual(
-        staleTime.getTime() + 1_000,
-      );
+      expect(job?.updatedAt?.getTime()).toBeGreaterThanOrEqual(now - 1_000);
       expect(
         queue.send as unknown as ReturnType<typeof vi.fn>,
       ).toHaveBeenCalledTimes(1);

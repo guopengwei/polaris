@@ -3,6 +3,11 @@ import { and, eq, lte, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
+import {
+  applyLlmJobTransition,
+  type LlmJobMachineSnapshot,
+  type LlmJobMachineStatus,
+} from "~/lib/llm-jobs/fsm";
 
 import {
   invokeLlmJobMirrorHook,
@@ -87,12 +92,18 @@ export type CancelLlmJobInput = LlmJobWriteGuard & {
   readonly nowMs?: number;
 };
 
+export type AdvanceLlmJobPhaseInput = LlmJobWriteGuard & {
+  readonly phase: string;
+  readonly nowMs?: number;
+};
+
 type LlmJobMetricName =
   | "llm_job.created"
   | "llm_job.claimed"
   | "llm_job.completed"
   | "llm_job.failed"
   | "llm_job.canceled"
+  | "llm_job.phase_advanced"
   | "llm_job.requeued"
   | "llm_job.stale_write_skipped"
   | "llm_job.legacy_mirror_failed";
@@ -214,6 +225,29 @@ function serializePayload(payload: unknown): string | null {
   return serialized ?? null;
 }
 
+function createMachineSnapshot(
+  input: Partial<LlmJobMachineSnapshot> & {
+    readonly status: LlmJobMachineStatus;
+  },
+): LlmJobMachineSnapshot {
+  return {
+    status: input.status,
+    phase: input.phase ?? "default",
+    attempt: input.attempt ?? 0,
+    maxAttempts: input.maxAttempts ?? 5,
+    sweepAttempts: input.sweepAttempts ?? 0,
+    traceId: input.traceId ?? null,
+    availableAt: input.availableAt ?? null,
+    queuedAt: input.queuedAt ?? null,
+    claimedAt: input.claimedAt ?? null,
+    leaseExpiresAt: input.leaseExpiresAt ?? null,
+    completedAt: input.completedAt ?? null,
+    resultRef: input.resultRef ?? null,
+    lastError: input.lastError ?? null,
+    updatedAt: input.updatedAt ?? null,
+  };
+}
+
 async function runMirrorHook(
   options: RuntimeOptions,
   hookName: keyof LlmJobMirror,
@@ -329,18 +363,27 @@ export async function claimLlmJob(
   const nowMs = input.nowMs ?? Date.now();
   const now = new Date(nowMs);
   const leaseExpiresAt = new Date(nowMs + input.leaseMs);
+  const next = applyLlmJobTransition(
+    createMachineSnapshot({ status: "queued" }),
+    {
+      type: "claim",
+      traceId: input.traceId,
+      now,
+      leaseExpiresAt,
+    },
+  );
 
   const [claimed] = await db
     .update(llmJobs)
     .set({
-      status: "processing",
+      status: next.status,
       attempt: sql`${llmJobs.attempt} + 1`,
-      traceId: input.traceId,
-      claimedAt: now,
-      leaseExpiresAt,
-      completedAt: null,
-      lastError: null,
-      updatedAt: now,
+      traceId: next.traceId,
+      claimedAt: next.claimedAt,
+      leaseExpiresAt: next.leaseExpiresAt,
+      completedAt: next.completedAt,
+      lastError: next.lastError,
+      updatedAt: next.updatedAt,
     })
     .where(
       and(
@@ -374,21 +417,87 @@ export async function claimLlmJob(
   return { job: claimed };
 }
 
+export async function advanceLlmJobPhase(
+  db: DrizzleD1Database<typeof schema>,
+  input: AdvanceLlmJobPhaseInput,
+  options: RuntimeOptions = {},
+): Promise<boolean> {
+  const now = new Date(input.nowMs ?? Date.now());
+  const next = applyLlmJobTransition(
+    createMachineSnapshot({
+      status: "processing",
+      phase: "default",
+      attempt: input.attempt,
+      traceId: input.traceId,
+    }),
+    {
+      type: "advance_phase",
+      phase: input.phase,
+      now,
+    },
+  );
+
+  const [advanced] = await db
+    .update(llmJobs)
+    .set({
+      phase: next.phase,
+      updatedAt: next.updatedAt,
+    })
+    .where(guardedProcessingWrite(input))
+    .returning();
+
+  if (!advanced) {
+    await recordStaleWriteMetric(db, options, {
+      jobId: input.jobId,
+      traceId: input.traceId,
+    });
+    return false;
+  }
+
+  recordLlmJobMetric(options, {
+    name: "llm_job.phase_advanced",
+    context: {
+      worker: advanced.worker,
+      jobType: advanced.jobType,
+      phase: advanced.phase,
+      status: advanced.status,
+      traceId: advanced.traceId,
+    },
+    values: {
+      attempt: advanced.attempt,
+      sweepAttempts: advanced.sweepAttempts,
+    },
+  });
+  return true;
+}
+
 export async function completeLlmJob(
   db: DrizzleD1Database<typeof schema>,
   input: CompleteLlmJobInput,
   options: RuntimeOptions = {},
 ): Promise<boolean> {
   const now = new Date(input.nowMs ?? Date.now());
+  const next = applyLlmJobTransition(
+    createMachineSnapshot({
+      status: "processing",
+      attempt: input.attempt,
+      traceId: input.traceId,
+    }),
+    {
+      type: "complete",
+      resultRef: input.resultRef,
+      now,
+    },
+  );
   const [completed] = await db
     .update(llmJobs)
     .set({
-      status: "completed",
-      resultRef: input.resultRef ?? null,
-      completedAt: now,
-      leaseExpiresAt: null,
-      lastError: null,
-      updatedAt: now,
+      status: next.status,
+      resultRef: next.resultRef,
+      completedAt: next.completedAt,
+      leaseExpiresAt: next.leaseExpiresAt,
+      lastError: next.lastError,
+      updatedAt: next.updatedAt,
     })
     .where(guardedProcessingWrite(input))
     .returning();
@@ -425,14 +534,26 @@ export async function failLlmJob(
   options: RuntimeOptions = {},
 ): Promise<boolean> {
   const now = new Date(input.nowMs ?? Date.now());
+  const next = applyLlmJobTransition(
+    createMachineSnapshot({
+      status: "processing",
+      attempt: input.attempt,
+      traceId: input.traceId,
+    }),
+    {
+      type: "fail",
+      error: input.error,
+      now,
+    },
+  );
   const [failed] = await db
     .update(llmJobs)
     .set({
-      status: "failed",
-      lastError: input.error,
-      completedAt: now,
-      leaseExpiresAt: null,
-      updatedAt: now,
+      status: next.status,
+      lastError: next.lastError,
+      completedAt: next.completedAt,
+      leaseExpiresAt: next.leaseExpiresAt,
+      updatedAt: next.updatedAt,
     })
     .where(guardedProcessingWrite(input))
     .returning();
@@ -469,19 +590,32 @@ export async function rescheduleLlmJob(
   options: RuntimeOptions = {},
 ): Promise<boolean> {
   const now = new Date(input.nowMs ?? Date.now());
+  const next = applyLlmJobTransition(
+    createMachineSnapshot({
+      status: "processing",
+      attempt: input.attempt,
+      traceId: input.traceId,
+    }),
+    {
+      type: "reschedule",
+      availableAt: input.availableAt,
+      error: input.error,
+      now,
+    },
+  );
   const [rescheduled] = await db
     .update(llmJobs)
     .set({
-      status: "queued",
-      availableAt: input.availableAt,
-      queuedAt: now,
-      traceId: null,
-      claimedAt: null,
-      leaseExpiresAt: null,
-      completedAt: null,
-      lastError: input.error ?? null,
-      resultRef: null,
-      updatedAt: now,
+      status: next.status,
+      availableAt: next.availableAt ?? input.availableAt,
+      queuedAt: next.queuedAt ?? now,
+      traceId: next.traceId,
+      claimedAt: next.claimedAt,
+      leaseExpiresAt: next.leaseExpiresAt,
+      completedAt: next.completedAt,
+      lastError: next.lastError,
+      resultRef: next.resultRef,
+      updatedAt: next.updatedAt,
     })
     .where(guardedProcessingWrite(input))
     .returning();
@@ -521,16 +655,28 @@ export async function cancelLlmJob(
   options: RuntimeOptions = {},
 ): Promise<boolean> {
   const now = new Date(input.nowMs ?? Date.now());
+  const next = applyLlmJobTransition(
+    createMachineSnapshot({
+      status: "processing",
+      attempt: input.attempt,
+      traceId: input.traceId,
+    }),
+    {
+      type: "cancel",
+      reason: input.reason,
+      now,
+    },
+  );
   const [canceled] = await db
     .update(llmJobs)
     .set({
-      status: "canceled",
-      lastError: input.reason ?? null,
-      completedAt: now,
-      traceId: null,
-      claimedAt: null,
-      leaseExpiresAt: null,
-      updatedAt: now,
+      status: next.status,
+      lastError: next.lastError,
+      completedAt: next.completedAt,
+      traceId: next.traceId,
+      claimedAt: next.claimedAt,
+      leaseExpiresAt: next.leaseExpiresAt,
+      updatedAt: next.updatedAt,
     })
     .where(guardedProcessingWrite(input))
     .returning();

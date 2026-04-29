@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import type { HisExportResult } from "~/lib/services/pro-reports.server";
 import { cn } from "~/lib/utils";
 
@@ -93,9 +94,7 @@ export function HisExportCard({
 
   const isDisabled = !latestGuideline;
   const isSubmitting =
-    fetcher.state !== "idle" ||
-    job?.status === "queued" ||
-    job?.status === "processing";
+    fetcher.state !== "idle" || isActiveOrPendingLlmJobStatus(job?.status);
   const isFailed = job?.status === "failed";
   const fields = result ? formatResultFields(result, fieldLabels) : [];
 

@@ -68,6 +68,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 
 export const meta: Route.MetaFunction = ({ data: loaderData, matches }) => {
   const detail = loaderData as DocumentDetail | undefined;
@@ -356,10 +357,7 @@ export default function DocumentDetailRoute({
   const optimisticAnnotationId = useRef<string | null>(null);
   const pollingSignatureRef = useRef<string | null>(null);
   const pendingJobs = useMemo(
-    () =>
-      jobs.filter(
-        (job) => job.status === "processing" || job.status === "queued",
-      ),
+    () => jobs.filter((job) => isActiveOrPendingLlmJobStatus(job.status)),
     [jobs],
   );
   const hasPendingJobs = pendingJobs.length > 0;

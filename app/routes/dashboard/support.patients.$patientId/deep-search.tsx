@@ -19,6 +19,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   type DeepSearchReportSummary,
@@ -358,7 +359,7 @@ function DeepSearchReportViewComponent({
     }
   };
 
-  if (report.status === "queued" || report.status === "processing") {
+  if (isActiveOrPendingLlmJobStatus(report.status)) {
     return (
       <DeepSearchProgressCard
         report={{

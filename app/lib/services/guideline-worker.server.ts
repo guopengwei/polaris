@@ -2,6 +2,7 @@ import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import {
   PaymentRequiredError,
@@ -168,8 +169,7 @@ export async function scheduleGuidelineRecommendationJob(
   });
 
   if (existingJob) {
-    const isPending =
-      existingJob.status === "queued" || existingJob.status === "processing";
+    const isPending = isActiveOrPendingLlmJobStatus(existingJob.status);
     const isFresh =
       Date.now() - existingJob.queuedAt.getTime() <
       RECOMMENDATION_JOB_REUSE_WINDOW_MS;
@@ -315,8 +315,7 @@ export async function scheduleGuidelineAnalysisJob(
   });
 
   if (existingJob) {
-    const isPending =
-      existingJob.status === "queued" || existingJob.status === "processing";
+    const isPending = isActiveOrPendingLlmJobStatus(existingJob.status);
     const isFresh =
       Date.now() - existingJob.queuedAt.getTime() <
       ANALYSIS_JOB_REUSE_WINDOW_MS;

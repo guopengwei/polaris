@@ -43,10 +43,12 @@ import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import type {
   GuidelineAnalysisView,
   GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { SupportAiReportTranslationResponse } from "~/routes/api/support.translate-ai-report";
 
 type GuidelineRecommendation = {
@@ -285,9 +287,13 @@ function CaregiverGuidelineAnalysisView({
   const reportPdfActions = common.reportPdfActions;
   const t = supportWorkspace.guidelines;
   const baseReport = analysis.comprehensiveReport;
-  const isPdfReady = Boolean(analysis.pdfKey && analysis.pdfKey !== "failed");
-  const isPdfFailed = analysis.pdfKey === "failed";
-  const isPdfGenerating = !analysis.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: analysis.status,
+    pdfKey: analysis.pdfKey,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = buildReportPdfDownloadPath(
     "guideline",
     analysis.id,
@@ -769,8 +775,7 @@ function AssessmentBadge({
 }
 
 function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
-  if (!job) return false;
-  return job.status === "queued" || job.status === "processing";
+  return isActiveOrPendingLlmJobStatus(job?.status);
 }
 
 function GuidelineSelectorDialog({

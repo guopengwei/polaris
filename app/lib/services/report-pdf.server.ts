@@ -11,9 +11,11 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import {
+  type ReportPdfState,
+  resolveReportPdfState,
+} from "~/lib/report-pdf/state";
 import { reportPdfTypeSchema } from "~/lib/validations/report-pdf";
-
-export type ReportPdfState = "ready" | "generating" | "failed";
 
 export type ReportPdfRecord = {
   reportType: ReportPdfType;
@@ -45,18 +47,6 @@ function toIso(
     return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
   }
   return null;
-}
-
-function resolveState(pdfKey: string | null | undefined): ReportPdfState {
-  if (pdfKey === "failed") {
-    return "failed";
-  }
-
-  if (typeof pdfKey === "string" && pdfKey.trim().length > 0) {
-    return "ready";
-  }
-
-  return "generating";
 }
 
 function sanitizeFileSegment(value: string): string {
@@ -116,6 +106,7 @@ export async function resolveReportPdfRecord(input: {
           id: true,
           patientId: true,
           pdfKey: true,
+          status: true,
           updatedAt: true,
         },
       });
@@ -126,7 +117,10 @@ export async function resolveReportPdfRecord(input: {
         reportId: row.id,
         patientId: row.patientId,
         pdfKey: row.pdfKey ?? null,
-        state: resolveState(row.pdfKey),
+        state: resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
       };
@@ -138,6 +132,7 @@ export async function resolveReportPdfRecord(input: {
           id: true,
           patientId: true,
           pdfKey: true,
+          status: true,
           updatedAt: true,
         },
       });
@@ -148,7 +143,10 @@ export async function resolveReportPdfRecord(input: {
         reportId: row.id,
         patientId: row.patientId,
         pdfKey: row.pdfKey ?? null,
-        state: resolveState(row.pdfKey),
+        state: resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
       };
@@ -160,6 +158,7 @@ export async function resolveReportPdfRecord(input: {
           id: true,
           patientId: true,
           pdfKey: true,
+          status: true,
           updatedAt: true,
         },
       });
@@ -170,7 +169,10 @@ export async function resolveReportPdfRecord(input: {
         reportId: row.id,
         patientId: row.patientId,
         pdfKey: row.pdfKey ?? null,
-        state: resolveState(row.pdfKey),
+        state: resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
       };
@@ -182,6 +184,7 @@ export async function resolveReportPdfRecord(input: {
           id: true,
           patientId: true,
           pdfKey: true,
+          status: true,
           updatedAt: true,
         },
       });
@@ -192,7 +195,10 @@ export async function resolveReportPdfRecord(input: {
         reportId: row.id,
         patientId: row.patientId,
         pdfKey: row.pdfKey ?? null,
-        state: resolveState(row.pdfKey),
+        state: resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
       };
@@ -203,6 +209,7 @@ export async function resolveReportPdfRecord(input: {
         columns: {
           id: true,
           patientId: true,
+          status: true,
           updatedAt: true,
         },
       });
@@ -225,7 +232,10 @@ export async function resolveReportPdfRecord(input: {
         reportId: job.id,
         patientId: job.patientId,
         pdfKey: pdfRow?.pdfKey ?? null,
-        state: resolveState(pdfRow?.pdfKey),
+        state: resolveReportPdfState({
+          reportStatus: job.status,
+          pdfKey: pdfRow?.pdfKey,
+        }),
         fileName: buildReportPdfFileName(input.reportType, job.id),
         updatedAt: toIso(pdfRow?.createdAt ?? job.updatedAt),
       };
@@ -241,6 +251,7 @@ export async function resolveReportPdfRecord(input: {
           id: true,
           patientId: true,
           pdfKey: true,
+          status: true,
           updatedAt: true,
         },
       });
@@ -251,7 +262,10 @@ export async function resolveReportPdfRecord(input: {
         reportId: row.id,
         patientId: row.patientId,
         pdfKey: row.pdfKey ?? null,
-        state: resolveState(row.pdfKey),
+        state: resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
       };

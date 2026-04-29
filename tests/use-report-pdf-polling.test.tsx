@@ -102,4 +102,18 @@ describe("useReportPdfPolling", () => {
     expect(capturedOptions?.url).toBeNull();
     expect(capturedOptions?.isEnabled).toBe(false);
   });
+
+  it("does not poll PDF state while analysis is still running", () => {
+    renderHook(() =>
+      useReportPdfPolling({
+        reportType: "guideline",
+        reportId: "report-1",
+        reportStatus: "processing",
+        pdfKey: null,
+      }),
+    );
+
+    expect(capturedOptions?.url).toBeNull();
+    expect(capturedOptions?.isEnabled).toBe(false);
+  });
 });

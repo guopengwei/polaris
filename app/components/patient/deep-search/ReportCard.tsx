@@ -6,6 +6,7 @@ import {
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { DEFAULT_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { useTranslations } from "~/lib/i18n/context";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import type { DeepSearchReportSummary } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
@@ -66,7 +67,7 @@ export function DeepSearchReportCard({
       <div className="flex items-center justify-between gap-3">
         <StatusBadge
           status={badgeStatus}
-          pulse={report.status === "processing" || report.status === "queued"}
+          pulse={isActiveOrPendingLlmJobStatus(report.status)}
         >
           {statusLabel}
         </StatusBadge>

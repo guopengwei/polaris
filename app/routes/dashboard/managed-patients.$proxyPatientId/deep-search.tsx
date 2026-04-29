@@ -9,6 +9,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -101,9 +102,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const reports = await listDeepSearchReports(proxyPatientId);
   const pendingReportId =
-    reports.find(
-      (report) => report.status === "processing" || report.status === "queued",
-    )?.id ?? null;
+    reports.find((report) => isActiveOrPendingLlmJobStatus(report.status))
+      ?.id ?? null;
   let fallbackId: string | null = null;
 
   if (!startNewSearch && requestedReportId) {

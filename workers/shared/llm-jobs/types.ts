@@ -1,23 +1,9 @@
+import { LLM_JOB_WORKERS, type LlmJobWorker } from "~/lib/llm-jobs/definitions";
+import { LLM_JOB_STATUSES } from "~/lib/llm-jobs/fsm";
+
 // Canonical llm_jobs worker IDs. Legacy names like "guideline-worker" and
 // "second-opinion-worker" must be mapped to these identifiers before enqueue.
-export const LLM_JOB_WORKERS = [
-  "ai",
-  "molecular-tumor-board",
-  "guideline",
-  "second-opinion",
-  "trial-matcher",
-  "pro-reports",
-] as const;
-
-export type LlmJobWorker = (typeof LLM_JOB_WORKERS)[number];
-
-export const LLM_JOB_STATUSES = [
-  "queued",
-  "processing",
-  "completed",
-  "failed",
-  "canceled",
-] as const;
+export { LLM_JOB_WORKERS, LLM_JOB_STATUSES, type LlmJobWorker };
 
 export type LlmJobStatus = (typeof LLM_JOB_STATUSES)[number];
 

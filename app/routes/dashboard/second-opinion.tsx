@@ -77,6 +77,7 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
@@ -84,6 +85,7 @@ import {
   type SecondOpinionJobView,
   type SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -1087,11 +1089,13 @@ function SecondOpinionDisplay({
             reportEntry.contextHash &&
             loaderData.latestSnapshotHash !== reportEntry.contextHash,
         );
-  const isPdfReady = Boolean(
-    reportEntry.pdfKey && reportEntry.pdfKey !== "failed",
-  );
-  const isPdfFailed = reportEntry.pdfKey === "failed";
-  const isPdfGenerating = !reportEntry.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: reportEntry.status,
+    pdfKey: reportEntry.pdfKey,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = buildReportPdfDownloadPath(
     "second-opinion",
     reportEntry.id,
@@ -1691,8 +1695,7 @@ function parseString(value: FormDataEntryValue | null): string | null {
 function isSecondOpinionJobPending(
   job: SecondOpinionJobView | null | undefined,
 ) {
-  if (!job) return false;
-  return job.status === "queued" || job.status === "processing";
+  return isActiveOrPendingLlmJobStatus(job?.status);
 }
 
 function resolveGuidelineJobDisplayStatus(

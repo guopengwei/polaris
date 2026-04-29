@@ -89,12 +89,14 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
   type GuidelineAnalysisView,
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
@@ -1445,9 +1447,13 @@ function GuidelineAnalysisCard({
   const hasComprehensiveReport =
     analysis.comprehensiveReport?.diagnosis &&
     analysis.comprehensiveReport.executiveSummary;
-  const isPdfReady = Boolean(analysis.pdfKey && analysis.pdfKey !== "failed");
-  const isPdfFailed = analysis.pdfKey === "failed";
-  const isPdfGenerating = !analysis.pdfKey;
+  const pdfState = resolveReportPdfState({
+    reportStatus: analysis.status,
+    pdfKey: analysis.pdfKey,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
   const reportDownloadHref = buildReportPdfDownloadPath(
     "guideline",
     analysis.id,
@@ -1954,8 +1960,7 @@ function useRelativeTimeLabel(fallback: string) {
 }
 
 function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
-  if (!job) return false;
-  return job.status === "queued" || job.status === "processing";
+  return isActiveOrPendingLlmJobStatus(job?.status);
 }
 
 function extractRecommendationResults(

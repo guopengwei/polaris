@@ -13,6 +13,8 @@ import {
 } from "~/lib/constants/report-pdf";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
+import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 
 type ProReportJob = {
   id: string;
@@ -37,9 +39,7 @@ export function PatientEducationCard({
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   const isSubmitting =
-    fetcher.state !== "idle" ||
-    job?.status === "queued" ||
-    job?.status === "processing";
+    fetcher.state !== "idle" || isActiveOrPendingLlmJobStatus(job?.status);
   const isCompleted = job?.status === "completed" && Boolean(result);
   const isFailed = job?.status === "failed";
   const pdfKey = job?.pdfKey ?? null;
@@ -49,9 +49,13 @@ export function PatientEducationCard({
   const emailEndpoint = job
     ? buildReportPdfEmailPath("patient-education", job.id)
     : null;
-  const isPdfReady = Boolean(pdfKey && pdfKey !== "failed");
-  const isPdfFailed = pdfKey === "failed";
-  const isPdfGenerating = Boolean(job && job.status === "completed" && !pdfKey);
+  const pdfState = resolveReportPdfState({
+    reportStatus: job?.status ?? null,
+    pdfKey,
+  });
+  const isPdfReady = pdfState === "ready";
+  const isPdfFailed = pdfState === "failed";
+  const isPdfGenerating = pdfState === "generating";
 
   useReportPdfPolling({
     reportType: "patient-education",
