@@ -1,14 +1,25 @@
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
   getNccnGuideline,
   getNccnGuidelineReferenceSectionGroups,
   listNccnGuidelines,
+  NCCN_GUIDELINE_IDS,
   resolveCanonicalNccnGuidelineId,
   resolveGuidelinePromptContext,
 } from "~/lib/guidelines/nccn-data.server";
 
 describe("NCCN guideline catalog", () => {
+  it("keeps the static catalog in sync with the markdown directory", () => {
+    const fileIds = readdirSync("config/NCCN")
+      .filter((fileName) => fileName.endsWith(".md"))
+      .map((fileName) => fileName.replace(/\.md$/, ""))
+      .sort((left, right) => left.localeCompare(right));
+
+    expect(NCCN_GUIDELINE_IDS).toEqual(fileIds);
+  });
+
   it("loads the current markdown files and parses source metadata", () => {
     const summaries = listNccnGuidelines();
 
