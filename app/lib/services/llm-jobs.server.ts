@@ -146,7 +146,14 @@ export async function fetchGuidelinePollingJobs(
     canonicalIds.add(row.id);
     const legacy = legacyById.get(row.id);
     const payload = safeParseObject(row.payload);
-    const status = normalizeLegacyCompatibleStatus(row.status);
+    const canonicalStatus = normalizeLegacyCompatibleStatus(row.status);
+    const preferLegacy = shouldPreferFreshTerminalStatus(
+      legacy?.status,
+      canonicalStatus,
+      row.queuedAt,
+      legacy?.completedAt,
+    );
+    const status = preferLegacy && legacy ? legacy.status : canonicalStatus;
 
     return {
       id: row.id,
@@ -160,18 +167,33 @@ export async function fetchGuidelinePollingJobs(
       language: legacy?.language ?? asString(payload?.language) ?? null,
       status,
       currentStage:
-        legacy?.currentStage ?? (status === "completed" ? "completed" : null),
-      attempts: row.attempt,
-      maxAttempts: row.maxAttempts,
-      lastError: row.lastError ?? legacy?.lastError ?? null,
+        preferLegacy && legacy
+          ? legacy.currentStage
+          : (legacy?.currentStage ??
+            (status === "completed" ? "completed" : null)),
+      attempts: preferLegacy && legacy ? legacy.attempts : row.attempt,
+      maxAttempts:
+        preferLegacy && legacy ? legacy.maxAttempts : row.maxAttempts,
+      lastError:
+        preferLegacy && legacy
+          ? legacy.lastError
+          : (row.lastError ?? legacy?.lastError ?? null),
       payload: legacy?.payload ?? payload,
       result: legacy?.result ?? null,
       queuedAt:
-        toIsoString(row.queuedAt) ??
+        (preferLegacy && legacy
+          ? legacy.queuedAt
+          : toIsoString(row.queuedAt)) ??
         legacy?.queuedAt ??
         new Date().toISOString(),
-      startedAt: toIsoString(row.claimedAt) ?? legacy?.startedAt ?? null,
-      completedAt: toIsoString(row.completedAt) ?? legacy?.completedAt ?? null,
+      startedAt:
+        preferLegacy && legacy
+          ? legacy.startedAt
+          : (toIsoString(row.claimedAt) ?? legacy?.startedAt ?? null),
+      completedAt:
+        preferLegacy && legacy
+          ? legacy.completedAt
+          : (toIsoString(row.completedAt) ?? legacy?.completedAt ?? null),
     };
   });
 
@@ -212,7 +234,14 @@ export async function fetchSecondOpinionPollingJobs(
     canonicalIds.add(row.id);
     const legacy = legacyById.get(row.id);
     const payload = safeParseObject(row.payload);
-    const status = normalizeLegacyCompatibleStatus(row.status);
+    const canonicalStatus = normalizeLegacyCompatibleStatus(row.status);
+    const preferLegacy = shouldPreferFreshTerminalStatus(
+      legacy?.status,
+      canonicalStatus,
+      row.queuedAt,
+      legacy?.completedAt,
+    );
+    const status = preferLegacy && legacy ? legacy.status : canonicalStatus;
 
     return {
       id: row.id,
@@ -222,18 +251,33 @@ export async function fetchSecondOpinionPollingJobs(
       language: legacy?.language ?? asString(payload?.language) ?? null,
       status,
       currentStage:
-        legacy?.currentStage ?? (status === "completed" ? "completed" : null),
-      attempts: row.attempt,
-      maxAttempts: row.maxAttempts,
-      lastError: row.lastError ?? legacy?.lastError ?? null,
+        preferLegacy && legacy
+          ? legacy.currentStage
+          : (legacy?.currentStage ??
+            (status === "completed" ? "completed" : null)),
+      attempts: preferLegacy && legacy ? legacy.attempts : row.attempt,
+      maxAttempts:
+        preferLegacy && legacy ? legacy.maxAttempts : row.maxAttempts,
+      lastError:
+        preferLegacy && legacy
+          ? legacy.lastError
+          : (row.lastError ?? legacy?.lastError ?? null),
       payload: legacy?.payload ?? payload,
       result: legacy?.result ?? null,
       queuedAt:
-        toIsoString(row.queuedAt) ??
+        (preferLegacy && legacy
+          ? legacy.queuedAt
+          : toIsoString(row.queuedAt)) ??
         legacy?.queuedAt ??
         new Date().toISOString(),
-      startedAt: toIsoString(row.claimedAt) ?? legacy?.startedAt ?? null,
-      completedAt: toIsoString(row.completedAt) ?? legacy?.completedAt ?? null,
+      startedAt:
+        preferLegacy && legacy
+          ? legacy.startedAt
+          : (toIsoString(row.claimedAt) ?? legacy?.startedAt ?? null),
+      completedAt:
+        preferLegacy && legacy
+          ? legacy.completedAt
+          : (toIsoString(row.completedAt) ?? legacy?.completedAt ?? null),
     };
   });
 
@@ -268,9 +312,21 @@ export async function getGuidelinePollingStatus(
     return legacyStatus;
   }
 
+  const canonicalState = toAnalysisStatus(canonical.status);
+  if (
+    shouldPreferFreshTerminalStatus(
+      legacyStatus.state,
+      canonicalState,
+      canonical.queuedAt,
+      legacyStatus.updatedAt,
+    )
+  ) {
+    return legacyStatus;
+  }
+
   const payload = safeParseObject(canonical.payload);
   return {
-    state: toAnalysisStatus(canonical.status),
+    state: canonicalState,
     guidelineId: asString(payload?.guidelineId) ?? legacyStatus.guidelineId,
     updatedAt:
       resolveUpdatedAt(
@@ -339,8 +395,24 @@ export async function getSecondOpinionPollingSnapshot(
     };
   }
 
+  const canonicalState = toAnalysisStatus(canonical.status);
+  if (
+    shouldPreferFreshTerminalStatus(
+      legacyStatus.state,
+      canonicalState,
+      canonical.queuedAt,
+      legacyStatus.updatedAt,
+    )
+  ) {
+    return {
+      ...legacyStatus,
+      jobId: latestLegacyJob?.id ?? canonical.id,
+      reportId: latestSecondOpinionReport?.id ?? null,
+    };
+  }
+
   return {
-    state: toAnalysisStatus(canonical.status),
+    state: canonicalState,
     updatedAt:
       resolveUpdatedAt(
         canonical.completedAt,
@@ -532,6 +604,23 @@ function normalizeLegacyCompatibleStatus(
   return status;
 }
 
+function isTerminalPollingStatus(status: string | null | undefined) {
+  return status === "completed" || status === "failed";
+}
+
+function shouldPreferFreshTerminalStatus(
+  legacyStatus: string | null | undefined,
+  canonicalStatus: string | null | undefined,
+  canonicalQueuedAt: Date | string | number | null | undefined,
+  ...legacyUpdatedAt: Array<Date | string | number | null | undefined>
+) {
+  if (!isTerminalPollingStatus(legacyStatus)) return false;
+  if (!isPendingPollingStatus(canonicalStatus)) return false;
+
+  const legacyUpdatedMs = Math.max(0, ...legacyUpdatedAt.map(toEpochMs));
+  return legacyUpdatedMs > 0 && legacyUpdatedMs >= toEpochMs(canonicalQueuedAt);
+}
+
 function toAnalysisStatus(status: CanonicalStatus): AnalysisStatus {
   return normalizeLegacyCompatibleStatus(status);
 }
@@ -586,9 +675,22 @@ function mergeTrialSummaryWithCanonical(
   summary: TrialMatchingJobSummary,
   canonical: CanonicalJobRow,
 ): TrialMatchingJobSummary {
+  const canonicalStatus = toTrialStatus(canonical.status);
+  if (
+    shouldPreferFreshTerminalStatus(
+      summary.status,
+      canonicalStatus,
+      canonical.queuedAt,
+      summary.completedAt,
+      summary.updatedAt,
+    )
+  ) {
+    return summary;
+  }
+
   return {
     ...summary,
-    status: toTrialStatus(canonical.status),
+    status: canonicalStatus,
     traceId: canonical.traceId ?? summary.traceId,
     lastError: canonical.lastError ?? summary.lastError,
     queuedAt: toIsoString(canonical.queuedAt) ?? summary.queuedAt,
@@ -633,6 +735,7 @@ function isCanonicalNewerThanSummary(
   );
   const summaryMs = Math.max(
     toEpochMs(summary.updatedAt),
+    toEpochMs(summary.completedAt),
     toEpochMs(summary.queuedAt),
     toEpochMs(summary.createdAt),
   );
@@ -657,9 +760,23 @@ function mergeMolecularTaskWithCanonical(
   task: MolecularTumorBoardPollingTask | null,
   canonical: CanonicalJobRow,
 ): MolecularTumorBoardPollingTask {
+  const canonicalStatus = toMolecularStatus(canonical.status);
+  if (
+    task &&
+    shouldPreferFreshTerminalStatus(
+      task.status,
+      canonicalStatus,
+      canonical.queuedAt,
+      task.completedAt,
+      task.updatedAt,
+    )
+  ) {
+    return task;
+  }
+
   return {
     taskId: canonical.id,
-    status: toMolecularStatus(canonical.status),
+    status: canonicalStatus,
     queuedAt:
       toIsoString(canonical.queuedAt) ??
       task?.queuedAt ??
@@ -685,6 +802,7 @@ function isCanonicalNewerThanTask(
   );
   const taskMs = Math.max(
     toEpochMs(task.updatedAt),
+    toEpochMs(task.completedAt),
     toEpochMs(task.queuedAt),
     toEpochMs(task.startedAt),
   );

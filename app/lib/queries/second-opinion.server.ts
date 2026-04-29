@@ -132,6 +132,9 @@ export async function fetchSecondOpinionJobs(
     .select({
       job: guidelineJobs,
       opinionStage: secondOpinionReports.currentStage,
+      opinionStatus: secondOpinionReports.status,
+      opinionGeneratedAt: secondOpinionReports.generatedAt,
+      opinionUpdatedAt: secondOpinionReports.updatedAt,
     })
     .from(guidelineJobs)
     .leftJoin(
@@ -153,6 +156,18 @@ export async function fetchSecondOpinionJobs(
 
   return rows.map((row) => {
     const parsedResult = safeParseJson(row.job.result);
+    const jobStatus = row.job.status as SecondOpinionJobView["status"];
+    const opinionCompletedAt =
+      row.opinionGeneratedAt ?? row.opinionUpdatedAt ?? null;
+    const opinionCompletedAfterJob =
+      (jobStatus === "queued" || jobStatus === "processing") &&
+      row.opinionStatus === "completed" &&
+      opinionCompletedAt !== null &&
+      opinionCompletedAt.getTime() >= row.job.queuedAt.getTime();
+    const status = opinionCompletedAfterJob ? "completed" : jobStatus;
+    const completedAt = opinionCompletedAfterJob
+      ? (row.job.completedAt ?? opinionCompletedAt)
+      : row.job.completedAt;
 
     return {
       id: row.job.id,
@@ -160,8 +175,10 @@ export async function fetchSecondOpinionJobs(
       contextHash: row.job.contextHash,
       questionHash: row.job.questionHash,
       language: row.job.language,
-      status: row.job.status as SecondOpinionJobView["status"],
-      currentStage: row.opinionStage as SecondOpinionJobView["currentStage"],
+      status,
+      currentStage: (opinionCompletedAfterJob
+        ? "completed"
+        : row.opinionStage) as SecondOpinionJobView["currentStage"],
       attempts: row.job.attempts ?? 0,
       maxAttempts: row.job.maxAttempts ?? 5,
       lastError: row.job.lastError,
@@ -171,7 +188,7 @@ export async function fetchSecondOpinionJobs(
         : redactResultPayload(parsedResult),
       queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
       startedAt: toIsoString(row.job.startedAt),
-      completedAt: toIsoString(row.job.completedAt),
+      completedAt: toIsoString(completedAt),
     };
   });
 }

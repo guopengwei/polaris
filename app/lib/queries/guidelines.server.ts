@@ -141,6 +141,9 @@ export async function fetchGuidelineJobs(
     .select({
       job: guidelineJobs,
       analysisStage: guidelineAnalysisRuns.currentStage,
+      analysisStatus: guidelineAnalysisRuns.status,
+      analysisGeneratedAt: guidelineAnalysisRuns.generatedAt,
+      analysisUpdatedAt: guidelineAnalysisRuns.updatedAt,
     })
     .from(guidelineJobs)
     .leftJoin(
@@ -160,25 +163,43 @@ export async function fetchGuidelineJobs(
     .orderBy(desc(guidelineJobs.queuedAt))
     .limit(25);
 
-  return rows.map((row) => ({
-    id: row.job.id,
-    type: row.job.type as GuidelineJobType,
-    guidelineId: row.job.guidelineId,
-    audience: row.job.audience,
-    contextHash: row.job.contextHash,
-    questionHash: row.job.questionHash,
-    language: row.job.language,
-    status: row.job.status as GuidelineJobView["status"],
-    currentStage: row.analysisStage as GuidelineJobView["currentStage"],
-    attempts: row.job.attempts ?? 0,
-    maxAttempts: row.job.maxAttempts ?? 5,
-    lastError: row.job.lastError,
-    payload: safeParseJson<Record<string, unknown>>(row.job.payload),
-    result: safeParseJson(row.job.result),
-    queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
-    startedAt: toIsoString(row.job.startedAt),
-    completedAt: toIsoString(row.job.completedAt),
-  }));
+  return rows.map((row) => {
+    const jobStatus = row.job.status as GuidelineJobView["status"];
+    const analysisCompletedAt =
+      row.analysisGeneratedAt ?? row.analysisUpdatedAt ?? null;
+    const analysisCompletedAfterJob =
+      row.job.type === "analysis" &&
+      (jobStatus === "queued" || jobStatus === "processing") &&
+      row.analysisStatus === "completed" &&
+      analysisCompletedAt !== null &&
+      analysisCompletedAt.getTime() >= row.job.queuedAt.getTime();
+    const status = analysisCompletedAfterJob ? "completed" : jobStatus;
+    const completedAt = analysisCompletedAfterJob
+      ? (row.job.completedAt ?? analysisCompletedAt)
+      : row.job.completedAt;
+
+    return {
+      id: row.job.id,
+      type: row.job.type as GuidelineJobType,
+      guidelineId: row.job.guidelineId,
+      audience: row.job.audience,
+      contextHash: row.job.contextHash,
+      questionHash: row.job.questionHash,
+      language: row.job.language,
+      status,
+      currentStage: (analysisCompletedAfterJob
+        ? "completed"
+        : row.analysisStage) as GuidelineJobView["currentStage"],
+      attempts: row.job.attempts ?? 0,
+      maxAttempts: row.job.maxAttempts ?? 5,
+      lastError: row.job.lastError,
+      payload: safeParseJson<Record<string, unknown>>(row.job.payload),
+      result: safeParseJson(row.job.result),
+      queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
+      startedAt: toIsoString(row.job.startedAt),
+      completedAt: toIsoString(completedAt),
+    };
+  });
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

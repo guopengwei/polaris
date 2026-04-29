@@ -41,6 +41,25 @@ export function resolveSecondOpinionStatus(
   job: SecondOpinionJob | null,
   report: SecondOpinionReport | null,
 ): SecondOpinionStatus {
+  const reportUpdatedAt = resolveUpdatedAt(
+    report?.updatedAt,
+    report?.generatedAt,
+  );
+  const reportUpdatedMs = reportUpdatedAt ? Date.parse(reportUpdatedAt) : 0;
+  const jobQueuedMs = job?.queuedAt ? job.queuedAt.getTime() : 0;
+  const reportCompletedAfterJob =
+    job &&
+    job.status !== "completed" &&
+    report?.status === "completed" &&
+    reportUpdatedMs >= jobQueuedMs;
+
+  if (reportCompletedAfterJob) {
+    return {
+      state: "completed",
+      updatedAt: reportUpdatedAt,
+    };
+  }
+
   if (job && job.status !== "completed") {
     return {
       state: job.status as AnalysisStatus,

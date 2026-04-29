@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { assertLlmJobQueueMessage } from "@workers/shared/queues";
+import {
+  assertLlmJobQueueMessage,
+  createGuidelineQueueMessage,
+} from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -10,7 +13,13 @@ import {
   it,
   vi,
 } from "vitest";
-import { guidelineJobs, llmJobs, user } from "~/lib/database/schema";
+import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
+  llmJobs,
+  patientContextSnapshots,
+  user,
+} from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -24,7 +33,13 @@ vi.mock("@workers/shared/guideline-content", () => ({
 }));
 
 vi.mock("~/lib/guidelines/nccn-data.server", () => ({
+  getNccnGuidelineAliasHints() {
+    return [];
+  },
   NCCN_GUIDELINE_IDS: ["current-care-plan"],
+  resolveCanonicalNccnGuidelineId(value: string) {
+    return value;
+  },
 }));
 
 function createExecutionContext() {
@@ -52,6 +67,33 @@ function createScheduledEvent(nowMs: number): ScheduledEvent {
   } as ScheduledEvent;
 }
 
+function createMessageBatch(
+  body: unknown,
+  options: { attempts: number; ack: () => void; retry: () => void },
+): MessageBatch<unknown> {
+  return {
+    queue: "test-guideline",
+    messages: [
+      {
+        id: randomUUID(),
+        timestamp: new Date(),
+        attempts: options.attempts,
+        body,
+        ack: options.ack,
+        retry: options.retry,
+      },
+    ],
+    metadata: {
+      metrics: {
+        backlogCount: 1,
+        backlogBytes: 0,
+      },
+    },
+    ackAll() {},
+    retryAll() {},
+  } as MessageBatch<unknown>;
+}
+
 describe("guideline worker runtime-v2 scheduled sweep", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let guidelineWorker: typeof import("@workers/guideline").default;
@@ -77,8 +119,11 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
 
   beforeEach(async () => {
     await context.db.delete(guidelineJobs).run();
+    await context.db.delete(guidelineAnalysisRuns).run();
+    await context.db.delete(patientContextSnapshots).run();
     await context.db.delete(llmJobs).run();
     context.queues.ai.drain();
+    context.queues.pdf.drain();
     (
       context.env as Env & {
         LLM_JOB_RUNTIME_V2_GUIDELINE?: string;
@@ -101,6 +146,61 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       banExpires: null,
       createdAt: now,
       updatedAt: now,
+    });
+  }
+
+  async function seedSnapshot(input: {
+    snapshotId: string;
+    patientId: string;
+    contextHash: string;
+    at: Date;
+  }) {
+    await context.db.insert(patientContextSnapshots).values({
+      id: input.snapshotId,
+      patientId: input.patientId,
+      snapshotLevel: "patient",
+      summary: "Patient summary with completed updated guideline analysis.",
+      documentIds: JSON.stringify([]),
+      documentCount: 1,
+      inputHash: input.contextHash,
+      metadata: null,
+      tokenCount: null,
+      generatedAt: input.at,
+      lastAccessedAt: input.at,
+      createdAt: input.at,
+    });
+  }
+
+  async function seedCompletedAnalysisRun(input: {
+    runId: string;
+    snapshotId: string;
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    at: Date;
+  }) {
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: input.runId,
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      audience: "patient",
+      snapshotId: input.snapshotId,
+      contextHash: input.contextHash,
+      language: "en",
+      summary: "Updated analysis is already available.",
+      sections: JSON.stringify({ overallAssessment: "needs_attention" }),
+      analysis: JSON.stringify({
+        executiveSummary: "Updated analysis is already available.",
+        overallAssessment: "needs_attention",
+      }),
+      model: "test-model",
+      status: "completed",
+      currentStage: "completed",
+      latencyMs: 1234,
+      metadata: null,
+      generatedAt: input.at,
+      createdAt: input.at,
+      updatedAt: input.at,
     });
   }
 
@@ -236,5 +336,92 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       .where(eq(llmJobs.id, jobId))
       .limit(1);
     expect(canonicalJob?.sweepAttempts).toBe(0);
+  });
+
+  it("completes a stale processing analysis job when the analysis row is already updated", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const runId = randomUUID();
+    const snapshotId = randomUUID();
+    const guidelineId = "current-care-plan";
+    const contextHash = "ctx-guideline-analysis-recovered";
+    const queuedAt = new Date(Date.now() - 60_000);
+    const completedAt = new Date(Date.now() - 1_000);
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: queuedAt });
+    await seedCompletedAnalysisRun({
+      runId,
+      snapshotId,
+      patientId,
+      guidelineId,
+      contextHash,
+      at: completedAt,
+    });
+
+    await context.db.insert(guidelineJobs).values({
+      id: jobId,
+      type: "analysis",
+      patientId,
+      guidelineId,
+      audience: "patient",
+      contextHash,
+      questionHash: null,
+      language: "en",
+      status: "processing",
+      attempts: 1,
+      maxAttempts: 5,
+      payload: JSON.stringify({ force: true, audience: "patient" }),
+      result: null,
+      resultId: null,
+      lastError: null,
+      queuedAt,
+      startedAt: queuedAt,
+      completedAt: null,
+      nextAttemptAt: null,
+      createdAt: queuedAt,
+      updatedAt: queuedAt,
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const message = createGuidelineQueueMessage({
+      jobId,
+      type: "analysis",
+      patientId,
+      guidelineId,
+      audience: "patient",
+      contextHash,
+      force: true,
+      language: "en",
+    });
+
+    const execution = createExecutionContext();
+    await guidelineWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env as unknown as Env,
+      execution,
+    );
+    await execution.flush();
+
+    const [job] = await context.db
+      .select({
+        status: guidelineJobs.status,
+        resultId: guidelineJobs.resultId,
+        result: guidelineJobs.result,
+      })
+      .from(guidelineJobs)
+      .where(eq(guidelineJobs.id, jobId))
+      .limit(1);
+
+    expect(job?.status).toBe("completed");
+    expect(job?.resultId).toBe(runId);
+    expect(JSON.parse(job?.result ?? "{}")).toMatchObject({
+      id: runId,
+      status: "completed",
+    });
+    expect(context.queues.pdf.drain()).toHaveLength(1);
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
   });
 });

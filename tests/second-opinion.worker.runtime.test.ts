@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { assertLlmJobQueueMessage } from "@workers/shared/queues";
+import {
+  assertLlmJobQueueMessage,
+  createSecondOpinionQueueMessage,
+} from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -44,6 +47,33 @@ function createScheduledEvent(nowMs: number): ScheduledEvent {
   } as ScheduledEvent;
 }
 
+function createMessageBatch(
+  body: unknown,
+  options: { attempts: number; ack: () => void; retry: () => void },
+): MessageBatch<unknown> {
+  return {
+    queue: "test-second-opinion",
+    messages: [
+      {
+        id: randomUUID(),
+        timestamp: new Date(),
+        attempts: options.attempts,
+        body,
+        ack: options.ack,
+        retry: options.retry,
+      },
+    ],
+    metadata: {
+      metrics: {
+        backlogCount: 1,
+        backlogBytes: 0,
+      },
+    },
+    ackAll() {},
+    retryAll() {},
+  } as MessageBatch<unknown>;
+}
+
 describe("second-opinion worker runtime-v2 scheduled sweep", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let secondOpinionWorker: typeof import("@workers/second-opinion").default;
@@ -77,6 +107,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     await context.db.delete(guidelineJobs).run();
     await context.db.delete(llmJobs).run();
     context.queues.ai.drain();
+    context.queues.pdf.drain();
     (
       context.env as Env & {
         LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
@@ -253,5 +284,104 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       .where(eq(guidelineJobs.id, jobId))
       .limit(1);
     expect(legacyJob?.status).toBe("failed");
+  });
+
+  it("completes a stale processing job when the second-opinion report is already updated", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const reportId = randomUUID();
+    const guidelineId = "current-care-plan";
+    const contextHash = "ctx-second-opinion-recovered";
+    const questionHash = "question-hash-recovered";
+    const queuedAt = new Date(Date.now() - 60_000);
+    const completedAt = new Date(Date.now() - 1_000);
+
+    await seedPatient(patientId);
+    await context.db.insert(secondOpinionReports).values({
+      id: reportId,
+      analysisRunId: null,
+      patientId,
+      guidelineId,
+      contextHash,
+      questionHash,
+      language: "en",
+      questions: JSON.stringify([]),
+      report: JSON.stringify({
+        executiveSummary: "Updated second opinion is already available.",
+        candidAssessment: "Updated candid assessment.",
+      }),
+      status: "completed",
+      currentStage: "completed",
+      model: "gemini-3.1-pro-preview",
+      latencyMs: 1000,
+      metadata: null,
+      generatedAt: completedAt,
+      createdAt: completedAt,
+      updatedAt: completedAt,
+    });
+
+    await context.db.insert(guidelineJobs).values({
+      id: jobId,
+      type: "second-opinion",
+      patientId,
+      guidelineId,
+      contextHash,
+      questionHash,
+      language: "en",
+      status: "processing",
+      attempts: 1,
+      maxAttempts: 5,
+      payload: JSON.stringify({ force: true, questions: [], language: "en" }),
+      result: null,
+      resultId: null,
+      lastError: null,
+      queuedAt,
+      startedAt: queuedAt,
+      completedAt: null,
+      nextAttemptAt: null,
+      createdAt: queuedAt,
+      updatedAt: queuedAt,
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const message = createSecondOpinionQueueMessage({
+      jobId,
+      patientId,
+      guidelineId,
+      contextHash,
+      questionHash,
+      questions: [],
+      force: true,
+      language: "en",
+    });
+
+    const execution = createExecutionContext();
+    await secondOpinionWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env as unknown as Env,
+      execution,
+    );
+    await execution.flush();
+
+    const [job] = await context.db
+      .select({
+        status: guidelineJobs.status,
+        resultId: guidelineJobs.resultId,
+        result: guidelineJobs.result,
+      })
+      .from(guidelineJobs)
+      .where(eq(guidelineJobs.id, jobId))
+      .limit(1);
+
+    expect(job?.status).toBe("completed");
+    expect(job?.resultId).toBe(reportId);
+    expect(JSON.parse(job?.result ?? "{}")).toMatchObject({
+      id: reportId,
+      status: "completed",
+    });
+    expect(context.queues.pdf.drain()).toHaveLength(1);
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
   });
 });
