@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { finalizeJobPayment as finalizeSharedJobPayment } from "@workers/shared/payment";
+import {
+  finalizeJobPayment as finalizeSharedJobPayment,
+  refundJobPaymentRecord as refundSharedPaymentRecord,
+} from "@workers/shared/payment";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
@@ -66,6 +69,31 @@ describe("payment finalization", () => {
     expect(await countCreditTransactions(jobId, "release")).toBe(1);
   });
 
+  it("finalizes payments without Drizzle transactions in worker runtime", async () => {
+    const patientId = await seedPatientWithPaidCredits();
+    const jobId = randomUUID();
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.paymentStatus).toBe("reserved");
+
+    const workerDb = createTransactionRejectingDb();
+
+    await finalizeSharedJobPayment(workerDb, jobId, "trial_matcher", true);
+
+    const paymentRecord = await getPaymentRecord(jobId);
+    expect(paymentRecord?.paymentStatus).toBe("charged");
+
+    const balance = await getBalance(patientId);
+    expect(balance?.balance).toBe(CREDITS_PER_ANALYSIS);
+    expect(balance?.reservedBalance).toBe(0);
+    expect(balance?.lifetimeUsed).toBe(CREDITS_PER_ANALYSIS);
+  });
+
   it("refunds reserved credits only once when the shared finalizer runs twice", async () => {
     const patientId = await seedPatientWithPaidCredits();
     const jobId = randomUUID();
@@ -106,6 +134,34 @@ describe("payment finalization", () => {
 
     await refundPaymentRecord(payment.paymentRecordId as string, "job skipped");
     await refundPaymentRecord(payment.paymentRecordId as string, "job skipped");
+
+    const paymentRecord = await getPaymentRecord(jobId);
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+
+    const balance = await getBalance(patientId);
+    expect(balance?.balance).toBe(CREDITS_PER_ANALYSIS * 2);
+    expect(balance?.reservedBalance).toBe(0);
+
+    expect(await countCreditTransactions(jobId, "refund")).toBe(1);
+  });
+
+  it("refunds payment records without Drizzle transactions in worker runtime", async () => {
+    const patientId = await seedPatientWithPaidCredits();
+    const jobId = randomUUID();
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.paymentRecordId).toBeTruthy();
+
+    await refundSharedPaymentRecord(
+      createTransactionRejectingDb(),
+      payment.paymentRecordId as string,
+      "job skipped",
+    );
 
     const paymentRecord = await getPaymentRecord(jobId);
     expect(paymentRecord?.paymentStatus).toBe("refunded");
@@ -182,5 +238,22 @@ describe("payment finalization", () => {
       );
 
     return rows.length;
+  }
+
+  function createTransactionRejectingDb(): typeof context.db {
+    return new Proxy(context.db, {
+      get(target, prop, receiver) {
+        if (prop === "transaction") {
+          return async () => {
+            throw new Error(
+              "D1_ERROR: To execute a transaction, please use the " +
+                "state.storage.transaction() or state.storage.transactionSync() " +
+                "APIs instead of the SQL BEGIN TRANSACTION or SAVEPOINT statements.",
+            );
+          };
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
   }
 });
