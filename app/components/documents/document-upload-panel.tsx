@@ -38,6 +38,12 @@ type UploadEntry = {
 };
 
 const MAX_FILE_SIZE_MB = 50;
+const MAX_PARALLEL_DOCUMENT_UPLOADS = 8;
+
+type QueuedUpload = {
+  id: string;
+  file: File;
+};
 
 type DocumentUploadPanelProps = {
   onUploadComplete?: () => void;
@@ -55,6 +61,9 @@ export function DocumentUploadPanel({
   showDetailLinks = true,
 }: DocumentUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const queuedUploadsRef = useRef<QueuedUpload[]>([]);
+  const activeUploadCountRef = useRef(0);
+  const processQueuedUploadsRef = useRef<() => void>(() => undefined);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
   const [isDragging, setIsDragging] = useState(false);
   const tu = useTranslations().dashboard.documents.upload;
@@ -85,13 +94,13 @@ export function DocumentUploadPanel({
     }, delay);
   }, []);
 
-  const startUpload = useCallback(
-    (file: File) => {
+  const enqueueUpload = useCallback(
+    (file: File): QueuedUpload | null => {
       const messages = tu.messages;
 
       if (!isFileAllowed(file)) {
         toast.error(messages.invalidTypeTemplate.replace("{file}", file.name));
-        return;
+        return null;
       }
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
         toast.error(
@@ -99,7 +108,7 @@ export function DocumentUploadPanel({
             .replace("{file}", file.name)
             .replace("{size}", String(MAX_FILE_SIZE_MB)),
         );
-        return;
+        return null;
       }
 
       const id = crypto.randomUUID();
@@ -109,9 +118,30 @@ export function DocumentUploadPanel({
           fileName: file.name,
           size: file.size,
           progress: 0,
-          status: "uploading",
+          status: "pending",
         }),
       );
+
+      return { id, file };
+    },
+    [tu.messages],
+  );
+
+  const startUpload = useCallback(
+    ({ id, file }: QueuedUpload) => {
+      const messages = tu.messages;
+      let finished = false;
+      const finishUpload = () => {
+        if (finished) return;
+        finished = true;
+        activeUploadCountRef.current = Math.max(
+          0,
+          activeUploadCountRef.current - 1,
+        );
+        processQueuedUploadsRef.current();
+      };
+
+      mutateUpload(id, (entry) => ({ ...entry, status: "uploading" }));
 
       const xhr = new XMLHttpRequest();
       xhr.upload.addEventListener("progress", (event) => {
@@ -121,129 +151,148 @@ export function DocumentUploadPanel({
       });
 
       xhr.addEventListener("load", () => {
-        const { body: response, parseError } = safeParseDocumentResponse(xhr);
+        try {
+          const { body: response, parseError } = safeParseDocumentResponse(xhr);
 
-        if (!response && parseError) {
-          console.warn("Upload response parse failed", parseError);
-        }
-
-        if (
-          xhr.status >= 200 &&
-          xhr.status < 300 &&
-          response?.status === "success"
-        ) {
-          mutateUpload(id, (entry) => ({
-            ...entry,
-            status: "success",
-            progress: 100,
-            warning: response?.warnings?.at(0),
-          }));
-          if (response?.warnings?.length) {
-            toast.warning(`${file.name}: ${response.warnings[0]}`);
-          } else {
-            toast.success(
-              messages.successTemplate.replace("{file}", file.name),
-            );
+          if (!response && parseError) {
+            console.warn("Upload response parse failed", parseError);
           }
-          onUploadComplete?.();
-          scheduleRemoval(id);
-          return;
-        }
 
-        // Handle duplicate (409) specially
-        if (xhr.status === 409) {
-          const duplicateMessage = messages.duplicate.alreadyUploadedToast;
-          setUploads((prev) => {
-            const newEntry: UploadEntry = {
-              id,
-              fileName: file.name,
-              size: file.size,
+          if (
+            xhr.status >= 200 &&
+            xhr.status < 300 &&
+            response?.status === "success"
+          ) {
+            mutateUpload(id, (entry) => ({
+              ...entry,
+              status: "success",
               progress: 100,
-              status: "duplicate",
-              existingDocumentId: response?.existingDocumentId,
-            };
-            const entry = prev.get(id);
-            if (!entry) return new Map(prev).set(id, newEntry);
-            return new Map(prev).set(id, { ...entry, ...newEntry });
-          });
-          toast.warning(`${file.name}: ${duplicateMessage}`);
-          scheduleRemoval(id, 3000);
-          return;
-        }
+              warning: response?.warnings?.at(0),
+            }));
+            if (response?.warnings?.length) {
+              toast.warning(`${file.name}: ${response.warnings[0]}`);
+            } else {
+              toast.success(
+                messages.successTemplate.replace("{file}", file.name),
+              );
+            }
+            onUploadComplete?.();
+            scheduleRemoval(id);
+            return;
+          }
 
-        if (xhr.status === 402) {
-          const paymentMessage =
-            response?.message || messages.paymentRequiredToast;
+          // Handle duplicate (409) specially
+          if (xhr.status === 409) {
+            const duplicateMessage = messages.duplicate.alreadyUploadedToast;
+            setUploads((prev) => {
+              const newEntry: UploadEntry = {
+                id,
+                fileName: file.name,
+                size: file.size,
+                progress: 100,
+                status: "duplicate",
+                existingDocumentId: response?.existingDocumentId,
+              };
+              const entry = prev.get(id);
+              if (!entry) return new Map(prev).set(id, newEntry);
+              return new Map(prev).set(id, { ...entry, ...newEntry });
+            });
+            toast.warning(`${file.name}: ${duplicateMessage}`);
+            scheduleRemoval(id, 3000);
+            return;
+          }
+
+          if (xhr.status === 402) {
+            const paymentMessage =
+              response?.message || messages.paymentRequiredToast;
+            setUploads((prev) => {
+              const entry = prev.get(id);
+              const newEntry: UploadEntry = {
+                id,
+                fileName: file.name,
+                size: file.size,
+                progress: 100,
+                status: "error",
+                error: paymentMessage,
+              };
+              if (!entry) return new Map(prev).set(id, newEntry);
+              return new Map(prev).set(id, { ...entry, ...newEntry });
+            });
+            toast.error(`${file.name}: ${paymentMessage}`);
+            onPaymentRequired?.();
+            scheduleRemoval(id, 6000);
+            return;
+          }
+
+          const traceSuffix = response?.traceId
+            ? ` (trace ${response.traceId})`
+            : "";
+          const fallbackUnexpected = messages.unexpectedResponse;
+          const fallbackFailed = messages.uploadFailed;
+          const message =
+            response?.message ||
+            (parseError ? fallbackUnexpected : null) ||
+            xhr.statusText ||
+            fallbackFailed;
+          const errorMessage = `${message}${traceSuffix}`;
+          if (response?.traceId) {
+            console.error("[documents.upload]", {
+              traceId: response.traceId,
+              status: xhr.status,
+            });
+          }
           setUploads((prev) => {
             const entry = prev.get(id);
-            const newEntry: UploadEntry = {
-              id,
-              fileName: file.name,
-              size: file.size,
-              progress: 100,
-              status: "error",
-              error: paymentMessage,
-            };
-            if (!entry) return new Map(prev).set(id, newEntry);
-            return new Map(prev).set(id, { ...entry, ...newEntry });
-          });
-          toast.error(`${file.name}: ${paymentMessage}`);
-          onPaymentRequired?.();
-          scheduleRemoval(id, 6000);
-          return;
-        }
-
-        const traceSuffix = response?.traceId
-          ? ` (trace ${response.traceId})`
-          : "";
-        const fallbackUnexpected = messages.unexpectedResponse;
-        const fallbackFailed = messages.uploadFailed;
-        const message =
-          response?.message ||
-          (parseError ? fallbackUnexpected : null) ||
-          xhr.statusText ||
-          fallbackFailed;
-        const errorMessage = `${message}${traceSuffix}`;
-        if (response?.traceId) {
-          console.error("[documents.upload]", {
-            traceId: response.traceId,
-            status: xhr.status,
-          });
-        }
-        // Fix race condition: use setUploads directly to handle case where entry doesn't exist yet
-        setUploads((prev) => {
-          const entry = prev.get(id);
-          if (!entry) {
-            // Entry doesn't exist yet (race condition) - create it with error state
+            if (!entry) {
+              return new Map(prev).set(id, {
+                id,
+                fileName: file.name,
+                size: file.size,
+                progress: 100,
+                status: "error",
+                error: errorMessage,
+              });
+            }
             return new Map(prev).set(id, {
-              id,
-              fileName: file.name,
-              size: file.size,
-              progress: 100,
+              ...entry,
               status: "error",
               error: errorMessage,
             });
-          }
-          // Entry exists - update it
-          return new Map(prev).set(id, {
-            ...entry,
-            status: "error",
-            error: errorMessage,
           });
-        });
-        toast.error(`${file.name}: ${errorMessage}`);
-        scheduleRemoval(id, 6000);
+          toast.error(`${file.name}: ${errorMessage}`);
+          scheduleRemoval(id, 6000);
+        } finally {
+          finishUpload();
+        }
       });
 
       xhr.addEventListener("error", () => {
-        mutateUpload(id, (entry) => ({
-          ...entry,
-          status: "error",
-          error: messages.unreachable,
-        }));
-        const fallbackFailed = messages.uploadFailed;
-        toast.error(`${file.name}: ${fallbackFailed}`);
-        scheduleRemoval(id, 6000);
+        try {
+          mutateUpload(id, (entry) => ({
+            ...entry,
+            status: "error",
+            error: messages.unreachable,
+          }));
+          const fallbackFailed = messages.uploadFailed;
+          toast.error(`${file.name}: ${fallbackFailed}`);
+          scheduleRemoval(id, 6000);
+        } finally {
+          finishUpload();
+        }
+      });
+
+      xhr.addEventListener("abort", () => {
+        try {
+          mutateUpload(id, (entry) => ({
+            ...entry,
+            status: "error",
+            error: messages.unreachable,
+          }));
+          toast.error(`${file.name}: ${messages.uploadFailed}`);
+          scheduleRemoval(id, 6000);
+        } finally {
+          finishUpload();
+        }
       });
 
       const formData = new FormData();
@@ -253,8 +302,20 @@ export function DocumentUploadPanel({
       if (targetPatientId) {
         formData.append("patientId", targetPatientId);
       }
-      xhr.open("POST", "/api/documents");
-      xhr.send(formData);
+      try {
+        xhr.open("POST", "/api/documents");
+        xhr.send(formData);
+      } catch (error) {
+        console.warn("Upload request failed to start", error);
+        mutateUpload(id, (entry) => ({
+          ...entry,
+          status: "error",
+          error: messages.unreachable,
+        }));
+        toast.error(`${file.name}: ${messages.uploadFailed}`);
+        scheduleRemoval(id, 6000);
+        finishUpload();
+      }
     },
     [
       mutateUpload,
@@ -266,13 +327,31 @@ export function DocumentUploadPanel({
     ],
   );
 
+  const processQueuedUploads = useCallback(() => {
+    while (
+      activeUploadCountRef.current < MAX_PARALLEL_DOCUMENT_UPLOADS &&
+      queuedUploadsRef.current.length > 0
+    ) {
+      const upload = queuedUploadsRef.current.shift();
+      if (!upload) return;
+      activeUploadCountRef.current += 1;
+      startUpload(upload);
+    }
+  }, [startUpload]);
+
+  processQueuedUploadsRef.current = processQueuedUploads;
+
   const queueFiles = useCallback(
     (files: FileList | File[]) => {
-      Array.from(files).forEach((file) => {
-        startUpload(file);
+      const queuedUploads = Array.from(files).flatMap((file) => {
+        const upload = enqueueUpload(file);
+        return upload ? [upload] : [];
       });
+      if (queuedUploads.length === 0) return;
+      queuedUploadsRef.current.push(...queuedUploads);
+      processQueuedUploads();
     },
-    [startUpload],
+    [enqueueUpload, processQueuedUploads],
   );
 
   const handleFileSelect = useCallback(
