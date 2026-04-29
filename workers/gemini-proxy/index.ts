@@ -12,6 +12,9 @@ const ALLOWED_PREFIXES = [
 ] as const;
 
 const UPSTREAM_ORIGIN = "https://generativelanguage.googleapis.com";
+const MAX_UPSTREAM_TIMEOUT_SECONDS = 110;
+const UPSTREAM_TIMEOUT_MS = MAX_UPSTREAM_TIMEOUT_SECONDS * 1000;
+const SERVER_TIMEOUT_HEADER = "x-server-timeout";
 
 function buildUpstreamUrl(requestUrl: URL): URL {
   const upstream = new URL(requestUrl.pathname, UPSTREAM_ORIGIN);
@@ -21,7 +24,26 @@ function buildUpstreamUrl(requestUrl: URL): URL {
   return upstream;
 }
 
-function buildUpstreamHeaders(request: Request, env: GeminiProxyEnv): Headers {
+function shouldConstrainServerTimeout(pathname: string): boolean {
+  return pathname.endsWith(":generateContent");
+}
+
+function constrainServerTimeoutHeader(headers: Headers): void {
+  const requested = Number(headers.get(SERVER_TIMEOUT_HEADER) ?? "");
+  if (
+    !Number.isFinite(requested) ||
+    requested <= 0 ||
+    requested > MAX_UPSTREAM_TIMEOUT_SECONDS
+  ) {
+    headers.set(SERVER_TIMEOUT_HEADER, String(MAX_UPSTREAM_TIMEOUT_SECONDS));
+  }
+}
+
+function buildUpstreamHeaders(
+  request: Request,
+  env: GeminiProxyEnv,
+  requestUrl: URL,
+): Headers {
   const headers = new Headers(request.headers);
   headers.delete("authorization");
   headers.delete("x-goog-api-key");
@@ -35,6 +57,9 @@ function buildUpstreamHeaders(request: Request, env: GeminiProxyEnv): Headers {
   headers.delete("transfer-encoding");
   headers.delete("upgrade");
   headers.set("x-goog-api-key", env.GEMINI_API_KEY as string);
+  if (shouldConstrainServerTimeout(requestUrl.pathname)) {
+    constrainServerTimeoutHeader(headers);
+  }
   return headers;
 }
 
@@ -45,19 +70,27 @@ function shouldForwardBody(method: string): boolean {
   return normalized !== "GET" && normalized !== "HEAD";
 }
 
-function buildUpstreamRequest(request: Request, env: GeminiProxyEnv): Request {
+function buildUpstreamRequest(
+  request: Request,
+  env: GeminiProxyEnv,
+  signal?: AbortSignal,
+): Request {
+  const requestUrl = new URL(request.url);
   const init: RequestInitWithDuplex = {
     method: request.method,
-    headers: buildUpstreamHeaders(request, env),
+    headers: buildUpstreamHeaders(request, env, requestUrl),
     redirect: "manual",
   };
+  if (signal) {
+    init.signal = signal;
+  }
 
   if (shouldForwardBody(request.method)) {
     init.body = request.body;
     init.duplex = "half";
   }
 
-  return new Request(buildUpstreamUrl(new URL(request.url)), init);
+  return new Request(buildUpstreamUrl(requestUrl), init);
 }
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -101,6 +134,13 @@ function isAllowedGeminiPath(pathname: string): boolean {
   return ALLOWED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
+function isAbortError(error: unknown): boolean {
+  return (
+    error instanceof DOMException &&
+    (error.name === "AbortError" || error.message.includes("aborted"))
+  );
+}
+
 export default {
   async fetch(
     request: Request,
@@ -126,11 +166,32 @@ export default {
       return jsonResponse(401, { error: "unauthorized" });
     }
 
+    const shouldTimeout = shouldConstrainServerTimeout(url.pathname);
+    const controller = shouldTimeout ? new AbortController() : null;
+    let timedOut = false;
+    const timeoutId = shouldTimeout
+      ? setTimeout(() => {
+          timedOut = true;
+          controller?.abort();
+        }, UPSTREAM_TIMEOUT_MS)
+      : null;
+
     try {
-      const upstreamRequest = buildUpstreamRequest(request, env);
+      const upstreamRequest = buildUpstreamRequest(
+        request,
+        env,
+        controller?.signal,
+      );
       return await fetch(upstreamRequest);
-    } catch (_error) {
+    } catch (error) {
+      if (timedOut || isAbortError(error)) {
+        return jsonResponse(504, { error: "upstream_timeout" });
+      }
       return jsonResponse(502, { error: "upstream_fetch_failed" });
+    } finally {
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+      }
     }
   },
 } satisfies ExportedHandler<GeminiProxyEnv>;
