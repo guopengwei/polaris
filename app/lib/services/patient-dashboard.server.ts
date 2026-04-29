@@ -217,6 +217,25 @@ function determineGuidelineStatus(
   job: GuidelineJobRow | undefined,
   run: GuidelineAnalysisRow | undefined,
 ): PatientOverviewData["guidelineStatus"] {
+  const runCompletedAfterJob =
+    job &&
+    job.status !== "completed" &&
+    run?.status === "completed" &&
+    run.generatedAt.getTime() >= job.queuedAt.getTime() &&
+    (job.resultId === run.id ||
+      (job.guidelineId === run.guidelineId &&
+        job.contextHash === run.contextHash &&
+        job.language === run.language &&
+        job.audience === run.audience));
+
+  if (runCompletedAfterJob && run) {
+    return {
+      state: "completed",
+      guidelineId: run.guidelineId,
+      updatedAt: toIsoString(run.generatedAt),
+    };
+  }
+
   if (job && job.status !== "completed") {
     return {
       state: job.status,
