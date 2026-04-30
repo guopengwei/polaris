@@ -75,11 +75,14 @@ class MockXMLHttpRequest {
   static maxInFlight = 0;
 
   readonly upload = new MockEventTarget();
+  method = "";
   response: unknown = null;
   responseText = "";
   responseType = "";
   status = 0;
   statusText = "";
+  url = "";
+  body: FormData | null = null;
 
   private readonly listeners = new MockEventTarget();
 
@@ -87,11 +90,13 @@ class MockXMLHttpRequest {
     this.listeners.addEventListener(type, listener);
   }
 
-  open() {
-    // The upload panel only needs open() to exist for this regression test.
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
   }
 
-  send() {
+  send(body?: Document | XMLHttpRequestBodyInit | null) {
+    this.body = body instanceof FormData ? body : null;
     MockXMLHttpRequest.instances.push(this);
     MockXMLHttpRequest.inFlight += 1;
     MockXMLHttpRequest.maxInFlight = Math.max(
@@ -166,5 +171,58 @@ describe("DocumentUploadPanel", () => {
     await waitFor(() => expect(onUploadComplete).toHaveBeenCalledTimes(10));
     expect(MockXMLHttpRequest.instances).toHaveLength(10);
     expect((toast.success as Mock).mock.calls).toHaveLength(10);
+  });
+
+  it("posts to a custom endpoint with additional form fields", () => {
+    const { container, queryByText } = render(
+      <DocumentUploadPanel
+        uploadEndpoint="/api/managed-patient-upload-links/token-1/documents"
+        getAdditionalFormFields={() => ({ agreementAccepted: "true" })}
+        showFeatures={false}
+        showDetailLinks={false}
+      />,
+    );
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["%PDF-1.4\n"], "scan.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+
+    const request = MockXMLHttpRequest.instances[0];
+    expect(request?.url).toBe(
+      "/api/managed-patient-upload-links/token-1/documents",
+    );
+    expect(request?.body?.get("agreementAccepted")).toBe("true");
+    expect(queryByText("Smart triage")).toBeNull();
+  });
+
+  it("blocks uploads when disabled", () => {
+    const { container } = render(
+      <DocumentUploadPanel
+        disabled
+        disabledMessage="Accept the agreement first."
+        showFeatures={false}
+      />,
+    );
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["%PDF-1.4\n"], "scan.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+
+    expect(MockXMLHttpRequest.instances).toHaveLength(0);
+    expect(toast.error).toHaveBeenCalledWith("Accept the agreement first.");
   });
 });
