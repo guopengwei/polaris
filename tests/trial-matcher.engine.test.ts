@@ -3,7 +3,11 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import type { WorkerLogger } from "~/../workers/shared/logger";
-import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
+import {
+  type ClinicalTrial,
+  TrialMatcherEngine,
+  type TrialSearchTerms,
+} from "~/../workers/trial-matcher/engine";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 
@@ -1465,6 +1469,188 @@ describe("TrialMatcherEngine", () => {
     const keptMatch = matches.find((match) => match.nctId === "NCTKEEP");
     expect(keptMatch).toBeDefined();
     expect(keptMatch?.id).toBe("incoming-keep-id");
+  });
+
+  it("preserves existing matches when replacement insert fails", async () => {
+    const patientId = "patient-replace-failure";
+    const now = new Date();
+    type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "replace-failure@example.com",
+      name: "Replace Failure User",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+      role: "patient",
+    });
+
+    await context.db.insert(clinicalTrialMatches).values({
+      id: "existing-preserved-id",
+      patientId,
+      nctId: "NCTPRESERVE",
+      trialTitle: "Existing Preserved Trial",
+      trialStatus: "Recruiting",
+      location: "United States",
+      decision: "Potential Fit",
+      rankingScore: 42,
+      rationale: "existing rationale",
+      matchedCriteria: "[]",
+      missingInformation: "[]",
+      contextHash: "ctx-old",
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const failingDb = Object.create(context.db) as typeof context.db;
+    failingDb.insert = vi.fn(() => {
+      throw new Error("simulated insert failure");
+    }) as typeof context.db.insert;
+    const engineWithFailingInsert = new TrialMatcherEngine(
+      mockClient,
+      failingDb,
+      mockLogger,
+    );
+
+    const replaceMatches = (
+      engineWithFailingInsert as unknown as {
+        replaceTrialMatches: (
+          patientId: string,
+          records: InsertClinicalTrialMatch[],
+        ) => Promise<void>;
+      }
+    ).replaceTrialMatches;
+
+    await expect(
+      replaceMatches.call(engineWithFailingInsert, patientId, [
+        {
+          id: "incoming-id",
+          patientId,
+          nctId: "NCTINCOMING",
+          trialTitle: "Incoming Trial",
+          trialStatus: "Recruiting",
+          location: "United States",
+          decision: "Likely Eligible",
+          rankingScore: 95,
+          rationale: "incoming rationale",
+          matchedCriteria: "[]",
+          missingInformation: "[]",
+          contextHash: "ctx-new",
+          matchedAt: now,
+          createdAt: now,
+        },
+      ]),
+    ).rejects.toThrow("simulated insert failure");
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches).toHaveLength(1);
+    expect(matches[0]?.id).toBe("existing-preserved-id");
+    expect(matches[0]?.nctId).toBe("NCTPRESERVE");
+  });
+
+  it("allows non-strict location mismatches to continue to LLM assessment", () => {
+    const trial: ClinicalTrial = {
+      nct_id: "NCTLOCATION",
+      title: "Location Flex Trial",
+      status: "Recruiting",
+      statusKey: "recruiting",
+      location: "Toronto, Ontario, Canada",
+      eligibility_criteria: "Adults with solid tumors.",
+    };
+    const searchTerms: TrialSearchTerms = {
+      condition: "Lung Cancer",
+      biomarkers: [],
+      location: "Boston, Massachusetts, United States",
+      conditionKeywords: ["Lung Cancer"],
+      keywords: ["Lung Cancer"],
+      mutationKeywords: [],
+      negativeKeywords: [],
+      demographics: {},
+    };
+
+    const evaluatePreAssessment = (
+      engine as unknown as {
+        evaluatePreAssessment: (
+          trial: ClinicalTrial,
+          searchTerms: TrialSearchTerms,
+          strictLocation: boolean,
+        ) => { allowAssessment: boolean; reasons: string[] };
+      }
+    ).evaluatePreAssessment;
+
+    expect(
+      evaluatePreAssessment.call(engine, trial, searchTerms, false),
+    ).toEqual({
+      allowAssessment: true,
+      reasons: [],
+    });
+    expect(
+      evaluatePreAssessment.call(engine, trial, searchTerms, true),
+    ).toEqual({
+      allowAssessment: false,
+      reasons: ["Location preference: Boston, Massachusetts, United States"],
+    });
+  });
+
+  it("maps ClinicalTrials.gov phase, sponsor, and multi-site locations", () => {
+    const mapStudyToTrial = (
+      engine as unknown as {
+        mapStudyToTrial: (study: unknown, originTag?: string) => ClinicalTrial;
+      }
+    ).mapStudyToTrial;
+
+    const trial = mapStudyToTrial.call(
+      engine,
+      {
+        protocolSection: {
+          identificationModule: {
+            nctId: "NCTFIELDS",
+            briefTitle: "Mapped Fields Trial",
+          },
+          statusModule: { overallStatus: "RECRUITING" },
+          designModule: {
+            phases: ["PHASE1", "PHASE2"],
+            studyType: "INTERVENTIONAL",
+            designInfo: { primaryPurpose: "TREATMENT" },
+          },
+          sponsorCollaboratorsModule: {
+            leadSponsor: { name: "Mapped Sponsor" },
+          },
+          eligibilityModule: {
+            eligibilityCriteria: "Adults with solid tumors.",
+            sex: "ALL",
+          },
+          contactsLocationsModule: {
+            locations: [
+              {
+                facility: "Boston Center",
+                city: "Boston",
+                state: "Massachusetts",
+                country: "United States",
+              },
+              {
+                facility: "Toronto Center",
+                city: "Toronto",
+                state: "Ontario",
+                country: "Canada",
+              },
+            ],
+          },
+          conditionsModule: { conditions: ["Solid Tumor"] },
+        },
+      },
+      "mapped-fields",
+    );
+
+    expect(trial.phase).toBe("Phase 1/Phase 2");
+    expect(trial.sponsor).toBe("Mapped Sponsor");
+    expect(trial.location).toContain("Boston, Massachusetts, United States");
+    expect(trial.location).toContain("Toronto, Ontario, Canada");
   });
 
   it("replaces large match sets without exceeding SQLite variable limits", async () => {

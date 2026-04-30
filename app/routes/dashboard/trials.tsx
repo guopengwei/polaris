@@ -91,9 +91,11 @@ import {
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
+  extractCountriesFromLocation,
   extractCountryFromLocation,
   formatTrialPhaseLabel,
   getTrialMatchingProgress,
+  locationMatchesCountry,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -166,7 +168,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const countries = Array.from(
     new Set(
       trials
-        .map((trial) => extractCountryFromLocation(trial.location))
+        .flatMap((trial) => extractCountriesFromLocation(trial.location))
         .filter((value): value is string => Boolean(value)),
     ),
   ).sort((a, b) => a.localeCompare(b));
@@ -578,10 +580,9 @@ export default function TrialsRoute({
     return trials
       .filter((trial) => {
         // Country filter
-        const trialCountry = extractCountryFromLocation(trial.location);
         const countryMatches =
           countryFilter === "all" ||
-          trialCountry?.toLowerCase() === countryFilter.toLowerCase();
+          locationMatchesCountry(trial.location, countryFilter);
 
         // Decision filter
         const decisionMatches =

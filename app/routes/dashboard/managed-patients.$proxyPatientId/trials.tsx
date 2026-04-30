@@ -17,7 +17,7 @@ import {
 } from "~/lib/services/proxy-patient.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
-  extractCountryFromLocation,
+  extractCountriesFromLocation,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -92,7 +92,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const countries = Array.from(
     new Set(
       trials
-        .map((trial) => extractCountryFromLocation(trial.location))
+        .flatMap((trial) => extractCountriesFromLocation(trial.location))
         .filter((value): value is string => Boolean(value)),
     ),
   ).sort((a, b) => a.localeCompare(b));

@@ -51,8 +51,9 @@ import {
 } from "~/lib/services/support-workspace-features.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
-  extractCountryFromLocation,
+  extractCountriesFromLocation,
   getTrialMatchingProgress,
+  locationMatchesCountry,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -116,7 +117,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const countries = Array.from(
     new Set(
       allTrials
-        .map((trial) => extractCountryFromLocation(trial.location))
+        .flatMap((trial) => extractCountriesFromLocation(trial.location))
         .filter((country): country is string => Boolean(country)),
     ),
   ).sort();
@@ -517,10 +518,9 @@ function TrialsList({
 
   const filteredTrials = useMemo(() => {
     return trials.filter((trial) => {
-      const trialCountry = extractCountryFromLocation(trial.location);
       const countryMatches =
         countryFilter === "all" ||
-        trialCountry?.toLowerCase() === countryFilter.toLowerCase();
+        locationMatchesCountry(trial.location, countryFilter);
       if (!countryMatches) {
         return false;
       }

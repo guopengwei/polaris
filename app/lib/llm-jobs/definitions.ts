@@ -146,6 +146,11 @@ export const LLM_JOB_DEFINITIONS = {
         phases: ["search", "assess", "finalize", "completed"],
         maxAttempts: 5,
       },
+      "single-trial-assessment": {
+        defaultPhase: "assess",
+        phases: ["assess", "completed"],
+        maxAttempts: 5,
+      },
     },
   },
   "pro-reports": {

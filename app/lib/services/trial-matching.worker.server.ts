@@ -32,6 +32,7 @@ type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
 const ACTIVE_TRIAL_JOB_STATUSES = ["pending", "queued", "processing"] as const;
 const ACTIVE_CANONICAL_JOB_STATUSES = ["queued", "processing"] as const;
+const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
 
 export type TrialMatchingJobSummary = {
   id: string;
@@ -335,9 +336,21 @@ export async function triggerSingleTrialAssessment(
     throw new Error(actionsT.insufficientData);
   }
 
+  const idempotencyKey = buildSingleTrialAssessmentIdempotencyKey({
+    patientId: input.patientId,
+    trialId: input.trialId,
+    contextHash: snapshot.inputHash,
+  });
+  const activeSingleAssessment =
+    await findActiveSingleTrialAssessmentJob(idempotencyKey);
+  if (activeSingleAssessment) {
+    return { jobId: activeSingleAssessment.id, paymentRecordId: null };
+  }
+
   const jobId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
+  let canonicalJobCreated = false;
 
   try {
     // Payment gate: Check and process payment before creating job
@@ -356,6 +369,49 @@ export async function triggerSingleTrialAssessment(
       );
     }
     paymentRecordId = paymentResult.paymentRecordId;
+
+    try {
+      await createLlmJob(db, {
+        id: jobId,
+        worker: "trial-matcher",
+        jobType: SINGLE_TRIAL_ASSESSMENT_JOB_TYPE,
+        patientId: input.patientId,
+        requestedBy: input.requestedBy,
+        phase: "assess",
+        priority: "interactive",
+        maxAttempts: 5,
+        traceId,
+        idempotencyKey,
+        payload: {
+          patientId: input.patientId,
+          trialId: input.trialId,
+          nctId: validatedNctId,
+          requestedBy: input.requestedBy,
+          snapshotId: snapshot.id ?? undefined,
+          contextHash: snapshot.inputHash,
+          language: input.language,
+          metadata: {
+            snapshotGeneratedAt: snapshot.generatedAt,
+          },
+        },
+        availableAt: new Date(),
+        queuedAt: new Date(),
+      });
+      canonicalJobCreated = true;
+    } catch (error) {
+      if (paymentRecordId && isLlmJobIdempotencyConstraintError(error)) {
+        const activeConflict =
+          await findActiveSingleTrialAssessmentJob(idempotencyKey);
+        if (activeConflict) {
+          await refundPaymentRecord(
+            paymentRecordId,
+            "trial_assessment_duplicate_active_job",
+          );
+          return { jobId: activeConflict.id, paymentRecordId: null };
+        }
+      }
+      throw error;
+    }
 
     const message = createSingleTrialAssessmentQueueMessage({
       jobId,
@@ -385,6 +441,12 @@ export async function triggerSingleTrialAssessment(
   } catch (error) {
     if (paymentRecordId) {
       await refundPaymentRecord(paymentRecordId, "trial_assessment_error");
+    }
+    if (canonicalJobCreated) {
+      await markSingleTrialAssessmentJobFailed(
+        jobId,
+        error instanceof Error ? error.message : String(error),
+      );
     }
     throw error;
   }
@@ -437,7 +499,27 @@ async function findActiveCanonicalTrialMatchingJob(
     .where(
       and(
         eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.jobType, "trial-matching"),
         eq(llmJobs.patientId, patientId),
+        inArray(llmJobs.status, ACTIVE_CANONICAL_JOB_STATUSES),
+      ),
+    )
+    .orderBy(desc(llmJobs.createdAt), desc(llmJobs.updatedAt))
+    .limit(1);
+  return job ?? null;
+}
+
+async function findActiveSingleTrialAssessmentJob(
+  idempotencyKey: string,
+): Promise<{ id: string } | null> {
+  const [job] = await db
+    .select({ id: llmJobs.id })
+    .from(llmJobs)
+    .where(
+      and(
+        eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.jobType, SINGLE_TRIAL_ASSESSMENT_JOB_TYPE),
+        eq(llmJobs.idempotencyKey, idempotencyKey),
         inArray(llmJobs.status, ACTIVE_CANONICAL_JOB_STATUSES),
       ),
     )
@@ -491,12 +573,54 @@ async function findCachedCompletedJob(
   const [row] = await db
     .select({ value: count() })
     .from(clinicalTrialMatches)
-    .where(eq(clinicalTrialMatches.patientId, patientId));
+    .where(
+      and(
+        eq(clinicalTrialMatches.patientId, patientId),
+        eq(clinicalTrialMatches.contextHash, contextHash),
+      ),
+    );
   if (!row || row.value === 0) {
     return null;
   }
 
   return job;
+}
+
+function buildSingleTrialAssessmentIdempotencyKey(input: {
+  patientId: string;
+  trialId: string;
+  contextHash: string;
+}): string {
+  return [
+    "trial-matcher",
+    SINGLE_TRIAL_ASSESSMENT_JOB_TYPE,
+    input.patientId.trim(),
+    input.trialId.trim(),
+    input.contextHash.trim(),
+  ].join(":");
+}
+
+async function markSingleTrialAssessmentJobFailed(
+  jobId: string,
+  error: string,
+): Promise<void> {
+  const now = new Date();
+  await db
+    .update(llmJobs)
+    .set({
+      status: "failed",
+      lastError: error.substring(0, 500),
+      completedAt: now,
+      idempotencyKey: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(llmJobs.id, jobId),
+        eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.jobType, SINGLE_TRIAL_ASSESSMENT_JOB_TYPE),
+      ),
+    );
 }
 
 function isActiveJobUniqueConstraintError(error: unknown): boolean {
@@ -507,6 +631,17 @@ function isActiveJobUniqueConstraintError(error: unknown): boolean {
   return (
     message.includes("trial_matching_jobs_active_patient_unique") ||
     message.includes("unique constraint failed: trial_matching_jobs.patient_id")
+  );
+}
+
+function isLlmJobIdempotencyConstraintError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("llm_jobs_idempotency_key_unique") ||
+    message.includes("unique constraint failed: llm_jobs.idempotency_key")
   );
 }
 

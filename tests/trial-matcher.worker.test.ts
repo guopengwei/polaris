@@ -1117,13 +1117,14 @@ describe("trial matcher worker payment settlement", () => {
       preAssessmentReasons: { 0: [] },
     });
 
+    const traceId = randomUUID();
     const message = createLlmJobQueueMessage({
       jobId,
       worker: "trial-matcher",
       jobType: "trial-matching",
       phase: "search",
       attempt: 0,
-      traceId: randomUUID(),
+      traceId,
     });
 
     const ack = vi.fn();
@@ -1143,6 +1144,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(continuation.jobId).toBe(jobId);
     expect(continuation.worker).toBe("trial-matcher");
     expect(continuation.phase).toBe("assess");
+    expect(continuation.traceId).toBe(traceId);
 
     const canonicalJob = await context.db.query.llmJobs.findFirst({
       where: (table, { eq }) => eq(table.id, jobId),

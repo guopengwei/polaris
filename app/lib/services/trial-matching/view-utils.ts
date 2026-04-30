@@ -74,13 +74,45 @@ type NormalizedPhase = (typeof PHASE_SORT_ORDER)[number];
 export function extractCountryFromLocation(
   location: string | null,
 ): string | null {
-  if (!location) return null;
-  const parts = location.split(",").map((part) => part.trim());
-  for (let i = parts.length - 1; i >= 0; i -= 1) {
-    const part = parts[i];
-    if (part) return part;
+  return extractCountriesFromLocation(location)[0] ?? null;
+}
+
+export function extractCountriesFromLocation(
+  location: string | null,
+): string[] {
+  if (!location) return [];
+
+  const countries = new Map<string, string>();
+  const locationSummaries = location
+    .split(";")
+    .map((summary) => summary.trim())
+    .filter((summary) => summary && !/^\+\d+\s+more$/i.test(summary));
+
+  for (const summary of locationSummaries) {
+    const parts = summary
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const country = parts.at(-1);
+    if (!country) continue;
+    const key = country.toLowerCase();
+    if (!countries.has(key)) {
+      countries.set(key, country);
+    }
   }
-  return null;
+
+  return Array.from(countries.values());
+}
+
+export function locationMatchesCountry(
+  location: string | null,
+  country: string,
+): boolean {
+  const normalizedCountry = country.trim().toLowerCase();
+  if (!normalizedCountry) return false;
+  return extractCountriesFromLocation(location).some(
+    (locationCountry) => locationCountry.toLowerCase() === normalizedCountry,
+  );
 }
 
 export function normalizeTrialPhase(
