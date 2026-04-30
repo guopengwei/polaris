@@ -7,7 +7,7 @@ import {
 import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
@@ -36,6 +36,7 @@ const DECISION_SCORE_WEIGHT = 0.7;
 const FIT_SCORE_WEIGHT = 0.3;
 const DEFAULT_LOCATION_FALLBACK = "Any location";
 const DEFAULT_LOCATION_KEY = DEFAULT_LOCATION_FALLBACK.toLowerCase();
+const MAX_LOCATION_SUMMARY_ITEMS = 5;
 const NO_LOCATION_PREFERENCE_TOKENS = new Set(
   [
     DEFAULT_LOCATION_KEY,
@@ -261,6 +262,8 @@ export interface ClinicalTrial {
   title: string;
   status: string;
   statusKey: string;
+  phase?: string;
+  sponsor?: string;
   location: string;
   eligibility_criteria: string;
   conditions?: string[];
@@ -940,6 +943,7 @@ export class TrialMatcherEngine {
         "protocolSection.statusModule",
         "protocolSection.designModule",
         "protocolSection.armsInterventionsModule",
+        "protocolSection.sponsorCollaboratorsModule",
         "protocolSection.eligibilityModule",
         "protocolSection.contactsLocationsModule",
         "protocolSection.conditionsModule",
@@ -1366,7 +1370,7 @@ Return ONLY a JSON object with:
             : `Country matches ${searchTerms.location}`,
       );
     } else if (hasLocationPreference) {
-      warnings.add(`Preferred location ${searchTerms.location}`);
+      warnings.add(`Location preference: ${searchTerms.location}`);
     }
 
     const patientSex = searchTerms.demographics.sex;
@@ -1461,7 +1465,11 @@ Return ONLY a JSON object with:
       trial.location,
     );
 
-    if (hasLocationPreference && locationMatchTier === "none") {
+    if (
+      strictLocation &&
+      hasLocationPreference &&
+      locationMatchTier === "none"
+    ) {
       reasons.push(`Location preference: ${preferredLocation}`);
     } else if (strictLocation && !hasLocationPreference) {
       // No-op by design: strict location only applies when users set a
@@ -2231,7 +2239,9 @@ Return ONLY a JSON object:
       patientId,
       nctId: trial.nct_id.trim().toUpperCase(),
       trialTitle: trial.title,
+      phase: trial.phase,
       trialStatus: trial.status,
+      sponsor: trial.sponsor,
       location: trial.location,
       decision: assessment.decision,
       rankingScore,
@@ -2270,18 +2280,15 @@ Return ONLY a JSON object:
 
     const dedupedRecords = Array.from(dedupedByNct.values());
 
-    // Delete all existing matches for this patient first, then re-insert.
-    // This avoids D1's 100-parameter limit that a large NOT IN clause hits.
-    await this.db
-      .delete(clinicalTrialMatches)
-      .where(eq(clinicalTrialMatches.patientId, patientId));
-
     if (dedupedRecords.length === 0) {
+      await this.db
+        .delete(clinicalTrialMatches)
+        .where(eq(clinicalTrialMatches.patientId, patientId));
       return;
     }
 
-    // Upsert in small sequential batches — no transaction needed since
-    // each upsert is idempotent via the (patient_id, nct_id) unique index.
+    // Upsert first. Stale cleanup happens only after every insert succeeds so
+    // a partial write cannot wipe the patient's previous result set.
     for (let i = 0; i < dedupedRecords.length; i += D1_BATCH_SIZE) {
       const batch = dedupedRecords.slice(i, i + D1_BATCH_SIZE);
       await this.db
@@ -2290,8 +2297,11 @@ Return ONLY a JSON object:
         .onConflictDoUpdate({
           target: [clinicalTrialMatches.patientId, clinicalTrialMatches.nctId],
           set: {
+            id: sql`excluded.id`,
             trialTitle: sql`excluded.trial_title`,
+            phase: sql`excluded.phase`,
             trialStatus: sql`excluded.trial_status`,
+            sponsor: sql`excluded.sponsor`,
             location: sql`excluded.location`,
             decision: sql`excluded.decision`,
             rankingScore: sql`excluded.ranking_score`,
@@ -2303,6 +2313,32 @@ Return ONLY a JSON object:
             createdAt: sql`excluded.created_at`,
           },
         });
+    }
+
+    const incomingNctIds = new Set(
+      dedupedRecords.map((record) => record.nctId.trim().toUpperCase()),
+    );
+    const existingRows = await this.db
+      .select({
+        id: clinicalTrialMatches.id,
+        nctId: clinicalTrialMatches.nctId,
+      })
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+    const staleIds = existingRows
+      .filter((row) => !incomingNctIds.has(row.nctId.trim().toUpperCase()))
+      .map((row) => row.id);
+
+    for (let i = 0; i < staleIds.length; i += D1_BATCH_SIZE) {
+      const batch = staleIds.slice(i, i + D1_BATCH_SIZE);
+      await this.db
+        .delete(clinicalTrialMatches)
+        .where(
+          and(
+            eq(clinicalTrialMatches.patientId, patientId),
+            inArray(clinicalTrialMatches.id, batch),
+          ),
+        );
     }
   }
 
@@ -2506,7 +2542,29 @@ Return ONLY a JSON object:
       return "none";
     }
 
-    const trial = this.parseLocation(trialLocation ?? "", "trial");
+    let bestTier: LocationMatchTier = "none";
+    for (const candidate of this.splitTrialLocationCandidates(
+      trialLocation ?? "",
+    )) {
+      const trial = this.parseLocation(candidate, "trial");
+      const tier = this.resolveParsedLocationMatchTier(preferred, trial);
+      if (tier === "city") {
+        return "city";
+      }
+      if (tier === "region") {
+        bestTier = "region";
+      } else if (tier === "country" && bestTier === "none") {
+        bestTier = "country";
+      }
+    }
+
+    return bestTier;
+  }
+
+  private resolveParsedLocationMatchTier(
+    preferred: ParsedLocation,
+    trial: ParsedLocation,
+  ): LocationMatchTier {
     if (!trial.normalized || trial.normalized === "not specified") {
       return "none";
     }
@@ -2548,6 +2606,18 @@ Return ONLY a JSON object:
     }
 
     return "none";
+  }
+
+  private splitTrialLocationCandidates(value: string): string[] {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return [trimmed];
+    }
+    const candidates = trimmed
+      .split(";")
+      .map((part) => part.trim())
+      .filter((part) => part && !/^\+\d+\s+more$/i.test(part));
+    return candidates.length > 0 ? candidates : [trimmed];
   }
 
   private parseLocation(
@@ -2837,6 +2907,7 @@ Return ONLY a JSON object:
         "protocolSection.statusModule",
         "protocolSection.designModule",
         "protocolSection.armsInterventionsModule",
+        "protocolSection.sponsorCollaboratorsModule",
         "protocolSection.eligibilityModule",
         "protocolSection.contactsLocationsModule",
         "protocolSection.conditionsModule",
@@ -2863,12 +2934,11 @@ Return ONLY a JSON object:
       return "Not specified";
     }
 
+    const summaries: string[] = [];
+    const seen = new Set<string>();
     for (const entry of locations) {
       if (!entry) continue;
       const parts: string[] = [];
-      if (typeof entry.facility === "string" && entry.facility.trim()) {
-        parts.push(entry.facility.trim());
-      }
       if (typeof entry.city === "string" && entry.city.trim()) {
         parts.push(entry.city.trim());
       }
@@ -2878,12 +2948,73 @@ Return ONLY a JSON object:
       if (typeof entry.country === "string" && entry.country.trim()) {
         parts.push(entry.country.trim());
       }
-      if (parts.length > 0) {
-        return parts.join(", ");
+      if (
+        parts.length === 0 &&
+        typeof entry.facility === "string" &&
+        entry.facility.trim()
+      ) {
+        parts.push(entry.facility.trim());
+      }
+      const summary = parts.join(", ");
+      const key = summary.toLowerCase();
+      if (summary && !seen.has(key)) {
+        summaries.push(summary);
+        seen.add(key);
       }
     }
 
-    return "Not specified";
+    if (summaries.length === 0) {
+      return "Not specified";
+    }
+    const visible = summaries.slice(0, MAX_LOCATION_SUMMARY_ITEMS);
+    const remainder = summaries.length - visible.length;
+    return remainder > 0
+      ? `${visible.join("; ")}; +${remainder} more`
+      : visible.join("; ");
+  }
+
+  private formatPhase(phases: unknown): string | undefined {
+    if (!Array.isArray(phases)) {
+      return undefined;
+    }
+    const normalized = phases
+      .map((phase) => this.formatPhaseValue(phase))
+      .filter((phase): phase is string => Boolean(phase));
+    if (normalized.length === 0) {
+      return undefined;
+    }
+    return Array.from(new Set(normalized)).join("/");
+  }
+
+  private formatPhaseValue(value: unknown): string | null {
+    if (typeof value !== "string") {
+      return null;
+    }
+    const normalized = value.trim().toUpperCase();
+    const labels: Record<string, string> = {
+      EARLY_PHASE1: "Early Phase 1",
+      PHASE1: "Phase 1",
+      PHASE1_PHASE2: "Phase 1/Phase 2",
+      PHASE2: "Phase 2",
+      PHASE2_PHASE3: "Phase 2/Phase 3",
+      PHASE3: "Phase 3",
+      PHASE4: "Phase 4",
+      NA: "Not Applicable",
+    };
+    return labels[normalized] ?? null;
+  }
+
+  private formatSponsor(sponsorModule: unknown): string | undefined {
+    if (!sponsorModule || typeof sponsorModule !== "object") {
+      return undefined;
+    }
+    const leadSponsor = (sponsorModule as { leadSponsor?: unknown })
+      .leadSponsor;
+    if (!leadSponsor || typeof leadSponsor !== "object") {
+      return undefined;
+    }
+    const name = (leadSponsor as { name?: unknown }).name;
+    return typeof name === "string" && name.trim() ? name.trim() : undefined;
   }
 
   private normalizeTrialSex(
@@ -2959,6 +3090,7 @@ Return ONLY a JSON object:
     const status = protocol?.statusModule;
     const design = protocol?.designModule;
     const armsInterventions = protocol?.armsInterventionsModule;
+    const sponsorCollaborators = protocol?.sponsorCollaboratorsModule;
     const eligibility = protocol?.eligibilityModule;
     const locations = protocol?.contactsLocationsModule?.locations;
     const conditions = protocol?.conditionsModule?.conditions;
@@ -2975,6 +3107,8 @@ Return ONLY a JSON object:
 
     const location = this.formatLocation(locations);
     const normalizedStatus = this.normalizeStatusKey(status?.overallStatus);
+    const phase = this.formatPhase(design?.phases);
+    const sponsor = this.formatSponsor(sponsorCollaborators);
 
     const studyType =
       typeof design?.studyType === "string" ? design.studyType.trim() : null;
@@ -2997,6 +3131,8 @@ Return ONLY a JSON object:
       title,
       status: this.formatStatusLabel(status?.overallStatus),
       statusKey: normalizedStatus,
+      phase,
+      sponsor,
       location,
       eligibility_criteria:
         eligibility?.eligibilityCriteria ?? "No eligibility criteria provided.",

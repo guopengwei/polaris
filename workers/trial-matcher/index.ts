@@ -39,7 +39,7 @@ import { ZodError } from "zod";
 import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
-  type llmJobs,
+  llmJobs,
   patientContextSnapshots,
   trialMatchingJobs,
 } from "~/lib/database/schema";
@@ -57,6 +57,7 @@ const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 120;
 const TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS = 120;
 const TRIAL_MATCHER_RUNTIME_V2_LEASE_MS = 15 * 60_000;
+const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
 
 type CanonicalGuard = {
   jobId: string;
@@ -576,6 +577,10 @@ export default {
           }
         }
 
+        if (isSingleTrialAssessment && jobId) {
+          await markSingleTrialAssessmentJobFailed(db, jobId, failure.message);
+        }
+
         if (jobId) {
           // Mark job as failed first — this is the critical write that
           // prevents the job from being stuck in "processing" forever.
@@ -880,6 +885,7 @@ async function queueCanonicalContinuation(
       jobType: "trial-matching",
       phase,
       attempt: canonicalRuntime.guard.attempt,
+      traceId: canonicalRuntime.guard.traceId,
     }),
   );
   return true;
@@ -1264,6 +1270,11 @@ async function processSingleTrialAssessment(
   });
 
   logger.info("Processing single trial assessment");
+  await markSingleTrialAssessmentJobProcessing(
+    db,
+    message.jobId,
+    message.traceId,
+  );
 
   // Load patient context snapshot
   const snapshot = await loadSnapshotForSingleAssessment(db, message);
@@ -1307,11 +1318,89 @@ async function processSingleTrialAssessment(
     );
 
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+  await markSingleTrialAssessmentJobCompleted(db, message.jobId);
 
   logger.info("Single trial assessment completed", {
     decision: result.decision,
     rankingScore: result.rankingScore,
   });
+}
+
+async function markSingleTrialAssessmentJobProcessing(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+  traceId: string,
+) {
+  const now = new Date();
+  await db
+    .update(llmJobs)
+    .set({
+      status: "processing",
+      traceId,
+      claimedAt: now,
+      leaseExpiresAt: new Date(
+        now.getTime() + TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+      ),
+      lastError: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(llmJobs.id, jobId),
+        eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.jobType, SINGLE_TRIAL_ASSESSMENT_JOB_TYPE),
+        inArray(llmJobs.status, ["queued", "processing"]),
+      ),
+    );
+}
+
+async function markSingleTrialAssessmentJobCompleted(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+) {
+  const now = new Date();
+  await db
+    .update(llmJobs)
+    .set({
+      status: "completed",
+      completedAt: now,
+      leaseExpiresAt: null,
+      idempotencyKey: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(llmJobs.id, jobId),
+        eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.jobType, SINGLE_TRIAL_ASSESSMENT_JOB_TYPE),
+      ),
+    );
+}
+
+async function markSingleTrialAssessmentJobFailed(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+  error: string,
+) {
+  const now = new Date();
+  await db
+    .update(llmJobs)
+    .set({
+      status: "failed",
+      lastError: error.substring(0, 500),
+      completedAt: now,
+      leaseExpiresAt: null,
+      idempotencyKey: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(llmJobs.id, jobId),
+        eq(llmJobs.worker, "trial-matcher"),
+        eq(llmJobs.jobType, SINGLE_TRIAL_ASSESSMENT_JOB_TYPE),
+        inArray(llmJobs.status, ["queued", "processing"]),
+      ),
+    );
 }
 
 async function loadSnapshotForSingleAssessment(

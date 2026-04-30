@@ -3,6 +3,7 @@ import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  clinicalTrialMatches,
   jobPaymentRecords,
   llmJobs,
   patientContextSnapshots,
@@ -10,7 +11,11 @@ import {
   trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
-import { triggerTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import {
+  triggerSingleTrialAssessment,
+  triggerTrialMatchingJob,
+} from "~/lib/services/trial-matching.worker.server";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -33,6 +38,7 @@ describe("trial matching worker service", () => {
   beforeEach(async () => {
     const { db } = context;
     await db.delete(jobPaymentRecords).run();
+    await db.delete(clinicalTrialMatches).run();
     await db.delete(llmJobs).run();
     await db.delete(trialMatchingJobs).run();
     await db.delete(patientContextSnapshots).run();
@@ -251,6 +257,172 @@ describe("trial matching worker service", () => {
         ),
     });
     expect(paymentRecords).toHaveLength(0);
+  });
+
+  it("returns an active single-trial assessment job without duplicate payment or enqueue", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const trialId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Single Trial Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Cough",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(clinicalTrialMatches).values({
+      id: trialId,
+      patientId,
+      nctId: "NCT-SINGLE-1",
+      trialTitle: "Single Trial",
+      trialStatus: "Recruiting",
+      location: "Boston, Massachusetts, United States",
+      decision: "More Information Needed",
+      rankingScore: 50,
+      rationale: "Manual review required.",
+      matchedCriteria: JSON.stringify([]),
+      missingInformation: JSON.stringify(["Manual review required"]),
+      contextHash: "ctx-old",
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const first = await triggerSingleTrialAssessment(env, {
+      patientId,
+      trialId,
+      nctId: "nct-single-1",
+      requestedBy: patientId,
+      userRole: "admin",
+    });
+    const second = await triggerSingleTrialAssessment(env, {
+      patientId,
+      trialId,
+      nctId: "NCT-SINGLE-1",
+      requestedBy: patientId,
+      userRole: "admin",
+    });
+
+    expect(second).toEqual({
+      jobId: first.jobId,
+      paymentRecordId: null,
+    });
+
+    const queuedMessages = context.queues.trialMatching.drain();
+    expect(queuedMessages).toHaveLength(1);
+    expect((queuedMessages[0] as { jobId: string }).jobId).toBe(first.jobId);
+
+    const paymentRecords = await db.query.jobPaymentRecords.findMany({
+      where: (table, { eq }) => eq(table.userId, patientId),
+    });
+    expect(paymentRecords).toHaveLength(1);
+
+    const canonicalJob = await db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, first.jobId),
+    });
+    expect(canonicalJob?.worker).toBe("trial-matcher");
+    expect(canonicalJob?.jobType).toBe("single-trial-assessment");
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.idempotencyKey).toContain(patientId);
+    expect(canonicalJob?.idempotencyKey).toContain(trialId);
+  });
+
+  it("does not reuse a completed cached job when live trial rows are for a different context", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const cachedJobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Cache Context Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const snapshot = await updatePatientContextSnapshot(db, patientId);
+    expect(snapshot.hash).toBeTruthy();
+
+    await db.insert(trialMatchingJobs).values({
+      id: cachedJobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId: null,
+      contextHash: snapshot.hash,
+      assessmentLimit: 5,
+      matchCount: 1,
+      status: "completed",
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      traceId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(clinicalTrialMatches).values({
+      id: randomUUID(),
+      patientId,
+      nctId: "NCT-CACHED-OLD",
+      trialTitle: "Old Context Trial",
+      trialStatus: "Recruiting",
+      location: "Toronto, Ontario, Canada",
+      decision: "Potential Fit",
+      rankingScore: 70,
+      rationale: "Old context result.",
+      matchedCriteria: JSON.stringify([]),
+      missingInformation: JSON.stringify([]),
+      contextHash: "ctx-replaced-by-later-run",
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const result = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "admin",
+      assessmentLimit: 5,
+    });
+
+    expect(result.jobId).not.toBe(cachedJobId);
+    expect(context.queues.trialMatching.drain()).toHaveLength(1);
   });
 
   it("dual-writes canonical trial matcher jobs and enqueues canonical message when runtime-v2 is on", async () => {

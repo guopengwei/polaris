@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  extractCountriesFromLocation,
   extractCountryFromLocation,
   formatTrialPhaseLabel,
   getTrialMatchingProgress,
+  locationMatchesCountry,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
@@ -14,6 +16,19 @@ describe("trial matching view utils", () => {
     );
     expect(extractCountryFromLocation("Berlin, Germany")).toBe("Germany");
     expect(extractCountryFromLocation(null)).toBeNull();
+  });
+
+  it("extracts and matches countries from multi-site location summaries", () => {
+    const location =
+      "Boston, Massachusetts, United States; Toronto, Ontario, Canada; +2 more";
+
+    expect(extractCountriesFromLocation(location)).toEqual([
+      "United States",
+      "Canada",
+    ]);
+    expect(extractCountryFromLocation(location)).toBe("United States");
+    expect(locationMatchesCountry(location, "Canada")).toBe(true);
+    expect(locationMatchesCountry(location, "Germany")).toBe(false);
   });
 
   it("normalizes common trial phase formats", () => {
