@@ -597,26 +597,27 @@ export const de: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "Gesundheitsunterlagen hochladen",
+    title: "Gesundheitsunterlagen hochladen",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
+      "{caregiverName} hat Sie eingeladen, Unterlagen in Ihren Polaris-Behandlungsbereich hochzuladen. Sie können diesen Link jederzeit verwenden, wenn Sie weitere Dateien hinzufügen müssen.",
     acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "Die Upload-Vereinbarung wurde für diesen Link bereits akzeptiert.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "Die betreuende Person muss Credits hinzufügen, bevor diese Unterlagen verarbeitet werden können. Bitte kontaktieren Sie sie und versuchen Sie es später erneut.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "Dieser Upload-Link ist nicht verfügbar",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "Der Link wurde möglicherweise widerrufen oder falsch eingegeben. Bitte bitten Sie die betreuende Person um einen neuen Upload-Link.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "Upload-Vereinbarung",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "Bitte lesen und akzeptieren Sie diese Vereinbarung, bevor Sie über diesen Link Dokumente hochladen.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "Ich bestätige, dass ich berechtigt bin, diese Dokumente einzureichen. Ich stimme zu, dass Polaris sie für den Behandlungsbereich dieses Patienten speichern und analysieren darf und daraus de-identifizierte Informationen für de-identifizierte Forschung, Analysen, Sicherheit, Qualität und Modellverbesserung verwenden darf. Diese Vereinbarung gilt auch für spätere Uploads über denselben Link, sofern die betreuende Person sie nicht widerruft.",
+      requiredMessage:
+        "Akzeptieren Sie die Upload-Vereinbarung, bevor Sie Dateien hinzufügen.",
     },
   },
   landing: {

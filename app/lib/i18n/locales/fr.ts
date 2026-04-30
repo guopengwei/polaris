@@ -599,26 +599,27 @@ export const fr: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "Téléverser des dossiers médicaux",
+    title: "Téléverser des dossiers médicaux",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
+      "{caregiverName} vous a invité à téléverser des dossiers dans votre espace de soins Polaris. Vous pouvez utiliser ce lien chaque fois que vous devez ajouter d’autres fichiers.",
     acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "L’accord de téléversement a déjà été accepté pour ce lien.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "L’aidant doit ajouter des crédits avant que ces dossiers puissent être traités. Contactez-le, puis réessayez plus tard.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "Ce lien de téléversement n’est pas disponible",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "Le lien a peut-être été révoqué ou saisi incorrectement. Demandez un nouveau lien de téléversement à l’aidant.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "Accord de téléversement",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "Veuillez le lire et l’accepter avant de téléverser des documents avec ce lien.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "Je confirme être autorisé à envoyer ces documents. J’accepte que Polaris les stocke et les analyse pour l’espace de soins de ce patient, et puisse utiliser les informations dépersonnalisées qu’ils contiennent à des fins de recherche dépersonnalisée, d’analyse, de sécurité, de qualité et d’amélioration des modèles. Cet accord s’applique aux téléversements ultérieurs via ce même lien, sauf révocation par l’aidant.",
+      requiredMessage:
+        "Acceptez l’accord de téléversement avant d’ajouter des fichiers.",
     },
   },
   landing: {

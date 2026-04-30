@@ -577,26 +577,25 @@ export const ms: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "Muat naik rekod kesihatan",
+    title: "Muat naik rekod kesihatan",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} menjemput anda memuat naik rekod ke ruang kerja penjagaan Polaris anda. Anda boleh menggunakan pautan ini pada bila-bila masa apabila perlu menambah fail lagi.",
+    acceptedNotice: "Perjanjian muat naik untuk pautan ini telah diterima.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "Penjaga perlu menambah kredit sebelum rekod ini boleh diproses. Sila hubungi mereka dan cuba lagi kemudian.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "Pautan muat naik ini tidak tersedia",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "Pautan mungkin telah dibatalkan atau dimasukkan dengan salah. Sila minta pautan muat naik baharu daripada penjaga.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "Perjanjian muat naik",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "Sila semak dan terima sebelum memuat naik dokumen melalui pautan ini.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "Saya mengesahkan bahawa saya diberi kuasa untuk menghantar dokumen ini. Saya bersetuju bahawa Polaris boleh menyimpan dan menganalisisnya untuk ruang kerja penjagaan pesakit ini, serta boleh menggunakan maklumat yang telah dinyahkenal pasti daripadanya untuk penyelidikan dinyahkenal pasti, analitik, keselamatan, kualiti dan tujuan penambahbaikan model. Perjanjian ini terpakai kepada muat naik kemudian melalui pautan yang sama melainkan penjaga membatalkannya.",
+      requiredMessage: "Terima perjanjian muat naik sebelum menambah fail.",
     },
   },
   landing: {

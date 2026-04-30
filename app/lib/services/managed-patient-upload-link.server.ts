@@ -30,6 +30,7 @@ export type ResolvedUploadLink = {
   id: string;
   patient: typeof user.$inferSelect;
   caregiverId: string;
+  caregiverName: string;
   billingUserId: string;
   agreementAccepted: boolean;
   agreementVersion: string | null;
@@ -135,6 +136,16 @@ export async function resolveManagedPatientUploadLinkToken(
     return null;
   }
 
+  const [caregiver] = await db
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, row.link.caregiverId))
+    .limit(1);
+
+  if (!caregiver) {
+    return null;
+  }
+
   const language = resolveLanguage(
     row.patient.preferredLanguage,
     row.profile?.preferredLanguage,
@@ -144,6 +155,7 @@ export async function resolveManagedPatientUploadLinkToken(
     id: row.link.id,
     patient: row.patient,
     caregiverId: row.link.caregiverId,
+    caregiverName: caregiver.name,
     billingUserId: row.link.caregiverId,
     agreementAccepted: row.link.agreementAcceptedAt != null,
     agreementVersion: row.link.agreementVersion,

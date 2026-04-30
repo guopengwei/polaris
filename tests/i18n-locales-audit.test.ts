@@ -231,6 +231,32 @@ function auditCoverage({
   }
 }
 
+function collectStringLeaves(
+  value: unknown,
+  path: string,
+  leaves: Record<string, string> = {},
+) {
+  if (typeof value === "string") {
+    leaves[path] = value;
+    return leaves;
+  }
+
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => {
+      collectStringLeaves(item, `${path}[${index}]`, leaves);
+    });
+    return leaves;
+  }
+
+  if (isPlainObject(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      collectStringLeaves(child, `${path}.${key}`, leaves);
+    }
+  }
+
+  return leaves;
+}
+
 describe("i18n locale overrides", () => {
   it("stay within the en.ts dictionary shape and preserve placeholders", () => {
     const baseDictionary: TranslationDictionary = fallbackDictionary;
@@ -299,5 +325,29 @@ describe("i18n locale overrides", () => {
     expect(en.publicUpload.agreement.checkboxLabel).toContain(
       "de-identified research",
     );
+  });
+
+  it("fully localizes the public managed patient upload page copy", () => {
+    const englishLeaves = collectStringLeaves(en.publicUpload, "publicUpload");
+    const errors: string[] = [];
+
+    for (const [languageCode, override] of Object.entries(dictionaries)) {
+      if (languageCode === "en") {
+        continue;
+      }
+
+      const localizedLeaves = collectStringLeaves(
+        (override as TranslationDictionaryOverride).publicUpload,
+        "publicUpload",
+      );
+
+      for (const [path, englishText] of Object.entries(englishLeaves)) {
+        if (localizedLeaves[path] === englishText) {
+          errors.push(`${languageCode}.${path}: still uses English fallback`);
+        }
+      }
+    }
+
+    expect(errors).toEqual([]);
   });
 });

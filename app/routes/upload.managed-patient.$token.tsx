@@ -12,38 +12,47 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
-import { getLanguageMetadata } from "~/lib/i18n/config";
+import { DEFAULT_LANGUAGE, getLanguageMetadata } from "~/lib/i18n/config";
 import { I18nProvider } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveAcceptLanguageHeader } from "~/lib/i18n/server";
 import { resolveManagedPatientUploadLinkToken } from "~/lib/services/managed-patient-upload-link.server";
 import type { Route } from "./+types/upload.managed-patient.$token";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const token = params.token;
+  const browserLanguage = resolveAcceptLanguageHeader(
+    request.headers.get("accept-language"),
+  );
   const resolved = token
     ? await resolveManagedPatientUploadLinkToken(token)
     : null;
 
   if (!token || !resolved) {
-    const dictionary = getMergedDictionary("en");
+    const language = browserLanguage ?? DEFAULT_LANGUAGE;
+    const dictionary = getMergedDictionary(language);
+    const direction = getLanguageMetadata(language).direction;
     return data({
       token: null,
       unavailable: true,
       agreementAccepted: false,
-      language: "en" as const,
-      direction: "ltr" as const,
+      language,
+      direction,
+      caregiverName: null,
       dictionary,
     });
   }
 
-  const dictionary = getMergedDictionary(resolved.language);
-  const direction = getLanguageMetadata(resolved.language).direction;
+  const language = browserLanguage ?? resolved.language;
+  const dictionary = getMergedDictionary(language);
+  const direction = getLanguageMetadata(language).direction;
   return data({
     token,
     unavailable: false,
     agreementAccepted: resolved.agreementAccepted,
-    language: resolved.language,
+    caregiverName: resolved.caregiverName,
+    language,
     direction,
     dictionary,
   });
@@ -63,6 +72,12 @@ export default function ManagedPatientUploadRoute({
     loaderData.agreementAccepted,
   );
   const copy = loaderData.dictionary.publicUpload;
+  const subtitle = loaderData.unavailable
+    ? copy.subtitle
+    : formatPublicUploadSubtitle(
+        copy.subtitle,
+        loaderData.caregiverName ?? "your caregiver",
+      );
   const additionalFields = useCallback(
     () => (agreementAccepted ? { agreementAccepted: "true" } : null),
     [agreementAccepted],
@@ -106,9 +121,7 @@ export default function ManagedPatientUploadRoute({
                 <h1 className="font-semibold text-3xl tracking-tight">
                   {copy.title}
                 </h1>
-                <p className="max-w-2xl text-muted-foreground">
-                  {copy.subtitle}
-                </p>
+                <p className="max-w-2xl text-muted-foreground">{subtitle}</p>
               </header>
               {loaderData.agreementAccepted ? (
                 <Alert>
@@ -159,4 +172,8 @@ export default function ManagedPatientUploadRoute({
       </main>
     </I18nProvider>
   );
+}
+
+function formatPublicUploadSubtitle(template: string, caregiverName: string) {
+  return template.replace("{caregiverName}", caregiverName);
 }

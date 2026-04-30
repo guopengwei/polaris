@@ -590,26 +590,25 @@ export const ar: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "تحميل السجلات الصحية",
+    title: "تحميل السجلات الصحية",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "دعاك {caregiverName} إلى تحميل السجلات إلى مساحة رعاية Polaris الخاصة بك. يمكنك استخدام هذا الرابط في أي وقت تحتاج فيه إلى إضافة المزيد من الملفات.",
+    acceptedNotice: "تم قبول اتفاقية التحميل لهذا الرابط بالفعل.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "يحتاج مقدم الرعاية إلى إضافة أرصدة قبل أن يمكن معالجة هذه السجلات. يرجى التواصل معه والمحاولة مرة أخرى لاحقًا.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "رابط التحميل هذا غير متاح",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "ربما تم إلغاء الرابط أو إدخاله بشكل غير صحيح. يرجى طلب رابط تحميل جديد من مقدم الرعاية.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "اتفاقية التحميل",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "يرجى المراجعة والقبول قبل تحميل المستندات من خلال هذا الرابط.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "أؤكد أنني مخول بإرسال هذه المستندات. أوافق على أن Polaris قد يخزنها ويحللها لمساحة رعاية هذا المريض، وقد يستخدم المعلومات منزوعة الهوية منها لأغراض البحث منزوع الهوية والتحليلات والسلامة والجودة وتحسين النماذج. تنطبق هذه الاتفاقية على التحميلات اللاحقة عبر الرابط نفسه ما لم يقم مقدم الرعاية بإلغائها.",
+      requiredMessage: "اقبل اتفاقية التحميل قبل إضافة الملفات.",
     },
   },
   landing: {

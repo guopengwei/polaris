@@ -563,26 +563,23 @@ export const th: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "อัปโหลดบันทึกสุขภาพ",
+    title: "อัปโหลดบันทึกสุขภาพ",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} เชิญคุณให้อัปโหลดบันทึกไปยังพื้นที่ทำงานการดูแล Polaris ของคุณ คุณสามารถใช้ลิงก์นี้ได้ทุกเมื่อที่ต้องการเพิ่มไฟล์เพิ่มเติม",
+    acceptedNotice: "มีการยอมรับข้อตกลงการอัปโหลดสำหรับลิงก์นี้แล้ว",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "ผู้ดูแลต้องเพิ่มเครดิตก่อนจึงจะประมวลผลบันทึกเหล่านี้ได้ โปรดติดต่อผู้ดูแลแล้วลองอีกครั้งภายหลัง",
     unavailable: {
-      title: "This upload link is unavailable",
-      message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+      title: "ลิงก์อัปโหลดนี้ไม่พร้อมใช้งาน",
+      message: "ลิงก์อาจถูกเพิกถอนหรือป้อนไม่ถูกต้อง โปรดขอลิงก์อัปโหลดใหม่จากผู้ดูแล",
     },
     agreement: {
-      title: "Upload agreement",
-      description:
-        "Please review and accept before uploading documents through this link.",
+      title: "ข้อตกลงการอัปโหลด",
+      description: "โปรดตรวจสอบและยอมรับก่อนอัปโหลดเอกสารผ่านลิงก์นี้",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "ฉันยืนยันว่าฉันได้รับอนุญาตให้ส่งเอกสารเหล่านี้ ฉันยอมรับว่า Polaris อาจจัดเก็บและวิเคราะห์เอกสารเหล่านี้สำหรับพื้นที่ทำงานการดูแลของผู้ป่วยรายนี้ และอาจใช้ข้อมูลที่ลบการระบุตัวตนแล้วจากเอกสารเหล่านี้เพื่อการวิจัย การวิเคราะห์ ความปลอดภัย คุณภาพ และการปรับปรุงโมเดลแบบไม่ระบุตัวตน ข้อตกลงนี้มีผลกับการอัปโหลดภายหลังผ่านลิงก์เดียวกัน เว้นแต่ผู้ดูแลจะเพิกถอน",
+      requiredMessage: "ยอมรับข้อตกลงการอัปโหลดก่อนเพิ่มไฟล์",
     },
   },
   landing: {

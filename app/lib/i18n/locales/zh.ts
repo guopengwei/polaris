@@ -561,26 +561,23 @@ export const zh: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "上传健康记录",
+    title: "上传健康记录",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} 邀请你将记录上传到你的 Polaris 照护工作区。你可以随时使用此链接添加更多文件。",
+    acceptedNotice: "此链接的上传协议已被接受。",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "照护者需要先添加额度，才能处理这些记录。请联系照护者后稍后重试。",
     unavailable: {
-      title: "This upload link is unavailable",
-      message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+      title: "此上传链接不可用",
+      message: "该链接可能已被撤销或输入有误。请向照护者索取新的上传链接。",
     },
     agreement: {
-      title: "Upload agreement",
-      description:
-        "Please review and accept before uploading documents through this link.",
+      title: "上传协议",
+      description: "请先查看并接受协议，然后通过此链接上传文件。",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "我确认我有权提交这些文件。我同意 Polaris 可以为此患者的照护工作区存储和分析这些文件，并可将其中的去标识化信息用于去标识化研究、分析、安全、质量和模型改进目的。除非照护者撤销，否则本协议适用于之后通过同一链接进行的上传。",
+      requiredMessage: "请先接受上传协议，然后再添加文件。",
     },
   },
   landing: {

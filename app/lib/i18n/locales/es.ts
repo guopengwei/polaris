@@ -595,26 +595,25 @@ export const es: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "Subir registros médicos",
+    title: "Subir registros médicos",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} te invitó a subir registros a tu espacio de atención de Polaris. Puedes usar este enlace cuando necesites agregar más archivos.",
+    acceptedNotice: "El acuerdo de carga ya se aceptó para este enlace.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "El cuidador debe agregar créditos antes de que se puedan procesar estos registros. Ponte en contacto con esa persona e inténtalo de nuevo más tarde.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "Este enlace de carga no está disponible",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "Es posible que el enlace se haya revocado o introducido incorrectamente. Pide al cuidador un nuevo enlace de carga.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "Acuerdo de carga",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "Revisa y acepta antes de subir documentos mediante este enlace.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "Confirmo que tengo autorización para enviar estos documentos. Acepto que Polaris pueda almacenarlos y analizarlos para el espacio de atención de este paciente, y que pueda usar información desidentificada de ellos con fines de investigación desidentificada, análisis, seguridad, calidad y mejora de modelos. Este acuerdo se aplica a cargas posteriores mediante este mismo enlace, salvo que el cuidador lo revoque.",
+      requiredMessage: "Acepta el acuerdo de carga antes de agregar archivos.",
     },
   },
   landing: {
