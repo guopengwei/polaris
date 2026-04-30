@@ -88,6 +88,10 @@ type CaregiverGuidelinesActionData =
       freeTrialRemaining?: number;
     };
 
+type CaregiverGuidelinesFetcher = ReturnType<
+  typeof useFetcher<CaregiverGuidelinesActionData>
+>;
+
 type CaregiverGuidelinesContentProps = {
   patientId: string;
   patientAiLanguage: LanguageCode;
@@ -255,6 +259,7 @@ export function CaregiverGuidelinesContent({
       patientId={patientId}
       patientAiLanguage={patientAiLanguage}
       supportAiLanguage={supportAiLanguage}
+      analysisFetcher={fetcher}
       analysis={currentAnalysis}
       guidelineReference={selectedGuidelineReference}
     />
@@ -265,12 +270,14 @@ function CaregiverGuidelineAnalysisView({
   patientId,
   patientAiLanguage,
   supportAiLanguage,
+  analysisFetcher,
   analysis,
   guidelineReference,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
+  analysisFetcher: CaregiverGuidelinesFetcher;
   analysis: GuidelineAnalysisView;
   guidelineReference: NccnGuidelineView | null;
 }) {
@@ -283,9 +290,10 @@ function CaregiverGuidelineAnalysisView({
     Record<string, GuidelineAnalysisPayload>
   >({});
   const { user } = useAuthUser();
-  const { common, supportWorkspace } = useTranslations();
+  const { common, dashboard, supportWorkspace } = useTranslations();
   const reportPdfActions = common.reportPdfActions;
   const t = supportWorkspace.guidelines;
+  const analysisCopy = dashboard.guidelines.analysis;
   const baseReport = analysis.comprehensiveReport;
   const pdfState = resolveReportPdfState({
     reportStatus: analysis.status,
@@ -304,6 +312,8 @@ function CaregiverGuidelineAnalysisView({
   const translatedReport = translatedByRunId[analysis.id];
   const shouldUseTranslated =
     displayLanguageMode === "my" && canTranslateForDisplay;
+  const showLanguageToggle = Boolean(baseReport) && canTranslateForDisplay;
+  const isSubmittingAnalysis = analysisFetcher.state !== "idle";
 
   useReportPdfPolling({
     reportType: "guideline",
@@ -359,48 +369,53 @@ function CaregiverGuidelineAnalysisView({
     baseReport,
   ]);
 
-  if (!baseReport) {
-    return <div className="text-muted-foreground">{t.noReport}</div>;
-  }
-
-  const report = shouldUseTranslated
-    ? (translatedReport ?? baseReport)
-    : baseReport;
-
   const handlePrintReport = () => {
     if (typeof window === "undefined") return;
     window.setTimeout(() => window.print(), 0);
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
-        {canTranslateForDisplay ? (
-          <>
-            {translationFetcher.state !== "idle" && shouldUseTranslated ? (
-              <span className="text-muted-foreground text-xs">
-                {t.languageToggle.translating}
-              </span>
-            ) : null}
-            <WorkspaceViewToggle
-              value={displayLanguageMode}
-              onChange={(mode) =>
-                setDisplayLanguageMode(mode as "patient" | "my")
-              }
-              legend={t.languageToggle.legend}
-              modes={[
-                {
-                  id: "patient",
-                  label: t.languageToggle.modes.patient,
-                },
-                {
-                  id: "my",
-                  label: t.languageToggle.modes.my,
-                },
-              ]}
-            />
-          </>
-        ) : null}
+  const actions = (
+    <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
+      {showLanguageToggle ? (
+        <>
+          {translationFetcher.state !== "idle" && shouldUseTranslated ? (
+            <span className="text-muted-foreground text-xs">
+              {t.languageToggle.translating}
+            </span>
+          ) : null}
+          <WorkspaceViewToggle
+            value={displayLanguageMode}
+            onChange={(mode) =>
+              setDisplayLanguageMode(mode as "patient" | "my")
+            }
+            legend={t.languageToggle.legend}
+            modes={[
+              {
+                id: "patient",
+                label: t.languageToggle.modes.patient,
+              },
+              {
+                id: "my",
+                label: t.languageToggle.modes.my,
+              },
+            ]}
+          />
+        </>
+      ) : null}
+      <analysisFetcher.Form method="post">
+        <input type="hidden" name="intent" value="run-analysis" />
+        <input type="hidden" name="guidelineId" value={analysis.guidelineId} />
+        <input type="hidden" name="force" value="1" />
+        <Button
+          type="submit"
+          variant="outline"
+          size="sm"
+          disabled={isSubmittingAnalysis}
+        >
+          {analysisCopy.rerunButton}
+        </Button>
+      </analysisFetcher.Form>
+      {baseReport ? (
         <ReportActionMenu
           downloadHref={reportDownloadHref}
           onEmail={() => setIsEmailDialogOpen(true)}
@@ -417,7 +432,26 @@ function CaregiverGuidelineAnalysisView({
             menuAriaLabel: reportPdfActions.menuAriaLabel,
           }}
         />
+      ) : null}
+    </div>
+  );
+
+  if (!baseReport) {
+    return (
+      <div className="flex flex-col gap-4">
+        {actions}
+        <div className="text-muted-foreground">{t.noReport}</div>
       </div>
+    );
+  }
+
+  const report = shouldUseTranslated
+    ? (translatedReport ?? baseReport)
+    : baseReport;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {actions}
 
       {shouldUseTranslated && !translatedReport ? (
         <div className="text-muted-foreground text-sm">
