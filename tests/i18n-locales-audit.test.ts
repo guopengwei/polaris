@@ -4,6 +4,7 @@ import {
   dictionaries,
   fallbackDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
+import { en } from "~/lib/i18n/locales/en";
 import { localePricingOverrides } from "~/lib/i18n/pricing-locales";
 import type {
   TranslationDictionary,
@@ -289,5 +290,14 @@ describe("i18n locale overrides", () => {
     }
 
     expect(errors).toEqual([]);
+  });
+
+  it("has managed patient upload link copy in the English fallback", () => {
+    expect(en.dashboard.caregiver.uploadLinks.createButton).toBe(
+      "Create upload link",
+    );
+    expect(en.publicUpload.agreement.checkboxLabel).toContain(
+      "de-identified research",
+    );
   });
 });

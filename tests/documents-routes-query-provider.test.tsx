@@ -19,6 +19,10 @@ vi.mock("~/components/billing/PurchaseCreditsDialog", () => ({
   PurchaseCreditsDialog: () => <div data-testid="purchase-dialog" />,
 }));
 
+vi.mock("~/components/caregiver/proxy/patient-upload-link-card", () => ({
+  PatientUploadLinkCard: () => <div data-testid="patient-upload-link-card" />,
+}));
+
 vi.mock("~/components/layout/page-header", () => ({
   PageHeader: ({ title }: { title: string }) => <div>{title}</div>,
 }));

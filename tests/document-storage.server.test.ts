@@ -123,6 +123,49 @@ describe("document storage service", () => {
     expect(patientPaymentRecords).toHaveLength(0);
   });
 
+  it("persists public upload link metadata on uploaded documents", async () => {
+    const { env, db, queues } = context;
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const result = await uploadPatientDocument({
+      patientId,
+      billingUserId: caregiverId,
+      actorId: caregiverId,
+      userRole: "caregiver_support",
+      env,
+      file: createPdfFile("scan.pdf"),
+      title: "scan.pdf",
+      documentType: "application/pdf",
+      sourceType: "patient_upload_link",
+      sourceMetadata: {
+        uploadLinkId: "link-1",
+        agreementVersion: "patient-upload-link-v1",
+        agreementAcceptedAt: "2026-04-30T00:00:00.000Z",
+      },
+    });
+
+    const document = await db.query.documents.findFirst({
+      where: (fields, { eq }) => eq(fields.id, result.documentId),
+    });
+    expect(document?.sourceType).toBe("patient_upload_link");
+    expect(JSON.parse(document?.metadata ?? "{}")).toMatchObject({
+      originalFileName: "scan.pdf",
+      uploadLinkId: "link-1",
+      agreementVersion: "patient-upload-link-v1",
+      agreementAcceptedAt: "2026-04-30T00:00:00.000Z",
+    });
+
+    const [queueMessage] = queues.document.drain() as Array<{
+      metadata?: Record<string, unknown>;
+    }>;
+    expect(queueMessage?.metadata).toMatchObject({
+      sourceType: "patient_upload_link",
+      uploadLinkId: "link-1",
+      agreementVersion: "patient-upload-link-v1",
+    });
+  });
+
   it("updates metadata and records audit entry", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();

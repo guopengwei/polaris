@@ -266,6 +266,14 @@ const apiRoutes = prefix("api", [
   route("caregiver/queue/stream", "routes/api.caregiver.queue.stream.ts"),
   route("caregivers", "routes/api/caregivers.ts"),
   route("proxy-patients", "routes/api/proxy-patients.ts"),
+  route(
+    "managed-patient-upload-links",
+    "routes/api/managed-patient-upload-links.ts",
+  ),
+  route(
+    "managed-patient-upload-links/:token/documents",
+    "routes/api/managed-patient-upload-links.$token.documents.ts",
+  ),
   route("documents", "routes/api/documents.ts"),
   route("documents/:documentId", "routes/api/documents.$documentId.ts"),
   route(
@@ -339,6 +347,11 @@ export default [
   route("contact", "routes/contact.tsx"),
   route("pricing", "routes/pricing.tsx"),
   route("help", "routes/help.tsx"),
+
+  route(
+    "upload/managed-patient/:token",
+    "routes/upload.managed-patient.$token.tsx",
+  ),
 
   authenticatedRoutes,
 

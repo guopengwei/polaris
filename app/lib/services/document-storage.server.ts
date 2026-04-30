@@ -72,6 +72,8 @@ export type UploadPatientDocumentOptions = {
   traceId?: string;
   language?: LanguageCode;
   uiLanguage?: LanguageCode;
+  sourceType?: "upload" | "patient_upload_link";
+  sourceMetadata?: Record<string, unknown>;
 };
 
 export type UploadPatientDocumentResult = {
@@ -91,12 +93,16 @@ export async function uploadPatientDocument({
   traceId,
   language,
   uiLanguage,
+  sourceType,
+  sourceMetadata,
 }: UploadPatientDocumentOptions): Promise<UploadPatientDocumentResult> {
   const resolvedTraceId = traceId ?? crypto.randomUUID();
   const resolvedLanguage: LanguageCode = isLanguageCode(language?.trim() ?? "")
     ? (language?.trim() as LanguageCode)
     : DEFAULT_LANGUAGE;
   const resolvedUiLanguage: LanguageCode = uiLanguage ?? resolvedLanguage;
+  const resolvedSourceType = sourceType ?? "upload";
+  const resolvedSourceMetadata = sourceMetadata ?? {};
   const uiCopy = getMergedDictionary(resolvedUiLanguage);
   const uploadMessages = uiCopy.dashboard.documents.upload.messages;
   const actionMessages = uiCopy.dashboard.documents.detail.actionMessages;
@@ -264,7 +270,7 @@ export async function uploadPatientDocument({
             patientId,
             title: resolvedTitle,
             documentType: resolvedDocumentType,
-            sourceType: "upload",
+            sourceType: resolvedSourceType,
             storageKey,
             checksum,
             contentType: file.type || "application/octet-stream",
@@ -280,6 +286,7 @@ export async function uploadPatientDocument({
               originalFileName: file.name,
               sanitizedFileName: sanitizedName,
               warnings: warnings.length ? warnings : undefined,
+              ...resolvedSourceMetadata,
             }),
             createdAt: now,
             updatedAt: now,
@@ -347,6 +354,8 @@ export async function uploadPatientDocument({
           title: resolvedTitle,
           documentType: resolvedDocumentType,
           uploadedBy: actorId,
+          sourceType: resolvedSourceType,
+          ...resolvedSourceMetadata,
         },
       });
 

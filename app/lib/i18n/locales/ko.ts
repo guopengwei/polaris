@@ -569,6 +569,29 @@ export const ko: TranslationDictionaryOverride = {
       recent: "최근",
     },
   },
+  publicUpload: {
+    metaTitle: "Upload health records",
+    title: "Upload health records",
+    subtitle:
+      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
+    acceptedNotice:
+      "The upload agreement has already been accepted for this link.",
+    paymentRequired:
+      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+    unavailable: {
+      title: "This upload link is unavailable",
+      message:
+        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+    },
+    agreement: {
+      title: "Upload agreement",
+      description:
+        "Please review and accept before uploading documents through this link.",
+      checkboxLabel:
+        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
+      requiredMessage: "Accept the upload agreement before adding files.",
+    },
+  },
   landing: {
     meta: {
       titleTemplate: "{app} | 환자 역량 강화",
@@ -3487,6 +3510,33 @@ export const ko: TranslationDictionaryOverride = {
           "전문가 멤버십이 활성화되어 있습니다. 이 대시보드에서 HIS/EMR 임상 입력 생성기와 환자 교육 도구를 사용할 수 있습니다.",
         disabledDescription:
           "이 계정에서는 아직 전문가 멤버십이 활성화되어 있지 않습니다.",
+      },
+      uploadLinks: {
+        title: "Patient upload link",
+        description:
+          "Share a reusable link so this patient can upload records without signing in.",
+        createButton: "Create upload link",
+        creating: "Creating…",
+        activeBadge: "Active",
+        revokedBadge: "Revoked",
+        copyButton: "Copy link",
+        revokeButton: "Revoke link",
+        revoking: "Revoking…",
+        empty: "No upload link has been created for this patient.",
+        activeDescription:
+          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+        revokedDescription:
+          "This link has been revoked. Create a new link when uploads are needed again.",
+        agreementAcceptedTemplate: "Agreement accepted {date}",
+        lastUsedTemplate: "Last used {date}",
+        neverUsed: "Not used yet",
+        toasts: {
+          created: "Upload link is ready.",
+          revoked: "Upload link revoked.",
+          copied: "Upload link copied.",
+          copyFailed: "We couldn't copy the link. Select and copy it manually.",
+          failed: "Upload link action failed.",
+        },
       },
       professionalTools: {
         title: "전문가 도구",

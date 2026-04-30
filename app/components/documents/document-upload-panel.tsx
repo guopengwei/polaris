@@ -51,6 +51,11 @@ type DocumentUploadPanelProps = {
   documentsBasePath?: string;
   targetPatientId?: string;
   showDetailLinks?: boolean;
+  uploadEndpoint?: string;
+  getAdditionalFormFields?: () => Record<string, string> | null;
+  disabled?: boolean;
+  disabledMessage?: string;
+  showFeatures?: boolean;
 };
 
 export function DocumentUploadPanel({
@@ -59,6 +64,11 @@ export function DocumentUploadPanel({
   documentsBasePath = "/dashboard/documents",
   targetPatientId,
   showDetailLinks = true,
+  uploadEndpoint = "/api/documents",
+  getAdditionalFormFields,
+  disabled = false,
+  disabledMessage,
+  showFeatures = true,
 }: DocumentUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const queuedUploadsRef = useRef<QueuedUpload[]>([]);
@@ -98,6 +108,12 @@ export function DocumentUploadPanel({
     (file: File): QueuedUpload | null => {
       const messages = tu.messages;
 
+      if (disabled) {
+        if (disabledMessage) {
+          toast.error(disabledMessage);
+        }
+        return null;
+      }
       if (!isFileAllowed(file)) {
         toast.error(messages.invalidTypeTemplate.replace("{file}", file.name));
         return null;
@@ -124,7 +140,7 @@ export function DocumentUploadPanel({
 
       return { id, file };
     },
-    [tu.messages],
+    [disabled, disabledMessage, tu.messages],
   );
 
   const startUpload = useCallback(
@@ -302,8 +318,14 @@ export function DocumentUploadPanel({
       if (targetPatientId) {
         formData.append("patientId", targetPatientId);
       }
+      const additionalFields = getAdditionalFormFields?.();
+      if (additionalFields) {
+        for (const [key, value] of Object.entries(additionalFields)) {
+          formData.append(key, value);
+        }
+      }
       try {
-        xhr.open("POST", "/api/documents");
+        xhr.open("POST", uploadEndpoint);
         xhr.send(formData);
       } catch (error) {
         console.warn("Upload request failed to start", error);
@@ -319,11 +341,13 @@ export function DocumentUploadPanel({
     },
     [
       mutateUpload,
+      getAdditionalFormFields,
       onPaymentRequired,
       onUploadComplete,
       scheduleRemoval,
       targetPatientId,
       tu.messages,
+      uploadEndpoint,
     ],
   );
 
@@ -423,26 +447,28 @@ export function DocumentUploadPanel({
         </p>
       </button>
 
-      <div className="grid gap-4 text-sm md:grid-cols-2">
-        <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
-          <FileText className="mt-1 size-5 text-primary" />
-          <div>
-            <p className="font-semibold">{tu.features.triage.title}</p>
-            <p className="text-muted-foreground">
-              {tu.features.triage.description}
-            </p>
+      {showFeatures ? (
+        <div className="grid gap-4 text-sm md:grid-cols-2">
+          <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
+            <FileText className="mt-1 size-5 text-primary" />
+            <div>
+              <p className="font-semibold">{tu.features.triage.title}</p>
+              <p className="text-muted-foreground">
+                {tu.features.triage.description}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
+            <ShieldCheck className="mt-1 size-5 text-emerald-500" />
+            <div>
+              <p className="font-semibold">{tu.features.storage.title}</p>
+              <p className="text-muted-foreground">
+                {tu.features.storage.description}
+              </p>
+            </div>
           </div>
         </div>
-        <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
-          <ShieldCheck className="mt-1 size-5 text-emerald-500" />
-          <div>
-            <p className="font-semibold">{tu.features.storage.title}</p>
-            <p className="text-muted-foreground">
-              {tu.features.storage.description}
-            </p>
-          </div>
-        </div>
-      </div>
+      ) : null}
 
       {uploadList.length > 0 ? (
         <div className="space-y-2 rounded-lg border border-border/60 bg-background p-3">
