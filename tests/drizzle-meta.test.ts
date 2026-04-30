@@ -36,4 +36,20 @@ describe("drizzle metadata", () => {
       existsSync(`drizzle/meta/${latestTag?.slice(0, 4)}_snapshot.json`),
     ).toBe(true);
   });
+
+  it("creates the patient document upload link table", () => {
+    const migration = readFileSync(
+      "drizzle/0023_add_patient_document_upload_links.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("CREATE TABLE `patient_document_upload_links`");
+    expect(migration).toContain("`token_hash` text NOT NULL");
+    expect(migration).toContain(
+      "patient_document_upload_links_token_hash_unique",
+    );
+    expect(migration).toContain(
+      "patient_document_upload_links_active_patient_unique",
+    );
+  });
 });

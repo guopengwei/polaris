@@ -712,6 +712,49 @@ export const documentAnnotations = sqliteTable(
   ],
 );
 
+export const patientDocumentUploadLinks = sqliteTable(
+  "patient_document_upload_links",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    caregiverId: text("caregiver_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    tokenCiphertext: text("token_ciphertext").notNull(),
+    tokenHint: text("token_hint").notNull(),
+    status: text("status", { enum: ["active", "revoked"] })
+      .notNull()
+      .default("active"),
+    agreementVersion: text("agreement_version"),
+    agreementAcceptedAt: integer("agreement_accepted_at", {
+      mode: "timestamp",
+    }),
+    agreementAcceptedIp: text("agreement_accepted_ip"),
+    agreementAcceptedUserAgent: text("agreement_accepted_user_agent"),
+    lastUsedAt: integer("last_used_at", { mode: "timestamp" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+    revokedBy: text("revoked_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_document_upload_links_token_hash_unique").on(
+      table.tokenHash,
+    ),
+    uniqueIndex("patient_document_upload_links_active_patient_unique")
+      .on(table.patientId)
+      .where(sql`${table.status} = 'active'`),
+    index("patient_document_upload_links_patient_idx").on(table.patientId),
+    index("patient_document_upload_links_caregiver_idx").on(table.caregiverId),
+    index("patient_document_upload_links_status_idx").on(table.status),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // AI companion & contextual intelligence
 // ---------------------------------------------------------------------------
