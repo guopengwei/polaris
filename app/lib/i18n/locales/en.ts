@@ -591,7 +591,7 @@ export const en = {
     metaTitle: "Upload health records",
     title: "Upload health records",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
+      "{caregiverName} invited you to upload records to your Polaris care workspace. You can use this link anytime you need to add more files.",
     acceptedNotice:
       "The upload agreement has already been accepted for this link.",
     paymentRequired:

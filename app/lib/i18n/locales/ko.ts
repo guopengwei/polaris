@@ -570,26 +570,25 @@ export const ko: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "건강 기록 업로드",
+    title: "건강 기록 업로드",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName}님이 Polaris 케어 워크스페이스에 기록을 업로드하도록 초대했습니다. 파일을 더 추가해야 할 때 언제든지 이 링크를 사용할 수 있습니다.",
+    acceptedNotice: "이 링크의 업로드 동의는 이미 수락되었습니다.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "이 기록을 처리하려면 돌봄 담당자가 크레딧을 추가해야 합니다. 담당자에게 문의한 후 나중에 다시 시도하세요.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "이 업로드 링크를 사용할 수 없습니다",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "링크가 취소되었거나 잘못 입력되었을 수 있습니다. 돌봄 담당자에게 새 업로드 링크를 요청하세요.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "업로드 동의",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "이 링크로 문서를 업로드하기 전에 내용을 검토하고 동의하세요.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "본인은 이 문서를 제출할 권한이 있음을 확인합니다. Polaris가 이 환자의 케어 워크스페이스를 위해 해당 문서를 저장하고 분석할 수 있으며, 문서에서 비식별화된 정보를 비식별 연구, 분석, 안전, 품질 및 모델 개선 목적으로 사용할 수 있음에 동의합니다. 돌봄 담당자가 철회하지 않는 한, 이 동의는 같은 링크를 통한 이후 업로드에도 적용됩니다.",
+      requiredMessage: "파일을 추가하기 전에 업로드 동의를 수락하세요.",
     },
   },
   landing: {

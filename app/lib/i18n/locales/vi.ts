@@ -574,26 +574,25 @@ export const vi: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "Tải lên hồ sơ sức khỏe",
+    title: "Tải lên hồ sơ sức khỏe",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} đã mời bạn tải hồ sơ lên không gian chăm sóc Polaris của bạn. Bạn có thể dùng liên kết này bất cứ khi nào cần thêm tệp.",
+    acceptedNotice: "Thỏa thuận tải lên cho liên kết này đã được chấp nhận.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "Người chăm sóc cần thêm tín dụng trước khi các hồ sơ này có thể được xử lý. Vui lòng liên hệ với họ rồi thử lại sau.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "Liên kết tải lên này không khả dụng",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "Liên kết có thể đã bị thu hồi hoặc được nhập không đúng. Vui lòng yêu cầu người chăm sóc cung cấp liên kết tải lên mới.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "Thỏa thuận tải lên",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "Vui lòng xem lại và chấp nhận trước khi tải tài liệu lên qua liên kết này.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "Tôi xác nhận rằng tôi được phép gửi các tài liệu này. Tôi đồng ý rằng Polaris có thể lưu trữ và phân tích chúng cho không gian chăm sóc của bệnh nhân này, và có thể sử dụng thông tin đã khử định danh từ chúng cho mục đích nghiên cứu đã khử định danh, phân tích, an toàn, chất lượng và cải thiện mô hình. Thỏa thuận này áp dụng cho các lần tải lên sau qua cùng liên kết này, trừ khi người chăm sóc thu hồi.",
+      requiredMessage: "Chấp nhận thỏa thuận tải lên trước khi thêm tệp.",
     },
   },
   landing: {

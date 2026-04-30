@@ -52,6 +52,17 @@ export async function resolveRequestLanguage(
   return { language: DEFAULT_LANGUAGE, source: "default" };
 }
 
+export function resolveAcceptLanguageHeader(
+  header: string | null,
+): LanguageCode | null {
+  if (!header) {
+    return null;
+  }
+
+  const preferred = parseAcceptLanguage(header);
+  return preferred.find((candidate) => isLanguageCode(candidate)) ?? null;
+}
+
 export function getLanguageDirection(language: LanguageCode) {
   return getLanguageMetadata(language).direction;
 }

@@ -733,26 +733,27 @@ export const sw: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "Pakia rekodi za afya",
+    title: "Pakia rekodi za afya",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
+      "{caregiverName} amekualika upakie rekodi kwenye nafasi yako ya huduma ya Polaris. Unaweza kutumia kiungo hiki wakati wowote unapohitaji kuongeza faili zaidi.",
     acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "Makubaliano ya upakiaji tayari yamekubaliwa kwa kiungo hiki.",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "Mlezi anahitaji kuongeza salio kabla rekodi hizi hazijachakatwa. Tafadhali wasiliana naye kisha ujaribu tena baadaye.",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "Kiungo hiki cha upakiaji hakipatikani",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "Huenda kiungo kimebatilishwa au kimeingizwa vibaya. Tafadhali mwombe mlezi kiungo kipya cha upakiaji.",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "Makubaliano ya upakiaji",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "Tafadhali kagua na ukubali kabla ya kupakia hati kupitia kiungo hiki.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "Ninathibitisha kuwa nimeidhinishwa kuwasilisha hati hizi. Ninakubali kwamba Polaris inaweza kuzihifadhi na kuzichambua kwa ajili ya nafasi ya huduma ya mgonjwa huyu, na inaweza kutumia taarifa zisizomtambulisha mtu kutoka humo kwa madhumuni ya utafiti usiotambua watu, uchanganuzi, usalama, ubora na uboreshaji wa modeli. Makubaliano haya yanatumika kwa upakiaji wa baadaye kupitia kiungo hiki hiki isipokuwa mlezi ayabatilishe.",
+      requiredMessage:
+        "Kubali makubaliano ya upakiaji kabla ya kuongeza faili.",
     },
   },
   landing: {

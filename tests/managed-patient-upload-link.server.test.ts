@@ -141,6 +141,7 @@ describe("managed patient upload link service", () => {
     );
     expect(resolvedBefore?.patient.id).toBe(proxyPatientId);
     expect(resolvedBefore?.caregiverId).toBe(caregiverId);
+    expect(resolvedBefore?.caregiverName).toBe("Caregiver");
     expect(resolvedBefore?.agreementAccepted).toBe(false);
     expect(resolvedBefore?.language).toBe("es");
 

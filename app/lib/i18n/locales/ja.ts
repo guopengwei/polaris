@@ -576,26 +576,26 @@ export const ja: TranslationDictionaryOverride = {
     },
   },
   publicUpload: {
-    metaTitle: "Upload health records",
-    title: "Upload health records",
+    metaTitle: "健康記録をアップロード",
+    title: "健康記録をアップロード",
     subtitle:
-      "Send records to your Polaris care workspace. You can return to this link whenever you need to upload more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} さんが、Polaris のケアワークスペースに記録をアップロードするよう招待しました。ファイルを追加する必要があるときは、いつでもこのリンクを使用できます。",
+    acceptedNotice: "このリンクのアップロード同意はすでに承諾されています。",
     paymentRequired:
-      "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
+      "これらの記録を処理するには、ケア担当者がクレジットを追加する必要があります。ケア担当者に連絡してから、後でもう一度お試しください。",
     unavailable: {
-      title: "This upload link is unavailable",
+      title: "このアップロードリンクは利用できません",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "リンクが取り消されたか、正しく入力されていない可能性があります。ケア担当者に新しいアップロードリンクを依頼してください。",
     },
     agreement: {
-      title: "Upload agreement",
+      title: "アップロード同意",
       description:
-        "Please review and accept before uploading documents through this link.",
+        "このリンクから書類をアップロードする前に、内容を確認して同意してください。",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
-      requiredMessage: "Accept the upload agreement before adding files.",
+        "私は、これらの書類を提出する権限があることを確認します。Polaris がこの患者のケアワークスペースのためにこれらを保存および分析し、そこに含まれる匿名化された情報を、匿名化された研究、分析、安全性、品質、モデル改善の目的で使用することに同意します。この同意は、ケア担当者が取り消さない限り、同じリンクからの今後のアップロードにも適用されます。",
+      requiredMessage:
+        "ファイルを追加する前にアップロード同意を承諾してください。",
     },
   },
   landing: {
