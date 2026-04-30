@@ -16,4 +16,13 @@ describe("route config", () => {
     expect(json).toContain("routes/api/ux.events.ts");
     expect(json).toContain("routes/api/ux.feedback.ts");
   });
+
+  it("includes managed patient upload link routes", () => {
+    const json = JSON.stringify(routes);
+    expect(json).toContain("routes/api/managed-patient-upload-links.ts");
+    expect(json).toContain(
+      "routes/api/managed-patient-upload-links.$token.documents.ts",
+    );
+    expect(json).toContain("routes/upload.managed-patient.$token.tsx");
+  });
 });

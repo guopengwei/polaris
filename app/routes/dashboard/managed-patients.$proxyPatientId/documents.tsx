@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { data, useRevalidator } from "react-router";
 import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
+import { PatientUploadLinkCard } from "~/components/caregiver/proxy/patient-upload-link-card";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import { PageHeader } from "~/components/layout/page-header";
 import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
@@ -8,10 +9,11 @@ import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import { getManagedPatientUploadLinkForCaregiver } from "~/lib/services/managed-patient-upload-link.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents";
 
-export async function loader({ request, params }: Route.LoaderArgs) {
+export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {
     throw new Response("forbidden", { status: 403 });
@@ -25,16 +27,23 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Ownership already validated by the parent layout loader via resolveProxyContext.
   const sp = new URL(request.url).searchParams;
   const status = sp.get("status");
+  const uploadLink = await getManagedPatientUploadLinkForCaregiver({
+    caregiverId: user.id,
+    patientId: proxyPatientId,
+    env: context.cloudflare.env,
+    origin: new URL(request.url).origin,
+  });
 
   return data({
     patientId: proxyPatientId,
     proxyPatientId,
     initialStatus: status ?? "all",
+    uploadLink,
   });
 }
 
 export default function ProxyDocumentsRoute({
-  loaderData: { patientId, proxyPatientId, initialStatus },
+  loaderData: { patientId, proxyPatientId, initialStatus, uploadLink },
 }: Route.ComponentProps) {
   const { documents: t } = useTranslations().dashboard;
   const revalidator = useRevalidator();
@@ -47,7 +56,7 @@ export default function ProxyDocumentsRoute({
   }, [revalidator]);
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <MobilePageSummary
         summary={t.mobileSummary.text}
         nextStepLabel={t.mobileSummary.nextStep}
@@ -59,6 +68,11 @@ export default function ProxyDocumentsRoute({
         size="lg"
         title={t.pageTitle}
         description={t.pageDescription}
+      />
+      <PatientUploadLinkCard
+        proxyPatientId={proxyPatientId}
+        link={uploadLink}
+        onChanged={() => revalidator.revalidate()}
       />
       <QueryClientProviderWrapper>
         <DocumentsClient
