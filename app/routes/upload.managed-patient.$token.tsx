@@ -1,9 +1,162 @@
+import { CheckCircleIcon, ShieldCheckIcon } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { data } from "react-router";
+import { AppLogo } from "~/components/app-logo";
+import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Checkbox } from "~/components/ui/checkbox";
+import { getLanguageMetadata } from "~/lib/i18n/config";
+import { I18nProvider } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { resolveManagedPatientUploadLinkToken } from "~/lib/services/managed-patient-upload-link.server";
 import type { Route } from "./+types/upload.managed-patient.$token";
 
-export function loader(_args: Route.LoaderArgs) {
-  throw new Response("Public upload is not implemented yet.", { status: 501 });
+export async function loader({ params }: Route.LoaderArgs) {
+  const token = params.token;
+  const resolved = token
+    ? await resolveManagedPatientUploadLinkToken(token)
+    : null;
+
+  if (!token || !resolved) {
+    const dictionary = getMergedDictionary("en");
+    return data({
+      token: null,
+      unavailable: true,
+      agreementAccepted: false,
+      language: "en" as const,
+      direction: "ltr" as const,
+      dictionary,
+    });
+  }
+
+  const dictionary = getMergedDictionary(resolved.language);
+  const direction = getLanguageMetadata(resolved.language).direction;
+  return data({
+    token,
+    unavailable: false,
+    agreementAccepted: resolved.agreementAccepted,
+    language: resolved.language,
+    direction,
+    dictionary,
+  });
 }
 
-export default function ManagedPatientUploadPlaceholder() {
-  return null;
+export function meta({ data: loaderData }: Route.MetaArgs) {
+  const dictionary =
+    loaderData && "dictionary" in loaderData
+      ? loaderData.dictionary
+      : getMergedDictionary("en");
+  return [{ title: dictionary.publicUpload.metaTitle }];
+}
+
+export default function ManagedPatientUploadRoute({
+  loaderData,
+}: Route.ComponentProps) {
+  const [agreementAccepted, setAgreementAccepted] = useState(
+    loaderData.agreementAccepted,
+  );
+  const copy = loaderData.dictionary.publicUpload;
+  const additionalFields = useCallback(
+    () => (agreementAccepted ? { agreementAccepted: "true" } : null),
+    [agreementAccepted],
+  );
+  const endpoint = useMemo(
+    () =>
+      loaderData.token
+        ? `/api/managed-patient-upload-links/${encodeURIComponent(
+            loaderData.token,
+          )}/documents`
+        : "",
+    [loaderData.token],
+  );
+
+  return (
+    <I18nProvider
+      language={loaderData.language}
+      dictionary={loaderData.dictionary}
+    >
+      <main
+        dir={loaderData.direction}
+        className="min-h-screen bg-muted/20 px-4 py-6 sm:px-6 lg:px-8"
+      >
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <AppLogo />
+          {loaderData.unavailable ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{copy.unavailable.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  {copy.unavailable.message}
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <header className="flex flex-col gap-2">
+                <p className="font-semibold text-primary text-sm">Polaris</p>
+                <h1 className="font-semibold text-3xl tracking-tight">
+                  {copy.title}
+                </h1>
+                <p className="max-w-2xl text-muted-foreground">
+                  {copy.subtitle}
+                </p>
+              </header>
+              {loaderData.agreementAccepted ? (
+                <Alert>
+                  <CheckCircleIcon aria-hidden />
+                  <AlertTitle>{copy.agreement.title}</AlertTitle>
+                  <AlertDescription>{copy.acceptedNotice}</AlertDescription>
+                </Alert>
+              ) : (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <ShieldCheckIcon className="size-5" aria-hidden />
+                      {copy.agreement.title}
+                    </CardTitle>
+                    <CardDescription>
+                      {copy.agreement.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex items-start gap-3">
+                    <Checkbox
+                      id="upload-agreement"
+                      checked={agreementAccepted}
+                      onCheckedChange={(value) =>
+                        setAgreementAccepted(value === true)
+                      }
+                    />
+                    <label
+                      htmlFor="upload-agreement"
+                      className="text-sm leading-6"
+                    >
+                      {copy.agreement.checkboxLabel}
+                    </label>
+                  </CardContent>
+                </Card>
+              )}
+              <DocumentUploadPanel
+                uploadEndpoint={endpoint}
+                getAdditionalFormFields={additionalFields}
+                disabled={!agreementAccepted}
+                disabledMessage={copy.agreement.requiredMessage}
+                showFeatures={false}
+                showDetailLinks={false}
+                documentsBasePath=""
+              />
+            </>
+          )}
+        </div>
+      </main>
+    </I18nProvider>
+  );
 }
