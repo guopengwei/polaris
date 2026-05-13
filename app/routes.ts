@@ -274,7 +274,15 @@ const apiRoutes = prefix("api", [
     "managed-patient-upload-links/:token/documents",
     "routes/api/managed-patient-upload-links.$token.documents.ts",
   ),
+  route(
+    "managed-patient-upload-links/:token/recovered-reports",
+    "routes/api/managed-patient-upload-links.$token.recovered-reports.ts",
+  ),
   route("documents", "routes/api/documents.ts"),
+  route(
+    "documents/recovered-reports",
+    "routes/api/documents.recovered-reports.ts",
+  ),
   route("documents/:documentId", "routes/api/documents.$documentId.ts"),
   route(
     "documents/:documentId/reprocess",

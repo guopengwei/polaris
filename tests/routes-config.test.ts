@@ -23,6 +23,10 @@ describe("route config", () => {
     expect(json).toContain(
       "routes/api/managed-patient-upload-links.$token.documents.ts",
     );
+    expect(json).toContain(
+      "routes/api/managed-patient-upload-links.$token.recovered-reports.ts",
+    );
+    expect(json).toContain("routes/api/documents.recovered-reports.ts");
     expect(json).toContain("routes/upload.managed-patient.$token.tsx");
   });
 });
