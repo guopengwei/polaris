@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -252,5 +253,101 @@ describe("caregiver overview proxy patients", () => {
     expect(
       screen.queryByText(en.dashboard.caregiver.proxy.deleteButton),
     ).toBeNull();
+  });
+
+  it("lets caregivers edit proxy patient details inline", async () => {
+    const user = userEvent.setup();
+    const { default: SupportTeamOverviewRoute } = await import(
+      "~/routes/dashboard/support"
+    );
+
+    const { container } = render(
+      <I18nProvider language="en" dictionary={en}>
+        <SupportTeamOverviewRoute
+          loaderData={
+            {
+              caregiver: {
+                id: "caregiver-1",
+                name: "Ari",
+                email: "ari@example.com",
+                isProfessional: false,
+              },
+              patients: [],
+              threads: [],
+              priorityItems: [],
+              upcomingTasks: [],
+              recentActivity: [],
+              auditResourceTypes: [],
+              metaTitle: "Caregiver Home",
+              creditSummary: {
+                status: "ready",
+                balance: 18,
+                freeTrialRemaining: 36,
+                freeTrialLimit: 36,
+                lifetimeUsed: 0,
+              },
+              proxyPatients: [
+                {
+                  id: "proxy-1",
+                  name: "Proxy Patient",
+                  email: "proxy@example.com",
+                  createdAt: new Date("2026-04-10T12:00:00.000Z"),
+                  preferredName: "Proxy Patient",
+                  dateOfBirth: "1980-01-02",
+                  primaryDiagnosis: "Breast Cancer",
+                  diagnosisStage: "Stage II",
+                },
+              ],
+            } as never
+          }
+        />
+      </I18nProvider>,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: en.common.actions.edit }),
+    );
+
+    expect((screen.getByLabelText("Full name") as HTMLInputElement).value).toBe(
+      "Proxy Patient",
+    );
+    expect(
+      (screen.getByLabelText("Date of birth") as HTMLInputElement).value,
+    ).toBe("1980-01-02");
+    expect(
+      (screen.getByLabelText("Primary diagnosis") as HTMLInputElement).value,
+    ).toBe("Breast Cancer");
+    expect(
+      (screen.getByLabelText("Diagnosis stage") as HTMLInputElement).value,
+    ).toBe("Stage II");
+
+    const editForm = container.querySelector(
+      'form[action="/dashboard/managed-patients/proxy-1/settings"][method="post"]',
+    );
+
+    if (!(editForm instanceof HTMLFormElement)) {
+      throw new Error("edit form not found");
+    }
+
+    expect(
+      editForm.querySelector(
+        'input[name="intent"][value="update-proxy-patient-profile"]',
+      ),
+    ).toBeTruthy();
+    expect(
+      editForm.querySelector(
+        'input[name="returnTo"][value="/dashboard/support"]',
+      ),
+    ).toBeTruthy();
+    expect(
+      within(editForm)
+        .getByRole("button", { name: en.common.actions.save })
+        .getAttribute("type"),
+    ).toBe("submit");
+    expect(
+      within(editForm)
+        .getByRole("button", { name: en.common.actions.cancel })
+        .getAttribute("type"),
+    ).toBe("button");
   });
 });

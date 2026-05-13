@@ -21,6 +21,7 @@ import {
   resolveBillingUserId,
   resolveProxyContext,
   softDeleteOwnedProxyPatients,
+  updateProxyPatientProfile,
 } from "~/lib/services/proxy-patient.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -338,6 +339,53 @@ describe("proxy patient service", () => {
 
       await expectResponseStatus(
         deleteProxyPatient(caregiverB, proxyPatientId),
+        403,
+      );
+    });
+  });
+
+  describe("updateProxyPatientProfile", () => {
+    it("updates owned proxy patient name and profile fields", async () => {
+      const caregiverId = await seedCaregiver();
+      const proxyPatientId = await seedProxyPatient(caregiverId);
+
+      await updateProxyPatientProfile({
+        caregiverId,
+        proxyPatientId,
+        name: "Updated Patient",
+        dateOfBirth: "1975-04-15",
+        primaryDiagnosis: "Lung Cancer",
+        diagnosisStage: "Stage III",
+      });
+
+      const updatedUser = await context.db.query.user.findFirst({
+        where: eq(user.id, proxyPatientId),
+      });
+      const updatedProfile = await context.db.query.patientProfiles.findFirst({
+        where: eq(patientProfiles.patientId, proxyPatientId),
+      });
+
+      expect(updatedUser?.name).toBe("Updated Patient");
+      expect(updatedProfile?.preferredName).toBe("Updated Patient");
+      expect(updatedProfile?.dateOfBirth).toBe("1975-04-15");
+      expect(updatedProfile?.primaryDiagnosis).toBe("Lung Cancer");
+      expect(updatedProfile?.diagnosisStage).toBe("Stage III");
+    });
+
+    it("throws 403 for non-owner caregiver", async () => {
+      const caregiverA = await seedCaregiver();
+      const caregiverB = await seedCaregiver();
+      const proxyPatientId = await seedProxyPatient(caregiverA);
+
+      await expectResponseStatus(
+        updateProxyPatientProfile({
+          caregiverId: caregiverB,
+          proxyPatientId,
+          name: "Updated Patient",
+          dateOfBirth: "1975-04-15",
+          primaryDiagnosis: "Lung Cancer",
+          diagnosisStage: "Stage III",
+        }),
         403,
       );
     });

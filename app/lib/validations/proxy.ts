@@ -10,3 +10,10 @@ export const createProxyPatientSchema = z.object({
   diagnosisStage: z.string().max(100).optional(),
   preferredLanguage: z.string().max(10).optional(),
 });
+
+export const updateProxyPatientProfileSchema = createProxyPatientSchema.pick({
+  name: true,
+  dateOfBirth: true,
+  primaryDiagnosis: true,
+  diagnosisStage: true,
+});

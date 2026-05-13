@@ -6,6 +6,7 @@ const mockGetMergedDictionary = vi.fn();
 const mockResolveProxyContext = vi.fn();
 const mockDeleteProxyPatient = vi.fn();
 const mockGetProxyPatientName = vi.fn();
+const mockUpdateProxyPatientProfile = vi.fn();
 const mockFindFirstProfile = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -20,11 +21,19 @@ vi.mock("~/lib/i18n/dictionaries.sync.server", () => ({
   getMergedDictionary: mockGetMergedDictionary,
 }));
 
-vi.mock("~/lib/services/proxy-patient.server", () => ({
-  deleteProxyPatient: mockDeleteProxyPatient,
-  resolveProxyContext: mockResolveProxyContext,
-  getProxyPatientName: mockGetProxyPatientName,
-}));
+vi.mock("~/lib/services/proxy-patient.server", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("~/lib/services/proxy-patient.server")
+    >();
+  return {
+    ...actual,
+    deleteProxyPatient: mockDeleteProxyPatient,
+    resolveProxyContext: mockResolveProxyContext,
+    getProxyPatientName: mockGetProxyPatientName,
+    updateProxyPatientProfile: mockUpdateProxyPatientProfile,
+  };
+});
 
 vi.mock("~/lib/database/db.server", () => ({
   db: {
@@ -183,6 +192,51 @@ describe("proxy settings route", () => {
       "caregiver-1",
       "proxy-1",
     );
+    expect(result.status).toBe(302);
+    expect(result.headers.get("Location")).toBe("/dashboard/support");
+  });
+
+  it("updates proxy patient profile fields and returns to overview", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-1",
+        role: "caregiver_support",
+      },
+    });
+
+    mockUpdateProxyPatientProfile.mockResolvedValue(undefined);
+
+    const { action } = await import(
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
+    );
+
+    const formData = new FormData();
+    formData.set("intent", "update-proxy-patient-profile");
+    formData.set("name", " Updated Patient ");
+    formData.set("dateOfBirth", "1975-04-15");
+    formData.set("primaryDiagnosis", " Lung Cancer ");
+    formData.set("diagnosisStage", " Stage III ");
+    formData.set("returnTo", "/dashboard/support");
+
+    const result = (await action({
+      request: new Request(
+        "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
+        {
+          method: "POST",
+          body: formData,
+        },
+      ),
+      params: { proxyPatientId: "proxy-1" },
+    } as never)) as Response;
+
+    expect(mockUpdateProxyPatientProfile).toHaveBeenCalledWith({
+      caregiverId: "caregiver-1",
+      proxyPatientId: "proxy-1",
+      name: "Updated Patient",
+      dateOfBirth: "1975-04-15",
+      primaryDiagnosis: "Lung Cancer",
+      diagnosisStage: "Stage III",
+    });
     expect(result.status).toBe(302);
     expect(result.headers.get("Location")).toBe("/dashboard/support");
   });
