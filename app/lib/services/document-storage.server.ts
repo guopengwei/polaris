@@ -11,6 +11,8 @@ import {
   biomarkerResults,
   documentAuditEntries,
   documentProcessingJobs,
+  documentRecoveryBatches,
+  documentRecoveryPages,
   documents,
   patientContextSnapshots,
   timelineEvents,
@@ -579,6 +581,32 @@ export async function deletePatientDocument({
   }
 
   const r2 = getR2Binding(env);
+  const recoveryBatch = await db.query.documentRecoveryBatches.findFirst({
+    where: and(
+      eq(documentRecoveryBatches.patientId, patientId),
+      eq(documentRecoveryBatches.recoveredDocumentId, record.id),
+    ),
+  });
+
+  if (recoveryBatch) {
+    const recoveryPages = await db
+      .select({ storageKey: documentRecoveryPages.storageKey })
+      .from(documentRecoveryPages)
+      .where(eq(documentRecoveryPages.batchId, recoveryBatch.id));
+
+    await Promise.all(
+      recoveryPages.map((page) =>
+        r2.delete(page.storageKey).catch((error) => {
+          reportWarning("Failed to delete recovery source page from R2", {
+            operation: "deletePatientDocument",
+            storageKey: page.storageKey,
+            documentId,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }),
+      ),
+    );
+  }
 
   await r2.delete(record.storageKey).catch((error) => {
     reportWarning("Failed to delete document binary from R2", {
