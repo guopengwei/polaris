@@ -4201,6 +4201,23 @@ export const en = {
         dragDrop: "Drag and drop documents here, or ",
         browse: "browse files",
         acceptsTemplate: "Accepts PDF, JPEG, PNG · up to {size}MB each",
+        modes: {
+          single: "Single document",
+          multipage: "Multi-page report",
+        },
+        recoveredReport: {
+          title: "Multi-page report",
+          description: "Add page photos in order.",
+          addPages: "Add pages",
+          upload: "Upload recovered report",
+          pageLabelTemplate: "Page {page}",
+          removePage: "Remove page",
+          moveEarlier: "Move earlier",
+          moveLater: "Move later",
+          minPagesMessage: "Add at least 2 pages.",
+          maxPagesMessage: "Up to 15 pages per recovered report.",
+          successTemplate: "{file} uploaded as one recovered report.",
+        },
         features: {
           triage: {
             title: "Smart triage",

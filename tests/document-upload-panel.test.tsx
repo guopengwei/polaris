@@ -18,6 +18,23 @@ vi.mock("~/lib/i18n/context", () => ({
           dragDrop: "Drop files here or",
           browse: "browse",
           acceptsTemplate: "PDF, JPEG, or PNG up to {size}MB",
+          modes: {
+            single: "Single document",
+            multipage: "Multi-page report",
+          },
+          recoveredReport: {
+            title: "Multi-page report",
+            description: "Add page photos in order.",
+            addPages: "Add pages",
+            upload: "Upload recovered report",
+            pageLabelTemplate: "Page {page}",
+            removePage: "Remove page",
+            moveEarlier: "Move earlier",
+            moveLater: "Move later",
+            minPagesMessage: "Add at least 2 pages.",
+            maxPagesMessage: "Up to 15 pages per recovered report.",
+            successTemplate: "{file} uploaded as one recovered report.",
+          },
           features: {
             triage: {
               title: "Smart triage",
@@ -224,5 +241,93 @@ describe("DocumentUploadPanel", () => {
 
     expect(MockXMLHttpRequest.instances).toHaveLength(0);
     expect(toast.error).toHaveBeenCalledWith("Accept the agreement first.");
+  });
+
+  it("uploads selected pages as one recovered report request", () => {
+    const { getByRole, container } = render(
+      <DocumentUploadPanel recoveredReportEndpoint="/api/documents/recovered-reports" />,
+    );
+
+    fireEvent.click(getByRole("button", { name: "Multi-page report" }));
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["a"], "page-1.jpg", { type: "image/jpeg" }),
+          new File(["b"], "page-2.jpg", { type: "image/jpeg" }),
+        ],
+      },
+    });
+
+    fireEvent.click(getByRole("button", { name: "Upload recovered report" }));
+
+    const request = MockXMLHttpRequest.instances[0];
+    expect(request?.url).toBe("/api/documents/recovered-reports");
+    expect(request?.body?.getAll("pages")).toHaveLength(2);
+  });
+
+  it("lets users reorder pages before recovered report upload", () => {
+    const { getAllByRole, getByRole, container } = render(
+      <DocumentUploadPanel recoveredReportEndpoint="/api/documents/recovered-reports" />,
+    );
+
+    fireEvent.click(getByRole("button", { name: "Multi-page report" }));
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["a"], "page-1.jpg", { type: "image/jpeg" }),
+          new File(["b"], "page-2.jpg", { type: "image/jpeg" }),
+        ],
+      },
+    });
+
+    const secondMoveEarlierButton = getAllByRole("button", {
+      name: "Move earlier",
+    })[1];
+    expect(secondMoveEarlierButton).toBeDefined();
+    fireEvent.click(secondMoveEarlierButton as HTMLElement);
+    fireEvent.click(getByRole("button", { name: "Upload recovered report" }));
+
+    const pages = MockXMLHttpRequest.instances[0]?.body?.getAll(
+      "pages",
+    ) as File[];
+    expect(pages.map((file) => file.name)).toEqual([
+      "page-2.jpg",
+      "page-1.jpg",
+    ]);
+  });
+
+  it("caps recovered reports at fifteen pages", () => {
+    const { getByRole, container } = render(
+      <DocumentUploadPanel recoveredReportEndpoint="/api/documents/recovered-reports" />,
+    );
+
+    fireEvent.click(getByRole("button", { name: "Multi-page report" }));
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    const files = Array.from(
+      { length: 16 },
+      (_, index) =>
+        new File(["a"], `page-${index + 1}.jpg`, {
+          type: "image/jpeg",
+        }),
+    );
+
+    fireEvent.change(input, { target: { files } });
+    fireEvent.click(getByRole("button", { name: "Upload recovered report" }));
+
+    const request = MockXMLHttpRequest.instances[0];
+    expect(request?.body?.getAll("pages")).toHaveLength(15);
+    expect(toast.error).toHaveBeenCalledWith(
+      "Up to 15 pages per recovered report.",
+    );
   });
 });
