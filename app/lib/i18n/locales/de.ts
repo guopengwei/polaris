@@ -3993,6 +3993,25 @@ export const de: TranslationDictionaryOverride = {
         dragDrop: "Dokumente hier ablegen oder ",
         browse: "Dateien auswählen",
         acceptsTemplate: "PDF, JPEG, PNG · bis zu {size} MB pro Datei",
+        modes: {
+          single: "Einzeldokument",
+          multipage: "Mehrseitiger Bericht",
+        },
+        recoveredReport: {
+          title: "Mehrseitiger Bericht",
+          description:
+            "Fügen Sie Seitenfotos in der richtigen Reihenfolge hinzu.",
+          addPages: "Seiten hinzufügen",
+          upload: "Wiederhergestellten Bericht hochladen",
+          pageLabelTemplate: "Seite {page}",
+          removePage: "Seite entfernen",
+          moveEarlier: "Nach vorne verschieben",
+          moveLater: "Nach hinten verschieben",
+          minPagesMessage: "Fügen Sie mindestens 2 Seiten hinzu.",
+          maxPagesMessage: "Bis zu 15 Seiten pro wiederhergestelltem Bericht.",
+          successTemplate:
+            "{file} wurde als ein wiederhergestellter Bericht hochgeladen.",
+        },
         features: {
           triage: {
             title: "Automatische Analyse",
@@ -4271,6 +4290,9 @@ export const de: TranslationDictionaryOverride = {
         },
         empty: {
           message: "Keine Dokumente gefunden. Bitte ändern Sie den Filter.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count} Seiten wiederhergestellt",
         },
         rowActions: {
           ariaLabel: "Aktionen",

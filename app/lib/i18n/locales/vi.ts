@@ -3913,6 +3913,24 @@ export const vi: TranslationDictionaryOverride = {
         dragDrop: "Kéo thả tài liệu vào đây, hoặc ",
         browse: "chọn tệp từ máy",
         acceptsTemplate: "Hỗ trợ PDF, JPEG, PNG · tối đa {size}MB mỗi tệp",
+        modes: {
+          single: "Tài liệu đơn",
+          multipage: "Báo cáo nhiều trang",
+        },
+        recoveredReport: {
+          title: "Báo cáo nhiều trang",
+          description: "Thêm ảnh trang theo đúng thứ tự.",
+          addPages: "Thêm trang",
+          upload: "Tải báo cáo đã khôi phục lên",
+          pageLabelTemplate: "Trang {page}",
+          removePage: "Xóa trang",
+          moveEarlier: "Chuyển lên trước",
+          moveLater: "Chuyển xuống sau",
+          minPagesMessage: "Thêm ít nhất 2 trang.",
+          maxPagesMessage: "Tối đa 15 trang cho mỗi báo cáo đã khôi phục.",
+          successTemplate:
+            "{file} đã được tải lên thành một báo cáo đã khôi phục.",
+        },
         features: {
           triage: {
             title: "Tự động phân loại",
@@ -4191,6 +4209,9 @@ export const vi: TranslationDictionaryOverride = {
         empty: {
           message:
             "Không có tài liệu nào khớp với bộ lọc hiện tại. Hãy thử chọn trạng thái khác.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "Đã khôi phục {count} trang",
         },
         rowActions: {
           ariaLabel: "Mở menu thao tác với tài liệu",

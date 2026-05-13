@@ -2025,6 +2025,23 @@ export const sw: TranslationDictionaryOverride = {
         dragDrop: "Buruta na udondoshe hati hapa, au ",
         browse: "vinjari faili",
         acceptsTemplate: "Inakubali PDF, JPEG, PNG · hadi {size}MB kila moja",
+        modes: {
+          single: "Hati moja",
+          multipage: "Ripoti ya kurasa nyingi",
+        },
+        recoveredReport: {
+          title: "Ripoti ya kurasa nyingi",
+          description: "Ongeza picha za kurasa kwa mpangilio.",
+          addPages: "Ongeza kurasa",
+          upload: "Pakia ripoti iliyorejeshwa",
+          pageLabelTemplate: "Ukurasa {page}",
+          removePage: "Ondoa ukurasa",
+          moveEarlier: "Sogeza mapema",
+          moveLater: "Sogeza baadaye",
+          minPagesMessage: "Ongeza angalau kurasa 2.",
+          maxPagesMessage: "Hadi kurasa 15 kwa kila ripoti iliyorejeshwa.",
+          successTemplate: "{file} imepakiwa kama ripoti moja iliyorejeshwa.",
+        },
         features: {
           triage: {
             title: "Uchunguzi wa haraka",
@@ -2303,6 +2320,9 @@ export const sw: TranslationDictionaryOverride = {
         empty: {
           message:
             "Hakuna hati zinazolingana na kichujio chako. Jaribu kuchagua hali nyingine.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "Kurasa {count} zimerejeshwa",
         },
         rowActions: {
           ariaLabel: "Fungua vitendo vya hati",

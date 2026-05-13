@@ -3802,6 +3802,24 @@ export const ko: TranslationDictionaryOverride = {
         dragDrop: "여기에 문서를 끌어다 놓거나 ",
         browse: "파일 선택",
         acceptsTemplate: "PDF, JPEG, PNG 지원 · 파일당 최대 {size}MB",
+        modes: {
+          single: "단일 문서",
+          multipage: "여러 페이지 보고서",
+        },
+        recoveredReport: {
+          title: "여러 페이지 보고서",
+          description: "페이지 사진을 순서대로 추가하세요.",
+          addPages: "페이지 추가",
+          upload: "복구된 보고서 업로드",
+          pageLabelTemplate: "{page}페이지",
+          removePage: "페이지 제거",
+          moveEarlier: "앞으로 이동",
+          moveLater: "뒤로 이동",
+          minPagesMessage: "최소 2페이지를 추가하세요.",
+          maxPagesMessage: "복구 보고서당 최대 15페이지까지 가능합니다.",
+          successTemplate:
+            "{file}이(가) 하나의 복구 보고서로 업로드되었습니다.",
+        },
         features: {
           triage: {
             title: "스마트 분류",
@@ -4071,6 +4089,9 @@ export const ko: TranslationDictionaryOverride = {
         empty: {
           message:
             "현재 필터에 해당하는 문서가 없습니다. 다른 상태를 선택해 보세요.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count}페이지 복구됨",
         },
         rowActions: {
           ariaLabel: "문서 작업 메뉴 열기",
