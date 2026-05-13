@@ -26,7 +26,6 @@ import { MetricCard } from "~/components/ui/metric-card";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { MAX_PROXY_PATIENTS_PER_CAREGIVER } from "~/lib/constants/proxy";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -519,9 +518,7 @@ function ProxyPatientsSection({
           {proxyT.sectionTitle}
           <Badge variant="secondary">{proxyPatients.length}</Badge>
         </h2>
-        <CreateProxyPatientDialog
-          maxProxyPatients={MAX_PROXY_PATIENTS_PER_CAREGIVER}
-        />
+        <CreateProxyPatientDialog />
       </div>
 
       {proxyPatients.length === 0 ? (

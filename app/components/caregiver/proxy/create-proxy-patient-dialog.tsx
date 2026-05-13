@@ -18,11 +18,7 @@ import {
 import { useTranslations } from "~/lib/i18n/context";
 import { createProxyPatientSchema } from "~/lib/validations/proxy";
 
-export function CreateProxyPatientDialog({
-  maxProxyPatients,
-}: {
-  maxProxyPatients: number;
-}) {
+export function CreateProxyPatientDialog() {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state !== "idle";
@@ -144,10 +140,6 @@ export function CreateProxyPatientDialog({
           >
             {isSubmitting ? proxyT.creating : proxyT.createButton}
           </Button>
-
-          <p className="text-muted-foreground text-xs">
-            {proxyT.maxReached.replace("{max}", String(maxProxyPatients))}
-          </p>
         </fetcher.Form>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
