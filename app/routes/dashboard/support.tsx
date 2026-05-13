@@ -2,9 +2,10 @@ import {
   CalendarClockIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
+  PencilIcon,
   UsersIcon,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { data, Form, href, Link } from "react-router";
 import {
   type CaregiverCreditSummary,
@@ -15,6 +16,7 @@ import { ProfessionalToolsPanel } from "~/components/caregiver/dashboard/profess
 import { QuickActions } from "~/components/caregiver/dashboard/quick-actions";
 import { UpcomingTasks } from "~/components/caregiver/dashboard/upcoming-tasks";
 import { CreateProxyPatientDialog } from "~/components/caregiver/proxy/create-proxy-patient-dialog";
+import { ProxyPatientProfileForm } from "~/components/caregiver/proxy/proxy-patient-profile-form";
 import { PageHeader } from "~/components/layout/page-header";
 import { RecentActivity } from "~/components/patient/recent-activity";
 import { Badge } from "~/components/ui/badge";
@@ -505,7 +507,7 @@ function ProxyPatientsSection({
 }: {
   proxyPatients: ProxyPatientListItem[];
 }) {
-  const { common, dashboard } = useTranslations();
+  const { dashboard } = useTranslations();
   const { caregiver: t } = dashboard;
   const proxyT = t.proxy;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "auto" });
@@ -529,83 +531,118 @@ function ProxyPatientsSection({
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {proxyPatients.map((proxyPatient) => {
-            const displayName =
-              proxyPatient.preferredName ??
-              proxyPatient.name ??
-              proxyPatient.email;
-            const diagnosisSummary = [
-              proxyPatient.primaryDiagnosis,
-              proxyPatient.diagnosisStage,
-            ]
-              .filter(Boolean)
-              .join(" • ");
-
-            return (
-              <Card
-                key={proxyPatient.id}
-                className="border-border/60 bg-card/50 transition-colors hover:bg-card"
-              >
-                <CardContent className="space-y-3 p-4">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-sm">{displayName}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {diagnosisSummary || proxyPatient.email}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      {t.joined}{" "}
-                      {formatRelativeTime(proxyPatient.createdAt) || t.justNow}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <Button
-                      variant="outline"
-                      className="h-11 w-full text-xs sm:flex-1 sm:text-sm"
-                      asChild
-                    >
-                      <Link
-                        to={managedPatientRoutes.documents(proxyPatient.id)}
-                        prefetch="intent"
-                      >
-                        {proxyT.settings}
-                      </Link>
-                    </Button>
-                    <Form
-                      className="w-full sm:w-auto"
-                      method="post"
-                      action={href(
-                        "/dashboard/managed-patients/:proxyPatientId/settings",
-                        { proxyPatientId: proxyPatient.id },
-                      )}
-                      onSubmit={(event) => {
-                        if (typeof window === "undefined") return;
-                        const confirmed = window.confirm(proxyT.deleteConfirm);
-                        if (!confirmed) {
-                          event.preventDefault();
-                        }
-                      }}
-                    >
-                      <input
-                        type="hidden"
-                        name="intent"
-                        value="delete-proxy-patient"
-                      />
-                      <Button
-                        type="submit"
-                        variant="destructive"
-                        className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
-                      >
-                        {common.actions.delete}
-                      </Button>
-                    </Form>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+          {proxyPatients.map((proxyPatient) => (
+            <ProxyPatientCard
+              key={proxyPatient.id}
+              proxyPatient={proxyPatient}
+              formatRelativeTime={formatRelativeTime}
+            />
+          ))}
         </div>
       )}
     </section>
+  );
+}
+
+function ProxyPatientCard({
+  proxyPatient,
+  formatRelativeTime,
+}: {
+  proxyPatient: ProxyPatientListItem;
+  formatRelativeTime: ReturnType<typeof useRelativeTimeFormatter>;
+}) {
+  const { common, dashboard } = useTranslations();
+  const { caregiver: t } = dashboard;
+  const proxyT = t.proxy;
+  const [isEditing, setIsEditing] = useState(false);
+
+  const displayName =
+    proxyPatient.preferredName ?? proxyPatient.name ?? proxyPatient.email;
+  const diagnosisSummary = [
+    proxyPatient.primaryDiagnosis,
+    proxyPatient.diagnosisStage,
+  ]
+    .filter(Boolean)
+    .join(" • ");
+  const settingsAction = href(
+    "/dashboard/managed-patients/:proxyPatientId/settings",
+    { proxyPatientId: proxyPatient.id },
+  );
+
+  return (
+    <Card className="border-border/60 bg-card/50 transition-colors hover:bg-card">
+      <CardContent className="space-y-3 p-4">
+        <div className="space-y-1">
+          <p className="font-semibold text-sm">{displayName}</p>
+          <p className="text-muted-foreground text-xs">
+            {diagnosisSummary || proxyPatient.email}
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {t.joined} {formatRelativeTime(proxyPatient.createdAt) || t.justNow}
+          </p>
+        </div>
+
+        {isEditing ? (
+          <ProxyPatientProfileForm
+            action={settingsAction}
+            formId={`proxy-patient-profile-${proxyPatient.id}`}
+            returnTo={href("/dashboard/support")}
+            values={{
+              name: displayName,
+              dateOfBirth: proxyPatient.dateOfBirth,
+              primaryDiagnosis: proxyPatient.primaryDiagnosis,
+              diagnosisStage: proxyPatient.diagnosisStage,
+            }}
+            onCancel={() => setIsEditing(false)}
+          />
+        ) : (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button
+              variant="outline"
+              className="h-11 w-full text-xs sm:flex-1 sm:text-sm"
+              asChild
+            >
+              <Link
+                to={managedPatientRoutes.documents(proxyPatient.id)}
+                prefetch="intent"
+              >
+                {proxyT.settings}
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
+              onClick={() => setIsEditing(true)}
+            >
+              <PencilIcon className="mr-2 size-4" aria-hidden />
+              {common.actions.edit}
+            </Button>
+            <Form
+              className="w-full sm:w-auto"
+              method="post"
+              action={settingsAction}
+              onSubmit={(event) => {
+                if (typeof window === "undefined") return;
+                const confirmed = window.confirm(proxyT.deleteConfirm);
+                if (!confirmed) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <input type="hidden" name="intent" value="delete-proxy-patient" />
+              <Button
+                type="submit"
+                variant="destructive"
+                className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
+              >
+                {common.actions.delete}
+              </Button>
+            </Form>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

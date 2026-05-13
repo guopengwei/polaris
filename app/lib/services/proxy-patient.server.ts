@@ -3,9 +3,16 @@ import type { z } from "zod";
 import { MAX_PROXY_PATIENTS_PER_CAREGIVER } from "~/lib/constants/proxy";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles, user } from "~/lib/database/schema";
-import { createProxyPatientSchema } from "~/lib/validations/proxy";
+import {
+  createProxyPatientSchema,
+  updateProxyPatientProfileSchema,
+} from "~/lib/validations/proxy";
 
-export { MAX_PROXY_PATIENTS_PER_CAREGIVER, createProxyPatientSchema };
+export {
+  MAX_PROXY_PATIENTS_PER_CAREGIVER,
+  createProxyPatientSchema,
+  updateProxyPatientProfileSchema,
+};
 
 export type ProxyContext = {
   proxyPatient: typeof user.$inferSelect;
@@ -16,6 +23,13 @@ export type CreateProxyPatientInput = z.infer<
   typeof createProxyPatientSchema
 > & {
   caregiverId: string;
+};
+
+export type UpdateProxyPatientProfileInput = z.infer<
+  typeof updateProxyPatientProfileSchema
+> & {
+  caregiverId: string;
+  proxyPatientId: string;
 };
 
 export type ProxyPatientErrorCode =
@@ -217,6 +231,51 @@ export async function deleteProxyPatient(
       updatedAt: new Date(),
     })
     .where(eq(user.id, proxyPatientId));
+}
+
+export async function updateProxyPatientProfile({
+  caregiverId,
+  proxyPatientId,
+  name,
+  dateOfBirth,
+  primaryDiagnosis,
+  diagnosisStage,
+}: UpdateProxyPatientProfileInput): Promise<void> {
+  await resolveProxyContext(caregiverId, proxyPatientId);
+
+  const now = new Date();
+  const normalizedName = name.trim();
+
+  await db.batch([
+    db
+      .update(user)
+      .set({
+        name: normalizedName,
+        updatedAt: now,
+      })
+      .where(eq(user.id, proxyPatientId)),
+    db
+      .insert(patientProfiles)
+      .values({
+        patientId: proxyPatientId,
+        preferredName: normalizedName,
+        dateOfBirth: normalizeOptional(dateOfBirth),
+        primaryDiagnosis: normalizeOptional(primaryDiagnosis),
+        diagnosisStage: normalizeOptional(diagnosisStage),
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: patientProfiles.patientId,
+        set: {
+          preferredName: normalizedName,
+          dateOfBirth: normalizeOptional(dateOfBirth),
+          primaryDiagnosis: normalizeOptional(primaryDiagnosis),
+          diagnosisStage: normalizeOptional(diagnosisStage),
+          updatedAt: now,
+        },
+      }),
+  ]);
 }
 
 export async function softDeleteOwnedProxyPatients(

@@ -1,3 +1,4 @@
+import { parseWithZod } from "@conform-to/zod";
 import { eq } from "drizzle-orm";
 import {
   data,
@@ -9,6 +10,7 @@ import {
   useLoaderData,
   useNavigation,
 } from "react-router";
+import { ProxyPatientProfileForm } from "~/components/caregiver/proxy/proxy-patient-profile-form";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -23,6 +25,8 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   deleteProxyPatient,
   getProxyPatientName,
+  updateProxyPatientProfile,
+  updateProxyPatientProfileSchema,
 } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/settings";
@@ -43,7 +47,14 @@ type LoaderData = {
 
 type ActionData = {
   error?: string;
+  submission?: unknown;
 };
+
+const UPDATE_OPTIONAL_FIELDS = [
+  "dateOfBirth",
+  "primaryDiagnosis",
+  "diagnosisStage",
+] as const;
 
 export const handle = {
   breadcrumb: (
@@ -123,15 +134,81 @@ export async function action({ request, params }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
 
-  if (intent !== "delete-proxy-patient") {
-    return data<ActionData>(
-      { error: uiCopy.common.messages.invalidRequest },
-      { status: 400 },
-    );
+  if (intent === "delete-proxy-patient") {
+    await deleteProxyPatient(user.id, proxyPatientId);
+    return redirect(href("/dashboard/support"));
   }
 
-  await deleteProxyPatient(user.id, proxyPatientId);
-  return redirect(href("/dashboard/support"));
+  if (intent === "update-proxy-patient-profile") {
+    normalizeUpdateFormData(formData);
+
+    const submission = parseWithZod(formData, {
+      schema: updateProxyPatientProfileSchema,
+    });
+
+    if (submission.status !== "success") {
+      return data<ActionData>(
+        {
+          error: uiCopy.common.messages.invalidRequest,
+          submission: submission.reply(),
+        },
+        { status: 400 },
+      );
+    }
+
+    await updateProxyPatientProfile({
+      caregiverId: user.id,
+      proxyPatientId,
+      name: submission.value.name,
+      dateOfBirth: submission.value.dateOfBirth,
+      primaryDiagnosis: submission.value.primaryDiagnosis,
+      diagnosisStage: submission.value.diagnosisStage,
+    });
+
+    return redirect(getSafeReturnTo(formData.get("returnTo"), proxyPatientId));
+  }
+
+  return data<ActionData>(
+    { error: uiCopy.common.messages.invalidRequest },
+    { status: 400 },
+  );
+}
+
+function normalizeUpdateFormData(formData: FormData) {
+  for (const field of UPDATE_OPTIONAL_FIELDS) {
+    const value = formData.get(field);
+    if (typeof value !== "string") continue;
+
+    const trimmed = value.trim();
+    if (!trimmed) {
+      formData.delete(field);
+      continue;
+    }
+
+    formData.set(field, trimmed);
+  }
+
+  const name = formData.get("name");
+  if (typeof name === "string") {
+    formData.set("name", name.trim());
+  }
+}
+
+function getSafeReturnTo(
+  value: FormDataEntryValue | null,
+  proxyPatientId: string,
+) {
+  if (
+    typeof value === "string" &&
+    value.startsWith("/") &&
+    !value.startsWith("//")
+  ) {
+    return value;
+  }
+
+  return href("/dashboard/managed-patients/:proxyPatientId/settings", {
+    proxyPatientId,
+  });
 }
 
 export default function ProxyPatientSettingsRoute() {
@@ -146,22 +223,6 @@ export default function ProxyPatientSettingsRoute() {
   const isDeleting =
     navigation.state !== "idle" &&
     navigation.formData?.get("intent") === "delete-proxy-patient";
-
-  const rows: Array<{ label: string; value: string }> = [
-    { label: proxyT.nameLabel, value: displayName },
-    {
-      label: proxyT.dateOfBirthLabel,
-      value: profile?.dateOfBirth?.trim() || "—",
-    },
-    {
-      label: proxyT.primaryDiagnosisLabel,
-      value: profile?.primaryDiagnosis?.trim() || "—",
-    },
-    {
-      label: proxyT.diagnosisStageLabel,
-      value: profile?.diagnosisStage?.trim() || "—",
-    },
-  ];
 
   return (
     <div className="space-y-6">
@@ -190,16 +251,14 @@ export default function ProxyPatientSettingsRoute() {
           <CardTitle>{proxyT.settingsTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            {rows.map((row) => (
-              <div key={row.label} className="space-y-1 rounded-md border p-3">
-                <dt className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                  {row.label}
-                </dt>
-                <dd className="break-words text-sm">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <ProxyPatientProfileForm
+            values={{
+              name: displayName,
+              dateOfBirth: profile?.dateOfBirth ?? null,
+              primaryDiagnosis: profile?.primaryDiagnosis ?? null,
+              diagnosisStage: profile?.diagnosisStage ?? null,
+            }}
+          />
         </CardContent>
       </Card>
 
