@@ -4489,6 +4489,9 @@ export const en = {
           message:
             "No documents match your current filter. Try selecting another status.",
         },
+        recoveredReport: {
+          pageCountTemplate: "{count} pages recovered",
+        },
         rowActions: {
           ariaLabel: "Open document actions",
           viewDetails: "View details",
