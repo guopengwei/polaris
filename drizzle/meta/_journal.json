@@ -176,6 +176,13 @@
       "when": 1777564800001,
       "tag": "0024_add_trial_match_phase_sponsor",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1778688000000,
+      "tag": "0025_add_document_recovery_tables",
+      "breakpoints": true
     }
   ]
 }

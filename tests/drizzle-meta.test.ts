@@ -52,4 +52,17 @@ describe("drizzle metadata", () => {
       "patient_document_upload_links_active_patient_unique",
     );
   });
+
+  it("creates document recovery batch and page tables", () => {
+    const migration = readFileSync(
+      "drizzle/0025_add_document_recovery_tables.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("CREATE TABLE `document_recovery_batches`");
+    expect(migration).toContain("CREATE TABLE `document_recovery_pages`");
+    expect(migration).toContain("`recovered_document_id` text NOT NULL");
+    expect(migration).toContain("`page_number` integer NOT NULL");
+    expect(migration).toContain("document_recovery_pages_batch_page_unique");
+  });
 });

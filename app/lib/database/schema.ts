@@ -591,6 +591,85 @@ export const documentInsights = sqliteTable(
   ],
 );
 
+export const documentRecoveryBatches = sqliteTable(
+  "document_recovery_batches",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recoveredDocumentId: text("recovered_document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    uploadedBy: text("uploaded_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    sourceType: text("source_type").notNull().default("upload"),
+    status: text("status", {
+      enum: [
+        "queued",
+        "processing",
+        "completed",
+        "failed",
+        "needs_manual_review",
+      ],
+    })
+      .notNull()
+      .default("queued"),
+    pageCount: integer("page_count").notNull(),
+    language: text("language").notNull().default("en"),
+    priority: text("priority", { enum: ["standard", "high"] })
+      .notNull()
+      .default("standard"),
+    paymentRecordId: text("payment_record_id"),
+    lastError: text("last_error"),
+    recoveryMetadata: text("recovery_metadata"),
+    queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("document_recovery_batches_document_unique").on(
+      table.recoveredDocumentId,
+    ),
+    index("document_recovery_batches_patient_idx").on(table.patientId),
+    index("document_recovery_batches_status_idx").on(table.status),
+  ],
+);
+
+export const documentRecoveryPages = sqliteTable(
+  "document_recovery_pages",
+  {
+    id: text("id").primaryKey(),
+    batchId: text("batch_id")
+      .notNull()
+      .references(() => documentRecoveryBatches.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    pageNumber: integer("page_number").notNull(),
+    storageKey: text("storage_key").notNull(),
+    checksum: text("checksum").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    originalFileName: text("original_file_name").notNull(),
+    qualityMetadata: text("quality_metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("document_recovery_pages_batch_page_unique").on(
+      table.batchId,
+      table.pageNumber,
+    ),
+    uniqueIndex("document_recovery_pages_storage_unique").on(table.storageKey),
+    index("document_recovery_pages_batch_idx").on(table.batchId),
+    index("document_recovery_pages_patient_idx").on(table.patientId),
+  ],
+);
+
 export const documentEntities = sqliteTable(
   "document_entities",
   {
