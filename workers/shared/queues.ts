@@ -28,6 +28,32 @@ export const documentQueueMessageSchema = z.object({
 
 export type DocumentQueueMessage = z.infer<typeof documentQueueMessageSchema>;
 
+export const documentRecoveryQueueMessageSchema = z.object({
+  type: z.literal("multipage_recovery"),
+  version: z.literal(1),
+  jobId: z.string().min(8),
+  batchId: z.string().min(8),
+  recoveredDocumentId: z.string().min(8),
+  patientId: z.string().min(8),
+  pageCount: z.number().int().min(2).max(15),
+  priority: z.enum(["standard", "high"]).default("standard"),
+  language: z.string().optional().default("en"),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type DocumentRecoveryQueueMessage = z.infer<
+  typeof documentRecoveryQueueMessageSchema
+>;
+
+export const documentQueueEnvelopeSchema = z.union([
+  documentQueueMessageSchema,
+  documentRecoveryQueueMessageSchema,
+]);
+
+export type DocumentQueueEnvelope = z.infer<typeof documentQueueEnvelopeSchema>;
+
 export const aiQueueMessageSchema = z.object({
   version: z.literal(1),
   taskId: z.string().min(8),
@@ -332,6 +358,27 @@ export function createDocumentQueueMessage(
   });
 }
 
+export function createDocumentRecoveryQueueMessage(
+  input: Omit<
+    DocumentRecoveryQueueMessage,
+    "type" | "version" | "queuedAt" | "traceId" | "language" | "metadata"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly language?: string;
+    readonly metadata?: Record<string, unknown>;
+  },
+): DocumentRecoveryQueueMessage {
+  return documentRecoveryQueueMessageSchema.parse({
+    type: "multipage_recovery",
+    version: QUEUE_MESSAGE_VERSION,
+    ...input,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    language: normalizeQueueLanguage(input.language),
+  });
+}
+
 export function createAiQueueMessage(
   input: Omit<
     AiQueueMessage,
@@ -472,6 +519,12 @@ export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
   return documentQueueMessageSchema.parse(body);
 }
 
+export function assertDocumentQueueMessage(
+  body: unknown,
+): DocumentQueueEnvelope {
+  return documentQueueEnvelopeSchema.parse(body);
+}
+
 export function assertAiQueueMessage(body: unknown): AiQueueMessage {
   return aiQueueMessageSchema.parse(body);
 }
@@ -528,7 +581,7 @@ export function assertSingleTrialAssessmentMessage(
 
 export async function enqueueDocumentMessage(
   queue: Queue,
-  message: DocumentQueueMessage,
+  message: DocumentQueueEnvelope,
 ): Promise<void> {
   await queue.send(message);
 }
