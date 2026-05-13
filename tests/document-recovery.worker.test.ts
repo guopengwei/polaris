@@ -1,0 +1,308 @@
+import { Buffer } from "node:buffer";
+import { randomUUID } from "node:crypto";
+import {
+  createDocumentRecoveryQueueMessage,
+  type DocumentRecoveryQueueMessage,
+} from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  documentInsights,
+  documentProcessingJobs,
+  documentRecoveryBatches,
+  documentRecoveryPages,
+  documents,
+  timelineEvents,
+  user,
+} from "~/lib/database/schema";
+import { createTestContext } from "./utils/test-env";
+
+const recoverMock = vi.fn();
+const structuredExtractionMock = vi.fn();
+
+vi.mock("@workers/doc/recovery-gemini", () => ({
+  recoverMultipageReportMarkdown: recoverMock,
+}));
+
+vi.mock("~/lib/documents/structured-extraction", () => ({
+  extractStructuredInsights: structuredExtractionMock,
+}));
+
+describe("document recovery worker", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  let docWorker: typeof import("@workers/doc").default;
+
+  beforeAll(async () => {
+    context = await createTestContext();
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+    docWorker = (await import("@workers/doc")).default;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context.dispose();
+  });
+
+  beforeEach(async () => {
+    await context.db.delete(documentInsights).run();
+    await context.db.delete(timelineEvents).run();
+    await context.db.delete(documentRecoveryPages).run();
+    await context.db.delete(documentRecoveryBatches).run();
+    await context.db.delete(documentProcessingJobs).run();
+    await context.db.delete(documents).run();
+    recoverMock.mockReset();
+    structuredExtractionMock.mockReset();
+    structuredExtractionMock.mockResolvedValue({
+      clinicalImplications: "Follow up with oncology.",
+      documentDate: "2026-05-01",
+      entities: { diagnoses: [], treatments: [], medications: [] },
+      biomarkers: [],
+      timelineEvents: [
+        {
+          eventType: "test",
+          eventDate: "2026-05-01",
+          title: "Recovered pathology report",
+          description: "Recovered from page photos.",
+        },
+      ],
+    });
+  });
+
+  it("recovers ordered pages into one document insight", async () => {
+    const seeded = await seedRecoveryBatch(context);
+    recoverMock.mockResolvedValueOnce({
+      markdown: "# Pathology Report\nRecovered content.",
+      summary: "Recovered report shows stable findings.",
+      model: "gemini-3-flash-preview",
+      latencyMs: 100,
+      documentType: "Pathology report",
+      warnings: [],
+      rawResponse: { id: "recovery-response" },
+    });
+
+    await docWorker.queue(
+      createBatch(seeded.message),
+      context.env,
+      executionContext(),
+    );
+
+    expect(recoverMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pages: [
+          expect.objectContaining({ pageNumber: 1 }),
+          expect.objectContaining({ pageNumber: 2 }),
+        ],
+      }),
+    );
+
+    const document = await context.db.query.documents.findFirst({
+      where: eq(documents.id, seeded.documentId),
+    });
+    expect(document?.status).toBe("ready");
+    expect(document?.documentType).toBe("Pathology report");
+
+    const insight = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.documentId, seeded.documentId),
+    });
+    expect(insight?.summary).toBe("Recovered report shows stable findings.");
+    expect(insight?.markdown).toContain("Recovered content");
+
+    const events = await context.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, seeded.documentId));
+    expect(events).toHaveLength(1);
+  });
+
+  it("marks partial recovery as manual review", async () => {
+    const seeded = await seedRecoveryBatch(context);
+    recoverMock.mockResolvedValueOnce({
+      markdown: "# Partial Report\nPage 2 is unreadable.",
+      summary: "Recovered with unreadable page warnings.",
+      model: "gemini-3-flash-preview",
+      latencyMs: 100,
+      documentType: "Recovered report",
+      warnings: ["Page 2 is unreadable."],
+      rawResponse: { id: "partial-response" },
+    });
+
+    await docWorker.queue(
+      createBatch(seeded.message),
+      context.env,
+      executionContext(),
+    );
+
+    const document = await context.db.query.documents.findFirst({
+      where: eq(documents.id, seeded.documentId),
+    });
+    expect(document?.status).toBe("manual_review");
+
+    const batch = await context.db.query.documentRecoveryBatches.findFirst({
+      where: eq(documentRecoveryBatches.id, seeded.batchId),
+    });
+    expect(batch?.status).toBe("needs_manual_review");
+    expect(batch?.recoveryMetadata).toContain("Page 2 is unreadable");
+  });
+});
+
+async function seedRecoveryBatch(
+  context: Awaited<ReturnType<typeof createTestContext>>,
+) {
+  const patientId = randomUUID();
+  const documentId = randomUUID();
+  const jobId = randomUUID();
+  const batchId = randomUUID();
+  const now = new Date();
+  const pageKeys = [
+    `document-recovery/${patientId}/${batchId}/page-01.jpg`,
+    `document-recovery/${patientId}/${batchId}/page-02.jpg`,
+  ];
+
+  await context.db.insert(user).values({
+    id: patientId,
+    name: "Recovery Worker Patient",
+    email: `${patientId}@example.com`,
+    emailVerified: true,
+    image: null,
+    role: "patient",
+    banned: false,
+    banReason: null,
+    banExpires: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await context.db.insert(documents).values({
+    id: documentId,
+    patientId,
+    title: "Recovered report",
+    documentType: "Recovered report",
+    sourceType: "recovered_report",
+    storageKey: `recovered-reports/${patientId}/${batchId}/manifest.json`,
+    checksum: "a".repeat(64),
+    contentType: "application/vnd.polaris.recovered-report",
+    sizeBytes: 12,
+    language: "en",
+    status: "pending",
+    priority: "standard",
+    version: 1,
+    uploadedBy: patientId,
+    uploadedAt: now,
+    archivedAt: null,
+    metadata: JSON.stringify({ recoveryBatchId: batchId, pageCount: 2 }),
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await context.db.insert(documentProcessingJobs).values({
+    id: jobId,
+    documentId,
+    patientId,
+    jobType: "recover_multipage_report",
+    status: "queued",
+    priority: "standard",
+    attempts: 0,
+    maxAttempts: 5,
+    lastError: null,
+    traceId: randomUUID(),
+    payload: JSON.stringify({ batchId, pageCount: 2 }),
+    queuedAt: now,
+    startedAt: null,
+    completedAt: null,
+    updatedAt: now,
+  });
+
+  await context.db.insert(documentRecoveryBatches).values({
+    id: batchId,
+    patientId,
+    recoveredDocumentId: documentId,
+    uploadedBy: patientId,
+    sourceType: "upload",
+    status: "queued",
+    pageCount: 2,
+    language: "en",
+    priority: "standard",
+    paymentRecordId: null,
+    lastError: null,
+    recoveryMetadata: null,
+    queuedAt: now,
+    startedAt: null,
+    completedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  for (const [index, storageKey] of pageKeys.entries()) {
+    const payload = Buffer.from([0xff, 0xd8, 0xff, index + 1]);
+    await context.env.R2.put(storageKey, payload);
+    await context.db.insert(documentRecoveryPages).values({
+      id: randomUUID(),
+      batchId,
+      patientId,
+      pageNumber: index + 1,
+      storageKey,
+      checksum: `${index + 1}`.repeat(64).slice(0, 64),
+      contentType: "image/jpeg",
+      sizeBytes: payload.byteLength,
+      originalFileName: `page-${index + 1}.jpg`,
+      qualityMetadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  const message = createDocumentRecoveryQueueMessage({
+    jobId,
+    batchId,
+    recoveredDocumentId: documentId,
+    patientId,
+    pageCount: 2,
+    priority: "standard",
+    traceId: randomUUID(),
+  });
+
+  return { patientId, documentId, jobId, batchId, message };
+}
+
+function createBatch(message: DocumentRecoveryQueueMessage) {
+  return {
+    queue: "documents",
+    messages: [
+      {
+        id: randomUUID(),
+        timestamp: new Date(),
+        attempts: 0,
+        body: message,
+        ack() {},
+        retry() {},
+      },
+    ],
+    metadata: {
+      metrics: {
+        backlogCount: 1,
+        backlogBytes: 0,
+      },
+    },
+    ackAll() {},
+    retryAll() {},
+  } satisfies MessageBatch<DocumentRecoveryQueueMessage>;
+}
+
+function executionContext(): ExecutionContext {
+  return {
+    waitUntil() {},
+    passThroughOnException() {},
+    props: {},
+  };
+}

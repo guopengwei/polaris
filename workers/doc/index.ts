@@ -26,8 +26,10 @@ import {
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDocumentMessage,
+  assertDocumentQueueMessage,
   createAiQueueMessage,
   createLlmJobQueueMessage,
+  type DocumentQueueEnvelope,
   type DocumentQueueMessage,
   enqueueAiMessage,
   normalizeQueueLanguage,
@@ -58,6 +60,7 @@ import {
   persistStructuredData,
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
+import { processDocumentRecoveryMessage } from "./recovery";
 
 export type DocumentWorkerEnv = WorkerEnv & {
   AI_QUEUE?: Queue;
@@ -1607,7 +1610,7 @@ async function processDocumentMessage(
 }
 
 async function handleQueue(
-  batch: MessageBatch<DocumentQueueMessage>,
+  batch: MessageBatch<DocumentQueueEnvelope>,
   env: DocumentWorkerEnv,
   execution: ExecutionContext,
 ) {
@@ -1637,21 +1640,37 @@ async function handleQueue(
     batch.messages,
     concurrency,
     async (msg): Promise<void> => {
-      const payload = assertDocumentMessage(msg.body);
+      const payload = assertDocumentQueueMessage(msg.body);
+      const logDocumentId =
+        "recoveredDocumentId" in payload
+          ? payload.recoveredDocumentId
+          : payload.documentId;
       const startedAt = Date.now();
       logger.info("Processing document queue message", {
         messageId: msg.id,
         attempts: msg.attempts,
         jobId: payload.jobId,
-        documentId: payload.documentId,
+        documentId: logDocumentId,
         traceId: payload.traceId,
       });
       try {
-        await processDocumentMessage(env, payload, logger, metrics);
+        if ("type" in payload && payload.type === "multipage_recovery") {
+          await processDocumentRecoveryMessage(env, payload, logger, metrics);
+        } else {
+          await processDocumentMessage(
+            env,
+            assertDocumentMessage(payload),
+            logger,
+            metrics,
+          );
+        }
         msg.ack();
         metrics.queueJob({
           queue: "DOCUMENT_QUEUE",
-          jobType: "document_ingestion",
+          jobType:
+            "type" in payload && payload.type === "multipage_recovery"
+              ? "document_recovery"
+              : "document_ingestion",
           status: "succeeded",
           durationMs: Date.now() - startedAt,
           attempts: msg.attempts,
@@ -1661,7 +1680,7 @@ async function handleQueue(
         logger.info("Document queue message acknowledged", {
           messageId: msg.id,
           jobId: payload.jobId,
-          documentId: payload.documentId,
+          documentId: logDocumentId,
         });
       } catch (error) {
         const failure =
@@ -1707,7 +1726,10 @@ async function handleQueue(
           msg.ack();
           metrics.queueJob({
             queue: "DOCUMENT_QUEUE",
-            jobType: "document_ingestion",
+            jobType:
+              "type" in payload && payload.type === "multipage_recovery"
+                ? "document_recovery"
+                : "document_ingestion",
             status: "failed",
             durationMs: Date.now() - startedAt,
             attempts,
@@ -1733,7 +1755,10 @@ async function handleQueue(
         msg.retry({ delaySeconds: 30 });
         metrics.queueJob({
           queue: "DOCUMENT_QUEUE",
-          jobType: "document_ingestion",
+          jobType:
+            "type" in payload && payload.type === "multipage_recovery"
+              ? "document_recovery"
+              : "document_ingestion",
           status: "failed",
           durationMs: Date.now() - startedAt,
           attempts,
@@ -1760,7 +1785,7 @@ export default {
     return composedFetchHandler(context);
   },
   async queue(
-    batch: MessageBatch<DocumentQueueMessage>,
+    batch: MessageBatch<DocumentQueueEnvelope>,
     env: DocumentWorkerEnv,
     execution: ExecutionContext,
   ) {
