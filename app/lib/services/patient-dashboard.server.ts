@@ -15,6 +15,7 @@ import {
   documentEntities,
   documentInsights,
   documentProcessingJobs,
+  documentRecoveryBatches,
   documents,
   guidelineAnalysisRuns,
   guidelineJobs,
@@ -47,6 +48,7 @@ export type PatientDocumentSummary = {
   documentType: string | null;
   documentDate: string | null;
   sourceType: string;
+  pageCount: number | null;
   status: DocumentStatus;
   priority: DocumentPriority;
   uploadedAt: string;
@@ -400,7 +402,7 @@ export async function getPatientDocuments(
 
   const documentIds = rows.map((row) => row.id);
 
-  const [jobRows, insightRows] = await Promise.all([
+  const [jobRows, insightRows, recoveryBatchRows] = await Promise.all([
     db
       .select({
         id: documentProcessingJobs.id,
@@ -425,10 +427,20 @@ export async function getPatientDocuments(
       .from(documentInsights)
       .where(inArray(documentInsights.documentId, documentIds))
       .orderBy(desc(documentInsights.updatedAt)),
+    db
+      .select({
+        recoveredDocumentId: documentRecoveryBatches.recoveredDocumentId,
+        pageCount: documentRecoveryBatches.pageCount,
+      })
+      .from(documentRecoveryBatches)
+      .where(inArray(documentRecoveryBatches.recoveredDocumentId, documentIds)),
   ]);
 
   const latestJobMap = reduceLatestJobs(jobRows);
   const insightMap = reduceInsights(insightRows);
+  const recoveryBatchByDocumentId = new Map(
+    recoveryBatchRows.map((row) => [row.recoveredDocumentId, row]),
+  );
 
   return rows.map((row) => ({
     id: row.id,
@@ -436,6 +448,7 @@ export async function getPatientDocuments(
     documentType: row.documentType,
     documentDate: row.documentDate ?? null,
     sourceType: row.sourceType,
+    pageCount: recoveryBatchByDocumentId.get(row.id)?.pageCount ?? null,
     status: row.status,
     priority: row.priority,
     uploadedAt:

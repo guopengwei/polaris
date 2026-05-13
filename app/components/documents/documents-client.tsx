@@ -295,6 +295,13 @@ function DocumentsTable({
 
           const title = doc.title || doc.documentType || untitled;
           const type = doc.documentType ?? unknownType;
+          const recoveredPageCount =
+            doc.sourceType === "recovered_report" && doc.pageCount
+              ? listStrings.recoveredReport.pageCountTemplate.replace(
+                  "{count}",
+                  String(doc.pageCount),
+                )
+              : null;
 
           return (
             <div className="w-full">
@@ -307,6 +314,11 @@ function DocumentsTable({
               >
                 {type}
               </p>
+              {recoveredPageCount ? (
+                <p className="truncate text-muted-foreground text-xs">
+                  {recoveredPageCount}
+                </p>
+              ) : null}
             </div>
           );
         },
@@ -423,6 +435,13 @@ function DocumentsTable({
 
     const title = doc.title || doc.documentType || untitled;
     const type = doc.documentType ?? unknownType;
+    const recoveredPageCount =
+      doc.sourceType === "recovered_report" && doc.pageCount
+        ? listStrings.recoveredReport.pageCountTemplate.replace(
+            "{count}",
+            String(doc.pageCount),
+          )
+        : null;
 
     return (
       <ResponsiveCard>
@@ -430,6 +449,11 @@ function DocumentsTable({
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold text-foreground">{title}</h3>
             <p className="truncate text-muted-foreground text-xs">{type}</p>
+            {recoveredPageCount ? (
+              <p className="truncate text-muted-foreground text-xs">
+                {recoveredPageCount}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-col items-end gap-1">
             <StatusBadge status={doc.status}>
