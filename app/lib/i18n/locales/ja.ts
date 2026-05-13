@@ -3840,6 +3840,24 @@ export const ja: TranslationDictionaryOverride = {
         dragDrop: "ここにファイルをドラッグ＆ドロップ、または",
         browse: "ファイルを選択",
         acceptsTemplate: "PDF / JPEG / PNG 対応（最大 {size}MB）",
+        modes: {
+          single: "単一ドキュメント",
+          multipage: "複数ページのレポート",
+        },
+        recoveredReport: {
+          title: "複数ページのレポート",
+          description: "ページ写真を順番に追加します。",
+          addPages: "ページを追加",
+          upload: "復元レポートをアップロード",
+          pageLabelTemplate: "{page}ページ目",
+          removePage: "ページを削除",
+          moveEarlier: "前へ移動",
+          moveLater: "後へ移動",
+          minPagesMessage: "2ページ以上追加してください。",
+          maxPagesMessage: "復元レポート1件につき最大15ページです。",
+          successTemplate:
+            "{file} を1件の復元レポートとしてアップロードしました。",
+        },
         features: {
           triage: {
             title: "自動仕分け",
@@ -4111,6 +4129,9 @@ export const ja: TranslationDictionaryOverride = {
         },
         empty: {
           message: "条件に一致するドキュメントが見つかりませんでした。",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count}ページを復元",
         },
         rowActions: {
           ariaLabel: "メニューを開く",

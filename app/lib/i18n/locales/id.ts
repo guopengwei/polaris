@@ -3874,6 +3874,24 @@ export const id: TranslationDictionaryOverride = {
         browse: "pilih berkas",
         acceptsTemplate:
           "Mendukung PDF, JPEG, PNG · hingga {size}MB per berkas",
+        modes: {
+          single: "Dokumen tunggal",
+          multipage: "Laporan banyak halaman",
+        },
+        recoveredReport: {
+          title: "Laporan banyak halaman",
+          description: "Tambahkan foto halaman sesuai urutan.",
+          addPages: "Tambah halaman",
+          upload: "Unggah laporan yang dipulihkan",
+          pageLabelTemplate: "Halaman {page}",
+          removePage: "Hapus halaman",
+          moveEarlier: "Pindahkan lebih awal",
+          moveLater: "Pindahkan lebih akhir",
+          minPagesMessage: "Tambahkan setidaknya 2 halaman.",
+          maxPagesMessage: "Maksimal 15 halaman per laporan yang dipulihkan.",
+          successTemplate:
+            "{file} diunggah sebagai satu laporan yang dipulihkan.",
+        },
         features: {
           triage: {
             title: "Pemilahan Cerdas",
@@ -4149,6 +4167,9 @@ export const id: TranslationDictionaryOverride = {
         empty: {
           message:
             "Tidak ada dokumen yang cocok dengan filter. Coba pilih status lain.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count} halaman dipulihkan",
         },
         rowActions: {
           ariaLabel: "Buka tindakan dokumen",

@@ -3730,6 +3730,23 @@ export const th: TranslationDictionaryOverride = {
         dragDrop: "ลากไฟล์มาวางที่นี่ หรือ ",
         browse: "เลือกไฟล์",
         acceptsTemplate: "รองรับ PDF, JPEG, PNG · ขนาดสูงสุด {size}MB ต่อไฟล์",
+        modes: {
+          single: "เอกสารเดียว",
+          multipage: "รายงานหลายหน้า",
+        },
+        recoveredReport: {
+          title: "รายงานหลายหน้า",
+          description: "เพิ่มรูปถ่ายหน้าตามลำดับ",
+          addPages: "เพิ่มหน้า",
+          upload: "อัปโหลดรายงานที่กู้คืน",
+          pageLabelTemplate: "หน้า {page}",
+          removePage: "ลบหน้า",
+          moveEarlier: "ย้ายขึ้นก่อนหน้า",
+          moveLater: "ย้ายลงถัดไป",
+          minPagesMessage: "เพิ่มอย่างน้อย 2 หน้า",
+          maxPagesMessage: "สูงสุด 15 หน้าต่อรายงานที่กู้คืน",
+          successTemplate: "อัปโหลด {file} เป็นรายงานที่กู้คืนหนึ่งฉบับแล้ว",
+        },
         features: {
           triage: {
             title: "ระบบคัดแยกอัจฉริยะ",
@@ -3990,6 +4007,9 @@ export const th: TranslationDictionaryOverride = {
         },
         empty: {
           message: "ไม่พบเอกสารที่ตรงกับเงื่อนไข ลองปรับเปลี่ยนตัวกรองดูนะครับ/คะ",
+        },
+        recoveredReport: {
+          pageCountTemplate: "กู้คืนแล้ว {count} หน้า",
         },
         rowActions: {
           ariaLabel: "เมนูจัดการเอกสาร",

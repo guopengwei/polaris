@@ -3982,6 +3982,24 @@ export const fr: TranslationDictionaryOverride = {
         dragDrop: "Glissez vos fichiers ici, ou ",
         browse: "parcourez vos dossiers",
         acceptsTemplate: "PDF, JPEG, PNG · max {size} Mo par fichier",
+        modes: {
+          single: "Document unique",
+          multipage: "Rapport multipage",
+        },
+        recoveredReport: {
+          title: "Rapport multipage",
+          description: "Ajoutez les photos des pages dans l’ordre.",
+          addPages: "Ajouter des pages",
+          upload: "Téléverser le rapport récupéré",
+          pageLabelTemplate: "Page {page}",
+          removePage: "Retirer la page",
+          moveEarlier: "Déplacer plus tôt",
+          moveLater: "Déplacer plus tard",
+          minPagesMessage: "Ajoutez au moins 2 pages.",
+          maxPagesMessage: "Jusqu’à 15 pages par rapport récupéré.",
+          successTemplate:
+            "{file} a été téléversé comme un seul rapport récupéré.",
+        },
         features: {
           triage: {
             title: "Triage intelligent",
@@ -4252,6 +4270,9 @@ export const fr: TranslationDictionaryOverride = {
         },
         empty: {
           message: "Aucun document trouvé avec ces filtres.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count} pages récupérées",
         },
         rowActions: {
           ariaLabel: "Actions",

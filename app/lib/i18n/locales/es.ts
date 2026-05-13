@@ -3977,6 +3977,23 @@ export const es: TranslationDictionaryOverride = {
         dragDrop: "Arrastra y suelta documentos aquí, o ",
         browse: "busca archivos",
         acceptsTemplate: "Acepta PDF, JPEG, PNG · hasta {size}MB cada uno",
+        modes: {
+          single: "Documento único",
+          multipage: "Informe multipágina",
+        },
+        recoveredReport: {
+          title: "Informe multipágina",
+          description: "Agrega fotos de las páginas en orden.",
+          addPages: "Agregar páginas",
+          upload: "Subir informe recuperado",
+          pageLabelTemplate: "Página {page}",
+          removePage: "Quitar página",
+          moveEarlier: "Mover antes",
+          moveLater: "Mover después",
+          minPagesMessage: "Agrega al menos 2 páginas.",
+          maxPagesMessage: "Hasta 15 páginas por informe recuperado.",
+          successTemplate: "{file} se subió como un informe recuperado.",
+        },
         features: {
           triage: {
             title: "Clasificación inteligente",
@@ -4258,6 +4275,9 @@ export const es: TranslationDictionaryOverride = {
         empty: {
           message:
             "Ningún documento coincide con el filtro. Prueba seleccionando otro estado.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count} páginas recuperadas",
         },
         rowActions: {
           ariaLabel: "Abrir acciones del documento",

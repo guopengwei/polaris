@@ -3883,6 +3883,25 @@ export const ms: TranslationDictionaryOverride = {
         browse: "pilih fail",
         acceptsTemplate:
           "Menyokong PDF, JPEG, PNG · sehingga {size}MB setiap fail",
+        modes: {
+          single: "Dokumen tunggal",
+          multipage: "Laporan berbilang halaman",
+        },
+        recoveredReport: {
+          title: "Laporan berbilang halaman",
+          description: "Tambah foto halaman mengikut susunan.",
+          addPages: "Tambah halaman",
+          upload: "Muat naik laporan dipulihkan",
+          pageLabelTemplate: "Halaman {page}",
+          removePage: "Buang halaman",
+          moveEarlier: "Alih lebih awal",
+          moveLater: "Alih lebih lewat",
+          minPagesMessage: "Tambah sekurang-kurangnya 2 halaman.",
+          maxPagesMessage:
+            "Sehingga 15 halaman bagi setiap laporan dipulihkan.",
+          successTemplate:
+            "{file} dimuat naik sebagai satu laporan dipulihkan.",
+        },
         features: {
           triage: {
             title: "Triage pintar",
@@ -4158,6 +4177,9 @@ export const ms: TranslationDictionaryOverride = {
         empty: {
           message:
             "Tiada dokumen yang sepadan dengan penapis semasa. Cuba pilih status lain.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count} halaman dipulihkan",
         },
         rowActions: {
           ariaLabel: "Buka tindakan dokumen",

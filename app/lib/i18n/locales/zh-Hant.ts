@@ -3697,6 +3697,23 @@ export const zh_Hant: TranslationDictionaryOverride = {
         dragDrop: "將檔案拖放至此，或",
         browse: "選擇檔案",
         acceptsTemplate: "支援 PDF、JPEG、PNG 格式 · 單個檔案最大 {size}MB",
+        modes: {
+          single: "單一文件",
+          multipage: "多頁報告",
+        },
+        recoveredReport: {
+          title: "多頁報告",
+          description: "依照順序加入頁面照片。",
+          addPages: "加入頁面",
+          upload: "上傳復原報告",
+          pageLabelTemplate: "第 {page} 頁",
+          removePage: "移除頁面",
+          moveEarlier: "往前移",
+          moveLater: "往後移",
+          minPagesMessage: "請至少加入 2 頁。",
+          maxPagesMessage: "每份復原報告最多 15 頁。",
+          successTemplate: "{file} 已作為一份復原報告上傳。",
+        },
         features: {
           triage: {
             title: "智慧分類",
@@ -3950,6 +3967,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         empty: {
           message: "目前的篩選條件沒有對應的文件。請嘗試選擇其他狀態。",
+        },
+        recoveredReport: {
+          pageCountTemplate: "已復原 {count} 頁",
         },
         rowActions: {
           ariaLabel: "開啟文件操作選單",

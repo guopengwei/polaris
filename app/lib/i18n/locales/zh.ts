@@ -3697,6 +3697,23 @@ export const zh: TranslationDictionaryOverride = {
         dragDrop: "拖放文件至此，或",
         browse: "浏览文件",
         acceptsTemplate: "支持 PDF、JPEG、PNG · 单个文件最大 {size}MB",
+        modes: {
+          single: "单个文档",
+          multipage: "多页报告",
+        },
+        recoveredReport: {
+          title: "多页报告",
+          description: "按顺序添加页面照片。",
+          addPages: "添加页面",
+          upload: "上传恢复后的报告",
+          pageLabelTemplate: "第 {page} 页",
+          removePage: "移除页面",
+          moveEarlier: "前移",
+          moveLater: "后移",
+          minPagesMessage: "请至少添加 2 页。",
+          maxPagesMessage: "每份恢复报告最多 15 页。",
+          successTemplate: "{file} 已作为一份恢复报告上传。",
+        },
         features: {
           triage: {
             title: "智能分类",
@@ -3950,6 +3967,9 @@ export const zh: TranslationDictionaryOverride = {
         },
         empty: {
           message: "暂无符合筛选条件的文档。请尝试更改筛选状态。",
+        },
+        recoveredReport: {
+          pageCountTemplate: "已恢复 {count} 页",
         },
         rowActions: {
           ariaLabel: "打开文档操作菜单",

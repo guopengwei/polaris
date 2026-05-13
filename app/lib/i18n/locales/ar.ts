@@ -4043,6 +4043,23 @@ export const ar: TranslationDictionaryOverride = {
         dragDrop: "اسحب وأفلت المستندات هنا، أو ",
         browse: "اختر من جهازك",
         acceptsTemplate: "نقبل ملفات PDF وJPEG وPNG · بحد أقصى {size}MB للملف",
+        modes: {
+          single: "مستند واحد",
+          multipage: "تقرير متعدد الصفحات",
+        },
+        recoveredReport: {
+          title: "تقرير متعدد الصفحات",
+          description: "أضف صور الصفحات بالترتيب.",
+          addPages: "إضافة صفحات",
+          upload: "رفع التقرير المستعاد",
+          pageLabelTemplate: "الصفحة {page}",
+          removePage: "إزالة الصفحة",
+          moveEarlier: "نقل للأمام",
+          moveLater: "نقل للخلف",
+          minPagesMessage: "أضف صفحتين على الأقل.",
+          maxPagesMessage: "حتى 15 صفحة لكل تقرير مستعاد.",
+          successTemplate: "تم رفع {file} كتقرير مستعاد واحد.",
+        },
         features: {
           triage: {
             title: "فرز ذكي وتلقائي",
@@ -4310,6 +4327,9 @@ export const ar: TranslationDictionaryOverride = {
         },
         empty: {
           message: "لا توجد مستندات تطابق اختيارك الحالي. جرب تغيير الفلتر.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "تمت استعادة {count} صفحة",
         },
         rowActions: {
           ariaLabel: "خيارات المستند",
