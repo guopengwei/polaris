@@ -91,6 +91,15 @@ export default function ManagedPatientUploadRoute({
         : "",
     [loaderData.token],
   );
+  const recoveredEndpoint = useMemo(
+    () =>
+      loaderData.token
+        ? `/api/managed-patient-upload-links/${encodeURIComponent(
+            loaderData.token,
+          )}/recovered-reports`
+        : "",
+    [loaderData.token],
+  );
 
   return (
     <I18nProvider
@@ -159,6 +168,7 @@ export default function ManagedPatientUploadRoute({
               )}
               <DocumentUploadPanel
                 uploadEndpoint={endpoint}
+                recoveredReportEndpoint={recoveredEndpoint}
                 getAdditionalFormFields={additionalFields}
                 disabled={!agreementAccepted}
                 disabledMessage={copy.agreement.requiredMessage}

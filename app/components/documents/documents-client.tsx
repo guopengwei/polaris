@@ -177,6 +177,7 @@ export function DocumentsClient({
             documentsBasePath={documentsBasePath}
             targetPatientId={patientId}
             showDetailLinks={canViewDetails}
+            recoveredReportEndpoint="/api/documents/recovered-reports"
           />
         ) : null}
         {/* Status Filters */}

@@ -1,9 +1,13 @@
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle,
   FileText,
+  Images,
   Loader2,
   ShieldCheck,
+  Trash2,
   UploadCloud,
   XCircle,
 } from "lucide-react";
@@ -39,6 +43,9 @@ type UploadEntry = {
 
 const MAX_FILE_SIZE_MB = 50;
 const MAX_PARALLEL_DOCUMENT_UPLOADS = 8;
+const MAX_RECOVERY_PAGES = 15;
+const RECOVERY_PAGE_MIME_TYPES = ["image/jpeg", "image/png"] as const;
+const RECOVERY_PAGE_ACCEPT_ATTR = RECOVERY_PAGE_MIME_TYPES.join(",");
 
 type QueuedUpload = {
   id: string;
@@ -52,6 +59,7 @@ type DocumentUploadPanelProps = {
   targetPatientId?: string;
   showDetailLinks?: boolean;
   uploadEndpoint?: string;
+  recoveredReportEndpoint?: string;
   getAdditionalFormFields?: () => Record<string, string> | null;
   disabled?: boolean;
   disabledMessage?: string;
@@ -65,6 +73,7 @@ export function DocumentUploadPanel({
   targetPatientId,
   showDetailLinks = true,
   uploadEndpoint = "/api/documents",
+  recoveredReportEndpoint,
   getAdditionalFormFields,
   disabled = false,
   disabledMessage,
@@ -76,7 +85,11 @@ export function DocumentUploadPanel({
   const processQueuedUploadsRef = useRef<() => void>(() => undefined);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
   const [isDragging, setIsDragging] = useState(false);
+  const [mode, setMode] = useState<"single" | "multipage">("single");
+  const [recoveryPages, setRecoveryPages] = useState<File[]>([]);
   const tu = useTranslations().dashboard.documents.upload;
+  const recoveredEndpoint =
+    recoveredReportEndpoint ?? "/api/documents/recovered-reports";
 
   const uploadList = useMemo(() => Array.from(uploads.values()), [uploads]);
 
@@ -378,14 +391,249 @@ export function DocumentUploadPanel({
     [enqueueUpload, processQueuedUploads],
   );
 
+  const appendRecoveryPages = useCallback(
+    (files: FileList | File[]) => {
+      const messages = tu.messages;
+      const recovered = tu.recoveredReport;
+
+      if (disabled) {
+        if (disabledMessage) {
+          toast.error(disabledMessage);
+        }
+        return;
+      }
+
+      const acceptedPages = Array.from(files).flatMap((file) => {
+        if (!isRecoveryPageAllowed(file)) {
+          toast.error(
+            messages.invalidTypeTemplate.replace("{file}", file.name),
+          );
+          return [];
+        }
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+          toast.error(
+            messages.tooLargeTemplate
+              .replace("{file}", file.name)
+              .replace("{size}", String(MAX_FILE_SIZE_MB)),
+          );
+          return [];
+        }
+        return [file];
+      });
+
+      if (acceptedPages.length === 0) return;
+
+      const availableSlots = MAX_RECOVERY_PAGES - recoveryPages.length;
+      if (availableSlots <= 0) {
+        toast.error(recovered.maxPagesMessage);
+        return;
+      }
+
+      if (acceptedPages.length > availableSlots) {
+        toast.error(recovered.maxPagesMessage);
+      }
+      setRecoveryPages((prev) => [
+        ...prev,
+        ...acceptedPages.slice(0, availableSlots),
+      ]);
+    },
+    [disabled, disabledMessage, recoveryPages.length, tu],
+  );
+
+  const removeRecoveryPage = useCallback((index: number) => {
+    setRecoveryPages((prev) => prev.filter((_, current) => current !== index));
+  }, []);
+
+  const moveRecoveryPage = useCallback((index: number, direction: -1 | 1) => {
+    setRecoveryPages((prev) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const next = [...prev];
+      const [page] = next.splice(index, 1);
+      if (!page) return prev;
+      next.splice(targetIndex, 0, page);
+      return next;
+    });
+  }, []);
+
+  const startRecoveredReportUpload = useCallback(() => {
+    const messages = tu.messages;
+    const recovered = tu.recoveredReport;
+
+    if (disabled) {
+      if (disabledMessage) {
+        toast.error(disabledMessage);
+      }
+      return;
+    }
+    if (recoveryPages.length < 2) {
+      toast.error(recovered.minPagesMessage);
+      return;
+    }
+
+    const id = crypto.randomUUID();
+    const title = titleFromFileName(recoveryPages[0]?.name ?? recovered.title);
+    const totalSize = recoveryPages.reduce((sum, file) => sum + file.size, 0);
+    setUploads((prev) =>
+      new Map(prev).set(id, {
+        id,
+        fileName: title,
+        size: totalSize,
+        progress: 0,
+        status: "uploading",
+      }),
+    );
+
+    const xhr = new XMLHttpRequest();
+    xhr.upload.addEventListener("progress", (event) => {
+      if (!event.lengthComputable) return;
+      const percent = Math.round((event.loaded / event.total) * 100);
+      mutateUpload(id, (entry) => ({ ...entry, progress: percent }));
+    });
+
+    xhr.addEventListener("load", () => {
+      const { body: response, parseError } = safeParseDocumentResponse(xhr);
+
+      if (!response && parseError) {
+        console.warn("Recovered report response parse failed", parseError);
+      }
+
+      if (
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        response?.status === "success"
+      ) {
+        mutateUpload(id, (entry) => ({
+          ...entry,
+          status: "success",
+          progress: 100,
+          warning: response?.warnings?.at(0),
+        }));
+        if (response?.warnings?.length) {
+          toast.warning(`${title}: ${response.warnings[0]}`);
+        } else {
+          toast.success(recovered.successTemplate.replace("{file}", title));
+        }
+        setRecoveryPages([]);
+        onUploadComplete?.();
+        scheduleRemoval(id);
+        return;
+      }
+
+      if (xhr.status === 402) {
+        const paymentMessage =
+          response?.message || messages.paymentRequiredToast;
+        mutateUpload(id, (entry) => ({
+          ...entry,
+          status: "error",
+          progress: 100,
+          error: paymentMessage,
+        }));
+        toast.error(`${title}: ${paymentMessage}`);
+        onPaymentRequired?.();
+        scheduleRemoval(id, 6000);
+        return;
+      }
+
+      const traceSuffix = response?.traceId
+        ? ` (trace ${response.traceId})`
+        : "";
+      const message =
+        response?.message ||
+        (parseError ? messages.unexpectedResponse : null) ||
+        xhr.statusText ||
+        messages.uploadFailed;
+      const errorMessage = `${message}${traceSuffix}`;
+      if (response?.traceId) {
+        console.error("[documents.recovered-report-upload]", {
+          traceId: response.traceId,
+          status: xhr.status,
+        });
+      }
+      mutateUpload(id, (entry) => ({
+        ...entry,
+        status: "error",
+        progress: 100,
+        error: errorMessage,
+      }));
+      toast.error(`${title}: ${errorMessage}`);
+      scheduleRemoval(id, 6000);
+    });
+
+    xhr.addEventListener("error", () => {
+      mutateUpload(id, (entry) => ({
+        ...entry,
+        status: "error",
+        error: messages.unreachable,
+      }));
+      toast.error(`${title}: ${messages.uploadFailed}`);
+      scheduleRemoval(id, 6000);
+    });
+
+    xhr.addEventListener("abort", () => {
+      mutateUpload(id, (entry) => ({
+        ...entry,
+        status: "error",
+        error: messages.unreachable,
+      }));
+      toast.error(`${title}: ${messages.uploadFailed}`);
+      scheduleRemoval(id, 6000);
+    });
+
+    const formData = new FormData();
+    for (const page of recoveryPages) {
+      formData.append("pages", page);
+    }
+    formData.append("title", title);
+    if (targetPatientId) {
+      formData.append("patientId", targetPatientId);
+    }
+    const additionalFields = getAdditionalFormFields?.();
+    if (additionalFields) {
+      for (const [key, value] of Object.entries(additionalFields)) {
+        formData.append(key, value);
+      }
+    }
+
+    try {
+      xhr.open("POST", recoveredEndpoint);
+      xhr.send(formData);
+    } catch (error) {
+      console.warn("Recovered report request failed to start", error);
+      mutateUpload(id, (entry) => ({
+        ...entry,
+        status: "error",
+        error: messages.unreachable,
+      }));
+      toast.error(`${title}: ${messages.uploadFailed}`);
+      scheduleRemoval(id, 6000);
+    }
+  }, [
+    disabled,
+    disabledMessage,
+    getAdditionalFormFields,
+    mutateUpload,
+    onPaymentRequired,
+    onUploadComplete,
+    recoveredEndpoint,
+    recoveryPages,
+    scheduleRemoval,
+    targetPatientId,
+    tu,
+  ]);
+
   const handleFileSelect = useCallback(
     (event: FormEvent<HTMLInputElement>) => {
       const files = event.currentTarget.files;
       if (!files) return;
-      queueFiles(files);
+      if (mode === "multipage") {
+        appendRecoveryPages(files);
+      } else {
+        queueFiles(files);
+      }
       event.currentTarget.value = "";
     },
-    [queueFiles],
+    [appendRecoveryPages, mode, queueFiles],
   );
 
   const handleDrag = useCallback((event: DragEvent<HTMLButtonElement>) => {
@@ -404,16 +652,56 @@ export function DocumentUploadPanel({
       event.stopPropagation();
       setIsDragging(false);
       if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
-        queueFiles(event.dataTransfer.files);
+        if (mode === "multipage") {
+          appendRecoveryPages(event.dataTransfer.files);
+        } else {
+          queueFiles(event.dataTransfer.files);
+        }
       }
     },
-    [queueFiles],
+    [appendRecoveryPages, mode, queueFiles],
   );
 
-  const acceptAttr = SUPPORTED_DOCUMENT_MIME_TYPES.join(",");
+  const acceptAttr =
+    mode === "multipage"
+      ? RECOVERY_PAGE_ACCEPT_ATTR
+      : SUPPORTED_DOCUMENT_MIME_TYPES.join(",");
+  const dropIcon =
+    mode === "multipage" ? (
+      <Images className="mx-auto mb-4 size-10 text-muted-foreground" />
+    ) : (
+      <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
+    );
 
   return (
-    <section className="space-y-4 rounded-lg border border-border/60 bg-muted/10 p-4">
+    <section className="flex flex-col gap-4 rounded-lg border border-border/60 bg-muted/10 p-4">
+      <div className="inline-flex w-fit rounded-md border border-border bg-background p-1">
+        <button
+          type="button"
+          aria-pressed={mode === "single"}
+          className={`rounded px-3 py-1.5 font-medium text-sm transition ${
+            mode === "single"
+              ? "bg-primary text-primary-foreground shadow-xs"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+          onClick={() => setMode("single")}
+        >
+          {tu.modes.single}
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === "multipage"}
+          className={`rounded px-3 py-1.5 font-medium text-sm transition ${
+            mode === "multipage"
+              ? "bg-primary text-primary-foreground shadow-xs"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+          onClick={() => setMode("multipage")}
+        >
+          {tu.modes.multipage}
+        </button>
+      </div>
+
       <button
         type="button"
         className={`w-full rounded-lg border-2 border-dashed p-6 text-center transition ${
@@ -435,17 +723,95 @@ export function DocumentUploadPanel({
           className="hidden"
           onChange={handleFileSelect}
         />
-        <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
+        {dropIcon}
         <p className="text-muted-foreground text-sm">
-          {tu.dragDrop}{" "}
+          {mode === "multipage" ? tu.recoveredReport.description : tu.dragDrop}{" "}
           <span className="font-semibold text-primary underline-offset-2 hover:underline">
-            {tu.browse}
+            {mode === "multipage" ? tu.recoveredReport.addPages : tu.browse}
           </span>
         </p>
         <p className="mt-2 text-muted-foreground text-xs">
-          {tu.acceptsTemplate.replace("{size}", String(MAX_FILE_SIZE_MB))}
+          {mode === "multipage"
+            ? tu.recoveredReport.maxPagesMessage
+            : tu.acceptsTemplate.replace("{size}", String(MAX_FILE_SIZE_MB))}
         </p>
       </button>
+
+      {mode === "multipage" ? (
+        <div className="flex flex-col gap-3 rounded-lg border border-border/60 bg-background p-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">{tu.recoveredReport.title}</p>
+              <p className="text-muted-foreground text-sm">
+                {tu.recoveredReport.description}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm shadow-xs transition hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+              disabled={recoveryPages.length < 2}
+              onClick={startRecoveredReportUpload}
+            >
+              {tu.recoveredReport.upload}
+            </button>
+          </div>
+          {recoveryPages.length < 2 ? (
+            <p className="text-muted-foreground text-sm">
+              {tu.recoveredReport.minPagesMessage}
+            </p>
+          ) : null}
+          {recoveryPages.length > 0 ? (
+            <ol className="grid gap-2">
+              {recoveryPages.map((file, index) => (
+                <li
+                  key={`${file.name}-${index}`}
+                  className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm">
+                      {tu.recoveredReport.pageLabelTemplate.replace(
+                        "{page}",
+                        String(index + 1),
+                      )}
+                    </p>
+                    <p className="truncate text-muted-foreground text-xs">
+                      {file.name}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={tu.recoveredReport.moveEarlier}
+                      className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+                      disabled={index === 0}
+                      onClick={() => moveRecoveryPage(index, -1)}
+                    >
+                      <ArrowUp aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={tu.recoveredReport.moveLater}
+                      className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+                      disabled={index === recoveryPages.length - 1}
+                      onClick={() => moveRecoveryPage(index, 1)}
+                    >
+                      <ArrowDown aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={tu.recoveredReport.removePage}
+                      className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-destructive"
+                      onClick={() => removeRecoveryPage(index)}
+                    >
+                      <Trash2 aria-hidden />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </div>
+      ) : null}
 
       {showFeatures ? (
         <div className="grid gap-4 text-sm md:grid-cols-2">
@@ -565,6 +931,14 @@ function UploadRow({
 
 function isFileAllowed(file: File) {
   return SUPPORTED_DOCUMENT_MIME_SET.has(file.type);
+}
+
+function isRecoveryPageAllowed(file: File) {
+  return RECOVERY_PAGE_MIME_TYPES.some((mimeType) => mimeType === file.type);
+}
+
+function titleFromFileName(fileName: string) {
+  return fileName.replace(/\.[^.]+$/u, "").trim() || fileName;
 }
 
 function formatBytes(bytes: number) {
