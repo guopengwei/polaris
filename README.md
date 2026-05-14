@@ -22,6 +22,20 @@ Polaris supports:
 - background processing through Cloudflare Queues and dedicated worker services
 - Cloudflare D1, R2, KV, Email, and Analytics Engine integrations
 
+## Documentation
+
+Detailed product and technical documentation can be found in the `docs/` directory:
+
+- **[Product Requirements Document (PRD)](./docs/PRD.md):** Target audience, core features, and clinical intelligence mechanisms.
+- **[Technical Design Document (TDD)](./docs/TDD.md):** Architecture, Cloudflare Workers infrastructure, database schema, and queue processing.
+
+### Runbooks
+
+For detailed operational procedures, refer to the runbooks:
+- **[Deployment Runbook](./docs/runbooks/DEPLOYMENT.md):** Staging and production deployments.
+- **[Database Management Runbook](./docs/runbooks/DATABASE.md):** D1 migrations, database seeding, and admin creation.
+- **[Operations Runbook](./docs/runbooks/OPERATIONS.md):** Queue management, environment variables, and performance testing.
+
 ## Repository layout
 
 - `app/`: React Router application code, route modules, loaders/actions, shared
@@ -29,6 +43,7 @@ Polaris supports:
 - `workers/`: Cloudflare Worker entrypoints and shared runtime utilities
 - `tests/`: Vitest coverage for routes, services, workers, UI, and scripts
 - `scripts/`: deployment, env, queue, i18n, perf, and admin helpers
+- `docs/`: product, technical, and operational documentation (PRD, TDD, Runbooks)
 - `config/`: environment manifest plus bundled NCCN guideline content
 - `drizzle/`: D1 migration files
 - `public/`: static assets and fonts
@@ -92,18 +107,8 @@ Useful follow-ups:
 | `pnpm lint` | Run Biome checks plus TypeScript |
 | `pnpm test` | Run the full Vitest suite |
 | `pnpm test:coverage` | Run tests with coverage enabled |
-| `pnpm queue:process` | Run the local queue processing harness |
-| `pnpm queue:process-stuck` | Exercise stuck-document recovery flow |
-| `pnpm env:check` | Validate `.dev.vars` against the manifest |
-| `pnpm env:push` | Push secrets to development workers |
-| `pnpm env:push:staging` | Push secrets to remote staging workers |
-| `pnpm env:push:production` | Push secrets to remote production workers |
-| `pnpm deploy` | Deploy the primary app worker |
-| `pnpm deploy:all:staging` | Deploy all workers to staging |
-| `pnpm deploy:all:production` | Deploy all workers to production |
 
-For detailed operational commands, see
-[`scripts/README.md`](./scripts/README.md).
+*For operational commands (deployments, environment variables, database, queues), please refer to the [Runbooks](./docs/runbooks/).*
 
 ## Testing and code quality
 
@@ -116,29 +121,6 @@ For detailed operational commands, see
   `~/*` -> `app/*` and `@workers/*` -> `workers/*`.
 - Pre-commit hooks run `pnpm check` and `pnpm typecheck`; commit messages are
   validated with Conventional Commits via `commitlint`.
-
-## Deployment and environment notes
-
-- Secrets are managed from `.dev.vars` and pushed to Cloudflare with the
-  `env:push*` scripts. Do not commit real secrets.
-- To push secrets to remote workers, update `.dev.vars`, run `pnpm env:check`,
-  then use `pnpm env:push:staging` for staging or
-  `pnpm env:push:production` for production.
-- Typical remote rollout sequence:
-
-```bash
-pnpm env:check
-pnpm env:push:staging
-pnpm deploy:all:staging
-```
-
-- For production, replace the staging commands with
-  `pnpm env:push:production` and `pnpm deploy:all:production`.
-- Worker bindings and generated runtime types are coupled. After changing
-  `wrangler*.jsonc` files or bindings, run `pnpm typegen`.
-- The repo includes separate Wrangler configs for app, service, analytics, and
-  queue workers. Use the `deploy:all*` scripts when you need the full platform
-  deployed in dependency order.
 
 ## Contributing
 
