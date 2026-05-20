@@ -17,7 +17,7 @@ import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
-const MODEL_NAME = "gemini-3-flash-preview";
+const MODEL_NAME = "gemini-3.5-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const PRIOR_DATE_CONTEXT_PATTERN =

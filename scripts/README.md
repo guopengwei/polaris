@@ -377,7 +377,7 @@ GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --file ./path/to/document.pdf
 GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --prompt "Extract all lab results"
 
 # With different model
-GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --model gemini-3-flash-preview
+GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --model gemini-3.5-flash
 ```
 
 **Purpose:** Quick PDF analysis for testing and development.
@@ -385,7 +385,7 @@ GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --model gemini-3-flash-preview
 **Options:**
 - `--file <path>` - Path to PDF file (default: hu_full.pdf)
 - `--prompt <text>` - Custom analysis prompt
-- `--model <name>` - Gemini model (default: gemini-3-flash-preview)
+- `--model <name>` - Gemini model (default: gemini-3.5-flash)
 
 **Requirements:** GEMINI_API_KEY environment variable must be set.
 

@@ -45,7 +45,7 @@ function mockGeminiResponse(markdown: string) {
   return {
     text: () => markdown,
     response: {
-      modelVersion: "gemini-3-flash-preview",
+      modelVersion: "gemini-3.5-flash",
       candidates: [
         {
           content: {
@@ -105,7 +105,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");
     expect(result.markdown).not.toContain("Assistant Quick Take");
-    expect(result.model).toBe("gemini-3-flash-preview");
+    expect(result.model).toBe("gemini-3.5-flash");
   });
 
   it("adds language instructions to the prompt when requested", async () => {
@@ -228,7 +228,7 @@ describe("generateGeminiMarkdown helper", () => {
           },
         },
       ],
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
     });
 
     const result = await generateGeminiMarkdown({
@@ -255,5 +255,54 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toContain("Fallback.");
     expect(result.markdown).toContain("Processed via OpenAI.");
     expect(createResponse).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses Gemini model IDs with the OpenAI-compatible extraction provider", async () => {
+    const logger = createLogger();
+    const buffer = new TextEncoder().encode("image-bytes").buffer;
+
+    generateContentMock.mockRejectedValue(
+      new GeminiExtractionError("google unavailable", { status: 503 }),
+    );
+
+    const createResponse = vi.fn().mockResolvedValue({
+      choices: [
+        {
+          message: {
+            role: "assistant",
+            content:
+              "Assistant Quick Take: Gemini fallback.\n\n## Notes\nProcessed via compatible Gemini.",
+          },
+        },
+      ],
+      model: "gemini-3.5-flash",
+    });
+
+    const result = await generateGeminiMarkdown({
+      buffer,
+      documentTitle: "Fallback",
+      mimeType: "image/png",
+      ingestStrategy: "gemini_image",
+      logger,
+      google: { apiKey: "test-key" },
+      openAi: {
+        apiKey: "openai-key",
+        baseUrl: "https://example.com/v1",
+        model: "gemini-3.5-flash",
+        client: {
+          chat: {
+            completions: {
+              create: createResponse,
+            },
+          },
+        } as unknown as OpenAI,
+      },
+    });
+
+    expect(result.summary).toContain("Gemini fallback.");
+    expect(result.markdown).toContain("Processed via compatible Gemini.");
+    expect(createResponse.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({ model: "gemini-3.5-flash" }),
+    );
   });
 });

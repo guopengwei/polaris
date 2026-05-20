@@ -96,7 +96,7 @@ describe("document worker binary ingest", () => {
       markdown: "# Report\nStable disease noted.",
       summary: "Patient remains stable with current therapy.",
       rawResponse: { id: "mock-response" },
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
       latencyMs: 845,
       documentType: "Pathology report",
       documentTypeSource: "inline",
@@ -248,7 +248,7 @@ describe("document worker binary ingest", () => {
       ? (JSON.parse(insight.extractionMetadata) as Record<string, unknown>)
       : {};
     expect(extractionMetadata).toMatchObject({
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
       latencyMs: 845,
       ingestStrategy: "gemini_pdf",
     });
@@ -284,7 +284,7 @@ describe("document worker binary ingest", () => {
       markdown: "## Imaging\nNo concerning findings.",
       summary: "Scans show no progression.",
       rawResponse: { id: "img-response" },
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
       latencyMs: 632,
       documentType: "Radiology report",
       documentTypeSource: "inline",
@@ -520,7 +520,7 @@ describe("document worker binary ingest", () => {
         markdown: "# Result\nFindings noted.",
         summary: "Burst document processed.",
         rawResponse: { id: "burst" },
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.5-flash",
         latencyMs: 120,
       };
     });
@@ -743,7 +743,7 @@ describe("document worker binary ingest", () => {
         markdown: "# Report\nStable disease noted.",
         summary: "Follow-up generation should fail cleanly.",
         rawResponse: { id: "mock-response" },
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.5-flash",
         latencyMs: 845,
         documentType: "Pathology report",
         documentTypeSource: "inline",

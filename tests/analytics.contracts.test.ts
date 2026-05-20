@@ -185,7 +185,7 @@ describe("analytics contracts", () => {
     metrics.record("gemini.call", {
       dims: {
         feature: "assistant.chat",
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash",
         status: "succeeded",
       },
       values: {
@@ -219,7 +219,7 @@ describe("analytics contracts", () => {
     expect(points[0]?.doubles).toEqual([640, 320]);
     expect(points[0]?.blobs?.[5]).toBe("succeeded");
     expect(points[0]?.blobs?.[6]).toBe("assistant.chat");
-    expect(points[0]?.blobs?.[7]).toBe("gemini-2.5-flash");
+    expect(points[0]?.blobs?.[7]).toBe("gemini-3.5-flash");
 
     expect(points[1]?.indexes).toEqual(["app:queue.job"]);
     expect(points[1]?.doubles).toEqual([275, 2]);

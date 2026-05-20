@@ -57,7 +57,7 @@ export interface GeminiResult {
 type GeminiProvider = "google" | "openai";
 type ProviderMode = "auto" | "google" | "openai";
 
-const DEFAULT_GOOGLE_MODEL = "gemini-3-flash-preview";
+const DEFAULT_GOOGLE_MODEL = "gemini-3.5-flash";
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_BASE_MS = 500;
 const DEFAULT_BACKOFF_MAX_MS = 5_000;
@@ -274,19 +274,21 @@ export class GeminiAdapter {
     return this.defaultModel;
   }
 
-  private resolveOpenAiModel(requestedModel?: string): string {
+  private resolveOpenAiModel(
+    requestedModel?: string,
+    fallbackModel?: string,
+  ): string {
     const candidate = requestedModel?.trim();
-    if (candidate && !candidate.toLowerCase().startsWith("gemini")) {
+    if (candidate) {
       return candidate;
     }
     const configured = this.openAiModel?.trim();
-    if (configured && !configured.toLowerCase().startsWith("gemini")) {
+    if (configured) {
       return configured;
     }
-    if (configured) {
-      throw new Error(
-        "OpenAI model configured for Gemini fallback must be an OpenAI-compatible model identifier (e.g. gpt-4o-mini), not a Gemini model name.",
-      );
+    const fallback = fallbackModel?.trim();
+    if (fallback) {
+      return fallback;
     }
     throw new Error(
       "OPENAI_MODEL must be configured when using the OpenAI-compatible Gemini provider.",
@@ -467,7 +469,7 @@ export class GeminiAdapter {
     }
 
     try {
-      const targetModel = this.resolveOpenAiModel(config.model ?? model);
+      const targetModel = this.resolveOpenAiModel(config.model, model);
       const response = await this.openAiClient.chat.completions.create({
         model: targetModel,
         messages: [

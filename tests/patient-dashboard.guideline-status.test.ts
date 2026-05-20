@@ -114,7 +114,7 @@ describe("patient guideline status", () => {
       pdfKey: null,
       status: "completed",
       currentStage: "completed",
-      model: "gemini-3.1-pro-preview",
+      model: "gemini-3.5-flash",
       latencyMs: 43_397,
       metadata: null,
       generatedAt,

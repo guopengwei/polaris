@@ -25,7 +25,7 @@ Polaris is a comprehensive healthcare platform designed to assist patients, care
 Polaris employs a multi-agent AI architecture to extract, synthesize, and recommend clinical actions based on patient data. This engine is broken down into several specialized modules:
 
 #### A. Advanced Clinical Trial Matching
-- **Semantic Term Extraction:** The system uses Gemini (e.g., `gemini-3-flash-preview`) to extract structured search terms from the patient's medical summary, including specific primary conditions, cancer subtypes, biomarkers, mutations, variants, and staging.
+- **Semantic Term Extraction:** The system uses Gemini (e.g., `gemini-3.5-flash`) to extract structured search terms from the patient's medical summary, including specific primary conditions, cancer subtypes, biomarkers, mutations, variants, and staging.
 - **Exclusion & Conflict Detection:** Automatically identifies terms that make a trial irrelevant (e.g., if a patient has "Extrahepatic" disease, "Intrahepatic" is a negative keyword; checking organ function conflicts).
 - **Heuristic Scoring & Signal Generation:** A multi-tier matching algorithm evaluates trials and assigns a "Disease Match Factor." It generates specific match signals (e.g., `Biomarker: BRAF`, `Mutation: V600E`, `Matches cancer subtype: Non-Small Cell Lung Cancer`) and scores geographic relevance by `city`, `region`, or `country`.
 

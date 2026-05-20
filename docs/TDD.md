@@ -11,7 +11,7 @@ Polaris is built as a modern, serverless monorepo application. It leverages a mi
 - **Authentication:** Better Auth.
 - **Storage & Assets:** Cloudflare R2 (for PDFs, document images, and avatars).
 - **Message Queues:** Cloudflare Queues for asynchronous processing.
-- **AI/LLM Integrations:** Google Gemini (via `@google/genai` and `@ai-sdk/google`) primarily `gemini-3.1-pro-preview` and `gemini-3-flash-preview`.
+- **AI/LLM Integrations:** Google Gemini (via `@google/genai` and `@ai-sdk/google`), standardized on `gemini-3.5-flash`.
 
 ## 2. Infrastructure & Workers
 To ensure high availability and prevent single points of failure, the backend is split into multiple dedicated Cloudflare Workers, defined by individual `wrangler.*.jsonc` files:
@@ -27,7 +27,7 @@ To ensure high availability and prevent single points of failure, the backend is
 Heavy AI analysis is delegated to distinct queues and worker deployments to maintain strict separation of concerns and handle massive token contexts:
 
 - **`wrangler.trials.jsonc` (`trial-matcher` worker)**: 
-  - Uses `gemini-3-flash-preview` to run a specialized extraction prompt targeting clinical trial parameters (`condition`, `cancerSubtype`, `biomarkers`, `mutations`, `variants`, `staging`). 
+  - Uses `gemini-3.5-flash` to run a specialized extraction prompt targeting clinical trial parameters (`condition`, `cancerSubtype`, `biomarkers`, `mutations`, `variants`, `staging`). 
   - Implements a heuristic `TrialMatcherEngine` evaluating parsed Gemini JSON against trial databases. Computes a `diseaseMatchFactor` and handles geographic location tiering (`city`, `region`, `country`).
   - Calculates granular match signals directly to D1 (e.g., checking if a trial matches cancer subtype, applying penalty modifiers for missing subtypes or basket trials).
 - **`wrangler.guideline.jsonc`**: 
@@ -36,7 +36,7 @@ Heavy AI analysis is delegated to distinct queues and worker deployments to main
 - **`wrangler.molecular-tumor-board.jsonc`**: 
   - Implements a "V5" two-pass strategy:
     1. **Extraction Pass:** Pulls highly structured data out of massive pathology and genomics OCR outputs.
-    2. **Synthesis Pass:** Feeds the structured extraction back into `gemini-3.1-pro-preview` with strict markdown generation rules.
+    2. **Synthesis Pass:** Feeds the structured extraction back into `gemini-3.5-flash` with strict markdown generation rules.
   - Uses a **Quality Correction Prompt** loop to enforce formatting rules.
   - Executes a dedicated translation prompt step that explicitly freezes markdown syntax, citation markers, and English medical terminology while translating prose.
 - **`wrangler.deep-search.jsonc`**: 

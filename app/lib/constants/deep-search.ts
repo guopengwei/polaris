@@ -1,5 +1,5 @@
-export const DEEP_SEARCH_MODEL = "gemini-3.1-pro-preview" as const;
-export const DEEP_SEARCH_FINAL_REPORT_MODEL = "gemini-3.1-pro-preview" as const;
+export const DEEP_SEARCH_MODEL = "gemini-3.5-flash" as const;
+export const DEEP_SEARCH_FINAL_REPORT_MODEL = "gemini-3.5-flash" as const;
 export const MAX_DEEP_SEARCH_ROUNDS = 3 as const;
 export const MIN_DEEP_SEARCH_ROUNDS = 1 as const;
 export const DEFAULT_DEEP_SEARCH_ROUNDS = MAX_DEEP_SEARCH_ROUNDS;
