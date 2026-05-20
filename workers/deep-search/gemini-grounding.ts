@@ -201,7 +201,6 @@ export async function generateDeepSearchReport(
       model: options?.model ?? FINAL_REPORT_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
-        topP: 0.95,
         maxOutputTokens: 65536,
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
@@ -352,8 +351,6 @@ async function callGeminiGroundedRound(
       model: options.model,
       contents: prompt as never,
       config: {
-        topP: 0.9,
-        topK: 40,
         maxOutputTokens: options.maxTokens,
         tools: options.tools,
         thinkingConfig: {

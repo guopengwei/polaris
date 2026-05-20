@@ -824,7 +824,6 @@ async function translateMarkdownReport(
     model,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      topP: 0.95,
       maxOutputTokens: 65536,
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.MEDIUM,

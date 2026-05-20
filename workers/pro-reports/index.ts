@@ -24,7 +24,7 @@ import {
   processPatientEducation,
 } from "./patient-education";
 
-const DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview" as const;
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
 
 type ProReportsWorkerEnv = Env & {

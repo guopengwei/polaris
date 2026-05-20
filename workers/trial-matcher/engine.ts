@@ -20,7 +20,7 @@ import {
   MAX_TRIAL_ASSESSMENT_LIMIT,
 } from "~/lib/services/trial-matching/constants";
 
-const SEARCH_MODEL = "gemini-3-flash-preview";
+const SEARCH_MODEL = "gemini-3.5-flash";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
 const MAX_CONTEXT_CHARS = 50_000;

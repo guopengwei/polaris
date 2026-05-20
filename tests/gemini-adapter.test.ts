@@ -42,7 +42,7 @@ describe("GeminiAdapter", () => {
       namespace: "pipeline",
       fingerprint: await import("@workers/shared/llm-cache").then((m) =>
         m.hashFingerprint([
-          "gemini-3-flash-preview",
+          "gemini-3.5-flash",
           "Summarise document",
           "",
           "en",
@@ -102,7 +102,7 @@ describe("GeminiAdapter", () => {
       breaker,
       logger,
       apiKey: "custom-key",
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
       maxAttempts: 2,
       backoffBaseMs: 100,
       backoffMaxMs: 1000,
@@ -136,7 +136,7 @@ describe("GeminiAdapter", () => {
           message: { role: "assistant", content: "fallback response" },
         },
       ],
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
     });
 
     const adapter = new GeminiAdapter({
@@ -162,5 +162,60 @@ describe("GeminiAdapter", () => {
     expect(result.text).toBe("fallback response");
     expect(result.provider).toBe("openai");
     expect(createResponse).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows Gemini model IDs for the OpenAI-compatible provider", async () => {
+    const context = await createTestContext({ seed: false });
+    contexts.push(context);
+    const cache = await EncryptedLlmCache.fromEnv(context.env);
+    const breaker = new CircuitBreaker({
+      failureThreshold: 3,
+      successThreshold: 1,
+    });
+    const logger = createLogger("test-ai");
+
+    const env = {
+      ...context.env,
+      GEMINI_API_KEY: "",
+      GENAI_PROVIDER_MODE: "openai",
+      OPENAI_API_KEY: "openai-key",
+      OPENAI_BASE_URL: "https://example.com/v1",
+      OPENAI_MODEL: "gemini-3.5-flash",
+    } as unknown as typeof context.env;
+
+    const createResponse = vi.fn().mockResolvedValue({
+      choices: [
+        {
+          message: { role: "assistant", content: "gemini fallback response" },
+        },
+      ],
+      model: "gemini-3.5-flash",
+    });
+
+    const adapter = new GeminiAdapter({
+      env,
+      cache,
+      breaker,
+      logger,
+      openAiClient: {
+        chat: {
+          completions: {
+            create: createResponse,
+          },
+        },
+      } as unknown as OpenAI,
+    });
+
+    const result = await adapter.generateText({
+      namespace: "pipeline",
+      prompt: "Summarize findings",
+      metadata: { taskId: "gemini-compatible-fallback-test" },
+    });
+
+    expect(result.text).toBe("gemini fallback response");
+    expect(result.provider).toBe("openai");
+    expect(createResponse).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "gemini-3.5-flash" }),
+    );
   });
 });

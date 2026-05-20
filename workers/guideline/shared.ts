@@ -57,7 +57,7 @@ export type {
   TreatmentStrategySection,
 };
 
-export const MODEL_NAME = "gemini-3.1-pro-preview";
+export const MODEL_NAME = "gemini-3.5-flash";
 
 export async function loadAnalysisRun(
   context: GuidelineRouteContext,

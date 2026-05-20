@@ -10,7 +10,7 @@ import type {
 import type { GeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import { buildLanguageInstruction } from "~/lib/i18n/language-names";
 
-const GOOGLE_MODEL_NAME = "gemini-3-flash-preview";
+const GOOGLE_MODEL_NAME = "gemini-3.5-flash";
 const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;
@@ -126,13 +126,8 @@ type GeminiContent = {
 
 function resolveOpenAiModel(model?: string): string {
   const trimmed = model?.trim();
-  if (trimmed && !trimmed.toLowerCase().startsWith("gemini")) {
-    return trimmed;
-  }
   if (trimmed) {
-    throw new GeminiExtractionError(
-      "OpenAI model for Gemini fallback must be an OpenAI-compatible identifier (e.g. gpt-4o-mini), not a Gemini model name.",
-    );
+    return trimmed;
   }
   throw new GeminiExtractionError(
     "OPENAI_MODEL must be configured for OpenAI-compatible Gemini document extraction",
