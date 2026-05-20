@@ -1,62 +1,261 @@
 # Product Requirements Document (PRD): Polaris
 
-## 1. Product Overview
-Polaris is a comprehensive healthcare platform designed to assist patients, caregivers, and medical professionals in navigating complex oncology and medical data. By leveraging advanced AI models (Google Gemini) and processing medical documents, the application provides personalized clinical insights, clinical trial matching, treatment guideline analysis, and molecular tumor board evaluations.
+## 1. Product Vision & Value Proposition
+Polaris is an enterprise-grade oncology clinical intelligence and research orchestration platform designed to bridge the critical gap between complex medical datasets, patients, proxy caregivers, and scientific research. 
 
-## 2. Target Audience
-- **Patients:** Individuals seeking to understand their medical documents, find clinical trials, and receive second opinions.
-- **Caregivers (Proxy Users):** Family members or professional caregivers managing healthcare data and navigating treatment options on behalf of patients.
-- **Medical Professionals:** Clinicians reviewing structured data, guideline analyses, and Molecular Tumor Board recommendations.
-- **Administrators:** System admins managing users, audits, billing, and platform configurations.
+Navigating oncology diagnoses, genetic alterations, and treatment pathways is notoriously overwhelming. Polaris solves this by leveraging advanced AI models (Google Gemini 1.5/3.5 Pro and Flash) to process, structure, and synthesize unstructured medical reports (e.g., pathology, genomics, clinical notes) into actionable clinical insights.
 
-## 3. Core Features & Clinical Intelligence
+The platform delivers value across three core pillars:
+1. **Clinical Decision Support**: Translating raw genomics, pathology, and clinical summaries into patient-friendly bottom lines, variant interpretations, clinical trial matches, and guideline alignment reports.
+2. **Care Team Empowerment**: Enabling complex proxy relationship management, allowing caregivers and professionals to coordinate care plans, securely upload reports, and interact with clinical assistants on behalf of dependents.
+3. **Real-World Evidence (RWE) Marketplace**: Facilitating secure patient-consented R&D contributions. Patients de-identify and share clinical profiles with academic or commercial campaigns in exchange for cryptographically verified reward ledgers, while researchers query highly specific, compliant patient cohorts.
 
-### 3.1 Authentication & User Management
-- Support for multiple roles (Patient, Caregiver, Admin, Professional).
-- Proxy Patient management allowing caregivers to manage records for dependents.
-- Managed patient document upload links to allow external, unauthenticated uploads directly to a patient's profile.
+---
 
-### 3.2 Medical Document Processing & Insights
-- Uploading and processing of medical documents and reports.
-- Automated OCR and structured data extraction.
-- AI-driven Document Assistant to query and summarize medical histories.
+## 2. Target Audiences & Workflows
 
-### 3.3 Core Clinical Intelligence Engine
-Polaris employs a multi-agent AI architecture to extract, synthesize, and recommend clinical actions based on patient data. This engine is broken down into several specialized modules:
+Polaris enforces a strict, role-based interaction model supporting five primary user profiles: Patients, Caregivers (Proxy Users), Medical Professionals, Support Agents, and Administrators.
 
-#### A. Advanced Clinical Trial Matching
-- **Semantic Term Extraction:** The system uses Gemini (e.g., `gemini-3.5-flash`) to extract structured search terms from the patient's medical summary, including specific primary conditions, cancer subtypes, biomarkers, mutations, variants, and staging.
-- **Exclusion & Conflict Detection:** Automatically identifies terms that make a trial irrelevant (e.g., if a patient has "Extrahepatic" disease, "Intrahepatic" is a negative keyword; checking organ function conflicts).
-- **Heuristic Scoring & Signal Generation:** A multi-tier matching algorithm evaluates trials and assigns a "Disease Match Factor." It generates specific match signals (e.g., `Biomarker: BRAF`, `Mutation: V600E`, `Matches cancer subtype: Non-Small Cell Lung Cancer`) and scores geographic relevance by `city`, `region`, or `country`.
+```mermaid
+graph TD
+    Patient[Patient Profile] -->|Consents & Self-Reports| Platform[Polaris Platform]
+    Caregiver[Caregiver / Proxy] -->|Upload Links & Task Board| Platform
+    Clinician[Medical Professional] -->|Advanced MTB & Guideline Review| Platform
+    Support[Support Agent] -->|Live Chat & Queue Streaming| Platform
+    Admin[Administrator] -->|Cache Flush & Campaign Approval| Platform
+```
 
-#### B. NCCN Guideline Analysis
-- **Standardized Guideline Mapping:** Evaluates patient data against standardized care guidelines (like NCCN).
-- **Alias Resolution:** The AI understands common legacy names and clinical abbreviations, mapping complex diagnoses to the most current, standard guideline packages.
-- **Primary Site Prioritization:** In cases of multi-organ involvement (e.g., adenocarcinoma of pancreas/stomach/duodenum), the intelligence identifies the primary site to rank guidelines correctly.
-- **Confidence Scoring:** Outputs the most relevant guidelines alongside a structured rationale citing specific patient facts and a calculated confidence score (0.0 to 1.0).
+### 2.1 Patients
+* **Core Value**: Direct visibility into clinical trends, trial options, and simplified medical terminology.
+* **Key Workflows**:
+  * **Self-Reporting & Timeline**: Daily logging of symptoms, severity, and category (e.g., medication, diet, exercise) to visualize their longitudinal care journey.
+  * **Clinical Ingestion Viewer**: Interactive access to parsed pathology summaries, biomarkers, and clinical implication reports.
+  * **Document Assistant**: Inline querying of their aggregated clinical context using natural language.
+  * **Consent Portal**: Granular toggle of participation in de-identified research campaigns.
 
-#### C. Molecular Tumor Board (MTB) Synthesis
-- **Two-Pass AI Architecture:** The MTB module executes a sophisticated pipeline against pathology and genomics reports.
-  - *Pass 1 (Extraction):* Pulls highly structured genomic and molecular data (mutations, pathways, fusions).
-  - *Pass 2 (Synthesis):* Generates a comprehensive, simulated tumor board review integrating the extracted data.
-- **Quality Correction & Iteration:** Features built-in AI reflection, utilizing a correction prompt to autonomously review and fix formatting, ensure citations are preserved, and guarantee clinical accuracy.
-- **Medical Translation:** High-fidelity translation of the final report into the user's preferred language, strictly preserving English medical terminology (drug names, gene symbols, trial identifiers) and markdown citation markers.
+### 2.2 Caregivers (Proxy Users)
+* **Core Value**: Seamless management of one or more dependents with varying permission levels.
+* **Key Workflows**:
+  * **Proxy Relationship Setup**: Inviting a caregiver via email with strict permission roles (`view` for read-only timeline and report visibility, `manage` for editing self-reports, tasks, and billing).
+  * **Managed Upload Links**: Creating secure, unauthenticated, single-use upload tokens. Caregivers can send these links to third-party clinics, enabling them to upload reports directly into the patient's record without requiring platform registration.
+  * **Task Coordination**: Managing a shared Kanban todo board tracking medication schedules, clinic visits, and lab-work tasks.
 
-#### D. Deep Search Grounding
-- Uses advanced grounding techniques with Gemini to cross-reference patient histories against specific queries, generating deeply contextualized "Explore" reports and answering complex clinical inquiries.
+### 2.3 Medical Professionals
+* **Core Value**: Accelerated synthesis of complex genomic alterations and standard care guidelines to support therapeutic decisions.
+* **Key Workflows**:
+  * **Molecular Tumor Board (MTB) Synthesis**: Triggering two-pass reviews combining pathology and genomic data into evidence-backed clinical reports.
+  * **Guideline Compliance Review**: Comparing the patient's current treatment status and biomarker profile against NCCN standard guidelines.
+  * **Advanced Trial Matching**: Fine-tuning search parameters, selecting therapy focus areas (targeted, immunotherapy, or cell therapy), and generating professional PDF reports for patient consultation.
 
-### 3.4 Billing and Monetization
-- Integration with Stripe for checkouts, subscriptions, and usage-based billing.
-- Credit system for caregivers and professionals to run expensive AI analyses.
-- Professional caregiver membership options.
+### 2.4 Support Agents
+* **Core Value**: Real-time triage, live assistance, and queue monitoring for patients undergoing complex AI assessments.
+* **Key Workflows**:
+  * **Support Workspace**: Monitoring active patient tasks, live queue streams of asynchronous LLM jobs (e.g., trial matching, guideline analysis runs), and queue telemetry.
+  * **Interactive Live Chat**: Dedicated messaging threads with patients/caregivers, utilizing support audit logs to ensure strict HIPAA-context data protection compliance.
 
-### 3.5 Export and PDF Reporting
-- Generating customized PDF reports for trial matches, second opinions, and guideline analyses.
-- Automated email delivery of generated reports.
-- Support for multilingual report generation.
+### 2.5 Administrators
+* **Core Value**: Platform governance, billing reconciliation, and security auditing.
+* **Key Workflows**:
+  * **Campaign Management**: Creating, reviewing, and approving data campaigns, managing reward amounts, and auditing export batch outputs.
+  * **System Auditing**: Inspecting user roles, monitoring daily AI token consumption, adjusting credit wallets, and clearing platform caches.
 
-## 4. Non-Functional Requirements
-- **Security & Privacy:** Full compliance with healthcare data protection standards (HIPAA context). PHI anonymization during document processing.
-- **Performance:** Asynchronous processing of long-running AI jobs via message queues. Real-time polling for job status updates.
-- **Scalability:** Microservices architecture leveraging serverless edge computing (Cloudflare Workers) to handle document ingestion, processing, and AI inference independently.
-- **Internationalization (i18n):** Deep platform integration ensuring UI and highly specialized medical AI outputs are available in the user's preferred language.
+---
+
+## 3. Core Clinical Intelligence Engine
+
+The core of Polaris’s intelligence is a multi-agent orchestration architecture that executes deep clinical assessments. These operations are offloaded to background worker queues to accommodate large token payloads and prevent HTTP request timeouts.
+
+### 3.1 Advanced Clinical Trial Matching
+Matches patients against registered studies via a sophisticated 3-phase heuristic and LLM pipeline.
+
+```mermaid
+seqDiagram
+    participant API as wrangler.api.jsonc
+    participant Queue as trials-queue
+    participant Worker as wrangler.trials.jsonc
+    participant CT as ClinicalTrials.gov API
+    participant D1 as D1 Database
+
+    API->>D1: Write LLM Job (Status: queued)
+    API->>Queue: Dispatch trial match job
+    Queue->>Worker: Consume queue message
+    Worker->>Worker: Phase 1: Extract Semantic Terms (Gemini)
+    Worker->>CT: Search studies using extracted keywords
+    Worker->>Worker: Phase 1: Pre-Assessment & Location Check (Heuristics)
+    Worker->>D1: Store provisional matches (Provisional Heuristic Scores)
+    Worker->>Worker: Phase 2: Batch LLM Eligibility Review (Gemini)
+    Worker->>Worker: Phase 3: Final Scoring, Signals & Ranking
+    Worker->>D1: Update LLM Job (Status: completed) & replace trial matches
+```
+
+* **Phase 1: Extract Semantic Search Terms**:
+  * The system processes the aggregated patient context using `gemini-3.5-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers, genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
+  * Synthesizes focused search phrases (e.g., `"olaparib BRCA2 metastatic pancreatic cancer second-line"`).
+* **Phase 1: Heuristic Pre-Assessment**:
+  * Executes a REST query against ClinicalTrials.gov.
+  * Computes a **Disease Match Factor**: Evaluates how closely the study’s target condition aligns with the patient. Applies a penalty factor (`0.7`) for broad "basket trials" (e.g., "solid tumors" or "advanced malignancies") to prioritize trials targeting their specific cancer subtype (e.g., Non-Small Cell Lung Cancer).
+  * Evaluates geographic location tiering: matches patient and trial locations across `city` (tier 1), `region` (tier 2), and `country` (tier 3).
+  * Checks basic eligibility parameters (sex, age boundaries) and recruitment status (`RECRUITING`, `ENROLLING_BY_INVITATION`, `NOT_YET_RECRUITING`).
+* **Phase 2: Batch LLM Eligibility Review**:
+  * For trials passing the heuristic pre-assessment, the worker prepares structured batch prompts containing the trial's eligibility criteria and the patient's clinical summary.
+  * `gemini-3.5-flash` assesses eligibility, returning structured JSON containing a decision (`Likely Eligible`, `Potential Fit`, `More Information Needed`, `Likely Ineligible`) and clinical rationale.
+* **Phase 3: Final Heuristic Scoring & Ranking**:
+  * Computes a final ranking score combining the LLM decision weight (`0.7` scaling factor) and heuristic fit factors (`0.3` scaling factor).
+  * Heuristic weight variables:
+    * Condition overlap: 40 points
+    * Subtype overlap: 30 points
+    * Biomarker matches: 12 points
+    * Mutation matches: 18 points
+    * Exact genetic variant bonus: 8 points
+    * Targeted therapy context: 4 points
+    * Location tier match: 4 points (city), 3 points (region), 2 points (country)
+    * Recruitment status match: up to 25 points
+  * Generates granular match signals (e.g., `Biomarker: BRAF`, `Mutation: V600E`) and warning flags, persisting the final ranked cohort directly to D1.
+
+### 3.2 NCCN Guideline Analysis
+Validates the patient's historical and active treatment regimen against standard care guidelines (e.g., NCCN).
+* **Standardized Guideline Mapping**: Maps the patient's clinical profile against standard oncology guideline trees.
+* **Acronym & Alias Resolution**: Translates legacy names, abbreviations, and clinical acronyms (e.g., `PDAC` -> "Pancreatic Adenocarcinoma", `RCC` -> "Kidney Cancer", `AML` -> "Acute Myeloid Leukemia") to standard NCCN guideline identifiers.
+* **Primary Site Prioritization**: If multiple diagnoses or metastatic sites are detected (e.g., adenocarcinoma found in both the stomach and duodenum), the engine applies site priority rules to identify the primary tumor site, ensuring the correct guideline hierarchy is evaluated.
+* **Confidence & Rationale Output**: Outputs compliance status, confidence scores (0.0 to 1.0), and a structured clinical rationale referencing specific clinical reports.
+
+### 3.3 Molecular Tumor Board (MTB) Synthesis
+Processes massive, unstructured genomics and pathology OCR outputs to generate comprehensive, simulated tumor board summaries.
+* **Two-Pass AI Architecture**:
+  * *Pass 1 (Extraction)*: Extracts structured genetic alterations (SNVs, indels, CNVs, fusions), specimen parameters, platform assays, and biomarkers (MSI, TMB, PD-L1).
+  * *Pass 2 (Synthesis)*: Combines the structured data, patient profile, and real-time Google Search grounding to produce a simulated tumor board summary.
+* **AI Quality Correction Loop**:
+  * Reviews reports against the **`MTB_QUALITY_PROFILE_V5`** standard, verifying:
+    * Total word count: minimum 700 words.
+    * Inline citations count: minimum 8 unique citations.
+    * References count: minimum 6 verified reference URLs.
+    * Presence and minimum word count of **13 required sections**:
+      1. *Patient-Friendly Bottom Line* (>= 30 words)
+      2. *What We Read In Your Reports (Facts Only)* (>= 25 words)
+      3. *Key Takeaways* (>= 45 words)
+      4. *Variant-by-Variant Interpretation* (>= 90 words)
+      5. *Pathways and Tumor Biology* (>= 70 words)
+      6. *Treatment Implications* (>= 90 words)
+      7. *Immunotherapy Assessment* (>= 55 words)
+      8. *Cell Therapy Assessment* (>= 45 words)
+      9. *Hereditary / Germline Considerations* (>= 45 words)
+      10. *Clinical Trials* (>= 70 words)
+      11. *Suggested Next Steps + Care Team Questions* (>= 55 words)
+      12. *Missing Data / Uncertainty* (>= 45 words)
+      13. *References* (>= 1 list)
+  * If the initial report fails any threshold, the worker triggers a **Quality Correction Prompt** containing granular failure feedback, generating a second pass and selecting the higher-scoring draft.
+* **Terminology-Frozen Medical Translation**:
+  * Translates prose into the user's preferred language while strictly freezing English medical terms (e.g., gene symbols like *EGFR*, drug names like *Olaparib*, trial IDs, and markdown citation markers).
+
+### 3.4 Deep Search & Research Grounding
+Enables deep exploration of specific medical queries using real-time search engine grounding.
+* **3-Round Iterative Grounding**:
+  * **Round 1: Landscape Scan**: Surveys clinical trials, consensus guidelines, and new FDA approvals (within 36 months) matching the patient's primary diagnosis.
+  * **Round 2: Deep Dive**: Focuses on efficacy data (ORR, PFS, OS), cohort sizes, and biomarkers of targeted therapies surfaced in Round 1.
+  * **Round 3: Case Studies & Verification**: Cross-references findings against real-world registries, late-breaking studies, safety profiles, and quality-of-life metrics.
+* **Citation Directory**: Builds a structured bibliography mapping every claim in the final report to its source URL, publication date, and author credentials.
+
+---
+
+## 4. R&D Contributions & Data Marketplace
+
+Polaris facilitates direct patient participation in clinical research through a de-identified data marketplace, prioritizing transparency and patient agency.
+
+```mermaid
+sequenceDiagram
+    actor Patient
+    participant DB as D1 Database
+    participant Export as Export Queue
+
+    Patient->>DB: Consent to Campaign (Opt-in)
+    DB->>DB: Generate Canonical Receipt
+    DB->>DB: Sign & Store SHA-256 Hash
+    Note over Patient, DB: Research Export Starts
+    Patient->>DB: Revoke Consent (Opt-out)
+    DB->>DB: Update Consent status to revoked
+    DB->>Export: Cancel pending & processing export jobs (CONSENT_REVOKED)
+    DB->>DB: Audit Log Revocation event
+```
+
+* **Cohort Filters & Campaign Matching**:
+  * Researchers define campaigns targeting specific cohorts (e.g., `"KRAS G12C mutated metastatic colorectal cancer after progression on irinotecan"`).
+  * System executes background matching against de-identified patient contexts. Eligible patients receive opt-in notifications details.
+* **Cryptographically Sealed Consent Receipts**:
+  * Opting in generates a structured `polarisConsentReceipt` containing: campaign specs, data use policies (prohibiting third-party AI training), de-identification techniques, compensation models (e.g., Tango Amazon Gift Cards), and revocation clauses.
+  * The receipt is serialized, alphabetically sorted into a canonical JSON string, and hashed via SHA-256 to ensure data integrity.
+* **Immediate Revocation Guarantee**:
+  * Patients can revoke consent at any time.
+  * Revocation immediately updates the consent status, writes an entry to the audit trail, and cancels queued or active data export jobs with the code `CONSENT_REVOKED` to prevent further transmission.
+* **PHI De-identification & Export Validation**:
+  * Before exportation, records go through PHI scrubbing, including name redacting and date-shifting.
+  * An export verification check scores completeness and de-identification parameters, blocking exports that do not meet compliance standards.
+
+---
+
+## 5. Credit Wallet & Stripe Monetization
+
+Polaris implements a credit ledger system to manage the high computational costs of multi-agent LLM analysis and specialized reports.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Reserved: Request Job (Hold Credits)
+    Reserved --> Charged: Job Completed (Confirm Deduct)
+    Reserved --> Released: Job Canceled (Return Credits)
+    Reserved --> Refunded: Job Failed (Revert Deduct)
+    Charged --> [*]
+    Released --> [*]
+    Refunded --> [*]
+```
+
+* **Stripe Customer Integration**:
+  * Links user profiles to Stripe Customer records, managing subscriptions (e.g., Professional Caregiver packages) and pay-as-you-go credit packages.
+* **Credit Ledgers & Transaction States**:
+  * AI operations require credit reservations based on their complexity:
+    * `document_ingestion`: 1 credit per page
+    * `second_opinion` & `deep_search`: 5 credits
+    * `molecular_tumor_board`: 10 credits
+  * Implements strict multi-state ledger transitions:
+    * `purchase`: Stripe-completed session adds credits.
+    * `free_trial`: Allocates initial credits upon registration.
+    * `reservation`: Temporarily holds credits when a background job is queued.
+    * `release`: Releases reserved credits if a job is canceled before execution.
+    * `usage` / `charged`: Confirms credit deduction upon successful job completion.
+    * `refund`: Reverts charges to the wallet if a job fails during processing.
+    * `adjustment`: Manual adjustments performed by system administrators.
+* **Idempotency Guarantees**:
+  * Stripe webhook handlers and queue messages utilize idempotency keys (e.g., Stripe session ID tracking, queue delivery IDs) to prevent double-charging or duplicate transactions.
+
+---
+
+## 6. Support Workspace & Live Chat
+
+To bridge AI insights with human expertise, Polaris provides a dedicated workspace for support agents and medical professionals.
+
+* **Live Queue Streaming**:
+  * Support agents monitor live queue streams of active, processing, and failed LLM jobs.
+  * Integrated dead-letter queues (DLQ) allow agents to review failures, inspect trace logs, and resubmit jobs.
+* **Interactive DM Threads**:
+  * Live messaging threads connect patients and caregivers with support teams.
+  * Supports Markdown rendering and file attachments (e.g., clinical report PDFs).
+* **Care Team Kanban Board**:
+  * A Kanban dashboard tracking active clinical todos for patients.
+  * Categorizes tasks (medication, appointments, exercise, diet, lab work, other) with due dates, assignees, and a complete change activity log for clinical accountability.
+* **Auditable Access Trails**:
+  * The system records support actions, tracking which resources were viewed or edited to maintain strict HIPAA compliance.
+
+---
+
+## 7. Operational & Non-Functional Requirements
+
+### 7.1 Security & Compliance (HIPAA Context)
+* **Encryption**: All communication channels require TLS 1.3. Data at rest is encrypted in Cloudflare D1 and R2 buckets.
+* **Anonymization**: Built-in PHI anonymization pipeline scrubs clinical content before it is processed by external LLM services.
+* **Auditing**: All data changes, caregiver delegations, support access, and consent transitions generate immutable database audit trails.
+
+### 7.2 Scalability & Architecture
+* **Edge Execution**: React Router v7 application runs on Cloudflare Workers edge nodes.
+* **Asynchronous Queue Orchestration**: Computations exceeding 30 seconds are queued via Cloudflare Queues, preventing gateway timeouts.
+* **D1 Rate Limiting**: Request-based rate limiters protect the database from cost spikes and API abuse.
+
+### 7.3 Internationalization (i18n)
+* **Multi-language Support**: Supports full localization of UI and complex clinical reports (e.g., MTB, second opinions) while strictly preserving medical terminology.
