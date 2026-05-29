@@ -14,7 +14,9 @@ export type LanguageCode =
   | "th"
   | "vi"
   | "ar"
-  | "sw";
+  | "sw"
+  | "lo"
+  | "my";
 
 export type LanguageDirection = "ltr" | "rtl";
 

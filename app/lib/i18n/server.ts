@@ -80,6 +80,8 @@ const LOCALE_ALIASES: Record<string, LanguageCode> = {
   "zh-tw": "zh-Hant",
   "zh-hk": "zh-Hant",
   "zh-mo": "zh-Hant",
+  "lo-la": "lo",
+  "my-mm": "my",
 };
 
 function expandLocaleCandidate(locale: string): string[] {

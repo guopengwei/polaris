@@ -33,6 +33,8 @@ const loaders: Record<
   vi: () => import("./locales/vi"),
   zh: () => import("./locales/zh"),
   "zh-Hant": () => import("./locales/zh-Hant"),
+  lo: () => import("./locales/lo"),
+  my: () => import("./locales/my"),
 };
 
 /**

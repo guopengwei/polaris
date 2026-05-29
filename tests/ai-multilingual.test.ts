@@ -76,6 +76,16 @@ describe("Multilingual AI Support", () => {
         "이 정보는 교육 목적일 뿐이며 전문적인 의료 조언을 대체할 수 없습니다.",
       );
     });
+
+    it("returns Lao prompts for 'lo'", () => {
+      const prompts = getMultilingualPrompts("lo");
+      expect(prompts.languageInstruction).toContain("[lo]");
+    });
+
+    it("returns Burmese prompts for 'my'", () => {
+      const prompts = getMultilingualPrompts("my");
+      expect(prompts.languageInstruction).toContain("[my]");
+    });
   });
 
   describe("buildRoleAwareSystemPrompt", () => {

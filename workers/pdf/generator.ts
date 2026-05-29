@@ -7,40 +7,41 @@ import {
   PdfWorkerError,
 } from "./types";
 import { resolvePdfPresentation } from "./utils/localization";
-import { containsCjkText, renderPdfWithPdfKit } from "./utils/pdfkit-renderer";
+import {
+  containsCjkText,
+  containsLaoText,
+  containsMyanmarText,
+  renderPdfWithPdfKit,
+} from "./utils/pdfkit-renderer";
 
 const CJK_FONT_R2_KEY = "system/fonts/NotoSansCJKsc-Regular.otf";
-let cjkFontBytesCache: Uint8Array | null = null;
-let cjkFontLoadPromise: Promise<Uint8Array | null> | null = null;
+const LAO_FONT_R2_KEY = "system/fonts/NotoSansLao-Regular.ttf";
+const MYANMAR_FONT_R2_KEY = "system/fonts/NotoSansMyanmar-Regular.ttf";
 
-async function loadCjkFontBytes(env: PdfWorkerEnv): Promise<Uint8Array | null> {
-  if (cjkFontBytesCache) {
-    return cjkFontBytesCache;
-  }
+const fontCaches = new Map<string, Uint8Array | null>();
+const fontPromises = new Map<string, Promise<Uint8Array | null>>();
 
-  if (cjkFontLoadPromise) {
-    return cjkFontLoadPromise;
-  }
+async function loadFontBytes(
+  env: PdfWorkerEnv,
+  key: string,
+): Promise<Uint8Array | null> {
+  if (fontCaches.has(key)) return fontCaches.get(key) ?? null;
+  if (fontPromises.has(key)) return fontPromises.get(key) ?? null;
 
-  cjkFontLoadPromise = (async () => {
-    const object = await env.R2.get(CJK_FONT_R2_KEY);
-    if (!object) {
-      return null;
-    }
-
+  const promise = (async () => {
+    const object = await env.R2.get(key);
+    if (!object) return null;
     const bytes = new Uint8Array(await object.arrayBuffer());
-    if (bytes.length === 0) {
-      return null;
-    }
-
-    cjkFontBytesCache = bytes;
+    if (bytes.length === 0) return null;
+    fontCaches.set(key, bytes);
     return bytes;
   })();
 
+  fontPromises.set(key, promise);
   try {
-    return await cjkFontLoadPromise;
+    return await promise;
   } finally {
-    cjkFontLoadPromise = null;
+    fontPromises.delete(key);
   }
 }
 
@@ -61,9 +62,17 @@ async function renderPdfBytes(
     data.markdown,
   ].join("\n");
 
-  const cjkFontBytes = containsCjkText(combinedText)
-    ? await loadCjkFontBytes(env)
-    : null;
+  const hasCjk = containsCjkText(combinedText);
+  const hasLao = containsLaoText(combinedText);
+  const hasMyanmar = containsMyanmarText(combinedText);
+
+  const [cjkFontBytes, laoFontBytes, myanmarFontBytes] = await Promise.all([
+    hasCjk ? loadFontBytes(env, CJK_FONT_R2_KEY) : Promise.resolve(null),
+    hasLao ? loadFontBytes(env, LAO_FONT_R2_KEY) : Promise.resolve(null),
+    hasMyanmar
+      ? loadFontBytes(env, MYANMAR_FONT_R2_KEY)
+      : Promise.resolve(null),
+  ]);
 
   return renderPdfWithPdfKit({
     title: presentation.title,
@@ -75,6 +84,8 @@ async function renderPdfBytes(
     medicalDisclaimer: presentation.medicalDisclaimer,
     direction: presentation.direction,
     cjkFontBytes,
+    laoFontBytes,
+    myanmarFontBytes,
   });
 }
 

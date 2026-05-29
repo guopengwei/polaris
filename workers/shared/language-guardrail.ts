@@ -44,6 +44,8 @@ const HANGUL_REGEX = /\p{Script=Hangul}/gu;
 const HAN_REGEX = /\p{Script=Han}/gu;
 const HIRAGANA_REGEX = /\p{Script=Hiragana}/gu;
 const KATAKANA_REGEX = /\p{Script=Katakana}/gu;
+const LAO_REGEX = /\p{Script=Lao}/gu;
+const MYANMAR_REGEX = /\p{Script=Myanmar}/gu;
 
 const MIN_SCRIPT_CHARS = 20;
 
@@ -78,6 +80,10 @@ function textHasExpectedScript(
       return countRegexMatches(sample, THAI_REGEX) >= MIN_SCRIPT_CHARS;
     case "ko":
       return countRegexMatches(sample, HANGUL_REGEX) >= MIN_SCRIPT_CHARS;
+    case "lo":
+      return countRegexMatches(sample, LAO_REGEX) >= MIN_SCRIPT_CHARS;
+    case "my":
+      return countRegexMatches(sample, MYANMAR_REGEX) >= MIN_SCRIPT_CHARS;
     case "zh":
     case "zh-Hant":
       return countRegexMatches(sample, HAN_REGEX) >= MIN_SCRIPT_CHARS;

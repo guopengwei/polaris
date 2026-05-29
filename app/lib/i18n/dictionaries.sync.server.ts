@@ -20,7 +20,9 @@ import { fr } from "./locales/fr";
 import { id } from "./locales/id";
 import { ja } from "./locales/ja";
 import { ko } from "./locales/ko";
+import { lo } from "./locales/lo";
 import { ms } from "./locales/ms";
+import { my } from "./locales/my";
 import { sw } from "./locales/sw";
 import { th } from "./locales/th";
 import { vi } from "./locales/vi";
@@ -45,6 +47,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionaryOverride> =
     ar: ar,
     es: es,
     sw: sw,
+    lo: lo,
+    my: my,
   };
 
 export function getMergedDictionary(

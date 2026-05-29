@@ -1092,6 +1092,182 @@ Bạn muốn xem xét nội dung nào? (cập nhật lần cuối vào {date})`,
       },
     ],
   },
+  lo: {
+    languageInstruction: "[lo] Please respond in Lao.",
+    pleaseRespondIn: "[lo] Please respond in Lao.",
+    educationalDisclaimer:
+      "[lo] This information is for educational purposes only and doesn't replace professional medical advice.",
+    consultProviderDisclaimer:
+      "[lo] Always consult your healthcare provider for medical decisions.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "[lo] {biomarker} is flagged",
+      biomarkerFlaggedPromptTemplate:
+        "[lo] Explain why my {biomarker} reading appears flagged and how I should follow up.",
+      upcomingMilestoneTitle: "[lo] Upcoming milestone",
+      upcomingMilestonePromptTemplate:
+        "[lo] Help me get ready for the upcoming {eventTitle} on {date}.",
+    },
+    welcomeMessagePatient: `[lo] Hi there! I'm your Polaris assistant.
+
+I can summarize documents, prep you for appointments, and keep your care team up to speed.
+Ask me anything—I'll keep this space updated (last refreshed {date}).`,
+    welcomeMessageCaregiver: `[lo] Hello! I'm the Polaris assistant supporting your caregivers role.
+
+I can help you monitor {patientName}'s health status, prepare for appointments, and coordinate care.
+Feel free to ask about recent changes, upcoming needs, or specific health metrics (last updated {date}).`,
+    welcomeMessageAdmin: `[lo] Admin assistant ready.
+
+I can help with system operations, user management, and data analysis.
+What would you like to review? (last updated {date})`,
+    suggestionsPatient: [
+      {
+        id: "care-digest",
+        category: "care",
+        title: "[lo] Summarize today's care plan",
+        prompt:
+          "[lo] Give me a concise summary of today's care plan and anything new I should know.",
+      },
+      {
+        id: "logistics-prep",
+        category: "logistics",
+        title: "[lo] Prep for next appointment",
+        prompt:
+          "[lo] What should I prepare and bring for my next appointment based on recent notes?",
+      },
+      {
+        id: "education-drug",
+        category: "education",
+        title: "[lo] Medication overview",
+        prompt:
+          "[lo] Walk me through the key side effects and watch-outs for my current medications.",
+      },
+      {
+        id: "symptom-tracking",
+        category: "care",
+        title: "[lo] Track symptoms",
+        prompt:
+          "[lo] Help me understand the symptoms I've been experiencing and what to watch for.",
+      },
+    ],
+    suggestionsCaregiver: [
+      {
+        id: "status-update",
+        category: "care",
+        title: "[lo] Get status update",
+        prompt:
+          "[lo] Provide a summary of recent changes in health status, including any concerning trends.",
+      },
+      {
+        id: "appointment-prep",
+        category: "logistics",
+        title: "[lo] Prepare for appointment",
+        prompt:
+          "[lo] What should we discuss with the doctor based on recent symptoms and test results?",
+      },
+      {
+        id: "medication-review",
+        category: "treatment",
+        title: "[lo] Review medications",
+        prompt:
+          "[lo] Summarize current medications, any reported side effects, and adherence patterns.",
+      },
+      {
+        id: "symptom-analysis",
+        category: "care",
+        title: "[lo] Analyze symptoms",
+        prompt:
+          "[lo] What patterns do you see in recently reported symptoms? Any recommendations?",
+      },
+    ],
+  },
+  my: {
+    languageInstruction: "[my] Please respond in Lao.",
+    pleaseRespondIn: "[my] Please respond in Lao.",
+    educationalDisclaimer:
+      "[my] This information is for educational purposes only and doesn't replace professional medical advice.",
+    consultProviderDisclaimer:
+      "[my] Always consult your healthcare provider for medical decisions.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "[my] {biomarker} is flagged",
+      biomarkerFlaggedPromptTemplate:
+        "[my] Explain why my {biomarker} reading appears flagged and how I should follow up.",
+      upcomingMilestoneTitle: "[my] Upcoming milestone",
+      upcomingMilestonePromptTemplate:
+        "[my] Help me get ready for the upcoming {eventTitle} on {date}.",
+    },
+    welcomeMessagePatient: `[my] Hi there! I'm your Polaris assistant.
+
+I can summarize documents, prep you for appointments, and keep your care team up to speed.
+Ask me anything—I'll keep this space updated (last refreshed {date}).`,
+    welcomeMessageCaregiver: `[my] Hello! I'm the Polaris assistant supporting your caregivers role.
+
+I can help you monitor {patientName}'s health status, prepare for appointments, and coordinate care.
+Feel free to ask about recent changes, upcoming needs, or specific health metrics (last updated {date}).`,
+    welcomeMessageAdmin: `[my] Admin assistant ready.
+
+I can help with system operations, user management, and data analysis.
+What would you like to review? (last updated {date})`,
+    suggestionsPatient: [
+      {
+        id: "care-digest",
+        category: "care",
+        title: "[my] Summarize today's care plan",
+        prompt:
+          "[my] Give me a concise summary of today's care plan and anything new I should know.",
+      },
+      {
+        id: "logistics-prep",
+        category: "logistics",
+        title: "[my] Prep for next appointment",
+        prompt:
+          "[my] What should I prepare and bring for my next appointment based on recent notes?",
+      },
+      {
+        id: "education-drug",
+        category: "education",
+        title: "[my] Medication overview",
+        prompt:
+          "[my] Walk me through the key side effects and watch-outs for my current medications.",
+      },
+      {
+        id: "symptom-tracking",
+        category: "care",
+        title: "[my] Track symptoms",
+        prompt:
+          "[my] Help me understand the symptoms I've been experiencing and what to watch for.",
+      },
+    ],
+    suggestionsCaregiver: [
+      {
+        id: "status-update",
+        category: "care",
+        title: "[my] Get status update",
+        prompt:
+          "[my] Provide a summary of recent changes in health status, including any concerning trends.",
+      },
+      {
+        id: "appointment-prep",
+        category: "logistics",
+        title: "[my] Prepare for appointment",
+        prompt:
+          "[my] What should we discuss with the doctor based on recent symptoms and test results?",
+      },
+      {
+        id: "medication-review",
+        category: "treatment",
+        title: "[my] Review medications",
+        prompt:
+          "[my] Summarize current medications, any reported side effects, and adherence patterns.",
+      },
+      {
+        id: "symptom-analysis",
+        category: "care",
+        title: "[my] Analyze symptoms",
+        prompt:
+          "[my] What patterns do you see in recently reported symptoms? Any recommendations?",
+      },
+    ],
+  },
 };
 
 /**
