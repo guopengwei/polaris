@@ -15,6 +15,8 @@ describe("Queue language normalization", () => {
     expect(normalizeQueueLanguage("zh-hant")).toBe("zh-Hant");
     expect(normalizeQueueLanguage("zh-Hant-TW")).toBe("zh-Hant");
     expect(normalizeQueueLanguage("  de  ")).toBe("de");
+    expect(normalizeQueueLanguage("lo-LA")).toBe("lo");
+    expect(normalizeQueueLanguage("my-MM")).toBe("my");
   });
 
   it("falls back to English for unsupported values", () => {

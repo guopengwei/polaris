@@ -32,6 +32,14 @@ const CHINESE_REPORT = Array.from({ length: 10 })
   )
   .join("");
 
+const LAO_REPORT = Array.from({ length: 10 })
+  .map(() => "ບົດລາຍງານນີ້ແມ່ນສຳລັບຜູ້ປ່ວຍ ເພື່ອອະທິບາຍແຜນການປິ່ນປົວ.")
+  .join(" ");
+
+const BURMESE_REPORT = Array.from({ length: 10 })
+  .map(() => "ဤအစီရင်ခံစာသည် လူနာများအတွက် ကုသမှုအစီအစဉ်ကို ရှင်းပြရန်ဖြစ်သည်။")
+  .join(" ");
+
 describe("Language output guardrails", () => {
   it("detects likely English text", () => {
     expect(isTextLikelyEnglish(ENGLISH_REPORT)).toBe(true);
@@ -63,6 +71,14 @@ describe("Language output guardrails", () => {
       apply: true,
       reason: "missing_script",
     });
+    expect(shouldApplyLanguageGuardrail(ENGLISH_REPORT, "lo")).toEqual({
+      apply: true,
+      reason: "missing_script",
+    });
+    expect(shouldApplyLanguageGuardrail(ENGLISH_REPORT, "my")).toEqual({
+      apply: true,
+      reason: "missing_script",
+    });
   });
 
   it("does not apply guardrails when the expected script is present", () => {
@@ -71,6 +87,14 @@ describe("Language output guardrails", () => {
       reason: "ok",
     });
     expect(shouldApplyLanguageGuardrail(CHINESE_REPORT, "zh")).toEqual({
+      apply: false,
+      reason: "ok",
+    });
+    expect(shouldApplyLanguageGuardrail(LAO_REPORT, "lo")).toEqual({
+      apply: false,
+      reason: "ok",
+    });
+    expect(shouldApplyLanguageGuardrail(BURMESE_REPORT, "my")).toEqual({
       apply: false,
       reason: "ok",
     });

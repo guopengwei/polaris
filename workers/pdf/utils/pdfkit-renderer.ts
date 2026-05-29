@@ -42,6 +42,8 @@ type RenderPdfInput = {
   };
   direction?: LanguageDirection;
   cjkFontBytes?: Uint8Array | null;
+  laoFontBytes?: Uint8Array | null;
+  myanmarFontBytes?: Uint8Array | null;
 };
 
 type PdfDoc = {
@@ -87,6 +89,10 @@ const PAGE_BOTTOM_MARGIN = 72;
 const CJK_FONT_NAME = "Polaris-CJK";
 const CJK_REGEX =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const LAO_FONT_NAME = "Polaris-Lao";
+const MYANMAR_FONT_NAME = "Polaris-Myanmar";
+const LAO_REGEX = /[\u0E80-\u0EFF]/;
+const MYANMAR_REGEX = /[\u1000-\u109F\uAA60-\uAA7F\uA9E0-\uA9FF]/;
 const HEADER_BORDER_COLOR = "#cbd5e1";
 const HEADER_TITLE_COLOR = "#1d4ed8";
 const HEADER_SUBTITLE_COLOR = "#334155";
@@ -160,37 +166,71 @@ export function containsCjkText(value: string): boolean {
   return CJK_REGEX.test(value);
 }
 
+export function containsLaoText(value: string): boolean {
+  return LAO_REGEX.test(value);
+}
+
+export function containsMyanmarText(value: string): boolean {
+  return MYANMAR_REGEX.test(value);
+}
+
 function resolveFontSet(input: {
   doc: PdfDoc;
   cjkFontBytes?: Uint8Array | null;
+  laoFontBytes?: Uint8Array | null;
+  myanmarFontBytes?: Uint8Array | null;
   content: string;
 }): FontSet {
   const hasCjk = containsCjkText(input.content);
-  if (!hasCjk || !input.cjkFontBytes || input.cjkFontBytes.length === 0) {
-    return {
-      body: "Helvetica",
-      heading: "Helvetica-Bold",
-      metadata: "Helvetica",
-      code: "Courier",
-    };
+  const hasLao = containsLaoText(input.content);
+  const hasMyanmar = containsMyanmarText(input.content);
+
+  if (hasCjk && input.cjkFontBytes && input.cjkFontBytes.length > 0) {
+    try {
+      input.doc.registerFont(CJK_FONT_NAME, input.cjkFontBytes);
+      return {
+        body: CJK_FONT_NAME,
+        heading: CJK_FONT_NAME,
+        metadata: CJK_FONT_NAME,
+        code: CJK_FONT_NAME,
+      };
+    } catch {}
   }
 
-  try {
-    input.doc.registerFont(CJK_FONT_NAME, input.cjkFontBytes);
-    return {
-      body: CJK_FONT_NAME,
-      heading: CJK_FONT_NAME,
-      metadata: CJK_FONT_NAME,
-      code: CJK_FONT_NAME,
-    };
-  } catch {
-    return {
-      body: "Helvetica",
-      heading: "Helvetica-Bold",
-      metadata: "Helvetica",
-      code: "Courier",
-    };
+  if (hasLao && input.laoFontBytes && input.laoFontBytes.length > 0) {
+    try {
+      input.doc.registerFont(LAO_FONT_NAME, input.laoFontBytes);
+      return {
+        body: LAO_FONT_NAME,
+        heading: LAO_FONT_NAME,
+        metadata: LAO_FONT_NAME,
+        code: LAO_FONT_NAME,
+      };
+    } catch {}
   }
+
+  if (
+    hasMyanmar &&
+    input.myanmarFontBytes &&
+    input.myanmarFontBytes.length > 0
+  ) {
+    try {
+      input.doc.registerFont(MYANMAR_FONT_NAME, input.myanmarFontBytes);
+      return {
+        body: MYANMAR_FONT_NAME,
+        heading: MYANMAR_FONT_NAME,
+        metadata: MYANMAR_FONT_NAME,
+        code: MYANMAR_FONT_NAME,
+      };
+    } catch {}
+  }
+
+  return {
+    body: "Helvetica",
+    heading: "Helvetica-Bold",
+    metadata: "Helvetica",
+    code: "Courier",
+  };
 }
 
 function writeReportHeader(
@@ -516,6 +556,8 @@ export async function renderPdfWithPdfKit(
   const fonts = resolveFontSet({
     doc,
     cjkFontBytes: input.cjkFontBytes,
+    laoFontBytes: input.laoFontBytes,
+    myanmarFontBytes: input.myanmarFontBytes,
     content: contentForFontDetection,
   });
 

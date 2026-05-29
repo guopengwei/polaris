@@ -25,6 +25,8 @@ const legalDocumentLoaders: Record<
   vi: () => import("./legal-documents/vi"),
   ar: () => import("./legal-documents/ar"),
   sw: () => import("./legal-documents/sw"),
+  lo: () => import("./legal-documents/lo"),
+  my: () => import("./legal-documents/my"),
 };
 
 export async function loadLegalDocuments(

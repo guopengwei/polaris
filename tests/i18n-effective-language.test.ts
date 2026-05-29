@@ -56,6 +56,20 @@ describe("i18n effective AI language", () => {
       expect(result.source).toBe("header");
     });
 
+    it("resolves Lao and Burmese aliases", async () => {
+      const requestLao = new Request("https://polaris.test/", {
+        headers: { "accept-language": "lo-LA,lo;q=0.9" },
+      });
+      const resultLao = await resolveRequestLanguage(requestLao);
+      expect(resultLao.language).toBe("lo");
+
+      const requestBurmese = new Request("https://polaris.test/", {
+        headers: { "accept-language": "my-MM,my;q=0.9" },
+      });
+      const resultBurmese = await resolveRequestLanguage(requestBurmese);
+      expect(resultBurmese.language).toBe("my");
+    });
+
     it("maps weighted Traditional Chinese aliases correctly", async () => {
       const request = new Request("https://polaris.test/", {
         headers: { "accept-language": "zh-CN;q=0.5,zh-HK;q=0.9,en;q=0.8" },

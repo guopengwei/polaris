@@ -290,6 +290,8 @@ const LANGUAGE_LOCALE_ALIASES: Record<string, LanguageCode> = {
   "zh-tw": "zh-Hant",
   "zh-hk": "zh-Hant",
   "zh-mo": "zh-Hant",
+  "lo-la": "lo",
+  "my-mm": "my",
 };
 
 export function normalizeQueueLanguage(language: unknown): LanguageCode {

@@ -1388,6 +1388,8 @@ export const localePricingOverrides: Record<
       },
     },
   },
+  lo: {},
+  my: {},
 };
 
 localePricingOverrides.id.staticPages!.pricing!.tiers!.advanced!.items!
