@@ -1699,13 +1699,13 @@ export const lo: TranslationDictionaryOverride = {
         deleteFailed: "ບໍ່ສາມາດລຶບຄົນເຈັບໄດ້.",
       },
       apiErrors: {
-        "email-already-exists": "ຜູ້ໃຊ້ທີ່ມີ email ນັ້ນມີຢູ່ແລ້ວ.",
-        "email-already-in-use": "ຜູ້ໃຊ້ອື່ນໃຊ້ email ນັ້ນແລ້ວ.",
+        "email-already-exists": "ຜູ້ໃຊ້ທີ່ມີ Email ນັ້ນມີຢູ່ແລ້ວ.",
+        "email-already-in-use": "ຜູ້ໃຊ້ອື່ນໃຊ້ Email ນັ້ນແລ້ວ.",
         "patient-delete-failed": "ລຶບຄົນເຈັບບໍ່ສຳເລັດ. ກະລຸນາລອງອີກຄັ້ງ ຫຼືຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອ.",
         "patient-load-failed": "ບໍ່ສາມາດໂຫຼດລາຍລະອຽດຂອງຄົນເຈັບໄດ້. ກະລຸນາລອງອີກຄັ້ງ.",
         "patient-not-found": "ບໍ່ພົບຄົນເຈັບ.",
-        "support-email-required": "ຕ້ອງການຜູ້ເບິ່ງແຍງ email.",
-        "support-email-not-caregiver": "email ນັ້ນເປັນບັນຊີທີ່ບໍ່ມີຜູ້ເບິ່ງແຍງ.",
+        "support-email-required": "ຕ້ອງການ Email ຜູ້ເບິ່ງແຍງ.",
+        "support-email-not-caregiver": "Email ນັ້ນເປັນບັນຊີທີ່ບໍ່ມີຜູ້ເບິ່ງແຍງ.",
         "support-member-create-failed": "ບໍ່ສາມາດສ້າງຜູ້ເບິ່ງແຍງໄດ້.",
         "support-connection-already-exists": "ຜູ້ເບິ່ງແຍງຄົນນີ້ມີການເຊື່ອມຕໍ່ຢູ່ແລ້ວ.",
         "support-connection-load-failed": "ບໍ່ສາມາດໂຫຼດການເຊື່ອມຕໍ່ສະໜັບສະໜູນໄດ້.",
@@ -1888,16 +1888,16 @@ export const lo: TranslationDictionaryOverride = {
         deleteFailed: "ບໍ່ສາມາດລຶບຜູ້ເບິ່ງແຍງໄດ້.",
       },
       apiErrors: {
-        "email-already-exists": "ຜູ້ໃຊ້ທີ່ມີ email ນັ້ນມີຢູ່ແລ້ວ.",
-        "email-already-in-use": "ຜູ້ໃຊ້ອື່ນໃຊ້ email ນັ້ນແລ້ວ.",
+        "email-already-exists": "ຜູ້ໃຊ້ທີ່ມີ Email ນັ້ນມີຢູ່ແລ້ວ.",
+        "email-already-in-use": "ຜູ້ໃຊ້ອື່ນໃຊ້ Email ນັ້ນແລ້ວ.",
         "invalid-role": "ເລືອກບົດບາດຂອງຜູ້ເບິ່ງແຍງທີ່ຖືກຕ້ອງ.",
         "caregiver-delete-failed":
           "ລຶບຜູ້ເບິ່ງແຍງບໍ່ສຳເລັດ. ກະລຸນາລອງອີກຄັ້ງ ຫຼືຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອ.",
         "caregiver-load-failed": "ບໍ່ສາມາດໂຫຼດລາຍລະອຽດຜູ້ເບິ່ງແຍງໄດ້. ກະລຸນາລອງອີກຄັ້ງ.",
         "caregiver-not-found": "ບໍ່ພົບຜູ້ເບິ່ງແຍງ.",
-        "patient-email-required": "ຄົນເຈັບຕ້ອງການ email.",
+        "patient-email-required": "ຕ້ອງການ Email ຂອງຄົນເຈັບ.",
         "patient-not-found": "ບໍ່ພົບຄົນເຈັບ.",
-        "patient-email-not-patient": "email ນັ້ນເປັນຂອງບັນຊີທີ່ບໍ່ແມ່ນຄົນເຈັບ.",
+        "patient-email-not-patient": "Email ນັ້ນເປັນຂອງບັນຊີທີ່ບໍ່ແມ່ນຄົນເຈັບ.",
         "connection-already-exists": "ຜູ້ເບິ່ງແຍງຄົນນີ້ເຊື່ອມຕໍ່ກັບຄົນເຈັບນັ້ນແລ້ວ.",
         "connection-load-failed": "ບໍ່ສາມາດໂຫຼດການເຊື່ອມຕໍ່ຄົນເຈັບໄດ້.",
         "connection-not-found": "ບໍ່ພົບການເຊື່ອມຕໍ່ຂອງຄົນເຈັບ.",
@@ -2122,12 +2122,12 @@ export const lo: TranslationDictionaryOverride = {
           verified: "ຢັ້ງຢືນແລ້ວ",
           notVerified: "ບໍ່ໄດ້ຢັ້ງຢືນ",
         },
-        reservedTemplate: "{count} ສະຫງວນໄວ້",
+        reservedTemplate: "ສະຫງວນໄວ້ {count} ລາຍການ",
         deleteDialog: {
           title: "ເຈົ້າແນ່ໃຈແທ້ໆບໍ?",
           descriptionTemplate:
-            "ຄຳສັ່ງນີ້ບໍ່ສາມາດຍົກເລີກໄດ້. ນີ້ຈະລຶບ {count} ທີ່ເລືອກຜູ້ໃຊ້ {suffix} ຖາວອນ.",
-          suffixPlural: "s",
+            "ຄຳສັ່ງນີ້ບໍ່ສາມາດຍົກເລີກໄດ້. ນີ້ຈະລຶບຜູ້ໃຊ້ {count} ຄົນທີ່ເລືອກໄວ້ຖາວອນ.",
+          suffixPlural: "",
         },
       },
       credits: {
@@ -2158,7 +2158,7 @@ export const lo: TranslationDictionaryOverride = {
     dashboard: {
       metaTitle: "ໜ້າຫຼັກ",
       breadcrumb: "ໜ້າຫຼັກ",
-      greetingTemplate: "👋ສະບາຍດີ, {name}",
+      greetingTemplate: "👋ສະບາຍດີ {name}",
       description:
         "ຕິດຕາມກວດກາການດໍາເນີນງານການປະກອບສ່ວນ R&D, ແຄມເປນ, ການສົ່ງອອກ, ແລະການຈ່າຍເງິນ.",
       metrics: {
@@ -3224,8 +3224,8 @@ export const lo: TranslationDictionaryOverride = {
       },
       messages: {
         title: "ຂໍ້ຄວາມ",
-        unreadTemplate: "{count} ຂໍ້ຄວາມທີ່ຍັງບໍ່ໄດ້ອ່ານ {suffix} ລໍຖ້າຄໍາຕອບຂອງທ່ານ.",
-        unreadSuffixPlural: "s",
+        unreadTemplate: "{count} ຂໍ້ຄວາມທີ່ຍັງບໍ່ໄດ້ອ່ານ ລໍຖ້າຄໍາຕອບຂອງທ່ານ.",
+        unreadSuffixPlural: "",
         caughtUp: "ຈັບໄດ້ທັງໝົດ—ບໍ່ມີຂໍ້ຄວາມທີ່ຍັງບໍ່ໄດ້ອ່ານ.",
         recentEmpty: "ບໍ່ມີການສົນທະນາເທື່ອ. ເລີ່ມຫົວຂໍ້ຈາກແຖບຂໍ້ຄວາມ.",
         viewAll: "ເບິ່ງຂໍ້ຄວາມທັງໝົດ",
@@ -3262,7 +3262,7 @@ export const lo: TranslationDictionaryOverride = {
       },
       assessment: {
         label: "ຄວາມເລິກການປະເມີນ",
-        optionTemplate: "{count} trial{s} ຍອດນິຍົມ",
+        optionTemplate: "{count} ການທົດລອງຍອດນິຍົມ",
         description: "ພວກເຮົາຈະທົບທວນຄືນການທົດລອງ {limit} ຄັ້ງທໍາອິດຢ່າງເລິກເຊິ່ງ.",
       },
     },
@@ -3423,11 +3423,11 @@ export const lo: TranslationDictionaryOverride = {
         },
       },
       dashboardContent: {
-        todaysBriefTitle: "ພາບລວມຂອງ Polaris ມື້ນີ້",
+        todaysBriefTitle: "ຂໍ້ມູນຫຼ້າສຸດຂອງ Polaris ມື້ນີ້",
         todaysBriefLead:
-          "ນີ້ແມ່ນຂໍ້ມູນຫຼ້າສຸດກ່ຽວກັບເອກະສານ, ການນັດໝາຍ, ແລະສັນຍານສຸຂະພາບຂອງທ່ານ. ເອົາສິ່ງທີ່ທ່ານຕ້ອງການແລະກັບຄືນມາໄດ້ທຸກເວລາ.",
+          "ນີ້ແມ່ນຂໍ້ມູນຫຼ້າສຸດກ່ຽວກັບເອກະສານ, ການນັດໝາຍ, ແລະ ສັນຍານສຸຂະພາບຂອງທ່ານ. ກວດເບິ່ງຂໍ້ມູນທີ່ທ່ານຕ້ອງການ ແລະ ກັບຄືນມາໄດ້ທຸກເວລາ.",
         assistantTagline:
-          "ຜູ້ຊ່ວຍ Polaris ສາມາດສະຫຼຸບເອກະສານ, ອະທິບາຍການປ່ຽນແປງຫ້ອງທົດລອງ, ແລະຮ່າງຈຸດສົນທະນາສໍາລັບການຢ້ຽມຢາມຄັ້ງຕໍ່ໄປຂອງທ່ານ.",
+          "ຜູ້ຊ່ວຍ Polaris ສາມາດສະຫຼຸບເອກະສານ, ອະທິບາຍການປ່ຽນແປງຜົນກວດ ແລະ ຮ່າງຈຸດສົນທະນາສຳລັບການເຂົ້າພົບແພດຄັ້ງຕໍ່ໄປ.",
         metricLabels: {
           pendingDocuments: "ລາຍການທີ່ລໍຖ້າການກວດສອບ",
           upcomingEvents: "ນັດໝາຍຕາມກຳນົດ",
@@ -3472,7 +3472,7 @@ export const lo: TranslationDictionaryOverride = {
     reviewTimeline: "ເບິ່ງເສັ້ນເວລາ",
     inviteSupportTeam: "ເຊີນຄົນ",
     getSecondOpinion: "ຄວາມຄິດເຫັນທີສອງ",
-    greeting: "ສະບາຍດີ, {preferredName}!",
+    greeting: "ສະບາຍດີ {preferredName}!",
     greetingFallback: "ສະບາຍດີ!",
     header: {
       assistant: {
@@ -4921,7 +4921,7 @@ export const lo: TranslationDictionaryOverride = {
         filterLabel: "ປະເພດ:",
         filterPlaceholder: "ກັ່ນຕອງຕາມປະເພດ",
         filterAll: "ໝວດໝູ່ທັງໝົດ",
-        countTemplate: "ພົບ {count} report{s}",
+        countTemplate: "ພົບ {count} ບົດລາຍງານ",
         fallbackTitle: "ບົດລາຍງານຕົນເອງ",
         severityLabel: "ຄວາມຮຸນແຮງ {value}",
       },
