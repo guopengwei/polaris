@@ -976,7 +976,7 @@ export const lo: TranslationDictionaryOverride = {
       },
       sections: [
         {
-          id: "ບັນທຶກສຸຂະພາບ",
+          id: "health-records",
           title: "ບັນທຶກສຸຂະພາບອັດສະລິຍະ",
           description:
             "ຫັນປ່ຽນເອກະສານທາງການແພດທີ່ກະແຈກກະຈາຍໄປສູ່ປະຫວັດສຸຂະພາບທີ່ມີໂຄງສ້າງ, ສາມາດຄົ້ນຫາໄດ້.",
@@ -999,7 +999,7 @@ export const lo: TranslationDictionaryOverride = {
           ],
         },
         {
-          id: "ai-ຄວາມເຂົ້າໃຈ",
+          id: "ai-insights",
           title: "ສະໜັບສະໜູນການຕັດສິນໃຈທາງຄລີນິກ",
           description:
             "ນຳໃຊ້ AI ຂັ້ນສູງເພື່ອເຂົ້າໃຈການວິນິດໄສຂອງທ່ານແລະສຳຫຼວດທາງເລືອກການປິ່ນປົວ.",
@@ -1022,7 +1022,7 @@ export const lo: TranslationDictionaryOverride = {
           ],
         },
         {
-          id: "ການຮ່ວມມື",
+          id: "collaboration",
           title: "ການຮ່ວມມືຂອງທີມງານດູແລ",
           description: "ຕິດຕໍ່ພົວພັນກັບຜູ້ທີ່ມີຄວາມສໍາຄັນທີ່ສຸດໃນການເດີນທາງການດູແລສຸຂະພາບຂອງທ່ານ.",
           items: [
@@ -1044,7 +1044,7 @@ export const lo: TranslationDictionaryOverride = {
           ],
         },
         {
-          id: "ການຄົ້ນຄວ້າ",
+          id: "research",
           title: "ການຄົ້ນຄວ້າ & ການທົດລອງ",
           description:
             "ເຂົ້າເຖິງຄວາມກ້າວໜ້າທາງດ້ານການແພດຫຼ້າສຸດແລະໂອກາດການຄົ້ນຄວ້າທາງຄລີນິກ.",
