@@ -156,13 +156,14 @@ describe("Multilingual AI Support", () => {
       expect(message).not.toContain("Please respond in English");
     });
 
-    it("includes date in English regardless of language", () => {
+    it("includes localized date in welcome message", () => {
       const message = buildRoleAwareWelcomeMessage(
         "patient" as UserRole,
         testDate,
         "es",
       );
-      expect(message).toContain("Jan 15, 2024"); // Date remains in English
+      // Spanish locale 'es' should produce '15 ene 2024' or similar
+      expect(message).toContain("15 ene 2024");
     });
   });
 });

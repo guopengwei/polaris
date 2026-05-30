@@ -3,6 +3,8 @@ import {
   isCaregiverRole,
   type UserRole,
 } from "~/lib/constants/roles";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 /**
  * Role-specific prompt templates for the AI assistant.
@@ -46,9 +48,7 @@ type MultilingualPrompts = {
     suggestionsCaregiver?: AssistantSuggestion[];
   };
 };
-
 /**
- * Multilingual prompt texts.
  * Clinical terms remain in English across all languages for consistency.
  */
 const MULTILINGUAL_PROMPTS: MultilingualPrompts = {
@@ -1478,13 +1478,15 @@ export function getPromptTemplate(
 export function buildRoleAwareWelcomeMessage(
   role: UserRole,
   date: Date,
-  language = "en",
+  language: LanguageCode = "en",
   patientName?: string,
 ): string {
   const template = getPromptTemplate(role, language);
   const langPrompts = getMultilingualPrompts(language);
-  // Always use English format for dates to maintain consistency
-  const dateStr = date.toLocaleDateString("en-US", {
+  const localeTag = getIntlLocaleTag(language);
+
+  // Use localized format for dates
+  const dateStr = date.toLocaleDateString(localeTag, {
     month: "short",
     day: "numeric",
     year: "numeric",
