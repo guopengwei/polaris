@@ -79,12 +79,15 @@ describe("Multilingual AI Support", () => {
 
     it("returns Lao prompts for 'lo'", () => {
       const prompts = getMultilingualPrompts("lo");
-      expect(prompts.languageInstruction).toContain("[lo]");
+      expect(prompts.languageInstruction).toBe("ກະລຸນາຕອບເປັນພາສາລາວ.");
     });
 
     it("returns Burmese prompts for 'my'", () => {
       const prompts = getMultilingualPrompts("my");
-      expect(prompts.languageInstruction).toContain("[my]");
+      expect(prompts.languageInstruction).toBe(
+        "ကျေးဇူးပြု၍ မြန်မာဘာသာဖြင့် ဖြေကြားပါ။",
+      );
+      expect(prompts.languageInstruction).not.toContain("Lao");
     });
   });
 

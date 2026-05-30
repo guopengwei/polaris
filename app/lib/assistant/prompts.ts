@@ -1093,178 +1093,170 @@ Bạn muốn xem xét nội dung nào? (cập nhật lần cuối vào {date})`,
     ],
   },
   lo: {
-    languageInstruction: "[lo] Please respond in Lao.",
-    pleaseRespondIn: "[lo] Please respond in Lao.",
+    languageInstruction: "ກະລຸນາຕອບເປັນພາສາລາວ.",
+    pleaseRespondIn: "ກະລຸນາຕອບເປັນພາສາລາວ.",
     educationalDisclaimer:
-      "[lo] This information is for educational purposes only and doesn't replace professional medical advice.",
+      "ຂໍ້ມູນນີ້ແມ່ນເພື່ອຈຸດປະສົງດ້ານການສຶກສາເທົ່ານັ້ນ ແລະບໍ່ໄດ້ປ່ຽນແທນຄໍາແນະນໍາທາງການແພດທີ່ເປັນມືອາຊີບ.",
     consultProviderDisclaimer:
-      "[lo] Always consult your healthcare provider for medical decisions.",
+      "ປຶກສາຜູ້ໃຫ້ບໍລິການດ້ານສຸຂະພາບຂອງທ່ານສະເໝີສຳລັບການຕັດສິນໃຈທາງການແພດ.",
     dynamicSuggestions: {
-      biomarkerFlaggedTitleTemplate: "[lo] {biomarker} is flagged",
+      biomarkerFlaggedTitleTemplate: "{biomarker} ຖືກໝາຍທຸງ",
       biomarkerFlaggedPromptTemplate:
-        "[lo] Explain why my {biomarker} reading appears flagged and how I should follow up.",
-      upcomingMilestoneTitle: "[lo] Upcoming milestone",
+        "ອະທິບາຍວ່າເປັນຫຍັງຄ່າ {biomarker} ຂອງຂ້ອຍຈຶ່ງຖືກໝາຍທຸງ ແລະຂ້ອຍຄວນຕິດຕາມແນວໃດ.",
+      upcomingMilestoneTitle: "ເປົ້າໝາຍທີ່ຈະມາເຖິງ",
       upcomingMilestonePromptTemplate:
-        "[lo] Help me get ready for the upcoming {eventTitle} on {date}.",
+        "ຊ່ວຍຂ້ອຍກຽມພ້ອມສໍາລັບ {eventTitle} ໃນ {date} ທີ່ຈະມາເຖິງ.",
     },
-    welcomeMessagePatient: `[lo] Hi there! I'm your Polaris assistant.
+    welcomeMessagePatient: `ສະບາຍດີ! ຂ້ອຍເປັນຜູ້ຊ່ວຍ Polaris ຂອງເຈົ້າ.
 
-I can summarize documents, prep you for appointments, and keep your care team up to speed.
-Ask me anything—I'll keep this space updated (last refreshed {date}).`,
-    welcomeMessageCaregiver: `[lo] Hello! I'm the Polaris assistant supporting your caregivers role.
+ຂ້ອຍສາມາດສະຫຼຸບເອກະສານ, ຊ່ວຍທ່ານກະກຽມສຳລັບການນັດໝາຍ, ແລະແຈ້ງຂໍ້ມູນໃຫ້ທີມດູແລຂອງທ່ານ.
+ຖາມຫຍັງຂ້ອຍແດ່ - ຂ້ອຍຈະອັບເດດພື້ນທີ່ນີ້ໄວ້ (ອັບເດດຫຼ້າສຸດ {date}).`,
+    welcomeMessageCaregiver: `ສະບາຍດີ! ຂ້ອຍເປັນຜູ້ຊ່ວຍ Polaris ທີ່ສະໜັບສະໜູນບົດບາດຜູ້ເບິ່ງແຍງຂອງເຈົ້າ.
 
-I can help you monitor {patientName}'s health status, prepare for appointments, and coordinate care.
-Feel free to ask about recent changes, upcoming needs, or specific health metrics (last updated {date}).`,
-    welcomeMessageAdmin: `[lo] Admin assistant ready.
+ຂ້ອຍສາມາດຊ່ວຍເຈົ້າຕິດຕາມສະຖານະການສຸຂະພາບຂອງ {patientName}, ກະກຽມການນັດໝາຍ, ແລະປະສານງານການດູແລ.
+ທ່ານສາມາດຖາມກ່ຽວກັບການປ່ຽນແປງທີ່ຜ່ານມາ, ຄວາມຕ້ອງການທີ່ຈະມາເຖິງ, ຫຼືຕົວຊີ້ວັດດ້ານສຸຂະພາບສະເພາະ ({date} ອັບເດດຫຼ້າສຸດ).`,
+    welcomeMessageAdmin: `ຜູ້ຊ່ວຍຜູ້ບໍລິຫານພ້ອມແລ້ວ.
 
-I can help with system operations, user management, and data analysis.
-What would you like to review? (last updated {date})`,
+ຂ້ອຍສາມາດຊ່ວຍໃນການດໍາເນີນງານຂອງລະບົບ, ການຄຸ້ມຄອງຜູ້ໃຊ້, ແລະການວິເຄາະຂໍ້ມູນ.
+ທ່ານຕ້ອງການທົບທວນຫຍັງ? (ອັບເດດຫຼ້າສຸດ {date})`,
     suggestionsPatient: [
       {
         id: "care-digest",
         category: "care",
-        title: "[lo] Summarize today's care plan",
-        prompt:
-          "[lo] Give me a concise summary of today's care plan and anything new I should know.",
+        title: "ສະຫຼຸບແຜນການດູແລຂອງມື້ນີ້",
+        prompt: "ໃຫ້ຂ້ອຍສະຫຼຸບຫຍໍ້ກ່ຽວກັບແຜນການດູແລຂອງມື້ນີ້ ແລະສິ່ງໃໝ່ທີ່ຂ້ອຍຄວນຮູ້.",
       },
       {
         id: "logistics-prep",
         category: "logistics",
-        title: "[lo] Prep for next appointment",
-        prompt:
-          "[lo] What should I prepare and bring for my next appointment based on recent notes?",
+        title: "ກຽມຕົວສຳລັບການນັດໝາຍຄັ້ງຕໍ່ໄປ",
+        prompt: "ຂ້ອຍຄວນກະກຽມຫຍັງ ແລະເອົາມາໃຫ້ສຳລັບການນັດໝາຍຄັ້ງຕໍ່ໄປໂດຍອີງໃສ່ບັນທຶກຫຼ້າສຸດ?",
       },
       {
         id: "education-drug",
         category: "education",
-        title: "[lo] Medication overview",
-        prompt:
-          "[lo] Walk me through the key side effects and watch-outs for my current medications.",
+        title: "ພາບລວມຂອງຢາ",
+        prompt: "ຍ່າງຂ້ອຍຜ່ານຜົນກະທົບຂ້າງຄຽງທີ່ສໍາຄັນແລະການສັງເກດເບິ່ງສໍາລັບຢາໃນປະຈຸບັນຂອງຂ້ອຍ.",
       },
       {
         id: "symptom-tracking",
         category: "care",
-        title: "[lo] Track symptoms",
-        prompt:
-          "[lo] Help me understand the symptoms I've been experiencing and what to watch for.",
+        title: "ຕິດຕາມອາການ",
+        prompt: "ຊ່ວຍຂ້ອຍເຂົ້າໃຈອາການທີ່ຂ້ອຍໄດ້ປະສົບແລະສິ່ງທີ່ຕ້ອງສັງເກດເບິ່ງ.",
       },
     ],
     suggestionsCaregiver: [
       {
         id: "status-update",
         category: "care",
-        title: "[lo] Get status update",
+        title: "ຮັບອັບເດດສະຖານະ",
         prompt:
-          "[lo] Provide a summary of recent changes in health status, including any concerning trends.",
+          "ໃຫ້ສະຫຼຸບສັງລວມຂອງການປ່ຽນແປງທີ່ຜ່ານມາໃນສະຖານະພາບສຸຂະພາບ, ລວມທັງທ່າອ່ຽງທີ່ກ່ຽວຂ້ອງ.",
       },
       {
         id: "appointment-prep",
         category: "logistics",
-        title: "[lo] Prepare for appointment",
-        prompt:
-          "[lo] What should we discuss with the doctor based on recent symptoms and test results?",
+        title: "ກະກຽມສໍາລັບການນັດພົບ",
+        prompt: "ພວກເຮົາຄວນປຶກສາຫາລືຫຍັງແດ່ກັບທ່ານໝໍໂດຍອີງໃສ່ອາການທີ່ຜ່ານມາແລະຜົນການທົດສອບ?",
       },
       {
         id: "medication-review",
         category: "treatment",
-        title: "[lo] Review medications",
-        prompt:
-          "[lo] Summarize current medications, any reported side effects, and adherence patterns.",
+        title: "ທົບທວນຢາ",
+        prompt: "ສະຫຼຸບຢາໃນປະຈຸບັນ, ຜົນຂ້າງຄຽງໃດໆທີ່ລາຍງານ, ແລະຮູບແບບການຍຶດໝັ້ນ.",
       },
       {
         id: "symptom-analysis",
         category: "care",
-        title: "[lo] Analyze symptoms",
-        prompt:
-          "[lo] What patterns do you see in recently reported symptoms? Any recommendations?",
+        title: "ວິເຄາະອາການ",
+        prompt: "ທ່ານເຫັນຮູບແບບໃດໃນອາການທີ່ລາຍງານບໍ່ດົນມານີ້? ຄໍາແນະນໍາໃດໆ?",
       },
     ],
   },
   my: {
-    languageInstruction: "[my] Please respond in Lao.",
-    pleaseRespondIn: "[my] Please respond in Lao.",
+    languageInstruction: "ကျေးဇူးပြု၍ မြန်မာဘာသာဖြင့် ဖြေကြားပါ။",
+    pleaseRespondIn: "ကျေးဇူးပြု၍ မြန်မာဘာသာဖြင့် ဖြေကြားပါ။",
     educationalDisclaimer:
-      "[my] This information is for educational purposes only and doesn't replace professional medical advice.",
+      "ဤအချက်အလက်သည် ပညာရေးဆိုင်ရာရည်ရွယ်ချက်များအတွက်သာဖြစ်ပြီး ပရော်ဖက်ရှင်နယ်ဆေးဘက်ဆိုင်ရာအကြံဉာဏ်ကို အစားမထိုးပါ။",
     consultProviderDisclaimer:
-      "[my] Always consult your healthcare provider for medical decisions.",
+      "ဆေးဘက်ဆိုင်ရာ ဆုံးဖြတ်ချက်များအတွက် သင့်ကျန်းမာရေးစောင့်ရှောက်မှုပေးသူကို အမြဲတိုင်ပင်ပါ။",
     dynamicSuggestions: {
-      biomarkerFlaggedTitleTemplate: "[my] {biomarker} is flagged",
+      biomarkerFlaggedTitleTemplate: "{biomarker} ကို အလံပြထားသည်။",
       biomarkerFlaggedPromptTemplate:
-        "[my] Explain why my {biomarker} reading appears flagged and how I should follow up.",
-      upcomingMilestoneTitle: "[my] Upcoming milestone",
+        "ကျွန်ုပ်၏ {biomarker} ဖတ်ရှုချက်ကို အဘယ်ကြောင့် အလံပြထားသနည်း၊ နောက်ဆက်တွဲအနေဖြင့် မည်သို့လုပ်ဆောင်သင့်သနည်း ရှင်းပြပါ။",
+      upcomingMilestoneTitle: "လာမည့်မှတ်တိုင်",
       upcomingMilestonePromptTemplate:
-        "[my] Help me get ready for the upcoming {eventTitle} on {date}.",
+        "{date} တွင်ရှိမည့် {eventTitle} အတွက် အဆင်သင့်ဖြစ်အောင် ကူညီပေးပါ။",
     },
-    welcomeMessagePatient: `[my] Hi there! I'm your Polaris assistant.
+    welcomeMessagePatient: `မင်္ဂလာပါ! ကျွန်ုပ်သည် သင်၏ Polaris လက်ထောက်ဖြစ်ပါသည်။
 
-I can summarize documents, prep you for appointments, and keep your care team up to speed.
-Ask me anything—I'll keep this space updated (last refreshed {date}).`,
-    welcomeMessageCaregiver: `[my] Hello! I'm the Polaris assistant supporting your caregivers role.
+စာရွက်စာတမ်းများကို အကျဉ်းချုပ်ပေးနိုင်သည်၊ ချိန်းဆိုမှုများအတွက် ပြင်ဆင်ကူညီနိုင်သည်၊ သင့်စောင့်ရှောက်မှုအဖွဲ့ကို နောက်ဆုံးအခြေအနေ သိရှိနေအောင် ကူညီနိုင်ပါသည်။
+မည်သည့်မေးခွန်းမဆို မေးနိုင်ပါသည် - ဤနေရာကို အမြဲအပ်ဒိတ်လုပ်ထားပါမည် (နောက်ဆုံးပြန်လည်ဆန်းသစ်မှု {date})။`,
+    welcomeMessageCaregiver: `မင်္ဂလာပါ! ကျွန်ုပ်သည် သင်၏ ပြုစုစောင့်ရှောက်ပေးသူများ အခန်းကဏ္ဍကို ပံ့ပိုးပေးသည့် Polaris လက်ထောက်ဖြစ်သည်။
 
-I can help you monitor {patientName}'s health status, prepare for appointments, and coordinate care.
-Feel free to ask about recent changes, upcoming needs, or specific health metrics (last updated {date}).`,
-    welcomeMessageAdmin: `[my] Admin assistant ready.
+ကျွန်ုပ်သည် သင့်အား {patientName} ၏ ကျန်းမာရေးအခြေအနေကို စောင့်ကြည့်ရန်၊ ချိန်းဆိုမှုများအတွက် ပြင်ဆင်ခြင်းနှင့် စောင့်ရှောက်မှုကို ညှိနှိုင်းကူညီပေးနိုင်ပါသည်။
+မကြာသေးမီက ပြောင်းလဲမှုများ၊ လာမည့်လိုအပ်ချက်များ သို့မဟုတ် သီးခြားကျန်းမာရေးတိုင်းတာချက်များအကြောင်း လွတ်လပ်စွာ မေးမြန်းနိုင်ပါသည် (နောက်ဆုံးအပ်ဒိတ် {date})။`,
+    welcomeMessageAdmin: `စီမံခန့်ခွဲရေး လက်ထောက် အဆင်သင့်ဖြစ်နေပါပြီ။
 
-I can help with system operations, user management, and data analysis.
-What would you like to review? (last updated {date})`,
+ကျွန်ုပ်သည် စနစ်လုပ်ဆောင်မှုများ၊ အသုံးပြုသူစီမံခန့်ခွဲမှုနှင့် ဒေတာခွဲခြမ်းစိတ်ဖြာမှုတို့တွင် ကူညီနိုင်ပါသည်။
+မည်သည့်အရာကို သုံးသပ်လိုပါသလဲ။ (နောက်ဆုံးအပ်ဒိတ် {date})`,
     suggestionsPatient: [
       {
         id: "care-digest",
         category: "care",
-        title: "[my] Summarize today's care plan",
+        title: "ယနေ့ ပြုစုစောင့်ရှောက်ရေး အစီအစဉ်ကို အကျဉ်းချုပ်ပါ။",
         prompt:
-          "[my] Give me a concise summary of today's care plan and anything new I should know.",
+          "ယနေ့ ပြုစုစောင့်ရှောက်ရေးအစီအစဉ်၏ အကျဉ်းချုပ်နှင့် ကျွန်ုပ်သိသင့်သည့် အသစ်အဆန်းများကို ပြောပြပါ။",
       },
       {
         id: "logistics-prep",
         category: "logistics",
-        title: "[my] Prep for next appointment",
+        title: "နောက်ရက်ချိန်းအတွက် ပြင်ဆင်ပါ။",
         prompt:
-          "[my] What should I prepare and bring for my next appointment based on recent notes?",
+          "မကြာသေးမီက မှတ်စုများကိုအခြေခံ၍ ကျွန်ုပ်၏နောက်တစ်ကြိမ်ချိန်းဆိုမှုအတွက် ဘာတွေပြင်ဆင်ပြီး ယူဆောင်လာရမလဲ။",
       },
       {
         id: "education-drug",
         category: "education",
-        title: "[my] Medication overview",
+        title: "ဆေးဝါးသုံးသပ်ချက်",
         prompt:
-          "[my] Walk me through the key side effects and watch-outs for my current medications.",
+          "ကျွန်ုပ်၏လက်ရှိဆေးဝါးများအတွက် အဓိကဘေးထွက်ဆိုးကျိုးများနှင့် သတိထားရမည့်အချက်များကို ရှင်းပြပါ။",
       },
       {
         id: "symptom-tracking",
         category: "care",
-        title: "[my] Track symptoms",
-        prompt:
-          "[my] Help me understand the symptoms I've been experiencing and what to watch for.",
+        title: "ရောဂါလက္ခဏာများကို ခြေရာခံရန်",
+        prompt: "ကျွန်ုပ်ကြုံတွေ့နေရသော လက္ခဏာများနှင့် စောင့်ကြည့်ရမည့်အရာကို နားလည်ရန် ကူညီပေးပါ။",
       },
     ],
     suggestionsCaregiver: [
       {
         id: "status-update",
         category: "care",
-        title: "[my] Get status update",
+        title: "အခြေအနေအပ်ဒိတ်ကို ရယူပါ။",
         prompt:
-          "[my] Provide a summary of recent changes in health status, including any concerning trends.",
+          "စိုးရိမ်စရာ လမ်းကြောင်းများအပါအဝင် မကြာသေးမီက ကျန်းမာရေးအခြေအနေပြောင်းလဲမှုများကို အကျဉ်းချုပ်ပေးပါ။",
       },
       {
         id: "appointment-prep",
         category: "logistics",
-        title: "[my] Prepare for appointment",
+        title: "ချိန်းဆိုမှုအတွက် ပြင်ဆင်ပါ။",
         prompt:
-          "[my] What should we discuss with the doctor based on recent symptoms and test results?",
+          "မကြာသေးမီက ရောဂါလက္ခဏာများနှင့် စမ်းသပ်မှုရလဒ်များအပေါ် အခြေခံ၍ ဆရာဝန်နှင့် ကျွန်ုပ်တို့ ဘာဆွေးနွေးသင့်သနည်း။",
       },
       {
         id: "medication-review",
         category: "treatment",
-        title: "[my] Review medications",
+        title: "ဆေးဝါးများကို ပြန်လည်သုံးသပ်ပါ။",
         prompt:
-          "[my] Summarize current medications, any reported side effects, and adherence patterns.",
+          "လက်ရှိဆေးဝါးများ၊ အစီရင်ခံထားသော ဘေးထွက်ဆိုးကျိုးများနှင့် လိုက်နာမှုပုံစံများကို အကျဉ်းချုပ်ဖော်ပြပါ။",
       },
       {
         id: "symptom-analysis",
         category: "care",
-        title: "[my] Analyze symptoms",
+        title: "ရောဂါလက္ခဏာများကို ခွဲခြမ်းစိတ်ဖြာပါ။",
         prompt:
-          "[my] What patterns do you see in recently reported symptoms? Any recommendations?",
+          "မကြာသေးမီက ဖော်ပြထားသော ရောဂါလက္ခဏာများတွင် မည်သည့်ပုံစံများကို သင်တွေ့ရသနည်း။ အကြံပြုချက်များရှိပါသလား။",
       },
     ],
   },

@@ -1,288 +1,290 @@
+import type { LegalDocumentsContent } from "../legal-documents";
+
 export const legalDocuments = {
   terms: {
-    title: "[lo] Terms of Service",
+    title: "ເງື່ອນໄຂການໃຫ້ບໍລິການ",
     description:
-      "[lo] These terms govern your access to and use of the Polaris platform, including our web application, mobile interfaces, and AI-powered services.",
+      "ຂໍ້ກຳນົດເຫຼົ່ານີ້ກຳກັບການເຂົ້າເຖິງ ແລະການນຳໃຊ້ແພລດຟອມ Polaris ຂອງທ່ານ, ລວມທັງແອັບເວັບ, ອິນເຕີເຟດມືຖື ແລະບໍລິການທີ່ໃຊ້ AI ຂອງພວກເຮົາ.",
     sections: [
       {
-        heading: "[lo] Acceptance of Terms",
+        heading: "ການຍອມຮັບເງື່ອນໄຂ",
         content: [
-          "[lo] By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a product of DPATH PTE. LTD., a Singapore company. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and caregivers. If you do not agree to these terms, you are strictly prohibited from using the Service.",
+          "ໂດຍການເຂົ້າເຖິງ ຫຼືນຳໃຊ້ Polaris, ທ່ານຕົກລົງຜູກພັນຕາມເງື່ອນໄຂການໃຫ້ບໍລິການເຫຼົ່ານີ້ ແລະນະໂຍບາຍຄວາມເປັນສ່ວນຕົວຂອງພວກເຮົາ. Polaris ແມ່ນຜະລິດຕະພັນຂອງ DPATH PTE. LTD., ບໍລິສັດສິງກະໂປ. Polaris ແມ່ນແພລດຟອມປະສານງານການດູແລສຸຂະພາບ ແລະຈັດການບັນທຶກສຸຂະພາບ ທີ່ມີຈຸດປະສົງຊ່ວຍຄົນເຈັບ ແລະຜູ້ເບິ່ງແຍງທີ່ໄດ້ຮັບອະນຸຍາດ ຈັດລະບຽບຂໍ້ມູນ ແລະຮ່ວມມືກັບທີມຄລີນິກ ແລະຜູ້ເບິ່ງແຍງ. ຖ້າທ່ານບໍ່ຍອມຮັບເງື່ອນໄຂເຫຼົ່ານີ້, ທ່ານຖືກຫ້າມໃຊ້ບໍລິການຢ່າງເດັດຂາດ.",
         ],
       },
       {
-        heading: "[lo] Eligibility & Local Law Compliance",
+        heading: "ຄຸນສົມບັດ & ການປະຕິບັດຕາມກົດໝາຍທ້ອງຖິ່ນ",
         content: [
-          "[lo] By creating an account, you represent and warrant that you are at least 18 years of age (or the age of majority in your jurisdiction). If you are a minor, a parent or legal guardian must create and supervise the account.",
-          "[lo] You may use Polaris only in jurisdictions where it is lawful to do so and in compliance with all applicable local laws and regulations, including those relating to health information privacy and data export.",
+          "ໂດຍການສ້າງບັນຊີ, ທ່ານຢືນຢັນ ແລະຮັບຮອງວ່າທ່ານມີອາຍຸຢ່າງໜ້ອຍ 18 ປີ (ຫຼືບັນລຸນິຕິພາວະຕາມກົດໝາຍໃນເຂດອຳນາດຂອງທ່ານ). ຖ້າທ່ານເປັນຜູ້ເຍົາ, ພໍ່ແມ່ ຫຼືຜູ້ປົກຄອງຕາມກົດໝາຍຕ້ອງເປັນຜູ້ສ້າງ ແລະກຳກັບດູແລບັນຊີ.",
+          "ທ່ານອາດໃຊ້ Polaris ໄດ້ສະເພາະໃນເຂດອຳນາດທີ່ການໃຊ້ງານນັ້ນຖືກກົດໝາຍ ແລະຕ້ອງປະຕິບັດຕາມກົດໝາຍ ແລະລະບຽບທ້ອງຖິ່ນທີ່ນຳໃຊ້ທັງໝົດ, ລວມທັງກົດໝາຍທີ່ກ່ຽວກັບຄວາມເປັນສ່ວນຕົວຂອງຂໍ້ມູນສຸຂະພາບ ແລະການສົ່ງອອກຂໍ້ມູນ.",
         ],
       },
       {
-        heading: "[lo] Use of Services",
+        heading: "ການນຳໃຊ້ບໍລິການ",
         content: [
-          "[lo] You agree to use Polaris solely for lawful purposes and in strict accordance with these terms. Do not upload or share health information about another person unless you have their explicit authorization. You are responsible for protecting the privacy of Protected Health Information (PHI) and respecting the rights of your care team members.",
-          "[lo] The platform uses advanced technologies, including Google Gemini AI models provided by Google, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
-          "[lo] You must not misuse the Service, including by attempting to access data you are not authorized to see, interfering with the platform, or reverse engineering or scraping the software, except as permitted by law.",
+          "ທ່ານຕົກລົງນຳໃຊ້ Polaris ສຳລັບຈຸດປະສົງທີ່ຖືກກົດໝາຍເທົ່ານັ້ນ ແລະຕ້ອງປະຕິບັດຕາມເງື່ອນໄຂເຫຼົ່ານີ້ຢ່າງເຂັ້ມງວດ. ຫ້າມອັບໂຫຼດ ຫຼືແບ່ງປັນຂໍ້ມູນສຸຂະພາບຂອງບຸກຄົນອື່ນ ເວັ້ນແຕ່ທ່ານມີການອະນຸຍາດຢ່າງຊັດເຈນຈາກບຸກຄົນນັ້ນ. ທ່ານມີໜ້າທີ່ປົກປ້ອງຄວາມເປັນສ່ວນຕົວຂອງ Protected Health Information (PHI) ແລະເຄົາລົບສິດຂອງສະມາຊິກໃນທີມດູແລຂອງທ່ານ.",
+          "ແພລດຟອມນີ້ໃຊ້ເຕັກໂນໂລຊີຂັ້ນສູງ, ລວມທັງໂມເດວ Google Gemini AI ທີ່ສະໜອງໂດຍ Google, ເພື່ອປະມວນຜົນເອກະສານ ແລະສະແດງຂໍ້ມູນເຊີງເລິກ. ເນື້ອຫາທີ່ສ້າງໂດຍ AI ມີໃຫ້ເພື່ອຈຸດປະສົງດ້ານຂໍ້ມູນເທົ່ານັ້ນ, ອາດບໍ່ຄົບຖ້ວນ ຫຼືບໍ່ຖືກຕ້ອງ, ແລະຕ້ອງໃຫ້ທ່ານ ແລະຜູ້ຊ່ຽວຊານດ້ານສຸຂະພາບຂອງທ່ານທົບທວນ ແລະຢືນຢັນ.",
+          "ທ່ານຕ້ອງບໍ່ນຳໃຊ້ບໍລິການໃນທາງຜິດ, ລວມທັງການພະຍາຍາມເຂົ້າເຖິງຂໍ້ມູນທີ່ທ່ານບໍ່ມີສິດເບິ່ງ, ແຊກແຊງແພລດຟອມ, ຫຼື reverse engineer ຫຼື scrape ຊອບແວ, ເວັ້ນແຕ່ກົດໝາຍອະນຸຍາດ.",
         ],
       },
       {
-        heading: "[lo] User Accounts & Security",
+        heading: "ບັນຊີຜູ້ໃຊ້ ແລະຄວາມປອດໄພ",
         content: [
-          "[lo] You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. We employ strict security measures, including explicit header-based authentication and encryption, to protect your account.",
-          "[lo] You must notify Polaris Support immediately of any unauthorized use or suspected breach of security. We reserve the right to suspend accounts that exhibit suspicious activity or violate our security policies.",
+          "ທ່ານມີໜ້າທີ່ຮັກສາຄວາມລັບຂອງຂໍ້ມູນເຂົ້າບັນຊີ ແລະຮັບຜິດຊອບກິດຈະກຳທັງໝົດທີ່ເກີດຂຶ້ນພາຍໃຕ້ບັນຊີຂອງທ່ານ. ພວກເຮົານຳໃຊ້ມາດຕະການຄວາມປອດໄພຢ່າງເຂັ້ມງວດ, ລວມທັງການພິສູດຕົວຕົນແບບອີງໃສ່ header ຢ່າງຊັດເຈນ ແລະການເຂົ້າລະຫັດ, ເພື່ອປົກປ້ອງບັນຊີຂອງທ່ານ.",
+          "ທ່ານຕ້ອງແຈ້ງ Polaris Support ທັນທີຖ້າມີການໃຊ້ງານທີ່ບໍ່ໄດ້ຮັບອະນຸຍາດ ຫຼືສົງໄສວ່າມີການລະເມີດຄວາມປອດໄພ. ພວກເຮົາສະຫງວນສິດລະງັບບັນຊີທີ່ມີກິດຈະກຳໜ້າສົງໄສ ຫຼືລະເມີດນະໂຍບາຍຄວາມປອດໄພຂອງພວກເຮົາ.",
         ],
       },
       {
-        heading: "[lo] Caregivers Collaboration",
+        heading: "ການຮ່ວມມືຂອງຜູ້ເບິ່ງແຍງ",
         content: [
-          "[lo] Polaris allows you to invite family, friends, or professionals to your 'Caregivers'. You control the specific permissions granted to each member, such as access to documents, biomarkers, or messaging.",
-          "[lo] All actions taken by Caregivers within the Support Workspace are recorded in an immutable audit log for compliance and security monitoring. You are responsible for managing who has access to your health data.",
+          "Polaris ອະນຸຍາດໃຫ້ທ່ານເຊີນຄອບຄົວ, ໝູ່ເພື່ອນ ຫຼືຜູ້ຊ່ຽວຊານເຂົ້າຮ່ວມໃນ 'ຜູ້ເບິ່ງແຍງ' ຂອງທ່ານ. ທ່ານຄວບຄຸມສິດອະນຸຍາດສະເພາະຂອງສະມາຊິກແຕ່ລະຄົນ, ເຊັ່ນ ການເຂົ້າເຖິງເອກະສານ, biomarkers ຫຼືຂໍ້ຄວາມ.",
+          "ການດຳເນີນການທັງໝົດຂອງຜູ້ເບິ່ງແຍງໃນ Support Workspace ຈະຖືກບັນທຶກໃນບັນທຶກກວດສອບທີ່ປ່ຽນແປງບໍ່ໄດ້ ເພື່ອການປະຕິບັດຕາມ ແລະການຕິດຕາມຄວາມປອດໄພ. ທ່ານມີໜ້າທີ່ຈັດການວ່າໃຜມີສິດເຂົ້າເຖິງຂໍ້ມູນສຸຂະພາບຂອງທ່ານ.",
         ],
       },
       {
-        heading: "[lo] Payments & Rewards",
+        heading: "ການຈ່າຍເງິນ ແລະລາງວັນ",
         content: [
-          "[lo] Certain premium features or services may be billed via our payment processor, Stripe. Fees, taxes, and billing terms will be disclosed at purchase. All fees are non-refundable unless otherwise required by law.",
-          "[lo] Polaris may offer reward programs that distribute incentives, such as Amazon gift cards, for engagement. These rewards are processed via external provider APIs and are subject to the terms and conditions of the respective issuers.",
+          "ຄຸນສົມບັດ ຫຼືບໍລິການພຣີມຽມບາງຢ່າງອາດຖືກເກັບເງິນຜ່ານ Stripe, ຜູ້ປະມວນຜົນການຈ່າຍເງິນຂອງພວກເຮົາ. ຄ່າທຳນຽມ, ພາສີ ແລະເງື່ອນໄຂການເກັບເງິນຈະແຈ້ງໃຫ້ຊາບໃນເວລາຊື້. ຄ່າທຳນຽມທັງໝົດບໍ່ສາມາດຄືນໄດ້ ເວັ້ນແຕ່ກົດໝາຍກຳນົດໄວ້ເປັນຢ່າງອື່ນ.",
+          "Polaris ອາດສະເໜີໂຄງການລາງວັນທີ່ແຈກສິ່ງຈູງໃຈ, ເຊັ່ນ ບັດຂອງຂວັນ Amazon, ສຳລັບການມີສ່ວນຮ່ວມ. ລາງວັນເຫຼົ່ານີ້ປະມວນຜົນຜ່ານ API ຂອງຜູ້ໃຫ້ບໍລິການພາຍນອກ ແລະຂຶ້ນກັບຂໍ້ກຳນົດ ແລະເງື່ອນໄຂຂອງຜູ້ອອກລາງວັນນັ້ນໆ.",
         ],
       },
       {
-        heading: "[lo] Data Ownership & License",
+        heading: "ຄວາມເປັນເຈົ້າຂອງຂໍ້ມູນ & ໃບອະນຸຍາດ",
         content: [
-          "[lo] You retain full ownership of the medical documents and personal health information you upload to Polaris. By uploading content, you grant us a limited, non-exclusive, worldwide license to host, process, encrypt, and display this information solely for the purpose of providing the Polaris services to you and your designated care team.",
+          "ທ່ານຍັງຄົງເປັນເຈົ້າຂອງເອກະສານທາງການແພດ ແລະຂໍ້ມູນສຸຂະພາບສ່ວນຕົວທັງໝົດທີ່ທ່ານອັບໂຫຼດເຂົ້າ Polaris. ໂດຍການອັບໂຫຼດເນື້ອຫາ, ທ່ານໃຫ້ໃບອະນຸຍາດແບບຈຳກັດ, ບໍ່ແມ່ນສິດຜູກຂາດ ແລະມີຜົນທົ່ວໂລກແກ່ພວກເຮົາ ເພື່ອໂຮສ, ປະມວນຜົນ, ເຂົ້າລະຫັດ ແລະສະແດງຂໍ້ມູນນີ້ ສະເພາະເພື່ອໃຫ້ບໍລິການ Polaris ແກ່ທ່ານ ແລະທີມດູແລທີ່ທ່ານກຳນົດ.",
         ],
       },
       {
-        heading: "[lo] Service Availability & Changes",
+        heading: "ຄວາມພ້ອມຂອງບໍລິການ & ການປ່ຽນແປງ",
         content: [
-          "[lo] Our platform is built on a distributed edge architecture (Cloudflare Workers) designed for high availability. However, we do not guarantee uninterrupted or error-free operation, and service may be temporarily interrupted for maintenance, updates, or due to factors beyond our control.",
-          "[lo] We may modify, suspend, or discontinue parts of the Service, or update these Terms, from time to time. If a change materially affects your rights, we will provide reasonable notice as required by law.",
+          "ແພລດຟອມຂອງພວກເຮົາສ້າງຢູ່ເທິງສະຖາປັດຕະຍະກຳ edge ແບບກະຈາຍ (Cloudflare Workers) ທີ່ອອກແບບມາເພື່ອຄວາມພ້ອມໃຊ້ງານສູງ. ແນວໃດກໍຕາມ, ພວກເຮົາບໍ່ຮັບປະກັນການເຮັດວຽກທີ່ບໍ່ຂາດຕອນ ຫຼືບໍ່ມີຂໍ້ຜິດພາດ, ແລະບໍລິການອາດຖືກຂັດຈັງຫວະຊົ່ວຄາວເນື່ອງຈາກການບຳລຸງຮັກສາ, ການອັບເດດ ຫຼືປັດໃຈທີ່ຢູ່ນອກການຄວບຄຸມຂອງພວກເຮົາ.",
+          "ພວກເຮົາອາດປັບປຸງ, ໂຈະ ຫຼືຢຸດໃຫ້ບໍລິການບາງສ່ວນ, ຫຼືປັບປຸງເງື່ອນໄຂເຫຼົ່ານີ້ເປັນບາງຄັ້ງ. ຖ້າການປ່ຽນແປງກະທົບຕໍ່ສິດຂອງທ່ານຢ່າງມີນັຍສຳຄັນ, ພວກເຮົາຈະແຈ້ງໃຫ້ຊາບຢ່າງສົມເຫດສົມຜົນຕາມທີ່ກົດໝາຍກຳນົດ.",
         ],
       },
       {
-        heading: "[lo] Termination",
+        heading: "ການຢຸດເຊົາ",
         content: [
-          "[lo] We may suspend or terminate your access to Polaris at any time for violation of these terms, misuse of the platform, or legal requirements. You may terminate your account at any time via your account settings.",
-          "[lo] Upon termination, your access will cease. We will retain and delete data in accordance with our Privacy Policy and applicable law.",
+          "ພວກເຮົາອາດລະງັບ ຫຼືຢຸດການເຂົ້າເຖິງ Polaris ຂອງທ່ານໄດ້ທຸກເວລາ ຖ້າມີການລະເມີດເງື່ອນໄຂເຫຼົ່ານີ້, ການໃຊ້ແພລດຟອມໃນທາງຜິດ ຫຼືຂໍ້ກຳນົດທາງກົດໝາຍ. ທ່ານອາດຢຸດໃຊ້ບັນຊີຂອງທ່ານໄດ້ທຸກເວລາຜ່ານການຕັ້ງຄ່າບັນຊີ.",
+          "ເມື່ອມີການຢຸດເຊົາ, ການເຂົ້າເຖິງຂອງທ່ານຈະສິ້ນສຸດ. ພວກເຮົາຈະເກັບຮັກສາ ແລະລຶບຂໍ້ມູນຕາມນະໂຍບາຍຄວາມເປັນສ່ວນຕົວຂອງພວກເຮົາ ແລະກົດໝາຍທີ່ນຳໃຊ້.",
         ],
       },
       {
-        heading: "[lo] Disclaimer & Limitation of Liability",
+        heading: "ການປະຕິເສດຄວາມຮັບຜິດຊອບ & ການຈຳກັດຄວາມຮັບຜິດຊອບ",
         content: [
-          "[lo] Polaris is provided “as is” and “as available.” To the maximum extent permitted by applicable law, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, and non-infringement.",
-          "[lo] To the maximum extent permitted by applicable law, Polaris and its affiliates will not be liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, or revenues. Our total liability for any claim related to the Service will not exceed the amounts you have paid us in the 12 months preceding the event giving rise to the claim, unless applicable law requires greater liability.",
+          'Polaris ຖືກສະໜອງໃນສະພາບ "as is" ແລະ "as available." ໃນຂອບເຂດສູງສຸດທີ່ກົດໝາຍທີ່ນຳໃຊ້ອະນຸຍາດ, ພວກເຮົາປະຕິເສດການຮັບປະກັນທັງໝົດ, ທັງແບບແຈ້ງຊັດ ຫຼືໂດຍນັຍ, ລວມທັງການຮັບປະກັນດ້ານການຄ້າ, ຄວາມເໝາະສົມສຳລັບຈຸດປະສົງສະເພາະ ແລະການບໍ່ລະເມີດສິດ.',
+          "ໃນຂອບເຂດສູງສຸດທີ່ກົດໝາຍທີ່ນຳໃຊ້ອະນຸຍາດ, Polaris ແລະບໍລິສັດໃນເຄືອຂອງຕົນຈະບໍ່ຮັບຜິດຕໍ່ຄວາມເສຍຫາຍທາງອ້ອມ, ບັງເອີນ, ພິເສດ, ຕໍ່ເນື່ອງ ຫຼືເຊິງລົງໂທດ, ຫຼືການສູນເສຍຂໍ້ມູນ, ກຳໄລ ຫຼືລາຍຮັບ. ຄວາມຮັບຜິດລວມຂອງພວກເຮົາຕໍ່ການຮຽກຮ້ອງໃດໆທີ່ກ່ຽວກັບບໍລິການ ຈະບໍ່ເກີນຈຳນວນເງິນທີ່ທ່ານໄດ້ຈ່າຍໃຫ້ພວກເຮົາໃນ 12 ເດືອນກ່ອນເຫດການທີ່ກໍ່ໃຫ້ເກີດການຮຽກຮ້ອງ, ເວັ້ນແຕ່ກົດໝາຍທີ່ນຳໃຊ້ກຳນົດໃຫ້ມີຄວາມຮັບຜິດສູງກວ່ານັ້ນ.",
         ],
       },
       {
-        heading: "[lo] Governing Law & Jurisdiction",
+        heading: "ກົດໝາຍທີ່ໃຊ້ບັງຄັບ & ເຂດອຳນາດສານ",
         content: [
-          "[lo] These Terms of Service and any dispute arising out of or in connection with them shall be governed by and construed in accordance with the laws of the Republic of Singapore, without regard to its conflict-of-law provisions.",
-          "[lo] You agree that the courts of the Republic of Singapore shall have exclusive jurisdiction to settle any dispute or claim arising out of or in connection with these Terms.",
+          "ເງື່ອນໄຂການໃຫ້ບໍລິການເຫຼົ່ານີ້ ແລະຂໍ້ຂັດແຍ່ງໃດໆທີ່ເກີດຈາກ ຫຼືກ່ຽວກັບເງື່ອນໄຂເຫຼົ່ານີ້ ຈະຖືກກຳກັບ ແລະຕີຄວາມຕາມກົດໝາຍຂອງສາທາລະນະລັດສິງກະໂປ, ໂດຍບໍ່ຄຳນຶງເຖິງບົດບັນຍັດວ່າດ້ວຍການຂັດກັນຂອງກົດໝາຍ.",
+          "ທ່ານຕົກລົງວ່າສານຂອງສາທາລະນະລັດສິງກະໂປມີເຂດອຳນາດສະເພາະໃນການພິຈາລະນາ ແລະແກ້ໄຂຂໍ້ຂັດແຍ່ງ ຫຼືການຮຽກຮ້ອງໃດໆທີ່ເກີດຈາກ ຫຼືກ່ຽວກັບເງື່ອນໄຂເຫຼົ່ານີ້.",
         ],
       },
       {
-        heading: "[lo] Contact Us",
+        heading: "ຕິດຕໍ່ພວກເຮົາ",
         content: [
-          "[lo] If you have questions regarding these Terms of Service, please contact us at support@polaris.dpath.ai.",
+          "ຖ້າທ່ານມີຄໍາຖາມກ່ຽວກັບເງື່ອນໄຂການໃຫ້ບໍລິການເຫຼົ່ານີ້, ກະລຸນາຕິດຕໍ່ພວກເຮົາທີ່ support@polaris.dpath.ai.",
         ],
       },
     ],
   },
   privacy: {
-    title: "[lo] Privacy Policy",
+    title: "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ",
     description:
-      "[lo] Your privacy is paramount. This policy details how Polaris collects, protects, uses, and shares your sensitive health data.",
+      "ຄວາມເປັນສ່ວນຕົວຂອງທ່ານເປັນສິ່ງສຳຄັນສູງສຸດ. ນະໂຍບາຍນີ້ອະທິບາຍວ່າ Polaris ເກັບກຳ, ປົກປ້ອງ, ໃຊ້ ແລະແບ່ງປັນຂໍ້ມູນສຸຂະພາບທີ່ອ່ອນໄຫວຂອງທ່ານແນວໃດ.",
     sections: [
       {
-        heading: "[lo] Information We Collect",
+        heading: "ຂໍ້ມູນທີ່ພວກເຮົາເກັບກຳ",
         content: [
-          "[lo] We collect information necessary to provide our services, including:",
-          "[lo] • Account Information: Name, email, and authentication credentials.",
-          "[lo] • Health Data: Medical documents, biomarker readings, timeline events, and self-reported symptoms.",
-          "[lo] • Usage Data: Interactions with the platform, AI assistant queries, and caregivers activities (logged for audit purposes).",
-          "[lo] • Device Data: Technical information such as browser type and device identifiers for security and analytics.",
+          "ພວກເຮົາເກັບກຳຂໍ້ມູນທີ່ຈຳເປັນເພື່ອໃຫ້ບໍລິການ, ລວມທັງ:",
+          "• ຂໍ້ມູນບັນຊີ: ຊື່, email ແລະຂໍ້ມູນຢືນຢັນຕົວຕົນ.",
+          "• ຂໍ້ມູນສຸຂະພາບ: ເອກະສານທາງການແພດ, ຄ່າອ່ານ biomarker, ເຫດການໃນ timeline ແລະອາການທີ່ທ່ານລາຍງານເອງ.",
+          "• ຂໍ້ມູນການນຳໃຊ້: ການໂຕ້ຕອບກັບແພລດຟອມ, ຄຳຖາມຕໍ່ຜູ້ຊ່ວຍ AI ແລະກິດຈະກຳຂອງຜູ້ເບິ່ງແຍງ (ຖືກບັນທຶກໄວ້ເພື່ອການກວດສອບ).",
+          "• ຂໍ້ມູນອຸປະກອນ: ຂໍ້ມູນດ້ານວິຊາການເຊັ່ນ: ປະເພດຂອງຕົວທ່ອງເວັບ ແລະຕົວລະບຸອຸປະກອນເພື່ອຄວາມປອດໄພ ແລະການວິເຄາະ.",
         ],
       },
       {
-        heading: "[lo] How We Use Your Information",
+        heading: "ພວກເຮົາໃຊ້ຂໍ້ມູນຂອງທ່ານແນວໃດ",
         content: [
-          "[lo] We use your data to:",
-          "[lo] • Provide Core Services: Storing documents, generating health timelines, and facilitating care team messaging.",
-          "[lo] • AI Processing: We utilize Google Gemini AI models (provided by Google) to extract structured data from your documents and provide clinical insights. Data sent to these models is processed securely.",
-          "[lo] • Improve Services: Aggregated and anonymized data helps us optimize platform performance and user experience.",
-          "[lo] • Compliance: Fulfilling regulatory requirements, including HIPAA audit logging.",
+          "ພວກເຮົາໃຊ້ຂໍ້ມູນຂອງທ່ານເພື່ອ:",
+          "• ໃຫ້ບໍລິການຫຼັກ: ເກັບຮັກສາເອກະສານ, ສ້າງ timeline ສຸຂະພາບ ແລະອຳນວຍຄວາມສະດວກໃນການສົ່ງຂໍ້ຄວາມຂອງທີມດູແລ.",
+          "• ການປະມວນຜົນ AI: ພວກເຮົາໃຊ້ໂມເດວ Google Gemini AI (ສະໜອງໂດຍ Google) ເພື່ອສະກັດຂໍ້ມູນແບບມີໂຄງສ້າງຈາກເອກະສານຂອງທ່ານ ແລະໃຫ້ຂໍ້ມູນເຊີງເລິກທາງຄລີນິກ. ຂໍ້ມູນທີ່ສົ່ງໄປຫາໂມເດວເຫຼົ່ານີ້ຖືກປະມວນຜົນຢ່າງປອດໄພ.",
+          "• ປັບປຸງບໍລິການ: ຂໍ້ມູນທີ່ຖືກລວມ ແລະຖືກປິດບັງຕົວຕົນຊ່ວຍໃຫ້ພວກເຮົາປັບປຸງປະສິດທິພາບແພລດຟອມ ແລະປະສົບການຜູ້ໃຊ້.",
+          "• ການປະຕິບັດຕາມ: ປະຕິບັດຕາມຂໍ້ກຳນົດດ້ານກົດລະບຽບ, ລວມທັງການບັນທຶກກວດສອບ HIPAA.",
         ],
       },
       {
-        heading: "[lo] Legal Basis & Consent",
+        heading: "ພື້ນຖານທາງດ້ານກົດໝາຍ & ການຍິນຍອມ",
         content: [
-          "[lo] We process your personal information to provide the Service, to comply with legal obligations, and with your consent where required. Health data is processed only with your explicit consent or as otherwise permitted by applicable law.",
-          "[lo] You may withdraw consent at any time through your account settings or by contacting us, but this may limit your ability to use certain features.",
-          "[lo] Our processing of personal data is also subject to the Singapore Personal Data Protection Act 2012 (PDPA), which sets out obligations for the collection, use, and disclosure of personal data.",
+          "ພວກເຮົາປະມວນຜົນຂໍ້ມູນສ່ວນຕົວຂອງທ່ານເພື່ອໃຫ້ບໍລິການ, ເພື່ອປະຕິບັດພັນທະທາງກົດໝາຍ ແລະໂດຍອີງໃສ່ການຍິນຍອມຂອງທ່ານໃນກໍລະນີທີ່ຈຳເປັນ. ຂໍ້ມູນສຸຂະພາບຈະຖືກປະມວນຜົນດ້ວຍການຍິນຍອມຢ່າງຊັດເຈນຂອງທ່ານເທົ່ານັ້ນ ຫຼືຕາມທີ່ກົດໝາຍທີ່ນຳໃຊ້ອະນຸຍາດ.",
+          "ທ່ານສາມາດຖອນການຍິນຍອມໄດ້ທຸກເວລາຜ່ານການຕັ້ງຄ່າບັນຊີ ຫຼືໂດຍຕິດຕໍ່ພວກເຮົາ, ແຕ່ການຖອນນັ້ນອາດຈຳກັດຄວາມສາມາດໃນການໃຊ້ຄຸນສົມບັດບາງຢ່າງ.",
+          "ການປະມວນຜົນຂໍ້ມູນສ່ວນຕົວຂອງພວກເຮົາຍັງຢູ່ພາຍໃຕ້ Singapore Personal Data Protection Act 2012 (PDPA), ເຊິ່ງກຳນົດພັນທະໃນການເກັບກຳ, ການນຳໃຊ້ ແລະການເປີດເຜີຍຂໍ້ມູນສ່ວນຕົວ.",
         ],
       },
       {
-        heading: "[lo] Data Sharing & Disclosures",
+        heading: "ການແບ່ງປັນ ແລະເປີດເຜີຍຂໍ້ມູນ",
         content: [
-          "[lo] We strictly limit data sharing to:",
-          "[lo] • Your Care Team: Information is shared only with the specific Caregivers and clinicians you explicitly invite and authorize.",
-          "[lo] • Service Providers: We use trusted third-party processors (e.g., Cloudflare, Google, Stripe) who act as Business Associates and are contractually bound to protect your PHI.",
-          "[lo] • Legal Requirements: We may disclose information if required by law or to protect the safety of our users.",
-          "[lo] • De-identified/Aggregated Data: We may share or publish de-identified or aggregated information that cannot reasonably identify you.",
-          "[lo] We strictly do NOT sell your personal health information or share it for marketing purposes.",
+          "ພວກເຮົາຈຳກັດການແບ່ງປັນຂໍ້ມູນຢ່າງເຂັ້ມງວດ:",
+          "• ທີມດູແລຂອງທ່ານ: ຂໍ້ມູນຈະຖືກແບ່ງປັນສະເພາະກັບຜູ້ເບິ່ງແຍງ ແລະຄລີນິກທີ່ທ່ານເຊີນ ແລະອະນຸຍາດຢ່າງຊັດເຈນເທົ່ານັ້ນ.",
+          "• ຜູ້ໃຫ້ບໍລິການ: ພວກເຮົາໃຊ້ຜູ້ປະມວນຜົນພາກສ່ວນທີສາມທີ່ເຊື່ອຖືໄດ້ (ເຊັ່ນ Cloudflare, Google, Stripe) ທີ່ປະຕິບັດໜ້າທີ່ເປັນ Business Associates ແລະຖືກຜູກມັດຕາມສັນຍາໃຫ້ປົກປ້ອງ PHI ຂອງທ່ານ.",
+          "• ຂໍ້ກຳນົດທາງກົດໝາຍ: ພວກເຮົາອາດເປີດເຜີຍຂໍ້ມູນຖ້າກົດໝາຍກຳນົດ ຫຼືເພື່ອປົກປ້ອງຄວາມປອດໄພຂອງຜູ້ໃຊ້.",
+          "• ຂໍ້ມູນທີ່ບໍ່ລະບຸຕົວຕົນ/ຖືກລວມ: ພວກເຮົາອາດແບ່ງປັນ ຫຼືເຜີຍແຜ່ຂໍ້ມູນທີ່ບໍ່ລະບຸຕົວຕົນ ຫຼືຖືກລວມແລ້ວ ຊຶ່ງບໍ່ສາມາດລະບຸຕົວທ່ານໄດ້ຢ່າງສົມເຫດສົມຜົນ.",
+          "ພວກເຮົາຈະບໍ່ຂາຍຂໍ້ມູນສຸຂະພາບສ່ວນຕົວຂອງທ່ານ ຫຼືແບ່ງປັນຂໍ້ມູນນັ້ນເພື່ອຈຸດປະສົງການຕະຫຼາດຢ່າງເດັດຂາດ.",
         ],
       },
       {
-        heading: "[lo] Data Retention & Deletion",
+        heading: "ການເກັບຮັກສາຂໍ້ມູນ & ການລຶບ",
         content: [
-          "[lo] We retain your personal and health data for as long as needed to provide the Service and to meet legal and regulatory requirements. Retention periods vary based on the type of data and your jurisdiction.",
-          "[lo] When you delete your account, we will delete or de-identify your data within a reasonable time, except where we must retain it for legal, security, or audit purposes.",
+          "ພວກເຮົາເກັບຮັກສາຂໍ້ມູນສ່ວນຕົວ ແລະຂໍ້ມູນສຸຂະພາບຂອງທ່ານເທົ່າທີ່ຈຳເປັນເພື່ອໃຫ້ບໍລິການ ແລະເພື່ອປະຕິບັດຂໍ້ກຳນົດທາງກົດໝາຍ ແລະກົດລະບຽບ. ໄລຍະເວລາເກັບຮັກສາອາດແຕກຕ່າງກັນຕາມປະເພດຂໍ້ມູນ ແລະເຂດອຳນາດຂອງທ່ານ.",
+          "ເມື່ອທ່ານລຶບບັນຊີ, ພວກເຮົາຈະລຶບ ຫຼືເຮັດໃຫ້ຂໍ້ມູນບໍ່ລະບຸຕົວຕົນພາຍໃນເວລາທີ່ສົມເຫດສົມຜົນ, ເວັ້ນແຕ່ກໍລະນີທີ່ພວກເຮົາຕ້ອງເກັບໄວ້ເພື່ອຈຸດປະສົງທາງກົດໝາຍ, ຄວາມປອດໄພ ຫຼືການກວດສອບ.",
         ],
       },
       {
-        heading: "[lo] International Transfers",
+        heading: "ການໂອນຂໍ້ມູນລະຫວ່າງປະເທດ",
         content: [
-          "[lo] Polaris is hosted on global infrastructure. If you use the Service from outside the country where our servers are located, your data may be transferred to and processed in other countries.",
-          "[lo] We use appropriate safeguards for such transfers as required by applicable law (for example, standard contractual clauses for EEA/UK users).",
+          "Polaris ຖືກໂຮສຢູ່ເທິງໂຄງສ້າງພື້ນຖານທົ່ວໂລກ. ຖ້າທ່ານໃຊ້ບໍລິການຈາກນອກປະເທດທີ່ເຊີບເວີຂອງພວກເຮົາຕັ້ງຢູ່, ຂໍ້ມູນຂອງທ່ານອາດຖືກໂອນໄປ ແລະປະມວນຜົນໃນປະເທດອື່ນ.",
+          "ພວກເຮົາໃຊ້ມາດຕະການປ້ອງກັນທີ່ເໝາະສົມສຳລັບການໂອນດັ່ງກ່າວຕາມທີ່ກົດໝາຍທີ່ນຳໃຊ້ກຳນົດ (ເຊັ່ນ ຂໍ້ສັນຍາມາດຕະຖານສຳລັບຜູ້ໃຊ້ EEA/UK).",
         ],
       },
       {
-        heading: "[lo] Data Security",
+        heading: "ຄວາມປອດໄພຂໍ້ມູນ",
         content: [
-          "[lo] Polaris employs industry-leading security measures:",
-          "[lo] • Encryption: Data is encrypted in transit (TLS) and at rest (AES-GCM), including cached AI responses.",
-          "[lo] • Access Control: Role-based access controls ensure only authorized users can access specific data.",
-          "[lo] • Infrastructure: Our platform runs on a secure, HIPAA-ready edge infrastructure with strict isolation.",
+          "Polaris ໃຊ້ມາດຕະການຄວາມປອດໄພຊັ້ນນຳຂອງອຸດສາຫະກຳ:",
+          "• ການເຂົ້າລະຫັດ: ຂໍ້ມູນຖືກເຂົ້າລະຫັດລະຫວ່າງສົ່ງຜ່ານ (TLS) ແລະເມື່ອຈັດເກັບ (AES-GCM), ລວມທັງຄຳຕອບ AI ທີ່ຖືກ cache.",
+          "• ການຄວບຄຸມການເຂົ້າເຖິງ: ການຄວບຄຸມຕາມບົດບາດຊ່ວຍໃຫ້ມັ່ນໃຈວ່າມີແຕ່ຜູ້ໃຊ້ທີ່ໄດ້ຮັບອະນຸຍາດເທົ່ານັ້ນທີ່ເຂົ້າເຖິງຂໍ້ມູນສະເພາະໄດ້.",
+          "• ໂຄງສ້າງພື້ນຖານ: ແພລດຟອມຂອງພວກເຮົາດຳເນີນງານຢູ່ເທິງໂຄງສ້າງພື້ນຖານ edge ທີ່ປອດໄພ, ພ້ອມສຳລັບ HIPAA ແລະມີການແຍກສ່ວນຢ່າງເຂັ້ມງວດ.",
         ],
       },
       {
-        heading: "[lo] Children's Privacy",
+        heading: "ຄວາມເປັນສ່ວນຕົວຂອງເດັກນ້ອຍ",
         content: [
-          "[lo] Polaris is not directed to children under 13 (or another age threshold under local law) and we do not knowingly collect their personal data without parental consent.",
-          "[lo] If you believe a child has provided us data without appropriate consent, contact us so we can take appropriate action.",
+          "Polaris ບໍ່ໄດ້ມຸ່ງໃຫ້ເດັກອາຍຸຕ່ຳກວ່າ 13 ປີ (ຫຼືເກນອາຍຸອື່ນຕາມກົດໝາຍທ້ອງຖິ່ນ) ໃຊ້ງານ ແລະພວກເຮົາບໍ່ໄດ້ເກັບກຳຂໍ້ມູນສ່ວນຕົວຂອງເດັກໂດຍຮູ້ຢູ່ແລ້ວ ໂດຍບໍ່ມີການຍິນຍອມຈາກພໍ່ແມ່.",
+          "ຖ້າທ່ານເຊື່ອວ່າເດັກໄດ້ໃຫ້ຂໍ້ມູນແກ່ພວກເຮົາໂດຍບໍ່ມີການຍິນຍອມທີ່ເໝາະສົມ, ກະລຸນາຕິດຕໍ່ພວກເຮົາເພື່ອໃຫ້ດຳເນີນການທີ່ເໝາະສົມ.",
         ],
       },
       {
-        heading: "[lo] Your Rights & Choices",
+        heading: "ສິດທິ & ທາງເລືອກຂອງທ່ານ",
         content: [
-          "[lo] You have the right to:",
-          "[lo] • Access and export your health data.",
-          "[lo] • Update or correct your personal information.",
-          "[lo] • Revoke access for Caregivers at any time.",
-          "[lo] • Delete your account and associated data, subject to retention required by law.",
-          "[lo] • Request restriction or objection to certain processing, and data portability, where provided by local law.",
-          "[lo] • Lodge a complaint with your local data protection authority, where applicable.",
-          "[lo] Depending on your jurisdiction, you may have additional rights under local data protection laws, such as the right to erasure, data portability, restriction of processing, or objection to automated decision-making.",
+          "ທ່ານມີສິດທີ່ຈະ:",
+          "• ເຂົ້າເຖິງ ແລະສົ່ງອອກຂໍ້ມູນສຸຂະພາບຂອງທ່ານ.",
+          "• ປັບປຸງ ຫຼືແກ້ໄຂຂໍ້ມູນສ່ວນຕົວຂອງທ່ານ.",
+          "• ຖອນສິດເຂົ້າເຖິງຂອງຜູ້ເບິ່ງແຍງໄດ້ທຸກເວລາ.",
+          "• ລຶບບັນຊີ ແລະຂໍ້ມູນທີ່ກ່ຽວຂ້ອງຂອງທ່ານ, ໂດຍຂຶ້ນກັບການເກັບຮັກສາທີ່ກົດໝາຍກຳນົດ.",
+          "• ຮ້ອງຂໍຈຳກັດ ຫຼືຄັດຄ້ານການປະມວນຜົນບາງຢ່າງ, ແລະຮ້ອງຂໍການໂອນຍ້າຍຂໍ້ມູນ, ໃນກໍລະນີທີ່ກົດໝາຍທ້ອງຖິ່ນກຳນົດໄວ້.",
+          "• ຮ້ອງທຸກກັບເຈົ້າໜ້າທີ່ປົກປ້ອງຂໍ້ມູນທ້ອງຖິ່ນຂອງທ່ານ, ຖ້າເປັນໄປໄດ້.",
+          "ໂດຍຂຶ້ນກັບເຂດອຳນາດຂອງທ່ານ, ທ່ານອາດມີສິດເພີ່ມເຕີມພາຍໃຕ້ກົດໝາຍຄຸ້ມຄອງຂໍ້ມູນທ້ອງຖິ່ນ, ເຊັ່ນ ສິດໃນການລຶບຂໍ້ມູນ, ການໂອນຍ້າຍຂໍ້ມູນ, ການຈຳກັດການປະມວນຜົນ ຫຼືການຄັດຄ້ານການຕັດສິນໃຈແບບອັດຕະໂນມັດ.",
         ],
       },
       {
-        heading: "[lo] Changes to This Policy",
+        heading: "ການປ່ຽນແປງນະໂຍບາຍນີ້",
         content: [
-          "[lo] We may update this Privacy Policy from time to time. We will post the updated version in Polaris and update any effective date if included. If a change materially affects your rights, we will provide notice as required by law.",
+          "ພວກເຮົາອາດປັບປຸງນະໂຍບາຍຄວາມເປັນສ່ວນຕົວນີ້ເປັນບາງຄັ້ງ. ພວກເຮົາຈະໂພສສະບັບປັບປຸງໃນ Polaris ແລະປັບວັນທີມີຜົນຖ້າມີລະບຸໄວ້. ຖ້າການປ່ຽນແປງກະທົບຕໍ່ສິດຂອງທ່ານຢ່າງມີນັຍສຳຄັນ, ພວກເຮົາຈະແຈ້ງໃຫ້ຊາບຕາມທີ່ກົດໝາຍກຳນົດ.",
         ],
       },
       {
-        heading: "[lo] Contact Us",
+        heading: "ຕິດຕໍ່ພວກເຮົາ",
         content: [
-          "[lo] For privacy-related inquiries or to exercise your data rights, please contact our Privacy Officer at support@polaris.dpath.ai.",
+          "ສຳລັບການສອບຖາມກ່ຽວກັບຄວາມເປັນສ່ວນຕົວ ຫຼືເພື່ອນຳໃຊ້ສິດຂໍ້ມູນຂອງທ່ານ, ກະລຸນາຕິດຕໍ່ເຈົ້າໜ້າທີ່ຄວາມເປັນສ່ວນຕົວຂອງພວກເຮົາທີ່ support@polaris.dpath.ai.",
         ],
       },
     ],
   },
   medical: {
-    title: "[lo] Medical Disclaimer",
+    title: "ການປະຕິເສດຄວາມຮັບຜິດຊອບທາງການແພດ",
     description:
-      "[lo] Important limitations regarding the medical information and AI-generated insights provided by Polaris.",
+      "ຂໍ້ຈຳກັດສຳຄັນກ່ຽວກັບຂໍ້ມູນທາງການແພດ ແລະຂໍ້ມູນເຊີງເລິກທີ່ສ້າງໂດຍ AI ທີ່ Polaris ສະໜອງ.",
     sections: [
       {
-        heading: "[lo] Not Medical Advice",
+        heading: "ບໍ່ແມ່ນຄໍາແນະນໍາທາງການແພດ",
         content: [
-          "[lo] Polaris is a health management tool, not a medical provider. The content, including AI-generated summaries, NCCN guideline matches, clinical trial matches, and timeline extractions, is for informational and educational purposes only.",
-          "[lo] Use of Polaris does not create a doctor-patient relationship. The information provided is not a substitute for professional medical advice, diagnosis, or treatment.",
+          "Polaris ແມ່ນເຄື່ອງມືຈັດການສຸຂະພາບ, ບໍ່ແມ່ນຜູ້ໃຫ້ບໍລິການທາງການແພດ. ເນື້ອຫາ, ລວມທັງບົດສະຫຼຸບທີ່ AI ສ້າງ, ການຈັບຄູ່ກັບແນວທາງ NCCN, ການຈັບຄູ່ກັບ clinical trials ແລະການສະກັດ timeline, ມີໄວ້ເພື່ອຂໍ້ມູນ ແລະການສຶກສາເທົ່ານັ້ນ.",
+          "ການນຳໃຊ້ Polaris ບໍ່ໄດ້ສ້າງຄວາມສຳພັນແພດ-ຄົນເຈັບ. ຂໍ້ມູນທີ່ສະໜອງບໍ່ແມ່ນສິ່ງທົດແທນຄຳແນະນຳ, ການວິນິດໄສ ຫຼືການປິ່ນປົວທາງການແພດຈາກຜູ້ຊ່ຽວຊານ.",
         ],
       },
       {
-        heading: "[lo] AI Limitations & Accuracy",
+        heading: "ຂໍ້ຈຳກັດຂອງ AI & ຄວາມຖືກຕ້ອງ",
         content: [
-          "[lo] Our platform uses advanced Artificial Intelligence (AI) to process medical documents. While we strive for accuracy, AI models can make errors ('hallucinations') or misinterpret complex clinical data.",
-          "[lo] You must verify all AI-generated insights, extracted biomarkers, and timeline events with your original medical records and consult your healthcare provider before making any decisions based on this data.",
+          "ແພລດຟອມຂອງພວກເຮົາໃຊ້ Artificial Intelligence (AI) ຂັ້ນສູງເພື່ອປະມວນຜົນເອກະສານທາງການແພດ. ແມ່ນວ່າພວກເຮົາພະຍາຍາມໃຫ້ຖືກຕ້ອງ, ໂມເດວ AI ອາດເຮັດຜິດ ('hallucinations') ຫຼືຕີຄວາມຂໍ້ມູນຄລີນິກທີ່ຊັບຊ້ອນຜິດໄດ້.",
+          "ທ່ານຕ້ອງຢືນຢັນຂໍ້ມູນເຊີງເລິກທີ່ AI ສ້າງ, biomarker ທີ່ຖືກສະກັດ ແລະເຫດການໃນ timeline ທັງໝົດກັບບັນທຶກທາງການແພດຕົ້ນສະບັບຂອງທ່ານ ແລະປຶກສາຜູ້ໃຫ້ບໍລິການສຸຂະພາບກ່ອນຕັດສິນໃຈໃດໆໂດຍອີງໃສ່ຂໍ້ມູນນີ້.",
         ],
       },
       {
-        heading: "[lo] Clinical Guidelines & Trials",
+        heading: "ຂໍ້ແນະນຳທາງຄລີນິກ ແລະ ການທົດລອງ",
         content: [
-          "[lo] Information regarding NCCN guidelines and clinical trials is derived from complex data sources. Matches provided by the platform are suggestions based on available data and may not reflect the most current protocols or your complete clinical picture. Always review these options with a qualified oncologist.",
+          "ຂໍ້ມູນກ່ຽວກັບແນວທາງ NCCN ແລະ clinical trials ມາຈາກແຫຼ່ງຂໍ້ມູນທີ່ຊັບຊ້ອນ. ການຈັບຄູ່ທີ່ແພລດຟອມສະໜອງເປັນຄຳແນະນຳຕາມຂໍ້ມູນທີ່ມີຢູ່ ແລະອາດບໍ່ສະທ້ອນໂປຣໂຕຄອນຫຼ້າສຸດ ຫຼືພາບລວມທາງຄລີນິກທີ່ຄົບຖ້ວນຂອງທ່ານ. ກະລຸນາທົບທວນທາງເລືອກເຫຼົ່ານີ້ກັບແພດມະເຮັງທີ່ມີຄຸນວຸດທິຢູ່ສະເໝີ.",
         ],
       },
       {
-        heading: "[lo] Emergency Situations",
+        heading: "ສະຖານະການສຸກເສີນ",
         content: [
-          "[lo] Polaris is not designed for emergency use and we do not monitor the platform for urgent medical issues. If you are experiencing a medical emergency, call your local emergency number (for example, 911 in the U.S.) or go to the nearest emergency department immediately.",
+          "Polaris ບໍ່ໄດ້ອອກແບບມາເພື່ອໃຊ້ໃນສະຖານະການສຸກເສີນ ແລະພວກເຮົາບໍ່ໄດ້ຕິດຕາມແພລດຟອມເພື່ອບັນຫາທາງການແພດທີ່ຮີບດ່ວນ. ຖ້າທ່ານກຳລັງປະເຊີນເຫດສຸກເສີນທາງການແພດ, ໃຫ້ໂທຫາເບີສຸກເສີນທ້ອງຖິ່ນຂອງທ່ານ (ເຊັ່ນ 911 ໃນ U.S.) ຫຼືໄປພະແນກສຸກເສີນທີ່ໃກ້ທີ່ສຸດທັນທີ.",
         ],
       },
       {
-        heading: "[lo] Consult Your Physician",
+        heading: "ປຶກສາແພດຂອງທ່ານ",
         content: [
-          "[lo] Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition. Never disregard professional medical advice or delay in seeking it because of something you have read on Polaris.",
+          "ຈົ່ງຂໍຄຳແນະນຳຈາກແພດ ຫຼືຜູ້ໃຫ້ບໍລິການສຸຂະພາບທີ່ມີຄຸນວຸດທິຢູ່ສະເໝີ ຖ້າທ່ານມີຄຳຖາມກ່ຽວກັບພາວະທາງການແພດ. ຢ່າມອງຂ້າມຄຳແນະນຳທາງການແພດຈາກຜູ້ຊ່ຽວຊານ ຫຼືຊັກຊ້າໃນການຮັບຄຳແນະນຳນັ້ນ ເພາະສິ່ງທີ່ທ່ານໄດ້ອ່ານໃນ Polaris.",
         ],
       },
     ],
   },
   security: {
-    title: "[lo] Security",
+    title: "ຄວາມປອດໄພ",
     description:
-      "[lo] How Polaris protects your sensitive health information through industry-leading security practices and infrastructure.",
+      "Polaris ປົກປ້ອງຂໍ້ມູນສຸຂະພາບທີ່ອ່ອນໄຫວຂອງທ່ານດ້ວຍແນວປະຕິບັດ ແລະໂຄງສ້າງພື້ນຖານຄວາມປອດໄພຊັ້ນນຳຂອງອຸດສາຫະກຳ.",
     sections: [
       {
-        heading: "[lo] Data Encryption",
+        heading: "ການເຂົ້າລະຫັດຂໍ້ມູນ",
         content: [
-          "[lo] All data transmitted to and from Polaris is encrypted using TLS (Transport Layer Security). Your health records and personal information are encrypted at rest using AES-GCM encryption, including cached AI responses.",
-          "[lo] Encryption keys are managed securely and rotated regularly to maintain the highest level of protection for your sensitive data.",
+          "ຂໍ້ມູນທັງໝົດທີ່ສົ່ງໄປ ແລະກັບມາຈາກ Polaris ຖືກເຂົ້າລະຫັດດ້ວຍ TLS (Transport Layer Security). ບັນທຶກສຸຂະພາບ ແລະຂໍ້ມູນສ່ວນຕົວຂອງທ່ານຖືກເຂົ້າລະຫັດເມື່ອຈັດເກັບດ້ວຍ AES-GCM, ລວມທັງຄຳຕອບ AI ທີ່ຖືກ cache.",
+          "ກະແຈເຂົ້າລະຫັດຖືກຈັດການຢ່າງປອດໄພ ແລະຖືກປ່ຽນໝຸນເປັນປະຈຳ ເພື່ອຮັກສາລະດັບການປົກປ້ອງສູງສຸດສຳລັບຂໍ້ມູນທີ່ອ່ອນໄຫວຂອງທ່ານ.",
         ],
       },
       {
-        heading: "[lo] Authentication & Access Control",
+        heading: "ການກວດສອບຄວາມຖືກຕ້ອງ & ການຄວບຄຸມການເຂົ້າເຖິງ",
         content: [
-          "[lo] Polaris uses explicit header-based authentication to verify every request. We support secure sign-in methods including email/password and Google OAuth.",
-          "[lo] Role-based access controls ensure that only authorized users can access specific data. You control who can view or manage your health information through granular permission settings.",
+          "Polaris ໃຊ້ການພິສູດຕົວຕົນແບບອີງໃສ່ header ຢ່າງຊັດເຈນເພື່ອກວດຢືນຢັນທຸກຄຳຮ້ອງຂໍ. ພວກເຮົາຮອງຮັບວິທີເຂົ້າລະບົບທີ່ປອດໄພ, ລວມທັງ email/ລະຫັດຜ່ານ ແລະ Google OAuth.",
+          "ການຄວບຄຸມສິດເຂົ້າເຖິງຕາມບົດບາດຊ່ວຍໃຫ້ມັ່ນໃຈວ່າມີແຕ່ຜູ້ໃຊ້ທີ່ໄດ້ຮັບອະນຸຍາດເທົ່ານັ້ນທີ່ເຂົ້າເຖິງຂໍ້ມູນສະເພາະໄດ້. ທ່ານຄວບຄຸມວ່າໃຜສາມາດເບິ່ງ ຫຼືຈັດການຂໍ້ມູນສຸຂະພາບຂອງທ່ານຜ່ານການຕັ້ງຄ່າສິດອະນຸຍາດແບບລະອຽດ.",
         ],
       },
       {
-        heading: "[lo] Infrastructure Security",
+        heading: "ຄວາມປອດໄພຂອງໂຄງສ້າງພື້ນຖານ",
         content: [
-          "[lo] Our platform runs on Cloudflare's global edge network, providing enterprise-grade security, DDoS protection, and high availability. Data is processed in secure, isolated environments.",
-          "[lo] We employ strict network security policies, regular security audits, and continuous monitoring to detect and respond to potential threats.",
+          "ແພລດຟອມຂອງພວກເຮົາດຳເນີນງານເທິງເຄືອຂ່າຍ edge ທົ່ວໂລກຂອງ Cloudflare, ຊຶ່ງສະໜອງຄວາມປອດໄພລະດັບອົງກອນ, ການປ້ອງກັນ DDoS ແລະຄວາມພ້ອມໃຊ້ງານສູງ. ຂໍ້ມູນຖືກປະມວນຜົນໃນສະພາບແວດລ້ອມທີ່ປອດໄພ ແລະແຍກສ່ວນ.",
+          "ພວກເຮົານຳໃຊ້ນະໂຍບາຍຄວາມປອດໄພເຄືອຂ່າຍຢ່າງເຂັ້ມງວດ, ການກວດສອບຄວາມປອດໄພເປັນປົກກະຕິ, ແລະການຕິດຕາມຢ່າງຕໍ່ເນື່ອງເພື່ອກວດຫາ ແລະ ຕອບສະໜອງຕໍ່ໄພຂົ່ມຂູ່ທີ່ອາດເກີດຂຶ້ນ.",
         ],
       },
       {
-        heading: "[lo] Audit Logging",
+        heading: "ບັນທຶກການກວດສອບ",
         content: [
-          "[lo] All access to patient data is logged in an immutable audit trail. This includes who accessed what data, when, and what actions were taken.",
-          "[lo] Audit logs help ensure accountability and enable you to review activity on your account at any time.",
+          "ການເຂົ້າເຖິງຂໍ້ມູນຄົນເຈັບທັງໝົດຖືກບັນທຶກໄວ້ໃນ audit trail ທີ່ປ່ຽນແປງບໍ່ໄດ້. ບັນທຶກນີ້ລວມເຖິງວ່າໃຜເຂົ້າເຖິງຂໍ້ມູນໃດ, ເມື່ອໃດ ແລະໄດ້ດຳເນີນການຫຍັງ.",
+          "ບັນທຶກການກວດສອບຊ່ວຍຮັບຮອງຄວາມຮັບຜິດຊອບ ແລະໃຫ້ທ່ານກວດທົບກິດຈະກຳໃນບັນຊີຂອງທ່ານໄດ້ທຸກເວລາ.",
         ],
       },
       {
-        heading: "[lo] Compliance & Standards",
+        heading: "ການປະຕິບັດຕາມ & ມາດຕະຖານ",
         content: [
-          "[lo] Polaris is designed with healthcare compliance in mind. We implement security controls aligned with HIPAA requirements for protecting Protected Health Information (PHI).",
-          "[lo] Our security practices follow industry standards and best practices for healthcare data protection.",
-          "[lo] In addition, Polaris complies with the Singapore Personal Data Protection Act 2012 (PDPA) and its amendments, which govern the collection, use, disclosure, and care of personal data in Singapore.",
+          "Polaris ຖືກອອກແບບໂດຍຄຳນຶງເຖິງການປະຕິບັດຕາມດ້ານສຸຂະພາບ. ພວກເຮົານຳໃຊ້ການຄວບຄຸມຄວາມປອດໄພທີ່ສອດຄ່ອງກັບຂໍ້ກຳນົດ HIPAA ເພື່ອປົກປ້ອງ Protected Health Information (PHI).",
+          "ແນວປະຕິບັດດ້ານຄວາມປອດໄພຂອງພວກເຮົາປະຕິບັດຕາມມາດຕະຖານອຸດສາຫະກຳ ແລະແນວປະຕິບັດທີ່ດີທີ່ສຸດສຳລັບການປົກປ້ອງຂໍ້ມູນດ້ານສຸຂະພາບ.",
+          "ນອກຈາກນັ້ນ, Polaris ປະຕິບັດຕາມ Singapore Personal Data Protection Act 2012 (PDPA) ແລະການແກ້ໄຂຂອງກົດໝາຍນັ້ນ, ຊຶ່ງກຳກັບການເກັບກຳ, ການນຳໃຊ້, ການເປີດເຜີຍ ແລະການດູແລຂໍ້ມູນສ່ວນຕົວໃນສິງກະໂປ.",
         ],
       },
       {
-        heading: "[lo] Secure Development",
+        heading: "ການພັດທະນາທີ່ປອດໄພ",
         content: [
-          "[lo] Our development team follows secure coding practices, including regular code reviews, automated security testing, and vulnerability scanning.",
-          "[lo] We use timing-safe comparison for sensitive operations and implement protections against common web vulnerabilities (OWASP Top 10).",
+          "ທີມພັດທະນາຂອງພວກເຮົາປະຕິບັດຕາມແນວທາງຂຽນໂຄດທີ່ປອດໄພ, ລວມທັງການກວດທົບໂຄດເປັນປະຈຳ, ການທົດສອບຄວາມປອດໄພອັດຕະໂນມັດ ແລະການສະແກນຊ່ອງໂຫວ່.",
+          "ພວກເຮົາໃຊ້ timing-safe comparison ສຳລັບການດຳເນີນການທີ່ອ່ອນໄຫວ ແລະນຳໃຊ້ການປ້ອງກັນຕໍ່ຈຸດອ່ອນຂອງເວັບທົ່ວໄປ (OWASP Top 10).",
         ],
       },
       {
-        heading: "[lo] Incident Response",
+        heading: "ການຕອບໂຕ້ເຫດການ",
         content: [
-          "[lo] We maintain an incident response plan to quickly address any security events. In the unlikely event of a data breach, we will notify affected users as required by applicable law.",
-          "[lo] If you discover a security vulnerability, please report it to security@polaris.dpath.ai.",
+          "ພວກເຮົາຮັກສາແຜນຕອບໂຕ້ເຫດການເພື່ອແກ້ໄຂເຫດການຄວາມປອດໄພໃດໆໃຫ້ໄວ. ໃນກໍລະນີທີ່ບໍ່ນ່າຈະເກີດການລະເມີດຂໍ້ມູນ, ພວກເຮົາຈະແຈ້ງຜູ້ໃຊ້ທີ່ໄດ້ຮັບຜົນກະທົບຕາມທີ່ກົດໝາຍທີ່ນຳໃຊ້ກຳນົດ.",
+          "ຖ້າທ່ານພົບຈຸດອ່ອນດ້ານຄວາມປອດໄພ, ກະລຸນາລາຍງານໄປທີ່ security@polaris.dpath.ai.",
         ],
       },
     ],
   },
-};
+} satisfies LegalDocumentsContent;

@@ -1,288 +1,290 @@
+import type { LegalDocumentsContent } from "../legal-documents";
+
 export const legalDocuments = {
   terms: {
-    title: "[my] Terms of Service",
+    title: "ဝန်ဆောင်မှုအသုံးပြုမှု စည်းကမ်းချက်များ",
     description:
-      "[my] These terms govern your access to and use of the Polaris platform, including our web application, mobile interfaces, and AI-powered services.",
+      "ဤစည်းကမ်းချက်များသည် ကျွန်ုပ်တို့၏ဝဘ်အက်ပ်လီကေးရှင်း၊ မိုဘိုင်းအင်တာဖေ့စ်များနှင့် AI ဖြင့်လုပ်ဆောင်သော ဝန်ဆောင်မှုများအပါအဝင် Polaris ပလပ်ဖောင်းကို သင်ဝင်ရောက်အသုံးပြုမှုအပေါ် သက်ရောက်ပါသည်။",
     sections: [
       {
-        heading: "[my] Acceptance of Terms",
+        heading: "စည်းကမ်းချက်များကို လက်ခံခြင်း",
         content: [
-          "[my] By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a product of DPATH PTE. LTD., a Singapore company. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and caregivers. If you do not agree to these terms, you are strictly prohibited from using the Service.",
+          "Polaris ကို ဝင်ရောက်အသုံးပြုခြင်းဖြင့် သင်သည် ဤဝန်ဆောင်မှုအသုံးပြုမှု စည်းကမ်းချက်များနှင့် ကျွန်ုပ်တို့၏ ကိုယ်ရေးကိုယ်တာ မူဝါဒကို လိုက်နာရန် သဘောတူပါသည်။ Polaris သည် စင်ကာပူကုမ္ပဏီ DPATH PTE. LTD. ၏ ထုတ်ကုန်ဖြစ်သည်။ Polaris သည် လူနာများနှင့် ၎င်းတို့ခွင့်ပြုထားသော ပြုစုစောင့်ရှောက်သူများအား အချက်အလက်များကို စနစ်တကျစုစည်းပြီး ဆေးဘက်ဆိုင်ရာအဖွဲ့များနှင့် ပြုစုစောင့်ရှောက်သူများနှင့် ပူးပေါင်းဆောင်ရွက်နိုင်ရန် ရည်ရွယ်ထားသော ကျန်းမာရေးစောင့်ရှောက်မှု ညှိနှိုင်းရေးနှင့် ကျန်းမာရေးမှတ်တမ်း စီမံခန့်ခွဲရေး ပလပ်ဖောင်းဖြစ်သည်။ ဤစည်းကမ်းချက်များကို သင်သဘောမတူပါက ဝန်ဆောင်မှုကို အသုံးပြုခွင့်မရှိပါ။",
         ],
       },
       {
-        heading: "[my] Eligibility & Local Law Compliance",
+        heading: "အရည်အချင်းပြည့်မီမှုနှင့် ဒေသဆိုင်ရာဥပဒေလိုက်နာမှု",
         content: [
-          "[my] By creating an account, you represent and warrant that you are at least 18 years of age (or the age of majority in your jurisdiction). If you are a minor, a parent or legal guardian must create and supervise the account.",
-          "[my] You may use Polaris only in jurisdictions where it is lawful to do so and in compliance with all applicable local laws and regulations, including those relating to health information privacy and data export.",
+          "အကောင့်ဖန်တီးခြင်းဖြင့် သင်သည် အနည်းဆုံး အသက် 18 နှစ်ရှိကြောင်း (သို့မဟုတ် သင့်ဒေသဥပဒေအရ အရွယ်ရောက်သတ်မှတ်သည့် အသက်ပြည့်ကြောင်း) ကိုယ်စားပြု၍ အာမခံပါသည်။ သင်သည် အရွယ်မရောက်သေးသူဖြစ်ပါက မိဘ သို့မဟုတ် တရားဝင်အုပ်ထိန်းသူက အကောင့်ကို ဖန်တီးပြီး ကြီးကြပ်ရပါမည်။",
+          "Polaris ကို အသုံးပြုခြင်းသည် ဥပဒေနှင့်ကိုက်ညီသော ဒေသများတွင်သာ အသုံးပြုနိုင်ပြီး ကျန်းမာရေးအချက်အလက် ကိုယ်ရေးကိုယ်တာနှင့် ဒေတာတင်ပို့မှုဆိုင်ရာ ဥပဒေများအပါအဝင် သက်ဆိုင်ရာဒေသဥပဒေများနှင့် စည်းမျဉ်းအားလုံးကို လိုက်နာရပါမည်။",
         ],
       },
       {
-        heading: "[my] Use of Services",
+        heading: "ဝန်ဆောင်မှုများ အသုံးပြုခြင်း",
         content: [
-          "[my] You agree to use Polaris solely for lawful purposes and in strict accordance with these terms. Do not upload or share health information about another person unless you have their explicit authorization. You are responsible for protecting the privacy of Protected Health Information (PHI) and respecting the rights of your care team members.",
-          "[my] The platform uses advanced technologies, including Google Gemini AI models provided by Google, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
-          "[my] You must not misuse the Service, including by attempting to access data you are not authorized to see, interfering with the platform, or reverse engineering or scraping the software, except as permitted by law.",
+          "သင်သည် Polaris ကို ဥပဒေနှင့်ကိုက်ညီသော ရည်ရွယ်ချက်များအတွက်သာ၊ ဤစည်းကမ်းချက်များနှင့် တိတိကျကျကိုက်ညီစွာ အသုံးပြုရန် သဘောတူပါသည်။ အခြားသူတစ်ဦး၏ ကျန်းမာရေးအချက်အလက်များကို ၎င်းတို့၏ ရှင်းလင်းသောခွင့်ပြုချက်မရှိဘဲ အပ်လုဒ်တင်ခြင်း သို့မဟုတ် မျှဝေခြင်း မပြုရပါ။ Protected Health Information (PHI) ၏ ကိုယ်ရေးကိုယ်တာကို ကာကွယ်ရန်နှင့် သင့်စောင့်ရှောက်မှုအဖွဲ့ဝင်များ၏ အခွင့်အရေးများကို လေးစားရန် သင့်တွင် တာဝန်ရှိပါသည်။",
+          "ပလပ်ဖောင်းသည် စာရွက်စာတမ်းများကို စီမံဆောင်ရွက်ပြီး အသုံးဝင်သော အချက်အလက်များကို ဖော်ထုတ်ရန် Google မှ ပံ့ပိုးသော Google Gemini AI မော်ဒယ်များအပါအဝင် အဆင့်မြင့်နည်းပညာများကို အသုံးပြုပါသည်။ AI မှ ထုတ်လုပ်သော အကြောင်းအရာသည် သတင်းအချက်အလက်ပေးရန်အတွက်သာ ဖြစ်ပြီး မပြည့်စုံ သို့မဟုတ် မှားယွင်းနေနိုင်သောကြောင့် သင်နှင့် သင့်ကျန်းမာရေးစောင့်ရှောက်မှု ပညာရှင်များက ပြန်လည်သုံးသပ်ပြီး အတည်ပြုရပါမည်။",
+          "ဥပဒေအရ ခွင့်ပြုသည့်အခြေအနေမှလွဲ၍ သင်ကြည့်ရှုခွင့်မရှိသော ဒေတာကို ဝင်ရောက်ရန် ကြိုးစားခြင်း၊ ပလပ်ဖောင်းကို နှောင့်ယှက်ခြင်း၊ ဆော့ဖ်ဝဲကို reverse engineer လုပ်ခြင်း သို့မဟုတ် scrape လုပ်ခြင်းအပါအဝင် ဝန်ဆောင်မှုကို အလွဲသုံးစားမလုပ်ရပါ။",
         ],
       },
       {
-        heading: "[my] User Accounts & Security",
+        heading: "အသုံးပြုသူအကောင့်များနှင့် လုံခြုံရေး",
         content: [
-          "[my] You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. We employ strict security measures, including explicit header-based authentication and encryption, to protect your account.",
-          "[my] You must notify Polaris Support immediately of any unauthorized use or suspected breach of security. We reserve the right to suspend accounts that exhibit suspicious activity or violate our security policies.",
+          "သင့်အကောင့်အထောက်အထားများကို လျှို့ဝှက်ထိန်းသိမ်းရန်နှင့် သင့်အကောင့်အောက်တွင် ဖြစ်ပေါ်သည့် လုပ်ဆောင်ချက်အားလုံးအတွက် သင့်တွင် တာဝန်ရှိပါသည်။ သင့်အကောင့်ကို ကာကွယ်ရန် ကျွန်ုပ်တို့သည် တိကျသော header-based authentication နှင့် encryption အပါအဝင် တင်းကျပ်သော လုံခြုံရေးအစီအမံများကို အသုံးပြုပါသည်။",
+          "ခွင့်ပြုချက်မရှိသော အသုံးပြုမှု သို့မဟုတ် လုံခြုံရေးချိုးဖောက်မှုသံသယရှိပါက Polaris Support ကို ချက်ချင်းအကြောင်းကြားရပါမည်။ သံသယဖြစ်ဖွယ်လုပ်ဆောင်ချက်များရှိသော သို့မဟုတ် ကျွန်ုပ်တို့၏ လုံခြုံရေးမူဝါဒများကို ချိုးဖောက်သော အကောင့်များကို ဆိုင်းငံ့ရန် အခွင့်အရေးကို ကျွန်ုပ်တို့ ထိန်းသိမ်းထားပါသည်။",
         ],
       },
       {
-        heading: "[my] Caregivers Collaboration",
+        heading: "ပြုစုစောင့်ရှောက်သူများ ပူးပေါင်းဆောင်ရွက်ခြင်း",
         content: [
-          "[my] Polaris allows you to invite family, friends, or professionals to your 'Caregivers'. You control the specific permissions granted to each member, such as access to documents, biomarkers, or messaging.",
-          "[my] All actions taken by Caregivers within the Support Workspace are recorded in an immutable audit log for compliance and security monitoring. You are responsible for managing who has access to your health data.",
+          "Polaris သည် သင့် 'ပြုစုစောင့်ရှောက်သူများ' အဖွဲ့သို့ မိသားစုဝင်များ၊ မိတ်ဆွေများ သို့မဟုတ် ပညာရှင်များကို ဖိတ်ကြားနိုင်စေသည်။ စာရွက်စာတမ်းများ၊ biomarkers သို့မဟုတ် စာတိုပေးပို့မှုများကို အသုံးပြုခွင့်ကဲ့သို့သော အဖွဲ့ဝင်တစ်ဦးချင်းစီ၏ သီးခြားခွင့်ပြုချက်များကို သင်ထိန်းချုပ်နိုင်သည်။",
+          "Support Workspace အတွင်း Caregivers များပြုလုပ်သော လုပ်ဆောင်ချက်အားလုံးကို လိုက်နာမှုနှင့် လုံခြုံရေးစောင့်ကြည့်မှုအတွက် မပြောင်းလဲနိုင်သော audit log တွင် မှတ်တမ်းတင်ထားသည်။ သင့်ကျန်းမာရေးဒေတာကို မည်သူဝင်ရောက်နိုင်သည်ကို စီမံခန့်ခွဲရန် သင့်တွင် တာဝန်ရှိပါသည်။",
         ],
       },
       {
-        heading: "[my] Payments & Rewards",
+        heading: "ပေးချေမှုများနှင့် ဆုလာဘ်များ",
         content: [
-          "[my] Certain premium features or services may be billed via our payment processor, Stripe. Fees, taxes, and billing terms will be disclosed at purchase. All fees are non-refundable unless otherwise required by law.",
-          "[my] Polaris may offer reward programs that distribute incentives, such as Amazon gift cards, for engagement. These rewards are processed via external provider APIs and are subject to the terms and conditions of the respective issuers.",
+          "အချို့သော ပရီမီယံအင်္ဂါရပ်များ သို့မဟုတ် ဝန်ဆောင်မှုများကို ကျွန်ုပ်တို့၏ ငွေပေးချေမှု ပရိုဆက်ဆာ Stripe မှတစ်ဆင့် ငွေတောင်းခံနိုင်ပါသည်။ ဝယ်ယူချိန်တွင် ဝန်ဆောင်ခများ၊ အခွန်များနှင့် ငွေတောင်းခံမှု စည်းကမ်းချက်များကို ဖော်ပြပါမည်။ ဥပဒေအရ အခြားနည်းဖြင့် လိုအပ်ခြင်းမရှိပါက အခကြေးငွေအားလုံးကို ပြန်အမ်းမည်မဟုတ်ပါ။",
+          "Polaris သည် ထိတွေ့ဆက်ဆံမှုအတွက် Amazon လက်ဆောင်ကတ်များကဲ့သို့သော မက်လုံးများကို ဖြန့်ဝေသည့် ဆုလာဘ်အစီအစဉ်များကို ပေးဆောင်နိုင်ပါသည်။ ဤဆုလာဘ်များကို ပြင်ပဝန်ဆောင်မှုပေးသူ API များမှတစ်ဆင့် လုပ်ဆောင်ပြီး သက်ဆိုင်ရာ ထုတ်ပေးသူများ၏ စည်းကမ်းသတ်မှတ်ချက်များနှင့် ကိုက်ညီပါသည်။",
         ],
       },
       {
-        heading: "[my] Data Ownership & License",
+        heading: "ဒေတာပိုင်ဆိုင်မှုနှင့် လိုင်စင်",
         content: [
-          "[my] You retain full ownership of the medical documents and personal health information you upload to Polaris. By uploading content, you grant us a limited, non-exclusive, worldwide license to host, process, encrypt, and display this information solely for the purpose of providing the Polaris services to you and your designated care team.",
+          "သင် Polaris သို့ အပ်လုဒ်လုပ်သော ဆေးဘက်ဆိုင်ရာစာရွက်စာတမ်းများနှင့် ကိုယ်ရေးကိုယ်တာကျန်းမာရေးအချက်အလက်များအပေါ် ပိုင်ဆိုင်မှုအပြည့်အစုံကို သင်ဆက်လက်ပိုင်ဆိုင်ပါသည်။ အကြောင်းအရာကို အပ်လုဒ်လုပ်ခြင်းဖြင့် Polaris ဝန်ဆောင်မှုများကို သင့်နှင့် သင်သတ်မှတ်ထားသော စောင့်ရှောက်မှုအဖွဲ့အား ပေးအပ်ရန် တစ်ခုတည်းသောရည်ရွယ်ချက်အတွက် ထိုအချက်အလက်များကို host လုပ်ရန်၊ စီမံဆောင်ရွက်ရန်၊ encryption ပြုလုပ်ရန်နှင့် ပြသရန် အကန့်အသတ်ရှိသော၊ သီးသန့်မဟုတ်သော၊ ကမ္ဘာတစ်ဝှမ်းအသုံးပြုနိုင်သော လိုင်စင်ကို ကျွန်ုပ်တို့အား ခွင့်ပြုပါသည်။",
         ],
       },
       {
-        heading: "[my] Service Availability & Changes",
+        heading: "ဝန်ဆောင်မှုရရှိနိုင်မှုနှင့် အပြောင်းအလဲများ",
         content: [
-          "[my] Our platform is built on a distributed edge architecture (Cloudflare Workers) designed for high availability. However, we do not guarantee uninterrupted or error-free operation, and service may be temporarily interrupted for maintenance, updates, or due to factors beyond our control.",
-          "[my] We may modify, suspend, or discontinue parts of the Service, or update these Terms, from time to time. If a change materially affects your rights, we will provide reasonable notice as required by law.",
+          "ကျွန်ုပ်တို့၏ ပလပ်ဖောင်းသည် မြင့်မားသောရရှိနိုင်မှုအတွက် ဒီဇိုင်းထုတ်ထားသော ဖြန့်ကျက်အစွန်းဗိသုကာ (Cloudflare Workers) ပေါ်တွင် တည်ဆောက်ထားသည်။ သို့သော်၊ ကျွန်ုပ်တို့သည် အနှောက်အယှက်ကင်းသော သို့မဟုတ် အမှားအယွင်းမရှိသော လည်ပတ်မှုကို အာမမခံနိုင်ပါ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ အပ်ဒိတ်များ သို့မဟုတ် ကျွန်ုပ်တို့၏ထိန်းချုပ်မှုထက်ကျော်လွန်သည့်အချက်များကြောင့် ဝန်ဆောင်မှုကို ယာယီအနှောင့်အယှက်ဖြစ်စေနိုင်သည်။",
+          "ကျွန်ုပ်တို့သည် ဝန်ဆောင်မှု၏ အစိတ်အပိုင်းများကို အခါအားလျော်စွာ ပြင်ဆင်ခြင်း၊ ဆိုင်းငံ့ခြင်း သို့မဟုတ် ရပ်ဆိုင်းခြင်း ပြုလုပ်နိုင်ပြီး ဤစည်းကမ်းချက်များကိုလည်း အပ်ဒိတ်လုပ်နိုင်ပါသည်။ ပြောင်းလဲမှုတစ်ခုသည် သင့်အခွင့်အရေးများကို အရေးပါစွာ ထိခိုက်ပါက ဥပဒေအရ လိုအပ်သည့်အတိုင်း ကျိုးကြောင်းဆီလျော်သော အသိပေးချက် ပေးပါမည်။",
         ],
       },
       {
-        heading: "[my] Termination",
+        heading: "ရပ်စဲခြင်း",
         content: [
-          "[my] We may suspend or terminate your access to Polaris at any time for violation of these terms, misuse of the platform, or legal requirements. You may terminate your account at any time via your account settings.",
-          "[my] Upon termination, your access will cease. We will retain and delete data in accordance with our Privacy Policy and applicable law.",
+          "ဤစည်းကမ်းချက်များကို ချိုးဖောက်ခြင်း၊ ပလပ်ဖောင်းကို အလွဲသုံးစားလုပ်ခြင်း သို့မဟုတ် ဥပဒေလိုအပ်ချက်များရှိခြင်းကြောင့် ကျွန်ုပ်တို့သည် သင်၏ Polaris အသုံးပြုခွင့်ကို အချိန်မရွေး ဆိုင်းငံ့ သို့မဟုတ် ရပ်စဲနိုင်ပါသည်။ သင့်အကောင့်ဆက်တင်များမှတစ်ဆင့် သင့်အကောင့်ကို အချိန်မရွေး ရပ်စဲနိုင်ပါသည်။",
+          "ရပ်စဲပြီးနောက် သင်၏ဝင်ရောက်အသုံးပြုခွင့် ရပ်ဆိုင်းပါမည်။ ကျွန်ုပ်တို့သည် ကျွန်ုပ်တို့၏ ကိုယ်ရေးကိုယ်တာ မူဝါဒနှင့် သက်ဆိုင်ရာဥပဒေအတိုင်း ဒေတာကို ထိန်းသိမ်းပြီး ဖျက်ပါမည်။",
         ],
       },
       {
-        heading: "[my] Disclaimer & Limitation of Liability",
+        heading: "ငြင်းဆိုချက်နှင့် တာဝန်ယူမှု ကန့်သတ်ချက်",
         content: [
-          "[my] Polaris is provided “as is” and “as available.” To the maximum extent permitted by applicable law, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, and non-infringement.",
-          "[my] To the maximum extent permitted by applicable law, Polaris and its affiliates will not be liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, or revenues. Our total liability for any claim related to the Service will not exceed the amounts you have paid us in the 12 months preceding the event giving rise to the claim, unless applicable law requires greater liability.",
+          'Polaris ကို "as is" နှင့် "as available" အဖြစ် ပေးအပ်ထားပါသည်။ သက်ဆိုင်ရာဥပဒေအရ ခွင့်ပြုသည့် အမြင့်ဆုံးအတိုင်းအတာအထိ ရောင်းဝယ်နိုင်မှု၊ သီးခြားရည်ရွယ်ချက်အတွက် သင့်လျော်မှုနှင့် ချိုးဖောက်မှုမရှိမှုဆိုင်ရာ အာမခံချက်များအပါအဝင် ဖော်ပြထားသော သို့မဟုတ် သွယ်ဝိုက်သော အာမခံချက်အားလုံးကို ကျွန်ုပ်တို့ ငြင်းဆိုပါသည်။',
+          "သက်ဆိုင်ရာဥပဒေအရ ခွင့်ပြုသည့် အမြင့်ဆုံးအတိုင်းအတာအထိ Polaris နှင့် ၎င်း၏တွဲဖက်အဖွဲ့အစည်းများသည် သွယ်ဝိုက်သော၊ မတော်တဆ၊ အထူး၊ နောက်ဆက်တွဲ သို့မဟုတ် ဒဏ်ခတ်သည့် ပျက်စီးမှုများ၊ သို့မဟုတ် ဒေတာ၊ အမြတ်အစွန်း သို့မဟုတ် ဝင်ငွေဆုံးရှုံးမှုများအတွက် တာဝန်ရှိမည်မဟုတ်ပါ။ ဝန်ဆောင်မှုနှင့်သက်ဆိုင်သော တောင်းဆိုမှုတစ်ခုခုအတွက် ကျွန်ုပ်တို့၏ စုစုပေါင်းတာဝန်ယူမှုသည် ထိုတောင်းဆိုမှုကို ဖြစ်ပေါ်စေသော ဖြစ်ရပ်မတိုင်မီ 12 လအတွင်း သင်ကျွန်ုပ်တို့အား ပေးချေထားသည့် ပမာဏထက် မကျော်လွန်ပါ။ သက်ဆိုင်ရာဥပဒေက ပိုမိုမြင့်မားသော တာဝန်ယူမှုကို လိုအပ်ပါက ထိုဥပဒေအတိုင်း ဖြစ်ပါမည်။",
         ],
       },
       {
-        heading: "[my] Governing Law & Jurisdiction",
+        heading: "အုပ်ချုပ်ရေး ဥပဒေနှင့် တရားစီရင်ပိုင်ခွင့်",
         content: [
-          "[my] These Terms of Service and any dispute arising out of or in connection with them shall be governed by and construed in accordance with the laws of the Republic of Singapore, without regard to its conflict-of-law provisions.",
-          "[my] You agree that the courts of the Republic of Singapore shall have exclusive jurisdiction to settle any dispute or claim arising out of or in connection with these Terms.",
+          "ဤဝန်ဆောင်မှုအသုံးပြုမှု စည်းကမ်းချက်များနှင့် ၎င်းတို့မှ ဖြစ်ပေါ်လာသော သို့မဟုတ် ၎င်းတို့နှင့်ဆက်စပ်သော အငြင်းပွားမှုအားလုံးကို စင်ကာပူသမ္မတနိုင်ငံ၏ ဥပဒေများအရ အုပ်ချုပ်ပြီး အဓိပ္ပာယ်ဖွင့်ဆိုရမည်ဖြစ်ပြီး ဥပဒေများ၏ ပဋိပက္ခဆိုင်ရာ ပြဋ္ဌာန်းချက်များကို ထည့်သွင်းစဉ်းစားမည်မဟုတ်ပါ။",
+          "ဤစည်းကမ်းချက်များမှ ဖြစ်ပေါ်လာသော သို့မဟုတ် ၎င်းတို့နှင့်ဆက်စပ်သော အငြင်းပွားမှု သို့မဟုတ် တောင်းဆိုမှုတိုင်းကို ဖြေရှင်းရန် စင်ကာပူသမ္မတနိုင်ငံ တရားရုံးများတွင် သီးသန့်စီရင်ပိုင်ခွင့်ရှိကြောင်း သင်သဘောတူပါသည်။",
         ],
       },
       {
-        heading: "[my] Contact Us",
+        heading: "ကျွန်ုပ်တို့ကို ဆက်သွယ်ရန်",
         content: [
-          "[my] If you have questions regarding these Terms of Service, please contact us at support@polaris.dpath.ai.",
+          "ဤဝန်ဆောင်မှုအသုံးပြုမှု စည်းကမ်းချက်များနှင့်ပတ်သက်၍ မေးခွန်းများရှိပါက support@polaris.dpath.ai သို့ ကျွန်ုပ်တို့ထံ ဆက်သွယ်ပါ။",
         ],
       },
     ],
   },
   privacy: {
-    title: "[my] Privacy Policy",
+    title: "ကိုယ်ရေးကိုယ်တာ မူဝါဒ",
     description:
-      "[my] Your privacy is paramount. This policy details how Polaris collects, protects, uses, and shares your sensitive health data.",
+      "သင်၏ ကိုယ်ရေးကိုယ်တာသည် အရေးကြီးဆုံးဖြစ်သည်။ ဤမူဝါဒတွင် Polaris သည် သင်၏ အရေးကြီးသော ကျန်းမာရေးဒေတာကို မည်သို့စုဆောင်း၊ ကာကွယ်၊ အသုံးပြုနှင့် မျှဝေပုံကို အသေးစိတ်ဖော်ပြထားပါသည်။",
     sections: [
       {
-        heading: "[my] Information We Collect",
+        heading: "ကျွန်ုပ်တို့ စုဆောင်းထားသော အချက်အလက်",
         content: [
-          "[my] We collect information necessary to provide our services, including:",
-          "[my] • Account Information: Name, email, and authentication credentials.",
-          "[my] • Health Data: Medical documents, biomarker readings, timeline events, and self-reported symptoms.",
-          "[my] • Usage Data: Interactions with the platform, AI assistant queries, and caregivers activities (logged for audit purposes).",
-          "[my] • Device Data: Technical information such as browser type and device identifiers for security and analytics.",
+          "ကျွန်ုပ်တို့၏ ဝန်ဆောင်မှုများကို ပေးအပ်ရန် လိုအပ်သော အချက်အလက်များကို စုဆောင်းပါသည်၊ ၎င်းတို့မှာ:",
+          "• အကောင့်အချက်အလက်- အမည်၊ email နှင့် စစ်မှန်ကြောင်းအထောက်အထားများ။",
+          "• ကျန်းမာရေးဒေတာ- ဆေးဘက်ဆိုင်ရာစာရွက်စာတမ်းများ၊ biomarker ဖတ်ရှုမှုများ၊ အချိန်ဇယားဖြစ်ရပ်များနှင့် ကိုယ်တိုင်အစီရင်ခံသော လက္ခဏာများ။",
+          "• အသုံးပြုမှုဒေတာ- ပလပ်ဖောင်းနှင့် အပြန်အလှန်တုံ့ပြန်မှုများ၊ AI လက်ထောက်မေးမြန်းချက်များနှင့် ပြုစုစောင့်ရှောက်ပေးသည့် လုပ်ဆောင်ချက်များ (စာရင်းစစ်ရည်ရွယ်ချက်များအတွက် မှတ်တမ်းတင်ထားသည်)။",
+          "• စက်ပစ္စည်းဒေတာ- လုံခြုံရေးနှင့် ခွဲခြမ်းစိတ်ဖြာမှုအတွက် ဘရောက်ဆာအမျိုးအစားနှင့် စက်ပစ္စည်း ခွဲခြားသတ်မှတ်မှုများကဲ့သို့သော နည်းပညာဆိုင်ရာအချက်အလက်များ။",
         ],
       },
       {
-        heading: "[my] How We Use Your Information",
+        heading: "သင့်အချက်အလက်များကို ကျွန်ုပ်တို့ အသုံးပြုပုံ",
         content: [
-          "[my] We use your data to:",
-          "[my] • Provide Core Services: Storing documents, generating health timelines, and facilitating care team messaging.",
-          "[my] • AI Processing: We utilize Google Gemini AI models (provided by Google) to extract structured data from your documents and provide clinical insights. Data sent to these models is processed securely.",
-          "[my] • Improve Services: Aggregated and anonymized data helps us optimize platform performance and user experience.",
-          "[my] • Compliance: Fulfilling regulatory requirements, including HIPAA audit logging.",
+          "သင့်ဒေတာကို ကျွန်ုပ်တို့ အောက်ပါရည်ရွယ်ချက်များအတွက် အသုံးပြုပါသည်:",
+          "• အဓိကဝန်ဆောင်မှုများ ပေးအပ်ခြင်း: စာရွက်စာတမ်းများ သိမ်းဆည်းခြင်း၊ ကျန်းမာရေး timeline များ ဖန်တီးခြင်းနှင့် စောင့်ရှောက်မှုအဖွဲ့ စာတိုပေးပို့မှုကို အဆင်ပြေစေခြင်း။",
+          "• AI စီမံဆောင်ရွက်ခြင်း: သင့်စာရွက်စာတမ်းများမှ ဖွဲ့စည်းပုံရှိသော ဒေတာများကို ထုတ်ယူပြီး ဆေးဘက်ဆိုင်ရာ အသုံးဝင်သော အချက်အလက်များ ပေးရန် Google မှ ပံ့ပိုးသော Google Gemini AI မော်ဒယ်များကို အသုံးပြုပါသည်။ ဤမော်ဒယ်များသို့ ပေးပို့သည့်ဒေတာကို လုံခြုံစွာ စီမံဆောင်ရွက်ပါသည်။",
+          "• ဝန်ဆောင်မှုများ မြှင့်တင်ခြင်း: စုစည်းပြီး အမည်မဖော်သော ဒေတာသည် ပလပ်ဖောင်းစွမ်းဆောင်ရည်နှင့် အသုံးပြုသူအတွေ့အကြုံကို ပိုမိုကောင်းမွန်အောင် ကူညီပါသည်။",
+          "• လိုက်နာမှု: HIPAA audit logging အပါအဝင် စည်းမျဉ်းဆိုင်ရာ လိုအပ်ချက်များကို ဖြည့်ဆည်းခြင်း။",
         ],
       },
       {
-        heading: "[my] Legal Basis & Consent",
+        heading: "ဥပဒေအခြေခံနှင့် သဘောတူညီချက်",
         content: [
-          "[my] We process your personal information to provide the Service, to comply with legal obligations, and with your consent where required. Health data is processed only with your explicit consent or as otherwise permitted by applicable law.",
-          "[my] You may withdraw consent at any time through your account settings or by contacting us, but this may limit your ability to use certain features.",
-          "[my] Our processing of personal data is also subject to the Singapore Personal Data Protection Act 2012 (PDPA), which sets out obligations for the collection, use, and disclosure of personal data.",
+          "ဝန်ဆောင်မှုပေးရန်၊ ဥပဒေဆိုင်ရာ တာဝန်ဝတ္တရားများကို လိုက်နာရန်နှင့် လိုအပ်သည့်အခါ သင်၏သဘောတူညီချက်အရ သင်၏ ကိုယ်ရေးကိုယ်တာအချက်အလက်များကို ကျွန်ုပ်တို့ စီမံဆောင်ရွက်ပါသည်။ ကျန်းမာရေးဒေတာကို သင်၏ ရှင်းလင်းသော သဘောတူညီချက်ဖြင့်သာ သို့မဟုတ် သက်ဆိုင်ရာဥပဒေအရ ခွင့်ပြုထားသည့်အတိုင်းသာ စီမံဆောင်ရွက်ပါသည်။",
+          "သင့်အကောင့်ဆက်တင်များမှတစ်ဆင့် သို့မဟုတ် ကျွန်ုပ်တို့ထံ ဆက်သွယ်ခြင်းဖြင့် သဘောတူညီချက်ကို အချိန်မရွေး ရုပ်သိမ်းနိုင်သော်လည်း ၎င်းကြောင့် အချို့သော အင်္ဂါရပ်များကို အသုံးပြုနိုင်မှု ကန့်သတ်ခံရနိုင်သည်။",
+          "ကျွန်ုပ်တို့၏ ကိုယ်ရေးကိုယ်တာအချက်အလက် စီမံဆောင်ရွက်မှုသည် ကိုယ်ရေးကိုယ်တာအချက်အလက်များ စုဆောင်းခြင်း၊ အသုံးပြုခြင်းနှင့် ထုတ်ဖော်ခြင်းဆိုင်ရာ တာဝန်များကို သတ်မှတ်သော Singapore Personal Data Protection Act 2012 (PDPA) အောက်တွင်လည်း ရှိပါသည်။",
         ],
       },
       {
-        heading: "[my] Data Sharing & Disclosures",
+        heading: "ဒေတာခွဲဝေမှုနှင့် ထုတ်ဖော်မှုများ",
         content: [
-          "[my] We strictly limit data sharing to:",
-          "[my] • Your Care Team: Information is shared only with the specific Caregivers and clinicians you explicitly invite and authorize.",
-          "[my] • Service Providers: We use trusted third-party processors (e.g., Cloudflare, Google, Stripe) who act as Business Associates and are contractually bound to protect your PHI.",
-          "[my] • Legal Requirements: We may disclose information if required by law or to protect the safety of our users.",
-          "[my] • De-identified/Aggregated Data: We may share or publish de-identified or aggregated information that cannot reasonably identify you.",
-          "[my] We strictly do NOT sell your personal health information or share it for marketing purposes.",
+          "ကျွန်ုပ်တို့သည် ဒေတာမျှဝေခြင်းကို တင်းကြပ်စွာကန့်သတ်ထားသည်-",
+          "• သင်၏စောင့်ရှောက်မှုအဖွဲ့- အချက်အလက်များကို သင်ရှင်းလင်းစွာ ဖိတ်ကြားပြီး ခွင့်ပြုထားသော ပြုစုစောင့်ရှောက်သူများနှင့် ဆေးဘက်ဆိုင်ရာပညာရှင်များနှင့်သာ မျှဝေပါသည်။",
+          "• ဝန်ဆောင်မှုပေးသူများ- ကျွန်ုပ်တို့သည် Business Associates အဖြစ်ဆောင်ရွက်ကာ သင်၏ PHI ကို ကာကွယ်ရန် စာချုပ်အရ ချည်နှောင်ထားသော ယုံကြည်ရသော ပြင်ပပရိုဆက်ဆာများ (ဥပမာ၊ Cloudflare၊ Google၊ Stripe) ကို အသုံးပြုပါသည်။",
+          "• ဥပဒေလိုအပ်ချက်များ- ကျွန်ုပ်တို့သည် ဥပဒေအရ လိုအပ်ပါက သို့မဟုတ် ကျွန်ုပ်တို့၏ သုံးစွဲသူများ၏ ဘေးကင်းမှုကို ကာကွယ်ရန်အတွက် အချက်အလက်များကို ထုတ်ဖော်နိုင်ပါသည်။",
+          "• အမည်မဖော်သော/စုစည်းထားသော ဒေတာ- သင့်ကို ကျိုးကြောင်းဆီလျော်စွာ မခွဲခြားနိုင်သော အမည်မဖော်ထားသည့် သို့မဟုတ် စုစည်းထားသည့် အချက်အလက်များကို မျှဝေ သို့မဟုတ် ထုတ်ဝေနိုင်ပါသည်။",
+          "ကျွန်ုပ်တို့သည် သင်၏ ကိုယ်ရေးကိုယ်တာကျန်းမာရေးအချက်အလက်များကို မရောင်းချပါ၊ စျေးကွက်ရှာဖွေရေးရည်ရွယ်ချက်အတွက်လည်း မမျှဝေပါ။",
         ],
       },
       {
-        heading: "[my] Data Retention & Deletion",
+        heading: "ဒေတာ ထိန်းသိမ်းခြင်းနှင့် ဖျက်ခြင်း",
         content: [
-          "[my] We retain your personal and health data for as long as needed to provide the Service and to meet legal and regulatory requirements. Retention periods vary based on the type of data and your jurisdiction.",
-          "[my] When you delete your account, we will delete or de-identify your data within a reasonable time, except where we must retain it for legal, security, or audit purposes.",
+          "ဝန်ဆောင်မှုပေးရန်နှင့် ဥပဒေ၊ စည်းမျဉ်းဆိုင်ရာ လိုအပ်ချက်များကို ဖြည့်ဆည်းရန် လိုအပ်သမျှကာလအထိ သင်၏ ကိုယ်ရေးကိုယ်တာနှင့် ကျန်းမာရေးဒေတာကို ထိန်းသိမ်းထားပါသည်။ ထိန်းသိမ်းချိန်သည် ဒေတာအမျိုးအစားနှင့် သင်၏တရားစီရင်ပိုင်ခွင့်ဒေသအပေါ် မူတည်၍ ကွဲပြားနိုင်ပါသည်။",
+          "သင့်အကောင့်ကို ဖျက်သောအခါ၊ ဥပဒေ၊ လုံခြုံရေး သို့မဟုတ် audit ရည်ရွယ်ချက်များအတွက် ထိန်းသိမ်းရန် လိုအပ်သည့်အခြေအနေမှလွဲ၍ သင့်ဒေတာကို သင့်လျော်သောအချိန်အတွင်း ဖျက်မည် သို့မဟုတ် အမည်မဖော်နိုင်အောင် ပြုလုပ်မည်ဖြစ်သည်။",
         ],
       },
       {
-        heading: "[my] International Transfers",
+        heading: "နိုင်ငံတကာ လွှဲပြောင်းမှုများ",
         content: [
-          "[my] Polaris is hosted on global infrastructure. If you use the Service from outside the country where our servers are located, your data may be transferred to and processed in other countries.",
-          "[my] We use appropriate safeguards for such transfers as required by applicable law (for example, standard contractual clauses for EEA/UK users).",
+          "Polaris ကို ကမ္ဘာလုံးဆိုင်ရာ အခြေခံအဆောက်အအုံတွင် host လုပ်ထားပါသည်။ ကျွန်ုပ်တို့၏ဆာဗာများ တည်ရှိရာ နိုင်ငံပြင်ပမှ ဝန်ဆောင်မှုကို သင်အသုံးပြုပါက သင့်ဒေတာကို အခြားနိုင်ငံများသို့ လွှဲပြောင်းပြီး စီမံဆောင်ရွက်နိုင်ပါသည်။",
+          "ကျွန်ုပ်တို့သည် တည်ဆဲဥပဒေဖြင့် လိုအပ်သည့် အဆိုပါလွှဲပြောင်းမှုများအတွက် သင့်လျော်သောအကာအကွယ်များကို အသုံးပြုသည် (ဥပမာ၊ EEA/UK အသုံးပြုသူများအတွက် စံစာချုပ်အပိုဒ်များ)။",
         ],
       },
       {
-        heading: "[my] Data Security",
+        heading: "ဒေတာလုံခြုံရေး",
         content: [
-          "[my] Polaris employs industry-leading security measures:",
-          "[my] • Encryption: Data is encrypted in transit (TLS) and at rest (AES-GCM), including cached AI responses.",
-          "[my] • Access Control: Role-based access controls ensure only authorized users can access specific data.",
-          "[my] • Infrastructure: Our platform runs on a secure, HIPAA-ready edge infrastructure with strict isolation.",
+          "Polaris သည် စက်မှုလုပ်ငန်းဦးဆောင်သော လုံခြုံရေးအစီအမံများကို အသုံးပြုသည်-",
+          "• ကုဒ်ဝှက်ခြင်း- ကက်ရှ်ထားသော AI တုံ့ပြန်မှုများအပါအဝင် ဒေတာကို ပို့ဆောင်နေစဉ် (TLS) နှင့် သိမ်းဆည်းထားစဉ် (AES-GCM) တွင် ကုဒ်ဝှက်ထားပါသည်။",
+          "• ဝင်ရောက်ထိန်းချုပ်မှု- အခန်းကဏ္ဍအခြေခံဝင်ရောက်ခွင့်ထိန်းချုပ်မှုများသည် အခွင့်အာဏာအသုံးပြုသူများသာ သတ်မှတ်ထားသောဒေတာကို ဝင်ရောက်ကြည့်ရှုနိုင်ကြောင်း သေချာစေပါသည်။",
+          "• အခြေခံအဆောက်အဦ- ကျွန်ုပ်တို့၏ပလပ်ဖောင်းသည် တင်းကျပ်သော သီးခြားခွဲထားမှုဖြင့် လုံခြုံသော HIPAA-အဆင်သင့်ရှိသော အစွန်းအခြေခံအဆောက်အအုံပေါ်တွင် လုပ်ဆောင်ပါသည်။",
         ],
       },
       {
-        heading: "[my] Children's Privacy",
+        heading: "ကလေးများ၏ ကိုယ်ရေးကိုယ်တာ",
         content: [
-          "[my] Polaris is not directed to children under 13 (or another age threshold under local law) and we do not knowingly collect their personal data without parental consent.",
-          "[my] If you believe a child has provided us data without appropriate consent, contact us so we can take appropriate action.",
+          "Polaris သည် အသက် 13 နှစ်အောက် ကလေးများ (သို့မဟုတ် ဒေသဥပဒေအရ သတ်မှတ်ထားသည့် အခြားအသက်ကန့်သတ်ချက်အောက်ရှိ ကလေးများ) အတွက် မရည်ရွယ်ပါ၊ မိဘသဘောတူညီချက်မရှိဘဲ ၎င်းတို့၏ ကိုယ်ရေးကိုယ်တာဒေတာကို သိလျက်နှင့် မစုဆောင်းပါ။",
+          "ကလေးတစ်ဦးသည် သင့်လျော်သောသဘောတူညီချက်မရှိဘဲ ကျွန်ုပ်တို့ထံ ဒေတာပေးပို့ထားသည်ဟု သင်ယုံကြည်ပါက သင့်လျော်သော အရေးယူဆောင်ရွက်နိုင်ရန် ကျွန်ုပ်တို့ထံ ဆက်သွယ်ပါ။",
         ],
       },
       {
-        heading: "[my] Your Rights & Choices",
+        heading: "သင်၏အခွင့်အရေးနှင့် ရွေးချယ်မှုများ",
         content: [
-          "[my] You have the right to:",
-          "[my] • Access and export your health data.",
-          "[my] • Update or correct your personal information.",
-          "[my] • Revoke access for Caregivers at any time.",
-          "[my] • Delete your account and associated data, subject to retention required by law.",
-          "[my] • Request restriction or objection to certain processing, and data portability, where provided by local law.",
-          "[my] • Lodge a complaint with your local data protection authority, where applicable.",
-          "[my] Depending on your jurisdiction, you may have additional rights under local data protection laws, such as the right to erasure, data portability, restriction of processing, or objection to automated decision-making.",
+          "သင့်တွင် အောက်ပါအခွင့်အရေးများ ရှိပါသည်:",
+          "• သင့်ကျန်းမာရေးဒေတာကို ဝင်ရောက်ကြည့်ရှုရန်နှင့် ထုတ်ယူရန်။",
+          "• သင့်ကိုယ်ရေးကိုယ်တာအချက်အလက်ကို အပ်ဒိတ်လုပ်ရန် သို့မဟုတ် ပြင်ဆင်ရန်။",
+          "• Caregivers များ၏ ဝင်ရောက်ခွင့်ကို အချိန်မရွေး ရုပ်သိမ်းရန်။",
+          "• ဥပဒေအရ လိုအပ်သော ထိန်းသိမ်းမှုအောက်တွင် သင့်အကောင့်နှင့် ဆက်စပ်ဒေတာကို ဖျက်ရန်။",
+          "• ဒေသဥပဒေအရ ခွင့်ပြုပါက အချို့သော စီမံဆောင်ရွက်မှုကို ကန့်သတ်ရန် သို့မဟုတ် ကန့်ကွက်ရန်၊ ဒေတာသယ်ဆောင်နိုင်မှုကို တောင်းဆိုရန်။",
+          "• လိုအပ်ပါက သင့်ဒေသခံဒေတာကာကွယ်စောင့်ရှောက်ရေးအာဏာပိုင်ထံ တိုင်ကြားချက်တစ်ခုပေးပို့ပါ။",
+          "သင်၏တရားစီရင်ပိုင်ခွင့်အပေါ် မူတည်၍ ဖျက်ပိုင်ခွင့်၊ ဒေတာသယ်ဆောင်ရလွယ်ကူမှု၊ စီမံဆောင်ရွက်မှုကို ကန့်သတ်ခြင်း သို့မဟုတ် အလိုအလျောက် ဆုံးဖြတ်ချက်ချခြင်းကို ကန့်ကွက်ခြင်းကဲ့သို့သော ဒေသဆိုင်ရာ ဒေတာကာကွယ်ရေးဥပဒေများအောက်တွင် နောက်ထပ်အခွင့်အရေးများ ရှိနိုင်ပါသည်။",
         ],
       },
       {
-        heading: "[my] Changes to This Policy",
+        heading: "ဤမူဝါဒပြောင်းလဲမှုများ",
         content: [
-          "[my] We may update this Privacy Policy from time to time. We will post the updated version in Polaris and update any effective date if included. If a change materially affects your rights, we will provide notice as required by law.",
+          "ကျွန်ုပ်တို့သည် ဤကိုယ်ရေးကိုယ်တာ မူဝါဒကို အခါအားလျော်စွာ အပ်ဒိတ်လုပ်နိုင်ပါသည်။ အပ်ဒိတ်ဗားရှင်းကို Polaris တွင် တင်ပြပြီး ပါဝင်ပါက အကျိုးသက်ရောက်သည့်ရက်စွဲကိုလည်း အပ်ဒိတ်လုပ်ပါမည်။ အပြောင်းအလဲတစ်ခုသည် သင့်အခွင့်အရေးများကို အရေးပါစွာ ထိခိုက်ပါက ဥပဒေအရ လိုအပ်သည့်အတိုင်း အသိပေးပါမည်။",
         ],
       },
       {
-        heading: "[my] Contact Us",
+        heading: "ကျွန်ုပ်တို့ကို ဆက်သွယ်ရန်",
         content: [
-          "[my] For privacy-related inquiries or to exercise your data rights, please contact our Privacy Officer at support@polaris.dpath.ai.",
+          "ကိုယ်ရေးကိုယ်တာဆိုင်ရာ မေးမြန်းမှုများအတွက် သို့မဟုတ် သင့်ဒေတာအခွင့်အရေးများကို အသုံးပြုရန် ကျွန်ုပ်တို့၏ ကိုယ်ရေးကိုယ်တာအရာရှိထံ support@polaris.dpath.ai သို့ ဆက်သွယ်ပါ။",
         ],
       },
     ],
   },
   medical: {
-    title: "[my] Medical Disclaimer",
+    title: "ဆေးဘက်ဆိုင်ရာ ငြင်းဆိုချက်",
     description:
-      "[my] Important limitations regarding the medical information and AI-generated insights provided by Polaris.",
+      "Polaris မှ ပေးအပ်သော ဆေးဘက်ဆိုင်ရာအချက်အလက်များနှင့် AI မှ ထုတ်လုပ်သော အသုံးဝင်အချက်အလက်များအပေါ် သက်ရောက်သည့် အရေးကြီးသောကန့်သတ်ချက်များ။",
     sections: [
       {
-        heading: "[my] Not Medical Advice",
+        heading: "ဆေးဘက်ဆိုင်ရာ အကြံဉာဏ် မဟုတ်ပါ",
         content: [
-          "[my] Polaris is a health management tool, not a medical provider. The content, including AI-generated summaries, NCCN guideline matches, clinical trial matches, and timeline extractions, is for informational and educational purposes only.",
-          "[my] Use of Polaris does not create a doctor-patient relationship. The information provided is not a substitute for professional medical advice, diagnosis, or treatment.",
+          "Polaris သည် ဆေးဘက်ဆိုင်ရာဝန်ဆောင်မှုပေးသူမဟုတ်ဘဲ ကျန်းမာရေးစီမံခန့်ခွဲမှုကိရိယာတစ်ခုသာ ဖြစ်သည်။ AI မှ ထုတ်လုပ်သော အနှစ်ချုပ်များ၊ NCCN လမ်းညွှန်ချက်ကိုက်ညီမှုများ၊ clinical trial ကိုက်ညီမှုများနှင့် timeline ထုတ်ယူမှုများအပါအဝင် အကြောင်းအရာအားလုံးသည် သတင်းအချက်အလက်နှင့် ပညာရေးရည်ရွယ်ချက်များအတွက်သာ ဖြစ်ပါသည်။",
+          "Polaris ကို အသုံးပြုခြင်းသည် ဆရာဝန်-လူနာ ဆက်ဆံရေးကို မဖန်တီးပါ။ ပေးထားသောအချက်အလက်များသည် ပညာရှင်ဆိုင်ရာ ဆေးဘက်ဆိုင်ရာအကြံဉာဏ်၊ ရောဂါရှာဖွေခြင်း သို့မဟုတ် ကုသမှုအတွက် အစားထိုးမဟုတ်ပါ။",
         ],
       },
       {
-        heading: "[my] AI Limitations & Accuracy",
+        heading: "AI ကန့်သတ်ချက်များနှင့် တိကျမှု",
         content: [
-          "[my] Our platform uses advanced Artificial Intelligence (AI) to process medical documents. While we strive for accuracy, AI models can make errors ('hallucinations') or misinterpret complex clinical data.",
-          "[my] You must verify all AI-generated insights, extracted biomarkers, and timeline events with your original medical records and consult your healthcare provider before making any decisions based on this data.",
+          "ကျွန်ုပ်တို့၏ ပလပ်ဖောင်းသည် ဆေးဘက်ဆိုင်ရာစာရွက်စာတမ်းများကို စီမံဆောင်ရွက်ရန် အဆင့်မြင့် Artificial Intelligence (AI) ကို အသုံးပြုပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှုအတွက် ကြိုးစားသော်လည်း AI မော်ဒယ်များသည် အမှားများ ('hallucinations') ပြုလုပ်နိုင်ပြီး ရှုပ်ထွေးသော ဆေးဘက်ဆိုင်ရာဒေတာကို မှားယွင်းစွာ အနက်ဖွင့်နိုင်ပါသည်။",
+          "AI မှ ထုတ်လုပ်သော အသုံးဝင်အချက်အလက်များ၊ ထုတ်ယူထားသော biomarkers နှင့် timeline ဖြစ်ရပ်များအားလုံးကို သင်၏ မူရင်းဆေးဘက်ဆိုင်ရာမှတ်တမ်းများနှင့် တိုက်ဆိုင်စစ်ဆေးရပါမည်။ ဤဒေတာအပေါ်အခြေခံ၍ ဆုံးဖြတ်ချက်တစ်စုံတစ်ရာ မချမီ သင့်ကျန်းမာရေးစောင့်ရှောက်မှုပေးသူနှင့် တိုင်ပင်ပါ။",
         ],
       },
       {
-        heading: "[my] Clinical Guidelines & Trials",
+        heading: "လက်တွေ့လမ်းညွှန်ချက်များနှင့် စမ်းသပ်မှုများ",
         content: [
-          "[my] Information regarding NCCN guidelines and clinical trials is derived from complex data sources. Matches provided by the platform are suggestions based on available data and may not reflect the most current protocols or your complete clinical picture. Always review these options with a qualified oncologist.",
+          "NCCN လမ်းညွှန်ချက်များနှင့် clinical trials ဆိုင်ရာ အချက်အလက်များသည် ရှုပ်ထွေးသော ဒေတာရင်းမြစ်များမှ ဆင်းသက်လာပါသည်။ ပလပ်ဖောင်းမှ ပေးသော ကိုက်ညီမှုများသည် ရရှိနိုင်သည့်ဒေတာအပေါ် အခြေခံထားသော အကြံပြုချက်များသာဖြစ်ပြီး လတ်တလောပရိုတိုကောများ သို့မဟုတ် သင်၏ ဆေးဘက်ဆိုင်ရာအခြေအနေအပြည့်အစုံကို ထင်ဟပ်မည်ဟု မဆိုလိုပါ။ ဤရွေးချယ်မှုများကို အရည်အချင်းပြည့်မီသော ကင်ဆာအထူးကုဆရာဝန်နှင့် အမြဲပြန်လည်သုံးသပ်ပါ။",
         ],
       },
       {
-        heading: "[my] Emergency Situations",
+        heading: "အရေးပေါ်အခြေအနေများ",
         content: [
-          "[my] Polaris is not designed for emergency use and we do not monitor the platform for urgent medical issues. If you are experiencing a medical emergency, call your local emergency number (for example, 911 in the U.S.) or go to the nearest emergency department immediately.",
+          "Polaris ကို အရေးပေါ်အသုံးပြုရန် ဒီဇိုင်းထုတ်ထားခြင်းမဟုတ်ပါ၊ ကျွန်ုပ်တို့သည် အရေးပေါ်ဆေးဘက်ဆိုင်ရာပြဿနာများအတွက် ပလပ်ဖောင်းကို စောင့်ကြည့်ခြင်းလည်း မပြုပါ။ သင် ဆေးဘက်ဆိုင်ရာ အရေးပေါ်အခြေအနေ ကြုံနေရပါက သင့်ဒေသအရေးပေါ်နံပါတ် (ဥပမာ U.S. တွင် 911) ကို ခေါ်ဆိုပါ သို့မဟုတ် အနီးဆုံး အရေးပေါ်ဌာနသို့ ချက်ချင်းသွားပါ။",
         ],
       },
       {
-        heading: "[my] Consult Your Physician",
+        heading: "သင့်ဆရာဝန်နှင့် တိုင်ပင်ပါ",
         content: [
-          "[my] Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition. Never disregard professional medical advice or delay in seeking it because of something you have read on Polaris.",
+          "ကျန်းမာရေးအခြေအနေတစ်ခုနှင့်ပတ်သက်၍ မေးခွန်းရှိပါက သင့်ဆရာဝန် သို့မဟုတ် အခြားအရည်အချင်းပြည့်မီသော ကျန်းမာရေးဝန်ဆောင်မှုပေးသူထံမှ အကြံဉာဏ်ကို အမြဲတောင်းခံပါ။ Polaris တွင် ဖတ်ထားသည့်အရာတစ်ခုကြောင့် ပညာရှင်ဆိုင်ရာ ဆေးဘက်ဆိုင်ရာအကြံဉာဏ်ကို ဘယ်တော့မှ မလစ်လျူရှုပါနှင့်၊ အကြံဉာဏ်တောင်းခံခြင်းကိုလည်း မနှောင့်နှေးပါနှင့်။",
         ],
       },
     ],
   },
   security: {
-    title: "[my] Security",
+    title: "လုံခြုံရေး",
     description:
-      "[my] How Polaris protects your sensitive health information through industry-leading security practices and infrastructure.",
+      "Polaris သည် စက်မှုလုပ်ငန်းတွင် ဦးဆောင်သော လုံခြုံရေးအလေ့အကျင့်များနှင့် အခြေခံအဆောက်အအုံများဖြင့် သင်၏ အရေးကြီးသော ကျန်းမာရေးအချက်အလက်များကို မည်သို့ကာကွယ်ကြောင်း။",
     sections: [
       {
-        heading: "[my] Data Encryption",
+        heading: "ဒေတာ ကုဒ်ဝှက်ခြင်း",
         content: [
-          "[my] All data transmitted to and from Polaris is encrypted using TLS (Transport Layer Security). Your health records and personal information are encrypted at rest using AES-GCM encryption, including cached AI responses.",
-          "[my] Encryption keys are managed securely and rotated regularly to maintain the highest level of protection for your sensitive data.",
+          "Polaris သို့ ပို့သောနှင့် Polaris မှ ပြန်ပို့သော ဒေတာအားလုံးကို TLS (Transport Layer Security) ဖြင့် ကုဒ်ဝှက်ထားသည်။ ကက်ရှ်ထားသော AI တုံ့ပြန်မှုများအပါအဝင် သင့်ကျန်းမာရေးမှတ်တမ်းများနှင့် ကိုယ်ရေးကိုယ်တာအချက်အလက်များကို သိမ်းဆည်းထားစဉ် AES-GCM encryption ဖြင့် ကုဒ်ဝှက်ထားပါသည်။",
+          "သင်၏ အရေးကြီးသောဒေတာအတွက် အမြင့်ဆုံးကာကွယ်မှုအဆင့်ကို ထိန်းသိမ်းရန် encryption keys များကို လုံခြုံစွာ စီမံခန့်ခွဲပြီး ပုံမှန်လှည့်ပြောင်းပါသည်။",
         ],
       },
       {
-        heading: "[my] Authentication & Access Control",
+        heading: "အထောက်အထားစိစစ်ခြင်းနှင့် ဝင်ရောက်ခွင့်ထိန်းချုပ်မှု",
         content: [
-          "[my] Polaris uses explicit header-based authentication to verify every request. We support secure sign-in methods including email/password and Google OAuth.",
-          "[my] Role-based access controls ensure that only authorized users can access specific data. You control who can view or manage your health information through granular permission settings.",
+          "Polaris သည် တောင်းဆိုချက်တိုင်းကို စစ်ဆေးရန် တိကျသော header-based authentication ကို အသုံးပြုပါသည်။ ကျွန်ုပ်တို့သည် email/စကားဝှက်နှင့် Google OAuth အပါအဝင် လုံခြုံသော ဝင်ရောက်နည်းလမ်းများကို ပံ့ပိုးပါသည်။",
+          "အခန်းကဏ္ဍအခြေခံ ဝင်ရောက်ခွင့်ထိန်းချုပ်မှုများသည် ခွင့်ပြုထားသော အသုံးပြုသူများသာ သီးခြားဒေတာကို ဝင်ရောက်နိုင်စေရန် သေချာစေပါသည်။ အသေးစိတ်ခွင့်ပြုချက်ဆက်တင်များမှတစ်ဆင့် သင့်ကျန်းမာရေးအချက်အလက်ကို မည်သူကြည့်ရှု သို့မဟုတ် စီမံခန့်ခွဲနိုင်သည်ကို သင်ထိန်းချုပ်နိုင်သည်။",
         ],
       },
       {
-        heading: "[my] Infrastructure Security",
+        heading: "အခြေခံအဆောက်အဦလုံခြုံရေး",
         content: [
-          "[my] Our platform runs on Cloudflare's global edge network, providing enterprise-grade security, DDoS protection, and high availability. Data is processed in secure, isolated environments.",
-          "[my] We employ strict network security policies, regular security audits, and continuous monitoring to detect and respond to potential threats.",
+          "ကျွန်ုပ်တို့၏ပလပ်ဖောင်းသည် Cloudflare ၏ ကမ္ဘာလုံးဆိုင်ရာ edge network ပေါ်တွင် လည်ပတ်ပြီး enterprise-grade လုံခြုံရေး၊ DDoS ကာကွယ်မှုနှင့် မြင့်မားသောရရှိနိုင်မှုကို ပံ့ပိုးပါသည်။ ဒေတာကို လုံခြုံပြီး သီးခြားထားသော ပတ်ဝန်းကျင်များတွင် စီမံဆောင်ရွက်ပါသည်။",
+          "ကျွန်ုပ်တို့သည် တင်းကျပ်သော ကွန်ရက်လုံခြုံရေးမူဝါဒများ၊ ပုံမှန်လုံခြုံရေးစစ်ဆေးမှုများနှင့် ဖြစ်နိုင်ချေရှိသော ခြိမ်းခြောက်မှုများကို ရှာဖွေတွေ့ရှိရန်နှင့် တုံ့ပြန်ရန် စဉ်ဆက်မပြတ်စောင့်ကြည့်ခြင်းကို အသုံးပြုပါသည်။",
         ],
       },
       {
-        heading: "[my] Audit Logging",
+        heading: "စာရင်းစစ်မှတ်တမ်း",
         content: [
-          "[my] All access to patient data is logged in an immutable audit trail. This includes who accessed what data, when, and what actions were taken.",
-          "[my] Audit logs help ensure accountability and enable you to review activity on your account at any time.",
+          "လူနာဒေတာသို့ ဝင်ရောက်မှုအားလုံးကို မပြောင်းလဲနိုင်သော audit trail တွင် မှတ်တမ်းတင်ထားသည်။ ၎င်းတွင် မည်သူက မည်သည့်ဒေတာကို မည်သည့်အချိန်တွင် ဝင်ရောက်ခဲ့သည်နှင့် မည်သည့်လုပ်ဆောင်ချက်များ ပြုလုပ်ခဲ့သည်တို့ ပါဝင်သည်။",
+          "စာရင်းစစ်မှတ်တမ်းများသည် တာဝန်ခံမှုရှိစေရန် ကူညီပေးပြီး သင့်အကောင့်ရှိ လုပ်ဆောင်ချက်များကို အချိန်မရွေး ပြန်လည်သုံးသပ်နိုင်စေရန် ကူညီပေးပါသည်။",
         ],
       },
       {
-        heading: "[my] Compliance & Standards",
+        heading: "လိုက်နာမှုနှင့် စံနှုန်းများ",
         content: [
-          "[my] Polaris is designed with healthcare compliance in mind. We implement security controls aligned with HIPAA requirements for protecting Protected Health Information (PHI).",
-          "[my] Our security practices follow industry standards and best practices for healthcare data protection.",
-          "[my] In addition, Polaris complies with the Singapore Personal Data Protection Act 2012 (PDPA) and its amendments, which govern the collection, use, disclosure, and care of personal data in Singapore.",
+          "Polaris ကို ကျန်းမာရေးစောင့်ရှောက်မှု လိုက်နာမှုကို အလေးထား၍ ဒီဇိုင်းထုတ်ထားသည်။ Protected Health Information (PHI) ကို ကာကွယ်ရန် HIPAA လိုအပ်ချက်များနှင့် ကိုက်ညီသော လုံခြုံရေးထိန်းချုပ်မှုများကို ကျွန်ုပ်တို့ အကောင်အထည်ဖော်ပါသည်။",
+          "ကျွန်ုပ်တို့၏ လုံခြုံရေးအလေ့အကျင့်များသည် စက်မှုလုပ်ငန်းစံနှုန်းများနှင့် ကျန်းမာရေးစောင့်ရှောက်မှုဒေတာကာကွယ်မှုအတွက် အကောင်းဆုံးအလေ့အကျင့်များကို လိုက်နာပါသည်။",
+          "ထို့အပြင် Polaris သည် စင်ကာပူရှိ ကိုယ်ရေးကိုယ်တာအချက်အလက်များ စုဆောင်းမှု၊ အသုံးပြုမှု၊ ထုတ်ဖော်မှုနှင့် စောင့်ရှောက်မှုကို အုပ်ချုပ်သော Singapore Personal Data Protection Act 2012 (PDPA) နှင့် ၎င်း၏ပြင်ဆင်ချက်များကို လိုက်နာပါသည်။",
         ],
       },
       {
-        heading: "[my] Secure Development",
+        heading: "လုံခြုံသောဖွံ့ဖြိုးတိုးတက်မှု",
         content: [
-          "[my] Our development team follows secure coding practices, including regular code reviews, automated security testing, and vulnerability scanning.",
-          "[my] We use timing-safe comparison for sensitive operations and implement protections against common web vulnerabilities (OWASP Top 10).",
+          "ကျွန်ုပ်တို့၏ ဖွံ့ဖြိုးရေးအဖွဲ့သည် ပုံမှန် code review၊ အလိုအလျောက် လုံခြုံရေးစမ်းသပ်မှုနှင့် vulnerability scanning အပါအဝင် လုံခြုံသော coding practices များကို လိုက်နာပါသည်။",
+          "ကျွန်ုပ်တို့သည် အရေးကြီးသော လုပ်ဆောင်ချက်များအတွက် အချိန်ကိုက်-ဘေးကင်းသော နှိုင်းယှဉ်မှုကို အသုံးပြုပြီး ဘုံဝဘ်အားနည်းချက်များ (OWASP Top 10) မှ အကာအကွယ်များကို အကောင်အထည်ဖော်ပါသည်။",
         ],
       },
       {
-        heading: "[my] Incident Response",
+        heading: "ဖြစ်ရပ်တုံ့ပြန်မှု",
         content: [
-          "[my] We maintain an incident response plan to quickly address any security events. In the unlikely event of a data breach, we will notify affected users as required by applicable law.",
-          "[my] If you discover a security vulnerability, please report it to security@polaris.dpath.ai.",
+          "လုံခြုံရေးဖြစ်ရပ်များကို လျင်မြန်စွာ ဖြေရှင်းရန် incident response plan ကို ကျွန်ုပ်တို့ ထိန်းသိမ်းထားပါသည်။ ဒေတာချိုးဖောက်မှုဖြစ်နိုင်ချေရှိသော အခြေအနေတွင် သက်ဆိုင်ရာဥပဒေအရ လိုအပ်သည့်အတိုင်း ထိခိုက်ခံရသူများကို အသိပေးပါမည်။",
+          "လုံခြုံရေးအားနည်းချက်တစ်ခုကို တွေ့ရှိပါက security@polaris.dpath.ai သို့ သတင်းပို့ပါ။",
         ],
       },
     ],
   },
-};
+} satisfies LegalDocumentsContent;
