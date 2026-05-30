@@ -66,13 +66,17 @@ async function renderPdfBytes(
   const hasLao = containsLaoText(combinedText);
   const hasMyanmar = containsMyanmarText(combinedText);
 
-  const [cjkFontBytes, laoFontBytes, myanmarFontBytes] = await Promise.all([
-    hasCjk ? loadFontBytes(env, CJK_FONT_R2_KEY) : Promise.resolve(null),
-    hasLao ? loadFontBytes(env, LAO_FONT_R2_KEY) : Promise.resolve(null),
-    hasMyanmar
-      ? loadFontBytes(env, MYANMAR_FONT_R2_KEY)
-      : Promise.resolve(null),
-  ]);
+  let cjkFontBytes: Uint8Array | null = null;
+  let laoFontBytes: Uint8Array | null = null;
+  let myanmarFontBytes: Uint8Array | null = null;
+
+  if (hasCjk) {
+    cjkFontBytes = await loadFontBytes(env, CJK_FONT_R2_KEY);
+  } else if (hasLao) {
+    laoFontBytes = await loadFontBytes(env, LAO_FONT_R2_KEY);
+  } else if (hasMyanmar) {
+    myanmarFontBytes = await loadFontBytes(env, MYANMAR_FONT_R2_KEY);
+  }
 
   return renderPdfWithPdfKit({
     title: presentation.title,
