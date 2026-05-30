@@ -104,7 +104,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         cancel: "取消",
         send: "發送郵件",
         sending: "正在發送...",
-        success: "報告郵件已成功加入隊列。",
+        success: "報告郵件已成功加入佇列。",
         errors: {
           invalidEmail: "請輸入有效的電子郵件地址。",
           rateLimited: "此報告的郵件請求過多。請稍後再試。",
@@ -598,7 +598,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       secondaryCta: "了解我們如何協助您",
       trustBadges: [
         "免費開始使用",
-        "註冊免費積分",
+        "註冊免費點數",
         "隱私安全無憂 (HIPAA/GDPR/PDPA)",
         "可選研發貢獻（可獲補償）",
       ],
@@ -1924,20 +1924,20 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
       },
       controls: {
-        title: "隊列控制",
+        title: "佇列控制",
         description: "調整篩選、搜尋患者並刷新列表。",
         searchPlaceholder: "搜尋患者",
         searchAriaLabel: "搜尋患者",
         searchButton: "搜尋",
-        sortAriaLabel: "排序隊列",
-        sortPlaceholder: "排序隊列",
+        sortAriaLabel: "排序佇列",
+        sortPlaceholder: "排序佇列",
         sortOptions: {
           attention: "預設排序",
           severity: "嚴重度最高",
           unread: "未讀最多",
           name: "姓名 A–Z",
         },
-        refresh: "刷新隊列",
+        refresh: "重新整理佇列",
         refreshing: "刷新中…",
         configureAlerts: "設定警示",
       },
@@ -3329,7 +3329,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       highSeverityNotes: "嚴重程度高",
       captureHowYouFeel: "記錄您的感受",
       captureHowYouFeelDescription:
-        "簡短的每日記錄有助於護理團隊評估治療效果。可從症狀、情緒或藥物反應開始。",
+        "簡短的每日記錄有助於照護團隊評估治療效果。可從症狀、情緒或藥物反應開始。",
       addSelfReport: "新增自我報告",
       sharingPatternTip:
         "想與照護團隊共享趨勢？標記您的筆記，他們將在簡報中收到更新。",
@@ -3395,7 +3395,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       title: "照護團隊中心",
       metaTitle: "照護團隊中心",
       breadcrumb: "首頁",
-      goToQueue: "前往隊列",
+      goToQueue: "前往佇列",
       myPatients: "我的患者",
       nameFallback: "照護團隊成員",
       welcomeBack: "歡迎回來，{name}！",
@@ -3411,30 +3411,28 @@ export const zh_Hant: TranslationDictionaryOverride = {
         disabledDescription: "此帳號尚未啟用專業會員資格。",
       },
       uploadLinks: {
-        title: "Patient upload link",
-        description:
-          "Share a reusable link so this patient can upload records without signing in.",
-        createButton: "Create upload link",
-        creating: "Creating…",
-        activeBadge: "Active",
-        revokedBadge: "Revoked",
-        copyButton: "Copy link",
-        revokeButton: "Revoke link",
-        revoking: "Revoking…",
-        empty: "No upload link has been created for this patient.",
+        title: "患者上傳連結",
+        description: "分享一個可重複使用的連結，讓患者無需登入即可上傳紀錄。",
+        createButton: "建立上傳連結",
+        creating: "建立中…",
+        activeBadge: "啟用中",
+        revokedBadge: "已撤銷",
+        copyButton: "複製連結",
+        revokeButton: "撤銷連結",
+        revoking: "撤銷中…",
+        empty: "尚未為此患者建立上傳連結。",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
-        revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
-        agreementAcceptedTemplate: "Agreement accepted {date}",
-        lastUsedTemplate: "Last used {date}",
-        neverUsed: "Not used yet",
+          "擁有此連結的任何人都可為此患者上傳紀錄，直到您撤銷它。",
+        revokedDescription: "此連結已撤銷。再次需要上傳時請建立新連結。",
+        agreementAcceptedTemplate: "{date} 已接受協議",
+        lastUsedTemplate: "上次使用：{date}",
+        neverUsed: "尚未使用",
         toasts: {
-          created: "Upload link is ready.",
-          revoked: "Upload link revoked.",
-          copied: "Upload link copied.",
-          copyFailed: "We couldn't copy the link. Select and copy it manually.",
-          failed: "Upload link action failed.",
+          created: "上傳連結已準備就緒。",
+          revoked: "上傳連結已撤銷。",
+          copied: "上傳連結已複製。",
+          copyFailed: "無法複製連結。請手動選取並複製。",
+          failed: "上傳連結操作失敗。",
         },
       },
       professionalTools: {
@@ -3480,7 +3478,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       priorityInbox: {
         title: "緊急收件箱",
         description: "需要您立即處理的緊急事項。",
-        viewAll: "查看完整隊列",
+        viewAll: "查看完整佇列",
       },
       upcomingTasks: {
         title: "即將進行的任務",
@@ -3490,7 +3488,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         overdueLabel: "逾期任務",
       },
       quickActions: {
-        openQueue: "打開隊列",
+        openQueue: "開啟佇列",
         newMessage: "新消息",
         viewPatients: "查看患者",
       },
@@ -3572,13 +3570,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
           pluralTemplate: "{count} 點",
         },
         freeTrialBadge: {
-          singular: "1 免費積分",
-          pluralTemplate: "{count} 免費積分",
+          singular: "1 免費點數",
+          pluralTemplate: "{count} 免費點數",
         },
-        creditDeductedToastTitle: "信用分已使用",
+        creditDeductedToastTitle: "點數已使用",
         creditDeductedToastMessage: {
-          singular: "已扣除 1 信用分",
-          pluralTemplate: "已扣除 {count} 信用分",
+          singular: "已扣除 1 點數",
+          pluralTemplate: "已扣除 {count} 點數",
         },
       },
       paymentRequired: {
@@ -3782,7 +3780,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         actionMessages: {
           missingDocumentReference: "缺少文件參考。",
-          retryQueued: "已加入重試隊列。",
+          retryQueued: "已加入重試佇列。",
           invalidPriority: "無效的優先級。",
           priorityUpdatedTemplate: "優先級已更新為 {priority}。",
           priorityAlreadySetTemplate: "該文件已設定為 {priority} 優先級。",
@@ -3813,7 +3811,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         status: {
           saving: "正在儲存…",
           notReviewed: "未審閱",
-          reviewedByCareTeam: " · 護理團隊已審閱",
+          reviewedByCareTeam: " · 照護團隊已審閱",
           reviewedTemplate: "已審閱 {relative}{reviewer}",
         },
         processing: {
@@ -3834,7 +3832,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         reviewOptionalLabel: "可選步驟",
         notReviewedYet: "尚未審閱。",
         reviewStatusNotReviewed: "未審閱",
-        reviewedByCareTeam: "護理團隊已審閱",
+        reviewedByCareTeam: "照護團隊已審閱",
         reprocessWithGemini: "透過 AI 重新處理",
         reprocessing: "正在重新處理…",
         extractionDetails: "擷取詳情",
@@ -3855,7 +3853,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         saving: "正在儲存…",
         saveNote: "儲存備註",
         notesAndHighlights: "備註與重點",
-        noAnnotations: "暫無註記。您可以記錄要點或疑問，以便與護理團隊討論。",
+        noAnnotations: "暫無註記。您可以記錄要點或疑問，以便與照護團隊討論。",
         added: "已新增",
         documentMetadata: "文件詳細資料",
         operationalDetails: "操作詳情及追蹤紀錄。",
@@ -4513,7 +4511,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         trigger: "新增筆記",
         title: "新增自我報告",
         description:
-          "記錄快速更新，以便助手和您的護理團隊可以在就診之間監測趨勢。",
+          "記錄快速更新，以便助手和您的照護團隊可以在就診之間監測趨勢。",
         form: {
           categoryLabel: "類別",
           categoryPlaceholder: "例如：症狀、情緒",
@@ -5660,7 +5658,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             evidence: "證據：",
             rationale: "依據：",
             tradeoffs: "權衡：",
-            relevantBiomarkers: "相關生物標誌物：",
+            relevantBiomarkers: "相關生物標記：",
             searchKeywords: "ClinicalTrials.gov 搜索關鍵詞：",
           },
           alternativeOptions: {
@@ -5672,7 +5670,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             calloutTitle: "如何尋找相關試驗：",
             calloutBeforeLink: "使用提供的關鍵詞在",
             calloutAfterLink:
-              "上搜索，或與您的腫瘤醫生討論符合您生物標誌物特徵的試驗。臨床試驗可以提供尚未廣泛使用的前沿治療機會。",
+              "上搜索，或與您的腫瘤醫生討論符合您生物標記特徵的試驗。臨床試驗可以提供尚未廣泛使用的前沿治療機會。",
           },
           emergingTherapies: {
             calloutTitle: "關於新興療法：",
@@ -5754,7 +5752,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             title: "護理缺口",
             calloutTitle: "關於護理缺口：",
             calloutDescription:
-              "根據現有信息，這些似乎是標準護理中缺失或不完整的要素。缺口按緊急程度（立即 → 高 → 中 → 常規）排序。解決這些缺口可能會改善結果或護理質量。",
+              "根據現有資訊，這些似乎是標準護理中缺失或不完整的要素。缺口按緊急程度（立即 → 高 → 中 → 常規）排序。解決這些缺口可能會改善結果或護理質量。",
             potentialImpactLabel: "潛在影響：",
           },
           guidance: {
@@ -5763,7 +5761,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             steps: {
               reviewTitle: "與您的腫瘤醫生一起審查：",
               reviewDescription:
-                "與您的護理團隊分享本報告。要求他們解決發現的每個紅旗指標和缺口。",
+                "與您的照護團隊分享本報告。要求他們解決發現的每個紅旗指標和缺口。",
               prioritizeTitle: "按嚴重程度/緊急程度排序：",
               prioritizeDescription:
                 "首先關注緊急/立即的問題，然後逐步處理高優先級項目。",
@@ -5811,12 +5809,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
           },
           reminders: {
             title: "重要提示",
-            disclaimerTitle: "這是第二診療意見，而非替代您的護理團隊",
+            disclaimerTitle: "這是第二診療意見，而非替代您的照護團隊",
             disclaimerDescription:
-              "本分析基於現有文件和標準臨床指南。您的腫瘤醫生擁有更多關於您情況的背景信息（體力狀態、併發症、個人偏好、物流因素），這些都會影響治療決策。請將本報告視為討論工具，而非最終醫療建議。",
+              "本分析基於現有文件和標準臨床指南。您的腫瘤醫生擁有更多關於您情況的背景資訊（體力狀態、併發症、個人偏好、物流因素），這些都會影響治療決策。請將本報告視為討論工具，而非最終醫療建議。",
             nextSteps: "下一步：",
             items: {
-              share: "與您的腫瘤醫生和護理團隊分享此報告",
+              share: "與您的腫瘤醫生和照護團隊分享此報告",
               discuss: "討論本評估與您當前計劃之間的任何差異",
               ask: "要求醫生解決發現的具體擔憂或缺口",
               consider:
@@ -5951,7 +5949,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         suggestions: [
           "對於我的癌症類型和分期，最新的治療方案有哪些？",
           "比較我當前治療方案替代選擇的副作用和療效。",
-          "我的生物標誌物結果對我的治療方案意味著什麼？",
+          "我的生物標記結果對我的治療方案意味著什麼？",
           "探索適用於我病情的免疫療法選項。",
         ],
         placeholderTitle: "開啟您的第一次深度搜尋",
@@ -5970,7 +5968,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "歷史搜尋",
         description: "選擇報告查看完整結果、輪次明細與參考文獻。",
         empty: "暫無搜尋。請先發起一次深度搜尋。",
-        filterPlaceholder: "按診斷、生物標誌物或治療篩選",
+        filterPlaceholder: "按診斷、生物標記或治療篩選",
         clearFilter: "清除",
         noMatches: "沒有符合篩選條件的搜尋。",
         placeholderTitle: "選擇一份報告以查看結果",
@@ -7045,7 +7043,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           category: "gettingStarted",
           question: "Polaris 是免費使用的嗎？",
           answer:
-            "Polaris 提供包含核心功能的免費版本。高級功能和額外的 AI 分析積分可透過我們的付費計劃獲得。",
+            "Polaris 提供包含核心功能的免費版本。高級功能和額外的 AI 分析點數可透過我們的付費計劃獲得。",
         },
         {
           category: "documents",
@@ -7057,13 +7055,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
           category: "documents",
           question: "Polaris 如何處理我的文件？",
           answer:
-            "我們的 AI 會分析您上傳的文件，提取生物標誌物、診斷和治療詳情等關鍵資訊。這些資訊會被整理到您的健康時間線中，方便查閱。",
+            "我們的 AI 會分析您上傳的文件，提取生物標記、診斷和治療詳情等關鍵資訊。這些資訊會被整理到您的健康時間線中，方便查閱。",
         },
         {
           category: "caregivers",
           question: "如何邀請照護者加入我的帳戶？",
           answer:
-            "進入您的儀表板，導航到「照護者」部分，點擊「邀請照護者」。輸入他們的電子郵件地址並選擇權限級別。他們將收到加入您的護理團隊的邀請。",
+            "進入您的儀表板，導航到「照護者」部分，點擊「邀請照護者」。輸入他們的電子郵件地址並選擇權限級別。他們將收到加入您的照護團隊的邀請。",
         },
         {
           category: "caregivers",
@@ -7134,12 +7132,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
             {
               title: "智能 AI 提取",
               description:
-                "以高準確度自動从 PDF 和圖像中提取診斷、治療和報告日期。",
+                "以高準確度自動從 PDF 和圖像中提取診斷、治療和報告日期。",
             },
             {
-              title: "生物標誌物追踪",
+              title: "生物標記追蹤",
               description:
-                "通過自動化的單位標準化和參考範圍標記，可視化實驗室結果隨時間的变化。",
+                "通過自動化的單位標準化和參考範圍標記，可視化實驗室結果隨時間的變化。",
             },
             {
               title: "統一時間線",
@@ -7151,12 +7149,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
         {
           id: "ai-insights",
           title: "臨床決策支持",
-          description: "利用先進的 AI 了解您的診断並探索治療方案。",
+          description: "利用先進的 AI 了解您的診斷並探索治療方案。",
           items: [
             {
               title: "NCCN 指南匹配",
               description:
-                "查看您的檔案如何與美國國家綜合癌症網絡的标准治療方案保持一致。",
+                "查看您的檔案如何與美國國家綜合癌症網絡的標準治療方案保持一致。",
             },
             {
               title: "分子腫瘤委員會",
@@ -7172,7 +7170,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         {
           id: "collaboration",
-          title: "護理團隊協作",
+          title: "照護團隊協作",
           description: "在您的醫療旅程中，與最關心您的人保持聯繫。",
           items: [
             {
@@ -7186,7 +7184,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             },
             {
               title: "任務協調",
-              description: "共享用藥提醒、預約追踪和協調一致的護理計劃。",
+              description: "共享用藥提醒、預約追蹤和協調一致的照護計劃。",
             },
           ],
         },
@@ -7208,7 +7206,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             {
               title: "獎勵計劃",
               description:
-                "向研究貢獻去標識化的數據，在助力醫學進步的同時賺取獎勵。",
+                "向研究貢獻去識別化的數據，在助力醫學進步的同時賺取獎勵。",
             },
           ],
         },
@@ -7219,7 +7217,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         items: [
           {
             title: "PHI 脫敏",
-            description: "在 AI 處理過程中自動脫敏個人標識符，以保護您的隱私。",
+            description:
+              "在 AI 處理過程中自動脫敏個人識別資訊，以保護您的隱私。",
           },
           {
             title: "加密技術",
@@ -7228,7 +7227,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           },
           {
             title: "完整審計日誌",
-            description: "透明地追踪對您健康記錄的每一次訪問和修改。",
+            description: "透明地追蹤對您健康記錄的每一次訪問和修改。",
           },
         ],
       },
@@ -7242,27 +7241,27 @@ export const zh_Hant: TranslationDictionaryOverride = {
     pricing: {
       meta: {
         title: "價格 | {app}",
-        description: "查看 Polaris 對基礎和高級 AI 功能的具體信用分收費標準。",
+        description: "查看 Polaris 對基礎和高級 AI 功能的具體點數收費標準。",
       },
       hero: {
-        badge: "信用分定價",
-        title: "每項功能的透明信用分成本",
+        badge: "點制定價",
+        title: "每項功能的透明點數成本",
         description: "在運行基礎或高級 AI 工作流之前，明確了解將產生的費用。",
       },
       summary: {
-        title: "信用分價值",
-        pricePerCreditTemplate: "1 信用分 = {price}",
-        advancedRunTemplate: "{credits} 信用分（高級運行）= {price}",
+        title: "點數價值",
+        pricePerCreditTemplate: "1 點數 = {price}",
+        advancedRunTemplate: "{credits} 點數（高級運行）= {price}",
         bullets: {
           cached: "查看快取結果始終免費",
           refund: "如果分析失敗，將全額退款",
-          neverExpire: "購買的信用分永不過期",
+          neverExpire: "購買的點數永不過期",
         },
       },
       labels: {
         credits: {
-          singular: "1 信用分",
-          pluralTemplate: "{count} 信用分",
+          singular: "1 點數",
+          pluralTemplate: "{count} 點數",
         },
         estimatedCostTemplate: "預估成本：{price} ({unit})",
       },
@@ -7317,7 +7316,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       cta: {
         title: "準備好開始了嗎？",
-        description: "創建一個帳戶先使用試用信用分，然後隨時可以添加更多。",
+        description: "建立一個帳戶先使用試用點數，然後隨時可以新增更多。",
         primary: "開始使用",
         secondary: "聯繫支持",
       },

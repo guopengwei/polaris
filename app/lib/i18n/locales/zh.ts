@@ -12,7 +12,7 @@ export const zh: TranslationDictionaryOverride = {
       security: "安全",
     },
     reports: {
-      tagline: "机密 • AI 生成 • 非医疗建议",
+      tagline: "保密 • AI 生成 • 非医疗建议",
       anonymousPatient: "匿名",
       url: "https://polaris.dpath.ai",
       fields: {
@@ -36,7 +36,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       medicalDisclaimer: {
         label: "医疗免责声明：",
-        text: "本报告由人工智能系统（Polaris）生成，仅供信息与教育目的使用。不构成医疗建议、诊断或治疗。此处提供的内容不应作为专业医疗建议、诊断或治疗的替代。若您对任何医疗状况有疑问，请务必咨询您的医生或其他合格的医疗服务提供者。切勿因为阅读了本报告中的内容而忽视专业医疗建议或延迟就医。",
+        text: "本报告由人工智能系统（Polaris）生成，仅用于信息与教育参考。不构成医疗建议、诊断或治疗。此处提供的内容不能替代专业医疗建议、诊断或治疗。如有任何医疗疑问，请务必咨询您的医生或其他合格的医疗服务提供者。切勿因为阅读了本报告中的内容而忽视专业医疗建议或延迟就医。",
       },
     },
     sources: {
@@ -59,9 +59,9 @@ export const zh: TranslationDictionaryOverride = {
       contactSupport: "联系支持",
       signIn: "登录",
       signUp: "注册",
-      getStarted: "免费开启",
+      getStarted: "免费使用",
       startFreeToday: "立即免费开始",
-      seeHowItWorks: "了解运作方式",
+      seeHowItWorks: "了解使用方法",
       signOut: "退出登录",
       save: "保存",
       cancel: "取消",
@@ -73,7 +73,7 @@ export const zh: TranslationDictionaryOverride = {
       upload: "上传",
       search: "搜索",
       filter: "筛选",
-      addFilter: "添加筛选条件",
+      addFilter: "添加筛选",
       export: "导出",
       remove: "移除",
       more: "更多",
@@ -86,24 +86,24 @@ export const zh: TranslationDictionaryOverride = {
       clear: "清除",
       goHome: "返回首页",
       reloadPage: "刷新页面",
-      scrollToTop: "滚动到顶部",
-      scrollToBottom: "滚动到底部",
+      scrollToTop: "回到顶部",
+      scrollToBottom: "回到底部",
     },
     reportPdfActions: {
       downloadPdf: "下载 PDF",
       emailReport: "发送报告邮件",
       printFallback: "打印",
-      generatingPdf: "正在生成 PDF...",
+      generatingPdf: "正在生成 PDF…",
       pdfUnavailable: "PDF 不可用",
       menuAriaLabel: "报告操作",
       emailDialog: {
         title: "通过邮件发送报告 PDF",
-        description: "将此报告 PDF 的安全副本发送到指定的电子邮件地址。",
+        description: "将此报告 PDF 安全副本发送到指定电子邮件地址。",
         emailLabel: "收件人邮箱",
         emailPlaceholder: "doctor@example.com",
         cancel: "取消",
         send: "发送邮件",
-        sending: "正在发送...",
+        sending: "正在发送…",
         success: "报告邮件已成功加入队列。",
         errors: {
           invalidEmail: "请输入有效的电子邮件地址。",
@@ -136,7 +136,7 @@ export const zh: TranslationDictionaryOverride = {
       systemTheme: "系统",
     },
     appLogo: {
-      tagline: "赋能患者",
+      tagline: "助力患者",
     },
     avatarCropper: {
       changeImage: "更改图片",
@@ -145,8 +145,8 @@ export const zh: TranslationDictionaryOverride = {
       defaultAvatar: "默认头像",
       removeImage: "删除图片",
       uploadImageFile: "上传图片文件",
-      avatarCropperTitle: "头像裁剪器",
-      avatarCropperDescription: "头像裁剪对话框",
+      avatarCropperTitle: "头像裁切",
+      avatarCropperDescription: "头像裁切",
       zoomSlider: "缩放滑块",
       cancel: "取消",
       setAvatar: "设置头像",
@@ -188,7 +188,7 @@ export const zh: TranslationDictionaryOverride = {
       failed: "失败",
       archived: "已归档",
       open: "未处理",
-      snoozed: "已稍后",
+      snoozed: "稍后处理",
       cleared: "已清除",
       loadingIndicator: "加载中…",
     },
@@ -208,7 +208,7 @@ export const zh: TranslationDictionaryOverride = {
       unknown: "未知",
       unauthorized: "未授权",
       forbidden: "禁止访问",
-      profileIncomplete: "个人资料未完善",
+      profileIncomplete: "个人资料不完整",
       tooManyRequests: "请求过多",
       internalServerError: "服务器内部错误",
       methodNotAllowed: "方法不允许",
@@ -226,7 +226,7 @@ export const zh: TranslationDictionaryOverride = {
     pageFeedback: {
       ariaLabel: "页面反馈",
       title: "有帮助吗？",
-      description: "你的反馈能帮助我们改进 Polaris。请避免分享个人医疗信息。",
+      description: "您的反馈能帮助我们改进 Polaris。请避免分享个人医疗信息。",
       thanks: "谢谢 — 这能帮助我们改进。",
       reasonPrompt: "问题是什么？",
       actions: {
@@ -428,7 +428,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     aiDataQuality: {
       title: "关于这些结果",
-      description: "快速查看生成此报告所使用的信息。",
+      description: "快速查看生成此报告所用信息。",
       fields: {
         updated: "更新时间",
         records: "使用的资料",
@@ -446,7 +446,7 @@ export const zh: TranslationDictionaryOverride = {
       warnings: {
         newerDataTitle: "有更新的信息",
         newerDataDescription:
-          "自生成此报告以来，你添加了更新的资料。建议重新运行。",
+          "自生成此报告以来，您添加了更新的资料。建议重新运行。",
       },
       actions: {
         addRecords: "添加更多资料",
@@ -564,7 +564,7 @@ export const zh: TranslationDictionaryOverride = {
     metaTitle: "上传健康记录",
     title: "上传健康记录",
     subtitle:
-      "{caregiverName} 邀请你将记录上传到你的 Polaris 照护工作区。你可以随时使用此链接添加更多文件。",
+      "{caregiverName} 邀请您将记录上传到您的 Polaris 照护工作区。您可以随时使用此链接添加更多文件。",
     acceptedNotice: "此链接的上传协议已被接受。",
     paymentRequired:
       "照护者需要先添加额度，才能处理这些记录。请联系照护者后稍后重试。",
@@ -582,18 +582,18 @@ export const zh: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | AI 医疗助手 - 赋能患者与照护者",
+      titleTemplate: "{app} | AI 健康助手 - 助力患者与照护者",
       description:
-        "通过 {app} 赋能您的医疗旅程。提供照护指导、临床试验匹配、由照护者发起的第二意见、深度研究和分子肿瘤委员会支持。",
+        "通过 {app} 让您的医疗之旅更加从容。提供照护指导、临床试验匹配、由照护者发起的第二诊疗意见、深度研究和分子肿瘤委员会支持。",
       keywords:
-        "AI 医疗, 照护指导, 临床试验, 第二意见, 深度研究, 分子肿瘤委员会, 医疗记录管理, 照护者支持, Polaris Health",
+        "AI 医疗, 照护指导, 临床试验, 第二诊疗意见, 深度研究, 分子肿瘤委员会, 医疗记录管理, 照护者支持, Polaris Health",
     },
     hero: {
       badge: "获取您想知道的一切",
       title: "AI驱动的个体化诊疗分析",
-      highlight: "您的决策，由我们赋能。",
+      highlight: "您的决策，我们全力支持。",
       description:
-        "Polaris 帮助患者和家属整理记录、理解照护指导、寻找临床试验，并与能够开展第二意见、深度研究和分子肿瘤委员会等高级评审的照护者协作。",
+        "Polaris 帮助患者和家属整理记录、理解照护指导、寻找临床试验，并与能够开展第二诊疗意见、深度研究和分子肿瘤委员会等高级评审的照护者协作。",
       primaryCta: "开启您的旅程",
       secondaryCta: "了解我们如何协助",
       trustBadges: [
@@ -608,12 +608,12 @@ export const zh: TranslationDictionaryOverride = {
       heading: "从患者可以直接使用的工具开始。",
       description:
         "患者可通过照护指导、临床试验匹配和可选的研究贡献计划获得更清晰的路径。高级临床评审工具仍可通过受邀照护者使用。",
-      cta: "开启您的康复之旅",
+      cta: "开始您的健康之旅",
       features: {
         aiCompanion: {
           title: "照护指导",
           description:
-            "将您的记录与循证指南路径进行匹配，查看使用了哪些信息，并把输出转化为可向照护团队提出的问题。",
+            "将您的记录与循证指南路径匹配，查看使用了哪些信息，并把输出转化为可向照护团队提出的问题。",
         },
         supportTeam: {
           title: "临床试验",
@@ -629,7 +629,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "仅供照护者使用的临床工具",
-      heading: "照护者分析将肿瘤治疗计划与日常支持连接起来。",
+      heading: "照护者分析将肿瘤治疗计划与日常支持整合起来。",
       description:
         "家属、支持人员和专业照护者可以同时查看 NCCN 肿瘤指南背景和照护者支持性护理指南，并与患者一起准备更安全的问题和照护行动。",
       cta: "加入照护团队",
@@ -642,7 +642,7 @@ export const zh: TranslationDictionaryOverride = {
         monitor: {
           title: "第二意见",
           description:
-            "查看患者记录、指南背景和当前治疗计划，以识别替代方案、可能被忽略的细节，以及与治疗团队讨论的要点。",
+            "查看患者记录、指南背景和当前治疗计划，以识别替代方案、可能遗漏的细节，以及与治疗团队讨论的要点。",
         },
         coordinate: {
           title: "深度研究",
@@ -681,7 +681,7 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "真实的希望与赋能故事",
+      heading: "真实的希望故事",
       description: "听听通过 Polaris 找到新方向的患者和家庭的心声。",
       list: {
         sarah: {
@@ -707,8 +707,8 @@ export const zh: TranslationDictionaryOverride = {
     cta: {
       heading: "今天就开始探索更优的治疗方案。",
       description:
-        "加入这个充满希望的社区，通过 AI 驱动的研究和临床试验发现新机，同时被家人和朋友的爱与支持所包围。",
-      primaryCta: "免费开启您的旅程",
+        "加入这个充满希望的社区，通过 AI 驱动的研究和临床试验发现新机，同时有家人和朋友的爱与支持相伴。",
+      primaryCta: "免费开始您的旅程",
       secondaryCta: "登录您的账户",
       footnote: "免费开始 • 无需信用卡 • 您掌控一切",
     },
@@ -874,9 +874,9 @@ export const zh: TranslationDictionaryOverride = {
       nameLabel: "姓名",
       newPasswordLabel: "新密码",
       confirmPasswordLabel: "确认新密码",
-      emailPlaceholder: "your.email@example.com",
-      passwordPlaceholder: "请输入您的密码",
-      namePlaceholder: "请输入您的姓名",
+      emailPlaceholder: "email@example.com",
+      passwordPlaceholder: "请输入密码",
+      namePlaceholder: "请输入姓名",
       forgotPasswordLink: "忘记密码？",
       backToSignIn: "返回登录",
       orContinue: "或继续使用",
@@ -904,7 +904,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         caregiver_support: {
           label: "我是照护团队成员",
-          description: "我协助他人进行护理和提供支持。",
+          description: "我协助他人护理和提供支持。",
         },
       },
       button: "创建账户",
@@ -922,8 +922,8 @@ export const zh: TranslationDictionaryOverride = {
     },
     forgotPassword: {
       title: "忘记密码？",
-      description: "别担心。请输入您的电子邮箱，我们将发送重置链接给您。",
-      placeholder: "请输入您的电子邮箱",
+      description: "别担心。请输入电子邮箱，我们将发送重置链接给您。",
+      placeholder: "请输入电子邮箱",
       button: "发送重置链接",
       buttonLoading: "正在发送…",
       successToast: "重置密码链接已发送至您的邮箱！",
@@ -963,7 +963,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     errors: {
       invalidFormData: "表单数据无效。",
-      verifyEmailBeforeSignIn: "登录前请先验证你的邮箱地址。",
+      verifyEmailBeforeSignIn: "登录前请先验证您的邮箱地址。",
       resendEmail: "重新发送邮件",
       signInFailed: "登录失败。",
       invalidLoginMethod: "登录方式无效。",
@@ -977,7 +977,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     resendVerification: {
       title: "重新发送验证邮件",
-      description: "输入您的邮箱地址以获取新的验证链接",
+      description: "输入邮箱地址以获取新的验证链接",
       emailLabel: "邮箱地址",
       emailPlaceholder: "email@example.com",
       submit: "发送验证邮件",
@@ -1039,7 +1039,7 @@ export const zh: TranslationDictionaryOverride = {
       required: "需要填写令牌。",
     },
     agreement: {
-      required: "你必须同意条款和条件。",
+      required: "您必须同意条款和条件。",
     },
     auth: {
       invalidProvider: "指定的登录提供方无效。",
@@ -1165,7 +1165,7 @@ export const zh: TranslationDictionaryOverride = {
     errors: {
       patientRequired: "需要选择患者。",
       todoNotFound: "未找到任务。",
-      accessDenied: "访问被拒绝。",
+      accessDenied: "拒绝访问。",
     },
     apiErrors: {
       todoIdRequired: "需要任务 ID。",
@@ -1197,7 +1197,7 @@ export const zh: TranslationDictionaryOverride = {
       avatarAlt: "用户头像",
     },
     cache: {
-      description: "管理并监控 LLM 缓存的性能与存储",
+      description: "管理 LLM 缓存的性能与存储状况",
       actions: {
         refresh: "刷新",
         clearExpired: "清除过期",
@@ -1215,7 +1215,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         clearNamespace: {
           title: "清除命名空间？",
-          descriptionTemplate: "这将删除 {namespace} 中的所有缓存条目。",
+          descriptionTemplate: "删除 {namespace} 中的所有缓存条目。",
         },
       },
       metrics: {
@@ -1474,7 +1474,7 @@ export const zh: TranslationDictionaryOverride = {
         deleteDialog: {
           title: "您确定要执行此操作吗？",
           descriptionTemplate:
-            "此操作无法撤销。这将永久删除 {count} 个已选用户{suffix}。",
+            "此操作无法撤销。将永久删除 {count} 个所选用户{suffix}。",
           suffixPlural: "",
         },
       },
@@ -1485,9 +1485,9 @@ export const zh: TranslationDictionaryOverride = {
           description: "添加或扣除已购积分。此操作不影响免费试用积分。",
           currentBalance: "当前余额",
           amountLabel: "调整金额",
-          amountHelper: "输入正数以添加积分，输入负数以扣除积分。",
+          amountHelper: "正数添加积分，负数扣除积分。",
           reasonLabel: "原因",
-          reasonPlaceholder: "例如：因服务中断给予的补偿积分",
+          reasonPlaceholder: "例如：服务中断补偿积分",
           submit: "应用调整",
           submitting: "应用中…",
         },
@@ -1646,7 +1646,7 @@ export const zh: TranslationDictionaryOverride = {
       metaTitle: "审计日志",
       breadcrumb: "审计日志",
       title: "审计日志",
-      description: "用于合规与安全监控的完整审计追踪",
+      description: "用于合规与安全监控的完整审计记录",
       stats: {
         totalEntries: "总条目",
         last24Hours: "过去 24 小时",
@@ -1670,9 +1670,9 @@ export const zh: TranslationDictionaryOverride = {
         download: "下载导出文件",
       },
       common: {
-        allActors: "所有操作方",
-        allActions: "所有动作",
-        allResourceTypes: "所有类型",
+        allActors: "全部操作方",
+        allActions: "全部动作",
+        allResourceTypes: "全部类型",
       },
       filters: {
         title: "筛选",
@@ -1889,7 +1889,7 @@ export const zh: TranslationDictionaryOverride = {
       metaTitle: "支持工作区",
       subtitle: {
         caughtUp: "都处理完啦。",
-        trackingTemplate: "正在跟踪 {count} 位需要关注的患者。",
+        trackingTemplate: "正在关注 {count} 位需要关注的患者。",
       },
       welcomeTemplate: "欢迎回来，{name}",
       welcomeFallbackName: "照护团队",
@@ -2026,7 +2026,7 @@ export const zh: TranslationDictionaryOverride = {
         new_document: "最近上传的文档需要审核或批准提取。",
         manual_review: "管理员或自动流程将该患者标记为需要人工审核。",
         pending_invite: "邀请尚未接受且即将到期。",
-        guideline_alert: "指南或第二意见的结果需要关注。",
+        guideline_alert: "指南或第二诊疗意见的结果需要关注。",
         compliance_audit: "合规或安全部门标记了需要调查的异常活动。",
       },
     },
@@ -2130,7 +2130,7 @@ export const zh: TranslationDictionaryOverride = {
       selectThreadPrompt: "选择会话查看消息",
       quickRepliesLabel: "快捷回复：",
       quickRepliesPlaceholder: "选择模板",
-      textareaPlaceholder: "输入您的消息…",
+      textareaPlaceholder: "输入消息…",
       send: "发送",
       sending: "正在发送…",
       cannedResponses: {
@@ -2244,7 +2244,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         mriScan: {
           title: "MRI 扫描",
-          description: "进行 MRI 以评估关节损伤",
+          description: "做 MRI 以评估关节损伤",
         },
         treatmentPlanStarted: {
           title: "开始治疗计划",
@@ -2268,7 +2268,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         followUpAppointment: {
           title: "复诊预约",
-          description: "与初级保健医生进行季度复查",
+          description: "与初级保健医生做季度复查",
         },
         newPrescription: {
           title: "新处方",
@@ -2618,7 +2618,7 @@ export const zh: TranslationDictionaryOverride = {
             "relationship-not-found": "未找到照护团队关系。",
             "caregiver-not-active":
               "只有处于有效状态的照护团队成员才能申请管理权限。",
-            "already-has-manage-access": "你已拥有管理权限。",
+            "already-has-manage-access": "您已拥有管理权限。",
             "request-failed": "无法提交申请。",
             "unsupported-action": "不支持的操作。",
           },
@@ -2626,7 +2626,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       caregivers: {
         title: "照护团队访问权限",
-        empty: "目前没有照护团队成员连接到此患者。",
+        empty: "目前没有与此患者相关联的照护团队成员。",
         pendingName: "待处理的支持成员",
         pendingEmail: "等待接受邀请",
         acceptedAtTemplate: "{relative} 已接受",
@@ -2676,7 +2676,7 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       relationshipStatus: {
-        accepted: "已连接",
+        accepted: "已关联",
         pending: "待处理",
         revoked: "已撤销",
         unknown: "未知",
@@ -2712,7 +2712,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         secondOpinion: {
           title: "第二意见",
-          empty: "该患者尚未生成第二意见报告。",
+          empty: "该患者尚未生成第二诊疗意见报告。",
           cta: "查看报告",
         },
       },
@@ -2788,7 +2788,7 @@ export const zh: TranslationDictionaryOverride = {
             label: "探索旅程",
             to: "#journey",
           },
-          reassurance: "数据归患者所有 • 符合 HIPAA • 在肿瘤科医生指导下打造",
+          reassurance: "数据归患者所有 • 符合 HIPAA • 在肿瘤科医生指导下设计",
         },
         promises: [
           {
@@ -2813,7 +2813,7 @@ export const zh: TranslationDictionaryOverride = {
               title: "收集与整理",
               description:
                 "上传 PDF、扫描件或邮件截图。Polaris 安全保存原件，并自动构建结构化档案。",
-              helper: "把你已有的资料带来即可——无需手动录入。",
+              helper: "把你已有的资料带来就行——无需手动录入。",
             },
             {
               stage: "02",
@@ -2863,7 +2863,7 @@ export const zh: TranslationDictionaryOverride = {
           { label: "受邀加入 Polaris 工作区的照护团队成员", value: "900+" },
         ],
         trust: {
-          heading: "为赢得信任而打造",
+          heading: "为赢得信任而设计",
           lead: "我们将现代 AI 与临床防护结合，让你始终知道洞察来自哪里。",
           badges: [
             {
@@ -2883,7 +2883,7 @@ export const zh: TranslationDictionaryOverride = {
         dataTransparency: {
           heading: "你的数据，由你掌控",
           description:
-            "我们设计 Polaris 让你清晰看到信息如何被使用，并可随时改变决定。",
+            "我们设计 Polaris 让你清晰看到信息如何使用，并可随时改变决定。",
           points: [
             {
               title: "一个同意控制台",
@@ -2921,7 +2921,7 @@ export const zh: TranslationDictionaryOverride = {
       dashboardContent: {
         todaysBriefTitle: "今日 Polaris 概览",
         todaysBriefLead:
-          "这是关于你的文档、预约与健康信号的最新情况。拿走你需要的部分，随时回来查看。",
+          "这是关于你的文档、预约与生物标志物的最新情况。按需取用，随时查看。",
         assistantTagline:
           "Polaris 助手可以总结文档、解释化验变化，并为下次就诊起草沟通要点。",
         metricLabels: {
@@ -2930,12 +2930,12 @@ export const zh: TranslationDictionaryOverride = {
           assistantStatus: "指南分析状态",
           totalDocuments: "已整理的文档",
           careTeam: "护理圈成员",
-          biomarkers: "追踪的健康信号",
+          biomarkers: "追踪的生物标志物",
           assistantResponses: "本周 AI 回复",
         },
         aiSummaryCallToActions: [
           "查看近期文档",
-          "检查健康信号",
+          "检查生物标志物",
           "记录你的感受",
         ],
         encouragement:
@@ -2944,7 +2944,7 @@ export const zh: TranslationDictionaryOverride = {
       reminderContent: {
         title: "温柔地保持节奏",
         description:
-          "设置让你感到被支持的频率与渠道——邮件摘要、短信提醒或应用内打卡。",
+          "设置让你感受到支持的频率与渠道——邮件摘要、短信提醒或应用内打卡。",
         cadenceLabels: {
           daily: "每日打卡",
           weekly: "每周回顾",
@@ -2957,7 +2957,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         previewHeading: "提醒示例",
         previewBody:
-          "早上好！一份新的化验结果已可查看。明天 14:30：North Clinic 肿瘤科复诊。点按即可在 Polaris 打开你的文档。",
+          "早上好！一份新的化验结果已可查看。明天 14:30：North Clinic 肿瘤科复诊。点按就能在 Polaris 打开你的文档。",
       },
     },
   },
@@ -2974,7 +2974,7 @@ export const zh: TranslationDictionaryOverride = {
         "更清晰地总结你的病理和基因/突变报告。在查看结果或准备与护理团队讨论的问题时使用。",
       printHeader: {
         title: "Polaris 分子肿瘤委员会报告",
-        subtitle: "病理与基因组的精准肿瘤学解读",
+        subtitle: "病理与基因组精准肿瘤学解读",
       },
       actions: {
         generate: "生成报告",
@@ -3043,7 +3043,7 @@ export const zh: TranslationDictionaryOverride = {
         factsDescription: "从你上传的病理/基因组文本中直接提取的发现。",
         factsEmpty: "本报告中未找到仅事实部分。请打开完整报告查看细节。",
         keyTakeawaysTitle: "目前最重要的内容",
-        keyTakeawaysDescription: "建议在下一次肿瘤科就诊中重点讨论的发现。",
+        keyTakeawaysDescription: "建议下次肿瘤科就诊重点讨论的发现。",
         keyTakeawaysEmpty:
           "本报告中未找到关键要点部分。请打开完整报告查看细节。",
         variantsTitle: "提到的关键基因变化",
@@ -3054,10 +3054,10 @@ export const zh: TranslationDictionaryOverride = {
         nextStepsTitle: "接下来做什么",
         nextStepsDescription: "一些建议，帮助你更安全地使用这份报告。",
         nextSteps: [
-          "下次就诊时带上这份报告（或分享给你的支持圈）。",
+          "下次就诊时带上这份报告（或分享给您的护理圈）。",
           "询问哪些基因变化目前最重要，以及是否有不确定的结果。",
           "询问可能适用于你情况的靶向治疗、免疫治疗和临床试验。",
-          "询问你或家人是否建议进行遗传咨询。",
+          "询问你或家人是否建议做遗传咨询。",
         ],
         uncertaintyTitle: "不确定或缺失的内容",
         uncertaintyDescription: "可能影响解读的数据缺口或模糊之处。",
@@ -3136,7 +3136,7 @@ export const zh: TranslationDictionaryOverride = {
       stripeProduct: {
         name: "分析积分",
         descriptionTemplate:
-          "用于 AI 驱动的分析服务的积分。{creditsPerAnalysis} 积分 = 1 次分析。",
+          "AI 驱动分析服务的积分。{creditsPerAnalysis} 积分 = 1 次分析。",
       },
       apiErrors: {
         paymentNotConfigured: "未配置支付处理",
@@ -3172,10 +3172,10 @@ export const zh: TranslationDictionaryOverride = {
           singular: "1 免费积分",
           pluralTemplate: "{count} 免费积分",
         },
-        creditDeductedToastTitle: "信用分已使用",
+        creditDeductedToastTitle: "积分已使用",
         creditDeductedToastMessage: {
-          singular: "已扣除 1 信用分",
-          pluralTemplate: "已扣除 {count} 信用分",
+          singular: "已消耗 1 积分",
+          pluralTemplate: "已消耗 {count} 积分",
         },
       },
       paymentRequired: {
@@ -3291,9 +3291,9 @@ export const zh: TranslationDictionaryOverride = {
         repliesTemplate: "回复 {count}",
       },
       careCircle: {
-        label: "关怀圈",
-        membersSingular: "{count} 位关怀圈成员",
-        membersPlural: "{count} 位关怀圈成员",
+        label: "护理圈",
+        membersSingular: "{count} 位护理圈成员",
+        membersPlural: "{count} 位护理圈成员",
       },
       quickActions: "快捷操作",
     },
@@ -3302,7 +3302,7 @@ export const zh: TranslationDictionaryOverride = {
       carePlanVersionTemplate: "护理计划 v{version}",
       items: {
         overview: "主页",
-        supportTeam: "关怀圈",
+        supportTeam: "护理圈",
         documents: "我的记录",
         selfReports: "症状笔记",
         todos: "任务",
@@ -3335,13 +3335,13 @@ export const zh: TranslationDictionaryOverride = {
     explore: {
       breadcrumb: "探索",
       pageTitle: "探索工具",
-      pageDescription: "当你准备了解更多细节时，可以使用这些额外工具。",
+      pageDescription: "当您准备了解更多细节时，可以使用这些额外工具。",
       openTool: "打开",
       runAll: {
         title: "运行所有分析",
-        description: "同时启动指引、第二意见、临床试验及分子分析。",
+        description: "同时启动指引、第二诊疗意见、临床试验及分子分析。",
         button: "运行全部",
-        running: "启动中...",
+        running: "启动中…",
         toasts: {
           started: "已启动所有分析。",
           partialFailureTemplate: "部分启动成功。以下分析启动失败：{tools}。",
@@ -3354,10 +3354,10 @@ export const zh: TranslationDictionaryOverride = {
       tools: {
         guidelines: {
           description:
-            "将你的记录与常见护理指引对照，并获得可向医生提问的问题。",
+            "将您的记录与常见护理指引对照，并获得可向医生提问的问题。",
         },
         secondOpinion: {
-          description: "结构化的回顾，帮助你找出值得与医生讨论的重点。",
+          description: "结构化的回顾，帮助您找出值得与医生讨论的重点。",
         },
         deepSearch: {
           description: "带引用地搜索并总结医学研究。",
@@ -3369,10 +3369,10 @@ export const zh: TranslationDictionaryOverride = {
           description: "用更清晰、易懂的语言理解基因与病理报告。",
         },
         selfReports: {
-          description: "记录症状、副作用以及你的感受变化。",
+          description: "记录症状、副作用以及您的感受变化。",
         },
         messages: {
-          description: "与关怀圈安全地发送消息。",
+          description: "与护理圈安全地发送消息。",
         },
         marketplace: {
           description: "可选地在同意后将数据贡献给研究项目。",
@@ -3404,23 +3404,23 @@ export const zh: TranslationDictionaryOverride = {
       welcomeBack: "欢迎回来",
       healthSummary: "以下是您的健康状况概览。",
       mobileSummary: {
-        withTasks: "你有 {count} 个待处理任务需要查看。",
-        withDocuments: "你的最新记录正在处理中。",
+        withTasks: "您有 {count} 个待处理任务需要查看。",
+        withDocuments: "您的最新记录正在处理中。",
         allClear: "一切看起来都很好。请到时间线查看更新。",
         nextStep: "查看详情",
       },
       nextSteps: {
         firstTimeTitle: "从这里开始",
-        firstTimeDescription: "上传你的第一份记录，我们会帮你整理关键信息。",
+        firstTimeDescription: "上传您的第一份记录，我们会帮您整理关键信息。",
         title: "下一步",
-        description: "一份简短清单，帮你更有条理。",
+        description: "一份简短清单，帮您更有条理。",
         allSetTitle: "已设置完成",
-        allSetDescription: "选择你接下来想做的事。",
+        allSetDescription: "选择您接下来想做的事。",
         progressTemplate: "已完成 {completed}/{total}",
         addTask: "添加任务",
         steps: {
           upload: "上传记录",
-          invite: "邀请他人加入你的关怀圈",
+          invite: "邀请他人加入您的护理圈",
           tasksOrNotes: "添加任务或症状笔记",
         },
       },
@@ -3514,7 +3514,7 @@ export const zh: TranslationDictionaryOverride = {
         advanced: {
           title: "高级工具",
           badge: "专业功能",
-          description: "为深入研究与护理规划打造的副驾驶。",
+          description: "为深入研究与护理规划设计的副驾驶。",
           tools: {
             secondOpinion: {
               title: "第二诊疗意见摘要",
@@ -3551,7 +3551,7 @@ export const zh: TranslationDictionaryOverride = {
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
       supportingPatients: "您正在支持 {count} 位患者。",
-      description: "在这里，您可以管理邀请、查看更新并进行安全沟通。",
+      description: "在这里，您可以管理邀请、查看更新并安全沟通。",
       professionalMembership: {
         title: "会员资格",
         enabledBadge: "专业版",
@@ -3561,30 +3561,28 @@ export const zh: TranslationDictionaryOverride = {
         disabledDescription: "此账号尚未启用专业会员资格。",
       },
       uploadLinks: {
-        title: "Patient upload link",
-        description:
-          "Share a reusable link so this patient can upload records without signing in.",
-        createButton: "Create upload link",
-        creating: "Creating…",
-        activeBadge: "Active",
-        revokedBadge: "Revoked",
-        copyButton: "Copy link",
-        revokeButton: "Revoke link",
-        revoking: "Revoking…",
-        empty: "No upload link has been created for this patient.",
+        title: "患者上传链接",
+        description: "共享可复用链接，患者无需登录即可上传记录。",
+        createButton: "创建上传链接",
+        creating: "创建中…",
+        activeBadge: "有效",
+        revokedBadge: "已撤销",
+        copyButton: "复制链接",
+        revokeButton: "撤销链接",
+        revoking: "撤销中…",
+        empty: "尚未为此患者创建上传链接。",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
-        revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
-        agreementAcceptedTemplate: "Agreement accepted {date}",
-        lastUsedTemplate: "Last used {date}",
-        neverUsed: "Not used yet",
+          "任何持有此链接的人都可以为该患者上传记录，直到您撤销链接。",
+        revokedDescription: "此链接已被撤销。如需再次上传，请创建新链接。",
+        agreementAcceptedTemplate: "协议已接受 {date}",
+        lastUsedTemplate: "上次使用 {date}",
+        neverUsed: "尚未使用",
         toasts: {
-          created: "Upload link is ready.",
-          revoked: "Upload link revoked.",
-          copied: "Upload link copied.",
-          copyFailed: "We couldn't copy the link. Select and copy it manually.",
-          failed: "Upload link action failed.",
+          created: "上传链接已创建。",
+          revoked: "上传链接已撤销。",
+          copied: "上传链接已复制。",
+          copyFailed: "无法复制链接，请手动选中并复制。",
+          failed: "上传链接操作失败。",
         },
       },
       professionalTools: {
@@ -3900,7 +3898,7 @@ export const zh: TranslationDictionaryOverride = {
         deleteDocument: "删除文档",
         deleteDocumentTitle: "确认删除此文档？",
         deleteDocumentDescription:
-          "此操作无法撤销。原始文件、注释和 AI 洞察都将被永久删除。",
+          "此操作无法撤销。原始文件、注释和 AI 洞察都将永久删除。",
         cancel: "取消",
         delete: "删除",
         deleting: "正在删除…",
@@ -4093,7 +4091,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       composer: {
         charCount: "{current}/{max}",
-        charWarning: "接近字符限制",
+        charWarning: "接近字数限制",
         attachFile: "添加附件",
         attachFileComingSoon: "添加附件（即将推出）",
       },
@@ -4114,8 +4112,8 @@ export const zh: TranslationDictionaryOverride = {
         description: "发送第一条消息开始。",
       },
       input: {
-        label: "输入您的消息",
-        placeholder: "输入您的消息…（Cmd/Ctrl + Enter 发送）",
+        label: "输入消息",
+        placeholder: "输入消息…（Cmd/Ctrl + Enter 发送）",
         shortcutHint: "按 Cmd/Ctrl + Enter 发送",
         sendAria: "发送消息",
       },
@@ -4328,7 +4326,7 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "我的患者",
       pageTitle: "我的患者",
       pageDescriptionTemplate:
-        "{name}，您已获得授权，可安全访问受邀患者的健康数据。您可以查看他们的健康记录，并通过安全消息进行沟通。",
+        "{name}，您已获得授权，可安全访问受邀患者的健康数据。您可以查看他们的健康记录，并通过安全消息沟通。",
       empty: {
         title: "暂无患者",
         description:
@@ -4447,7 +4445,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         mriScan: {
           title: "MRI 扫描",
-          description: "进行 MRI 以评估关节损伤",
+          description: "做 MRI 以评估关节损伤",
         },
         treatmentPlanStarted: {
           title: "开始治疗计划",
@@ -4471,7 +4469,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         followUpAppointment: {
           title: "复诊预约",
-          description: "与初级保健医生进行季度复查",
+          description: "与初级保健医生做季度复查",
         },
         newPrescription: {
           title: "新处方",
@@ -4568,7 +4566,7 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "临床试验",
       pageTitle: "临床试验发现",
       pageDescriptionTemplate:
-        "这些匹配结果结合了 Polaris 的推荐算法与深度研究。请评估资格、应用筛选器，并生成可自信分享的摘要。",
+        "这些匹配结果结合了 Polaris 的推荐算法与深度研究。请评估资格、应用筛选器，并生成可以放心分享的摘要。",
       matching: {
         title: "临床试验匹配引擎",
         statusLabels: {
@@ -4584,7 +4582,7 @@ export const zh: TranslationDictionaryOverride = {
           completed: "最近一次运行于 {time} 完成。",
           failed: "最近一次尝试（{time}）失败。",
           failedWithError: "最近一次尝试（{time}）失败：{error}",
-          processing: "正在进行匹配，这可能需要几分钟时间。",
+          processing: "正在匹配，这可能需要几分钟时间。",
           queued: "正在排队等待执行最新的匹配请求。",
           idle: "启动临床试验匹配以生成推荐结果。",
         },
@@ -4643,7 +4641,7 @@ export const zh: TranslationDictionaryOverride = {
             label: "严格地点匹配",
           },
         },
-        paymentRequiredToast: "请充值点数以运行临床试验匹配或评估。",
+        paymentRequiredToast: "请充值积分以运行临床试验匹配或评估。",
         progressLabel: "匹配进度",
       },
       empty: {
@@ -4669,7 +4667,7 @@ export const zh: TranslationDictionaryOverride = {
       hero: {
         title: "临床试验发现AI助手",
         descriptionTemplate:
-          "{name}，这些匹配结果结合了 Polaris 的推荐算法与深度研究。请评估资格、应用筛选器，并生成可自信分享的摘要。",
+          "{name}，这些匹配结果结合了 Polaris 的推荐算法与深度研究。请评估资格、应用筛选器，并生成可以放心分享的摘要。",
       },
       eligibility: {
         headerTitle: "您的最佳匹配",
@@ -4764,12 +4762,12 @@ export const zh: TranslationDictionaryOverride = {
         matchingStarted: "临床试验匹配已开始。结果准备就绪后将自动刷新。",
       },
       payment: {
-        creditsRequiredTitle: "需要点数",
+        creditsRequiredTitle: "需要积分",
         creditsRequiredDesc:
-          "您的点数不足以运行匹配。每次分析需要 {credits} 点。",
-        availableCredits: "{count} 点可用",
-        freeRunsLeft: "剩余 {runs} 次免费运行（{credits} 试用点数）",
-        purchaseButton: "购买点数",
+          "您的积分不足以运行匹配。每次分析需要 {credits} 积分。",
+        availableCredits: "可用 {count} 积分",
+        freeRunsLeft: "剩余 {runs} 次免费运行（{credits} 试用积分）",
+        purchaseButton: "购买积分",
       },
       filters: {
         headerTitle: "筛选和入围",
@@ -4923,10 +4921,10 @@ export const zh: TranslationDictionaryOverride = {
         button: "开始深度搜索",
         buttonLoading: "正在启动深度搜索…",
         helper:
-          "我们将使用 AI 和 Google 搜索进行 3 轮深度搜索：从广泛扫描开始，深入挖掘有希望的线索，最后通过案例研究和临床试验进行验证。",
+          "我们将使用 AI 和 Google 搜索开展 3 轮深度搜索：从广泛扫描开始，深入挖掘有希望的线索，最后通过案例研究和临床试验验证。",
         suggestionsLabel: "需要灵感？",
         suggestions: [
-          "对于我的癌症类型和分期，最新的治疗方案有哪些？",
+          "我的癌症类型和分期有哪些最新治疗方案？",
           "比较我当前治疗方案替代选择的副作用和疗效。",
           "我的生物标志物结果对我的治疗方案意味着什么？",
           "探索适用于我病情的免疫疗法选项。",
@@ -4941,7 +4939,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         toastSuccess: "深度搜索已加入队列。完成后我们会通知您。",
         toastError: "无法启动深度搜索，请重试。",
-        paymentRequiredToast: "请充值点数以启动深度搜索。",
+        paymentRequiredToast: "请充值积分以启动深度搜索。",
       },
       previousSearches: {
         title: "历史搜索",
@@ -4966,12 +4964,12 @@ export const zh: TranslationDictionaryOverride = {
         reportNotFound: "未找到报告",
       },
       credits: {
-        title: "需要点数",
+        title: "需要积分",
         description:
-          "您的点数不足以运行深度搜索。每次分析消耗 {credits} 点数。",
-        available: "可用 {count} 点数",
-        freeTrial: "剩余 {runs} 次免费试用 ({credits} 免费试用点数)",
-        purchase: "购买点数",
+          "您的积分不足以运行深度搜索。每次分析消耗 {credits} 积分。",
+        available: "可用 {count} 积分",
+        freeTrial: "剩余 {runs} 次免费试用（{credits} 免费试用积分）",
+        purchase: "购买积分",
       },
       reportViewer: {
         disclaimer:
@@ -5161,7 +5159,7 @@ export const zh: TranslationDictionaryOverride = {
             title: "关键数据缺口（需处理）",
             nextSteps: "下一步：",
             requestTests:
-              "请尽快向肿瘤科医生申请这些检测。这些检测是 NCCN 指南解读进行最佳治疗规划所要求的。",
+              "请尽快向肿瘤科医生申请这些检测。这些检测是 NCCN 指南解读制定最佳治疗规划所要求的。",
           },
         },
         doctorQuestions: {
@@ -5169,7 +5167,7 @@ export const zh: TranslationDictionaryOverride = {
           howToUse: {
             title: "如何使用本指南解读：",
             description:
-              "这些问题已根据您的具体医疗情况定制，旨在帮助您与肿瘤科医生进行更高效的沟通。您可以将其复制到笔记中，或打印本页带去就诊。",
+              "这些问题已根据您的具体医疗情况定制，旨在帮助您与肿瘤科医生更高效地沟通。您可以将其复制到笔记中，或打印本页带去就诊。",
           },
           copyAll: "复制全部问题",
           critical: {
@@ -5271,7 +5269,7 @@ export const zh: TranslationDictionaryOverride = {
           psychosocial: {
             title: "心理社会与家庭考量",
             heritableRisk: "遗传风险分析：",
-            geneticCounseling: "建议进行遗传咨询：",
+            geneticCounseling: "建议做遗传咨询：",
             geneticCounselingDesc:
               "根据分析结果，您可能会从遗传咨询与检测中获益。这有助于识别可能影响治疗决策与家属筛查建议的遗传性癌症综合征（如 Lynch 综合征或 BRCA 突变）。",
             caregiver: "致您的照护团队：",
@@ -5398,7 +5396,7 @@ export const zh: TranslationDictionaryOverride = {
       howItWorks: {
         title: "分析原理解读",
         description:
-          "我们将您的治疗方案、生物标志物和随访计划，与针对您病情的权威临床路径进行比对。评分卡将清晰呈现哪些步骤已按指南解读执行，哪些部分仅部分完成，以及哪些指南解读建议可能需要与您的医生进一步探讨。",
+          "我们将您的治疗方案、生物标志物和随访计划，与针对您病情的权威临床路径比对。评分卡将清晰呈现哪些步骤已按指南解读执行，哪些部分仅部分完成，以及哪些指南解读建议可能需要与您的医生进一步探讨。",
         badges: {
           nccn: "NCCN 参考",
           sourced: "基于文档",
@@ -5458,7 +5456,7 @@ export const zh: TranslationDictionaryOverride = {
         changeButtonLabel: "更改",
         step2Title: "第二步：运行分析",
         step2DescriptionTemplate:
-          "将您的治疗方案与 NCCN {guideline} 指南解读进行比对分析。",
+          "将您的治疗方案与 NCCN {guideline} 指南解读比对分析。",
         runAnalysis: "▶ 运行分析",
         runAnalysisLoading: "正在启动分析…",
         dialog: {
@@ -5472,8 +5470,8 @@ export const zh: TranslationDictionaryOverride = {
           browseAll: "浏览所有指南解读",
           emptyLoading: "正在生成 AI 建议…",
           emptyNoSuggestions: "当前暂无可用建议。请先上传医疗文档。",
-          paymentRequiredToast: "请充值点数以继续使用 AI 建议。",
-          paymentRequiredMessage: "您需要点数才能获取 AI 建议。",
+          paymentRequiredToast: "请充值积分以继续使用 AI 建议。",
+          paymentRequiredMessage: "您需要积分才能获取 AI 建议。",
           snapshotMissingError:
             "尚未找到已处理的文档。请上传医疗记录并等待处理完成。",
           genericError: "获取 AI 建议失败。请重试。",
@@ -5710,7 +5708,7 @@ export const zh: TranslationDictionaryOverride = {
       report: {
         fallback: {
           executiveSummary:
-            "此第二意见无法加载完整细节。如需更新的洞见，请重新运行分析。",
+            "此第二诊疗意见无法加载完整细节。如需更新的洞见，请重新运行分析。",
           diagnosticCertaintyExplanation:
             "本报告中缺少关于诊断确定性的详细信息。",
           diagnosticQuality: "未提供诊断质量说明。",
@@ -5943,7 +5941,7 @@ export const zh: TranslationDictionaryOverride = {
               documentTitle: "记录回答：",
               documentDescription:
                 "记录医生如何处理每个担忧。如果解释不清楚，请要求澄清。",
-              considerTitle: "考虑寻求面对面的第二意见：",
+              considerTitle: "考虑寻求面对面的第二诊疗意见：",
               considerDescription:
                 "如果您对问题的处理方式仍有疑虑，可能需要亲自咨询另一位肿瘤医生。",
             },
@@ -5953,7 +5951,7 @@ export const zh: TranslationDictionaryOverride = {
           title: "坦诚评估",
           calloutTitle: "本节提供的内容：",
           calloutDescription:
-            "这是一份直接、诚实的评估，就好像您是提供此第二意见的肿瘤医生的家人一样。它将所有发现综合为切实、直接的指导，涵盖当前方案的优势和令人担忧的领域。",
+            "这是一份直接、诚实的评估，就好像您是提供此第二诊疗意见的肿瘤医生的家人一样。它将所有发现综合为切实、直接的指导，涵盖当前方案的优势和令人担忧的领域。",
           quickReference: {
             title: "快速参考：重点关注何处",
             items: {
@@ -5993,28 +5991,28 @@ export const zh: TranslationDictionaryOverride = {
               discuss: "讨论本评估与您当前计划之间的任何差异",
               ask: "要求医生解决发现的具体担忧或缺口",
               consider:
-                "如果您仍不确定，请考虑亲自向另一位肿瘤医生寻求第二意见",
+                "如果您仍不确定，请考虑亲自向另一位肿瘤医生寻求第二诊疗意见",
               remember: "请记住：了解您的治疗方案并提出问题是您的权利",
             },
           },
         },
       },
       credits: {
-        reserveError: "请充值点数以继续。我们无法为此请求预留点数。",
-        creditsRequiredTitle: "需要点数",
-        notEnoughCredits: "点数不足。每次分析需要 {credits} 点。",
-        couldNotReserve: "我们无法为此请求预留点数。请充值点数后再试一次。",
-        availableBalance: "可用点数：{balance} 点",
+        reserveError: "请充值积分以继续。我们无法为此请求预留积分。",
+        creditsRequiredTitle: "需要积分",
+        notEnoughCredits: "积分不足。每次分析需要 {credits} 积分。",
+        couldNotReserve: "我们无法为此请求预留积分。请充值积分后再试一次。",
+        availableBalance: "可用积分：{balance} 积分",
         freeTrialRemaining:
-          "剩余 {remaining} 次免费运行（{total} 点免费试用点数）",
-        purchaseButton: "购买点数",
+          "剩余 {remaining} 次免费运行（{total} 免费试用积分）",
+        purchaseButton: "购买积分",
       },
       form: {
         summaryToggleLabel: "添加一个您特别关注的具体问题（可选）",
         questionLabel: "您的具体问题",
         counterTemplate: "{count} / 500 字",
         placeholder: "例如：结合最近的影像结果，我们是否应该考虑改用联合治疗？",
-        helper: "此问题将在上述默认临床问题的基础上进行额外解答。",
+        helper: "此问题将在上述默认临床问题的基础上补充解答。",
         refreshingHelper: "正在刷新您的第二诊疗意见——通常需要 2–5 分钟。",
         submitLabel: "申请第二诊疗意见",
         submitQueuedLabel: "已排队",
@@ -6028,7 +6026,7 @@ export const zh: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "{guideline} 结果将在几分钟内刷新。",
         errorTitle: "无法提交第二诊疗意见请求",
         alreadyLatest: "最新报告已与当前输入匹配。",
-        paymentRequired: "请充值点数以申请第二诊疗意见。",
+        paymentRequired: "请充值积分以申请第二诊疗意见。",
         copied: "报告已复制到剪贴板。",
         copyFailed: "无法复制报告。",
       },
@@ -6091,10 +6089,10 @@ export const zh: TranslationDictionaryOverride = {
         errors: {
           generic: "分析失败。请重试，若问题持续存在，请联系照护团队。",
         },
-        progressAriaLabel: "第二意见分析进度",
+        progressAriaLabel: "第二诊疗意见分析进度",
       },
       printHeader: {
-        title: "Polaris 第二意见报告",
+        title: "Polaris 第二诊疗意见报告",
         subtitle: "对诊断和治疗方案的独立 AI 审查",
       },
     },
@@ -6170,7 +6168,7 @@ export const zh: TranslationDictionaryOverride = {
       cohortMatches: {
         title: "队列匹配",
         description:
-          "系统会在夜间自动将您的最新记录与队列筛选条件进行比对。请在授权前审查下方的匹配项。",
+          "系统会在夜间自动将您的最新记录与队列筛选条件比对。请在授权前审查下方的匹配项。",
         empty: "暂无队列匹配。请上传新记录或在下次更新后查看。",
         table: {
           campaign: "活动",
@@ -6267,7 +6265,7 @@ export const zh: TranslationDictionaryOverride = {
         batches: {
           title: "支付批次",
           description:
-            "支付通过 Polaris 支付队列进行流转。您可以在下方审查最近的批次。",
+            "支付通过 Polaris 支付队列流转。您可以在下方审查最近的批次。",
           empty: "尚未记录任何付款批次。",
           caption: "最近提交的研发贡献付款批次",
           table: {
@@ -6666,7 +6664,7 @@ export const zh: TranslationDictionaryOverride = {
           cardDescription: "配置接收电子邮件通知的方式和时间。",
           save: "保存偏好",
           saving: "正在保存…",
-          unsavedChanges: "你有未保存的更改",
+          unsavedChanges: "您有未保存的更改",
           toasts: {
             saveSuccess: "通知偏好已成功更新。",
             saveError: "更新偏好失败。",
@@ -6931,7 +6929,7 @@ export const zh: TranslationDictionaryOverride = {
       meta: {
         title: "关于我们 | {app}",
         description:
-          "了解 Polaris 以及我们通过 AI 驱动的健康管理工具赋能患者和照护者的使命。",
+          "了解 Polaris 以及我们帮助患者和照护者掌控健康管理的使命。",
       },
       hero: {
         title: "关于 Polaris",
@@ -6958,12 +6956,12 @@ export const zh: TranslationDictionaryOverride = {
           {
             title: "隐私第一",
             description:
-              "您的健康数据是神圣不可侵犯的。我们采用行业领先的安全措施，绝不出售或共享您的个人信息。",
+              "您的健康数据受到严格保护。我们采用行业领先的安全措施，绝不出售或共享您的个人信息。",
           },
           {
             title: "触手可及的创新",
             description:
-              "我们利用尖端的 AI 技术，让复杂的健康信息对每个人来说都易于理解且可付诸行动。",
+              "我们利用尖端的 AI 技术，让复杂的健康信息对每个人来说都易于理解且可操作。",
           },
           {
             title: "富有同情心的支持",
@@ -6975,7 +6973,7 @@ export const zh: TranslationDictionaryOverride = {
       team: {
         title: "我们的团队",
         content:
-          "Polaris 由一支由医疗专业人员、工程师和设计师组成的专注团队打造，他们共同致力于通过技术改善患者预后。",
+          "Polaris 由一支由医疗专业人员、工程师和设计师组成的专注团队开发，他们共同致力于通过技术改善患者预后。",
       },
       cta: {
         title: "加入我们的旅程",
@@ -7006,7 +7004,7 @@ export const zh: TranslationDictionaryOverride = {
       response: {
         title: "响应时间",
         description:
-          "我们通常会在 24-48 个工作小时内回复咨询。如有紧急事项，请在邮件主题中注明。",
+          "我们通常会在 24-48 个工作时间内回复咨询。如有紧急事项，请在邮件主题中注明。",
       },
       company: {
         title: "公司信息",
@@ -7018,7 +7016,7 @@ export const zh: TranslationDictionaryOverride = {
       meta: {
         title: "帮助中心 | {app}",
         description:
-          "查找有关使用 Polaris 进行健康记录管理和护理协调的常见问题解答。",
+          "查找有关使用 Polaris 管理健康记录和协调护理的常见问题解答。",
       },
       hero: {
         title: "帮助中心",
@@ -7044,7 +7042,7 @@ export const zh: TranslationDictionaryOverride = {
           category: "gettingStarted",
           question: "如何创建账户？",
           answer:
-            "点击首页的“免费开启”，然后使用您的电子邮箱或 Google 账号进行注册。您需要验证邮箱并完善个人资料后即可开始使用。",
+            "点击首页的“免费开始”，然后使用您的电子邮箱或 Google 账号进行注册。您需要验证邮箱并完善个人资料后即可开始使用。",
         },
         {
           category: "gettingStarted",
@@ -7080,7 +7078,7 @@ export const zh: TranslationDictionaryOverride = {
           category: "aiFeatures",
           question: "Polaris 提供哪些 AI 功能？",
           answer:
-            "Polaris 利用 AI 从文档中提取信息、匹配临床指南、寻找相关的临床试验、提供第二意见，并通过我们的 AI 助手回答有关您健康记录的问题。",
+            "Polaris 利用 AI 从文档中提取信息、匹配临床指南、寻找相关的临床试验、提供第二诊疗意见，并通过我们的 AI 助手回答有关您健康记录的问题。",
         },
         {
           category: "aiFeatures",
@@ -7129,13 +7127,13 @@ export const zh: TranslationDictionaryOverride = {
       hero: {
         title: "助力健康管理的强大工具",
         description:
-          "Polaris 将尖端 AI 与直观设计相结合，帮助您和您的照护者管理医疗旅程的方方面面。",
+          "Polaris 融合尖端 AI 与直观设计，帮助您和您的照护者管理医疗旅程的方方面面。",
       },
       sections: [
         {
           id: "health-records",
           title: "智能健康档案",
-          description: "将零散的医疗文件转化为结构化、可搜索的健康历史。",
+          description: "将零散医疗文件转化为结构化、可搜索的健康历史。",
           items: [
             {
               title: "智能 AI 提取",
@@ -7167,12 +7165,12 @@ export const zh: TranslationDictionaryOverride = {
             {
               title: "分子肿瘤委员会",
               description:
-                "结合谷歌搜索接地，对病理和基因报告进行深度分析，获取最新研究成果。",
+                "结合谷歌搜索接地，对病理和基因报告深度分析，获取最新研究成果。",
             },
             {
               title: "AI 第二意见",
               description:
-                "对您的记录进行全面审查，以识别被忽视的见解或替代方案。",
+                "对您的记录进行全面审查，以识别可能遗漏的见解或替代方案。",
             },
           ],
         },
@@ -7183,8 +7181,7 @@ export const zh: TranslationDictionaryOverride = {
           items: [
             {
               title: "安全消息传递",
-              description:
-                "符合 HIPAA 标准的线程化对话，与您的护理圈及专业照护者沟通。",
+              description: "符合 HIPAA 标准的安全对话，与您的照护团队沟通。",
             },
             {
               title: "护理圈",
@@ -7221,10 +7218,10 @@ export const zh: TranslationDictionaryOverride = {
       ],
       security: {
         title: "值得信赖的安全保障",
-        description: "您的健康数据非常敏感，我们以最高标准对其进行保护。",
+        description: "您的健康数据非常敏感，我们以最高标准加以保护。",
         items: [
           {
-            title: "PHI 脱敏",
+            title: "受保护健康信息（PHI）脱敏",
             description: "在 AI 处理过程中自动脱敏个人标识符，以保护您的隐私。",
           },
           {
@@ -7248,27 +7245,27 @@ export const zh: TranslationDictionaryOverride = {
     pricing: {
       meta: {
         title: "价格 | {app}",
-        description: "查看 Polaris 对基础和高级 AI 功能的具体信用分收费标准。",
+        description: "查看 Polaris 对基础和高级 AI 功能的具体积分收费标准。",
       },
       hero: {
-        badge: "信用分定价",
-        title: "每项功能的透明信用分成本",
+        badge: "积分定价",
+        title: "每项功能的透明积分成本",
         description: "在运行基础或高级 AI 工作流之前，明确了解将产生的费用。",
       },
       summary: {
-        title: "信用分价值",
-        pricePerCreditTemplate: "1 信用分 = {price}",
-        advancedRunTemplate: "{credits} 信用分（高级运行）= {price}",
+        title: "积分价值",
+        pricePerCreditTemplate: "1 积分 = {price}",
+        advancedRunTemplate: "{credits} 积分（高级运行）= {price}",
         bullets: {
           cached: "查看缓存结果始终免费",
           refund: "如果分析失败，将全额退款",
-          neverExpire: "购买的信用分永不过期",
+          neverExpire: "购买的积分永不过期",
         },
       },
       labels: {
         credits: {
-          singular: "1 信用分",
-          pluralTemplate: "{count} 信用分",
+          singular: "1 积分",
+          pluralTemplate: "{count} 积分",
         },
         estimatedCostTemplate: "预估成本：{price} ({unit})",
       },
@@ -7299,8 +7296,8 @@ export const zh: TranslationDictionaryOverride = {
               unit: "每次运行",
             },
             secondOpinion: {
-              title: "第二意见",
-              description: "为您当前的护理计划创建第二意见简报。",
+              title: "第二诊疗意见",
+              description: "为您当前的护理计划创建第二诊疗意见简报。",
               unit: "每份报告",
             },
             trialMatching: {
@@ -7323,7 +7320,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       cta: {
         title: "准备好开始了吗？",
-        description: "创建一个账户先使用试用信用分，然后随时可以添加更多。",
+        description: "先创建账户，使用试用积分，之后可随时添加更多。",
         primary: "开始使用",
         secondary: "联系支持",
       },
