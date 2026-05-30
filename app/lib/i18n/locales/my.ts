@@ -4,11 +4,11 @@ import type { TranslationDictionaryOverride } from "../types";
 export const my: TranslationDictionaryOverride = {
   languageName: "မြန်မာ",
   common: {
-    home: "အိမ်",
+    home: "ပင်မ",
     labels: {
       patient: "လူနာ",
       you: "သင်",
-      features: "အင်္ဂါရပ်များ",
+      features: "လုပ်ဆောင်ချက်များ",
       security: "လုံခြုံရေး",
     },
     reports: {
@@ -17,8 +17,8 @@ export const my: TranslationDictionaryOverride = {
       url: "https://polaris.dpath.ai",
       fields: {
         patient: "လူနာ",
-        generated: "ထုတ်လုပ်သည့်ရက်စွဲ",
-        reference: "အကိုးအကား",
+        generated: "ထုတ်ပေးသည့်ရက်စွဲ",
+        reference: "ကိုးကားချက်",
         guideline: "လမ်းညွှန်ချက်",
         language: "ဘာသာစကား",
         model: "မော်ဒယ်",
@@ -48,79 +48,79 @@ export const my: TranslationDictionaryOverride = {
       caregiver_support: "ပြုစုစောင့်ရှောက်သူ",
       caregiver_family_doctor: "မိသားစုဆရာဝန်",
       caregiver_oncologist: "ကင်ဆာအထူးကု",
-      admin: "အုပ်ချုပ်ရေးမှူး",
+      admin: "စီမံခန့်ခွဲသူ",
     },
     recommendations: {
-      avoid: "ရှောင်ပါ။",
-      use_with_caution: "သတိနဲ့သုံးပါ။",
+      avoid: "ရှောင်ကြဉ်ပါ",
+      use_with_caution: "သတိဖြင့် အသုံးပြုပါ",
       acceptable: "လက်ခံနိုင်သော",
     },
     actions: {
-      contactSupport: "ပံ့ပိုးကူညီမှုထံ ဆက်သွယ်ပါ။",
-      signIn: "ဆိုင်းအင်လုပ်ခြင်း",
-      signUp: "ဆိုင်းအပ်",
-      getStarted: "အခမဲ့ စတင်လိုက်ပါ။",
-      startFreeToday: "ယနေ့အခမဲ့စတင်ပါ။",
-      seeHowItWorks: "မည်သို့အလုပ်လုပ်သည်ကိုကြည့်ပါ။",
-      signOut: "ဆိုင်းအောက်",
-      save: "သိမ်းဆည်းပါ။",
-      cancel: "မလုပ်တော့",
-      delete: "ဖျက်ပါ။",
-      deleteConfirmation: "ဖျက်လိုသည်မှာ သေချာပါသလား။",
-      edit: "တည်းဖြတ်ပါ။",
-      view: "အမြင်",
-      download: "ဒေါင်းလုဒ်လုပ်ပါ။",
-      upload: "တင်သည်။",
-      search: "ရှာရန်",
-      filter: "ဇကာ",
-      sort: "မျိုးတူစု",
-      addFilter: "Filter ထည့်ပါ။",
-      export: "တင်ပို့ခြင်း။",
-      remove: "ဖယ်ရှားပါ။",
-      clear: "ရှင်းပါတယ်။",
+      contactSupport: "ပံ့ပိုးကူညီမှုထံ ဆက်သွယ်ရန်",
+      signIn: "ဝင်ရောက်ရန်",
+      signUp: "အကောင့်ဖွင့်ရန်",
+      getStarted: "အခမဲ့ စတင်လိုက်ပါ",
+      startFreeToday: "ယနေ့အခမဲ့စတင်ပါ",
+      seeHowItWorks: "အသုံးပြုပုံကို ကြည့်ပါ",
+      signOut: "အကောင့်ထွက်ရန်",
+      save: "သိမ်းဆည်းရန်",
+      cancel: "ပယ်ဖျက်ရန်",
+      delete: "ဖျက်ပစ်ရန်",
+      deleteConfirmation: "ဖျက်လိုသည်မှာ သေချာပါသလား",
+      edit: "ပြင်ဆင်ရန်",
+      view: "ကြည့်ရှုရန်",
+      download: "ဒေါင်းလုဒ်လုပ်ရန်",
+      upload: "တင်ရန်",
+      search: "ရှာဖွေရန်",
+      filter: "စစ်ထုတ်ရန်",
+      sort: "စီရန်",
+      addFilter: "စစ်ထုတ်မှုအသစ် ထည့်ရန်",
+      export: "ထုတ်ယူရန်",
+      remove: "ဖယ်ရှားရန်",
+      clear: "ရှင်းလင်းရန်",
       more: "နောက်ထပ်",
-      close: "ပိတ်လိုက်",
-      confirm: "အတည်ပြုပါ။",
-      submit: "တင်ပြပါ။",
-      continue: "ဆက်ရန်",
-      back: "ကျော",
-      backToHome: "အိမ်ပြန်",
-      goHome: "အိမ်ပြန်",
-      reloadPage: "စာမျက်နှာကို ပြန်လည်စတင်ပါ။",
-      scrollToTop: "အပေါ်မှလှိမ့်ပါ။",
-      scrollToBottom: "အောက်ခြေသို့ဆင်းပါ။",
+      close: "ပိတ်ရန်",
+      confirm: "အတည်ပြုရန်",
+      submit: "ပေးပို့ရန်",
+      continue: "ဆက်လက်လုပ်ဆောင်ရန်",
+      back: "နောက်သို့",
+      backToHome: "ပင်မစာမျက်နှာသို့",
+      goHome: "ပင်မစာမျက်နှာသို့",
+      reloadPage: "စာမျက်နှာကို ပြန်လည်စတင်ရန်",
+      scrollToTop: "အပေါ်ဆုံးသို့",
+      scrollToBottom: "အောက်ခြေသို့",
     },
     reportPdfActions: {
-      downloadPdf: "PDF ကိုဒေါင်းလုဒ်လုပ်ပါ။",
-      emailReport: "Email အစီရင်ခံစာ",
-      printFallback: "ညောင်ပင်",
-      generatingPdf: "PDF ကို ထုတ်လုပ်နေသည်...",
-      pdfUnavailable: "PDF မရနိုင်ပါ။",
-      menuAriaLabel: "လုပ်ဆောင်ချက်များကို သတင်းပို့ပါ။",
+      downloadPdf: "PDF ကိုဒေါင်းလုဒ်လုပ်ရန်",
+      emailReport: "အစီရင်ခံစာကို Email ပို့ရန်",
+      printFallback: "ပုံနှိပ်ရန်",
+      generatingPdf: "PDF ဖန်တီးနေသည်...",
+      pdfUnavailable: "PDF မရရှိနိုင်ပါ",
+      menuAriaLabel: "အစီရင်ခံစာ လုပ်ဆောင်ချက်များ",
       emailDialog: {
-        title: "Email အစီရင်ခံစာ PDF",
+        title: "အစီရင်ခံစာ PDF ကို Email ပို့ရန်",
         description: "ဤအစီရင်ခံစာ PDF ၏ လုံခြုံသောမိတ္တူတစ်စောင်ကို email လိပ်စာသို့ ပို့ပါ။",
         emailLabel: "လက်ခံသူ email",
         emailPlaceholder: "doctor@example.com",
-        cancel: "မလုပ်တော့",
-        send: "email ပို့ပါ။",
-        sending: "ပို့နေသည်...",
-        success: "email အစီရင်ခံစာကို အောင်မြင်စွာ စီတန်းထားသည်။",
+        cancel: "ပယ်ဖျက်ရန်",
+        send: "email ပို့ရန်",
+        sending: "ပို့ဆောင်နေသည်...",
+        success: "အစီရင်ခံစာကို email ပို့ရန် အောင်မြင်စွာ စီစဉ်ပြီးပါပြီ။",
         errors: {
-          invalidEmail: "ကျေးဇူးပြု၍ တရားဝင် email လိပ်စာကို ထည့်ပါ။",
+          invalidEmail: "ကျေးဇူးပြု၍ မှန်ကန်သော email လိပ်စာကို ထည့်သွင်းပါ။",
           rateLimited:
-            "ဤအစီရင်ခံစာအတွက် email တောင်းဆိုမှု များလွန်းသည်။ ကျေးဇူးပြု၍ နောက်မှ ထပ်စမ်းကြည့်ပါ။",
-          reportNotFound: "မတွေ့ဟု သတင်းပို့သည်။",
-          pdfGenerating: "PDF ကို ထုတ်လုပ်နေဆဲဖြစ်သည်။ ခဏစောင့်ပြီး ထပ်စမ်းကြည့်ပါ။",
-          pdfUnavailable: "ဤအစီရင်ခံစာအတွက် PDF ကို မရရှိနိုင်ပါ။",
+            "ဤအစီရင်ခံစာအတွက် email တောင်းဆိုမှု များလွန်းနေပါသည်။ ကျေးဇူးပြု၍ နောက်မှ ထပ်မံကြိုးစားပါ။",
+          reportNotFound: "အစီရင်ခံစာ ရှာမတွေ့ပါ",
+          pdfGenerating: "PDF ကို ဖန်တီးနေဆဲဖြစ်သည်။ ခဏစောင့်ပြီး ထပ်မံကြိုးစားပါ။",
+          pdfUnavailable: "ဤအစီရင်ခံစာအတွက် PDF ကို မရရှိနိုင်ပါ",
           queueUnavailable:
-            "Email ပေးပို့မှုကို ယာယီ မရနိုင်ပါ။ ကျေးဇူးပြု၍ နောက်မှ ထပ်စမ်းကြည့်ပါ။",
-          generic: "email အစီရင်ခံစာကို ယခု မပို့နိုင်ပါ။",
+            "Email ပေးပို့မှုကို ယာယီ မရရှိနိုင်ပါ။ ကျေးဇူးပြု၍ နောက်မှ ထပ်မံကြိုးစားပါ။",
+          generic: "အစီရင်ခံစာကို ယခု email မပို့နိုင်သေးပါ။",
         },
       },
     },
     a11y: {
-      breadcrumb: "Breadcrumb",
+      breadcrumb: "လမ်းကြောင်းပြ",
       analysisProgress: "စိစစ်ဆဲ",
       secondOpinionAnalysisProgress: "ဒုတိယ သဘောထား သုံးသပ်ချက် တိုးတက်မှု",
     },
@@ -148,10 +148,10 @@ export const my: TranslationDictionaryOverride = {
       defaultAvatar: "မူရင်းကိုယ်ပွား",
       removeImage: "ပုံကို ဖယ်ရှားပါ။",
       uploadImageFile: "ပုံဖိုင်ကို တင်ပါ။",
-      avatarCropperTitle: "Avatar cropper",
-      avatarCropperDescription: "Avatar cropper ဒိုင်ယာလော့ခ်",
+      avatarCropperTitle: "ကိုယ်ပွားပုံညှပ်ကိရိယာ",
+      avatarCropperDescription: "ကိုယ်ပွားပုံညှပ်ကိရိယာ ဒိုင်ယာလော့ခ်",
       zoomSlider: "ဆလိုက်ကို ချဲ့ပါ။",
-      cancel: "မလုပ်တော့",
+      cancel: "မလုပ်တော့ပါ",
       setAvatar: "ကိုယ်ပွားကို သတ်မှတ်ပါ။",
     },
     avatarSelector: {
@@ -176,49 +176,49 @@ export const my: TranslationDictionaryOverride = {
       label: "Polaris ထိပ်ဖျား",
     },
     status: {
-      loading: "ဖွင့်နေသည်…",
-      loadingIndicator: "ဖွင့်နေသည်…",
+      loading: "လုပ်ဆောင်နေသည်...",
+      loadingIndicator: "လုပ်ဆောင်နေသည်...",
       saving: "သိမ်းဆည်းနေသည်...",
       deleting: "ဖျက်နေသည်...",
-      signingOut: "ထွက်နေသည်…",
+      signingOut: "အကောင့်ထွက်နေသည်...",
       processing: "လုပ်ဆောင်နေသည်...",
       reprocessing: "ပြန်လည်လုပ်ဆောင်နေသည်...",
       updating: "အပ်ဒိတ်လုပ်နေသည်...",
       creating: "ဖန်တီးနေသည်...",
-      success: "အောင်မြင်မှု",
-      error: "အမှား",
+      success: "အောင်မြင်သည်",
+      error: "မှားယွင်းမှု",
       warning: "သတိပေးချက်",
       info: "အချက်အလက်",
-      pending: "ဆိုင်းငံ့ထားသည်။",
+      pending: "ဆိုင်းငံ့ထားသည်",
       ready: "အဆင်သင့်",
-      failed: "မအောင်မြင်",
-      archived: "သိမ်းဆည်းထားသည်။",
-      open: "ဖွင့်သည်။",
-      snoozed: "မှေးမှိတ်ထားသည်။",
-      cleared: "ရှင်းလင်းခဲ့သည်။",
+      failed: "မအောင်မြင်ပါ",
+      archived: "သိမ်းဆည်းထားသည်",
+      open: "ဖွင့်ထားသည်",
+      snoozed: "ခေတ္တရပ်ဆိုင်းထားသည်",
+      cleared: "ရှင်းလင်းပြီး",
     },
     priorities: {
-      low: "နိမ့်သည်။",
+      low: "နိမ့်",
       normal: "ပုံမှန်",
       standard: "စံ",
       medium: "လတ်",
-      high: "မြင့်သည်။",
-      urgent: "အရေးတကြီး",
-      critical: "ဝေဖန်ပိုင်းခြားပါ။",
+      high: "မြင့်",
+      urgent: "အရေးပေါ်",
+      critical: "စိုးရိမ်ရ",
     },
     messages: {
       pleaseTryAgain: "ထပ်စမ်းကြည့်ပါ။",
       noResultsFound: "ရလဒ်များမတွေ့ပါ။",
       invalidRequest: "တောင်းဆိုချက် မမှန်ကန်ပါ။",
       failedToLoadImage: "ပုံတင်ရန် မအောင်မြင်ပါ။",
-      unknown: "မသိ",
+      unknown: "မသိရှိရပါ",
       unauthorized: "ခွင့်မပြု",
       forbidden: "တားမြစ်ထားသည်။",
       profileIncomplete: "ပရိုဖိုင် မပြည့်စုံပါ။",
       tooManyRequests: "တောင်းဆိုမှုတွေ များလွန်းတယ်။",
       internalServerError: "အတွင်းဆာဗာမှားယွင်းမှု",
       methodNotAllowed: "နည်းလမ်းကို ခွင့်မပြုပါ။",
-      invalidJsonPayload: "JSON ပေးချေမှု မမှန်ကန်ပါ။",
+      invalidJsonPayload: "JSON payload မမှန်ကန်ပါ။",
       invalidJsonBody: "မမှန်ကန်သော JSON ကိုယ်ထည်",
       templateRequired: "နမူနာပုံစံ လိုအပ်ပါသည်။",
       patientIdRequired: "လူနာ ID လိုအပ်သည်။",
@@ -286,13 +286,13 @@ export const my: TranslationDictionaryOverride = {
       csvHeaders: {
         id: "ID",
         timestamp: "အချိန်တံဆိပ်",
-        actorName: "သရုပ်ဆောင်အမည်",
-        actorEmail: "မင်းသား Email",
-        actorRole: "သရုပ်ဆောင် အခန်းကဏ္ဍ",
+        actorName: "လုပ်ဆောင်သူ အမည်",
+        actorEmail: "လုပ်ဆောင်သူ Email",
+        actorRole: "လုပ်ဆောင်သူ အခန်းကဏ္ဍ",
         patientName: "လူနာအမည်",
         patientEmail: "လူနာ Email",
-        action: "အက်ရှင်",
-        resourceType: "အရင်းအမြစ်အမျိုးအစား",
+        action: "လုပ်ဆောင်ချက်",
+        resourceType: "အရင်းအမြစ် အမျိုးအစား",
         resourceId: "အရင်းအမြစ် ID",
         description: "ဖော်ပြချက်",
       },
@@ -301,7 +301,7 @@ export const my: TranslationDictionaryOverride = {
       headings: {
         snapshot: "# လူနာအကြောင်းအရာ လျှပ်တစ်ပြက်",
         patientDemographics: "## လူနာလူဦးရေစာရင်း",
-        clinicalEntities: "## Clinical Entities (စာရွက်စာတမ်းများမှ)",
+        clinicalEntities: "## ဆေးခန်းဆိုင်ရာ အချက်အလက်များ (Clinical Entities)",
         documentSummaries: "## စာတမ်းအကျဉ်းချုပ်များ",
         selfReports: "## ကိုယ်တိုင်အစီရင်ခံစာများ",
         biomarkers: "## ဇီဝအမှတ်အသားများ",
@@ -321,7 +321,7 @@ export const my: TranslationDictionaryOverride = {
         },
         biomarkers: {
           headers: {
-            biomarker: "Biomarker",
+            biomarker: "ဇီဝအမှတ်အသား",
             value: "တန်ဖိုး",
             range: "အပိုင်းအခြား",
             flagged: "အလံပြထားသည်။",
@@ -331,7 +331,7 @@ export const my: TranslationDictionaryOverride = {
         timeline: {
           headers: {
             date: "ရက်စွဲ",
-            type: "ရိုက်ပါ။",
+            type: "အမျိုးအစား",
             title: "ခေါင်းစဉ်",
             description: "ဖော်ပြချက်",
           },
@@ -348,7 +348,7 @@ export const my: TranslationDictionaryOverride = {
       },
       defaults: {
         notReported: "သတင်းမပို့ပါ။",
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
         unknownDate: "အမည်မသိရက်စွဲတစ်ခု",
         symptomCategory: "ရောဂါလက္ခဏာ",
         unknownBiomarker: "အမည်မသိ ဇီဝအမှတ်အသား",
@@ -367,11 +367,11 @@ export const my: TranslationDictionaryOverride = {
         sourceDeepSearch: "နက်ရှိုင်းသောရှာဖွေမှု",
       },
       profile: {
-        primaryDiagnosis: "Primary Diagnosis",
-        stage: "ဇာတ်ခုံ",
+        primaryDiagnosis: "မူလရောဂါရှာဖွေခြင်း",
+        stage: "အဆင့်",
         dateOfBirth: "မွေးနေ့",
         careFacility: "စောင့်ရှောက်ရေးဂေဟာ",
-        oncologyLead: "ကင်ဆာရောဂါ ခဲ",
+        oncologyLead: "ကင်ဆာရောဂါ အထူးကု",
       },
       entities: {
         diagnoses: "ရောဂါအမည်များ",
@@ -399,16 +399,16 @@ export const my: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "ကီးဘုတ်ဖြတ်လမ်းများ",
       descriptions: {
-        goToDashboard: "အိမ်သို့သွားပါ။",
-        goToDocuments: "Documents သို့သွားပါ။",
-        goToMessages: "Messages သို့သွားပါ။",
+        goToDashboard: "ပင်မစာမျက်နှာသို့ သွားပါ။",
+        goToDocuments: "စာရွက်စာတမ်းများ သို့ သွားပါ။",
+        goToMessages: "မက်ဆေ့ဂျ်များ သို့ သွားပါ။",
         goToSettings: "ဆက်တင်များသို့ သွားပါ။",
         search: "ရှာရန်",
         newDocument: "စာရွက်စာတမ်းအသစ်",
         toggleTheme: "အပြင်အဆင်ကို ပြောင်းပါ။",
         showHelp: "အကူအညီပြပါ။",
         formSubmit: "ဖောင်တင်ပါ။",
-        formCancel: "မလုပ်တော့",
+        formCancel: "မလုပ်တော့ပါ",
         formReset: "ဖောင်ကို ပြန်လည်သတ်မှတ်ပါ။",
         table: {
           next: "နောက်အတန်း",
@@ -461,7 +461,7 @@ export const my: TranslationDictionaryOverride = {
         confidence: "ယုံကြည်မှု",
       },
       values: {
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
         recordsTemplate: "{count} မှတ်တမ်းများ",
         sourcesTemplate: "{count} အရင်းအမြစ်များ",
         missingNone: "အဘယ်သူမျှမအလံမပြပါ။",
@@ -576,38 +576,38 @@ export const my: TranslationDictionaryOverride = {
         branchPageTemplate: "{total} ၏ {current}",
       },
       attachments: {
-        addPhotosOrFiles: "ဓာတ်ပုံများ သို့မဟုတ် ဖိုင်များကို ထည့်ပါ။",
-        uploadFiles: "ဖိုင်များတင်ပါ။",
+        addPhotosOrFiles: "ဓာတ်ပုံများ သို့မဟုတ် ဖိုင်များကို ထည့်ရန်",
+        uploadFiles: "ဖိုင်များတင်ရန်",
         imageLabel: "ပုံ",
-        fileLabel: "သမုဒယ",
-        altFallback: "တွယ်တာမှု",
-        removeAttachmentAria: "ပူးတွဲပါဖိုင်ကို ဖယ်ရှားပါ။",
+        fileLabel: "ဖိုင်",
+        altFallback: "ပူးတွဲပါဖိုင်",
+        removeAttachmentAria: "ပူးတွဲပါဖိုင်ကို ဖယ်ရှားရန်",
         errors: {
           accept: "လက်ခံထားသောအမျိုးအစားများနှင့် ကိုက်ညီသောဖိုင်မရှိပါ။",
           maxFileSize: "ဖိုင်အားလုံးသည် အများဆုံးအရွယ်အစားထက် ကျော်လွန်ပါသည်။",
-          maxFiles: "ဖိုင်တွေ အရမ်းများတယ်။ တချို့က မထည့်ဘူး။",
+          maxFiles: "ဖိုင်တွေ အရမ်းများနေပါသည်။ အချို့ကို မထည့်သွင်းနိုင်ပါ။",
         },
       },
     },
   },
   publicUpload: {
-    metaTitle: "ကျန်းမာရေးမှတ်တမ်းများ တင်ပါ။",
-    title: "ကျန်းမာရေးမှတ်တမ်းများ တင်ပါ။",
+    metaTitle: "ကျန်းမာရေးမှတ်တမ်းများ တင်ရန်",
+    title: "ကျန်းမာရေးမှတ်တမ်းများ တင်ရန်",
     subtitle:
       "{caregiverName} သည် သင်၏ Polaris စောင့်ရှောက်မှုလုပ်ငန်းခွင်သို့ မှတ်တမ်းများကို အပ်လုဒ်လုပ်ရန် သင့်အား ဖိတ်ကြားထားသည်။ နောက်ထပ်ဖိုင်များထည့်ရန် ဤလင့်ခ်ကို သင်အသုံးပြုနိုင်ပါသည်။",
     acceptedNotice: "ဤလင့်ခ်အတွက် အပ်လုဒ်သဘောတူညီချက်ကို လက်ခံပြီးဖြစ်သည်။",
     paymentRequired:
       "ဤမှတ်တမ်းများကို မလုပ်ဆောင်မီ ပြုစုစောင့်ရှောက်သူသည် ခရက်ဒစ်များထည့်ရန် လိုအပ်သည်။ သူတို့ကို ဆက်သွယ်ပြီး နောက်မှ ထပ်ကြိုးစားပါ။",
     unavailable: {
-      title: "ဤအပ်လုဒ်လင့်ခ်ကို မရနိုင်ပါ။",
+      title: "ဤအပ်လုဒ်လင့်ခ်ကို မရနိုင်ပါ",
       message:
         "လင့်ခ်အား ရုတ်သိမ်းခြင်း သို့မဟုတ် မှားယွင်းထည့်သွင်းခြင်း ဖြစ်နိုင်သည်။ အပ်လုဒ်လင့်ခ်အသစ်တစ်ခုအတွက် ပြုစုစောင့်ရှောက်သူကို တောင်းဆိုပါ။",
     },
     agreement: {
-      title: "သဘောတူညီချက်ကို တင်ပါ။",
+      title: "အပ်လုဒ် သဘောတူညီချက်",
       description: "ဤလင့်ခ်မှတဆင့် စာရွက်စာတမ်းများ မတင်မီ ပြန်လည်သုံးသပ်ပြီး လက်ခံပါ။",
       checkboxLabel:
-        "ဤစာရွက်စာတမ်းများကို တင်ပြရန် ကျွန်ုပ်အား ခွင့်ပြုထားကြောင်း အတည်ပြုပါသည်။ Polaris သည် ၎င်းတို့အား ဤလူနာ၏စောင့်ရှောက်မှုလုပ်ငန်းခွင်အတွက် သိမ်းဆည်းကာ ခွဲခြမ်းစိတ်ဖြာနိုင်ပြီး ၎င်းတို့ထံမှ ခွဲခြားသတ်မှတ်ထားသော အချက်အလက်များကို ခွဲခြားသတ်မှတ်ထားသော သုတေသန၊ ခွဲခြမ်းစိတ်ဖြာမှု၊ ဘေးကင်းမှု၊ အရည်အသွေးနှင့် မော်ဒယ်မြှင့်တင်မှုရည်ရွယ်ချက်များအတွက် အသုံးပြုနိုင်ကြောင်း ကျွန်ုပ်သဘောတူပါသည်။ ဤသဘောတူညီချက်သည် စောင့်ရှောက်သူမှ မရုပ်သိမ်းပါက ဤတူညီသောလင့်ခ်မှတစ်ဆင့် နောက်ပိုင်းတွင် အပ်လုဒ်များ အကျုံးဝင်ပါသည်။",
+        "ဤစာရွက်စာတမ်းများကို တင်ပြရန် ကျွန်ုပ်အား ခွင့်ပြုထားကြောင်း အတည်ပြုပါသည်။ Polaris သည် ၎င်းတို့အား ဤလူနာ၏စောင့်ရှောက်မှုလုပ်ငန်းခွင်အတွက် သိမ်းဆည်းကာ ခွဲခြမ်းစိတ်ဖြာနိုင်ပြီး ၎င်းတို့ထံမှ ခွဲခြားသတ်မှတ်ထားသော အချက်အလက်များကို ခွဲခြားသတ်မှတ်ထားသော သုတေသန၊ ခွဲခြမ်းစိတ်ဖြာမှု၊ ဘေးကင်းမှု၊ အရည်အွှေးနှင့် မော်ဒယ်မြှင့်တင်မှုရည်ရွယ်ချက်များအတွက် အသုံးပြုနိုင်ကြောင်း ကျွန်ုပ်သဘောတူပါသည်။ ဤသဘောတူညီချက်သည် စောင့်ရှောက်သူမှ မရုပ်သိမ်းပါက ဤတူညီသောလင့်ခ်မှတစ်ဆင့် နောက်ပိုင်းတွင် အပ်လုဒ်များ အကျုံးဝင်ပါသည်။",
       requiredMessage: "ဖိုင်များမထည့်မီ အပ်လုဒ်သဘောတူညီချက်ကို လက်ခံပါ။",
     },
   },
@@ -723,7 +723,7 @@ export const my: TranslationDictionaryOverride = {
           quote:
             "Polaris သည် ကျွန်ုပ်ကိုယ်တိုင် ရှာဖွေတွေ့ရှိမည်မဟုတ်သည့် လက်တွေ့စမ်းသပ်မှုကို တွေ့ရှိခဲ့သည်။ AI သည် ကျွန်ုပ်၏ သီးခြားအခြေအနေအား မည်သို့ကူညီနိုင်သည်ကို နားလည်ရန် ကူညီပေးခဲ့ပြီး ကျွန်ုပ်၏မိသားစုသည် ကျွန်ုပ်၏ဆုံးဖြတ်ချက်ကို ထောက်ခံရန် ထိုနေရာတွင် ရှိနေပါသည်။ အဲဒါက ကျွန်တော်တို့ကို အများကြီးမျှော်လင့်ချက် ယူဆောင်လာခဲ့တယ်။",
           author: "Sarah M.",
-          role: "သည်းခံပါ။",
+          role: "လူနာ",
         },
         david: {
           quote:
@@ -792,7 +792,7 @@ export const my: TranslationDictionaryOverride = {
           "ကျန်းမာရေးစောင့်ရှောက်မှုခရီးကို ယုံကြည်စိတ်ချစွာ သွားလာနိုင်ရန် လူနာများနှင့် ပြုစုစောင့်ရှောက်သူများကို ခွန်အားဖြစ်စေခြင်း။",
       },
       mission: {
-        title: "ကျွန်ုပ်တို့၏သာသနာ",
+        title: "ကျွန်ုပ်တို့၏ ရည်မှန်းချက်",
         content:
           "Polaris ကို ရိုးရှင်းသော်လည်း အစွမ်းထက်သောမစ်ရှင်တစ်ခုဖြင့် တည်ထောင်ခဲ့သည်- လူနာများနှင့် ၎င်းတို့၏ချစ်ရသူတို့၏ ကျန်းမာရေးစောင့်ရှောက်မှုခရီးကို ထိန်းချုပ်နိုင်စေရန် ကူညီပေးရန်။ ကျန်းမာရေးဆိုင်ရာ အချက်အလက်များကို စီမံခန့်ခွဲရာတွင် ပိုမိုလွယ်ကူစွာ၊ ပိုမိုဖွဲ့စည်းပုံနှင့် လွှမ်းမိုးမှုနည်းပါးစေမည့် ကိရိယာများကို လူတိုင်းဝင်ရောက်ခွင့် ထိုက်တန်သည်ဟု ကျွန်ုပ်တို့ယုံကြည်ပါသည်။",
       },
@@ -979,7 +979,7 @@ export const my: TranslationDictionaryOverride = {
       meta: {
         title: "ပလပ်ဖောင်းအင်္ဂါရပ်များ | {app}",
         description:
-          "AI စွမ်းအင်သုံး မှတ်တမ်းထုတ်ယူမှုမှ လက်တွေ့စမ်းသပ်မှု ကိုက်ညီမှုအထိ Polaris ၏ အဆင့်မြင့် ကျန်းမာရေးစောင့်ရှောက်မှု စီမံခန့်ခွဲမှုအင်္ဂါရပ်များကို စူးစမ်းပါ။",
+          "AI စွမ်းအင်သုံး မှတ်တမ်းထုတ်ယူမှုမှ လက်တွေ့စမ်းသပ်မှု ကိုက်ညီမှုအထိ Polaris ၏ အဆင့်မြင့် ကျန်းမာရေးစောင့်ရှောက်မှု စီမံခန့်ခွဲမှုအင်္ဂါရပ်များကို စူးစမ်းလေ့လာရန်",
       },
       hero: {
         title: "ပိုမိုကောင်းမွန်သော ကျန်းမာရေးအတွက် အစွမ်းထက်သော ကိရိယာများ",
@@ -1351,8 +1351,8 @@ export const my: TranslationDictionaryOverride = {
     signIn: {
       title: "ကြိုဆိုပါတယ်",
       description: "ခရီးဆက်ရန် သင့်အကောင့်သို့ အကောင့်ဝင်ပါ။",
-      button: "ဆိုင်းအင်လုပ်ခြင်း",
-      buttonLoading: "လက်မှတ်ထိုးဝင်နေသည်...",
+      button: "ဝင်ရောက်ရန်",
+      buttonLoading: "ဝင်ရောက်နေသည်...",
       noAccount: "အကောင့်မရှိဘူးလား။",
       noAccountCta: "ယခုတစ်ခုဖန်တီးပါ။",
     },
@@ -1411,7 +1411,7 @@ export const my: TranslationDictionaryOverride = {
         "သင့်တောင်းဆိုမှုကို လုပ်ဆောင်နေစဉ် ပြဿနာတစ်ခု ကြုံတွေ့ခဲ့ရသည်။ ကျေးဇူးပြု၍ ထပ်စမ်းကြည့်ပါ သို့မဟုတ် ပြဿနာရှိနေသေးပါက အပလီကေးရှင်းပိုင်ရှင်ထံ ဆက်သွယ်ပါ။",
       actions: {
         signIn: "ဝင်ရောက်ရန် သွားပါ။",
-        goHome: "ကိုယ့်ကိုအိမ်ပြန်ခေါ်သွားပါ",
+        goHome: "ကိုယ့်ကိုပင်မပြန်ခေါ်သွားပါ",
       },
       errorCodeTemplate: "အမှားကုဒ်- {code}",
     },
@@ -1434,15 +1434,15 @@ export const my: TranslationDictionaryOverride = {
       invalidFormData: "ဖောင်ဒေတာ မမှန်ကန်ပါ။",
       verifyEmailBeforeSignIn: "လက်မှတ်ထိုးမဝင်မီ သင်၏ email လိပ်စာကို အတည်ပြုပါ။",
       resendEmail: "Email ကို ပြန်ပို့ပါ။",
-      signInFailed: "လက်မှတ်ထိုးဝင်ခြင်း မအောင်မြင်ပါ။",
+      signInFailed: "ဝင်ရောက်ခြင်း မအောင်မြင်ပါ။",
       invalidLoginMethod: "အကောင့်ဝင်နည်း မမှန်ကန်ပါ။",
       unexpectedError: "မမျှော်လင့်ထားသော အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။",
       signUpSuccessful: "အကောင့်ဖွင့်ပြီးပါပြီ။ အတည်ပြုခြင်းလင့်ခ်အတွက် သင်၏ email ကို စစ်ဆေးပါ။",
       didntReceiveIt: "မရဘူးလား?",
     },
     pageTitles: {
-      signIn: "ဆိုင်းအင်လုပ်ခြင်း",
-      signUp: "ဆိုင်းအပ်",
+      signIn: "ဝင်ရောက်ရန်",
+      signUp: "အကောင့်ဖွင့်ရန်",
     },
     resendVerification: {
       title: "အတည်ပြုခြင်း Email ကို ပြန်ပို့ပါ။",
@@ -1458,31 +1458,31 @@ export const my: TranslationDictionaryOverride = {
         "email ရောက်ရန် မိနစ်အနည်းငယ်စောင့်ပါ။",
       ],
       alreadyVerified: "စစ်ဆေးပြီးပြီလား။",
-      signInCta: "ဆိုင်းအင်လုပ်ခြင်း",
+      signInCta: "ဝင်ရောက်ရန်",
       success: "အတည်ပြုခြင်း email ပို့လိုက်ပါပြီ။ သင့်ဝင်စာပုံးနှင့် စပမ်းဖိုင်တွဲကို စစ်ဆေးပါ။",
       invalidEmail: "ကျေးဇူးပြု၍ တရားဝင် email လိပ်စာကို ထည့်ပါ။",
       failedToSend: "အတည်ပြုခြင်း email ကို ပေးပို့၍မရပါ။ ထပ်စမ်းကြည့်ပါ။",
     },
   },
   notFound: {
-    title: "မတွေ့ပါ။",
-    message: "သည်းခံပါ အဲဒီစာမျက်နှာကို မတွေ့ဘူး။",
-    content: "မတွေ့ပါ။",
+    title: "ရှာမတွေ့ပါ",
+    message: "စိတ်မကောင်းပါဘူး၊ ထိုစာမျက်နှာကို ရှာမတွေ့ပါ။",
+    content: "ရှာမတွေ့ပါ",
     detail:
       "သင်ရှာဖွေနေသည့် စာမျက်နှာ မရှိပါ သို့မဟုတ် ရွှေ့ထားပုံရသည်။ မင်းကို လမ်းကြောင်းမှန်ပေါ်ပြန်တက်ရအောင်။",
     pageNotFoundDetail: "တောင်းဆိုထားသည့် စာမျက်နှာကို ရှာမတွေ့ပါ။",
   },
   errors: {
     unexpected: "မမျှော်လင့်ထားသော အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။",
-    notFound404: "404 မတွေ့ပါ။",
-    error: "အမှား",
+    notFound404: "404 ရှာမတွေ့ပါ။",
+    error: "မှားယွင်းမှု",
     generic: "အမှားအယွင်းတစ်ခု ဖြစ်ပွားခဲ့သည်။",
-    operationFailed: "လည်ပတ်မှု မအောင်မြင်ပါ။",
-    serverConfiguration: "ဆာဗာ ဖွဲ့စည်းမှု အမှားအယွင်း။ ထပ်စမ်းကြည့်ပါ။",
+    operationFailed: "လုပ်ဆောင်မှု မအောင်မြင်ပါ။",
+    serverConfiguration: "ဆာဗာ ဖွဲ့စည်းမှု အမှားအယွင်း။ ထပ်မံကြိုးစားပါ။",
     boundary: {
-      title: "သည်းခံပါ တစ်ခုခုမှားသွားသည်။",
+      title: "စိတ်မကောင်းပါဘူး၊ တစ်ခုခု မှားယွင်းသွားပါသည်။",
       notFoundTitle: "စာမျက်နှာကို ရှာမတွေ့ပါ။",
-      unexpectedDetail: "မမျှော်လင့်ထားသော အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။ ထပ်စမ်းကြည့်ပါ။",
+      unexpectedDetail: "မမျှော်လင့်ထားသော အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။ ထပ်မံကြိုးစားပါ။",
       stackTrace: "သဲလွန်စ",
     },
   },
@@ -1528,8 +1528,8 @@ export const my: TranslationDictionaryOverride = {
       valueTooLong: "တန်ဖိုးသည် ရှည်လွန်းသည် (အများဆုံး စာလုံးရေ 500)။",
       observationDateRequired: "စောင့်ကြည့်ရမည့်ရက်စွဲ လိုအပ်ပါသည်။",
       dateInvalid: "တရားဝင်ရက်စွဲကို ထည့်ပါ။",
-      biomarkerNameRequired: "biomarker အမည်ကိုထည့်ပါ။",
-      biomarkerNameTooLong: "Biomarker အမည်သည် ရှည်လွန်းသည်။",
+      biomarkerNameRequired: "ဇီဝအမှတ်အသား အမည်ကိုထည့်ပါ။",
+      biomarkerNameTooLong: "ဇီဝအမှတ်အသား အမည်သည် ရှည်လွန်းသည်။",
       unitTooLong: "ယူနစ်သည် စာလုံး ၂၄ လုံး သို့မဟုတ် ထို့ထက်နည်းရပါမည်။",
       minCannotExceedMax: "အနိမ့်ဆုံး အမြင့်ဆုံးကို မကျော်လွန်နိုင်ပါ။",
       categoryRequired: "အမျိုးအစားတစ်ခုကို ရွေးပါ။",
@@ -1617,7 +1617,7 @@ export const my: TranslationDictionaryOverride = {
       other: "တခြား",
     },
     form: {
-      patient: "သည်းခံပါ။",
+      patient: "လူနာ",
       selectPatient: "လူနာကိုရွေးချယ်ပါ။",
       taskTitle: "အလုပ်ခေါင်းစဉ်",
       taskTitlePlaceholder: "လုပ်ဆောင်စရာ ဖော်ပြချက်ကို ထည့်သွင်းပါ။",
@@ -1656,7 +1656,7 @@ export const my: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "အိမ်",
+      dashboard: "ပင်မ",
       auditLog: "စာရင်းစစ်မှတ်တမ်း",
       users: "အသုံးပြုသူများ",
       patients: "လူနာ",
@@ -1751,7 +1751,7 @@ export const my: TranslationDictionaryOverride = {
       create: {
         title: "လူနာအသစ်",
         description: "လူနာမှတ်တမ်းအသစ်တစ်ခုဖန်တီးပါ။",
-        addPatient: "လူနာထည့်ပါ။",
+        addPatient: "လူနာထည့်ရန်",
         fullName: "နာမည်အပြည့်အစုံ",
         email: "Email",
         preferredName: "နှစ်သက်ရာအမည်",
@@ -1759,31 +1759,31 @@ export const my: TranslationDictionaryOverride = {
         primaryDiagnosis: "အဓိကရောဂါလက္ခဏာ",
         diagnosisStage: "ရောဂါရှာဖွေအဆင့်",
         careFacility: "စောင့်ရှောက်ရေးဂေဟာ",
-        oncologyLead: "ကင်ဆာရောဂါလို့ ဆိုနိုင်ပါတယ်။",
+        oncologyLead: "ကင်ဆာရောဂါ အထူးကု",
         dateOfBirth: "မွေးနေ့",
-        cancel: "မလုပ်တော့",
-        create: "သည်းခံဖန်တီးပါ။",
-        creating: "လူနာကို ဖန်တီးနေသည်...",
+        cancel: "ပယ်ဖျက်ရန်",
+        create: "လူနာအသစ် ဖန်တီးရန်",
+        creating: "လူနာမှတ်တမ်း ဖန်တီးနေသည်...",
         placeholders: {
           name: "ဂျော်ဒန် မဿဲ",
           email: "patient@example.com",
           optional: "ရွေးချယ်ခွင့်",
         },
         toasts: {
-          added: "လူနာက ဆက်ပြောသည်။",
-          saveFailed: "လူနာကို မကယ်နိုင်ပါ။",
+          added: "လူနာကို ထည့်သွင်းပြီးပါပြီ။",
+          saveFailed: "လူနာမှတ်တမ်းကို သိမ်းဆည်း၍မရပါ။",
         },
       },
       edit: {
-        trigger: "ပရိုဖိုင်ကို တည်းဖြတ်ပါ။",
-        title: "သည်းခံပြုပြင်ပါ။",
+        trigger: "ပရိုဖိုင်ကို ပြင်ဆင်ရန်",
+        title: "လူနာအချက်အလက် ပြင်ဆင်ရန်",
         description:
           "လူနာအသေးစိတ်အချက်အလက်များကို အပ်ဒိတ်လုပ်ပါ။ အပြောင်းအလဲများကို ၎င်းတို့၏ ပြုစုစောင့်ရှောက်ပေးသူများကို ချက်ချင်းမြင်နိုင်မည်ဖြစ်သည်။",
-        save: "အပြောင်းအလဲများကို သိမ်းဆည်းပါ။",
+        save: "အပြောင်းအလဲများကို သိမ်းဆည်းရန်",
         saving: "သိမ်းဆည်းနေသည်...",
         toasts: {
-          updated: "လူနာကို အပ်ဒိတ်လုပ်ထားသည်။",
-          updateFailed: "လူနာကို အပ်ဒိတ်လုပ်၍မရပါ။",
+          updated: "လူနာအချက်အလက်ကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။",
+          updateFailed: "လူနာအချက်အလက်ကို အပ်ဒိတ်လုပ်၍မရပါ။",
         },
       },
       table: {
@@ -1791,14 +1791,14 @@ export const my: TranslationDictionaryOverride = {
         notAvailable: "—",
         search: {
           placeholder: "အမည် သို့မဟုတ် email ဖြင့် ရှာဖွေပါ။",
-          ariaLabel: "လူနာရှာပါ။",
-          clearFilterAriaLabel: "စစ်ထုတ်မှုကို ရှင်းလင်းပါ။",
+          ariaLabel: "လူနာရှာရန်",
+          clearFilterAriaLabel: "စစ်ထုတ်မှုကို ရှင်းလင်းရန်",
         },
         columns: {
-          patient: "သည်းခံပါ။",
-          diagnosis: "ရောဂါအမည်တပ်ခြင်း။",
+          patient: "လူနာ",
+          diagnosis: "ရောဂါအမည်တပ်ခြင်း",
           supportTeam: "ပြုစုစောင့်ရှောက်သူ",
-          createdAt: "ဖန်တီးခဲ့သည်။",
+          createdAt: "ဖန်တီးခဲ့သည့်ရက်စွဲ",
           preferredTemplate: "ပိုနှစ်သက်သည်- {name}",
         },
         supportTeam: {
@@ -1813,7 +1813,7 @@ export const my: TranslationDictionaryOverride = {
           title: "လူနာမှတ်တမ်းကို ဖျက်မလား။",
           description:
             "၎င်းသည် လူနာ၊ ၎င်းတို့၏ စာရွက်စာတမ်းများနှင့် ပံ့ပိုးကူညီမှုချိတ်ဆက်မှုများကို ဖယ်ရှားသည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။",
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
           confirm: "ဖျက်ပါ။",
         },
       },
@@ -1941,7 +1941,7 @@ export const my: TranslationDictionaryOverride = {
         professionalLabel: "အသင်းဝင်",
         professionalGrantedByTemplate: "{date} တွင် {name} မှ ခွင့်ပြုထားသည်။",
         statusLabel: "အဆင့်အတန်း",
-        statusActive: "လှုပ်လှုပ်ရှားရှား",
+        statusActive: "အသုံးပြုနေဆဲ",
         statusBanned: "ပိတ်ပင်ထားသည်။",
         patientsDescription: "ဤပြုစုစောင့်ရှောက်သူထံ ဝင်ရောက်နိုင်သည့် လူနာများကို စီမံပါ။",
         patientsEmpty: "ဆက်စပ်လူနာ မရှိသေးပါ။",
@@ -2018,14 +2018,14 @@ export const my: TranslationDictionaryOverride = {
           title: "ပြုစုစောင့်ရှောက်သူအကောင့်ကို ဖျက်မလား။",
           description:
             "၎င်းသည် ပြုစုစောင့်ရှောက်သူနှင့် ၎င်းတို့၏ လူနာချိတ်ဆက်မှုများကို ဖယ်ရှားသည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။",
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
           confirm: "ဖျက်ပါ။",
         },
       },
       patients: {
         table: {
           headers: {
-            patient: "သည်းခံပါ။",
+            patient: "လူနာ",
             relationship: "ဆက်ဆံရေး",
             permissions: "ခွင့်ပြုချက်များ",
             status: "အဆင့်အတန်း",
@@ -2139,7 +2139,7 @@ export const my: TranslationDictionaryOverride = {
           user: "အသုံးပြုသူ",
         },
         status: {
-          active: "လှုပ်လှုပ်ရှားရှား",
+          active: "အသုံးပြုနေဆဲ",
           banned: "ပိတ်ပင်ထားသည်။",
         },
         proxy: {
@@ -2191,10 +2191,10 @@ export const my: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "အိမ်",
-      breadcrumb: "အိမ်",
+      metaTitle: "ပင်မ",
+      breadcrumb: "ပင်မ",
       greetingTemplate: "👋 မင်္ဂလာပါ {name}",
-      description: "R&D ပံ့ပိုးကူညီမှုလုပ်ငန်းများ၊ လှုံ့ဆော်မှု၊ တင်ပို့မှုနှင့် ပေးချေမှုများကို စောင့်ကြည့်ပါ။",
+      description: "R&D ပံ့ပိုးကူညီမှုလုပ်ငန်းများ၊ ကမ်ပိန်း၊ တင်ပို့မှုနှင့် ပေးချေမှုများကို စောင့်ကြည့်ပါ။",
       metrics: {
         totalCampaigns: {
           title: "စုစုပေါင်းလှုပ်ရှားမှုများ",
@@ -2218,7 +2218,7 @@ export const my: TranslationDictionaryOverride = {
         description:
           "အခြေအနေသုံးသပ်ချက်၊ သဘောတူညီချက် ကျန်းမာရေးနှင့် ကမ်ပိန်းတစ်ခုစီအတွက် ပေးချေမှုများကို အစပျိုးပါ။",
         headers: {
-          campaign: "လှုံ့ဆော်မှု",
+          campaign: "ကမ်ပိန်း",
           reward: "ဆုလာဘ်",
           consents: "သဘောတူညီချက်များ",
           pending: "ဆိုင်းငံ့ထားသည်။",
@@ -2232,10 +2232,10 @@ export const my: TranslationDictionaryOverride = {
         pendingExportsLabel: "တင်ပို့မှု",
         pendingRewardsLabel: "ဆုလာဘ်",
         lastExportEmpty: "တင်ပို့မှုမရှိ",
-        statusSelectLabel: "မဲဆွယ်စည်းရုံးမှု အခြေအနေကို ရွေးချယ်ပါ။",
+        statusSelectLabel: "ကမ်ပိန်း အခြေအနေကို ရွေးချယ်ပါ။",
         statuses: {
           draft: "အကြမ်း",
-          active: "လှုပ်လှုပ်ရှားရှား",
+          active: "အသုံးပြုနေဆဲ",
           paused: "ရပ်ထားသည်။",
           archived: "သိမ်းဆည်းထားသည်။",
           completed: "ပြီးသွားပြီ",
@@ -2249,18 +2249,18 @@ export const my: TranslationDictionaryOverride = {
         title: "လတ်တလော သဘောတူညီချက်များ",
         description: "လူနာ၏အတည်ပြုချက်များကို ပြန်လည်သုံးသပ်ပြီး လူကိုယ်တိုင် ထုတ်ယူမှုများကို စတင်ပါ။",
         headers: {
-          patient: "သည်းခံပါ။",
-          campaign: "လှုံ့ဆော်မှု",
+          patient: "လူနာ",
+          campaign: "ကမ်ပိန်း",
           status: "အဆင့်အတန်း",
           updated: "မွမ်းမံထားသည်။",
           export: "တင်ပို့ခြင်း။",
         },
-        statusActive: "လှုပ်လှုပ်ရှားရှား",
+        statusActive: "အသုံးပြုနေဆဲ",
         statusRevoked: "ရုပ်သိမ်းခဲ့သည်။",
         patientUnknown: "မသိ",
         emailUnknown: "email မရှိပါ။",
         exportButtons: {
-          idle: "တင်ပို့ရန် တောင်းဆိုသည်။",
+          idle: "ထုတ်ယူရန် တောင်းဆိုသည်။",
           pending: "တောင်းဆိုနေသည်...",
         },
       },
@@ -2274,7 +2274,7 @@ export const my: TranslationDictionaryOverride = {
       },
       exportJobs: {
         title: "ပို့ကုန်အလုပ်များ",
-        description: "ပို့ကုန်များကို တန်းစီစောင့်ဆိုင်းပြီး မဲဆွယ်စည်းရုံးမှုများ လုပ်ဆောင်နေသည်။",
+        description: "ပို့ကုန်များကို တန်းစီစောင့်ဆိုင်းပြီး ကမ်ပိန်းများ လုပ်ဆောင်နေသည်။",
         empty: "ပို့ကုန်အလုပ်များ မတွေ့ပါ။",
         requestedByTemplate: "{name} မှ တောင်းဆိုထားသည်။",
         created: "ဖန်တီးခဲ့သည်။",
@@ -2320,7 +2320,7 @@ export const my: TranslationDictionaryOverride = {
         forbidden: "တားမြစ်ထားသည်။",
         missingIntent: "ပျောက်ဆုံးနေသော ရည်ရွယ်ချက်။",
         campaignReferenceMissing: "ကမ်ပိန်းရည်ညွှန်းချက် ပျောက်ဆုံးနေပါသည်။",
-        invalidCampaignStatus: "မဲဆွယ်စည်းရုံးမှု အခြေအနေ မမှန်ကန်ပါ။",
+        invalidCampaignStatus: "ကမ်ပိန်း အခြေအနေ မမှန်ကန်ပါ။",
         campaignNotFound: "ကမ်ပိန်းကို ရှာမတွေ့ပါ။",
         statusRequired: "အဆင့်အတန်း လိုအပ်သည်။",
         patientReferenceMissing: "လူနာရည်ညွှန်းချက် ပျောက်ဆုံးနေပါသည်။",
@@ -2338,15 +2338,15 @@ export const my: TranslationDictionaryOverride = {
       stats: {
         totalEntries: "စုစုပေါင်းပါဝင်မှုများ",
         last24Hours: "နောက်ဆုံး 24 နာရီ",
-        uniqueActors: "ထူးခြားသော သရုပ်ဆောင်များ",
+        uniqueActors: "ထူးခြားသော လုပ်ဆောင်သူများ",
         uniquePatients: "ထူးခြားသောလူနာများ",
       },
       export: {
-        title: "တင်ပို့ခြင်း။",
+        title: "တင်ပို့ခြင်း",
         fields: {
           format: "ပုံစံ",
-          actor: "မင်းသား",
-          action: "အက်ရှင်",
+          actor: "လုပ်ဆောင်သူ",
+          action: "လုပ်ဆောင်ချက်",
           resourceType: "အရင်းအမြစ်အမျိုးအစား",
           startDate: "စတင်သည့်ရက်စွဲ",
           endDate: "ကုန်ဆုံးရက်စွဲ",
@@ -2355,21 +2355,21 @@ export const my: TranslationDictionaryOverride = {
           csv: "CSV",
           json: "JSON",
         },
-        download: "Export ကို ဒေါင်းလုဒ်လုပ်ပါ။",
+        download: "Export ကို ဒေါင်းလုဒ်လုပ်ပါ",
       },
       common: {
-        allActors: "သရုပ်ဆောင်အားလုံး",
-        allActions: "လုပ်ရပ်အားလုံး",
+        allActors: "လုပ်ဆောင်သူအားလုံး",
+        allActions: "လုပ်ဆောင်ချက်အားလုံး",
         allResourceTypes: "အမျိုးအစားအားလုံး",
       },
       filters: {
         title: "စစ်ထုတ်မှုများ",
-        actor: "မင်းသား",
-        action: "အက်ရှင်",
+        actor: "လုပ်ဆောင်သူ",
+        action: "လုပ်ဆောင်ချက်",
         resourceType: "အရင်းအမြစ်အမျိုးအစား",
         patientId: "လူနာ ID",
-        patientIdPlaceholder: "လူနာ ID ကိုရိုက်ထည့်ပါ။",
-        clear: "စစ်ထုတ်မှုများကို ရှင်းလင်းပါ။",
+        patientIdPlaceholder: "လူနာ ID ကိုရိုက်ထည့်ပါ",
+        clear: "စစ်ထုတ်မှုများကို ရှင်းလင်းပါ",
       },
       entries: {
         titleTemplate: "စာရင်းစစ်ထည့်သွင်းမှုများ ({total} စုစုပေါင်း)",
@@ -2378,9 +2378,9 @@ export const my: TranslationDictionaryOverride = {
         patientTemplate: "လူနာ- {name} ({email})",
         resourceTemplate: "အရင်းအမြစ်- {resourceId}",
         headers: {
-          action: "အက်ရှင်",
-          actor: "မင်းသား",
-          patient: "သည်းခံပါ။",
+          action: "လုပ်ဆောင်ချက်",
+          actor: "လုပ်ဆောင်သူ",
+          patient: "လူနာ",
           resource: "အရင်းအမြစ်",
           date: "ရက်စွဲ",
         },
@@ -2398,7 +2398,7 @@ export const my: TranslationDictionaryOverride = {
       welcomeTemplate: "ကြိုဆိုပါတယ် {name}",
       welcomeFallbackName: "ပြုစုစောင့်ရှောက်သူ",
       severities: {
-        critical: "ဝေဖန်ပိုင်းခြားပါ။",
+        critical: "စိုးရိမ်ရ",
         high: "ဦးစားပေး",
         medium: "အလယ်အလတ်ဦးစားပေး",
         low: "ဦးစားပေးနည်း",
@@ -2548,7 +2548,7 @@ export const my: TranslationDictionaryOverride = {
       backToPatients: "လူနာများထံ ပြန်သွားရန်",
       overviewDescription:
         "ဤလူနာအတွက် အလုပ်ခွင် ခြုံငုံသုံးသပ်ချက်နှင့် ပူးပေါင်းဆောင်ရွက်ရေးအချက်အချာ။",
-      fallbackPatientName: "သည်းခံပါ။",
+      fallbackPatientName: "အမည်မသိ လူနာ",
       idLabelTemplate: "ID · {id}",
       preferredNameLabel: "နှစ်သက်ရာအမည်",
       preferredNameFallback: "မသတ်မှတ်ထားဘူး။",
@@ -2628,7 +2628,7 @@ export const my: TranslationDictionaryOverride = {
       unreadBadgeTemplate: "{count} မဖတ်ရသေးပါ။",
       emptyState: "မက်ဆေ့ချ်များ မရှိသေးပါ။ အောက်ပါ စကားဝိုင်းကို စတင်ပါ။",
       senderLabels: {
-        patient: "သည်းခံပါ။",
+        patient: "လူနာ",
         you: "မင်း",
       },
       statusLabels: {
@@ -2675,7 +2675,7 @@ export const my: TranslationDictionaryOverride = {
         },
       },
       formatRelativeFallbacks: {
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
         recently: "မကြာသေးမီက",
       },
       threadStartedTemplate: "{distance} ကို စတင်ခဲ့သည်။",
@@ -2823,7 +2823,7 @@ export const my: TranslationDictionaryOverride = {
       table: {
         empty: "ဖတ်ရှုခွင့်မရှိပါ။",
         headers: {
-          biomarker: "Biomarker",
+          biomarker: "ဇီဝအမှတ်အသား",
           value: "တန်ဖိုး",
           referenceRange: "အကိုးအကား အပိုင်းအခြား",
           date: "ရက်စွဲ",
@@ -2853,7 +2853,7 @@ export const my: TranslationDictionaryOverride = {
           recordedAt: "မှတ်​တမ်းတင်​ရက်​",
         },
         actions: {
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
           submit: "အစီရင်ခံစာထည့်ပါ။",
           submitting: "ထည့်နေသည်...",
         },
@@ -2905,7 +2905,7 @@ export const my: TranslationDictionaryOverride = {
         descriptionTemplate:
           "ကမ်ပိန်းဖိတ်ကြားချက်များ၊ သဘောတူညီချက်အခြေအနေနှင့် {name} အတွက် ထုတ်ယူမှုမှတ်တမ်းကို ပြန်လည်သုံးသပ်ပါ။",
         stats: {
-          eligibleCampaigns: "အကျုံးဝင်သော လှုံ့ဆော်မှုများ",
+          eligibleCampaigns: "အကျုံးဝင်သော ကမ်ပိန်းများ",
           eligibleHint: "အစုလိုက် စစ်ထုတ်မှုများအပေါ် အခြေခံထားသည်။",
           activeConsents: "တက်ကြွသောသဘောဆန္ဒများ",
           activeHint: "ဆိုင်းငံ့ထားသော သို့မဟုတ် ရုပ်သိမ်းထားသော သဘောတူညီချက်များကို ဖယ်ထုတ်ထားသည်။",
@@ -2919,7 +2919,7 @@ export const my: TranslationDictionaryOverride = {
           "Polaris အလိုအလျောက်စနစ်သည် ညစဉ်ညတိုင်း ကိုက်ညီမှုများကို ပြန်လည်စတင်သည်။ တင်ပို့မှုမစတင်မီ ပြုစုစောင့်ရှောက်ပေးသူများ စကားဝိုင်းများကို လမ်းညွှန်ရန် ဤစာရင်းကို အသုံးပြုပါ။",
         empty: "အတွဲလိုက်ပွဲများ မရှိသေးပါ။",
         headers: {
-          campaign: "လှုံ့ဆော်မှု",
+          campaign: "ကမ်ပိန်း",
           reason: "အကြောင်းပြချက်",
           matched: "လိုက်ဖက်သည်။",
         },
@@ -2928,10 +2928,10 @@ export const my: TranslationDictionaryOverride = {
       campaigns: {
         title: "ကမ်ပိန်းဖိတ်စာ",
         description:
-          "လူနာအိမ်မှ သဘောတူညီချက်ကို ပြောင်းပါ။ ခွင့်ပြုချက်ဖွင့်ထားချိန်တွင် ပံ့ပိုးကူညီမှုသည် အောက်တွင် ပြန်လည်ဆန်းသစ်ထားသော တင်ပို့မှုများကို အစပျိုးနိုင်သည်။",
-        empty: "ဤလူနာအား မည်သည့်လှုံ့ဆော်မှုမျှ မထုတ်ပြန်သေးပါ။",
+          "လူနာပင်မမှ သဘောတူညီချက်ကို ပြောင်းပါ။ ခွင့်ပြုချက်ဖွင့်ထားချိန်တွင် ပံ့ပိုးကူညီမှုသည် အောက်တွင် ပြန်လည်ဆန်းသစ်ထားသော တင်ပို့မှုများကို အစပျိုးနိုင်သည်။",
+        empty: "ဤလူနာအား မည်သည့်ကမ်ပိန်းမျှ မထုတ်ပြန်သေးပါ။",
         headers: {
-          campaign: "လှုံ့ဆော်မှု",
+          campaign: "ကမ်ပိန်း",
           organization: "အဖွဲ",
           consent: "သဘောတူညီချက်",
           reward: "ဆုလာဘ်",
@@ -2943,7 +2943,7 @@ export const my: TranslationDictionaryOverride = {
       },
       consentStatus: {
         pending: "ဆိုင်းငံ့ထားသည်။",
-        active: "လှုပ်လှုပ်ရှားရှား",
+        active: "အသုံးပြုနေဆဲ",
         revoked: "ရုပ်သိမ်းခဲ့သည်။",
       },
       exports: {
@@ -2952,7 +2952,7 @@ export const my: TranslationDictionaryOverride = {
           "ကမ်ပိန်းတစ်ခုစီအတွက် အမည်ဝှက်ထားသော ပို့ကုန်များနှင့် ငွေပေးချေမှု အခြေအနေများကို ခြေရာခံပါ။",
         empty: "ပို့ကုန်များ မထုတ်လုပ်ရသေးပါ။",
         headers: {
-          campaign: "လှုံ့ဆော်မှု",
+          campaign: "ကမ်ပိန်း",
           exported: "တင်ပို့ခဲ့သည်။",
           sections: "ကဏ္ဍများ",
           records: "မှတ်တမ်းများ",
@@ -3024,7 +3024,7 @@ export const my: TranslationDictionaryOverride = {
       },
       metadata: {
         title: "မက်တာဒေတာ",
-        type: "ရိုက်ပါ။",
+        type: "အမျိုးအစား",
         source: "အရင်းအမြစ်",
         priority: "ဦးစားပေး",
         uploaded: "တင်ထားသည်။",
@@ -3193,9 +3193,9 @@ export const my: TranslationDictionaryOverride = {
         },
         roles: {
           admin: "အက်မင်",
-          patient: "သည်းခံပါ။",
+          patient: "လူနာ",
           supportTeam: "ပြုစုစောင့်ရှောက်သူ",
-          unknown: "မသိ",
+          unknown: "မသိရှိရပါ",
         },
         resourceTypes: {
           patient_workspace: "လူနာအလုပ်ခွင်",
@@ -3210,10 +3210,10 @@ export const my: TranslationDictionaryOverride = {
         },
       },
       relationshipStatus: {
-        accepted: "လှုပ်လှုပ်ရှားရှား",
+        accepted: "အသုံးပြုနေဆဲ",
         pending: "ဆိုင်းငံ့ထားသည်။",
         revoked: "ရုပ်သိမ်းခဲ့သည်။",
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
       },
       relativeFallback: "မကြာသေးမီက",
     },
@@ -3278,7 +3278,7 @@ export const my: TranslationDictionaryOverride = {
         noActivity: "လှုပ်ရှားမှုမရှိပါ။",
       },
       relativeFallbacks: {
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
         recently: "မကြာသေးမီက",
       },
     },
@@ -3316,11 +3316,11 @@ export const my: TranslationDictionaryOverride = {
           subtitle:
             "Polaris သည် သင့်မှတ်တမ်းများကို စုဆောင်းကာ၊ အာရုံစိုက်ရန် လိုအပ်သည်များကို မီးမောင်းထိုးပြပြီး သင့်ပြုစုစောင့်ရှောက်ပေးသူများကို လိုက်လျောညီထွေဖြစ်စေရန် ဆုံးဖြတ်ချက်များကို အလျင်စလိုမလုပ်ဘဲ အလျင်စလိုဖြစ်စေပါသည်။",
           primaryCta: {
-            label: "ဆိုင်းအင်လုပ်ခြင်း",
+            label: "ဝင်ရောက်ရန်",
             to: "/auth/ဝင်ရောက်ပါ။",
           },
           secondaryCta: {
-            label: "ခရီးကို စူးစမ်းပါ။",
+            label: "ခရီးကို စူးစမ်းလေ့လာရန်",
             to: "#ခရီး",
           },
           reassurance:
@@ -3459,7 +3459,7 @@ export const my: TranslationDictionaryOverride = {
             to: "/auth/ အကောင့်ဖွင့်ခြင်း။",
           },
           secondaryCta: {
-            label: "ဆိုင်းအင်လုပ်ခြင်း",
+            label: "ဝင်ရောက်ရန်",
             to: "/auth/ဝင်ရောက်ပါ။",
           },
           note: "ငွေပေးချေမှုမလိုအပ်ပါ။ သင့်တွင်ရှိပြီးသား မှတ်တမ်းများကို ယူဆောင်လာပါ—ထိုနေရာတွင် တွေ့ဆုံပါမည်။",
@@ -3501,7 +3501,7 @@ export const my: TranslationDictionaryOverride = {
           email:
             "Email သတိပေးချက်များသည် စာရွက်စာတမ်းအသစ်များ၊ လာမည့်ရက်ချိန်းများနှင့် ဓာတ်ခွဲခန်းဆိုင်ရာ မီးမောင်းထိုးပြမှုများကို စုဆောင်းသည်။",
           sms: "သင်၏ကွန်ပျူတာနှင့်ဝေးသောအခါတွင် SMS သည် ညင်သာစွာရောက်လာသည်။",
-          push: "ဝဘ်အက်ပ်တွင် သင်လက်မှတ်ထိုးဝင်ထားသောအခါတွင် တွန်းအားပေးမှုများ ပေါ်လာသည်။",
+          push: "ဝဘ်အက်ပ်တွင် သင်ဝင်ရောက်ထားသောအခါတွင် တွန်းအားပေးမှုများ ပေါ်လာသည်။",
         },
         previewHeading: "နမူနာသတိပေးချက်",
         previewBody:
@@ -3510,7 +3510,7 @@ export const my: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
-    title: "အိမ်",
+    title: "ပင်မ",
     uploadDocument: "မှတ်တမ်း တင်ပါ။",
     reviewTimeline: "အချိန်ဇယားကိုကြည့်ပါ။",
     inviteSupportTeam: "တစ်စုံတစ်ယောက်ကို ဖိတ်ခေါ်ပါ။",
@@ -3527,7 +3527,7 @@ export const my: TranslationDictionaryOverride = {
         repliesTemplate: "{count} ကို ပြန်ကြားသည်။",
       },
       careCircle: {
-        label: "အလှူခံအဝိုင်း",
+        label: "စောင့်ရှောက်ရေးအသိုင်းအဝိုင်း",
         membersSingular: "{count} ပြုစုစောင့်ရှောက်သူများ",
         membersPlural: "{count} ပြုစုစောင့်ရှောက်သူများ",
       },
@@ -3537,11 +3537,11 @@ export const my: TranslationDictionaryOverride = {
       patientHub: "လူနာဗဟို",
       carePlanVersionTemplate: "စောင့်ရှောက်မှုအစီအစဉ် v{version}",
       items: {
-        overview: "အိမ်",
-        supportTeam: "အလှူခံအဝိုင်း",
+        overview: "ပင်မ",
+        supportTeam: "စောင့်ရှောက်ရေးအသိုင်းအဝိုင်း",
         documents: "ငါ့မှတ်တမ်းများ",
         selfReports: "ရောဂါလက္ခဏာမှတ်စုများ",
-        todos: "အလုပ်များ",
+        todos: "လုပ်ဆောင်စရာများ",
         messages: "စာတို",
         timeline: "အချိန်ဇယား",
         biomarkers: "ဓာတ်ခွဲခန်းရလဒ်များ",
@@ -3551,26 +3551,26 @@ export const my: TranslationDictionaryOverride = {
         trials: "လက်တွေ့စမ်းသပ်မှုများ",
         assistant: "လက်ထောက်",
         marketplace: "သုတေသန ပံ့ပိုးကူညီမှု",
-        explore: "စူးစမ်းပါ။",
+        explore: "စူးစမ်းလေ့လာရန်",
       },
     },
     bottomNav: {
       ariaLabel: "မိုဘိုင်းအောက်ခြေလမ်းညွှန်",
       items: {
-        home: "အိမ်",
+        home: "ပင်မ",
         assistant: "လက်ထောက်",
         documents: "မှတ်တမ်းများ",
-        todos: "အလုပ်များ",
+        todos: "လုပ်ဆောင်စရာများ",
         timeline: "အချိန်ဇယား",
-        explore: "စူးစမ်းပါ။",
+        explore: "စူးစမ်းလေ့လာရန်",
         messages: "စာတို",
         patients: "လူနာ",
         more: "နောက်ထပ်",
       },
     },
     explore: {
-      breadcrumb: "စူးစမ်းပါ။",
-      pageTitle: "ကိရိယာများကို စူးစမ်းပါ။",
+      breadcrumb: "စူးစမ်းလေ့လာရန်",
+      pageTitle: "ကိရိယာများကို စူးစမ်းလေ့လာရန်",
       pageDescription:
         "အသေးစိတ်အချက်အလက်များအတွက် အဆင်သင့်ဖြစ်သောအခါတွင် သင်သုံးနိုင်သော အပိုကိရိယာများ။",
       hisExport: "EMR အတွက် လက်တွေ့ထည့်သွင်းမှု",
@@ -3581,11 +3581,11 @@ export const my: TranslationDictionaryOverride = {
       hisExportGuidelineDate: "{date} မှ လမ်းညွှန်ချက် ခွဲခြမ်းစိတ်ဖြာမှုအပေါ် အခြေခံသည်။",
       patientEducation: "လူနာပညာရေးအစီရင်ခံစာ",
       patientEducationDescription:
-        "လူနာများကို အိမ်ပြန်ရန် ရိုးရှင်းသော ဘာသာစကား အစီရင်ခံစာကို ဖန်တီးပါ။",
+        "လူနာများကို ပင်မပြန်ရန် ရိုးရှင်းသော ဘာသာစကား အစီရင်ခံစာကို ဖန်တီးပါ။",
       proFeatureCost: "{credits} ခရက်ဒစ်များ",
       hisExportFields: {
         diagnosis: "ရောဂါအမည်တပ်ခြင်း။",
-        staging: "သူ့ထက်ငါ",
+        staging: "ကင်ဆာအဆင့်",
         treatmentPlan: "ကုသမှုအစီအစဉ်",
         medications: "ဆေးဝါးများ",
         biomarkers: "ဇီဝအမှတ်အသားများ",
@@ -3625,7 +3625,7 @@ export const my: TranslationDictionaryOverride = {
         },
         trials: {
           description:
-            "သင့်ရောဂါရှာဖွေမှုနှင့် မှတ်တမ်းနှင့် ကိုက်ညီနိုင်သည့် ဆေးဘက်ဆိုင်ရာ စမ်းသပ်မှုများကို စူးစမ်းပါ။",
+            "သင့်ရောဂါရှာဖွေမှုနှင့် မှတ်တမ်းနှင့် ကိုက်ညီနိုင်သည့် ဆေးဘက်ဆိုင်ရာ စမ်းသပ်မှုများကို စူးစမ်းလေ့လာရန်",
         },
         molecularTumorBoard: {
           description:
@@ -3649,11 +3649,11 @@ export const my: TranslationDictionaryOverride = {
       supportHub: "ပံ့ပိုးမှုဗဟို",
       proxyPatients: "လူနာတွေကို စီမံခန့်ခွဲတယ်။",
       proxyPatientsCountTemplate: "စီမံလူနာ ({count})",
-      patientsCountTemplate: "ငါထောက်ခံတဲ့လူတွေ ({count})",
+      patientsCountTemplate: "ကျွန်ုပ် စောင့်ရှောက်နေသူများ ({count})",
       items: {
-        overview: "အိမ်",
-        myPatients: "ငါထောက်ခံတဲ့လူတွေ",
-        todos: "အလုပ်များ",
+        overview: "ပင်မ",
+        myPatients: "ကျွန်ုပ် စောင့်ရှောက်နေသူများ",
+        todos: "လုပ်ဆောင်စရာများ",
         messages: "စာတို",
       },
       roleCard: {
@@ -3689,9 +3689,9 @@ export const my: TranslationDictionaryOverride = {
         },
         roles: {
           admin: "အက်မင်",
-          patient: "သည်းခံပါ။",
+          patient: "လူနာ",
           supportTeam: "ပြုစုစောင့်ရှောက်သူ",
-          unknown: "မသိ",
+          unknown: "မသိရှိရပါ",
         },
         resourceTypes: {
           patient_workspace: "လူနာအလုပ်ခွင်",
@@ -3708,8 +3708,8 @@ export const my: TranslationDictionaryOverride = {
       relativeFallback: "မကြာသေးမီက",
     },
     overview: {
-      title: "အိမ်",
-      breadcrumb: "အိမ်",
+      title: "ပင်မ",
+      breadcrumb: "ပင်မ",
       welcomeBack: "ကြိုဆိုပါတယ်",
       healthSummary: "ဒါကတော့ မင်းရဲ့လက်ရှိကျန်းမာရေးအကျဉ်းချုပ်ပါ။",
       mobileSummary: {
@@ -3771,7 +3771,7 @@ export const my: TranslationDictionaryOverride = {
       biomarkerHighlights: "ဓာတ်ခွဲခန်း အထူးပြုချက်များ",
       biomarkerHighlightsDescription:
         "သင်၏နောက်ဆုံးဓာတ်ခွဲခန်းရလဒ်များနှင့် AI-စွမ်းအားဖြင့် ထိုးထွင်းသိမြင်မှု။",
-      trackedBiomarker: "biomarker ကိုခြေရာခံထားသည်။",
+      trackedBiomarker: "ဇီဝအမှတ်အသားကို ခြေရာခံထားသည်။",
       trackedBiomarkers: "ဇီဝအမှတ်အသားများကို ခြေရာခံခဲ့သည်။",
       flaggedValue: "အလံပြထားသောတန်ဖိုး",
       flaggedValues: "အလံပြထားသော တန်ဖိုးများ",
@@ -3798,7 +3798,7 @@ export const my: TranslationDictionaryOverride = {
       sharingPatternTip:
         "သင့်စောင့်ရှောက်မှုပေးသူများနှင့် ပုံစံတစ်ခုကို မျှဝေနေပါသလား။ ၎င်းတို့၏ ရှင်းလင်းချက်တွင် အပ်ဒိတ်ကို ရရှိနိုင်ရန် သင့်မှတ်စုကို Tag လုပ်ပါ။",
       symptom: "ရောဂါလက္ခဏာ-",
-      unableToLoadDashboard: "အိမ်သို့ တင်၍မရပါ။",
+      unableToLoadDashboard: "ပင်မသို့ တင်၍မရပါ။",
       unableToLoadDashboardDescription:
         "ကျေးဇူးပြု၍ စာမျက်နှာကို ပြန်လည်စတင်ပါ သို့မဟုတ် ခဏအကြာတွင် ထပ်စမ်းကြည့်ပါ။",
       workflowIllustrations: {
@@ -3858,10 +3858,10 @@ export const my: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "ပြုစုစောင့်ရှောက်သူများအိမ်",
-      metaTitle: "ပြုစုစောင့်ရှောက်သူများအိမ်",
+      title: "ပြုစုစောင့်ရှောက်သူများပင်မ",
+      metaTitle: "ပြုစုစောင့်ရှောက်သူများပင်မ",
       nameFallback: "ပြုစုစောင့်ရှောက်သူ",
-      breadcrumb: "အိမ်",
+      breadcrumb: "ပင်မ",
       goToQueue: "တန်းစီရန် သွားပါ။",
       myPatients: "ကျွန်ုပ်၏လူနာများ",
       welcomeBack: "ကြိုဆိုပါတယ် {name}။",
@@ -3880,10 +3880,10 @@ export const my: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "လူနာအပ်လုဒ်လင့်ခ်",
         description:
-          "ဤလူနာသည် လက်မှတ်ထိုးဝင်စရာမလိုဘဲ မှတ်တမ်းများကို အပ်လုဒ်လုပ်နိုင်ရန် ပြန်သုံးနိုင်သောလင့်ခ်တစ်ခုကို မျှဝေပါ။",
+          "ဤလူနာသည် ဝင်ရောက်စရာမလိုဘဲ မှတ်တမ်းများကို အပ်လုဒ်လုပ်နိုင်ရန် ပြန်သုံးနိုင်သောလင့်ခ်တစ်ခုကို မျှဝေပါ။",
         createButton: "အပ်လုဒ်လင့်ခ်ကို ဖန်တီးပါ။",
         creating: "ဖန်တီးနေသည်...",
-        activeBadge: "လှုပ်လှုပ်ရှားရှား",
+        activeBadge: "အသုံးပြုနေဆဲ",
         revokedBadge: "ရုပ်သိမ်းခဲ့သည်။",
         copyButton: "လင့်ခ်ကို ကူးယူပါ။",
         revokeButton: "လင့်ခ်ကို ပြန်ရုပ်သိမ်းပါ။",
@@ -3913,7 +3913,7 @@ export const my: TranslationDictionaryOverride = {
           "ဆေးဘက်ဆိုင်ရာစနစ်များအတွက် သင့်လျော်သော ဖွဲ့စည်းတည်ဆောက်ထားသော ဆေးခန်းထည့်သွင်းမှုနှင့် ဇာတ်ကြောင်းမှတ်စုများကို ဖန်တီးပါ။",
         patientEducationTitle: "လူနာပညာရေးအစီရင်ခံစာ",
         patientEducationDescription:
-          "လူနာများနှင့် မိသားစုများအတွက် ရိုးရိုးဘာသာစကားဖြင့် အိမ်ပြန်ပညာရေးဆိုင်ရာ ပစ္စည်းများ ဖန်တီးပါ။",
+          "လူနာများနှင့် မိသားစုများအတွက် ရိုးရိုးဘာသာစကားဖြင့် ပင်မပြန်ပညာရေးဆိုင်ရာ ပစ္စည်းများ ဖန်တီးပါ။",
         launchTitle: "ပရောက်စီလူနာအတွက် စတင်ပါ။",
         launchLabel: "{name} Explore ကိုဖွင့်ပါ။",
         patientNameFallback: "proxy လူနာ",
@@ -4127,7 +4127,7 @@ export const my: TranslationDictionaryOverride = {
         empty: "အရောင်းအဝယ် မရှိသေးပါ။",
         headers: {
           date: "ရက်စွဲ",
-          type: "ရိုက်ပါ။",
+          type: "အမျိုးအစား",
           service: "ဝန်ဆောင်မှု",
           description: "ဖော်ပြချက်",
           amount: "ပမာဏ",
@@ -4339,7 +4339,7 @@ export const my: TranslationDictionaryOverride = {
         saveNote: "မှတ်သားသိမ်းဆည်းပါ။",
         notesAndHighlights: "မှတ်စုများနှင့် ပေါ်လွင်ချက်များ",
         noAnnotations:
-          "မှတ်ချက်များ မရှိသေးပါ။ သင့်စောင့်ရှောက်မှုအဖွဲ့နှင့် ဆွေးနွေးရန် မှာယူမှုများ သို့မဟုတ် မေးခွန်းများကို ရိုက်ကူးပါ။",
+          "မှတ်ချက်များ မရှိသေးပါ။ သင့်စောင့်ရှောက်မှုအဖွဲ့နှင့် ဆွေးနွေးရန် အဓိကမှတ်သားဖွယ်များ သို့မဟုတ် မေးခွန်းများကို ရိုက်ကူးပါ။",
         added: "ထပ်ပြောပါသည်။",
         documentMetadata: "စာရွက်စာတမ်း မက်တာဒေတာ",
         operationalDetails: "စစ်ဆင်ရေးအသေးစိတ်နှင့် ခြေရာခံခြင်း။",
@@ -4385,7 +4385,7 @@ export const my: TranslationDictionaryOverride = {
         deleteDocumentTitle: "ဤစာတမ်းကို ဖျက်မလား။",
         deleteDocumentDescription:
           "ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။ မူရင်းဖိုင်၊ မှတ်ချက်များကို နှင့် AI ထိုးထွင်းသိမြင်မှုများကို ဖယ်ရှားပါမည်။",
-        cancel: "မလုပ်တော့",
+        cancel: "မလုပ်တော့ပါ",
         delete: "ဖျက်ပါ။",
         deleting: "ဖျက်နေသည်...",
         aiInsight: "AI ထိုးထွင်းသိမြင်မှု",
@@ -4404,7 +4404,7 @@ export const my: TranslationDictionaryOverride = {
         extractedEntities: "ထုတ်ယူထားသော အရာများ",
         structuredValues: "ခွဲခြမ်းစိတ်ဖြာမှုအတွင်း ဖမ်းယူထားသော ဖွဲ့စည်းပုံတန်ဖိုးများ။",
         noEntities: "မည်သည့်ဖွဲ့စည်းပုံမှ မထုတ်ယူခဲ့ပါ။",
-        type: "ရိုက်ပါ။",
+        type: "အမျိုးအစား",
         value: "တန်ဖိုး",
         confidence: "ယုံကြည်မှု",
         revisionHistory: "ပြန်လည်ပြင်ဆင်မှုမှတ်တမ်း",
@@ -4466,7 +4466,7 @@ export const my: TranslationDictionaryOverride = {
           confirmTitle: "စာရွက်စာတမ်းကို ဖျက်မလား။",
           confirmDescription:
             "၎င်းသည် အချိန်လိုင်းဖြစ်ရပ်များ၊ ဇီဝအမှတ်အသားများ၊ AI ထိုးထွင်းသိမြင်မှု၊ မှတ်ချက်များနှင့် ကက်ရှ်ချထားသည့် အကျဉ်းချုပ်များအပါအဝင် စာရွက်စာတမ်းနှင့် ဆက်စပ်ဒေတာအားလုံးကို အပြီးအပိုင်ဖယ်ရှားမည်ဖြစ်သည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။",
-          confirmCancel: "မလုပ်တော့",
+          confirmCancel: "မလုပ်တော့ပါ",
           confirmDelete: "ဖျက်ပါ။",
           confirmDeleting: "ဖျက်နေသည်...",
           toastDeleted: "စာရွက်စာတမ်းကို ဖျက်လိုက်ပါပြီ။",
@@ -4643,9 +4643,9 @@ export const my: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      metaTitle: "ငါ့အလှူခံအဝိုင်း",
-      breadcrumb: "အလှူခံအဝိုင်း",
-      patientNameFallback: "သည်းခံပါ။",
+      metaTitle: "ငါ့စောင့်ရှောက်ရေးအသိုင်းအဝိုင်း",
+      breadcrumb: "စောင့်ရှောက်ရေးအသိုင်းအဝိုင်း",
+      patientNameFallback: "လူနာ",
       actions: {
         inviteErrorRole: "လူနာများသာ ပြုစုစောင့်ရှောက်သူများကို ဖိတ်ကြားနိုင်သည်။",
         emailRequired: "Email လိုအပ်သည်။",
@@ -4674,13 +4674,13 @@ export const my: TranslationDictionaryOverride = {
         acceptFailed: "ဖိတ်ကြားချက်ကို လက်ခံရန် မအောင်မြင်ပါ။",
         revokeFailed: "ဝင်ရောက်ခွင့်ကို ပြန်လည်ရုပ်သိမ်းရန် မအောင်မြင်ပါ။",
       },
-      pageTitle: "ငါ့အလှူခံအဝိုင်း",
+      pageTitle: "ငါ့စောင့်ရှောက်ရေးအသိုင်းအဝိုင်း",
       pageDescriptionTemplate:
         "{name}၊ သင့်အား စနစ်တကျရှိနေစေရန် ကူညီပေးရန် မိသားစုဝင်များ သို့မဟုတ် သူငယ်ချင်းများကို ဖိတ်ကြားပါ။ သင်သည် ၎င်းတို့မြင်နိုင်သည့်အရာကို ထိန်းချုပ်နိုင်ပြီး ဝင်ရောက်ခွင့်ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။",
       invite: {
         title: "တစ်စုံတစ်ယောက်ကို ဖိတ်ခေါ်ပါ။",
         description:
-          "ဖိတ်ကြားချက် email ပို့ပါ။ လက်ခံရန် အကောင့်တစ်ခုဖန်တီးရန် သို့မဟုတ် လက်မှတ်ထိုးဝင်ရန် လိုအပ်မည်ဖြစ်သည်။",
+          "ဖိတ်ကြားချက် email ပို့ပါ။ လက်ခံရန် အကောင့်တစ်ခုဖန်တီးရန် သို့မဟုတ် ဝင်ရောက်ရန် လိုအပ်မည်ဖြစ်သည်။",
         form: {
           emailLabel: "Email",
           emailPlaceholder: "support@example.com",
@@ -4881,7 +4881,7 @@ export const my: TranslationDictionaryOverride = {
       eventTypes: {
         milestone: "မှတ်တိုင်",
         document: "စာရွက်စာတမ်း",
-        biomarker: "Biomarker",
+        biomarker: "ဇီဝအမှတ်အသား",
         appointment: "ချိန်းတယ်။",
         treatment: "ကုသမှု",
         alert: "သတိပေးချက်",
@@ -4928,7 +4928,7 @@ export const my: TranslationDictionaryOverride = {
       csv: {
         headers: {
           date: "ရက်စွဲ",
-          type: "ရိုက်ပါ။",
+          type: "အမျိုးအစား",
           title: "ခေါင်းစဉ်",
           description: "ဖော်ပြချက်",
           documentId: "စာရွက်စာတမ်း ID",
@@ -5046,14 +5046,14 @@ export const my: TranslationDictionaryOverride = {
             mild: "အပျော့စား",
             moderate: "တော်ရုံတန်ရုံ",
             severe: "ပြင်းထန်သည်။",
-            critical: "ဝေဖန်ပိုင်းခြားပါ။",
+            critical: "စိုးရိမ်ရ",
           },
           notesLabel: "မှတ်စုများ",
           notesPlaceholder:
             "သင်သတိပြုမိသောအရာ၊ သင်မည်သို့ခံစားရသည် သို့မဟုတ် အလံပြရန်တန်ဖိုးရှိသောအရာများကို မျှဝေပါ။",
           saveButton: "မှတ်သားသိမ်းဆည်းပါ။",
           saving: "သိမ်းဆည်းနေသည်...",
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
         },
       },
       toasts: {
@@ -5070,7 +5070,7 @@ export const my: TranslationDictionaryOverride = {
         nextStep: "ကိုက်ညီမှုစတင်ပါ။",
       },
       pageDescriptionTemplate:
-        "သင့်ရောဂါရှာဖွေခြင်းနှင့် မှတ်တမ်းနှင့် ကိုက်ညီမည့် ဆေးဘက်ဆိုင်ရာ စမ်းသပ်မှုများကို စူးစမ်းပါ။ သင့်ဆရာဝန်နှင့် ဆွေးနွေးရန် ဆန်ခါတင်စာရင်းကို တည်ဆောက်ရန် ၎င်းကို အသုံးပြုပါ။",
+        "သင့်ရောဂါရှာဖွေခြင်းနှင့် မှတ်တမ်းနှင့် ကိုက်ညီမည့် ဆေးဘက်ဆိုင်ရာ စမ်းသပ်မှုများကို စူးစမ်းလေ့လာရန် သင့်ဆရာဝန်နှင့် ဆွေးနွေးရန် ဆန်ခါတင်စာရင်းကို တည်ဆောက်ရန် ၎င်းကို အသုံးပြုပါ။",
       printHeader: {
         title: "Polaris လက်တွေ့စမ်းသပ်မှုများ တင်ပို့ခြင်း။",
         subtitle: "ရွေးချယ်ထားသော အစမ်းဆန်ကာတင်စာရင်း",
@@ -5150,7 +5150,7 @@ export const my: TranslationDictionaryOverride = {
             placeholder: "အော်တို",
             autoRecommended: "အလိုအလျောက် (အကြံပြုထားသည်)",
             targeted: "ပစ်မှတ်ထားကုထုံး",
-            immunotherapy: "Immunotherapy",
+            immunotherapy: "ကိုယ်ခံအားစနစ်ဖြင့် ကုသခြင်း",
             cell: "ဆဲလ်ကုထုံး",
           },
           strictLocation: {
@@ -5237,7 +5237,7 @@ export const my: TranslationDictionaryOverride = {
         continueToFilters: "စစ်ထုတ်မှုများသို့ ဆက်သွားပါ။",
         labels: {
           location: "တည်နေရာ",
-          score: "နိုင်ပြီ",
+          score: "ရမှတ်",
           matchedCriteria: "ကိုက်ညီသောစံနှုန်းများ",
           noCriteria: "စံသတ်မှတ်ချက် မရှိပါ။",
           nextSteps: "နောက်အဆင့်များ / ပျောက်ဆုံးနေသော အချက်အလက်",
@@ -5260,7 +5260,7 @@ export const my: TranslationDictionaryOverride = {
         location: "တည်နေရာ",
         decision: "ဆုံးဖြတ်ချက်",
         rationale: "ဆင်ခြင်တုံတရား",
-        score: "နိုင်ပြီ",
+        score: "ရမှတ်",
       },
       filterBar: {
         country: "တိုင်းပြည်",
@@ -5276,7 +5276,7 @@ export const my: TranslationDictionaryOverride = {
       },
       grouping: {
         targeted: "ပစ်မှတ်ထားကုထုံး",
-        immunotherapy: "Immunotherapy",
+        immunotherapy: "ကိုယ်ခံအားစနစ်ဖြင့် ကုသခြင်း",
         cell: "ဆဲလ်ကုထုံး",
         other: "အခြားလက်တွေ့စမ်းသပ်မှုများ",
         trialCount: "{count} လက်တွေ့စမ်းသပ်မှု{s}",
@@ -5335,7 +5335,7 @@ export const my: TranslationDictionaryOverride = {
         headerDescription:
           "ပြုစုစောင့်ရှောက်သူ သို့မဟုတ် ဆေးခန်းသမားများအတွက် ကလစ်ဘုတ်-အဆင်သင့်အကျဉ်းချုပ်ကို ပေါ်လွင်စေရန်နှင့် ထုတ်လုပ်ရန် မည်သည့်လက်တွေ့စမ်းသပ်မှုများကို ရွေးချယ်ပါ။",
         actions: {
-          back: "ကျော",
+          back: "နောက်သို့",
           preparing: "ပြင်ဆင်နေသည်...",
           copySummary: "အနှစ်ချုပ် မိတ္တူ ({count})",
         },
@@ -5382,8 +5382,8 @@ export const my: TranslationDictionaryOverride = {
           sponsor: "စပွန်ဆာ",
           decision: "ဆုံးဖြတ်ချက်",
           rationale: "ဆင်ခြင်တုံတရား",
-          matchLevel: "ပွဲစဉ်အဆင့်",
-          score: "နိုင်ပြီ",
+          matchLevel: "ကိုက်ညီမှုအဆင့်",
+          score: "ရမှတ်",
           scoreValueTemplate: "{score}/100",
           matchedOn: "လိုက်ဖက်သည်။",
           source: "အရင်းအမြစ်",
@@ -5394,8 +5394,8 @@ export const my: TranslationDictionaryOverride = {
           therapyFocus: "ကုထုံးအာရုံ",
           therapyFocusUnknown: "ကုထုံးအာရုံကို မဖော်ထုတ်ပါ။",
           needsClarification: "ရှင်းလင်းချက်လိုအပ်သည်။",
-          matchStrength: "ယှဉ်ပြိုင်မှုခွန်အား",
-          matchedUnknown: "ပွဲစဉ်အချိန်ကို မရနိုင်ပါ။",
+          matchStrength: "ကိုက်ညီမှုအား",
+          matchedUnknown: "ကိုက်ညီမှုအချိန်ကို မရနိုင်ပါ။",
         },
         summary: {
           title: "အနှစ်ချုပ်",
@@ -5449,12 +5449,12 @@ export const my: TranslationDictionaryOverride = {
         buttonLoading: "သုတေသန စတင်နေသည်...",
         helper:
           "ကျွန်ုပ်တို့သည် 3-ပတ်ပတ်လည် AI + Google ရှာဖွေမှုလုပ်ငန်းအသွားအလာကို လုပ်ဆောင်ပါမည်- ကျယ်ပြန့်စွာစတင်ပါ၊ အလားအလာရှိသော ဦးဆောင်သူများအပေါ် ပိုမိုနက်ရှိုင်းစွာ ထိုးဆင်းပြီးနောက် ဖြစ်ရပ်လေ့လာမှုများနှင့် စမ်းသပ်မှုများဖြင့် အတည်ပြုပါ။",
-        suggestionsLabel: "လှုံ့ဆော်မှုလိုပါသလား။",
+        suggestionsLabel: "စိတ်ကူးအိုင်ဒီယာများ လိုပါသလား။",
         suggestions: [
           "ကျွန်ုပ်၏ကင်ဆာအမျိုးအစားနှင့် အဆင့်အတွက် နောက်ဆုံးပေါ် ကုသမှုရွေးချယ်စရာများကား အဘယ်နည်း။",
           "ကျွန်ုပ်၏လက်ရှိကုသမှုအခြားနည်းလမ်းများ၏ ဘေးထွက်ဆိုးကျိုးများနှင့် ထိရောက်မှုကို နှိုင်းယှဉ်ပါ။",
           "ကျွန်ုပ်၏ကုသမှုရွေးချယ်မှုများအတွက် ကျွန်ုပ်၏ biomarker ရလဒ်များက ဘာကိုဆိုလိုသနည်း။",
-          "ကျွန်ုပ်၏အခြေအနေအတွက်ရရှိနိုင်သော immunotherapy ရွေးချယ်စရာများကို စူးစမ်းပါ။",
+          "ကျွန်ုပ်၏အခြေအနေအတွက်ရရှိနိုင်သော immunotherapy ရွေးချယ်စရာများကို စူးစမ်းလေ့လာရန်",
         ],
         placeholderTitle: "သင်၏ ပထမဆုံး သုတေသနရှာဖွေမှုကို စတင်ပါ။",
         placeholderDescription:
@@ -5515,7 +5515,7 @@ export const my: TranslationDictionaryOverride = {
         },
         actions: {
           copy: "ကော်ပီ",
-          print: "ညောင်ပင်",
+          print: "ပုံနှိပ်ရန်",
         },
         toasts: {
           copied: "ကလစ်ဘုတ်သို့ ကူးယူထားသော အစီရင်ခံချက်။",
@@ -5552,8 +5552,8 @@ export const my: TranslationDictionaryOverride = {
           description: "Snapshot + biomarkers များကို သုတေသနဝန်ထမ်းနှင့် မျှဝေထားသည်။",
           contextTitle: "စကားစပ်လျှပ်တစ်ပြက်",
           contextEmpty: "ဆက်စပ်လျှပ်တစ်ပြက်ရိုက်ချက် မရရှိနိုင်ပါ။",
-          biomarkerTitle: "Biomarker အနှစ်ချုပ်",
-          biomarkerEmpty: "biomarker ဒေတာကို ပေးမထားပါဘူး။",
+          biomarkerTitle: "ဇီဝအမှတ်အသား အနှစ်ချုပ်",
+          biomarkerEmpty: "ဇီဝအမှတ်အသား ဒေတာကို ပေးမထားပါဘူး။",
         },
         rounds: {
           title: "သုတေသနဝိုင်းများ",
@@ -5648,7 +5648,7 @@ export const my: TranslationDictionaryOverride = {
         cellTherapy: "ဆဲလ်ကုထုံး အကဲဖြတ်ခြင်း။",
         hereditary: "မျိုးရိုးလိုက်သောကင်ဆာအန္တရာယ်",
         references: "ကိုးကား",
-        patientBottomLine: "လူနာနှင့် အဆင်ပြေသော အောက်ခြေလိုင်း",
+        patientBottomLine: "လူနာအတွက် အဓိကအချက်များ",
         caseFacts: "သင်၏ အစီရင်ခံစာများတွင် ကျွန်ုပ်တို့ ဖတ်ထားသည်များ (အချက်အလက် များသာ)",
         keyTakeaways: "သော့ထုတ်ယူမှုများ (ယခု အရေးကြီးဆုံးအချက်များ)",
         variantInterpretation: "မူကွဲအလိုက် ဘာသာပြန်ဆိုခြင်း (တစ်မျိုးချင်း ပြောင်းလဲခြင်း)",
@@ -5661,13 +5661,13 @@ export const my: TranslationDictionaryOverride = {
         variants: "မျိုးကွဲများ",
         pathway: "လမ်းကြောင်းများ",
         therapeutic: "ကုထုံး",
-        immunotherapy: "Immunotherapy",
+        immunotherapy: "ကိုယ်ခံအားစနစ်ဖြင့် ကုသခြင်း",
         cellTherapy: "ဆဲလ်ကုထုံး",
         hereditary: "မျိုးရိုးလိုက်ခြင်း။",
         references: "ကိုးကား",
         patientBottomLine: "အောက်ခြေလိုင်း",
         caseFacts: "အဖြစ်မှန်",
-        keyTakeaways: "မှာယူမှုများ",
+        keyTakeaways: "အဓိကမှတ်သားဖွယ်များ",
         variantInterpretation: "မူကွဲအသေးစိတ်",
         trials: "စမ်းသပ်မှုများ",
         nextSteps: "နောက်တစ်ဆင့်",
@@ -5784,18 +5784,18 @@ export const my: TranslationDictionaryOverride = {
         subtitle: "NCCN-aligned ကုသမှုလမ်းညွှန်ချက်လိုက်နာမှုခွဲခြမ်းစိတ်ဖြာ",
       },
       markdown: {
-        executiveSummary: "စီမံကိန်း၏အဓိကအချက်အလက်များ",
+        executiveSummary: "အမှုဆောင်အနှစ်ချုပ်",
         diagnosis: "ရောဂါအမည်တပ်ခြင်း။",
         oneLineSummary: "စာကြောင်းအကျဉ်းချုပ်",
         tnmStaging: "TNM အဆင့်သတ်မှတ်ချက်",
-        molecularProfile: "မော်လီကျူးနော်။",
+        molecularProfile: "မော်လီကျူးဆိုင်ရာ အချက်အလက်များ။",
         criticalDataGaps: "အရေးကြီးသော အချက်အလက် ကွာဟချက်",
         treatmentStrategy: "ကုသမှုဗျူဟာ",
         treatmentPaths: "ကုသမှုလမ်းကြောင်းများ",
         suggestedTimeline: "အကြံပြုထားသော အချိန်ဇယား",
         clinicalTrialKeywords: "လက်တွေ့စမ်းသပ်မှုသော့ချက်စာလုံးများ",
         toxicitySafety: "အဆိပ်သင့်မှုနှင့် ဘေးကင်းရေး စီမံခန့်ခွဲမှု",
-        sideEffectMatrix: "ဘေးထွက်ဆိုးကျိုး matrix",
+        sideEffectMatrix: "ဘေးထွက်ဆိုးကျိုး ဇယား",
         prehabilitationPlan: "ကြိုတင်ကာကွယ်မှုအစီအစဉ်",
         holisticCare: "လုံး၀စောင့်ရှောက်မှု",
         nutritionStrategy: "အာဟာရဗျူဟာ",
@@ -5804,7 +5804,7 @@ export const my: TranslationDictionaryOverride = {
         labels: {
           tumor: "အကျိတ်",
           nodes: "ဆုံမှတ်များ",
-          metastasis: "Metastasis",
+          metastasis: "ကင်ဆာဆဲလ်များ ပျံ့နှံ့ခြင်း",
           clinicalStage: "လက်တွေ့အဆင့်",
           stageExplanation: "အဆင့်ရှင်းလင်းချက်",
           visualImplication: "အမြင်အာရုံ",
@@ -5824,9 +5824,9 @@ export const my: TranslationDictionaryOverride = {
           rationale: "ဆင်ခြင်တုံတရား",
           dietaryApproach: "Dietary ချဉ်းကပ်မှု",
           recommendations: "အကြံပြုချက်များ",
-          biomarker: "Biomarker",
+          biomarker: "ဇီဝအမှတ်အသား",
           result: "ရလဒ်",
-          type: "ရိုက်ပါ။",
+          type: "အမျိုးအစား",
           significance: "အရေးပါမှု",
           interaction: "အပြန်အလှန်ဆက်ဆံမှု",
           missingTest: "စာမေးပွဲ ပျောက်နေသည်။",
@@ -5918,7 +5918,7 @@ export const my: TranslationDictionaryOverride = {
             scoreVisualization: "ရမှတ်ကို ပုံဖော်ခြင်း-",
           },
           summary: {
-            title: "စီမံကိန်း၏အဓိကအချက်အလက်များ",
+            title: "အမှုဆောင်အနှစ်ချုပ်",
           },
           insights: {
             title: "ဒီအစီရင်ခံစာမှာ ဘာတွေပါလဲ။",
@@ -6042,7 +6042,7 @@ export const my: TranslationDictionaryOverride = {
         },
         utils: {
           priority: {
-            critical: "ဝေဖန်ပိုင်းခြားပါ။",
+            critical: "စိုးရိမ်ရ",
             important: "အရေးကြီးတယ်။",
             helpful: "အထောက်အကူဖြစ်စေသည်။",
             unknown: "အမည်မသိ ဦးစားပေး",
@@ -6061,7 +6061,7 @@ export const my: TranslationDictionaryOverride = {
           },
           biomarkerTable: {
             empty: "မော်လီကျူး အမှတ်အသားများ မတွေ့ရ။",
-            biomarker: "Biomarker",
+            biomarker: "ဇီဝအမှတ်အသား",
             result: "ရလဒ်",
             significance: "လက်တွေ့အရေးပါမှု",
           },
@@ -6088,7 +6088,7 @@ export const my: TranslationDictionaryOverride = {
         },
       },
       common: {
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
       },
       breadcrumb: "ဂရုစိုက်လမ်းညွှန်မှု",
       pageTitle: "ဂရုစိုက်လမ်းညွှန်မှု",
@@ -6213,7 +6213,7 @@ export const my: TranslationDictionaryOverride = {
             "ဆေးဘက်ဆိုင်ရာစာရွက်စာတမ်းကို အပ်လုဒ်လုပ်ပါ သို့မဟုတ် အပြီးသတ်လုပ်ဆောင်ရန် စောင့်ပါ၊ ထို့နောက် ထပ်စမ်းကြည့်ပါ။",
           confidenceLabel: "ယုံကြည်မှု-",
           select: "ရွေးချယ်ပါ။",
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
           browseAll: "လမ်းညွှန်ချက် စကားပြန်များအားလုံးကို ကြည့်ရှုပါ။",
           emptyLoading: "AI အကြံပြုချက်များကို ထုတ်လုပ်နေသည်...",
           emptyNoSuggestions:
@@ -6434,7 +6434,7 @@ export const my: TranslationDictionaryOverride = {
         overview: "ခြုံငုံသုံးသပ်ချက်",
         diagnosis: "ရောဂါအမည်တပ်ခြင်း။",
         treatment: "ကုသမှု",
-        critical: "ဝေဖန်ပိုင်းခြားပါ။",
+        critical: "စိုးရိမ်ရ",
         actions: "လုပ်ဆောင်ချက်များ",
         candid: "လင်းလင်း",
       },
@@ -6452,12 +6452,12 @@ export const my: TranslationDictionaryOverride = {
         },
         badges: {
           severity: {
-            critical: "ဝေဖန်ပိုင်းခြားပါ။",
+            critical: "စိုးရိမ်ရ",
             high: "မြင့်သည်။",
             moderate: "တော်ရုံတန်ရုံ",
           },
           priority: {
-            critical: "ဝေဖန်ပိုင်းခြားပါ။",
+            critical: "စိုးရိမ်ရ",
             important: "အရေးကြီးတယ်။",
             helpful: "အထောက်အကူဖြစ်စေသည်။",
           },
@@ -6474,7 +6474,7 @@ export const my: TranslationDictionaryOverride = {
           },
         },
         likelihood: {
-          unknown: "မသိ",
+          unknown: "မသိရှိရပါ",
         },
         executiveSummary: {
           headerTitle: "လွတ်လပ်သော ဒုတိယ သဘောထား",
@@ -6483,7 +6483,7 @@ export const my: TranslationDictionaryOverride = {
             diagnosticCertainty: "ရောဂါရှာဖွေရေး သေချာမှု-",
           },
           sections: {
-            executiveSummaryTitle: "စီမံကိန်း၏အဓိကအချက်အလက်များ",
+            executiveSummaryTitle: "အမှုဆောင်အနှစ်ချုပ်",
             keyTakeawaysTitle: "သော့သွားယူမှုများ",
             reportContainsTitle: "ဒီအစီရင်ခံစာမှာ ဘာတွေပါလဲ။",
             diagnosticReviewTitle: "ရောဂါရှာဖွေရေးသုံးသပ်ချက်",
@@ -6778,7 +6778,7 @@ export const my: TranslationDictionaryOverride = {
         processing: "ဆောင်ရွက်နေသည်။",
         completed: "ပြီးသွားပြီ",
         failed: "မအောင်မြင်",
-        unknown: "မသိ",
+        unknown: "မသိရှိရပါ",
       },
       errors: {
         unknownIntent: "တောင်းဆိုချက် မမှန်ကန်ပါ။",
@@ -6843,7 +6843,7 @@ export const my: TranslationDictionaryOverride = {
       pageTitle: "သုတေသန ပံ့ပိုးကူညီမှု",
       pageDescriptionTemplate:
         "{name}၊ သင့်စည်းကမ်းချက်များအပေါ် အတည်ပြုထားသော သုတေသနကို ပံ့ပိုးပေးပါ။ ကမ်ပိန်းတစ်ခုစီတွင် ပါဝင်ပါ၊ အချိန်မရွေး ရုပ်သိမ်းရန်နှင့် လျော်ကြေးငွေကို တစ်နေရာတည်းတွင် ခြေရာခံပါ။",
-      nameFallback: "သည်းခံပါ။",
+      nameFallback: "လူနာ",
       summaryCards: {
         earnings: {
           title: "တစ်သက်တာဝင်ငွေများ",
@@ -6853,7 +6853,7 @@ export const my: TranslationDictionaryOverride = {
           title: "တက်ကြွသောသဘောဆန္ဒများ",
           valueTemplate: "{active} / {total}",
           helper: "သင်၏ ခွဲခြားသတ်မှတ်ထားသော ဒေတာကို ကမ်ပိန်းမည်မျှ လက်ခံနိုင်သည်ကို ခြေရာခံပါ။",
-          activeLabel: "လှုပ်လှုပ်ရှားရှား",
+          activeLabel: "အသုံးပြုနေဆဲ",
         },
         privacy: {
           title: "ကိုယ်ရေးကိုယ်တာအာမခံချက်",
@@ -6867,7 +6867,7 @@ export const my: TranslationDictionaryOverride = {
         },
       },
       empty: {
-        title: "ပံ့ပိုးကူညီမှု လှုံ့ဆော်မှုများ မရရှိနိုင်ပါ။",
+        title: "ပံ့ပိုးကူညီမှု ကမ်ပိန်းများ မရရှိနိုင်ပါ။",
         description:
           "Polaris သည် သင့်နှင့်ကိုက်ညီရန် လုံလောက်သောဖွဲ့စည်းပုံဒေတာရှိသည်နှင့် အရည်အချင်းပြည့်မီသော သုတေသန ကမ်ပိန်းများကို ဤနေရာတွင် တွေ့ရပါမည်။",
         cta: "စာရွက်စာတမ်းများကို ပြန်လည်သုံးသပ်ပါ။",
@@ -6886,7 +6886,7 @@ export const my: TranslationDictionaryOverride = {
       protection: {
         title: "သင့်ဒေတာကို ကျွန်ုပ်တို့ ဘယ်လိုကာကွယ်မလဲ။",
         description:
-          "ကမ်ပိန်းတိုင်းသည် ပံ့ပိုးကူညီသည့်အဖွဲ့အစည်းနှင့် လျော်ကြေးသတ်မှတ်ချက်များကို ရှေ့တန်းတင် ထုတ်ပြန်ပါသည်။ သဘောတူညီချက်ကို သင်ချက်ချင်း ပြန်လည်ရုပ်သိမ်းနိုင်ပြီး လှုံ့ဆော်မှုတစ်ခုလျှင် ထုတ်ယူမှုမှတ်တမ်းနှင့် ပေးချေမှုအခြေအနေတို့ကို အမြဲပြန်လည်သုံးသပ်နိုင်မည်ဖြစ်သည်။",
+          "ကမ်ပိန်းတိုင်းသည် ပံ့ပိုးကူညီသည့်အဖွဲ့အစည်းနှင့် လျော်ကြေးသတ်မှတ်ချက်များကို ရှေ့တန်းတင် ထုတ်ပြန်ပါသည်။ သဘောတူညီချက်ကို သင်ချက်ချင်း ပြန်လည်ရုပ်သိမ်းနိုင်ပြီး ကမ်ပိန်းတစ်ခုလျှင် ထုတ်ယူမှုမှတ်တမ်းနှင့် ပေးချေမှုအခြေအနေတို့ကို အမြဲပြန်လည်သုံးသပ်နိုင်မည်ဖြစ်သည်။",
         rules: {
           title: "အစီအစဉ်စည်းမျဉ်းများ",
           items: {
@@ -6917,7 +6917,7 @@ export const my: TranslationDictionaryOverride = {
         empty:
           "အတွဲလိုက်ပွဲများ မရှိသေးပါ။ မှတ်တမ်းအသစ်များ အပ်လုဒ်လုပ်ပါ သို့မဟုတ် နောက်တစ်ကြိမ် ပြန်လည်စတင်ပြီးနောက် ပြန်လည်စစ်ဆေးပါ။",
         table: {
-          campaign: "လှုံ့ဆော်မှု",
+          campaign: "ကမ်ပိန်း",
           reason: "အကြောင်းပြချက်",
           matchedAt: "လိုက်ဖက်သည်။",
         },
@@ -6925,7 +6925,7 @@ export const my: TranslationDictionaryOverride = {
         reasonFallback: "အစုအဖွဲ့ သတ်မှတ်ချက်များနှင့် ကိုက်ညီသည်။",
       },
       campaigns: {
-        title: "လှုံ့ဆော်မှုများ",
+        title: "ကမ်ပိန်းများ",
         description:
           "သတ်မှတ်ချက်ပြည့်မီသော ပရိုဂရမ်များကို ရှာဖွေပါ၊ ထို့နောက် လိုအပ်သည့်အခါတိုင်း သဘောတူညီချက်ကို ပြောင်းပါ။",
         organizationFallback: "လွတ်လပ်သောလေ့လာမှု",
@@ -6975,7 +6975,7 @@ export const my: TranslationDictionaryOverride = {
           recentReferences: "လတ်တလော ငွေပေးချေမှု ကိုးကားချက်များ",
           noReferences:
             "ပေးချေမှု ရည်ညွှန်းချက်များ မရှိသေးပါ။ သင်ချက်ချင်းပြန်လည်ရုပ်သိမ်းနိုင်ပါသေးသည်—ပြောင်းလဲမှုများကို ချက်ချင်းလုပ်ဆောင်နိုင်သည်။",
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
           submit: "သဘောတူညီချက်ကို ရုပ်သိမ်းပါ။",
           submitting: "ရုပ်သိမ်းနေသည်...",
         },
@@ -6985,7 +6985,7 @@ export const my: TranslationDictionaryOverride = {
             "ငွေပေးချေမှုများကို မှတ်တမ်းတင်ထားခြင်းမရှိသေးပါ။ အတွဲလိုက် ညှိနှိုင်းလိုက်သည်နှင့်အမျှ၊ ထည့်သွင်းမှုများ ဤနေရာတွင် ပေါ်လာပါမည်။",
           table: {
             amount: "ပမာဏ",
-            type: "ရိုက်ပါ။",
+            type: "အမျိုးအစား",
             status: "အဆင့်အတန်း",
             notes: "မှတ်စုများ",
           },
@@ -7073,7 +7073,7 @@ export const my: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "ဆုကြေးငွေများကို ခြေရာခံပါ။",
             description:
-              "ငွေပေးချေမှုဝန်ထမ်းသည် အသုတ်လိုက်သည်နှင့် ဆိုင်းငံ့ထားသော ပေးချေမှုများကို တင်ပြရန် ရွှေ့သည်။ လက်ထောက်အိမ်တွင် သင့်အား ကျွန်ုပ်တို့ အကြောင်းကြားပါသည်။",
+              "ငွေပေးချေမှုဝန်ထမ်းသည် အသုတ်လိုက်သည်နှင့် ဆိုင်းငံ့ထားသော ပေးချေမှုများကို တင်ပြရန် ရွှေ့သည်။ လက်ထောက်ပင်မတွင် သင့်အား ကျွန်ုပ်တို့ အကြောင်းကြားပါသည်။",
           },
           controlExports: {
             title: "ပို့ကုန်များကို ထိန်းချုပ်ပါ။",
@@ -7102,7 +7102,7 @@ export const my: TranslationDictionaryOverride = {
       empty:
         "ဤစစ်ထုတ်ခြင်းအတွက် ရလဒ်မရှိပါ။ မကြာသေးမီက စာရွက်စာတမ်းများသည် ဤဇယားကို အလိုအလျောက် ဖြည့်ပေးလိမ့်မည်— သင် တစ်ခုခုလိုအပ်ပါက မြန်မြန်ဆန်ဆန် ဖတ်ရှုခြင်းကို ကိုယ်တိုင်ရေးမှတ်ပါ။",
       table: {
-        biomarker: "Biomarker",
+        biomarker: "ဇီဝအမှတ်အသား",
         trend: "လမ်းကြောင်းသစ်",
         latestValue: "နောက်ဆုံးတန်ဖိုး",
         referenceRange: "အကိုးအကား ပါဝင်ပါတယ်။",
@@ -7153,7 +7153,7 @@ export const my: TranslationDictionaryOverride = {
         description:
           "သင့်ခေတ်ရေစီးကြောင်းများကို ခေတ်မီနေစေရန်နှင့် ရည်ညွှန်းသည့်အပိုင်းများနှင့် နှိုင်းယှဉ်ပုံနှင့်ပတ်သက်၍ ချက်ချင်းတုံ့ပြန်ချက်ရယူရန် ဓာတ်ခွဲခန်းရလဒ်အသစ်တစ်ခုကို မှတ်တမ်းတင်ပါ။",
         form: {
-          biomarkerLabel: "Biomarker",
+          biomarkerLabel: "ဇီဝအမှတ်အသား",
           biomarkerPlaceholder: "ဥပမာ CA-125",
           valueLabel: "တန်ဖိုး",
           unitLabel: "ယူနစ်",
@@ -7164,7 +7164,7 @@ export const my: TranslationDictionaryOverride = {
           observedLabel: "စောင့်ကြည့်ခဲ့သည်။",
           saveButton: "စာဖတ်ခြင်းကို သိမ်းဆည်းပါ။",
           saving: "သိမ်းဆည်းနေသည်...",
-          cancel: "မလုပ်တော့",
+          cancel: "မလုပ်တော့ပါ",
         },
       },
       toasts: {
@@ -7216,7 +7216,7 @@ export const my: TranslationDictionaryOverride = {
           nameEmail: "အမည် & Email",
           nameEmailTemplate: "{name}, {email}",
           currentSignIn: "လက်ရှိ အကောင့်ဝင်ပါ။",
-          signedInAs: "သင်သည် {email} အဖြစ် လက်မှတ်ထိုးဝင်ထားသည်။",
+          signedInAs: "သင်သည် {email} အဖြစ် ဝင်ရောက်ထားသည်။",
           deleteAccount: "အကောင့်ဖျက်ပါ။",
           deleteDescription: "သင့်အကောင့်ကို အပြီးတိုင်ဖျက်ပါ။",
           deleteDialog: {
@@ -7253,7 +7253,7 @@ export const my: TranslationDictionaryOverride = {
             empty: "ငွေပေးငွေယူ မှတ်တမ်းမတင်ရသေးပါ။",
             headers: {
               date: "ရက်စွဲ",
-              type: "ရိုက်ပါ။",
+              type: "အမျိုးအစား",
               description: "ဖော်ပြချက်",
               amount: "ပမာဏ",
             },
@@ -7473,7 +7473,7 @@ export const my: TranslationDictionaryOverride = {
             },
             biomarkers: {
               name: "ဇီဝအမှတ်အသားများ",
-              description: "biomarker ရလဒ်များနှင့် သတိပေးချက်များ အတွက် အသိပေးချက်များ",
+              description: "ဇီဝအမှတ်အသား ရလဒ်များနှင့် သတိပေးချက်များ အတွက် အသိပေးချက်များ",
             },
             tasks: {
               name: "လုပ်ဆောင်စရာများနှင့် သတိပေးချက်များ",
@@ -7533,7 +7533,7 @@ export const my: TranslationDictionaryOverride = {
             title: "သေချာလား?",
             description:
               "အခြားဆက်ရှင်များမှ ထွက်လိုသည်မှာ သေချာပါသလား။ ၎င်းသည် လက်ရှိတစ်ခုမှလွဲ၍ ဆက်ရှင်အားလုံးမှ သင့်အား ထွက်ပါမည်။",
-            cancel: "မလုပ်တော့",
+            cancel: "မလုပ်တော့ပါ",
             confirm: "ဆိုင်းအောက်",
             confirming: "ထွက်နေသည်…",
           },
