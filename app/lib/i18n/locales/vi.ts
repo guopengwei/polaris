@@ -7840,3 +7840,53 @@ vi.staticPages!.help!.faqs![10] = {
 
 vi.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
   "Tìm kiếm chuyên sâu";
+
+// Lab result document intelligence copy.
+Object.assign(vi.common!.patientContextSnapshot!.headings!, {
+  labResults: "## Kết quả xét nghiệm",
+  cancerBiomarkers: "## Dấu ấn ung thư",
+});
+
+vi.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "Xét nghiệm",
+    value: "Giá trị",
+    range: "Khoảng",
+    category: "Nhóm",
+    relevance: "Mức liên quan",
+    flagged: "Được đánh dấu",
+    observed: "Ngày ghi nhận",
+  },
+};
+
+Object.assign(vi.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "Đang hiển thị {results} kết quả · {readings} lần ghi · {flagged} lần bất thường",
+});
+
+Object.assign(vi.dashboard!.biomarkers!.table!, {
+  test: "Xét nghiệm",
+});
+
+Object.assign(vi.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "Cần chú ý",
+    description:
+      "Kết quả xét nghiệm ngoài khoảng tham chiếu hoặc được đánh dấu bất thường.",
+  },
+  cancerBiomarkers: {
+    title: "Dấu ấn ung thư",
+    description:
+      "Dấu ấn khối u, xét nghiệm phân tử và các kết quả liên quan đến ung thư.",
+  },
+  treatmentMonitoring: {
+    title: "Theo dõi điều trị",
+    description:
+      "Các xét nghiệm dùng để theo dõi an toàn và đáp ứng trong quá trình điều trị ung thư.",
+  },
+  otherRelevant: {
+    title: "Kết quả liên quan khác",
+    description:
+      "Các kết quả xét nghiệm khác có thể ảnh hưởng đến kế hoạch chăm sóc hoặc tái khám.",
+  },
+});

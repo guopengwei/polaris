@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: translations use curly brace placeholders
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const lo: TranslationDictionaryOverride = {
@@ -7529,3 +7530,49 @@ export const lo: TranslationDictionaryOverride = {
     },
   },
 };
+
+// Lab result document intelligence copy.
+Object.assign(lo.common!.patientContextSnapshot!.headings!, {
+  labResults: "## ຜົນກວດຫ້ອງປະລິບັດການ",
+  cancerBiomarkers: "## ເຄື່ອງໝາຍຊີວະພາບມະເຮັງ",
+});
+
+lo.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "ການກວດ",
+    value: "ຄ່າ",
+    range: "ຂອບເຂດ",
+    category: "ໝວດໝູ່",
+    relevance: "ຄວາມກ່ຽວຂ້ອງ",
+    flagged: "ຖືກໝາຍ",
+    observed: "ວັນທີກວດ",
+  },
+};
+
+Object.assign(lo.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "ກຳລັງສະແດງຜົນກວດ {results} · {readings} ການອ່ານທັງໝົດ · {flagged} ຢູ່ນອກຂອບເຂດ",
+});
+
+Object.assign(lo.dashboard!.biomarkers!.table!, {
+  test: "ການກວດ",
+});
+
+Object.assign(lo.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "ຕ້ອງໃສ່ໃຈ",
+    description: "ຜົນກວດຫ້ອງປະລິບັດການທີ່ຢູ່ນອກຂອບເຂດອ້າງອີງ ຫຼື ຖືກໝາຍວ່າຜິດປົກກະຕິ.",
+  },
+  cancerBiomarkers: {
+    title: "ເຄື່ອງໝາຍຊີວະພາບມະເຮັງ",
+    description: "ເຄື່ອງໝາຍເນື້ອງອກ, ການກວດລະດັບໂມເລກຸນ ແລະ ຜົນອື່ນໆທີ່ກ່ຽວກັບມະເຮັງ.",
+  },
+  treatmentMonitoring: {
+    title: "ການຕິດຕາມການຮັກສາ",
+    description: "ການກວດທີ່ໃຊ້ຕິດຕາມຄວາມປອດໄພ ແລະ ການຕອບສະໜອງລະຫວ່າງການຮັກສາມະເຮັງ.",
+  },
+  otherRelevant: {
+    title: "ຜົນອື່ນທີ່ກ່ຽວຂ້ອງ",
+    description: "ຜົນກວດອື່ນໆທີ່ອາດມີຜົນຕໍ່ແຜນການດູແລ ຫຼື ການຕິດຕາມ.",
+  },
+});

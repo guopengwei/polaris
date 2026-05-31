@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const sw: TranslationDictionaryOverride = {
@@ -7816,3 +7817,53 @@ export const sw: TranslationDictionaryOverride = {
     },
   },
 };
+
+// Lab result document intelligence copy.
+Object.assign(sw.common!.patientContextSnapshot!.headings!, {
+  labResults: "## Matokeo ya maabara",
+  cancerBiomarkers: "## Biomarker za saratani",
+});
+
+sw.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "Kipimo",
+    value: "Thamani",
+    range: "Kiwango",
+    category: "Aina",
+    relevance: "Umuhimu",
+    flagged: "Imewekwa alama",
+    observed: "Ilipimwa",
+  },
+};
+
+Object.assign(sw.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "Inaonyesha matokeo {results} · jumla ya usomaji {readings} · {flagged} nje ya kiwango",
+});
+
+Object.assign(sw.dashboard!.biomarkers!.table!, {
+  test: "Kipimo",
+});
+
+Object.assign(sw.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "Yanahitaji umakini",
+    description:
+      "Matokeo ya maabara yaliyo nje ya kiwango cha marejeo au yaliyotiwa alama kuwa si ya kawaida.",
+  },
+  cancerBiomarkers: {
+    title: "Biomarker za saratani",
+    description:
+      "Alama za uvimbe, vipimo vya molekuli, na matokeo mengine yanayohusiana na saratani.",
+  },
+  treatmentMonitoring: {
+    title: "Ufuatiliaji wa matibabu",
+    description:
+      "Vipimo vinavyotumika kufuatilia usalama na mwitikio wakati wa matibabu ya saratani.",
+  },
+  otherRelevant: {
+    title: "Matokeo mengine muhimu",
+    description:
+      "Matokeo mengine ya maabara yanayoweza kuathiri mpango wa huduma au ufuatiliaji.",
+  },
+});

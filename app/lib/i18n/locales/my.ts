@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: translations use curly brace placeholders
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const my: TranslationDictionaryOverride = {
@@ -7649,3 +7650,51 @@ export const my: TranslationDictionaryOverride = {
     },
   },
 };
+
+// Lab result document intelligence copy.
+Object.assign(my.common!.patientContextSnapshot!.headings!, {
+  labResults: "## ဓာတ်ခွဲခန်းရလဒ်များ",
+  cancerBiomarkers: "## ကင်ဆာ ဇီဝအမှတ်အသားများ",
+});
+
+my.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "စမ်းသပ်မှု",
+    value: "တန်ဖိုး",
+    range: "စံအကွာအဝေး",
+    category: "အမျိုးအစား",
+    relevance: "သက်ဆိုင်မှု",
+    flagged: "အမှတ်ပြထားသည်",
+    observed: "စစ်ဆေးသည့်နေ့",
+  },
+};
+
+Object.assign(my.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "{results} ရလဒ်(များ)ကို ပြသခြင်း · {readings} စုစုပေါင်းဖတ်ရှုခြင်း · {flagged} ဘောင်ပြင်ပ",
+});
+
+Object.assign(my.dashboard!.biomarkers!.table!, {
+  test: "စမ်းသပ်မှု",
+});
+
+Object.assign(my.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "သတိပြုရန်လိုအပ်သည်",
+    description: "စံအကွာအဝေးပြင်ပရှိ သို့မဟုတ် မမှန်ကန်ဟု အမှတ်ပြထားသော ဓာတ်ခွဲခန်းရလဒ်များ။",
+  },
+  cancerBiomarkers: {
+    title: "ကင်ဆာ ဇီဝအမှတ်အသားများ",
+    description:
+      "အကျိတ်အမှတ်အသားများ၊ မော်လီကျူးစမ်းသပ်မှုများနှင့် ကင်ဆာနှင့်ဆိုင်သော အခြားရလဒ်များ။",
+  },
+  treatmentMonitoring: {
+    title: "ကုသမှုစောင့်ကြည့်ခြင်း",
+    description: "ကင်ဆာကုသမှုအတွင်း လုံခြုံမှုနှင့် တုံ့ပြန်မှုကို စောင့်ကြည့်ရန် အသုံးပြုသော စမ်းသပ်မှုများ။",
+  },
+  otherRelevant: {
+    title: "အခြားသက်ဆိုင်သောရလဒ်များ",
+    description:
+      "စောင့်ရှောက်မှုအစီအစဉ် သို့မဟုတ် နောက်ဆက်တွဲစစ်ဆေးမှုအပေါ် သက်ရောက်နိုင်သော အခြားဓာတ်ခွဲခန်းရလဒ်များ။",
+  },
+});

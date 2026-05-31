@@ -7441,3 +7441,49 @@ zh.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
 zh.dashboard!.deepSearch!.credits!.available = "可用 {count} 积分{s}";
 zh.dashboard!.deepSearch!.credits!.freeTrial =
   "剩余 {runs} 个免费积分{s_runs}（{credits} 个免费试用积分{s_credits}）";
+
+// Lab result document intelligence copy.
+Object.assign(zh.common!.patientContextSnapshot!.headings!, {
+  labResults: "## 实验室结果",
+  cancerBiomarkers: "## 癌症生物标志物",
+});
+
+zh.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "检测项目",
+    value: "结果",
+    range: "参考范围",
+    category: "类别",
+    relevance: "相关性",
+    flagged: "异常",
+    observed: "检测日期",
+  },
+};
+
+Object.assign(zh.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "显示 {results} 个结果 · 共 {readings} 个读数 · {flagged} 个异常",
+});
+
+Object.assign(zh.dashboard!.biomarkers!.table!, {
+  test: "检测项目",
+});
+
+Object.assign(zh.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "需要关注",
+    description: "超出参考范围或被标记异常的实验室结果。",
+  },
+  cancerBiomarkers: {
+    title: "癌症生物标志物",
+    description: "肿瘤标志物、分子检测和其他与癌症相关的结果。",
+  },
+  treatmentMonitoring: {
+    title: "治疗监测",
+    description: "常用于癌症治疗期间监测安全性和反应的检查。",
+  },
+  otherRelevant: {
+    title: "其他相关结果",
+    description: "可能影响护理计划或随访的其他实验室结果。",
+  },
+});

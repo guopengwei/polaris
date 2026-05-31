@@ -7859,3 +7859,53 @@ id.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
   "Pencarian mendalam";
 id.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
   "Dewan Tumor Molekuler";
+
+// Lab result document intelligence copy.
+Object.assign(id.common!.patientContextSnapshot!.headings!, {
+  labResults: "## Hasil Lab",
+  cancerBiomarkers: "## Biomarker Kanker",
+});
+
+id.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "Tes",
+    value: "Nilai",
+    range: "Rentang",
+    category: "Kategori",
+    relevance: "Relevansi",
+    flagged: "Ditandai",
+    observed: "Diamati",
+  },
+};
+
+Object.assign(id.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "Menampilkan {results} hasil · {readings} catatan total · {flagged} di luar rentang",
+});
+
+Object.assign(id.dashboard!.biomarkers!.table!, {
+  test: "Tes",
+});
+
+Object.assign(id.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "Perlu perhatian",
+    description:
+      "Hasil lab di luar rentang rujukan atau ditandai tidak normal.",
+  },
+  cancerBiomarkers: {
+    title: "Biomarker kanker",
+    description:
+      "Penanda tumor, tes molekuler, dan hasil lain yang terkait kanker.",
+  },
+  treatmentMonitoring: {
+    title: "Pemantauan pengobatan",
+    description:
+      "Tes yang digunakan untuk memantau keamanan dan respons selama perawatan kanker.",
+  },
+  otherRelevant: {
+    title: "Hasil relevan lain",
+    description:
+      "Hasil lab lain yang dapat memengaruhi rencana perawatan atau tindak lanjut.",
+  },
+});

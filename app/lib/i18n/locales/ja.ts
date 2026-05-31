@@ -7750,3 +7750,50 @@ ja.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
 ja.dashboard!.deepSearch!.credits!.available = "{count}クレジット{s}利用可能";
 ja.dashboard!.deepSearch!.credits!.freeTrial =
   "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s_credits}）";
+
+// Lab result document intelligence copy.
+Object.assign(ja.common!.patientContextSnapshot!.headings!, {
+  labResults: "## 検査結果",
+  cancerBiomarkers: "## がんバイオマーカー",
+});
+
+ja.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "検査",
+    value: "値",
+    range: "基準範囲",
+    category: "カテゴリ",
+    relevance: "関連性",
+    flagged: "異常",
+    observed: "測定日",
+  },
+};
+
+Object.assign(ja.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "{results}件の結果 · 合計{readings}件の測定 · {flagged}件が基準範囲外です",
+});
+
+Object.assign(ja.dashboard!.biomarkers!.table!, {
+  test: "検査",
+});
+
+Object.assign(ja.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "注意が必要",
+    description: "基準範囲外、または異常として記録された検査結果です。",
+  },
+  cancerBiomarkers: {
+    title: "がんバイオマーカー",
+    description: "腫瘍マーカー、分子検査、その他がんに関連する結果です。",
+  },
+  treatmentMonitoring: {
+    title: "治療モニタリング",
+    description:
+      "がん治療中の安全性や反応を確認するためによく使われる検査です。",
+  },
+  otherRelevant: {
+    title: "その他の関連結果",
+    description: "ケア計画やフォローアップに影響する可能性がある検査結果です。",
+  },
+});

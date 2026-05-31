@@ -7879,3 +7879,53 @@ ms.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
   "Carian Mendalam";
 ms.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
   "Lembaga Tumor Molekul";
+
+// Lab result document intelligence copy.
+Object.assign(ms.common!.patientContextSnapshot!.headings!, {
+  labResults: "## Keputusan Makmal",
+  cancerBiomarkers: "## Biomarker Kanser",
+});
+
+ms.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "Ujian",
+    value: "Nilai",
+    range: "Julat",
+    category: "Kategori",
+    relevance: "Kerelevanan",
+    flagged: "Ditanda",
+    observed: "Diperhatikan",
+  },
+};
+
+Object.assign(ms.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "Menunjukkan {results} keputusan · {readings} bacaan keseluruhan · {flagged} di luar julat",
+});
+
+Object.assign(ms.dashboard!.biomarkers!.table!, {
+  test: "Ujian",
+});
+
+Object.assign(ms.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "Perlu perhatian",
+    description:
+      "Keputusan makmal di luar julat rujukan atau ditanda tidak normal.",
+  },
+  cancerBiomarkers: {
+    title: "Biomarker kanser",
+    description:
+      "Penanda tumor, ujian molekul dan keputusan lain yang berkaitan dengan kanser.",
+  },
+  treatmentMonitoring: {
+    title: "Pemantauan rawatan",
+    description:
+      "Ujian yang digunakan untuk memantau keselamatan dan tindak balas semasa rawatan kanser.",
+  },
+  otherRelevant: {
+    title: "Keputusan relevan lain",
+    description:
+      "Keputusan makmal lain yang boleh mempengaruhi pelan penjagaan atau susulan.",
+  },
+});
