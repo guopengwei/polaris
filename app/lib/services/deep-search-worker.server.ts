@@ -436,14 +436,16 @@ export async function buildDeepSearchContext(
       .limit(1)
       .then((rows) => rows[0] ?? null));
 
-  const biomarkers = await db.query.biomarkerResults.findMany({
-    where: eq(biomarkerResults.patientId, patientId),
-    orderBy: (table, { desc: orderDesc }) => [
-      orderDesc(table.observedAt),
-      orderDesc(table.createdAt),
-    ],
-    limit: biomarkerLimit,
-  });
+  const biomarkers = (
+    await db.query.biomarkerResults.findMany({
+      where: eq(biomarkerResults.patientId, patientId),
+      orderBy: (table, { desc: orderDesc }) => [
+        orderDesc(table.observedAt),
+        orderDesc(table.createdAt),
+      ],
+      limit: biomarkerLimit,
+    })
+  ).filter((row) => row.category === "cancer_biomarker");
 
   return {
     snapshotId: resolvedSnapshot?.id ?? null,
