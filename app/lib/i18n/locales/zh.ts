@@ -7469,6 +7469,36 @@ Object.assign(zh.dashboard!.biomarkers!.table!, {
   test: "检测项目",
 });
 
+Object.assign(zh.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "暂无可显示的数值型实验室结果趋势。添加一个带数字的检验值即可查看趋势。",
+  emptyNoReadings:
+    "尚未记录任何实验室结果。添加第一个检验值后，助手就能显示趋势和警报。",
+  flaggedOneTemplate:
+    "Polaris 已标记 1 个实验室结果。{biomarker} 测得 {value}{unit}{dateLabel}。",
+  flaggedManyTemplate:
+    "Polaris 已标记 {count} 个实验室结果。{biomarker} 测得 {value}{unit}{dateLabel}。",
+  inRangeOneTemplate:
+    "该实验室结果趋势处于范围内。最新 {biomarker} 记录为 {value}{unit}{dateLabel}。",
+  inRangeManyTemplate:
+    "所有 {count} 个数值型实验室结果趋势均处于范围内。最新 {biomarker} 记录为 {value}{unit}{dateLabel}。",
+});
+
+Object.assign(zh.dashboard!.biomarkers!.dialog!, {
+  title: "添加实验室结果",
+  description: "记录实验室结果以保持趋势更新，并与参考范围进行比较。",
+});
+
+Object.assign(zh.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "检测项目",
+  biomarkerPlaceholder: "例如：血红蛋白或 CA 125",
+});
+
+Object.assign(zh.dashboard!.biomarkers!.toasts!, {
+  saved: "实验室结果已保存。",
+  saveError: "无法保存该实验室结果，请重试。",
+});
+
 Object.assign(zh.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "需要关注",

@@ -7897,6 +7897,38 @@ Object.assign(es.dashboard!.biomarkers!.table!, {
   test: "Prueba",
 });
 
+Object.assign(es.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "No hay tendencias numéricas de resultados de laboratorio para mostrar. Añade un valor de laboratorio numérico para ver tendencias.",
+  emptyNoReadings:
+    "Aún no se han registrado resultados de laboratorio. Añade tu primer valor de laboratorio para que el asistente muestre tendencias y alertas.",
+  flaggedOneTemplate:
+    "Polaris marcó 1 resultado de laboratorio. {biomarker} se midió en {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris marcó {count} resultados de laboratorio. {biomarker} se midió en {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "Este resultado de laboratorio está dentro del rango. Último registro de {biomarker}: {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "Los {count} resultados de laboratorio numéricos están dentro del rango. Último registro de {biomarker}: {value}{unit}{dateLabel}.",
+});
+
+Object.assign(es.dashboard!.biomarkers!.dialog!, {
+  title: "Añadir resultado de laboratorio",
+  description:
+    "Registra un resultado de laboratorio para mantener las tendencias actualizadas y compararlo con los rangos de referencia.",
+});
+
+Object.assign(es.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "Prueba",
+  biomarkerPlaceholder: "Ej.: hemoglobina o CA 125",
+});
+
+Object.assign(es.dashboard!.biomarkers!.toasts!, {
+  saved: "Resultado de laboratorio guardado.",
+  saveError:
+    "No pudimos guardar ese resultado de laboratorio. Inténtalo de nuevo.",
+});
+
 Object.assign(es.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "Requieren atención",

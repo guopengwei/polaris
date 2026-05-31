@@ -7845,6 +7845,37 @@ Object.assign(sw.dashboard!.biomarkers!.table!, {
   test: "Kipimo",
 });
 
+Object.assign(sw.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "Hakuna mienendo ya nambari ya matokeo ya maabara ya kuonyesha. Ongeza thamani ya maabara yenye nambari ili kuona mienendo.",
+  emptyNoReadings:
+    "Hakuna matokeo ya maabara yaliyorekodiwa bado. Ongeza thamani yako ya kwanza ya maabara ili msaidizi aonyeshe mienendo na tahadhari.",
+  flaggedOneTemplate:
+    "Polaris imeweka alama kwenye tokeo 1 la maabara. {biomarker} ilipimwa kuwa {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris imeweka alama kwenye matokeo {count} ya maabara. {biomarker} ilipimwa kuwa {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "Tokeo hili la maabara linaendelea ndani ya kiwango. {biomarker} ya karibuni ilirekodiwa kuwa {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "Matokeo yote {count} ya maabara ya nambari yanaendelea ndani ya kiwango. {biomarker} ya karibuni ilirekodiwa kuwa {value}{unit}{dateLabel}.",
+});
+
+Object.assign(sw.dashboard!.biomarkers!.dialog!, {
+  title: "Ongeza tokeo la maabara",
+  description:
+    "Rekodi tokeo la maabara ili kusasisha mienendo na kulinganisha na viwango vya marejeo.",
+});
+
+Object.assign(sw.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "Kipimo",
+  biomarkerPlaceholder: "mf. Hemoglobini au CA 125",
+});
+
+Object.assign(sw.dashboard!.biomarkers!.toasts!, {
+  saved: "Tokeo la maabara limehifadhiwa.",
+  saveError: "Hatukuweza kuhifadhi tokeo hilo la maabara. Jaribu tena.",
+});
+
 Object.assign(sw.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "Yanahitaji umakini",

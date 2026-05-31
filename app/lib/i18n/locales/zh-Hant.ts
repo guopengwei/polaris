@@ -7479,6 +7479,36 @@ Object.assign(zh_Hant.dashboard!.biomarkers!.table!, {
   test: "檢測項目",
 });
 
+Object.assign(zh_Hant.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "目前沒有可顯示的數值型實驗室結果趨勢。新增一筆含數字的檢驗值即可查看趨勢。",
+  emptyNoReadings:
+    "尚未記錄任何實驗室結果。新增第一筆檢驗值後，助理就能顯示趨勢與警示。",
+  flaggedOneTemplate:
+    "Polaris 已標記 1 筆實驗室結果。{biomarker} 測得 {value}{unit}{dateLabel}。",
+  flaggedManyTemplate:
+    "Polaris 已標記 {count} 筆實驗室結果。{biomarker} 測得 {value}{unit}{dateLabel}。",
+  inRangeOneTemplate:
+    "此實驗室結果目前在範圍內變化。最新 {biomarker} 記錄為 {value}{unit}{dateLabel}。",
+  inRangeManyTemplate:
+    "所有 {count} 筆數值型實驗室結果目前都在範圍內變化。最新 {biomarker} 記錄為 {value}{unit}{dateLabel}。",
+});
+
+Object.assign(zh_Hant.dashboard!.biomarkers!.dialog!, {
+  title: "新增實驗室結果",
+  description: "記錄實驗室結果，讓趨勢保持最新，並與參考範圍比較。",
+});
+
+Object.assign(zh_Hant.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "檢測項目",
+  biomarkerPlaceholder: "例如：血紅素或 CA 125",
+});
+
+Object.assign(zh_Hant.dashboard!.biomarkers!.toasts!, {
+  saved: "實驗室結果已儲存。",
+  saveError: "無法儲存此實驗室結果。請再試一次。",
+});
+
 Object.assign(zh_Hant.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "需要關注",

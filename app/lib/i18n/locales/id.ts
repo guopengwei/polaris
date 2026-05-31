@@ -7887,6 +7887,37 @@ Object.assign(id.dashboard!.biomarkers!.table!, {
   test: "Tes",
 });
 
+Object.assign(id.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "Belum ada tren hasil lab numerik untuk ditampilkan. Tambahkan nilai lab berbentuk angka untuk melihat tren.",
+  emptyNoReadings:
+    "Belum ada hasil lab yang tercatat. Tambahkan nilai lab pertama agar asisten dapat menampilkan tren dan peringatan.",
+  flaggedOneTemplate:
+    "Polaris menandai 1 hasil lab. {biomarker} tercatat {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris menandai {count} hasil lab. {biomarker} tercatat {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "Hasil lab ini bergerak dalam rentang. {biomarker} terbaru tercatat {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "Semua {count} hasil lab numerik bergerak dalam rentang. {biomarker} terbaru tercatat {value}{unit}{dateLabel}.",
+});
+
+Object.assign(id.dashboard!.biomarkers!.dialog!, {
+  title: "Tambahkan hasil lab",
+  description:
+    "Catat hasil lab agar tren tetap terbaru dan dapat dibandingkan dengan rentang rujukan.",
+});
+
+Object.assign(id.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "Tes",
+  biomarkerPlaceholder: "mis. Hemoglobin atau CA 125",
+});
+
+Object.assign(id.dashboard!.biomarkers!.toasts!, {
+  saved: "Hasil lab disimpan.",
+  saveError: "Hasil lab tersebut tidak dapat disimpan. Coba lagi.",
+});
+
 Object.assign(id.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "Perlu perhatian",
