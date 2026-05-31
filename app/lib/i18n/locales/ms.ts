@@ -7907,6 +7907,37 @@ Object.assign(ms.dashboard!.biomarkers!.table!, {
   test: "Ujian",
 });
 
+Object.assign(ms.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "Tiada trend keputusan makmal berangka untuk dipaparkan. Tambah nilai makmal bernombor untuk melihat trend.",
+  emptyNoReadings:
+    "Belum ada keputusan makmal direkodkan. Tambah nilai makmal pertama supaya pembantu dapat memaparkan trend dan amaran.",
+  flaggedOneTemplate:
+    "Polaris menandakan 1 keputusan makmal. {biomarker} diukur pada {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris menandakan {count} keputusan makmal. {biomarker} diukur pada {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "Keputusan makmal ini menunjukkan trend dalam julat. {biomarker} terkini direkodkan pada {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "Kesemua {count} keputusan makmal berangka menunjukkan trend dalam julat. {biomarker} terkini direkodkan pada {value}{unit}{dateLabel}.",
+});
+
+Object.assign(ms.dashboard!.biomarkers!.dialog!, {
+  title: "Tambah keputusan makmal",
+  description:
+    "Rekodkan keputusan makmal untuk memastikan trend sentiasa terkini dan membandingkannya dengan julat rujukan.",
+});
+
+Object.assign(ms.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "Ujian",
+  biomarkerPlaceholder: "cth. Hemoglobin atau CA 125",
+});
+
+Object.assign(ms.dashboard!.biomarkers!.toasts!, {
+  saved: "Keputusan makmal disimpan.",
+  saveError: "Keputusan makmal itu tidak dapat disimpan. Cuba lagi.",
+});
+
 Object.assign(ms.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "Perlu perhatian",

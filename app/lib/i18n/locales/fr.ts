@@ -7854,6 +7854,38 @@ Object.assign(fr.dashboard!.biomarkers!.table!, {
   test: "Test",
 });
 
+Object.assign(fr.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "Aucune tendance numérique de résultat de laboratoire à afficher. Ajoutez une valeur de laboratoire chiffrée pour voir les tendances.",
+  emptyNoReadings:
+    "Aucun résultat de laboratoire n'a encore été saisi. Ajoutez votre première valeur de laboratoire pour que l'assistant affiche les tendances et les alertes.",
+  flaggedOneTemplate:
+    "Polaris a signalé 1 résultat de laboratoire. {biomarker} a été mesuré à {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris a signalé {count} résultats de laboratoire. {biomarker} a été mesuré à {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "Ce résultat de laboratoire évolue dans l'intervalle. Dernier {biomarker} enregistré à {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "Les {count} résultats de laboratoire numériques évoluent dans l'intervalle. Dernier {biomarker} enregistré à {value}{unit}{dateLabel}.",
+});
+
+Object.assign(fr.dashboard!.biomarkers!.dialog!, {
+  title: "Ajouter un résultat de laboratoire",
+  description:
+    "Consignez un résultat de laboratoire pour maintenir vos tendances à jour et le comparer aux intervalles de référence.",
+});
+
+Object.assign(fr.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "Test",
+  biomarkerPlaceholder: "ex. hémoglobine ou CA 125",
+});
+
+Object.assign(fr.dashboard!.biomarkers!.toasts!, {
+  saved: "Résultat de laboratoire enregistré.",
+  saveError:
+    "Nous n'avons pas pu enregistrer ce résultat de laboratoire. Réessayez.",
+});
+
 Object.assign(fr.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "À surveiller",

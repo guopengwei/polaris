@@ -7642,6 +7642,37 @@ Object.assign(ar.dashboard!.biomarkers!.table!, {
   test: "الفحص",
 });
 
+Object.assign(ar.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "لا توجد اتجاهات رقمية لنتائج المختبر لعرضها. أضف نتيجة مختبرية تحتوي على رقم لرؤية الاتجاهات.",
+  emptyNoReadings:
+    "لم تُسجّل أي نتائج مختبرية بعد. أضف أول نتيجة مختبرية ليعرض المساعد الاتجاهات والتنبيهات.",
+  flaggedOneTemplate:
+    "وضع Polaris علامة على نتيجة مختبرية واحدة. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "وضع Polaris علامة على {count} نتائج مختبرية. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "هذه النتيجة المختبرية تتجه ضمن النطاق. آخر {biomarker} سُجّل بقيمة {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "كل {count} من نتائج المختبر الرقمية تتجه ضمن النطاق. آخر {biomarker} سُجّل بقيمة {value}{unit}{dateLabel}.",
+});
+
+Object.assign(ar.dashboard!.biomarkers!.dialog!, {
+  title: "إضافة نتيجة مختبرية",
+  description:
+    "سجّل نتيجة مختبرية لإبقاء الاتجاهات محدّثة ومقارنتها بالنطاقات المرجعية.",
+});
+
+Object.assign(ar.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "الفحص",
+  biomarkerPlaceholder: "مثال: الهيموغلوبين أو CA 125",
+});
+
+Object.assign(ar.dashboard!.biomarkers!.toasts!, {
+  saved: "تم حفظ نتيجة المختبر.",
+  saveError: "تعذر حفظ نتيجة المختبر هذه. حاول مرة أخرى.",
+});
+
 Object.assign(ar.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "تحتاج إلى متابعة",

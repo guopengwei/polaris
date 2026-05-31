@@ -7700,6 +7700,37 @@ Object.assign(ko.dashboard!.biomarkers!.table!, {
   test: "검사",
 });
 
+Object.assign(ko.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "표시할 숫자 검사 결과 추세가 없습니다. 숫자가 포함된 검사값을 추가하면 추세를 볼 수 있습니다.",
+  emptyNoReadings:
+    "아직 기록된 검사 결과가 없습니다. 첫 검사값을 추가하면 어시스턴트가 추세와 알림을 표시할 수 있습니다.",
+  flaggedOneTemplate:
+    "Polaris가 검사 결과 1건을 표시했습니다. {biomarker}는 {value}{unit}{dateLabel}로 측정되었습니다.",
+  flaggedManyTemplate:
+    "Polaris가 검사 결과 {count}건을 표시했습니다. {biomarker}는 {value}{unit}{dateLabel}로 측정되었습니다.",
+  inRangeOneTemplate:
+    "이 검사 결과는 범위 내에서 추세를 보입니다. 최신 {biomarker}는 {value}{unit}{dateLabel}로 기록되었습니다.",
+  inRangeManyTemplate:
+    "숫자 검사 결과 {count}건 모두 범위 내에서 추세를 보입니다. 최신 {biomarker}는 {value}{unit}{dateLabel}로 기록되었습니다.",
+});
+
+Object.assign(ko.dashboard!.biomarkers!.dialog!, {
+  title: "검사 결과 추가",
+  description:
+    "검사 결과를 기록해 추세를 최신 상태로 유지하고 기준 범위와 비교하세요.",
+});
+
+Object.assign(ko.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "검사",
+  biomarkerPlaceholder: "예: 헤모글로빈 또는 CA 125",
+});
+
+Object.assign(ko.dashboard!.biomarkers!.toasts!, {
+  saved: "검사 결과가 저장되었습니다.",
+  saveError: "이 검사 결과를 저장할 수 없습니다. 다시 시도하세요.",
+});
+
 Object.assign(ko.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "주의 필요",

@@ -7778,6 +7778,36 @@ Object.assign(ja.dashboard!.biomarkers!.table!, {
   test: "検査",
 });
 
+Object.assign(ja.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "表示できる数値の検査結果トレンドはありません。数値を含む検査値を追加するとトレンドを確認できます。",
+  emptyNoReadings:
+    "検査結果はまだ記録されていません。最初の検査値を追加すると、アシスタントがトレンドやアラートを表示できます。",
+  flaggedOneTemplate:
+    "Polaris は1件の検査結果を異常として記録しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
+  flaggedManyTemplate:
+    "Polaris は{count}件の検査結果を異常として記録しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
+  inRangeOneTemplate:
+    "この検査結果は基準範囲内で推移しています。最新の {biomarker} は {value}{unit}{dateLabel} に記録されました。",
+  inRangeManyTemplate:
+    "{count}件すべての数値検査結果が基準範囲内で推移しています。最新の {biomarker} は {value}{unit}{dateLabel} に記録されました。",
+});
+
+Object.assign(ja.dashboard!.biomarkers!.dialog!, {
+  title: "検査結果を追加",
+  description: "検査結果を記録してトレンドを最新に保ち、基準範囲と比較します。",
+});
+
+Object.assign(ja.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "検査",
+  biomarkerPlaceholder: "例: ヘモグロビンまたは CA 125",
+});
+
+Object.assign(ja.dashboard!.biomarkers!.toasts!, {
+  saved: "検査結果を保存しました。",
+  saveError: "この検査結果を保存できませんでした。もう一度お試しください。",
+});
+
 Object.assign(ja.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "注意が必要",

@@ -7558,6 +7558,36 @@ Object.assign(lo.dashboard!.biomarkers!.table!, {
   test: "ການກວດ",
 });
 
+Object.assign(lo.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "ບໍ່ມີແນວໂນ້ມຜົນກວດແບບຕົວເລກໃຫ້ສະແດງ. ເພີ່ມຄ່າຜົນກວດທີ່ມີຕົວເລກເພື່ອເບິ່ງແນວໂນ້ມ.",
+  emptyNoReadings:
+    "ຍັງບໍ່ມີຜົນກວດຖືກບັນທຶກ. ເພີ່ມຄ່າຜົນກວດທຳອິດເພື່ອໃຫ້ຜູ້ຊ່ວຍສະແດງແນວໂນ້ມ ແລະ ການແຈ້ງເຕືອນ.",
+  flaggedOneTemplate:
+    "Polaris ໄດ້ໝາຍຜົນກວດ 1 ລາຍການ. {biomarker} ວັດໄດ້ {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris ໄດ້ໝາຍຜົນກວດ {count} ລາຍການ. {biomarker} ວັດໄດ້ {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "ຜົນກວດນີ້ມີແນວໂນ້ມຢູ່ໃນຂອບເຂດ. {biomarker} ຫຼ້າສຸດຖືກບັນທຶກ {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "ຜົນກວດແບບຕົວເລກທັງ {count} ລາຍການມີແນວໂນ້ມຢູ່ໃນຂອບເຂດ. {biomarker} ຫຼ້າສຸດຖືກບັນທຶກ {value}{unit}{dateLabel}.",
+});
+
+Object.assign(lo.dashboard!.biomarkers!.dialog!, {
+  title: "ເພີ່ມຜົນກວດ",
+  description: "ບັນທຶກຜົນກວດເພື່ອໃຫ້ແນວໂນ້ມທັນສະໄໝ ແລະ ປຽບທຽບກັບຂອບເຂດອ້າງອີງ.",
+});
+
+Object.assign(lo.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "ການກວດ",
+  biomarkerPlaceholder: "ຕົວຢ່າງ: Hemoglobin ຫຼື CA 125",
+});
+
+Object.assign(lo.dashboard!.biomarkers!.toasts!, {
+  saved: "ບັນທຶກຜົນກວດແລ້ວ.",
+  saveError: "ບໍ່ສາມາດບັນທຶກຜົນກວດນີ້ໄດ້. ລອງອີກຄັ້ງ.",
+});
+
 Object.assign(lo.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "ຕ້ອງໃສ່ໃຈ",

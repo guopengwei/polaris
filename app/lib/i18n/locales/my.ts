@@ -7678,6 +7678,37 @@ Object.assign(my.dashboard!.biomarkers!.table!, {
   test: "စမ်းသပ်မှု",
 });
 
+Object.assign(my.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "ပြသရန် ကိန်းဂဏန်း ဓာတ်ခွဲခန်းရလဒ် လမ်းကြောင်းများ မရှိသေးပါ။ လမ်းကြောင်းများကြည့်ရန် ကိန်းဂဏန်းပါသော ဓာတ်ခွဲခန်းတန်ဖိုးကို ထည့်ပါ။",
+  emptyNoReadings:
+    "ဓာတ်ခွဲခန်းရလဒ်များ မမှတ်တမ်းတင်ရသေးပါ။ လမ်းကြောင်းများနှင့် သတိပေးချက်များကို assistant က ဖော်ပြနိုင်ရန် ပထမဆုံး ဓာတ်ခွဲခန်းတန်ဖိုးကို ထည့်ပါ။",
+  flaggedOneTemplate:
+    "Polaris သည် ဓာတ်ခွဲခန်းရလဒ် 1 ခုကို အမှတ်ပြထားသည်။ {biomarker} ကို {value}{unit}{dateLabel} တိုင်းတာထားသည်။",
+  flaggedManyTemplate:
+    "Polaris သည် ဓာတ်ခွဲခန်းရလဒ် {count} ခုကို အမှတ်ပြထားသည်။ {biomarker} ကို {value}{unit}{dateLabel} တိုင်းတာထားသည်။",
+  inRangeOneTemplate:
+    "ဤဓာတ်ခွဲခန်းရလဒ်သည် ဘောင်အတွင်း လမ်းကြောင်းပြနေသည်။ နောက်ဆုံး {biomarker} ကို {value}{unit}{dateLabel} မှတ်တမ်းတင်ထားသည်။",
+  inRangeManyTemplate:
+    "ကိန်းဂဏန်း ဓာတ်ခွဲခန်းရလဒ် {count} ခုလုံးသည် ဘောင်အတွင်း လမ်းကြောင်းပြနေသည်။ နောက်ဆုံး {biomarker} ကို {value}{unit}{dateLabel} မှတ်တမ်းတင်ထားသည်။",
+});
+
+Object.assign(my.dashboard!.biomarkers!.dialog!, {
+  title: "ဓာတ်ခွဲခန်းရလဒ် ထည့်ရန်",
+  description:
+    "လမ်းကြောင်းများကို နောက်ဆုံးအခြေအနေဖြစ်စေရန်နှင့် စံအကွာအဝေးနှင့် နှိုင်းယှဉ်ရန် ဓာတ်ခွဲခန်းရလဒ်ကို မှတ်တမ်းတင်ပါ။",
+});
+
+Object.assign(my.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "စမ်းသပ်မှု",
+  biomarkerPlaceholder: "ဥပမာ - Hemoglobin သို့မဟုတ် CA 125",
+});
+
+Object.assign(my.dashboard!.biomarkers!.toasts!, {
+  saved: "ဓာတ်ခွဲခန်းရလဒ်ကို သိမ်းဆည်းပြီးပါပြီ။",
+  saveError: "ဤဓာတ်ခွဲခန်းရလဒ်ကို မသိမ်းဆည်းနိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။",
+});
+
 Object.assign(my.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "သတိပြုရန်လိုအပ်သည်",

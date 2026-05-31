@@ -7566,6 +7566,36 @@ Object.assign(th.dashboard!.biomarkers!.table!, {
   test: "การทดสอบ",
 });
 
+Object.assign(th.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "ยังไม่มีแนวโน้มผลแล็บแบบตัวเลขให้แสดง เพิ่มค่าผลแล็บที่เป็นตัวเลขเพื่อดูแนวโน้ม",
+  emptyNoReadings:
+    "ยังไม่มีการบันทึกผลแล็บ เพิ่มค่าผลแล็บรายการแรกเพื่อให้ผู้ช่วยแสดงแนวโน้มและการแจ้งเตือน",
+  flaggedOneTemplate:
+    "Polaris ทำเครื่องหมายผลแล็บ 1 รายการ {biomarker} วัดได้ {value}{unit}{dateLabel}",
+  flaggedManyTemplate:
+    "Polaris ทำเครื่องหมายผลแล็บ {count} รายการ {biomarker} วัดได้ {value}{unit}{dateLabel}",
+  inRangeOneTemplate:
+    "ผลแล็บนี้มีแนวโน้มอยู่ในช่วง ล่าสุด {biomarker} บันทึกไว้ที่ {value}{unit}{dateLabel}",
+  inRangeManyTemplate:
+    "ผลแล็บแบบตัวเลขทั้ง {count} รายการมีแนวโน้มอยู่ในช่วง ล่าสุด {biomarker} บันทึกไว้ที่ {value}{unit}{dateLabel}",
+});
+
+Object.assign(th.dashboard!.biomarkers!.dialog!, {
+  title: "เพิ่มผลแล็บ",
+  description: "บันทึกผลแล็บเพื่อให้แนวโน้มเป็นปัจจุบันและเปรียบเทียบกับช่วงอ้างอิง",
+});
+
+Object.assign(th.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "การทดสอบ",
+  biomarkerPlaceholder: "เช่น ฮีโมโกลบิน หรือ CA 125",
+});
+
+Object.assign(th.dashboard!.biomarkers!.toasts!, {
+  saved: "บันทึกผลแล็บแล้ว",
+  saveError: "ไม่สามารถบันทึกผลแล็บนี้ได้ ลองอีกครั้ง",
+});
+
 Object.assign(th.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "ต้องติดตาม",

@@ -7868,6 +7868,37 @@ Object.assign(vi.dashboard!.biomarkers!.table!, {
   test: "Xét nghiệm",
 });
 
+Object.assign(vi.dashboard!.biomarkers!.assistantSummary!, {
+  emptyNoNumeric:
+    "Không có xu hướng kết quả xét nghiệm dạng số để hiển thị. Thêm một giá trị xét nghiệm có số để xem xu hướng.",
+  emptyNoReadings:
+    "Chưa ghi nhận kết quả xét nghiệm nào. Thêm giá trị xét nghiệm đầu tiên để trợ lý hiển thị xu hướng và cảnh báo.",
+  flaggedOneTemplate:
+    "Polaris đã đánh dấu 1 kết quả xét nghiệm. {biomarker} đo được {value}{unit}{dateLabel}.",
+  flaggedManyTemplate:
+    "Polaris đã đánh dấu {count} kết quả xét nghiệm. {biomarker} đo được {value}{unit}{dateLabel}.",
+  inRangeOneTemplate:
+    "Kết quả xét nghiệm này đang trong khoảng. {biomarker} mới nhất được ghi nhận là {value}{unit}{dateLabel}.",
+  inRangeManyTemplate:
+    "Tất cả {count} kết quả xét nghiệm dạng số đang trong khoảng. {biomarker} mới nhất được ghi nhận là {value}{unit}{dateLabel}.",
+});
+
+Object.assign(vi.dashboard!.biomarkers!.dialog!, {
+  title: "Thêm kết quả xét nghiệm",
+  description:
+    "Ghi lại kết quả xét nghiệm để cập nhật xu hướng và so sánh với khoảng tham chiếu.",
+});
+
+Object.assign(vi.dashboard!.biomarkers!.dialog!.form!, {
+  biomarkerLabel: "Xét nghiệm",
+  biomarkerPlaceholder: "ví dụ: Hemoglobin hoặc CA 125",
+});
+
+Object.assign(vi.dashboard!.biomarkers!.toasts!, {
+  saved: "Đã lưu kết quả xét nghiệm.",
+  saveError: "Không thể lưu kết quả xét nghiệm này. Hãy thử lại.",
+});
+
 Object.assign(vi.dashboard!.biomarkers!.categories!, {
   needsAttention: {
     title: "Cần chú ý",
