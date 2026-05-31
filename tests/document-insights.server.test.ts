@@ -65,6 +65,7 @@ vi.mock("~/lib/documents/structured-extraction", async () => {
         treatments: [],
         medications: [],
       },
+      labResults: [],
       biomarkers: [],
       timelineEvents: [
         {

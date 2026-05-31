@@ -99,6 +99,19 @@ describe("worker mesh integration", () => {
   let aiWorker: AiWorkerModule["default"];
 
   beforeEach(() => {
+    const labResults = [
+      {
+        type: "numeric" as const,
+        name: "CA 19-9",
+        value: 45.2,
+        unit: "U/mL",
+        observedAt: "2025-01-15",
+        category: "cancer_biomarker" as const,
+        relevanceReasons: ["outside_range", "oncology_relevant"] as const,
+        sourcePanel: "Tumor markers",
+        clinicalNote: "Above range",
+      },
+    ];
     const structuredSample = {
       clinicalImplications: "Key findings summarised.",
       documentDate: "2025-01-10",
@@ -107,14 +120,8 @@ describe("worker mesh integration", () => {
         treatments: ["Adjuvant chemotherapy"],
         medications: ["Letrozole"],
       },
-      biomarkers: [
-        {
-          name: "CA 19-9",
-          value: 45.2,
-          unit: "U/mL",
-          observedAt: "2025-01-15",
-        },
-      ],
+      labResults,
+      biomarkers: labResults,
       timelineEvents: [
         {
           eventType: "diagnosis",

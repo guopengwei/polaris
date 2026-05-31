@@ -290,7 +290,7 @@ describe("biomarker is_flagged logic", () => {
           referenceMax: 56,
           category: "liver_nutrition",
           relevanceReasons: ["outside_range", "cancer_care_monitoring"],
-        } as StructuredExtractionResult["biomarkers"][number],
+        },
       ]),
     });
 
@@ -303,6 +303,73 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.category).toBe("liver_nutrition");
     expect(JSON.parse(rows[0]?.relevanceReasons ?? "[]")).toEqual([
       "outside_range",
+      "cancer_care_monitoring",
+    ]);
+  });
+
+  it("does not persist normal routine labs that fail the lab-result gate", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "VITAMIN D",
+          value: 80,
+          unit: "nmol/L",
+          observedAt: "2025-08-25",
+          referenceMin: 50,
+          referenceMax: 250,
+          category: "metabolic_endocrine",
+          relevanceReasons: [],
+          sourcePanel: null,
+          clinicalNote: null,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(0);
+  });
+
+  it("persists normal cancer-care monitoring labs", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "HEMOGLOBIN",
+          value: 142,
+          unit: "g/L",
+          observedAt: "2025-08-25",
+          referenceMin: 130,
+          referenceMax: 170,
+          category: "blood_counts",
+          relevanceReasons: ["cancer_care_monitoring"],
+          sourcePanel: "CBC",
+          clinicalNote: null,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.biomarker).toBe("HEMOGLOBIN");
+    expect(rows[0]?.category).toBe("blood_counts");
+    expect(JSON.parse(rows[0]?.relevanceReasons ?? "[]")).toEqual([
       "cancer_care_monitoring",
     ]);
   });
