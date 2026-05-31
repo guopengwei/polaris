@@ -133,7 +133,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     hisExportJob,
     patientEducationJob,
   ] = await Promise.all([
-    getPatientGuidelineStatus(proxyPatient.id, aiLanguage),
+    getPatientGuidelineStatus(proxyPatient.id, aiLanguage, "caregiver"),
     listDeepSearchReports(proxyPatient.id, { limit: 1 }),
     db
       .select({ total: sql<number>`count(*)` })
@@ -429,6 +429,7 @@ export async function action({
         promise: scheduleGuidelineAnalysisJob(env, {
           patientId: proxyPatient.id,
           guidelineId: recommendedGuidelineId,
+          audience: "caregiver",
           userId: billingUserId,
           userRole: user.role,
           language,

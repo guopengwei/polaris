@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CaregiverGuidelinesContent } from "~/components/guideline/CaregiverGuidelinesContent";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -49,7 +49,14 @@ vi.mock("~/lib/hooks/use-targeted-polling", () => ({
 }));
 
 describe("CaregiverGuidelinesContent", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("shows a forced re-run analysis action even for view-only access", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-31T17:00:00.000Z"));
+
     render(
       <I18nProvider dictionary={en} language="en">
         <CaregiverGuidelinesContent
@@ -103,5 +110,6 @@ describe("CaregiverGuidelinesContent", () => {
     expect(formData.get("intent")).toBe("run-analysis");
     expect(formData.get("guidelineId")).toBe("Pancreatic Cancer");
     expect(formData.get("force")).toBe("1");
+    expect(screen.getByText("Generated 1 month ago")).toBeTruthy();
   });
 });

@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useFetcher } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type TimeLike = string | number | Date | null | undefined;
 
@@ -20,6 +19,14 @@ type PollingOptions<TData, TPending> = {
   };
 };
 
+type PollingState = "idle" | "loading";
+
+type TargetedPollingResult<TData> = {
+  data: TData | undefined;
+  state: PollingState;
+  load: (href?: string) => void;
+};
+
 export function useTargetedPolling<TData, TPending = unknown>({
   url,
   isEnabled = true,
@@ -28,10 +35,14 @@ export function useTargetedPolling<TData, TPending = unknown>({
   getQueuedAt,
   thresholds,
   intervals,
-}: PollingOptions<TData, TPending>) {
-  const fetcher = useFetcher<TData>();
+}: PollingOptions<TData, TPending>): TargetedPollingResult<TData> {
+  const [data, setData] = useState<TData | undefined>();
+  const [state, setState] = useState<PollingState>("idle");
   const onDataRef = useRef(onData);
   onDataRef.current = onData;
+  const stateRef = useRef<PollingState>("idle");
+  const abortRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
   const shortThresholdMs = thresholds?.shortMs ?? 30_000;
   const mediumThresholdMs = thresholds?.mediumMs ?? 90_000;
   const shortIntervalMs = intervals?.shortMs ?? 2_000;
@@ -81,18 +92,81 @@ export function useTargetedPolling<TData, TPending = unknown>({
     shortThresholdMs,
   ]);
 
-  const poll = useCallback(() => {
-    if (!url || !isEnabled || document.hidden) {
-      return;
-    }
-    if (fetcher.state !== "idle") {
-      return;
-    }
-    fetcher.load(url);
-  }, [fetcher, isEnabled, url]);
+  const poll = useCallback(
+    (href?: string) => {
+      const requestUrl = href ?? url;
+      if (
+        !requestUrl ||
+        !isEnabled ||
+        (typeof document !== "undefined" && document.hidden)
+      ) {
+        return;
+      }
+      if (stateRef.current !== "idle") {
+        return;
+      }
+
+      const requestId = requestIdRef.current + 1;
+      requestIdRef.current = requestId;
+      const controller = new AbortController();
+      abortRef.current = controller;
+      stateRef.current = "loading";
+      setState("loading");
+
+      fetch(requestUrl, {
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            return undefined;
+          }
+          return (await response.json()) as TData;
+        })
+        .then((payload) => {
+          if (
+            requestIdRef.current !== requestId ||
+            controller.signal.aborted ||
+            payload === undefined
+          ) {
+            return;
+          }
+          setData(payload);
+          onDataRef.current?.(payload);
+        })
+        .catch(() => {
+          // Polling is advisory UI state. A transient failure should not
+          // replace the page with a route error boundary.
+        })
+        .finally(() => {
+          if (requestIdRef.current !== requestId) {
+            return;
+          }
+          stateRef.current = "idle";
+          setState("idle");
+          if (abortRef.current === controller) {
+            abortRef.current = null;
+          }
+        });
+    },
+    [isEnabled, url],
+  );
 
   useEffect(() => {
-    if (!isEnabled || !url) return;
+    return () => {
+      requestIdRef.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isEnabled || !url) {
+      return;
+    }
 
     let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -130,12 +204,12 @@ export function useTargetedPolling<TData, TPending = unknown>({
     };
   }, [intervalMs, isEnabled, poll, url]);
 
-  useEffect(() => {
-    if (fetcher.state !== "idle" || fetcher.data === undefined) {
-      return;
-    }
-    onDataRef.current?.(fetcher.data as TData);
-  }, [fetcher.data, fetcher.state]);
-
-  return fetcher;
+  return useMemo(
+    () => ({
+      data,
+      state,
+      load: poll,
+    }),
+    [data, poll, state],
+  );
 }

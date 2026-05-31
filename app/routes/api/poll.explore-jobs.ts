@@ -23,6 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const isProfessional = isUserProfessional(user);
   const url = new URL(request.url);
   const patientIdParam = url.searchParams.get("patientId");
+  const audienceParam = url.searchParams.get("audience");
 
   if (patientIdParam !== null && !patientIdParam.trim()) {
     return data(
@@ -45,6 +46,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
           })
         ).language
       : await getUserLanguage(patientId);
+  const guidelineAudience =
+    audienceParam === "caregiver" ? ("caregiver" as const) : "patient";
 
   const [
     guidelineStatus,
@@ -55,7 +58,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     hisExportJob,
     patientEducationJob,
   ] = await Promise.all([
-    getGuidelinePollingStatus(patientId, language),
+    getGuidelinePollingStatus(patientId, language, guidelineAudience),
     listDeepSearchReports(patientId, { limit: 1 }),
     getLatestTrialMatchingPollingJob(patientId),
     getLatestMolecularTumorBoardPollingTask(patientId),

@@ -256,6 +256,7 @@ describe("proxy explore run-all action", () => {
       expect.objectContaining({
         patientId: "proxy-1",
         guidelineId: "nccn_nsclc_v1",
+        audience: "caregiver",
       }),
     );
 

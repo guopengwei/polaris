@@ -31,6 +31,7 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { useAuthUser } from "~/hooks/use-auth-user";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -294,6 +295,7 @@ function CaregiverGuidelineAnalysisView({
   const reportPdfActions = common.reportPdfActions;
   const t = supportWorkspace.guidelines;
   const analysisCopy = dashboard.guidelines.analysis;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const baseReport = analysis.comprehensiveReport;
   const pdfState = resolveReportPdfState({
     reportStatus: analysis.status,
@@ -314,6 +316,14 @@ function CaregiverGuidelineAnalysisView({
     displayLanguageMode === "my" && canTranslateForDisplay;
   const showLanguageToggle = Boolean(baseReport) && canTranslateForDisplay;
   const isSubmittingAnalysis = analysisFetcher.state !== "idle";
+  const generatedAtLabel = t.generatedTemplate.replace(
+    "{time}",
+    formatGeneratedRelativeLabel(
+      analysis.generatedAt,
+      t.unknownTime,
+      formatRelativeTime,
+    ),
+  );
 
   useReportPdfPolling({
     reportType: "guideline",
@@ -435,11 +445,22 @@ function CaregiverGuidelineAnalysisView({
       ) : null}
     </div>
   );
+  const header = (
+    <div className="flex flex-wrap items-start justify-between gap-4 print:hidden">
+      <div className="space-y-1">
+        <h3 className="font-semibold text-lg leading-tight">
+          {t.caregiverReport.summaryTitle}
+        </h3>
+        <p className="text-muted-foreground text-sm">{generatedAtLabel}</p>
+      </div>
+      {actions}
+    </div>
+  );
 
   if (!baseReport) {
     return (
       <div className="flex flex-col gap-4">
-        {actions}
+        {header}
         <div className="text-muted-foreground">{t.noReport}</div>
       </div>
     );
@@ -451,7 +472,7 @@ function CaregiverGuidelineAnalysisView({
 
   return (
     <div className="flex flex-col gap-4">
-      {actions}
+      {header}
 
       {shouldUseTranslated && !translatedReport ? (
         <div className="text-muted-foreground text-sm">
@@ -810,6 +831,18 @@ function AssessmentBadge({
 
 function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
   return isActiveOrPendingLlmJobStatus(job?.status);
+}
+
+function formatGeneratedRelativeLabel(
+  value: string | null | undefined,
+  fallback: string,
+  formatRelativeTime: (value: string) => string,
+) {
+  if (!value) {
+    return fallback;
+  }
+  const formatted = formatRelativeTime(value);
+  return formatted === value ? fallback : formatted;
 }
 
 function GuidelineSelectorDialog({

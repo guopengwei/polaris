@@ -283,11 +283,12 @@ function determineGuidelineStatus(
 export async function getPatientGuidelineStatus(
   patientId: string,
   language?: LanguageCode,
+  audience: GuidelineAnalysisRow["audience"] = "patient",
 ) {
   const runWhere = language
     ? and(
         eq(guidelineAnalysisRuns.patientId, patientId),
-        eq(guidelineAnalysisRuns.audience, "patient"),
+        eq(guidelineAnalysisRuns.audience, audience),
         eq(
           sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
           language,
@@ -295,12 +296,12 @@ export async function getPatientGuidelineStatus(
       )
     : and(
         eq(guidelineAnalysisRuns.patientId, patientId),
-        eq(guidelineAnalysisRuns.audience, "patient"),
+        eq(guidelineAnalysisRuns.audience, audience),
       );
   const jobWhere = language
     ? and(
         eq(guidelineJobs.patientId, patientId),
-        eq(guidelineJobs.audience, "patient"),
+        eq(guidelineJobs.audience, audience),
         eq(guidelineJobs.type, "analysis"),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
@@ -309,7 +310,7 @@ export async function getPatientGuidelineStatus(
       )
     : and(
         eq(guidelineJobs.patientId, patientId),
-        eq(guidelineJobs.audience, "patient"),
+        eq(guidelineJobs.audience, audience),
         eq(guidelineJobs.type, "analysis"),
       );
 
