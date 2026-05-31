@@ -359,7 +359,7 @@ async function buildPatientContext(
   appendSection(buildEntitiesSection(clinicalEntities, copy));
   appendSection(buildDocumentSummarySection(uniqueInsights, documentIds, copy));
   appendSection(buildSelfReportSection(reports, copy));
-  appendSection(buildBiomarkerSection(biomarkers, copy));
+  appendSection(buildLabResultSection(biomarkers, copy));
   appendSection(buildTimelineSection(events, copy));
   appendSection(buildTodoSection(todos, copy));
 
@@ -1082,33 +1082,54 @@ function buildSelfReportSection(
   ];
 }
 
-function buildBiomarkerSection(
-  biomarkers: (typeof biomarkerResults.$inferSelect)[],
+function parseLabResultReasons(value: string | null): string {
+  if (!value) return "";
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed)
+      ? parsed.map((entry) => String(entry)).join(", ")
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function buildLabResultSection(
+  labResults: (typeof biomarkerResults.$inferSelect)[],
   copy: PatientContextSnapshotCopy,
 ): string[] | null {
-  if (biomarkers.length === 0) {
+  if (labResults.length === 0) {
     return null;
   }
-  const rows = biomarkers.map((biomarker) => [
-    sanitizeMarkdownText(biomarker.biomarker ?? copy.defaults.unknownBiomarker),
+  const rows = labResults.map((result) => [
+    sanitizeMarkdownText(result.biomarker ?? copy.defaults.unknownBiomarker),
     sanitizeMarkdownText(
-      describeBiomarkerValue(biomarker, copy.defaults.notReported),
+      describeBiomarkerValue(result, copy.defaults.notReported),
     ),
     sanitizeMarkdownText(
-      formatBiomarkerRange(biomarker, copy.defaults.notReported),
+      formatBiomarkerRange(result, copy.defaults.notReported),
     ),
-    biomarker.isFlagged ? copy.defaults.yes : copy.defaults.no,
-    formatObservedDate(biomarker.observedAt, copy.defaults.unknownDate),
+    sanitizeMarkdownText(result.category ?? copy.defaults.other),
+    sanitizeMarkdownText(parseLabResultReasons(result.relevanceReasons)),
+    result.isFlagged ? copy.defaults.yes : copy.defaults.no,
+    formatObservedDate(result.observedAt, copy.defaults.unknownDate),
   ]);
   return [
-    copy.headings.biomarkers,
+    copy.headings.labResults ?? copy.headings.biomarkers,
     ...buildMarkdownTable(
       [
-        copy.tables.biomarkers.headers.biomarker,
-        copy.tables.biomarkers.headers.value,
-        copy.tables.biomarkers.headers.range,
-        copy.tables.biomarkers.headers.flagged,
-        copy.tables.biomarkers.headers.observed,
+        copy.tables.labResults?.headers.test ??
+          copy.tables.biomarkers.headers.biomarker,
+        copy.tables.labResults?.headers.value ??
+          copy.tables.biomarkers.headers.value,
+        copy.tables.labResults?.headers.range ??
+          copy.tables.biomarkers.headers.range,
+        copy.tables.labResults?.headers.category ?? "Category",
+        copy.tables.labResults?.headers.relevance ?? "Relevance",
+        copy.tables.labResults?.headers.flagged ??
+          copy.tables.biomarkers.headers.flagged,
+        copy.tables.labResults?.headers.observed ??
+          copy.tables.biomarkers.headers.observed,
       ],
       rows,
       { emptyCellFallback: copy.defaults.dash },

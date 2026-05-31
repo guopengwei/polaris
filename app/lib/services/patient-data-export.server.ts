@@ -42,7 +42,12 @@ type BiomarkerExportEntry = {
   value: number | null;
   stringValue: string | null;
   unit: string | null;
+  referenceMin: number | null;
+  referenceMax: number | null;
+  isFlagged: boolean | null;
   observedAt: string | null;
+  category: string | null;
+  relevanceReasons: string[];
 };
 
 type TimelineExportEntry = {
@@ -55,6 +60,7 @@ type TimelineExportEntry = {
 export type PatientDataExportPayload = {
   documents?: DocumentExportEntry[];
   biomarkers?: BiomarkerExportEntry[];
+  labResults?: BiomarkerExportEntry[];
   timeline?: TimelineExportEntry[];
 };
 
@@ -133,12 +139,17 @@ export async function generatePatientDataExport(
         value: biomarkerResults.value,
         stringValue: biomarkerResults.stringValue,
         unit: biomarkerResults.unit,
+        referenceMin: biomarkerResults.referenceMin,
+        referenceMax: biomarkerResults.referenceMax,
+        isFlagged: biomarkerResults.isFlagged,
         observedAt: biomarkerResults.observedAt,
+        category: biomarkerResults.category,
+        relevanceReasons: biomarkerResults.relevanceReasons,
       })
       .from(biomarkerResults)
       .where(eq(biomarkerResults.patientId, patientId));
 
-    payload.biomarkers = biomarkerRows.map((row) => ({
+    const exportedRows = biomarkerRows.map((row) => ({
       biomarker: row.biomarker,
       resultType: row.resultType ?? "numeric",
       value: row.value ?? null,
@@ -146,8 +157,15 @@ export async function generatePatientDataExport(
         ? anonymizer.anonymize(row.stringValue)
         : null,
       unit: row.unit ?? null,
+      referenceMin: row.referenceMin ?? null,
+      referenceMax: row.referenceMax ?? null,
+      isFlagged: row.isFlagged ?? null,
       observedAt: shiftFlexibleDate(row.observedAt, dateShiftOffset),
+      category: row.category ?? null,
+      relevanceReasons: parseExportedRelevanceReasons(row.relevanceReasons),
     }));
+    payload.biomarkers = exportedRows;
+    payload.labResults = exportedRows;
     activeSections.push("biomarkers");
   }
 
@@ -366,6 +384,16 @@ function shiftFlexibleDate(
   const output = new Date(baseDate);
   output.setUTCDate(output.getUTCDate() + offsetDays);
   return output.toISOString();
+}
+
+function parseExportedRelevanceReasons(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.map((entry) => String(entry)) : [];
+  } catch {
+    return [];
+  }
 }
 
 function deriveDateShiftOffset(consentId: string): number {
