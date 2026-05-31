@@ -1,6 +1,9 @@
 import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { isRecognizedBiomarkerName } from "~/lib/clinical/biomarkers";
+import {
+  classifyLabResult,
+  isEligibleLabResult,
+} from "~/lib/clinical/lab-results";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -127,16 +130,40 @@ export async function persistStructuredData({
         }))
       : [];
 
-  const biomarkerRows =
-    structured.biomarkers.length > 0
-      ? structured.biomarkers
-          .filter((biomarker) => isRecognizedBiomarkerName(biomarker.name))
-          .map((biomarker) => {
-            if (biomarker.type === "qualitative") {
-              // Qualitative biomarkers - no unit conversion
-              const value = biomarker.value.toLowerCase();
+  const structuredLabResults =
+    structured.labResults.length > 0
+      ? structured.labResults
+      : structured.biomarkers;
+
+  const labResultRows =
+    structuredLabResults.length > 0
+      ? structuredLabResults
+          .map((labResult) => {
+            const classification = classifyLabResult({
+              name: labResult.name,
+              resultType: labResult.type,
+              value: labResult.type === "numeric" ? labResult.value : null,
+              stringValue:
+                labResult.type === "qualitative" ? labResult.value : null,
+              unit: labResult.type === "numeric" ? labResult.unit : "",
+              referenceMin:
+                labResult.type === "numeric"
+                  ? (labResult.referenceMin ?? null)
+                  : null,
+              referenceMax:
+                labResult.type === "numeric"
+                  ? (labResult.referenceMax ?? null)
+                  : null,
+              relevanceReasons: labResult.relevanceReasons ?? [],
+            });
+            if (!isEligibleLabResult(classification)) {
+              return null;
+            }
+
+            if (labResult.type === "qualitative") {
+              const value = labResult.value.toLowerCase();
               const negativePhrase =
-                /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent)/i;
+                /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent|retained|intact)/i;
               const positiveSignal =
                 /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
               const isFlagged =
@@ -147,35 +174,34 @@ export async function persistStructuredData({
                 patientId,
                 documentId,
                 sourceJobId: jobId,
-                biomarker: biomarker.name,
+                biomarker: classification.name,
                 resultType: "qualitative" as const,
                 value: null,
-                stringValue: biomarker.value,
+                stringValue: labResult.value,
                 unit: "",
                 referenceMin: null,
                 referenceMax: null,
                 isFlagged,
-                observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
+                observedAt: authoritativeDocumentDate ?? labResult.observedAt,
+                category: classification.category,
+                relevanceReasons: JSON.stringify(
+                  classification.relevanceReasons,
+                ),
+                sourcePanel: labResult.sourcePanel ?? null,
+                clinicalNote: labResult.clinicalNote ?? null,
                 createdAt: now,
                 updatedAt: now,
               };
             }
 
-            // Numeric biomarkers - apply unit standardization
-            const extractedMin = biomarker.referenceMin;
-            const extractedMax = biomarker.referenceMax;
-            const extractedUnit = biomarker.unit ?? "";
-
-            // Standardize the value and unit
             const standardized = standardizeBiomarker(
-              biomarker.name,
-              biomarker.value,
-              extractedUnit,
-              extractedMin ?? null,
-              extractedMax ?? null,
+              classification.name,
+              labResult.value,
+              labResult.unit ?? "",
+              labResult.referenceMin ?? null,
+              labResult.referenceMax ?? null,
             );
 
-            // Check if value is outside either reference bound
             const isFlagged =
               (standardized.referenceMin != null &&
                 standardized.value < standardized.referenceMin) ||
@@ -187,7 +213,7 @@ export async function persistStructuredData({
               patientId,
               documentId,
               sourceJobId: jobId,
-              biomarker: biomarker.name,
+              biomarker: classification.name,
               resultType: "numeric" as const,
               value: standardized.value,
               stringValue: null,
@@ -195,19 +221,24 @@ export async function persistStructuredData({
               referenceMin: standardized.referenceMin,
               referenceMax: standardized.referenceMax,
               isFlagged,
-              observedAt: authoritativeDocumentDate ?? biomarker.observedAt,
+              observedAt: authoritativeDocumentDate ?? labResult.observedAt,
+              category: classification.category,
+              relevanceReasons: JSON.stringify(classification.relevanceReasons),
+              sourcePanel: labResult.sourcePanel ?? null,
+              clinicalNote: labResult.clinicalNote ?? null,
               createdAt: now,
               updatedAt: now,
             };
           })
+          .filter((row): row is NonNullable<typeof row> => Boolean(row))
       : [];
 
-  if (biomarkerRows.length < structured.biomarkers.length) {
-    logger?.info?.("Filtered non-biomarker structured findings", {
+  if (labResultRows.length < structuredLabResults.length) {
+    logger?.info?.("Filtered non-relevant structured lab results", {
       documentId,
       jobId,
-      extractedBiomarkers: structured.biomarkers.length,
-      persistedBiomarkers: biomarkerRows.length,
+      extractedLabResults: structuredLabResults.length,
+      persistedLabResults: labResultRows.length,
     });
   }
 
@@ -278,7 +309,7 @@ export async function persistStructuredData({
     ),
   );
 
-  const dedupedBiomarkerRows = biomarkerRows.filter(
+  const dedupedLabResultRows = labResultRows.filter(
     (row) =>
       !existingBioKeys.has(`${row.biomarker.toUpperCase()}::${row.observedAt}`),
   );
@@ -290,13 +321,13 @@ export async function persistStructuredData({
   );
 
   if (
-    dedupedBiomarkerRows.length < biomarkerRows.length ||
+    dedupedLabResultRows.length < labResultRows.length ||
     dedupedTimelineRows.length < timelineRows.length
   ) {
     logger?.info?.("Cross-document dedup filtered existing rows", {
       documentId,
-      biomarkersOriginal: biomarkerRows.length,
-      biomarkersAfterDedup: dedupedBiomarkerRows.length,
+      labResultsOriginal: labResultRows.length,
+      labResultsAfterDedup: dedupedLabResultRows.length,
       timelineOriginal: timelineRows.length,
       timelineAfterDedup: dedupedTimelineRows.length,
     });
@@ -317,14 +348,14 @@ export async function persistStructuredData({
       .delete(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
 
-    if (dedupedBiomarkerRows.length > 0) {
+    if (dedupedLabResultRows.length > 0) {
       const BATCH_SIZE = 2;
       for (
         let offset = 0;
-        offset < dedupedBiomarkerRows.length;
+        offset < dedupedLabResultRows.length;
         offset += BATCH_SIZE
       ) {
-        const chunk = dedupedBiomarkerRows.slice(offset, offset + BATCH_SIZE);
+        const chunk = dedupedLabResultRows.slice(offset, offset + BATCH_SIZE);
         try {
           await client.insert(biomarkerResults).values(chunk);
         } catch (error) {
@@ -336,7 +367,7 @@ export async function persistStructuredData({
           logger?.error?.("Failed to persist biomarker results", {
             error: failure.message,
             cause: causeMessage,
-            biomarkerCount: dedupedBiomarkerRows.length,
+            labResultCount: dedupedLabResultRows.length,
             chunkSize: chunk.length,
             chunkOffset: offset,
             documentId,
@@ -459,7 +490,7 @@ export async function persistStructuredData({
   logger?.info?.("Structured data persisted", {
     documentId,
     timelineEvents: structured.timelineEvents.length,
-    biomarkers: structured.biomarkers.length,
+    labResults: structuredLabResults.length,
     entities: entityRows.length,
     hasClinicalImplications: Boolean(clinicalImplications),
     documentDatePersisted: shouldBackfillDocumentDate,

@@ -67,6 +67,7 @@ describe("document recovery worker", () => {
       clinicalImplications: "Follow up with oncology.",
       documentDate: "2026-05-01",
       entities: { diagnoses: [], treatments: [], medications: [] },
+      labResults: [],
       biomarkers: [],
       timelineEvents: [
         {

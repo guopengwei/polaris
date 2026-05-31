@@ -75,6 +75,7 @@ describe("document worker binary ingest", () => {
       clinicalImplications: null,
       documentDate: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
+      labResults: [],
       biomarkers: [],
       timelineEvents: [],
     });
