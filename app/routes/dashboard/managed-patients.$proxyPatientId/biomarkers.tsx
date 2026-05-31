@@ -6,7 +6,7 @@ import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   createBiomarkerReading,
-  getPatientBiomarkers,
+  getPatientLabResults,
 } from "~/lib/services/patient-dashboard.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { createBiomarkerEntrySchema } from "~/lib/validations/patient-insights";
@@ -57,7 +57,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   return data({
     proxyPatientId,
-    biomarkersPromise: getPatientBiomarkers(proxyPatientId, { limit: 200 }),
+    biomarkersPromise: getPatientLabResults(proxyPatientId, { limit: 200 }),
     metaTitle: t.metaTitle,
   });
 }

@@ -7141,13 +7141,14 @@ export const en = {
         "Labs pulled from your records land here automatically so you can track trends and compare to reference ranges. Add a manual reading anytime.",
       header: {
         showingTemplate:
-          "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          "Showing {results} result(s) · {readings} total readings · {flagged} outside range",
         toggleAll: "Show all",
         toggleFlaggedOnly: "Outside Range Only",
       },
       empty:
         "No results for this filter. Recent documents will populate this table automatically—log a reading manually if you need something sooner.",
       table: {
+        test: "Test",
         biomarker: "Biomarker",
         trend: "Trend",
         latestValue: "Latest value",
@@ -7166,18 +7167,18 @@ export const en = {
       },
       assistantSummary: {
         emptyNoNumeric:
-          "No numeric biomarker trends to display. Add a lab value with a number to see trends.",
+          "No numeric lab-result trends to display. Add a lab value with a number to see trends.",
         emptyNoReadings:
-          "No biomarker readings captured yet. Add your first lab value so the assistant can surface trends and alerts.",
+          "No lab-result readings captured yet. Add your first lab value so the assistant can surface trends and alerts.",
         dateLabelTemplate: " on {date}",
         flaggedOneTemplate:
-          "Polaris flagged 1 biomarker. {biomarker} measured {value}{unit}{dateLabel}.",
+          "Polaris flagged 1 lab result. {biomarker} measured {value}{unit}{dateLabel}.",
         flaggedManyTemplate:
-          "Polaris flagged {count} biomarkers. {biomarker} measured {value}{unit}{dateLabel}.",
+          "Polaris flagged {count} lab results. {biomarker} measured {value}{unit}{dateLabel}.",
         inRangeOneTemplate:
-          "This biomarker is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+          "This lab result is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
         inRangeManyTemplate:
-          "All {count} numeric biomarkers are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+          "All {count} numeric lab results are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
       },
       statusLegend:
         "Status compares the latest value to the reference range. Red means outside range.",
@@ -7195,12 +7196,12 @@ export const en = {
       },
       dialog: {
         trigger: "Add reading",
-        title: "Add biomarker reading",
+        title: "Add lab result",
         description:
-          "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          "Log a lab result to keep your trends up-to-date and compare it to reference ranges.",
         form: {
-          biomarkerLabel: "Biomarker",
-          biomarkerPlaceholder: "e.g. CA-125",
+          biomarkerLabel: "Test",
+          biomarkerPlaceholder: "e.g. Hemoglobin or CA 125",
           valueLabel: "Value",
           unitLabel: "Unit",
           unitPlaceholder: "mg/dL",
@@ -7214,8 +7215,8 @@ export const en = {
         },
       },
       toasts: {
-        saved: "Biomarker reading saved.",
-        saveError: "We couldn't save that biomarker reading. Try again.",
+        saved: "Lab result saved.",
+        saveError: "We couldn't save that lab result. Try again.",
         invalid: "Please review the highlighted fields.",
       },
       categories: {
@@ -7232,6 +7233,26 @@ export const en = {
         other: {
           title: "Other biomarkers",
           description: "Readings that don’t fit the categories above.",
+        },
+        needsAttention: {
+          title: "Needs attention",
+          description:
+            "Results outside range or marked abnormal in the source report.",
+        },
+        cancerBiomarkers: {
+          title: "Cancer biomarkers",
+          description:
+            "Tumor markers, molecular findings, IHC, MSI/MMR/TMB, PD-L1, and germline or somatic cancer results.",
+        },
+        treatmentMonitoring: {
+          title: "Treatment monitoring",
+          description:
+            "Blood counts, kidney, liver, electrolytes, thyroid, coagulation, and other labs commonly followed during cancer care.",
+        },
+        otherRelevant: {
+          title: "Other relevant results",
+          description:
+            "Abnormal or care-relevant results that do not fit the main sections.",
         },
       },
       historyDialog: {
