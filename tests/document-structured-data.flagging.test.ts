@@ -101,13 +101,14 @@ describe("biomarker is_flagged logic", () => {
   });
 
   function makeStructured(
-    biomarkers: StructuredExtractionResult["biomarkers"],
+    labResults: StructuredExtractionResult["labResults"],
   ): StructuredExtractionResult {
     return {
       clinicalImplications: null,
       documentDate: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
-      biomarkers,
+      labResults,
+      biomarkers: labResults,
       timelineEvents: [],
     };
   }

@@ -1,9 +1,4 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
-
-import {
-  isRecognizedBiomarkerName,
-  normalizeBiomarkerName,
-} from "~/lib/clinical/biomarkers";
 import {
   formatIsoDate,
   isValidDateString,
@@ -13,6 +8,11 @@ import {
   extractDatesFromText,
   parseInternationalDate,
 } from "~/lib/clinical/international-date-parser";
+import {
+  classifyLabResult,
+  type LabResultCategory,
+  type LabResultRelevanceReason,
+} from "~/lib/clinical/lab-results";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -83,26 +83,35 @@ export type StructuredEntitySet = {
   medications: string[];
 };
 
-export type StructuredNumericBiomarker = {
-  type: "numeric";
+type StructuredLabResultBase = {
   name: string;
+  observedAt: string;
+  category?: LabResultCategory;
+  relevanceReasons?: LabResultRelevanceReason[];
+  sourcePanel?: string | null;
+  clinicalNote?: string | null;
+};
+
+export type StructuredNumericLabResult = StructuredLabResultBase & {
+  type: "numeric";
   value: number;
   unit: string;
-  observedAt: string;
   referenceMin?: number;
   referenceMax?: number;
 };
 
-export type StructuredQualitativeBiomarker = {
+export type StructuredQualitativeLabResult = StructuredLabResultBase & {
   type: "qualitative";
-  name: string;
   value: string;
-  observedAt: string;
 };
 
-export type StructuredBiomarker =
-  | StructuredNumericBiomarker
-  | StructuredQualitativeBiomarker;
+export type StructuredLabResult =
+  | StructuredNumericLabResult
+  | StructuredQualitativeLabResult;
+
+export type StructuredNumericBiomarker = StructuredNumericLabResult;
+export type StructuredQualitativeBiomarker = StructuredQualitativeLabResult;
+export type StructuredBiomarker = StructuredLabResult;
 
 export type StructuredTimelineEvent = {
   eventType: string;
@@ -115,8 +124,24 @@ export type StructuredExtractionResult = {
   clinicalImplications: string | null;
   documentDate: string | null;
   entities: StructuredEntitySet;
-  biomarkers: StructuredBiomarker[];
+  labResults: StructuredLabResult[];
+  biomarkers: StructuredLabResult[];
   timelineEvents: StructuredTimelineEvent[];
+};
+
+type GeminiStructuredLabResultEntry = {
+  name?: string;
+  value?: number | string;
+  unit?: string;
+  date?: string;
+  qualitativeValue?: string;
+  referenceMin?: number;
+  referenceMax?: number;
+  category?: string;
+  relevanceReasons?: string[];
+  abnormalFlag?: boolean;
+  sourcePanel?: string;
+  clinicalNote?: string;
 };
 
 type GeminiStructuredPayload = {
@@ -127,15 +152,8 @@ type GeminiStructuredPayload = {
     treatments?: string[];
     medications?: string[];
   };
-  biomarkers?: Array<{
-    name?: string;
-    value?: number | string;
-    unit?: string;
-    date?: string;
-    qualitativeValue?: string;
-    referenceMin?: number;
-    referenceMax?: number;
-  }>;
+  labResults?: GeminiStructuredLabResultEntry[];
+  biomarkers?: GeminiStructuredLabResultEntry[];
   timelineEvents?: Array<{
     eventType?: string;
     eventDate?: string;
@@ -271,21 +289,17 @@ Rules:
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
 - Use the document/report issue date for eventDate when available; otherwise fall back to the best explicit date mentioned.
 - If the document contains only images (scans, photos) without any textual dates, use the fallback date from the document title or upload metadata. Do NOT fabricate or guess dates.
-- Do NOT create timeline events or biomarkers for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
-- Biomarkers can be numeric (blood markers), IHC (protein expression), or genetic (mutations/variants).
-- For numeric biomarkers, provide a 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges.
-- For IHC/genetic biomarkers, provide a 'qualitativeValue' with the finding (e.g., "Positive", "Mutated", "Not Detected").
-- IMPORTANT: Include explicitly stated negative/normal biomarker results (e.g., "No somatic mutation detected", "Wild-type", "Negative", "Retained/intact expression", "MMR proficient", "MSI stable") - do NOT omit a biomarker just because it is negative/normal.
-- IMPORTANT: If the report includes germline testing results, include them even when negative (e.g., BRCA1/BRCA2: no pathogenic variant detected) and clearly label germline vs somatic in the qualitativeValue when the document states it.
-- If the report contains a very large gene panel, do not output hundreds of individual negative genes; summarize long negative lists, but still include any clinically important genes explicitly called out in the report interpretation/summary (e.g., KRAS, BRCA1/BRCA2) with their stated status.
-- Standardize biomarker names: use the canonical analyte name only (no specimen/method qualifiers like "serum", "plasma", "whole blood", "IHC") and prefer common tumor marker spellings (e.g., "CA 19-9", "CA 125", "CEA", "PSA", "LDH", "AFP", "BETA-HCG").
-- Examples:
- - Numeric: {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "referenceMin": 0, "referenceMax": 37, "date": "2025-01-15"}
- - IHC: {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
- - Genetic: {"name": "BRAF V600E", "qualitativeValue": "Somatic mutation detected", "date": "2025-01-15"}
- - Genetic: {"name": "KRAS", "qualitativeValue": "No somatic mutation detected (wild-type)", "date": "2025-01-15"}
- - Genetic: {"name": "BRCA1", "qualitativeValue": "Germline: no pathogenic variant detected", "date": "2025-01-15"}
- - Genetic: {"name": "NTRK", "qualitativeValue": "Fusion", "date": "2025-01-15"}
+- Do NOT create timeline events or lab results for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
+- Lab results must include only findings that meet at least one relevance reason:
+  1. outside_range: the report marks the row high, low, abnormal, positive, detected, critical, or the value is outside a stated reference range.
+  2. oncology_relevant: tumor markers, IHC, molecular/genomic findings, MSI/MMR/TMB, PD-L1, germline/somatic cancer variants, and cancer-associated markers.
+  3. cancer_care_monitoring: CBC/differential, ANC, hemoglobin, platelets, kidney function, liver function, electrolytes, albumin/protein, bilirubin, LDH, thyroid monitoring, coagulation studies, inflammatory markers, and nutritional markers commonly followed during cancer care.
+- Do NOT extract every normal routine lab row. Normal routine labs should be skipped unless they are oncology-relevant or common cancer-care monitoring labs.
+- For numeric lab results, provide 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges.
+- For qualitative, IHC, and genetic results, provide 'qualitativeValue' with the finding.
+- Include explicitly stated negative/normal oncology-relevant molecular findings when clinically meaningful.
+- If the report contains a very large gene panel, do not output hundreds of individual negative genes. Summarize long negative lists in clinicalImplications and output only genes called out in the report interpretation/summary.
+- Standardize lab result names: use canonical analyte names without specimen/method qualifiers.
 - Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
 
 DOCUMENT DATE EXTRACTION (CRITICAL):
@@ -335,9 +349,26 @@ Return ONLY JSON with this exact shape (no prose):
  "treatments": ["specific therapies administered or planned"],
  "medications": ["active medications named in this document"]
  },
- "biomarkers": [
- {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "referenceMin": 0, "referenceMax": 37, "date": "2025-01-15"},
- {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
+ "labResults": [
+ {
+ "name": "CA 19-9",
+ "value": 45.2,
+ "unit": "U/mL",
+ "referenceMin": 0,
+ "referenceMax": 37,
+ "date": "2025-01-15",
+ "category": "cancer_biomarker",
+ "relevanceReasons": ["outside_range", "oncology_relevant"],
+ "sourcePanel": "Tumor markers",
+ "clinicalNote": "Above reference range"
+ },
+ {
+ "name": "PD-L1",
+ "qualitativeValue": "Positive (10%)",
+ "date": "2025-01-15",
+ "category": "cancer_biomarker",
+ "relevanceReasons": ["oncology_relevant"]
+ }
  ],
  "timelineEvents": [
  {
@@ -368,66 +399,93 @@ function normaliseStructuredPayload(
     medications: normaliseStringArray(payload.entities?.medications),
   };
 
-  const biomarkers: StructuredBiomarker[] = Array.isArray(payload.biomarkers)
-    ? payload.biomarkers
-        .map((entry): StructuredBiomarker | null => {
-          if (!entry?.name) return null;
-          const name = normalizeBiomarkerName(entry.name);
-          if (!isRecognizedBiomarkerName(name)) return null;
-          const observedAt = resolveObservedDate(entry.date, fallbackObserved);
+  const rawLabResults = Array.isArray(payload.labResults)
+    ? payload.labResults
+    : Array.isArray(payload.biomarkers)
+      ? payload.biomarkers
+      : [];
 
-          if (!observedAt) return null;
+  const labResults: StructuredLabResult[] = rawLabResults
+    .map((entry): StructuredLabResult | null => {
+      if (!entry?.name) return null;
+      const observedAt = resolveObservedDate(entry.date, fallbackObserved);
+      if (!observedAt) return null;
 
-          // Prefer the model's qualitativeValue field, but tolerate models that
-          // incorrectly put qualitative findings into `value` as a string.
-          const rawQualitative =
-            typeof entry.qualitativeValue === "string" &&
-            entry.qualitativeValue.trim().length > 0
-              ? entry.qualitativeValue.trim()
-              : typeof entry.value === "string" &&
-                  entry.value.trim().length > 0 &&
-                  !isStrictNumericString(entry.value.trim())
-                ? entry.value.trim()
-                : null;
+      const rawQualitative =
+        typeof entry.qualitativeValue === "string" &&
+        entry.qualitativeValue.trim().length > 0
+          ? entry.qualitativeValue.trim()
+          : typeof entry.value === "string" &&
+              entry.value.trim().length > 0 &&
+              !isStrictNumericString(entry.value.trim())
+            ? entry.value.trim()
+            : null;
 
-          if (rawQualitative) {
-            return {
-              type: "qualitative",
-              name,
-              value: rawQualitative,
-              observedAt,
-            };
-          }
+      if (rawQualitative) {
+        const classification = classifyLabResult({
+          name: entry.name,
+          resultType: "qualitative",
+          stringValue: rawQualitative,
+          abnormalFlag: entry.abnormalFlag,
+          relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
+        });
+        if (!classification.eligible) return null;
+        return {
+          type: "qualitative",
+          name: classification.name,
+          value: rawQualitative,
+          observedAt,
+          category: classification.category,
+          relevanceReasons: classification.relevanceReasons,
+          sourcePanel: normaliseNullableString(entry.sourcePanel),
+          clinicalNote: normaliseNullableString(entry.clinicalNote),
+        };
+      }
 
-          const numericValue =
-            typeof entry.value === "number"
-              ? entry.value
-              : Number.parseFloat(String(entry.value ?? ""));
-          if (!Number.isFinite(numericValue)) return null;
+      const numericValue =
+        typeof entry.value === "number"
+          ? entry.value
+          : Number.parseFloat(String(entry.value ?? ""));
+      if (!Number.isFinite(numericValue)) return null;
 
-          const referenceMin =
-            typeof entry.referenceMin === "number" &&
-            Number.isFinite(entry.referenceMin)
-              ? entry.referenceMin
-              : undefined;
-          const referenceMax =
-            typeof entry.referenceMax === "number" &&
-            Number.isFinite(entry.referenceMax)
-              ? entry.referenceMax
-              : undefined;
+      const referenceMin =
+        typeof entry.referenceMin === "number" &&
+        Number.isFinite(entry.referenceMin)
+          ? entry.referenceMin
+          : undefined;
+      const referenceMax =
+        typeof entry.referenceMax === "number" &&
+        Number.isFinite(entry.referenceMax)
+          ? entry.referenceMax
+          : undefined;
 
-          return {
-            type: "numeric",
-            name,
-            value: numericValue,
-            unit: (entry.unit ?? "").trim(),
-            observedAt,
-            referenceMin,
-            referenceMax,
-          };
-        })
-        .filter((entry): entry is StructuredBiomarker => Boolean(entry))
-    : [];
+      const classification = classifyLabResult({
+        name: entry.name,
+        resultType: "numeric",
+        value: numericValue,
+        unit: (entry.unit ?? "").trim(),
+        referenceMin,
+        referenceMax,
+        abnormalFlag: entry.abnormalFlag,
+        relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
+      });
+      if (!classification.eligible) return null;
+
+      return {
+        type: "numeric",
+        name: classification.name,
+        value: numericValue,
+        unit: (entry.unit ?? "").trim(),
+        observedAt,
+        referenceMin,
+        referenceMax,
+        category: classification.category,
+        relevanceReasons: classification.relevanceReasons,
+        sourcePanel: normaliseNullableString(entry.sourcePanel),
+        clinicalNote: normaliseNullableString(entry.clinicalNote),
+      };
+    })
+    .filter((entry): entry is StructuredLabResult => Boolean(entry));
 
   const timelineEvents: StructuredTimelineEvent[] = Array.isArray(
     payload.timelineEvents,
@@ -460,7 +518,8 @@ function normaliseStructuredPayload(
     clinicalImplications,
     documentDate,
     entities,
-    biomarkers,
+    labResults,
+    biomarkers: labResults,
     timelineEvents,
   };
 }
@@ -481,9 +540,26 @@ function emptyStructuredResult(): StructuredExtractionResult {
     clinicalImplications: null,
     documentDate: null,
     entities: { diagnoses: [], treatments: [], medications: [] },
+    labResults: [],
     biomarkers: [],
     timelineEvents: [],
   };
+}
+
+function normaliseNullableString(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normaliseRelevanceReasons(value: unknown): LabResultRelevanceReason[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (entry): entry is LabResultRelevanceReason =>
+      entry === "outside_range" ||
+      entry === "oncology_relevant" ||
+      entry === "cancer_care_monitoring",
+  );
 }
 
 function resolveObservedDate(
