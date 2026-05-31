@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  classifyLabResult,
+  isEligibleLabResult,
+  normalizeLabResultName,
+} from "~/lib/clinical/lab-results";
+
+describe("lab result clinical classification", () => {
+  it("classifies tumor markers as cancer biomarkers", () => {
+    const result = classifyLabResult({
+      name: "CA19-9",
+      resultType: "numeric",
+      value: 45.2,
+      unit: "U/mL",
+      referenceMin: 0,
+      referenceMax: 37,
+    });
+
+    expect(result.name).toBe("CA 19-9");
+    expect(result.category).toBe("cancer_biomarker");
+    expect(result.relevanceReasons).toEqual([
+      "outside_range",
+      "oncology_relevant",
+    ]);
+    expect(result.eligible).toBe(true);
+  });
+
+  it("keeps common cancer-care monitoring labs even when in range", () => {
+    const result = classifyLabResult({
+      name: "Hemoglobin",
+      resultType: "numeric",
+      value: 142,
+      unit: "g/L",
+      referenceMin: 130,
+      referenceMax: 170,
+    });
+
+    expect(result.name).toBe("HEMOGLOBIN");
+    expect(result.category).toBe("blood_counts");
+    expect(result.relevanceReasons).toEqual(["cancer_care_monitoring"]);
+    expect(result.eligible).toBe(true);
+  });
+
+  it("keeps abnormal non-cancer labs with outside-range relevance", () => {
+    const result = classifyLabResult({
+      name: "ALT",
+      resultType: "numeric",
+      value: 88,
+      unit: "U/L",
+      referenceMin: 7,
+      referenceMax: 56,
+    });
+
+    expect(result.category).toBe("liver_nutrition");
+    expect(result.relevanceReasons).toEqual([
+      "outside_range",
+      "cancer_care_monitoring",
+    ]);
+    expect(result.eligible).toBe(true);
+  });
+
+  it("skips normal routine labs that are not cancer-care monitoring results", () => {
+    const result = classifyLabResult({
+      name: "Vitamin D",
+      resultType: "numeric",
+      value: 80,
+      unit: "nmol/L",
+      referenceMin: 50,
+      referenceMax: 250,
+    });
+
+    expect(result.category).toBe("metabolic_endocrine");
+    expect(result.relevanceReasons).toEqual([]);
+    expect(result.eligible).toBe(false);
+  });
+
+  it("keeps negative molecular findings as oncology-relevant qualitative rows", () => {
+    const result = classifyLabResult({
+      name: "KRAS",
+      resultType: "qualitative",
+      stringValue: "No somatic mutation detected (wild-type)",
+    });
+
+    expect(result.category).toBe("cancer_biomarker");
+    expect(result.relevanceReasons).toEqual(["oncology_relevant"]);
+    expect(result.eligible).toBe(true);
+  });
+
+  it("rejects microbiology culture rows", () => {
+    const result = classifyLabResult({
+      name: "Aerobic culture",
+      resultType: "qualitative",
+      stringValue: "Negative",
+    });
+
+    expect(result.category).toBe("other_relevant");
+    expect(result.relevanceReasons).toEqual([]);
+    expect(result.eligible).toBe(false);
+    expect(isEligibleLabResult(result)).toBe(false);
+  });
+
+  it("normalizes names through existing biomarker aliases", () => {
+    expect(normalizeLabResultName("serum ca125")).toBe("CA 125");
+  });
+});
