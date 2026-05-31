@@ -215,7 +215,7 @@ describe("poll job APIs", () => {
     } as never);
 
     const request = new Request(
-      "https://polaris.test/api/poll/explore-jobs?patientId=proxy-1",
+      "https://polaris.test/api/poll/explore-jobs?patientId=proxy-1&audience=caregiver",
     );
     const response = (await explorePollLoader({ request } as never)) as {
       data: {
@@ -230,7 +230,11 @@ describe("poll job APIs", () => {
       "proxy-1",
     );
     expect(getUserLanguage).toHaveBeenCalledWith("proxy-1");
-    expect(getPatientGuidelineStatus).toHaveBeenCalledWith("proxy-1", "es");
+    expect(getPatientGuidelineStatus).toHaveBeenCalledWith(
+      "proxy-1",
+      "es",
+      "caregiver",
+    );
     expect(response.data.hasPendingJobs).toBe(true);
     expect(response.data.signature).toContain("processing");
   });

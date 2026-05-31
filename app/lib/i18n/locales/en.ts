@@ -2732,6 +2732,8 @@ export const en = {
         },
       },
       noReport: "No comprehensive report data available.",
+      generatedTemplate: "Generated {time}",
+      unknownTime: "unknown",
       caregiverReport: {
         summaryTitle: "Caregiver support brief",
         readinessTemplate: "Readiness {score}%",

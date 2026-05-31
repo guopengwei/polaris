@@ -205,6 +205,11 @@ describe("proxy explore pro features", () => {
 
     expect(result.data.isProfessional).toBe(true);
     expect(result.data.latestGuideline?.id).toBe("guideline-job-1");
+    expect(mockGetPatientGuidelineStatus).toHaveBeenCalledWith(
+      "proxy-1",
+      "en",
+      "caregiver",
+    );
     expect(mockGetLatestCompletedGuideline).toHaveBeenCalledWith("proxy-1");
     expect(mockGetHisExportStatus).toHaveBeenCalledWith("proxy-1");
     expect(mockGetPatientEducationStatus).toHaveBeenCalledWith("proxy-1");

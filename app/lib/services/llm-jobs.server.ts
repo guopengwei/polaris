@@ -294,8 +294,13 @@ export async function fetchSecondOpinionPollingJobs(
 export async function getGuidelinePollingStatus(
   patientId: string,
   language?: LanguageCode,
+  audience: GuidelineAnalysisAudience = "patient",
 ) {
-  const legacyStatus = await getPatientGuidelineStatus(patientId, language);
+  const legacyStatus = await getPatientGuidelineStatus(
+    patientId,
+    language,
+    audience,
+  );
   if (!getLlmJobPollingFlags().guideline) {
     return legacyStatus;
   }
@@ -306,9 +311,13 @@ export async function getGuidelinePollingStatus(
     jobTypes: ["analysis"],
     limit: 10,
   });
-  const canonical = canonicalRows.find((row) =>
-    matchesLanguage(safeParseObject(row.payload), language),
-  );
+  const canonical = canonicalRows.find((row) => {
+    const payload = safeParseObject(row.payload);
+    return (
+      matchesLanguage(payload, language) &&
+      (asString(payload?.audience) ?? "patient") === audience
+    );
+  });
   if (!canonical) {
     return legacyStatus;
   }

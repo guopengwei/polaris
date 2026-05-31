@@ -303,7 +303,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function ExploreRoute() {
   const { proxyPatientId } = useParams();
   const explorePollUrl = proxyPatientId
-    ? `${EXPLORE_POLL_ROUTE}?patientId=${encodeURIComponent(proxyPatientId)}`
+    ? `${EXPLORE_POLL_ROUTE}?patientId=${encodeURIComponent(
+        proxyPatientId,
+      )}&audience=caregiver`
     : EXPLORE_POLL_ROUTE;
   const {
     guidelineStatus,

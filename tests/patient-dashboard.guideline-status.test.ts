@@ -128,4 +128,117 @@ describe("patient guideline status", () => {
       updatedAt: generatedAt.toISOString(),
     });
   });
+
+  it("can report caregiver guideline status separately from patient analyses", async () => {
+    const now = new Date("2026-05-31T16:00:00.000Z");
+    const patientGeneratedAt = new Date("2026-05-03T08:57:05.000Z");
+    const caregiverGeneratedAt = new Date("2026-05-31T16:53:50.000Z");
+    const patientId = randomUUID();
+    const patientSnapshotId = randomUUID();
+    const caregiverSnapshotId = randomUUID();
+    const guidelineId = "Acute Myeloid Leukemia";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Managed Guideline Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(patientContextSnapshots).values([
+      {
+        id: patientSnapshotId,
+        patientId,
+        snapshotLevel: "clinical",
+        inputHash: "patient-context-hash",
+        documentIds: "[]",
+        documentCount: 0,
+        summary: "Patient context",
+        metadata: null,
+        tokenCount: 10,
+        generatedAt: patientGeneratedAt,
+        lastAccessedAt: patientGeneratedAt,
+        createdAt: patientGeneratedAt,
+      },
+      {
+        id: caregiverSnapshotId,
+        patientId,
+        snapshotLevel: "clinical",
+        inputHash: "caregiver-context-hash",
+        documentIds: "[]",
+        documentCount: 0,
+        summary: "Caregiver context",
+        metadata: null,
+        tokenCount: 10,
+        generatedAt: caregiverGeneratedAt,
+        lastAccessedAt: caregiverGeneratedAt,
+        createdAt: caregiverGeneratedAt,
+      },
+    ]);
+
+    await context.db.insert(guidelineAnalysisRuns).values([
+      {
+        id: randomUUID(),
+        patientId,
+        guidelineId,
+        audience: "patient",
+        snapshotId: patientSnapshotId,
+        contextHash: "patient-context-hash",
+        language: "en",
+        summary: "Older patient analysis",
+        sections: "{}",
+        analysis: "{}",
+        pdfKey: null,
+        status: "completed",
+        currentStage: "completed",
+        model: "gemini-3.5-flash",
+        latencyMs: 10,
+        metadata: null,
+        generatedAt: patientGeneratedAt,
+        createdAt: patientGeneratedAt,
+        updatedAt: patientGeneratedAt,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        guidelineId,
+        audience: "caregiver",
+        snapshotId: caregiverSnapshotId,
+        contextHash: "caregiver-context-hash",
+        language: "en",
+        summary: "Fresh caregiver analysis",
+        sections: "{}",
+        analysis: "{}",
+        pdfKey: null,
+        status: "completed",
+        currentStage: "completed",
+        model: "gemini-3.5-flash",
+        latencyMs: 10,
+        metadata: null,
+        generatedAt: caregiverGeneratedAt,
+        createdAt: caregiverGeneratedAt,
+        updatedAt: caregiverGeneratedAt,
+      },
+    ]);
+
+    await expect(getPatientGuidelineStatus(patientId, "en")).resolves.toEqual({
+      state: "completed",
+      guidelineId,
+      updatedAt: patientGeneratedAt.toISOString(),
+    });
+    await expect(
+      getPatientGuidelineStatus(patientId, "en", "caregiver"),
+    ).resolves.toEqual({
+      state: "completed",
+      guidelineId,
+      updatedAt: caregiverGeneratedAt.toISOString(),
+    });
+  });
 });
