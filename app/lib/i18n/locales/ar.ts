@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const ar: TranslationDictionaryOverride = {
@@ -7613,3 +7614,50 @@ export const ar: TranslationDictionaryOverride = {
     },
   },
 };
+
+// Lab result document intelligence copy.
+Object.assign(ar.common!.patientContextSnapshot!.headings!, {
+  labResults: "## نتائج المختبر",
+  cancerBiomarkers: "## المؤشرات الحيوية للسرطان",
+});
+
+ar.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "الفحص",
+    value: "القيمة",
+    range: "النطاق",
+    category: "الفئة",
+    relevance: "الأهمية",
+    flagged: "معلّم",
+    observed: "تاريخ القياس",
+  },
+};
+
+Object.assign(ar.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "إجماليات: {results} نتيجة · {readings} قراءة · {flagged} قيمة غير طبيعية",
+});
+
+Object.assign(ar.dashboard!.biomarkers!.table!, {
+  test: "الفحص",
+});
+
+Object.assign(ar.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "تحتاج إلى متابعة",
+    description: "نتائج مختبرية خارج النطاق المرجعي أو معلّمة كغير طبيعية.",
+  },
+  cancerBiomarkers: {
+    title: "المؤشرات الحيوية للسرطان",
+    description:
+      "مؤشرات الأورام والاختبارات الجزيئية ونتائج أخرى مرتبطة بالسرطان.",
+  },
+  treatmentMonitoring: {
+    title: "مراقبة العلاج",
+    description: "فحوصات تُستخدم لمراقبة السلامة والاستجابة أثناء علاج السرطان.",
+  },
+  otherRelevant: {
+    title: "نتائج أخرى ذات صلة",
+    description: "نتائج مختبرية أخرى قد تؤثر في خطة الرعاية أو المتابعة.",
+  },
+});

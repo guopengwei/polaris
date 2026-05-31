@@ -7451,3 +7451,49 @@ zh_Hant.dashboard!.marketplace!.consent!.exports!.actions!.expiresLabel =
   "連結將於 {date} 到期";
 zh_Hant.dashboard!.marketplace!.consent!.payoutReferences!.copyLabel =
   "複製付款參考編號 {reference}";
+
+// Lab result document intelligence copy.
+Object.assign(zh_Hant.common!.patientContextSnapshot!.headings!, {
+  labResults: "## 實驗室結果",
+  cancerBiomarkers: "## 癌症生物標記",
+});
+
+zh_Hant.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "檢測項目",
+    value: "結果",
+    range: "參考範圍",
+    category: "類別",
+    relevance: "相關性",
+    flagged: "異常",
+    observed: "檢測日期",
+  },
+};
+
+Object.assign(zh_Hant.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "顯示 {results} 個結果 · 共 {readings} 次讀數 · {flagged} 項異常",
+});
+
+Object.assign(zh_Hant.dashboard!.biomarkers!.table!, {
+  test: "檢測項目",
+});
+
+Object.assign(zh_Hant.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "需要關注",
+    description: "超出參考範圍或被標記異常的實驗室結果。",
+  },
+  cancerBiomarkers: {
+    title: "癌症生物標記",
+    description: "腫瘤標記、分子檢測和其他與癌症相關的結果。",
+  },
+  treatmentMonitoring: {
+    title: "治療監測",
+    description: "常用於癌症治療期間監測安全性和反應的檢查。",
+  },
+  otherRelevant: {
+    title: "其他相關結果",
+    description: "可能影響照護計畫或追蹤的其他實驗室結果。",
+  },
+});

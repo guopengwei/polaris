@@ -7672,3 +7672,49 @@ ko.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
 ko.dashboard!.deepSearch!.credits!.available = "{count} 크레딧{s} 사용 가능";
 ko.dashboard!.deepSearch!.credits!.freeTrial =
   "{runs}개의 무료 크레딧{s_runs} 남음 ({credits}개의 무료 체험 크레딧{s_credits})";
+
+// Lab result document intelligence copy.
+Object.assign(ko.common!.patientContextSnapshot!.headings!, {
+  labResults: "## 검사 결과",
+  cancerBiomarkers: "## 암 생체 지표",
+});
+
+ko.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "검사",
+    value: "값",
+    range: "기준 범위",
+    category: "분류",
+    relevance: "관련성",
+    flagged: "표시됨",
+    observed: "측정일",
+  },
+};
+
+Object.assign(ko.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "{results}개의 결과 · 총 {readings}회 측정 · {flagged}건 범위 벗어남",
+});
+
+Object.assign(ko.dashboard!.biomarkers!.table!, {
+  test: "검사",
+});
+
+Object.assign(ko.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "주의 필요",
+    description: "기준 범위를 벗어났거나 이상으로 표시된 검사 결과입니다.",
+  },
+  cancerBiomarkers: {
+    title: "암 생체 지표",
+    description: "종양 표지자, 분자 검사 및 기타 암 관련 결과입니다.",
+  },
+  treatmentMonitoring: {
+    title: "치료 모니터링",
+    description: "암 치료 중 안전성과 반응을 확인하는 데 쓰이는 검사입니다.",
+  },
+  otherRelevant: {
+    title: "기타 관련 결과",
+    description: "치료 계획이나 후속 관리에 영향을 줄 수 있는 검사 결과입니다.",
+  },
+});

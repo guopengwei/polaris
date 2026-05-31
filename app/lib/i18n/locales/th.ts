@@ -7538,3 +7538,49 @@ th.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
   "การค้นหาเชิงลึก";
 th.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
   "คณะกรรมการเนื้องอกระดับโมเลกุล";
+
+// Lab result document intelligence copy.
+Object.assign(th.common!.patientContextSnapshot!.headings!, {
+  labResults: "## ผลแล็บ",
+  cancerBiomarkers: "## ตัวบ่งชี้มะเร็ง",
+});
+
+th.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "การทดสอบ",
+    value: "ค่า",
+    range: "ช่วง",
+    category: "หมวดหมู่",
+    relevance: "ความเกี่ยวข้อง",
+    flagged: "ถูกทำเครื่องหมาย",
+    observed: "วันที่ตรวจ",
+  },
+};
+
+Object.assign(th.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "แสดงผลลัพธ์ {results} รายการ · รวม {readings} รายการ · {flagged} รายการอยู่นอกช่วงปกติ",
+});
+
+Object.assign(th.dashboard!.biomarkers!.table!, {
+  test: "การทดสอบ",
+});
+
+Object.assign(th.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "ต้องติดตาม",
+    description: "ผลแล็บที่อยู่นอกช่วงอ้างอิงหรือถูกทำเครื่องหมายว่าผิดปกติ",
+  },
+  cancerBiomarkers: {
+    title: "ตัวบ่งชี้มะเร็ง",
+    description: "ตัวบ่งชี้เนื้องอก การทดสอบระดับโมเลกุล และผลอื่นที่เกี่ยวข้องกับมะเร็ง",
+  },
+  treatmentMonitoring: {
+    title: "การติดตามการรักษา",
+    description: "การทดสอบที่ใช้ติดตามความปลอดภัยและการตอบสนองระหว่างการรักษามะเร็ง",
+  },
+  otherRelevant: {
+    title: "ผลลัพธ์ที่เกี่ยวข้องอื่น",
+    description: "ผลแล็บอื่นที่อาจมีผลต่อแผนการดูแลหรือการติดตามผล",
+  },
+});

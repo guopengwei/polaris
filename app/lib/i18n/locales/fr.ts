@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const fr: TranslationDictionaryOverride = {
@@ -7825,3 +7826,53 @@ export const fr: TranslationDictionaryOverride = {
     },
   },
 };
+
+// Lab result document intelligence copy.
+Object.assign(fr.common!.patientContextSnapshot!.headings!, {
+  labResults: "## Résultats de laboratoire",
+  cancerBiomarkers: "## Biomarqueurs du cancer",
+});
+
+fr.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "Test",
+    value: "Valeur",
+    range: "Intervalle",
+    category: "Catégorie",
+    relevance: "Pertinence",
+    flagged: "Signalé",
+    observed: "Observé",
+  },
+};
+
+Object.assign(fr.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "{results} résultats · {readings} mesures · {flagged} hors norme",
+});
+
+Object.assign(fr.dashboard!.biomarkers!.table!, {
+  test: "Test",
+});
+
+Object.assign(fr.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "À surveiller",
+    description:
+      "Résultats de laboratoire hors intervalle de référence ou signalés comme anormaux.",
+  },
+  cancerBiomarkers: {
+    title: "Biomarqueurs du cancer",
+    description:
+      "Marqueurs tumoraux, tests moléculaires et autres résultats liés au cancer.",
+  },
+  treatmentMonitoring: {
+    title: "Suivi du traitement",
+    description:
+      "Analyses utilisées pour suivre la sécurité et la réponse pendant les soins contre le cancer.",
+  },
+  otherRelevant: {
+    title: "Autres résultats pertinents",
+    description:
+      "Autres résultats pouvant influencer le plan de soins ou le suivi.",
+  },
+});

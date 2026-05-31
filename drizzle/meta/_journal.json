@@ -190,6 +190,13 @@
       "when": 1779237923703,
       "tag": "0026_update_gemini_models_to_gemini_3_5_flash",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1780241497725,
+      "tag": "0027_add_lab_result_metadata",
+      "breakpoints": true
     }
   ]
 }

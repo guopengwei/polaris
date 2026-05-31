@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
 
 export const de: TranslationDictionaryOverride = {
@@ -7847,3 +7848,53 @@ export const de: TranslationDictionaryOverride = {
     },
   },
 };
+
+// Lab result document intelligence copy.
+Object.assign(de.common!.patientContextSnapshot!.headings!, {
+  labResults: "## Laborergebnisse",
+  cancerBiomarkers: "## Krebs-Biomarker",
+});
+
+de.common!.patientContextSnapshot!.tables!.labResults = {
+  headers: {
+    test: "Test",
+    value: "Wert",
+    range: "Referenzbereich",
+    category: "Kategorie",
+    relevance: "Relevanz",
+    flagged: "Markiert",
+    observed: "Erfasst",
+  },
+};
+
+Object.assign(de.dashboard!.biomarkers!.header!, {
+  showingTemplate:
+    "Zeige {results} Ergebnisse · {readings} Messwerte · {flagged} auffällig",
+});
+
+Object.assign(de.dashboard!.biomarkers!.table!, {
+  test: "Test",
+});
+
+Object.assign(de.dashboard!.biomarkers!.categories!, {
+  needsAttention: {
+    title: "Benötigt Aufmerksamkeit",
+    description:
+      "Laborergebnisse außerhalb des Referenzbereichs oder als auffällig markiert.",
+  },
+  cancerBiomarkers: {
+    title: "Krebs-Biomarker",
+    description:
+      "Tumormarker, molekulare Tests und andere krebsrelevante Ergebnisse.",
+  },
+  treatmentMonitoring: {
+    title: "Therapieüberwachung",
+    description:
+      "Tests zur Überwachung von Sicherheit und Ansprechen während der Krebsbehandlung.",
+  },
+  otherRelevant: {
+    title: "Weitere relevante Ergebnisse",
+    description:
+      "Weitere Laborergebnisse, die Pflegeplanung oder Nachsorge beeinflussen können.",
+  },
+});
