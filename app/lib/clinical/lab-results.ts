@@ -1,0 +1,347 @@
+import {
+  getBiomarkerReferenceRange,
+  normalizeBiomarkerName,
+} from "~/lib/clinical/biomarkers";
+
+export const LAB_RESULT_CATEGORIES = [
+  "cancer_biomarker",
+  "blood_counts",
+  "kidney_electrolytes",
+  "liver_nutrition",
+  "metabolic_endocrine",
+  "inflammation_coagulation",
+  "other_relevant",
+] as const;
+
+export type LabResultCategory = (typeof LAB_RESULT_CATEGORIES)[number];
+
+export const LAB_RESULT_RELEVANCE_REASONS = [
+  "outside_range",
+  "oncology_relevant",
+  "cancer_care_monitoring",
+] as const;
+
+export type LabResultRelevanceReason =
+  (typeof LAB_RESULT_RELEVANCE_REASONS)[number];
+
+export type LabResultInput = {
+  name: string;
+  resultType: "numeric" | "qualitative";
+  value?: number | null;
+  stringValue?: string | null;
+  unit?: string | null;
+  referenceMin?: number | null;
+  referenceMax?: number | null;
+  abnormalFlag?: boolean | null;
+  relevanceReasons?: LabResultRelevanceReason[] | null;
+};
+
+export type LabResultClassification = {
+  name: string;
+  category: LabResultCategory;
+  relevanceReasons: LabResultRelevanceReason[];
+  eligible: boolean;
+};
+
+const LEADING_SPECIMEN_PATTERN =
+  /^(?:serum|plasma|whole blood|blood|urine|csf|tissue|biopsy)\s+/i;
+
+const CANCER_BIOMARKER_NAMES = new Set([
+  "PSA",
+  "FREE PSA",
+  "CEA",
+  "CA 19-9",
+  "CA 125",
+  "CA 15-3",
+  "CA 27-29",
+  "AFP",
+  "HCG",
+  "BETA-HCG",
+  "LDH",
+  "HE4",
+  "THYROGLOBULIN",
+  "CALCITONIN",
+  "CHROMOGRANIN A",
+  "B2M",
+  "BETA-2 MICROGLOBULIN",
+  "PD-L1",
+  "PD L1",
+  "ER",
+  "PR",
+  "HER2",
+  "KI-67",
+  "MSI",
+  "MMR",
+  "TMB",
+  "EGFR",
+  "KRAS",
+  "NRAS",
+  "BRAF",
+  "ALK",
+  "ROS1",
+  "RET",
+  "NTRK",
+  "MET",
+  "BRCA1",
+  "BRCA2",
+  "PIK3CA",
+  "PTEN",
+  "TP53",
+  "ATM",
+  "IDH1",
+  "IDH2",
+  "FGFR2",
+  "FGFR3",
+  "KIT",
+]);
+
+const BLOOD_COUNT_NAMES = new Set([
+  "WBC",
+  "WHITE BLOOD CELL COUNT",
+  "RBC",
+  "RED BLOOD CELL COUNT",
+  "HEMOGLOBIN",
+  "HGB",
+  "HB",
+  "HEMATOCRIT",
+  "HCT",
+  "MCV",
+  "MCH",
+  "MCHC",
+  "RDW",
+  "PLATELET",
+  "PLATELET COUNT",
+  "PLT",
+  "MPV",
+  "NEUTROPHILS",
+  "NEUTROPHIL COUNT",
+  "LYMPHOCYTES",
+  "LYMPHOCYTE COUNT",
+  "MONOCYTES",
+  "EOSINOPHILS",
+  "BASOPHILS",
+  "ANC",
+  "ABSOLUTE NEUTROPHIL COUNT",
+]);
+
+const KIDNEY_ELECTROLYTE_NAMES = new Set([
+  "SODIUM",
+  "NA",
+  "POTASSIUM",
+  "K",
+  "CHLORIDE",
+  "CL",
+  "BICARBONATE",
+  "CO2",
+  "CALCIUM",
+  "CA",
+  "MAGNESIUM",
+  "MG",
+  "PHOSPHATE",
+  "PHOSPHORUS",
+  "CREATININE",
+  "BUN",
+  "UREA",
+  "UREA NITROGEN",
+  "BUN/CREATININE RATIO",
+  "EGFR",
+  "ESTIMATED GFR",
+]);
+
+const LIVER_NUTRITION_NAMES = new Set([
+  "ALT",
+  "ALANINE AMINOTRANSFERASE",
+  "SGPT",
+  "AST",
+  "ASPARTATE AMINOTRANSFERASE",
+  "SGOT",
+  "ALP",
+  "ALKALINE PHOSPHATASE",
+  "GGT",
+  "GAMMA-GLUTAMYL TRANSFERASE",
+  "BILIRUBIN",
+  "TOTAL BILIRUBIN",
+  "DIRECT BILIRUBIN",
+  "INDIRECT BILIRUBIN",
+  "ALBUMIN",
+  "TOTAL PROTEIN",
+  "PROTEIN",
+  "GLOBULIN",
+  "A/G RATIO",
+]);
+
+const METABOLIC_ENDOCRINE_NAMES = new Set([
+  "GLUCOSE",
+  "FASTING GLUCOSE",
+  "RANDOM GLUCOSE",
+  "HBA1C",
+  "HEMOGLOBIN A1C",
+  "GLYCATED HEMOGLOBIN",
+  "CHOLESTEROL",
+  "TOTAL CHOLESTEROL",
+  "LDL",
+  "HDL",
+  "TRIGLYCERIDES",
+  "TSH",
+  "THYROID STIMULATING HORMONE",
+  "FREE T4",
+  "FT4",
+  "FREE T3",
+  "FT3",
+  "TOTAL T4",
+  "TOTAL T3",
+  "CORTISOL",
+  "TESTOSTERONE",
+  "ESTRADIOL",
+  "PROLACTIN",
+  "FSH",
+  "LH",
+  "VITAMIN D",
+  "25-OH VITAMIN D",
+  "VITAMIN D3",
+]);
+
+const INFLAMMATION_COAGULATION_NAMES = new Set([
+  "CRP",
+  "C-REACTIVE PROTEIN",
+  "HS-CRP",
+  "ESR",
+  "ERYTHROCYTE SEDIMENTATION RATE",
+  "FERRITIN",
+  "PT",
+  "PROTHROMBIN TIME",
+  "INR",
+  "PTT",
+  "APTT",
+  "ACTIVATED PARTIAL THROMBOPLASTIN TIME",
+  "FIBRINOGEN",
+  "D-DIMER",
+]);
+
+const COMMON_CANCER_CARE_MONITORING_NAMES = new Set([
+  ...BLOOD_COUNT_NAMES,
+  ...KIDNEY_ELECTROLYTE_NAMES,
+  ...LIVER_NUTRITION_NAMES,
+  "LDH",
+  "TSH",
+  "THYROID STIMULATING HORMONE",
+  "FREE T4",
+  "FT4",
+  "PT",
+  "INR",
+  "PTT",
+  "APTT",
+  "FIBRINOGEN",
+  "D-DIMER",
+  "CRP",
+  "C-REACTIVE PROTEIN",
+  "ESR",
+  "FERRITIN",
+]);
+
+const MICROBIOLOGY_PATTERN =
+  /\b(?:culture|microbiology|organism|gram stain|susceptibility|aerobic|anaerobic|fungal|yeast|bacteria|bacterial|mycology|ova and parasite|acid fast|afb)\b/i;
+
+const QUALITATIVE_ABNORMAL_PATTERN =
+  /\b(?:abnormal|critical|high|low|positive|detected|mutation|mutated|amplified|fusion|overexpressed)\b/i;
+
+const QUALITATIVE_NEGATIVE_PATTERN =
+  /\b(?:not\s+detected|no\s+(?:somatic\s+)?mutation|negative\b|wild[-\s]?type|absent|retained|intact)\b/i;
+
+export function normalizeLabResultName(name: string): string {
+  return normalizeBiomarkerName(name.replace(LEADING_SPECIMEN_PATTERN, ""));
+}
+
+export function classifyLabResult(
+  input: LabResultInput,
+): LabResultClassification {
+  const name = normalizeLabResultName(input.name);
+  const category = categorizeLabResultName(name);
+  const reasons = new Set<LabResultRelevanceReason>();
+
+  for (const reason of input.relevanceReasons ?? []) {
+    reasons.add(reason);
+  }
+
+  if (isOutsideReferenceRange(input)) {
+    reasons.add("outside_range");
+  }
+
+  if (isOncologyRelevantLabResult(name)) {
+    reasons.add("oncology_relevant");
+  }
+
+  if (COMMON_CANCER_CARE_MONITORING_NAMES.has(name)) {
+    reasons.add("cancer_care_monitoring");
+  }
+
+  if (MICROBIOLOGY_PATTERN.test(name)) {
+    return {
+      name,
+      category: "other_relevant",
+      relevanceReasons: [],
+      eligible: false,
+    };
+  }
+
+  return {
+    name,
+    category,
+    relevanceReasons: [...reasons],
+    eligible: reasons.size > 0,
+  };
+}
+
+export function isEligibleLabResult(
+  value: Pick<LabResultClassification, "eligible" | "relevanceReasons">,
+): boolean {
+  return value.eligible && value.relevanceReasons.length > 0;
+}
+
+function categorizeLabResultName(name: string): LabResultCategory {
+  if (isOncologyRelevantLabResult(name)) return "cancer_biomarker";
+  if (BLOOD_COUNT_NAMES.has(name)) return "blood_counts";
+  if (KIDNEY_ELECTROLYTE_NAMES.has(name)) return "kidney_electrolytes";
+  if (LIVER_NUTRITION_NAMES.has(name)) return "liver_nutrition";
+  if (METABOLIC_ENDOCRINE_NAMES.has(name)) return "metabolic_endocrine";
+  if (INFLAMMATION_COAGULATION_NAMES.has(name)) {
+    return "inflammation_coagulation";
+  }
+  return "other_relevant";
+}
+
+function isOncologyRelevantLabResult(name: string): boolean {
+  if (CANCER_BIOMARKER_NAMES.has(name)) return true;
+  if (
+    /\b(?:MUTATION|VARIANT|FUSION|REARRANGEMENT|AMPLIFICATION)\b/.test(name)
+  ) {
+    return true;
+  }
+  if (/\b(?:EXON|P\.|C\.)[A-Z0-9_>.-]*\b/.test(name)) {
+    return true;
+  }
+  return false;
+}
+
+function isOutsideReferenceRange(input: LabResultInput): boolean {
+  if (input.abnormalFlag) return true;
+
+  if (input.resultType === "qualitative") {
+    const value = input.stringValue ?? "";
+    return (
+      QUALITATIVE_ABNORMAL_PATTERN.test(value) &&
+      !QUALITATIVE_NEGATIVE_PATTERN.test(value)
+    );
+  }
+
+  const value = input.value;
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return false;
+  }
+
+  const fallback = getBiomarkerReferenceRange(input.name);
+  const min = input.referenceMin ?? fallback?.min ?? null;
+  const max = input.referenceMax ?? fallback?.max ?? null;
+
+  return (min != null && value < min) || (max != null && value > max);
+}
