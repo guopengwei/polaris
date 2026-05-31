@@ -1,9 +1,11 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
-import {
-  isRecognizedBiomarkerName,
-  normalizeBiomarkerName,
-} from "~/lib/clinical/biomarkers";
+import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import type {
+  LabResultCategory,
+  LabResultRelevanceReason,
+} from "~/lib/clinical/lab-results";
+import { classifyLabResult } from "~/lib/clinical/lab-results";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import { db } from "~/lib/database/db.server";
 import {
@@ -79,7 +81,7 @@ export type PatientTimelineEvent = {
   documentId: string | null;
 };
 
-export type PatientBiomarkerReading = {
+export type PatientLabResultReading = {
   id: string;
   biomarker: string;
   resultType: "numeric" | "qualitative";
@@ -91,7 +93,13 @@ export type PatientBiomarkerReading = {
   isFlagged: boolean;
   observedAt: string;
   documentId: string | null;
+  category: LabResultCategory;
+  relevanceReasons: LabResultRelevanceReason[];
+  sourcePanel: string | null;
+  clinicalNote: string | null;
 };
+
+export type PatientBiomarkerReading = PatientLabResultReading;
 
 export type PatientSelfReport = {
   id: string;
@@ -638,10 +646,83 @@ export async function getPatientTimeline(
   }));
 }
 
-export async function getPatientBiomarkers(
+function parseLabResultReasons(
+  value: string | null,
+): LabResultRelevanceReason[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is LabResultRelevanceReason =>
+        entry === "outside_range" ||
+        entry === "oncology_relevant" ||
+        entry === "cancer_care_monitoring",
+    );
+  } catch {
+    return [];
+  }
+}
+
+function mapLabResultRow(
+  row: typeof biomarkerResults.$inferSelect,
+): PatientLabResultReading {
+  return {
+    id: row.id,
+    biomarker: row.biomarker,
+    resultType: row.resultType,
+    value: row.value,
+    stringValue: row.stringValue,
+    unit: row.unit,
+    referenceMin: row.referenceMin,
+    referenceMax: row.referenceMax,
+    isFlagged: Boolean(row.isFlagged),
+    observedAt: row.observedAt,
+    documentId: row.documentId,
+    category: row.category as LabResultCategory,
+    relevanceReasons: parseLabResultReasons(row.relevanceReasons),
+    sourcePanel: row.sourcePanel,
+    clinicalNote: row.clinicalNote,
+  };
+}
+
+function isLegacyRelevantLabResult(
+  row: typeof biomarkerResults.$inferSelect,
+): boolean {
+  const reasons = parseLabResultReasons(row.relevanceReasons);
+  if (row.documentId === null || reasons.length > 0) return true;
+  if (row.category !== "other_relevant") return true;
+  return classifyLabResult({
+    name: row.biomarker,
+    resultType: row.resultType,
+    value: row.value,
+    stringValue: row.stringValue,
+    unit: row.unit,
+    referenceMin: row.referenceMin,
+    referenceMax: row.referenceMax,
+  }).eligible;
+}
+
+function isCancerBiomarkerReading(reading: PatientLabResultReading): boolean {
+  if (reading.category === "cancer_biomarker") return true;
+  if (reading.relevanceReasons.includes("oncology_relevant")) return true;
+  return (
+    classifyLabResult({
+      name: reading.biomarker,
+      resultType: reading.resultType,
+      value: reading.value,
+      stringValue: reading.stringValue,
+      unit: reading.unit,
+      referenceMin: reading.referenceMin,
+      referenceMax: reading.referenceMax,
+    }).category === "cancer_biomarker"
+  );
+}
+
+export async function getPatientLabResults(
   patientId: string,
   { limit = 100 }: { limit?: number } = {},
-): Promise<PatientBiomarkerReading[]> {
+): Promise<PatientLabResultReading[]> {
   const rows = await db.query.biomarkerResults.findMany({
     where: eq(biomarkerResults.patientId, patientId),
     orderBy: (result, { desc: orderDesc }) => [
@@ -651,24 +732,42 @@ export async function getPatientBiomarkers(
     limit,
   });
 
-  return rows
-    .filter(
-      (row) =>
-        row.documentId === null || isRecognizedBiomarkerName(row.biomarker),
-    )
-    .map((row) => ({
-      id: row.id,
-      biomarker: row.biomarker,
-      resultType: row.resultType,
-      value: row.value,
-      stringValue: row.stringValue,
-      unit: row.unit,
-      referenceMin: row.referenceMin,
-      referenceMax: row.referenceMax,
-      isFlagged: Boolean(row.isFlagged),
-      observedAt: row.observedAt,
-      documentId: row.documentId,
-    }));
+  return rows.filter(isLegacyRelevantLabResult).map(mapLabResultRow);
+}
+
+export async function getPatientCancerBiomarkers(
+  patientId: string,
+  { limit = 100 }: { limit?: number } = {},
+): Promise<PatientLabResultReading[]> {
+  const rows = await getPatientLabResults(patientId, { limit });
+  return rows.filter(isCancerBiomarkerReading);
+}
+
+export async function getPatientAbnormalLabResults(
+  patientId: string,
+  { limit = 100 }: { limit?: number } = {},
+): Promise<PatientLabResultReading[]> {
+  const rows = await getPatientLabResults(patientId, { limit });
+  return rows.filter(
+    (row) => row.isFlagged || row.relevanceReasons.includes("outside_range"),
+  );
+}
+
+export async function getPatientCancerCareMonitoringLabs(
+  patientId: string,
+  { limit = 100 }: { limit?: number } = {},
+): Promise<PatientLabResultReading[]> {
+  const rows = await getPatientLabResults(patientId, { limit });
+  return rows.filter((row) =>
+    row.relevanceReasons.includes("cancer_care_monitoring"),
+  );
+}
+
+export async function getPatientBiomarkers(
+  patientId: string,
+  options: { limit?: number } = {},
+): Promise<PatientBiomarkerReading[]> {
+  return getPatientCancerBiomarkers(patientId, options);
 }
 
 export async function createBiomarkerReading(params: {
@@ -731,6 +830,16 @@ export async function createBiomarkerReading(params: {
       (finalValue < finalReferenceMin || finalValue > finalReferenceMax);
   }
 
+  const classification = classifyLabResult({
+    name: biomarker,
+    resultType,
+    value: finalValue,
+    stringValue: finalStringValue,
+    unit: finalUnit,
+    referenceMin: finalReferenceMin,
+    referenceMax: finalReferenceMax,
+  });
+
   await db.insert(biomarkerResults).values({
     id: entryId,
     patientId,
@@ -743,6 +852,10 @@ export async function createBiomarkerReading(params: {
     referenceMax: finalReferenceMax,
     isFlagged,
     observedAt: observedAtKey,
+    category: classification.category,
+    relevanceReasons: JSON.stringify(classification.relevanceReasons),
+    sourcePanel: null,
+    clinicalNote: null,
     createdAt: now,
     updatedAt: now,
   });
@@ -772,6 +885,10 @@ export async function createBiomarkerReading(params: {
     isFlagged,
     observedAt: observedAtKey,
     documentId: null,
+    category: classification.category,
+    relevanceReasons: classification.relevanceReasons,
+    sourcePanel: null,
+    clinicalNote: null,
   };
 }
 
@@ -833,6 +950,16 @@ export async function updateBiomarkerReading(params: {
       (finalValue < finalReferenceMin || finalValue > finalReferenceMax);
   }
 
+  const classification = classifyLabResult({
+    name: biomarker,
+    resultType,
+    value: finalValue,
+    stringValue: finalStringValue,
+    unit: finalUnit,
+    referenceMin: finalReferenceMin,
+    referenceMax: finalReferenceMax,
+  });
+
   await db
     .update(biomarkerResults)
     .set({
@@ -845,6 +972,10 @@ export async function updateBiomarkerReading(params: {
       referenceMax: finalReferenceMax,
       isFlagged,
       observedAt: observedAtKey,
+      category: classification.category,
+      relevanceReasons: JSON.stringify(classification.relevanceReasons),
+      sourcePanel: null,
+      clinicalNote: null,
       updatedAt: now,
     })
     .where(
@@ -1201,7 +1332,7 @@ export async function getPatientDashboardOverview(
       .select({ total: sql<number>`count(*)` })
       .from(timelineEvents)
       .where(eq(timelineEvents.patientId, patientId)),
-    getPatientBiomarkers(patientId, { limit: 6 }),
+    getPatientLabResults(patientId, { limit: 6 }),
     getPatientSelfReports(patientId, { limit: 3 }),
     db
       .select({ total: sql<number>`count(*)` })

@@ -135,3 +135,13 @@ export function composeBiomarkerSummary(
     trackedCount,
   };
 }
+
+export function composeLabResultSummary(
+  readings: PatientBiomarkerReading[],
+  options: {
+    copy?: BiomarkerSummaryCopy;
+    language?: string;
+  } = {},
+): BiomarkerSummary {
+  return composeBiomarkerSummary(readings, options);
+}
