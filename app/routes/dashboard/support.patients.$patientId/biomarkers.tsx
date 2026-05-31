@@ -63,12 +63,12 @@ import {
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
+import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   createBiomarkerReading,
-  getPatientBiomarkers,
-  type PatientBiomarkerReading,
+  getPatientLabResults,
+  type PatientLabResultReading,
 } from "~/lib/services/patient-dashboard.server";
 import {
   ensureFeatureAccess,
@@ -90,7 +90,7 @@ type BiomarkerActionResponse = {
 };
 
 type LoaderData = {
-  biomarkersPromise: Promise<PatientBiomarkerReading[]>;
+  biomarkersPromise: Promise<PatientLabResultReading[]>;
   canManage: boolean;
 };
 
@@ -121,7 +121,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   });
 
   return data<LoaderData>({
-    biomarkersPromise: getPatientBiomarkers(patientId, { limit: 200 }),
+    biomarkersPromise: getPatientLabResults(patientId, { limit: 200 }),
     canManage: context.canManage,
   });
 }
@@ -252,7 +252,7 @@ export default function SupportPatientBiomarkersRoute() {
             )}
             <Suspense fallback={<BiomarkerSkeleton />}>
               <Await resolve={biomarkersPromise}>
-                {(readings: PatientBiomarkerReading[]) => (
+                {(readings: PatientLabResultReading[]) => (
                   <BiomarkersView readings={readings} />
                 )}
               </Await>
@@ -265,7 +265,7 @@ export default function SupportPatientBiomarkersRoute() {
   );
 }
 
-function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
+function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.biomarkers;
   const normalizedReadings = useMemo(
@@ -278,7 +278,7 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
   );
 
   const summary = useMemo(
-    () => composeBiomarkerSummary(normalizedReadings),
+    () => composeLabResultSummary(normalizedReadings),
     [normalizedReadings],
   );
 
@@ -332,7 +332,7 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
 function BiomarkerReadingsTable({
   readings,
 }: {
-  readings: PatientBiomarkerReading[];
+  readings: PatientLabResultReading[];
 }) {
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.biomarkers.table;
@@ -404,7 +404,7 @@ function BiomarkerReadingsTable({
 function BiomarkerTrendsGrid({
   readings,
 }: {
-  readings: PatientBiomarkerReading[];
+  readings: PatientLabResultReading[];
 }) {
   const dictionary = useTranslations();
   const trendsCopy = dictionary.supportWorkspace.biomarkers.trendsPanel;
@@ -412,12 +412,12 @@ function BiomarkerTrendsGrid({
   const viewLabel = dictionary.common.actions.view;
   const [selectedTrend, setSelectedTrend] = useState<{
     biomarker: string;
-    readings: PatientBiomarkerReading[];
+    readings: PatientLabResultReading[];
   } | null>(null);
 
   // Group readings by biomarker
   const grouped = useMemo(() => {
-    const map = new Map<string, PatientBiomarkerReading[]>();
+    const map = new Map<string, PatientLabResultReading[]>();
     for (const reading of readings) {
       const key = normalizeBiomarkerName(reading.biomarker);
       const existing = map.get(key) || [];
@@ -431,7 +431,7 @@ function BiomarkerTrendsGrid({
   const trendable = useMemo(() => {
     const result: Array<{
       biomarker: string;
-      readings: PatientBiomarkerReading[];
+      readings: PatientLabResultReading[];
     }> = [];
     for (const [biomarker, biomarkerReadings] of grouped.entries()) {
       if (isTrendableBiomarker(biomarker) && biomarkerReadings.length > 1) {

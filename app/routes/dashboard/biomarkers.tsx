@@ -58,7 +58,6 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   getBiomarkerDescription,
   getBiomarkerReferenceRange,
-  isTrendableBiomarker,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -67,11 +66,11 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
+import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
   createBiomarkerReading,
-  getPatientBiomarkers,
-  type PatientBiomarkerReading,
+  getPatientLabResults,
+  type PatientLabResultReading,
 } from "~/lib/services/patient-dashboard.server";
 import {
   type BiomarkerEntryInput,
@@ -134,7 +133,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const metaTitle = t.metaTitle;
 
   return data({
-    biomarkersPromise: getPatientBiomarkers(user.id, { limit: 200 }),
+    biomarkersPromise: getPatientLabResults(user.id, { limit: 200 }),
     metaTitle,
   });
 }
@@ -243,7 +242,7 @@ export default function BiomarkersRoute({
           <CardContent>
             <Suspense fallback={<BiomarkerSkeleton />}>
               <Await resolve={biomarkersPromise}>
-                {(readings: PatientBiomarkerReading[]) => (
+                {(readings: PatientLabResultReading[]) => (
                   <BiomarkersView readings={readings} />
                 )}
               </Await>
@@ -256,7 +255,7 @@ export default function BiomarkersRoute({
   );
 }
 
-function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
+function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
   const td = useTranslations().dashboard;
@@ -286,7 +285,7 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
 
   const summary = useMemo(
     () =>
-      composeBiomarkerSummary(normalizedReadings, {
+      composeLabResultSummary(normalizedReadings, {
         copy: td.biomarkers.assistantSummary,
         language,
       }),
@@ -352,7 +351,7 @@ function BiomarkersTable({
   dateFormatter,
   formatRelativeTime,
 }: {
-  readings: PatientBiomarkerReading[];
+  readings: PatientLabResultReading[];
   dateFormatter: Intl.DateTimeFormat;
   formatRelativeTime: (isoString: string) => string;
 }) {
@@ -397,7 +396,7 @@ function BiomarkersTable({
         <div className="text-muted-foreground text-sm">
           <div>
             {t.header.showingTemplate
-              .replace("{biomarkers}", String(visibleBiomarkerCount))
+              .replace("{results}", String(visibleBiomarkerCount))
               .replace("{readings}", String(readings.length))
               .replace("{flagged}", String(flaggedCount))}
           </div>
@@ -464,7 +463,7 @@ function BiomarkersTable({
           <Table className="hidden sm:table [&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal [&_th]:break-words">
             <TableHeader>
               <TableRow>
-                <TableHead>{t.table.biomarker}</TableHead>
+                <TableHead>{t.table.test}</TableHead>
                 <TableHead className="w-[12rem]">{t.table.trend}</TableHead>
                 <TableHead className="text-right">
                   {t.table.latestValue}
@@ -535,7 +534,7 @@ function BiomarkerCardView({
   onSelect,
 }: {
   biomarker: string;
-  history: PatientBiomarkerReading[];
+  history: PatientLabResultReading[];
   dateFormatter: Intl.DateTimeFormat;
   formatRelativeTime: (isoString: string) => string;
   onSelect: () => void;
@@ -594,6 +593,17 @@ function BiomarkerCardView({
           </p>
         </div>
         <Badge variant={status.variant}>{status.label}</Badge>
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-1">
+        <Badge variant="secondary">
+          {formatLabResultCategory(latest.category)}
+        </Badge>
+        {latest.relevanceReasons.map((reason) => (
+          <Badge key={reason} variant="outline">
+            {formatLabResultReason(reason)}
+          </Badge>
+        ))}
       </div>
 
       {isNumeric && history.length > 1 && (
@@ -666,7 +676,7 @@ function BiomarkerRow({
   onSelect,
 }: {
   biomarker: string;
-  history: PatientBiomarkerReading[];
+  history: PatientLabResultReading[];
   dateFormatter: Intl.DateTimeFormat;
   formatRelativeTime: (isoString: string) => string;
   onSelect: () => void;
@@ -723,6 +733,16 @@ function BiomarkerRow({
           <span className="text-muted-foreground text-xs">
             {t.card.readingsCount.replace("{count}", String(history.length))}
           </span>
+          <div className="mt-1 flex flex-wrap gap-1">
+            <Badge variant="secondary">
+              {formatLabResultCategory(latest.category)}
+            </Badge>
+            {latest.relevanceReasons.map((reason) => (
+              <Badge key={reason} variant="outline">
+                {formatLabResultReason(reason)}
+              </Badge>
+            ))}
+          </div>
         </div>
       </TableCell>
       <TableCell>
@@ -960,8 +980,8 @@ function BiomarkerEntryDialog() {
   );
 }
 
-function groupByBiomarker(readings: PatientBiomarkerReading[]) {
-  return readings.reduce<Record<string, PatientBiomarkerReading[]>>(
+function groupByBiomarker(readings: PatientLabResultReading[]) {
+  return readings.reduce<Record<string, PatientLabResultReading[]>>(
     (acc, reading) => {
       const key = normalizeBiomarkerName(reading.biomarker);
       let list = acc[key];
@@ -976,37 +996,47 @@ function groupByBiomarker(readings: PatientBiomarkerReading[]) {
   );
 }
 
-type BiomarkerCategoryKey = "trendable" | "molecular" | "other";
+type LabResultSectionKey =
+  | "needsAttention"
+  | "cancerBiomarkers"
+  | "treatmentMonitoring"
+  | "otherRelevant";
 
-type BiomarkerCategoryGroup = {
-  key: BiomarkerCategoryKey;
+type LabResultSectionGroup = {
+  key: LabResultSectionKey;
   title: string;
   description: string;
   biomarkers: string[];
 };
 
-type BiomarkerCategoryCopy = Record<
-  BiomarkerCategoryKey,
+type LabResultSectionCopy = Record<
+  LabResultSectionKey,
   { title: string; description: string }
 >;
 
 function buildBiomarkerCategories(
-  grouped: Record<string, PatientBiomarkerReading[]>,
-  categories: BiomarkerCategoryCopy,
-): BiomarkerCategoryGroup[] {
-  const buckets: Record<BiomarkerCategoryKey, string[]> = {
-    trendable: [],
-    molecular: [],
-    other: [],
+  grouped: Record<string, PatientLabResultReading[]>,
+  categories: LabResultSectionCopy,
+): LabResultSectionGroup[] {
+  const buckets: Record<LabResultSectionKey, string[]> = {
+    needsAttention: [],
+    cancerBiomarkers: [],
+    treatmentMonitoring: [],
+    otherRelevant: [],
   };
 
   for (const [name, history] of Object.entries(grouped)) {
     if (!history || history.length === 0) continue;
-    const category = categorizeBiomarker(name, history);
-    buckets[category].push(name);
+    const latest = history
+      .slice()
+      .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1))
+      .at(-1);
+    if (!latest) continue;
+    const section = categorizeLabResultSection(latest);
+    buckets[section].push(name);
   }
 
-  return (Object.keys(buckets) as BiomarkerCategoryKey[])
+  return (Object.keys(buckets) as LabResultSectionKey[])
     .map((key) => ({
       key,
       title: categories[key].title,
@@ -1016,17 +1046,19 @@ function buildBiomarkerCategories(
     .filter((category) => category.biomarkers.length > 0);
 }
 
-function categorizeBiomarker(
-  name: string,
-  history: PatientBiomarkerReading[],
-): BiomarkerCategoryKey {
-  if (history.some((reading) => reading.resultType === "qualitative")) {
-    return "molecular";
+function categorizeLabResultSection(
+  reading: PatientLabResultReading,
+): LabResultSectionKey {
+  if (reading.isFlagged || reading.relevanceReasons.includes("outside_range")) {
+    return "needsAttention";
   }
-  if (isTrendableBiomarker(name)) {
-    return "trendable";
+  if (reading.category === "cancer_biomarker") {
+    return "cancerBiomarkers";
   }
-  return "other";
+  if (reading.relevanceReasons.includes("cancer_care_monitoring")) {
+    return "treatmentMonitoring";
+  }
+  return "otherRelevant";
 }
 
 function resolveReferenceBounds(
@@ -1053,6 +1085,40 @@ function renderRange(
     return `${bounds.min} – ${bounds.max}`;
   if (bounds.min != null) return `≥ ${bounds.min}`;
   return `≤ ${bounds.max}`;
+}
+
+function formatLabResultCategory(
+  category: PatientLabResultReading["category"],
+) {
+  switch (category) {
+    case "cancer_biomarker":
+      return "Cancer biomarker";
+    case "blood_counts":
+      return "Blood count";
+    case "kidney_electrolytes":
+      return "Kidney/electrolytes";
+    case "liver_nutrition":
+      return "Liver/nutrition";
+    case "metabolic_endocrine":
+      return "Metabolic/endocrine";
+    case "inflammation_coagulation":
+      return "Inflammation/coagulation";
+    case "other_relevant":
+      return "Other relevant";
+  }
+}
+
+function formatLabResultReason(
+  reason: PatientLabResultReading["relevanceReasons"][number],
+) {
+  switch (reason) {
+    case "outside_range":
+      return "Outside range";
+    case "oncology_relevant":
+      return "Oncology relevant";
+    case "cancer_care_monitoring":
+      return "Care monitoring";
+  }
 }
 
 function parseObservedAt(value: string) {
@@ -1166,7 +1232,7 @@ function BiomarkerHistoryDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   biomarker: string;
-  history: PatientBiomarkerReading[];
+  history: PatientLabResultReading[];
 }) {
   const t = useBiomarkerTranslations();
   const historyCopy = t.historyDialog;
