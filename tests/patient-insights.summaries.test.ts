@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { en } from "~/lib/i18n/locales/en";
-import { composeBiomarkerSummary } from "~/lib/patient-insights/biomarker-summary";
+import {
+  composeBiomarkerSummary,
+  composeLabResultSummary,
+} from "~/lib/patient-insights/biomarker-summary";
 import { formatSelfReportRecordedDate } from "~/lib/patient-insights/date-format";
 import { composeSelfReportSummary } from "~/lib/patient-insights/self-report-summary";
 import type {
@@ -28,6 +31,10 @@ describe("patient insights summaries", () => {
           observedAt: "2024-02-10",
           stringValue: null,
           documentId: null,
+          category: "cancer_biomarker",
+          relevanceReasons: ["outside_range", "oncology_relevant"],
+          sourcePanel: null,
+          clinicalNote: null,
         },
         {
           id: "bm-2",
@@ -41,6 +48,10 @@ describe("patient insights summaries", () => {
           observedAt: "2024-01-15",
           stringValue: null,
           documentId: null,
+          category: "inflammation_coagulation",
+          relevanceReasons: ["cancer_care_monitoring"],
+          sourcePanel: null,
+          clinicalNote: null,
         },
       ];
 
@@ -64,6 +75,10 @@ describe("patient insights summaries", () => {
           observedAt: "2024-03-04",
           stringValue: null,
           documentId: null,
+          category: "cancer_biomarker",
+          relevanceReasons: ["oncology_relevant"],
+          sourcePanel: null,
+          clinicalNote: null,
         },
       ];
 
@@ -71,6 +86,33 @@ describe("patient insights summaries", () => {
       expect(summary.tone).toBe("info");
       expect(summary.flaggedCount).toBe(0);
       expect(summary.summary).toContain("CEA");
+    });
+
+    it("supports lab result summary naming", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "lab-1",
+          biomarker: "HEMOGLOBIN",
+          resultType: "numeric",
+          value: 92,
+          unit: "g/L",
+          referenceMin: 130,
+          referenceMax: 170,
+          isFlagged: true,
+          observedAt: "2024-02-10",
+          stringValue: null,
+          documentId: null,
+          category: "blood_counts",
+          relevanceReasons: ["outside_range", "cancer_care_monitoring"],
+          sourcePanel: "CBC",
+          clinicalNote: null,
+        },
+      ];
+
+      const summary = composeLabResultSummary(readings);
+      expect(summary.tone).toBe("critical");
+      expect(summary.flaggedCount).toBe(1);
+      expect(summary.summary).toContain("HEMOGLOBIN");
     });
   });
 
