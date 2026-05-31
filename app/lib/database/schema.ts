@@ -1254,6 +1254,10 @@ export const biomarkerResults = sqliteTable(
     referenceMax: real("reference_max"),
     isFlagged: integer("is_flagged", { mode: "boolean" }).default(false),
     observedAt: text("observed_at").notNull(),
+    category: text("category").notNull().default("other_relevant"),
+    relevanceReasons: text("relevance_reasons").notNull().default("[]"),
+    sourcePanel: text("source_panel"),
+    clinicalNote: text("clinical_note"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
@@ -1262,6 +1266,7 @@ export const biomarkerResults = sqliteTable(
     index("biomarker_results_name_idx").on(table.biomarker),
     index("biomarker_results_observed_idx").on(table.observedAt),
     index("biomarker_results_type_idx").on(table.resultType),
+    index("biomarker_results_category_idx").on(table.category),
   ],
 );
 

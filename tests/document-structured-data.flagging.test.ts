@@ -272,6 +272,40 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.isFlagged).toBe(true);
   });
 
+  it("persists lab result category and relevance metadata", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "ALT",
+          value: 88,
+          unit: "U/L",
+          observedAt: "2025-08-25",
+          referenceMin: 7,
+          referenceMax: 56,
+          category: "liver_nutrition",
+          relevanceReasons: ["outside_range", "cancer_care_monitoring"],
+        } as StructuredExtractionResult["biomarkers"][number],
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.category).toBe("liver_nutrition");
+    expect(JSON.parse(rows[0]?.relevanceReasons ?? "[]")).toEqual([
+      "outside_range",
+      "cancer_care_monitoring",
+    ]);
+  });
+
   it("sets document date when extracted and keeps manual value on re-run", async () => {
     await persistStructuredData({
       db: ctx.db,
