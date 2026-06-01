@@ -86,12 +86,13 @@ export async function scheduleSecondOpinionJob(
     language?: string;
   },
 ): Promise<SecondOpinionJobWithPaymentResponse> {
+  const jobId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
   try {
     const paymentResult = await processJobPayment(
       input.userId,
       input.userRole,
-      null,
+      jobId,
       "second_opinion",
     );
 
@@ -111,6 +112,7 @@ export async function scheduleSecondOpinionJob(
       {
         method: "POST",
         body: {
+          jobId,
           patientId: input.patientId,
           guidelineId: input.guidelineId,
           contextHash: input.contextHash,

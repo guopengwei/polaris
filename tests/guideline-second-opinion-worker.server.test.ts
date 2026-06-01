@@ -1,0 +1,200 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
+import {
+  creditBalances,
+  creditTransactions,
+  jobPaymentRecords,
+  patientContextSnapshots,
+  patientSelfReports,
+  user,
+} from "~/lib/database/schema";
+import { scheduleGuidelineAnalysisJob } from "~/lib/services/guideline-worker.server";
+import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+
+import { createTestContext } from "./utils/test-env";
+
+type CapturedWorkerRequest = {
+  url: string;
+  body: Record<string, unknown>;
+};
+
+function createJobEchoService(
+  requests: CapturedWorkerRequest[],
+  fallbackJobId: string,
+): Fetcher {
+  return {
+    async fetch(input: string | Request, init?: RequestInit) {
+      const request =
+        input instanceof Request ? input : new Request(input, init);
+      const body = (await request.json()) as Record<string, unknown>;
+      requests.push({ url: request.url, body });
+
+      return Response.json({
+        jobId: typeof body.jobId === "string" ? body.jobId : fallbackJobId,
+        queued: true,
+        cached: false,
+        contextHash: "ctx-worker",
+      });
+    },
+    connect() {
+      throw new Error("service stub connect not implemented");
+    },
+  } as unknown as Fetcher;
+}
+
+describe("paid guideline and second-opinion worker services", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  const runtime = globalThis as typeof globalThis & {
+    __CLOUDFLARE_ENV__?: unknown;
+  };
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+  });
+
+  beforeEach(async () => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
+    await context.db.delete(creditTransactions).run();
+    await context.db.delete(jobPaymentRecords).run();
+    await context.db.delete(creditBalances).run();
+    await context.db.delete(patientContextSnapshots).run();
+    await context.db.delete(patientSelfReports).run();
+    await context.db.delete(user).run();
+  });
+
+  afterAll(() => {
+    context?.dispose();
+    delete runtime.__CLOUDFLARE_ENV__;
+  });
+
+  it("passes the pre-reserved job id when scheduling guideline analysis", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const patientId = await seedPaidPatientWithContext();
+
+    const result = await scheduleGuidelineAnalysisJob(context.env, {
+      patientId,
+      guidelineId: "current-care-plan",
+      userId: patientId,
+      userRole: "patient",
+      force: true,
+      language: "en",
+    });
+
+    expect(requests).toHaveLength(1);
+    const jobId = requests[0]?.body.jobId;
+    expect(jobId).toEqual(expect.any(String));
+    expect(result.jobId).toBe(jobId);
+    await expectPaymentLinkedToReservedJob(
+      result.paymentRecordId,
+      jobId as string,
+      "guideline_analysis",
+    );
+  });
+
+  it("passes the pre-reserved job id when scheduling second opinion", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        SECOND_OPINION_SERVICE: Fetcher;
+      }
+    ).SECOND_OPINION_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-second-opinion",
+    );
+    const patientId = await seedPaidPatientWithContext();
+
+    const result = await scheduleSecondOpinionJob(context.env, {
+      patientId,
+      guidelineId: "current-care-plan",
+      userId: patientId,
+      userRole: "patient",
+      language: "en",
+    });
+
+    expect(requests).toHaveLength(1);
+    const jobId = requests[0]?.body.jobId;
+    expect(jobId).toEqual(expect.any(String));
+    expect(result.jobId).toBe(jobId);
+    await expectPaymentLinkedToReservedJob(
+      result.paymentRecordId,
+      jobId as string,
+      "second_opinion",
+    );
+  });
+
+  async function seedPaidPatientWithContext() {
+    const patientId = randomUUID();
+    const now = new Date();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Paid Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      preferredLanguage: "en",
+      isProxy: false,
+      proxyOwnerId: null,
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Moderate",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(creditBalances).values({
+      userId: patientId,
+      balance: CREDITS_PER_ANALYSIS * 2,
+      reservedBalance: 0,
+      lifetimePurchased: CREDITS_PER_ANALYSIS * 2,
+      lifetimeUsed: 0,
+      freeTrialUsed: 999,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return patientId;
+  }
+
+  async function expectPaymentLinkedToReservedJob(
+    paymentRecordId: string | null,
+    jobId: string,
+    serviceType: "guideline_analysis" | "second_opinion",
+  ) {
+    expect(paymentRecordId).toEqual(expect.any(String));
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { eq }) => eq(table.id, paymentRecordId as string),
+    });
+    expect(paymentRecord?.jobId).toBe(jobId);
+    expect(paymentRecord?.serviceType).toBe(serviceType);
+    expect(paymentRecord?.paymentStatus).toBe("reserved");
+
+    const reservation = await context.db.query.creditTransactions.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.type, "reservation")),
+    });
+    expect(reservation?.serviceType).toBe(serviceType);
+  }
+});

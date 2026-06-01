@@ -196,12 +196,13 @@ export async function scheduleGuidelineRecommendationJob(
     }
   }
 
+  const jobId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
   try {
     const paymentResult = await processJobPayment(
       input.userId,
       input.userRole,
-      null,
+      jobId,
       "guideline_recommendation",
     );
 
@@ -221,6 +222,7 @@ export async function scheduleGuidelineRecommendationJob(
       {
         method: "POST",
         body: {
+          jobId,
           patientId: input.patientId,
           limit: boundedRequestedLimit,
           language: requestedLanguage,
@@ -344,12 +346,13 @@ export async function scheduleGuidelineAnalysisJob(
     }
   }
 
+  const jobId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
   try {
     const paymentResult = await processJobPayment(
       input.userId,
       input.userRole,
-      null,
+      jobId,
       "guideline_analysis",
     );
 
@@ -369,6 +372,7 @@ export async function scheduleGuidelineAnalysisJob(
       {
         method: "POST",
         body: {
+          jobId,
           patientId: input.patientId,
           guidelineId: input.guidelineId,
           audience: requestedAudience,

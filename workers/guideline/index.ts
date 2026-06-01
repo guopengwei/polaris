@@ -95,6 +95,11 @@ function normalizeGuidelineAudience(value: unknown): GuidelineAnalysisAudience {
   return value === "caregiver" ? "caregiver" : "patient";
 }
 
+function normalizeSuppliedJobId(jobId: string | undefined): string | undefined {
+  const normalized = jobId?.trim();
+  return normalized ? normalized : undefined;
+}
+
 function resolveCaregiverGuideContentForAudience(
   audience: GuidelineAnalysisAudience,
 ): string | undefined {
@@ -1861,6 +1866,7 @@ async function createGuidelineJob(
   input:
     | {
         type: "recommendation";
+        jobId?: string;
         patientId: string;
         limit: number;
         audience?: GuidelineAnalysisAudience;
@@ -1870,6 +1876,7 @@ async function createGuidelineJob(
       }
     | {
         type: "analysis";
+        jobId?: string;
         patientId: string;
         guidelineId: string;
         audience?: GuidelineAnalysisAudience;
@@ -1897,7 +1904,7 @@ async function createGuidelineJob(
       expose: true,
     });
   }
-  const jobId = crypto.randomUUID();
+  const jobId = normalizeSuppliedJobId(input.jobId) ?? crypto.randomUUID();
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
@@ -2149,6 +2156,7 @@ function toIsoString(value: Date | null) {
 async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
   const {
+    jobId,
     patientId,
     limit,
     language,
@@ -2157,6 +2165,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
     languageStoredPreference,
     languageEffectiveSource,
   } = await parseJsonBody<{
+    jobId?: string;
     patientId: string;
     limit?: number;
     language?: string;
@@ -2165,6 +2174,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
   }>(context.request, {
+    jobId: "string?",
     patientId: "string",
     limit: "number?",
     language: "string?",
@@ -2233,6 +2243,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   }
   const job = await createGuidelineJob(context, {
     type: "recommendation",
+    jobId,
     patientId,
     limit: boundedLimit,
     snapshot,
@@ -2250,6 +2261,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
 async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
   const {
+    jobId,
     patientId,
     guidelineId,
     force,
@@ -2260,6 +2272,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     languageStoredPreference,
     languageEffectiveSource,
   } = await parseJsonBody<{
+    jobId?: string;
     patientId: string;
     guidelineId: string;
     force?: boolean;
@@ -2270,6 +2283,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
   }>(context.request, {
+    jobId: "string?",
     patientId: "string",
     guidelineId: "string",
     force: "boolean?",
@@ -2366,6 +2380,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
 
   const job = await createGuidelineJob(context, {
     type: "analysis",
+    jobId,
     patientId,
     guidelineId,
     audience,

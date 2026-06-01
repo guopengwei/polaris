@@ -74,6 +74,11 @@ export const SECOND_OPINION_QUESTIONS = [
 ];
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 
+function normalizeSuppliedJobId(jobId: string | undefined): string | undefined {
+  const normalized = jobId?.trim();
+  return normalized ? normalized : undefined;
+}
+
 export { SECOND_OPINION_BASELINE_GUIDELINE_ID };
 export {
   MAX_JOB_LATENCY_MS,
@@ -827,6 +832,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
 export async function createSecondOpinionJobImpl(
   context: SecondOpinionRouteContext,
   input: {
+    jobId?: string;
     patientId: string;
     guidelineId: string;
     contextHash?: string;
@@ -904,7 +910,7 @@ export async function createSecondOpinionJobImpl(
     }
   }
 
-  const jobId = crypto.randomUUID();
+  const jobId = normalizeSuppliedJobId(input.jobId) ?? crypto.randomUUID();
   const now = new Date();
   await db.insert(guidelineJobs).values({
     id: jobId,
