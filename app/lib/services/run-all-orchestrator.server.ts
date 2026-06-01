@@ -6,6 +6,7 @@ import {
 import { db } from "~/lib/database/db.server";
 import {
   guidelineJobs,
+  jobPaymentRecords,
   molecularTumorBoardReports,
   runAllChildJobs,
   runAllRuns,
@@ -110,6 +111,8 @@ const TERMINAL_RUN_STATUSES = [
   "failed",
   "canceled",
 ] as const;
+
+const REFUNDABLE_PAYMENT_STATUSES = ["reserved", "free_trial"] as const;
 
 function parsePayload(payload: string | null): ChildPayload {
   if (!payload) {
@@ -479,6 +482,18 @@ function staleDispatchingChildGuard(child: RunAllChildRow) {
   return dispatchingChildGuard(child);
 }
 
+function observedChildGuard(child: RunAllChildRow) {
+  return and(
+    eq(runAllChildJobs.id, child.id),
+    eq(runAllChildJobs.status, child.status),
+    eq(runAllChildJobs.dispatchAttempts, child.dispatchAttempts),
+    child.nextAttemptAt
+      ? eq(runAllChildJobs.nextAttemptAt, child.nextAttemptAt)
+      : isNull(runAllChildJobs.nextAttemptAt),
+    eq(runAllChildJobs.updatedAt, child.updatedAt),
+  );
+}
+
 async function dispatchClaimedChild(
   env: Env,
   child: RunAllChildRow,
@@ -795,6 +810,42 @@ async function refundChildPayment(
   await refundPaymentRecord(child.paymentRecordId, reason);
 }
 
+function terminalChildRefundReason(child: RunAllChildRow): string | null {
+  if (child.status === "failed") {
+    return child.lastError ?? "run_all_child_failed";
+  }
+
+  if (child.status === "skipped" || child.status === "canceled") {
+    return child.lastError ?? `run_all_child_${child.status}`;
+  }
+
+  if (child.status === "completed" && parsePayload(child.payload).linkedJobId) {
+    return child.lastError ?? "run_all_child_reused_completed";
+  }
+
+  return null;
+}
+
+async function retryTerminalChildRefundIfNeeded(
+  child: RunAllChildRow,
+): Promise<void> {
+  const reason = terminalChildRefundReason(child);
+  if (!reason || !child.requiresPayment || !child.paymentRecordId) return;
+
+  const paymentRecord = await db.query.jobPaymentRecords.findFirst({
+    where: and(
+      eq(jobPaymentRecords.id, child.paymentRecordId),
+      inArray(
+        jobPaymentRecords.paymentStatus,
+        Array.from(REFUNDABLE_PAYMENT_STATUSES),
+      ),
+    ),
+  });
+  if (!paymentRecord) return;
+
+  await refundChildPayment(child, reason);
+}
+
 async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
   const run = await db.query.runAllRuns.findFirst({
     where: eq(runAllRuns.id, runId),
@@ -1027,6 +1078,7 @@ async function reconcileChildStatus(child: RunAllChildRow): Promise<void> {
     child.status === "skipped" ||
     child.status === "canceled"
   ) {
+    await retryTerminalChildRefundIfNeeded(child);
     return;
   }
 
@@ -1043,13 +1095,12 @@ async function reconcileChildStatus(child: RunAllChildRow): Promise<void> {
         completedAt: status.completedAt ?? now,
         updatedAt: now,
       })
-      .where(eq(runAllChildJobs.id, child.id));
+      .where(observedChildGuard(child));
     return;
   }
 
   if (status.status === "failed") {
-    await refundChildPayment(child, "run_all_child_failed");
-    await db
+    const failed = await db
       .update(runAllChildJobs)
       .set({
         status: "failed",
@@ -1057,7 +1108,11 @@ async function reconcileChildStatus(child: RunAllChildRow): Promise<void> {
         completedAt: status.completedAt ?? now,
         updatedAt: now,
       })
-      .where(eq(runAllChildJobs.id, child.id));
+      .where(observedChildGuard(child))
+      .returning({ id: runAllChildJobs.id });
+    if (failed.length > 0) {
+      await refundChildPayment(child, "run_all_child_failed");
+    }
     return;
   }
 
@@ -1068,7 +1123,7 @@ async function reconcileChildStatus(child: RunAllChildRow): Promise<void> {
         status: "queued",
         updatedAt: now,
       })
-      .where(eq(runAllChildJobs.id, child.id));
+      .where(observedChildGuard(child));
   }
 }
 

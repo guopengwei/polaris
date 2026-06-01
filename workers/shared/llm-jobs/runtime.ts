@@ -471,7 +471,16 @@ async function ensureExistingLlmJobIsClaimable(
         legacyJobId: input.legacyJobId ?? current.legacyJobId,
         updatedAt: now,
       })
-      .where(and(eq(llmJobs.id, input.id), eq(llmJobs.status, "queued")))
+      .where(
+        and(
+          eq(llmJobs.id, input.id),
+          eq(llmJobs.status, "queued"),
+          eq(llmJobs.attempt, current.attempt),
+          eq(llmJobs.sweepAttempts, current.sweepAttempts),
+          eq(llmJobs.availableAt, current.availableAt),
+          lte(llmJobs.availableAt, now),
+        ),
+      )
       .returning();
 
     if (updated) {
@@ -500,6 +509,12 @@ async function ensureExistingLlmJobIsClaimable(
     if (!refreshed) {
       throw new Error(`Failed to refresh llm_jobs row for id=${input.id}`);
     }
+    if (
+      refreshed.status === "queued" &&
+      refreshed.sweepAttempts !== current.sweepAttempts
+    ) {
+      return { job: refreshed, shouldEnqueue: false };
+    }
     current = refreshed;
   }
 
@@ -509,7 +524,11 @@ async function ensureExistingLlmJobIsClaimable(
     );
   }
 
-  return { job: current, shouldEnqueue: current.status === "queued" };
+  return {
+    job: current,
+    shouldEnqueue:
+      current.status === "queued" && current.availableAt <= new Date(),
+  };
 }
 
 export async function claimLlmJob(
