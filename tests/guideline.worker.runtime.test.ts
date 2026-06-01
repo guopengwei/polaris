@@ -18,6 +18,7 @@ import {
   guidelineJobs,
   llmJobs,
   patientContextSnapshots,
+  patientProfiles,
   user,
 } from "~/lib/database/schema";
 
@@ -121,6 +122,7 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     await context.db.delete(guidelineJobs).run();
     await context.db.delete(guidelineAnalysisRuns).run();
     await context.db.delete(patientContextSnapshots).run();
+    await context.db.delete(patientProfiles).run();
     await context.db.delete(llmJobs).run();
     context.queues.ai.drain();
     context.queues.pdf.drain();
@@ -144,6 +146,13 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       banned: false,
       banReason: null,
       banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Rectal cancer",
+      diagnosisStage: "Stage III",
       createdAt: now,
       updatedAt: now,
     });
@@ -265,6 +274,54 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       updatedAt: input.staleAt,
     });
   }
+
+  it("uses a caller-provided job id when scheduling an analysis job", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-guideline-supplied-job";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+
+    const execution = createExecutionContext();
+    const response = await guidelineWorker.fetch(
+      new Request("https://guideline.internal/v1/guidelines/jobs/analyze", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": "test-token",
+        },
+        body: JSON.stringify({
+          jobId,
+          patientId,
+          guidelineId: "current-care-plan",
+          audience: "patient",
+          force: true,
+          language: "en",
+        }),
+      }),
+      context.env as unknown as Env,
+      execution,
+    );
+    await execution.flush();
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { jobId: string };
+    expect(body.jobId).toBe(jobId);
+
+    const [job] = await context.db
+      .select({ id: guidelineJobs.id })
+      .from(guidelineJobs)
+      .where(eq(guidelineJobs.id, jobId))
+      .limit(1);
+    expect(job?.id).toBe(jobId);
+
+    const queuedMessages = context.queues.ai.drain();
+    expect(queuedMessages).toHaveLength(1);
+    expect((queuedMessages[0] as { jobId: string }).jobId).toBe(jobId);
+  });
 
   it("uses canonical llm sweep when runtime-v2 flag is on", async () => {
     const nowMs = Date.now();

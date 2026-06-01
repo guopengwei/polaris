@@ -311,22 +311,31 @@ async function handleScheduleSecondOpinionJob(
   context: SecondOpinionRouteContext,
 ) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, contextHash, questions, force, language } =
-    await parseJsonBody<{
-      patientId: string;
-      guidelineId: string;
-      contextHash?: string;
-      questions?: unknown[];
-      force?: boolean;
-      language?: string;
-    }>(context.request, {
-      patientId: "string",
-      guidelineId: "string",
-      contextHash: "string?",
-      questions: "array?",
-      force: "boolean?",
-      language: "string?",
-    });
+  const {
+    jobId,
+    patientId,
+    guidelineId,
+    contextHash,
+    questions,
+    force,
+    language,
+  } = await parseJsonBody<{
+    jobId?: string;
+    patientId: string;
+    guidelineId: string;
+    contextHash?: string;
+    questions?: unknown[];
+    force?: boolean;
+    language?: string;
+  }>(context.request, {
+    jobId: "string?",
+    patientId: "string",
+    guidelineId: "string",
+    contextHash: "string?",
+    questions: "array?",
+    force: "boolean?",
+    language: "string?",
+  });
 
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
   const customQuestions = normaliseQuestionInput(questions);
@@ -334,6 +343,7 @@ async function handleScheduleSecondOpinionJob(
   const questionHash = await deriveQuestionHash(questionSet, resolvedLanguage);
 
   const job = await createSecondOpinionJobImpl(context, {
+    jobId,
     patientId,
     guidelineId,
     contextHash,
