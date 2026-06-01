@@ -69,6 +69,68 @@ function createGuidelineResponseService(
   } as unknown as Fetcher;
 }
 
+function createGuidelineReadRaceDbBinding(
+  binding: Env["DB"],
+  onGuidelineRead: () => Promise<void>,
+): Env["DB"] {
+  let injected = false;
+
+  const maybeInjectAfterRead = async <T>(operation: () => Promise<T>) => {
+    const result = await operation();
+    if (!injected) {
+      injected = true;
+      await onGuidelineRead();
+    }
+    return result;
+  };
+
+  const wrapGuidelineStatement = (
+    statement: ReturnType<Env["DB"]["prepare"]>,
+  ): ReturnType<Env["DB"]["prepare"]> =>
+    new Proxy(statement, {
+      get(target, property, receiver) {
+        const value = Reflect.get(target, property, receiver);
+        if (typeof value !== "function") {
+          return value;
+        }
+
+        if (property === "bind") {
+          return (...args: unknown[]) =>
+            wrapGuidelineStatement(value.apply(target, args));
+        }
+
+        if (
+          property === "all" ||
+          property === "first" ||
+          property === "raw" ||
+          property === "run"
+        ) {
+          return (...args: unknown[]) =>
+            maybeInjectAfterRead(() => value.apply(target, args));
+        }
+
+        return value.bind(target);
+      },
+    });
+
+  return new Proxy(binding, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      if (property !== "prepare" || typeof value !== "function") {
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+
+      return (query: string) => {
+        const statement = value.call(target, query);
+        if (!query.includes("guideline_jobs")) {
+          return statement;
+        }
+        return wrapGuidelineStatement(statement);
+      };
+    },
+  }) as Env["DB"];
+}
+
 describe("run-all orchestrator", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   const runtime = globalThis as typeof globalThis & {
@@ -1077,6 +1139,183 @@ describe("run-all orchestrator", () => {
       status: "completed",
     });
     expect(run?.completedAt).toBeInstanceOf(Date);
+  });
+
+  it("does not overwrite a child that fails while reconciliation is reading the underlying job", async () => {
+    const now = new Date();
+    const raceAt = new Date(now.getTime() + 1_000);
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const runId = randomUUID();
+    const childId = randomUUID();
+    const jobId = randomUUID();
+    const paymentRecordId = randomUUID();
+
+    await context.db.insert(runAllRuns).values({
+      id: runId,
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      audience: "caregiver",
+      language: "en",
+      status: "processing",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(jobPaymentRecords).values({
+      id: paymentRecordId,
+      userId: caregiverId,
+      serviceType: "guideline_recommendation",
+      jobId,
+      paymentStatus: "reserved",
+      creditsCharged: CREDITS_PER_ANALYSIS,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllChildJobs).values({
+      id: childId,
+      runId,
+      tool: "guidelineRecommendation",
+      serviceType: "guideline_recommendation",
+      jobId,
+      status: "queued",
+      requiresPayment: true,
+      paymentRecordId,
+      creditsRequired: CREDITS_PER_ANALYSIS,
+      payload: JSON.stringify({
+        patientId,
+        language: "en",
+        userRole: "caregiver_support",
+      }),
+      dispatchAttempts: 1,
+      maxDispatchAttempts: 5,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(guidelineJobs).values({
+      id: jobId,
+      type: "recommendation",
+      patientId,
+      contextHash: "ctx-recommendation",
+      language: "en",
+      status: "completed",
+      result: JSON.stringify({
+        patientId,
+        contextHash: "ctx-recommendation",
+        recommendations: [],
+      }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    runtime.__CLOUDFLARE_ENV__ = {
+      ...context.env,
+      DB: createGuidelineReadRaceDbBinding(context.env.DB, async () => {
+        await context.db
+          .update(jobPaymentRecords)
+          .set({
+            paymentStatus: "refunded",
+            updatedAt: raceAt,
+          })
+          .where(eq(jobPaymentRecords.id, paymentRecordId));
+        await context.db
+          .update(runAllChildJobs)
+          .set({
+            status: "failed",
+            lastError: "concurrent_failure",
+            completedAt: raceAt,
+            updatedAt: raceAt,
+          })
+          .where(eq(runAllChildJobs.id, childId));
+      }),
+    };
+
+    try {
+      await reconcileRunAllRun(runId);
+    } finally {
+      runtime.__CLOUDFLARE_ENV__ = context.env;
+    }
+
+    const child = await context.db.query.runAllChildJobs.findFirst({
+      where: eq(runAllChildJobs.id, childId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.id, paymentRecordId),
+    });
+
+    expect(child).toMatchObject({
+      status: "failed",
+      lastError: "concurrent_failure",
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
+  });
+
+  it("retries refunds for terminal failed children with refundable payment records", async () => {
+    const now = new Date();
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const runId = randomUUID();
+    const childId = randomUUID();
+    const jobId = randomUUID();
+    const paymentRecordId = randomUUID();
+
+    await context.db.insert(runAllRuns).values({
+      id: runId,
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      audience: "caregiver",
+      language: "en",
+      status: "processing",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(jobPaymentRecords).values({
+      id: paymentRecordId,
+      userId: caregiverId,
+      serviceType: "guideline_recommendation",
+      jobId,
+      paymentStatus: "reserved",
+      creditsCharged: CREDITS_PER_ANALYSIS,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllChildJobs).values({
+      id: childId,
+      runId,
+      tool: "guidelineRecommendation",
+      serviceType: "guideline_recommendation",
+      jobId,
+      status: "failed",
+      requiresPayment: true,
+      paymentRecordId,
+      creditsRequired: CREDITS_PER_ANALYSIS,
+      dispatchAttempts: 1,
+      maxDispatchAttempts: 5,
+      lastError: "previous_refund_write_failed",
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await reconcileRunAllRun(runId);
+
+    const child = await context.db.query.runAllChildJobs.findFirst({
+      where: eq(runAllChildJobs.id, childId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.id, paymentRecordId),
+    });
+
+    expect(child).toMatchObject({
+      status: "failed",
+      lastError: "previous_refund_write_failed",
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
   });
 
   it("persists a run-all parent and child row", async () => {

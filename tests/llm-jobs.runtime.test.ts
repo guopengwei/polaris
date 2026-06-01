@@ -158,6 +158,123 @@ describe("LLM job runtime helpers", () => {
     }) as typeof context.db;
   }
 
+  function createQueuedBackoffRaceDb(input: {
+    jobId: string;
+    availableAt: Date;
+    updatedAt: Date;
+  }): typeof context.db {
+    return new Proxy(context.db, {
+      get(target, prop, receiver) {
+        if (prop !== "update") {
+          return Reflect.get(target, prop, receiver);
+        }
+
+        return (table: typeof llmJobs) => {
+          const updateBuilder = target.update(table);
+
+          return {
+            set(values: Partial<typeof llmJobs.$inferInsert>) {
+              const setBuilder = updateBuilder.set(values);
+              const isQueuedRefresh =
+                table === llmJobs &&
+                values.status === "queued" &&
+                values.claimedAt === null &&
+                values.leaseExpiresAt === null;
+
+              if (!isQueuedRefresh) {
+                return setBuilder;
+              }
+
+              return {
+                where(condition: Parameters<typeof setBuilder.where>[0]) {
+                  const whereBuilder = setBuilder.where(condition);
+
+                  return {
+                    async returning() {
+                      await target
+                        .update(llmJobs)
+                        .set({
+                          status: "queued",
+                          attempt: 4,
+                          sweepAttempts: 3,
+                          lastError: "rate limited again",
+                          availableAt: input.availableAt,
+                          updatedAt: input.updatedAt,
+                        })
+                        .where(eq(llmJobs.id, input.jobId))
+                        .run();
+
+                      return whereBuilder.returning();
+                    },
+                  };
+                },
+              };
+            },
+          };
+        };
+      },
+    }) as typeof context.db;
+  }
+
+  function createQueuedSweepRaceDb(input: {
+    jobId: string;
+    updatedAt: Date;
+  }): typeof context.db {
+    return new Proxy(context.db, {
+      get(target, prop, receiver) {
+        if (prop !== "update") {
+          return Reflect.get(target, prop, receiver);
+        }
+
+        return (table: typeof llmJobs) => {
+          const updateBuilder = target.update(table);
+
+          return {
+            set(values: Partial<typeof llmJobs.$inferInsert>) {
+              const setBuilder = updateBuilder.set(values);
+              const isQueuedRefresh =
+                table === llmJobs &&
+                values.status === "queued" &&
+                values.claimedAt === null &&
+                values.leaseExpiresAt === null;
+
+              if (!isQueuedRefresh) {
+                return setBuilder;
+              }
+
+              return {
+                where(condition: Parameters<typeof setBuilder.where>[0]) {
+                  const whereBuilder = setBuilder.where(condition);
+
+                  return {
+                    async returning() {
+                      await target
+                        .update(llmJobs)
+                        .set({
+                          status: "queued",
+                          sweepAttempts: 2,
+                          traceId: null,
+                          claimedAt: null,
+                          leaseExpiresAt: null,
+                          completedAt: null,
+                          lastError: "swept stale lease",
+                          updatedAt: input.updatedAt,
+                        })
+                        .where(eq(llmJobs.id, input.jobId))
+                        .run();
+
+                      return whereBuilder.returning();
+                    },
+                  };
+                },
+              };
+            },
+          };
+        };
+      },
+    }) as typeof context.db;
+  }
+
   it("does not reset terminal failed or canceled rows", async () => {
     const now = new Date();
     const patientId = randomUUID();
@@ -332,6 +449,79 @@ describe("LLM job runtime helpers", () => {
     expect(row?.sweepAttempts).toBe(2);
     expect(row?.lastError).toBe("rate limited");
     expect(row?.availableAt).toEqual(before?.availableAt);
+    expect(row?.payload).toBe(JSON.stringify({ original: true }));
+  });
+
+  it("does not clear retry backoff when a queued job is rescheduled during refresh", async () => {
+    const now = new Date(Math.floor(Date.now() / 1000) * 1000);
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const availableAt = new Date(now.getTime() + 5 * 60_000);
+    await seedPatient(patientId, now);
+    await seedCanonicalJob({
+      jobId,
+      patientId,
+      status: "queued",
+      at: now,
+      attempt: 1,
+      sweepAttempts: 1,
+      lastError: "rate limited",
+    });
+
+    const result = await ensureClaimableLlmJob(
+      createQueuedBackoffRaceDb({
+        jobId,
+        availableAt,
+        updatedAt: new Date(now.getTime() + 1_000),
+      }),
+      ensureInput({ jobId, patientId }),
+    );
+
+    expect(result.shouldEnqueue).toBe(false);
+
+    const row = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(row?.status).toBe("queued");
+    expect(row?.attempt).toBe(4);
+    expect(row?.sweepAttempts).toBe(3);
+    expect(row?.lastError).toBe("rate limited again");
+    expect(row?.availableAt).toEqual(availableAt);
+    expect(row?.payload).toBe(JSON.stringify({ original: true }));
+  });
+
+  it("does not clobber a queued job reclaimed by the sweeper during refresh", async () => {
+    const now = new Date(Math.floor(Date.now() / 1000) * 1000);
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    await seedPatient(patientId, now);
+    await seedCanonicalJob({
+      jobId,
+      patientId,
+      status: "queued",
+      at: now,
+      attempt: 1,
+      sweepAttempts: 1,
+      lastError: "lease expired",
+    });
+
+    const result = await ensureClaimableLlmJob(
+      createQueuedSweepRaceDb({
+        jobId,
+        updatedAt: new Date(now.getTime() + 1_000),
+      }),
+      ensureInput({ jobId, patientId }),
+    );
+
+    expect(result.shouldEnqueue).toBe(false);
+
+    const row = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(row?.status).toBe("queued");
+    expect(row?.attempt).toBe(1);
+    expect(row?.sweepAttempts).toBe(2);
+    expect(row?.lastError).toBe("swept stale lease");
     expect(row?.payload).toBe(JSON.stringify({ original: true }));
   });
 });
