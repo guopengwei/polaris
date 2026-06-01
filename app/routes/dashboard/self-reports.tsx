@@ -100,6 +100,10 @@ type SelfReportActionResponse = {
   submission?: SelfReportSubmissionResult;
 };
 
+type SelfReportsEnv = Env & {
+  GEMINI_API_KEY?: string;
+};
+
 type DashboardLayoutLoaderData = {
   assistant: {
     active: boolean;
@@ -108,6 +112,10 @@ type DashboardLayoutLoaderData = {
     responsesThisWeek: number;
   } | null;
 };
+
+function getCloudflareEnv(context: Route.LoaderArgs["context"]) {
+  return (context as { cloudflare?: { env?: SelfReportsEnv } }).cloudflare?.env;
+}
 
 const SELF_REPORT_CATEGORY_PRESETS = [
   "symptom",
@@ -136,13 +144,15 @@ export const handle = {
   }),
 };
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
+  const env = getCloudflareEnv(context);
   return data({
     reportsPromise: getPatientSelfReports(user.id, { limit: 120 }),
+    voiceDictationEnabled: Boolean(env?.GEMINI_API_KEY),
   });
 }
 
@@ -205,7 +215,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 }
 
 export default function SelfReportsRoute({
-  loaderData: { reportsPromise },
+  loaderData: { reportsPromise, voiceDictationEnabled },
 }: Route.ComponentProps) {
   const t = useTranslations().dashboard.selfReports;
   if (!t) throw new Error("Self-reports translations not found");
@@ -220,7 +230,11 @@ export default function SelfReportsRoute({
           </span>
         }
         description={t.pageDescription}
-        actions={<SelfReportEntryDialog />}
+        actions={
+          <SelfReportEntryDialog
+            voiceDictationEnabled={voiceDictationEnabled}
+          />
+        }
       />
       <Card>
         <CardContent>
@@ -392,7 +406,11 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
   );
 }
 
-export function SelfReportEntryDialog() {
+export function SelfReportEntryDialog({
+  voiceDictationEnabled = false,
+}: {
+  voiceDictationEnabled?: boolean;
+}) {
   const fetcher = useFetcher<SelfReportActionResponse>({
     key: "self-report-entry",
   });
@@ -688,68 +706,72 @@ export function SelfReportEntryDialog() {
             <ErrorList errors={fields.severity.errors} />
           </div>
 
-          <div className="rounded-md border border-border/60 bg-muted/20 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={dictation.start}
-                disabled={
-                  isSubmitting || dictation.isListening || isDraftingFromSpeech
-                }
-                aria-label={dictationCopy.startAria}
-              >
-                <MicIcon className="mr-2 size-4" aria-hidden />
-                {dictationCopy.start}
-              </Button>
-              {dictation.isListening ? (
-                <>
-                  <Button type="button" size="sm" onClick={dictation.stop}>
-                    <SquareIcon className="mr-2 size-4" aria-hidden />
-                    {dictationCopy.stop}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={dictation.cancel}
-                  >
-                    <XIcon className="mr-2 size-4" aria-hidden />
-                    {dictationCopy.cancel}
-                  </Button>
-                </>
-              ) : null}
-              {dictation.status === "stopped" && dictation.transcript ? (
+          {voiceDictationEnabled ? (
+            <div className="rounded-md border border-border/60 bg-muted/20 p-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="outline"
                   size="sm"
-                  disabled={isDraftingFromSpeech}
-                  onClick={applySpeechDraft}
+                  onClick={dictation.start}
+                  disabled={
+                    isSubmitting ||
+                    dictation.isListening ||
+                    isDraftingFromSpeech
+                  }
+                  aria-label={dictationCopy.startAria}
                 >
-                  {isDraftingFromSpeech
-                    ? dictationCopy.drafting
-                    : dictationCopy.useTranscript}
+                  <MicIcon className="mr-2 size-4" aria-hidden />
+                  {dictationCopy.start}
                 </Button>
+                {dictation.isListening ? (
+                  <>
+                    <Button type="button" size="sm" onClick={dictation.stop}>
+                      <SquareIcon className="mr-2 size-4" aria-hidden />
+                      {dictationCopy.stop}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={dictation.cancel}
+                    >
+                      <XIcon className="mr-2 size-4" aria-hidden />
+                      {dictationCopy.cancel}
+                    </Button>
+                  </>
+                ) : null}
+                {dictation.status === "stopped" && dictation.transcript ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={isDraftingFromSpeech}
+                    onClick={applySpeechDraft}
+                  >
+                    {isDraftingFromSpeech
+                      ? dictationCopy.drafting
+                      : dictationCopy.useTranscript}
+                  </Button>
+                ) : null}
+              </div>
+              {dictation.status === "listening" ? (
+                <p className="mt-2 text-muted-foreground text-sm">
+                  {dictationCopy.listening}
+                </p>
+              ) : null}
+              {dictation.error ? (
+                <p className="mt-2 text-destructive text-sm">
+                  {dictationCopy.errors[dictation.error]}
+                </p>
+              ) : null}
+              {dictationNotice ? (
+                <p className="mt-2 text-muted-foreground text-sm">
+                  {dictationNotice}
+                </p>
               ) : null}
             </div>
-            {dictation.status === "listening" ? (
-              <p className="mt-2 text-muted-foreground text-sm">
-                {dictationCopy.listening}
-              </p>
-            ) : null}
-            {dictation.error ? (
-              <p className="mt-2 text-destructive text-sm">
-                {dictationCopy.errors[dictation.error]}
-              </p>
-            ) : null}
-            {dictationNotice ? (
-              <p className="mt-2 text-muted-foreground text-sm">
-                {dictationNotice}
-              </p>
-            ) : null}
-          </div>
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor={fields.notes.id}>{t.dialog.form.notesLabel}</Label>

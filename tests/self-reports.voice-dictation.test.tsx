@@ -84,7 +84,7 @@ describe("self-report voice dictation", () => {
     const user = userEvent.setup();
     render(
       <I18nProvider language="en" dictionary={en}>
-        <SelfReportEntryDialog />
+        <SelfReportEntryDialog voiceDictationEnabled />
       </I18nProvider>,
     );
 
@@ -103,5 +103,23 @@ describe("self-report voice dictation", () => {
       expect(screen.getByDisplayValue("Fatigue")).toBeTruthy();
       expect(screen.getByDisplayValue("Fatigue after treatment.")).toBeTruthy();
     });
+  });
+
+  it("keeps the form manual-only when voice dictation is disabled", async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <SelfReportEntryDialog voiceDictationEnabled={false} />
+      </I18nProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /add note/i }));
+
+    expect(
+      screen.queryByRole("button", { name: /use microphone/i }),
+    ).toBeNull();
+    expect(
+      screen.getByLabelText(en.dashboard.selfReports.dialog.form.notesLabel),
+    ).toBeTruthy();
   });
 });
