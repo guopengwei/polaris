@@ -731,6 +731,64 @@ describe("run-all orchestrator", () => {
     });
   });
 
+  it("does not overwrite a child completed while dispatch is still returning", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const completedAt = new Date(Date.now() + 1_000);
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+      async (body) => {
+        const jobId = String(body.jobId ?? "");
+        await context.db
+          .update(runAllChildJobs)
+          .set({
+            status: "completed",
+            nextAttemptAt: null,
+            completedAt,
+            updatedAt: completedAt,
+          })
+          .where(eq(runAllChildJobs.jobId, jobId));
+      },
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    expect(requests).toHaveLength(1);
+    expect(recommendation).toMatchObject({
+      status: "completed",
+    });
+    expect(recommendation?.completedAt).toBeInstanceOf(Date);
+  });
+
   it("marks same-job cached guideline analysis retries completed without refunding", async () => {
     const requests: CapturedWorkerRequest[] = [];
     (

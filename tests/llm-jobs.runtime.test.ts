@@ -49,6 +49,9 @@ describe("LLM job runtime helpers", () => {
     patientId: string;
     status: "queued" | "processing" | "completed" | "failed" | "canceled";
     at: Date;
+    availableAt?: Date;
+    attempt?: number;
+    sweepAttempts?: number;
     claimedAt?: Date | null;
     leaseExpiresAt?: Date | null;
     completedAt?: Date | null;
@@ -63,15 +66,15 @@ describe("LLM job runtime helpers", () => {
       status: input.status,
       phase: "default",
       priority: "interactive",
-      attempt: input.status === "processing" ? 2 : 0,
+      attempt: input.attempt ?? (input.status === "processing" ? 2 : 0),
       maxAttempts: 5,
-      sweepAttempts: 0,
+      sweepAttempts: input.sweepAttempts ?? 0,
       traceId: input.status === "processing" ? "trace-processing" : null,
       idempotencyKey: `runtime-helper-${input.jobId}`,
       payload: JSON.stringify({ original: true }),
       resultRef: null,
       lastError: input.lastError ?? null,
-      availableAt: input.at,
+      availableAt: input.availableAt ?? input.at,
       queuedAt: input.at,
       claimedAt: input.claimedAt ?? null,
       leaseExpiresAt: input.leaseExpiresAt ?? null,
@@ -292,5 +295,43 @@ describe("LLM job runtime helpers", () => {
     expect(row?.leaseExpiresAt?.getTime()).toBeGreaterThan(
       row?.claimedAt?.getTime() ?? 0,
     );
+  });
+
+  it("does not reset queued jobs that are still waiting for retry backoff", async () => {
+    const now = new Date();
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const availableAt = new Date(now.getTime() + 5 * 60_000);
+    await seedPatient(patientId, now);
+    await seedCanonicalJob({
+      jobId,
+      patientId,
+      status: "queued",
+      at: now,
+      availableAt,
+      attempt: 3,
+      sweepAttempts: 2,
+      lastError: "rate limited",
+    });
+    const before = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+
+    const result = await ensureClaimableLlmJob(
+      context.db,
+      ensureInput({ jobId, patientId }),
+    );
+
+    expect(result.shouldEnqueue).toBe(false);
+
+    const row = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(row?.status).toBe("queued");
+    expect(row?.attempt).toBe(3);
+    expect(row?.sweepAttempts).toBe(2);
+    expect(row?.lastError).toBe("rate limited");
+    expect(row?.availableAt).toEqual(before?.availableAt);
+    expect(row?.payload).toBe(JSON.stringify({ original: true }));
   });
 });

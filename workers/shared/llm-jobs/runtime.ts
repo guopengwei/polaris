@@ -437,8 +437,12 @@ async function ensureExistingLlmJobIsClaimable(
     }
 
     const now = new Date();
-    const availableAt = input.availableAt ?? now;
-    const queuedAt = input.queuedAt ?? now;
+    if (current.availableAt > now) {
+      return { job: current, shouldEnqueue: false };
+    }
+
+    const availableAt = input.availableAt ?? current.availableAt;
+    const queuedAt = input.queuedAt ?? current.queuedAt;
     const payload = serializePayload(input.payload);
     const [updated] = await db
       .update(llmJobs)
@@ -450,14 +454,14 @@ async function ensureExistingLlmJobIsClaimable(
         status: "queued",
         phase: input.phase ?? "default",
         priority: input.priority ?? current.priority,
-        attempt: input.attempt ?? 0,
+        attempt: input.attempt ?? current.attempt,
         maxAttempts: input.maxAttempts ?? current.maxAttempts,
-        sweepAttempts: input.sweepAttempts ?? 0,
-        traceId: input.traceId ?? null,
+        sweepAttempts: input.sweepAttempts ?? current.sweepAttempts,
+        traceId: input.traceId ?? current.traceId,
         idempotencyKey: input.idempotencyKey ?? current.idempotencyKey,
         payload,
         resultRef: input.resultRef ?? null,
-        lastError: null,
+        lastError: input.lastError ?? current.lastError,
         availableAt,
         queuedAt,
         claimedAt: null,
