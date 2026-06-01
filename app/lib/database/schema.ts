@@ -2501,6 +2501,126 @@ export const jobPaymentRecords = sqliteTable(
   ],
 );
 
+export const RUN_ALL_STATUS_VALUES = [
+  "planning",
+  "waiting_for_recommendation",
+  "dispatching",
+  "processing",
+  "completed",
+  "partial_failed",
+  "failed",
+  "canceled",
+] as const;
+
+export const RUN_ALL_CHILD_TOOL_VALUES = [
+  "guidelineRecommendation",
+  "guidelineAnalysis",
+  "secondOpinion",
+  "trials",
+  "molecularTumorBoard",
+] as const;
+
+export const RUN_ALL_CHILD_STATUS_VALUES = [
+  "planned",
+  "blocked",
+  "dispatching",
+  "queued",
+  "skipped",
+  "completed",
+  "failed",
+  "canceled",
+] as const;
+
+export const runAllRuns = sqliteTable(
+  "run_all_runs",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    billingUserId: text("billing_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    audience: text("audience", { enum: ["patient", "caregiver"] })
+      .notNull()
+      .default("caregiver"),
+    language: text("language").notNull().default("en"),
+    recommendedGuidelineId: text("recommended_guideline_id"),
+    status: text("status", { enum: RUN_ALL_STATUS_VALUES })
+      .notNull()
+      .default("planning"),
+    traceId: text("trace_id"),
+    lastError: text("last_error"),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("run_all_runs_patient_idx").on(table.patientId),
+    index("run_all_runs_status_idx").on(table.status),
+    uniqueIndex("run_all_runs_active_patient_unique")
+      .on(table.patientId)
+      .where(
+        sql`${table.status} in ('planning', 'waiting_for_recommendation', 'dispatching', 'processing')`,
+      ),
+  ],
+);
+
+export const runAllChildJobs = sqliteTable(
+  "run_all_child_jobs",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runAllRuns.id, { onDelete: "cascade" }),
+    tool: text("tool", { enum: RUN_ALL_CHILD_TOOL_VALUES }).notNull(),
+    serviceType: text("service_type", { enum: SERVICE_TYPE_VALUES }),
+    jobId: text("job_id").notNull(),
+    status: text("status", { enum: RUN_ALL_CHILD_STATUS_VALUES })
+      .notNull()
+      .default("planned"),
+    requiresPayment: integer("requires_payment", { mode: "boolean" })
+      .notNull()
+      .default(true),
+    paymentRecordId: text("payment_record_id").references(
+      () => jobPaymentRecords.id,
+      { onDelete: "set null" },
+    ),
+    creditsRequired: integer("credits_required").notNull().default(9),
+    dependencyTool: text("dependency_tool", {
+      enum: RUN_ALL_CHILD_TOOL_VALUES,
+    }),
+    payload: text("payload"),
+    dispatchAttempts: integer("dispatch_attempts").notNull().default(0),
+    maxDispatchAttempts: integer("max_dispatch_attempts").notNull().default(5),
+    nextAttemptAt: integer("next_attempt_at", { mode: "timestamp" }),
+    lastError: text("last_error"),
+    dispatchedAt: integer("dispatched_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("run_all_child_jobs_run_idx").on(table.runId),
+    index("run_all_child_jobs_status_retry_idx").on(
+      table.status,
+      table.nextAttemptAt,
+    ),
+    index("run_all_child_jobs_job_idx").on(table.jobId),
+    uniqueIndex("run_all_child_jobs_run_tool_unique").on(
+      table.runId,
+      table.tool,
+    ),
+    uniqueIndex("run_all_child_jobs_service_job_unique")
+      .on(table.serviceType, table.jobId)
+      .where(sql`${table.serviceType} IS NOT NULL`),
+  ],
+);
+
 export const molecularTumorBoardReports = sqliteTable(
   "molecular_tumor_board_reports",
   {
