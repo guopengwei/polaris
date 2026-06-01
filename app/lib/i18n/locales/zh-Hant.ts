@@ -2162,6 +2162,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       statusAriaTemplate: "訊息 {status}",
     },
     guidelines: {
+      generatedTemplate: "產生時間 {time}",
+      unknownTime: "未知",
       viewOnlyTitle: "僅限查看",
       viewOnlyDescription:
         "你僅能查看此患者的指南內容，無法執行新的分析或選擇指南。",
@@ -4541,6 +4543,27 @@ export const zh_Hant: TranslationDictionaryOverride = {
           saveButton: "儲存筆記",
           saving: "正在儲存…",
           cancel: "取消",
+        },
+        dictation: {
+          start: "使用麥克風",
+          startAria: "使用麥克風口述自我報告",
+          stop: "停止",
+          cancel: "取消聽寫",
+          listening: "正在聆聽... 自然說話，然後停止並查看。",
+          useTranscript: "使用轉寫",
+          drafting: "正在建立草稿...",
+          generated: "已根據語音產生。儲存前請先查看。",
+          safetyReminder:
+            "這則筆記提到了緊急症狀。如果可能是緊急情況，請聯絡急救服務或你的照護團隊。",
+          draftError:
+            "我們無法自動整理這段語音。轉寫內容已放入備註，供你查看。",
+          errors: {
+            "microphone-unavailable":
+              "麥克風存取遭封鎖或無法使用。你仍可輸入筆記。",
+            "token-unavailable": "語音聽寫目前無法使用。你仍可輸入筆記。",
+            "connection-failed": "語音聽寫已中斷連線。你可以重試或輸入筆記。",
+            "not-supported": "此瀏覽器不支援麥克風聽寫。你仍可輸入筆記。",
+          },
         },
       },
       toasts: {

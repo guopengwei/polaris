@@ -2251,6 +2251,8 @@ export const id: TranslationDictionaryOverride = {
       statusAriaTemplate: "Pesan {status}",
     },
     guidelines: {
+      generatedTemplate: "Dibuat {time}",
+      unknownTime: "tidak diketahui",
       viewOnlyTitle: "Akses Hanya Lihat",
       viewOnlyDescription:
         "Anda memiliki akses baca-saja ke pedoman pasien ini. Anda tidak dapat menjalankan analisis baru atau memilih pedoman.",
@@ -4765,6 +4767,31 @@ export const id: TranslationDictionaryOverride = {
           saveButton: "Simpan Catatan",
           saving: "Menyimpan…",
           cancel: "Batal",
+        },
+        dictation: {
+          start: "Gunakan mikrofon",
+          startAria: "Gunakan mikrofon untuk mendikte laporan mandiri",
+          stop: "Berhenti",
+          cancel: "Batalkan dikte",
+          listening:
+            "Mendengarkan... bicaralah secara alami, lalu berhenti untuk meninjau.",
+          useTranscript: "Gunakan transkrip",
+          drafting: "Membuat draf...",
+          generated: "Dibuat dari suara. Tinjau sebelum menyimpan.",
+          safetyReminder:
+            "Catatan ini menyebutkan gejala mendesak. Hubungi layanan darurat atau tim perawatan Anda jika ini bisa menjadi keadaan darurat.",
+          draftError:
+            "Kami tidak dapat menyusun ucapan secara otomatis. Transkrip ditempatkan di catatan untuk ditinjau.",
+          errors: {
+            "microphone-unavailable":
+              "Akses mikrofon diblokir atau tidak tersedia. Anda masih dapat mengetik catatan.",
+            "token-unavailable":
+              "Dikte suara sedang tidak tersedia. Anda masih dapat mengetik catatan.",
+            "connection-failed":
+              "Dikte suara terputus. Anda dapat mencoba lagi atau mengetik catatan.",
+            "not-supported":
+              "Browser ini tidak mendukung dikte mikrofon. Anda masih dapat mengetik catatan.",
+          },
         },
       },
       toasts: {

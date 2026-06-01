@@ -59,10 +59,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
-import {
-  useVoiceDictation,
-  type VoiceDictationError,
-} from "~/hooks/use-voice-dictation";
+import { useVoiceDictation } from "~/hooks/use-voice-dictation";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -102,54 +99,6 @@ type SelfReportActionResponse = {
   message: string;
   submission?: SelfReportSubmissionResult;
 };
-
-type SelfReportDictationCopy = {
-  start: string;
-  startAria: string;
-  stop: string;
-  cancel: string;
-  listening: string;
-  useTranscript: string;
-  drafting: string;
-  generated: string;
-  safetyReminder: string;
-  draftError: string;
-  errors: Record<VoiceDictationError, string>;
-};
-
-const FALLBACK_DICTATION_COPY: SelfReportDictationCopy = {
-  start: "Use microphone",
-  startAria: "Use microphone to dictate a self report",
-  stop: "Stop",
-  cancel: "Cancel dictation",
-  listening: "Listening... speak naturally, then stop to review.",
-  useTranscript: "Use transcript",
-  drafting: "Creating draft...",
-  generated: "Generated from speech. Review before saving.",
-  safetyReminder:
-    "This note mentions urgent symptoms. Contact emergency services or your care team if this could be an emergency.",
-  draftError:
-    "We could not structure the speech automatically. The transcript was placed in notes for review.",
-  errors: {
-    "microphone-unavailable":
-      "Microphone access was blocked or unavailable. You can still type the note.",
-    "token-unavailable":
-      "Voice dictation is unavailable right now. You can still type the note.",
-    "connection-failed":
-      "Voice dictation disconnected. You can retry or type the note.",
-    "not-supported":
-      "This browser does not support microphone dictation. You can still type the note.",
-  },
-};
-
-function getDictationCopy(
-  t: ReturnType<typeof useSelfReportTranslations>,
-): SelfReportDictationCopy {
-  const dialog = t.dialog as typeof t.dialog & {
-    dictation?: SelfReportDictationCopy;
-  };
-  return dialog.dictation ?? FALLBACK_DICTATION_COPY;
-}
 
 type DashboardLayoutLoaderData = {
   assistant: {
@@ -458,7 +407,7 @@ export function SelfReportEntryDialog() {
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
   const dictation = useVoiceDictation();
-  const dictationCopy = getDictationCopy(t);
+  const dictationCopy = t.dialog.dictation;
   const [isDraftingFromSpeech, setIsDraftingFromSpeech] = useState(false);
   const [dictationNotice, setDictationNotice] = useState<string | null>(null);
   const categoryPresetLabel = t.dialog.form.categorySuggestionsLabel;

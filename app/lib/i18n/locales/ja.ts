@@ -2247,6 +2247,8 @@ export const ja: TranslationDictionaryOverride = {
       statusAriaTemplate: "メッセージ {status}",
     },
     guidelines: {
+      generatedTemplate: "{time}に生成",
+      unknownTime: "不明",
       viewOnlyTitle: "閲覧専用アクセス",
       viewOnlyDescription:
         "この患者様のガイドラインは閲覧専用です。新しい分析の実行やガイドラインの選択はできません。",
@@ -4717,6 +4719,31 @@ export const ja: TranslationDictionaryOverride = {
           saveButton: "保存",
           saving: "保存中…",
           cancel: "キャンセル",
+        },
+        dictation: {
+          start: "マイクを使用",
+          startAria: "マイクを使ってセルフレポートを音声入力",
+          stop: "停止",
+          cancel: "音声入力をキャンセル",
+          listening:
+            "聞き取り中... 自然に話し、終わったら停止して確認してください。",
+          useTranscript: "文字起こしを使用",
+          drafting: "下書きを作成中...",
+          generated: "音声から生成しました。保存前に確認してください。",
+          safetyReminder:
+            "このメモには緊急性のある症状が含まれています。緊急の可能性がある場合は救急サービスまたはケアチームに連絡してください。",
+          draftError:
+            "音声を自動で構造化できませんでした。文字起こしを確認用にメモへ入力しました。",
+          errors: {
+            "microphone-unavailable":
+              "マイクへのアクセスがブロックされたか、利用できません。メモは入力できます。",
+            "token-unavailable":
+              "音声入力は現在利用できません。メモは入力できます。",
+            "connection-failed":
+              "音声入力の接続が切れました。再試行するか、メモを入力してください。",
+            "not-supported":
+              "このブラウザーはマイクによる音声入力に対応していません。メモは入力できます。",
+          },
         },
       },
       toasts: {

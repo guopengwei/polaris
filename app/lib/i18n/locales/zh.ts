@@ -2160,6 +2160,8 @@ export const zh: TranslationDictionaryOverride = {
       statusAriaTemplate: "消息 {status}",
     },
     guidelines: {
+      generatedTemplate: "生成于 {time}",
+      unknownTime: "未知",
       viewOnlyTitle: "仅查看权限",
       viewOnlyDescription:
         "您对该患者的指南解读内容只有只读权限，无法触发新的分析或选择指南解读。",
@@ -4541,6 +4543,27 @@ export const zh: TranslationDictionaryOverride = {
           saveButton: "保存笔记",
           saving: "正在保存…",
           cancel: "取消",
+        },
+        dictation: {
+          start: "使用麦克风",
+          startAria: "使用麦克风口述自我报告",
+          stop: "停止",
+          cancel: "取消听写",
+          listening: "正在聆听... 自然说话，然后停止并查看。",
+          useTranscript: "使用转写",
+          drafting: "正在创建草稿...",
+          generated: "已根据语音生成。保存前请先查看。",
+          safetyReminder:
+            "这条笔记提到了紧急症状。如果可能是紧急情况，请联系急救服务或你的护理团队。",
+          draftError:
+            "我们无法自动整理这段语音。转写内容已放入备注，供你查看。",
+          errors: {
+            "microphone-unavailable":
+              "麦克风访问被阻止或不可用。你仍可输入笔记。",
+            "token-unavailable": "语音听写目前不可用。你仍可输入笔记。",
+            "connection-failed": "语音听写已断开连接。你可以重试或输入笔记。",
+            "not-supported": "此浏览器不支持麦克风听写。你仍可输入笔记。",
+          },
         },
       },
       toasts: {

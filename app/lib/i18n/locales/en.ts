@@ -5090,6 +5090,30 @@ export const en = {
           saving: "Saving…",
           cancel: "Cancel",
         },
+        dictation: {
+          start: "Use microphone",
+          startAria: "Use microphone to dictate a self report",
+          stop: "Stop",
+          cancel: "Cancel dictation",
+          listening: "Listening... speak naturally, then stop to review.",
+          useTranscript: "Use transcript",
+          drafting: "Creating draft...",
+          generated: "Generated from speech. Review before saving.",
+          safetyReminder:
+            "This note mentions urgent symptoms. Contact emergency services or your care team if this could be an emergency.",
+          draftError:
+            "We could not structure the speech automatically. The transcript was placed in notes for review.",
+          errors: {
+            "microphone-unavailable":
+              "Microphone access was blocked or unavailable. You can still type the note.",
+            "token-unavailable":
+              "Voice dictation is unavailable right now. You can still type the note.",
+            "connection-failed":
+              "Voice dictation disconnected. You can retry or type the note.",
+            "not-supported":
+              "This browser does not support microphone dictation. You can still type the note.",
+          },
+        },
       },
       toasts: {
         saved: "Self report captured.",
