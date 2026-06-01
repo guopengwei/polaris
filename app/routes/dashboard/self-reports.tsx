@@ -5,8 +5,22 @@ import {
   useForm,
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { NotebookPenIcon, PlusIcon } from "lucide-react";
-import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  MicIcon,
+  NotebookPenIcon,
+  PlusIcon,
+  SquareIcon,
+  XIcon,
+} from "lucide-react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Await,
   data,
@@ -45,6 +59,10 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import {
+  useVoiceDictation,
+  type VoiceDictationError,
+} from "~/hooks/use-voice-dictation";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -84,6 +102,54 @@ type SelfReportActionResponse = {
   message: string;
   submission?: SelfReportSubmissionResult;
 };
+
+type SelfReportDictationCopy = {
+  start: string;
+  startAria: string;
+  stop: string;
+  cancel: string;
+  listening: string;
+  useTranscript: string;
+  drafting: string;
+  generated: string;
+  safetyReminder: string;
+  draftError: string;
+  errors: Record<VoiceDictationError, string>;
+};
+
+const FALLBACK_DICTATION_COPY: SelfReportDictationCopy = {
+  start: "Use microphone",
+  startAria: "Use microphone to dictate a self report",
+  stop: "Stop",
+  cancel: "Cancel dictation",
+  listening: "Listening... speak naturally, then stop to review.",
+  useTranscript: "Use transcript",
+  drafting: "Creating draft...",
+  generated: "Generated from speech. Review before saving.",
+  safetyReminder:
+    "This note mentions urgent symptoms. Contact emergency services or your care team if this could be an emergency.",
+  draftError:
+    "We could not structure the speech automatically. The transcript was placed in notes for review.",
+  errors: {
+    "microphone-unavailable":
+      "Microphone access was blocked or unavailable. You can still type the note.",
+    "token-unavailable":
+      "Voice dictation is unavailable right now. You can still type the note.",
+    "connection-failed":
+      "Voice dictation disconnected. You can retry or type the note.",
+    "not-supported":
+      "This browser does not support microphone dictation. You can still type the note.",
+  },
+};
+
+function getDictationCopy(
+  t: ReturnType<typeof useSelfReportTranslations>,
+): SelfReportDictationCopy {
+  const dialog = t.dialog as typeof t.dialog & {
+    dictation?: SelfReportDictationCopy;
+  };
+  return dialog.dictation ?? FALLBACK_DICTATION_COPY;
+}
 
 type DashboardLayoutLoaderData = {
   assistant: {
@@ -377,7 +443,7 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
   );
 }
 
-function SelfReportEntryDialog() {
+export function SelfReportEntryDialog() {
   const fetcher = useFetcher<SelfReportActionResponse>({
     key: "self-report-entry",
   });
@@ -391,6 +457,10 @@ function SelfReportEntryDialog() {
   const [open, setOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
+  const dictation = useVoiceDictation();
+  const dictationCopy = getDictationCopy(t);
+  const [isDraftingFromSpeech, setIsDraftingFromSpeech] = useState(false);
+  const [dictationNotice, setDictationNotice] = useState<string | null>(null);
   const categoryPresetLabel = t.dialog.form.categorySuggestionsLabel;
   const categoryPresetOptions = t.dialog.form.categorySuggestions;
 
@@ -426,6 +496,85 @@ function SelfReportEntryDialog() {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.focus();
   };
+
+  const setFieldValue = useCallback(
+    (fieldName: string, value: string) => {
+      form.update({ name: fieldName, value });
+    },
+    [form],
+  );
+
+  const formatDraftCategory = useCallback(
+    (category: string) => {
+      const normalized = category.trim();
+      const preset = normalized.toLowerCase() as SelfReportCategoryPreset;
+      return categoryPresetOptions[preset] ?? capitalize(normalized);
+    },
+    [categoryPresetOptions],
+  );
+
+  const applySpeechDraft = useCallback(async () => {
+    const transcript = dictation.transcript.trim();
+    if (!transcript) return;
+    setIsDraftingFromSpeech(true);
+    try {
+      const response = await fetch("/api/self-reports/draft-from-transcript", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          transcript,
+          recordedAtFallback: formatLocalDateInputValue(new Date()),
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("draft-failed");
+      }
+      const payload = (await response.json()) as {
+        status: "success";
+        draft: {
+          category: string;
+          symptom: string | null;
+          severity: string | null;
+          recordedAt: string;
+          notes: string | null;
+          safetyReminder: boolean;
+        };
+      };
+      if (payload.status !== "success") {
+        throw new Error("draft-failed");
+      }
+      setFieldValue(
+        fields.category.name,
+        formatDraftCategory(payload.draft.category),
+      );
+      setFieldValue(fields.recordedAt.name, payload.draft.recordedAt);
+      setFieldValue(fields.symptom.name, payload.draft.symptom ?? "");
+      setFieldValue(fields.severity.name, payload.draft.severity ?? "");
+      setFieldValue(fields.notes.name, payload.draft.notes ?? transcript);
+      setDictationNotice(
+        payload.draft.safetyReminder
+          ? dictationCopy.safetyReminder
+          : dictationCopy.generated,
+      );
+    } catch (_error) {
+      setFieldValue(fields.notes.name, transcript);
+      setDictationNotice(dictationCopy.draftError);
+    } finally {
+      setIsDraftingFromSpeech(false);
+    }
+  }, [
+    dictation.transcript,
+    dictationCopy.draftError,
+    dictationCopy.generated,
+    dictationCopy.safetyReminder,
+    fields.category.name,
+    fields.notes.name,
+    fields.recordedAt.name,
+    fields.severity.name,
+    fields.symptom.name,
+    formatDraftCategory,
+    setFieldValue,
+  ]);
 
   const lastDataRef = useRef(fetcher.data);
 
@@ -482,6 +631,10 @@ function SelfReportEntryDialog() {
       open={open}
       onOpenChange={(next) => {
         if (!isSubmitting) {
+          if (!next) {
+            dictation.cancel();
+            setDictationNotice(null);
+          }
           setOpen(next);
         }
       }}
@@ -507,10 +660,7 @@ function SelfReportEntryDialog() {
           className="space-y-4"
           {...getFormProps(form)}
         >
-          <input
-            {...getInputProps(fields.intent, { type: "hidden" })}
-            value="self-report:create"
-          />
+          <input {...getInputProps(fields.intent, { type: "hidden" })} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -587,6 +737,69 @@ function SelfReportEntryDialog() {
               ))}
             </select>
             <ErrorList errors={fields.severity.errors} />
+          </div>
+
+          <div className="rounded-md border border-border/60 bg-muted/20 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={dictation.start}
+                disabled={
+                  isSubmitting || dictation.isListening || isDraftingFromSpeech
+                }
+                aria-label={dictationCopy.startAria}
+              >
+                <MicIcon className="mr-2 size-4" aria-hidden />
+                {dictationCopy.start}
+              </Button>
+              {dictation.isListening ? (
+                <>
+                  <Button type="button" size="sm" onClick={dictation.stop}>
+                    <SquareIcon className="mr-2 size-4" aria-hidden />
+                    {dictationCopy.stop}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={dictation.cancel}
+                  >
+                    <XIcon className="mr-2 size-4" aria-hidden />
+                    {dictationCopy.cancel}
+                  </Button>
+                </>
+              ) : null}
+              {dictation.status === "stopped" && dictation.transcript ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isDraftingFromSpeech}
+                  onClick={applySpeechDraft}
+                >
+                  {isDraftingFromSpeech
+                    ? dictationCopy.drafting
+                    : dictationCopy.useTranscript}
+                </Button>
+              ) : null}
+            </div>
+            {dictation.status === "listening" ? (
+              <p className="mt-2 text-muted-foreground text-sm">
+                {dictationCopy.listening}
+              </p>
+            ) : null}
+            {dictation.error ? (
+              <p className="mt-2 text-destructive text-sm">
+                {dictationCopy.errors[dictation.error]}
+              </p>
+            ) : null}
+            {dictationNotice ? (
+              <p className="mt-2 text-muted-foreground text-sm">
+                {dictationNotice}
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
