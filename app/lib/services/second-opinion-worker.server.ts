@@ -73,6 +73,28 @@ export type SecondOpinionJobWithPaymentResponse = SecondOpinionJobResponse & {
   paymentRecordId: string | null;
 };
 
+export async function enqueueSecondOpinionJobWithReservedPayment(
+  env: EnvWithSecondOpinionService,
+  input: {
+    jobId: string;
+    patientId: string;
+    guidelineId: string;
+    contextHash?: string;
+    questions?: string[];
+    force?: boolean;
+    language?: string;
+  },
+): Promise<SecondOpinionJobResponse> {
+  return requestSecondOpinionWorker<SecondOpinionJobResponse>(
+    env,
+    "/v1/guidelines/jobs/second-opinion",
+    {
+      method: "POST",
+      body: input,
+    },
+  );
+}
+
 export async function scheduleSecondOpinionJob(
   env: EnvWithSecondOpinionService,
   input: {
@@ -106,22 +128,15 @@ export async function scheduleSecondOpinionJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    const result = await requestSecondOpinionWorker<SecondOpinionJobResponse>(
-      env,
-      "/v1/guidelines/jobs/second-opinion",
-      {
-        method: "POST",
-        body: {
-          jobId,
-          patientId: input.patientId,
-          guidelineId: input.guidelineId,
-          contextHash: input.contextHash,
-          questions: input.questions,
-          force: input.force,
-          language: input.language,
-        },
-      },
-    );
+    const result = await enqueueSecondOpinionJobWithReservedPayment(env, {
+      jobId,
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      contextHash: input.contextHash,
+      questions: input.questions,
+      force: input.force,
+      language: input.language,
+    });
 
     if (paymentRecordId && (!result.queued || result.cached)) {
       await refundPaymentRecord(

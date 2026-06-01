@@ -295,6 +295,180 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     expect((queuedMessages[0] as { jobId: string }).jobId).toBe(jobId);
   });
 
+  it("retries scheduling with the same supplied job id", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-second-opinion-supplied-job-retry";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+
+    const requestBody = {
+      jobId,
+      patientId,
+      guidelineId: "current-care-plan",
+      contextHash,
+      language: "en",
+    };
+
+    const firstExecution = createExecutionContext();
+    const firstResponse = await secondOpinionWorker.fetch(
+      new Request(
+        "https://second-opinion.internal/v1/guidelines/jobs/second-opinion",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": "test-token",
+          },
+          body: JSON.stringify(requestBody),
+        },
+      ),
+      context.env as unknown as Env,
+      firstExecution,
+    );
+    await firstExecution.flush();
+
+    expect(firstResponse.status).toBe(200);
+    const first = (await firstResponse.json()) as {
+      jobId: string;
+      queued: boolean;
+    };
+    expect(first.jobId).toBe(jobId);
+    expect(first.queued).toBe(true);
+    context.queues.ai.drain();
+
+    const secondExecution = createExecutionContext();
+    const secondResponse = await secondOpinionWorker.fetch(
+      new Request(
+        "https://second-opinion.internal/v1/guidelines/jobs/second-opinion",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": "test-token",
+          },
+          body: JSON.stringify(requestBody),
+        },
+      ),
+      context.env as unknown as Env,
+      secondExecution,
+    );
+    await secondExecution.flush();
+
+    expect(secondResponse.status).toBe(200);
+    const second = (await secondResponse.json()) as {
+      jobId: string;
+      queued: boolean;
+    };
+    expect(second.jobId).toBe(jobId);
+    expect(second.queued).toBe(true);
+
+    const retriedMessages = context.queues.ai.drain();
+    expect(
+      retriedMessages.some(
+        (message) => (message as { jobId?: string }).jobId === jobId,
+      ),
+    ).toBe(true);
+  });
+
+  it("creates a missing canonical row before runtime-v2 retry dispatch", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-second-opinion-missing-canonical";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+
+    const requestBody = {
+      jobId,
+      patientId,
+      guidelineId: "current-care-plan",
+      contextHash,
+      language: "en",
+    };
+
+    const firstExecution = createExecutionContext();
+    const firstResponse = await secondOpinionWorker.fetch(
+      new Request(
+        "https://second-opinion.internal/v1/guidelines/jobs/second-opinion",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": "test-token",
+          },
+          body: JSON.stringify(requestBody),
+        },
+      ),
+      context.env as unknown as Env,
+      firstExecution,
+    );
+    await firstExecution.flush();
+    expect(firstResponse.status).toBe(200);
+    context.queues.ai.drain();
+
+    const missingCanonical = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(missingCanonical).toBeUndefined();
+
+    (
+      context.env as Env & {
+        LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
+      }
+    ).LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+
+    const retryExecution = createExecutionContext();
+    const retryResponse = await secondOpinionWorker.fetch(
+      new Request(
+        "https://second-opinion.internal/v1/guidelines/jobs/second-opinion",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": "test-token",
+          },
+          body: JSON.stringify(requestBody),
+        },
+      ),
+      context.env as unknown as Env,
+      retryExecution,
+    );
+    await retryExecution.flush();
+
+    expect(retryResponse.status).toBe(200);
+    const retry = (await retryResponse.json()) as {
+      jobId: string;
+      queued: boolean;
+    };
+    expect(retry.jobId).toBe(jobId);
+    expect(retry.queued).toBe(true);
+
+    const retriedMessages = context.queues.ai.drain();
+    expect(retriedMessages).toHaveLength(1);
+    const canonicalMessage = assertLlmJobQueueMessage(retriedMessages[0]);
+    expect(canonicalMessage.jobId).toBe(jobId);
+    expect(canonicalMessage.worker).toBe("second-opinion");
+    expect(canonicalMessage.jobType).toBe("second-opinion");
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.worker).toBe("second-opinion");
+    expect(canonicalJob?.jobType).toBe("second-opinion");
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(0);
+    expect(canonicalJob?.claimedAt).toBeNull();
+    expect(canonicalJob?.leaseExpiresAt).toBeNull();
+    expect(canonicalJob?.legacyTable).toBe("guideline_jobs");
+    expect(canonicalJob?.legacyJobId).toBe(jobId);
+  });
+
   it("uses canonical llm sweep when runtime-v2 flag is on", async () => {
     const nowMs = Date.now();
     const staleAt = new Date(nowMs - 8 * 60_000);

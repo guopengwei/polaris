@@ -1,5 +1,8 @@
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import {
+  createLlmJob,
+  ensureClaimableLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
 import {
   createLlmJobQueueMessage,
   createSingleTrialAssessmentQueueMessage,
@@ -33,6 +36,20 @@ type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
 const ACTIVE_TRIAL_JOB_STATUSES = ["pending", "queued", "processing"] as const;
 const ACTIVE_CANONICAL_JOB_STATUSES = ["queued", "processing"] as const;
 const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
+
+type TrialMatchingPaymentMode = "charge" | "reserved";
+
+type TrialMatchingSearchOverrides = {
+  condition?: string;
+  biomarkers?: string[];
+  mutationKeywords?: string[];
+  keywords?: string[];
+  negativeKeywords?: string[];
+  cancerSubtype?: string;
+  treatmentStatus?: string;
+  location?: string;
+  therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
+};
 
 export type TrialMatchingJobSummary = {
   id: string;
@@ -99,23 +116,17 @@ export async function triggerTrialMatchingJob(
     patientId: string;
     requestedBy: string;
     userRole: string;
+    jobId?: string;
+    paymentMode?: TrialMatchingPaymentMode;
     assessmentLimit?: number;
     language?: string;
-    searchOverrides?: {
-      condition?: string;
-      biomarkers?: string[];
-      mutationKeywords?: string[];
-      keywords?: string[];
-      negativeKeywords?: string[];
-      cancerSubtype?: string;
-      treatmentStatus?: string;
-      location?: string;
-      therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
-    };
+    searchOverrides?: TrialMatchingSearchOverrides;
     strictLocation?: boolean;
   },
 ): Promise<TrialMatchingJobResult> {
   const runtimeV2Enabled = isTrialMatcherRuntimeV2Enabled(env);
+  const suppliedJobId = normalizeSuppliedTrialMatchingJobId(input.jobId);
+  const paymentMode = input.paymentMode ?? "charge";
   const resolvedUiLanguage: LanguageCode = isLanguageCode(input.language)
     ? input.language
     : DEFAULT_LANGUAGE;
@@ -125,6 +136,21 @@ export async function triggerTrialMatchingJob(
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  if (suppliedJobId) {
+    const activeSuppliedJob = await findActiveTrialMatchingJobById(
+      suppliedJobId,
+      input.patientId,
+    );
+    if (activeSuppliedJob) {
+      await enqueueTrialMatchingJobForRecord(env, activeSuppliedJob, {
+        language: input.language,
+        searchOverrides: input.searchOverrides,
+        strictLocation: input.strictLocation,
+      });
+      return { jobId: activeSuppliedJob.id, paymentRecordId: null };
+    }
   }
 
   if (runtimeV2Enabled) {
@@ -161,28 +187,30 @@ export async function triggerTrialMatchingJob(
   }
 
   const now = new Date();
-  const jobId = crypto.randomUUID();
+  const jobId = suppliedJobId ?? crypto.randomUUID();
   const traceId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
 
   try {
-    // Payment gate: Check and process payment before creating job
-    const paymentResult = await processJobPayment(
-      input.requestedBy,
-      input.userRole,
-      jobId,
-      "trial_matcher",
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
+    if (paymentMode === "charge") {
+      // Payment gate: Check and process payment before creating job
+      const paymentResult = await processJobPayment(
+        input.requestedBy,
+        input.userRole,
+        jobId,
+        "trial_matcher",
       );
-    }
 
-    paymentRecordId = paymentResult.paymentRecordId;
+      if (!paymentResult.canProceed) {
+        throw new PaymentRequiredError(
+          paymentResult.reason,
+          paymentResult.creditBalance,
+          paymentResult.freeTrialRemaining,
+        );
+      }
+
+      paymentRecordId = paymentResult.paymentRecordId;
+    }
 
     try {
       await db.insert(trialMatchingJobs).values({
@@ -209,6 +237,26 @@ export async function triggerTrialMatchingJob(
             paymentRecordId,
             "trial_matching_duplicate_active_job",
           );
+          return { jobId: activeConflict.id, paymentRecordId: null };
+        }
+      }
+      if (suppliedJobId && isTrialMatchingJobIdConflictError(error)) {
+        const activeConflict = await findActiveTrialMatchingJobById(
+          suppliedJobId,
+          input.patientId,
+        );
+        if (activeConflict) {
+          if (paymentRecordId) {
+            await refundPaymentRecord(
+              paymentRecordId,
+              "trial_matching_duplicate_active_job",
+            );
+          }
+          await enqueueTrialMatchingJobForRecord(env, activeConflict, {
+            language: input.language,
+            searchOverrides: input.searchOverrides,
+            strictLocation: input.strictLocation,
+          });
           return { jobId: activeConflict.id, paymentRecordId: null };
         }
       }
@@ -288,7 +336,7 @@ export async function triggerTrialMatchingJob(
 
     return { jobId, paymentRecordId };
   } catch (error) {
-    if (paymentRecordId) {
+    if (paymentMode === "charge" && paymentRecordId) {
       await refundPaymentRecord(paymentRecordId, "trial_matching_error");
     }
     throw error;
@@ -488,6 +536,108 @@ async function findActiveTrialMatchingJob(
   return job ?? null;
 }
 
+function normalizeSuppliedTrialMatchingJobId(
+  jobId: string | undefined,
+): string | undefined {
+  const normalized = jobId?.trim();
+  return normalized ? normalized : undefined;
+}
+
+async function findActiveTrialMatchingJobById(
+  jobId: string,
+  patientId: string,
+): Promise<TrialMatchingJobRecord | null> {
+  const job = await db.query.trialMatchingJobs.findFirst({
+    where: and(
+      eq(trialMatchingJobs.id, jobId),
+      eq(trialMatchingJobs.patientId, patientId),
+      inArray(trialMatchingJobs.status, Array.from(ACTIVE_TRIAL_JOB_STATUSES)),
+    ),
+  });
+  return job ?? null;
+}
+
+async function enqueueTrialMatchingJobForRecord(
+  env: EnvWithTrialMatchingQueue,
+  job: TrialMatchingJobRecord,
+  input: {
+    language?: string;
+    searchOverrides?: TrialMatchingSearchOverrides;
+    strictLocation?: boolean;
+  },
+): Promise<void> {
+  const queue = env.TRIAL_MATCHING_QUEUE;
+  if (!queue) {
+    throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  if (isTrialMatcherRuntimeV2Enabled(env)) {
+    const ensured = await ensureClaimableLlmJob(db, {
+      id: job.id,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      patientId: job.patientId,
+      requestedBy: job.requestedBy,
+      phase: "search",
+      priority: "interactive",
+      maxAttempts: 5,
+      payload: {
+        patientId: job.patientId,
+        requestedBy: job.requestedBy,
+        snapshotId: job.snapshotId ?? undefined,
+        contextHash: job.contextHash,
+        assessmentLimit: job.assessmentLimit,
+        language: input.language,
+        metadata: {
+          phase: "search",
+          assessmentLimit: job.assessmentLimit,
+          searchOverrides: input.searchOverrides,
+          strictLocation: input.strictLocation,
+        },
+      },
+      availableAt: new Date(),
+      queuedAt: new Date(),
+      legacyTable: "trial_matching_jobs",
+      legacyJobId: job.id,
+    });
+    if (!ensured.shouldEnqueue) {
+      return;
+    }
+
+    await queue.send(
+      createLlmJobQueueMessage({
+        jobId: job.id,
+        worker: "trial-matcher",
+        jobType: "trial-matching",
+        phase: ensured.job.phase,
+        attempt: ensured.job.attempt,
+        traceId: job.traceId ?? undefined,
+      }),
+    );
+    return;
+  }
+
+  await enqueueTrialMatchingMessage(
+    queue,
+    createTrialMatchingQueueMessage({
+      jobId: job.id,
+      patientId: job.patientId,
+      requestedBy: job.requestedBy,
+      snapshotId: job.snapshotId ?? undefined,
+      contextHash: job.contextHash,
+      assessmentLimit: job.assessmentLimit,
+      language: input.language,
+      traceId: job.traceId ?? undefined,
+      metadata: {
+        phase: "search",
+        assessmentLimit: job.assessmentLimit,
+        searchOverrides: input.searchOverrides,
+        strictLocation: input.strictLocation,
+      },
+    }),
+  );
+}
+
 async function findActiveCanonicalTrialMatchingJob(
   patientId: string,
 ): Promise<{ id: string } | null> {
@@ -631,6 +781,17 @@ function isActiveJobUniqueConstraintError(error: unknown): boolean {
   return (
     message.includes("trial_matching_jobs_active_patient_unique") ||
     message.includes("unique constraint failed: trial_matching_jobs.patient_id")
+  );
+}
+
+function isTrialMatchingJobIdConflictError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("trial_matching_jobs.id") ||
+    message.includes("unique constraint failed: trial_matching_jobs.id")
   );
 }
 

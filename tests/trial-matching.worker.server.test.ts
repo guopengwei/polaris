@@ -259,6 +259,208 @@ describe("trial matching worker service", () => {
     expect(paymentRecords).toHaveLength(0);
   });
 
+  it("uses a supplied job id in reserved mode without creating payment", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Reserved Trial Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Cough",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const result = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 3,
+      jobId,
+      paymentMode: "reserved",
+    });
+
+    expect(result).toEqual({ jobId, paymentRecordId: null });
+
+    const queuedMessages = context.queues.trialMatching.drain();
+    expect(queuedMessages).toHaveLength(1);
+    expect((queuedMessages[0] as { jobId: string }).jobId).toBe(jobId);
+
+    const paymentRecords = await db.select().from(jobPaymentRecords);
+    expect(paymentRecords).toEqual([]);
+  });
+
+  it("resends the queue message for an existing active supplied job id", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Retryable Trial Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const first = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 4,
+      jobId,
+      paymentMode: "reserved",
+    });
+    expect(first).toEqual({ jobId, paymentRecordId: null });
+    context.queues.trialMatching.drain();
+
+    const second = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 4,
+      jobId,
+      paymentMode: "reserved",
+    });
+
+    expect(second).toEqual({ jobId, paymentRecordId: null });
+
+    const retriedMessages = context.queues.trialMatching.drain();
+    expect(
+      retriedMessages.some(
+        (message) => (message as { jobId?: string }).jobId === jobId,
+      ),
+    ).toBe(true);
+
+    const jobs = await db.query.trialMatchingJobs.findMany({
+      where: (table, { eq }) => eq(table.patientId, patientId),
+    });
+    expect(jobs).toHaveLength(1);
+
+    const paymentRecords = await db.select().from(jobPaymentRecords);
+    expect(paymentRecords).toEqual([]);
+  });
+
+  it("creates a missing canonical row before runtime-v2 supplied job retry dispatch", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Retryable Canonical Trial Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const first = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 4,
+      jobId,
+      paymentMode: "reserved",
+    });
+    expect(first).toEqual({ jobId, paymentRecordId: null });
+    context.queues.trialMatching.drain();
+
+    const missingCanonical = await db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(missingCanonical).toBeUndefined();
+
+    (
+      env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    const second = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 4,
+      jobId,
+      paymentMode: "reserved",
+    });
+
+    expect(second).toEqual({ jobId, paymentRecordId: null });
+
+    const retriedMessages = context.queues.trialMatching.drain();
+    expect(retriedMessages).toHaveLength(1);
+    const canonicalMessage = assertLlmJobQueueMessage(retriedMessages[0]);
+    expect(canonicalMessage.jobId).toBe(jobId);
+    expect(canonicalMessage.worker).toBe("trial-matcher");
+    expect(canonicalMessage.jobType).toBe("trial-matching");
+
+    const canonicalJob = await db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.worker).toBe("trial-matcher");
+    expect(canonicalJob?.jobType).toBe("trial-matching");
+    expect(canonicalJob?.phase).toBe("search");
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(0);
+    expect(canonicalJob?.claimedAt).toBeNull();
+    expect(canonicalJob?.leaseExpiresAt).toBeNull();
+    expect(canonicalJob?.legacyTable).toBe("trial_matching_jobs");
+    expect(canonicalJob?.legacyJobId).toBe(jobId);
+  });
+
   it("returns an active single-trial assessment job without duplicate payment or enqueue", async () => {
     const { db, env } = context;
     const patientId = randomUUID();

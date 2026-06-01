@@ -9,8 +9,14 @@ import {
   patientSelfReports,
   user,
 } from "~/lib/database/schema";
-import { scheduleGuidelineAnalysisJob } from "~/lib/services/guideline-worker.server";
-import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+import {
+  enqueueGuidelineAnalysisJobWithReservedPayment,
+  scheduleGuidelineAnalysisJob,
+} from "~/lib/services/guideline-worker.server";
+import {
+  enqueueSecondOpinionJobWithReservedPayment,
+  scheduleSecondOpinionJob,
+} from "~/lib/services/second-opinion-worker.server";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -100,6 +106,35 @@ describe("paid guideline and second-opinion worker services", () => {
     );
   });
 
+  it("enqueues guideline analysis with a pre-reserved run-all job id", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const patientId = await seedPaidPatientWithContext();
+    const jobId = randomUUID();
+
+    const result = await enqueueGuidelineAnalysisJobWithReservedPayment(
+      context.env,
+      {
+        jobId,
+        patientId,
+        guidelineId: "current-care-plan",
+        audience: "caregiver",
+        language: "en",
+      },
+    );
+
+    expect(result.jobId).toBe(jobId);
+    expect(requests[0]?.body.jobId).toBe(jobId);
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
+  });
+
   it("passes the pre-reserved job id when scheduling second opinion", async () => {
     const requests: CapturedWorkerRequest[] = [];
     (
@@ -129,6 +164,34 @@ describe("paid guideline and second-opinion worker services", () => {
       jobId as string,
       "second_opinion",
     );
+  });
+
+  it("enqueues second opinion with a pre-reserved run-all job id", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        SECOND_OPINION_SERVICE: Fetcher;
+      }
+    ).SECOND_OPINION_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-second-opinion",
+    );
+    const patientId = await seedPaidPatientWithContext();
+    const jobId = randomUUID();
+
+    const result = await enqueueSecondOpinionJobWithReservedPayment(
+      context.env,
+      {
+        jobId,
+        patientId,
+        guidelineId: "current-care-plan",
+        language: "en",
+      },
+    );
+
+    expect(result.jobId).toBe(jobId);
+    expect(requests[0]?.body.jobId).toBe(jobId);
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
   });
 
   async function seedPaidPatientWithContext() {

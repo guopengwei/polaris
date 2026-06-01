@@ -355,7 +355,7 @@ async function handleScheduleSecondOpinionJob(
 
   if (job.cached) {
     return jsonResponse({
-      jobId: null,
+      jobId: job.id,
       queued: false as const,
       cached: true as const,
       contextHash: job.contextHash,

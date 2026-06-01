@@ -15,6 +15,7 @@ import {
   claimLlmJob,
   completeLlmJob,
   createLlmJob,
+  ensureClaimableLlmJob,
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
@@ -91,6 +92,14 @@ type LanguageContext = {
   languageEffectiveSource?: string | null;
 };
 
+type GuidelineScheduleJobResult = {
+  id: string;
+  contextHash: string | null;
+  cached: boolean;
+  queued: boolean;
+  result?: unknown;
+};
+
 function normalizeGuidelineAudience(value: unknown): GuidelineAnalysisAudience {
   return value === "caregiver" ? "caregiver" : "patient";
 }
@@ -110,6 +119,10 @@ const DEFAULT_RECOMMENDATION_LIMIT = 5;
 const GUIDELINE_QUEUE_NAME = "polaris-guideline";
 const GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
 const GUIDELINE_RUNTIME_V2_LEASE_MS = 10 * 60_000;
+
+function boundRecommendationLimit(limit: number): number {
+  return Math.max(1, Math.min(Math.trunc(limit), DEFAULT_RECOMMENDATION_LIMIT));
+}
 
 const router = new Router<GuidelineWorkerEnv>();
 
@@ -1861,6 +1874,222 @@ async function loadLatestCompletedAnalysisJob(
   };
 }
 
+async function loadGuidelineJobById(
+  context: GuidelineRouteContext,
+  jobId: string,
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(eq(guidelineJobs.id, jobId))
+    .limit(1);
+  return records[0] ?? null;
+}
+
+function assertSuppliedGuidelineJobMatches(
+  job: GuidelineJobRow,
+  expected:
+    | {
+        type: "recommendation";
+        patientId: string;
+        contextHash: string;
+        language: string;
+        limit: number;
+      }
+    | {
+        type: "analysis";
+        patientId: string;
+        guidelineId: string;
+        audience: GuidelineAnalysisAudience;
+        contextHash: string;
+        language: string;
+        force: boolean;
+      },
+) {
+  const payload = safeParseJson<Record<string, unknown>>(job.payload) ?? {};
+  const storedLanguage = normalizeQueueLanguage(job.language);
+  const expectedLanguage = normalizeQueueLanguage(expected.language);
+  const storedRecommendationLimit =
+    typeof payload.limit === "number"
+      ? boundRecommendationLimit(payload.limit)
+      : undefined;
+  const storedAnalysisForce = payload.force === true;
+  const mismatched =
+    job.type !== expected.type ||
+    job.patientId !== expected.patientId ||
+    job.contextHash !== expected.contextHash ||
+    storedLanguage !== expectedLanguage ||
+    (expected.type === "recommendation" &&
+      storedRecommendationLimit !== boundRecommendationLimit(expected.limit)) ||
+    (expected.type === "analysis" &&
+      (job.guidelineId !== expected.guidelineId ||
+        job.audience !== expected.audience ||
+        storedAnalysisForce !== expected.force));
+
+  if (mismatched) {
+    throw new HttpError(
+      409,
+      "Supplied jobId belongs to another guideline job",
+      {
+        code: "guideline_job_id_conflict",
+        expose: true,
+      },
+    );
+  }
+}
+
+async function resolveExistingSuppliedGuidelineJob(
+  context: GuidelineRouteContext,
+  input:
+    | {
+        jobId?: string;
+        type: "recommendation";
+        patientId: string;
+        contextHash: string;
+        language: string;
+        limit: number;
+      }
+    | {
+        jobId?: string;
+        type: "analysis";
+        patientId: string;
+        guidelineId: string;
+        audience: GuidelineAnalysisAudience;
+        contextHash: string;
+        language: string;
+        force: boolean;
+      },
+): Promise<GuidelineScheduleJobResult | null> {
+  const suppliedJobId = normalizeSuppliedJobId(input.jobId);
+  if (!suppliedJobId) return null;
+
+  const existingJob = await loadGuidelineJobById(context, suppliedJobId);
+  if (!existingJob) return null;
+
+  assertSuppliedGuidelineJobMatches(existingJob, input);
+  return reuseSuppliedGuidelineJob(context, existingJob);
+}
+
+async function reuseSuppliedGuidelineJob(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+): Promise<GuidelineScheduleJobResult> {
+  if (job.status !== "completed") {
+    await enqueueGuidelineJobMessage(context, job);
+  }
+
+  const parsedResult =
+    job.status === "completed" && job.result ? safeParseJson(job.result) : null;
+
+  return {
+    id: job.id,
+    contextHash: job.contextHash,
+    cached: job.status === "completed",
+    queued: job.status !== "completed",
+    ...(parsedResult !== null ? { result: parsedResult } : {}),
+  };
+}
+
+async function enqueueGuidelineJobMessage(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+): Promise<void> {
+  if (job.type !== "recommendation" && job.type !== "analysis") {
+    throw new HttpError(409, "Supplied jobId is not a guideline worker job", {
+      code: "guideline_job_type_conflict",
+      expose: true,
+    });
+  }
+
+  const queue = context.env.GUIDELINE_QUEUE;
+  if (!queue) {
+    throw new HttpError(503, "Guideline queue is not configured", {
+      code: "guideline_queue_missing",
+    });
+  }
+
+  const payload = safeParseJson<Record<string, unknown>>(job.payload) ?? {};
+  const rawLimit = payload.limit;
+  const limit =
+    job.type === "recommendation" && typeof rawLimit === "number"
+      ? boundRecommendationLimit(rawLimit)
+      : undefined;
+  const force = typeof payload.force === "boolean" ? payload.force : undefined;
+  const languageContext =
+    payload.languageContext && typeof payload.languageContext === "object"
+      ? (payload.languageContext as Record<string, unknown>)
+      : undefined;
+
+  if (isGuidelineRuntimeV2Enabled(context.env)) {
+    const db = getWorkerDb(context.env);
+    const ensured = await ensureClaimableLlmJob(db, {
+      id: job.id,
+      worker: "guideline",
+      jobType: job.type,
+      patientId: job.patientId,
+      requestedBy: job.patientId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: job.maxAttempts ?? 5,
+      payload: {
+        type: job.type,
+        audience: normalizeGuidelineAudience(job.audience),
+        guidelineId: job.guidelineId ?? undefined,
+        contextHash: job.contextHash ?? undefined,
+        force,
+        limit,
+        language: job.language,
+        metadata: languageContext ? { languageContext } : undefined,
+      },
+      availableAt: new Date(),
+      queuedAt: new Date(),
+      legacyTable: "guideline_jobs",
+      legacyJobId: job.id,
+    });
+    if (!ensured.shouldEnqueue) {
+      return;
+    }
+
+    await queue.send(
+      createLlmJobQueueMessage({
+        jobId: job.id,
+        worker: "guideline",
+        jobType: job.type,
+        phase: ensured.job.phase,
+        attempt: ensured.job.attempt,
+      }),
+    );
+    return;
+  }
+
+  await queue.send(
+    createGuidelineQueueMessage({
+      jobId: job.id,
+      type: job.type,
+      patientId: job.patientId,
+      audience: normalizeGuidelineAudience(job.audience),
+      guidelineId: job.guidelineId ?? undefined,
+      contextHash: job.contextHash ?? undefined,
+      limit,
+      force,
+      language: job.language,
+      metadata: languageContext ? { languageContext } : undefined,
+    }),
+  );
+}
+
+function isGuidelineJobIdConflictError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("guideline_jobs.id") ||
+    message.includes("unique constraint failed: guideline_jobs.id")
+  );
+}
+
 async function createGuidelineJob(
   context: GuidelineRouteContext,
   input:
@@ -1904,34 +2133,69 @@ async function createGuidelineJob(
       expose: true,
     });
   }
-  const jobId = normalizeSuppliedJobId(input.jobId) ?? crypto.randomUUID();
+  const suppliedJobId = normalizeSuppliedJobId(input.jobId);
+  const jobId = suppliedJobId ?? crypto.randomUUID();
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
+  const recommendationLimit =
+    input.type === "recommendation"
+      ? boundRecommendationLimit(input.limit)
+      : undefined;
   const payload: Record<string, unknown> = {
     force: "force" in input ? (input.force ?? false) : undefined,
-    limit: input.type === "recommendation" ? input.limit : undefined,
+    limit: recommendationLimit,
     audience,
   };
   if (input.languageContext) {
     payload.languageContext = input.languageContext;
   }
-  await db.insert(guidelineJobs).values({
-    id: jobId,
-    type: input.type,
-    patientId: input.patientId,
-    guidelineId: "guidelineId" in input ? input.guidelineId : null,
-    audience,
-    contextHash: snapshot.inputHash,
-    language,
-    status: "queued",
-    attempts: 0,
-    maxAttempts: 5,
-    payload: JSON.stringify(payload),
-    queuedAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
+  try {
+    await db.insert(guidelineJobs).values({
+      id: jobId,
+      type: input.type,
+      patientId: input.patientId,
+      guidelineId: "guidelineId" in input ? input.guidelineId : null,
+      audience,
+      contextHash: snapshot.inputHash,
+      language,
+      status: "queued",
+      attempts: 0,
+      maxAttempts: 5,
+      payload: JSON.stringify(payload),
+      queuedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+  } catch (error) {
+    if (suppliedJobId && isGuidelineJobIdConflictError(error)) {
+      const existingJob = await loadGuidelineJobById(context, suppliedJobId);
+      if (existingJob) {
+        assertSuppliedGuidelineJobMatches(
+          existingJob,
+          input.type === "analysis"
+            ? {
+                type: "analysis",
+                patientId: input.patientId,
+                guidelineId: input.guidelineId,
+                audience,
+                contextHash: snapshot.inputHash,
+                language,
+                force: Boolean(input.force),
+              }
+            : {
+                type: "recommendation",
+                patientId: input.patientId,
+                contextHash: snapshot.inputHash,
+                language,
+                limit: recommendationLimit ?? DEFAULT_RECOMMENDATION_LIMIT,
+              },
+        );
+        return reuseSuppliedGuidelineJob(context, existingJob);
+      }
+    }
+    throw error;
+  }
 
   if (runtimeV2Enabled) {
     await createLlmJob(db, {
@@ -1949,7 +2213,7 @@ async function createGuidelineJob(
         guidelineId: "guidelineId" in input ? input.guidelineId : undefined,
         contextHash: snapshot.inputHash,
         force: "force" in input ? (input.force ?? false) : undefined,
-        limit: input.type === "recommendation" ? input.limit : undefined,
+        limit: recommendationLimit,
         language,
         metadata: input.languageContext
           ? { languageContext: input.languageContext }
@@ -1969,7 +2233,7 @@ async function createGuidelineJob(
     audience,
     guidelineId: "guidelineId" in input ? input.guidelineId : undefined,
     contextHash: snapshot.inputHash,
-    limit: input.type === "recommendation" ? input.limit : undefined,
+    limit: recommendationLimit,
     force: "force" in input ? input.force : undefined,
     language,
     metadata: input.languageContext
@@ -1988,7 +2252,12 @@ async function createGuidelineJob(
   } else {
     await queue.send(message);
   }
-  return { id: jobId, contextHash: snapshot.inputHash };
+  return {
+    id: jobId,
+    contextHash: snapshot.inputHash,
+    cached: false,
+    queued: true,
+  };
 }
 
 function _createGuidelineGeminiClient(context: GuidelineRouteContext) {
@@ -2153,6 +2422,26 @@ function toIsoString(value: Date | null) {
   if (!value) return null;
   return value.toISOString();
 }
+
+function guidelineJobJsonResponse(job: GuidelineScheduleJobResult) {
+  const body: {
+    jobId: string;
+    queued: boolean;
+    cached: boolean;
+    contextHash: string | null;
+    result?: unknown;
+  } = {
+    jobId: job.id,
+    queued: job.queued,
+    cached: job.cached,
+    contextHash: job.contextHash,
+  };
+  if (job.result !== undefined) {
+    body.result = job.result;
+  }
+  return jsonResponse(body);
+}
+
 async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
   const {
@@ -2204,10 +2493,20 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   }
 
   const requestedLimit = limit ?? DEFAULT_RECOMMENDATION_LIMIT;
-  const boundedLimit = Math.max(
-    1,
-    Math.min(requestedLimit, DEFAULT_RECOMMENDATION_LIMIT),
-  );
+  const boundedLimit = boundRecommendationLimit(requestedLimit);
+  const normalizedLanguage = normalizeQueueLanguage(language);
+
+  const suppliedJob = await resolveExistingSuppliedGuidelineJob(context, {
+    jobId,
+    type: "recommendation",
+    patientId,
+    contextHash: snapshot.inputHash,
+    language: normalizedLanguage,
+    limit: boundedLimit,
+  });
+  if (suppliedJob) {
+    return guidelineJobJsonResponse(suppliedJob);
+  }
 
   const inFlight = await loadLatestInFlightRecommendationJob(
     context,
@@ -2250,12 +2549,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
     language,
     languageContext,
   });
-  return jsonResponse({
-    jobId: job.id,
-    queued: true as const,
-    cached: false as const,
-    contextHash: snapshot.inputHash,
-  });
+  return guidelineJobJsonResponse(job);
 }
 
 async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
@@ -2323,6 +2617,21 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
   }
 
   const forceFlag = Boolean(force);
+  const normalizedLanguage = normalizeQueueLanguage(language);
+
+  const suppliedJob = await resolveExistingSuppliedGuidelineJob(context, {
+    jobId,
+    type: "analysis",
+    patientId,
+    guidelineId,
+    audience,
+    contextHash: snapshot.inputHash,
+    language: normalizedLanguage,
+    force: forceFlag,
+  });
+  if (suppliedJob) {
+    return guidelineJobJsonResponse(suppliedJob);
+  }
 
   if (!forceFlag) {
     const completedJob = await loadLatestCompletedAnalysisJob(context, {
@@ -2389,9 +2698,5 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     language,
     languageContext,
   });
-  return jsonResponse({
-    jobId: job.id,
-    queued: true as const,
-    contextHash: job.contextHash,
-  });
+  return guidelineJobJsonResponse(job);
 }

@@ -190,6 +190,31 @@ describe("molecular tumor board service", () => {
     };
   }
 
+  async function markTaskFailed(taskId: string) {
+    const failureTimestamp = new Date();
+    await context.db
+      .update(aiTasks)
+      .set({
+        status: "failed",
+        lastError: "Some random error",
+        completedAt: failureTimestamp,
+        updatedAt: failureTimestamp,
+      })
+      .where(eq(aiTasks.id, taskId))
+      .run();
+
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "failed",
+        lastError: "Some random error",
+        completedAt: failureTimestamp,
+        updatedAt: failureTimestamp,
+      })
+      .where(eq(molecularTumorBoardReports.id, taskId))
+      .run();
+  }
+
   it("starts a new task when none exists", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
@@ -207,6 +232,149 @@ describe("molecular tumor board service", () => {
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { action: string }).action).toBe("start");
+  });
+
+  it("uses a supplied task id in reserved mode without creating payment", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const taskId = randomUUID();
+
+    const result = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      taskId,
+      paymentMode: "reserved",
+    });
+
+    expect(result).toEqual({ taskId, status: "queued" });
+
+    const queueMessages = context.queues.molecularTumorBoard.drain();
+    expect(queueMessages).toHaveLength(1);
+    expect((queueMessages[0] as { taskId: string }).taskId).toBe(taskId);
+
+    const paymentRecords = await context.db.select().from(jobPaymentRecords);
+    expect(paymentRecords).toEqual([]);
+  });
+
+  it("resends the queue message for an existing active supplied task id", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const taskId = randomUUID();
+
+    const first = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      taskId,
+      paymentMode: "reserved",
+    });
+    expect(first).toEqual({ taskId, status: "queued" });
+    context.queues.molecularTumorBoard.drain();
+
+    const processingAt = new Date();
+    await context.db
+      .update(aiTasks)
+      .set({
+        status: "processing",
+        startedAt: processingAt,
+        updatedAt: processingAt,
+      })
+      .where(eq(aiTasks.id, taskId))
+      .run();
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "processing",
+        startedAt: processingAt,
+        updatedAt: processingAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, taskId))
+      .run();
+
+    const second = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      taskId,
+      paymentMode: "reserved",
+    });
+
+    expect(second).toEqual({ taskId, status: "processing" });
+
+    const retriedMessages = context.queues.molecularTumorBoard.drain();
+    expect(
+      retriedMessages.some(
+        (message) => (message as { taskId?: string }).taskId === taskId,
+      ),
+    ).toBe(true);
+
+    const tasks = await context.db.query.aiTasks.findMany({
+      where: (table, { eq }) => eq(table.patientId, patientId),
+    });
+    expect(tasks).toHaveLength(1);
+
+    const paymentRecords = await context.db.select().from(jobPaymentRecords);
+    expect(paymentRecords).toEqual([]);
+  });
+
+  it("creates a missing canonical row before runtime-v2 supplied task retry dispatch", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const taskId = randomUUID();
+
+    const first = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      taskId,
+      paymentMode: "reserved",
+    });
+    expect(first).toEqual({ taskId, status: "queued" });
+    context.queues.molecularTumorBoard.drain();
+
+    const missingCanonical = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, taskId),
+    });
+    expect(missingCanonical).toBeUndefined();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+
+    const second = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      taskId,
+      paymentMode: "reserved",
+    });
+    expect(second).toEqual({ taskId, status: "queued" });
+
+    const retriedMessages = context.queues.molecularTumorBoard.drain();
+    expect(retriedMessages).toHaveLength(1);
+    const canonicalMessage = assertLlmJobQueueMessage(retriedMessages[0]);
+    expect(canonicalMessage.jobId).toBe(taskId);
+    expect(canonicalMessage.worker).toBe("molecular-tumor-board");
+    expect(canonicalMessage.jobType).toBe("molecular_tumor_board");
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, taskId),
+    });
+    expect(canonicalJob?.worker).toBe("molecular-tumor-board");
+    expect(canonicalJob?.jobType).toBe("molecular_tumor_board");
+    expect(canonicalJob?.phase).toBe("default");
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(0);
+    expect(canonicalJob?.claimedAt).toBeNull();
+    expect(canonicalJob?.leaseExpiresAt).toBeNull();
+    expect(canonicalJob?.legacyTable).toBe("ai_tasks");
+    expect(canonicalJob?.legacyJobId).toBe(taskId);
   });
 
   it("dual-writes canonical llm_jobs and enqueues canonical message when runtime-v2 is on", async () => {
@@ -247,6 +415,118 @@ describe("molecular tumor board service", () => {
     expect(canonicalJob?.status).toBe("queued");
     expect(canonicalJob?.legacyTable).toBe("ai_tasks");
     expect(canonicalJob?.legacyJobId).toBe(result.taskId);
+  });
+
+  it("does not reset or enqueue a processing canonical job when retrying a failed runtime-v2 task", async () => {
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const first = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    context.queues.molecularTumorBoard.drain();
+
+    await markTaskFailed(first.taskId);
+    const claimedAt = new Date();
+    const leaseExpiresAt = new Date(claimedAt.getTime() + 10 * 60_000);
+    await context.db
+      .update(llmJobs)
+      .set({
+        status: "processing",
+        attempt: 1,
+        traceId: "mtb-processing-lease",
+        claimedAt,
+        leaseExpiresAt,
+        updatedAt: claimedAt,
+      })
+      .where(eq(llmJobs.id, first.taskId))
+      .run();
+    const beforeCanonical = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, first.taskId),
+    });
+
+    const second = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    expect(second).toEqual({ taskId: first.taskId, status: "failed" });
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, first.taskId),
+    });
+    expect(canonicalJob?.status).toBe("processing");
+    expect(canonicalJob?.attempt).toBe(1);
+    expect(canonicalJob?.traceId).toBe("mtb-processing-lease");
+    expect(canonicalJob?.claimedAt).toEqual(beforeCanonical?.claimedAt);
+    expect(canonicalJob?.leaseExpiresAt).toEqual(
+      beforeCanonical?.leaseExpiresAt,
+    );
+
+    const task = await context.db.query.aiTasks.findFirst({
+      where: (table, { eq }) => eq(table.id, first.taskId),
+    });
+    expect(task?.status).toBe("failed");
+  });
+
+  it("does not reset or enqueue a terminal canonical job when retrying a failed runtime-v2 task", async () => {
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const first = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    context.queues.molecularTumorBoard.drain();
+
+    await markTaskFailed(first.taskId);
+    const failedAt = new Date();
+    await context.db
+      .update(llmJobs)
+      .set({
+        status: "failed",
+        traceId: null,
+        claimedAt: null,
+        leaseExpiresAt: null,
+        completedAt: failedAt,
+        lastError: "canonical failed",
+        updatedAt: failedAt,
+      })
+      .where(eq(llmJobs.id, first.taskId))
+      .run();
+
+    const second = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    expect(second).toEqual({ taskId: first.taskId, status: "failed" });
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, first.taskId),
+    });
+    expect(canonicalJob?.status).toBe("failed");
+    expect(canonicalJob?.lastError).toBe("canonical failed");
+
+    const task = await context.db.query.aiTasks.findFirst({
+      where: (table, { eq }) => eq(table.id, first.taskId),
+    });
+    expect(task?.status).toBe("failed");
   });
 
   it("charges the billing user when provided", async () => {

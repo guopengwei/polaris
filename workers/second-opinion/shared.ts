@@ -4,7 +4,10 @@ import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import {
+  createLlmJob,
+  ensureClaimableLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
 import {
   loadLatestSnapshot,
   loadSnapshotByHash,
@@ -56,6 +59,13 @@ type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
 type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
+
+type SecondOpinionScheduleJobResult = {
+  id: string | null;
+  contextHash: string;
+  cached: boolean;
+  queued: boolean;
+};
 
 export const SECOND_OPINION_MODEL = "gemini-3.5-flash";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
@@ -874,6 +884,21 @@ export async function createSecondOpinionJobImpl(
   }
 
   const language = normaliseSecondOpinionLanguage(input.language);
+  const suppliedJobId = normalizeSuppliedJobId(input.jobId);
+
+  if (suppliedJobId) {
+    const existingJob = await loadJob(context, suppliedJobId);
+    if (existingJob) {
+      assertSuppliedSecondOpinionJobMatches(existingJob, {
+        patientId: input.patientId,
+        guidelineId: input.guidelineId,
+        contextHash: snapshot.inputHash,
+        questionHash: input.questionHash,
+        language,
+      });
+      return reuseSuppliedSecondOpinionJob(context, existingJob);
+    }
+  }
 
   const inFlight = await loadLatestInFlightSecondOpinionJob(context, {
     patientId: input.patientId,
@@ -910,28 +935,45 @@ export async function createSecondOpinionJobImpl(
     }
   }
 
-  const jobId = normalizeSuppliedJobId(input.jobId) ?? crypto.randomUUID();
+  const jobId = suppliedJobId ?? crypto.randomUUID();
   const now = new Date();
-  await db.insert(guidelineJobs).values({
-    id: jobId,
-    type: "second-opinion",
-    patientId: input.patientId,
-    guidelineId: input.guidelineId,
-    contextHash: snapshot.inputHash,
-    questionHash: input.questionHash,
-    language,
-    status: "queued",
-    attempts: 0,
-    maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
-    payload: JSON.stringify({
-      questions: input.questions,
-      force: input.force ?? false,
+  try {
+    await db.insert(guidelineJobs).values({
+      id: jobId,
+      type: "second-opinion",
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      contextHash: snapshot.inputHash,
+      questionHash: input.questionHash,
       language,
-    }),
-    queuedAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
+      status: "queued",
+      attempts: 0,
+      maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
+      payload: JSON.stringify({
+        questions: input.questions,
+        force: input.force ?? false,
+        language,
+      }),
+      queuedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+  } catch (error) {
+    if (suppliedJobId && isSecondOpinionJobIdConflictError(error)) {
+      const existingJob = await loadJob(context, suppliedJobId);
+      if (existingJob) {
+        assertSuppliedSecondOpinionJobMatches(existingJob, {
+          patientId: input.patientId,
+          guidelineId: input.guidelineId,
+          contextHash: snapshot.inputHash,
+          questionHash: input.questionHash,
+          language,
+        });
+        return reuseSuppliedSecondOpinionJob(context, existingJob);
+      }
+    }
+    throw error;
+  }
 
   if (runtimeV2Enabled) {
     await createLlmJob(db, {
@@ -986,6 +1028,144 @@ export async function createSecondOpinionJobImpl(
     cached: false,
     queued: true,
   };
+}
+
+function assertSuppliedSecondOpinionJobMatches(
+  job: SecondOpinionJobRow,
+  expected: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    questionHash: string;
+    language: string;
+  },
+) {
+  const mismatched =
+    job.type !== "second-opinion" ||
+    job.patientId !== expected.patientId ||
+    job.guidelineId !== expected.guidelineId ||
+    job.contextHash !== expected.contextHash ||
+    job.questionHash !== expected.questionHash ||
+    normaliseSecondOpinionLanguage(job.language) !== expected.language;
+
+  if (mismatched) {
+    throw new HttpError(
+      409,
+      "Supplied jobId belongs to another second-opinion job",
+      {
+        code: "second_opinion_job_id_conflict",
+        expose: true,
+      },
+    );
+  }
+}
+
+async function reuseSuppliedSecondOpinionJob(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+): Promise<SecondOpinionScheduleJobResult> {
+  if (job.status !== "completed") {
+    await enqueueSecondOpinionJobMessage(context, job);
+  }
+
+  return {
+    id: job.id,
+    contextHash: job.contextHash ?? "",
+    cached: job.status === "completed",
+    queued: job.status !== "completed",
+  };
+}
+
+async function enqueueSecondOpinionJobMessage(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+): Promise<void> {
+  const queue = (context.env as Env & { SECOND_OPINION_QUEUE?: Queue })
+    .SECOND_OPINION_QUEUE;
+  if (!queue) {
+    throw new HttpError(503, "Second opinion queue is not configured", {
+      code: "second_opinion_queue_missing",
+    });
+  }
+
+  if (!job.guidelineId || !job.contextHash || !job.questionHash) {
+    throw new HttpError(409, "Stored second-opinion job is incomplete", {
+      code: "second_opinion_job_incomplete",
+      expose: true,
+    });
+  }
+
+  const payload = safeParseJson<Record<string, unknown>>(job.payload) ?? {};
+  const questions = Array.isArray(payload.questions)
+    ? payload.questions.filter((question): question is string => {
+        return typeof question === "string";
+      })
+    : [];
+  const force = typeof payload.force === "boolean" ? payload.force : undefined;
+
+  if (isLlmJobRuntimeV2SecondOpinionEnabled(context.env)) {
+    const db = getWorkerDb(context.env);
+    const ensured = await ensureClaimableLlmJob(db, {
+      id: job.id,
+      worker: "second-opinion",
+      jobType: "second-opinion",
+      patientId: job.patientId,
+      requestedBy: job.patientId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: job.maxAttempts ?? SECOND_OPINION_MAX_ATTEMPTS,
+      payload: {
+        guidelineId: job.guidelineId,
+        contextHash: job.contextHash,
+        questionHash: job.questionHash,
+        questions,
+        force: force ?? false,
+        language: job.language,
+      },
+      availableAt: new Date(),
+      queuedAt: new Date(),
+      legacyTable: "guideline_jobs",
+      legacyJobId: job.id,
+    });
+    if (!ensured.shouldEnqueue) {
+      return;
+    }
+
+    await queue.send(
+      createLlmJobQueueMessage({
+        jobId: job.id,
+        worker: "second-opinion",
+        jobType: "second-opinion",
+        phase: ensured.job.phase,
+        attempt: ensured.job.attempt,
+      }),
+    );
+    return;
+  }
+
+  await queue.send(
+    createSecondOpinionQueueMessage({
+      jobId: job.id,
+      patientId: job.patientId,
+      guidelineId: job.guidelineId,
+      contextHash: job.contextHash,
+      questionHash: job.questionHash,
+      questions,
+      force,
+      language: job.language,
+    }),
+  );
+}
+
+function isSecondOpinionJobIdConflictError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("guideline_jobs.id") ||
+    message.includes("unique constraint failed: guideline_jobs.id")
+  );
 }
 
 export async function loadJob(
