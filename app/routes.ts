@@ -260,6 +260,11 @@ const apiRoutes = prefix("api", [
   route("language", "routes/api/language.ts"),
   route("messages", "routes/api/messages.ts"),
   route("chat", "routes/api/chat.ts"),
+  route("voice/live-token", "routes/api/voice.live-token.ts"),
+  route(
+    "self-reports/draft-from-transcript",
+    "routes/api/self-reports.draft-from-transcript.ts",
+  ),
   route("ux/events", "routes/api/ux.events.ts"),
   route("ux/feedback", "routes/api/ux.feedback.ts"),
   route("caregiver/queue/analytics", "routes/api/caregiver.queue.analytics.ts"),

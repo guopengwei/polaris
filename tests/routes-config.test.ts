@@ -29,4 +29,10 @@ describe("route config", () => {
     expect(json).toContain("routes/api/documents.recovered-reports.ts");
     expect(json).toContain("routes/upload.managed-patient.$token.tsx");
   });
+
+  it("includes voice dictation API routes", () => {
+    const json = JSON.stringify(routes);
+    expect(json).toContain("routes/api/voice.live-token.ts");
+    expect(json).toContain("routes/api/self-reports.draft-from-transcript.ts");
+  });
 });
