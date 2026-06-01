@@ -1,7 +1,11 @@
 import { getDatabaseBinding } from "@workers/shared/bindings";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isAdminRole } from "~/lib/constants/roles";
-import type { SERVICE_TYPE_VALUES } from "~/lib/database/schema";
+import type {
+  runAllChildJobs,
+  runAllRuns,
+  SERVICE_TYPE_VALUES,
+} from "~/lib/database/schema";
 import { getFreeTrialCreditsLimit } from "./credits.server";
 
 type ServiceType = (typeof SERVICE_TYPE_VALUES)[number];
@@ -77,12 +81,41 @@ export type RunAllPaymentReservationPlanResult =
     }
   | FailedBatchResult;
 
+export type CreateRunAllPlanBatchResult =
+  | {
+      canProceed: true;
+      activeRunConflict: false;
+      paymentRecords: SuccessfulBatchResult["paymentRecords"];
+    }
+  | {
+      canProceed: true;
+      activeRunConflict: true;
+      paymentRecords: [];
+    }
+  | {
+      canProceed: false;
+      activeRunConflict: false;
+      reason: "insufficient_credits";
+      freeTrialRemaining: number;
+      creditBalance: number;
+    };
+
 function toSqlTimestamp(date: Date): number {
   return Math.floor(date.getTime() / 1000);
 }
 
 function getBatchRows<T>(results: D1Result[], index: number): T[] {
   return (results[index]?.results ?? []) as T[];
+}
+
+function nullableTimestampValue(
+  value: Date | string | number | null | undefined,
+) {
+  if (value == null) return null;
+  if (value instanceof Date) return toSqlTimestamp(value);
+  if (typeof value === "number") return value;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : toSqlTimestamp(parsed);
 }
 
 async function readCreditBalanceSnapshot(
@@ -721,4 +754,244 @@ export async function reserveRunAllPaymentsBatch(input: {
     batchPlan: planResult.batchPlan,
     results,
   });
+}
+
+function toPaymentChildPlans(
+  childPlans: Array<typeof runAllChildJobs.$inferInsert>,
+): RunAllPaymentChildPlan[] {
+  return childPlans
+    .filter((childPlan) => childPlan.requiresPayment !== false)
+    .map((childPlan) => {
+      if (!childPlan.serviceType) {
+        throw new Error("run_all_child_service_type_missing");
+      }
+      if (!childPlan.paymentRecordId) {
+        throw new Error("run_all_child_payment_record_missing");
+      }
+      return {
+        childId: childPlan.id,
+        paymentRecordId: childPlan.paymentRecordId,
+        jobId: childPlan.jobId,
+        serviceType: childPlan.serviceType,
+        creditsRequired: childPlan.creditsRequired,
+      };
+    });
+}
+
+function buildRunInsertStatement(input: {
+  client: D1Database;
+  run: typeof runAllRuns.$inferInsert;
+  gateTransactionId: string | null;
+}): D1PreparedStatement {
+  const values = [
+    input.run.id,
+    input.run.patientId,
+    input.run.requestedBy,
+    input.run.billingUserId,
+    input.run.audience ?? "caregiver",
+    input.run.language ?? "en",
+    input.run.recommendedGuidelineId ?? null,
+    input.run.status ?? "planning",
+    input.run.traceId ?? null,
+    input.run.lastError ?? null,
+    nullableTimestampValue(input.run.startedAt),
+    nullableTimestampValue(input.run.completedAt),
+    nullableTimestampValue(input.run.createdAt),
+    nullableTimestampValue(input.run.updatedAt),
+  ] as const;
+
+  if (!input.gateTransactionId) {
+    return input.client
+      .prepare(`
+        insert into run_all_runs (
+          id,
+          patient_id,
+          requested_by,
+          billing_user_id,
+          audience,
+          language,
+          recommended_guideline_id,
+          status,
+          trace_id,
+          last_error,
+          started_at,
+          completed_at,
+          created_at,
+          updated_at
+        )
+        values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      .bind(...values);
+  }
+
+  return input.client
+    .prepare(`
+      insert into run_all_runs (
+        id,
+        patient_id,
+        requested_by,
+        billing_user_id,
+        audience,
+        language,
+        recommended_guideline_id,
+        status,
+        trace_id,
+        last_error,
+        started_at,
+        completed_at,
+        created_at,
+        updated_at
+      )
+      select ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+      where exists (
+        select 1
+        from credit_transactions
+        where id = ?
+      )
+    `)
+    .bind(...values, input.gateTransactionId);
+}
+
+function buildChildInsertStatement(input: {
+  client: D1Database;
+  childPlan: typeof runAllChildJobs.$inferInsert;
+}): D1PreparedStatement {
+  return input.client
+    .prepare(`
+      insert into run_all_child_jobs (
+        id,
+        run_id,
+        tool,
+        service_type,
+        job_id,
+        status,
+        requires_payment,
+        payment_record_id,
+        credits_required,
+        dependency_tool,
+        payload,
+        dispatch_attempts,
+        max_dispatch_attempts,
+        next_attempt_at,
+        last_error,
+        dispatched_at,
+        completed_at,
+        created_at,
+        updated_at
+      )
+      select ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+      where exists (
+        select 1
+        from run_all_runs
+        where id = ?
+      )
+    `)
+    .bind(
+      input.childPlan.id,
+      input.childPlan.runId,
+      input.childPlan.tool,
+      input.childPlan.serviceType ?? null,
+      input.childPlan.jobId,
+      input.childPlan.status ?? "planned",
+      input.childPlan.requiresPayment === false ? 0 : 1,
+      input.childPlan.paymentRecordId ?? null,
+      input.childPlan.creditsRequired ?? CREDITS_PER_ANALYSIS,
+      input.childPlan.dependencyTool ?? null,
+      input.childPlan.payload ?? null,
+      input.childPlan.dispatchAttempts ?? 0,
+      input.childPlan.maxDispatchAttempts ?? 5,
+      nullableTimestampValue(input.childPlan.nextAttemptAt),
+      input.childPlan.lastError ?? null,
+      nullableTimestampValue(input.childPlan.dispatchedAt),
+      nullableTimestampValue(input.childPlan.completedAt),
+      nullableTimestampValue(input.childPlan.createdAt),
+      nullableTimestampValue(input.childPlan.updatedAt),
+      input.childPlan.runId,
+    );
+}
+
+function isRunAllActiveRunConflict(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}`
+      : String(error);
+  return (
+    /run_all_runs_active_patient_unique/i.test(message) ||
+    /UNIQUE constraint failed: run_all_runs\.patient_id/i.test(message)
+  );
+}
+
+export async function createRunAllPlanWithPaymentsBatch(input: {
+  run: typeof runAllRuns.$inferInsert;
+  userId: string;
+  userRole: string;
+  childPlans: Array<typeof runAllChildJobs.$inferInsert>;
+  now: Date;
+}): Promise<CreateRunAllPlanBatchResult> {
+  const client = getDatabaseBinding();
+  const planResult = await createRunAllPaymentReservationBatchPlan({
+    client,
+    userId: input.userId,
+    userRole: input.userRole,
+    childPlans: toPaymentChildPlans(input.childPlans),
+    now: input.now,
+  });
+
+  if (!planResult.canProceed) {
+    return {
+      ...planResult,
+      activeRunConflict: false,
+    };
+  }
+
+  const gateTransactionId =
+    planResult.batchPlan.guardedUpdateIndex == null
+      ? null
+      : (planResult.batchPlan.paymentRecords[0]?.reservationTransactionId ??
+        null);
+  const statements = [
+    ...planResult.batchPlan.statements,
+    buildRunInsertStatement({
+      client,
+      run: input.run,
+      gateTransactionId,
+    }),
+    ...input.childPlans.map((childPlan) =>
+      buildChildInsertStatement({
+        client,
+        childPlan,
+      }),
+    ),
+  ];
+
+  try {
+    const results = statements.length > 0 ? await client.batch(statements) : [];
+    const paymentResult = await resolveRunAllPaymentReservationBatchResult({
+      client,
+      batchPlan: planResult.batchPlan,
+      results,
+    });
+
+    if (!paymentResult.canProceed) {
+      return {
+        ...paymentResult,
+        activeRunConflict: false,
+      };
+    }
+
+    return {
+      canProceed: true,
+      activeRunConflict: false,
+      paymentRecords: paymentResult.paymentRecords,
+    };
+  } catch (error) {
+    if (isRunAllActiveRunConflict(error)) {
+      return {
+        canProceed: true,
+        activeRunConflict: true,
+        paymentRecords: [],
+      };
+    }
+    throw error;
+  }
 }

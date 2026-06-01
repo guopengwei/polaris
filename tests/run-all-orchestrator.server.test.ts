@@ -1,23 +1,1024 @@
 import { randomUUID } from "node:crypto";
+import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { runAllChildJobs, runAllRuns, user } from "~/lib/database/schema";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
+import {
+  creditBalances,
+  creditTransactions,
+  guidelineJobs,
+  jobPaymentRecords,
+  patientSelfReports,
+  runAllChildJobs,
+  runAllRuns,
+  user,
+} from "~/lib/database/schema";
+import {
+  dispatchRunAllRun,
+  reconcileRunAllRun,
+  startProxyPatientRunAll,
+} from "~/lib/services/run-all-orchestrator.server";
 import { createTestContext } from "./utils/test-env";
+
+type CapturedWorkerRequest = {
+  url: string;
+  body: Record<string, unknown>;
+};
+
+function createJobEchoService(
+  requests: CapturedWorkerRequest[],
+  fallbackJobId: string,
+  onFetch?: (body: Record<string, unknown>) => Promise<void>,
+): Fetcher {
+  return {
+    async fetch(input: string | Request, init?: RequestInit) {
+      const request =
+        input instanceof Request ? input : new Request(input, init);
+      const body = (await request.json()) as Record<string, unknown>;
+      requests.push({ url: request.url, body });
+      await onFetch?.(body);
+
+      return Response.json({
+        jobId: typeof body.jobId === "string" ? body.jobId : fallbackJobId,
+        queued: true,
+        cached: false,
+        contextHash: "ctx-worker",
+      });
+    },
+    connect() {
+      throw new Error("service stub connect not implemented");
+    },
+  } as unknown as Fetcher;
+}
+
+function createGuidelineResponseService(
+  requests: CapturedWorkerRequest[],
+  responder: (request: CapturedWorkerRequest) => Record<string, unknown>,
+): Fetcher {
+  return {
+    async fetch(input: string | Request, init?: RequestInit) {
+      const request =
+        input instanceof Request ? input : new Request(input, init);
+      const body = (await request.json()) as Record<string, unknown>;
+      const captured = { url: request.url, body };
+      requests.push(captured);
+      return Response.json(responder(captured));
+    },
+    connect() {
+      throw new Error("service stub connect not implemented");
+    },
+  } as unknown as Fetcher;
+}
 
 describe("run-all orchestrator", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  const runtime = globalThis as typeof globalThis & {
+    __CLOUDFLARE_ENV__?: unknown;
+  };
+  const originalFreeTrialCredits = process.env.FREE_TRIAL_CREDITS;
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
   });
 
   afterAll(() => {
+    if (originalFreeTrialCredits == null) {
+      Reflect.deleteProperty(process.env, "FREE_TRIAL_CREDITS");
+    } else {
+      process.env.FREE_TRIAL_CREDITS = originalFreeTrialCredits;
+    }
+    delete runtime.__CLOUDFLARE_ENV__;
     context?.dispose();
   });
 
   beforeEach(async () => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
+    process.env.FREE_TRIAL_CREDITS = "200";
+    context.queues.trialMatching.drain();
+    context.queues.molecularTumorBoard.drain();
     await context.db.delete(runAllChildJobs).run();
     await context.db.delete(runAllRuns).run();
+    await context.db.delete(jobPaymentRecords).run();
+    await context.db.delete(creditTransactions).run();
+    await context.db.delete(creditBalances).run();
+    await context.db.delete(patientSelfReports).run();
     await context.db.delete(user).run();
+  });
+
+  it("creates parent run, child rows, and payment records before dispatch", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    let observedRowsBeforeDispatch = false;
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+      async () => {
+        const runs = await context.db.select().from(runAllRuns);
+        const children = await context.db.select().from(runAllChildJobs);
+        const payments = await context.db.select().from(jobPaymentRecords);
+
+        expect(runs).toHaveLength(1);
+        expect(children).toHaveLength(4);
+        expect(payments).toHaveLength(4);
+        observedRowsBeforeDispatch = true;
+      },
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+
+    const result = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+
+    expect(result.success).toBe(true);
+    if (!result.success) {
+      throw new Error(`Expected run-all start success, got ${result.error}`);
+    }
+    expect(result.runId).toEqual(expect.any(String));
+    expect(result.startedTools).toEqual(["guidelineRecommendation"]);
+    expect(result.skippedTools).toEqual(["molecularTumorBoard"]);
+    expect(observedRowsBeforeDispatch).toBe(true);
+    expect(requests).toHaveLength(1);
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, result.runId),
+    });
+    expect(run).toMatchObject({
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      audience: "caregiver",
+      language: "en",
+      status: "processing",
+    });
+
+    const children = await context.db.query.runAllChildJobs.findMany({
+      orderBy: asc(runAllChildJobs.tool),
+    });
+    expect(children.map((child) => child.tool)).toEqual([
+      "guidelineAnalysis",
+      "guidelineRecommendation",
+      "secondOpinion",
+      "trials",
+    ]);
+    expect(children.every((child) => child.jobId.length > 0)).toBe(true);
+    expect(children.every((child) => child.paymentRecordId)).toBe(true);
+
+    const recommendation = children.find(
+      (child) => child.tool === "guidelineRecommendation",
+    );
+    expect(recommendation).toMatchObject({
+      status: "queued",
+      serviceType: "guideline_recommendation",
+      dependencyTool: null,
+    });
+    expect(requests[0]?.body.jobId).toBe(recommendation?.jobId);
+
+    for (const child of children.filter(
+      (child) => child.tool !== "guidelineRecommendation",
+    )) {
+      expect(child).toMatchObject({
+        status: "blocked",
+        dependencyTool: "guidelineRecommendation",
+      });
+    }
+
+    const payments = await context.db.query.jobPaymentRecords.findMany({
+      orderBy: asc(jobPaymentRecords.jobId),
+    });
+    expect(payments).toHaveLength(4);
+    expect(payments.map((payment) => payment.jobId).sort()).toEqual(
+      children.map((child) => child.jobId).sort(),
+    );
+    expect(context.queues.trialMatching.drain()).toEqual([]);
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+  });
+
+  it("does not create a parent run when bundled payment reservation fails", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS,
+    });
+
+    const result = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: "payment_required",
+      creditBalance: CREDITS_PER_ANALYSIS,
+      freeTrialRemaining: 0,
+    });
+    expect(requests).toEqual([]);
+    await expect(context.db.select().from(runAllRuns)).resolves.toEqual([]);
+    await expect(context.db.select().from(runAllChildJobs)).resolves.toEqual(
+      [],
+    );
+    await expect(context.db.select().from(jobPaymentRecords)).resolves.toEqual(
+      [],
+    );
+    await expect(context.db.select().from(creditTransactions)).resolves.toEqual(
+      [],
+    );
+  });
+
+  it("rolls back payment rows when an active run already exists", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const now = new Date();
+
+    await context.db.insert(runAllRuns).values({
+      id: randomUUID(),
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      audience: "caregiver",
+      language: "en",
+      status: "planning",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const result = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+
+    expect(result).toEqual({
+      success: false,
+      error: "active_run_exists",
+    });
+    expect(requests).toEqual([]);
+    await expect(context.db.select().from(runAllRuns)).resolves.toHaveLength(1);
+    await expect(context.db.select().from(runAllChildJobs)).resolves.toEqual(
+      [],
+    );
+    await expect(context.db.select().from(jobPaymentRecords)).resolves.toEqual(
+      [],
+    );
+    await expect(context.db.select().from(creditTransactions)).resolves.toEqual(
+      [],
+    );
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: eq(creditBalances.userId, caregiverId),
+    });
+    expect(balance).toMatchObject({
+      balance: CREDITS_PER_ANALYSIS * 4,
+      reservedBalance: 0,
+    });
+  });
+
+  it("keeps the parent failed when recommendation completes without a guideline", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    if (!recommendation) {
+      throw new Error("Expected recommendation child");
+    }
+    const now = new Date();
+    await context.db.insert(guidelineJobs).values({
+      id: recommendation.jobId,
+      type: "recommendation",
+      patientId,
+      contextHash: "ctx-no-recommendations",
+      language: "en",
+      status: "completed",
+      result: JSON.stringify({
+        patientId,
+        contextHash: "ctx-no-recommendations",
+        recommendations: [],
+      }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await dispatchRunAllRun(context.env, started.runId);
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, started.runId),
+    });
+    expect(run).toMatchObject({
+      status: "failed",
+      lastError: "no_recommendations",
+    });
+
+    const children = await context.db.query.runAllChildJobs.findMany({
+      where: eq(runAllChildJobs.runId, started.runId),
+      orderBy: asc(runAllChildJobs.tool),
+    });
+    expect(
+      children.map((child) => ({
+        tool: child.tool,
+        status: child.status,
+        lastError: child.lastError,
+      })),
+    ).toEqual([
+      {
+        tool: "guidelineAnalysis",
+        status: "skipped",
+        lastError: "no_recommendations",
+      },
+      {
+        tool: "guidelineRecommendation",
+        status: "completed",
+        lastError: null,
+      },
+      {
+        tool: "secondOpinion",
+        status: "skipped",
+        lastError: "no_recommendations",
+      },
+      {
+        tool: "trials",
+        status: "skipped",
+        lastError: "no_recommendations",
+      },
+    ]);
+
+    const payments = await context.db.query.jobPaymentRecords.findMany();
+    const paymentByChildId = new Map(
+      children.map((child) => [
+        child.id,
+        payments.find((payment) => payment.id === child.paymentRecordId),
+      ]),
+    );
+    for (const child of children.filter(
+      (candidate) => candidate.tool !== "guidelineRecommendation",
+    )) {
+      expect(paymentByChildId.get(child.id)?.paymentStatus).toBe("refunded");
+    }
+    expect(paymentByChildId.get(recommendation.id)?.paymentStatus).toBe(
+      "reserved",
+    );
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: eq(creditBalances.userId, caregiverId),
+    });
+    expect(balance).toMatchObject({
+      balance: CREDITS_PER_ANALYSIS * 3,
+      reservedBalance: CREDITS_PER_ANALYSIS,
+    });
+  });
+
+  it("uses cached recommendation results to resolve dependents instead of failing the run", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const cachedJobId = randomUUID();
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createGuidelineResponseService(
+      requests,
+      ({ url, body }) => {
+        if (url.includes("/v1/guidelines/jobs/recommend")) {
+          return {
+            jobId: cachedJobId,
+            queued: false,
+            cached: true,
+            contextHash: "ctx-cached",
+            result: {
+              patientId: body.patientId,
+              contextHash: "ctx-cached",
+              recommendations: [
+                {
+                  guidelineId: "cached-guideline",
+                  rationale: "Cached result",
+                  confidence: 0.9,
+                },
+              ],
+            },
+          };
+        }
+        return {
+          jobId: body.jobId,
+          queued: true,
+          cached: false,
+          contextHash: "ctx-analysis",
+        };
+      },
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const priorRunId = randomUUID();
+    await context.db.insert(runAllRuns).values({
+      id: priorRunId,
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      audience: "caregiver",
+      language: "en",
+      status: "completed",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      completedAt: new Date(),
+    });
+    await context.db.insert(runAllChildJobs).values({
+      id: randomUUID(),
+      runId: priorRunId,
+      tool: "guidelineRecommendation",
+      serviceType: "guideline_recommendation",
+      jobId: cachedJobId,
+      status: "completed",
+      requiresPayment: false,
+      creditsRequired: CREDITS_PER_ANALYSIS,
+      dispatchAttempts: 1,
+      maxDispatchAttempts: 5,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      completedAt: new Date(),
+    });
+
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, started.runId),
+    });
+    expect(run).toMatchObject({
+      status: "processing",
+      recommendedGuidelineId: "cached-guideline",
+      lastError: null,
+    });
+
+    const children = await context.db.query.runAllChildJobs.findMany({
+      where: eq(runAllChildJobs.runId, started.runId),
+      orderBy: asc(runAllChildJobs.tool),
+    });
+    const recommendation = children.find(
+      (child) => child.tool === "guidelineRecommendation",
+    );
+    const requestedRecommendationJobId = requests.find((request) =>
+      request.url.includes("/v1/guidelines/jobs/recommend"),
+    )?.body.jobId;
+    expect(recommendation).toMatchObject({
+      status: "completed",
+      jobId: requestedRecommendationJobId,
+    });
+    const recommendationPayload = JSON.parse(recommendation?.payload ?? "{}");
+    expect(recommendationPayload).toMatchObject({
+      linkedJobId: cachedJobId,
+    });
+    expect(
+      recommendationPayload.recommendationResult.recommendations[0].guidelineId,
+    ).toBe("cached-guideline");
+    expect(
+      children
+        .filter((child) => child.tool !== "guidelineRecommendation")
+        .every((child) => child.dependencyTool === null),
+    ).toBe(true);
+    expect(
+      children
+        .filter((child) => child.tool !== "guidelineRecommendation")
+        .every(
+          (child) =>
+            JSON.parse(child.payload ?? "{}").guidelineId ===
+            "cached-guideline",
+        ),
+    ).toBe(true);
+
+    const recommendationPayment =
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.id, recommendation?.paymentRecordId ?? ""),
+      });
+    expect(recommendationPayment?.paymentStatus).toBe("refunded");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: eq(creditBalances.userId, caregiverId),
+    });
+    expect(balance).toMatchObject({
+      balance: CREDITS_PER_ANALYSIS,
+      reservedBalance: CREDITS_PER_ANALYSIS * 3,
+    });
+  });
+
+  it("links reused in-flight recommendation jobs and keeps the dependency active", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const reusedJobId = randomUUID();
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createGuidelineResponseService(requests, () => ({
+      jobId: reusedJobId,
+      queued: false,
+      cached: false,
+      contextHash: "ctx-reused",
+    }));
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, started.runId),
+    });
+    expect(run?.status).toBe("processing");
+    expect(run?.lastError).toBeNull();
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    const requestedRecommendationJobId = requests.find((request) =>
+      request.url.includes("/v1/guidelines/jobs/recommend"),
+    )?.body.jobId;
+    expect(recommendation).toMatchObject({
+      status: "queued",
+      jobId: requestedRecommendationJobId,
+    });
+    expect(JSON.parse(recommendation?.payload ?? "{}")).toMatchObject({
+      linkedJobId: reusedJobId,
+    });
+
+    const blockedChildren = await context.db.query.runAllChildJobs.findMany({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.dependencyTool, "guidelineRecommendation"),
+        ),
+    });
+    expect(blockedChildren).toHaveLength(3);
+
+    const recommendationPayment =
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.id, recommendation?.paymentRecordId ?? ""),
+      });
+    expect(recommendationPayment?.paymentStatus).toBe("refunded");
+
+    const balance = await context.db.query.creditBalances.findFirst({
+      where: eq(creditBalances.userId, caregiverId),
+    });
+    expect(balance).toMatchObject({
+      balance: CREDITS_PER_ANALYSIS,
+      reservedBalance: CREDITS_PER_ANALYSIS * 3,
+    });
+  });
+
+  it("retries stale dispatching children whose lease has expired", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    if (!recommendation) {
+      throw new Error("Expected recommendation child");
+    }
+
+    await context.db
+      .update(runAllChildJobs)
+      .set({
+        status: "dispatching",
+        dispatchAttempts: 1,
+        nextAttemptAt: new Date(0),
+        dispatchedAt: null,
+        updatedAt: new Date(0),
+      })
+      .where(eq(runAllChildJobs.id, recommendation.id));
+
+    await dispatchRunAllRun(context.env, started.runId);
+
+    expect(requests).toHaveLength(2);
+    const retried = await context.db.query.runAllChildJobs.findFirst({
+      where: eq(runAllChildJobs.id, recommendation.id),
+    });
+    expect(retried).toMatchObject({
+      status: "queued",
+      dispatchAttempts: 2,
+      nextAttemptAt: null,
+      lastError: null,
+    });
+  });
+
+  it("marks same-job cached guideline analysis retries completed without refunding", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    const analysis = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineAnalysis"),
+        ),
+    });
+    if (!recommendation || !analysis) {
+      throw new Error("Expected recommendation and analysis children");
+    }
+
+    const now = new Date();
+    await context.db.insert(guidelineJobs).values({
+      id: recommendation.jobId,
+      type: "recommendation",
+      patientId,
+      contextHash: "ctx-recommendation",
+      language: "en",
+      status: "completed",
+      result: JSON.stringify({
+        patientId,
+        contextHash: "ctx-recommendation",
+        recommendations: [
+          {
+            guidelineId: "analysis-guideline",
+            rationale: "Use this",
+            confidence: 0.9,
+          },
+        ],
+      }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createGuidelineResponseService(
+      requests,
+      ({ url, body }) => {
+        if (url.includes("/v1/guidelines/jobs/analyze")) {
+          return {
+            jobId: body.jobId,
+            queued: false,
+            cached: true,
+            contextHash: "ctx-analysis",
+            result: { summary: "Already completed" },
+          };
+        }
+        return {
+          jobId: body.jobId,
+          queued: true,
+          cached: false,
+          contextHash: "ctx-recommendation",
+        };
+      },
+    );
+
+    await dispatchRunAllRun(context.env, started.runId);
+
+    const updatedAnalysis = await context.db.query.runAllChildJobs.findFirst({
+      where: eq(runAllChildJobs.id, analysis.id),
+    });
+    expect(updatedAnalysis).toMatchObject({
+      status: "completed",
+      jobId: analysis.jobId,
+      lastError: null,
+    });
+    const analysisPayment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.id, analysis.paymentRecordId ?? ""),
+    });
+    expect(analysisPayment?.paymentStatus).toBe("reserved");
+  });
+
+  it("skips and refunds cached second-opinion responses with no job id", async () => {
+    const guidelineRequests: CapturedWorkerRequest[] = [];
+    const secondOpinionRequests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      guidelineRequests,
+      "worker-generated-guideline",
+    );
+    (
+      context.env as Env & {
+        SECOND_OPINION_SERVICE: Fetcher;
+      }
+    ).SECOND_OPINION_SERVICE = createGuidelineResponseService(
+      secondOpinionRequests,
+      () => ({
+        jobId: null,
+        queued: false,
+        cached: true,
+        contextHash: "ctx-second-opinion",
+      }),
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    const secondOpinion = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "secondOpinion"),
+        ),
+    });
+    if (!recommendation || !secondOpinion) {
+      throw new Error("Expected recommendation and second-opinion children");
+    }
+
+    const now = new Date();
+    await context.db.insert(guidelineJobs).values({
+      id: recommendation.jobId,
+      type: "recommendation",
+      patientId,
+      contextHash: "ctx-recommendation",
+      language: "en",
+      status: "completed",
+      result: JSON.stringify({
+        patientId,
+        contextHash: "ctx-recommendation",
+        recommendations: [
+          {
+            guidelineId: "second-opinion-guideline",
+            rationale: "Use this",
+            confidence: 0.9,
+          },
+        ],
+      }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await dispatchRunAllRun(context.env, started.runId);
+
+    expect(secondOpinionRequests).toHaveLength(1);
+    const updatedSecondOpinion =
+      await context.db.query.runAllChildJobs.findFirst({
+        where: eq(runAllChildJobs.id, secondOpinion.id),
+      });
+    expect(updatedSecondOpinion).toMatchObject({
+      status: "skipped",
+      jobId: secondOpinion.jobId,
+      lastError: "cached_result_reused",
+    });
+    const secondOpinionPayment =
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.id, secondOpinion.paymentRecordId ?? ""),
+      });
+    expect(secondOpinionPayment?.paymentStatus).toBe("refunded");
+  });
+
+  it("marks all-skipped runs completed during reconciliation", async () => {
+    const now = new Date();
+    const patientId = randomUUID();
+    const runId = randomUUID();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Run All Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllRuns).values({
+      id: runId,
+      patientId,
+      requestedBy: patientId,
+      billingUserId: patientId,
+      audience: "caregiver",
+      language: "en",
+      status: "processing",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllChildJobs).values([
+      {
+        id: randomUUID(),
+        runId,
+        tool: "guidelineRecommendation",
+        serviceType: "guideline_recommendation",
+        jobId: randomUUID(),
+        status: "skipped",
+        requiresPayment: false,
+        creditsRequired: 9,
+        dispatchAttempts: 0,
+        maxDispatchAttempts: 5,
+        lastError: "cached_result_reused",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        runId,
+        tool: "guidelineAnalysis",
+        serviceType: "guideline_analysis",
+        jobId: randomUUID(),
+        status: "skipped",
+        requiresPayment: false,
+        creditsRequired: 9,
+        dispatchAttempts: 0,
+        maxDispatchAttempts: 5,
+        lastError: "cached_result_reused",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    await reconcileRunAllRun(runId);
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, runId),
+    });
+    expect(run).toMatchObject({
+      status: "completed",
+    });
+    expect(run?.completedAt).toBeInstanceOf(Date);
   });
 
   it("persists a run-all parent and child row", async () => {
@@ -135,4 +1136,69 @@ describe("run-all orchestrator", () => {
       /UNIQUE constraint failed/i,
     );
   });
+
+  async function seedPaidProxyPatientWithContext(input: { credits: number }) {
+    const now = new Date();
+    const caregiverId = randomUUID();
+    const patientId = randomUUID();
+
+    await context.db.insert(user).values([
+      {
+        id: caregiverId,
+        email: `${caregiverId}@example.com`,
+        name: "Run All Caregiver",
+        emailVerified: true,
+        image: null,
+        role: "caregiver_support",
+        preferredLanguage: "en",
+        isProxy: false,
+        proxyOwnerId: null,
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: patientId,
+        email: `${patientId}@example.com`,
+        name: "Run All Proxy Patient",
+        emailVerified: true,
+        image: null,
+        role: "patient",
+        preferredLanguage: "en",
+        isProxy: true,
+        proxyOwnerId: caregiverId,
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    await context.db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Moderate",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(creditBalances).values({
+      userId: caregiverId,
+      balance: input.credits,
+      reservedBalance: 0,
+      lifetimePurchased: input.credits,
+      lifetimeUsed: 0,
+      freeTrialUsed: 200,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return { caregiverId, patientId };
+  }
 });
