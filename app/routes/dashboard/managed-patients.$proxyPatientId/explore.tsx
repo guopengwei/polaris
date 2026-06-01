@@ -7,7 +7,6 @@ import {
   deepSearchReports,
   guidelineJobs,
   secondOpinionReports,
-  userGuidelineSelections,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -16,14 +15,8 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import {
-  requestGuidelineRecommendations,
-  scheduleGuidelineAnalysisJob,
-  scheduleGuidelineRecommendationJob,
-} from "~/lib/services/guideline-worker.server";
-import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
-  startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -37,12 +30,11 @@ import {
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
-import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
-import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
-  getLatestTrialMatchingJob,
-  triggerTrialMatchingJob,
-} from "~/lib/services/trial-matching.worker.server";
+  recoverRunAllDispatches,
+  startProxyPatientRunAll,
+} from "~/lib/services/run-all-orchestrator.server";
+import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { isUserProfessional, requireUser } from "~/middlewares/auth-guard";
 import type {
   RunAllActionData,
@@ -56,15 +48,10 @@ import ExploreRoute, {
 import type { Route } from "./+types/explore";
 
 type RouteLoaderContext = {
-  cloudflare: {
+  cloudflare?: {
     env: Env;
+    ctx: ExecutionContext;
   };
-};
-
-type GuidelineRecommendation = {
-  guidelineId: string;
-  rationale: string;
-  confidence: number;
 };
 
 type ProxyExploreActionData =
@@ -344,68 +331,8 @@ export async function action({
       );
     }
 
-    recordAiLanguageResolution({
-      env,
-      feature: "guidelines.recommendation",
-      userRole: user.role,
-      resolution: languageResolution,
-    });
-
-    const recommendationJob = await scheduleGuidelineRecommendationJob(env, {
-      patientId: proxyPatient.id,
-      userId: billingUserId,
-      userRole: user.role,
-      limit: 1,
-      language,
-    });
-
-    let recommendations = extractRecommendationResultsFromPayload(
-      recommendationJob.result,
-    );
-
-    if (recommendations.length === 0) {
-      const directRecommendations = await requestGuidelineRecommendations(
-        env,
-        proxyPatient.id,
-        {
-          language,
-          limit: 1,
-        },
-      );
-      recommendations = directRecommendations.recommendations;
-    }
-
-    const recommendedGuidelineId = recommendations[0]?.guidelineId ?? null;
-    if (!recommendedGuidelineId) {
-      return data<RunAllActionData>(
-        {
-          success: false,
-          intent: RUN_ALL_INTENT,
-          error: "no_recommendations",
-        },
-        { status: 422 },
-      );
-    }
-
-    const now = new Date();
-    await db
-      .insert(userGuidelineSelections)
-      .values({
-        patientId: proxyPatient.id,
-        selectedGuidelineId: recommendedGuidelineId,
-        selectedAt: now,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [userGuidelineSelections.patientId],
-        set: {
-          selectedGuidelineId: recommendedGuidelineId,
-          selectedAt: now,
-          updatedAt: now,
-        },
-      });
-
     for (const feature of [
+      "guidelines.recommendation",
       "guidelines.analysis",
       "second-opinion",
       "trials",
@@ -420,106 +347,59 @@ export async function action({
     }
 
     const sources = await getTumorBoardSources(proxyPatient.id);
-    const runAllTasks: Array<{
-      tool: RunAllToolId;
-      promise: Promise<unknown>;
-    }> = [
-      {
-        tool: "guidelineAnalysis",
-        promise: scheduleGuidelineAnalysisJob(env, {
-          patientId: proxyPatient.id,
-          guidelineId: recommendedGuidelineId,
-          audience: "caregiver",
-          userId: billingUserId,
-          userRole: user.role,
-          language,
-        }),
-      },
-      {
-        tool: "secondOpinion",
-        promise: scheduleSecondOpinionJob(env, {
-          patientId: proxyPatient.id,
-          guidelineId: recommendedGuidelineId,
-          userId: billingUserId,
-          userRole: user.role,
-          language,
-        }),
-      },
-      {
-        tool: "trials",
-        promise: triggerTrialMatchingJob(env, {
-          patientId: proxyPatient.id,
-          requestedBy: billingUserId,
-          userRole: user.role,
-          language,
-          assessmentLimit: DEFAULT_TRIAL_ASSESSMENT_LIMIT,
-        }),
-      },
-      {
-        tool: "molecularTumorBoard",
-        promise:
-          sources.pathologyReport && sources.genomicsReport
-            ? startMolecularTumorBoardTask(env, {
-                patientId: proxyPatient.id,
-                billingUserId,
-                userRole: user.role,
-                sources,
-                language,
-              })
-            : Promise.reject(new Error("missing_sources")),
-      },
-    ];
+    const runAll = await startProxyPatientRunAll(env, {
+      patientId: proxyPatient.id,
+      requestedBy: user.id,
+      billingUserId,
+      userRole: user.role,
+      language,
+      sources,
+    });
 
-    const runAllResults = await Promise.all(
-      runAllTasks.map(async ({ tool, promise }) => {
-        try {
-          await promise;
-          return { tool, success: true as const };
-        } catch (taskError) {
-          return {
-            tool,
-            success: false as const,
-            error:
-              taskError instanceof Error ? taskError.message : "unknown_error",
-          };
-        }
-      }),
-    );
-    const failedTools = runAllResults
-      .filter((result) => !result.success)
-      .map((result) => result.tool);
-    const startedTools = runAllResults
-      .filter((result) => result.success)
-      .map((result) => result.tool);
+    if (!runAll.success) {
+      if (runAll.error === "payment_required") {
+        return data<RunAllActionData>(
+          {
+            success: false,
+            intent: RUN_ALL_INTENT,
+            error: "payment_required",
+            creditBalance: runAll.creditBalance,
+            freeTrialRemaining: runAll.freeTrialRemaining,
+          },
+          { status: 402 },
+        );
+      }
 
-    if (failedTools.length > 0) {
-      console.error("Proxy run-all partial failures", {
-        failedTools,
-        errors: runAllResults
-          .filter((result) => !result.success)
-          .map((result) => result.error),
-      });
-    }
-
-    if (startedTools.length === 0) {
       return data<RunAllActionData>(
         {
           success: false,
           intent: RUN_ALL_INTENT,
-          error: "run_all_failed",
-          failedTools,
+          error: runAll.error,
         },
-        { status: 500 },
+        { status: runAll.error === "active_run_exists" ? 409 : 500 },
       );
     }
+
+    context.cloudflare?.ctx.waitUntil(
+      recoverRunAllDispatches(env).catch((recoveryError) => {
+        console.error("Proxy run-all recovery failed", {
+          runAllRunId: runAll.runId,
+          error:
+            recoveryError instanceof Error
+              ? recoveryError.message
+              : String(recoveryError),
+        });
+      }),
+    );
 
     return data<RunAllActionData>({
       success: true,
       intent: RUN_ALL_INTENT,
-      guidelineId: recommendedGuidelineId,
-      recommendationJobId: recommendationJob.jobId ?? null,
-      failedTools,
-      startedTools,
+      runAllRunId: runAll.runId,
+      guidelineId: null,
+      recommendationJobId: null,
+      failedTools: [],
+      startedTools: runAll.startedTools,
     });
   } catch (error) {
     if (error instanceof Response) {
@@ -549,15 +429,6 @@ export async function action({
       { status: 500 },
     );
   }
-}
-
-function extractRecommendationResultsFromPayload(
-  payload: unknown,
-): GuidelineRecommendation[] {
-  if (!payload || typeof payload !== "object") return [];
-  const parsed = payload as Record<string, unknown>;
-  if (!Array.isArray(parsed.recommendations)) return [];
-  return parsed.recommendations as GuidelineRecommendation[];
 }
 
 export default ExploreRoute;

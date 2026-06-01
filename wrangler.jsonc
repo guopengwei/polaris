@@ -19,6 +19,10 @@
     "enabled": true
   },
 
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+
   // KV namespaces configuration.
   "kv_namespaces": [
     {
