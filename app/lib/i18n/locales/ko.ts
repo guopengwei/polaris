@@ -2218,6 +2218,8 @@ export const ko: TranslationDictionaryOverride = {
       statusAriaTemplate: "메시지 {status}",
     },
     guidelines: {
+      generatedTemplate: "{time} 생성됨",
+      unknownTime: "알 수 없음",
       viewOnlyTitle: "보기 전용 접근",
       viewOnlyDescription:
         "이 환자의 가이드라인은 읽기 전용입니다. 새 분석을 실행하거나 가이드라인을 선택할 수 없습니다.",
@@ -4668,6 +4670,30 @@ export const ko: TranslationDictionaryOverride = {
           saveButton: "저장하기",
           saving: "저장 중…",
           cancel: "취소",
+        },
+        dictation: {
+          start: "마이크 사용",
+          startAria: "마이크로 자가 보고를 받아쓰기",
+          stop: "중지",
+          cancel: "받아쓰기 취소",
+          listening: "듣는 중... 자연스럽게 말한 뒤 멈추고 검토하세요.",
+          useTranscript: "전사 내용 사용",
+          drafting: "초안 생성 중...",
+          generated: "음성에서 생성되었습니다. 저장하기 전에 검토하세요.",
+          safetyReminder:
+            "이 노트에는 긴급 증상이 언급되어 있습니다. 응급 상황일 수 있으면 응급 서비스 또는 케어팀에 연락하세요.",
+          draftError:
+            "음성을 자동으로 정리하지 못했습니다. 전사 내용을 검토할 수 있도록 노트에 넣었습니다.",
+          errors: {
+            "microphone-unavailable":
+              "마이크 접근이 차단되었거나 사용할 수 없습니다. 노트는 계속 입력할 수 있습니다.",
+            "token-unavailable":
+              "현재 음성 받아쓰기를 사용할 수 없습니다. 노트는 계속 입력할 수 있습니다.",
+            "connection-failed":
+              "음성 받아쓰기 연결이 끊어졌습니다. 다시 시도하거나 노트를 입력할 수 있습니다.",
+            "not-supported":
+              "이 브라우저는 마이크 받아쓰기를 지원하지 않습니다. 노트는 계속 입력할 수 있습니다.",
+          },
         },
       },
       toasts: {

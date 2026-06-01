@@ -2313,6 +2313,8 @@ export const es: TranslationDictionaryOverride = {
       statusAriaTemplate: "Mensaje {status}",
     },
     guidelines: {
+      generatedTemplate: "Generado {time}",
+      unknownTime: "desconocido",
       viewOnlyTitle: "Acceso solo lectura",
       viewOnlyDescription:
         "Tienes acceso de solo lectura a las interpretaciones de guías de este paciente. No puedes iniciar nuevos análisis ni seleccionar interpretaciones.",
@@ -4883,6 +4885,31 @@ export const es: TranslationDictionaryOverride = {
           saveButton: "Guardar nota",
           saving: "Guardando…",
           cancel: "Cancelar",
+        },
+        dictation: {
+          start: "Usar micrófono",
+          startAria: "Usar el micrófono para dictar un autorreporte",
+          stop: "Detener",
+          cancel: "Cancelar dictado",
+          listening:
+            "Escuchando... habla con naturalidad y luego detente para revisar.",
+          useTranscript: "Usar transcripción",
+          drafting: "Creando borrador...",
+          generated: "Generado a partir de la voz. Revísalo antes de guardar.",
+          safetyReminder:
+            "Esta nota menciona síntomas urgentes. Contacta a emergencias o a tu equipo de atención si podría ser una emergencia.",
+          draftError:
+            "No pudimos estructurar la voz automáticamente. La transcripción se colocó en notas para revisión.",
+          errors: {
+            "microphone-unavailable":
+              "El acceso al micrófono fue bloqueado o no está disponible. Aún puedes escribir la nota.",
+            "token-unavailable":
+              "El dictado por voz no está disponible ahora. Aún puedes escribir la nota.",
+            "connection-failed":
+              "El dictado por voz se desconectó. Puedes intentarlo de nuevo o escribir la nota.",
+            "not-supported":
+              "Este navegador no admite dictado con micrófono. Aún puedes escribir la nota.",
+          },
         },
       },
       toasts: {

@@ -2259,6 +2259,8 @@ export const ms: TranslationDictionaryOverride = {
       statusAriaTemplate: "Mesej {status}",
     },
     guidelines: {
+      generatedTemplate: "Dijana {time}",
+      unknownTime: "tidak diketahui",
       viewOnlyTitle: "Akses lihat sahaja",
       viewOnlyDescription:
         "Anda mempunyai akses baca sahaja kepada garis panduan pesakit ini. Anda tidak boleh menjalankan analisis baharu atau memilih garis panduan.",
@@ -4776,6 +4778,31 @@ export const ms: TranslationDictionaryOverride = {
           saveButton: "Simpan nota",
           saving: "Menyimpan…",
           cancel: "Batal",
+        },
+        dictation: {
+          start: "Guna mikrofon",
+          startAria: "Guna mikrofon untuk mendikte laporan kendiri",
+          stop: "Henti",
+          cancel: "Batalkan imlak",
+          listening:
+            "Sedang mendengar... bercakap secara semula jadi, kemudian berhenti untuk semakan.",
+          useTranscript: "Guna transkrip",
+          drafting: "Mencipta draf...",
+          generated: "Dijana daripada suara. Semak sebelum menyimpan.",
+          safetyReminder:
+            "Nota ini menyebut simptom mendesak. Hubungi perkhidmatan kecemasan atau pasukan penjagaan anda jika ini mungkin kecemasan.",
+          draftError:
+            "Kami tidak dapat menstrukturkan ucapan secara automatik. Transkrip diletakkan dalam nota untuk semakan.",
+          errors: {
+            "microphone-unavailable":
+              "Akses mikrofon disekat atau tidak tersedia. Anda masih boleh menaip nota.",
+            "token-unavailable":
+              "Imlak suara tidak tersedia buat masa ini. Anda masih boleh menaip nota.",
+            "connection-failed":
+              "Imlak suara terputus. Anda boleh mencuba lagi atau menaip nota.",
+            "not-supported":
+              "Pelayar ini tidak menyokong imlak mikrofon. Anda masih boleh menaip nota.",
+          },
         },
       },
       toasts: {

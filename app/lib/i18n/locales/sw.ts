@@ -2932,6 +2932,31 @@ export const sw: TranslationDictionaryOverride = {
           saving: "Inahifadhi…",
           cancel: "Ghairi",
         },
+        dictation: {
+          start: "Tumia maikrofoni",
+          startAria: "Tumia maikrofoni kutamka ripoti binafsi",
+          stop: "Simamisha",
+          cancel: "Ghairi utamkaji",
+          listening:
+            "Inasikiliza... zungumza kawaida, kisha simamisha ili ukague.",
+          useTranscript: "Tumia maandishi",
+          drafting: "Inaunda rasimu...",
+          generated: "Imetengenezwa kutoka sauti. Kagua kabla ya kuhifadhi.",
+          safetyReminder:
+            "Dokezo hili linataja dalili za dharura. Wasiliana na huduma za dharura au timu yako ya huduma ikiwa huenda ni dharura.",
+          draftError:
+            "Hatukuweza kupanga hotuba kiotomatiki. Maandishi yamewekwa kwenye madokezo ili yakaguliwe.",
+          errors: {
+            "microphone-unavailable":
+              "Ufikiaji wa maikrofoni umezuiwa au haupatikani. Bado unaweza kuandika dokezo.",
+            "token-unavailable":
+              "Utamkaji kwa sauti haupatikani sasa. Bado unaweza kuandika dokezo.",
+            "connection-failed":
+              "Utamkaji kwa sauti umetenganishwa. Unaweza kujaribu tena au kuandika dokezo.",
+            "not-supported":
+              "Kivinjari hiki hakitumii utamkaji kwa maikrofoni. Bado unaweza kuandika dokezo.",
+          },
+        },
       },
       toasts: {
         saved: "Ripoti binafsi imehifadhiwa.",
@@ -6645,6 +6670,8 @@ export const sw: TranslationDictionaryOverride = {
       noConversationSelected: "Chagua mazungumzo ili kuona ujumbe",
     },
     guidelines: {
+      generatedTemplate: "Imetolewa {time}",
+      unknownTime: "haijulikani",
       viewOnlyTitle: "Ufikiaji wa kutazama tu",
       viewOnlyDescription:
         "Una ufikiaji wa kutazama tu tafsiri za miongozo ya mgonjwa huyu. Huwezi kuanzisha uchambuzi mpya au kuchagua tafsiri za miongozo.",

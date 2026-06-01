@@ -2246,6 +2246,8 @@ export const vi: TranslationDictionaryOverride = {
       statusAriaTemplate: "Tin nhắn {status}",
     },
     guidelines: {
+      generatedTemplate: "Đã tạo {time}",
+      unknownTime: "không rõ",
       viewOnlyTitle: "Chỉ xem",
       viewOnlyDescription:
         "Bạn chỉ có quyền xem hướng dẫn của bệnh nhân này. Bạn không thể chạy phân tích mới hoặc chọn hướng dẫn.",
@@ -4822,6 +4824,30 @@ export const vi: TranslationDictionaryOverride = {
           saveButton: "Lưu nhật ký",
           saving: "Đang lưu…",
           cancel: "Hủy bỏ",
+        },
+        dictation: {
+          start: "Dùng micrô",
+          startAria: "Dùng micrô để đọc báo cáo tự ghi",
+          stop: "Dừng",
+          cancel: "Hủy đọc giọng nói",
+          listening: "Đang nghe... hãy nói tự nhiên, rồi dừng lại để xem lại.",
+          useTranscript: "Dùng bản chép lời",
+          drafting: "Đang tạo bản nháp...",
+          generated: "Đã tạo từ giọng nói. Hãy xem lại trước khi lưu.",
+          safetyReminder:
+            "Ghi chú này đề cập đến triệu chứng khẩn cấp. Hãy liên hệ dịch vụ cấp cứu hoặc nhóm chăm sóc nếu đây có thể là tình huống khẩn cấp.",
+          draftError:
+            "Chúng tôi không thể tự động cấu trúc lời nói. Bản chép lời đã được đưa vào phần ghi chú để xem lại.",
+          errors: {
+            "microphone-unavailable":
+              "Quyền truy cập micrô bị chặn hoặc không khả dụng. Bạn vẫn có thể nhập ghi chú.",
+            "token-unavailable":
+              "Tính năng đọc giọng nói hiện không khả dụng. Bạn vẫn có thể nhập ghi chú.",
+            "connection-failed":
+              "Tính năng đọc giọng nói đã bị ngắt kết nối. Bạn có thể thử lại hoặc nhập ghi chú.",
+            "not-supported":
+              "Trình duyệt này không hỗ trợ đọc bằng micrô. Bạn vẫn có thể nhập ghi chú.",
+          },
         },
       },
       toasts: {

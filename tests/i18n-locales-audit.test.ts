@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-
+import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import {
   dictionaries,
   fallbackDictionary,
+  getMergedDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
 import { en } from "~/lib/i18n/locales/en";
 import { localePricingOverrides } from "~/lib/i18n/pricing-locales";
@@ -325,6 +326,25 @@ describe("i18n locale overrides", () => {
     expect(en.publicUpload.agreement.checkboxLabel).toContain(
       "de-identified research",
     );
+  });
+
+  it("defines self-report dictation copy for every supported language", () => {
+    for (const { code } of SUPPORTED_LANGUAGES) {
+      const dict = getMergedDictionary(code);
+      const dictation = dict.dashboard.selfReports.dialog.dictation;
+      expect(dictation.start, code).toBeTruthy();
+      expect(dictation.stop, code).toBeTruthy();
+      expect(dictation.cancel, code).toBeTruthy();
+      expect(dictation.useTranscript, code).toBeTruthy();
+      expect(dictation.drafting, code).toBeTruthy();
+      expect(dictation.generated, code).toBeTruthy();
+      expect(dictation.safetyReminder, code).toBeTruthy();
+      expect(dictation.draftError, code).toBeTruthy();
+      expect(dictation.errors["microphone-unavailable"], code).toBeTruthy();
+      expect(dictation.errors["token-unavailable"], code).toBeTruthy();
+      expect(dictation.errors["connection-failed"], code).toBeTruthy();
+      expect(dictation.errors["not-supported"], code).toBeTruthy();
+    }
   });
 
   it("fully localizes the public managed patient upload page copy", () => {

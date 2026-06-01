@@ -2332,6 +2332,8 @@ export const de: TranslationDictionaryOverride = {
       statusAriaTemplate: "Nachricht {status}",
     },
     guidelines: {
+      generatedTemplate: "Erstellt {time}",
+      unknownTime: "unbekannt",
       viewOnlyTitle: "Nur Lesezugriff",
       viewOnlyDescription:
         "Sie haben nur Lesezugriff auf die Leitlinien dieses Patienten. Sie können keine neuen Analysen starten oder Leitlinien auswählen.",
@@ -4890,6 +4892,31 @@ export const de: TranslationDictionaryOverride = {
           saveButton: "Speichern",
           saving: "Speichert…",
           cancel: "Abbrechen",
+        },
+        dictation: {
+          start: "Mikrofon verwenden",
+          startAria: "Mikrofon verwenden, um einen Selbstbericht zu diktieren",
+          stop: "Stopp",
+          cancel: "Diktat abbrechen",
+          listening:
+            "Hört zu... sprechen Sie natürlich und stoppen Sie dann zum Prüfen.",
+          useTranscript: "Transkript verwenden",
+          drafting: "Entwurf wird erstellt...",
+          generated: "Aus Sprache erstellt. Vor dem Speichern prüfen.",
+          safetyReminder:
+            "Diese Notiz erwähnt dringende Symptome. Kontaktieren Sie den Notruf oder Ihr Behandlungsteam, wenn es ein Notfall sein könnte.",
+          draftError:
+            "Wir konnten die Sprache nicht automatisch strukturieren. Das Transkript wurde zur Prüfung in die Notizen übernommen.",
+          errors: {
+            "microphone-unavailable":
+              "Der Mikrofonzugriff wurde blockiert oder ist nicht verfügbar. Sie können die Notiz weiterhin tippen.",
+            "token-unavailable":
+              "Sprachdiktat ist derzeit nicht verfügbar. Sie können die Notiz weiterhin tippen.",
+            "connection-failed":
+              "Die Verbindung zum Sprachdiktat wurde getrennt. Sie können es erneut versuchen oder die Notiz tippen.",
+            "not-supported":
+              "Dieser Browser unterstützt kein Mikrofondiktat. Sie können die Notiz weiterhin tippen.",
+          },
         },
       },
       toasts: {

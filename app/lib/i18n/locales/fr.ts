@@ -2324,6 +2324,8 @@ export const fr: TranslationDictionaryOverride = {
       statusAriaTemplate: "Message {status}",
     },
     guidelines: {
+      generatedTemplate: "Généré {time}",
+      unknownTime: "inconnu",
       viewOnlyTitle: "Accès en consultation",
       viewOnlyDescription:
         "Vous avez un accès en lecture seule aux recommandations de ce patient. Vous ne pouvez pas lancer de nouvelles analyses ni sélectionner des recommandations.",
@@ -4872,6 +4874,31 @@ export const fr: TranslationDictionaryOverride = {
           saveButton: "Enregistrer",
           saving: "Enregistrement…",
           cancel: "Annuler",
+        },
+        dictation: {
+          start: "Utiliser le micro",
+          startAria: "Utiliser le micro pour dicter un auto-signalement",
+          stop: "Arrêter",
+          cancel: "Annuler la dictée",
+          listening:
+            "Écoute en cours... parlez naturellement, puis arrêtez pour relire.",
+          useTranscript: "Utiliser la transcription",
+          drafting: "Création du brouillon...",
+          generated: "Généré à partir de la voix. Relisez avant d'enregistrer.",
+          safetyReminder:
+            "Cette note mentionne des symptômes urgents. Contactez les services d'urgence ou votre équipe de soins si cela peut être une urgence.",
+          draftError:
+            "Nous n'avons pas pu structurer automatiquement la dictée. La transcription a été placée dans les notes pour relecture.",
+          errors: {
+            "microphone-unavailable":
+              "L'accès au micro a été bloqué ou est indisponible. Vous pouvez toujours saisir la note.",
+            "token-unavailable":
+              "La dictée vocale est indisponible pour le moment. Vous pouvez toujours saisir la note.",
+            "connection-failed":
+              "La dictée vocale a été déconnectée. Vous pouvez réessayer ou saisir la note.",
+            "not-supported":
+              "Ce navigateur ne prend pas en charge la dictée au micro. Vous pouvez toujours saisir la note.",
+          },
         },
       },
       toasts: {
