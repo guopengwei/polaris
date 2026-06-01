@@ -150,6 +150,7 @@ type ExploreLoaderData = {
 };
 
 export type RunAllToolId =
+  | "guidelineRecommendation"
   | "guidelineAnalysis"
   | "secondOpinion"
   | "trials"
@@ -159,7 +160,8 @@ export type RunAllActionData =
   | {
       success: true;
       intent: "run-all";
-      guidelineId: string;
+      runAllRunId: string;
+      guidelineId: string | null;
       recommendationJobId: string | null;
       failedTools: RunAllToolId[];
       startedTools: RunAllToolId[];
@@ -404,6 +406,7 @@ export default function ExploreRoute() {
   ]);
   const runAllToolLabelMap: Record<RunAllToolId, string> = useMemo(
     () => ({
+      guidelineRecommendation: sidebar.guidelines,
       guidelineAnalysis: sidebar.guidelines,
       secondOpinion: translations.dashboard.getSecondOpinion,
       trials: sidebar.trials,

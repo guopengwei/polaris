@@ -43,6 +43,10 @@ vi.mock("~/lib/services/trial-matching.worker.server", () => ({
   getLatestTrialMatchingJob: vi.fn(),
 }));
 
+vi.mock("~/lib/services/run-all-orchestrator.server", () => ({
+  getLatestRunAllPollingStatus: vi.fn(),
+}));
+
 vi.mock("~/lib/database/db.server", () => ({
   db: {
     query: {
@@ -79,6 +83,7 @@ import {
   buildReportPdfPollSignature,
   resolveReportPdfRecord,
 } from "~/lib/services/report-pdf.server";
+import { getLatestRunAllPollingStatus } from "~/lib/services/run-all-orchestrator.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -108,6 +113,7 @@ describe("poll job APIs", () => {
     vi.mocked(getPatientEducationStatus).mockResolvedValue(null as never);
     vi.mocked(listMolecularTumorBoardTasks).mockResolvedValue([] as never);
     vi.mocked(getLatestTrialMatchingJob).mockResolvedValue(null as never);
+    vi.mocked(getLatestRunAllPollingStatus).mockResolvedValue(null as never);
     vi.mocked(db.query.guidelineJobs.findFirst).mockResolvedValue(
       null as never,
     );
@@ -237,6 +243,68 @@ describe("poll job APIs", () => {
     );
     expect(response.data.hasPendingJobs).toBe(true);
     expect(response.data.signature).toContain("processing");
+  });
+
+  it.each([
+    "planning",
+    "waiting_for_recommendation",
+    "dispatching",
+    "processing",
+  ])("treats active run-all parent status %s as pending", async (status) => {
+    vi.mocked(getLatestRunAllPollingStatus).mockResolvedValue({
+      id: "run-all-1",
+      status,
+      recommendedGuidelineId: "nccn_nsclc_v1",
+      updatedAt: new Date("2026-03-04T01:02:00.000Z"),
+    } as never);
+
+    const request = new Request("https://polaris.test/api/poll/explore-jobs");
+    const response = (await explorePollLoader({ request } as never)) as {
+      data: {
+        hasPendingJobs: boolean;
+        signature: string;
+      };
+    };
+
+    expect(getLatestRunAllPollingStatus).toHaveBeenCalledWith("patient-1");
+    expect(response.data.hasPendingJobs).toBe(true);
+    expect(response.data.signature).toContain(
+      `runAll|run-all-1|${status}|2026-03-04T01:02:00.000Z|nccn_nsclc_v1`,
+    );
+  });
+
+  it("changes explore polling signature when only run-all parent status changes", async () => {
+    vi.mocked(getLatestRunAllPollingStatus)
+      .mockResolvedValueOnce({
+        id: "run-all-1",
+        status: "planning",
+        recommendedGuidelineId: null,
+        updatedAt: new Date("2026-03-04T01:02:00.000Z"),
+      } as never)
+      .mockResolvedValueOnce({
+        id: "run-all-1",
+        status: "dispatching",
+        recommendedGuidelineId: null,
+        updatedAt: new Date("2026-03-04T01:02:00.000Z"),
+      } as never);
+
+    const request = new Request("https://polaris.test/api/poll/explore-jobs");
+    const firstResponse = (await explorePollLoader({ request } as never)) as {
+      data: { signature: string };
+    };
+    const secondResponse = (await explorePollLoader({ request } as never)) as {
+      data: { signature: string };
+    };
+
+    expect(firstResponse.data.signature).not.toBe(
+      secondResponse.data.signature,
+    );
+    expect(firstResponse.data.signature).toContain(
+      "runAll|run-all-1|planning|2026-03-04T01:02:00.000Z|",
+    );
+    expect(secondResponse.data.signature).toContain(
+      "runAll|run-all-1|dispatching|2026-03-04T01:02:00.000Z|",
+    );
   });
 
   it("includes professional report status signatures for professional caregivers", async () => {

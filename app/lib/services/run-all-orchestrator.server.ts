@@ -334,6 +334,17 @@ export async function startProxyPatientRunAll(
   }
 }
 
+export async function getLatestRunAllPollingStatus(
+  patientId: string,
+): Promise<RunAllRunRow | null> {
+  const run = await db.query.runAllRuns.findFirst({
+    where: eq(runAllRuns.patientId, patientId),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
+
+  return run ?? null;
+}
+
 export async function dispatchRunAllRun(
   env: Env,
   runId: string,

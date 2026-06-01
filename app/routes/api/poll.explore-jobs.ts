@@ -15,8 +15,16 @@ import {
   getHisExportStatus,
   getPatientEducationStatus,
 } from "~/lib/services/pro-reports.server";
+import { getLatestRunAllPollingStatus } from "~/lib/services/run-all-orchestrator.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { isUserProfessional, requireUser } from "~/middlewares/auth-guard";
+
+const ACTIVE_RUN_ALL_POLLING_STATUSES = new Set([
+  "planning",
+  "waiting_for_recommendation",
+  "dispatching",
+  "processing",
+]);
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
@@ -57,6 +65,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     secondOpinion,
     hisExportJob,
     patientEducationJob,
+    latestRunAll,
   ] = await Promise.all([
     getGuidelinePollingStatus(patientId, language, guidelineAudience),
     listDeepSearchReports(patientId, { limit: 1 }),
@@ -67,6 +76,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     isProfessional
       ? getPatientEducationStatus(patientId)
       : Promise.resolve(null),
+    getLatestRunAllPollingStatus(patientId),
   ]);
 
   const latestDeepSearch = deepSearchReports[0] ?? null;
@@ -132,6 +142,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       patientEducationJob?.status ?? "",
       patientEducationJob?.updatedAt?.toString() ?? "",
     ].join("|"),
+    [
+      "runAll",
+      latestRunAll?.id ?? "",
+      latestRunAll?.status ?? "",
+      formatPollTimestamp(latestRunAll?.updatedAt),
+      latestRunAll?.recommendedGuidelineId ?? "",
+    ].join("|"),
   ].join("~");
 
   const hasPendingJobs =
@@ -141,10 +158,23 @@ export async function loader({ request }: LoaderFunctionArgs) {
     isPendingPollingStatus(trialJob?.status) ||
     isPendingPollingStatus(latestMolecularTask?.status) ||
     isPendingPollingStatus(hisExportJob?.status) ||
-    isPendingPollingStatus(patientEducationJob?.status);
+    isPendingPollingStatus(patientEducationJob?.status) ||
+    isRunAllPending(latestRunAll?.status);
 
   return data({
     signature,
     hasPendingJobs,
   });
+}
+
+function isRunAllPending(status: string | null | undefined) {
+  return status ? ACTIVE_RUN_ALL_POLLING_STATUSES.has(status) : false;
+}
+
+function formatPollTimestamp(value: Date | string | number | null | undefined) {
+  if (value == null) return "";
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") return new Date(value).toISOString();
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();
 }

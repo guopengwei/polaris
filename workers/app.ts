@@ -2,6 +2,7 @@ import type { BindingRegistry } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { createRequestHandler, RouterContextProvider } from "react-router";
+import { recoverRunAllDispatches } from "~/lib/services/run-all-orchestrator.server";
 
 declare module "react-router" {
   export interface RouterContextProvider {
@@ -89,5 +90,15 @@ export default {
       });
       return new Response("An unexpected error occurred", { status: 500 });
     }
+  },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(
+      recoverRunAllDispatches(env).catch((error) => {
+        console.error(
+          "Scheduled run-all dispatch recovery failed",
+          normalizeUnknownError(error),
+        );
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;
