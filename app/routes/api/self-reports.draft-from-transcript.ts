@@ -74,7 +74,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
         contents: prompt,
         config: {
           responseMimeType: "application/json",
-          temperature: 0.1,
         },
       });
       return { text: response.text ?? "" };
