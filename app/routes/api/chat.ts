@@ -12,6 +12,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { buildAssistantSupplementalContext } from "~/lib/services/assistant-context.server";
 import {
   AssistantRateLimitError,
   enforceAssistantRateLimit,
@@ -184,6 +185,10 @@ The following is a structured snapshot of the patient's clinical data. Use this 
 
 ${snapshot.summary}`
       : "";
+    const supplementalContextPrompt = await buildAssistantSupplementalContext(
+      db,
+      patientId,
+    );
 
     const lastClientMessage = messages[messages.length - 1];
     const userMessageContent = extractTextFromMessage(lastClientMessage).trim();
@@ -245,7 +250,9 @@ ${snapshot.summary}`
     const result = streamText({
       model: google(env.GEMINI_MODEL),
       messages: convertToModelMessages(normalizedMessages),
-      system: `${systemPrompt}\n\n${contextPrompt}`,
+      system: [systemPrompt, contextPrompt, supplementalContextPrompt]
+        .filter(Boolean)
+        .join("\n\n"),
       onFinish: async ({ text, usage }) => {
         // Persist assistant message
         const assistantMessageId = crypto.randomUUID();
