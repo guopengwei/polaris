@@ -132,6 +132,82 @@ export type GuidelineJobWithPaymentResponse = GuidelineJobResponse & {
   paymentRecordId: string | null;
 };
 
+export async function enqueueGuidelineRecommendationJobWithReservedPayment(
+  env: EnvWithGuidelineService,
+  input: {
+    jobId: string;
+    patientId: string;
+    limit?: number;
+    language?: string;
+    languageRequest?: string;
+    languageRequestSource?: string;
+    languageStoredPreference?: string;
+    languageEffectiveSource?: string;
+  },
+): Promise<GuidelineJobResponse> {
+  const requestedLimit = Math.max(
+    1,
+    Math.min(
+      input.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
+      DEFAULT_RECOMMENDATION_LIMIT,
+    ),
+  );
+
+  return requestGuidelineWorker<GuidelineJobResponse>(
+    env,
+    "/v1/guidelines/jobs/recommend",
+    {
+      method: "POST",
+      body: {
+        jobId: input.jobId,
+        patientId: input.patientId,
+        limit: requestedLimit,
+        language: input.language ?? "en",
+        languageRequest: input.languageRequest,
+        languageRequestSource: input.languageRequestSource,
+        languageStoredPreference: input.languageStoredPreference,
+        languageEffectiveSource: input.languageEffectiveSource,
+      },
+    },
+  );
+}
+
+export async function enqueueGuidelineAnalysisJobWithReservedPayment(
+  env: EnvWithGuidelineService,
+  input: {
+    jobId: string;
+    patientId: string;
+    guidelineId: string;
+    audience?: GuidelineAnalysisAudience;
+    force?: boolean;
+    language?: string;
+    languageRequest?: string;
+    languageRequestSource?: string;
+    languageStoredPreference?: string;
+    languageEffectiveSource?: string;
+  },
+): Promise<GuidelineJobResponse> {
+  return requestGuidelineWorker<GuidelineJobResponse>(
+    env,
+    "/v1/guidelines/jobs/analyze",
+    {
+      method: "POST",
+      body: {
+        jobId: input.jobId,
+        patientId: input.patientId,
+        guidelineId: input.guidelineId,
+        audience: input.audience,
+        force: input.force,
+        language: input.language,
+        languageRequest: input.languageRequest,
+        languageRequestSource: input.languageRequestSource,
+        languageStoredPreference: input.languageStoredPreference,
+        languageEffectiveSource: input.languageEffectiveSource,
+      },
+    },
+  );
+}
+
 export async function scheduleGuidelineRecommendationJob(
   env: EnvWithGuidelineService,
   input: {
@@ -216,21 +292,17 @@ export async function scheduleGuidelineRecommendationJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    const result = await requestGuidelineWorker<GuidelineJobResponse>(
+    const result = await enqueueGuidelineRecommendationJobWithReservedPayment(
       env,
-      "/v1/guidelines/jobs/recommend",
       {
-        method: "POST",
-        body: {
-          jobId,
-          patientId: input.patientId,
-          limit: boundedRequestedLimit,
-          language: requestedLanguage,
-          languageRequest: input.languageRequest,
-          languageRequestSource: input.languageRequestSource,
-          languageStoredPreference: input.languageStoredPreference,
-          languageEffectiveSource: input.languageEffectiveSource,
-        },
+        jobId,
+        patientId: input.patientId,
+        limit: boundedRequestedLimit,
+        language: requestedLanguage,
+        languageRequest: input.languageRequest,
+        languageRequestSource: input.languageRequestSource,
+        languageStoredPreference: input.languageStoredPreference,
+        languageEffectiveSource: input.languageEffectiveSource,
       },
     );
 
@@ -366,25 +438,18 @@ export async function scheduleGuidelineAnalysisJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    const result = await requestGuidelineWorker<GuidelineJobResponse>(
-      env,
-      "/v1/guidelines/jobs/analyze",
-      {
-        method: "POST",
-        body: {
-          jobId,
-          patientId: input.patientId,
-          guidelineId: input.guidelineId,
-          audience: requestedAudience,
-          force: forceFlag,
-          language: requestedLanguage,
-          languageRequest: input.languageRequest,
-          languageRequestSource: input.languageRequestSource,
-          languageStoredPreference: input.languageStoredPreference,
-          languageEffectiveSource: input.languageEffectiveSource,
-        },
-      },
-    );
+    const result = await enqueueGuidelineAnalysisJobWithReservedPayment(env, {
+      jobId,
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      audience: requestedAudience,
+      force: forceFlag,
+      language: requestedLanguage,
+      languageRequest: input.languageRequest,
+      languageRequestSource: input.languageRequestSource,
+      languageStoredPreference: input.languageStoredPreference,
+      languageEffectiveSource: input.languageEffectiveSource,
+    });
 
     if (paymentRecordId && (!result.queued || result.cached)) {
       await refundPaymentRecord(

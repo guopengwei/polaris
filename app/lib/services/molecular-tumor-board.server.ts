@@ -1,5 +1,8 @@
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import {
+  createLlmJob,
+  ensureClaimableLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
@@ -11,7 +14,6 @@ import {
   aiTasks,
   documentInsights,
   documents,
-  llmJobs,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -32,6 +34,7 @@ const LEGACY_PROMPT_VERSION = 4 as const;
 const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5" as const;
 
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
+type MolecularTumorBoardPaymentMode = "charge" | "reserved";
 
 function isFeatureFlagEnabled(
   value: string | undefined,
@@ -404,6 +407,76 @@ export async function deriveTumorBoardInputHash(input: {
   return sha256Hex(combined);
 }
 
+function normalizeSuppliedMolecularTumorBoardTaskId(
+  taskId: string | undefined,
+): string | undefined {
+  const normalized = taskId?.trim();
+  return normalized ? normalized : undefined;
+}
+
+async function enqueueMolecularTumorBoardTaskMessage(
+  env: Env,
+  input: {
+    taskId: string;
+    patientId: string;
+    language: LanguageCode;
+    runtimeV2Enabled: boolean;
+  },
+): Promise<void> {
+  if (input.runtimeV2Enabled) {
+    const [task] = await db
+      .select({
+        id: aiTasks.id,
+        idempotencyKey: aiTasks.idempotencyKey,
+        payload: aiTasks.payload,
+      })
+      .from(aiTasks)
+      .where(eq(aiTasks.id, input.taskId))
+      .limit(1);
+    if (!task) {
+      throw new Error(`Molecular tumor board task ${input.taskId} not found`);
+    }
+
+    const ensured = await ensureClaimableLlmJob(db, {
+      id: input.taskId,
+      worker: "molecular-tumor-board",
+      jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+      patientId: input.patientId,
+      requestedBy: input.patientId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: 5,
+      idempotencyKey: task.idempotencyKey,
+      payload: safeParseJson(task.payload),
+      availableAt: new Date(),
+      queuedAt: new Date(),
+      legacyTable: "ai_tasks",
+      legacyJobId: input.taskId,
+    });
+    if (!ensured.shouldEnqueue) {
+      return;
+    }
+
+    await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(
+      createLlmJobQueueMessage({
+        jobId: input.taskId,
+        worker: "molecular-tumor-board",
+        jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+        phase: ensured.job.phase,
+        attempt: ensured.job.attempt,
+      }),
+    );
+    return;
+  }
+
+  await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
+    taskId: input.taskId,
+    patientId: input.patientId,
+    language: input.language,
+    action: "start",
+  });
+}
+
 export async function startMolecularTumorBoardTask(
   env: Env,
   input: {
@@ -414,6 +487,8 @@ export async function startMolecularTumorBoardTask(
     language: LanguageCode;
     agent?: string;
     force?: boolean;
+    taskId?: string;
+    paymentMode?: MolecularTumorBoardPaymentMode;
   },
 ): Promise<{ taskId: string; status: AiTaskStatus; cached?: boolean }> {
   if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
@@ -433,6 +508,10 @@ export async function startMolecularTumorBoardTask(
   const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
   const promptVersion = resolvePromptVersion(env);
   const runtimeV2Enabled = isMtbRuntimeV2Enabled(env);
+  const suppliedTaskId = normalizeSuppliedMolecularTumorBoardTaskId(
+    input.taskId,
+  );
+  const paymentMode = input.paymentMode ?? "charge";
   const inputHash = await deriveTumorBoardInputHash({
     pathologyText: pathology.extractedText,
     genomicsText: genomics.extractedText,
@@ -440,6 +519,41 @@ export async function startMolecularTumorBoardTask(
     language: input.language,
     promptVersion,
   });
+
+  if (suppliedTaskId) {
+    const [existingSuppliedTask] = await db
+      .select({
+        id: aiTasks.id,
+        status: aiTasks.status,
+      })
+      .from(aiTasks)
+      .where(
+        and(
+          eq(aiTasks.id, suppliedTaskId),
+          eq(aiTasks.patientId, input.patientId),
+          eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+        ),
+      )
+      .limit(1);
+
+    if (existingSuppliedTask) {
+      if (
+        existingSuppliedTask.status === "queued" ||
+        existingSuppliedTask.status === "processing"
+      ) {
+        await enqueueMolecularTumorBoardTaskMessage(env, {
+          taskId: existingSuppliedTask.id,
+          patientId: input.patientId,
+          language: input.language,
+          runtimeV2Enabled,
+        });
+      }
+      return {
+        taskId: existingSuppliedTask.id,
+        status: existingSuppliedTask.status,
+      };
+    }
+  }
 
   // Check for cached completed report
   if (!input.force) {
@@ -535,6 +649,30 @@ export async function startMolecularTumorBoardTask(
           genomicsDocumentId: genomics.documentId,
         },
       };
+
+      const ensuredCanonicalJob = runtimeV2Enabled
+        ? await ensureClaimableLlmJob(db, {
+            id: existingTask.id,
+            worker: "molecular-tumor-board",
+            jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+            patientId: input.patientId,
+            requestedBy: input.patientId,
+            phase: "default",
+            priority: "interactive",
+            maxAttempts: 5,
+            idempotencyKey: inputHash,
+            payload,
+            availableAt: now,
+            queuedAt: now,
+            legacyTable: "ai_tasks",
+            legacyJobId: existingTask.id,
+          })
+        : null;
+
+      if (ensuredCanonicalJob && !ensuredCanonicalJob.shouldEnqueue) {
+        return { taskId: existingTask.id, status: existingTask.status };
+      }
+
       await db.batch([
         db
           .update(aiTasks)
@@ -560,69 +698,17 @@ export async function startMolecularTumorBoardTask(
       ]);
 
       if (runtimeV2Enabled) {
-        const [existingCanonicalJob] = await db
-          .select({ id: llmJobs.id })
-          .from(llmJobs)
-          .where(
-            and(
-              eq(llmJobs.id, existingTask.id),
-              eq(llmJobs.worker, "molecular-tumor-board"),
-            ),
-          )
-          .limit(1);
-
-        if (existingCanonicalJob) {
-          await db
-            .update(llmJobs)
-            .set({
-              status: "queued",
-              jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-              priority: "interactive",
-              idempotencyKey: inputHash,
-              payload: JSON.stringify(payload),
-              traceId: null,
-              claimedAt: null,
-              leaseExpiresAt: null,
-              completedAt: null,
-              lastError: null,
-              availableAt: now,
-              queuedAt: now,
-              updatedAt: now,
-            })
-            .where(
-              and(
-                eq(llmJobs.id, existingTask.id),
-                eq(llmJobs.worker, "molecular-tumor-board"),
-              ),
-            )
-            .run();
-        } else {
-          await createLlmJob(db, {
-            id: existingTask.id,
-            worker: "molecular-tumor-board",
-            jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-            patientId: input.patientId,
-            requestedBy: input.patientId,
-            phase: "default",
-            priority: "interactive",
-            maxAttempts: 5,
-            idempotencyKey: inputHash,
-            payload,
-            availableAt: now,
-            queuedAt: now,
-            legacyTable: "ai_tasks",
-            legacyJobId: existingTask.id,
-          });
+        if (!ensuredCanonicalJob) {
+          throw new Error(
+            `Missing canonical molecular tumor board retry state for task ${existingTask.id}`,
+          );
         }
-      }
-
-      if (runtimeV2Enabled) {
         const message = createLlmJobQueueMessage({
           jobId: existingTask.id,
           worker: "molecular-tumor-board",
           jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-          phase: "default",
-          attempt: 0,
+          phase: ensuredCanonicalJob.job.phase,
+          attempt: ensuredCanonicalJob.job.attempt,
         });
         await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(message);
       } else {
@@ -642,26 +728,28 @@ export async function startMolecularTumorBoardTask(
   }
 
   const now = new Date();
-  const taskId = crypto.randomUUID();
+  const taskId = suppliedTaskId ?? crypto.randomUUID();
   let paymentRecordId: string | null = null;
 
   try {
-    const paymentResult = await processJobPayment(
-      input.billingUserId ?? input.patientId,
-      input.userRole,
-      taskId,
-      MOLECULAR_TUMOR_BOARD_SERVICE_TYPE,
-      MOLECULAR_TUMOR_BOARD_CREDITS,
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
+    if (paymentMode === "charge") {
+      const paymentResult = await processJobPayment(
+        input.billingUserId ?? input.patientId,
+        input.userRole,
+        taskId,
+        MOLECULAR_TUMOR_BOARD_SERVICE_TYPE,
+        MOLECULAR_TUMOR_BOARD_CREDITS,
       );
+
+      if (!paymentResult.canProceed) {
+        throw new PaymentRequiredError(
+          paymentResult.reason,
+          paymentResult.creditBalance,
+          paymentResult.freeTrialRemaining,
+        );
+      }
+      paymentRecordId = paymentResult.paymentRecordId;
     }
-    paymentRecordId = paymentResult.paymentRecordId;
 
     const payload: MolecularTumorBoardPayload = {
       agent,
@@ -722,28 +810,16 @@ export async function startMolecularTumorBoardTask(
       });
     }
 
-    // Enqueue to Worker
-    if (runtimeV2Enabled) {
-      const message = createLlmJobQueueMessage({
-        jobId: taskId,
-        worker: "molecular-tumor-board",
-        jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-        phase: "default",
-        attempt: 0,
-      });
-      await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(message);
-    } else {
-      await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
-        taskId,
-        patientId: input.patientId,
-        language: input.language,
-        action: "start",
-      });
-    }
+    await enqueueMolecularTumorBoardTaskMessage(env, {
+      taskId,
+      patientId: input.patientId,
+      language: input.language,
+      runtimeV2Enabled,
+    });
 
     return { taskId, status: "queued" };
   } catch (error) {
-    if (paymentRecordId) {
+    if (paymentMode === "charge" && paymentRecordId) {
       await refundPaymentRecord(paymentRecordId, "molecular_tumor_board_error");
     }
     throw error;

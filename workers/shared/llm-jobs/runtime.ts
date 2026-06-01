@@ -5,6 +5,7 @@ import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
 import {
   applyLlmJobTransition,
+  isTerminalLlmJobState,
   type LlmJobMachineSnapshot,
   type LlmJobMachineStatus,
 } from "~/lib/llm-jobs/fsm";
@@ -61,6 +62,11 @@ export type CreateLlmJobInput = {
   readonly legacyJobId?: string | null;
   readonly createdAt?: Date;
   readonly updatedAt?: Date;
+};
+
+export type EnsureClaimableLlmJobResult = {
+  readonly job: LlmJobRow;
+  readonly shouldEnqueue: boolean;
 };
 
 export type ClaimLlmJobInput = {
@@ -290,6 +296,29 @@ function guardedProcessingWrite(input: LlmJobWriteGuard) {
   );
 }
 
+async function readLlmJob(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+): Promise<LlmJobRow | null> {
+  const [row] = await db
+    .select()
+    .from(llmJobs)
+    .where(eq(llmJobs.id, jobId))
+    .limit(1);
+  return row ?? null;
+}
+
+function isLlmJobIdConflictError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? `${error.message} ${String(error.cause ?? "")}`
+      : String(error);
+  return (
+    /unique constraint failed/i.test(message) &&
+    /llm_jobs(?:\.id)?/i.test(message)
+  );
+}
+
 export async function createLlmJob(
   db: DrizzleD1Database<typeof schema>,
   input: CreateLlmJobInput,
@@ -353,6 +382,130 @@ export async function createLlmJob(
     },
   });
   return inserted;
+}
+
+export async function ensureClaimableLlmJob(
+  db: DrizzleD1Database<typeof schema>,
+  input: CreateLlmJobInput,
+  options: RuntimeOptions = {},
+): Promise<EnsureClaimableLlmJobResult> {
+  const existing = await readLlmJob(db, input.id);
+
+  if (!existing) {
+    try {
+      const created = await createLlmJob(db, input, options);
+      return { job: created, shouldEnqueue: true };
+    } catch (error) {
+      if (!isLlmJobIdConflictError(error)) {
+        throw error;
+      }
+      const conflicted = await readLlmJob(db, input.id);
+      if (!conflicted) {
+        throw error;
+      }
+      return ensureExistingLlmJobIsClaimable(db, conflicted, input, options);
+    }
+  }
+
+  return ensureExistingLlmJobIsClaimable(db, existing, input, options);
+}
+
+async function ensureExistingLlmJobIsClaimable(
+  db: DrizzleD1Database<typeof schema>,
+  existing: LlmJobRow,
+  input: CreateLlmJobInput,
+  options: RuntimeOptions,
+): Promise<EnsureClaimableLlmJobResult> {
+  let current = existing;
+
+  for (let refreshAttempt = 0; refreshAttempt < 2; refreshAttempt += 1) {
+    if (current.worker !== input.worker) {
+      throw new Error(
+        `llm_jobs row ${input.id} belongs to worker ${current.worker}, not ${input.worker}`,
+      );
+    }
+
+    if (
+      current.status === "processing" ||
+      isTerminalLlmJobState(current.status)
+    ) {
+      return { job: current, shouldEnqueue: false };
+    }
+
+    if (current.status !== "queued") {
+      return { job: current, shouldEnqueue: false };
+    }
+
+    const now = new Date();
+    const availableAt = input.availableAt ?? now;
+    const queuedAt = input.queuedAt ?? now;
+    const payload = serializePayload(input.payload);
+    const [updated] = await db
+      .update(llmJobs)
+      .set({
+        worker: input.worker,
+        jobType: input.jobType,
+        patientId: input.patientId,
+        requestedBy: input.requestedBy ?? current.requestedBy,
+        status: "queued",
+        phase: input.phase ?? "default",
+        priority: input.priority ?? current.priority,
+        attempt: input.attempt ?? 0,
+        maxAttempts: input.maxAttempts ?? current.maxAttempts,
+        sweepAttempts: input.sweepAttempts ?? 0,
+        traceId: input.traceId ?? null,
+        idempotencyKey: input.idempotencyKey ?? current.idempotencyKey,
+        payload,
+        resultRef: input.resultRef ?? null,
+        lastError: null,
+        availableAt,
+        queuedAt,
+        claimedAt: null,
+        leaseExpiresAt: null,
+        completedAt: null,
+        legacyTable: input.legacyTable ?? current.legacyTable,
+        legacyJobId: input.legacyJobId ?? current.legacyJobId,
+        updatedAt: now,
+      })
+      .where(and(eq(llmJobs.id, input.id), eq(llmJobs.status, "queued")))
+      .returning();
+
+    if (updated) {
+      recordLlmJobMetric(options, {
+        name: "llm_job.requeued",
+        context: {
+          worker: updated.worker,
+          jobType: updated.jobType,
+          phase: updated.phase,
+          status: updated.status,
+          traceId: updated.traceId,
+        },
+        values: {
+          attempt: updated.attempt,
+          sweepAttempts: updated.sweepAttempts,
+        },
+        dims: {
+          reason: "ensure_claimable",
+        },
+      });
+
+      return { job: updated, shouldEnqueue: true };
+    }
+
+    const refreshed = await readLlmJob(db, input.id);
+    if (!refreshed) {
+      throw new Error(`Failed to refresh llm_jobs row for id=${input.id}`);
+    }
+    current = refreshed;
+  }
+
+  if (current.worker !== input.worker) {
+    throw new Error(
+      `llm_jobs row ${input.id} belongs to worker ${current.worker}, not ${input.worker}`,
+    );
+  }
+
+  return { job: current, shouldEnqueue: current.status === "queued" };
 }
 
 export async function claimLlmJob(
