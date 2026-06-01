@@ -145,18 +145,25 @@ class SqlJsD1Database {
 
   async batch(statements: SqlJsD1PreparedStatement[]): Promise<D1Result[]> {
     const results: D1Result[] = [];
-    for (const statement of statements) {
-      if (typeof statement.all === "function") {
-        results.push(await statement.all());
-      } else {
-        results.push({
-          results: [],
-          success: true,
-          meta: { duration: 0, changes: 0 },
-        });
+    this.db.exec("BEGIN");
+    try {
+      for (const statement of statements) {
+        if (typeof statement.all === "function") {
+          results.push(await statement.all());
+        } else {
+          results.push({
+            results: [],
+            success: true,
+            meta: { duration: 0, changes: 0 },
+          });
+        }
       }
+      this.db.exec("COMMIT");
+      return results;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
     }
-    return results;
   }
 
   async exec(query: string) {

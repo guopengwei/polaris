@@ -10,7 +10,7 @@ import {
 // Default value for free trial credits - can be overridden via env
 const DEFAULT_FREE_TRIAL_CREDITS = 200;
 
-function getFreeTrialCreditsLimit(): number {
+export function getFreeTrialCreditsLimit(): number {
   const configured = readFreeTrialCreditsFromEnv();
   if (configured != null && Number.isFinite(configured) && configured > 0) {
     return configured;
