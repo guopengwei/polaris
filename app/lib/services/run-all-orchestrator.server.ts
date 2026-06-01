@@ -406,8 +406,7 @@ async function recoverStaleDispatchingChildren(runId: string): Promise<void> {
 
   for (const child of staleChildren) {
     if (child.dispatchAttempts >= child.maxDispatchAttempts) {
-      await refundChildPayment(child, "run_all_dispatch_lease_expired");
-      await db
+      const expired = await db
         .update(runAllChildJobs)
         .set({
           status: "failed",
@@ -416,7 +415,11 @@ async function recoverStaleDispatchingChildren(runId: string): Promise<void> {
           completedAt: now,
           updatedAt: now,
         })
-        .where(eq(runAllChildJobs.id, child.id));
+        .where(staleDispatchingChildGuard(child))
+        .returning({ id: runAllChildJobs.id });
+      if (expired.length > 0) {
+        await refundChildPayment(child, "run_all_dispatch_lease_expired");
+      }
       continue;
     }
 
@@ -428,7 +431,7 @@ async function recoverStaleDispatchingChildren(runId: string): Promise<void> {
         nextAttemptAt: null,
         updatedAt: now,
       })
-      .where(eq(runAllChildJobs.id, child.id));
+      .where(staleDispatchingChildGuard(child));
   }
 }
 
@@ -461,6 +464,21 @@ async function claimChildForDispatch(
   return claimed ?? null;
 }
 
+function dispatchingChildGuard(child: RunAllChildRow) {
+  return and(
+    eq(runAllChildJobs.id, child.id),
+    eq(runAllChildJobs.status, "dispatching"),
+    eq(runAllChildJobs.dispatchAttempts, child.dispatchAttempts),
+    child.nextAttemptAt
+      ? eq(runAllChildJobs.nextAttemptAt, child.nextAttemptAt)
+      : isNull(runAllChildJobs.nextAttemptAt),
+  );
+}
+
+function staleDispatchingChildGuard(child: RunAllChildRow) {
+  return dispatchingChildGuard(child);
+}
+
 async function dispatchClaimedChild(
   env: Env,
   child: RunAllChildRow,
@@ -478,8 +496,7 @@ async function dispatchClaimedChild(
 
     const result = await dispatchChildByTool(env, run, child);
     if (result.status === "skipped") {
-      await refundChildPayment(child, result.reason);
-      await db
+      const skipped = await db
         .update(runAllChildJobs)
         .set({
           status: "skipped",
@@ -489,12 +506,12 @@ async function dispatchClaimedChild(
           completedAt: now,
           updatedAt: now,
         })
-        .where(eq(runAllChildJobs.id, child.id));
+        .where(dispatchingChildGuard(child))
+        .returning({ id: runAllChildJobs.id });
+      if (skipped.length > 0) {
+        await refundChildPayment(child, result.reason);
+      }
       return;
-    }
-
-    if (result.refundReason) {
-      await refundChildPayment(child, result.refundReason);
     }
 
     if (result.status === "completed") {
@@ -503,7 +520,7 @@ async function dispatchClaimedChild(
         result,
       );
 
-      await db
+      const completed = await db
         .update(runAllChildJobs)
         .set({
           status: "completed",
@@ -515,7 +532,11 @@ async function dispatchClaimedChild(
           completedAt: now,
           updatedAt: now,
         })
-        .where(eq(runAllChildJobs.id, child.id));
+        .where(dispatchingChildGuard(child))
+        .returning({ id: runAllChildJobs.id });
+      if (completed.length > 0 && result.refundReason) {
+        await refundChildPayment(child, result.refundReason);
+      }
       return;
     }
 
@@ -526,7 +547,7 @@ async function dispatchClaimedChild(
         })
       : child.payload;
 
-    await db
+    const queued = await db
       .update(runAllChildJobs)
       .set({
         status: "queued",
@@ -537,12 +558,15 @@ async function dispatchClaimedChild(
         dispatchedAt: now,
         updatedAt: now,
       })
-      .where(eq(runAllChildJobs.id, child.id));
+      .where(dispatchingChildGuard(child))
+      .returning({ id: runAllChildJobs.id });
+    if (queued.length > 0 && result.refundReason) {
+      await refundChildPayment(child, result.refundReason);
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (attempts >= child.maxDispatchAttempts) {
-      await refundChildPayment(child, "run_all_dispatch_failed");
-      await db
+      const failed = await db
         .update(runAllChildJobs)
         .set({
           status: "failed",
@@ -552,7 +576,11 @@ async function dispatchClaimedChild(
           completedAt: now,
           updatedAt: now,
         })
-        .where(eq(runAllChildJobs.id, child.id));
+        .where(dispatchingChildGuard(child))
+        .returning({ id: runAllChildJobs.id });
+      if (failed.length > 0) {
+        await refundChildPayment(child, "run_all_dispatch_failed");
+      }
       return;
     }
 
@@ -565,7 +593,7 @@ async function dispatchClaimedChild(
         nextAttemptAt: nextRetryAt(now, attempts),
         updatedAt: now,
       })
-      .where(eq(runAllChildJobs.id, child.id));
+      .where(dispatchingChildGuard(child));
   }
 }
 
