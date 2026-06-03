@@ -341,7 +341,15 @@ export async function persistStructuredData({
       .where(eq(timelineEvents.documentId, documentId));
 
     if (dedupedTimelineRows.length > 0) {
-      await client.insert(timelineEvents).values(dedupedTimelineRows);
+      const BATCH_SIZE = 8;
+      for (
+        let offset = 0;
+        offset < dedupedTimelineRows.length;
+        offset += BATCH_SIZE
+      ) {
+        const chunk = dedupedTimelineRows.slice(offset, offset + BATCH_SIZE);
+        await client.insert(timelineEvents).values(chunk);
+      }
     }
 
     await client
