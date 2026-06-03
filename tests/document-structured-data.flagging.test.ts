@@ -52,7 +52,7 @@ describe("biomarker is_flagged logic", () => {
   const now = new Date();
 
   beforeAll(async () => {
-    ctx = await createTestContext();
+    ctx = await createTestContext({ maxBoundParameters: 100 });
   });
 
   afterAll(() => {
@@ -500,6 +500,33 @@ describe("biomarker is_flagged logic", () => {
       .where(eq(biomarkerResults.documentId, documentId));
     expect(secondBiomarkerRows).toHaveLength(1);
     expect(secondBiomarkerRows[0]?.observedAt).toBe("2025-09-01");
+  });
+
+  it("persists timeline batches that would exceed D1's parameter limit in one insert", async () => {
+    const events = Array.from({ length: 12 }, (_, index) => ({
+      eventType: "treatment",
+      eventDate: "2025-08-25",
+      title: `Treatment milestone ${index + 1}`,
+      description: "Extracted from the treatment record.",
+    }));
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        timelineEvents: events,
+      },
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+
+    expect(rows).toHaveLength(12);
   });
 
   it("prefers oncologic diagnoses when backfilling the patient profile", async () => {

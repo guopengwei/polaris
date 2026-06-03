@@ -46,12 +46,26 @@ class SqlJsD1PreparedStatement {
     private readonly db: SqlJsDatabase,
     query: string,
     private readonly boundValues: unknown[] = [],
+    private readonly maxBoundParameters?: number,
   ) {
     this.sql = query;
   }
 
   bind(...values: unknown[]): SqlJsD1PreparedStatement {
-    return new SqlJsD1PreparedStatement(this.db, this.sql, values);
+    if (
+      this.maxBoundParameters !== undefined &&
+      values.length > this.maxBoundParameters
+    ) {
+      throw new Error(
+        `D1_ERROR: too many SQL variables: ${values.length} bound parameters exceeds ${this.maxBoundParameters}`,
+      );
+    }
+    return new SqlJsD1PreparedStatement(
+      this.db,
+      this.sql,
+      values,
+      this.maxBoundParameters,
+    );
   }
 
   async first<T = Record<string, unknown>>(column?: string): Promise<T | null> {
@@ -121,14 +135,24 @@ class SqlJsD1PreparedStatement {
 }
 
 class SqlJsD1DatabaseSession {
-  constructor(private readonly db: SqlJsDatabase) {}
+  constructor(
+    private readonly db: SqlJsDatabase,
+    private readonly maxBoundParameters?: number,
+  ) {}
 
   prepare(query: string) {
-    return new SqlJsD1PreparedStatement(this.db, query);
+    return new SqlJsD1PreparedStatement(
+      this.db,
+      query,
+      [],
+      this.maxBoundParameters,
+    );
   }
 
   batch(statements: SqlJsD1PreparedStatement[]) {
-    return new SqlJsD1Database(this.db).batch(statements);
+    return new SqlJsD1Database(this.db, this.maxBoundParameters).batch(
+      statements,
+    );
   }
 
   getBookmark(): string | null {
@@ -137,10 +161,18 @@ class SqlJsD1DatabaseSession {
 }
 
 class SqlJsD1Database {
-  constructor(private readonly db: SqlJsDatabase) {}
+  constructor(
+    private readonly db: SqlJsDatabase,
+    private readonly maxBoundParameters?: number,
+  ) {}
 
   prepare(query: string) {
-    return new SqlJsD1PreparedStatement(this.db, query);
+    return new SqlJsD1PreparedStatement(
+      this.db,
+      query,
+      [],
+      this.maxBoundParameters,
+    );
   }
 
   async batch(statements: SqlJsD1PreparedStatement[]): Promise<D1Result[]> {
@@ -178,7 +210,7 @@ class SqlJsD1Database {
   }
 
   withSession() {
-    return new SqlJsD1DatabaseSession(this.db);
+    return new SqlJsD1DatabaseSession(this.db, this.maxBoundParameters);
   }
 
   dump() {
@@ -498,13 +530,14 @@ async function ensureDefaultAdmin(
 
 type TestContextOptions = {
   seed?: boolean;
+  maxBoundParameters?: number;
 };
 
 export async function createTestContext(options: TestContextOptions = {}) {
-  const { seed = true } = options;
+  const { seed = true, maxBoundParameters } = options;
   const SQL: SqlJsStatic = await sqlJsPromise;
   const sqlite = new SQL.Database();
-  const d1 = new SqlJsD1Database(sqlite);
+  const d1 = new SqlJsD1Database(sqlite, maxBoundParameters);
   await applyMigrations(d1);
   if (seed) {
     await applySeed(d1);
