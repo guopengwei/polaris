@@ -26,7 +26,7 @@ describe("cleanMolecularTumorBoardReportMarkdown", () => {
       "",
       "A claim [1]. Another claim [2, 3].",
       "",
-      "## References",
+      "## 8. References",
       "",
       "1. Ref B. https://b.test",
       "2. Ref C. https://c.test",
@@ -56,7 +56,7 @@ describe("cleanMolecularTumorBoardReportMarkdown", () => {
       "",
       "Text [1].",
       "",
-      "## References",
+      "## 8. References",
       "1. Ref. https://example.test",
       "",
     ].join("\n");

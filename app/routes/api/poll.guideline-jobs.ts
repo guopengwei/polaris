@@ -45,8 +45,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const patientId = patientIdParam?.trim() ?? user.id;
   await assertPatientAccess(user.id, user.role, patientId);
+  const guidelineAudience =
+    audienceParam === "caregiver" ? ("caregiver" as const) : "patient";
   const language =
-    patientId === user.id
+    patientId === user.id || guidelineAudience === "caregiver"
       ? (
           await resolveEffectiveAiLanguageResolution({
             request,
@@ -57,8 +59,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const jobs = await fetchGuidelinePollingJobs(patientId, {
     language,
-    ...(audienceParam === "caregiver"
-      ? { audience: "caregiver" as const }
+    ...(guidelineAudience === "caregiver"
+      ? { audience: guidelineAudience }
       : {}),
   });
 

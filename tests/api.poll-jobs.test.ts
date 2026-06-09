@@ -165,6 +165,9 @@ describe("poll job APIs", () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "caregiver-1", role: "caregiver_support" },
     } as never);
+    vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
+      language: "zh",
+    } as never);
     vi.mocked(getUserLanguage).mockResolvedValue("es" as never);
 
     const request = new Request(
@@ -177,8 +180,9 @@ describe("poll job APIs", () => {
       "caregiver_support",
       "proxy-1",
     );
+    expect(getUserLanguage).not.toHaveBeenCalled();
     expect(fetchGuidelineJobs).toHaveBeenCalledWith("proxy-1", {
-      language: "es",
+      language: "zh",
       audience: "caregiver",
     });
   });
@@ -204,6 +208,9 @@ describe("poll job APIs", () => {
   it("returns pending state for explore polling and respects proxy patient access", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+    vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
+      language: "zh",
     } as never);
     vi.mocked(getUserLanguage).mockResolvedValue("es" as never);
     vi.mocked(getPatientGuidelineStatus).mockResolvedValue({
@@ -235,10 +242,10 @@ describe("poll job APIs", () => {
       "caregiver_support",
       "proxy-1",
     );
-    expect(getUserLanguage).toHaveBeenCalledWith("proxy-1");
+    expect(getUserLanguage).not.toHaveBeenCalled();
     expect(getPatientGuidelineStatus).toHaveBeenCalledWith(
       "proxy-1",
-      "es",
+      "zh",
       "caregiver",
     );
     expect(response.data.hasPendingJobs).toBe(true);

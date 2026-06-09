@@ -5713,7 +5713,7 @@ export const en = {
         hereditary: "Hereditary Cancer Risk",
         references: "References",
 
-        // Prompt v5 (patient-first, headings remain English for stable parsing)
+        // Prompt v5 (patient-first report sections)
         patientBottomLine: "Patient-Friendly Bottom Line",
         caseFacts: "What We Read In Your Reports (Facts Only)",
         keyTakeaways: "Key Takeaways (What matters most right now)",
