@@ -41,6 +41,7 @@ import {
   documents,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
@@ -67,6 +68,38 @@ const DEFAULT_MAX_PROCESSING_SECONDS = 45 * 60;
 const DEFAULT_MAX_TOTAL_SECONDS = 6 * 60 * 60;
 const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5";
 const MTB_TWO_PASS_EXTRACTION_FLAG = "MTB_TWO_PASS_EXTRACTION";
+
+type MolecularTumorBoardPromptV5Headings = {
+  patientBottomLine: string;
+  caseFacts: string;
+  keyTakeaways: string;
+  variantInterpretation: string;
+  pathway: string;
+  treatment: string;
+  immunotherapy: string;
+  cellTherapy: string;
+  hereditary: string;
+  trials: string;
+  nextSteps: string;
+  uncertainty: string;
+  references: string;
+};
+
+const ENGLISH_MTB_PROMPT_V5_HEADINGS: MolecularTumorBoardPromptV5Headings = {
+  patientBottomLine: "Patient-Friendly Bottom Line",
+  caseFacts: "What We Read In Your Reports (Facts Only)",
+  keyTakeaways: "Key Takeaways (What matters most right now)",
+  variantInterpretation: "Variant-by-Variant Interpretation (Per Alteration)",
+  pathway: "Pathways and Tumor Biology (How these changes may work together)",
+  treatment: "Treatment Implications",
+  immunotherapy: "Immunotherapy Assessment",
+  cellTherapy: "Cell Therapy Assessment",
+  hereditary: "Hereditary / Germline Considerations",
+  trials: "Clinical Trials",
+  nextSteps: "Suggested Next Steps + Questions for Your Care Team",
+  uncertainty: "Missing Data / Uncertainty",
+  references: "References",
+};
 
 type ReportSectionRequirement = {
   key: string;
@@ -401,6 +434,13 @@ function normalizeHeadingForMatch(value: string): string {
     .trim();
 }
 
+function parseMarkdownSectionNumber(heading: string): number | null {
+  const match = /^\s*(\d+)\s*[.)-]\s*/.exec(heading);
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1] ?? "", 10);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 type ParsedMarkdownSection = {
   heading: string;
   normalizedHeading: string;
@@ -482,13 +522,38 @@ function countInlineCitations(markdown: string): number {
 }
 
 function countReferences(markdown: string): number {
-  const match = /^\s*#{2,6}\s*(?:\d+\s*[.)-]\s*)?references\s*$/im.exec(
-    markdown,
-  );
-  if (!match || match.index == null) return 0;
-  const referenceBlock = markdown.slice(match.index);
+  const sections = extractMarkdownSections(markdown);
+  if (sections.length === 0) return 0;
+
+  const sectionNumbers = sections
+    .map((section) => parseMarkdownSectionNumber(section.heading))
+    .filter((sectionNumber): sectionNumber is number => sectionNumber != null);
+  const maxSectionNumber =
+    sectionNumbers.length > 0 ? Math.max(...sectionNumbers) : 0;
+  const expectedReferenceSectionNumber =
+    maxSectionNumber >= 13 ? 13 : maxSectionNumber >= 8 ? 8 : null;
+
+  const referenceSection = sections.find((section) => {
+    const sectionNumber = parseMarkdownSectionNumber(section.heading);
+    const hasReferenceHeading = [
+      "references",
+      "reference",
+      "citations",
+      "sources",
+      "参考文献",
+      "參考文獻",
+    ].some((matcher) => section.normalizedHeading.includes(matcher));
+
+    return (
+      hasReferenceHeading ||
+      (expectedReferenceSectionNumber != null &&
+        sectionNumber === expectedReferenceSectionNumber)
+    );
+  });
+  if (!referenceSection) return 0;
+
   const referenceMatches =
-    referenceBlock.match(/^\s*\d+\s*[.)-]\s*\S.*$/gm) ?? [];
+    referenceSection.markdown.match(/^\s*\d+\s*[.)-]\s*\S.*$/gm) ?? [];
   return referenceMatches.length;
 }
 
@@ -513,14 +578,25 @@ function assessMolecularTumorBoardReportQuality(input: {
   const underDepthHeadings: string[] = [];
   const underDepthDetails: ReportSectionDepthIssue[] = [];
 
-  for (const section of qualityProfile.requiredSections) {
-    const matchedIndex = sections.findIndex(
-      (candidate, index) =>
-        !matchedIndexes.has(index) &&
-        section.matchers.some((matcher) =>
-          candidate.normalizedHeading.includes(matcher),
-        ),
-    );
+  for (const [
+    requiredIndex,
+    section,
+  ] of qualityProfile.requiredSections.entries()) {
+    const requiredSectionNumber = requiredIndex + 1;
+    const matchedIndex = sections.findIndex((candidate, index) => {
+      if (matchedIndexes.has(index)) return false;
+
+      const candidateSectionNumber = parseMarkdownSectionNumber(
+        candidate.heading,
+      );
+      if (candidateSectionNumber === requiredSectionNumber) {
+        return true;
+      }
+
+      return section.matchers.some((matcher) =>
+        candidate.normalizedHeading.includes(matcher),
+      );
+    });
 
     if (matchedIndex === -1) {
       missingKeys.push(section.key);
@@ -623,7 +699,7 @@ function buildQualityCorrectionPrompt(input: {
     `- Keep report body language in ${languageName}.`,
     "- Keep gene symbols, HGVS, drug names, and trial IDs in English.",
     "- Cite key therapeutic/guideline claims with inline [n] citations.",
-    "- End with a numbered ## References list with direct URLs.",
+    "- End with the numbered references section from the original prompt, with direct URLs.",
     "- Do NOT add any preface. Output markdown report only.",
     "",
     "ORIGINAL INSTRUCTIONS AND SOURCE MATERIAL:",
@@ -897,7 +973,7 @@ async function translateMarkdownReport(
     "",
     "Rules:",
     "- Preserve Markdown structure and formatting.",
-    "- Do NOT translate headings (lines starting with #). Keep them exactly as-is.",
+    "- Translate Markdown headings into the target language while preserving heading levels and numbering.",
     "- Do NOT use tables.",
     "- Preserve inline citation markers exactly (e.g., [1], [2, 3]).",
     "- Preserve reference numbering and URLs exactly as written.",
@@ -2230,13 +2306,47 @@ ${input.genomicsReport.extractedText}
 </GENOMICS_REPORT>`;
 }
 
+function getMolecularTumorBoardPromptV5Headings(
+  language: LanguageCode,
+): MolecularTumorBoardPromptV5Headings {
+  if (language === "en") {
+    return ENGLISH_MTB_PROMPT_V5_HEADINGS;
+  }
+
+  const sections =
+    getMergedDictionary(language).dashboard.molecularTumorBoard.sections;
+
+  return {
+    patientBottomLine: sections.patientBottomLine,
+    caseFacts: sections.caseFacts,
+    keyTakeaways: sections.keyTakeaways,
+    variantInterpretation: sections.variantInterpretation,
+    pathway: sections.pathway,
+    treatment: sections.therapeutic,
+    immunotherapy: sections.immunotherapy,
+    cellTherapy: sections.cellTherapy,
+    hereditary: sections.hereditary,
+    trials: sections.trials,
+    nextSteps: sections.nextSteps,
+    uncertainty: sections.uncertainty,
+    references: sections.references,
+  };
+}
+
+function formatMolecularTumorBoardHeading(
+  sectionNumber: number,
+  heading: string,
+) {
+  return `## ${sectionNumber}. ${heading}`;
+}
+
 function buildLanguageInstruction(language: LanguageCode) {
   if (language === "en") return "";
 
   return `
 # LANGUAGE
-Write the report body in ${getLanguageName(language)}.
-Keep all markdown headings in English exactly as listed in this prompt.
+Write the report body and markdown section headings in ${getLanguageName(language)}.
+Use the localized markdown headings exactly as listed in REPORT STRUCTURE.
 Keep gene symbols, HGVS/protein notation, drug names, biomarker labels,
 and trial IDs in English.
 `;
@@ -2262,6 +2372,7 @@ ${JSON.stringify(input.extraction, null, 2)}
 # STRUCTURED EXTRACTION (PASS 1)
 Extraction JSON was unavailable. Use raw OCR carefully and explicitly call out uncertainty.
 `;
+  const headings = getMolecularTumorBoardPromptV5Headings(input.language);
 
   return `${buildLanguageInstruction(input.language)}# ROLE
 You are a **Molecular Tumor Board** assistant for precision oncology.
@@ -2313,7 +2424,7 @@ older landmark trial/guideline is essential.
 
 # CITATION RULES
 - Use inline citations like [1], [2, 3] for load-bearing claims.
-- End with a numbered **## References** list.
+- End with the numbered references section shown in REPORT STRUCTURE.
 - Every reference item must include a direct URL.
 - Do NOT use redirect/grounding URLs.
 
@@ -2324,55 +2435,55 @@ For patient-facing sections, define clinical jargon in plain language.
 
 # REPORT STRUCTURE
 
-## 1. Patient-Friendly Bottom Line
+${formatMolecularTumorBoardHeading(1, headings.patientBottomLine)}
 - 5-8 bullets in plain language.
 - Cover what was found, what matters most now, and why follow-up is needed.
 
-## 2. What We Read In Your Reports (Facts Only)
+${formatMolecularTumorBoardHeading(2, headings.caseFacts)}
 - List extracted factual findings only (no interpretation):
   tumor type/histology, specimen, assay/platform, key biomarkers,
   and detected alterations exactly as reported.
 - Mark missing fields as "Not reported in source text".
 
-## 3. Key Takeaways (What matters most right now)
+${formatMolecularTumorBoardHeading(3, headings.keyTakeaways)}
 - 4-6 bullets linking high-impact findings to care-team discussions.
 
-## 4. Variant-by-Variant Interpretation (Per Alteration)
+${formatMolecularTumorBoardHeading(4, headings.variantInterpretation)}
 - For each pathogenic/likely pathogenic/actionable alteration:
   biological role, pathway context, clinical relevance,
   sensitivity/resistance implications, evidence level, and citation(s).
 
-## 5. Pathways and Tumor Biology (How these changes may work together)
+${formatMolecularTumorBoardHeading(5, headings.pathway)}
 - Explain likely pathway effects (activation/loss) and interactions.
 - Include resistance biology where relevant.
 
-## 6. Treatment Implications
-### On-label options (if any)
-### Off-label options (with evidence strength)
-### Likely resistance / lower-benefit options
+${formatMolecularTumorBoardHeading(6, headings.treatment)}
+- Cover on-label options, if any.
+- Cover off-label options with evidence strength.
+- Cover likely resistance or lower-benefit options.
 
-## 7. Immunotherapy Assessment
+${formatMolecularTumorBoardHeading(7, headings.immunotherapy)}
 - Assess MSI/TMB/PD-L1 and relevant genomic context.
 
-## 8. Cell Therapy Assessment
+${formatMolecularTumorBoardHeading(8, headings.cellTherapy)}
 - Assess CAR-T/CAR-NK/TCR-T relevance and current feasibility.
 
-## 9. Hereditary / Germline Considerations
+${formatMolecularTumorBoardHeading(9, headings.hereditary)}
 - Flag findings suggestive of germline risk and whether counseling/testing
   discussion may be appropriate.
 
-## 10. Clinical Trials
+${formatMolecularTumorBoardHeading(10, headings.trials)}
 - Provide trial search strategy + concrete trial examples to review.
 - Include why each trial might match (biomarker/tumor context).
 
-## 11. Suggested Next Steps + Questions for Your Care Team
+${formatMolecularTumorBoardHeading(11, headings.nextSteps)}
 - Provide actionable discussion prompts, not treatment directives.
 
-## 12. Missing Data / Uncertainty
+${formatMolecularTumorBoardHeading(12, headings.uncertainty)}
 - Explicitly list ambiguities, OCR quality concerns, and what extra data
   could change interpretation.
 
-## 13. References
+${formatMolecularTumorBoardHeading(13, headings.references)}
 - Single numbered list aligned to inline [n] citations.
 - Each entry: concise title, source/journal/year, and direct URL.
 

@@ -149,6 +149,60 @@ ${details} [1, 8]
 8. EMA oncology medicine guidance (2024). https://www.ema.europa.eu/`;
 }
 
+function buildComprehensiveChineseHeadingMockReport(): string {
+  const details = Array.from(
+    { length: 90 },
+    (_, index) =>
+      `中文证据${index + 1} 说明 KRAS 通路 生物标志物 检测结果 治疗讨论 风险限制 护理团队 问题准备 [${(index % 8) + 1}]`,
+  ).join(" ");
+
+  return `## 1. 通俗结论
+${details}
+
+## 2. 我们从你的报告中读到的内容（仅事实）
+${details}
+
+## 3. 关键要点（目前最重要的）
+${details}
+
+## 4. 逐个变异解读（按每个改变）
+${details}
+
+## 5. 通路分析
+${details}
+
+## 6. 治疗意义
+${details}
+
+## 7. 免疫治疗评估
+${details}
+
+## 8. 细胞治疗评估
+${details}
+
+## 9. 遗传性癌症风险
+${details}
+
+## 10. 临床试验
+${details}
+
+## 11. 建议的下一步 + 给护理团队的问题
+${details}
+
+## 12. 缺失数据 / 不确定性
+${details}
+
+## 13. 参考文献
+1. NCCN guideline overview (2024). https://www.nccn.org/guidelines
+2. ESMO Precision Oncology guidance (2023). https://www.esmo.org/guidelines
+3. FDA biomarker labeling resource (2024). https://www.fda.gov/drugs
+4. PubMed targeted therapy evidence (2022). https://pubmed.ncbi.nlm.nih.gov/30000001/
+5. PubMed resistance mechanism review (2021). https://pubmed.ncbi.nlm.nih.gov/30000002/
+6. ClinicalTrials.gov biomarker trial index. https://clinicaltrials.gov/
+7. ASCO biomarker update (2023). https://ascopubs.org/
+8. EMA oncology medicine guidance (2024). https://www.ema.europa.eu/`;
+}
+
 describe("molecular tumor board worker", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let startMolecularTumorBoardTask: WorkerModule["startMolecularTumorBoardTask"];
@@ -443,6 +497,81 @@ describe("molecular tumor board worker", () => {
 
     expect(task?.status).toBe("completed");
     expect(report?.status).toBe("completed");
+  });
+
+  it("uses localized Chinese headings for prompt-v5 reports", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "zh",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    const fetchSpy = vi.spyOn(fetchHost, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveChineseHeadingMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
+    expect(requestBody).toContain("## 1. 通俗结论");
+    expect(requestBody).not.toContain("Keep all markdown headings in English");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalled();
+
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+
+    expect(report?.status).toBe("completed");
+    expect(report?.language).toBe("zh");
+    expect(report?.reportMarkdown).toContain("## 1. 通俗结论");
+    expect(report?.reportMarkdown).toContain("## 13. 参考文献");
+    expect(report?.reportMarkdown).not.toContain(
+      "Patient-Friendly Bottom Line",
+    );
+
+    const pdfQueue = context.queues.pdf.drain();
+    expect(pdfQueue[0]).toMatchObject({
+      reportType: "mtb",
+      reportId: started.taskId,
+      patientId,
+      language: "zh",
+    });
   });
 
   it("completes successfully after a retry", async () => {
@@ -831,7 +960,7 @@ describe("molecular tumor board worker", () => {
       .limit(1);
     expect(report?.status).toBe("completed");
     expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
-    expect(report?.reportMarkdown).toContain("## References");
+    expect(report?.reportMarkdown).toContain("## 13. References");
 
     const pdfQueue = context.queues.pdf.drain();
     expect(pdfQueue.length).toBe(1);

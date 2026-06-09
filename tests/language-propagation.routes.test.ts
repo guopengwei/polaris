@@ -9,6 +9,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
 }));
 
 vi.mock("~/lib/services/user-language.server", () => ({
+  getUserLanguage: vi.fn(),
   getUserLanguagePreference: vi.fn(),
 }));
 
@@ -38,19 +39,31 @@ vi.mock("~/lib/services/support-workspace-features.server", () => ({
   withAuditLog: vi.fn(),
 }));
 
+vi.mock("~/lib/services/proxy-patient.server", () => ({
+  resolveProxyContext: vi.fn(),
+}));
+
 import { serializeLanguage } from "~/lib/i18n/server";
 import {
   type TriggerDeepSearchResult,
   triggerDeepSearch,
 } from "~/lib/services/deep-search-worker.server";
-import { scheduleGuidelineRecommendationJob } from "~/lib/services/guideline-worker.server";
+import {
+  scheduleGuidelineAnalysisJob,
+  scheduleGuidelineRecommendationJob,
+} from "~/lib/services/guideline-worker.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
-import { getUserLanguagePreference } from "~/lib/services/user-language.server";
+import {
+  getUserLanguage,
+  getUserLanguagePreference,
+} from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action as patientGuidelinesAction } from "~/routes/dashboard/guidelines";
+import { action as managedPatientGuidelinesAction } from "~/routes/dashboard/managed-patients.$proxyPatientId/guidelines";
 import { action as supportDeepSearchAction } from "~/routes/dashboard/support.patients.$patientId/deep-search";
 
 describe("Route language propagation", () => {
@@ -63,6 +76,12 @@ describe("Route language propagation", () => {
 
     vi.mocked(scheduleGuidelineRecommendationJob).mockResolvedValue({
       jobId: "job-1",
+      queued: true,
+      cached: false,
+      paymentRecordId: null,
+    });
+    vi.mocked(scheduleGuidelineAnalysisJob).mockResolvedValue({
+      jobId: "analysis-job-1",
       queued: true,
       cached: false,
       paymentRecordId: null,
@@ -82,6 +101,15 @@ describe("Route language propagation", () => {
     vi.mocked(withAuditLog).mockImplementation(async (_options, callback) => {
       return callback();
     });
+
+    vi.mocked(resolveProxyContext).mockResolvedValue({
+      proxyPatient: {
+        id: "proxy-1",
+        name: "Proxy Patient",
+        role: "patient",
+      },
+      billingUserId: "caregiver-1",
+    } as never);
   });
 
   it("patient guideline suggestions pass effective language to worker job scheduling", async () => {
@@ -134,6 +162,44 @@ describe("Route language propagation", () => {
     expect(triggerDeepSearch).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ language: "fr" }),
+    );
+  });
+
+  it("managed-patient caregiver guideline analysis uses caregiver language when proxy patient has no preference", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+    vi.mocked(getUserLanguagePreference).mockImplementation(async (userId) =>
+      userId === "caregiver-1" ? "zh" : null,
+    );
+    vi.mocked(getUserLanguage).mockResolvedValue("en" as never);
+
+    const formData = new FormData();
+    formData.append("intent", "run-analysis");
+    formData.append("guidelineId", "nccn_aml_v1");
+
+    const request = new Request(
+      "https://polaris.test/dashboard/managed-patients/proxy-1/guidelines",
+      {
+        method: "POST",
+        headers: { "accept-language": "en-US,en;q=0.9" },
+        body: formData,
+      },
+    );
+
+    await managedPatientGuidelinesAction({
+      request,
+      params: { proxyPatientId: "proxy-1" },
+      context: { cloudflare: { env: {} } },
+    } as never);
+
+    expect(scheduleGuidelineAnalysisJob).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        patientId: "proxy-1",
+        audience: "caregiver",
+        language: "zh",
+      }),
     );
   });
 });

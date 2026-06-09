@@ -4,7 +4,8 @@ type ParsedReferenceItem = {
   text: string;
 };
 
-const REFERENCES_HEADING_REGEX = /^#{2,6}\s*(?:8[).]?\s*)?References\s*$/im;
+const REFERENCES_HEADING_REGEX =
+  /^#{2,6}\s*(?:\d{1,2}[).]?\s*)?(?:References|参考文献|參考文獻)\s*$/im;
 
 const SOURCES_HEADING_REGEX =
   /^\s*(?:#{1,6}\s*)?\*{0,2}Sources:?\*{0,2}\s*:?\s*$/i;
@@ -13,14 +14,6 @@ const CITE_BLOCK_REGEX = /\[cite:\s*([^\]]+?)\]/i;
 
 function normalizeNewlines(markdown: string): string {
   return markdown.replaceAll("\r\n", "\n");
-}
-
-function stripSectionNumbersFromHeadings(markdown: string): string {
-  return markdown.replaceAll(
-    /^(#{2,6})\s*\d{1,2}\s*[.)-]\s+(.*)$/gm,
-    (_match, headingPrefix: string, title: string) =>
-      `${headingPrefix} ${title}`.trimEnd(),
-  );
 }
 
 function removeTrailingSourcesBlock(markdown: string): string {
@@ -203,9 +196,7 @@ function cleanCitationsAndReferences(markdown: string): CleanResult | null {
 export function cleanMolecularTumorBoardReportMarkdown(
   markdown: string,
 ): string {
-  const normalized = stripSectionNumbersFromHeadings(
-    normalizeNewlines(markdown).trim(),
-  );
+  const normalized = normalizeNewlines(markdown).trim();
   if (normalized.length === 0) return normalized;
 
   const hasCiteBlocks = CITE_BLOCK_REGEX.test(normalized);

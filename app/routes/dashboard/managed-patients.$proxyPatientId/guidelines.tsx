@@ -15,10 +15,7 @@ import type {
 } from "~/lib/guidelines/nccn-data.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import {
-  type EffectiveAiLanguageResolution,
-  resolveEffectiveAiLanguageResolution,
-} from "~/lib/i18n/effective-language.server";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -35,10 +32,6 @@ import {
 } from "~/lib/services/guideline-worker.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
-import {
-  getUserLanguage,
-  getUserLanguagePreference,
-} from "~/lib/services/user-language.server";
 import { recordUxEvent } from "~/lib/services/ux-analytics.server";
 import { parseFormString } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -150,12 +143,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
-  const [proxyPatientLanguageResolution, caregiverLanguageResolution] =
-    await Promise.all([
-      resolveProxyPatientAiLanguage(request, proxyPatient.id),
-      resolveEffectiveAiLanguageResolution({ request, user }),
-    ]);
-  const patientAiLanguage = proxyPatientLanguageResolution.language;
+  const caregiverLanguageResolution =
+    await resolveEffectiveAiLanguageResolution({ request, user });
+  const patientAiLanguage = caregiverLanguageResolution.language;
   const supportAiLanguage = caregiverLanguageResolution.language;
 
   const {
@@ -266,10 +256,10 @@ export async function action({
 
     if (intent === "get-suggestions") {
       try {
-        const languageResolution = await resolveProxyPatientAiLanguage(
+        const languageResolution = await resolveEffectiveAiLanguageResolution({
           request,
-          proxyPatient.id,
-        );
+          user,
+        });
         recordAiLanguageResolution({
           env,
           feature: "guidelines.recommendation.support",
@@ -390,10 +380,10 @@ export async function action({
       const canonicalGuidelineId =
         resolveNccnGuidelineId(guidelineId) ?? guidelineId;
       try {
-        const languageResolution = await resolveProxyPatientAiLanguage(
+        const languageResolution = await resolveEffectiveAiLanguageResolution({
           request,
-          proxyPatient.id,
-        );
+          user,
+        });
         recordAiLanguageResolution({
           env,
           feature: "guidelines.analysis.support",
@@ -478,25 +468,6 @@ function extractRecommendationResultsFromPayload(
   if (!payload || typeof payload !== "object") return [];
   const parsed = payload as { recommendations?: GuidelineRecommendation[] };
   return parsed.recommendations ?? [];
-}
-
-async function resolveProxyPatientAiLanguage(
-  request: Request,
-  proxyPatientId: string,
-): Promise<EffectiveAiLanguageResolution> {
-  const [requestResolution, storedPreference, language] = await Promise.all([
-    resolveRequestLanguage(request),
-    getUserLanguagePreference(proxyPatientId),
-    getUserLanguage(proxyPatientId),
-  ]);
-
-  return {
-    language,
-    requestLanguage: requestResolution.language,
-    requestSource: requestResolution.source,
-    storedPreference,
-    effectiveSource: storedPreference ? "stored" : "default",
-  };
 }
 
 export default function ProxyCaregiverGuidelinesPage() {
