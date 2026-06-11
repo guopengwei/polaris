@@ -107,4 +107,17 @@ describe("drizzle metadata", () => {
     expect(migration).toContain("document_insights_document_updated_idx");
     expect(migration).toContain("document_entities_document_type_value_unique");
   });
+
+  it("adds guarded document status and upload recovery migration state", () => {
+    const migration = readFileSync(
+      "drizzle/0030_document_status_upload_reliability.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("status_version");
+    expect(migration).toContain("document_upload_attempts");
+    expect(migration).toContain("queue_enqueued_at");
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });
