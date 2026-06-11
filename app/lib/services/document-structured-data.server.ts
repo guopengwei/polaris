@@ -242,7 +242,7 @@ export async function persistStructuredData({
     });
   }
 
-  const entityRows = [
+  const extractedEntityRows = [
     ...structured.entities.diagnoses.map((value) => ({
       entityType: "diagnosis",
       value,
@@ -255,18 +255,37 @@ export async function persistStructuredData({
       entityType: "medication",
       value,
     })),
-  ].map((entity) => ({
-    id: crypto.randomUUID(),
-    documentId,
-    patientId,
-    jobId,
-    entityType: entity.entityType,
-    value: entity.value,
-    confidence: null,
-    metadata,
-    createdAt: now,
-    updatedAt: now,
-  }));
+  ];
+  const seenEntityKeys = new Set<string>();
+  const entityRows = extractedEntityRows
+    .filter((entity) => {
+      const key = `${entity.entityType}::${entity.value.trim().toLowerCase()}`;
+      if (seenEntityKeys.has(key)) {
+        return false;
+      }
+      seenEntityKeys.add(key);
+      return true;
+    })
+    .map((entity) => ({
+      id: crypto.randomUUID(),
+      documentId,
+      patientId,
+      jobId,
+      entityType: entity.entityType,
+      value: entity.value,
+      confidence: null,
+      metadata,
+      createdAt: now,
+      updatedAt: now,
+    }));
+  if (entityRows.length < extractedEntityRows.length) {
+    logger?.info?.("Filtered duplicate structured document entities", {
+      documentId,
+      jobId,
+      extractedEntities: extractedEntityRows.length,
+      persistedEntities: entityRows.length,
+    });
+  }
 
   // -----------------------------------------------------------------------
   // Cross-document dedup: remove biomarkers and timeline events that

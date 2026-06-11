@@ -9,6 +9,11 @@ type DrizzleJournal = {
   }>;
 };
 
+type DrizzleSnapshot = {
+  id: string;
+  prevId: string;
+};
+
 describe("drizzle metadata", () => {
   it("tracks every checked-in SQL migration in the journal", () => {
     const journal = JSON.parse(
@@ -35,6 +40,33 @@ describe("drizzle metadata", () => {
     expect(
       existsSync(`drizzle/meta/${latestTag?.slice(0, 4)}_snapshot.json`),
     ).toBe(true);
+  });
+
+  it("links the latest snapshot to the previous snapshot id", () => {
+    const journal = JSON.parse(
+      readFileSync("drizzle/meta/_journal.json", "utf8"),
+    ) as DrizzleJournal;
+    const latestTag = journal.entries.at(-1)?.tag;
+    const previousTag = journal.entries.at(-2)?.tag;
+
+    expect(latestTag).toBeDefined();
+    expect(previousTag).toBeDefined();
+
+    const latest = JSON.parse(
+      readFileSync(
+        `drizzle/meta/${latestTag?.slice(0, 4)}_snapshot.json`,
+        "utf8",
+      ),
+    ) as DrizzleSnapshot;
+    const previous = JSON.parse(
+      readFileSync(
+        `drizzle/meta/${previousTag?.slice(0, 4)}_snapshot.json`,
+        "utf8",
+      ),
+    ) as DrizzleSnapshot;
+
+    expect(latest.id).not.toBe(previous.id);
+    expect(latest.prevId).toBe(previous.id);
   });
 
   it("creates the patient document upload link table", () => {
