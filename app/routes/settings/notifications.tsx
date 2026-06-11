@@ -41,6 +41,7 @@ import {
   type ReminderState,
   updateReminderSettings,
 } from "~/lib/services/patient-reminders.server";
+import { formatDateTime as formatDateTimeValue } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications";
 
@@ -63,20 +64,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   const reminders = await getReminderState(user.id);
   return data({ reminders });
-}
-
-function parseIsoDateTime(value: string) {
-  const dateOnlyMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
-  if (dateOnlyMatch) {
-    const year = Number(dateOnlyMatch[1]);
-    const month = Number(dateOnlyMatch[2]) - 1;
-    const day = Number(dateOnlyMatch[3]);
-    const date = new Date(year, month, day);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-
-  const timestamp = Date.parse(value);
-  return Number.isNaN(timestamp) ? null : new Date(timestamp);
 }
 
 function parseTimeToMinutes(value: string | null): number {
@@ -160,26 +147,9 @@ export default function NotificationSettingsRoute() {
     "focus-visible:ring-ring/50 focus-visible:ring-offset-2 " +
     "focus-visible:ring-offset-background min-h-11";
 
-  const dateTimeFormatter = useMemo(() => {
-    try {
-      return new Intl.DateTimeFormat(localeTag, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      });
-    } catch {
-      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
-        dateStyle: "medium",
-        timeStyle: "short",
-      });
-    }
-  }, [localeTag]);
-
   const formatDateTime = useMemo(() => {
-    return (value: string) => {
-      const date = parseIsoDateTime(value);
-      return date ? dateTimeFormatter.format(date) : value;
-    };
-  }, [dateTimeFormatter]);
+    return (value: string) => formatDateTimeValue(value, localeTag);
+  }, [localeTag]);
 
   return (
     <SettingsLayout title={t.title} description={t.description}>

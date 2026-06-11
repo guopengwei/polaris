@@ -22,6 +22,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { formatDateOnly } from "~/lib/utils";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -932,21 +933,6 @@ function buildEntitiesSection(
     `- ${copy.entities.medications}: ${renderValues(entities.medications)}`,
     "",
   ];
-}
-
-function formatDateOnly(value: string | null): string | null {
-  if (!value) {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return null;
-  }
-  const dateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
-  if (dateMatch?.[1]) {
-    return dateMatch[1];
-  }
-  return trimmed;
 }
 
 function formatBiomarkerRange(

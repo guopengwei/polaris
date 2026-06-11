@@ -137,6 +137,41 @@ export function formatDate(
   });
 }
 
+export function formatDateTime(
+  value: string,
+  localeOrLanguage?: string,
+): string {
+  const parsed = parseDateInput(value);
+  if (!parsed) return value;
+
+  return formatIntlDate(parsed.date, resolveLocaleTag(localeOrLanguage), {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export function formatDateLabel(
+  value: Date | number | string | null | undefined,
+) {
+  const iso = toIsoString(value);
+  return iso ?? "date unavailable";
+}
+
+export function formatDateOnly(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const dateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+  if (dateMatch?.[1]) {
+    return dateMatch[1];
+  }
+  return trimmed;
+}
+
 export function getAvatarUrl(
   userImage: string | null | undefined,
   userName: string | null | undefined,
@@ -231,6 +266,14 @@ function formatIntlDate(
       return value.toISOString();
     }
   }
+}
+
+function toIsoString(value: Date | number | string | null | undefined) {
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") return new Date(value).toISOString();
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();
 }
 
 function parseTimeZoneOffsetMinutes(value: string) {
