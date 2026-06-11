@@ -15,7 +15,10 @@ import {
   documentRecoveryPages,
   documents,
 } from "~/lib/database/schema";
-import type { ChunkManifestEntry } from "~/lib/documents/chunking";
+import {
+  type ChunkManifestEntry,
+  createChunkManifest,
+} from "~/lib/documents/chunking";
 import {
   extractStructuredInsights,
   type StructuredExtractionResult,
@@ -421,63 +424,6 @@ async function markRecoveryFailed(
       })
       .where(eq(documentRecoveryBatches.id, message.batchId)),
   ]);
-}
-
-async function createChunkManifest(
-  documentId: string,
-  text: string,
-  chunkSize = 2_000,
-  overlap = 200,
-): Promise<ChunkManifestEntry[]> {
-  const manifest: ChunkManifestEntry[] = [];
-  if (!text) return manifest;
-
-  const encoder = new TextEncoder();
-  let index = 0;
-  let start = 0;
-
-  while (start < text.length) {
-    const end = Math.min(start + chunkSize, text.length);
-    const chunkText = text.slice(start, end);
-    const checksum = await computeSha256Hex(encoder.encode(chunkText));
-    manifest.push({
-      id: `${documentId}::${index}`,
-      index,
-      checksum,
-      start,
-      end,
-      preview: chunkText.slice(0, 160).trim(),
-      tokenEstimate: Math.ceil(chunkText.length / 4),
-    });
-    index += 1;
-    if (end >= text.length) break;
-    start = Math.max(end - overlap, start + 1);
-  }
-
-  return manifest;
-}
-
-async function computeSha256Hex(data: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(data));
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function toArrayBuffer(data: Uint8Array): ArrayBuffer {
-  if (data.buffer instanceof ArrayBuffer) {
-    if (data.byteOffset === 0 && data.byteLength === data.buffer.byteLength) {
-      return data.buffer;
-    }
-    return data.buffer.slice(
-      data.byteOffset,
-      data.byteOffset + data.byteLength,
-    );
-  }
-
-  const copy = new ArrayBuffer(data.byteLength);
-  new Uint8Array(copy).set(data);
-  return copy;
 }
 
 function safeJsonObject(value: string): Record<string, unknown> {

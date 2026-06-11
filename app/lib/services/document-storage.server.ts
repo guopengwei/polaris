@@ -17,6 +17,7 @@ import {
   patientContextSnapshots,
   timelineEvents,
 } from "~/lib/database/schema";
+import { computeSha256Hex } from "~/lib/documents/chunking";
 import {
   resolveGeminiIngestStrategy,
   SUPPORTED_DOCUMENT_MIME_SET,
@@ -178,7 +179,7 @@ export async function uploadPatientDocument({
 
   const fileBuffer = await readFileBuffer(file);
   log.info("file_buffer_loaded", { byteLength: fileBuffer.byteLength });
-  const checksum = await hashSha256Hex(fileBuffer);
+  const checksum = await computeSha256Hex(fileBuffer);
   log.info("checksum_computed");
 
   await assertNoDuplicate(patientId, checksum, uploadMessages);
@@ -832,14 +833,6 @@ function buildStorageKey(
 function buildContentDisposition(filename: string) {
   const escaped = filename.replace(/"/g, "'");
   return `attachment; filename="${escaped}"`;
-}
-
-async function hashSha256Hex(buffer: ArrayBuffer) {
-  const digest = await crypto.subtle.digest("SHA-256", buffer);
-  const bytes = new Uint8Array(digest);
-  return Array.from(bytes)
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
 }
 
 function normalizeOptionalField(
