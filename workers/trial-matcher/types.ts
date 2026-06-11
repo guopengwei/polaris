@@ -1,0 +1,133 @@
+import type { DECISION_ORDER } from "./constants";
+
+export type ClinicalTrialsApiResponse = {
+  studies?: Array<Record<string, unknown>>;
+  nextPageToken?: string;
+};
+
+export interface TrialSearchTerms {
+  condition: string;
+  biomarkers: string[];
+  location: string;
+  conditionKeywords: string[];
+  keywords: string[];
+  mutationKeywords: string[];
+  cancerSubtype?: string;
+  negativeKeywords: string[];
+  staging?: string;
+  treatmentStatus?: string;
+  demographics: {
+    sex?: "male" | "female" | "other";
+    minAge?: number;
+    maxAge?: number;
+  };
+}
+
+export interface TrialAssessment {
+  decision: keyof typeof DECISION_ORDER;
+  rationale: string;
+  matched_criteria: string[];
+  missing_information: string[];
+  relevanceScore?: number;
+}
+
+export interface ClinicalTrial {
+  nct_id: string;
+  title: string;
+  status: string;
+  statusKey: string;
+  phase?: string;
+  sponsor?: string;
+  location: string;
+  eligibility_criteria: string;
+  conditions?: string[];
+  studyType?: string;
+  primaryPurpose?: string;
+  interventionTypes?: string[];
+  sex?: "male" | "female" | "all" | "unknown";
+  minAge?: number | null;
+  maxAge?: number | null;
+  fitScore?: number;
+  matchSignals?: string[];
+  warningSignals?: string[];
+  diseaseMatchFactor?: number;
+  originTag?: string;
+}
+
+export type MatchTrialsInput = {
+  patientId: string;
+  contextSummary: string;
+  contextHash?: string;
+  language?: string;
+  assessmentLimit?: number;
+  strictLocation?: boolean;
+  searchOverrides?: Partial<
+    Pick<
+      TrialSearchTerms,
+      | "condition"
+      | "biomarkers"
+      | "conditionKeywords"
+      | "keywords"
+      | "mutationKeywords"
+      | "cancerSubtype"
+      | "negativeKeywords"
+      | "staging"
+      | "treatmentStatus"
+      | "location"
+    >
+  > & {
+    therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
+  };
+};
+
+export type PreAssessmentOutcome = {
+  allowAssessment: boolean;
+  reasons: string[];
+};
+
+export type TrialInclusionOutcome = {
+  include: boolean;
+  reasons: string[];
+};
+
+export type QueryPlan = {
+  url: string;
+  originTag: string;
+};
+
+export type LocationMatchTier = "none" | "country" | "region" | "city";
+
+export type ParsedLocation = {
+  normalized: string;
+  parts: string[];
+  countryParts: Set<string>;
+  nonCountryParts: Set<string>;
+  hasPreference: boolean;
+};
+
+export type PendingTrialAssessment = {
+  index: number;
+  trial: ClinicalTrial;
+  trialKey: string;
+};
+
+export type TrialAssessmentRequest = {
+  trialKey: string;
+  trialTitle: string;
+  nctId: string;
+  eligibilityCriteria: string;
+};
+
+export type PreparedTrialAssessment = TrialAssessmentRequest & {
+  safeCriteria: string;
+};
+
+export type BatchAssessmentResponseItem = Partial<TrialAssessment> & {
+  trialKey?: string;
+  key?: string;
+  nctId?: string;
+  matchedCriteria?: string[];
+  missingInformation?: string[];
+  relevance_score?: number;
+  relevanceScore?: number;
+};

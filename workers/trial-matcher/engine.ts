@@ -7,342 +7,85 @@ import {
 import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
-import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { clinicalTrialMatches } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
-import { getLanguageName } from "~/lib/i18n/language-names";
 import {
   clampTrialAssessmentLimit,
   DEFAULT_TRIAL_ASSESSMENT_LIMIT,
-  MAX_TRIAL_ASSESSMENT_LIMIT,
 } from "~/lib/services/trial-matching/constants";
+import {
+  ASSESSMENT_BATCH_CONCURRENCY,
+  ASSESSMENT_BATCH_SIZE,
+  BASKET_TRIAL_DISEASE_MATCH_FACTOR,
+  BASKET_TRIAL_TERMS,
+  BROAD_CONDITION_TERMS,
+  COUNTRY_ALIAS_TO_CANONICAL,
+  CTGOV_BATCH_SIZE,
+  DECISION_ORDER,
+  DECISION_SCORE_WEIGHT,
+  DEFAULT_CONTEXT_HASH,
+  DEFAULT_LOCATION_FALLBACK,
+  FIT_SCORE_WEIGHT,
+  INTERVENTIONAL_STUDY_TYPE,
+  LOCATION_TIER_SCORE,
+  MAX_CONTEXT_CHARS,
+  MAX_CRITERIA_CHARS,
+  MAX_DECISION_ORDER_VALUE,
+  MAX_EXTENDED_RESULTS,
+  MAX_LOCATION_SUMMARY_ITEMS,
+  MAX_PAGINATED_PAGES,
+  MAX_QUERY_PLANS,
+  MAX_STORED_TRIALS,
+  MIN_POSITIVE_FIT_SCORE,
+  NO_LOCATION_PREFERENCE_TOKENS,
+  RECRUITING_STATUS_SET,
+  SEARCH_MODEL,
+  STATUS_FILTER_PARAMS,
+  STATUS_SCORE_MAP,
+  SUBTYPE_MISSING_MATCH_FACTOR,
+  TARGET_BATCH_CONTEXT_CHARS,
+  THERAPY_THEMES,
+  TREATMENT_PRIMARY_PURPOSE,
+  WEIGHTS,
+} from "./constants";
+import {
+  createTrialMatchRecord as createTrialMatchRecordValue,
+  type InsertClinicalTrialMatch,
+  replaceTrialMatches as replaceTrialMatchesValue,
+} from "./persistence";
+import {
+  buildAssessmentBatchPrompt,
+  buildBatchLanguageInstruction,
+  buildEligibilityPrompt,
+  buildSearchTermsPrompt,
+  formatSearchSignals,
+} from "./prompts";
+import type {
+  BatchAssessmentResponseItem,
+  ClinicalTrial,
+  ClinicalTrialsApiResponse,
+  LocationMatchTier,
+  MatchTrialsInput,
+  ParsedLocation,
+  PendingTrialAssessment,
+  PreAssessmentOutcome,
+  PreparedTrialAssessment,
+  QueryPlan,
+  TrialAssessment,
+  TrialAssessmentRequest,
+  TrialInclusionOutcome,
+  TrialSearchTerms,
+} from "./types";
 
-const SEARCH_MODEL = "gemini-3.5-flash";
-const DEFAULT_CONTEXT_HASH = "unknown";
-const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
-const MAX_CONTEXT_CHARS = 50_000;
-const MAX_CRITERIA_CHARS = 25_000;
-const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
-const MAX_PAGINATED_PAGES = 5;
-const CTGOV_BATCH_SIZE = 5;
-const ASSESSMENT_BATCH_SIZE = 20;
-const ASSESSMENT_BATCH_CONCURRENCY = 5;
-const TARGET_BATCH_CONTEXT_CHARS = 120_000;
-const MAX_QUERY_PLANS = 12;
-const DECISION_SCORE_WEIGHT = 0.7;
-const FIT_SCORE_WEIGHT = 0.3;
-const DEFAULT_LOCATION_FALLBACK = "Any location";
-const DEFAULT_LOCATION_KEY = DEFAULT_LOCATION_FALLBACK.toLowerCase();
-const MAX_LOCATION_SUMMARY_ITEMS = 5;
-const NO_LOCATION_PREFERENCE_TOKENS = new Set(
-  [
-    DEFAULT_LOCATION_KEY,
-    "any",
-    "global",
-    "worldwide",
-    "anywhere",
-    "all",
-    "not specified",
-  ].map((value) => value.toLowerCase()),
-);
-const COUNTRY_ALIAS_TO_CANONICAL = new Map<string, string>([
-  ["united states", "united states"],
-  ["us", "united states"],
-  ["u.s.", "united states"],
-  ["u.s.a.", "united states"],
-  ["usa", "united states"],
-  ["united states of america", "united states"],
-  ["america", "united states"],
-  ["canada", "canada"],
-  ["mexico", "mexico"],
-  ["brazil", "brazil"],
-  ["argentina", "argentina"],
-  ["united kingdom", "united kingdom"],
-  ["uk", "united kingdom"],
-  ["u.k.", "united kingdom"],
-  ["great britain", "united kingdom"],
-  ["england", "united kingdom"],
-  ["ireland", "ireland"],
-  ["france", "france"],
-  ["germany", "germany"],
-  ["italy", "italy"],
-  ["spain", "spain"],
-  ["portugal", "portugal"],
-  ["netherlands", "netherlands"],
-  ["belgium", "belgium"],
-  ["switzerland", "switzerland"],
-  ["austria", "austria"],
-  ["poland", "poland"],
-  ["sweden", "sweden"],
-  ["norway", "norway"],
-  ["denmark", "denmark"],
-  ["finland", "finland"],
-  ["japan", "japan"],
-  ["china", "china"],
-  ["india", "india"],
-  ["singapore", "singapore"],
-  ["south korea", "south korea"],
-  ["korea", "south korea"],
-  ["taiwan", "taiwan"],
-  ["hong kong", "hong kong"],
-  ["australia", "australia"],
-  ["new zealand", "new zealand"],
-]);
-const STATUS_FILTER_PARAMS = [
-  "RECRUITING",
-  "ENROLLING_BY_INVITATION",
-  "NOT_YET_RECRUITING",
-] as const;
-const RECRUITING_STATUS_SET = new Set(
-  ["recruiting", "enrolling by invitation", "not yet recruiting"].map((value) =>
-    value.toLowerCase(),
-  ),
-);
-
-const DECISION_ORDER = {
-  "Likely Eligible": 0,
-  "Potential Fit": 1,
-  "More Information Needed": 2,
-  "Likely Ineligible": 3,
-  "Not Assessed": 4,
-  Unknown: 5,
-  Error: 6,
-} as const;
-const MAX_DECISION_ORDER_VALUE = Math.max(...Object.values(DECISION_ORDER));
-
-const STATUS_SCORE_MAP = new Map<string, number>([
-  ["recruiting", 25],
-  ["enrolling by invitation", 18],
-  ["not yet recruiting", 12],
-  ["active not recruiting", 4],
-  ["available", 6],
-  ["suspended", -20],
-  ["terminated", -30],
-  ["withdrawn", -35],
-  ["completed", -15],
-  ["not recruiting", -10],
-  ["unknown", -2],
-]);
-
-const MIN_POSITIVE_FIT_SCORE = 4;
-const INTERVENTIONAL_STUDY_TYPE = "INTERVENTIONAL";
-const TREATMENT_PRIMARY_PURPOSE = "TREATMENT";
-const BASKET_TRIAL_DISEASE_MATCH_FACTOR = 0.7;
-const SUBTYPE_MISSING_MATCH_FACTOR = 0.92;
-const BROAD_CONDITION_TERMS = new Set(
-  [
-    "cancer",
-    "cancers",
-    "carcinoma",
-    "carcinomas",
-    "tumor",
-    "tumors",
-    "tumour",
-    "tumours",
-    "neoplasm",
-    "neoplasms",
-    "malignancy",
-    "malignancies",
-    "metastatic cancer",
-    "advanced cancer",
-    "metastatic carcinoma",
-    "advanced malignancy",
-    "advanced malignancies",
-    "solid tumor",
-    "solid tumors",
-    "solid tumour",
-    "solid tumours",
-    "advanced solid tumor",
-    "advanced solid tumors",
-    "advanced solid tumour",
-    "advanced solid tumours",
-    "advanced solid cancer",
-    "advanced solid cancers",
-    "advanced solid malignancy",
-    "advanced solid malignancies",
-  ].map((term) => term.toLowerCase()),
-);
-
-const BASKET_TRIAL_TERMS = [
-  "solid tumor",
-  "solid tumour",
-  "solid tumors",
-  "solid tumours",
-  "advanced solid tumor",
-  "advanced solid tumour",
-  "advanced solid tumors",
-  "advanced solid tumours",
-  "advanced solid cancers",
-  "advanced solid malignancy",
-  "advanced solid malignancies",
-  "advanced malignancy",
-  "advanced malignancies",
-  "advanced cancer",
-  "advanced cancers",
-  "metastatic solid tumor",
-  "metastatic solid tumour",
-] as const;
-
-const WEIGHTS = {
-  condition: 40,
-  subtype: 30,
-  biomarker: 12,
-  mutation: 18,
-  related: 3,
-  location: 4,
-  status: 5,
-  exactVariantBonus: 8,
-  targetedTherapyContext: 4,
-} as const;
-
-const LOCATION_TIER_SCORE = {
-  city: WEIGHTS.location,
-  region: Math.max(WEIGHTS.location - 1, 1),
-  country: Math.max(WEIGHTS.location - 2, 1),
-} as const;
-
-const THERAPY_THEMES: {
-  key: "targeted" | "immunotherapy" | "cell";
-  label: string;
-  terms: string[];
-}[] = [
-  {
-    key: "targeted",
-    label: "targeted therapy",
-    terms: ["targeted therapy", "tyrosine kinase inhibitor", "TKI"],
-  },
-  {
-    key: "immunotherapy",
-    label: "immunotherapy",
-    terms: ["immunotherapy", "checkpoint inhibitor", "PD-1", "PD-L1", "CTLA-4"],
-  },
-  {
-    key: "cell",
-    label: "cell therapy",
-    terms: ["cell therapy", "CAR T", "CAR-T", "TIL", "adoptive cell"],
-  },
-];
-
-type ClinicalTrialsApiResponse = {
-  studies?: Array<Record<string, unknown>>;
-  nextPageToken?: string;
-};
-
-export interface TrialSearchTerms {
-  condition: string;
-  biomarkers: string[];
-  location: string;
-  conditionKeywords: string[];
-  keywords: string[];
-  mutationKeywords: string[];
-  cancerSubtype?: string;
-  negativeKeywords: string[];
-  staging?: string;
-  treatmentStatus?: string;
-  demographics: {
-    sex?: "male" | "female" | "other";
-    minAge?: number;
-    maxAge?: number;
-  };
-}
-
-export interface TrialAssessment {
-  decision: keyof typeof DECISION_ORDER;
-  rationale: string;
-  matched_criteria: string[];
-  missing_information: string[];
-  relevanceScore?: number;
-}
-
-export interface ClinicalTrial {
-  nct_id: string;
-  title: string;
-  status: string;
-  statusKey: string;
-  phase?: string;
-  sponsor?: string;
-  location: string;
-  eligibility_criteria: string;
-  conditions?: string[];
-  studyType?: string;
-  primaryPurpose?: string;
-  interventionTypes?: string[];
-  diseaseMatchFactor?: number;
-  sex?: "male" | "female" | "all" | "unknown";
-  minAge?: number | null;
-  maxAge?: number | null;
-  fitScore?: number;
-  matchSignals?: string[];
-  warningSignals?: string[];
-  originTag?: string;
-}
-
-export type MatchTrialsInput = {
-  patientId: string;
-  contextSummary: string;
-  contextHash?: string;
-  language?: string;
-  searchOverrides?: Partial<TrialSearchTerms> & {
-    therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
-  };
-  strictLocation?: boolean;
-  assessmentLimit?: number;
-};
-
-type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
-type PreAssessmentOutcome = {
-  allowAssessment: boolean;
-  reasons: string[];
-};
-type TrialInclusionOutcome = {
-  include: boolean;
-  reasons: string[];
-};
-
-type QueryPlan = {
-  url: string;
-  originTag: string;
-};
-
-type LocationMatchTier = "none" | "country" | "region" | "city";
-
-type ParsedLocation = {
-  normalized: string;
-  parts: string[];
-  countryParts: Set<string>;
-  nonCountryParts: Set<string>;
-  hasPreference: boolean;
-};
-
-type PendingTrialAssessment = {
-  index: number;
-  trial: ClinicalTrial;
-  trialKey: string;
-};
-
-export type TrialAssessmentRequest = {
-  trialKey: string;
-  trialTitle: string;
-  nctId: string;
-  eligibilityCriteria: string;
-};
-
-type PreparedTrialAssessment = TrialAssessmentRequest & {
-  safeCriteria: string;
-};
-
-type BatchAssessmentResponseItem = Partial<TrialAssessment> & {
-  trialKey?: string;
-  key?: string;
-  nctId?: string;
-  matchedCriteria?: string[];
-  missingInformation?: string[];
-  relevance_score?: number;
-  relevanceScore?: number;
-};
+export type {
+  ClinicalTrial,
+  MatchTrialsInput,
+  TrialAssessment,
+  TrialAssessmentRequest,
+  TrialSearchTerms,
+} from "./types";
 
 export class TrialMatcherEngine {
   private readonly searchTermsCache = new Map<string, TrialSearchTerms>();
@@ -705,7 +448,7 @@ export class TrialMatcherEngine {
       MAX_CONTEXT_CHARS,
       "Patient context for batch assessments",
     );
-    const searchSignalText = this.formatSearchSignals(searchTerms);
+    const searchSignalText = formatSearchSignals(searchTerms);
     const assessmentBatches = this.buildAssessmentBatches(batchRequests, {
       safeContext,
       searchSignalText,
@@ -993,47 +736,12 @@ export class TrialMatcherEngine {
     language?: string,
   ): Promise<TrialSearchTerms> {
     let raw: string | null = null;
-    const languageNote =
-      language && language !== "en"
-        ? `Note: The patient summary may be in ${getLanguageName(language)}, but extract all medical terms in English.\n\n`
-        : "";
-
     const safeContext = this.truncateWithWarning(
       patientContext,
       MAX_CONTEXT_CHARS,
       "Patient context (extractSearchTerms)",
     );
-
-    const prompt = `${languageNote}Extract clinical trial search terms from this patient's medical summary.
-
-Rules:
-- Prefer precise biomarkers and gene variants when present (e.g. "BRAF V600E", "KRAS G12C", "EGFR exon 19 deletion", "ALK fusion").
-- If you find a specific variant, include both the gene symbol (e.g. "BRAF") and the variant token (e.g. "V600E") in mutationKeywords when possible.
-- Avoid generic, low-signal terms like "mutation", "positive", "abnormal", or drug names unless they are central eligibility markers.
-- DISTINGUISH SUBTYPES: If the patient has a specific cancer subtype (e.g., "Extrahepatic Cholangiocarcinoma" vs "Intrahepatic"), extract it in "cancerSubtype".
-- EXCLUSION TERMS: Identify terms that would make a trial irrelevant. For example, if patient has "Extrahepatic", "Intrahepatic" is a negative keyword. If patient has "High Bilirubin", "Normal Organ Function" might be a conflict, but focus on clear keyword mismatches like wrong subtype.
-
-Patient Summary:
-${safeContext}
-
-Return ONLY a JSON object with:
-{
-  "condition": "primary cancer type or condition",
-  "conditionKeywords": ["synonyms", "medical variations", "MeSH terms"],
-  "biomarkers": ["biomarker1", "biomarker2"],
-  "location": "city or state for proximity",
-  "keywords": ["additional disease keywords", "specific symptoms", "comorbidities"],
-  "mutationKeywords": ["KRAS", "EGFR", "BRAF", "V600E", "gene variants"],
-  "cancerSubtype": "specific subtype (e.g. Intrahepatic vs Extrahepatic) or null",
-  "negativeKeywords": ["terms that should NOT be in the trial title", "Intrahepatic", "Hepatocellular"],
-  "staging": "TNM or stage (e.g., Stage III)",
-  "treatmentStatus": "e.g. 'treatment naive', 'refractory', 'progression on first-line', 'second-line'",
-  "demographics": {
-    "sex": "male" | "female" | "other" | null,
-    "minAge": number | null,
-    "maxAge": number | null
-  }
-}`;
+    const prompt = buildSearchTermsPrompt({ safeContext, language });
 
     try {
       raw = await this.callModelWithFallback(
@@ -1774,11 +1482,6 @@ Return ONLY a JSON object with:
     language?: string,
   ): Promise<TrialAssessment> {
     let raw: string | null = null;
-    const languageInstruction =
-      language && language !== "en"
-        ? `LANGUAGE: Provide the rationale in ${getLanguageName(language)}. Keep medical terminology and trial criteria in English for clinical accuracy.\n\n`
-        : "";
-
     const safeContext = this.truncateWithWarning(
       patientContext,
       MAX_CONTEXT_CHARS,
@@ -1790,42 +1493,14 @@ Return ONLY a JSON object with:
       "Eligibility criteria",
     );
 
-    const prompt = `${languageInstruction}You are an expert clinical research associate assessing patient eligibility for a clinical trial.
-Perform a rigorous step-by-step analysis comparing the Patient Summary against the Eligibility Criteria.
-
-Patient Summary:
-${safeContext}
-
-Trial: ${trialTitle}
-NCT ID: ${nctId}
-Eligibility Criteria:
-${safeCriteria}
-
-Patient Matching Signals:
-${this.formatSearchSignals(searchSignals)}
-
-Task:
-1. Analyze Inclusion Criteria: Check if the patient meets each key inclusion criterion.
-2. Analyze Exclusion Criteria: Check if the patient triggers any exclusion criterion.
-3. Determine Eligibility:
-   - "Likely Eligible": Meets main inclusion criteria AND no exclusions found.
-   - "Potential Fit": Meets condition but some criteria are unclear/missing in patient summary.
-   - "More Information Needed": Critical criteria (like biomarkers or prior lines of therapy) are missing.
-   - "Likely Ineligible": Clearly fails an inclusion criterion OR meets an exclusion criterion.
-4. Calculate Relevance Score (0-100):
-   - 90-100: Perfect fit (Exact condition, exact biomarker, correct line of therapy).
-   - 70-89: Good fit (Matches condition & main criteria, minor unknowns).
-   - 50-69: Potential fit (Matches condition, but some criteria are ambiguous).
-   - <50: Poor fit or Ineligible.
-
-Return ONLY a JSON object:
-{
-  "decision": "Likely Eligible" | "Potential Fit" | "More Information Needed" | "Likely Ineligible",
-  "rationale": "Concise reasoning based on inclusion/exclusion analysis",
-  "matched_criteria": ["criterion1", "criterion2"],
-  "missing_information": ["specific info needed to confirm eligibility"],
-  "relevance_score": 0-100
-}`;
+    const prompt = buildEligibilityPrompt({
+      safeContext,
+      safeCriteria,
+      trialTitle,
+      nctId,
+      searchSignals,
+      language,
+    });
 
     try {
       raw = await this.callModelWithFallback(
@@ -1921,13 +1596,8 @@ Return ONLY a JSON object:
       MAX_CONTEXT_CHARS,
       "Patient context for batch assessments",
     );
-    const searchSignalText = this.formatSearchSignals(searchSignals);
-    const languageInstruction =
-      language && language !== "en"
-        ? `LANGUAGE: Provide the rationale in ${getLanguageName(language)}. Keep medical terminology and trial criteria in English for clinical accuracy.
-
-`
-        : "";
+    const searchSignalText = formatSearchSignals(searchSignals);
+    const languageInstruction = buildBatchLanguageInstruction(language);
 
     const batches = this.buildAssessmentBatches(trials, {
       safeContext,
@@ -2037,23 +1707,12 @@ Return ONLY a JSON object:
       notObject: 0,
       missingTrialKey: 0,
     };
-    const trialsSection = batch
-      .map((trial) =>
-        [
-          `Trial Key: ${trial.trialKey}`,
-          `Trial: ${trial.trialTitle}`,
-          `NCT ID: ${trial.nctId}`,
-          "Eligibility Criteria:",
-          trial.safeCriteria,
-        ].join("\n"),
-      )
-      .join("\n\n");
-
-    const prompt =
-      `${languageInstruction}You are an expert clinical research associate assessing patient eligibility for multiple clinical trials.\n` +
-      "Compare the patient summary against each trial and reason carefully about inclusion and exclusion criteria.\n\n" +
-      `Patient Summary:\n${safeContext}\n\nPatient Matching Signals:\n${searchSignalText}\n\nTrials:\n${trialsSection}\n\n` +
-      "Return ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, missing_information, and relevance_score (0-100).";
+    const { prompt, trialsSection } = buildAssessmentBatchPrompt({
+      languageInstruction,
+      safeContext,
+      searchSignalText,
+      trials: batch,
+    });
 
     try {
       const raw = await this.callModelWithFallback(
@@ -2233,113 +1892,20 @@ Return ONLY a JSON object:
     rankingScore: number;
     contextHash: string;
   }): InsertClinicalTrialMatch {
-    const now = new Date();
-    return {
-      id: crypto.randomUUID(),
+    return createTrialMatchRecordValue({
       patientId,
-      nctId: trial.nct_id.trim().toUpperCase(),
-      trialTitle: trial.title,
-      phase: trial.phase,
-      trialStatus: trial.status,
-      sponsor: trial.sponsor,
-      location: trial.location,
-      decision: assessment.decision,
+      trial,
+      assessment,
       rankingScore,
-      rationale: assessment.rationale,
-      matchedCriteria: JSON.stringify(assessment.matched_criteria),
-      missingInformation: JSON.stringify(assessment.missing_information),
       contextHash,
-      matchedAt: now,
-      createdAt: now,
-    };
+    });
   }
 
   private async replaceTrialMatches(
     patientId: string,
     records: InsertClinicalTrialMatch[],
   ): Promise<void> {
-    const D1_BATCH_SIZE = 5;
-    const dedupedByNct = new Map<string, InsertClinicalTrialMatch>();
-
-    for (const record of records) {
-      const normalizedNctId = record.nctId.trim().toUpperCase();
-      const normalizedRecord = {
-        ...record,
-        nctId: normalizedNctId,
-      };
-      const existing = dedupedByNct.get(normalizedNctId);
-      if (
-        !existing ||
-        normalizedRecord.rankingScore > existing.rankingScore ||
-        (normalizedRecord.rankingScore === existing.rankingScore &&
-          normalizedRecord.matchedAt > existing.matchedAt)
-      ) {
-        dedupedByNct.set(normalizedNctId, normalizedRecord);
-      }
-    }
-
-    const dedupedRecords = Array.from(dedupedByNct.values());
-
-    if (dedupedRecords.length === 0) {
-      await this.db
-        .delete(clinicalTrialMatches)
-        .where(eq(clinicalTrialMatches.patientId, patientId));
-      return;
-    }
-
-    // Upsert first. Stale cleanup happens only after every insert succeeds so
-    // a partial write cannot wipe the patient's previous result set.
-    for (let i = 0; i < dedupedRecords.length; i += D1_BATCH_SIZE) {
-      const batch = dedupedRecords.slice(i, i + D1_BATCH_SIZE);
-      await this.db
-        .insert(clinicalTrialMatches)
-        .values(batch)
-        .onConflictDoUpdate({
-          target: [clinicalTrialMatches.patientId, clinicalTrialMatches.nctId],
-          set: {
-            id: sql`excluded.id`,
-            trialTitle: sql`excluded.trial_title`,
-            phase: sql`excluded.phase`,
-            trialStatus: sql`excluded.trial_status`,
-            sponsor: sql`excluded.sponsor`,
-            location: sql`excluded.location`,
-            decision: sql`excluded.decision`,
-            rankingScore: sql`excluded.ranking_score`,
-            rationale: sql`excluded.rationale`,
-            matchedCriteria: sql`excluded.matched_criteria`,
-            missingInformation: sql`excluded.missing_information`,
-            contextHash: sql`excluded.context_hash`,
-            matchedAt: sql`excluded.matched_at`,
-            createdAt: sql`excluded.created_at`,
-          },
-        });
-    }
-
-    const incomingNctIds = new Set(
-      dedupedRecords.map((record) => record.nctId.trim().toUpperCase()),
-    );
-    const existingRows = await this.db
-      .select({
-        id: clinicalTrialMatches.id,
-        nctId: clinicalTrialMatches.nctId,
-      })
-      .from(clinicalTrialMatches)
-      .where(eq(clinicalTrialMatches.patientId, patientId));
-    const staleIds = existingRows
-      .filter((row) => !incomingNctIds.has(row.nctId.trim().toUpperCase()))
-      .map((row) => row.id);
-
-    for (let i = 0; i < staleIds.length; i += D1_BATCH_SIZE) {
-      const batch = staleIds.slice(i, i + D1_BATCH_SIZE);
-      await this.db
-        .delete(clinicalTrialMatches)
-        .where(
-          and(
-            eq(clinicalTrialMatches.patientId, patientId),
-            inArray(clinicalTrialMatches.id, batch),
-          ),
-        );
-    }
+    await replaceTrialMatchesValue(this.db, patientId, records);
   }
 
   private normalizeSearchTerms(
@@ -3201,66 +2767,6 @@ Return ONLY a JSON object:
     if (normalized.includes("ineligible")) return "Likely Ineligible";
     if (normalized.includes("not assessed")) return "Not Assessed";
     return "Unknown";
-  }
-
-  private formatSearchSignals(searchSignals: TrialSearchTerms): string {
-    const biomarkerText =
-      searchSignals.biomarkers.length > 0
-        ? searchSignals.biomarkers.join(", ")
-        : "None specified";
-
-    const mutationText =
-      searchSignals.mutationKeywords.length > 0
-        ? searchSignals.mutationKeywords.join(", ")
-        : "None specified";
-
-    const keywordsText =
-      searchSignals.keywords.length > 0
-        ? searchSignals.keywords.join(", ")
-        : "None specified";
-
-    const negativeKeywordsText =
-      searchSignals.negativeKeywords.length > 0
-        ? searchSignals.negativeKeywords.join(", ")
-        : "None specified";
-
-    const stagingText = searchSignals.staging || "Not specified";
-    const treatmentStatusText =
-      searchSignals.treatmentStatus || "Not specified";
-
-    const demographicsParts: string[] = [];
-    if (searchSignals.demographics.sex) {
-      demographicsParts.push(
-        `Sex: ${searchSignals.demographics.sex.toUpperCase()}`,
-      );
-    }
-    const { minAge, maxAge } = searchSignals.demographics;
-    if (minAge !== undefined || maxAge !== undefined) {
-      if (minAge !== undefined && maxAge !== undefined && maxAge !== minAge) {
-        demographicsParts.push(`Age: ${minAge}-${maxAge}`);
-      } else if (minAge !== undefined) {
-        demographicsParts.push(`Age: ${minAge}+`);
-      } else if (maxAge !== undefined) {
-        demographicsParts.push(`Age: ≤${maxAge}`);
-      }
-    }
-    const demographicsText =
-      demographicsParts.length > 0
-        ? demographicsParts.join(", ")
-        : "Not specified";
-
-    return [
-      `Condition focus: ${searchSignals.condition}`,
-      `Subtype focus: ${searchSignals.cancerSubtype || "None specified"}`,
-      `Biomarkers of interest: ${biomarkerText}`,
-      `Mutation keywords: ${mutationText}`,
-      `Additional keywords: ${keywordsText}`,
-      `Negative keywords: ${negativeKeywordsText}`,
-      `Staging: ${stagingText}`,
-      `Treatment status: ${treatmentStatusText}`,
-      `Location preference: ${searchSignals.location}`,
-      `Patient demographics: ${demographicsText}`,
-    ].join("\n");
   }
 
   private toStringArray(value: unknown): string[] {
