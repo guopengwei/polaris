@@ -87,7 +87,11 @@ async function loadLatestDocumentInsights(
           })
           .from(documentInsights)
           .where(eq(documentInsights.documentId, documentId))
-          .orderBy(desc(documentInsights.updatedAt))
+          .orderBy(
+            desc(documentInsights.updatedAt),
+            desc(documentInsights.createdAt),
+            desc(documentInsights.jobId),
+          )
           .limit(1);
         return row ?? null;
       }),

@@ -366,15 +366,18 @@ describe("molecular tumor board worker", () => {
     documentId: string;
     markdown: string;
     updatedAt: Date;
+    createdAt?: Date;
+    jobId?: string;
   }) {
-    const jobId = randomUUID();
+    const jobId = input.jobId ?? randomUUID();
+    const createdAt = input.createdAt ?? input.updatedAt;
     await context.db.insert(documentProcessingJobs).values({
       id: jobId,
       documentId: input.documentId,
       patientId: input.patientId,
       jobType: "ingestion",
       status: "completed",
-      queuedAt: input.updatedAt,
+      queuedAt: createdAt,
       updatedAt: input.updatedAt,
     });
     await context.db.insert(documentInsights).values({
@@ -383,7 +386,7 @@ describe("molecular tumor board worker", () => {
       patientId: input.patientId,
       markdown: input.markdown,
       extractedText: input.markdown,
-      createdAt: input.updatedAt,
+      createdAt,
       updatedAt: input.updatedAt,
     });
   }
@@ -606,6 +609,7 @@ describe("molecular tumor board worker", () => {
     const sources = await seedDocuments(patientId);
     const olderInsightAt = new Date(Date.now() - 10_000);
     const newerInsightAt = new Date(Date.now() + 10_000);
+    const equalTimestampInsightAt = new Date(Date.now() + 20_000);
 
     await insertInsight({
       patientId,
@@ -618,6 +622,22 @@ describe("molecular tumor board worker", () => {
       documentId: sources.pathologyReport.documentId,
       markdown: "NEWER PATHOLOGY TEXT",
       updatedAt: newerInsightAt,
+    });
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",
+      updatedAt: equalTimestampInsightAt,
+      createdAt: equalTimestampInsightAt,
+      jobId: "mtb-tie-a-pathology",
+    });
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: "EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT",
+      updatedAt: equalTimestampInsightAt,
+      createdAt: equalTimestampInsightAt,
+      jobId: "mtb-tie-z-pathology",
     });
     await insertInsight({
       patientId,
@@ -674,9 +694,12 @@ describe("molecular tumor board worker", () => {
     await execution.flush();
 
     const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
-    expect(requestBody).toContain("NEWER PATHOLOGY TEXT");
+    expect(requestBody).toContain("EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT");
     expect(requestBody).toContain("NEWER GENOMICS TEXT");
     expect(requestBody).not.toContain("OLDER PATHOLOGY TEXT");
+    expect(requestBody).not.toContain(
+      "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",
+    );
     expect(requestBody).not.toContain("OLDER GENOMICS TEXT");
     expect(retry).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalledTimes(1);

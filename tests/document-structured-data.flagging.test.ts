@@ -12,6 +12,7 @@ import {
 
 import {
   biomarkerResults,
+  documentEntities,
   documentProcessingJobs,
   documents,
   patientProfiles,
@@ -61,7 +62,10 @@ describe("biomarker is_flagged logic", () => {
 
   beforeEach(async () => {
     // Seed user, document, and processing job
+    await ctx.db.delete(documentEntities);
     await ctx.db.delete(biomarkerResults);
+    await ctx.db.delete(timelineEvents);
+    await ctx.db.delete(patientProfiles);
     await ctx.db.delete(documentProcessingJobs);
     await ctx.db.delete(documents);
     await ctx.db.delete(user);
@@ -555,6 +559,40 @@ describe("biomarker is_flagged logic", () => {
     expect(profile?.primaryDiagnosis).toBe(
       "Suspected hepatocellular carcinoma (HCC)",
     );
+  });
+
+  it("deduplicates extracted document entities before persistence", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        entities: {
+          diagnoses: ["NSCLC", "nsclc", " NSCLC "],
+          treatments: ["Osimertinib", "osimertinib"],
+          medications: ["Metformin", "metformin"],
+        },
+      },
+    });
+
+    const rows = await ctx.db
+      .select({
+        entityType: documentEntities.entityType,
+        value: documentEntities.value,
+      })
+      .from(documentEntities)
+      .where(eq(documentEntities.documentId, documentId));
+
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { entityType: "diagnosis", value: "NSCLC" },
+        { entityType: "treatment", value: "Osimertinib" },
+        { entityType: "medication", value: "Metformin" },
+      ]),
+    );
+    expect(rows).toHaveLength(3);
   });
 
   it("does not backfill the patient profile from incidental lab diagnoses alone", async () => {
