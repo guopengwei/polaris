@@ -1,45 +1,32 @@
 import type { GoogleGenAI, ToolListUnion } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
-import { HttpError } from "@workers/shared/errors";
 import { createGeminiClient } from "@workers/shared/gemini";
-import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
-import {
-  createLlmJob,
-  ensureClaimableLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
-import {
-  type NormaliseEnumRule,
-  normaliseEnum,
-  normaliseEnumInput,
-  normaliseStringArray,
-} from "@workers/shared/normalise";
-import {
-  loadLatestSnapshot,
-  loadSnapshotByHash,
-} from "@workers/shared/patient-snapshot";
-import {
-  createLlmJobQueueMessage,
-  createSecondOpinionQueueMessage,
-  normalizeQueueLanguage,
-} from "@workers/shared/queues";
+import { normaliseStringArray } from "@workers/shared/normalise";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   guidelineAnalysisRuns,
-  guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
-import type { LanguageCode } from "~/lib/i18n/types";
-import { safeParseJson } from "~/lib/json";
 import {
   MAX_JOB_LATENCY_MS,
   RETRY_SCHEDULE_SECONDS,
   SECOND_OPINION_MAX_ATTEMPTS,
 } from "./retry";
+import {
+  buildSecondOpinionLanguageCandidates,
+  normaliseConfidence,
+  normaliseDiagnosticCertaintyAssessment,
+  normaliseNccnCategory,
+  normalisePriority,
+  normaliseRedFlagSeverity,
+  normaliseSecondOpinionLanguage,
+  normaliseUrgency,
+} from "./serialize";
 import {
   type AlternativeTreatment,
   type ClinicalTrialMatch,
@@ -47,7 +34,6 @@ import {
   type DifferentialDiagnosis,
   type DoctorQuestion,
   type IdentifiedGap,
-  type NCCNCategory,
   type PatientAction,
   type Priority,
   type RecommendedTest,
@@ -64,15 +50,7 @@ export type SecondOpinionRouteContext = RouteContext<SecondOpinionWorkerEnv>;
 export type SecondOpinionClient = { google: GoogleGenAI };
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
-type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
 type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
-
-type SecondOpinionScheduleJobResult = {
-  id: string | null;
-  contextHash: string;
-  cached: boolean;
-  queued: boolean;
-};
 
 export const SECOND_OPINION_MODEL = "gemini-3.5-flash";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
@@ -91,17 +69,21 @@ export const SECOND_OPINION_QUESTIONS = [
 ];
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 
-function normalizeSuppliedJobId(jobId: string | undefined): string | undefined {
-  const normalized = jobId?.trim();
-  return normalized ? normalized : undefined;
-}
-
 export { SECOND_OPINION_BASELINE_GUIDELINE_ID };
+export {
+  createSecondOpinionJobImpl,
+  loadJob,
+  loadSecondOpinionByContextOnly,
+} from "./jobs";
 export {
   MAX_JOB_LATENCY_MS,
   RETRY_SCHEDULE_SECONDS,
   SECOND_OPINION_MAX_ATTEMPTS,
 };
+export {
+  normaliseSecondOpinionLanguage,
+  serializeSecondOpinion,
+} from "./serialize";
 export type {
   AlternativeTreatment,
   ClinicalTrialMatch,
@@ -151,76 +133,6 @@ export async function loadSecondOpinion(
     .orderBy(desc(secondOpinionReports.generatedAt))
     .limit(1);
   return records[0] ?? null;
-}
-
-export async function loadSecondOpinionByContextOnly(
-  context: SecondOpinionRouteContext,
-  input: {
-    patientId: string;
-    guidelineId: string;
-    contextHash: string;
-    questionHash: string;
-    language: string;
-  },
-): Promise<SecondOpinionRow | null> {
-  const db = getWorkerDb(context.env);
-  const resolvedLanguage = normaliseSecondOpinionLanguage(input.language);
-  const languageCandidates =
-    buildSecondOpinionLanguageCandidates(resolvedLanguage);
-  const records = await db
-    .select()
-    .from(secondOpinionReports)
-    .where(
-      and(
-        eq(secondOpinionReports.patientId, input.patientId),
-        eq(secondOpinionReports.guidelineId, input.guidelineId),
-        eq(secondOpinionReports.contextHash, input.contextHash),
-        eq(secondOpinionReports.questionHash, input.questionHash),
-        inArray(secondOpinionReports.language, languageCandidates),
-      ),
-    )
-    .orderBy(desc(secondOpinionReports.generatedAt))
-    .limit(1);
-  return records[0] ?? null;
-}
-
-async function loadLatestInFlightSecondOpinionJob(
-  context: SecondOpinionRouteContext,
-  input: {
-    patientId: string;
-    guidelineId: string;
-    contextHash: string;
-    questionHash: string;
-    language: string;
-  },
-): Promise<SecondOpinionJobRow | null> {
-  const db = getWorkerDb(context.env);
-  const language = normaliseSecondOpinionLanguage(input.language);
-  const records = await db
-    .select()
-    .from(guidelineJobs)
-    .where(
-      and(
-        eq(guidelineJobs.type, "second-opinion"),
-        eq(guidelineJobs.patientId, input.patientId),
-        eq(guidelineJobs.guidelineId, input.guidelineId),
-        eq(guidelineJobs.contextHash, input.contextHash),
-        eq(guidelineJobs.questionHash, input.questionHash),
-        eq(guidelineJobs.language, language),
-        inArray(guidelineJobs.status, ["queued", "processing"]),
-      ),
-    )
-    .orderBy(desc(guidelineJobs.queuedAt))
-    .limit(1);
-
-  const job = records[0] ?? null;
-  if (!job) return null;
-
-  if (Date.now() - job.queuedAt.getTime() > MAX_JOB_LATENCY_MS) {
-    return null;
-  }
-
-  return job;
 }
 
 export async function findAnalysisRun(
@@ -344,26 +256,6 @@ export async function upsertSecondOpinion(
     throw new Error("Failed to load second opinion after upsert");
   }
   return stored;
-}
-
-export function serializeSecondOpinion(row: SecondOpinionRow) {
-  return {
-    id: row.id,
-    analysisRunId: row.analysisRunId,
-    patientId: row.patientId,
-    guidelineId: row.guidelineId,
-    contextHash: row.contextHash,
-    questionHash: row.questionHash,
-    language: normalizeQueueLanguage(row.language),
-    questions: safeParseJson<string[]>(row.questions) ?? [],
-    report: safeParseJson<SecondOpinionPayload>(row.report),
-    status: row.status,
-    model: row.model,
-    latencyMs: row.latencyMs,
-    metadata: safeParseJson<Record<string, unknown>>(row.metadata),
-    generatedAt: toIsoString(row.generatedAt),
-    updatedAt: toIsoString(row.updatedAt),
-  };
 }
 
 export async function performSecondOpinion(
@@ -846,348 +738,6 @@ Generate your second opinion now, following the 5-step reasoning framework above
   };
 }
 
-export async function createSecondOpinionJobImpl(
-  context: SecondOpinionRouteContext,
-  input: {
-    jobId?: string;
-    patientId: string;
-    guidelineId: string;
-    contextHash?: string;
-    questions: string[];
-    questionHash: string;
-    force?: boolean;
-    language?: string;
-  },
-): Promise<{
-  id: string | null;
-  contextHash: string;
-  cached: boolean;
-  queued: boolean;
-}> {
-  const db = getWorkerDb(context.env);
-  const runtimeV2Enabled = isLlmJobRuntimeV2SecondOpinionEnabled(context.env);
-  const queue = (context.env as Env & { SECOND_OPINION_QUEUE?: Queue })
-    .SECOND_OPINION_QUEUE;
-  if (!queue) {
-    throw new HttpError(503, "Second opinion queue is not configured", {
-      code: "second_opinion_queue_missing",
-    });
-  }
-
-  const snapshot = input.contextHash
-    ? await loadSnapshotByHash(context, input.patientId, input.contextHash)
-    : await loadLatestSnapshot(context, input.patientId);
-  if (!snapshot) {
-    throw new HttpError(
-      400,
-      input.contextHash
-        ? "No context snapshot found for provided hash"
-        : "No context snapshot available for patient",
-      {
-        code: "snapshot_missing",
-        expose: true,
-      },
-    );
-  }
-
-  const language = normaliseSecondOpinionLanguage(input.language);
-  const suppliedJobId = normalizeSuppliedJobId(input.jobId);
-
-  if (suppliedJobId) {
-    const existingJob = await loadJob(context, suppliedJobId);
-    if (existingJob) {
-      assertSuppliedSecondOpinionJobMatches(existingJob, {
-        patientId: input.patientId,
-        guidelineId: input.guidelineId,
-        contextHash: snapshot.inputHash,
-        questionHash: input.questionHash,
-        language,
-      });
-      return reuseSuppliedSecondOpinionJob(context, existingJob);
-    }
-  }
-
-  const inFlight = await loadLatestInFlightSecondOpinionJob(context, {
-    patientId: input.patientId,
-    guidelineId: input.guidelineId,
-    contextHash: snapshot.inputHash,
-    questionHash: input.questionHash,
-    language,
-  });
-
-  if (inFlight) {
-    return {
-      id: inFlight.id,
-      contextHash: snapshot.inputHash,
-      cached: false,
-      queued: false,
-    };
-  }
-
-  if (!input.force) {
-    const existingOpinion = await loadSecondOpinionByContextOnly(context, {
-      patientId: input.patientId,
-      guidelineId: input.guidelineId,
-      contextHash: snapshot.inputHash,
-      questionHash: input.questionHash,
-      language,
-    });
-    if (existingOpinion?.status === "completed") {
-      return {
-        id: null,
-        contextHash: snapshot.inputHash,
-        cached: true,
-        queued: false,
-      };
-    }
-  }
-
-  const jobId = suppliedJobId ?? crypto.randomUUID();
-  const now = new Date();
-  try {
-    await db.insert(guidelineJobs).values({
-      id: jobId,
-      type: "second-opinion",
-      patientId: input.patientId,
-      guidelineId: input.guidelineId,
-      contextHash: snapshot.inputHash,
-      questionHash: input.questionHash,
-      language,
-      status: "queued",
-      attempts: 0,
-      maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
-      payload: JSON.stringify({
-        questions: input.questions,
-        force: input.force ?? false,
-        language,
-      }),
-      queuedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    });
-  } catch (error) {
-    if (suppliedJobId && isSecondOpinionJobIdConflictError(error)) {
-      const existingJob = await loadJob(context, suppliedJobId);
-      if (existingJob) {
-        assertSuppliedSecondOpinionJobMatches(existingJob, {
-          patientId: input.patientId,
-          guidelineId: input.guidelineId,
-          contextHash: snapshot.inputHash,
-          questionHash: input.questionHash,
-          language,
-        });
-        return reuseSuppliedSecondOpinionJob(context, existingJob);
-      }
-    }
-    throw error;
-  }
-
-  if (runtimeV2Enabled) {
-    await createLlmJob(db, {
-      id: jobId,
-      worker: "second-opinion",
-      jobType: "second-opinion",
-      patientId: input.patientId,
-      requestedBy: input.patientId,
-      phase: "default",
-      priority: "interactive",
-      maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
-      payload: {
-        guidelineId: input.guidelineId,
-        contextHash: snapshot.inputHash,
-        questionHash: input.questionHash,
-        questions: input.questions,
-        force: input.force ?? false,
-        language,
-      },
-      availableAt: now,
-      queuedAt: now,
-      legacyTable: "guideline_jobs",
-      legacyJobId: jobId,
-    });
-  }
-
-  const message = createSecondOpinionQueueMessage({
-    jobId,
-    patientId: input.patientId,
-    guidelineId: input.guidelineId,
-    contextHash: snapshot.inputHash,
-    questionHash: input.questionHash,
-    questions: input.questions,
-    force: input.force ?? false,
-    language,
-  });
-  const canonicalMessage = createLlmJobQueueMessage({
-    jobId,
-    worker: "second-opinion",
-    jobType: "second-opinion",
-    phase: "default",
-    attempt: 0,
-  });
-  if (runtimeV2Enabled) {
-    await queue.send(canonicalMessage);
-  } else {
-    await queue.send(message);
-  }
-  return {
-    id: jobId,
-    contextHash: snapshot.inputHash,
-    cached: false,
-    queued: true,
-  };
-}
-
-function assertSuppliedSecondOpinionJobMatches(
-  job: SecondOpinionJobRow,
-  expected: {
-    patientId: string;
-    guidelineId: string;
-    contextHash: string;
-    questionHash: string;
-    language: string;
-  },
-) {
-  const mismatched =
-    job.type !== "second-opinion" ||
-    job.patientId !== expected.patientId ||
-    job.guidelineId !== expected.guidelineId ||
-    job.contextHash !== expected.contextHash ||
-    job.questionHash !== expected.questionHash ||
-    normaliseSecondOpinionLanguage(job.language) !== expected.language;
-
-  if (mismatched) {
-    throw new HttpError(
-      409,
-      "Supplied jobId belongs to another second-opinion job",
-      {
-        code: "second_opinion_job_id_conflict",
-        expose: true,
-      },
-    );
-  }
-}
-
-async function reuseSuppliedSecondOpinionJob(
-  context: SecondOpinionRouteContext,
-  job: SecondOpinionJobRow,
-): Promise<SecondOpinionScheduleJobResult> {
-  if (job.status !== "completed") {
-    await enqueueSecondOpinionJobMessage(context, job);
-  }
-
-  return {
-    id: job.id,
-    contextHash: job.contextHash ?? "",
-    cached: job.status === "completed",
-    queued: job.status !== "completed",
-  };
-}
-
-async function enqueueSecondOpinionJobMessage(
-  context: SecondOpinionRouteContext,
-  job: SecondOpinionJobRow,
-): Promise<void> {
-  const queue = (context.env as Env & { SECOND_OPINION_QUEUE?: Queue })
-    .SECOND_OPINION_QUEUE;
-  if (!queue) {
-    throw new HttpError(503, "Second opinion queue is not configured", {
-      code: "second_opinion_queue_missing",
-    });
-  }
-
-  if (!job.guidelineId || !job.contextHash || !job.questionHash) {
-    throw new HttpError(409, "Stored second-opinion job is incomplete", {
-      code: "second_opinion_job_incomplete",
-      expose: true,
-    });
-  }
-
-  const payload = safeParseJson<Record<string, unknown>>(job.payload) ?? {};
-  const questions = Array.isArray(payload.questions)
-    ? payload.questions.filter((question): question is string => {
-        return typeof question === "string";
-      })
-    : [];
-  const force = typeof payload.force === "boolean" ? payload.force : undefined;
-
-  if (isLlmJobRuntimeV2SecondOpinionEnabled(context.env)) {
-    const db = getWorkerDb(context.env);
-    const ensured = await ensureClaimableLlmJob(db, {
-      id: job.id,
-      worker: "second-opinion",
-      jobType: "second-opinion",
-      patientId: job.patientId,
-      requestedBy: job.patientId,
-      phase: "default",
-      priority: "interactive",
-      maxAttempts: job.maxAttempts ?? SECOND_OPINION_MAX_ATTEMPTS,
-      payload: {
-        guidelineId: job.guidelineId,
-        contextHash: job.contextHash,
-        questionHash: job.questionHash,
-        questions,
-        force: force ?? false,
-        language: job.language,
-      },
-      availableAt: new Date(),
-      queuedAt: new Date(),
-      legacyTable: "guideline_jobs",
-      legacyJobId: job.id,
-    });
-    if (!ensured.shouldEnqueue) {
-      return;
-    }
-
-    await queue.send(
-      createLlmJobQueueMessage({
-        jobId: job.id,
-        worker: "second-opinion",
-        jobType: "second-opinion",
-        phase: ensured.job.phase,
-        attempt: ensured.job.attempt,
-      }),
-    );
-    return;
-  }
-
-  await queue.send(
-    createSecondOpinionQueueMessage({
-      jobId: job.id,
-      patientId: job.patientId,
-      guidelineId: job.guidelineId,
-      contextHash: job.contextHash,
-      questionHash: job.questionHash,
-      questions,
-      force,
-      language: job.language,
-    }),
-  );
-}
-
-function isSecondOpinionJobIdConflictError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-  const message = error.message.toLowerCase();
-  return (
-    message.includes("guideline_jobs.id") ||
-    message.includes("unique constraint failed: guideline_jobs.id")
-  );
-}
-
-export async function loadJob(
-  context: SecondOpinionRouteContext,
-  jobId: string,
-): Promise<SecondOpinionJobRow | null> {
-  const db = getWorkerDb(context.env);
-  const records = await db
-    .select()
-    .from(guidelineJobs)
-    .where(eq(guidelineJobs.id, jobId))
-    .limit(1);
-  return records[0] ?? null;
-}
-
 export async function updateSecondOpinionStage(
   context: SecondOpinionRouteContext,
   input: {
@@ -1257,147 +807,4 @@ export async function updateSecondOpinionStage(
       updatedAt: now,
     });
   }
-}
-
-const CONFIDENCE_RULES = [
-  { value: "high", includes: ["high"] },
-  {
-    value: "moderate",
-    aliases: ["medium", "mid"],
-    includes: ["moderate", "medium"],
-  },
-  { value: "low", includes: ["low"] },
-] as const satisfies readonly NormaliseEnumRule<Confidence>[];
-
-function normaliseConfidence(
-  value: unknown,
-  fallback: Confidence = "moderate",
-): Confidence {
-  return normaliseEnum(value, CONFIDENCE_RULES, fallback);
-}
-
-type DiagnosticCertaintyAssessment =
-  SecondOpinionPayload["diagnosticCertainty"]["assessment"];
-
-function normaliseDiagnosticCertaintyAssessment(
-  value: unknown,
-  fallback: DiagnosticCertaintyAssessment = "needs_verification",
-): DiagnosticCertaintyAssessment {
-  const normalized = normaliseEnumInput(value);
-  if (normalized === "high") return "high";
-  if (normalized === "moderate" || normalized === "medium") return "moderate";
-  if (
-    normalized === "needs_verification" ||
-    normalized === "needsverify" ||
-    normalized.includes("verify") ||
-    normalized.includes("uncertain")
-  ) {
-    return "needs_verification";
-  }
-  return fallback;
-}
-
-const URGENCY_RULES = [
-  { value: "immediate", aliases: ["urgent", "asap"], includes: ["immed"] },
-  { value: "high", includes: ["high"] },
-  { value: "moderate", aliases: ["medium"], includes: ["moderate", "medium"] },
-  { value: "routine", aliases: ["low"], includes: ["routine", "low"] },
-] as const satisfies readonly NormaliseEnumRule<Urgency>[];
-
-function normaliseUrgency(
-  value: unknown,
-  fallback: Urgency = "routine",
-): Urgency {
-  return normaliseEnum(value, URGENCY_RULES, fallback);
-}
-
-const PRIORITY_RULES = [
-  { value: "critical", aliases: ["urgent", "asap"], includes: ["crit"] },
-  {
-    value: "important",
-    aliases: ["high", "medium"],
-    includes: ["import"],
-  },
-  { value: "helpful", aliases: ["low"], includes: ["help"] },
-] as const satisfies readonly NormaliseEnumRule<Priority>[];
-
-function normalisePriority(
-  value: unknown,
-  fallback: Priority = "helpful",
-): Priority {
-  return normaliseEnum(value, PRIORITY_RULES, fallback);
-}
-
-type RedFlagSeverity = RedFlag["severity"];
-
-const RED_FLAG_SEVERITY_RULES = [
-  { value: "critical", includes: ["crit"] },
-  { value: "high", includes: ["high", "severe"] },
-  { value: "moderate", aliases: ["medium"] },
-] as const satisfies readonly NormaliseEnumRule<RedFlagSeverity>[];
-
-function normaliseRedFlagSeverity(
-  value: unknown,
-  fallback: RedFlagSeverity = "moderate",
-): RedFlagSeverity {
-  return normaliseEnum(value, RED_FLAG_SEVERITY_RULES, fallback);
-}
-
-function normaliseNccnCategory(value: unknown): NCCNCategory | undefined {
-  if (value == null) return undefined;
-  if (typeof value !== "string") return undefined;
-  const normalized = value.trim().toUpperCase().replace(/\s+/g, "");
-  if (
-    !normalized ||
-    normalized === "N/A" ||
-    normalized === "NA" ||
-    normalized === "NONE"
-  ) {
-    return undefined;
-  }
-  if (normalized === "1") return "1";
-  if (normalized === "2A") return "2A";
-  if (normalized === "2B") return "2B";
-  if (normalized === "3") return "3";
-  return undefined;
-}
-
-export function normaliseSecondOpinionLanguage(
-  language?: string | null,
-): LanguageCode {
-  const resolved = normalizeQueueLanguage(language);
-
-  if (typeof language === "string") {
-    const trimmed = language.trim();
-    if (trimmed) {
-      const normalizedInput = trimmed.replace(/_/g, "-").toLowerCase();
-      const englishish =
-        normalizedInput === "en" || normalizedInput.startsWith("en-");
-
-      if (resolved === "en" && !englishish) {
-        console.warn(
-          "[second-opinion] Unsupported language, defaulting to en",
-          {
-            language: trimmed,
-          },
-        );
-      }
-    }
-  }
-
-  return resolved;
-}
-
-function buildSecondOpinionLanguageCandidates(
-  language: LanguageCode,
-): string[] {
-  const candidates = new Set<string>();
-  candidates.add(language);
-  candidates.add(language.toLowerCase());
-  return [...candidates];
-}
-
-function toIsoString(value: Date | null): string | null {
-  if (!value) return null;
-  return value.toISOString();
 }
