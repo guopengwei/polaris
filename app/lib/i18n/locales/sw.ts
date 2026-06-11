@@ -2066,6 +2066,8 @@ export const sw: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Imetambuliwa maudhui ya {detectedMime} ingawa faili lilitangazwa kama {declaredMime}.",
           uploadFailed: "Kupakia kumeshindwa. Tafadhali jaribu tena.",
+          uploadQueuedForRetry:
+            "Hati imepakiwa, lakini uchakataji haukuweza kuanza bado. Tutajaribu tena kiotomatiki.",
           paymentRequiredToast: "Ongeza krediti ili kupakia na kuchakata hati.",
           onlyPatientsCanUploadDocuments:
             "Wagonjwa pekee ndio wanaoweza kupakia hati.",

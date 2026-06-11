@@ -3771,6 +3771,8 @@ export const th: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "ตรวจพบเนื้อหา {detectedMime} แม้ว่าไฟล์จะระบุเป็น {declaredMime}",
           uploadFailed: "การอัปโหลดล้มเหลว โปรดลองใหม่อีกครั้ง",
+          uploadQueuedForRetry:
+            "อัปโหลดเอกสารแล้ว แต่ยังไม่สามารถเริ่มประมวลผลได้ เราจะลองใหม่โดยอัตโนมัติ",
           unreachable: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้",
           documentFileRequired: "ต้องระบุไฟล์เอกสาร",
           onlyPatientsCanUploadDocuments: "เฉพาะผู้ป่วยเท่านั้นที่สามารถอัปโหลดเอกสารได้",

@@ -39,6 +39,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   const title = formData.get("title");
   const documentType = formData.get("documentType");
+  const idempotencyKey = formData.get("idempotencyKey");
   const requestedPatientId = formData.get("patientId");
   const traceId = crypto.randomUUID();
 
@@ -97,6 +98,8 @@ export async function action({ request, context }: Route.ActionArgs) {
       file: fileEntry,
       title: typeof title === "string" ? title : undefined,
       documentType: typeof documentType === "string" ? documentType : undefined,
+      idempotencyKey:
+        typeof idempotencyKey === "string" ? idempotencyKey : undefined,
       traceId,
       language: effectiveLanguage.language,
       uiLanguage: languageResolution.language,

@@ -3736,6 +3736,8 @@ export const zh: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "检测到 {detectedMime} 内容，但文件声明为 {declaredMime}。",
           uploadFailed: "上传失败，请重试。",
+          uploadQueuedForRetry:
+            "文档已上传，但处理暂时无法开始。我们会自动重试。",
           onlyPatientsCanUploadDocuments: "仅患者可以上传文档。",
           documentFileRequired: "需要上传文档文件。",
           processingStarted: "文档已上传，处理已开始。",

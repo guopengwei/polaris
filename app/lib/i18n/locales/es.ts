@@ -4021,6 +4021,8 @@ export const es: TranslationDictionaryOverride = {
             "Se detectó contenido {detectedMime} aunque el archivo se declaró como {declaredMime}.",
           uploadFailed:
             "Error al subir el archivo. Por favor, inténtalo de nuevo.",
+          uploadQueuedForRetry:
+            "Documento subido, pero el procesamiento aún no pudo comenzar. Lo reintentaremos automáticamente.",
           onlyPatientsCanUploadDocuments:
             "Solo los pacientes pueden subir documentos.",
           documentFileRequired: "Se requiere el archivo del documento.",
