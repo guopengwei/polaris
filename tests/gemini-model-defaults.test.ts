@@ -63,7 +63,7 @@ describe("Gemini model defaults", () => {
       "workers/doc/recovery-gemini.ts",
       "workers/guideline/shared.ts",
       "workers/second-opinion/shared.ts",
-      "workers/trial-matcher/engine.ts",
+      "workers/trial-matcher/constants.ts",
       "workers/molecular-tumor-board/index.ts",
       "workers/pro-reports/index.ts",
       "app/lib/constants/deep-search.ts",
