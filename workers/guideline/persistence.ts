@@ -1,0 +1,331 @@
+import { getWorkerDb } from "@workers/shared/database";
+import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
+import { finalizeJobPayment } from "@workers/shared/payment";
+import {
+  type GuidelineQueueMessage,
+  normalizeQueueLanguage,
+} from "@workers/shared/queues";
+import { and, eq } from "drizzle-orm";
+import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
+  integrationDeadLetters,
+} from "~/lib/database/schema";
+import { computeGuidelineRetryPlan } from "./retry";
+import {
+  type GuidelineAnalysisAudience,
+  type GuidelineAnalysisRow,
+  type GuidelineRouteContext,
+  MODEL_NAME,
+} from "./shared";
+import { GUIDELINE_QUEUE_NAME } from "./utils";
+
+export type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
+
+export async function ensureGuidelineAnalysisRunSeed(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    audience: GuidelineAnalysisAudience;
+    snapshot: SnapshotRecord;
+    language: string;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .insert(guidelineAnalysisRuns)
+    .values({
+      id: crypto.randomUUID(),
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      audience: input.audience,
+      snapshotId: input.snapshot.id,
+      contextHash: input.snapshot.inputHash,
+      language: normalizeQueueLanguage(input.language),
+      summary: null,
+      sections: null,
+      analysis: "{}",
+      model: MODEL_NAME,
+      status: "pending",
+      currentStage: "initializing",
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+}
+
+export async function updateGuidelineAnalysisStage(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    audience: GuidelineAnalysisAudience;
+    contextHash: string;
+    language: string;
+    stage: "loading_context" | "analyzing_compliance";
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({ currentStage: input.stage, updatedAt: new Date() })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.language),
+      ),
+    );
+}
+
+export async function resetFailedGuidelineAnalysisRun(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    audience: GuidelineAnalysisAudience;
+    contextHash: string;
+    language: string;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({
+      status: "pending",
+      currentStage: "initializing",
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.language),
+        eq(guidelineAnalysisRuns.status, "failed"),
+      ),
+    );
+}
+
+export async function markGuidelineAnalysisRunFailure(
+  context: GuidelineRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    audience: GuidelineAnalysisAudience;
+    contextHash: string;
+    language: string;
+    previous: GuidelineAnalysisRow | null;
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+
+  if (input.previous?.status === "completed") {
+    // Preserve the last completed analysis if a forced refresh fails.
+    await db
+      .update(guidelineAnalysisRuns)
+      .set({ currentStage: "completed", updatedAt: now })
+      .where(
+        and(
+          eq(guidelineAnalysisRuns.patientId, input.patientId),
+          eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+          eq(guidelineAnalysisRuns.audience, input.audience),
+          eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+          eq(guidelineAnalysisRuns.language, input.language),
+        ),
+      );
+    return;
+  }
+
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({ status: "failed", updatedAt: now })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
+        eq(guidelineAnalysisRuns.contextHash, input.contextHash),
+        eq(guidelineAnalysisRuns.language, input.language),
+      ),
+    );
+}
+
+export function determineRetryPlan(job: GuidelineJobRow): {
+  retry: boolean;
+  delaySeconds?: number;
+} {
+  return computeGuidelineRetryPlan({
+    queuedAt: job.queuedAt,
+    attempts: job.attempts,
+    maxAttempts: job.maxAttempts,
+  });
+}
+
+export async function markGuidelineJobProcessing(
+  context: GuidelineRouteContext,
+  jobId: string,
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(eq(guidelineJobs.id, jobId))
+    .limit(1);
+  const job = records[0];
+  if (!job) {
+    return null;
+  }
+  const now = new Date();
+  const startedAt = job.startedAt ?? now;
+  const attempts = (job.attempts ?? 0) + 1;
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: "processing",
+      attempts,
+      startedAt,
+      updatedAt: now,
+      nextAttemptAt: null,
+      lastError: null,
+    })
+    .where(eq(guidelineJobs.id, jobId));
+  return {
+    ...job,
+    status: "processing",
+    attempts,
+    startedAt,
+    updatedAt: now,
+    nextAttemptAt: null,
+    lastError: null,
+  };
+}
+
+export async function markGuidelineJobCompleted(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  result: { result?: unknown; resultId?: string | null },
+  jobType?: "recommendation" | "analysis",
+): Promise<GuidelineJobRow> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  let resultJson = job.result ?? null;
+  if (result.result !== undefined) {
+    try {
+      resultJson = JSON.stringify(result.result);
+    } catch {
+      resultJson = null;
+    }
+  }
+  const resultId = result.resultId ?? job.resultId ?? null;
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: "completed",
+      result: resultJson,
+      resultId,
+      completedAt: now,
+      updatedAt: now,
+      lastError: null,
+      nextAttemptAt: null,
+    })
+    .where(eq(guidelineJobs.id, job.id));
+
+  // Finalize payment - confirm credit usage on success
+  const serviceType =
+    jobType === "recommendation"
+      ? "guideline_recommendation"
+      : "guideline_analysis";
+  await finalizeJobPayment(db, job.id, serviceType, true);
+
+  return {
+    ...job,
+    status: "completed",
+    result: resultJson,
+    resultId,
+    completedAt: now,
+    updatedAt: now,
+    lastError: null,
+    nextAttemptAt: null,
+  };
+}
+
+export async function markGuidelineJobFailure(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  error: Error,
+  plan: { retry: boolean; delaySeconds?: number },
+  jobType?: "recommendation" | "analysis",
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: plan.retry ? "queued" : "failed",
+      lastError: error.message,
+      nextAttemptAt:
+        plan.retry && plan.delaySeconds
+          ? new Date(now.getTime() + plan.delaySeconds * 1000)
+          : null,
+      completedAt: plan.retry ? null : now,
+      updatedAt: now,
+    })
+    .where(eq(guidelineJobs.id, job.id));
+
+  // Finalize payment - refund credit on actual failure (not retry)
+  if (!plan.retry) {
+    const serviceType =
+      jobType === "recommendation"
+        ? "guideline_recommendation"
+        : "guideline_analysis";
+    await finalizeJobPayment(db, job.id, serviceType, false);
+  }
+}
+
+export async function recordGuidelineDeadLetter(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  payload: GuidelineQueueMessage,
+  error: Error,
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db.insert(integrationDeadLetters).values({
+    id: crypto.randomUUID(),
+    queueName: GUIDELINE_QUEUE_NAME,
+    payload: JSON.stringify({
+      jobId: job.id,
+      type: job.type,
+      payload,
+    }),
+    lastError: error.message,
+    attempts: job.attempts,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+export async function loadGuidelineJob(
+  context: GuidelineRouteContext,
+  jobId: string,
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(eq(guidelineJobs.id, jobId))
+    .limit(1);
+  return records[0] ?? null;
+}
