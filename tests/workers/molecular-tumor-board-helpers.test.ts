@@ -1,0 +1,58 @@
+import { buildMolecularTumorBoardExtractionPrompt } from "@workers/molecular-tumor-board/prompts";
+import { assessMolecularTumorBoardReportQuality } from "@workers/molecular-tumor-board/quality";
+import { describe, expect, it } from "vitest";
+
+const pathologyReport = {
+  documentId: "pathology-doc",
+  title: "Pathology",
+  documentType: "pathology",
+  uploadedAt: null,
+  updatedAt: null,
+  extractedText: "Pathology OCR text with diagnosis and specimen details.",
+};
+
+const genomicsReport = {
+  documentId: "genomics-doc",
+  title: "Genomics",
+  documentType: "genomics",
+  uploadedAt: null,
+  updatedAt: null,
+  extractedText: "Genomics OCR text with EGFR exon 19 deletion and TMB.",
+};
+
+describe("molecular tumor board helper modules", () => {
+  it("builds extraction prompts with source OCR and language guidance", () => {
+    const prompt = buildMolecularTumorBoardExtractionPrompt({
+      language: "zh",
+      pathologyReport,
+      genomicsReport,
+    });
+
+    expect(prompt).toContain("Return STRICT JSON only");
+    expect(prompt).toContain("<PATHOLOGY_REPORT>");
+    expect(prompt).toContain(pathologyReport.extractedText);
+    expect(prompt).toContain("<GENOMICS_REPORT>");
+    expect(prompt).toContain(genomicsReport.extractedText);
+    expect(prompt).toContain("Keep genes, variants, therapies, and trial IDs");
+  });
+
+  it("reports missing and shallow sections in quality assessment", () => {
+    const quality = assessMolecularTumorBoardReportQuality({
+      promptVersion: 5,
+      reportMarkdown: [
+        "## 1. Patient-Friendly Bottom Line",
+        "Too short.",
+        "",
+        "## 13. References",
+        "1. Example source. https://example.test",
+      ].join("\n"),
+    });
+
+    expect(quality.isValid).toBe(false);
+    expect(quality.sectionCoverage.missingKeys).toContain("case-facts");
+    expect(quality.sectionCoverage.underDepthKeys).toContain(
+      "patient-bottom-line",
+    );
+    expect(quality.referenceCount).toBe(1);
+  });
+});
