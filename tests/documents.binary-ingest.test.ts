@@ -1029,4 +1029,149 @@ describe("document worker binary ingest", () => {
       (context.env as Env & { AI_QUEUE?: Queue }).AI_QUEUE = originalAiQueue;
     }
   });
+
+  it("leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws", async () => {
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+    const now = new Date();
+    const failingQueue = {
+      send: vi.fn().mockRejectedValue(new Error("queue unavailable")),
+    } as unknown as Queue;
+    const originalAiQueue = (context.env as Env & { AI_QUEUE?: Queue })
+      .AI_QUEUE;
+
+    try {
+      (
+        context.env as Env & { LLM_JOB_RUNTIME_V2_AI?: string }
+      ).LLM_JOB_RUNTIME_V2_AI = "false";
+      (context.env as Env & { AI_QUEUE?: Queue }).AI_QUEUE = failingQueue;
+
+      await context.env.R2.put(storageKey, payload);
+      geminiMock.mockResolvedValueOnce({
+        markdown: "# Report\nStable disease noted.",
+        summary: "Follow-up generation should defer to sweeper.",
+        rawResponse: { id: "mock-response" },
+        model: "gemini-3.5-flash",
+        latencyMs: 845,
+        documentType: "Pathology report",
+        documentTypeSource: "inline",
+      });
+
+      await context.db.insert(user).values({
+        id: patientId,
+        name: "Legacy Follow-up Patient",
+        email: `${patientId}@example.com`,
+        emailVerified: true,
+        image: null,
+        role: "patient",
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      await context.db.insert(documents).values({
+        id: documentId,
+        patientId,
+        title: "Uploaded scan",
+        documentType: "application/pdf",
+        sourceType: "upload",
+        storageKey,
+        checksum,
+        contentType: "application/pdf",
+        sizeBytes: payload.byteLength,
+        language: "en",
+        status: "pending",
+        priority: "standard",
+        version: 1,
+        uploadedBy: patientId,
+        uploadedAt: now,
+        archivedAt: null,
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      await context.db.insert(documentProcessingJobs).values({
+        id: jobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: randomUUID(),
+        payload: JSON.stringify({
+          checksum,
+          contentType: "application/pdf",
+          ingestStrategy: "gemini_pdf",
+        }),
+        queuedAt: now,
+        updatedAt: now,
+        startedAt: null,
+        completedAt: null,
+      });
+
+      const message = createDocumentQueueMessage({
+        jobId,
+        documentId,
+        patientId,
+        storageKey,
+        checksum,
+        checksumAlgorithm: "sha256",
+        contentType: "application/pdf",
+        sizeBytes: payload.byteLength,
+        ingestStrategy: "gemini_pdf",
+        priority: "standard",
+      });
+
+      const batch: MessageBatch<typeof message> = {
+        queue: "documents",
+        messages: [
+          {
+            id: randomUUID(),
+            timestamp: new Date(),
+            attempts: 0,
+            body: message,
+            ack() {},
+            retry() {},
+          },
+        ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
+        ackAll() {},
+        retryAll() {},
+      };
+
+      await docWorker.queue(batch, context.env, {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+      });
+
+      const [legacyTask] = await context.db
+        .select()
+        .from(aiTasks)
+        .where(eq(aiTasks.patientId, patientId))
+        .limit(1);
+
+      expect(legacyTask?.status).toBe("queued");
+      expect(legacyTask?.lastError).toContain("queue unavailable");
+      expect(legacyTask?.startedAt).toBeNull();
+      expect(legacyTask?.completedAt).toBeNull();
+    } finally {
+      (context.env as Env & { AI_QUEUE?: Queue }).AI_QUEUE = originalAiQueue;
+    }
+  });
 });

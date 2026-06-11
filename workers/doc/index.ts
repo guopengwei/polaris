@@ -28,14 +28,16 @@ import {
   assertDocumentMessage,
   assertDocumentQueueMessage,
   createAiQueueMessage,
+  createDocumentQueueMessage,
   createLlmJobQueueMessage,
   type DocumentQueueEnvelope,
   type DocumentQueueMessage,
   enqueueAiMessage,
+  enqueueDocumentMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
   aiTasks,
   biomarkerResults,
@@ -43,6 +45,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  jobPaymentRecords,
   llmJobs,
   timelineEvents,
 } from "~/lib/database/schema";
@@ -76,6 +79,7 @@ import {
 } from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
+  DOCUMENT_QUEUE?: Queue;
   AI_QUEUE?: Queue;
 };
 
@@ -110,6 +114,13 @@ const MAX_QUEUE_CONCURRENCY = 10;
 const DEFAULT_STRUCTURED_ATTEMPTS = 3;
 const DEFAULT_STRUCTURED_BACKOFF_MS = 500;
 const DEFAULT_STRUCTURED_BACKOFF_MAX_MS = 5_000;
+const DOCUMENT_UPLOAD_SWEEP_STALENESS_MS = 60_000;
+const DOCUMENT_UPLOAD_SWEEP_LIMIT = 25;
+const RECOVERABLE_DOCUMENT_PAYMENT_STATUSES = [
+  "free_admin",
+  "free_trial",
+  "reserved",
+] as const;
 
 const composedFetchHandler: Handler<DocumentWorkerEnv> = composeMiddleware(
   (context) => router.handle(context),
@@ -1119,11 +1130,21 @@ async function enqueueAiFollowUp(
       await db
         .update(aiTasks)
         .set({
-          status: "failed",
+          status: "queued",
           lastError: failure.message,
+          traceId: null,
+          queuedAt: failureTime,
+          startedAt: null,
+          completedAt: null,
           updatedAt: failureTime,
         })
         .where(eq(aiTasks.id, resolvedTaskId));
+      logger.warn("Legacy AI follow-up enqueue deferred for sweeper recovery", {
+        taskId: resolvedTaskId,
+        documentId: message.documentId,
+        runtimeV2Enabled,
+        error: failure.message,
+      });
     }
     logger.error("Failed to enqueue AI follow-up task", {
       taskId: resolvedTaskId,
@@ -1677,6 +1698,313 @@ async function handleQueue(
   );
 }
 
+type DocumentUploadSweepResult = {
+  scanned: number;
+  requeued: number;
+  missingObjects: number;
+  failed: number;
+};
+
+type StrandedDocumentJobRow = {
+  jobId: string;
+  documentId: string;
+  patientId: string;
+  jobPriority: "low" | "standard" | "high";
+  traceId: string | null;
+  payload: string | null;
+  storageKey: string;
+  checksum: string;
+  contentType: string;
+  sizeBytes: number;
+  language: string;
+  title: string | null;
+  documentType: string | null;
+  sourceType: string;
+  uploadedBy: string | null;
+  documentMetadata: string | null;
+};
+
+export async function sweepUnenqueuedDocumentJobs(
+  env: DocumentWorkerEnv,
+  {
+    now = new Date(),
+    logger,
+  }: {
+    now?: Date;
+    logger?: QueueLogger;
+  } = {},
+): Promise<DocumentUploadSweepResult> {
+  const queue = env.DOCUMENT_QUEUE;
+  if (!queue) {
+    throw new Error("DOCUMENT_QUEUE binding missing for document upload sweep");
+  }
+
+  const db = getWorkerDb(env);
+  const r2 = getR2Binding(env);
+  const cutoff = new Date(now.getTime() - DOCUMENT_UPLOAD_SWEEP_STALENESS_MS);
+  const rows = await db
+    .select({
+      jobId: documentProcessingJobs.id,
+      documentId: documentProcessingJobs.documentId,
+      patientId: documentProcessingJobs.patientId,
+      jobPriority: documentProcessingJobs.priority,
+      traceId: documentProcessingJobs.traceId,
+      payload: documentProcessingJobs.payload,
+      storageKey: documents.storageKey,
+      checksum: documents.checksum,
+      contentType: documents.contentType,
+      sizeBytes: documents.sizeBytes,
+      language: documents.language,
+      title: documents.title,
+      documentType: documents.documentType,
+      sourceType: documents.sourceType,
+      uploadedBy: documents.uploadedBy,
+      documentMetadata: documents.metadata,
+    })
+    .from(documentProcessingJobs)
+    .innerJoin(documents, eq(documents.id, documentProcessingJobs.documentId))
+    .innerJoin(
+      jobPaymentRecords,
+      and(
+        eq(jobPaymentRecords.jobId, documentProcessingJobs.id),
+        eq(jobPaymentRecords.serviceType, "document_ingestion"),
+      ),
+    )
+    .where(
+      and(
+        eq(documentProcessingJobs.jobType, "ingest"),
+        eq(documentProcessingJobs.status, "queued"),
+        isNull(documentProcessingJobs.queueEnqueuedAt),
+        lt(documentProcessingJobs.updatedAt, cutoff),
+        inArray(
+          jobPaymentRecords.paymentStatus,
+          RECOVERABLE_DOCUMENT_PAYMENT_STATUSES,
+        ),
+      ),
+    )
+    .orderBy(asc(documentProcessingJobs.updatedAt))
+    .limit(DOCUMENT_UPLOAD_SWEEP_LIMIT);
+
+  const result: DocumentUploadSweepResult = {
+    scanned: rows.length,
+    requeued: 0,
+    missingObjects: 0,
+    failed: 0,
+  };
+
+  for (const row of rows) {
+    const claimed = await claimDocumentJobForSweep(db, row.jobId, cutoff, now);
+    if (!claimed) {
+      continue;
+    }
+
+    const object = await r2.head(row.storageKey);
+    if (!object) {
+      result.missingObjects += 1;
+      await markDocumentJobSweepError(
+        db,
+        row.jobId,
+        `R2 object missing: ${row.storageKey}`,
+        now,
+      );
+      logger?.warn("Stranded document job cannot be re-enqueued", {
+        jobId: row.jobId,
+        documentId: row.documentId,
+        storageKey: row.storageKey,
+        reason: "r2_object_missing",
+      });
+      continue;
+    }
+
+    try {
+      const message = createRecoveredDocumentQueueMessage(row);
+      await enqueueDocumentMessage(queue, message);
+      await db
+        .update(documentProcessingJobs)
+        .set({
+          queueEnqueuedAt: now,
+          queueEnqueueError: null,
+          updatedAt: now,
+        })
+        .where(eq(documentProcessingJobs.id, row.jobId));
+      result.requeued += 1;
+      logger?.info("Stranded document job re-enqueued", {
+        jobId: row.jobId,
+        documentId: row.documentId,
+      });
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      result.failed += 1;
+      await markDocumentJobSweepError(db, row.jobId, failure.message, now);
+      logger?.error("Failed to re-enqueue stranded document job", {
+        jobId: row.jobId,
+        documentId: row.documentId,
+        error: failure.message,
+      });
+    }
+  }
+
+  return result;
+}
+
+async function claimDocumentJobForSweep(
+  db: ReturnType<typeof getWorkerDb>,
+  jobId: string,
+  cutoff: Date,
+  now: Date,
+): Promise<boolean> {
+  const updated = await db
+    .update(documentProcessingJobs)
+    .set({
+      queueEnqueueError: "document upload sweep claimed job for enqueue",
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(documentProcessingJobs.id, jobId),
+        eq(documentProcessingJobs.status, "queued"),
+        isNull(documentProcessingJobs.queueEnqueuedAt),
+        lt(documentProcessingJobs.updatedAt, cutoff),
+      ),
+    )
+    .returning({ id: documentProcessingJobs.id });
+
+  return updated.length > 0;
+}
+
+async function markDocumentJobSweepError(
+  db: ReturnType<typeof getWorkerDb>,
+  jobId: string,
+  error: string,
+  now: Date,
+) {
+  await db
+    .update(documentProcessingJobs)
+    .set({
+      queueEnqueuedAt: null,
+      queueEnqueueError: error,
+      updatedAt: now,
+    })
+    .where(eq(documentProcessingJobs.id, jobId));
+}
+
+function createRecoveredDocumentQueueMessage(
+  row: StrandedDocumentJobRow,
+): DocumentQueueMessage {
+  const payload = parseJsonObject(row.payload);
+  const contentType = getString(payload.contentType) ?? row.contentType;
+  const ingestStrategy =
+    getIngestStrategy(payload.ingestStrategy) ??
+    resolveGeminiIngestStrategy(contentType);
+
+  if (!ingestStrategy) {
+    throw new Error(`Unsupported document content type: ${contentType}`);
+  }
+
+  const metadata = parseJsonObject(row.documentMetadata);
+  if (row.title) metadata.title = row.title;
+  if (row.documentType) metadata.documentType = row.documentType;
+  if (row.uploadedBy) metadata.uploadedBy = row.uploadedBy;
+  metadata.sourceType = row.sourceType;
+
+  return createDocumentQueueMessage({
+    jobId: row.jobId,
+    documentId: row.documentId,
+    patientId: row.patientId,
+    storageKey: row.storageKey,
+    checksum: getString(payload.checksum) ?? row.checksum,
+    checksumAlgorithm: "sha256",
+    contentType,
+    sizeBytes: row.sizeBytes,
+    ingestStrategy,
+    priority: row.jobPriority === "high" ? "high" : "standard",
+    language: row.language,
+    traceId: row.traceId ?? crypto.randomUUID(),
+    metadata,
+  });
+}
+
+function parseJsonObject(value: string | null): Record<string, unknown> {
+  if (!value) {
+    return {};
+  }
+
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? { ...(parsed as Record<string, unknown>) }
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function getString(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function getIngestStrategy(value: unknown): GeminiIngestStrategy | null {
+  return value === "gemini_pdf" || value === "gemini_image" ? value : null;
+}
+
+async function handleScheduled(
+  event: ScheduledEvent,
+  env: DocumentWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const context = createWorkerContext(
+    "doc-worker",
+    new Request("https://scheduled.internal/doc"),
+    env,
+    execution,
+  );
+  const logger = context.logger.child({
+    channel: "scheduled",
+    cron: event.cron,
+  });
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "doc",
+    logger,
+  });
+  const startedAt = Date.now();
+
+  try {
+    const sweep = await sweepUnenqueuedDocumentJobs(env, {
+      now: new Date(event.scheduledTime),
+      logger,
+    });
+    metrics.record("doc.upload_enqueue_sweep", {
+      dims: { status: "succeeded" },
+      values: {
+        durationMs: Date.now() - startedAt,
+        scanned: sweep.scanned,
+        requeued: sweep.requeued,
+        missingObjects: sweep.missingObjects,
+        failed: sweep.failed,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+
+    logger.info("Document upload enqueue sweep completed", sweep);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    metrics.record("doc.upload_enqueue_sweep", {
+      dims: { status: "failed" },
+      values: { durationMs: Date.now() - startedAt },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: failure.message,
+    });
+    logger.error("Document upload enqueue sweep failed", {
+      error: failure.message,
+      stack: failure.stack,
+    });
+    throw failure;
+  }
+}
+
 export default {
   async fetch(
     request: Request,
@@ -1692,5 +2020,14 @@ export default {
     execution: ExecutionContext,
   ) {
     await handleQueue(batch, env, execution);
+  },
+  async scheduled(
+    event: ScheduledEvent,
+    env: DocumentWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const sweep = handleScheduled(event, env, execution);
+    execution.waitUntil(sweep);
+    await sweep;
   },
 };
