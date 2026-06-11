@@ -65,4 +65,14 @@ describe("drizzle metadata", () => {
     expect(migration).toContain("`page_number` integer NOT NULL");
     expect(migration).toContain("document_recovery_pages_batch_page_unique");
   });
+
+  it("adds document latest-insight and entity uniqueness indexes", () => {
+    const migration = readFileSync(
+      "drizzle/0029_document_pipeline_foundation_indexes.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("document_insights_document_updated_idx");
+    expect(migration).toContain("document_entities_document_type_value_unique");
+  });
 });

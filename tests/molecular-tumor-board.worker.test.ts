@@ -361,6 +361,33 @@ describe("molecular tumor board worker", () => {
     };
   }
 
+  async function insertInsight(input: {
+    patientId: string;
+    documentId: string;
+    markdown: string;
+    updatedAt: Date;
+  }) {
+    const jobId = randomUUID();
+    await context.db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId: input.documentId,
+      patientId: input.patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: input.updatedAt,
+      updatedAt: input.updatedAt,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId,
+      documentId: input.documentId,
+      patientId: input.patientId,
+      markdown: input.markdown,
+      extractedText: input.markdown,
+      createdAt: input.updatedAt,
+      updatedAt: input.updatedAt,
+    });
+  }
+
   it("retries and clears startedAt/status on Gemini 429", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
@@ -572,6 +599,94 @@ describe("molecular tumor board worker", () => {
       patientId,
       language: "zh",
     });
+  });
+
+  it("builds prompts from only the latest selected document insights", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const olderInsightAt = new Date(Date.now() - 10_000);
+    const newerInsightAt = new Date(Date.now() + 10_000);
+
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: "OLDER PATHOLOGY TEXT",
+      updatedAt: olderInsightAt,
+    });
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: "NEWER PATHOLOGY TEXT",
+      updatedAt: newerInsightAt,
+    });
+    await insertInsight({
+      patientId,
+      documentId: sources.genomicsReport.documentId,
+      markdown: "OLDER GENOMICS TEXT",
+      updatedAt: olderInsightAt,
+    });
+    await insertInsight({
+      patientId,
+      documentId: sources.genomicsReport.documentId,
+      markdown: "NEWER GENOMICS TEXT",
+      updatedAt: newerInsightAt,
+    });
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    const fetchSpy = vi.spyOn(fetchHost, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      {
+        attempts: 1,
+        ack,
+        retry,
+      },
+    );
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
+    expect(requestBody).toContain("NEWER PATHOLOGY TEXT");
+    expect(requestBody).toContain("NEWER GENOMICS TEXT");
+    expect(requestBody).not.toContain("OLDER PATHOLOGY TEXT");
+    expect(requestBody).not.toContain("OLDER GENOMICS TEXT");
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledTimes(1);
+
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, started.taskId))
+      .limit(1);
+    expect(report?.status).toBe("completed");
   });
 
   it("completes successfully after a retry", async () => {
