@@ -267,12 +267,6 @@ export type SingleTrialAssessmentQueueMessage = z.infer<
   typeof singleTrialAssessmentQueueMessageSchema
 >;
 
-export function assertCampaignExportMessage(
-  body: unknown,
-): CampaignExportQueueMessage {
-  return campaignExportQueueMessageSchema.parse(body);
-}
-
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 type CreateLlmJobQueueMessageInput = Omit<
@@ -284,6 +278,72 @@ type CreateLlmJobQueueMessageInput = Omit<
 export function normalizeQueueLanguage(language: unknown): LanguageCode {
   return normalizeLanguage(language);
 }
+
+function makeQueueHelpers<S extends z.ZodTypeAny>(_name: string, schema: S) {
+  type Message = z.infer<S>;
+  return {
+    assert(body: unknown): Message {
+      return schema.parse(body);
+    },
+    async enqueue(queue: Queue, message: Message): Promise<void> {
+      await queue.send(message);
+    },
+  };
+}
+
+const documentQueueHelpers = makeQueueHelpers(
+  "document",
+  documentQueueMessageSchema,
+);
+const documentQueueEnvelopeHelpers = makeQueueHelpers(
+  "document-envelope",
+  documentQueueEnvelopeSchema,
+);
+const aiQueueHelpers = makeQueueHelpers("ai", aiQueueMessageSchema);
+const llmJobQueueHelpers = makeQueueHelpers(
+  "llm-job",
+  llmJobQueueMessageSchema,
+);
+const reminderQueueHelpers = makeQueueHelpers(
+  "reminder",
+  reminderQueueMessageSchema,
+);
+const reportEmailQueueHelpers = makeQueueHelpers(
+  "report-email",
+  reportEmailQueueMessageSchema,
+);
+const paymentQueueHelpers = makeQueueHelpers(
+  "payment",
+  paymentQueueMessageSchema,
+);
+const campaignExportQueueHelpers = makeQueueHelpers(
+  "campaign-export",
+  campaignExportQueueMessageSchema,
+);
+const deepSearchQueueHelpers = makeQueueHelpers(
+  "deep-search",
+  deepSearchQueueMessageSchema,
+);
+const reportPdfQueueHelpers = makeQueueHelpers(
+  "report-pdf",
+  reportPdfQueueMessageSchema,
+);
+const guidelineQueueHelpers = makeQueueHelpers(
+  "guideline",
+  guidelineQueueMessageSchema,
+);
+const secondOpinionQueueHelpers = makeQueueHelpers(
+  "second-opinion",
+  secondOpinionQueueMessageSchema,
+);
+const trialMatchingQueueHelpers = makeQueueHelpers(
+  "trial-matching",
+  trialMatchingQueueMessageSchema,
+);
+const singleTrialAssessmentQueueHelpers = makeQueueHelpers(
+  "single-trial-assessment",
+  singleTrialAssessmentQueueMessageSchema,
+);
 
 export function createDocumentQueueMessage(
   input: Omit<
@@ -462,83 +522,24 @@ export function createReportPdfQueueMessage(
   });
 }
 
-export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
-  return documentQueueMessageSchema.parse(body);
-}
+export const assertCampaignExportMessage = campaignExportQueueHelpers.assert;
+export const assertDocumentMessage = documentQueueHelpers.assert;
+export const assertDocumentQueueMessage = documentQueueEnvelopeHelpers.assert;
+export const assertAiQueueMessage = aiQueueHelpers.assert;
+export const assertLlmJobQueueMessage = llmJobQueueHelpers.assert;
+export const assertReminderQueueMessage = reminderQueueHelpers.assert;
+export const assertReportEmailQueueMessage = reportEmailQueueHelpers.assert;
+export const assertPaymentQueueMessage = paymentQueueHelpers.assert;
+export const assertDeepSearchMessage = deepSearchQueueHelpers.assert;
+export const assertReportPdfMessage = reportPdfQueueHelpers.assert;
+export const assertGuidelineMessage = guidelineQueueHelpers.assert;
+export const assertSecondOpinionMessage = secondOpinionQueueHelpers.assert;
+export const assertTrialMatchingMessage = trialMatchingQueueHelpers.assert;
+export const assertSingleTrialAssessmentMessage =
+  singleTrialAssessmentQueueHelpers.assert;
 
-export function assertDocumentQueueMessage(
-  body: unknown,
-): DocumentQueueEnvelope {
-  return documentQueueEnvelopeSchema.parse(body);
-}
-
-export function assertAiQueueMessage(body: unknown): AiQueueMessage {
-  return aiQueueMessageSchema.parse(body);
-}
-
-export function assertLlmJobQueueMessage(body: unknown): LlmJobQueueMessage {
-  return llmJobQueueMessageSchema.parse(body);
-}
-
-export function assertReminderQueueMessage(
-  body: unknown,
-): ReminderQueueMessage {
-  return reminderQueueMessageSchema.parse(body);
-}
-
-export function assertReportEmailQueueMessage(
-  body: unknown,
-): ReportEmailQueueMessage {
-  return reportEmailQueueMessageSchema.parse(body);
-}
-
-export function assertPaymentQueueMessage(body: unknown): PaymentQueueMessage {
-  return paymentQueueMessageSchema.parse(body);
-}
-
-export function assertDeepSearchMessage(body: unknown): DeepSearchQueueMessage {
-  return deepSearchQueueMessageSchema.parse(body);
-}
-
-export function assertReportPdfMessage(body: unknown): ReportPdfQueueMessage {
-  return reportPdfQueueMessageSchema.parse(body);
-}
-
-export function assertGuidelineMessage(body: unknown): GuidelineQueueMessage {
-  return guidelineQueueMessageSchema.parse(body);
-}
-
-export function assertSecondOpinionMessage(
-  body: unknown,
-): SecondOpinionQueueMessage {
-  return secondOpinionQueueMessageSchema.parse(body);
-}
-
-export function assertTrialMatchingMessage(
-  body: unknown,
-): TrialMatchingQueueMessage {
-  return trialMatchingQueueMessageSchema.parse(body);
-}
-
-export function assertSingleTrialAssessmentMessage(
-  body: unknown,
-): SingleTrialAssessmentQueueMessage {
-  return singleTrialAssessmentQueueMessageSchema.parse(body);
-}
-
-export async function enqueueDocumentMessage(
-  queue: Queue,
-  message: DocumentQueueEnvelope,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueAiMessage(
-  queue: Queue,
-  message: AiQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
+export const enqueueDocumentMessage = documentQueueEnvelopeHelpers.enqueue;
+export const enqueueAiMessage = aiQueueHelpers.enqueue;
 
 export async function enqueueAiBatch(
   queue: Queue,
@@ -548,61 +549,15 @@ export async function enqueueAiBatch(
   await queue.sendBatch(batch.map((item) => ({ body: item })));
 }
 
-export async function enqueueReminderMessage(
-  queue: Queue,
-  message: ReminderQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueReportEmailMessage(
-  queue: Queue,
-  message: ReportEmailQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueuePaymentMessage(
-  queue: Queue,
-  message: PaymentQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueCampaignExportMessage(
-  queue: Queue,
-  message: CampaignExportQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueDeepSearchMessage(
-  queue: Queue,
-  message: DeepSearchQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueReportPdfMessage(
-  queue: Queue,
-  message: ReportPdfQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueTrialMatchingMessage(
-  queue: Queue,
-  message: TrialMatchingQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
-
-export async function enqueueSingleTrialAssessmentMessage(
-  queue: Queue,
-  message: SingleTrialAssessmentQueueMessage,
-): Promise<void> {
-  await queue.send(message);
-}
+export const enqueueReminderMessage = reminderQueueHelpers.enqueue;
+export const enqueueReportEmailMessage = reportEmailQueueHelpers.enqueue;
+export const enqueuePaymentMessage = paymentQueueHelpers.enqueue;
+export const enqueueCampaignExportMessage = campaignExportQueueHelpers.enqueue;
+export const enqueueDeepSearchMessage = deepSearchQueueHelpers.enqueue;
+export const enqueueReportPdfMessage = reportPdfQueueHelpers.enqueue;
+export const enqueueTrialMatchingMessage = trialMatchingQueueHelpers.enqueue;
+export const enqueueSingleTrialAssessmentMessage =
+  singleTrialAssessmentQueueHelpers.enqueue;
 
 export function createGuidelineQueueMessage(
   input: Omit<
