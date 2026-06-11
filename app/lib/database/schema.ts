@@ -588,6 +588,10 @@ export const documentInsights = sqliteTable(
   (table) => [
     index("document_insights_patient_idx").on(table.patientId),
     index("document_insights_document_idx").on(table.documentId),
+    index("document_insights_document_updated_idx").on(
+      table.documentId,
+      table.updatedAt,
+    ),
   ],
 );
 
@@ -694,6 +698,11 @@ export const documentEntities = sqliteTable(
     index("document_entities_job_idx").on(table.jobId),
     index("document_entities_patient_idx").on(table.patientId),
     index("document_entities_type_idx").on(table.entityType),
+    uniqueIndex("document_entities_document_type_value_unique").on(
+      table.documentId,
+      table.entityType,
+      table.value,
+    ),
   ],
 );
 

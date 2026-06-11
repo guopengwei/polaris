@@ -204,6 +204,13 @@
       "when": 1780319824479,
       "tag": "0028_add_run_all_orchestration",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1781193600000,
+      "tag": "0029_document_pipeline_foundation_indexes",
+      "breakpoints": true
     }
   ]
 }

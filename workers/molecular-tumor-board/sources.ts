@@ -75,27 +75,28 @@ async function loadLatestDocumentInsights(
   >
 > {
   if (documentIds.length === 0) return new Map();
-  const rows = await db
-    .select({
-      documentId: documentInsights.documentId,
-      extractedText: documentInsights.extractedText,
-      markdown: documentInsights.markdown,
-      updatedAt: documentInsights.updatedAt,
-    })
-    .from(documentInsights)
-    .where(inArray(documentInsights.documentId, [...documentIds]))
-    .orderBy(desc(documentInsights.updatedAt));
-
-  const latest = new Map<string, (typeof rows)[number]>();
-  for (const row of rows) {
-    if (!latest.has(row.documentId)) {
-      latest.set(row.documentId, row);
-    }
-  }
+  const rows = (
+    await Promise.all(
+      documentIds.map(async (documentId) => {
+        const [row] = await db
+          .select({
+            documentId: documentInsights.documentId,
+            extractedText: documentInsights.extractedText,
+            markdown: documentInsights.markdown,
+            updatedAt: documentInsights.updatedAt,
+          })
+          .from(documentInsights)
+          .where(eq(documentInsights.documentId, documentId))
+          .orderBy(desc(documentInsights.updatedAt))
+          .limit(1);
+        return row ?? null;
+      }),
+    )
+  ).filter((row): row is NonNullable<typeof row> => row !== null);
 
   return new Map(
-    [...latest.entries()].map(([documentId, row]) => [
-      documentId,
+    rows.map((row) => [
+      row.documentId,
       {
         extractedText: row.extractedText,
         markdown: row.markdown,
