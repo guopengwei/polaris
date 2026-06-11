@@ -1,5 +1,11 @@
 import type { TrialMatch } from "~/lib/services/clinical-trials.server";
 
+export const TRIAL_JOB_POLL_INTERVALS = {
+  shortMs: 15_000,
+  mediumMs: 20_000,
+  longMs: 30_000,
+} as const;
+
 export function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }

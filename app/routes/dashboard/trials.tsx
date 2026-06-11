@@ -24,6 +24,7 @@ import {
   deriveTherapyCategory,
   formatTemplate,
   generateTrialsCSV,
+  TRIAL_JOB_POLL_INTERVALS,
 } from "~/components/dashboard/trials/trials-route-utils";
 import { useTrialsTranslations } from "~/components/dashboard/trials/use-trials-translations";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
@@ -482,7 +483,7 @@ export default function TrialsRoute({
     isEnabled: pendingJobs.length > 0,
     pendingItems: pendingJobs,
     getQueuedAt: (currentJob) => currentJob.startedAt ?? currentJob.queuedAt,
-    intervals: { shortMs: 5000, mediumMs: 5000, longMs: 5000 },
+    intervals: TRIAL_JOB_POLL_INTERVALS,
     onData: (payload) => {
       handlePollingSignature(payload?.signature);
     },
