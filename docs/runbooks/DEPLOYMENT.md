@@ -36,10 +36,10 @@ pnpm deploy:all:staging
 ```
 
 This script will automatically sequence the deployments:
-1. **Service Workers**: Guideline, Deep Search, AI, Doc, API.
+1. **Service Workers**: Guideline, Deep Search, AI, Doc, API, and Second Opinion.
 2. **Main Application**: React Router frontend (builds first, then deploys).
-3. **Queue Consumers**: Payments, Notifications.
-4. **Analytics Workers**: Cost, Stream, Doc Ingestion, Queue, Smoke.
+3. **Operational Workers**: Payments, Notifications, PDF, Pro Reports, Gemini Proxy, Trials, Payouts, Cohorts, Exports, Molecular Tumor Board, and Cleanup.
+4. **Analytics Workers**: The merged `wrangler.analytics.jsonc` dispatcher first, then the five legacy analytics configs while the cutover overlap is still active.
 
 ## 3. Deploying to Production
 
@@ -60,7 +60,28 @@ pnpm deploy:all:production
 1. **Check the frontend:** Visit the main Polaris application URL to ensure it loads.
 2. **Verify Auth:** Attempt to log in with an existing account.
 3. **Check Cloudflare Dash:** Ensure no workers are showing crash loops in the Cloudflare dashboard.
-4. **Smoke Tests:** If the smoke worker (`wrangler.analytics-smoke.jsonc`) is enabled in your environment, check its logs for any immediate failure alerts.
+4. **Smoke Tests:** Check `polaris-analytics` logs after the deployment. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
+
+## 5. Analytics Monitor Cutover
+
+`wrangler.analytics.jsonc` is the canonical analytics worker. It combines the cost, queue reliability, smoke, streaming, and document-ingestion monitors under the `polaris-analytics` Worker. The five `wrangler.analytics-*` configs remain in the repository for the overlap window only.
+
+Use this sequence when cutting over a target environment:
+
+1. Push `ANALYTICS_API_TOKEN` to `polaris-analytics` with the normal secret push flow.
+2. Deploy `wrangler.analytics.jsonc`.
+3. Observe one full cron cycle for the target environment. Duplicate alerts are acceptable while old and new monitors overlap.
+4. Delete the legacy analytics Workers in that same environment. For production, use the commands as shown; for named Wrangler environments, append `--env staging` or `--env development`.
+
+   ```bash
+   pnpm exec wrangler delete polaris-analytics-cost
+   pnpm exec wrangler delete polaris-analytics-streaming
+   pnpm exec wrangler delete polaris-analytics-doc-ingestion
+   pnpm exec wrangler delete polaris-analytics-queue-reliability
+   pnpm exec wrangler delete polaris-analytics-smoke
+   ```
+
+5. After all target environments are cut over, remove the legacy `wrangler.analytics-*` configs and per-monitor `export default` blocks in a cleanup commit.
 
 ## Troubleshooting Deployments
 

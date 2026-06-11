@@ -1539,7 +1539,7 @@ Coordinates the computational billing platform, pay-as-you-go packages, and Stri
 
 ## 3. Specialized Workers Map
 
-To maintain edge execution boundaries and satisfy compute timeout profiles, Polaris isolates functionality across 21 wrangler workers:
+To maintain edge execution boundaries and satisfy compute timeout profiles, Polaris isolates functionality across dedicated Wrangler deployment targets. The current repository has 24 `wrangler*.jsonc` configs during the analytics consolidation cutover window: the merged analytics dispatcher is canonical, and the five legacy analytics monitor configs remain only for overlap deployment and rollback until the cutover is complete.
 
 | Worker Name / Target | Config File | Entrypoint Path | Purpose & Bound Services |
 | :--- | :--- | :--- | :--- |
@@ -1560,10 +1560,8 @@ To maintain edge execution boundaries and satisfy compute timeout profiles, Pola
 | **Cohort Filter Search** | `wrangler.cohorts.jsonc` | `workers/cohorts/index.ts` | Evaluates complex campaign filters against de-identified patients. |
 | **Pro Reports Builder** | `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | Summarizes research activity reports for clinicians. |
 | **General AI Helper** | `wrangler.ai.jsonc` | `workers/ai/index.ts` | NLP tasks for inline document assistant tools. |
-| **Cost Analytics** | `wrangler.analytics-cost.jsonc` | `workers/analytics/cost.ts` | Aggregates token consumption datasets, generating cost charts. |
-| **Ingestion Analytics** | `wrangler.analytics-doc-ingestion.jsonc` | `workers/analytics/doc.ts` | Audits page parsing failure rates. |
-| **Queue Performance Auditing**| `wrangler.analytics-queue.jsonc` | `workers/analytics/queue.ts` | Computes queue delays and execution times. |
-| **Stream Health Monitoring** | `wrangler.analytics-stream.jsonc` | `workers/analytics/stream.ts` | Tracks live support streaming issues. |
+| **Analytics Monitor Dispatcher** | `wrangler.analytics.jsonc` | `workers/analytics/index.ts` | Canonical monitor worker. Dispatches cost checks hourly, document-ingestion checks every 15 minutes, and queue reliability, smoke, and streaming checks every 30 minutes. Also routes manual fetch checks under `/cost`, `/queue`, `/smoke`, `/stream`, and `/doc-ingestion`. |
+| **Legacy Analytics Monitor Configs** | `wrangler.analytics-{cost,stream,doc-ingestion,queue,smoke}.jsonc` | `workers/analytics/*-monitor.ts` | Temporary overlap deployment targets with the same Analytics Engine and Email bindings as the merged dispatcher. Delete after the merged `polaris-analytics` worker has run through a full observed cron cycle in the target environment. |
 
 ---
 
@@ -1762,4 +1760,3 @@ Before clinical data is exported to research sponsors, it undergoes a de-identif
 1. **PII Redaction**: Redacts patient names, caregiver details, phone numbers, and addresses using pattern-matching regexes and clinical entity models.
 2. **Date Shifting**: Randomly shifts all medical event dates (e.g. diagnosis, treatment, and discharge dates) by a constant patient-specific offset (between -365 and +365 days), preserving clinical duration intervals while preventing date-based re-identification.
 3. **Data Completeness Validation**: An automated validation job scores the exported dataset for completeness and anonymization quality, blocking the export if any potential PII leaks are detected.
-

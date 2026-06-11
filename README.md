@@ -62,11 +62,14 @@ handle focused workloads such as:
 - `workers/pdf/`: PDF generation
 - `workers/notifications/`, `workers/payments/`, `workers/payouts/`,
   `workers/exports/`, `workers/cohorts/`: operational/background workflows
-- `workers/analytics/`: monitor workers that write telemetry to Analytics Engine
+- `workers/analytics/`: merged analytics monitor dispatcher plus monitor
+  modules for cost, queue reliability, smoke, streaming, and document ingestion
 
 ## Getting started
 
 Commands in this repo assume `pnpm`.
+`pnpm-lock.yaml` is the canonical lockfile; do not regenerate or commit
+`package-lock.json`.
 
 ### Prerequisites
 
@@ -113,8 +116,8 @@ Useful follow-ups:
 ## Testing and code quality
 
 - Vitest is configured in `jsdom` mode and covers app routes, worker logic, and
-  operational scripts. The repo currently contains 160 test files under
-  `tests/`.
+  operational scripts. The repo currently contains more than 230 test files
+  under `tests/`.
 - Biome is the formatter and linter. The project uses 2-space indentation,
   double quotes, semicolons, and organized imports.
 - TypeScript runs in `strict` mode with path aliases:
