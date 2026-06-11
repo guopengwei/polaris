@@ -9,10 +9,13 @@ import { createTestContext } from "./utils/test-env";
 describe("document status writes", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let writeLatestDocumentStatus: typeof import("@workers/doc/status").writeLatestDocumentStatus;
+  let isLatestJobForDocument: typeof import("@workers/doc/status").isLatestJobForDocument;
 
   beforeAll(async () => {
     context = await createTestContext();
-    ({ writeLatestDocumentStatus } = await import("@workers/doc/status"));
+    ({ isLatestJobForDocument, writeLatestDocumentStatus } = await import(
+      "@workers/doc/status"
+    ));
   });
 
   afterAll(() => {
@@ -115,6 +118,81 @@ describe("document status writes", () => {
       status: "pending",
       statusVersion: 0,
     });
+  });
+
+  it("uses insertion order as a deterministic latest tie-breaker", async () => {
+    const { db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const olderJobId = randomUUID();
+    const newerJobId = randomUUID();
+    const now = new Date("2026-06-11T12:00:00.000Z");
+
+    await seedDocumentJob({
+      patientId,
+      documentId,
+      jobId: olderJobId,
+      queuedAt: now,
+    });
+    await db
+      .update(documents)
+      .set({ status: "processing", statusVersion: 1, updatedAt: now })
+      .where(eq(documents.id, documentId));
+    await db.insert(documentProcessingJobs).values({
+      id: newerJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: "standard",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: null,
+      queuedAt: now,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: now,
+    });
+
+    await expect(
+      isLatestJobForDocument(db, documentId, olderJobId),
+    ).resolves.toBe(false);
+    await expect(
+      isLatestJobForDocument(db, documentId, newerJobId),
+    ).resolves.toBe(true);
+
+    const staleWrite = await writeLatestDocumentStatus(db, {
+      documentId,
+      jobId: olderJobId,
+      status: "ready",
+      now,
+    });
+
+    expect(staleWrite).toBe(false);
+
+    const [afterStaleWrite] = await db
+      .select({
+        status: documents.status,
+        statusVersion: documents.statusVersion,
+      })
+      .from(documents)
+      .where(eq(documents.id, documentId));
+
+    expect(afterStaleWrite).toEqual({
+      status: "processing",
+      statusVersion: 1,
+    });
+
+    const latestWrite = await writeLatestDocumentStatus(db, {
+      documentId,
+      jobId: newerJobId,
+      status: "ready",
+      now,
+    });
+
+    expect(latestWrite).toBe(true);
   });
 
   async function seedDocumentJob({
