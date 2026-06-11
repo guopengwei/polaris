@@ -1,24 +1,15 @@
 import {
+  formatMarkdownLabel as formatLabel,
+  hasMarkdownText as hasText,
+  normalizeMarkdownText as normalizeText,
+} from "@workers/shared/report-markdown";
+import {
   fallbackDictionary,
   type TranslationDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 
 import { trimTranslatedLabel } from "./localization";
-
-function normalizeText(value: string): string {
-  return value.replace(/\s+/gu, " ").trim();
-}
-
-function hasText(value: string | null | undefined): value is string {
-  return typeof value === "string" && normalizeText(value).length > 0;
-}
-
-function formatLabel(value: string): string {
-  return normalizeText(value)
-    .replaceAll("_", " ")
-    .replace(/\b\w/gu, (match) => match.toUpperCase());
-}
 
 function parseSecondOpinionPayload(
   rawReport: string,

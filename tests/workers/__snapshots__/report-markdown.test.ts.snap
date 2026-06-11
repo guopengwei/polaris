@@ -1,0 +1,116 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`report markdown composition > keeps structured guideline markdown stable 1`] = `
+"Opening summary.
+
+## Overall Assessment
+- Assessment: Partially Compliant
+- Compliance score: 75%
+
+## Executive summary
+Different structured summary.
+
+## Diagnosis
+Diagnosis summary.
+
+### Molecular Profile
+| Biomarker | Result | Type | Significance |
+| --- | --- | --- | --- |
+| KRAS \\| G12D | Detected \\| actionable | Both | Potential trial fit \\| targeted therapy review |
+
+### Critical Data Gaps
+- **Performance status** (Urgency: High): Needed before choosing treatment intensity.
+
+## Treatment Strategy
+### Treatment Paths
+1. **Systemic therapy discussion** - Mechanism: Cytotoxic combination | Evidence Level: Category 1 | NCCN 1 | Protocol: Gemcitabine, Abraxane | Contraindication Warnings: Adjust for frailty
+
+### Suggested Timeline
+| Phase | Estimated duration | Description |
+| --- | --- | --- |
+| Stabilization | 1-2 weeks | Correct labs before chemotherapy. |
+
+### Clinical Trial Keywords
+- **KRAS G12D** (Phase I/II): KRAS inhibitor, pancreatic cancer
+
+## Toxicity & Safety
+### Side Effect Matrix
+- **Gemcitabine**: Acute: Fatigue | Cumulative: Myelosuppression
+
+### Prehabilitation Plan
+- **Nutrition support** (Timing: Immediately): Improve resilience to treatment.
+
+## Holistic Care
+### Nutrition Strategy
+- Dietary approach: High-protein diet.
+- Recommendations: Small frequent meals
+
+### Supplement Interactions
+| Supplement | Interaction | Recommendations |
+| --- | --- | --- |
+| Vitamin E | May interfere with treatment | Avoid high doses |
+
+### Psychosocial
+- Heritable risk analysis: Recommend genetics referral.
+- Familial pattern: Possibly Familial
+- Caregiver guidance: Track fatigue and confusion.
+
+## Questions for Doctor
+1. Should we start this regimen now? (Priority: Critical | Context: Treatment urgency and tolerance need balancing.)"
+`;
+
+exports[`report markdown composition > keeps structured second-opinion markdown stable 1`] = `
+"## Executive Summary
+Executive summary text.
+
+## Overall Confidence
+- High Confidence
+
+## Diagnostic Certainty
+- Assessment: Needs Verification
+- Confidence Level: Moderate Confidence
+- Diagnostic Data Quality: Good quality records.
+
+### Explanation
+Need one confirmatory test.
+
+### Differential Diagnoses
+- Condition A — low: Less likely than primary diagnosis.
+
+### Recommended Additional Tests
+- Confirmatory imaging (Urgency: High): Clarify treatment pathway.
+
+## Treatment Review
+### Current Treatment Approach Assessment
+Current approach is acceptable.
+
+### Alignment with Standards
+Mostly aligned with standards.
+
+### Alternative Treatment Options
+- Alternative options: Option A | Evidence: Phase III | NCCN: 2A | Confidence Level: Moderate Confidence | Rationale: Evidence-supported option. | Tradeoffs: Higher fatigue risk.
+
+### Clinical Trial Opportunities
+- Clinical trial matching: HER2 mutation | Relevant Biomarkers: HER2 | Search Keywords for ClinicalTrials.gov HER2 trial
+
+### Emerging Therapies
+- Emerging X | Status: Phase II | Potential fit after progression.
+
+## Gaps in Care
+- No germline test yet (Urgency: High) (Potential Impact: Limits inherited risk evaluation.)
+
+## Red Flags
+- Rapid progression (Severity: Critical): Escalating disease burden.
+
+## Questions for Oncologist
+- Should we schedule confirmatory imaging now? (Priority: Critical | Context: Needed before therapy change.)
+
+## Recommended Patient Actions
+- Book oncology follow-up this week (Urgency: Immediate | Rationale: Finalize next treatment step.)
+
+## Candid Assessment
+A decisive next-step plan is needed quickly.
+
+## Key Takeaways
+- Act quickly on confirmatory testing."
+`;

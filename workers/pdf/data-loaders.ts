@@ -1,4 +1,6 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
+import { toMarkdown } from "@workers/shared/report-markdown";
 import { and, desc, eq } from "drizzle-orm";
 import {
   clinicalTrialMatches,
@@ -25,13 +27,6 @@ import {
   trimTranslatedLabel,
 } from "./utils/localization";
 import { composeSecondOpinionMarkdown } from "./utils/second-opinion-markdown";
-
-function toMarkdown(value: string | null | undefined): string {
-  if (typeof value !== "string") {
-    return "";
-  }
-  return value.trim();
-}
 
 function assertCompletedStatus(
   reportType: ReportPdfQueueMessage["reportType"],
@@ -321,7 +316,7 @@ async function loadPatientEducationReport(
     );
   }
 
-  const object = await env.R2.get(row.resultRef);
+  const object = await getR2Binding(env).get(row.resultRef);
   if (!object) {
     throw new PdfWorkerError(
       `patient-education report ${row.id} content is missing`,
