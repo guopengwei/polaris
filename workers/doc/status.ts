@@ -21,7 +21,7 @@ export async function isLatestJobForDocument(
     })
     .from(documentProcessingJobs)
     .where(eq(documentProcessingJobs.documentId, documentId))
-    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .orderBy(desc(documentProcessingJobs.queuedAt), desc(sql`rowid`))
     .limit(1);
 
   return !latestJob?.id || latestJob.id === jobId;
@@ -56,11 +56,16 @@ export async function writeLatestDocumentStatus(
         sql`not exists (
           select 1
           from document_processing_jobs newer_job
+          join document_processing_jobs current_job
+            on current_job.id = ${input.jobId}
           where newer_job.document_id = ${input.documentId}
-            and newer_job.queued_at > (
-              select current_job.queued_at
-              from document_processing_jobs current_job
-              where current_job.id = ${input.jobId}
+            and current_job.document_id = ${input.documentId}
+            and (
+              newer_job.queued_at > current_job.queued_at
+              or (
+                newer_job.queued_at = current_job.queued_at
+                and newer_job.rowid > current_job.rowid
+              )
             )
         )`,
       ),
