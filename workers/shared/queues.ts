@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { normalizeLanguage } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
   reportPdfQueueMessageSchema,
@@ -281,63 +281,8 @@ type CreateLlmJobQueueMessageInput = Omit<
 > &
   Partial<Pick<LlmJobMessage, "traceId" | "enqueuedAt">>;
 
-const LANGUAGE_LOCALE_ALIASES: Record<string, LanguageCode> = {
-  zh: "zh",
-  "zh-cn": "zh",
-  "zh-hans": "zh",
-  "zh-sg": "zh",
-  "zh-hant": "zh-Hant",
-  "zh-tw": "zh-Hant",
-  "zh-hk": "zh-Hant",
-  "zh-mo": "zh-Hant",
-  "lo-la": "lo",
-  "my-mm": "my",
-};
-
 export function normalizeQueueLanguage(language: unknown): LanguageCode {
-  if (isLanguageCode(language)) {
-    return language;
-  }
-
-  if (typeof language !== "string") {
-    return DEFAULT_LANGUAGE;
-  }
-
-  const trimmed = language.trim();
-  if (!trimmed) {
-    return DEFAULT_LANGUAGE;
-  }
-
-  const normalized = trimmed.replace(/_/g, "-").toLowerCase();
-
-  if (normalized === "zh-hant" || normalized.startsWith("zh-hant-")) {
-    return "zh-Hant";
-  }
-
-  if (normalized === "zh-hans" || normalized.startsWith("zh-hans-")) {
-    return "zh";
-  }
-
-  const alias = LANGUAGE_LOCALE_ALIASES[normalized];
-  if (alias) {
-    return alias;
-  }
-
-  if (isLanguageCode(normalized)) {
-    return normalized;
-  }
-
-  if (normalized.includes("-")) {
-    const [base] = normalized.split("-");
-    if (base) {
-      const baseAlias = LANGUAGE_LOCALE_ALIASES[base] ?? base;
-      if (isLanguageCode(baseAlias)) {
-        return baseAlias;
-      }
-    }
-  }
-
-  return DEFAULT_LANGUAGE;
+  return normalizeLanguage(language);
 }
 
 export function createDocumentQueueMessage(

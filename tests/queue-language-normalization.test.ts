@@ -7,8 +7,19 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { describe, expect, it } from "vitest";
+import { normalizeLanguage } from "~/lib/i18n/config";
 
 describe("Queue language normalization", () => {
+  it("normalizes languages through the canonical app helper", () => {
+    expect(normalizeLanguage("es-ES")).toBe("es");
+    expect(normalizeLanguage("fr_FR")).toBe("fr");
+    expect(normalizeLanguage("zh-hant")).toBe("zh-Hant");
+    expect(normalizeLanguage("zh-Hant-TW")).toBe("zh-Hant");
+    expect(normalizeLanguage("lo-LA")).toBe("lo");
+    expect(normalizeLanguage("my-MM")).toBe("my");
+    expect(normalizeLanguage("pt-BR")).toBe("en");
+  });
+
   it("normalizes locale variants to supported language codes", () => {
     expect(normalizeQueueLanguage("es-ES")).toBe("es");
     expect(normalizeQueueLanguage("fr_FR")).toBe("fr");
