@@ -11,6 +11,7 @@ import {
   timelineEvents,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
+import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 import { env } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
@@ -278,10 +279,7 @@ async function finalizeManualReview({
   await db.batch([
     db
       .update(documents)
-      .set({
-        status: "ready",
-        updatedAt: now,
-      })
+      .set(createVersionedDocumentStatusUpdate("ready", now))
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
       ),

@@ -175,50 +175,50 @@ export async function enqueueDocumentRetry({
     );
   }
 
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
-  await db.batch([
-    db.insert(documentProcessingJobs).values({
-      id: jobId,
-      documentId,
-      patientId,
-      jobType: "ingest",
-      status: "queued",
-      priority: document.priority === "high" ? "high" : "standard",
-      attempts: 0,
-      maxAttempts: 5,
-      lastError: null,
-      traceId,
-      payload: JSON.stringify({
-        checksum: document.checksum,
-        contentType: document.contentType,
-        ingestStrategy,
-      }),
-      queuedAt: now,
-      startedAt: null,
-      completedAt: null,
-      updatedAt: now,
+  await db.insert(documentProcessingJobs).values({
+    id: jobId,
+    documentId,
+    patientId,
+    jobType: "ingest",
+    status: "queued",
+    priority: document.priority === "high" ? "high" : "standard",
+    attempts: 0,
+    maxAttempts: 5,
+    lastError: null,
+    traceId,
+    payload: JSON.stringify({
+      checksum: document.checksum,
+      contentType: document.contentType,
+      ingestStrategy,
     }),
-    db
+    queuedAt: now,
+    startedAt: null,
+    completedAt: null,
+    updatedAt: now,
+  });
+
+  if (languageOverride) {
+    await db
       .update(documents)
       .set({
-        status: "pending",
+        language: retryLanguage,
         updatedAt: now,
-        ...(languageOverride ? { language: retryLanguage } : {}),
       })
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      ),
-    db.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: "manual_retry_queued",
-      actorId,
-      notes: languageOverride
-        ? `Manual retry requested from dashboard. (language: ${retryLanguage})`
-        : "Manual retry requested from dashboard.",
-      createdAt: now,
-    }),
-  ] as const);
+      );
+  }
+
+  await db.insert(documentAuditEntries).values({
+    id: crypto.randomUUID(),
+    documentId,
+    action: "manual_retry_queued",
+    actorId,
+    notes: languageOverride
+      ? `Manual retry requested from dashboard. (language: ${retryLanguage})`
+      : "Manual retry requested from dashboard.",
+    createdAt: now,
+  });
 
   log.info("retry_job_persisted", { jobId });
 

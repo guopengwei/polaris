@@ -175,6 +175,7 @@ describe("document insights service", () => {
       where: eq(documents.id, documentId),
     });
     expect(refreshedDocument?.status).toBe("ready");
+    expect(refreshedDocument?.statusVersion).toBe(1);
 
     const jobRecord = await context.db
       .select()

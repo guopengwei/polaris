@@ -6,6 +6,7 @@ import {
   documentInsights,
   documents,
 } from "~/lib/database/schema";
+import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
@@ -98,7 +99,7 @@ export async function updateSupportDocumentStatus({
   await db.batch([
     db
       .update(documents)
-      .set({ status, updatedAt: now })
+      .set(createVersionedDocumentStatusUpdate(status, now))
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
       ),

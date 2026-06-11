@@ -10,12 +10,15 @@ describe("document status writes", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let writeLatestDocumentStatus: typeof import("@workers/doc/status").writeLatestDocumentStatus;
   let isLatestJobForDocument: typeof import("@workers/doc/status").isLatestJobForDocument;
+  let getLatestDocumentJobId: typeof import("@workers/doc/status").getLatestDocumentJobId;
 
   beforeAll(async () => {
     context = await createTestContext();
-    ({ isLatestJobForDocument, writeLatestDocumentStatus } = await import(
-      "@workers/doc/status"
-    ));
+    ({
+      getLatestDocumentJobId,
+      isLatestJobForDocument,
+      writeLatestDocumentStatus,
+    } = await import("@workers/doc/status"));
   });
 
   afterAll(() => {
@@ -162,6 +165,9 @@ describe("document status writes", () => {
     await expect(
       isLatestJobForDocument(db, documentId, newerJobId),
     ).resolves.toBe(true);
+    await expect(getLatestDocumentJobId(db, documentId)).resolves.toBe(
+      newerJobId,
+    );
 
     const staleWrite = await writeLatestDocumentStatus(db, {
       documentId,
