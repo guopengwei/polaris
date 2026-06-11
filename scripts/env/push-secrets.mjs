@@ -244,6 +244,7 @@ export const WORKER_SECRETS = {
   "wrangler.payouts.jsonc": [],
   "wrangler.exports.jsonc": [],
   "wrangler.cohorts.jsonc": [],
+  "wrangler.analytics.jsonc": ["ANALYTICS_API_TOKEN"],
   "wrangler.analytics-cost.jsonc": ["ANALYTICS_API_TOKEN"],
   "wrangler.analytics-stream.jsonc": ["ANALYTICS_API_TOKEN"],
   "wrangler.analytics-doc-ingestion.jsonc": ["ANALYTICS_API_TOKEN"],
