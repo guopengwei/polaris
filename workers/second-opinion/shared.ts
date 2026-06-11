@@ -28,6 +28,7 @@ import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { safeParseJson } from "~/lib/json";
 import {
   MAX_JOB_LATENCY_MS,
   RETRY_SCHEDULE_SECONDS,
@@ -1422,15 +1423,6 @@ function buildSecondOpinionLanguageCandidates(
   candidates.add(language);
   candidates.add(language.toLowerCase());
   return [...candidates];
-}
-
-function safeParseJson<T = unknown>(value: string | null): T | null {
-  if (!value) return null;
-  try {
-    return JSON.parse(value) as T;
-  } catch {
-    return null;
-  }
 }
 
 function toIsoString(value: Date | null): string | null {
