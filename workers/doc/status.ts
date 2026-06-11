@@ -9,22 +9,30 @@ import {
 
 type WorkerDb = ReturnType<typeof getWorkerDb>;
 
-export async function isLatestJobForDocument(
+export async function getLatestDocumentJobId(
   db: WorkerDb,
   documentId: string,
-  jobId: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const [latestJob] = await db
     .select({
       id: documentProcessingJobs.id,
-      queuedAt: documentProcessingJobs.queuedAt,
     })
     .from(documentProcessingJobs)
     .where(eq(documentProcessingJobs.documentId, documentId))
     .orderBy(desc(documentProcessingJobs.queuedAt), desc(sql`rowid`))
     .limit(1);
 
-  return !latestJob?.id || latestJob.id === jobId;
+  return latestJob?.id ?? null;
+}
+
+export async function isLatestJobForDocument(
+  db: WorkerDb,
+  documentId: string,
+  jobId: string,
+): Promise<boolean> {
+  const latestJobId = await getLatestDocumentJobId(db, documentId);
+
+  return !latestJobId || latestJobId === jobId;
 }
 
 export async function writeLatestDocumentStatus(

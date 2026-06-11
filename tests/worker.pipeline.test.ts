@@ -352,6 +352,75 @@ describe("worker mesh integration", () => {
     );
   });
 
+  it("versions API document failure status when enqueue fails", async () => {
+    const sampleDocumentBody = "Document enqueue failure regression.";
+    const encoder = new TextEncoder();
+    const documentBytes = encoder.encode(sampleDocumentBody);
+    const checksum = createHash("sha256")
+      .update(`${sampleDocumentBody}:${randomUUID()}`)
+      .digest("hex");
+    const storageKey = `documents/${randomUUID()}/enqueue-failure.pdf`;
+
+    await env.R2.put(storageKey, sampleDocumentBody);
+    const sendSpy = vi
+      .spyOn(queues.document, "send")
+      .mockRejectedValueOnce(new Error("queue unavailable"));
+
+    try {
+      const response = await apiWorker.fetch(
+        new Request("https://api.test/v1/documents", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: "Bearer test-token",
+          },
+          body: JSON.stringify({
+            patientId: "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
+            title: "Enqueue Failure",
+            documentType: "clinical_report",
+            storageKey,
+            checksum,
+            contentType: "application/pdf",
+            sizeBytes: documentBytes.byteLength,
+            priority: "standard",
+            uploadedBy: adminDefaults.id,
+          }),
+        }),
+        env as unknown as ApiWorkerEnv,
+        createExecutionContext(),
+      );
+
+      expect(response.status).toBe(503);
+    } finally {
+      sendSpy.mockRestore();
+    }
+
+    const [dbDocument] = await db
+      .select({
+        id: documents.id,
+        status: documents.status,
+        statusVersion: documents.statusVersion,
+      })
+      .from(documents)
+      .where(eq(documents.checksum, checksum));
+    expect(dbDocument).toMatchObject({
+      status: "failed",
+      statusVersion: 1,
+    });
+
+    const [jobRecord] = await db
+      .select({
+        status: documentProcessingJobs.status,
+        lastError: documentProcessingJobs.lastError,
+      })
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.documentId, dbDocument.id));
+    expect(jobRecord).toMatchObject({
+      status: "failed",
+      lastError: "queue unavailable",
+    });
+  });
+
   it("leaves runtime-v2 follow-up queued for sweeper recovery when enqueue fails", async () => {
     (
       env as typeof env & {

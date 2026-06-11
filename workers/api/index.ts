@@ -43,6 +43,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
 
@@ -414,7 +415,7 @@ async function handleCreateDocument(context: ApiContext) {
       .where(eq(documentProcessingJobs.id, jobId));
     await db
       .update(documents)
-      .set({ status: "failed", updatedAt: failureTime })
+      .set(createVersionedDocumentStatusUpdate("failed", failureTime))
       .where(eq(documents.id, documentId));
     context.logger.error("Failed to enqueue document ingestion job", {
       traceId: context.traceId,

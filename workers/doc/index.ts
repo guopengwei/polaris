@@ -69,7 +69,11 @@ import {
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
 import { processDocumentRecoveryMessage } from "./recovery";
-import { isLatestJobForDocument, writeLatestDocumentStatus } from "./status";
+import {
+  getLatestDocumentJobId,
+  isLatestJobForDocument,
+  writeLatestDocumentStatus,
+} from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
   AI_QUEUE?: Queue;
@@ -1227,22 +1231,14 @@ async function processDocumentMessage(
       });
     }
 
-    const [latestJob] = await db
-      .select({
-        id: documentProcessingJobs.id,
-        queuedAt: documentProcessingJobs.queuedAt,
-      })
-      .from(documentProcessingJobs)
-      .where(eq(documentProcessingJobs.documentId, message.documentId))
-      .orderBy(desc(documentProcessingJobs.queuedAt))
-      .limit(1);
-    if (latestJob?.id && latestJob.id !== message.jobId) {
+    const latestJobId = await getLatestDocumentJobId(db, message.documentId);
+    if (latestJobId && latestJobId !== message.jobId) {
       jobLogger.warn("Skipping stale ingestion job in favor of newer job", {
-        latestJobId: latestJob.id,
+        latestJobId,
         thisJobId: message.jobId,
         documentId: message.documentId,
       });
-      await markJobSuperseded(env, message, latestJob.id);
+      await markJobSuperseded(env, message, latestJobId);
       await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
       return;
     }
