@@ -67,6 +67,7 @@ import {
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
 import { isPatientRole } from "~/lib/constants/roles";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -363,7 +364,6 @@ export default function DeepSearchDashboardPage() {
   const wasSubmitting = useRef(false);
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const reportPanelRef = useRef<HTMLDivElement | null>(null);
-  const pollingSignatureRef = useRef<string | null>(null);
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [historyFilter, setHistoryFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState("");
@@ -452,11 +452,10 @@ export default function DeepSearchDashboardPage() {
     return [activeReport.report];
   }, [activeReport]);
 
-  useEffect(() => {
-    if (pendingReports.length === 0) {
-      pollingSignatureRef.current = null;
-    }
-  }, [pendingReports.length]);
+  const handlePollingSignature = usePollingSignatureRevalidation({
+    isActive: pendingReports.length > 0,
+    revalidate: revalidator.revalidate,
+  });
 
   useTargetedPolling<DeepSearchReportView, (typeof pendingReports)[number]>({
     url:
@@ -478,17 +477,7 @@ export default function DeepSearchDashboardPage() {
           ].join("|")
         : null;
 
-      if (!signature) {
-        return;
-      }
-      if (pollingSignatureRef.current === null) {
-        pollingSignatureRef.current = signature;
-        return;
-      }
-      if (pollingSignatureRef.current !== signature) {
-        pollingSignatureRef.current = signature;
-        revalidator.revalidate();
-      }
+      handlePollingSignature(signature);
     },
   });
 

@@ -40,6 +40,7 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -102,7 +103,6 @@ export default function GuidelinesPage() {
   const analysisFetcher = useFetcher<GuidelinesActionData>();
   const revalidator = useRevalidator();
   const jobAcksRef = useRef<Set<string>>(new Set());
-  const pollingSignatureRef = useRef<string | null>(null);
   const suggestionsPaywallToastAckRef = useRef(false);
   const lastSelectionDataRef = useRef<GuidelinesActionData | undefined>(
     selectionFetcher.data,
@@ -158,12 +158,10 @@ export default function GuidelinesPage() {
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
   );
-
-  useEffect(() => {
-    if (pendingJobs.length === 0) {
-      pollingSignatureRef.current = null;
-    }
-  }, [pendingJobs.length]);
+  const handlePollingSignature = usePollingSignatureRevalidation({
+    isActive: pendingJobs.length > 0,
+    revalidate: revalidator.revalidate,
+  });
   const selectedAnalysisJob = useMemo(
     () =>
       selectedGuidelineId
@@ -291,15 +289,7 @@ export default function GuidelinesPage() {
     isEnabled: pendingJobs.length > 0,
     pendingItems: pendingJobs,
     onData: (payload) => {
-      if (!payload?.signature) return;
-      if (pollingSignatureRef.current === null) {
-        pollingSignatureRef.current = payload.signature;
-        return;
-      }
-      if (pollingSignatureRef.current !== payload.signature) {
-        pollingSignatureRef.current = payload.signature;
-        revalidator.revalidate();
-      }
+      handlePollingSignature(payload?.signature);
     },
   });
 

@@ -49,6 +49,7 @@ import {
   guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
@@ -330,7 +331,10 @@ export default function ExploreRoute() {
   const navigation = useNavigation();
   const revalidator = useRevalidator();
   const hasPendingRunAllToast = useRef(false);
-  const pollingSignatureRef = useRef<string | null>(null);
+  const handlePollingSignature = usePollingSignatureRevalidation({
+    isActive: true,
+    revalidate: revalidator.revalidate,
+  });
   const isRunAllSubmitting =
     Boolean(proxyPatientId) &&
     navigation.state === "submitting" &&
@@ -424,19 +428,16 @@ export default function ExploreRoute() {
     void trackUxEvent("explore_opened");
   }, []);
 
-  useTargetedPolling<{ signature: string }, (typeof pendingPollItems)[number]>({
+  useTargetedPolling<
+    { signature: string; hasPendingJobs?: boolean },
+    (typeof pendingPollItems)[number]
+  >({
     url: explorePollUrl,
     pendingItems: pendingPollItems,
     onData: (payload) => {
-      if (!payload?.signature) return;
-      if (pollingSignatureRef.current === null) {
-        pollingSignatureRef.current = payload.signature;
-        return;
-      }
-      if (pollingSignatureRef.current !== payload.signature) {
-        pollingSignatureRef.current = payload.signature;
-        revalidator.revalidate();
-      }
+      handlePollingSignature(payload?.signature, {
+        revalidateOnFirstSignature: Boolean(payload?.hasPendingJobs),
+      });
     },
   });
 

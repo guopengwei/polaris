@@ -67,6 +67,7 @@ import {
   patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
@@ -430,7 +431,6 @@ export default function SecondOpinionPage() {
     return latestReport ? [latestReport] : [];
   }, [latestReport]);
   const jobAcksRef = useRef<Set<string>>(new Set());
-  const pollingSignatureRef = useRef<string | null>(null);
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
       if (!jobId) return;
@@ -448,27 +448,17 @@ export default function SecondOpinionPage() {
   );
 
   const hasPendingJobs = pendingJobs.length > 0;
-
-  useEffect(() => {
-    if (!hasPendingJobs) {
-      pollingSignatureRef.current = null;
-    }
-  }, [hasPendingJobs]);
+  const handlePollingSignature = usePollingSignatureRevalidation({
+    isActive: hasPendingJobs,
+    revalidate: revalidator.revalidate,
+  });
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
     url: hasPendingJobs ? secondOpinionJobsPollUrl : null,
     isEnabled: hasPendingJobs,
     pendingItems: pendingJobs,
     onData: (payload) => {
-      if (!payload?.signature) return;
-      if (pollingSignatureRef.current === null) {
-        pollingSignatureRef.current = payload.signature;
-        return;
-      }
-      if (pollingSignatureRef.current !== payload.signature) {
-        pollingSignatureRef.current = payload.signature;
-        revalidator.revalidate();
-      }
+      handlePollingSignature(payload?.signature);
     },
   });
 
