@@ -7,6 +7,7 @@ import {
   generateTrialsCSV,
   parseList,
   stringOrNull,
+  TRIAL_JOB_POLL_INTERVALS,
 } from "~/components/dashboard/trials/trials-route-utils";
 import { en } from "~/lib/i18n/locales/en";
 import type { TrialMatch } from "~/lib/services/clinical-trials.server";
@@ -34,6 +35,14 @@ function trial(overrides: Partial<TrialMatch>): TrialMatch {
 }
 
 describe("trials page utilities", () => {
+  it("uses long-running trial matching poll intervals", () => {
+    expect(TRIAL_JOB_POLL_INTERVALS).toEqual({
+      shortMs: 15_000,
+      mediumMs: 20_000,
+      longMs: 30_000,
+    });
+  });
+
   it("generates CSV with escaped cells and spreadsheet formula protection", () => {
     const csv = generateTrialsCSV(
       [
