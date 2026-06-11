@@ -4208,6 +4208,8 @@ export const my: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "ဖိုင်ကို {declaredMime} အဖြစ် ကြေညာထားသော်လည်း {detectedMime} အကြောင်းအရာကို တွေ့ရှိထားသည်။",
           uploadFailed: "အပ်လုဒ် မအောင်မြင်ပါ။ ထပ်စမ်းကြည့်ပါ။",
+          uploadQueuedForRetry:
+            "စာရွက်စာတမ်းကို တင်ပြီးပါပြီ၊ သို့သော် လုပ်ဆောင်ခြင်းကို မစတင်နိုင်သေးပါ။ အလိုအလျောက် ထပ်ကြိုးစားပါမည်။",
           paymentRequiredToast: "ဖိုင်များကို အပ်လုဒ်လုပ်ပြီး လုပ်ဆောင်ရန်အတွက် ခရက်ဒစ်များထည့်ပါ။",
           onlyPatientsCanUploadDocuments: "လူနာများသာ စာရွက်စာတမ်းများ တင်နိုင်သည်။",
           documentFileRequired: "စာရွက်စာတမ်းဖိုင် လိုအပ်ပါသည်။",

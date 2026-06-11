@@ -3844,6 +3844,8 @@ export const ko: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "파일은 {declaredMime}(으)로 선언되었지만 {detectedMime} 콘텐츠가 감지되었습니다.",
           uploadFailed: "업로드에 실패했습니다. 다시 시도해 주세요.",
+          uploadQueuedForRetry:
+            "문서가 업로드되었지만 아직 처리를 시작할 수 없습니다. 자동으로 다시 시도합니다.",
           onlyPatientsCanUploadDocuments: "환자만 문서를 업로드할 수 있습니다.",
           documentFileRequired: "문서 파일이 필요합니다.",
           processingStarted: "문서가 업로드되었습니다. 처리가 시작되었습니다.",

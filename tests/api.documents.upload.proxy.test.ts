@@ -60,6 +60,7 @@ describe("documents upload API proxy billing", () => {
     formData.append("file", new File(["pdf"], "scan.pdf"));
     formData.append("patientId", "proxy-1");
     formData.append("title", "Biopsy report");
+    formData.append("idempotencyKey", "proxy-upload-key-1");
     const request = {
       method: "POST",
       url: "https://polaris.test/api/documents",
@@ -79,6 +80,7 @@ describe("documents upload API proxy billing", () => {
         patientId: "proxy-1",
         billingUserId: "caregiver-1",
         actorId: "caregiver-1",
+        idempotencyKey: "proxy-upload-key-1",
       }),
     );
   });
@@ -91,6 +93,7 @@ describe("documents upload API proxy billing", () => {
     const formData = new FormData();
     formData.append("file", new File(["pdf"], "scan.pdf"));
     formData.append("title", "Lab report");
+    formData.append("idempotencyKey", "self-upload-key-1");
     const request = {
       method: "POST",
       url: "https://polaris.test/api/documents",
@@ -110,6 +113,7 @@ describe("documents upload API proxy billing", () => {
         patientId: "patient-1",
         billingUserId: "patient-1",
         actorId: "patient-1",
+        idempotencyKey: "self-upload-key-1",
       }),
     );
   });

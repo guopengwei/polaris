@@ -4256,6 +4256,8 @@ export const en = {
           mimeMismatchWarningTemplate:
             "Detected {detectedMime} content although the file was declared as {declaredMime}.",
           uploadFailed: "Upload failed. Please try again.",
+          uploadQueuedForRetry:
+            "Document uploaded, but processing could not start yet. We will retry automatically.",
           paymentRequiredToast: "Add credits to upload and process documents.",
           onlyPatientsCanUploadDocuments: "Only patients can upload documents.",
           documentFileRequired: "Document file is required.",

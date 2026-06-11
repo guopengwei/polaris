@@ -47,6 +47,15 @@ const MAX_RECOVERY_PAGES = 15;
 const RECOVERY_PAGE_MIME_TYPES = ["image/jpeg", "image/png"] as const;
 const RECOVERY_PAGE_ACCEPT_ATTR = RECOVERY_PAGE_MIME_TYPES.join(",");
 
+function createUploadIdentifier() {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+  return `upload-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+}
+
 type QueuedUpload = {
   id: string;
   file: File;
@@ -140,7 +149,7 @@ export function DocumentUploadPanel({
         return null;
       }
 
-      const id = crypto.randomUUID();
+      const id = createUploadIdentifier();
       setUploads((prev) =>
         new Map(prev).set(id, {
           id,
@@ -328,6 +337,7 @@ export function DocumentUploadPanel({
       formData.append("file", file);
       formData.append("title", file.name);
       formData.append("documentType", file.type || "");
+      formData.append("idempotencyKey", id);
       if (targetPatientId) {
         formData.append("patientId", targetPatientId);
       }

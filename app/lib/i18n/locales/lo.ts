@@ -4161,6 +4161,8 @@ export const lo: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "ກວດພົບເນື້ອຫາ {detectedMime} ເຖິງແມ່ນວ່າໄຟລ໌ໄດ້ຖືກປະກາດວ່າເປັນ {declaredMime}.",
           uploadFailed: "ອັບໂຫຼດບໍ່ສຳເລັດ. ກະລຸນາລອງອີກຄັ້ງ.",
+          uploadQueuedForRetry:
+            "ອັບໂຫຼດເອກະສານແລ້ວ ແຕ່ຍັງບໍ່ສາມາດເລີ່ມປະມວນຜົນໄດ້. ພວກເຮົາຈະລອງໃໝ່ອັດຕະໂນມັດ.",
           paymentRequiredToast: "ເພີ່ມເຄຣດິດເພື່ອອັບໂຫຼດ ແລະປະມວນຜົນເອກະສານ.",
           onlyPatientsCanUploadDocuments: "ພຽງແຕ່ຄົນເຈັບສາມາດອັບໂຫຼດເອກະສານ.",
           documentFileRequired: "ຕ້ອງການເອກະສານ.",

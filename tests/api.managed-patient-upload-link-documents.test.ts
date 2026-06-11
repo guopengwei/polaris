@@ -79,6 +79,7 @@ describe("public managed patient upload documents API", () => {
   it("accepts agreement and uploads through caregiver billing", async () => {
     const formData = new FormData();
     formData.set("agreementAccepted", "true");
+    formData.set("idempotencyKey", "public-link-upload-key-1");
     formData.set(
       "file",
       new File(["%PDF-1.4\n"], "scan.pdf", {
@@ -116,6 +117,7 @@ describe("public managed patient upload documents API", () => {
         sourceType: "patient_upload_link",
         language: "es",
         uiLanguage: "en",
+        idempotencyKey: "public-link-upload-key-1",
       }),
     );
     expect(markManagedPatientUploadLinkUsed).toHaveBeenCalledWith("link-1");

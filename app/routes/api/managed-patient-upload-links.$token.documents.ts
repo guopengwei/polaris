@@ -98,6 +98,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       file: fileEntry,
       title: stringFormValue(formData, "title") ?? fileEntry.name,
       documentType: stringFormValue(formData, "documentType") ?? fileEntry.type,
+      idempotencyKey: stringFormValue(formData, "idempotencyKey"),
       language: link.language,
       uiLanguage: requestLanguage,
       sourceType: "patient_upload_link",

@@ -14,6 +14,7 @@ import {
   documentRecoveryBatches,
   documentRecoveryPages,
   documents,
+  documentUploadAttempts,
   patientContextSnapshots,
   timelineEvents,
 } from "~/lib/database/schema";
@@ -31,7 +32,6 @@ import {
   checkPaymentEligibility,
   PaymentRequiredError,
   processJobPayment,
-  refundPaymentRecord,
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 import { logger } from "~/lib/utils/logger.server";
@@ -73,6 +73,7 @@ export type UploadPatientDocumentOptions = {
   title?: string | null;
   documentType?: string | null;
   traceId?: string;
+  idempotencyKey?: string | null;
   language?: LanguageCode;
   uiLanguage?: LanguageCode;
   sourceType?: "upload" | "patient_upload_link";
@@ -94,6 +95,7 @@ export async function uploadPatientDocument({
   title,
   documentType,
   traceId,
+  idempotencyKey,
   language,
   uiLanguage,
   sourceType,
@@ -155,6 +157,30 @@ export async function uploadPatientDocument({
     log.warn("signature_warning");
   }
 
+  const fileBuffer = await readFileBuffer(file);
+  log.info("file_buffer_loaded", { byteLength: fileBuffer.byteLength });
+  const checksum = await computeSha256Hex(fileBuffer);
+  log.info("checksum_computed");
+
+  const resolvedIdempotencyKey = resolveUploadIdempotencyKey({
+    idempotencyKey,
+    patientId,
+    checksum,
+  });
+  const existingAttempt = await findUploadAttempt(
+    patientId,
+    resolvedIdempotencyKey,
+  );
+  if (existingAttempt?.documentId) {
+    log.info("idempotent_upload_reused", {
+      documentId: existingAttempt.documentId,
+    });
+    return { documentId: existingAttempt.documentId, warnings };
+  }
+
+  await assertNoDuplicate(patientId, checksum, uploadMessages);
+  log.info("duplicate_check_passed");
+
   const resolvedUserRole =
     typeof userRole === "string" && userRole.trim()
       ? userRole.trim()
@@ -162,7 +188,6 @@ export async function uploadPatientDocument({
   const payerUserId = billingUserId ?? patientId;
   const serviceType = "document_ingestion" as const;
   const creditsRequired = CREDITS_PER_DOCUMENT_UPLOAD;
-
   const paymentEligibility = await checkPaymentEligibility(
     payerUserId,
     resolvedUserRole,
@@ -176,14 +201,6 @@ export async function uploadPatientDocument({
       paymentEligibility.freeTrialRemaining,
     );
   }
-
-  const fileBuffer = await readFileBuffer(file);
-  log.info("file_buffer_loaded", { byteLength: fileBuffer.byteLength });
-  const checksum = await computeSha256Hex(fileBuffer);
-  log.info("checksum_computed");
-
-  await assertNoDuplicate(patientId, checksum, uploadMessages);
-  log.info("duplicate_check_passed");
 
   const sanitizedName = sanitizeFilename(file.name || "document");
   const resolvedTitle = resolveTitle(
@@ -204,6 +221,7 @@ export async function uploadPatientDocument({
   const jobId = crypto.randomUUID();
   const queue = env.DOCUMENT_QUEUE;
   const r2 = getR2Binding(env);
+  const attemptId = existingAttempt?.id ?? crypto.randomUUID();
 
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
@@ -214,24 +232,31 @@ export async function uploadPatientDocument({
   }
 
   try {
-    const paymentResult = await processJobPayment(
-      payerUserId,
-      resolvedUserRole,
-      jobId,
-      serviceType,
-      creditsRequired,
-    );
+    await initializeUploadAttempt({
+      attemptId,
+      existingAttemptId: existingAttempt?.id,
+      patientId,
+      billingUserId: billingUserId ?? null,
+      actorId,
+      idempotencyKey: resolvedIdempotencyKey,
+      now,
+    });
 
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
-      );
-    }
-
-    // Anything after payment reservation must refund on error.
-    const paymentRecordId = paymentResult.paymentRecordId;
+    const cleanupBinary = async (reason: string) => {
+      try {
+        await r2.delete(storageKey);
+        log.warn("binary_cleaned_up", { reason });
+      } catch (cleanupError) {
+        reportWarning("Failed to cleanup orphaned document binary", {
+          traceId: resolvedTraceId,
+          reason,
+          error:
+            cleanupError instanceof Error
+              ? cleanupError.message
+              : String(cleanupError),
+        });
+      }
+    };
 
     try {
       await r2.put(storageKey, fileBuffer, {
@@ -248,161 +273,219 @@ export async function uploadPatientDocument({
         sizeBytes: file.size,
         mimeType: file.type,
       });
+    } catch (error) {
+      await safelyMarkUploadAttemptFailed(attemptId, getErrorMessage(error));
+      throw error;
+    }
 
-      const cleanupBinary = async (reason: string) => {
-        try {
-          await r2.delete(storageKey);
-          log.warn("binary_cleaned_up", { reason });
-        } catch (cleanupError) {
-          reportWarning("Failed to cleanup orphaned document binary", {
-            traceId: resolvedTraceId,
-            reason,
-            error:
-              cleanupError instanceof Error
-                ? cleanupError.message
-                : String(cleanupError),
-          });
-        }
-      };
+    try {
+      await db
+        .update(documentUploadAttempts)
+        .set({
+          status: "binary_stored",
+          checksum,
+          storageKey,
+          lastError: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(documentUploadAttempts.id, attemptId));
 
-      // Use D1 batch API instead of transactions (D1 doesn't support SQL BEGIN/COMMIT)
-      try {
-        await db.batch([
-          db.insert(documents).values({
-            id: documentId,
-            patientId,
-            title: resolvedTitle,
-            documentType: resolvedDocumentType,
-            sourceType: resolvedSourceType,
-            storageKey,
-            checksum,
-            contentType: file.type || "application/octet-stream",
-            sizeBytes: file.size,
-            language: resolvedLanguage,
-            status: "pending",
-            priority: "standard",
-            version: 1,
-            uploadedBy: actorId,
-            uploadedAt: now,
-            archivedAt: null,
-            metadata: JSON.stringify({
-              originalFileName: file.name,
-              sanitizedFileName: sanitizedName,
-              warnings: warnings.length ? warnings : undefined,
-              ...resolvedSourceMetadata,
-            }),
-            createdAt: now,
-            updatedAt: now,
-          }),
-          db.insert(documentProcessingJobs).values({
-            id: jobId,
-            documentId,
-            patientId,
-            jobType: "ingest",
-            status: "queued",
-            priority: "standard",
-            attempts: 0,
-            maxAttempts: 5,
-            lastError: null,
-            traceId: resolvedTraceId,
-            payload: JSON.stringify({
-              checksum,
-              contentType: file.type || "application/octet-stream",
-              ingestStrategy,
-            }),
-            queuedAt: now,
-            startedAt: null,
-            completedAt: null,
-            updatedAt: now,
-          }),
-          db.insert(documentAuditEntries).values({
-            id: crypto.randomUUID(),
-            documentId,
-            action: "upload",
-            actorId,
-            notes: `Uploaded ${sanitizedName}`,
-            createdAt: now,
-          }),
-        ]);
-      } catch (error) {
-        if (isDuplicateDocumentError(error)) {
-          await cleanupBinary("duplicate_detected");
-          throw new DocumentStorageError(
-            uploadMessages.duplicate.alreadyUploadedToast,
-            409,
-          );
-        }
-        await cleanupBinary("db_error");
-        throw error;
-      }
-
-      log.info("document_record_created");
-      log.info("processing_job_created", { jobId });
-      log.info("audit_entry_recorded");
-
-      const queueMessage = createDocumentQueueMessage({
-        jobId,
-        documentId,
+      await db.insert(documents).values({
+        id: documentId,
         patientId,
+        title: resolvedTitle,
+        documentType: resolvedDocumentType,
+        sourceType: resolvedSourceType,
         storageKey,
         checksum,
-        checksumAlgorithm: "sha256",
         contentType: file.type || "application/octet-stream",
         sizeBytes: file.size,
-        ingestStrategy,
-        priority: "standard",
         language: resolvedLanguage,
-        traceId: resolvedTraceId,
-        metadata: {
-          title: resolvedTitle,
-          documentType: resolvedDocumentType,
-          uploadedBy: actorId,
-          sourceType: resolvedSourceType,
+        status: "pending",
+        priority: "standard",
+        version: 1,
+        uploadedBy: actorId,
+        uploadedAt: now,
+        archivedAt: null,
+        metadata: JSON.stringify({
+          originalFileName: file.name,
+          sanitizedFileName: sanitizedName,
+          warnings: warnings.length ? warnings : undefined,
           ...resolvedSourceMetadata,
-        },
+        }),
+        createdAt: now,
+        updatedAt: now,
       });
+      log.info("document_record_created");
 
-      log.info("queue_enqueue_attempt", {
-        jobId,
-        messageTraceId: queueMessage.traceId,
+      await db.insert(documentProcessingJobs).values({
+        id: jobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: resolvedTraceId,
+        queueEnqueuedAt: null,
+        queueEnqueueError: null,
+        payload: JSON.stringify({
+          checksum,
+          contentType: file.type || "application/octet-stream",
+          ingestStrategy,
+        }),
+        queuedAt: now,
+        startedAt: null,
+        completedAt: null,
+        updatedAt: now,
       });
+      log.info("processing_job_created", { jobId });
 
-      try {
-        await enqueueDocumentMessage(queue, queueMessage);
-        log.info("queue_enqueue_succeeded", {
+      await db.insert(documentAuditEntries).values({
+        id: crypto.randomUUID(),
+        documentId,
+        action: "upload",
+        actorId,
+        notes: `Uploaded ${sanitizedName}`,
+        createdAt: now,
+      });
+      log.info("audit_entry_recorded");
+
+      await db
+        .update(documentUploadAttempts)
+        .set({
+          documentId,
           jobId,
-          messageTraceId: queueMessage.traceId,
-        });
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        log.error("queue_enqueue_failed", {
-          jobId,
-          messageTraceId: queueMessage.traceId,
-          message: failure.message,
-        });
-        await markDocumentAsFailed(documentId, jobId, failure.message);
-        await cleanupBinary("queue_enqueue_failed");
-        throw new DocumentStorageError(uploadMessages.uploadFailed, 503);
-      }
-
-      log.info("upload_completed", {
-        warnings: warnings.length,
-      });
-      return { documentId, warnings };
+          updatedAt: new Date(),
+        })
+        .where(eq(documentUploadAttempts.id, attemptId));
     } catch (error) {
-      if (paymentRecordId) {
-        await refundPaymentRecord(
-          paymentRecordId,
-          "document_ingestion_upload_failed",
+      await cleanupBinary(
+        isDuplicateDocumentError(error) ? "duplicate_detected" : "db_error",
+      );
+      await safelyMarkUploadAttemptFailed(attemptId, getErrorMessage(error));
+      if (isDuplicateDocumentError(error)) {
+        throw new DocumentStorageError(
+          uploadMessages.duplicate.alreadyUploadedToast,
+          409,
         );
       }
       throw error;
     }
+
+    const paymentResult = await processJobPayment(
+      payerUserId,
+      resolvedUserRole,
+      jobId,
+      serviceType,
+      creditsRequired,
+    );
+
+    if (!paymentResult.canProceed) {
+      await safelyMarkUploadAttemptFailed(attemptId, paymentResult.reason);
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+
+    if (paymentResult.paymentRecordId) {
+      await db
+        .update(documentUploadAttempts)
+        .set({
+          paymentRecordId: paymentResult.paymentRecordId,
+          updatedAt: new Date(),
+        })
+        .where(eq(documentUploadAttempts.id, attemptId));
+    }
+
+    const queueMessage = createDocumentQueueMessage({
+      jobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: file.type || "application/octet-stream",
+      sizeBytes: file.size,
+      ingestStrategy,
+      priority: "standard",
+      language: resolvedLanguage,
+      traceId: resolvedTraceId,
+      metadata: {
+        title: resolvedTitle,
+        documentType: resolvedDocumentType,
+        uploadedBy: actorId,
+        sourceType: resolvedSourceType,
+        ...resolvedSourceMetadata,
+      },
+    });
+
+    log.info("queue_enqueue_attempt", {
+      jobId,
+      messageTraceId: queueMessage.traceId,
+    });
+
+    try {
+      await enqueueDocumentMessage(queue, queueMessage);
+      log.info("queue_enqueue_succeeded", {
+        jobId,
+        messageTraceId: queueMessage.traceId,
+      });
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      log.error("queue_enqueue_failed", {
+        jobId,
+        messageTraceId: queueMessage.traceId,
+        message: failure.message,
+      });
+      await db
+        .update(documentProcessingJobs)
+        .set({
+          queueEnqueuedAt: null,
+          queueEnqueueError: failure.message,
+          updatedAt: new Date(),
+        })
+        .where(eq(documentProcessingJobs.id, jobId));
+      await db
+        .update(documentUploadAttempts)
+        .set({
+          status: "binary_stored",
+          lastError: failure.message,
+          updatedAt: new Date(),
+        })
+        .where(eq(documentUploadAttempts.id, attemptId));
+      throw new DocumentStorageError(uploadMessages.uploadQueuedForRetry, 202);
+    }
+
+    await db
+      .update(documentProcessingJobs)
+      .set({
+        queueEnqueuedAt: new Date(),
+        queueEnqueueError: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(documentProcessingJobs.id, jobId));
+    await db
+      .update(documentUploadAttempts)
+      .set({
+        status: "queued",
+        lastError: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(documentUploadAttempts.id, attemptId));
+
+    log.info("upload_completed", {
+      warnings: warnings.length,
+    });
+    return { documentId, warnings };
   } catch (error) {
     if (error instanceof Error && error.message === "insufficient_credits") {
       const latestEligibility = await checkPaymentEligibility(
-        patientId,
+        payerUserId,
         resolvedUserRole,
         serviceType,
         creditsRequired,
@@ -766,20 +849,107 @@ async function assertNoDuplicate(
   }
 }
 
-async function markDocumentAsFailed(
-  documentId: string,
-  jobId: string,
-  error: string,
+function resolveUploadIdempotencyKey({
+  idempotencyKey,
+  patientId,
+  checksum,
+}: {
+  idempotencyKey?: string | null;
+  patientId: string;
+  checksum: string;
+}) {
+  const explicitKey = normalizeOptionalField(idempotencyKey, 120);
+  return explicitKey ?? `checksum:${patientId}:${checksum}`;
+}
+
+async function findUploadAttempt(patientId: string, idempotencyKey: string) {
+  return db.query.documentUploadAttempts.findFirst({
+    where: and(
+      eq(documentUploadAttempts.patientId, patientId),
+      eq(documentUploadAttempts.idempotencyKey, idempotencyKey),
+    ),
+  });
+}
+
+async function initializeUploadAttempt({
+  attemptId,
+  existingAttemptId,
+  patientId,
+  billingUserId,
+  actorId,
+  idempotencyKey,
+  now,
+}: {
+  attemptId: string;
+  existingAttemptId?: string;
+  patientId: string;
+  billingUserId: string | null;
+  actorId: string;
+  idempotencyKey: string;
+  now: Date;
+}) {
+  if (existingAttemptId) {
+    await db
+      .update(documentUploadAttempts)
+      .set({
+        billingUserId,
+        actorId,
+        documentId: null,
+        jobId: null,
+        checksum: null,
+        storageKey: null,
+        paymentRecordId: null,
+        status: "initializing",
+        lastError: null,
+        updatedAt: now,
+      })
+      .where(eq(documentUploadAttempts.id, existingAttemptId));
+    return;
+  }
+
+  await db.insert(documentUploadAttempts).values({
+    id: attemptId,
+    patientId,
+    billingUserId,
+    actorId,
+    idempotencyKey,
+    documentId: null,
+    jobId: null,
+    checksum: null,
+    storageKey: null,
+    paymentRecordId: null,
+    status: "initializing",
+    lastError: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+async function safelyMarkUploadAttemptFailed(
+  attemptId: string,
+  errorMessage: string,
 ) {
-  const now = new Date();
-  await db
-    .update(documentProcessingJobs)
-    .set({ status: "failed", lastError: error, updatedAt: now })
-    .where(eq(documentProcessingJobs.id, jobId));
-  await db
-    .update(documents)
-    .set({ status: "failed", updatedAt: now })
-    .where(eq(documents.id, documentId));
+  try {
+    const now = new Date();
+    await db
+      .update(documentUploadAttempts)
+      .set({
+        status: "failed",
+        lastError: errorMessage,
+        updatedAt: now,
+      })
+      .where(eq(documentUploadAttempts.id, attemptId));
+  } catch (error) {
+    reportWarning("Failed to mark document upload attempt failed", {
+      attemptId,
+      originalError: errorMessage,
+      error: getErrorMessage(error),
+    });
+  }
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
 }
 
 function isDuplicateDocumentError(error: unknown): boolean {

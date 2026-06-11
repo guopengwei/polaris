@@ -3927,6 +3927,8 @@ export const ms: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Kandungan {detectedMime} dikesan walaupun fail diisytiharkan sebagai {declaredMime}.",
           uploadFailed: "Gagal memuat naik fail. Sila cuba lagi.",
+          uploadQueuedForRetry:
+            "Dokumen dimuat naik, tetapi pemprosesan belum dapat bermula. Kami akan mencuba semula secara automatik.",
           onlyPatientsCanUploadDocuments:
             "Hanya pesakit boleh memuat naik dokumen.",
           documentFileRequired: "Fail dokumen diperlukan.",

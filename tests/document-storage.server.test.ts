@@ -1,12 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   biomarkerResults,
   documentAuditEntries,
   documentProcessingJobs,
   documents,
+  documentUploadAttempts,
   jobPaymentRecords,
   timelineEvents,
   user,
@@ -42,6 +51,7 @@ describe("document storage service", () => {
 
   beforeEach(async () => {
     const { db, queues } = context;
+    await db.delete(documentUploadAttempts).run();
     await db.delete(jobPaymentRecords).run();
     await db.delete(documentAuditEntries).run();
     await db.delete(documentProcessingJobs).run();
@@ -74,25 +84,129 @@ describe("document storage service", () => {
     expect(r2Object).not.toBeNull();
   });
 
-  it("prevents duplicate uploads using file checksum", async () => {
-    const { env } = context;
+  it("reuses the same document for repeated fallback checksum uploads", async () => {
+    const { env, db, queues } = context;
     const patientId = await seedPatient();
     const file = createPdfFile("report.pdf");
-    await uploadPatientDocument({
+    const first = await uploadPatientDocument({
       patientId,
       actorId: patientId,
       env,
       file,
     });
 
-    await expect(
-      uploadPatientDocument({
-        patientId,
-        actorId: patientId,
-        env,
-        file,
-      }),
-    ).rejects.toBeInstanceOf(DocumentStorageError);
+    const second = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file,
+    });
+
+    expect(second.documentId).toBe(first.documentId);
+    const paymentRecords = await db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.userId, patientId));
+    expect(paymentRecords).toHaveLength(1);
+    expect(queues.document.drain()).toHaveLength(1);
+  });
+
+  it("reuses the same document for repeated explicit idempotency keys", async () => {
+    const { env, db, queues } = context;
+    const patientId = await seedPatient();
+    const idempotencyKey = "upload-session-1";
+
+    const first = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file: createPdfFile("first-name.pdf"),
+      idempotencyKey,
+    });
+    const second = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file: createPdfFile("retry-name.pdf"),
+      idempotencyKey,
+    });
+
+    expect(second.documentId).toBe(first.documentId);
+    const paymentRecords = await db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.userId, patientId));
+    expect(paymentRecords).toHaveLength(1);
+    const uploadAttempts = await db
+      .select()
+      .from(documentUploadAttempts)
+      .where(eq(documentUploadAttempts.patientId, patientId));
+    expect(uploadAttempts).toHaveLength(1);
+    expect(queues.document.drain()).toHaveLength(1);
+  });
+
+  it("keeps recoverable state when queue enqueue fails after payment", async () => {
+    const { env, db, queues } = context;
+    const patientId = await seedPatient();
+    const originalQueue = (env as typeof env & { DOCUMENT_QUEUE: Queue })
+      .DOCUMENT_QUEUE;
+    const failingQueue = {
+      metrics: originalQueue.metrics.bind(originalQueue),
+      send: vi.fn().mockRejectedValue(new Error("queue offline")),
+      sendBatch: originalQueue.sendBatch.bind(originalQueue),
+    } as unknown as Queue;
+    (env as typeof env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE =
+      failingQueue;
+
+    try {
+      await expect(
+        uploadPatientDocument({
+          patientId,
+          actorId: patientId,
+          env,
+          file: createPdfFile("queued-for-retry.pdf"),
+          idempotencyKey: "retry-after-queue-failure",
+        }),
+      ).rejects.toMatchObject({
+        statusCode: 202,
+        message:
+          "Document uploaded, but processing could not start yet. We will retry automatically.",
+      });
+    } finally {
+      (env as typeof env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE =
+        originalQueue;
+    }
+
+    const [storedDocument] = await db.select().from(documents);
+    expect(storedDocument?.status).toBe("pending");
+    const r2Object = await env.R2.head(storedDocument?.storageKey ?? "");
+    expect(r2Object).not.toBeNull();
+
+    const [job] = await db.select().from(documentProcessingJobs);
+    expect(job).toMatchObject({
+      documentId: storedDocument?.id,
+      status: "queued",
+      queueEnqueuedAt: null,
+      queueEnqueueError: "queue offline",
+      lastError: null,
+    });
+
+    const [attempt] = await db.select().from(documentUploadAttempts);
+    expect(attempt).toMatchObject({
+      patientId,
+      documentId: storedDocument?.id,
+      jobId: job?.id,
+      status: "binary_stored",
+      lastError: "queue offline",
+    });
+    expect(attempt?.storageKey).toBe(storedDocument?.storageKey);
+    expect(attempt?.checksum).toBe(storedDocument?.checksum);
+    expect(attempt?.paymentRecordId).toEqual(expect.any(String));
+
+    const paymentRecords = await db.select().from(jobPaymentRecords);
+    expect(paymentRecords).toHaveLength(1);
+    expect(paymentRecords[0]?.jobId).toBe(job?.id);
+    expect(queues.document.drain()).toHaveLength(0);
   });
 
   it("charges the billing user when provided for proxy uploads", async () => {

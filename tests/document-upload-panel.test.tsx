@@ -216,6 +216,7 @@ describe("DocumentUploadPanel", () => {
       "/api/managed-patient-upload-links/token-1/documents",
     );
     expect(request?.body?.get("agreementAccepted")).toBe("true");
+    expect(request?.body?.get("idempotencyKey")).toEqual(expect.any(String));
     expect(queryByText("Smart triage")).toBeNull();
   });
 
