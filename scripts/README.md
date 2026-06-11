@@ -109,6 +109,7 @@ pnpm deploy:all --dry-run     # Preview without deploying
    - `wrangler.notifications.jsonc`
 
 4. **Analytics Workers** (independent):
+   - `wrangler.analytics.jsonc`
    - `wrangler.analytics-cost.jsonc`
    - `wrangler.analytics-stream.jsonc`
    - `wrangler.analytics-doc-ingestion.jsonc`
@@ -180,6 +181,7 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 | `wrangler.payments.jsonc` | PAYMENT_PROVIDER_API_KEY |
 | `wrangler.payouts.jsonc` | None |
 | `wrangler.notifications.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
+| `wrangler.analytics.jsonc` | ANALYTICS_API_TOKEN |
 | `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN |
 | `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN |
 | `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN |

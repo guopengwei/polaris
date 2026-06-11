@@ -1,0 +1,114 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-analytics",
+  "main": "./workers/analytics/index.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  "analytics_engine_datasets": [
+    { "binding": "METRICS", "dataset": "polaris-metrics" }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *", "*/30 * * * *", "*/15 * * * *"]
+  },
+  // Secrets (ANALYTICS_API_TOKEN and standard platform secrets) flow via `.dev.vars` / `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+    "ANALYTICS_SMOKE_ENABLED": "false",
+    "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
+    "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false",
+    "COST_RATE_GEMINI_PER_1K_TOKENS": "0.002",
+    "COST_RATE_WORKER_PER_MILLION_REQUESTS": "0.15",
+    "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
+    "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
+    "COST_ALERT_THRESHOLD_USD": "250",
+    "COST_WINDOW_HOURS": "24",
+    "DOC_FAILURE_ALERT_THRESHOLD": "0.1",
+    "DOC_FAILURE_ALERT_WINDOW_HOURS": "24",
+    "QUEUE_FAILURE_ALERT_THRESHOLD": "0.1",
+    "QUEUE_FAILURE_ALERT_WINDOW_HOURS": "6",
+    "QUEUE_FAILURE_MIN_EVENTS": "25",
+    "QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD": "4",
+    "QUEUE_RELIABILITY_MAX_GROUPS": "200",
+    "STREAMING_ALERT_MAX_BYTES": "104857600",
+    "STREAMING_ALERT_MAX_DURATION_MS": "600000",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+  },
+  "env": {
+    "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "ANALYTICS_SMOKE_ENABLED": "true",
+        "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "true",
+        "COST_RATE_GEMINI_PER_1K_TOKENS": "0.002",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS": "0.15",
+        "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
+        "COST_ALERT_THRESHOLD_USD": "100",
+        "COST_WINDOW_HOURS": "24",
+        "DOC_FAILURE_ALERT_THRESHOLD": "0.15",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS": "24",
+        "QUEUE_FAILURE_ALERT_THRESHOLD": "0.2",
+        "QUEUE_FAILURE_ALERT_WINDOW_HOURS": "6",
+        "QUEUE_FAILURE_MIN_EVENTS": "10",
+        "QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD": "4",
+        "QUEUE_RELIABILITY_MAX_GROUPS": "200",
+        "STREAMING_ALERT_MAX_BYTES": "104857600",
+        "STREAMING_ALERT_MAX_DURATION_MS": "600000",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    },
+    "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development",
+        "ANALYTICS_ACCOUNT_ID": "e088ff4cfbabbcf4f331f420b459d417",
+        "ANALYTICS_SMOKE_ENABLED": "true",
+        "ANALYTICS_SMOKE_WINDOW_HOURS": "6",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY": "false",
+        "COST_RATE_GEMINI_PER_1K_TOKENS": "0.002",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS": "0.15",
+        "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS": "0.36",
+        "COST_ALERT_THRESHOLD_USD": "50",
+        "COST_WINDOW_HOURS": "24",
+        "DOC_FAILURE_ALERT_THRESHOLD": "0.2",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS": "24",
+        "QUEUE_FAILURE_ALERT_THRESHOLD": "0.4",
+        "QUEUE_FAILURE_ALERT_WINDOW_HOURS": "6",
+        "QUEUE_FAILURE_MIN_EVENTS": "5",
+        "QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD": "5",
+        "QUEUE_RELIABILITY_MAX_GROUPS": "200",
+        "STREAMING_ALERT_MAX_BYTES": "104857600",
+        "STREAMING_ALERT_MAX_DURATION_MS": "600000",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    }
+  }
+}

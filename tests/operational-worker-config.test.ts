@@ -54,7 +54,7 @@ describe("operational worker config", () => {
 
   it("keeps analytics smoke disabled in production and enabled in non-prod", () => {
     const config = parseJsonc<WranglerConfig>(
-      readFileSync("wrangler.analytics-smoke.jsonc", "utf8"),
+      readFileSync("wrangler.analytics.jsonc", "utf8"),
     );
 
     expect(config.vars?.ANALYTICS_SMOKE_ENABLED).toBe("false");
@@ -64,7 +64,7 @@ describe("operational worker config", () => {
 
   it("repeats analytics smoke email bindings in non-production env blocks", () => {
     const config = parseJsonc<WranglerConfig>(
-      readFileSync("wrangler.analytics-smoke.jsonc", "utf8"),
+      readFileSync("wrangler.analytics.jsonc", "utf8"),
     );
 
     for (const environmentName of ["staging", "development"] as const) {

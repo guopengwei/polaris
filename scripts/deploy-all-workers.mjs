@@ -40,6 +40,7 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.cleanup.jsonc",
 
   // Phase 4: Analytics workers (independent)
+  "wrangler.analytics.jsonc",
   "wrangler.analytics-cost.jsonc",
   "wrangler.analytics-stream.jsonc",
   "wrangler.analytics-doc-ingestion.jsonc",

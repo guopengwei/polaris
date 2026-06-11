@@ -25,6 +25,7 @@ const workerConfigFiles = [
   "wrangler.guideline.jsonc",
   "wrangler.second-opinion.jsonc",
   "wrangler.exports.jsonc",
+  "wrangler.analytics.jsonc",
   "wrangler.analytics-cost.jsonc",
   "wrangler.analytics-doc-ingestion.jsonc",
   "wrangler.analytics-queue.jsonc",
@@ -41,6 +42,7 @@ const senderConfiguredWorkerFiles = [
   "wrangler.guideline.jsonc",
   "wrangler.second-opinion.jsonc",
   "wrangler.exports.jsonc",
+  "wrangler.analytics.jsonc",
   "wrangler.analytics-cost.jsonc",
   "wrangler.analytics-doc-ingestion.jsonc",
   "wrangler.analytics-queue.jsonc",
@@ -50,6 +52,7 @@ const senderConfiguredWorkerFiles = [
 
 const namedEnvironmentWorkerFiles = [
   "wrangler.payments.jsonc",
+  "wrangler.analytics.jsonc",
   "wrangler.analytics-cost.jsonc",
   "wrangler.analytics-doc-ingestion.jsonc",
   "wrangler.analytics-queue.jsonc",

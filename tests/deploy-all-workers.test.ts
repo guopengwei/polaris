@@ -31,6 +31,12 @@ describe("deploy-all-workers script", () => {
     ).toBeLessThan(DEPLOYMENT_ORDER.indexOf("wrangler.jsonc"));
   });
 
+  it("deploys the merged analytics worker before legacy analytics monitors during overlap", () => {
+    expect(DEPLOYMENT_ORDER.indexOf("wrangler.analytics.jsonc")).toBeLessThan(
+      DEPLOYMENT_ORDER.indexOf("wrangler.analytics-cost.jsonc"),
+    );
+  });
+
   it("normalizes production to the top-level Wrangler config", () => {
     expect(resolveDeploymentEnvironment(undefined)).toBeUndefined();
     expect(resolveDeploymentEnvironment("production")).toBeUndefined();
