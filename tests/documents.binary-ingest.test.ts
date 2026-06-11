@@ -563,6 +563,159 @@ describe("document worker binary ingest", () => {
     expect(statuses.every((row) => row.status === "ready")).toBe(true);
   });
 
+  it("does not let an older job mark a document ready after a newer job exists", async () => {
+    const { env, db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const olderJobId = randomUUID();
+    const newerJobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const now = new Date();
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+
+    await env.R2.put(storageKey, payload);
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "Superseded Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Superseded scan",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      language: "en",
+      status: "pending",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values([
+      {
+        id: olderJobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: randomUUID(),
+        payload: JSON.stringify({
+          checksum,
+          contentType: "application/pdf",
+          ingestStrategy: "gemini_pdf",
+        }),
+        queuedAt: now,
+        updatedAt: now,
+        startedAt: null,
+        completedAt: null,
+      },
+      {
+        id: newerJobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: randomUUID(),
+        payload: JSON.stringify({
+          checksum,
+          contentType: "application/pdf",
+          ingestStrategy: "gemini_pdf",
+        }),
+        queuedAt: new Date(now.getTime() + 1_000),
+        updatedAt: now,
+        startedAt: null,
+        completedAt: null,
+      },
+    ]);
+
+    const message = createDocumentQueueMessage({
+      jobId: olderJobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      ingestStrategy: "gemini_pdf",
+      priority: "standard",
+    });
+
+    await docWorker.queue(
+      {
+        queue: "documents",
+        messages: [
+          {
+            id: randomUUID(),
+            timestamp: new Date(),
+            attempts: 0,
+            body: message,
+            ack() {},
+            retry() {},
+          },
+        ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
+        ackAll() {},
+        retryAll() {},
+      },
+      env,
+      {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+      },
+    );
+
+    const [updatedDocument] = await db
+      .select()
+      .from(documents)
+      .where(eq(documents.id, documentId))
+      .limit(1);
+    const [updatedOlderJob] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, olderJobId))
+      .limit(1);
+
+    expect(updatedDocument?.status).not.toBe("ready");
+    expect(updatedOlderJob?.currentStage).toBe("superseded");
+    expect(geminiMock).not.toHaveBeenCalled();
+  });
+
   it("marks jobs for manual review when Gemini extraction fails", async () => {
     const { env, db } = context;
     const patientId = randomUUID();

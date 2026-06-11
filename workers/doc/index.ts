@@ -69,6 +69,7 @@ import {
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
 import { processDocumentRecoveryMessage } from "./recovery";
+import { isLatestJobForDocument, writeLatestDocumentStatus } from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
   AI_QUEUE?: Queue;
@@ -279,24 +280,6 @@ function normaliseToIsoDate(value: unknown): string | null {
     return null;
   }
   return date.toISOString().slice(0, 10);
-}
-
-async function isLatestJobForDocument(
-  db: ReturnType<typeof getWorkerDb>,
-  documentId: string,
-  jobId: string,
-): Promise<boolean> {
-  const [latestJob] = await db
-    .select({
-      id: documentProcessingJobs.id,
-      queuedAt: documentProcessingJobs.queuedAt,
-    })
-    .from(documentProcessingJobs)
-    .where(eq(documentProcessingJobs.documentId, documentId))
-    .orderBy(desc(documentProcessingJobs.queuedAt))
-    .limit(1);
-
-  return !latestJob?.id || latestJob.id === jobId;
 }
 
 /**
@@ -631,12 +614,6 @@ async function markJobFailure(
   const db = getWorkerDb(env);
   const now = new Date();
 
-  const isLatest = await isLatestJobForDocument(
-    db,
-    message.documentId,
-    message.jobId,
-  );
-
   await db
     .update(documentProcessingJobs)
     .set({
@@ -646,13 +623,12 @@ async function markJobFailure(
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
 
-  // Avoid clobbering document status if a newer job is active/completed.
-  if (isLatest) {
-    await db
-      .update(documents)
-      .set({ status: "failed", updatedAt: now })
-      .where(eq(documents.id, message.documentId));
-  }
+  await writeLatestDocumentStatus(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    status: "failed",
+    now,
+  });
 }
 
 async function markJobNeedsManualReview(
@@ -663,12 +639,6 @@ async function markJobNeedsManualReview(
   const db = getWorkerDb(env);
   const now = new Date();
 
-  const isLatest = await isLatestJobForDocument(
-    db,
-    message.documentId,
-    message.jobId,
-  );
-
   await db
     .update(documentProcessingJobs)
     .set({
@@ -678,12 +648,12 @@ async function markJobNeedsManualReview(
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
 
-  if (isLatest) {
-    await db
-      .update(documents)
-      .set({ status: "manual_review", updatedAt: now })
-      .where(eq(documents.id, message.documentId));
-  }
+  await writeLatestDocumentStatus(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    status: "manual_review",
+    now,
+  });
 }
 
 async function markJobSuperseded(
@@ -693,10 +663,6 @@ async function markJobSuperseded(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
-  await db
-    .update(documents)
-    .set({ status: "pending", updatedAt: now })
-    .where(eq(documents.id, message.documentId));
   await db
     .update(documentProcessingJobs)
     .set({
@@ -836,22 +802,16 @@ async function completeJob(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   attempts: number,
-  isLatestForDocument?: boolean,
-) {
+): Promise<boolean> {
   const db = getWorkerDb(env);
   const now = new Date();
 
-  const isLatest =
-    typeof isLatestForDocument === "boolean"
-      ? isLatestForDocument
-      : await isLatestJobForDocument(db, message.documentId, message.jobId);
-
-  if (isLatest) {
-    await db
-      .update(documents)
-      .set({ status: "ready", updatedAt: now })
-      .where(eq(documents.id, message.documentId));
-  }
+  const statusUpdated = await writeLatestDocumentStatus(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    status: "ready",
+    now,
+  });
 
   await db
     .update(documentProcessingJobs)
@@ -865,6 +825,7 @@ async function completeJob(
     .where(eq(documentProcessingJobs.id, message.jobId));
 
   await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
+  return statusUpdated;
 }
 
 async function enqueueAiFollowUp(
@@ -1240,10 +1201,12 @@ async function processDocumentMessage(
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
 
-  await db
-    .update(documents)
-    .set({ status: "processing", updatedAt: now })
-    .where(eq(documents.id, message.documentId));
+  await writeLatestDocumentStatus(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    status: "processing",
+    now,
+  });
 
   const [job] = await db
     .select({ attempts: documentProcessingJobs.attempts })
@@ -1502,14 +1465,12 @@ async function processDocumentMessage(
       }
     }
 
-    const isLatest = await isLatestJobForDocument(
-      db,
-      message.documentId,
-      message.jobId,
+    const completedAsLatest = await completeJob(
+      env,
+      message,
+      job?.attempts ?? 1,
     );
-
-    await completeJob(env, message, job?.attempts ?? 1, isLatest);
-    if (isLatest) {
+    if (completedAsLatest) {
       if (ingestion.chunkManifest.length > 0) {
         await enqueueAiFollowUp(
           env,

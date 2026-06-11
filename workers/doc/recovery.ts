@@ -29,6 +29,7 @@ import {
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
 import { recoverMultipageReportMarkdown } from "./recovery-gemini";
+import { writeLatestDocumentStatus } from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
   AI_QUEUE?: Queue;
@@ -83,10 +84,12 @@ export async function processDocumentRecoveryMessage(
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
 
-  await db
-    .update(documents)
-    .set({ status: "processing", updatedAt: now })
-    .where(eq(documents.id, message.recoveredDocumentId));
+  await writeLatestDocumentStatus(db, {
+    documentId: message.recoveredDocumentId,
+    jobId: message.jobId,
+    status: "processing",
+    now,
+  });
 
   await db
     .update(documentRecoveryBatches)
@@ -226,13 +229,12 @@ export async function processDocumentRecoveryMessage(
 
     const completedAt = new Date();
     const needsManualReview = ingestion.warnings.length > 0;
-    await db
-      .update(documents)
-      .set({
-        status: needsManualReview ? "manual_review" : "ready",
-        updatedAt: completedAt,
-      })
-      .where(eq(documents.id, message.recoveredDocumentId));
+    await writeLatestDocumentStatus(db, {
+      documentId: message.recoveredDocumentId,
+      jobId: message.jobId,
+      status: needsManualReview ? "manual_review" : "ready",
+      now: completedAt,
+    });
 
     await db
       .update(documentProcessingJobs)
@@ -419,10 +421,12 @@ async function markRecoveryFailed(
         updatedAt: now,
       })
       .where(eq(documentProcessingJobs.id, message.jobId)),
-    db
-      .update(documents)
-      .set({ status: "failed", updatedAt: now })
-      .where(eq(documents.id, message.recoveredDocumentId)),
+    writeLatestDocumentStatus(db, {
+      documentId: message.recoveredDocumentId,
+      jobId: message.jobId,
+      status: "failed",
+      now,
+    }),
     db
       .update(documentRecoveryBatches)
       .set({
