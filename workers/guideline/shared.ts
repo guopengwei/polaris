@@ -713,12 +713,3 @@ export async function runFreshAnalysis(
     context.logger,
   );
 }
-
-function _normaliseStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((entry) =>
-      typeof entry === "string" ? entry.trim() : entry?.toString().trim(),
-    )
-    .filter((entry): entry is string => Boolean(entry && entry.length > 0));
-}

@@ -9,6 +9,12 @@ import {
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import {
+  type NormaliseEnumRule,
+  normaliseEnum,
+  normaliseEnumInput,
+  normaliseStringArray,
+} from "@workers/shared/normalise";
+import {
   loadLatestSnapshot,
   loadSnapshotByHash,
 } from "@workers/shared/patient-snapshot";
@@ -1253,34 +1259,21 @@ export async function updateSecondOpinionStage(
   }
 }
 
-function normaliseEnumInput(value: unknown): string {
-  if (typeof value !== "string") return "";
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_");
-}
+const CONFIDENCE_RULES = [
+  { value: "high", includes: ["high"] },
+  {
+    value: "moderate",
+    aliases: ["medium", "mid"],
+    includes: ["moderate", "medium"],
+  },
+  { value: "low", includes: ["low"] },
+] as const satisfies readonly NormaliseEnumRule<Confidence>[];
 
 function normaliseConfidence(
   value: unknown,
   fallback: Confidence = "moderate",
 ): Confidence {
-  const normalized = normaliseEnumInput(value);
-  if (normalized === "high") return "high";
-  if (
-    normalized === "moderate" ||
-    normalized === "medium" ||
-    normalized === "mid"
-  ) {
-    return "moderate";
-  }
-  if (normalized === "low") return "low";
-  if (normalized.includes("moderate") || normalized.includes("medium")) {
-    return "moderate";
-  }
-  if (normalized.includes("high")) return "high";
-  if (normalized.includes("low")) return "low";
-  return fallback;
+  return normaliseEnum(value, CONFIDENCE_RULES, fallback);
 }
 
 type DiagnosticCertaintyAssessment =
@@ -1304,64 +1297,50 @@ function normaliseDiagnosticCertaintyAssessment(
   return fallback;
 }
 
+const URGENCY_RULES = [
+  { value: "immediate", aliases: ["urgent", "asap"], includes: ["immed"] },
+  { value: "high", includes: ["high"] },
+  { value: "moderate", aliases: ["medium"], includes: ["moderate", "medium"] },
+  { value: "routine", aliases: ["low"], includes: ["routine", "low"] },
+] as const satisfies readonly NormaliseEnumRule<Urgency>[];
+
 function normaliseUrgency(
   value: unknown,
   fallback: Urgency = "routine",
 ): Urgency {
-  const normalized = normaliseEnumInput(value);
-  if (normalized === "immediate") return "immediate";
-  if (normalized === "high") return "high";
-  if (normalized === "moderate" || normalized === "medium") return "moderate";
-  if (normalized === "routine" || normalized === "low") return "routine";
-  if (
-    normalized === "urgent" ||
-    normalized === "asap" ||
-    normalized.includes("immed")
-  ) {
-    return "immediate";
-  }
-  if (normalized.includes("high")) return "high";
-  if (normalized.includes("moderate") || normalized.includes("medium")) {
-    return "moderate";
-  }
-  if (normalized.includes("routine") || normalized.includes("low")) {
-    return "routine";
-  }
-  return fallback;
+  return normaliseEnum(value, URGENCY_RULES, fallback);
 }
+
+const PRIORITY_RULES = [
+  { value: "critical", aliases: ["urgent", "asap"], includes: ["crit"] },
+  {
+    value: "important",
+    aliases: ["high", "medium"],
+    includes: ["import"],
+  },
+  { value: "helpful", aliases: ["low"], includes: ["help"] },
+] as const satisfies readonly NormaliseEnumRule<Priority>[];
 
 function normalisePriority(
   value: unknown,
   fallback: Priority = "helpful",
 ): Priority {
-  const normalized = normaliseEnumInput(value);
-  if (normalized === "critical") return "critical";
-  if (normalized === "important") return "important";
-  if (normalized === "helpful") return "helpful";
-  if (normalized === "urgent" || normalized === "asap") return "critical";
-  if (normalized === "high") return "important";
-  if (normalized === "medium") return "important";
-  if (normalized === "low") return "helpful";
-  if (normalized.includes("crit")) return "critical";
-  if (normalized.includes("import")) return "important";
-  if (normalized.includes("help")) return "helpful";
-  return fallback;
+  return normaliseEnum(value, PRIORITY_RULES, fallback);
 }
 
 type RedFlagSeverity = RedFlag["severity"];
+
+const RED_FLAG_SEVERITY_RULES = [
+  { value: "critical", includes: ["crit"] },
+  { value: "high", includes: ["high", "severe"] },
+  { value: "moderate", aliases: ["medium"] },
+] as const satisfies readonly NormaliseEnumRule<RedFlagSeverity>[];
 
 function normaliseRedFlagSeverity(
   value: unknown,
   fallback: RedFlagSeverity = "moderate",
 ): RedFlagSeverity {
-  const normalized = normaliseEnumInput(value);
-  if (normalized === "critical") return "critical";
-  if (normalized === "high") return "high";
-  if (normalized === "moderate" || normalized === "medium") return "moderate";
-  if (normalized.includes("crit")) return "critical";
-  if (normalized.includes("high") || normalized.includes("severe"))
-    return "high";
-  return fallback;
+  return normaliseEnum(value, RED_FLAG_SEVERITY_RULES, fallback);
 }
 
 function normaliseNccnCategory(value: unknown): NCCNCategory | undefined {
@@ -1381,13 +1360,6 @@ function normaliseNccnCategory(value: unknown): NCCNCategory | undefined {
   if (normalized === "2B") return "2B";
   if (normalized === "3") return "3";
   return undefined;
-}
-
-function normaliseStringArray(value: string[] | undefined): string[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((entry) => entry?.toString().trim())
-    .filter((entry) => entry && entry.length > 0) as string[];
 }
 
 export function normaliseSecondOpinionLanguage(
