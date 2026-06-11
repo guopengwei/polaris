@@ -19,6 +19,7 @@ import {
   type ChunkManifestEntry,
   createChunkManifest,
 } from "~/lib/documents/chunking";
+import { createManualReviewMetadata } from "~/lib/documents/manual-review";
 import {
   extractStructuredInsights,
   type StructuredExtractionResult,
@@ -360,6 +361,13 @@ async function upsertRecoveredInsight(
     insightMetadata: JSON.stringify({
       batchId: message.batchId,
       pageCount: message.pageCount,
+      needsManualReview: ingestion.warnings.length > 0,
+      ...(ingestion.warnings.length > 0
+        ? createManualReviewMetadata(
+            "extraction_error",
+            ingestion.warnings.join("; "),
+          )
+        : {}),
       warnings: ingestion.warnings,
       chunkCount: ingestion.chunkManifest.length,
       chunkManifest: ingestion.chunkManifest,
