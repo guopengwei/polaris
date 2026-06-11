@@ -466,6 +466,7 @@ export const documents = sqliteTable(
     })
       .notNull()
       .default("pending"),
+    statusVersion: integer("status_version").notNull().default(0),
     priority: text("priority", { enum: ["standard", "high"] })
       .notNull()
       .default("standard"),
@@ -543,6 +544,8 @@ export const documentProcessingJobs = sqliteTable(
     maxAttempts: integer("max_attempts").notNull().default(5),
     lastError: text("last_error"),
     traceId: text("trace_id"),
+    queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
+    queueEnqueueError: text("queue_enqueue_error"),
     payload: text("payload"),
     result: text("result"),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
@@ -554,6 +557,57 @@ export const documentProcessingJobs = sqliteTable(
     index("document_processing_jobs_document_idx").on(table.documentId),
     index("document_processing_jobs_status_idx").on(table.status),
     index("document_processing_jobs_type_idx").on(table.jobType),
+  ],
+);
+
+export const DOCUMENT_UPLOAD_ATTEMPT_STATUS = [
+  "initializing",
+  "binary_stored",
+  "queued",
+  "recovered",
+  "failed",
+] as const;
+
+export const documentUploadAttempts = sqliteTable(
+  "document_upload_attempts",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    billingUserId: text("billing_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    idempotencyKey: text("idempotency_key").notNull(),
+    documentId: text("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    jobId: text("job_id").references(() => documentProcessingJobs.id, {
+      onDelete: "set null",
+    }),
+    checksum: text("checksum"),
+    storageKey: text("storage_key"),
+    paymentRecordId: text("payment_record_id").references(
+      () => jobPaymentRecords.id,
+      { onDelete: "set null" },
+    ),
+    status: text("status", { enum: DOCUMENT_UPLOAD_ATTEMPT_STATUS })
+      .notNull()
+      .default("initializing"),
+    lastError: text("last_error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("document_upload_attempts_patient_key_unique").on(
+      table.patientId,
+      table.idempotencyKey,
+    ),
+    index("document_upload_attempts_status_idx").on(table.status),
+    index("document_upload_attempts_job_idx").on(table.jobId),
   ],
 );
 
