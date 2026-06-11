@@ -704,6 +704,8 @@ describe("document worker binary ingest", () => {
       : {};
     expect(metadata).toMatchObject({
       needsManualReview: true,
+      manualReviewReason: "extraction_error",
+      manualReviewDetail: "rate limited",
       textual: false,
     });
 

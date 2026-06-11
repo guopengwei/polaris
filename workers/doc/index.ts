@@ -56,6 +56,10 @@ import {
   resolveGeminiIngestStrategy,
 } from "~/lib/documents/ingest-strategy";
 import {
+  createManualReviewMetadata,
+  type ManualReviewReason,
+} from "~/lib/documents/manual-review";
+import {
   extractStructuredInsights,
   type PatientExtractionContext,
   type StructuredExtractionResult,
@@ -89,6 +93,8 @@ type DocumentIngestionResult = {
   documentType?: string | null;
   documentTypeSource?: string | null;
   documentTypeModel?: string | null;
+  manualReviewReason?: ManualReviewReason | null;
+  manualReviewDetail?: string | null;
   errorMessage?: string;
 };
 
@@ -592,6 +598,8 @@ async function ingestDocumentContent(
           error: error.message,
         },
         needsManualReview: true,
+        manualReviewReason: "extraction_error",
+        manualReviewDetail: error.message,
         errorMessage: error.message,
       };
     }
@@ -756,6 +764,12 @@ async function upsertDocumentInsight(
     textual: Boolean(ingestion.markdown),
     ingestStrategy: message.ingestStrategy,
     needsManualReview: ingestion.needsManualReview,
+    ...(ingestion.needsManualReview && ingestion.manualReviewReason
+      ? createManualReviewMetadata(
+          ingestion.manualReviewReason,
+          ingestion.manualReviewDetail ?? ingestion.errorMessage,
+        )
+      : {}),
   };
   if (ingestion.documentType) {
     insightMetadata.documentType = {
@@ -1169,7 +1183,8 @@ async function processDocumentMessage(
     traceId: message.traceId,
   });
   const jobLanguage = normalizeQueueLanguage(message.language);
-  let manualReviewReason: string | null = null;
+  let manualReviewReason: ManualReviewReason | null = null;
+  let manualReviewDetail: string | null = null;
   const processingStartedAt = Date.now();
 
   jobLogger.info("Starting document ingestion job", {
@@ -1351,7 +1366,8 @@ async function processDocumentMessage(
             jobLogger.info(
               "Skipping structured extraction (Gemini API key missing)",
             );
-            manualReviewReason =
+            manualReviewReason = "missing_extraction_api_key";
+            manualReviewDetail =
               "Structured extraction skipped: no Gemini API key configured";
           } else {
             // Update to structured extraction stage
@@ -1404,7 +1420,8 @@ async function processDocumentMessage(
                 message.documentId,
               );
               if (hadExistingStructured) {
-                manualReviewReason =
+                manualReviewReason = "empty_structured_results_with_prior_data";
+                manualReviewDetail =
                   "Structured extraction returned no structured data; existing timeline/biomarkers preserved for manual review.";
                 structured = null; // Avoid wiping existing structured rows
               }
@@ -1420,36 +1437,31 @@ async function processDocumentMessage(
         }
       }
     }
+    if (manualReviewReason) {
+      ingestion = {
+        ...ingestion,
+        needsManualReview: true,
+        manualReviewReason,
+        manualReviewDetail,
+      };
+    }
     await upsertDocumentInsight(env, message, document, ingestion, structured);
     if (ingestion.needsManualReview) {
+      const reasonDetail =
+        ingestion.errorMessage ??
+        ingestion.manualReviewDetail ??
+        "Document requires manual review";
       recordExtractionMetric(metrics, message, "manual_review", {
         strategy: ingestion.extractionMethod ?? message.ingestStrategy,
         extractionMethod: ingestion.extractionMethod,
         sizeBytes: message.sizeBytes,
-        error: ingestion.errorMessage,
+        error: reasonDetail,
       });
-      await markJobNeedsManualReview(
-        env,
-        message,
-        ingestion.errorMessage ?? "Gemini extraction failed",
-      );
+      await markJobNeedsManualReview(env, message, reasonDetail);
       await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
       jobLogger.warn("Document marked for manual review", {
-        reason: ingestion.errorMessage,
-      });
-      return;
-    }
-    if (manualReviewReason) {
-      recordExtractionMetric(metrics, message, "manual_review", {
-        strategy: ingestion.extractionMethod ?? message.ingestStrategy,
-        extractionMethod: ingestion.extractionMethod,
-        sizeBytes: message.sizeBytes,
-        error: manualReviewReason,
-      });
-      await markJobNeedsManualReview(env, message, manualReviewReason);
-      await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
-      jobLogger.warn("Document marked for manual review", {
-        reason: manualReviewReason,
+        reason: reasonDetail,
+        manualReviewReason: ingestion.manualReviewReason ?? null,
       });
       return;
     }

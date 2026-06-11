@@ -154,6 +154,18 @@ describe("document recovery worker", () => {
     });
     expect(batch?.status).toBe("needs_manual_review");
     expect(batch?.recoveryMetadata).toContain("Page 2 is unreadable");
+
+    const insight = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.documentId, seeded.documentId),
+    });
+    const metadata = insight?.insightMetadata
+      ? (JSON.parse(insight.insightMetadata) as Record<string, unknown>)
+      : {};
+    expect(metadata).toMatchObject({
+      needsManualReview: true,
+      manualReviewReason: "extraction_error",
+      manualReviewDetail: "Page 2 is unreadable.",
+    });
   });
 });
 
