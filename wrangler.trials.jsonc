@@ -55,5 +55,23 @@
     "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "false",
     "GENAI_PROVIDER_MODE": "auto",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "false",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "false",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
+      }
+    }
   }
 }

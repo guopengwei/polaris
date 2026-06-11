@@ -49,5 +49,19 @@
     "ENVIRONMENT": "production",
     // Deep search uses grounded Gemini only; no OpenAI-compatible fallback.
     "GENAI_PROVIDER_MODE": "google"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "GENAI_PROVIDER_MODE": "google"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "GENAI_PROVIDER_MODE": "google"
+      }
+    }
   }
 }

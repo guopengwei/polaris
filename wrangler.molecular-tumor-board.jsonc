@@ -54,5 +54,19 @@
   "vars": {
     "ENVIRONMENT": "production",
     "LLM_JOB_RUNTIME_V2_MTB": "false"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "LLM_JOB_RUNTIME_V2_MTB": "false"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "LLM_JOB_RUNTIME_V2_MTB": "false"
+      }
+    }
   }
 }

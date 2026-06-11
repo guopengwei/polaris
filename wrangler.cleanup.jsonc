@@ -1,8 +1,9 @@
 {
   "name": "polaris-cleanup",
   "main": "workers/cleanup/index.ts",
-  "compatibility_date": "2024-01-01",
+  "compatibility_date": "2025-04-04",
   "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
 
   // Scheduled cron trigger - runs daily at 2 AM UTC
   "triggers": {
@@ -38,5 +39,17 @@
       "binding": "METRICS",
       "dataset": "polaris-metrics"
     }
-  ]
+  ],
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development"
+      }
+    }
+  }
 }
