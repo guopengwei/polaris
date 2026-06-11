@@ -1,21 +1,4 @@
-export function safeParseObject(
-  value: string | null | undefined,
-): Record<string, unknown> | null {
-  if (!value) {
-    return null;
-  }
-
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    // noop
-  }
-
-  return null;
-}
+export { safeParseJson, safeParseObject } from "~/lib/json";
 
 export async function queryInBatches<T>(
   ids: string[],
