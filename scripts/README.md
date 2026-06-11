@@ -108,7 +108,7 @@ pnpm deploy:all --dry-run     # Preview without deploying
    - `wrangler.payments.jsonc`
    - `wrangler.notifications.jsonc`
 
-4. **Analytics Workers** (independent):
+4. **Analytics Workers** (independent; merged dispatcher first during cutover):
    - `wrangler.analytics.jsonc`
    - `wrangler.analytics-cost.jsonc`
    - `wrangler.analytics-stream.jsonc`
@@ -116,8 +116,13 @@ pnpm deploy:all --dry-run     # Preview without deploying
    - `wrangler.analytics-queue.jsonc`
    - `wrangler.analytics-smoke.jsonc`
 
-Analytics workers support `--env staging` and `--env development` overrides.
-The smoke worker defaults to disabled in production and enabled in non-prod.
+`wrangler.analytics.jsonc` is the canonical merged dispatcher for cost,
+queue reliability, smoke, streaming, and document-ingestion monitors. The
+legacy `wrangler.analytics-*` configs remain deployable only for the overlap
+window and should be removed after `polaris-analytics` has been observed
+through a full cron cycle in each target environment. Analytics workers support
+`--env staging` and `--env development` overrides. The smoke monitor defaults
+to disabled in production and enabled in non-prod.
 
 **Features:**
 - Respects service binding dependencies
@@ -182,11 +187,11 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 | `wrangler.payouts.jsonc` | None |
 | `wrangler.notifications.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
 | `wrangler.analytics.jsonc` | ANALYTICS_API_TOKEN |
-| `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN |
-| `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN |
-| `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN |
-| `wrangler.analytics-queue.jsonc` | ANALYTICS_API_TOKEN |
-| `wrangler.analytics-smoke.jsonc` | ANALYTICS_API_TOKEN |
+| `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN (legacy overlap) |
+| `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN (legacy overlap) |
+| `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN (legacy overlap) |
+| `wrangler.analytics-queue.jsonc` | ANALYTICS_API_TOKEN (legacy overlap) |
+| `wrangler.analytics-smoke.jsonc` | ANALYTICS_API_TOKEN (legacy overlap) |
 | `wrangler.exports.jsonc` | None |
 | `wrangler.cohorts.jsonc` | None |
 | `wrangler.trials.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
