@@ -4,6 +4,7 @@ import { data, useLoaderData, useParams } from "react-router";
 
 import { PageHeader } from "~/components/layout/page-header";
 import { SupportTaskBoardView } from "~/components/support/task-board";
+import { parseDateInput } from "~/lib/clinical/date-utils";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -301,14 +302,4 @@ function isTaskColumn(value: unknown): value is SupportTaskColumnValue {
 
 function isTaskPriority(value: unknown): value is SupportTaskItem["priority"] {
   return SUPPORT_TASK_PRIORITIES.includes(value as SupportTaskItem["priority"]);
-}
-
-function parseDateInput(value: string): Date | undefined {
-  if (!value) return undefined;
-  const normalized = value.length === 10 ? `${value}T00:00:00Z` : value;
-  const parsed = Date.parse(normalized);
-  if (Number.isNaN(parsed)) {
-    return undefined;
-  }
-  return new Date(parsed);
 }

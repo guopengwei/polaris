@@ -21,3 +21,13 @@ export function safeParseDateOrDefault(
 export function formatIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+export function parseDateInput(value: string): Date | undefined {
+  if (!value) return undefined;
+  const normalized = value.length === 10 ? `${value}T00:00:00Z` : value;
+  const parsed = Date.parse(normalized);
+  if (Number.isNaN(parsed)) {
+    return undefined;
+  }
+  return new Date(parsed);
+}

@@ -12,6 +12,7 @@ import {
   molecularTumorBoardReports,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { formatDateLabel } from "~/lib/utils";
 
 type PolarisDb = DrizzleD1Database<typeof databaseSchema>;
 
@@ -528,19 +529,6 @@ function truncateText(value: string | null | undefined, maxChars: number) {
 
 function sanitizeText(value: string | null | undefined) {
   return (value ?? "").replace(/\r\n?/g, "\n").trim();
-}
-
-function formatDateLabel(value: Date | number | string | null | undefined) {
-  const iso = toIsoString(value);
-  return iso ?? "date unavailable";
-}
-
-function toIsoString(value: Date | number | string | null | undefined) {
-  if (value == null) return null;
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "number") return new Date(value).toISOString();
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();
 }
 
 function groupBy<T, K>(items: T[], keyForItem: (item: T) => K) {
