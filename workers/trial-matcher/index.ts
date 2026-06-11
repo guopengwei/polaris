@@ -17,6 +17,10 @@ import {
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
+import {
+  loadSnapshotByHashFromDb,
+  loadSnapshotByIdFromDb,
+} from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertLlmJobQueueMessage,
@@ -40,7 +44,6 @@ import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
   llmJobs,
-  patientContextSnapshots,
   trialMatchingJobs,
 } from "~/lib/database/schema";
 
@@ -1408,13 +1411,13 @@ async function loadSnapshotForSingleAssessment(
   message: SingleTrialAssessmentQueueMessage,
 ) {
   const snapshotFromId = message.snapshotId
-    ? await loadSnapshotById(db, message.patientId, message.snapshotId)
+    ? await loadSnapshotByIdFromDb(db, message.patientId, message.snapshotId)
     : null;
   if (snapshotFromId) {
     return snapshotFromId;
   }
 
-  return loadSnapshotByHash(db, message.patientId, message.contextHash);
+  return loadSnapshotByHashFromDb(db, message.patientId, message.contextHash);
 }
 
 async function loadSnapshot(
@@ -1422,49 +1425,13 @@ async function loadSnapshot(
   message: TrialMatchingQueueMessage,
 ) {
   const snapshotFromId = message.snapshotId
-    ? await loadSnapshotById(db, message.patientId, message.snapshotId)
+    ? await loadSnapshotByIdFromDb(db, message.patientId, message.snapshotId)
     : null;
   if (snapshotFromId) {
     return snapshotFromId;
   }
 
-  return loadSnapshotByHash(db, message.patientId, message.contextHash);
-}
-
-async function loadSnapshotById(
-  db: DrizzleD1Database<typeof schema>,
-  patientId: string,
-  snapshotId: string,
-) {
-  const [snapshot] = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.id, snapshotId),
-        eq(patientContextSnapshots.patientId, patientId),
-      ),
-    )
-    .limit(1);
-  return snapshot ?? null;
-}
-
-async function loadSnapshotByHash(
-  db: DrizzleD1Database<typeof schema>,
-  patientId: string,
-  contextHash: string,
-) {
-  const [snapshot] = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, patientId),
-        eq(patientContextSnapshots.inputHash, contextHash),
-      ),
-    )
-    .limit(1);
-  return snapshot ?? null;
+  return loadSnapshotByHashFromDb(db, message.patientId, message.contextHash);
 }
 
 function applyTherapyFocus(summary: string): string {
