@@ -1,0 +1,158 @@
+import type {
+  LabResultCategory,
+  LabResultRelevanceReason,
+} from "~/lib/clinical/lab-results";
+import type {
+  assistantSessions,
+  assistantUsageDaily,
+  documentProcessingJobs,
+  documents,
+  guidelineAnalysisRuns,
+  guidelineJobs,
+} from "~/lib/database/schema";
+import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
+
+export type DocumentJobStatus =
+  (typeof documentProcessingJobs.$inferSelect)["status"];
+export type DocumentPriority = (typeof documents.$inferSelect)["priority"];
+export type DocumentStatus = (typeof documents.$inferSelect)["status"];
+export type AssistantSession = typeof assistantSessions.$inferSelect;
+export type AssistantUsageRow = typeof assistantUsageDaily.$inferSelect;
+export type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
+export type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
+export type DocumentStatusSummary = {
+  total: number;
+  perStatus: Record<DocumentStatus, number>;
+};
+
+export type PatientDocumentSummary = {
+  id: string;
+  title: string | null;
+  documentType: string | null;
+  documentDate: string | null;
+  sourceType: string;
+  pageCount: number | null;
+  status: DocumentStatus;
+  priority: DocumentPriority;
+  uploadedAt: string;
+  storageKey: string;
+  checksum: string;
+  latestJob?: {
+    id: string;
+    status: DocumentJobStatus;
+    currentStage: string | null;
+    queuedAt: string;
+    completedAt: string | null;
+    attempts: number;
+    lastError: string | null;
+  };
+  insight?: {
+    summary: string | null;
+    highlights: string[];
+    tokenCount: number | null;
+  };
+};
+
+export type PatientTimelineEvent = {
+  id: string;
+  eventType: string;
+  eventDate: string;
+  title: string;
+  description: string;
+  documentId: string | null;
+};
+
+export type PatientLabResultReading = {
+  id: string;
+  biomarker: string;
+  resultType: "numeric" | "qualitative";
+  value: number | null;
+  stringValue: string | null;
+  unit: string;
+  referenceMin: number | null;
+  referenceMax: number | null;
+  isFlagged: boolean;
+  observedAt: string;
+  documentId: string | null;
+  category: LabResultCategory;
+  relevanceReasons: LabResultRelevanceReason[];
+  sourcePanel: string | null;
+  clinicalNote: string | null;
+};
+
+export type PatientBiomarkerReading = PatientLabResultReading;
+
+export type PatientSelfReport = {
+  id: string;
+  recordedAt: string;
+  category: string;
+  symptom: string | null;
+  severity: string | null;
+  notes: string | null;
+};
+
+export type PatientTodo = {
+  id: string;
+  title: string;
+  completed: boolean;
+  dueDate: string | null;
+  priority: "low" | "normal" | "high" | "urgent";
+  category:
+    | "medication"
+    | "appointment"
+    | "exercise"
+    | "diet"
+    | "lab_work"
+    | "other";
+  notes: string | null;
+  createdAt: string;
+};
+
+export type PatientOverviewMetrics = {
+  totalDocuments: number;
+  pendingDocuments: number;
+  readyDocuments: number;
+  timelineEventsTracked: number;
+  upcomingEvents: number;
+  trackedBiomarkers: number;
+  assistantPromptsThisWeek: number;
+  selfReportsThisWeek: number;
+  pendingTodos: number;
+  overdueTodos: number;
+};
+
+export type PatientOverviewData = {
+  patient: {
+    id: string;
+    name: string;
+    preferredName: string | null;
+  };
+  metrics: PatientOverviewMetrics;
+  recentDocuments: PatientDocumentSummary[];
+  recentTimeline: PatientTimelineEvent[];
+  biomarkerHighlights: PatientBiomarkerReading[];
+  selfReportHighlights: PatientSelfReport[];
+  todos: PatientTodo[];
+  assistantSummary: {
+    lastSessionAt: string | null;
+    activeSession: boolean;
+  };
+  guidelineStatus: {
+    state:
+      | "not_started"
+      | "queued"
+      | "processing"
+      | "pending"
+      | "completed"
+      | "failed";
+    guidelineId: string | null;
+    updatedAt: string | null;
+  };
+};
+
+export type DocumentsQueryOptions = {
+  limit?: number;
+  status?: DocumentStatus;
+};
+
+export type DocumentAnnotation = DocumentAnnotationRecord;
