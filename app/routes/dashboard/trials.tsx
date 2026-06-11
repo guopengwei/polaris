@@ -44,6 +44,7 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -161,11 +162,14 @@ export default function TrialsRoute({
   const wasMatchSubmitting = useRef(false);
   const [assessingTrialId, setAssessingTrialId] = useState<string | null>(null);
   const wasAssessing = useRef(false);
-  const pollingSignatureRef = useRef<string | null>(null);
   const pendingJobs = useMemo(
     () => (job && isActiveOrPendingLlmJobStatus(job.status) ? [job] : []),
     [job],
   );
+  const handlePollingSignature = usePollingSignatureRevalidation({
+    isActive: pendingJobs.length > 0,
+    revalidate: revalidator.revalidate,
+  });
   const shouldShowReportActions = Boolean(job && job.status === "completed");
   const trialReportDownloadHref = job
     ? buildReportPdfDownloadPath("trial-search", job.id)
@@ -473,12 +477,6 @@ export default function TrialsRoute({
     t.toasts.matchingStarted,
   ]);
 
-  useEffect(() => {
-    if (pendingJobs.length === 0) {
-      pollingSignatureRef.current = null;
-    }
-  }, [pendingJobs.length]);
-
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
     url: pendingJobs.length > 0 ? trialJobsPollUrl : null,
     isEnabled: pendingJobs.length > 0,
@@ -486,17 +484,7 @@ export default function TrialsRoute({
     getQueuedAt: (currentJob) => currentJob.startedAt ?? currentJob.queuedAt,
     intervals: { shortMs: 5000, mediumMs: 5000, longMs: 5000 },
     onData: (payload) => {
-      if (!payload?.signature) {
-        return;
-      }
-      if (pollingSignatureRef.current === null) {
-        pollingSignatureRef.current = payload.signature;
-        return;
-      }
-      if (pollingSignatureRef.current !== payload.signature) {
-        pollingSignatureRef.current = payload.signature;
-        revalidator.revalidate();
-      }
+      handlePollingSignature(payload?.signature);
     },
   });
 

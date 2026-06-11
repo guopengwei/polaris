@@ -40,6 +40,7 @@ import type {
   NccnGuidelineSummary,
   NccnGuidelineView,
 } from "~/lib/guidelines/nccn-data.server";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useTranslations } from "~/lib/i18n/context";
@@ -129,20 +130,17 @@ export function CaregiverGuidelinesContent({
   );
 
   const lastDataRef = useRef(fetcher.data);
-  const pollingSignatureRef = useRef<string | null>(null);
   const pendingJobs = useMemo(
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
   );
+  const handlePollingSignature = usePollingSignatureRevalidation({
+    isActive: pendingJobs.length > 0,
+    revalidate: revalidator.revalidate,
+  });
   const guidelineJobsPollUrl = `/api/poll/guideline-jobs?patientId=${encodeURIComponent(
     patientId,
   )}&audience=caregiver`;
-
-  useEffect(() => {
-    if (pendingJobs.length === 0) {
-      pollingSignatureRef.current = null;
-    }
-  }, [pendingJobs.length]);
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) {
@@ -187,15 +185,7 @@ export function CaregiverGuidelinesContent({
     isEnabled: pendingJobs.length > 0,
     pendingItems: pendingJobs,
     onData: (payload) => {
-      if (!payload?.signature) return;
-      if (pollingSignatureRef.current === null) {
-        pollingSignatureRef.current = payload.signature;
-        return;
-      }
-      if (pollingSignatureRef.current !== payload.signature) {
-        pollingSignatureRef.current = payload.signature;
-        revalidator.revalidate();
-      }
+      handlePollingSignature(payload?.signature);
     },
   });
 
