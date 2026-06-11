@@ -1,3 +1,4 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
 import { loadReportData, persistPdfKey } from "./data-loaders";
@@ -29,7 +30,7 @@ async function loadFontBytes(
   if (fontPromises.has(key)) return fontPromises.get(key) ?? null;
 
   const promise = (async () => {
-    const object = await env.R2.get(key);
+    const object = await getR2Binding(env).get(key);
     if (!object) return null;
     const bytes = new Uint8Array(await object.arrayBuffer());
     if (bytes.length === 0) return null;
@@ -106,7 +107,7 @@ export async function generateAndStorePdf(
   const pdfKey = buildPdfKey(message);
 
   try {
-    await env.R2.put(pdfKey, bytes, {
+    await getR2Binding(env).put(pdfKey, bytes, {
       httpMetadata: {
         contentType: "application/pdf",
       },

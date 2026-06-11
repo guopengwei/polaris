@@ -2,6 +2,12 @@ import type {
   GuidelineAnalysisAudience,
   GuidelineAnalysisPayload,
 } from "@workers/guideline/types";
+import {
+  formatMarkdownLabel as formatLabel,
+  hasMarkdownText as hasText,
+  markdownTable,
+  normalizeMarkdownText as normalizeText,
+} from "@workers/shared/report-markdown";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import {
   fallbackDictionary,
@@ -9,20 +15,6 @@ import {
 } from "~/lib/i18n/dictionaries.sync.server";
 
 import { trimTranslatedLabel } from "./localization";
-
-function normalizeText(value: string): string {
-  return value.replace(/\s+/gu, " ").trim();
-}
-
-function escapeTableCell(value: string): string {
-  return normalizeText(value).replaceAll("|", "\\|");
-}
-
-function formatLabel(value: string): string {
-  return normalizeText(value)
-    .replaceAll("_", " ")
-    .replace(/\b\w/gu, (match) => match.toUpperCase());
-}
 
 function formatAssessment(
   value: GuidelineAnalysisPayload["overallAssessment"],
@@ -116,10 +108,6 @@ function formatPriority(
     default:
       return priority.unknown;
   }
-}
-
-function hasText(value: string | null | undefined): value is string {
-  return typeof value === "string" && normalizeText(value).length > 0;
 }
 
 function hasComparableContent(a: string, b: string): boolean {
@@ -218,15 +206,16 @@ function formatStructuredGuidelineAnalysis(input: {
       }`,
     );
     lines.push(
-      `| ${labelT.biomarker} | ${labelT.result} | ${labelT.type} | ${labelT.significance} |`,
+      ...markdownTable(
+        [labelT.biomarker, labelT.result, labelT.type, labelT.significance],
+        payload.diagnosis.molecularProfile.map((marker) => [
+          marker.biomarker,
+          marker.result,
+          formatMarkerType(marker.markerType, dictionary),
+          marker.significance,
+        ]),
+      ),
     );
-    lines.push("| --- | --- | --- | --- |");
-
-    for (const marker of payload.diagnosis.molecularProfile) {
-      lines.push(
-        `| ${escapeTableCell(marker.biomarker)} | ${escapeTableCell(marker.result)} | ${escapeTableCell(formatMarkerType(marker.markerType, dictionary))} | ${escapeTableCell(marker.significance)} |`,
-      );
-    }
   }
 
   if (payload.diagnosis.criticalDataGaps.length > 0) {
@@ -297,19 +286,19 @@ function formatStructuredGuidelineAnalysis(input: {
           : markdownT.suggestedTimeline
       }`,
     );
-    lines.push(
-      `| ${labelT.phase} | ${labelT.estimatedDuration} | ${labelT.description} |`,
-    );
-    lines.push("| --- | --- | --- |");
-
     const sortedTimeline = [...payload.treatmentStrategy.visualTimeline].sort(
       (a, b) => a.sequence - b.sequence,
     );
-    for (const phase of sortedTimeline) {
-      lines.push(
-        `| ${escapeTableCell(phase.phase)} | ${escapeTableCell(phase.estimatedDuration)} | ${escapeTableCell(phase.description)} |`,
-      );
-    }
+    lines.push(
+      ...markdownTable(
+        [labelT.phase, labelT.estimatedDuration, labelT.description],
+        sortedTimeline.map((phase) => [
+          phase.phase,
+          phase.estimatedDuration,
+          phase.description,
+        ]),
+      ),
+    );
   }
 
   if (payload.treatmentStrategy.clinicalTrialKeywords.length > 0) {
@@ -416,14 +405,21 @@ function formatStructuredGuidelineAnalysis(input: {
       }`,
     );
     lines.push(
-      `| ${trimTranslatedLabel(guidelineT.components.holistic.nutritional.table.supplement)} | ${labelT.interaction} | ${labelT.recommendations} |`,
+      ...markdownTable(
+        [
+          trimTranslatedLabel(
+            guidelineT.components.holistic.nutritional.table.supplement,
+          ),
+          labelT.interaction,
+          labelT.recommendations,
+        ],
+        nutrition.supplementInteractions.map((interaction) => [
+          interaction.supplement,
+          interaction.interaction,
+          interaction.recommendation,
+        ]),
+      ),
     );
-    lines.push("| --- | --- | --- |");
-    for (const interaction of nutrition.supplementInteractions) {
-      lines.push(
-        `| ${escapeTableCell(interaction.supplement)} | ${escapeTableCell(interaction.interaction)} | ${escapeTableCell(interaction.recommendation)} |`,
-      );
-    }
   }
 
   const psychosocial = payload.holisticCare.psychosocial;

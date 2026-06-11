@@ -1,3 +1,4 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { sendEmailMessage } from "@workers/shared/email";
@@ -615,7 +616,7 @@ async function processReportEmailDelivery(
   }
 
   try {
-    const pdfObject = await env.R2.get(message.pdfR2Key);
+    const pdfObject = await getR2Binding(env).get(message.pdfR2Key);
     if (!pdfObject) {
       throw new Error(`PDF object not found: ${message.pdfR2Key}`);
     }
