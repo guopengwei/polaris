@@ -52,5 +52,37 @@
     "PAYMENT_AUTOMATION_PROCESSOR": "tango",
     "EMAIL_SENDER_NAME": "Polaris Health",
     "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+  },
+  "env": {
+    "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "PAYMENT_AUTOMATION_USER_ID": "admin_user_default",
+        "PAYMENT_AUTOMATION_PROCESSOR": "tango",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    },
+    "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development",
+        "PAYMENT_AUTOMATION_USER_ID": "admin_user_default",
+        "PAYMENT_AUTOMATION_PROCESSOR": "tango",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    }
   }
 }

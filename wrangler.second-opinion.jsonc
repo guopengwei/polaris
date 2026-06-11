@@ -66,5 +66,39 @@
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "EMAIL_SENDER_NAME": "Polaris Health",
     "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+  },
+  "env": {
+    "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    },
+    "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+      }
+    }
   }
 }

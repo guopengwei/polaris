@@ -1,0 +1,73 @@
+import { readdirSync, readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { parseJsonc } from "../scripts/deploy-all-workers.mjs";
+
+type WranglerConfig = {
+  name?: string;
+  compatibility_date?: string;
+  compatibility_flags?: string[];
+  observability?: {
+    enabled?: boolean;
+  };
+  env?: Record<string, unknown>;
+};
+
+function findWranglerConfigs() {
+  return readdirSync(".", { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        entry.name.startsWith("wrangler.") &&
+        entry.name.endsWith(".jsonc") &&
+        entry.name !== "wrangler.jsonc",
+    )
+    .map((entry) => entry.name)
+    .sort();
+}
+
+function readWranglerConfig(path: string) {
+  return parseJsonc(readFileSync(path, "utf8")) as WranglerConfig;
+}
+
+describe("Wrangler config invariants", () => {
+  const configs = findWranglerConfigs().map((path) => ({
+    path,
+    config: readWranglerConfig(path),
+  }));
+
+  it("keeps every worker on the same compatibility date", () => {
+    const compatibilityDates = new Set(
+      configs.map(({ config }) => config.compatibility_date),
+    );
+
+    expect(compatibilityDates.size).toBe(1);
+    expect([...compatibilityDates][0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("enables nodejs compatibility for every worker", () => {
+    for (const { path, config } of configs) {
+      expect(config.compatibility_flags, path).toContain("nodejs_compat");
+    }
+  });
+
+  it("enables observability for every worker", () => {
+    for (const { path, config } of configs) {
+      expect(config.observability?.enabled, path).toBe(true);
+    }
+  });
+
+  it("defines staging and development environments for every worker", () => {
+    for (const { path, config } of configs) {
+      expect(config.env, path).toHaveProperty("staging");
+      expect(config.env, path).toHaveProperty("development");
+    }
+  });
+
+  it("uses the polaris name prefix for every worker", () => {
+    for (const { path, config } of configs) {
+      expect(config.name, path).toMatch(/^polaris-/);
+    }
+  });
+});

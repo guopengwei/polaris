@@ -64,5 +64,43 @@
     "GENAI_PROVIDER_MODE": "auto",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3.5-flash"
+  },
+  "env": {
+    "staging": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_BASE_URL": "https://polaris.dpath.ai",
+        "BETTER_AUTH_URL": "https://polaris.dpath.ai",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+        "OPENAI_MODEL": "gemini-3.5-flash"
+      }
+    },
+    "development": {
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development",
+        "APP_BASE_URL": "https://polaris.dpath.ai",
+        "BETTER_AUTH_URL": "https://polaris.dpath.ai",
+        "EMAIL_SENDER_NAME": "Polaris Health",
+        "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+        "OPENAI_MODEL": "gemini-3.5-flash"
+      }
+    }
   }
 }

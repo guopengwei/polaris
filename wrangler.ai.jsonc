@@ -61,5 +61,31 @@
     "GENAI_PROVIDER_MODE": "auto",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3.5-flash"
+  },
+  "env": {
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "LLM_JOB_RUNTIME_V2_AI": "false",
+        "LLM_CACHE_ACTIVE_KEY_VERSION": "1",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS": "86400",
+        "GEMINI_MODEL": "gemini-3.5-flash",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+        "OPENAI_MODEL": "gemini-3.5-flash"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "LLM_JOB_RUNTIME_V2_AI": "false",
+        "LLM_CACHE_ACTIVE_KEY_VERSION": "1",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS": "86400",
+        "GEMINI_MODEL": "gemini-3.5-flash",
+        "GENAI_PROVIDER_MODE": "auto",
+        "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+        "OPENAI_MODEL": "gemini-3.5-flash"
+      }
+    }
   }
 }
