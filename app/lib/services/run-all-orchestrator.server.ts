@@ -348,6 +348,23 @@ export async function getLatestRunAllPollingStatus(
   return run ?? null;
 }
 
+export async function getLatestRunAllPollingSnapshot(
+  patientId: string,
+): Promise<{
+  run: RunAllRunRow;
+  children: RunAllChildRow[];
+} | null> {
+  const run = await getLatestRunAllPollingStatus(patientId);
+  if (!run) return null;
+
+  const children = await db.query.runAllChildJobs.findMany({
+    where: eq(runAllChildJobs.runId, run.id),
+    orderBy: (table, { asc }) => [asc(table.createdAt)],
+  });
+
+  return { run, children };
+}
+
 export async function dispatchRunAllRun(
   env: Env,
   runId: string,

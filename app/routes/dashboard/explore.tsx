@@ -65,6 +65,7 @@ import {
 } from "~/lib/services/explore-status";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
+import type { getLatestRunAllPollingSnapshot } from "~/lib/services/run-all-orchestrator.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { cn } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
@@ -76,6 +77,18 @@ const EXPLORE_ROUTE = "/dashboard/explore" as const;
 const EXPLORE_POLL_ROUTE = "/api/poll/explore-jobs" as const;
 
 const IN_PROGRESS_STATUSES = new Set(["queued", "processing", "pending"]);
+const ACTIVE_RUN_ALL_STATUSES = new Set([
+  "planning",
+  "waiting_for_recommendation",
+  "dispatching",
+  "processing",
+]);
+const ACTIVE_RUN_ALL_CHILD_STATUSES = new Set([
+  "planned",
+  "blocked",
+  "dispatching",
+  "queued",
+]);
 
 type ToolStatus = {
   label: string;
@@ -148,6 +161,7 @@ type ExploreLoaderData = {
   hisExportResult: HisExportResult | null;
   patientEducationJob: ProReportJob | null;
   patientEducationResult: string | null;
+  latestRunAll: Awaited<ReturnType<typeof getLatestRunAllPollingSnapshot>>;
 };
 
 export type RunAllToolId =
@@ -300,6 +314,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     hisExportResult: null,
     patientEducationJob: null,
     patientEducationResult: null,
+    latestRunAll: null,
   });
 }
 
@@ -322,6 +337,7 @@ export default function ExploreRoute() {
     hisExportResult,
     patientEducationJob,
     patientEducationResult,
+    latestRunAll,
   } = useLoaderData<typeof loader>() as ExploreLoaderData;
   const actionData = useActionData<ExploreActionData>();
   const translations = useTranslations();
@@ -335,6 +351,17 @@ export default function ExploreRoute() {
     isActive: true,
     revalidate: revalidator.revalidate,
   });
+  const latestRunAllRun = latestRunAll?.run ?? null;
+  const isRunAllActive = Boolean(
+    proxyPatientId &&
+      latestRunAllRun?.status &&
+      ACTIVE_RUN_ALL_STATUSES.has(latestRunAllRun.status),
+  );
+  const runAllChildrenByTool = useMemo(() => {
+    return new Map(
+      (latestRunAll?.children ?? []).map((child) => [child.tool, child]),
+    );
+  }, [latestRunAll?.children]);
   const isRunAllSubmitting =
     Boolean(proxyPatientId) &&
     navigation.state === "submitting" &&
@@ -348,9 +375,15 @@ export default function ExploreRoute() {
       molecularTumorBoard.latestTask &&
         IN_PROGRESS_STATUSES.has(molecularTumorBoard.latestTask.status),
     );
-  const isRunAllDisabled = isRunAllSubmitting || hasRunAllProcessingJobs;
+  const isRunAllDisabled =
+    isRunAllSubmitting || isRunAllActive || hasRunAllProcessingJobs;
   const pendingPollItems = useMemo(() => {
     const items: Array<{ queuedAt: string | null }> = [];
+    if (isRunAllActive && latestRunAllRun) {
+      items.push({
+        queuedAt: toIsoString(latestRunAllRun.createdAt) ?? null,
+      });
+    }
     if (IN_PROGRESS_STATUSES.has(guidelineStatus.state)) {
       items.push({ queuedAt: guidelineStatus.updatedAt });
     }
@@ -401,6 +434,8 @@ export default function ExploreRoute() {
     guidelineStatus.state,
     guidelineStatus.updatedAt,
     hisExportJob,
+    isRunAllActive,
+    latestRunAllRun,
     molecularTumorBoard.latestTask,
     patientEducationJob,
     secondOpinion.state,
@@ -567,13 +602,38 @@ export default function ExploreRoute() {
     };
   };
 
-  const guidelineStatusInfo = buildAnalysisStatus(
-    guidelineStatus.state,
-    guidelineStatus.updatedAt,
+  const applyRunAllChildStatus = (
+    tool: RunAllToolId,
+    fallback: ToolStatus,
+  ): ToolStatus => {
+    if (!isRunAllActive) {
+      return fallback;
+    }
+
+    const child = runAllChildrenByTool.get(tool);
+    if (!child || !ACTIVE_RUN_ALL_CHILD_STATUSES.has(child.status)) {
+      return fallback;
+    }
+
+    const status = child.status === "dispatching" ? "processing" : "queued";
+    return {
+      label:
+        status === "processing"
+          ? analysisStages.preparing.title
+          : analysisStages.queued.title,
+      status,
+      updatedAt: toIsoString(child.updatedAt) ?? fallback.updatedAt,
+      pulse: true,
+    };
+  };
+
+  const guidelineStatusInfo = applyRunAllChildStatus(
+    "guidelineAnalysis",
+    buildAnalysisStatus(guidelineStatus.state, guidelineStatus.updatedAt),
   );
-  const secondOpinionStatusInfo = buildAnalysisStatus(
-    secondOpinion.state,
-    secondOpinion.updatedAt,
+  const secondOpinionStatusInfo = applyRunAllChildStatus(
+    "secondOpinion",
+    buildAnalysisStatus(secondOpinion.state, secondOpinion.updatedAt),
   );
 
   const deepSearchStatusKey = deepSearch.latestReport?.status ?? "pending";
@@ -629,6 +689,14 @@ export default function ExploreRoute() {
       ? IN_PROGRESS_STATUSES.has(tumorBoardStatusKey)
       : false,
   };
+  const runAllAwareTrialStatusInfo = applyRunAllChildStatus(
+    "trials",
+    trialStatusInfo,
+  );
+  const runAllAwareTumorBoardStatusInfo = applyRunAllChildStatus(
+    "molecularTumorBoard",
+    tumorBoardStatusInfo,
+  );
 
   const tools: ToolCard[] = [
     {
@@ -683,7 +751,7 @@ export default function ExploreRoute() {
           })
         : href("/dashboard/trials"),
       icon: FlaskConicalIcon,
-      status: trialStatusInfo,
+      status: runAllAwareTrialStatusInfo,
       stats: [
         {
           label: translations.common.reports.fields.trials,
@@ -704,7 +772,7 @@ export default function ExploreRoute() {
           )
         : href("/dashboard/molecular-tumor-board"),
       icon: MicroscopeIcon,
-      status: tumorBoardStatusInfo,
+      status: runAllAwareTumorBoardStatusInfo,
     },
     {
       id: "messages",

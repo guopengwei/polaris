@@ -49,6 +49,7 @@ vi.mock("~/lib/services/molecular-tumor-board.server", () => ({
 }));
 
 vi.mock("~/lib/services/run-all-orchestrator.server", () => ({
+  getLatestRunAllPollingSnapshot: vi.fn(),
   startProxyPatientRunAll: mockStartProxyPatientRunAll,
   recoverRunAllDispatches: mockRecoverRunAllDispatches,
 }));
