@@ -23,11 +23,65 @@ Polaris uses a strict manifest-based approach to environment variables to ensure
 Polaris relies heavily on Cloudflare Queues for asynchronous AI tasks. Sometimes documents can get stuck or jobs fail.
 
 ### Processing Stuck Documents
-If a document upload seems "stuck" in a processing state for more than 5 minutes, use the recovery script.
+If a document upload seems "stuck" in a queued or processing state, inspect
+`documents.status`, `documents.status_version`,
+`document_processing_jobs.status`,
+`document_processing_jobs.current_stage`, `last_error`,
+`queue_enqueued_at`, `queue_enqueue_error`, and the related
+`document_upload_attempts.status` before changing anything.
+
+Do not manually reset `documents.status` to force progress. Document status
+updates are guarded by job recency and legal transitions, and manual edits can
+reintroduce stale writer races.
+
+For local or controlled recovery, use the recovery script:
+
 ```bash
 # Scans the DB for stuck jobs and automatically re-queues them
 pnpm queue:process-stuck
 ```
+
+For production stranded-enqueue cases, the document worker scheduled handler
+runs every 5 minutes and re-enqueues eligible queued jobs whose R2 object and
+`job_payment_records` row exist but whose `queue_enqueued_at` is still null. If
+that sweep is not running, deploy or inspect `wrangler.doc.jsonc` and the
+document worker logs before mutating rows.
+
+The sweep intentionally skips jobs without the expected R2 object or payment
+record. Those cases need source-file/payment investigation, not a blind queue
+send.
+
+### Document Upload Retry Semantics
+
+Document upload clients send a patient-scoped idempotency key. If the client
+times out or receives an enqueue error, retrying with the same key should return
+the existing document or preserve the same recoverable attempt instead of
+double-charging.
+
+Expected durable states:
+
+- `document_upload_attempts.status = 'initializing'`: attempt started but the
+  file/job may not be fully durable yet.
+- `binary_stored`: R2 object exists and D1 has enough state to continue.
+- `queued`: queue send was attempted or completed.
+- `recovered`: the scheduled sweeper re-enqueued the job.
+- `failed`: terminal upload setup failure; check `last_error`.
+
+### Document Insight Artifact Backfill
+
+New document insights store extracted text and markdown in R2, with D1 columns
+holding artifact keys plus legacy fallback text. Existing rows may still have
+large legacy D1 text without artifact keys. Enumerate those rows in bounded
+batches:
+
+```bash
+node scripts/backfill-document-insight-artifacts.mjs --limit=25
+node scripts/backfill-document-insight-artifacts.mjs --remote --limit=25
+```
+
+The current script is intentionally bounded and read-only. Run it before any
+future write-backfill version, and verify document detail full-text loading plus
+molecular tumor board source loading between production batches.
 
 ### Replaying Dead Letters
 If guideline jobs fail completely, they end up in a dead letter queue.

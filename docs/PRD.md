@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD): Polaris
 
 ## 1. Product Vision & Value Proposition
-Polaris is an enterprise-grade oncology clinical intelligence and research orchestration platform designed to bridge the critical gap between complex medical datasets, patients, proxy caregivers, and scientific research. 
+Polaris is an enterprise-grade oncology clinical intelligence and research orchestration platform designed to bridge the critical gap between complex medical datasets, patients, proxy caregivers, and scientific research.
 
 Navigating oncology diagnoses, genetic alterations, and treatment pathways is notoriously overwhelming. Polaris solves this by leveraging advanced AI models (Google Gemini 1.5/3.5 Pro and Flash) to process, structure, and synthesize unstructured medical reports (e.g., pathology, genomics, clinical notes) into actionable clinical insights.
 
@@ -29,7 +29,7 @@ graph TD
 * **Core Value**: Direct visibility into clinical trends, trial options, and simplified medical terminology.
 * **Key Workflows**:
   * **Self-Reporting & Timeline**: Daily logging of symptoms, severity, and category (e.g., medication, diet, exercise) to visualize their longitudinal care journey.
-  * **Clinical Ingestion Viewer**: Interactive access to parsed pathology summaries, biomarkers, and clinical implication reports.
+  * **Clinical Ingestion Viewer**: Interactive access to parsed pathology summaries, biomarkers, clinical implication reports, and lazily loaded full-text markdown when a user opens the full-text view.
   * **Document Assistant**: Inline querying of their aggregated clinical context using natural language.
   * **Consent Portal**: Granular toggle of participation in de-identified research campaigns.
 
@@ -51,6 +51,8 @@ graph TD
 * **Core Value**: Real-time triage, live assistance, and queue monitoring for patients undergoing complex AI assessments.
 * **Key Workflows**:
   * **Support Workspace**: Monitoring active patient tasks, live queue streams of asynchronous LLM jobs (e.g., trial matching, guideline analysis runs), and queue telemetry.
+  * **Document Triage**: Reviewing documents that require manual review with persisted reason codes such as extraction errors, empty structured results with prior data, or missing extraction provider configuration.
+  * **Recovery Oversight**: Inspecting stuck document jobs, queue enqueue failures, and sweeper recovery outcomes without bypassing guarded document status transitions.
   * **Interactive Live Chat**: Dedicated messaging threads with patients/caregivers, utilizing support audit logs to ensure strict HIPAA-context data protection compliance.
 
 ### 2.5 Administrators
@@ -65,7 +67,21 @@ graph TD
 
 The core of Polaris’s intelligence is a multi-agent orchestration architecture that executes deep clinical assessments. These operations are offloaded to background worker queues to accommodate large token payloads and prevent HTTP request timeouts.
 
-### 3.1 Advanced Clinical Trial Matching
+### 3.1 Document Ingestion & Context Reuse
+Document ingestion converts uploaded clinical files into structured clinical context with explicit recovery and reuse boundaries.
+
+* **Idempotent Uploads & Recovery**:
+  * Client uploads include a patient-scoped idempotency key so retries do not create duplicate charges or duplicate document records.
+  * The platform writes durable document, job, payment, and upload-attempt state before queue delivery. If queue enqueue fails after the durable state exists, the document worker's scheduled sweep re-enqueues eligible jobs.
+  * Document status writes are guarded by legal transitions, status versioning, and job recency so older queue deliveries cannot overwrite newer document state.
+* **Hot-Path Storage Split**:
+  * Original files and extracted full text/markdown artifacts live in Cloudflare R2.
+  * D1 stores summaries, highlights, structured rows, metadata, artifact references, and legacy fallback text for rows awaiting backfill.
+  * Polling responses update local job state during processing and defer full route revalidation until terminal status changes.
+* **Analysis Lineage**:
+  * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, and trial-matching workflows.
+
+### 3.2 Advanced Clinical Trial Matching
 Matches patients against registered studies via a sophisticated 3-phase heuristic and LLM pipeline.
 
 ```mermaid
@@ -90,6 +106,7 @@ seqDiagram
 
 * **Phase 1: Extract Semantic Search Terms**:
   * The system processes the aggregated patient context using `gemini-3.5-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers, genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
+  * When a completed guideline analysis exists for the same context hash, the trial matcher seeds search-term and eligibility prompts with that prior guideline summary instead of re-deriving the same treatment-path context from scratch.
   * Synthesizes focused search phrases (e.g., `"olaparib BRCA2 metastatic pancreatic cancer second-line"`).
 * **Phase 1: Heuristic Pre-Assessment**:
   * Executes a REST query against ClinicalTrials.gov.
@@ -112,14 +129,15 @@ seqDiagram
     * Recruitment status match: up to 25 points
   * Generates granular match signals (e.g., `Biomarker: BRAF`, `Mutation: V600E`) and warning flags, persisting the final ranked cohort directly to D1.
 
-### 3.2 NCCN Guideline Analysis
+### 3.3 NCCN Guideline Analysis
 Validates the patient's historical and active treatment regimen against standard care guidelines (e.g., NCCN).
 * **Standardized Guideline Mapping**: Maps the patient's clinical profile against standard oncology guideline trees.
 * **Acronym & Alias Resolution**: Translates legacy names, abbreviations, and clinical acronyms (e.g., `PDAC` -> "Pancreatic Adenocarcinoma", `RCC` -> "Kidney Cancer", `AML` -> "Acute Myeloid Leukemia") to standard NCCN guideline identifiers.
 * **Primary Site Prioritization**: If multiple diagnoses or metastatic sites are detected (e.g., adenocarcinoma found in both the stomach and duodenum), the engine applies site priority rules to identify the primary tumor site, ensuring the correct guideline hierarchy is evaluated.
 * **Confidence & Rationale Output**: Outputs compliance status, confidence scores (0.0 to 1.0), and a structured clinical rationale referencing specific clinical reports.
+* **Lineage Recording**: Completed guideline analyses persist document-insight lineage so downstream workers can safely reuse fresh guideline context for the same patient snapshot.
 
-### 3.3 Molecular Tumor Board (MTB) Synthesis
+### 3.4 Molecular Tumor Board (MTB) Synthesis
 Processes massive, unstructured genomics and pathology OCR outputs to generate comprehensive, simulated tumor board summaries.
 * **Two-Pass AI Architecture**:
   * *Pass 1 (Extraction)*: Extracts structured genetic alterations (SNVs, indels, CNVs, fusions), specimen parameters, platform assays, and biomarkers (MSI, TMB, PD-L1).
@@ -147,7 +165,7 @@ Processes massive, unstructured genomics and pathology OCR outputs to generate c
 * **Terminology-Frozen Medical Translation**:
   * Translates prose into the user's preferred language while strictly freezing English medical terms (e.g., gene symbols like *EGFR*, drug names like *Olaparib*, trial IDs, and markdown citation markers).
 
-### 3.4 Deep Search & Research Grounding
+### 3.5 Deep Search & Research Grounding
 Enables deep exploration of specific medical queries using real-time search engine grounding.
 * **3-Round Iterative Grounding**:
   * **Round 1: Landscape Scan**: Surveys clinical trials, consensus guidelines, and new FDA approvals (within 36 months) matching the patient's primary diagnosis.
@@ -234,6 +252,9 @@ To bridge AI insights with human expertise, Polaris provides a dedicated workspa
 * **Live Queue Streaming**:
   * Support agents monitor live queue streams of active, processing, and failed LLM jobs.
   * Integrated dead-letter queues (DLQ) allow agents to review failures, inspect trace logs, and resubmit jobs.
+* **Document Recovery Triage**:
+  * Manual-review outcomes include a structured reason in document insight metadata, allowing support and analytics views to distinguish extraction failures, empty structured results, and missing provider configuration.
+  * Stuck upload and enqueue failures are recovered through idempotency keys, guarded status transitions, and the document worker sweeper rather than direct status mutation.
 * **Interactive DM Threads**:
   * Live messaging threads connect patients and caregivers with support teams.
   * Supports Markdown rendering and file attachments (e.g., clinical report PDFs).
@@ -256,6 +277,8 @@ To bridge AI insights with human expertise, Polaris provides a dedicated workspa
 * **Edge Execution**: React Router v7 application runs on Cloudflare Workers edge nodes.
 * **Asynchronous Queue Orchestration**: Computations exceeding 30 seconds are queued via Cloudflare Queues, preventing gateway timeouts.
 * **D1 Rate Limiting**: Request-based rate limiters protect the database from cost spikes and API abuse.
+* **Recoverable D1 Workflows**: D1 multi-step operations must be safe after every statement; the product relies on idempotency keys, guarded updates, and queue sweepers rather than SQL transaction wrappers.
+* **Cost-Aware Context Reuse**: Analysis runs cache by context hash and record lineage so workers can seed prompts from fresh completed outputs where clinically appropriate.
 
 ### 7.3 Internationalization (i18n)
 * **Multi-language Support**: Supports full localization of UI and complex clinical reports (e.g., MTB, second opinions) while strictly preserving medical terminology.
