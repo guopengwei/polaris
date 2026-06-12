@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -84,6 +85,30 @@ describe("patient dashboard documents service", () => {
       documentId,
       markdown: "# Full markdown",
       extractedText: "Plain text fallback",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("loads lazy full text from R2 artifact references", async () => {
+    const { documentId, jobId, patientId } = await seedDocumentWithInsight({
+      extractedText: null,
+      markdown: null,
+    });
+    const markdownStorageKey = `insights/${patientId}/${documentId}/${jobId}.md`;
+    const extractedTextStorageKey = `insights/${patientId}/${documentId}/${jobId}.txt`;
+    await context.db
+      .update(documentInsights)
+      .set({ markdownStorageKey, extractedTextStorageKey })
+      .where(eq(documentInsights.jobId, jobId));
+    await context.env.R2.put(markdownStorageKey, "# Artifact markdown");
+    await context.env.R2.put(extractedTextStorageKey, "Artifact text");
+
+    const text = await getPatientDocumentText(patientId, documentId);
+
+    expect(text).toEqual({
+      documentId,
+      markdown: "# Artifact markdown",
+      extractedText: "Artifact text",
       updatedAt: "2026-01-01T00:00:00.000Z",
     });
   });

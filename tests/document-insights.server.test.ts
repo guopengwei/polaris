@@ -120,7 +120,22 @@ describe("document insights service", () => {
     const updated = await context.db.query.documentInsights.findFirst({
       where: eq(documentInsights.documentId, documentId),
     });
-    expect(updated?.markdown).toContain("Heading");
+    expect(updated?.markdown).toBeNull();
+    expect(updated?.extractedText).toBeNull();
+    expect(updated?.markdownStorageKey).toMatch(
+      new RegExp(`^insights/${patientId}/${documentId}/${jobId}/.+\\.md$`),
+    );
+    expect(updated?.extractedTextStorageKey).toMatch(
+      new RegExp(`^insights/${patientId}/${documentId}/${jobId}/.+\\.txt$`),
+    );
+    await expect(
+      (await context.env.R2.get(updated?.markdownStorageKey ?? ""))?.text(),
+    ).resolves.toContain("Heading");
+    await expect(
+      (
+        await context.env.R2.get(updated?.extractedTextStorageKey ?? "")
+      )?.text(),
+    ).resolves.toContain("Heading");
     expect(updated?.extractionMethod).toBe("manual_review");
     expect(updated?.summary).toBe("Assistant Quick Take: updated summary.");
     expect(updated?.clinicalImplications).toBe("Manual implications");
@@ -148,6 +163,109 @@ describe("document insights service", () => {
       where: eq(patientProfiles.patientId, patientId),
     });
     expect(profile?.primaryDiagnosis).toBe("Stage II lung cancer");
+  });
+
+  it("preserves committed artifacts when a manual review retry fails during R2 writes", async () => {
+    const { documentId, patientId, jobId } = await seedDocument({
+      insightOverrides: {
+        markdown: null,
+        extractedText: null,
+        markdownStorageKey: null,
+        extractedTextStorageKey: null,
+        artifactMetadata: JSON.stringify({ schemaVersion: 1, storage: "r2" }),
+      },
+    });
+    const committedMarkdownKey = `insights/${patientId}/${documentId}/${jobId}.md`;
+    const committedExtractedTextKey = `insights/${patientId}/${documentId}/${jobId}.txt`;
+    await context.env.R2.put(committedMarkdownKey, "Committed markdown");
+    await context.env.R2.put(committedExtractedTextKey, "Committed text");
+    await context.db
+      .update(documentInsights)
+      .set({
+        markdownStorageKey: committedMarkdownKey,
+        extractedTextStorageKey: committedExtractedTextKey,
+      })
+      .where(eq(documentInsights.jobId, jobId));
+
+    const originalPut = context.env.R2.put.bind(context.env.R2);
+    const putSpy = vi
+      .spyOn(context.env.R2, "put")
+      .mockImplementation(async (key, value, options) => {
+        if (String(key).endsWith(".txt")) {
+          throw new Error("R2 write failed");
+        }
+        return (await originalPut(key, value, options)) as R2Object;
+      });
+
+    try {
+      await expect(
+        updateDocumentMarkdown({
+          documentId,
+          patientId,
+          actorId: patientId,
+          markdown: "# Retry markdown",
+        }),
+      ).rejects.toThrow("R2 write failed");
+    } finally {
+      putSpy.mockRestore();
+    }
+
+    const unchanged = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, jobId),
+    });
+    expect(unchanged?.markdownStorageKey).toBe(committedMarkdownKey);
+    expect(unchanged?.extractedTextStorageKey).toBe(committedExtractedTextKey);
+    await expect(
+      (await context.env.R2.get(committedMarkdownKey))?.text(),
+    ).resolves.toBe("Committed markdown");
+    await expect(
+      (await context.env.R2.get(committedExtractedTextKey))?.text(),
+    ).resolves.toBe("Committed text");
+  });
+
+  it("deletes replaced artifacts after a successful manual review pointer swap", async () => {
+    const { documentId, patientId, jobId } = await seedDocument({
+      insightOverrides: {
+        markdown: null,
+        extractedText: null,
+        markdownStorageKey: null,
+        extractedTextStorageKey: null,
+        artifactMetadata: JSON.stringify({ schemaVersion: 1, storage: "r2" }),
+      },
+    });
+    const committedMarkdownKey = `insights/${patientId}/${documentId}/${jobId}.md`;
+    const committedExtractedTextKey = `insights/${patientId}/${documentId}/${jobId}.txt`;
+    await context.env.R2.put(committedMarkdownKey, "Committed markdown");
+    await context.env.R2.put(committedExtractedTextKey, "Committed text");
+    await context.db
+      .update(documentInsights)
+      .set({
+        markdownStorageKey: committedMarkdownKey,
+        extractedTextStorageKey: committedExtractedTextKey,
+      })
+      .where(eq(documentInsights.jobId, jobId));
+
+    await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "# Replacement markdown",
+    });
+
+    const updated = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, jobId),
+    });
+    expect(updated?.markdownStorageKey).not.toBe(committedMarkdownKey);
+    expect(updated?.extractedTextStorageKey).not.toBe(
+      committedExtractedTextKey,
+    );
+    await expect(context.env.R2.head(committedMarkdownKey)).resolves.toBeNull();
+    await expect(
+      context.env.R2.head(committedExtractedTextKey),
+    ).resolves.toBeNull();
+    await expect(
+      (await context.env.R2.get(updated?.markdownStorageKey ?? ""))?.text(),
+    ).resolves.toContain("Replacement markdown");
   });
 
   it("completes manual review workflow and refreshes context", async () => {

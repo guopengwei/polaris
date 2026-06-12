@@ -1,3 +1,4 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
@@ -8,6 +9,7 @@ import {
   documentRecoveryBatches,
   documents,
 } from "~/lib/database/schema";
+import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type {
   DocumentJobStatus,
   DocumentStatus,
@@ -298,6 +300,8 @@ export async function getPatientDocumentText(
       documentId: documentInsights.documentId,
       markdown: documentInsights.markdown,
       extractedText: documentInsights.extractedText,
+      markdownStorageKey: documentInsights.markdownStorageKey,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
       updatedAt: documentInsights.updatedAt,
     })
     .from(documentInsights)
@@ -313,11 +317,15 @@ export async function getPatientDocumentText(
     .limit(1);
 
   if (!row) return null;
+  const text = await readInsightTextArtifacts({
+    r2: getR2Binding(),
+    insight: row,
+  });
 
   return {
     documentId: row.documentId,
-    markdown: row.markdown,
-    extractedText: row.extractedText,
+    markdown: text.markdown,
+    extractedText: text.extractedText,
     updatedAt: toIsoString(row.updatedAt),
   };
 }

@@ -19,6 +19,18 @@ describe("document insight artifacts", () => {
     ).toBe("insights/patient-1/document-1/job-1.md");
   });
 
+  it("builds revision-scoped R2 keys", () => {
+    expect(
+      buildDocumentInsightArtifactKey({
+        patientId: "patient-1",
+        documentId: "document-1",
+        jobId: "job-1",
+        revisionId: "revision-1",
+        extension: "txt",
+      }),
+    ).toBe("insights/patient-1/document-1/job-1/revision-1.txt");
+  });
+
   it("falls back to legacy D1 text when storage keys are absent", async () => {
     const r2 = { get: vi.fn() };
 
@@ -72,20 +84,105 @@ describe("document insight artifacts", () => {
       patientId: "patient-1",
       documentId: "document-1",
       jobId: "job-1",
+      revisionId: "revision-1",
       markdown: "# Markdown",
       extractedText: null,
     });
 
     expect(keys).toEqual({
-      markdownStorageKey: "insights/patient-1/document-1/job-1.md",
+      markdownStorageKey: "insights/patient-1/document-1/job-1/revision-1.md",
       extractedTextStorageKey: null,
     });
     expect(r2.put).toHaveBeenCalledWith(
-      "insights/patient-1/document-1/job-1.md",
+      "insights/patient-1/document-1/job-1/revision-1.md",
       "# Markdown",
       {
         httpMetadata: { contentType: "text/markdown; charset=utf-8" },
       },
+    );
+  });
+
+  it("deletes previously written artifacts when a later write fails", async () => {
+    const r2 = {
+      put: vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error("R2 write failed")),
+      delete: vi.fn(async () => undefined),
+    };
+
+    await expect(
+      writeInsightTextArtifacts({
+        r2: r2 as never,
+        patientId: "patient-1",
+        documentId: "document-1",
+        jobId: "job-1",
+        revisionId: "revision-2",
+        markdown: "# Markdown",
+        extractedText: "Extracted text",
+      }),
+    ).rejects.toThrow("R2 write failed");
+
+    expect(r2.delete).toHaveBeenCalledOnce();
+    expect(r2.delete).toHaveBeenCalledWith(
+      "insights/patient-1/document-1/job-1/revision-2.md",
+    );
+  });
+
+  it("does not clean up the committed deterministic key when a revision write fails", async () => {
+    const r2 = {
+      put: vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error("R2 write failed")),
+      delete: vi.fn(async () => undefined),
+    };
+
+    await expect(
+      writeInsightTextArtifacts({
+        r2: r2 as never,
+        patientId: "patient-1",
+        documentId: "document-1",
+        jobId: "job-1",
+        revisionId: "retry-1",
+        markdown: "# Markdown",
+        extractedText: "Extracted text",
+      }),
+    ).rejects.toThrow("R2 write failed");
+
+    expect(r2.delete).toHaveBeenCalledWith(
+      "insights/patient-1/document-1/job-1/retry-1.md",
+    );
+    expect(r2.delete).not.toHaveBeenCalledWith(
+      "insights/patient-1/document-1/job-1.md",
+    );
+  });
+
+  it("preserves the write error when cleanup deletion fails", async () => {
+    const r2 = {
+      put: vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error("R2 write failed")),
+      delete: vi.fn(async () => {
+        throw new Error("R2 delete failed");
+      }),
+    };
+
+    await expect(
+      writeInsightTextArtifacts({
+        r2: r2 as never,
+        patientId: "patient-1",
+        documentId: "document-1",
+        jobId: "job-1",
+        revisionId: "revision-3",
+        markdown: "# Markdown",
+        extractedText: "Extracted text",
+      }),
+    ).rejects.toThrow("R2 write failed");
+
+    expect(r2.delete).toHaveBeenCalledWith(
+      "insights/patient-1/document-1/job-1/revision-3.md",
     );
   });
 

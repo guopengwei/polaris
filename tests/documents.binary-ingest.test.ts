@@ -236,7 +236,26 @@ describe("document worker binary ingest", () => {
     expect(insight?.summary).toBe(
       "Patient remains stable with current therapy.",
     );
-    expect(insight?.markdown).toContain("# Report");
+    expect(insight?.markdown).toBeNull();
+    expect(insight?.extractedText).toBeNull();
+    expect(insight?.markdownStorageKey).toMatch(
+      new RegExp(`^insights/${patientId}/${documentId}/${jobId}/.+\\.md$`),
+    );
+    expect(insight?.extractedTextStorageKey).toMatch(
+      new RegExp(`^insights/${patientId}/${documentId}/${jobId}/.+\\.txt$`),
+    );
+    await expect(
+      env.R2.get(insight?.markdownStorageKey ?? ""),
+    ).resolves.toMatchObject({
+      key: insight?.markdownStorageKey,
+    });
+    await expect(
+      (await env.R2.get(insight?.markdownStorageKey ?? ""))?.text(),
+    ).resolves.toContain("# Report");
+    await expect(
+      (await env.R2.get(insight?.extractedTextStorageKey ?? ""))?.text(),
+    ).resolves.toContain("Stable disease noted.");
+    expect(insight?.artifactMetadata).toContain('"storage":"r2"');
     expect(insight?.extractionMethod).toBe("gemini_pdf");
 
     const metadata = insight?.insightMetadata
@@ -1232,6 +1251,10 @@ describe("document worker binary ingest", () => {
     });
 
     geminiMock.mockImplementationOnce(async () => {
+      const staleMarkdownKey = `insights/${patientId}/${documentId}/${olderJobId}.md`;
+      const staleExtractedTextKey = `insights/${patientId}/${documentId}/${olderJobId}.txt`;
+      await env.R2.put(staleMarkdownKey, "stale markdown artifact");
+      await env.R2.put(staleExtractedTextKey, "stale extracted artifact");
       await db.insert(documentProcessingJobs).values({
         id: newerJobId,
         documentId,
@@ -1265,6 +1288,9 @@ describe("document worker binary ingest", () => {
         extractionMethod: "gemini_pdf",
         extractionMetadata: null,
         insightMetadata: null,
+        markdownStorageKey: staleMarkdownKey,
+        extractedTextStorageKey: staleExtractedTextKey,
+        artifactMetadata: JSON.stringify({ storage: "r2" }),
         tokenCount: 1,
         reviewedAt: null,
         reviewedBy: null,
@@ -1361,6 +1387,8 @@ describe("document worker binary ingest", () => {
       .select()
       .from(timelineEvents)
       .where(eq(timelineEvents.sourceJobId, olderJobId));
+    const staleMarkdownKey = `insights/${patientId}/${documentId}/${olderJobId}.md`;
+    const staleExtractedTextKey = `insights/${patientId}/${documentId}/${olderJobId}.txt`;
 
     expect(updatedOlderJob).toMatchObject({
       status: "completed",
@@ -1370,6 +1398,8 @@ describe("document worker binary ingest", () => {
     expect(payment?.paymentStatus).toBe("refunded");
     expect(staleInsights).toHaveLength(0);
     expect(staleEvents).toHaveLength(0);
+    await expect(env.R2.head(staleMarkdownKey)).resolves.toBeNull();
+    await expect(env.R2.head(staleExtractedTextKey)).resolves.toBeNull();
     expect(context.queues.ai.drain()).toHaveLength(0);
   });
 

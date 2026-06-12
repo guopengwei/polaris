@@ -22,6 +22,11 @@ import {
   type ChunkManifestEntry,
   createChunkManifest,
 } from "~/lib/documents/chunking";
+import {
+  deleteInsightTextArtifacts,
+  deleteReplacedInsightTextArtifacts,
+  writeInsightTextArtifacts,
+} from "~/lib/documents/insight-artifacts";
 import { createManualReviewMetadata } from "~/lib/documents/manual-review";
 import {
   extractStructuredInsights,
@@ -376,6 +381,29 @@ async function upsertRecoveredInsight(
     return;
   }
 
+  const [previousArtifactReferences] = await db
+    .select({
+      markdownStorageKey: documentInsights.markdownStorageKey,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+    })
+    .from(documentInsights)
+    .where(eq(documentInsights.jobId, message.jobId))
+    .limit(1);
+  const r2 = getR2Binding(env);
+  const artifactReferences = await writeInsightTextArtifacts({
+    r2,
+    patientId: message.patientId,
+    documentId: message.recoveredDocumentId,
+    jobId: message.jobId,
+    markdown: ingestion.markdown,
+    extractedText: ingestion.markdown,
+  });
+  const artifactMetadata = JSON.stringify({
+    schemaVersion: 1,
+    storage: "r2",
+    writtenAt: now.toISOString(),
+  });
+
   const insight = {
     jobId: message.jobId,
     documentId: message.recoveredDocumentId,
@@ -384,8 +412,11 @@ async function upsertRecoveredInsight(
     clinicalImplications:
       structured.clinicalImplications?.trim()?.slice(0, 10_000) ?? null,
     highlights: null,
-    extractedText: ingestion.markdown,
-    markdown: ingestion.markdown,
+    extractedText: null,
+    markdown: null,
+    extractedTextStorageKey: artifactReferences.extractedTextStorageKey,
+    markdownStorageKey: artifactReferences.markdownStorageKey,
+    artifactMetadata,
     extractionMethod: "gemini_image",
     extractionMetadata: JSON.stringify(ingestion.extractionMetadata),
     insightMetadata: JSON.stringify({
@@ -414,23 +445,48 @@ async function upsertRecoveredInsight(
     updatedAt: now,
   };
 
-  await db
-    .insert(documentInsights)
-    .values(insight)
-    .onConflictDoUpdate({
-      target: [documentInsights.jobId],
-      set: {
-        summary: insight.summary,
-        clinicalImplications: insight.clinicalImplications,
-        extractedText: insight.extractedText,
-        markdown: insight.markdown,
-        extractionMethod: insight.extractionMethod,
-        extractionMetadata: insight.extractionMetadata,
-        insightMetadata: insight.insightMetadata,
-        tokenCount: insight.tokenCount,
-        updatedAt: now,
-      },
+  try {
+    await db
+      .insert(documentInsights)
+      .values(insight)
+      .onConflictDoUpdate({
+        target: [documentInsights.jobId],
+        set: {
+          summary: insight.summary,
+          clinicalImplications: insight.clinicalImplications,
+          extractedText: insight.extractedText,
+          markdown: insight.markdown,
+          extractedTextStorageKey: insight.extractedTextStorageKey,
+          markdownStorageKey: insight.markdownStorageKey,
+          artifactMetadata: insight.artifactMetadata,
+          extractionMethod: insight.extractionMethod,
+          extractionMetadata: insight.extractionMetadata,
+          insightMetadata: insight.insightMetadata,
+          tokenCount: insight.tokenCount,
+          updatedAt: now,
+        },
+      });
+  } catch (error) {
+    await deleteInsightTextArtifacts({
+      r2,
+      references: artifactReferences,
+    }).catch(() => undefined);
+    throw error;
+  }
+
+  if (previousArtifactReferences) {
+    await deleteReplacedInsightTextArtifacts({
+      r2,
+      previous: previousArtifactReferences,
+      next: artifactReferences,
+    }).catch((error) => {
+      console.warn("Failed to delete replaced recovery insight artifacts", {
+        documentId: message.recoveredDocumentId,
+        jobId: message.jobId,
+        error: error instanceof Error ? error.message : String(error),
+      });
     });
+  }
 }
 
 async function markRecoveryFailed(
@@ -471,6 +527,14 @@ async function cleanupStaleRecoveryArtifacts(
   message: DocumentRecoveryQueueMessage,
 ) {
   const db = getWorkerDb(env);
+  const [insight] = await db
+    .select({
+      markdownStorageKey: documentInsights.markdownStorageKey,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+    })
+    .from(documentInsights)
+    .where(eq(documentInsights.jobId, message.jobId))
+    .limit(1);
 
   await db
     .delete(documentInsights)
@@ -484,6 +548,21 @@ async function cleanupStaleRecoveryArtifacts(
   await db
     .delete(documentEntities)
     .where(eq(documentEntities.jobId, message.jobId));
+
+  if (insight) {
+    try {
+      await deleteInsightTextArtifacts({
+        r2: getR2Binding(env),
+        references: insight,
+      });
+    } catch (error) {
+      console.warn("Failed to delete stale recovery insight artifacts", {
+        documentId: message.recoveredDocumentId,
+        jobId: message.jobId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
 }
 
 async function writeRecoveredDocumentType(

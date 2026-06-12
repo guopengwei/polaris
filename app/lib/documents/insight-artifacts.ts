@@ -1,5 +1,5 @@
 type R2Reader = Pick<R2Bucket, "get">;
-type R2Writer = Pick<R2Bucket, "put">;
+type R2Writer = Pick<R2Bucket, "delete" | "put">;
 type R2Deleter = Pick<R2Bucket, "delete">;
 
 export type InsightArtifactExtension = "md" | "txt";
@@ -18,9 +18,13 @@ export function buildDocumentInsightArtifactKey(input: {
   patientId: string;
   documentId: string;
   jobId: string;
+  revisionId?: string | null;
   extension: InsightArtifactExtension;
 }) {
-  return `insights/${input.patientId}/${input.documentId}/${input.jobId}.${input.extension}`;
+  const artifactId = input.revisionId
+    ? `${input.jobId}/${input.revisionId}`
+    : input.jobId;
+  return `insights/${input.patientId}/${input.documentId}/${artifactId}.${input.extension}`;
 }
 
 export async function writeInsightTextArtifacts(input: {
@@ -28,39 +32,61 @@ export async function writeInsightTextArtifacts(input: {
   patientId: string;
   documentId: string;
   jobId: string;
+  revisionId?: string;
   markdown?: string | null;
   extractedText?: string | null;
 }): Promise<InsightTextArtifactReferences> {
+  const revisionId = input.revisionId ?? createArtifactRevisionId();
   const result: InsightTextArtifactReferences = {
     markdownStorageKey: null,
     extractedTextStorageKey: null,
   };
+  const written: InsightTextArtifactReferences = {
+    markdownStorageKey: null,
+    extractedTextStorageKey: null,
+  };
 
-  if (input.markdown != null) {
-    result.markdownStorageKey = buildDocumentInsightArtifactKey({
-      patientId: input.patientId,
-      documentId: input.documentId,
-      jobId: input.jobId,
-      extension: "md",
-    });
-    await input.r2.put(result.markdownStorageKey, input.markdown, {
-      httpMetadata: { contentType: "text/markdown; charset=utf-8" },
-    });
-  }
+  try {
+    if (input.markdown != null) {
+      result.markdownStorageKey = buildDocumentInsightArtifactKey({
+        patientId: input.patientId,
+        documentId: input.documentId,
+        jobId: input.jobId,
+        revisionId,
+        extension: "md",
+      });
+      await input.r2.put(result.markdownStorageKey, input.markdown, {
+        httpMetadata: { contentType: "text/markdown; charset=utf-8" },
+      });
+      written.markdownStorageKey = result.markdownStorageKey;
+    }
 
-  if (input.extractedText != null) {
-    result.extractedTextStorageKey = buildDocumentInsightArtifactKey({
-      patientId: input.patientId,
-      documentId: input.documentId,
-      jobId: input.jobId,
-      extension: "txt",
-    });
-    await input.r2.put(result.extractedTextStorageKey, input.extractedText, {
-      httpMetadata: { contentType: "text/plain; charset=utf-8" },
-    });
+    if (input.extractedText != null) {
+      result.extractedTextStorageKey = buildDocumentInsightArtifactKey({
+        patientId: input.patientId,
+        documentId: input.documentId,
+        jobId: input.jobId,
+        revisionId,
+        extension: "txt",
+      });
+      await input.r2.put(result.extractedTextStorageKey, input.extractedText, {
+        httpMetadata: { contentType: "text/plain; charset=utf-8" },
+      });
+      written.extractedTextStorageKey = result.extractedTextStorageKey;
+    }
+  } catch (error) {
+    await deleteInsightTextArtifacts({
+      r2: input.r2,
+      references: written,
+    }).catch(() => undefined);
+    throw error;
   }
 
   return result;
+}
+
+function createArtifactRevisionId() {
+  return crypto.randomUUID();
 }
 
 export async function readInsightTextArtifacts(input: {
@@ -96,4 +122,31 @@ export async function deleteInsightTextArtifacts(input: {
       input.references.extractedTextStorageKey,
     ].map((key) => (key ? input.r2.delete(key) : Promise.resolve())),
   );
+}
+
+export async function deleteReplacedInsightTextArtifacts(input: {
+  r2: R2Deleter;
+  previous: InsightTextArtifactReferences;
+  next: InsightTextArtifactReferences;
+}) {
+  const nextKeys = new Set([
+    input.next.markdownStorageKey,
+    input.next.extractedTextStorageKey,
+  ]);
+
+  await deleteInsightTextArtifacts({
+    r2: input.r2,
+    references: {
+      markdownStorageKey:
+        input.previous.markdownStorageKey &&
+        !nextKeys.has(input.previous.markdownStorageKey)
+          ? input.previous.markdownStorageKey
+          : null,
+      extractedTextStorageKey:
+        input.previous.extractedTextStorageKey &&
+        !nextKeys.has(input.previous.extractedTextStorageKey)
+          ? input.previous.extractedTextStorageKey
+          : null,
+    },
+  });
 }
