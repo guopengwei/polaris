@@ -6,9 +6,11 @@
 > second-opinion lineage recording, second-opinion trial-match context reuse,
 > trial-matcher guideline seeding, and deep-search guideline seeding/downshift
 > with lineage backfill on completed queue redelivery, the D1-safe invalidation
-> query surface, and molecular tumor board lineage coverage. Remaining work is
-> downstream use of the invalidation query surface where product flows need
-> selective refresh.
+> query surface, molecular tumor board lineage coverage, and the first
+> downstream product use of invalidation data: manual markdown review edits now
+> return grouped impacted analyses for the exact edited insight. Remaining work
+> is expanding selective refresh/warning behavior to additional document
+> mutation flows as product needs require.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -34,6 +36,8 @@
 - Modify `workers/deep-search/index.ts` and `workers/deep-search/gemini-grounding.ts`: load guideline seed, skip or downshift broad round when a fresh seed exists, and include seed in final report prompt.
 - Modify `app/lib/services/patient-context.server.ts`: expose a helper that resolves latest document insight ids for a snapshot hash.
 - Modify `app/lib/services/analysis-lineage.server.ts`: expose document/insight impact queries with D1-safe chunking.
+- Modify `app/lib/services/document-insights.server.ts`: return impacted analyses after manual markdown review edits.
+- Modify `app/routes/api/documents.$documentId.markdown.ts`: include impacted analysis summaries in successful PATCH responses.
 - Modify `workers/molecular-tumor-board/index.ts`: record lineage for completed MTB reports against selected pathology/genomics documents.
 - Modify tests:
   - `tests/analysis-lineage.test.ts`
@@ -847,6 +851,49 @@ Run:
 
 ```bash
 pnpm exec vitest run tests/molecular-tumor-board.worker.test.ts tests/analysis-lineage.test.ts tests/analysis-lineage.server.test.ts
+```
+
+Expected: PASS.
+
+## Task 9: Surface Manual-Review Invalidation
+
+**Files:**
+- Modify: `app/lib/services/analysis-lineage.server.ts`
+- Modify: `app/lib/services/document-insights.server.ts`
+- Modify: `app/routes/api/documents.$documentId.markdown.ts`
+- Modify: `app/types/documents.ts`
+- Modify: `tests/analysis-lineage.server.test.ts`
+- Modify: `tests/document-insights.server.test.ts`
+- Modify: `tests/api.documents.markdown.test.ts`
+
+- [x] **Step 1: Group impacted lineage rows by analysis run**
+
+`summarizeImpactedAnalysisRuns` groups duplicate lineage rows by
+`patientId/contextHash/analysisType/analysisRunId` and preserves first-seen
+document and insight ids. This keeps API responses stable when a run was fed by
+multiple documents or duplicate lineage rows are present.
+
+- [x] **Step 2: Return impacted analyses from manual markdown edits**
+
+`updateDocumentMarkdown` now queries lineage by the exact selected
+`documentInsights.jobId` before mutation side effects and returns
+`impactedAnalyses` plus `impactedAnalysisCount`. The query is read-only and does
+not rely on D1 transaction semantics. Snapshotting the impact set before the
+edit prevents newly completed analyses that used the reviewed content from
+being reported as stale.
+
+- [x] **Step 3: Surface the impact payload from the PATCH route**
+
+`app/routes/api/documents.$documentId.markdown.ts` includes the impact payload
+in successful `PATCH` responses so document review UI can selectively refresh
+or warn about affected analyses without invalidating unrelated contexts.
+
+- [x] **Step 4: Run focused invalidation tests**
+
+Run:
+
+```bash
+pnpm exec vitest run tests/analysis-lineage.server.test.ts tests/api.documents.markdown.test.ts tests/document-insights.server.test.ts
 ```
 
 Expected: PASS.

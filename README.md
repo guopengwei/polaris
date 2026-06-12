@@ -93,7 +93,9 @@ fresh same-language guideline summary to skip the redundant broad scan and run
 focused deep dive plus validation rounds. Molecular tumor board reports record
 lineage against the prompt-selected pathology and genomics insight rows using
 the report input hash as a provenance grouping key, not as a reusable patient
-snapshot.
+snapshot. Manual markdown review edits return grouped impacted analysis runs
+based on the exact edited insight id so downstream screens can selectively
+refresh or warn without treating every analysis as stale.
 
 ## Getting started
 

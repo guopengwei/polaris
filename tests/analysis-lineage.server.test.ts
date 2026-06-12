@@ -12,6 +12,7 @@ import {
 import {
   listAnalysisRunsImpactedByDocument,
   listAnalysisRunsImpactedByInsights,
+  summarizeImpactedAnalysisRuns,
 } from "~/lib/services/analysis-lineage.server";
 
 import { createTestContext } from "./utils/test-env";
@@ -171,6 +172,62 @@ describe("analysis lineage invalidation queries", () => {
         analysisRunId: "run-target",
         documentInsightId: "insight-target",
       }),
+    ]);
+  });
+
+  it("groups impacted lineage rows by analysis run", () => {
+    const rows = [
+      {
+        patientId: "patient-1",
+        contextHash: "ctx-1",
+        analysisType: "guideline_analysis" as const,
+        analysisRunId: "run-1",
+        documentId: "doc-1",
+        documentInsightId: "insight-1",
+      },
+      {
+        patientId: "patient-1",
+        contextHash: "ctx-1",
+        analysisType: "guideline_analysis" as const,
+        analysisRunId: "run-1",
+        documentId: "doc-2",
+        documentInsightId: "insight-2",
+      },
+      {
+        patientId: "patient-1",
+        contextHash: "ctx-2",
+        analysisType: "second_opinion" as const,
+        analysisRunId: "run-2",
+        documentId: "doc-1",
+        documentInsightId: "insight-1",
+      },
+      {
+        patientId: "patient-1",
+        contextHash: "ctx-1",
+        analysisType: "guideline_analysis" as const,
+        analysisRunId: "run-1",
+        documentId: "doc-1",
+        documentInsightId: "insight-1",
+      },
+    ];
+
+    expect(summarizeImpactedAnalysisRuns(rows)).toEqual([
+      {
+        patientId: "patient-1",
+        contextHash: "ctx-1",
+        analysisType: "guideline_analysis",
+        analysisRunId: "run-1",
+        documentIds: ["doc-1", "doc-2"],
+        documentInsightIds: ["insight-1", "insight-2"],
+      },
+      {
+        patientId: "patient-1",
+        contextHash: "ctx-2",
+        analysisType: "second_opinion",
+        analysisRunId: "run-2",
+        documentIds: ["doc-1"],
+        documentInsightIds: ["insight-1"],
+      },
     ]);
   });
 

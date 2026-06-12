@@ -80,6 +80,7 @@ Document ingestion converts uploaded clinical files into structured clinical con
   * Polling responses update local job state during processing and defer full route revalidation until terminal status changes.
 * **Analysis Lineage**:
   * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, trial-matching, deep-search, and molecular tumor board workflows.
+  * Manual document review edits surface the grouped downstream analyses that used the edited insight revision, giving the product a precise refresh/warning payload instead of a blanket "all analyses may be stale" signal.
 
 ### 3.2 Advanced Clinical Trial Matching
 Matches patients against registered studies via a sophisticated 3-phase heuristic and LLM pipeline.
@@ -282,6 +283,7 @@ To bridge AI insights with human expertise, Polaris provides a dedicated workspa
 * **D1 Rate Limiting**: Request-based rate limiters protect the database from cost spikes and API abuse.
 * **Recoverable D1 Workflows**: D1 multi-step operations must be safe after every statement; the product relies on idempotency keys, guarded updates, and queue sweepers rather than SQL transaction wrappers.
 * **Cost-Aware Context Reuse**: Analysis runs cache by context hash and record lineage so workers can seed prompts from fresh completed outputs where clinically appropriate.
+* **Selective Analysis Refresh**: Document insight mutations can query lineage by exact insight id and return impacted analysis runs to downstream UI flows without assuming D1 transaction semantics or invalidating unrelated contexts.
 
 ### 7.3 Internationalization (i18n)
 * **Multi-language Support**: Supports full localization of UI and complex clinical reports (e.g., MTB, second opinions) while strictly preserving medical terminology.

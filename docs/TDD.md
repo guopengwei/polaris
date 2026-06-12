@@ -428,6 +428,9 @@ erDiagram
   * `analysis_lineage_insight_idx` on `documentInsightId`
 * **Reuse Boundary**:
   * Lineage records provenance, not clinical validity. Reuse helpers must stay scoped by patient, context hash, language, and audience where applicable. Deep Search records lineage best-effort after final report persistence and repeats the idempotent lineage write on completed queue redelivery, so at-least-once delivery can backfill provenance without rerunning Gemini. Molecular Tumor Board records lineage best-effort against the prompt-selected pathology and genomics insight rows after report/payment/PDF side effects are complete, using the report `inputHash` as the lineage `contextHash` for provenance grouping only; it is not a patient snapshot hash for cross-worker reuse.
+* **Invalidation Surface**:
+  * `app/lib/services/analysis-lineage.server.ts` exposes D1-safe impact queries by document id and by exact `documentInsightId`, chunking large `IN` filters to stay below D1 parameter limits.
+  * Manual markdown review updates snapshot the exact-insight impact set before mutation side effects, group duplicate lineage rows by `(patientId, contextHash, analysisType, analysisRunId)`, and return `impactedAnalyses` plus `impactedAnalysisCount` from the PATCH response. This gives callers a precise selective-refresh payload while leaving unrelated analyses reusable.
 
 #### `document_recovery_batches`
 * **Purpose**: Manages multi-page document recovery and alignment workflows when source files have missing or out-of-order pages.

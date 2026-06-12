@@ -76,7 +76,7 @@ pnpm deploy:all:production
 4. **Document pipeline checks:** For releases touching document ingestion, verify `polaris-doc` queue and cron health, especially the `*/5 * * * *` scheduled sweep in `wrangler.doc.jsonc`, and confirm no unexpected growth in jobs with `queue_enqueued_at` null.
 5. **Artifact checks:** Open a processed document detail page, activate the full-text tab, and verify markdown loads from the lazy endpoint. For migrated rows, verify R2 artifact access; for legacy rows, verify D1 fallback still works.
 6. **Polling checks:** Start or observe a document job and confirm the page updates current stage/status during processing without repeated full revalidation, then revalidates after a terminal status.
-7. **Analysis lineage checks:** For releases touching lineage-writing workers such as guideline, second-opinion, trial-matching, deep-search, or molecular tumor board, confirm completed runs write `analysis_lineage` rows scoped to the expected `context_hash`.
+7. **Analysis lineage checks:** For releases touching lineage-writing workers such as guideline, second-opinion, trial-matching, deep-search, or molecular tumor board, confirm completed runs write `analysis_lineage` rows scoped to the expected `context_hash`. For releases touching document manual-review edits, confirm the markdown PATCH response returns `impactedAnalyses` for the exact edited insight when downstream lineage exists.
 8. **Smoke Tests:** Check `polaris-analytics` logs after the deployment, including document-ingestion monitor output. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
 
 ## 5. Analytics Monitor Cutover
