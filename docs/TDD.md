@@ -427,7 +427,7 @@ erDiagram
   * `analysis_lineage_document_idx` on `documentId`
   * `analysis_lineage_insight_idx` on `documentInsightId`
 * **Reuse Boundary**:
-  * Lineage records provenance, not clinical validity. Reuse helpers must stay scoped by patient, context hash, language, and audience where applicable. Deep Search records lineage best-effort after final report persistence and repeats the idempotent lineage write on completed queue redelivery, so at-least-once delivery can backfill provenance without rerunning Gemini.
+  * Lineage records provenance, not clinical validity. Reuse helpers must stay scoped by patient, context hash, language, and audience where applicable. Deep Search records lineage best-effort after final report persistence and repeats the idempotent lineage write on completed queue redelivery, so at-least-once delivery can backfill provenance without rerunning Gemini. Molecular Tumor Board records lineage best-effort against the prompt-selected pathology and genomics insight rows after report/payment/PDF side effects are complete, using the report `inputHash` as the lineage `contextHash` for provenance grouping only; it is not a patient snapshot hash for cross-worker reuse.
 
 #### `document_recovery_batches`
 * **Purpose**: Manages multi-page document recovery and alignment workflows when source files have missing or out-of-order pages.
@@ -1613,7 +1613,7 @@ To maintain edge execution boundaries and satisfy compute timeout profiles, Pola
 | **Gemini Secure Proxy** | `wrangler.gemini-proxy.jsonc` | `workers/gemini-proxy/index.ts` | Secures upstream `generativelanguage.googleapis.com` API keys, handles token timing audits, and controls query timeouts (exactly 110 seconds). |
 | **Trial Matcher** | `wrangler.trials.jsonc` | `workers/trial-matcher/index.ts` | Consumes matching queues. Executes 3-phase patient parsing against ClinicalTrials.gov with geographic heuristics. |
 | **NCCN Guideline Analyzer** | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | Evaluates clinical files against NCCN structures, mapping abbreviations and calculating confidence metrics. Records lineage for completed analysis runs. |
-| **Molecular Tumor Board** | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | Evaluates genomics OCR profiles using latest document insight artifacts and a two-pass `MTB_QUALITY_PROFILE_V5` feedback loop with translation capability. |
+| **Molecular Tumor Board** | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | Evaluates genomics OCR profiles using latest document insight artifacts and a two-pass `MTB_QUALITY_PROFILE_V5` feedback loop with translation capability. Records lineage for the selected pathology/genomics insight revisions. |
 | **Deep Search** | `wrangler.deep-search.jsonc` | `workers/deep-search/index.ts` | Iterative Google-search-grounded research engine. Reuses fresh guideline context to skip redundant broad scans, records lineage, and builds bibliographies. |
 | **Second Opinion** | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | Generates long-form clinical summaries linking guideline compliance. Records lineage and can reuse existing trial-match context for the same snapshot. |
 | **Export Coordinator** | `wrangler.exports.jsonc` | `workers/exports/index.ts` | Dispatches de-identification exports, redacts details, and performs date-shifting tasks. |
@@ -1733,6 +1733,7 @@ graph TD
      13. *References* ($\ge 1$ list item)
 4. **Correction Trigger**: If a report fails any threshold, the worker triggers a **Quality Correction Prompt** detailing the exact deficiencies. The model generates a revised draft, and the higher-scoring report is kept.
 5. **Terminology-Frozen Translation**: Converts narrative text into the patient's preferred language while strictly preserving English medical terms (e.g. *EGFR*, *Olaparib*), trial identifiers, and citation keys.
+6. **Lineage Recording**: The worker captures the exact pathology and genomics insight IDs used to build the prompt. After the final report row, output artifact, payment finalization, and PDF enqueue are complete, it schedules a best-effort `analysis_lineage` write with `waitUntil`. Failures are logged without regressing the completed report, payment state, or PDF delivery. Because MTB does not run from `patient_context_snapshots`, its lineage `contextHash` is the report `inputHash`, not a reusable snapshot hash.
 
 ---
 

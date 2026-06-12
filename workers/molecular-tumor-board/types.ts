@@ -78,6 +78,8 @@ export type MolecularTumorBoardPayload = {
 
 export type TumorBoardSourceDocument = {
   documentId: string;
+  documentInsightId: string;
+  sourceJobId: string;
   title: string | null;
   documentType: string | null;
   uploadedAt: string | null;

@@ -79,7 +79,7 @@ Document ingestion converts uploaded clinical files into structured clinical con
   * D1 stores summaries, highlights, structured rows, metadata, artifact references, and legacy fallback text for rows awaiting backfill.
   * Polling responses update local job state during processing and defer full route revalidation until terminal status changes.
 * **Analysis Lineage**:
-  * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, trial-matching, and deep-search workflows.
+  * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, trial-matching, deep-search, and molecular tumor board workflows.
 
 ### 3.2 Advanced Clinical Trial Matching
 Matches patients against registered studies via a sophisticated 3-phase heuristic and LLM pipeline.
@@ -162,6 +162,8 @@ Processes massive, unstructured genomics and pathology OCR outputs to generate c
       12. *Missing Data / Uncertainty* (>= 45 words)
       13. *References* (>= 1 list)
   * If the initial report fails any threshold, the worker triggers a **Quality Correction Prompt** containing granular failure feedback, generating a second pass and selecting the higher-scoring draft.
+* **Lineage Recording**:
+  * Completed MTB reports persist lineage for the prompt-selected pathology and genomics document insights under the report input hash, preserving the exact inputs even if newer insight rows arrive while generation is running. This hash is specific to the MTB inputs and is not treated as a reusable patient snapshot.
 * **Terminology-Frozen Medical Translation**:
   * Translates prose into the user's preferred language while strictly freezing English medical terms (e.g., gene symbols like *EGFR*, drug names like *Olaparib*, trial IDs, and markdown citation markers).
 

@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import {
   parseSnapshotDocumentIds,
   recordAnalysisLineage,
+  recordAnalysisLineageForDocuments,
+  recordAnalysisLineageForInsights,
   resolveLatestInsightIdsForContext,
+  resolveLatestInsightIdsForDocuments,
 } from "@workers/shared/analysis-lineage";
 import {
   loadGuidelineContextSeed,
@@ -114,6 +117,41 @@ describe("analysis lineage helpers", () => {
       expect.objectContaining({
         documentId: newDocumentId,
         documentInsightId: secondInsightJobId,
+      }),
+    ]);
+  });
+
+  it("resolves latest document insights for explicit document ids", async () => {
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const olderInsightJobId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const now = new Date("2026-06-12T00:00:00.000Z");
+
+    await seedPatient(patientId, now);
+    await seedInsightFixture({
+      patientId,
+      documentId,
+      jobId: olderInsightJobId,
+      updatedAt: new Date("2026-06-11T00:00:00.000Z"),
+    });
+    await seedInsightFixture({
+      patientId,
+      documentId,
+      jobId: latestInsightJobId,
+      updatedAt: now,
+    });
+
+    await expect(
+      resolveLatestInsightIdsForDocuments({
+        db: context.db,
+        patientId,
+        documentIds: [documentId, documentId],
+      }),
+    ).resolves.toEqual([
+      expect.objectContaining({
+        documentId,
+        documentInsightId: latestInsightJobId,
       }),
     ]);
   });
@@ -284,6 +322,119 @@ describe("analysis lineage helpers", () => {
       documentId,
       documentInsightId: latestInsightJobId,
       sourceJobId: latestInsightJobId,
+    });
+  });
+
+  it("records explicit-document lineage idempotently", async () => {
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const now = new Date("2026-06-12T00:00:00.000Z");
+
+    await seedPatient(patientId, now);
+    await seedInsightFixture({
+      patientId,
+      documentId,
+      jobId: latestInsightJobId,
+      updatedAt: now,
+    });
+
+    await expect(
+      recordAnalysisLineageForDocuments({
+        db: context.db,
+        patientId,
+        contextHash: "mtb-input-hash",
+        analysisType: "molecular_tumor_board",
+        analysisRunId: "mtb-run",
+        documentIds: [documentId],
+      }),
+    ).resolves.toEqual({ inserted: 1 });
+    await expect(
+      recordAnalysisLineageForDocuments({
+        db: context.db,
+        patientId,
+        contextHash: "mtb-input-hash",
+        analysisType: "molecular_tumor_board",
+        analysisRunId: "mtb-run",
+        documentIds: [documentId],
+      }),
+    ).resolves.toEqual({ inserted: 0 });
+
+    const rows = await context.db.query.analysisLineage.findMany();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      patientId,
+      contextHash: "mtb-input-hash",
+      analysisType: "molecular_tumor_board",
+      analysisRunId: "mtb-run",
+      documentId,
+      documentInsightId: latestInsightJobId,
+      sourceJobId: latestInsightJobId,
+    });
+  });
+
+  it("records exact source insights idempotently", async () => {
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const selectedInsightJobId = randomUUID();
+    const now = new Date("2026-06-12T00:00:00.000Z");
+
+    await seedPatient(patientId, now);
+    await seedInsightFixture({
+      patientId,
+      documentId,
+      jobId: selectedInsightJobId,
+      updatedAt: now,
+    });
+
+    await expect(
+      recordAnalysisLineageForInsights({
+        db: context.db,
+        patientId,
+        contextHash: "mtb-input-hash",
+        analysisType: "molecular_tumor_board",
+        analysisRunId: "mtb-run",
+        insights: [
+          {
+            documentId,
+            documentInsightId: selectedInsightJobId,
+            sourceJobId: selectedInsightJobId,
+          },
+          {
+            documentId,
+            documentInsightId: selectedInsightJobId,
+            sourceJobId: selectedInsightJobId,
+          },
+        ],
+      }),
+    ).resolves.toEqual({ inserted: 1 });
+    await expect(
+      recordAnalysisLineageForInsights({
+        db: context.db,
+        patientId,
+        contextHash: "mtb-input-hash",
+        analysisType: "molecular_tumor_board",
+        analysisRunId: "mtb-run",
+        insights: [
+          {
+            documentId,
+            documentInsightId: selectedInsightJobId,
+            sourceJobId: selectedInsightJobId,
+          },
+        ],
+      }),
+    ).resolves.toEqual({ inserted: 0 });
+
+    const rows = await context.db.query.analysisLineage.findMany();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      patientId,
+      contextHash: "mtb-input-hash",
+      analysisType: "molecular_tumor_board",
+      analysisRunId: "mtb-run",
+      documentId,
+      documentInsightId: selectedInsightJobId,
+      sourceJobId: selectedInsightJobId,
     });
   });
 

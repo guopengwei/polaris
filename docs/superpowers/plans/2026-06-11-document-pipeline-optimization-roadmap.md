@@ -39,7 +39,7 @@ This is the execution index for the document processing review plan pack.
    - `analysis_lineage` table.
    - Guideline/trial/deep-search/second-opinion reuse helpers.
    - Prompt seeding.
-   - Invalidation query surface.
+   - Invalidation query surface and molecular tumor board lineage coverage.
 
 ## Sequencing
 

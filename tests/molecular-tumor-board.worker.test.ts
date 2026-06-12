@@ -16,6 +16,7 @@ import type { MolecularTumorBoardQueueMessage } from "~/../workers/molecular-tum
 import {
   aiTaskOutputs,
   aiTasks,
+  analysisLineage,
   documentInsights,
   documentProcessingJobs,
   documents,
@@ -227,6 +228,7 @@ describe("molecular tumor board worker", () => {
   beforeEach(async () => {
     const { db } = context;
     await db.delete(molecularTumorBoardReports).run();
+    await db.delete(analysisLineage).run();
     await db.delete(aiTaskOutputs).run();
     await db.delete(aiTasks).run();
     await db.delete(llmJobs).run();
@@ -389,6 +391,7 @@ describe("molecular tumor board worker", () => {
       createdAt,
       updatedAt: input.updatedAt,
     });
+    return jobId;
   }
 
   it("retries and clears startedAt/status on Gemini 429", async () => {
@@ -687,20 +690,10 @@ describe("molecular tumor board worker", () => {
     expect(queueMessage).toBeTruthy();
 
     const fetchHost = globalThis as unknown as { fetch: typeof fetch };
-    const fetchSpy = vi.spyOn(fetchHost, "fetch").mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          candidates: [
-            {
-              content: {
-                parts: [{ text: buildComprehensiveMockReport() }],
-              },
-            },
-          ],
-        }),
-        { status: 200, headers: { "content-type": "application/json" } },
-      ),
-    );
+    const fetchResponse = createDeferred<Response>();
+    const fetchSpy = vi
+      .spyOn(fetchHost, "fetch")
+      .mockReturnValueOnce(fetchResponse.promise);
 
     const ack = vi.fn();
     const retry = vi.fn();
@@ -714,7 +707,34 @@ describe("molecular tumor board worker", () => {
     );
 
     const execution = createExecutionContext();
-    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    const queuePromise = molecularTumorBoardWorker.queue(
+      batch,
+      context.env,
+      execution,
+    );
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: "RACY NEWEST PATHOLOGY TEXT",
+      updatedAt: new Date(Date.now() + 60_000),
+      jobId: "mtb-racy-newest-pathology",
+    });
+    fetchResponse.resolve(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    await queuePromise;
     await execution.flush();
 
     const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
@@ -729,6 +749,7 @@ describe("molecular tumor board worker", () => {
       "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",
     );
     expect(requestBody).not.toContain("OLDER GENOMICS TEXT");
+    expect(requestBody).not.toContain("RACY NEWEST PATHOLOGY TEXT");
     expect(retry).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalledTimes(1);
 
@@ -738,6 +759,31 @@ describe("molecular tumor board worker", () => {
       .where(eq(molecularTumorBoardReports.id, started.taskId))
       .limit(1);
     expect(report?.status).toBe("completed");
+
+    const lineage = await context.db
+      .select()
+      .from(analysisLineage)
+      .where(eq(analysisLineage.analysisRunId, started.taskId));
+    expect(lineage).toEqual([
+      expect.objectContaining({
+        patientId,
+        analysisType: "molecular_tumor_board",
+        analysisRunId: started.taskId,
+        contextHash: report?.inputHash,
+        documentId: sources.pathologyReport.documentId,
+        documentInsightId: "mtb-tie-z-pathology",
+        sourceJobId: "mtb-tie-z-pathology",
+      }),
+      expect.objectContaining({
+        patientId,
+        analysisType: "molecular_tumor_board",
+        analysisRunId: started.taskId,
+        contextHash: report?.inputHash,
+        documentId: sources.genomicsReport.documentId,
+        documentInsightId: "mtb-newer-genomics",
+        sourceJobId: "mtb-newer-genomics",
+      }),
+    ]);
   });
 
   it("completes successfully after a retry", async () => {

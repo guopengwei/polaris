@@ -24,7 +24,8 @@ Polaris supports:
   scheduled recovery for jobs that are persisted but not yet enqueued
 - R2-backed document text artifacts with lazy full-text reads in the UI
 - analysis lineage and cross-worker clinical-context reuse for completed
-  guideline, second opinion, trial-matching, and deep-search runs
+  guideline, second opinion, trial-matching, deep-search, and molecular tumor
+  board runs
 - Cloudflare D1, R2, KV, Email, and Analytics Engine integrations
 
 ## Documentation
@@ -89,7 +90,10 @@ records which `document_insights` rows fed completed analysis runs, and shared
 worker helpers can reuse fresh guideline summaries or trial matches instead of
 re-deriving the same clinical context in every prompt. Deep search also uses a
 fresh same-language guideline summary to skip the redundant broad scan and run
-focused deep dive plus validation rounds.
+focused deep dive plus validation rounds. Molecular tumor board reports record
+lineage against the prompt-selected pathology and genomics insight rows using
+the report input hash as a provenance grouping key, not as a reusable patient
+snapshot.
 
 ## Getting started
 
