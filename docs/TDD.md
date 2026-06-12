@@ -427,7 +427,7 @@ erDiagram
   * `analysis_lineage_document_idx` on `documentId`
   * `analysis_lineage_insight_idx` on `documentInsightId`
 * **Reuse Boundary**:
-  * Lineage records provenance, not clinical validity. Reuse helpers must stay scoped by patient, context hash, language, and audience where applicable.
+  * Lineage records provenance, not clinical validity. Reuse helpers must stay scoped by patient, context hash, language, and audience where applicable. Deep Search records lineage best-effort after final report persistence and repeats the idempotent lineage write on completed queue redelivery, so at-least-once delivery can backfill provenance without rerunning Gemini.
 
 #### `document_recovery_batches`
 * **Purpose**: Manages multi-page document recovery and alignment workflows when source files have missing or out-of-order pages.
@@ -1614,7 +1614,7 @@ To maintain edge execution boundaries and satisfy compute timeout profiles, Pola
 | **Trial Matcher** | `wrangler.trials.jsonc` | `workers/trial-matcher/index.ts` | Consumes matching queues. Executes 3-phase patient parsing against ClinicalTrials.gov with geographic heuristics. |
 | **NCCN Guideline Analyzer** | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | Evaluates clinical files against NCCN structures, mapping abbreviations and calculating confidence metrics. Records lineage for completed analysis runs. |
 | **Molecular Tumor Board** | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | Evaluates genomics OCR profiles using latest document insight artifacts and a two-pass `MTB_QUALITY_PROFILE_V5` feedback loop with translation capability. |
-| **Deep Search** | `wrangler.deep-search.jsonc` | `workers/deep-search/index.ts` | Iterative 3-round research engine utilizing Google search grounding to build bibliographies. |
+| **Deep Search** | `wrangler.deep-search.jsonc` | `workers/deep-search/index.ts` | Iterative Google-search-grounded research engine. Reuses fresh guideline context to skip redundant broad scans, records lineage, and builds bibliographies. |
 | **Second Opinion** | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | Generates long-form clinical summaries linking guideline compliance. Records lineage and can reuse existing trial-match context for the same snapshot. |
 | **Export Coordinator** | `wrangler.exports.jsonc` | `workers/exports/index.ts` | Dispatches de-identification exports, redacts details, and performs date-shifting tasks. |
 | **Notification Engine** | `wrangler.notifications.jsonc` | `workers/notifications/index.ts` | Coordinates transactional email templates and text alerts. |
@@ -1738,12 +1738,13 @@ graph TD
 
 ### 5.3 Deep Search Grounds & Evidence Grounding
 
-The deep search worker uses a **3-round iterative grounding model** powered by Google Search to research complex clinical questions.
+The deep search worker uses an iterative grounding model powered by Google Search to research complex clinical questions. The default path runs three rounds; when a completed guideline analysis exists for the same patient snapshot context hash and language, the worker includes a bounded guideline seed in round and final-report prompts and downshifts to the focused deep-dive plus validation rounds.
 
-1. **Round 1: Landscape Scan**: Searches clinical trials, expert consensus guidelines, and drug approvals (within the last 36 months) matching the patient's primary diagnosis.
+1. **Round 1: Landscape Scan**: Searches clinical trials, expert consensus guidelines, and drug approvals (within the last 36 months) matching the patient's primary diagnosis. Skipped when a fresh guideline seed already supplies the treatment-path landscape.
 2. **Round 2: Deep Dive**: Gathers efficacy data (e.g., ORR, PFS, OS), cohort sizes, and biomarker response rates for therapies surfaced in Round 1.
 3. **Round 3: Safety & Verification**: Cross-references findings against real-world registries and late-breaking clinical updates to document side effect profiles and quality-of-life impact.
-4. **Citation Directory**: Builds a structured bibliography mapping every claim in the final report to its source URL, publication date, and author credentials.
+4. **Progress & Lineage**: Persists the actual round count to `deep_search_reports.totalRounds/currentRound`, so seeded runs show `2/2` instead of `3/3`, and records `analysis_lineage` for the latest document insights tied to the snapshot.
+5. **Citation Directory**: Builds a structured bibliography mapping every claim in the final report to its source URL, publication date, and author credentials.
 
 ---
 

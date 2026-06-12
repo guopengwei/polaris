@@ -43,6 +43,7 @@ export type DeepSearchRoundInput = {
   userQuery: string;
   patientContext?: string;
   biomarkerContext?: string;
+  guidelineSeed?: string | null;
   priorInsights?: string[];
   language?: string;
 };
@@ -95,6 +96,7 @@ export type DeepSearchReportInput = {
   userQuery: string;
   patientContext?: string;
   biomarkerContext?: string;
+  guidelineSeed?: string | null;
   language?: string;
   rounds: Array<{
     roundNumber: number;
@@ -245,6 +247,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
     `- Biomarkers & labs: ${input.biomarkerContext?.trim() || "Not provided."}`,
     `- User question: ${input.userQuery}`,
+    formatGuidelineSeed(input.guidelineSeed),
     "",
     "Round objective:",
     objective.goal,
@@ -389,11 +392,12 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
       : "";
 
   const sections = [
-    `${languageInstruction}You completed a three-round oncology research workflow. Craft a comprehensive, patient-friendly deep search report.`,
+    `${languageInstruction}You completed a ${input.rounds.length}-round oncology research workflow. Craft a comprehensive, patient-friendly deep search report.`,
     "",
     `Patient context: ${input.patientContext?.trim() || "Not provided."}`,
     `Biomarker context: ${input.biomarkerContext?.trim() || "Not provided."}`,
     `User question: ${input.userQuery}`,
+    formatGuidelineSeed(input.guidelineSeed),
     "",
     "Round findings:",
     formatRoundSummaries(input),
@@ -415,6 +419,12 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
   ];
 
   return sections.join("\n");
+}
+
+function formatGuidelineSeed(guidelineSeed?: string | null): string {
+  const trimmed = guidelineSeed?.trim();
+  if (!trimmed) return "";
+  return ["", "Existing Guideline Analysis:", trimmed].join("\n");
 }
 
 export function getRoundObjective(intent: RoundIntent) {

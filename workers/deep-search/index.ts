@@ -1,4 +1,6 @@
 import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
+import { loadGuidelineContextSeed } from "@workers/shared/clinical-context-reuse";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -49,14 +51,22 @@ const FALLBACK_QUERY_USED = "Query unavailable";
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 120;
+const DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS = 6_000;
+const DEFAULT_ROUND_SEQUENCE: readonly RoundIntent[] = [
+  "broad",
+  "deep_dive",
+  "validation",
+];
+const GUIDELINE_SEEDED_ROUND_SEQUENCE: readonly RoundIntent[] = [
+  "deep_dive",
+  "validation",
+];
 
 export type DeepSearchWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
   DEEP_SEARCH_MODEL?: string;
   DEEP_SEARCH_FINAL_REPORT_MODEL?: string;
 };
-
-const ROUND_SEQUENCE: RoundIntent[] = ["broad", "deep_dive", "validation"];
 
 function computeRetryDelaySeconds(attempts: number): number {
   const exponent = Math.max(attempts - 1, 0);
@@ -197,32 +207,15 @@ async function processDeepSearchTask(
   const db = getWorkerDb(context.env);
   const now = new Date();
 
-  const snapshot = message.snapshotId
+  let snapshot = message.snapshotId
     ? await loadSnapshotById(db, message.patientId, message.snapshotId)
     : null;
-  const patientContext = snapshot?.summary ?? message.contextSummary ?? "";
-  if (!patientContext) {
-    throw new Error("No patient context summary available for deep search");
-  }
-
-  const userQueryHash = await sha256Hex(message.userQuery);
-
-  logger.info("Received deep search task", {
-    requestedRounds: message.totalRounds ?? null,
-    userQueryHash: userQueryHash.slice(0, 12),
-    userQueryChars: message.userQuery.length,
-    contextChars: patientContext.length,
-    biomarkerChars: message.biomarkerContext?.length ?? 0,
-    queueTraceId: message.traceId,
-    snapshotHash: snapshot?.inputHash,
-    snapshotId: snapshot?.id ?? message.snapshotId ?? null,
-    contextSource: snapshot ? "snapshot" : "message",
-  });
 
   const [existing] = await db
     .select({
       id: deepSearchReports.id,
       status: deepSearchReports.status,
+      patientSnapshotId: deepSearchReports.patientSnapshotId,
       metadata: deepSearchReports.metadata,
       startedAt: deepSearchReports.startedAt,
       updatedAt: deepSearchReports.updatedAt,
@@ -240,6 +233,30 @@ async function processDeepSearchTask(
     throw new Error("Deep search report not found");
   }
 
+  if (!snapshot && existing.patientSnapshotId) {
+    snapshot = await loadSnapshotById(
+      db,
+      message.patientId,
+      existing.patientSnapshotId,
+    );
+  }
+
+  const patientContext = snapshot?.summary ?? message.contextSummary ?? "";
+  const userQueryHash = await sha256Hex(message.userQuery);
+
+  logger.info("Received deep search task", {
+    requestedRounds: message.totalRounds ?? null,
+    userQueryHash: userQueryHash.slice(0, 12),
+    userQueryChars: message.userQuery.length,
+    contextChars: patientContext.length,
+    biomarkerChars: message.biomarkerContext?.length ?? 0,
+    queueTraceId: message.traceId,
+    snapshotHash: snapshot?.inputHash,
+    snapshotId:
+      snapshot?.id ?? message.snapshotId ?? existing.patientSnapshotId,
+    contextSource: snapshot ? "snapshot" : "message",
+  });
+
   const existingMetadata = safeJson(existing.metadata);
   const lastCompletedTraceId =
     typeof existingMetadata?.lastCompletedTraceId === "string"
@@ -255,7 +272,18 @@ async function processDeepSearchTask(
       reportId: message.reportId,
       lastCompletedTraceId,
     });
+    await recordDeepSearchReportLineage({
+      db,
+      patientId: message.patientId,
+      contextHash: snapshot?.inputHash,
+      reportId: message.reportId,
+      logger,
+    });
     return;
+  }
+
+  if (!patientContext) {
+    throw new Error("No patient context summary available for deep search");
   }
 
   const existingAttempts =
@@ -310,12 +338,34 @@ async function processDeepSearchTask(
 
   const jobLanguage = normalizeQueueLanguage(message.language);
   const sanitizedMetadata = sanitizeReportMetadata(existingMetadata);
-  const totalRounds = clampDeepSearchRounds(message.totalRounds);
+  const requestedRounds = clampDeepSearchRounds(message.totalRounds);
   const roundModel = resolveDeepSearchRoundModel(context.env);
   const finalReportModel = resolveDeepSearchFinalReportModel(context.env);
+  const guidelineSeed = snapshot?.inputHash
+    ? await loadGuidelineContextSeed({
+        db,
+        patientId: message.patientId,
+        contextHash: snapshot.inputHash,
+        language: jobLanguage,
+      })
+    : null;
+  const guidelineSeedText = boundGuidelineSeedText(
+    guidelineSeed
+      ? [guidelineSeed.summary, guidelineSeed.analysis]
+          .filter(Boolean)
+          .join("\n\n")
+      : null,
+  );
+  const roundSequence = resolveRoundSequence(
+    Boolean(guidelineSeedText),
+    requestedRounds,
+  );
+  const totalRounds = roundSequence.length;
   logger.info("Preparing deep search report", {
     totalRounds,
+    requestedRounds,
     previousStatus: existing.status,
+    guidelineSeedAnalysisRunId: guidelineSeed?.analysisRunId ?? null,
   });
   const nowIso = now.toISOString();
   const metadataBase = {
@@ -327,6 +377,8 @@ async function processDeepSearchTask(
     attempts: messageAttempts,
     contextChars: patientContext.length,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
+    guidelineSeedAnalysisRunId: guidelineSeed?.analysisRunId ?? null,
+    guidelineSeedChars: guidelineSeedText?.length ?? 0,
     updatedAt: nowIso,
   } satisfies Record<string, unknown>;
   const processingMetadata = {
@@ -395,7 +447,7 @@ async function processDeepSearchTask(
     const client = createGeminiClient(context.env);
     for (let index = 0; index < totalRounds; index += 1) {
       const roundNumber = index + 1;
-      const intent = resolveRoundIntent(roundNumber);
+      const intent = resolveRoundIntent(roundNumber, roundSequence);
       const priorInsights = roundResults.map((round) => round.summary);
       const roundStartedAt = context.now();
 
@@ -428,6 +480,7 @@ async function processDeepSearchTask(
             userQuery: message.userQuery,
             patientContext,
             biomarkerContext: message.biomarkerContext,
+            guidelineSeed: guidelineSeedText,
             priorInsights,
             language: jobLanguage,
           },
@@ -544,6 +597,7 @@ async function processDeepSearchTask(
         userQuery: message.userQuery,
         patientContext,
         biomarkerContext: message.biomarkerContext,
+        guidelineSeed: guidelineSeedText,
         language: jobLanguage,
         rounds: roundResults.map((round) => {
           const objective = getRoundObjective(round.intent);
@@ -621,6 +675,14 @@ async function processDeepSearchTask(
           eq(deepSearchReports.patientId, message.patientId),
         ),
       );
+
+    await recordDeepSearchReportLineage({
+      db,
+      patientId: message.patientId,
+      contextHash: snapshot?.inputHash,
+      reportId: message.reportId,
+      logger,
+    });
 
     // Finalize payment - confirm credit usage on success
     await finalizeJobPayment(db, message.reportId, "deep_search", true);
@@ -712,8 +774,61 @@ async function loadSnapshotById(
   return snapshot ?? null;
 }
 
-function resolveRoundIntent(roundNumber: number): RoundIntent {
-  return ROUND_SEQUENCE[roundNumber - 1] ?? "validation";
+export function resolveRoundSequence(
+  hasGuidelineSeed: boolean,
+  requestedRounds = DEFAULT_ROUND_SEQUENCE.length,
+): RoundIntent[] {
+  if (hasGuidelineSeed) {
+    return [...GUIDELINE_SEEDED_ROUND_SEQUENCE];
+  }
+
+  return DEFAULT_ROUND_SEQUENCE.slice(
+    0,
+    Math.min(requestedRounds, DEFAULT_ROUND_SEQUENCE.length),
+  );
+}
+
+function resolveRoundIntent(
+  roundNumber: number,
+  roundSequence: readonly RoundIntent[] = DEFAULT_ROUND_SEQUENCE,
+): RoundIntent {
+  return roundSequence[roundNumber - 1] ?? "validation";
+}
+
+function boundGuidelineSeedText(value: string | null): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  if (trimmed.length <= DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS) return trimmed;
+  return trimmed.slice(0, DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS);
+}
+
+async function recordDeepSearchReportLineage(input: {
+  db: ReturnType<typeof getWorkerDb>;
+  patientId: string;
+  contextHash: string | null | undefined;
+  reportId: string;
+  logger: WorkerContext<DeepSearchWorkerEnv>["logger"];
+}): Promise<void> {
+  if (!input.contextHash) {
+    return;
+  }
+
+  try {
+    await recordAnalysisLineage({
+      db: input.db,
+      patientId: input.patientId,
+      contextHash: input.contextHash,
+      analysisType: "deep_search_report",
+      analysisRunId: input.reportId,
+    });
+  } catch (error) {
+    const lineageError =
+      error instanceof Error ? error : new Error(String(error));
+    input.logger.warn("Failed to record deep search lineage", {
+      error: lineageError.message,
+      contextHash: input.contextHash,
+    });
+  }
 }
 
 function createGeminiClient(env: DeepSearchWorkerEnv): { google: GoogleGenAI } {

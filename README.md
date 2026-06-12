@@ -24,7 +24,7 @@ Polaris supports:
   scheduled recovery for jobs that are persisted but not yet enqueued
 - R2-backed document text artifacts with lazy full-text reads in the UI
 - analysis lineage and cross-worker clinical-context reuse for completed
-  guideline, second opinion, and trial-matching runs
+  guideline, second opinion, trial-matching, and deep-search runs
 - Cloudflare D1, R2, KV, Email, and Analytics Engine integrations
 
 ## Documentation
@@ -87,7 +87,9 @@ is opened.
 Downstream analyses are keyed by `contextHash`. The `analysis_lineage` table
 records which `document_insights` rows fed completed analysis runs, and shared
 worker helpers can reuse fresh guideline summaries or trial matches instead of
-re-deriving the same clinical context in every prompt.
+re-deriving the same clinical context in every prompt. Deep search also uses a
+fresh same-language guideline summary to skip the redundant broad scan and run
+focused deep dive plus validation rounds.
 
 ## Getting started
 

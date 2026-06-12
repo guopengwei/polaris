@@ -4,8 +4,9 @@
 > locally on `main` through commits `30af12f`, `a62a92e`, and `ffda4a7`.
 > Shipped pieces include the `analysis_lineage` table/helpers, guideline and
 > second-opinion lineage recording, second-opinion trial-match context reuse,
-> and trial-matcher guideline seeding. Deep-search guideline seeding/downshift
-> remains a planned follow-up.
+> trial-matcher guideline seeding, and deep-search guideline seeding/downshift
+> with lineage backfill on completed queue redelivery. Remaining follow-ups are
+> lineage invalidation queries and molecular tumor board lineage coverage.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -572,8 +573,9 @@ git commit -m "feat: seed trial matching from guideline analysis"
 - Modify: `workers/deep-search/index.ts`
 - Modify: `workers/deep-search/gemini-grounding.ts`
 - Modify: `tests/deep-search.citations.test.ts`
+- Create: `tests/deep-search.worker.runtime.test.ts`
 
-- [ ] **Step 1: Add guideline seed to deep-search prompt input**
+- [x] **Step 1: Add guideline seed to deep-search prompt input**
 
 In `workers/deep-search/gemini-grounding.ts`, add `guidelineSeed?: string | null` to round and final report input types. Include this text in `buildRoundPrompt` and `buildReportPrompt`:
 
@@ -581,9 +583,9 @@ In `workers/deep-search/gemini-grounding.ts`, add `guidelineSeed?: string | null
 ${input.guidelineSeed ? `\nExisting Guideline Analysis:\n${input.guidelineSeed}\n` : ""}
 ```
 
-- [ ] **Step 2: Load guideline seed in worker**
+- [x] **Step 2: Load guideline seed in worker**
 
-In `workers/deep-search/index.ts`, import `loadGuidelineContextSeed` and load it after resolving `patientContext`:
+In `workers/deep-search/index.ts`, import `loadGuidelineContextSeed` and load it after resolving `patientContext`. The guideline seed is scoped by patient, snapshot `inputHash`, and job language:
 
 ```ts
 const guidelineSeed = snapshot?.inputHash
@@ -599,7 +601,10 @@ const guidelineSeedText = guidelineSeed
   : null;
 ```
 
-- [ ] **Step 3: Downshift broad round when seed exists**
+The implementation bounds this seed to 6,000 characters before passing it into
+round and final-report prompts.
+
+- [x] **Step 3: Downshift broad round when seed exists**
 
 Replace:
 
@@ -616,39 +621,63 @@ function resolveRoundSequence(hasGuidelineSeed: boolean): RoundIntent[] {
 ```
 
 Use `resolveRoundSequence(Boolean(guidelineSeedText))` in `processDeepSearchTask`.
+Persist `totalRounds = roundSequence.length` so seeded runs report `2/2`
+progress rather than `3/3`, even if an older queue payload requested only one
+round.
 
-- [ ] **Step 4: Record deep search lineage**
+- [x] **Step 4: Record deep search lineage**
 
-After final report persistence, call:
+After final report persistence, call lineage recording against the snapshot
+`inputHash`:
 
 ```ts
 await recordAnalysisLineage({
   db,
   patientId: message.patientId,
-  contextHash: snapshot?.inputHash ?? message.contextHash,
+  contextHash: snapshot.inputHash,
   analysisType: "deep_search_report",
   analysisRunId: message.reportId,
 });
 ```
 
-- [ ] **Step 5: Add deep-search reuse test**
+The production implementation wraps this in a best-effort helper and calls the
+same idempotent helper when a completed queue redelivery is skipped. That keeps
+lineage failures from regressing an already completed report and lets
+at-least-once delivery backfill provenance without another Gemini call.
 
-In `tests/deep-search.citations.test.ts`, add a test that seeds guideline analysis and asserts the first Gemini grounded round prompt contains `Existing Guideline Analysis:` and the persisted round count is `2`, not `3`.
+- [x] **Step 5: Add deep-search reuse tests**
 
-- [ ] **Step 6: Run deep-search tests**
+In `tests/deep-search.citations.test.ts`, prompt-level tests assert guideline
+context appears in grounded round and final-report prompts and that
+`resolveRoundSequence(true)` returns `["deep_dive", "validation"]`.
+
+In `tests/deep-search.worker.runtime.test.ts`, runtime tests seed guideline
+analysis plus document lineage, run the worker, and assert:
+
+- Prompt seeding happens for both grounded rounds and the final report.
+- The persisted progress is `totalRounds = 2` and `currentRound = 2`.
+- Exactly two `deep_search_rounds` rows are written.
+- `analysis_lineage` points at the latest document insight.
+- Completed queue redelivery backfills lineage idempotently without rerunning
+  Gemini, including when the queue message omits optional `snapshotId` and the
+  worker must resolve the persisted `patientSnapshotId`.
+- Long guideline seeds are capped at 6,000 characters before prompt insertion.
+
+- [x] **Step 6: Run deep-search tests**
 
 Run:
 
 ```bash
-pnpm exec vitest run tests/deep-search.citations.test.ts tests/deep-search.constants.test.ts
+pnpm exec vitest run tests/deep-search.citations.test.ts tests/deep-search.worker.runtime.test.ts tests/deep-search.constants.test.ts
 ```
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add workers/deep-search/index.ts workers/deep-search/gemini-grounding.ts tests/deep-search.citations.test.ts
+git add tests/deep-search.worker.runtime.test.ts
 git commit -m "feat: reuse guideline analysis in deep search"
 ```
 

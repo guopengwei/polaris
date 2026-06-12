@@ -79,7 +79,7 @@ Document ingestion converts uploaded clinical files into structured clinical con
   * D1 stores summaries, highlights, structured rows, metadata, artifact references, and legacy fallback text for rows awaiting backfill.
   * Polling responses update local job state during processing and defer full route revalidation until terminal status changes.
 * **Analysis Lineage**:
-  * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, and trial-matching workflows.
+  * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, trial-matching, and deep-search workflows.
 
 ### 3.2 Advanced Clinical Trial Matching
 Matches patients against registered studies via a sophisticated 3-phase heuristic and LLM pipeline.
@@ -171,6 +171,7 @@ Enables deep exploration of specific medical queries using real-time search engi
   * **Round 1: Landscape Scan**: Surveys clinical trials, consensus guidelines, and new FDA approvals (within 36 months) matching the patient's primary diagnosis.
   * **Round 2: Deep Dive**: Focuses on efficacy data (ORR, PFS, OS), cohort sizes, and biomarkers of targeted therapies surfaced in Round 1.
   * **Round 3: Case Studies & Verification**: Cross-references findings against real-world registries, late-breaking studies, safety profiles, and quality-of-life metrics.
+  * If a completed guideline analysis exists for the same patient, context hash, and language, Deep Search seeds the prompts with that guideline context and downshifts to the focused deep-dive plus validation rounds instead of repeating the broad landscape scan.
 * **Citation Directory**: Builds a structured bibliography mapping every claim in the final report to its source URL, publication date, and author credentials.
 
 ---

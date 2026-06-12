@@ -1,0 +1,481 @@
+import { randomUUID } from "node:crypto";
+import deepSearchWorker from "@workers/deep-search";
+import type { DeepSearchQueueMessage } from "@workers/shared/queues";
+import { createDeepSearchQueueMessage } from "@workers/shared/queues";
+import { and, asc, eq } from "drizzle-orm";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  analysisLineage,
+  deepSearchCitations,
+  deepSearchReports,
+  deepSearchRounds,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  guidelineAnalysisRuns,
+  patientContextSnapshots,
+  user,
+} from "~/lib/database/schema";
+
+import {
+  seedLineageDocumentWithInsights,
+  seedLineageSnapshot,
+} from "./utils/analysis-lineage-fixtures";
+import { createTestContext } from "./utils/test-env";
+
+const genAiMock = vi.hoisted(() => ({
+  generateContent: vi.fn(),
+}));
+
+vi.mock("@google/genai", () => {
+  class ApiError extends Error {
+    status: number;
+
+    constructor(message: string, status = 500) {
+      super(message);
+      this.status = status;
+    }
+  }
+
+  return {
+    ApiError,
+    GoogleGenAI: vi.fn(function GoogleGenAI() {
+      return {
+        models: {
+          generateContent: genAiMock.generateContent,
+        },
+      };
+    }),
+    ThinkingLevel: {
+      MEDIUM: "medium",
+    },
+  };
+});
+
+function createExecutionContext() {
+  const tasks: Promise<unknown>[] = [];
+  const execution: ExecutionContext & { flush(): Promise<void> } = {
+    waitUntil(promise: Promise<unknown>) {
+      tasks.push(promise);
+    },
+    passThroughOnException() {
+      // no-op in tests
+    },
+    async flush() {
+      await Promise.all(tasks);
+    },
+  } as ExecutionContext & { flush(): Promise<void> };
+  return execution;
+}
+
+function createMessageBatch(
+  body: DeepSearchQueueMessage,
+  options: { attempts: number; ack: () => void; retry: () => void },
+): MessageBatch<DeepSearchQueueMessage> {
+  return {
+    queue: "polaris-deep-search-tasks",
+    messages: [
+      {
+        id: randomUUID(),
+        timestamp: new Date(),
+        attempts: options.attempts,
+        body,
+        ack: options.ack,
+        retry: options.retry,
+      },
+    ],
+    metadata: {
+      metrics: {
+        backlogCount: 1,
+        backlogBytes: 0,
+      },
+    },
+    ackAll() {},
+    retryAll() {},
+  } as MessageBatch<DeepSearchQueueMessage>;
+}
+
+describe("deep search worker runtime", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  let capturedPrompts: string[];
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    await context.db.delete(analysisLineage).run();
+    await context.db.delete(deepSearchCitations).run();
+    await context.db.delete(deepSearchRounds).run();
+    await context.db.delete(deepSearchReports).run();
+    await context.db.delete(guidelineAnalysisRuns).run();
+    await context.db.delete(documentInsights).run();
+    await context.db.delete(documentProcessingJobs).run();
+    await context.db.delete(documents).run();
+    await context.db.delete(patientContextSnapshots).run();
+    await context.db.delete(user).run();
+    context.queues.pdf.drain();
+    context.metrics.drain();
+
+    capturedPrompts = [];
+    genAiMock.generateContent.mockReset();
+    genAiMock.generateContent.mockImplementation(async (request) => {
+      const prompt =
+        typeof request.contents === "string"
+          ? request.contents
+          : (request.contents?.[0]?.parts?.[0]?.text ?? "");
+      capturedPrompts.push(prompt);
+
+      if (typeof request.contents === "string") {
+        const roundNumber = capturedPrompts.filter((item) =>
+          item.includes("Round objective:"),
+        ).length;
+        return {
+          text: JSON.stringify({
+            queryUsed: "EGFR NSCLC resistance targeted therapy",
+            roundSummary: `Guideline-seeded evidence summary ${roundNumber}.`,
+            keyFindings: [
+              {
+                statement: "Seeded finding supports focused next-line review.",
+                rationale: "The guideline run already narrowed the pathway.",
+                focus: "therapy",
+                sourceIds: ["s1"],
+              },
+            ],
+            recommendations: [
+              {
+                action: "Discuss guideline-aligned next-line options.",
+                sourceIds: ["s1"],
+              },
+            ],
+            sources: [
+              {
+                id: "s1",
+                title: `Deep Search Source ${roundNumber}`,
+                url: `https://example.com/deep-search/${roundNumber}`,
+                snippet: "Evidence snippet.",
+                publicationDate: "2026-01-15",
+                accessedAt: "2026-06-12",
+                authors: ["Example Author"],
+                trialPhase: "Phase III",
+              },
+            ],
+          }),
+        };
+      }
+
+      return {
+        text: [
+          "## Executive Summary",
+          "Guideline-seeded final report.",
+          "",
+          "## Treatment Options",
+          "- Option [1]",
+          "",
+          "## Clinical Evidence",
+          "- Evidence [1]",
+          "",
+          "## Case Studies & Trials",
+          "- Trial [1]",
+          "",
+          "## Recommendations",
+          "1. Ask the oncology team about the seeded pathway [1].",
+        ].join("\n"),
+      };
+    });
+  });
+
+  async function seedPatient(patientId: string, at: Date): Promise<void> {
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Deep Search Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: at,
+      updatedAt: at,
+    });
+  }
+
+  async function seedGuidelineAnalysis(input: {
+    runId: string;
+    patientId: string;
+    snapshotId: string;
+    contextHash: string;
+    at: Date;
+    summary?: string | null;
+    analysis?: string;
+  }): Promise<void> {
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: input.runId,
+      patientId: input.patientId,
+      guidelineId: "nccn-nsclc-v1",
+      audience: "patient",
+      snapshotId: input.snapshotId,
+      contextHash: input.contextHash,
+      language: "en",
+      summary: input.summary ?? "Guideline-supported treatment path summary.",
+      sections: null,
+      analysis:
+        input.analysis ??
+        "Use osimertinib-resistance evidence to focus next steps.",
+      pdfKey: null,
+      status: "completed",
+      currentStage: "completed",
+      model: "test-guideline-model",
+      latencyMs: 15,
+      metadata: null,
+      generatedAt: input.at,
+      createdAt: input.at,
+      updatedAt: input.at,
+    });
+  }
+
+  async function seedDeepSearchReport(input: {
+    reportId: string;
+    patientId: string;
+    snapshotId: string;
+    at: Date;
+    status?: "queued" | "completed";
+    metadata?: Record<string, unknown> | null;
+    fullReport?: string | null;
+  }): Promise<void> {
+    await context.db.insert(deepSearchReports).values({
+      id: input.reportId,
+      patientId: input.patientId,
+      patientSnapshotId: input.snapshotId,
+      userQuery: "What are evidence-backed next options?",
+      status: input.status ?? "queued",
+      totalRounds: 3,
+      currentRound: input.status === "completed" ? 3 : 0,
+      biomarkerContext: "EGFR exon 19 deletion",
+      fullReport: input.fullReport ?? null,
+      pdfKey: null,
+      citationCount: input.status === "completed" ? 1 : 0,
+      model: "gemini-3.5-flash",
+      metadata: input.metadata ? JSON.stringify(input.metadata) : null,
+      startedAt: input.status === "completed" ? input.at : null,
+      completedAt: input.status === "completed" ? input.at : null,
+      createdAt: input.at,
+      updatedAt: input.at,
+    });
+  }
+
+  it("seeds prompts from guideline analysis, downshifts rounds, and records lineage", async () => {
+    const at = new Date("2026-06-12T00:00:00.000Z");
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const reportId = randomUUID();
+    const guidelineRunId = randomUUID();
+    const documentId = randomUUID();
+    const olderInsightJobId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const contextHash = "ctx-deep-search-seeded";
+    const truncatedSeedTail = "TAIL_SHOULD_NOT_APPEAR_IN_PROMPTS";
+    const longGuidelineAnalysis = `${"A".repeat(6_500)}${truncatedSeedTail}`;
+
+    await seedPatient(patientId, at);
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash,
+      at,
+      summary: "Patient has EGFR-mutated NSCLC after osimertinib.",
+      documentIds: [documentId],
+    });
+    await seedLineageDocumentWithInsights(context.db, {
+      patientId,
+      documentId,
+      olderInsightJobId,
+      latestInsightJobId,
+      at,
+    });
+    await seedGuidelineAnalysis({
+      runId: guidelineRunId,
+      patientId,
+      snapshotId,
+      contextHash,
+      at,
+      analysis: longGuidelineAnalysis,
+    });
+    await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
+
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId,
+      userQuery: "What are evidence-backed next options?",
+      totalRounds: 1,
+      snapshotId,
+      biomarkerContext: "EGFR exon 19 deletion",
+      language: "en",
+      traceId: `trace-${randomUUID()}`,
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await deepSearchWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    expect(genAiMock.generateContent).toHaveBeenCalledTimes(3);
+
+    const roundPrompts = capturedPrompts.filter((prompt) =>
+      prompt.includes("Round objective:"),
+    );
+    const finalPrompt = capturedPrompts.find((prompt) =>
+      prompt.includes("Round findings:"),
+    );
+    expect(roundPrompts).toHaveLength(2);
+    expect(
+      roundPrompts.every((prompt) =>
+        prompt.includes("Existing Guideline Analysis:"),
+      ),
+    ).toBe(true);
+    expect(finalPrompt).toContain("Existing Guideline Analysis:");
+    expect(finalPrompt).toContain(
+      "Guideline-supported treatment path summary.",
+    );
+    expect(roundPrompts.join("\n")).not.toContain(truncatedSeedTail);
+    expect(finalPrompt).not.toContain(truncatedSeedTail);
+
+    const [report] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(report?.status).toBe("completed");
+    expect(report?.totalRounds).toBe(2);
+    expect(report?.currentRound).toBe(2);
+    expect(report?.fullReport).toContain("Guideline-seeded final report.");
+    expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
+      guidelineSeedAnalysisRunId: guidelineRunId,
+      guidelineSeedChars: 6_000,
+      lastRoundCount: 2,
+    });
+
+    const rounds = await context.db
+      .select()
+      .from(deepSearchRounds)
+      .where(eq(deepSearchRounds.reportId, reportId))
+      .orderBy(asc(deepSearchRounds.roundNumber));
+    expect(rounds.map((round) => round.roundNumber)).toEqual([1, 2]);
+
+    const lineage = await context.db
+      .select()
+      .from(analysisLineage)
+      .where(
+        and(
+          eq(analysisLineage.analysisType, "deep_search_report"),
+          eq(analysisLineage.analysisRunId, reportId),
+        ),
+      );
+    expect(lineage).toHaveLength(1);
+    expect(lineage[0]?.documentInsightId).toBe(latestInsightJobId);
+    expect(context.queues.pdf.drain()).toHaveLength(1);
+  });
+
+  it("backfills lineage on completed queue redelivery without rerunning Gemini", async () => {
+    const at = new Date("2026-06-12T00:00:00.000Z");
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const reportId = randomUUID();
+    const documentId = randomUUID();
+    const olderInsightJobId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const traceId = `trace-${randomUUID()}`;
+    const contextHash = "ctx-deep-search-redelivery";
+
+    await seedPatient(patientId, at);
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash,
+      at,
+      summary: "Patient has EGFR-mutated NSCLC after osimertinib.",
+      documentIds: [documentId],
+    });
+    await seedLineageDocumentWithInsights(context.db, {
+      patientId,
+      documentId,
+      olderInsightJobId,
+      latestInsightJobId,
+      at,
+    });
+    await seedDeepSearchReport({
+      reportId,
+      patientId,
+      snapshotId,
+      at,
+      status: "completed",
+      metadata: { lastCompletedTraceId: traceId },
+      fullReport: "## Executive Summary\nCompleted report.",
+    });
+
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId,
+      userQuery: "What are evidence-backed next options?",
+      totalRounds: 3,
+      biomarkerContext: "EGFR exon 19 deletion",
+      language: "en",
+      traceId,
+    });
+
+    for (const attempts of [2, 3]) {
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const batch = createMessageBatch(message, { attempts, ack, retry });
+      const execution = createExecutionContext();
+
+      await deepSearchWorker.queue(batch, context.env, execution);
+      await execution.flush();
+
+      expect(ack).toHaveBeenCalledOnce();
+      expect(retry).not.toHaveBeenCalled();
+    }
+
+    expect(genAiMock.generateContent).not.toHaveBeenCalled();
+
+    const lineage = await context.db
+      .select()
+      .from(analysisLineage)
+      .where(
+        and(
+          eq(analysisLineage.analysisType, "deep_search_report"),
+          eq(analysisLineage.analysisRunId, reportId),
+        ),
+      );
+    expect(lineage).toHaveLength(1);
+    expect(lineage[0]?.documentInsightId).toBe(latestInsightJobId);
+
+    const [report] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(report?.status).toBe("completed");
+    expect(report?.fullReport).toContain("Completed report.");
+  });
+});
