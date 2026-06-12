@@ -120,4 +120,18 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });
+
+  it("adds document insight artifact references", () => {
+    const migration = readFileSync(
+      "drizzle/0031_document_artifact_storage_metadata.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("extracted_text_storage_key");
+    expect(migration).toContain("markdown_storage_key");
+    expect(migration).toContain("artifact_metadata");
+    expect(migration).toContain("schema_version");
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });

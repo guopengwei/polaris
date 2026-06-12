@@ -1,0 +1,99 @@
+type R2Reader = Pick<R2Bucket, "get">;
+type R2Writer = Pick<R2Bucket, "put">;
+type R2Deleter = Pick<R2Bucket, "delete">;
+
+export type InsightArtifactExtension = "md" | "txt";
+
+export type InsightTextArtifactReferences = {
+  markdownStorageKey: string | null;
+  extractedTextStorageKey: string | null;
+};
+
+export type InsightTextArtifactPayload = {
+  markdown: string | null;
+  extractedText: string | null;
+};
+
+export function buildDocumentInsightArtifactKey(input: {
+  patientId: string;
+  documentId: string;
+  jobId: string;
+  extension: InsightArtifactExtension;
+}) {
+  return `insights/${input.patientId}/${input.documentId}/${input.jobId}.${input.extension}`;
+}
+
+export async function writeInsightTextArtifacts(input: {
+  r2: R2Writer;
+  patientId: string;
+  documentId: string;
+  jobId: string;
+  markdown?: string | null;
+  extractedText?: string | null;
+}): Promise<InsightTextArtifactReferences> {
+  const result: InsightTextArtifactReferences = {
+    markdownStorageKey: null,
+    extractedTextStorageKey: null,
+  };
+
+  if (input.markdown != null) {
+    result.markdownStorageKey = buildDocumentInsightArtifactKey({
+      patientId: input.patientId,
+      documentId: input.documentId,
+      jobId: input.jobId,
+      extension: "md",
+    });
+    await input.r2.put(result.markdownStorageKey, input.markdown, {
+      httpMetadata: { contentType: "text/markdown; charset=utf-8" },
+    });
+  }
+
+  if (input.extractedText != null) {
+    result.extractedTextStorageKey = buildDocumentInsightArtifactKey({
+      patientId: input.patientId,
+      documentId: input.documentId,
+      jobId: input.jobId,
+      extension: "txt",
+    });
+    await input.r2.put(result.extractedTextStorageKey, input.extractedText, {
+      httpMetadata: { contentType: "text/plain; charset=utf-8" },
+    });
+  }
+
+  return result;
+}
+
+export async function readInsightTextArtifacts(input: {
+  r2: R2Reader;
+  insight: InsightTextArtifactPayload & InsightTextArtifactReferences;
+}): Promise<InsightTextArtifactPayload> {
+  const [markdownObject, extractedTextObject] = await Promise.all([
+    input.insight.markdownStorageKey
+      ? input.r2.get(input.insight.markdownStorageKey)
+      : Promise.resolve(null),
+    input.insight.extractedTextStorageKey
+      ? input.r2.get(input.insight.extractedTextStorageKey)
+      : Promise.resolve(null),
+  ]);
+
+  return {
+    markdown:
+      (markdownObject ? await markdownObject.text() : null) ??
+      input.insight.markdown,
+    extractedText:
+      (extractedTextObject ? await extractedTextObject.text() : null) ??
+      input.insight.extractedText,
+  };
+}
+
+export async function deleteInsightTextArtifacts(input: {
+  r2: R2Deleter;
+  references: InsightTextArtifactReferences;
+}) {
+  await Promise.all(
+    [
+      input.references.markdownStorageKey,
+      input.references.extractedTextStorageKey,
+    ].map((key) => (key ? input.r2.delete(key) : Promise.resolve())),
+  );
+}
