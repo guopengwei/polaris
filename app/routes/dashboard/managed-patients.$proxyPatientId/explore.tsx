@@ -31,6 +31,7 @@ import {
 } from "~/lib/services/pro-reports.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import {
+  getLatestRunAllPollingSnapshot,
   recoverRunAllDispatches,
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
@@ -119,6 +120,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     latestGuideline,
     hisExportJob,
     patientEducationJob,
+    latestRunAll,
   ] = await Promise.all([
     getPatientGuidelineStatus(proxyPatient.id, aiLanguage, "caregiver"),
     listDeepSearchReports(proxyPatient.id, { limit: 1 }),
@@ -158,6 +160,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     isProfessional
       ? getPatientEducationStatus(proxyPatient.id)
       : Promise.resolve(null),
+    getLatestRunAllPollingSnapshot(proxyPatient.id),
   ]);
 
   const [hisExportResult, patientEducationResult] = await Promise.all([
@@ -207,6 +210,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     hisExportResult,
     patientEducationJob,
     patientEducationResult,
+    latestRunAll,
   });
 }
 

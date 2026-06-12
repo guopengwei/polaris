@@ -19,6 +19,7 @@ const mockGetPatientEducationStatus = vi.fn();
 const mockGetPatientEducationResult = vi.fn();
 const mockScheduleHisExportJob = vi.fn();
 const mockSchedulePatientEducationJob = vi.fn();
+const mockGetLatestRunAllPollingSnapshot = vi.fn();
 
 const mockDbSelect = vi.fn();
 const mockDbSelectFrom = vi.fn();
@@ -78,6 +79,10 @@ vi.mock("~/lib/services/pro-reports.server", () => ({
   getPatientEducationResult: mockGetPatientEducationResult,
   scheduleHisExportJob: mockScheduleHisExportJob,
   schedulePatientEducationJob: mockSchedulePatientEducationJob,
+}));
+
+vi.mock("~/lib/services/run-all-orchestrator.server", () => ({
+  getLatestRunAllPollingSnapshot: mockGetLatestRunAllPollingSnapshot,
 }));
 
 vi.mock("~/lib/services/guideline-worker.server", () => ({
@@ -163,6 +168,7 @@ describe("proxy explore pro features", () => {
     mockGetHisExportResult.mockResolvedValue(null);
     mockGetPatientEducationStatus.mockResolvedValue(null);
     mockGetPatientEducationResult.mockResolvedValue(null);
+    mockGetLatestRunAllPollingSnapshot.mockResolvedValue(null);
 
     mockDbSelectWhere.mockResolvedValue([{ total: 0 }]);
     mockDbSelectFrom.mockReturnValue({
@@ -213,6 +219,7 @@ describe("proxy explore pro features", () => {
     expect(mockGetLatestCompletedGuideline).toHaveBeenCalledWith("proxy-1");
     expect(mockGetHisExportStatus).toHaveBeenCalledWith("proxy-1");
     expect(mockGetPatientEducationStatus).toHaveBeenCalledWith("proxy-1");
+    expect(mockGetLatestRunAllPollingSnapshot).toHaveBeenCalledWith("proxy-1");
   });
 
   it("skips pro loader lookups for non-professional caregivers", async () => {
