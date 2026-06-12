@@ -20,6 +20,11 @@ Polaris supports:
 - AI-driven tools such as guideline analysis, second opinion, deep search,
   trial matching, molecular tumor board, and pro reports
 - background processing through Cloudflare Queues and dedicated worker services
+- idempotent document uploads, guarded document status transitions, and
+  scheduled recovery for jobs that are persisted but not yet enqueued
+- R2-backed document text artifacts with lazy full-text reads in the UI
+- analysis lineage and cross-worker clinical-context reuse for completed
+  guideline, second opinion, and trial-matching runs
 - Cloudflare D1, R2, KV, Email, and Analytics Engine integrations
 
 ## Documentation
@@ -34,7 +39,7 @@ Detailed product and technical documentation can be found in the `docs/` directo
 For detailed operational procedures, refer to the runbooks:
 - **[Deployment Runbook](./docs/runbooks/DEPLOYMENT.md):** Staging and production deployments.
 - **[Database Management Runbook](./docs/runbooks/DATABASE.md):** D1 migrations, database seeding, and admin creation.
-- **[Operations Runbook](./docs/runbooks/OPERATIONS.md):** Queue management, environment variables, and performance testing.
+- **[Operations Runbook](./docs/runbooks/OPERATIONS.md):** Queue management, document recovery, artifact backfill, environment variables, and performance testing.
 
 ## Repository layout
 
@@ -64,6 +69,25 @@ handle focused workloads such as:
   `workers/exports/`, `workers/cohorts/`: operational/background workflows
 - `workers/analytics/`: merged analytics monitor dispatcher plus monitor
   modules for cost, queue reliability, smoke, streaming, and document ingestion
+
+## Document processing model
+
+Document uploads write durable D1 state before queue delivery and use a
+patient-scoped idempotency key to make client retries safe. D1 transactions are
+not assumed in this repo; multi-step document workflows are designed around
+recoverable single-statement writes, guarded status updates, and the document
+worker's scheduled stranded-enqueue sweep.
+
+Original files and large extracted text/markdown artifacts live in R2. D1 keeps
+metadata, summaries, highlights, artifact references, and legacy fallback text
+for rows that have not been backfilled. Document detail pages fetch metadata and
+latest job state by default, then load full markdown only when the full-text tab
+is opened.
+
+Downstream analyses are keyed by `contextHash`. The `analysis_lineage` table
+records which `document_insights` rows fed completed analysis runs, and shared
+worker helpers can reuse fresh guideline summaries or trial matches instead of
+re-deriving the same clinical context in every prompt.
 
 ## Getting started
 

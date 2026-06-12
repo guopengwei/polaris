@@ -6,6 +6,24 @@ This runbook covers routine operations for the Cloudflare D1 (SQLite) database a
 - Node.js and `pnpm` installed.
 - Cloudflare `wrangler` authenticated.
 
+## D1 Write Model
+
+Do not use manual `BEGIN`/`COMMIT` wrappers in application, worker, migration,
+or recovery scripts for Polaris D1 workflows. Treat multi-step operations as
+non-transactional and design them so execution can stop after any single D1
+statement.
+
+Preferred patterns:
+
+- patient-scoped idempotency keys for retryable uploads and queue requests
+- guarded single-row updates for status changes
+- unique indexes for duplicate suppression
+- scheduled sweepers for persisted jobs that were not enqueued
+- small, bounded maintenance scripts for backfills
+
+`db.batch()` may reduce round trips, but it must not be used as a correctness
+boundary.
+
 ## 1. Generating & Applying Migrations
 
 When schema changes are made in `app/lib/database/schema.ts`, you must generate and apply a migration.
@@ -72,6 +90,23 @@ pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=
 ```bash
 pnpm db:drop
 ```
+
+## 5. Document Pipeline Migrations
+
+The document-pipeline optimization work currently uses these migrations:
+
+- `0029_document_pipeline_foundation_indexes.sql`: latest-insight read index
+  and `document_entities` de-duplication/uniqueness.
+- `0030_document_status_upload_reliability.sql`: `documents.status_version`,
+  upload idempotency ledger, and document enqueue recovery columns.
+- `0031_document_artifact_storage_metadata.sql`: R2 artifact reference columns
+  for extracted text/markdown and `patient_context_snapshots.schema_version`.
+- `0032_analysis_lineage.sql`: `analysis_lineage` for analysis run input
+  lineage.
+
+Apply these before deploying workers that write the new columns. For production
+rollouts, deploy in the usual sequence: migration first, then the document
+worker and app/AI workers that read or write the migrated schema.
 
 ## Troubleshooting
 

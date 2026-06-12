@@ -26,6 +26,19 @@ pnpm env:push:staging
 pnpm env:push:production
 ```
 
+If the release includes document-pipeline schema changes, apply the relevant D1
+migrations before deploying workers that read or write the new columns. The
+current document-pipeline migration set is:
+
+- `0029_document_pipeline_foundation_indexes.sql`
+- `0030_document_status_upload_reliability.sql`
+- `0031_document_artifact_storage_metadata.sql`
+- `0032_analysis_lineage.sql`
+
+These migrations support guarded document status transitions, upload
+idempotency/recovery, R2 artifact references, snapshot schema versions, and
+analysis lineage. They do not rely on D1 transaction wrappers.
+
 ## 2. Deploying to Staging
 
 It is highly recommended to deploy to staging before production to catch integration issues.
@@ -60,7 +73,11 @@ pnpm deploy:all:production
 1. **Check the frontend:** Visit the main Polaris application URL to ensure it loads.
 2. **Verify Auth:** Attempt to log in with an existing account.
 3. **Check Cloudflare Dash:** Ensure no workers are showing crash loops in the Cloudflare dashboard.
-4. **Smoke Tests:** Check `polaris-analytics` logs after the deployment. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
+4. **Document pipeline checks:** For releases touching document ingestion, verify `polaris-doc` queue and cron health, especially the `*/5 * * * *` scheduled sweep in `wrangler.doc.jsonc`, and confirm no unexpected growth in jobs with `queue_enqueued_at` null.
+5. **Artifact checks:** Open a processed document detail page, activate the full-text tab, and verify markdown loads from the lazy endpoint. For migrated rows, verify R2 artifact access; for legacy rows, verify D1 fallback still works.
+6. **Polling checks:** Start or observe a document job and confirm the page updates current stage/status during processing without repeated full revalidation, then revalidates after a terminal status.
+7. **Analysis lineage checks:** For guideline, second-opinion, or trial-matching releases, confirm completed runs write `analysis_lineage` rows scoped to the expected `context_hash`.
+8. **Smoke Tests:** Check `polaris-analytics` logs after the deployment, including document-ingestion monitor output. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
 
 ## 5. Analytics Monitor Cutover
 

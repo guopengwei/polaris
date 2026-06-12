@@ -10,18 +10,18 @@ graph TD
     Gateway -->|Read/Write| DB[(Cloudflare D1 SQLite Database)]
     Gateway -->|Cache Lookup| Cache[D1 LLM Cache]
     Gateway -->|Asynchronous Dispatch| Queue[Cloudflare Queues]
-    
+
     %% Message Queues to workers
     Queue -->|trials-queue| TrialsWorker[wrangler.trials.jsonc Trial Matcher]
     Queue -->|mtb-queue| MTBWorker[wrangler.molecular-tumor-board.jsonc MTB Engine]
     Queue -->|guideline-queue| GuideWorker[wrangler.guideline.jsonc Guideline Mapper]
     Queue -->|deep-search-queue| SearchWorker[wrangler.deep-search.jsonc Deep Search]
     Queue -->|notification-queue| NotifWorker[wrangler.notifications.jsonc Notification Dispatcher]
-    
+
     %% Third-party integrations
     Gateway -->|Secure Proxy| ProxyWorker[wrangler.gemini-proxy.jsonc Gemini Secure Proxy]
     ProxyWorker -->|Rate-Limited API Call| Gemini[Google Gemini API]
-    
+
     Gateway -->|Asset Sync| R2[(Cloudflare R2 Bucket)]
     MTBWorker -->|Google Search Grounding| GoogleSearch[Google Search API]
 ```
@@ -32,15 +32,21 @@ graph TD
 2. **API Gateway (`wrangler.api.jsonc`)**: The central routing hub that acts as a gatekeeper, processing incoming HTTP and Server-Sent Events (SSE) from clients. It performs user authentication via **Better Auth**, executes rate-limiting checks, reads/writes relational data, and publishes events to asynchronous queues.
 3. **Specialized Intelligence Workers**: Dedicated background micro-workers that execute long-running AI orchestration, compliance mapping, and ledger reconciliation tasks without blocking client-facing execution paths.
 4. **Gemini Secure Proxy (`wrangler.gemini-proxy.jsonc`)**: A secure middleware layer that shields Google Gemini API keys, normalizes upstream request headers, manages API rate limits, and enforces timing-safe bearer-token validation for internal services.
-5. **Relational Database (`Cloudflare D1`)**: An edge-replicated SQLite-compatible database accessed via **Drizzle ORM**. It handles high-concurrency relational queries with automatic index optimization.
-6. **Object Storage (`Cloudflare R2`)**: S3-compatible asset store hosting patient document uploads (PDFs, clinical notes), generated clinical report PDFs, and user avatars.
+5. **Relational Database (`Cloudflare D1`)**: An edge-replicated SQLite-compatible database accessed via **Drizzle ORM**. D1 workflows in this repository do not assume SQL transaction wrappers; multi-step writes rely on idempotency keys, guarded single-row updates, and sweeper recovery.
+6. **Object Storage (`Cloudflare R2`)**: S3-compatible asset store hosting patient document uploads (PDFs, clinical notes), extracted document text/markdown artifacts, generated clinical report PDFs, and user avatars.
 7. **Cloudflare Queues**: An asynchronous message broker that guarantees at-least-once delivery for jobs exceeding the standard 30-second serverless execution limits.
 
 ---
 
 ## 2. Database Schema (D1 + Drizzle ORM)
 
-The relational schema in Polaris is fully normalized, highly indexed, and optimized for edge-native SQLite execution. The following section maps the exact fields, data types, indexes, and custom constraints of the 78 database tables, grouped by domain.
+The relational schema in Polaris is fully normalized, highly indexed, and optimized for edge-native SQLite execution. The following section maps the exact fields, data types, indexes, and custom constraints of the 82 database tables, grouped by domain.
+
+**D1 write model:** Do not add manual `BEGIN`/`COMMIT` wrappers or rely on
+`db.batch()` for atomicity. Workflows that span multiple D1 statements, R2
+writes, payment reservations, or queue sends must be resumable after any single
+statement through idempotency keys, guarded conditional updates, and scheduled
+sweepers.
 
 ---
 
@@ -281,10 +287,12 @@ erDiagram
     user ||--o{ documents : owns
     documents ||--o{ document_processing_jobs : initiates
     document_processing_jobs ||--|| document_insights : produces
+    document_insights ||--o{ analysis_lineage : feeds
     documents ||--o{ document_recovery_batches : associated
     document_recovery_batches ||--o{ document_recovery_pages : splits
     documents ||--o{ document_entities : extracts
     documents ||--o{ document_annotations : annotated
+    documents ||--o{ document_upload_attempts : idempotency
 ```
 
 #### `documents`
@@ -301,6 +309,7 @@ erDiagram
   * `sizeBytes` (integer, not null)
   * `language` (text, not null, default `"en"`)
   * `status` (text, not null, default `"pending"`) - Constrained to `["pending"`, `"processing"`, `"manual_review"`, `"ready"`, `"failed"`, `"archived"]`
+  * `statusVersion` (integer, not null, default `0`) - Incremented by guarded status updates to make status side effects observable and race-resistant
   * `priority` (text, not null, default `"standard"`) - Constrained to `["standard"`, `"high"]`
   * `version` (integer, not null, default `1`)
   * `uploadedBy` (text, nullable, references `user.id` with set null)
@@ -316,6 +325,9 @@ erDiagram
   * `documents_patient_idx`, `documents_status_idx`
   * `documents_patient_id_composite` on `(patientId, id)`
   * `documents_patient_status_composite` on `(patientId, status)`
+  * `documents_patient_uploaded_composite` on `(patientId, uploadedAt)`
+* **Status Invariant**:
+  * Document status changes are routed through legal transition helpers and conditional D1 updates. Older jobs cannot blindly set a document to `ready`, `failed`, or `manual_review` after a newer job has become authoritative.
 
 #### `document_processing_jobs`
 * **Purpose**: Tracks step-by-step progress of the serverless document parser queue.
@@ -331,6 +343,8 @@ erDiagram
   * `maxAttempts` (integer, not null, default `5`)
   * `lastError` (text, nullable)
   * `traceId` (text, nullable) - OpenTelemetry context propagation ID
+  * `queueEnqueuedAt` (integer/timestamp, nullable) - Set after a queue send succeeds or after the scheduled sweep re-enqueues the job
+  * `queueEnqueueError` (text, nullable) - Last queue enqueue or sweep claim error
   * `payload` (text/JSON, nullable)
   * `result` (text/JSON, nullable)
   * `queuedAt` (integer/timestamp, not null)
@@ -340,9 +354,32 @@ erDiagram
 * **Indexes**:
   * `document_processing_jobs_document_idx` on `documentId`
   * `document_processing_jobs_status_idx` on `status`
+  * `document_processing_jobs_type_idx` on `jobType`
+
+#### `document_upload_attempts`
+* **Purpose**: Patient-scoped upload idempotency ledger. It records the durable upload attempt state so a client retry or a crash between D1 writes, R2 storage, payment reservation, and queue enqueue can be recovered without duplicate charging.
+* **Fields**:
+  * `id` (text, primary key)
+  * `patientId` (text, not null, references `user.id` with cascade delete)
+  * `billingUserId` (text, nullable, references `user.id` with set null)
+  * `actorId` (text, not null, references `user.id` with cascade delete)
+  * `idempotencyKey` (text, not null)
+  * `documentId` (text, nullable, references `documents.id` with set null)
+  * `jobId` (text, nullable, references `document_processing_jobs.id` with set null)
+  * `checksum` (text, nullable)
+  * `storageKey` (text, nullable)
+  * `paymentRecordId` (text, nullable, references `job_payment_records.id` with set null)
+  * `status` (text, not null, default `"initializing"`) - Constrained to `["initializing"`, `"binary_stored"`, `"queued"`, `"recovered"`, `"failed"]`
+  * `lastError` (text, nullable)
+  * `createdAt` (integer/timestamp, not null)
+  * `updatedAt` (integer/timestamp, not null)
+* **Indexes & Constraints**:
+  * `document_upload_attempts_patient_key_unique` (Unique index on `patientId`, `idempotencyKey`)
+  * `document_upload_attempts_status_idx` on `status`
+  * `document_upload_attempts_job_idx` on `jobId`
 
 #### `document_insights`
-* **Purpose**: High-value clinical data extracted from reports, linking unstructured text to structured AI summaries.
+* **Purpose**: High-value clinical data extracted from reports, linking unstructured text artifacts to structured AI summaries.
 * **Fields**:
   * `jobId` (text, primary key, references `document_processing_jobs.id` with cascade delete)
   * `documentId` (text, not null, references `documents.id` with cascade delete)
@@ -350,8 +387,11 @@ erDiagram
   * `summary` (text, nullable)
   * `clinicalImplications` (text, nullable)
   * `highlights` (text, nullable)
-  * `extractedText` (text, nullable) - Raw extracted text from file
-  * `markdown` (text, nullable) - Cleaned clinical markdown representation
+  * `extractedText` (text, nullable) - Legacy raw extracted text fallback for rows not yet migrated to R2 artifacts
+  * `markdown` (text, nullable) - Legacy markdown fallback for rows not yet migrated to R2 artifacts
+  * `extractedTextStorageKey` (text, nullable) - R2 key for raw extracted text artifact
+  * `markdownStorageKey` (text, nullable) - R2 key for cleaned markdown artifact
+  * `artifactMetadata` (text/JSON, nullable) - Versioned metadata for artifact source, byte counts, and write path
   * `extractionMethod` (text, nullable) - `"gemini_ocr"`, `"tesseract"`, `"pdf_text"`
   * `extractionMetadata` (text/JSON, nullable)
   * `insightMetadata` (text/JSON, nullable)
@@ -363,6 +403,31 @@ erDiagram
 * **Indexes**:
   * `document_insights_patient_idx` on `patientId`
   * `document_insights_document_idx` on `documentId`
+  * `document_insights_document_updated_idx` on `(documentId, updatedAt)`
+* **Read Path**:
+  * Default document list/detail loaders do not select full `extractedText` or `markdown`. The full-text endpoint resolves `markdownStorageKey` and `extractedTextStorageKey` through R2 first and falls back to legacy D1 text columns for rows that have not been backfilled.
+* **Write Invariant**:
+  * R2 artifact writes and D1 pointer updates are not atomic. Producers write artifact references and preserve legacy fallback behavior; artifact cleanup after replacement is best-effort.
+
+#### `analysis_lineage`
+* **Purpose**: Records the exact document insight revisions that fed completed analysis runs. This gives downstream workers a principled invalidation and audit surface without re-querying every historical insight row.
+* **Fields**:
+  * `id` (text, primary key)
+  * `patientId` (text, not null, references `user.id` with cascade delete)
+  * `analysisType` (text, not null) - Constrained to `["guideline_analysis"`, `"second_opinion"`, `"trial_matching_job"`, `"clinical_trial_match"`, `"deep_search_report"`, `"molecular_tumor_board"]`
+  * `analysisRunId` (text, not null)
+  * `contextHash` (text, not null)
+  * `documentId` (text, not null, references `documents.id` with cascade delete)
+  * `documentInsightId` (text, not null, references `document_insights.job_id` with cascade delete)
+  * `sourceJobId` (text, nullable, references `document_processing_jobs.id` with set null)
+  * `createdAt` (integer/timestamp, not null)
+* **Indexes & Constraints**:
+  * `analysis_lineage_unique` on `(analysisType, analysisRunId, documentInsightId)`
+  * `analysis_lineage_patient_context_idx` on `(patientId, contextHash)`
+  * `analysis_lineage_document_idx` on `documentId`
+  * `analysis_lineage_insight_idx` on `documentInsightId`
+* **Reuse Boundary**:
+  * Lineage records provenance, not clinical validity. Reuse helpers must stay scoped by patient, context hash, language, and audience where applicable.
 
 #### `document_recovery_batches`
 * **Purpose**: Manages multi-page document recovery and alignment workflows when source files have missing or out-of-order pages.
@@ -614,6 +679,7 @@ Governs live AI assistant conversations, records daily API token utilization, li
   * `id` (text, primary key)
   * `patientId` (text, not null, references `user.id` with cascade delete)
   * `snapshotLevel` (text, not null) - Target granularity depth
+  * `schemaVersion` (integer, not null, default `1`) - Version marker for the snapshot metadata contract
   * `inputHash` (text, not null) - SHA-256 fingerprint representing active database inputs
   * `documentIds` (text, nullable) - Comma-delimited list of source reports
   * `documentCount` (integer, not null)
@@ -1546,16 +1612,16 @@ To maintain edge execution boundaries and satisfy compute timeout profiles, Pola
 | **Edge API Gateway** | `wrangler.jsonc` / `wrangler.api.jsonc` | `app/entry.server.tsx` | Entrypoint routing client web requests, SSE threads, API updates, and R2 uploads. |
 | **Gemini Secure Proxy** | `wrangler.gemini-proxy.jsonc` | `workers/gemini-proxy/index.ts` | Secures upstream `generativelanguage.googleapis.com` API keys, handles token timing audits, and controls query timeouts (exactly 110 seconds). |
 | **Trial Matcher** | `wrangler.trials.jsonc` | `workers/trial-matcher/index.ts` | Consumes matching queues. Executes 3-phase patient parsing against ClinicalTrials.gov with geographic heuristics. |
-| **NCCN Guideline Analyzer** | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | Evaluates clinical files against NCCN structures, mapping abbreviations and calculating confidence metrics. |
-| **Molecular Tumor Board** | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | Evaluates genomics OCR profiles using a two-pass `MTB_QUALITY_PROFILE_V5` feedback loop with translation capability. |
+| **NCCN Guideline Analyzer** | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | Evaluates clinical files against NCCN structures, mapping abbreviations and calculating confidence metrics. Records lineage for completed analysis runs. |
+| **Molecular Tumor Board** | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | Evaluates genomics OCR profiles using latest document insight artifacts and a two-pass `MTB_QUALITY_PROFILE_V5` feedback loop with translation capability. |
 | **Deep Search** | `wrangler.deep-search.jsonc` | `workers/deep-search/index.ts` | Iterative 3-round research engine utilizing Google search grounding to build bibliographies. |
-| **Second Opinion** | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | Generates long-form clinical summaries linking guideline compliance. |
+| **Second Opinion** | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | Generates long-form clinical summaries linking guideline compliance. Records lineage and can reuse existing trial-match context for the same snapshot. |
 | **Export Coordinator** | `wrangler.exports.jsonc` | `workers/exports/index.ts` | Dispatches de-identification exports, redacts details, and performs date-shifting tasks. |
 | **Notification Engine** | `wrangler.notifications.jsonc` | `workers/notifications/index.ts` | Coordinates transactional email templates and text alerts. |
 | **Stripe Payments** | `wrangler.payments.jsonc` | `workers/payments/index.ts` | Integrates Stripe webhooks to manage customer subscriptions. |
 | **Payout Ledger** | `wrangler.payouts.jsonc` | `workers/payouts/index.ts` | Aggregates reward payouts, processing batches to Tango card APIs. |
 | **PDF Renderer** | `wrangler.pdf.jsonc` | `workers/pdf/index.ts` | Standardizes HTML-to-PDF formatting for reports. |
-| **Structured Document Ingest** | `wrangler.doc.jsonc` | `workers/doc/index.ts` | Drives background parsing pipelines, routing files to OCR engines. |
+| **Structured Document Ingest** | `wrangler.doc.jsonc` | `workers/doc/index.ts` | Drives guarded document job claims, OCR/extraction, manual-review outcomes, R2 artifact writes, AI follow-up recovery, and the 5-minute stranded-enqueue sweep. |
 | **Maintenance Cleanups** | `wrangler.cleanup.jsonc` | `workers/cleanup/index.ts` | Cron worker removing old sessions, unlinked documents, and expired link tokens. |
 | **Cohort Filter Search** | `wrangler.cohorts.jsonc` | `workers/cohorts/index.ts` | Evaluates complex campaign filters against de-identified patients. |
 | **Pro Reports Builder** | `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | Summarizes research activity reports for clinicians. |
@@ -1584,7 +1650,7 @@ app/
 ### 4.1 Client Architecture Components
 
 * **React Router v7 Dynamic Loading**: Uses unified route definitions inside `app/routes.ts` specifying hierarchical layouts, index handlers, and child endpoints. Utilizes the framework's Vite compiler to optimize chunk bundle size.
-* **Server-Sent Events (SSE) Live Polling**: The frontend consumes asynchronous AI processing updates by utilizing React Query (`@tanstack/react-query`) to poll `api/poll/*` endpoints, updating state arrays seamlessly when background job states flip in D1.
+* **Targeted Polling & Terminal Revalidation**: The frontend polls lightweight `api/poll/*` endpoints for job signatures, document status, and current stages. During processing, document pages merge the poll payload into local UI state; a full route revalidation is deferred until a pending job reaches a terminal state.
 * **Radix UI & TailwindCSS Styling**: Enforces responsive, accessible UI blocks using headless primitives, styled with dynamic CSS tokens matching the modern aesthetics.
 * **Conform + Zod Form Validations**: Client-side form captures are validated using strict Zod schemas inside `@conform-to/react` to deliver zero-latency typing evaluations before dispatching serverless payload writes.
 
@@ -1609,6 +1675,7 @@ This section defines the exact mechanics, prompting strategies, and mathematical
        exclusionKeywords: string[];
      };
      ```
+   * If a fresh completed guideline analysis exists for the same `contextHash`, the worker includes a bounded guideline seed in search-term, eligibility, and assessment prompts. Cache fingerprints include the seed so seeded and unseeded LLM responses do not collide.
    * Synthesizes search strings to execute REST API queries against ClinicalTrials.gov.
 2. **Phase 1: Pre-Assessment Heuristic Evaluation**:
    * Evaluates retrieved trials. Broad trials (e.g., solid tumors) are penalized by applying a **`BASKET_TRIAL_DISEASE_MATCH_FACTOR` of `0.7`** to prioritize trials matching the patient's specific subtype.
@@ -1631,13 +1698,13 @@ graph TD
     Start[Genomics & Pathology Input] --> Pass1[Pass 1: Extract Structured Alterations]
     Pass1 --> Pass2[Pass 2: Synthesize Narrative Report]
     Pass2 --> Verify{Validates against MTB_QUALITY_PROFILE_V5?}
-    
+
     Verify -->|Pass| Translate[Translate Prose, freeze English clinical terms]
     Verify -->|Fail| Correct[Trigger Quality Correction Prompt]
-    
+
     Correct --> Pass2Revision[Pass 2 Revision]
     Pass2Revision --> VerifyRevision{Validates against MTB_QUALITY_PROFILE_V5?}
-    
+
     VerifyRevision -->|Pass| Translate
     VerifyRevision -->|Fail| Fallback[Select higher-scoring draft]
     Fallback --> Translate
@@ -1702,15 +1769,15 @@ Polaris manages pay-as-you-go credit wallets and subscriptions using a strict, m
 stateDiagram-v2
     [*] --> FreeTrial: User registers
     [*] --> Purchase: Stripe checkout complete
-    
+
     FreeTrial --> Reservation: Queued job (Hold credits)
     Purchase --> Reservation: Queued job (Hold credits)
     Adjustment --> Reservation: Queued job (Hold credits)
-    
+
     Reservation --> Usage: Job completed (Deduct credits)
     Reservation --> Release: Job canceled (Release hold)
     Reservation --> Refund: Job failed (Revert deduction)
-    
+
     Usage --> [*]
     Release --> [*]
     Refund --> [*]
