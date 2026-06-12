@@ -15,10 +15,7 @@ import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { type Column, VirtualTable } from "~/components/ui/virtual-table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import {
-  useDocumentStatusSummary,
-  useInfiniteDocuments,
-} from "~/lib/hooks/use-documents";
+import { useInfiniteDocumentsWithStatusSummary } from "~/lib/hooks/use-documents";
 import { useTranslations } from "~/lib/i18n/context";
 import type {
   DocumentStatus,
@@ -104,13 +101,9 @@ export function DocumentsClient({
     hasMore,
     loadMore,
     isLoadingMore,
-  } = useInfiniteDocuments(patientId, status);
-
-  const {
-    data: statusSummary,
-    isLoading: statusLoading,
-    refetch: refetchStatusSummary,
-  } = useDocumentStatusSummary(patientId);
+    statusSummary,
+    isStatusSummaryLoading,
+  } = useInfiniteDocumentsWithStatusSummary(patientId, status);
 
   const lastStatusSummaryRef = useRef<DocumentStatusSummary | undefined>(
     undefined,
@@ -141,16 +134,15 @@ export function DocumentsClient({
 
   const handleDocumentsChanged = useCallback(() => {
     refetchDocuments();
-    refetchStatusSummary();
-  }, [refetchDocuments, refetchStatusSummary]);
+  }, [refetchDocuments]);
   const handleUploadComplete = useCallback(() => {
     handleDocumentsChanged();
     onUploadComplete?.();
   }, [handleDocumentsChanged, onUploadComplete]);
 
   const handleRefresh = useCallback(async () => {
-    await Promise.all([refetchDocuments(), refetchStatusSummary()]);
-  }, [refetchDocuments, refetchStatusSummary]);
+    await refetchDocuments();
+  }, [refetchDocuments]);
 
   if (documentsError) {
     return (
@@ -163,7 +155,7 @@ export function DocumentsClient({
     );
   }
 
-  if (documentsLoading && statusLoading) {
+  if (documentsLoading && isStatusSummaryLoading) {
     return <DocumentsSkeleton />;
   }
 

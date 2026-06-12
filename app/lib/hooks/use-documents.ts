@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type {
   DocumentStatus,
   DocumentStatusSummary,
+  DocumentsListResponse,
   DocumentsQueryOptions,
   PatientDocumentSummary,
 } from "~/lib/services/patient-dashboard.server";
@@ -22,6 +23,7 @@ const ACTIVE_DOCUMENT_STATUSES: DocumentStatus[] = [
 ];
 const DOCUMENTS_POLL_INTERVAL_MS = 5_000;
 const STATUS_POLL_INTERVAL_MS = 10_000;
+const INFINITE_DOCUMENTS_PAGE_SIZE = 20;
 
 function normalizeDocumentQuery(
   input: DocumentQueryInput,
@@ -87,12 +89,30 @@ function buildStatusSummaryUrl(patientId: string): string {
   return `${DOCUMENTS_ENDPOINT}/${patientId}/documents/status-summary`;
 }
 
+function buildDocumentsWithSummaryUrl(
+  patientId: string,
+  options?: DocumentsQueryOptions,
+): string {
+  const url = buildDocumentsUrl(patientId, options);
+  return url.includes("?")
+    ? `${url}&includeSummary=1`
+    : `${url}?includeSummary=1`;
+}
+
 async function requestPatientDocuments(
   patientId: string,
   options?: DocumentsQueryOptions,
 ) {
   const url = buildDocumentsUrl(patientId, options);
   return fetchJson<PatientDocumentSummary[]>(url);
+}
+
+async function requestPatientDocumentsWithStatusSummary(
+  patientId: string,
+  options?: DocumentsQueryOptions,
+) {
+  const url = buildDocumentsWithSummaryUrl(patientId, options);
+  return fetchJson<DocumentsListResponse>(url);
 }
 
 async function requestDocumentStatusSummary(patientId: string) {
@@ -126,6 +146,27 @@ export function useDocuments(patientId: string, status?: DocumentQueryInput) {
       );
       return hasActiveDocuments ? DOCUMENTS_POLL_INTERVAL_MS : false;
     },
+  });
+}
+
+export function useDocumentsWithStatusSummary(
+  patientId: string,
+  status?: DocumentQueryInput,
+) {
+  const normalized = normalizeDocumentQuery(status);
+
+  return useSmartQuery<DocumentsListResponse>({
+    key: [
+      "documents-with-status-summary",
+      patientId,
+      normalized?.status ?? null,
+      normalized?.limit ?? null,
+    ],
+    fetcher: () =>
+      requestPatientDocumentsWithStatusSummary(patientId, normalized),
+    staleTime: 2 * 60 * 1000,
+    cacheTime: 5 * 60 * 1000,
+    retry: 3,
   });
 }
 
@@ -181,6 +222,111 @@ export function useInfiniteDocuments(
   }, [refetch, shouldPoll]);
 
   return infiniteQuery;
+}
+
+export function useInfiniteDocumentsWithStatusSummary(
+  patientId: string,
+  status?: DocumentQueryInput,
+) {
+  const baseOptions = normalizeDocumentQuery(status);
+  const baseLimit = Math.max(
+    typeof baseOptions?.limit === "number" && !Number.isNaN(baseOptions.limit)
+      ? baseOptions.limit
+      : 0,
+    INFINITE_DOCUMENTS_PAGE_SIZE,
+  );
+  const [requestedLimit, setRequestedLimit] = useState(baseLimit);
+  const statusKey = baseOptions?.status ?? null;
+  const resetKey = `${patientId}:${statusKey ?? ""}:${baseLimit}`;
+  const previousResetKeyRef = useRef(resetKey);
+
+  useEffect(() => {
+    if (previousResetKeyRef.current !== resetKey) {
+      previousResetKeyRef.current = resetKey;
+      setRequestedLimit(baseLimit);
+    }
+  }, [baseLimit, resetKey]);
+
+  const fetchCurrentLimit = async () => {
+    const options = baseOptions
+      ? { ...baseOptions, limit: requestedLimit }
+      : { limit: requestedLimit };
+    const response = await requestPatientDocumentsWithStatusSummary(
+      patientId,
+      options,
+    );
+    const documents = response.documents;
+
+    return {
+      documents,
+      hasMore: documents.length === requestedLimit,
+      statusSummary: response.statusSummary,
+      totalCount: documents.length,
+    };
+  };
+
+  const infiniteQuery = useSmartQuery<{
+    documents: PatientDocumentSummary[];
+    statusSummary?: DocumentStatusSummary;
+    hasMore: boolean;
+    totalCount: number;
+  }>({
+    key: [
+      "documents-with-status-summary",
+      patientId,
+      statusKey,
+      requestedLimit,
+      "infinite",
+    ],
+    fetcher: fetchCurrentLimit,
+    staleTime: 2 * 60 * 1000,
+    cacheTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
+  });
+
+  const documents = infiniteQuery.data?.documents ?? [];
+  const statusSummary = infiniteQuery.data?.statusSummary;
+  const hasMore = infiniteQuery.data?.hasMore ?? false;
+  const totalCount = infiniteQuery.data?.totalCount ?? 0;
+  const { refetch } = infiniteQuery;
+  const hasActiveDocuments = documents.some((doc) =>
+    ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
+  );
+  const pendingCount =
+    (statusSummary?.perStatus.pending ?? 0) +
+    (statusSummary?.perStatus.processing ?? 0);
+  const shouldPoll = hasActiveDocuments || pendingCount > 0;
+
+  useEffect(() => {
+    if (!shouldPoll) {
+      return undefined;
+    }
+
+    const interval = window.setInterval(() => {
+      refetch();
+    }, DOCUMENTS_POLL_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [refetch, shouldPoll]);
+
+  const loadMore = async () => {
+    if (!hasMore) return;
+    setRequestedLimit((current) => current + INFINITE_DOCUMENTS_PAGE_SIZE);
+  };
+
+  return {
+    ...infiniteQuery,
+    data: documents,
+    hasMore,
+    totalCount,
+    loadMore,
+    isLoadingMore: infiniteQuery.isFetching && documents.length > 0,
+    statusSummary,
+    isStatusSummaryLoading: infiniteQuery.isLoading && !statusSummary,
+    refetchStatusSummary: refetch,
+  };
 }
 
 // Hook for document status summary

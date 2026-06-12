@@ -37,6 +37,7 @@ export type {
   DocumentPriority,
   DocumentStatus,
   DocumentStatusSummary,
+  DocumentsListResponse,
   DocumentsQueryOptions,
   DocumentTextPayload,
   PatientBiomarkerReading,

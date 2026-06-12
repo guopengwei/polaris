@@ -126,12 +126,54 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
   } = await import("~/lib/guidelines/nccn.server");
   const guidelineSummaries = getNccnGuidelineSummaries();
 
-  // Get user's selected guideline
-  const selection = await db
+  // Start independent D1 reads early and keep them as separate promises.
+  const selectionPromise = db
     .select()
     .from(userGuidelineSelections)
     .where(eq(userGuidelineSelections.patientId, user.id))
     .limit(1);
+  const allAnalysesPromise = fetchGuidelineAnalyses(user.id, {
+    language: aiLanguage,
+  });
+  const jobsPromise = fetchGuidelineJobs(user.id, { language: aiLanguage });
+  const snapshotPromise = ensureLatestSnapshot(db, user.id, {
+    language: aiLanguage,
+  });
+  const hasMismatchRunsPromise = db
+    .select({ one: sql<number>`1` })
+    .from(guidelineAnalysisRuns)
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, user.id),
+        eq(guidelineAnalysisRuns.audience, "patient"),
+        ne(
+          sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
+          aiLanguage,
+        ),
+      ),
+    )
+    .limit(1)
+    .then((rows) => rows.length > 0);
+  const hasMismatchJobsPromise = db
+    .select({ one: sql<number>`1` })
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, user.id),
+        eq(guidelineJobs.audience, "patient"),
+        ne(
+          sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+          aiLanguage,
+        ),
+      ),
+    )
+    .limit(1)
+    .then((rows) => rows.length > 0);
+
+  const [selection, allAnalyses] = await Promise.all([
+    selectionPromise,
+    allAnalysesPromise,
+  ]);
 
   const storedSelectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
   const selectedGuidelineId = storedSelectedGuidelineId
@@ -142,51 +184,6 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
     ? getNccnGuidelineReference(selectedGuidelineId)
     : null;
 
-  // Compute the latest snapshot hash used for guideline jobs so the UI can
-  // associate pending jobs with the correct context.
-  const [allAnalyses, jobs, snapshot, hasMismatchRuns, hasMismatchJobs] =
-    await Promise.all([
-      fetchGuidelineAnalyses(user.id, { language: aiLanguage }),
-      fetchGuidelineJobs(user.id, { language: aiLanguage }),
-      ensureLatestSnapshot(db, user.id, { language: aiLanguage }),
-      db
-        .select({ one: sql<number>`1` })
-        .from(guidelineAnalysisRuns)
-        .where(
-          and(
-            eq(guidelineAnalysisRuns.patientId, user.id),
-            eq(guidelineAnalysisRuns.audience, "patient"),
-            ne(
-              sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
-              aiLanguage,
-            ),
-          ),
-        )
-        .limit(1)
-        .then((rows) => rows.length > 0),
-      db
-        .select({ one: sql<number>`1` })
-        .from(guidelineJobs)
-        .where(
-          and(
-            eq(guidelineJobs.patientId, user.id),
-            eq(guidelineJobs.audience, "patient"),
-            ne(
-              sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
-              aiLanguage,
-            ),
-          ),
-        )
-        .limit(1)
-        .then((rows) => rows.length > 0),
-    ]);
-  const hasLanguageMismatchData = hasMismatchRuns || hasMismatchJobs;
-  const snapshotHash = snapshot?.inputHash ?? null;
-  const latestSnapshotDataHash = getSnapshotDataHash(
-    snapshot?.metadata ?? null,
-  );
-  const latestSnapshotDocumentCount = snapshot?.documentCount ?? null;
-
   // Get current analysis for selected guideline
   const currentAnalysis = selectedGuidelineId
     ? (allAnalyses.find(
@@ -196,6 +193,32 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
       ) ?? null)
     : null;
 
+  const analysisSnapshotPromise = currentAnalysis?.contextHash
+    ? db.query.patientContextSnapshots.findFirst({
+        where: and(
+          eq(patientContextSnapshots.patientId, user.id),
+          eq(patientContextSnapshots.inputHash, currentAnalysis.contextHash),
+        ),
+      })
+    : Promise.resolve(null);
+
+  // Compute the latest snapshot hash used for guideline jobs so the UI can
+  // associate pending jobs with the correct context.
+  const [jobs, snapshot, hasMismatchRuns, hasMismatchJobs, analysisSnapshot] =
+    await Promise.all([
+      jobsPromise,
+      snapshotPromise,
+      hasMismatchRunsPromise,
+      hasMismatchJobsPromise,
+      analysisSnapshotPromise,
+    ]);
+  const hasLanguageMismatchData = hasMismatchRuns || hasMismatchJobs;
+  const snapshotHash = snapshot?.inputHash ?? null;
+  const latestSnapshotDataHash = getSnapshotDataHash(
+    snapshot?.metadata ?? null,
+  );
+  const latestSnapshotDocumentCount = snapshot?.documentCount ?? null;
+
   let analysisSnapshotDocumentCount: number | null = null;
   let analysisSnapshotDataHash: string | null = null;
   if (currentAnalysis?.contextHash) {
@@ -203,14 +226,6 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
       analysisSnapshotDocumentCount = snapshot.documentCount;
       analysisSnapshotDataHash = latestSnapshotDataHash;
     } else {
-      const analysisSnapshot = await db.query.patientContextSnapshots.findFirst(
-        {
-          where: and(
-            eq(patientContextSnapshots.patientId, user.id),
-            eq(patientContextSnapshots.inputHash, currentAnalysis.contextHash),
-          ),
-        },
-      );
       analysisSnapshotDocumentCount = analysisSnapshot?.documentCount ?? null;
       analysisSnapshotDataHash = getSnapshotDataHash(
         analysisSnapshot?.metadata ?? null,

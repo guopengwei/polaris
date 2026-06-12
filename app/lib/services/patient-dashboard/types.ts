@@ -162,4 +162,9 @@ export type DocumentsQueryOptions = {
   status?: DocumentStatus;
 };
 
+export type DocumentsListResponse = {
+  documents: PatientDocumentSummary[];
+  statusSummary?: DocumentStatusSummary;
+};
+
 export type DocumentAnnotation = DocumentAnnotationRecord;

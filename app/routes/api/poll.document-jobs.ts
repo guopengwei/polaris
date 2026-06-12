@@ -8,7 +8,7 @@ import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function toIsoString(value: Date | null) {
-  return value ? value.toISOString() : "";
+  return value ? value.toISOString() : null;
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -98,6 +98,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data({
     signature,
+    documentStatus: document.status,
     hasPendingJobs: jobs.some((job) => isPendingPollingStatus(job.status)),
+    jobs: jobs.map((job) => ({
+      id: job.id,
+      status: job.status,
+      currentStage: job.currentStage,
+      updatedAt: toIsoString(job.updatedAt),
+      completedAt: toIsoString(job.completedAt),
+      lastError: job.lastError,
+    })),
   });
 }
