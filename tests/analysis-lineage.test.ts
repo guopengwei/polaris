@@ -357,6 +357,53 @@ describe("analysis lineage helpers", () => {
     });
   });
 
+  it("falls back to caregiver guideline seeds when no patient seed exists", async () => {
+    const patientId = randomUUID();
+    const now = new Date("2026-06-12T00:00:00.000Z");
+
+    await seedPatient(patientId, now);
+    const snapshotId = await seedSnapshot({
+      patientId,
+      contextHash: "ctx-caregiver-guideline",
+      documentIds: [],
+      at: now,
+    });
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: "caregiver-run",
+      patientId,
+      guidelineId: "nccn-colon",
+      audience: "caregiver",
+      snapshotId,
+      contextHash: "ctx-caregiver-guideline",
+      language: "en",
+      summary: "Caregiver summary",
+      sections: null,
+      analysis: "caregiver-generated treatment path",
+      pdfKey: null,
+      status: "completed",
+      currentStage: "completed",
+      model: "test-model",
+      latencyMs: 10,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await expect(
+      loadGuidelineContextSeed({
+        db: context.db,
+        patientId,
+        contextHash: "ctx-caregiver-guideline",
+        language: "en",
+      }),
+    ).resolves.toMatchObject({
+      analysisRunId: "caregiver-run",
+      summary: "Caregiver summary",
+      analysis: "caregiver-generated treatment path",
+    });
+  });
+
   it("loads trial match seeds in ranking order", async () => {
     const patientId = randomUUID();
     const now = new Date("2026-06-12T00:00:00.000Z");

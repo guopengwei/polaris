@@ -17,12 +17,18 @@ import {
   it,
   vi,
 } from "vitest";
+import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "~/../workers/trial-matcher/constants";
 import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import {
+  analysisLineage,
   clinicalTrialMatches,
   creditBalances,
   creditTransactions,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  guidelineAnalysisRuns,
   jobPaymentRecords,
   llmJobs,
   patientContextSnapshots,
@@ -31,6 +37,10 @@ import {
 } from "~/lib/database/schema";
 import { processJobPayment } from "~/lib/services/payment-gate.server";
 
+import {
+  seedLineageDocumentWithInsights,
+  seedLineageSnapshot,
+} from "./utils/analysis-lineage-fixtures";
 import { createTestContext } from "./utils/test-env";
 
 function createExecutionContext() {
@@ -97,9 +107,14 @@ describe("trial matcher worker payment settlement", () => {
     await db.delete(jobPaymentRecords).run();
     await db.delete(creditTransactions).run();
     await db.delete(creditBalances).run();
+    await db.delete(analysisLineage).run();
     await db.delete(clinicalTrialMatches).run();
     await db.delete(llmJobs).run();
     await db.delete(trialMatchingJobs).run();
+    await db.delete(guidelineAnalysisRuns).run();
+    await db.delete(documentInsights).run();
+    await db.delete(documentProcessingJobs).run();
+    await db.delete(documents).run();
     await db.delete(patientContextSnapshots).run();
     await db.delete(user).run();
     context.queues.trialMatching.drain();
@@ -176,6 +191,39 @@ describe("trial matcher worker payment settlement", () => {
       generatedAt: now,
       lastAccessedAt: now,
       createdAt: now,
+    });
+  }
+
+  async function seedGuidelineAnalysis(input: {
+    runId: string;
+    patientId: string;
+    snapshotId: string;
+    contextHash: string;
+    summary?: string | null;
+    analysis: string;
+    language?: string;
+  }): Promise<void> {
+    const now = new Date();
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: input.runId,
+      patientId: input.patientId,
+      guidelineId: "nccn-lung-v1",
+      audience: "patient",
+      snapshotId: input.snapshotId,
+      contextHash: input.contextHash,
+      language: input.language ?? "en",
+      summary: input.summary ?? null,
+      sections: null,
+      analysis: input.analysis,
+      pdfKey: null,
+      status: "completed",
+      currentStage: "completed",
+      model: "test-model",
+      latencyMs: 12,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
     });
   }
 
@@ -806,6 +854,208 @@ describe("trial matcher worker payment settlement", () => {
     expect(job?.matchCount).toBe(0);
   });
 
+  it("search phase seeds trial matching from completed guideline analysis", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-guideline-seeded-search";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedGuidelineAnalysis({
+      runId: randomUUID(),
+      patientId,
+      snapshotId,
+      contextHash,
+      summary: "Guideline summary",
+      analysis: "guideline-supported treatment path",
+    });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const searchSpy = vi
+      .spyOn(TrialMatcherEngine.prototype, "runSearchPhase")
+      .mockResolvedValue({
+        searchTerms: {
+          condition: "Lung Cancer",
+          biomarkers: ["EGFR"],
+          location: "Any location",
+          conditionKeywords: ["lung cancer"],
+          keywords: [],
+          mutationKeywords: ["EGFR"],
+          negativeKeywords: [],
+          demographics: {},
+        },
+        trials: [
+          {
+            nct_id: "NCT00000012",
+            title: "Guideline Seeded Trial",
+            status: "Recruiting",
+            statusKey: "RECRUITING",
+            location: "Boston, MA",
+            eligibility_criteria: "EGFR mutation required",
+            fitScore: 80,
+          },
+        ],
+        pendingAssessments: [{ index: 0, trialKey: "NCT00000012-0" }],
+        assessmentBatches: [
+          [
+            {
+              trialKey: "NCT00000012-0",
+              trialTitle: "Guideline Seeded Trial",
+              nctId: "NCT00000012",
+              eligibilityCriteria: "EGFR mutation required",
+            },
+          ],
+        ],
+        provisionalCount: 1,
+        preAssessmentReasons: { 0: [] },
+      });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      metadata: { phase: "search" },
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(searchSpy).toHaveBeenCalledOnce();
+    expect(searchSpy.mock.calls[0]?.[0]).toMatchObject({
+      guidelineSeed: expect.stringContaining(
+        "guideline-supported treatment path",
+      ),
+    });
+
+    const { loadCheckpoint } = await import(
+      "~/../workers/trial-matcher/checkpoint"
+    );
+    const checkpoint = (await loadCheckpoint(context.env.APP_KV, jobId)) as {
+      guidelineSeed?: string | null;
+    } | null;
+    expect(checkpoint?.guidelineSeed).toContain(
+      "guideline-supported treatment path",
+    );
+  });
+
+  it("bounds guideline seed text before storing checkpoint prompts", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-guideline-seed-bounded";
+    const jobId = randomUUID();
+    const longAnalysis = [
+      "guideline-supported treatment path",
+      "A".repeat(TRIAL_GUIDELINE_SEED_MAX_CHARS + 500),
+      "unbounded-tail-marker",
+    ].join("\n");
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedGuidelineAnalysis({
+      runId: randomUUID(),
+      patientId,
+      snapshotId,
+      contextHash,
+      summary: "Guideline summary",
+      analysis: longAnalysis,
+    });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const searchSpy = vi
+      .spyOn(TrialMatcherEngine.prototype, "runSearchPhase")
+      .mockResolvedValue({
+        searchTerms: {
+          condition: "Lung Cancer",
+          biomarkers: ["EGFR"],
+          location: "Any location",
+          conditionKeywords: ["lung cancer"],
+          keywords: [],
+          mutationKeywords: ["EGFR"],
+          negativeKeywords: [],
+          demographics: {},
+        },
+        trials: [
+          {
+            nct_id: "NCT00000014",
+            title: "Bounded Guideline Seed Trial",
+            status: "Recruiting",
+            statusKey: "RECRUITING",
+            location: "Boston, MA",
+            eligibility_criteria: "EGFR mutation required",
+            fitScore: 80,
+          },
+        ],
+        pendingAssessments: [{ index: 0, trialKey: "NCT00000014-0" }],
+        assessmentBatches: [
+          [
+            {
+              trialKey: "NCT00000014-0",
+              trialTitle: "Bounded Guideline Seed Trial",
+              nctId: "NCT00000014",
+              eligibilityCriteria: "EGFR mutation required",
+            },
+          ],
+        ],
+        provisionalCount: 1,
+        preAssessmentReasons: { 0: [] },
+      });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      metadata: { phase: "search" },
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    const seedText = searchSpy.mock.calls[0]?.[0].guidelineSeed ?? "";
+    expect(seedText).toContain("guideline-supported treatment path");
+    expect(seedText).not.toContain("unbounded-tail-marker");
+    expect(seedText.length).toBeLessThanOrEqual(TRIAL_GUIDELINE_SEED_MAX_CHARS);
+
+    const { loadCheckpoint } = await import(
+      "~/../workers/trial-matcher/checkpoint"
+    );
+    const checkpoint = await loadCheckpoint(context.env.APP_KV, jobId);
+    expect(checkpoint?.guidelineSeed).toBe(seedText);
+  });
+
   it("assess phase processes batch and enqueues finalize", async () => {
     const patientId = await seedPatient();
     const snapshotId = randomUUID();
@@ -1049,6 +1299,140 @@ describe("trial matcher worker payment settlement", () => {
       patientId,
       language: "en",
     });
+  });
+
+  it("finalize phase records latest document insight lineage", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-multiphase-lineage";
+    const jobId = randomUUID();
+    const documentId = randomUUID();
+    const olderInsightJobId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const now = new Date();
+
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash,
+      at: now,
+      summary: "Patient with EGFR mutation",
+      documentIds: [documentId],
+    });
+    await seedLineageDocumentWithInsights(context.db, {
+      patientId,
+      documentId,
+      olderInsightJobId,
+      latestInsightJobId,
+      at: now,
+    });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+      status: "processing",
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const { saveCheckpoint } = await import(
+      "~/../workers/trial-matcher/checkpoint"
+    );
+    await saveCheckpoint(context.env.APP_KV, jobId, {
+      searchTerms: {
+        condition: "Lung Cancer",
+        biomarkers: ["EGFR"],
+        location: "Any location",
+        conditionKeywords: ["lung cancer"],
+        keywords: [],
+        mutationKeywords: ["EGFR"],
+        negativeKeywords: [],
+        demographics: {},
+      },
+      trials: [
+        {
+          nct_id: "NCT00000013",
+          title: "Lineage Trial",
+          status: "Recruiting",
+          statusKey: "RECRUITING",
+          location: "Boston, MA",
+          eligibility_criteria: "EGFR mutation required",
+        },
+      ],
+      pendingAssessments: [{ index: 0, trialKey: "NCT00000013-0" }],
+      assessmentBatches: [
+        [
+          {
+            trialKey: "NCT00000013-0",
+            trialTitle: "Lineage Trial",
+            nctId: "NCT00000013",
+            eligibilityCriteria: "EGFR mutation required",
+          },
+        ],
+      ],
+      assessedResults: {
+        "NCT00000013-0": {
+          decision: "Likely Eligible",
+          rationale: "Patient meets criteria",
+          matched_criteria: ["EGFR mutation"],
+          missing_information: [],
+          relevanceScore: 90,
+        },
+      },
+      currentBatchIndex: 1,
+      contextSummary: "Patient with EGFR mutation",
+      contextHash,
+      language: "en",
+      patientId,
+      preAssessmentReasons: { 0: [] },
+    });
+
+    vi.spyOn(
+      TrialMatcherEngine.prototype,
+      "runFinalizePhase",
+    ).mockResolvedValue(1);
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      metadata: {
+        phase: "finalize",
+        kvCheckpointKey: `trial-checkpoint:${jobId}`,
+      },
+    });
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    const lineage = await context.db.select().from(analysisLineage);
+    expect(lineage).toEqual([
+      expect.objectContaining({
+        patientId,
+        contextHash,
+        analysisType: "trial_matching_job",
+        analysisRunId: jobId,
+        documentId,
+        documentInsightId: latestInsightJobId,
+      }),
+    ]);
   });
 
   it("runtime-v2 search phase claims canonical job and enqueues canonical assess continuation", async () => {

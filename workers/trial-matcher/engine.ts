@@ -105,6 +105,7 @@ export class TrialMatcherEngine {
     contextHash: string,
     language?: string,
     overrides?: MatchTrialsInput["searchOverrides"],
+    guidelineSeed?: string | null,
   ): string {
     const normalizedLanguage = normalizeQueueLanguage(language);
     const overrideSignature =
@@ -119,7 +120,7 @@ export class TrialMatcherEngine {
           })
         : "";
 
-    return `${contextHash}:${normalizedLanguage}:${overrideSignature}`;
+    return `${contextHash}:${normalizedLanguage}:${overrideSignature}:${guidelineSeed ?? ""}`;
   }
 
   private setSearchTermsCache(key: string, terms: TrialSearchTerms): void {
@@ -157,12 +158,17 @@ export class TrialMatcherEngine {
       contextHash,
       input.language,
       input.searchOverrides,
+      input.guidelineSeed,
     );
     const cachedTerms = this.searchTermsCache.get(searchCacheKey);
     const searchTerms =
       cachedTerms ??
       this.applySearchOverrides(
-        await this.extractSearchTerms(input.contextSummary, input.language),
+        await this.extractSearchTerms(
+          input.contextSummary,
+          input.language,
+          input.guidelineSeed,
+        ),
         input.searchOverrides,
       );
     if (!cachedTerms) {
@@ -270,6 +276,7 @@ export class TrialMatcherEngine {
         batchRequests,
         searchTerms,
         input.language,
+        input.guidelineSeed,
       );
       for (const pending of pendingAssessments) {
         const assessment =
@@ -354,12 +361,17 @@ export class TrialMatcherEngine {
       contextHash,
       input.language,
       input.searchOverrides,
+      input.guidelineSeed,
     );
     const cachedTerms = this.searchTermsCache.get(searchCacheKey);
     const searchTerms =
       cachedTerms ??
       this.applySearchOverrides(
-        await this.extractSearchTerms(input.contextSummary, input.language),
+        await this.extractSearchTerms(
+          input.contextSummary,
+          input.language,
+          input.guidelineSeed,
+        ),
         input.searchOverrides,
       );
     if (!cachedTerms) {
@@ -489,12 +501,14 @@ export class TrialMatcherEngine {
     contextSummary: string,
     searchTerms: TrialSearchTerms,
     language?: string,
+    guidelineSeed?: string | null,
   ): Promise<Record<string, TrialAssessment>> {
     const results = await this.assessTrialsWithLlm(
       contextSummary,
       batch,
       searchTerms,
       language,
+      guidelineSeed,
     );
     // Convert Map to plain object for KV serialization
     const obj: Record<string, TrialAssessment> = {};
@@ -602,6 +616,7 @@ export class TrialMatcherEngine {
     contextSummary: string;
     contextHash: string;
     language?: string;
+    guidelineSeed?: string | null;
   }): Promise<{
     decision: string;
     rationale: string;
@@ -624,6 +639,7 @@ export class TrialMatcherEngine {
     const searchTerms = await this.extractSearchTerms(
       input.contextSummary,
       input.language,
+      input.guidelineSeed,
     );
 
     // Score the trial for fit
@@ -644,6 +660,7 @@ export class TrialMatcherEngine {
       trial.eligibility_criteria,
       searchTerms,
       input.language,
+      input.guidelineSeed,
     );
 
     // Enrich with signals
@@ -734,6 +751,7 @@ export class TrialMatcherEngine {
   private async extractSearchTerms(
     patientContext: string,
     language?: string,
+    guidelineSeed?: string | null,
   ): Promise<TrialSearchTerms> {
     let raw: string | null = null;
     const safeContext = this.truncateWithWarning(
@@ -741,7 +759,11 @@ export class TrialMatcherEngine {
       MAX_CONTEXT_CHARS,
       "Patient context (extractSearchTerms)",
     );
-    const prompt = buildSearchTermsPrompt({ safeContext, language });
+    const prompt = buildSearchTermsPrompt({
+      safeContext,
+      guidelineSeed,
+      language,
+    });
 
     try {
       raw = await this.callModelWithFallback(
@@ -752,7 +774,11 @@ export class TrialMatcherEngine {
         },
         {
           namespace: "trial-matcher:extract-terms",
-          fingerprintParts: [patientContext, language ?? "en"],
+          fingerprintParts: [
+            patientContext,
+            guidelineSeed ?? "",
+            language ?? "en",
+          ],
           ttlSeconds: 60 * 60 * 6, // 6h
         },
       );
@@ -1480,6 +1506,7 @@ export class TrialMatcherEngine {
     eligibilityCriteria: string,
     searchSignals: TrialSearchTerms,
     language?: string,
+    guidelineSeed?: string | null,
   ): Promise<TrialAssessment> {
     let raw: string | null = null;
     const safeContext = this.truncateWithWarning(
@@ -1499,6 +1526,7 @@ export class TrialMatcherEngine {
       trialTitle,
       nctId,
       searchSignals,
+      guidelineSeed,
       language,
     });
 
@@ -1517,6 +1545,7 @@ export class TrialMatcherEngine {
             trialTitle,
             nctId,
             JSON.stringify(searchSignals),
+            guidelineSeed ?? "",
             language ?? "en",
           ],
           ttlSeconds: 60 * 60 * 12, // 12h
@@ -1585,6 +1614,7 @@ export class TrialMatcherEngine {
     trials: TrialAssessmentRequest[],
     searchSignals: TrialSearchTerms,
     language?: string,
+    guidelineSeed?: string | null,
   ): Promise<Map<string, TrialAssessment>> {
     const results = new Map<string, TrialAssessment>();
     if (trials.length === 0) {
@@ -1621,6 +1651,7 @@ export class TrialMatcherEngine {
           languageInstruction,
           searchSignals,
           language,
+          guidelineSeed,
         );
         for (const [trialKey, assessment] of batchResults) {
           results.set(trialKey, assessment);
@@ -1701,6 +1732,7 @@ export class TrialMatcherEngine {
     languageInstruction: string,
     searchSignals: TrialSearchTerms,
     language?: string,
+    guidelineSeed?: string | null,
   ): Promise<Map<string, TrialAssessment>> {
     const results = new Map<string, TrialAssessment>();
     const skippedReasons: { notObject: number; missingTrialKey: number } = {
@@ -1712,6 +1744,7 @@ export class TrialMatcherEngine {
       safeContext,
       searchSignalText,
       trials: batch,
+      guidelineSeed,
     });
 
     try {
@@ -1727,6 +1760,7 @@ export class TrialMatcherEngine {
             safeContext,
             trialsSection,
             JSON.stringify(searchSignals),
+            guidelineSeed ?? "",
             language ?? "en",
           ],
           ttlSeconds: 60 * 60 * 6, // 6h

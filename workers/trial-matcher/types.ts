@@ -59,6 +59,7 @@ export type MatchTrialsInput = {
   contextSummary: string;
   contextHash?: string;
   language?: string;
+  guidelineSeed?: string | null;
   assessmentLimit?: number;
   strictLocation?: boolean;
   searchOverrides?: Partial<

@@ -3,6 +3,7 @@ import type { PreparedTrialAssessment, TrialSearchTerms } from "./types";
 
 export function buildSearchTermsPrompt(input: {
   safeContext: string;
+  guidelineSeed?: string | null;
   language?: string;
 }): string {
   const languageNote =
@@ -21,6 +22,7 @@ Rules:
 
 Patient Summary:
 ${input.safeContext}
+${formatGuidelineSeedBlock(input.guidelineSeed)}
 
 Return ONLY a JSON object with:
 {
@@ -48,6 +50,7 @@ export function buildEligibilityPrompt(input: {
   trialTitle: string;
   nctId: string;
   searchSignals: TrialSearchTerms;
+  guidelineSeed?: string | null;
   language?: string;
 }): string {
   const languageInstruction =
@@ -60,6 +63,7 @@ Perform a rigorous step-by-step analysis comparing the Patient Summary against t
 
 Patient Summary:
 ${input.safeContext}
+${formatGuidelineSeedBlock(input.guidelineSeed)}
 
 Trial: ${input.trialTitle}
 NCT ID: ${input.nctId}
@@ -98,6 +102,7 @@ export function buildAssessmentBatchPrompt(input: {
   safeContext: string;
   searchSignalText: string;
   trials: PreparedTrialAssessment[];
+  guidelineSeed?: string | null;
 }): { prompt: string; trialsSection: string } {
   const trialsSection = input.trials
     .map((trial) =>
@@ -114,10 +119,15 @@ export function buildAssessmentBatchPrompt(input: {
   const prompt =
     `${input.languageInstruction}You are an expert clinical research associate assessing patient eligibility for multiple clinical trials.\n` +
     "Compare the patient summary against each trial and reason carefully about inclusion and exclusion criteria.\n\n" +
-    `Patient Summary:\n${input.safeContext}\n\nPatient Matching Signals:\n${input.searchSignalText}\n\nTrials:\n${trialsSection}\n\n` +
+    `Patient Summary:\n${input.safeContext}\n${formatGuidelineSeedBlock(input.guidelineSeed)}\nPatient Matching Signals:\n${input.searchSignalText}\n\nTrials:\n${trialsSection}\n\n` +
     "Return ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, missing_information, and relevance_score (0-100).";
 
   return { prompt, trialsSection };
+}
+
+function formatGuidelineSeedBlock(guidelineSeed?: string | null): string {
+  const trimmed = guidelineSeed?.trim();
+  return trimmed ? `\nPrior Guideline Analysis:\n${trimmed}\n` : "";
 }
 
 export function buildBatchLanguageInstruction(language?: string): string {

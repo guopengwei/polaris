@@ -986,6 +986,52 @@ describe("TrialMatcherEngine", () => {
     expect(sentPrompt.length).toBeGreaterThan(5000);
   });
 
+  it("includes prior guideline analysis in search term prompts", async () => {
+    const patientId = "patient-guideline-seed";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "guideline-seed@example.com",
+      name: "Guideline Seed User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Lung Cancer",
+        conditionKeywords: [],
+        biomarkers: ["EGFR"],
+        location: "US",
+        keywords: [],
+        mutationKeywords: ["EGFR"],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({ studies: [] }),
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has metastatic lung cancer.",
+      contextHash: "ctx-guideline-seed",
+      guidelineSeed: "guideline-supported treatment path",
+    });
+
+    const callArgs = mockGenerateContent.mock.calls[0]?.[0] as {
+      contents: { parts: { text: string }[] }[];
+    };
+    const sentPrompt = callArgs?.contents[0]?.parts[0]?.text ?? "";
+
+    expect(sentPrompt).toContain("Prior Guideline Analysis:");
+    expect(sentPrompt).toContain("guideline-supported treatment path");
+  });
+
   it("respects location overrides even without the strict toggle", async () => {
     const patientId = "patient-location-filter";
 
