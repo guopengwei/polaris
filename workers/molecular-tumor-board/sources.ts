@@ -2,6 +2,7 @@ import type { getWorkerDb } from "@workers/shared/database";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import { documentInsights, documents } from "~/lib/database/schema";
+import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type {
   MolecularTumorBoardPayload,
   TumorBoardSourceDocument,
@@ -11,6 +12,7 @@ import { toIsoString } from "./utils";
 
 export async function getTumorBoardSourcesById(
   db: ReturnType<typeof getWorkerDb>,
+  r2: Pick<R2Bucket, "get">,
   patientId: string,
   sourceDocuments: MolecularTumorBoardPayload["sourceDocuments"],
 ): Promise<TumorBoardSources> {
@@ -38,11 +40,15 @@ export async function getTumorBoardSourcesById(
 
   const insights = await loadLatestDocumentInsights(db, documentIds);
   const docsById = new Map(candidateDocs.map((doc) => [doc.id, doc]));
-  const resolveDoc = (documentId: string): TumorBoardSourceDocument | null => {
+  const resolveDoc = async (
+    documentId: string,
+  ): Promise<TumorBoardSourceDocument | null> => {
     const doc = docsById.get(documentId);
     if (!doc) return null;
     const insight = insights.get(documentId);
-    const extractedText = insight?.markdown ?? insight?.extractedText ?? null;
+    if (!insight) return null;
+    const text = await readInsightTextArtifacts({ r2, insight });
+    const extractedText = text.markdown ?? text.extractedText ?? null;
     if (!extractedText) return null;
 
     return {
@@ -56,8 +62,8 @@ export async function getTumorBoardSourcesById(
   };
 
   return {
-    pathologyReport: resolveDoc(sourceDocuments.pathologyDocumentId),
-    genomicsReport: resolveDoc(sourceDocuments.genomicsDocumentId),
+    pathologyReport: await resolveDoc(sourceDocuments.pathologyDocumentId),
+    genomicsReport: await resolveDoc(sourceDocuments.genomicsDocumentId),
   };
 }
 
@@ -70,6 +76,8 @@ async function loadLatestDocumentInsights(
     {
       extractedText: string | null;
       markdown: string | null;
+      extractedTextStorageKey: string | null;
+      markdownStorageKey: string | null;
       updatedAt: number | Date | string | null;
     }
   >
@@ -83,6 +91,8 @@ async function loadLatestDocumentInsights(
             documentId: documentInsights.documentId,
             extractedText: documentInsights.extractedText,
             markdown: documentInsights.markdown,
+            extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+            markdownStorageKey: documentInsights.markdownStorageKey,
             updatedAt: documentInsights.updatedAt,
           })
           .from(documentInsights)
@@ -104,6 +114,8 @@ async function loadLatestDocumentInsights(
       {
         extractedText: row.extractedText,
         markdown: row.markdown,
+        extractedTextStorageKey: row.extractedTextStorageKey,
+        markdownStorageKey: row.markdownStorageKey,
         updatedAt: row.updatedAt,
       },
     ]),

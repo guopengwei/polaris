@@ -1,3 +1,4 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
@@ -11,6 +12,11 @@ import {
   timelineEvents,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
+import {
+  deleteInsightTextArtifacts,
+  deleteReplacedInsightTextArtifacts,
+  writeInsightTextArtifacts,
+} from "~/lib/documents/insight-artifacts";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 import { env } from "~/lib/env.server";
@@ -108,6 +114,25 @@ export async function updateDocumentMarkdown({
   const clinicalImplications = normalizeClinicalImplications(
     structured?.clinicalImplications,
   );
+  const r2 = getR2Binding();
+  const previousArtifactReferences = {
+    markdownStorageKey: insight.markdownStorageKey,
+    extractedTextStorageKey: insight.extractedTextStorageKey,
+  };
+  const artifactReferences = await writeInsightTextArtifacts({
+    r2,
+    patientId,
+    documentId,
+    jobId: insight.jobId,
+    markdown: trimmedMarkdown,
+    extractedText: trimmedMarkdown,
+  });
+  const artifactMetadata = JSON.stringify({
+    schemaVersion: 1,
+    storage: "r2",
+    writtenAt: now.toISOString(),
+    source: "manual_review",
+  });
 
   const updatedMetadata: Record<string, unknown> = {
     ...existingMetadata,
@@ -130,25 +155,50 @@ export async function updateDocumentMarkdown({
     reviewedAt: now.toISOString(),
   };
 
-  await db
-    .update(documentInsights)
-    .set({
-      markdown: trimmedMarkdown,
-      extractedText: trimmedMarkdown,
-      summary:
-        typeof summary === "string" && summary.trim()
-          ? summary.trim()
-          : insight.summary,
-      tokenCount,
-      insightMetadata: JSON.stringify(updatedMetadata),
-      extractionMetadata: JSON.stringify(updatedExtraction),
-      extractionMethod: structured ? "manual_review" : insight.extractionMethod,
-      clinicalImplications,
-      reviewedAt: now,
-      reviewedBy: actorId,
-      updatedAt: now,
-    })
-    .where(eq(documentInsights.jobId, insight.jobId));
+  try {
+    await db
+      .update(documentInsights)
+      .set({
+        markdown: null,
+        extractedText: null,
+        markdownStorageKey: artifactReferences.markdownStorageKey,
+        extractedTextStorageKey: artifactReferences.extractedTextStorageKey,
+        artifactMetadata,
+        summary:
+          typeof summary === "string" && summary.trim()
+            ? summary.trim()
+            : insight.summary,
+        tokenCount,
+        insightMetadata: JSON.stringify(updatedMetadata),
+        extractionMetadata: JSON.stringify(updatedExtraction),
+        extractionMethod: structured
+          ? "manual_review"
+          : insight.extractionMethod,
+        clinicalImplications,
+        reviewedAt: now,
+        reviewedBy: actorId,
+        updatedAt: now,
+      })
+      .where(eq(documentInsights.jobId, insight.jobId));
+  } catch (error) {
+    await deleteInsightTextArtifacts({
+      r2,
+      references: artifactReferences,
+    }).catch(() => undefined);
+    throw error;
+  }
+
+  await deleteReplacedInsightTextArtifacts({
+    r2,
+    previous: previousArtifactReferences,
+    next: artifactReferences,
+  }).catch((error) => {
+    console.warn("Failed to delete replaced manual review artifacts", {
+      documentId,
+      jobId: insight.jobId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  });
 
   await finalizeManualReview({
     documentId,

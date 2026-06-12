@@ -59,6 +59,11 @@ import {
   resolveGeminiIngestStrategy,
 } from "~/lib/documents/ingest-strategy";
 import {
+  deleteInsightTextArtifacts,
+  deleteReplacedInsightTextArtifacts,
+  writeInsightTextArtifacts,
+} from "~/lib/documents/insight-artifacts";
+import {
   createManualReviewMetadata,
   type ManualReviewReason,
 } from "~/lib/documents/manual-review";
@@ -709,6 +714,14 @@ async function cleanupStaleDocumentJobArtifacts(
   message: DocumentQueueMessage,
 ) {
   const db = getWorkerDb(env);
+  const [insight] = await db
+    .select({
+      markdownStorageKey: documentInsights.markdownStorageKey,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+    })
+    .from(documentInsights)
+    .where(eq(documentInsights.jobId, message.jobId))
+    .limit(1);
 
   await db
     .delete(documentInsights)
@@ -722,6 +735,21 @@ async function cleanupStaleDocumentJobArtifacts(
   await db
     .delete(documentEntities)
     .where(eq(documentEntities.jobId, message.jobId));
+
+  if (insight) {
+    try {
+      await deleteInsightTextArtifacts({
+        r2: getR2Binding(env),
+        references: insight,
+      });
+    } catch (error) {
+      console.warn("Failed to delete stale document insight artifacts", {
+        documentId: message.documentId,
+        jobId: message.jobId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
 }
 
 async function writeTerminalDocumentType(
@@ -830,6 +858,29 @@ async function upsertDocumentInsight(
     }
   }
 
+  const [previousArtifactReferences] = await db
+    .select({
+      markdownStorageKey: documentInsights.markdownStorageKey,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+    })
+    .from(documentInsights)
+    .where(eq(documentInsights.jobId, message.jobId))
+    .limit(1);
+  const r2 = getR2Binding(env);
+  const artifactReferences = await writeInsightTextArtifacts({
+    r2,
+    patientId: message.patientId,
+    documentId: message.documentId,
+    jobId: message.jobId,
+    markdown: ingestion.markdown,
+    extractedText: ingestion.extractedText,
+  });
+  const artifactMetadata = JSON.stringify({
+    schemaVersion: 1,
+    storage: "r2",
+    writtenAt: now.toISOString(),
+  });
+
   const insight: InsertDocumentInsight = {
     jobId: message.jobId,
     documentId: message.documentId,
@@ -837,8 +888,11 @@ async function upsertDocumentInsight(
     summary: ingestion.summary,
     clinicalImplications,
     highlights: null,
-    extractedText: ingestion.extractedText,
-    markdown: ingestion.markdown,
+    extractedText: null,
+    markdown: null,
+    extractedTextStorageKey: artifactReferences.extractedTextStorageKey,
+    markdownStorageKey: artifactReferences.markdownStorageKey,
+    artifactMetadata,
     extractionMethod: ingestion.extractionMethod,
     extractionMetadata: ingestion.extractionMetadata
       ? JSON.stringify(ingestion.extractionMetadata)
@@ -849,23 +903,48 @@ async function upsertDocumentInsight(
     updatedAt: now,
   };
 
-  await db
-    .insert(documentInsights)
-    .values(insight)
-    .onConflictDoUpdate({
-      target: [documentInsights.jobId],
-      set: {
-        summary: insight.summary,
-        clinicalImplications: insight.clinicalImplications,
-        insightMetadata: insight.insightMetadata,
-        extractedText: insight.extractedText,
-        markdown: insight.markdown,
-        extractionMethod: insight.extractionMethod,
-        extractionMetadata: insight.extractionMetadata,
-        tokenCount: insight.tokenCount,
-        updatedAt: now,
-      },
+  try {
+    await db
+      .insert(documentInsights)
+      .values(insight)
+      .onConflictDoUpdate({
+        target: [documentInsights.jobId],
+        set: {
+          summary: insight.summary,
+          clinicalImplications: insight.clinicalImplications,
+          insightMetadata: insight.insightMetadata,
+          extractedText: insight.extractedText,
+          markdown: insight.markdown,
+          extractedTextStorageKey: insight.extractedTextStorageKey,
+          markdownStorageKey: insight.markdownStorageKey,
+          artifactMetadata: insight.artifactMetadata,
+          extractionMethod: insight.extractionMethod,
+          extractionMetadata: insight.extractionMetadata,
+          tokenCount: insight.tokenCount,
+          updatedAt: now,
+        },
+      });
+  } catch (error) {
+    await deleteInsightTextArtifacts({
+      r2,
+      references: artifactReferences,
+    }).catch(() => undefined);
+    throw error;
+  }
+
+  if (previousArtifactReferences) {
+    await deleteReplacedInsightTextArtifacts({
+      r2,
+      previous: previousArtifactReferences,
+      next: artifactReferences,
+    }).catch((error) => {
+      console.warn("Failed to delete replaced document insight artifacts", {
+        documentId: message.documentId,
+        jobId: message.jobId,
+        error: error instanceof Error ? error.message : String(error),
+      });
     });
+  }
 
   return insight;
 }

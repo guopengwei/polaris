@@ -292,7 +292,25 @@ describe("worker mesh integration", () => {
       "Assistant Quick Take: therapy stable, monitor labs.",
     );
     expect(insight?.clinicalImplications).toBe("Key findings summarised.");
-    expect(insight?.markdown).toContain("# Oncology Report");
+    expect(insight?.markdown).toBeNull();
+    expect(insight?.extractedText).toBeNull();
+    expect(insight?.markdownStorageKey).toMatch(
+      new RegExp(
+        `^insights/${documentPayload.patientId}/${body.documentId}/${body.jobId}/.+\\.md$`,
+      ),
+    );
+    expect(insight?.extractedTextStorageKey).toMatch(
+      new RegExp(
+        `^insights/${documentPayload.patientId}/${body.documentId}/${body.jobId}/.+\\.txt$`,
+      ),
+    );
+    await expect(
+      (await env.R2.get(insight?.markdownStorageKey ?? ""))?.text(),
+    ).resolves.toContain("# Oncology Report");
+    await expect(
+      (await env.R2.get(insight?.extractedTextStorageKey ?? ""))?.text(),
+    ).resolves.toContain("Stable therapy plan.");
+    expect(insight?.artifactMetadata).toContain('"storage":"r2"');
     expect(insight?.tokenCount).toBeGreaterThan(0);
     const insightMeta = JSON.parse(insight?.insightMetadata ?? "{}") as {
       chunkManifest?: Array<{ id: string }>;

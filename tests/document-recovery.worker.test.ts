@@ -119,7 +119,27 @@ describe("document recovery worker", () => {
       where: eq(documentInsights.documentId, seeded.documentId),
     });
     expect(insight?.summary).toBe("Recovered report shows stable findings.");
-    expect(insight?.markdown).toContain("Recovered content");
+    expect(insight?.markdown).toBeNull();
+    expect(insight?.extractedText).toBeNull();
+    expect(insight?.markdownStorageKey).toMatch(
+      new RegExp(
+        `^insights/${seeded.patientId}/${seeded.documentId}/${seeded.jobId}/.+\\.md$`,
+      ),
+    );
+    expect(insight?.extractedTextStorageKey).toMatch(
+      new RegExp(
+        `^insights/${seeded.patientId}/${seeded.documentId}/${seeded.jobId}/.+\\.txt$`,
+      ),
+    );
+    await expect(
+      (await context.env.R2.get(insight?.markdownStorageKey ?? ""))?.text(),
+    ).resolves.toContain("Recovered content");
+    await expect(
+      (
+        await context.env.R2.get(insight?.extractedTextStorageKey ?? "")
+      )?.text(),
+    ).resolves.toContain("Recovered content");
+    expect(insight?.artifactMetadata).toContain('"storage":"r2"');
 
     const events = await context.db
       .select()
@@ -234,6 +254,13 @@ describe("document recovery worker", () => {
 
     recoverMock.mockImplementationOnce(async () => {
       const supersededAt = new Date(Date.now() + 1_000);
+      const staleMarkdownKey = `insights/${seeded.patientId}/${seeded.documentId}/${seeded.jobId}.md`;
+      const staleExtractedTextKey = `insights/${seeded.patientId}/${seeded.documentId}/${seeded.jobId}.txt`;
+      await context.env.R2.put(staleMarkdownKey, "stale recovery markdown");
+      await context.env.R2.put(
+        staleExtractedTextKey,
+        "stale recovery extracted text",
+      );
       await context.db.insert(documentProcessingJobs).values({
         id: newerJobId,
         documentId: seeded.documentId,
@@ -263,6 +290,9 @@ describe("document recovery worker", () => {
         extractionMethod: "gemini_image",
         extractionMetadata: null,
         insightMetadata: null,
+        markdownStorageKey: staleMarkdownKey,
+        extractedTextStorageKey: staleExtractedTextKey,
+        artifactMetadata: JSON.stringify({ storage: "r2" }),
         tokenCount: 1,
         reviewedAt: null,
         reviewedBy: null,
@@ -319,6 +349,8 @@ describe("document recovery worker", () => {
       .select()
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, seeded.documentId));
+    const staleMarkdownKey = `insights/${seeded.patientId}/${seeded.documentId}/${seeded.jobId}.md`;
+    const staleExtractedTextKey = `insights/${seeded.patientId}/${seeded.documentId}/${seeded.jobId}.txt`;
 
     expect(document?.status).toBe("processing");
     expect(document?.documentType).toBe("Recovered report");
@@ -334,6 +366,10 @@ describe("document recovery worker", () => {
     expect(payment?.paymentStatus).toBe("refunded");
     expect(insight).toBeUndefined();
     expect(events).toHaveLength(0);
+    await expect(context.env.R2.head(staleMarkdownKey)).resolves.toBeNull();
+    await expect(
+      context.env.R2.head(staleExtractedTextKey),
+    ).resolves.toBeNull();
   });
 });
 

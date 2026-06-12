@@ -1,3 +1,4 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   createLlmJob,
@@ -16,6 +17,7 @@ import {
   documents,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
+import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import {
@@ -200,6 +202,8 @@ async function loadLatestDocumentInsights(
     {
       extractedText: string | null;
       markdown: string | null;
+      extractedTextStorageKey: string | null;
+      markdownStorageKey: string | null;
       updatedAt: number | Date | string | null;
     }
   >
@@ -210,6 +214,8 @@ async function loadLatestDocumentInsights(
       documentId: documentInsights.documentId,
       extractedText: documentInsights.extractedText,
       markdown: documentInsights.markdown,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+      markdownStorageKey: documentInsights.markdownStorageKey,
       updatedAt: documentInsights.updatedAt,
     })
     .from(documentInsights)
@@ -229,6 +235,8 @@ async function loadLatestDocumentInsights(
       {
         extractedText: row.extractedText,
         markdown: row.markdown,
+        extractedTextStorageKey: row.extractedTextStorageKey,
+        markdownStorageKey: row.markdownStorageKey,
         updatedAt: row.updatedAt,
       },
     ]),
@@ -257,15 +265,21 @@ export async function getTumorBoardSources(
   const candidateIds = candidateDocs.map((doc) => doc.id);
   const insights = await loadLatestDocumentInsights(candidateIds);
 
-  const resolvedDocs = candidateDocs.map((doc) => {
-    const insight = insights.get(doc.id);
-    const extractedText = insight?.markdown ?? insight?.extractedText ?? null;
-    return {
-      ...doc,
-      extractedText,
-      insightUpdatedAt: insight?.updatedAt ?? null,
-    };
-  });
+  const r2 = getR2Binding();
+  const resolvedDocs = await Promise.all(
+    candidateDocs.map(async (doc) => {
+      const insight = insights.get(doc.id);
+      const text = insight
+        ? await readInsightTextArtifacts({ r2, insight })
+        : null;
+      const extractedText = text?.markdown ?? text?.extractedText ?? null;
+      return {
+        ...doc,
+        extractedText,
+        insightUpdatedAt: insight?.updatedAt ?? null,
+      };
+    }),
+  );
 
   const pathology = resolvedDocs.find(
     (doc) => isPathologyCandidate(doc) && Boolean(doc.extractedText),

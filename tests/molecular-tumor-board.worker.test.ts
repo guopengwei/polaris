@@ -639,6 +639,19 @@ describe("molecular tumor board worker", () => {
       createdAt: equalTimestampInsightAt,
       jobId: "mtb-tie-z-pathology",
     });
+    const pathologyMarkdownKey = `insights/${patientId}/${sources.pathologyReport.documentId}/mtb-tie-z-pathology.md`;
+    await context.env.R2.put(
+      pathologyMarkdownKey,
+      "R2 PATHOLOGY ARTIFACT TEXT",
+    );
+    await context.db
+      .update(documentInsights)
+      .set({
+        markdown: null,
+        extractedText: null,
+        markdownStorageKey: pathologyMarkdownKey,
+      })
+      .where(eq(documentInsights.jobId, "mtb-tie-z-pathology"));
     await insertInsight({
       patientId,
       documentId: sources.genomicsReport.documentId,
@@ -650,7 +663,18 @@ describe("molecular tumor board worker", () => {
       documentId: sources.genomicsReport.documentId,
       markdown: "NEWER GENOMICS TEXT",
       updatedAt: newerInsightAt,
+      jobId: "mtb-newer-genomics",
     });
+    const genomicsMarkdownKey = `insights/${patientId}/${sources.genomicsReport.documentId}/mtb-newer-genomics.md`;
+    await context.env.R2.put(genomicsMarkdownKey, "R2 GENOMICS ARTIFACT TEXT");
+    await context.db
+      .update(documentInsights)
+      .set({
+        markdown: null,
+        extractedText: null,
+        markdownStorageKey: genomicsMarkdownKey,
+      })
+      .where(eq(documentInsights.jobId, "mtb-newer-genomics"));
 
     const started = await startMolecularTumorBoardTask(context.env, {
       patientId,
@@ -694,8 +718,12 @@ describe("molecular tumor board worker", () => {
     await execution.flush();
 
     const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
-    expect(requestBody).toContain("EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT");
-    expect(requestBody).toContain("NEWER GENOMICS TEXT");
+    expect(requestBody).toContain("R2 PATHOLOGY ARTIFACT TEXT");
+    expect(requestBody).toContain("R2 GENOMICS ARTIFACT TEXT");
+    expect(requestBody).not.toContain(
+      "EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT",
+    );
+    expect(requestBody).not.toContain("NEWER GENOMICS TEXT");
     expect(requestBody).not.toContain("OLDER PATHOLOGY TEXT");
     expect(requestBody).not.toContain(
       "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",

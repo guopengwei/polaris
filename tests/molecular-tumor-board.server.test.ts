@@ -18,6 +18,7 @@ import { createTestContext } from "./utils/test-env";
 
 describe("molecular tumor board service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  let getTumorBoardSources: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSources;
   let startMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").startMolecularTumorBoardTask;
 
   beforeAll(async () => {
@@ -26,6 +27,7 @@ describe("molecular tumor board service", () => {
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/molecular-tumor-board.server");
+    getTumorBoardSources = module.getTumorBoardSources;
     startMolecularTumorBoardTask = module.startMolecularTumorBoardTask;
   });
 
@@ -94,7 +96,10 @@ describe("molecular tumor board service", () => {
     return caregiverId;
   }
 
-  async function seedDocuments(patientId: string) {
+  async function seedDocuments(
+    patientId: string,
+    { artifactBacked = false }: { artifactBacked?: boolean } = {},
+  ) {
     const { db } = context;
     const now = new Date();
 
@@ -125,11 +130,34 @@ describe("molecular tumor board service", () => {
       updatedAt: now,
     });
 
+    const pathologyMarkdownStorageKey = `insights/${patientId}/${pathologyId}/${pathologyJobId}/artifact.md`;
+    const pathologyExtractedTextStorageKey = `insights/${patientId}/${pathologyId}/${pathologyJobId}/artifact.txt`;
+    if (artifactBacked) {
+      await context.env.R2.put(
+        pathologyMarkdownStorageKey,
+        "Pathology findings from R2: Stage II adenocarcinoma.",
+      );
+      await context.env.R2.put(
+        pathologyExtractedTextStorageKey,
+        "Pathology extracted text from R2.",
+      );
+    }
+
     await db.insert(documentInsights).values({
       jobId: pathologyJobId,
       documentId: pathologyId,
       patientId,
-      extractedText: "Pathology findings: Stage II adenocarcinoma.",
+      extractedText: artifactBacked
+        ? null
+        : "Pathology findings: Stage II adenocarcinoma.",
+      markdown: null,
+      extractedTextStorageKey: artifactBacked
+        ? pathologyExtractedTextStorageKey
+        : null,
+      markdownStorageKey: artifactBacked ? pathologyMarkdownStorageKey : null,
+      artifactMetadata: artifactBacked
+        ? JSON.stringify({ schemaVersion: 1, storage: "r2" })
+        : null,
       createdAt: now,
       updatedAt: now,
     });
@@ -161,11 +189,34 @@ describe("molecular tumor board service", () => {
       updatedAt: now,
     });
 
+    const genomicsMarkdownStorageKey = `insights/${patientId}/${genomicsId}/${genomicsJobId}/artifact.md`;
+    const genomicsExtractedTextStorageKey = `insights/${patientId}/${genomicsId}/${genomicsJobId}/artifact.txt`;
+    if (artifactBacked) {
+      await context.env.R2.put(
+        genomicsMarkdownStorageKey,
+        "Genomics findings from R2: KRAS mutation detected.",
+      );
+      await context.env.R2.put(
+        genomicsExtractedTextStorageKey,
+        "Genomics extracted text from R2.",
+      );
+    }
+
     await db.insert(documentInsights).values({
       jobId: genomicsJobId,
       documentId: genomicsId,
       patientId,
-      extractedText: "Genomics findings: KRAS mutation detected.",
+      extractedText: artifactBacked
+        ? null
+        : "Genomics findings: KRAS mutation detected.",
+      markdown: null,
+      extractedTextStorageKey: artifactBacked
+        ? genomicsExtractedTextStorageKey
+        : null,
+      markdownStorageKey: artifactBacked ? genomicsMarkdownStorageKey : null,
+      artifactMetadata: artifactBacked
+        ? JSON.stringify({ schemaVersion: 1, storage: "r2" })
+        : null,
       createdAt: now,
       updatedAt: now,
     });
@@ -177,7 +228,9 @@ describe("molecular tumor board service", () => {
         documentType: "Pathology",
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
-        extractedText: "Pathology findings: Stage II adenocarcinoma.",
+        extractedText: artifactBacked
+          ? "Pathology findings from R2: Stage II adenocarcinoma."
+          : "Pathology findings: Stage II adenocarcinoma.",
       },
       genomicsReport: {
         documentId: genomicsId,
@@ -185,7 +238,9 @@ describe("molecular tumor board service", () => {
         documentType: "Genomics",
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
-        extractedText: "Genomics findings: KRAS mutation detected.",
+        extractedText: artifactBacked
+          ? "Genomics findings from R2: KRAS mutation detected."
+          : "Genomics findings: KRAS mutation detected.",
       },
     };
   }
@@ -232,6 +287,24 @@ describe("molecular tumor board service", () => {
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { action: string }).action).toBe("start");
+  });
+
+  it("discovers artifact-backed source documents", async () => {
+    const patientId = await seedPatient();
+    const seededSources = await seedDocuments(patientId, {
+      artifactBacked: true,
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport).toMatchObject({
+      documentId: seededSources.pathologyReport.documentId,
+      extractedText: "Pathology findings from R2: Stage II adenocarcinoma.",
+    });
+    expect(sources.genomicsReport).toMatchObject({
+      documentId: seededSources.genomicsReport.documentId,
+      extractedText: "Genomics findings from R2: KRAS mutation detected.",
+    });
   });
 
   it("uses a supplied task id in reserved mode without creating payment", async () => {

@@ -5,6 +5,7 @@ import {
   ThinkingLevel,
   type ToolListUnion,
 } from "@google/genai";
+import { getR2Binding } from "@workers/shared/bindings";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -1151,6 +1152,7 @@ async function processTask(
   try {
     const sources = await getTumorBoardSourcesById(
       db,
+      getR2Binding(context.env),
       message.patientId,
       payload.sourceDocuments,
     );
