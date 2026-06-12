@@ -38,7 +38,7 @@ export async function getTumorBoardSourcesById(
     return { pathologyReport: null, genomicsReport: null };
   }
 
-  const insights = await loadLatestDocumentInsights(db, documentIds);
+  const insights = await loadLatestDocumentInsights(db, patientId, documentIds);
   const docsById = new Map(candidateDocs.map((doc) => [doc.id, doc]));
   const resolveDoc = async (
     documentId: string,
@@ -53,6 +53,8 @@ export async function getTumorBoardSourcesById(
 
     return {
       documentId: doc.id,
+      documentInsightId: insight.documentInsightId,
+      sourceJobId: insight.sourceJobId,
       title: doc.title,
       documentType: doc.documentType,
       uploadedAt: toIsoString(doc.uploadedAt),
@@ -69,11 +71,14 @@ export async function getTumorBoardSourcesById(
 
 async function loadLatestDocumentInsights(
   db: ReturnType<typeof getWorkerDb>,
+  patientId: string,
   documentIds: readonly string[],
 ): Promise<
   Map<
     string,
     {
+      documentInsightId: string;
+      sourceJobId: string;
       extractedText: string | null;
       markdown: string | null;
       extractedTextStorageKey: string | null;
@@ -89,6 +94,8 @@ async function loadLatestDocumentInsights(
         const [row] = await db
           .select({
             documentId: documentInsights.documentId,
+            documentInsightId: documentInsights.jobId,
+            sourceJobId: documentInsights.jobId,
             extractedText: documentInsights.extractedText,
             markdown: documentInsights.markdown,
             extractedTextStorageKey: documentInsights.extractedTextStorageKey,
@@ -96,7 +103,12 @@ async function loadLatestDocumentInsights(
             updatedAt: documentInsights.updatedAt,
           })
           .from(documentInsights)
-          .where(eq(documentInsights.documentId, documentId))
+          .where(
+            and(
+              eq(documentInsights.patientId, patientId),
+              eq(documentInsights.documentId, documentId),
+            ),
+          )
           .orderBy(
             desc(documentInsights.updatedAt),
             desc(documentInsights.createdAt),
@@ -112,6 +124,8 @@ async function loadLatestDocumentInsights(
     rows.map((row) => [
       row.documentId,
       {
+        documentInsightId: row.documentInsightId,
+        sourceJobId: row.sourceJobId,
         extractedText: row.extractedText,
         markdown: row.markdown,
         extractedTextStorageKey: row.extractedTextStorageKey,

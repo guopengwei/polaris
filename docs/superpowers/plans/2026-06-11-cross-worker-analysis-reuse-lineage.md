@@ -1,18 +1,20 @@
 # Cross Worker Analysis Reuse And Lineage Implementation Plan
 
-> **Implementation status (2026-06-12):** Partially implemented and merged
-> locally on `main` through commits `30af12f`, `a62a92e`, and `ffda4a7`.
+> **Implementation status (2026-06-12):** Implemented and merged locally on
+> `main` through the lineage/reuse commit series.
 > Shipped pieces include the `analysis_lineage` table/helpers, guideline and
 > second-opinion lineage recording, second-opinion trial-match context reuse,
 > trial-matcher guideline seeding, and deep-search guideline seeding/downshift
-> with lineage backfill on completed queue redelivery. Remaining follow-ups are
-> lineage invalidation queries and molecular tumor board lineage coverage.
+> with lineage backfill on completed queue redelivery, the D1-safe invalidation
+> query surface, and molecular tumor board lineage coverage. Remaining work is
+> downstream use of the invalidation query surface where product flows need
+> selective refresh.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Reuse completed clinical analysis across guideline, trial matching, deep search, and second opinion workers, while recording which document insights fed each analysis run.
+**Goal:** Reuse completed clinical analysis across guideline, trial matching, deep search, second opinion, and molecular tumor board workers, while recording which document insights fed each analysis run.
 
-**Architecture:** Add a small `analysis_lineage` table keyed by analysis type/run id/document insight id. Record lineage whenever a worker completes against a patient context hash. Add shared lookup helpers that let workers seed prompts from a completed guideline analysis and existing trial matches for the same context hash without changing current per-feature caches.
+**Architecture:** Add a small `analysis_lineage` table keyed by analysis type/run id/document insight id. Record lineage whenever a worker completes against a patient context hash or, for MTB, the exact pathology/genomics insight rows selected for the prompt and tied to the report input hash. MTB's lineage `contextHash` is a provenance grouping key only, not a patient snapshot hash for cross-worker reuse. Add shared lookup helpers that let workers seed prompts from a completed guideline analysis and existing trial matches for the same context hash without changing current per-feature caches.
 
 **Tech Stack:** TypeScript, Drizzle ORM, Cloudflare Workers, Gemini prompts, D1 migrations, Vitest.
 
@@ -31,9 +33,13 @@
 - Modify `workers/trial-matcher/index.ts`: load guideline seed and pass it into search-term and assessment prompts.
 - Modify `workers/deep-search/index.ts` and `workers/deep-search/gemini-grounding.ts`: load guideline seed, skip or downshift broad round when a fresh seed exists, and include seed in final report prompt.
 - Modify `app/lib/services/patient-context.server.ts`: expose a helper that resolves latest document insight ids for a snapshot hash.
+- Modify `app/lib/services/analysis-lineage.server.ts`: expose document/insight impact queries with D1-safe chunking.
+- Modify `workers/molecular-tumor-board/index.ts`: record lineage for completed MTB reports against selected pathology/genomics documents.
 - Modify tests:
   - `tests/analysis-lineage.test.ts`
+  - `tests/analysis-lineage.server.test.ts`
   - `tests/guideline.worker.runtime.test.ts`
+  - `tests/molecular-tumor-board.worker.test.ts`
   - `tests/trial-matcher.worker.test.ts`
   - `tests/deep-search.citations.test.ts`
   - `tests/second-opinion.worker.runtime.test.ts`
@@ -765,50 +771,19 @@ git commit -m "feat: reuse trial matches in second opinion"
 - Create: `app/lib/services/analysis-lineage.server.ts`
 - Create: `tests/analysis-lineage.server.test.ts`
 
-- [ ] **Step 1: Add server helper for impacted analyses**
+- [x] **Step 1: Add server helper for impacted analyses**
 
-Create `app/lib/services/analysis-lineage.server.ts`:
+Implemented in `app/lib/services/analysis-lineage.server.ts`.
+The shipped helper returns `documentId`, de-duplicates insight ids, and chunks
+`IN` filters in batches of 90 so callers do not exceed D1 parameter limits.
 
-```ts
-import { eq, inArray } from "drizzle-orm";
-import { db } from "~/lib/database/db.server";
-import { analysisLineage } from "~/lib/database/schema";
+- [x] **Step 2: Add invalidation query tests**
 
-export async function listAnalysisRunsImpactedByInsights(
-  documentInsightIds: string[],
-) {
-  if (documentInsightIds.length === 0) return [];
-  return db
-    .select({
-      patientId: analysisLineage.patientId,
-      contextHash: analysisLineage.contextHash,
-      analysisType: analysisLineage.analysisType,
-      analysisRunId: analysisLineage.analysisRunId,
-      documentInsightId: analysisLineage.documentInsightId,
-    })
-    .from(analysisLineage)
-    .where(inArray(analysisLineage.documentInsightId, documentInsightIds));
-}
+`tests/analysis-lineage.server.test.ts` covers document lookup, insight lookup,
+empty inputs, duplicate insight ids, and chunking with a low test D1 parameter
+limit.
 
-export async function listAnalysisRunsImpactedByDocument(documentId: string) {
-  return db
-    .select({
-      patientId: analysisLineage.patientId,
-      contextHash: analysisLineage.contextHash,
-      analysisType: analysisLineage.analysisType,
-      analysisRunId: analysisLineage.analysisRunId,
-      documentInsightId: analysisLineage.documentInsightId,
-    })
-    .from(analysisLineage)
-    .where(eq(analysisLineage.documentId, documentId));
-}
-```
-
-- [ ] **Step 2: Add invalidation query tests**
-
-Create `tests/analysis-lineage.server.test.ts` with two lineage rows for one document and one unrelated row, then assert `listAnalysisRunsImpactedByDocument(documentId)` returns only the two related analyses.
-
-- [ ] **Step 3: Run invalidation tests**
+- [x] **Step 3: Run invalidation tests**
 
 Run:
 
@@ -818,21 +793,71 @@ pnpm exec vitest run tests/analysis-lineage.server.test.ts
 
 Expected: PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/lib/services/analysis-lineage.server.ts tests/analysis-lineage.server.test.ts
 git commit -m "feat: query analysis lineage invalidation"
 ```
 
+## Task 8: Record Molecular Tumor Board Lineage
+
+**Files:**
+- Modify: `workers/shared/analysis-lineage.ts`
+- Modify: `workers/molecular-tumor-board/index.ts`
+- Modify: `workers/molecular-tumor-board/sources.ts`
+- Modify: `workers/molecular-tumor-board/types.ts`
+- Modify: `tests/molecular-tumor-board.worker.test.ts`
+
+- [x] **Step 1: Add explicit-source lineage helpers**
+
+Added `resolveLatestInsightIdsForDocuments` and
+`recordAnalysisLineageForDocuments` to `workers/shared/analysis-lineage.ts`.
+The helper scopes by patient id, de-duplicates document ids, selects the latest
+insight per document using the same `updatedAt`, `createdAt`, and `jobId`
+tie-breakers as the context-hash helper, and inserts idempotent
+`analysis_lineage` rows with `onConflictDoNothing()`.
+Added `recordAnalysisLineageForInsights` for workers that already captured the
+exact insight IDs used for generation and must not re-resolve "latest" at
+completion time.
+
+- [x] **Step 2: Record MTB lineage from prompt-selected insight rows**
+
+`workers/molecular-tumor-board/sources.ts` now carries the selected
+`documentInsightId`/`sourceJobId` with each source document. The worker records
+those exact rows, not a completion-time "latest" lookup, so provenance remains
+correct if a newer insight arrives while Gemini/quality correction is running.
+The write uses the report `idempotencyKey`/`inputHash` as the lineage
+`contextHash`. That hash is not a patient snapshot hash and must not seed
+cross-worker reuse. The best-effort write is scheduled with `waitUntil` after
+payment finalization and PDF enqueue; failures are logged and do not regress
+completed report state or downstream delivery. No D1 transaction semantics are
+assumed.
+
+- [x] **Step 3: Add MTB lineage assertions**
+
+`tests/molecular-tumor-board.worker.test.ts` extends the latest-insight test to
+insert a newer pathology insight after the prompt is built but before Gemini
+returns, then asserts completed MTB reports write lineage rows for the same
+selected pathology and genomics insight revisions used in the prompt.
+
+- [x] **Step 4: Run MTB lineage tests**
+
+Run:
+
+```bash
+pnpm exec vitest run tests/molecular-tumor-board.worker.test.ts tests/analysis-lineage.test.ts tests/analysis-lineage.server.test.ts
+```
+
+Expected: PASS.
+
 ## Final Verification
 
 - [ ] Run:
 
 ```bash
-pnpm exec vitest run tests/drizzle-meta.test.ts tests/analysis-lineage.test.ts tests/analysis-lineage.server.test.ts tests/guideline.worker.runtime.test.ts tests/trial-matcher.worker.test.ts tests/deep-search.citations.test.ts tests/second-opinion.worker.runtime.test.ts tests/second-opinion-report.test.ts
-pnpm run typecheck
-pnpm run check
+pnpm exec vitest run tests/drizzle-meta.test.ts tests/analysis-lineage.test.ts tests/analysis-lineage.server.test.ts tests/guideline.worker.runtime.test.ts tests/trial-matcher.worker.test.ts tests/deep-search.citations.test.ts tests/deep-search.worker.runtime.test.ts tests/second-opinion.worker.runtime.test.ts tests/second-opinion-report.test.ts tests/molecular-tumor-board.worker.test.ts
+pnpm lint
 ```
 
 Expected: all commands pass.

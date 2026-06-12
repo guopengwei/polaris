@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 const pathologyReport = {
   documentId: "pathology-doc",
+  documentInsightId: "pathology-insight",
+  sourceJobId: "pathology-insight",
   title: "Pathology",
   documentType: "pathology",
   uploadedAt: null,
@@ -13,6 +15,8 @@ const pathologyReport = {
 
 const genomicsReport = {
   documentId: "genomics-doc",
+  documentInsightId: "genomics-insight",
+  sourceJobId: "genomics-insight",
   title: "Genomics",
   documentType: "genomics",
   uploadedAt: null,

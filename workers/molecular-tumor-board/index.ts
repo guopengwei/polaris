@@ -5,6 +5,10 @@ import {
   ThinkingLevel,
   type ToolListUnion,
 } from "@google/genai";
+import {
+  type AnalysisLineageSourceInsight,
+  recordAnalysisLineageForInsights,
+} from "@workers/shared/analysis-lineage";
 import { getR2Binding } from "@workers/shared/bindings";
 import {
   createWorkerContext,
@@ -1169,6 +1173,15 @@ async function processTask(
       throw new Error(error);
     }
 
+    const lineageInsights: AnalysisLineageSourceInsight[] = [
+      pathology,
+      genomics,
+    ].map((source) => ({
+      documentId: source.documentId,
+      documentInsightId: source.documentInsightId,
+      sourceJobId: source.sourceJobId,
+    }));
+
     const anonymizer = new PhiAnonymizer();
     const anonymizedPathology = anonymizeTumorBoardDocument(
       pathology,
@@ -1375,6 +1388,34 @@ async function processTask(
         promptVersion: payload.promptVersion,
       },
     });
+
+    const lineageContextHash = task.idempotencyKey;
+    if (lineageContextHash) {
+      context.execution.waitUntil(
+        (async () => {
+          try {
+            // MTB runs from an explicit pathology/genomics pair, not a
+            // patient_context_snapshots row. The report input hash is only a
+            // provenance grouping key, and the selected insight IDs must stay
+            // tied to the prompt inputs even if newer insights arrive later.
+            await recordAnalysisLineageForInsights({
+              db,
+              patientId: message.patientId,
+              contextHash: lineageContextHash,
+              analysisType: "molecular_tumor_board",
+              analysisRunId: message.taskId,
+              insights: lineageInsights,
+            });
+          } catch (error) {
+            const lineageError =
+              error instanceof Error ? error : new Error(String(error));
+            logger.warn("Failed to record molecular tumor board lineage", {
+              error: lineageError.message,
+            });
+          }
+        })(),
+      );
+    }
 
     logger.info("Molecular Tumor Board report completed successfully", {
       model,
