@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
+  type SecondOpinionPayload,
+  type SecondOpinionRouteContext,
+  upsertSecondOpinion,
+} from "@workers/second-opinion/shared";
+import { createWorkerContext } from "@workers/shared/context";
+import {
   assertLlmJobQueueMessage,
   createSecondOpinionQueueMessage,
 } from "@workers/shared/queues";
@@ -14,6 +20,10 @@ import {
   vi,
 } from "vitest";
 import {
+  analysisLineage,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
   guidelineJobs,
   llmJobs,
   patientContextSnapshots,
@@ -21,6 +31,10 @@ import {
   user,
 } from "~/lib/database/schema";
 
+import {
+  seedLineageDocumentWithInsights,
+  seedLineageSnapshot,
+} from "./utils/analysis-lineage-fixtures";
 import { createTestContext } from "./utils/test-env";
 
 function createExecutionContext() {
@@ -46,6 +60,34 @@ function createScheduledEvent(nowMs: number): ScheduledEvent {
       // no-op in tests
     },
   } as ScheduledEvent;
+}
+
+function createSecondOpinionPayload(): SecondOpinionPayload {
+  return {
+    executiveSummary: "Second-opinion lineage summary.",
+    overallConfidence: "moderate",
+    diagnosticCertainty: {
+      assessment: "moderate",
+      confidence: "moderate",
+      explanation: "Diagnostic context is sufficient for lineage testing.",
+      differentialDiagnoses: [],
+      recommendedTests: [],
+      diagnosticQuality: "Adequate",
+    },
+    treatmentReview: {
+      currentApproachAssessment: "Current plan needs review.",
+      alignmentWithStandards: "Partially aligned.",
+      alternativeOptions: [],
+      clinicalTrialMatching: [],
+      emergingTherapies: [],
+    },
+    gapsIdentified: [],
+    redFlags: [],
+    questionsForOncologist: [],
+    patientActions: [],
+    candidAssessment: "Second-opinion lineage candid assessment.",
+    keyTakeaways: ["Track source documents."],
+  };
 }
 
 function createMessageBatch(
@@ -104,6 +146,10 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
   });
 
   beforeEach(async () => {
+    await context.db.delete(analysisLineage).run();
+    await context.db.delete(documentInsights).run();
+    await context.db.delete(documentProcessingJobs).run();
+    await context.db.delete(documents).run();
     await context.db.delete(secondOpinionReports).run();
     await context.db.delete(guidelineJobs).run();
     await context.db.delete(patientContextSnapshots).run();
@@ -116,6 +162,20 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       }
     ).LLM_JOB_RUNTIME_V2_SECOND_OPINION = "false";
   });
+
+  function createRouteContext(): SecondOpinionRouteContext {
+    const execution = createExecutionContext();
+    const workerContext = createWorkerContext(
+      "second-opinion-worker",
+      new Request("https://second-opinion.internal/test"),
+      context.env,
+      execution,
+    );
+    return {
+      ...workerContext,
+      params: {},
+    };
+  }
 
   async function seedPatient(patientId: string) {
     const now = new Date();
@@ -140,22 +200,70 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     patientId: string;
     contextHash: string;
     at: Date;
+    documentIds?: string[];
   }) {
-    await context.db.insert(patientContextSnapshots).values({
-      id: input.snapshotId,
-      patientId: input.patientId,
-      snapshotLevel: "patient",
+    await seedLineageSnapshot(context.db, {
+      ...input,
       summary: "Patient summary for second-opinion scheduling.",
-      documentIds: JSON.stringify([]),
-      documentCount: 1,
-      inputHash: input.contextHash,
-      metadata: null,
-      tokenCount: null,
-      generatedAt: input.at,
-      lastAccessedAt: input.at,
-      createdAt: input.at,
     });
   }
+
+  it("records document insight lineage when storing second opinion", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const documentId = randomUUID();
+    const olderInsightJobId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const contextHash = "ctx-second-opinion-lineage";
+    const questionHash = "question-hash-lineage";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedLineageDocumentWithInsights(context.db, {
+      patientId,
+      documentId,
+      olderInsightJobId,
+      latestInsightJobId,
+      at: now,
+    });
+    await seedSnapshot({
+      snapshotId,
+      patientId,
+      contextHash,
+      at: now,
+      documentIds: [documentId],
+    });
+
+    const routeContext = createRouteContext();
+    const stored = await upsertSecondOpinion(
+      routeContext,
+      {
+        patientId,
+        guidelineId: "current-care-plan",
+        contextHash,
+        questionHash,
+        questions: [],
+        analysisRunId: null,
+        payload: createSecondOpinionPayload(),
+        latencyMs: 123,
+        language: "en",
+      },
+      routeContext.logger,
+    );
+
+    const lineage = await context.db.select().from(analysisLineage);
+    expect(lineage).toEqual([
+      expect.objectContaining({
+        patientId,
+        analysisType: "second_opinion",
+        analysisRunId: stored.id,
+        contextHash,
+        documentId,
+        documentInsightId: latestInsightJobId,
+        sourceJobId: latestInsightJobId,
+      }),
+    ]);
+  });
 
   async function seedLegacyAndCanonicalJob(input: {
     jobId: string;

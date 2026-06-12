@@ -1,4 +1,5 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { resolveCaregiverGuideContent } from "@workers/shared/guideline-content";
@@ -606,6 +607,13 @@ export async function upsertAnalysisRun(
   if (!stored) {
     throw new Error("Failed to load guideline analysis after upsert");
   }
+  await recordAnalysisLineage({
+    db,
+    patientId: stored.patientId,
+    contextHash: stored.contextHash,
+    analysisType: "guideline_analysis",
+    analysisRunId: stored.id,
+  });
   return stored;
 }
 
