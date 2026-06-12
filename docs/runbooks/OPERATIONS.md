@@ -72,16 +72,24 @@ Expected durable states:
 New document insights store extracted text and markdown in R2, with D1 columns
 holding artifact keys plus legacy fallback text. Existing rows may still have
 large legacy D1 text without artifact keys. Enumerate those rows in bounded
-batches:
+batches first:
 
 ```bash
 node scripts/backfill-document-insight-artifacts.mjs --limit=25
 node scripts/backfill-document-insight-artifacts.mjs --remote --limit=25
 ```
 
-The current script is intentionally bounded and read-only. Run it before any
-future write-backfill version, and verify document detail full-text loading plus
-molecular tumor board source loading between production batches.
+After confirming the backlog size, migrate production rows explicitly:
+
+```bash
+node scripts/backfill-document-insight-artifacts.mjs --remote --write --all --limit=500 --concurrency=8
+```
+
+The script is bounded by a maximum 500-row batch. Write mode stores deterministic
+R2 objects and then updates D1 pointers with bounded statements, so a failed
+batch can be retried without relying on D1 transactions. Verify document detail
+full-text loading plus molecular tumor board source loading after production
+batches.
 
 ### Replaying Dead Letters
 If guideline jobs fail completely, they end up in a dead letter queue.

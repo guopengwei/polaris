@@ -282,17 +282,21 @@ pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=
 
 ### Document Insight Artifact Backfill
 
-Enumerates legacy `document_insights` rows that still have extracted text or
-markdown in D1 without R2 artifact keys.
+Enumerates or migrates legacy `document_insights` rows that still have
+extracted text or markdown in D1 without R2 artifact keys.
 
 ```bash
 node scripts/backfill-document-insight-artifacts.mjs --limit=25
 node scripts/backfill-document-insight-artifacts.mjs --remote --limit=25
+node scripts/backfill-document-insight-artifacts.mjs --remote --write --all --limit=500 --concurrency=8
 ```
 
-**Purpose:** Safely identify rows that need extracted-text artifact migration.
-This first version is read-only and bounded by `--limit`; it does not write to
-D1 or R2. The maximum 500-row `--limit` is enforced by the script.
+**Purpose:** Safely identify rows that need extracted-text artifact migration,
+or copy them to R2 when `--write` is supplied. Read-only mode is the default.
+Write mode stores deterministic `legacy-backfill.md` and `legacy-backfill.txt`
+objects under each insight path, then updates the D1 artifact pointers. The
+maximum 500-row `--limit` and maximum 16-upload `--concurrency` are enforced by
+the script.
 
 Run production backfills in small batches. After each batch, verify document detail
 loading and molecular tumor board source loading before continuing.
