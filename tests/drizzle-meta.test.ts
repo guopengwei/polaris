@@ -134,4 +134,15 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });
+
+  it("adds analysis lineage table", () => {
+    const migration = readFileSync("drizzle/0032_analysis_lineage.sql", "utf8");
+
+    expect(migration).toContain("CREATE TABLE `analysis_lineage`");
+    expect(migration).toContain("analysis_lineage_unique");
+    expect(migration).toContain("analysis_lineage_patient_context_idx");
+    expect(migration).toContain("analysis_lineage_document_idx");
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });

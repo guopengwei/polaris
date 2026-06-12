@@ -225,6 +225,13 @@
       "when": 1781280000001,
       "tag": "0031_document_artifact_storage_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1781280000002,
+      "tag": "0032_analysis_lineage",
+      "breakpoints": true
     }
   ]
 }

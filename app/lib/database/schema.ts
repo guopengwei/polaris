@@ -652,6 +652,54 @@ export const documentInsights = sqliteTable(
   ],
 );
 
+export const ANALYSIS_LINEAGE_TYPES = [
+  "guideline_analysis",
+  "second_opinion",
+  "trial_matching_job",
+  "clinical_trial_match",
+  "deep_search_report",
+  "molecular_tumor_board",
+] as const;
+
+export const analysisLineage = sqliteTable(
+  "analysis_lineage",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    analysisType: text("analysis_type", {
+      enum: ANALYSIS_LINEAGE_TYPES,
+    }).notNull(),
+    analysisRunId: text("analysis_run_id").notNull(),
+    contextHash: text("context_hash").notNull(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    documentInsightId: text("document_insight_id")
+      .notNull()
+      .references(() => documentInsights.jobId, { onDelete: "cascade" }),
+    sourceJobId: text("source_job_id").references(
+      () => documentProcessingJobs.id,
+      { onDelete: "set null" },
+    ),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("analysis_lineage_unique").on(
+      table.analysisType,
+      table.analysisRunId,
+      table.documentInsightId,
+    ),
+    index("analysis_lineage_patient_context_idx").on(
+      table.patientId,
+      table.contextHash,
+    ),
+    index("analysis_lineage_document_idx").on(table.documentId),
+    index("analysis_lineage_insight_idx").on(table.documentInsightId),
+  ],
+);
+
 export const documentRecoveryBatches = sqliteTable(
   "document_recovery_batches",
   {
