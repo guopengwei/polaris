@@ -4086,6 +4086,8 @@ export const ar: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "تم اكتشاف محتوى {detectedMime} رغم أن الملف مُعلن كـ {declaredMime}.",
           uploadFailed: "تعذر رفع الملف. يرجى المحاولة مرة أخرى.",
+          uploadQueuedForRetry:
+            "تم رفع المستند، لكن لم نتمكن من بدء المعالجة بعد. سنعيد المحاولة تلقائيًا.",
           unreachable: "لا يمكن الاتصال بالخادم حاليًا.",
           documentFileRequired: "ملف المستند مطلوب.",
           onlyPatientsCanUploadDocuments: "يمكن للمرضى فقط رفع المستندات.",

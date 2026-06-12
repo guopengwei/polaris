@@ -172,6 +172,29 @@ export async function uploadPatientDocument({
     resolvedIdempotencyKey,
   );
   if (existingAttempt?.documentId) {
+    if (existingAttempt.jobId) {
+      const [job] = await db
+        .select({
+          queueEnqueuedAt: documentProcessingJobs.queueEnqueuedAt,
+        })
+        .from(documentProcessingJobs)
+        .where(eq(documentProcessingJobs.id, existingAttempt.jobId))
+        .limit(1);
+      if (job && !job.queueEnqueuedAt) {
+        log.info("idempotent_upload_waiting_for_queue_retry", {
+          documentId: existingAttempt.documentId,
+          jobId: existingAttempt.jobId,
+        });
+        throw new DocumentStorageError(
+          uploadMessages.uploadQueuedForRetry,
+          202,
+          {
+            documentId: existingAttempt.documentId,
+            jobId: existingAttempt.jobId,
+          },
+        );
+      }
+    }
     log.info("idempotent_upload_reused", {
       documentId: existingAttempt.documentId,
     });

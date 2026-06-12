@@ -3884,6 +3884,8 @@ export const ja: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "{declaredMime} として宣言されていますが、{detectedMime} の内容が検出されました。",
           uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
+          uploadQueuedForRetry:
+            "ドキュメントはアップロードされましたが、処理をまだ開始できませんでした。自動的に再試行します。",
           onlyPatientsCanUploadDocuments:
             "患者のみがドキュメントをアップロードできます。",
           documentFileRequired: "ドキュメントファイルが必要です。",

@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
   classifyLabResult,
@@ -57,21 +57,13 @@ export async function persistStructuredData({
   structured,
   logger,
 }: PersistStructuredDataOptions) {
-  const [latestJob] = await db
-    .select({
-      id: documentProcessingJobs.id,
-      queuedAt: documentProcessingJobs.queuedAt,
-    })
-    .from(documentProcessingJobs)
-    .where(eq(documentProcessingJobs.documentId, documentId))
-    .orderBy(desc(documentProcessingJobs.queuedAt))
-    .limit(1);
+  const latestJobId = await getLatestDocumentJobId(db, documentId);
 
-  if (latestJob?.id && latestJob.id !== jobId) {
+  if (latestJobId && latestJobId !== jobId) {
     logger?.info?.("Skipping structured persistence for stale job", {
       documentId,
       jobId,
-      latestJobId: latestJob.id,
+      latestJobId,
     });
     return;
   }
@@ -652,16 +644,23 @@ async function isLatestJobForDocument(
   documentId: string,
   jobId: string,
 ): Promise<boolean> {
+  const latestJobId = await getLatestDocumentJobId(db, documentId);
+  return !latestJobId || latestJobId === jobId;
+}
+
+async function getLatestDocumentJobId(
+  db: PolarisDb,
+  documentId: string,
+): Promise<string | null> {
   const [latestJob] = await db
     .select({
       id: documentProcessingJobs.id,
-      queuedAt: documentProcessingJobs.queuedAt,
     })
     .from(documentProcessingJobs)
     .where(eq(documentProcessingJobs.documentId, documentId))
-    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .orderBy(desc(documentProcessingJobs.queuedAt), desc(sql`rowid`))
     .limit(1);
-  return !latestJob?.id || latestJob.id === jobId;
+  return latestJob?.id ?? null;
 }
 
 type ExistingStructuredSnapshot = {

@@ -209,6 +209,62 @@ describe("document storage service", () => {
     expect(queues.document.drain()).toHaveLength(0);
   });
 
+  it("keeps idempotent retry pending after a recoverable enqueue failure", async () => {
+    const { env, db, queues } = context;
+    const patientId = await seedPatient();
+    const idempotencyKey = "retry-pending-after-queue-failure";
+    const originalQueue = (env as typeof env & { DOCUMENT_QUEUE: Queue })
+      .DOCUMENT_QUEUE;
+    const failingQueue = {
+      metrics: originalQueue.metrics.bind(originalQueue),
+      send: vi.fn().mockRejectedValue(new Error("queue offline")),
+      sendBatch: originalQueue.sendBatch.bind(originalQueue),
+    } as unknown as Queue;
+    (env as typeof env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE =
+      failingQueue;
+
+    try {
+      await expect(
+        uploadPatientDocument({
+          patientId,
+          actorId: patientId,
+          env,
+          file: createPdfFile("queued-for-retry.pdf"),
+          idempotencyKey,
+        }),
+      ).rejects.toMatchObject({
+        statusCode: 202,
+      });
+    } finally {
+      (env as typeof env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE =
+        originalQueue;
+    }
+
+    await expect(
+      uploadPatientDocument({
+        patientId,
+        actorId: patientId,
+        env,
+        file: createPdfFile("queued-for-retry.pdf"),
+        idempotencyKey,
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 202,
+      message:
+        "Document uploaded, but processing could not start yet. We will retry automatically.",
+    });
+
+    const attempts = await db.select().from(documentUploadAttempts);
+    const jobs = await db.select().from(documentProcessingJobs);
+    const paymentRecords = await db.select().from(jobPaymentRecords);
+
+    expect(attempts).toHaveLength(1);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]?.queueEnqueuedAt).toBeNull();
+    expect(paymentRecords).toHaveLength(1);
+    expect(queues.document.drain()).toHaveLength(0);
+  });
+
   it("charges the billing user when provided for proxy uploads", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();

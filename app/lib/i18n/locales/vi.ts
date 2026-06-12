@@ -3957,6 +3957,8 @@ export const vi: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Phát hiện nội dung {detectedMime} mặc dù tệp được khai báo là {declaredMime}.",
           uploadFailed: "Tải lên thất bại. Vui lòng thử lại.",
+          uploadQueuedForRetry:
+            "Tài liệu đã được tải lên, nhưng chưa thể bắt đầu xử lý. Chúng tôi sẽ tự động thử lại.",
           paymentRequiredToast:
             "Nạp thêm tín dụng để tải lên và xử lý tài liệu.",
           onlyPatientsCanUploadDocuments:

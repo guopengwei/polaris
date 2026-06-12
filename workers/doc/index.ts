@@ -71,11 +71,16 @@ import {
   persistStructuredData,
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
+import {
+  claimDocumentJobForProcessing,
+  DocumentJobClaimDeferredError,
+} from "./job-claim";
 import { processDocumentRecoveryMessage } from "./recovery";
 import {
   getLatestDocumentJobId,
   isLatestJobForDocument,
   writeLatestDocumentStatus,
+  writeLatestDocumentType,
 } from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
@@ -650,9 +655,23 @@ async function markJobNeedsManualReview(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   reason: string,
-) {
+): Promise<boolean> {
   const db = getWorkerDb(env);
   const now = new Date();
+
+  const statusUpdated = await writeLatestDocumentStatus(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    status: "manual_review",
+    now,
+  });
+
+  if (!statusUpdated) {
+    const latestJobId =
+      (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
+    await markJobSuperseded(env, message, latestJobId);
+    return false;
+  }
 
   await db
     .update(documentProcessingJobs)
@@ -663,12 +682,7 @@ async function markJobNeedsManualReview(
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
 
-  await writeLatestDocumentStatus(db, {
-    documentId: message.documentId,
-    jobId: message.jobId,
-    status: "manual_review",
-    now,
-  });
+  return true;
 }
 
 async function markJobSuperseded(
@@ -688,6 +702,49 @@ async function markJobSuperseded(
       updatedAt: now,
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
+}
+
+async function cleanupStaleDocumentJobArtifacts(
+  env: DocumentWorkerEnv,
+  message: DocumentQueueMessage,
+) {
+  const db = getWorkerDb(env);
+
+  await db
+    .delete(documentInsights)
+    .where(eq(documentInsights.jobId, message.jobId));
+  await db
+    .delete(timelineEvents)
+    .where(eq(timelineEvents.sourceJobId, message.jobId));
+  await db
+    .delete(biomarkerResults)
+    .where(eq(biomarkerResults.sourceJobId, message.jobId));
+  await db
+    .delete(documentEntities)
+    .where(eq(documentEntities.jobId, message.jobId));
+}
+
+async function writeTerminalDocumentType(
+  db: ReturnType<typeof getWorkerDb>,
+  message: DocumentQueueMessage,
+  documentType: string | null,
+  logger: QueueLogger,
+) {
+  if (!documentType) {
+    return;
+  }
+
+  const typeUpdated = await writeLatestDocumentType(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    documentType,
+    now: new Date(),
+  });
+  if (!typeUpdated) {
+    logger.info("Skipping document type update for stale job", {
+      documentType,
+    });
+  }
 }
 
 async function upsertDocumentInsight(
@@ -817,6 +874,7 @@ async function completeJob(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   attempts: number,
+  staleCleanup?: () => Promise<void>,
 ): Promise<boolean> {
   const db = getWorkerDb(env);
   const now = new Date();
@@ -827,6 +885,15 @@ async function completeJob(
     status: "ready",
     now,
   });
+
+  if (!statusUpdated) {
+    const latestJobId =
+      (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
+    await staleCleanup?.();
+    await markJobSuperseded(env, message, latestJobId);
+    await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
+    return false;
+  }
 
   await db
     .update(documentProcessingJobs)
@@ -1159,6 +1226,7 @@ async function processDocumentMessage(
   message: DocumentQueueMessage,
   logger: QueueLogger,
   metrics: MetricsDispatcher,
+  deliveryAttempts = 0,
 ): Promise<void> {
   const db = getWorkerDb(env);
   const apiKey = env.GEMINI_API_KEY;
@@ -1179,52 +1247,16 @@ async function processDocumentMessage(
     queuedAt: message.queuedAt,
   });
 
-  const [existingJob] = await db
-    .select({
-      status: documentProcessingJobs.status,
-      currentStage: documentProcessingJobs.currentStage,
-    })
-    .from(documentProcessingJobs)
-    .where(eq(documentProcessingJobs.id, message.jobId))
-    .limit(1);
-
-  if (existingJob?.status === "completed") {
-    const superseded = existingJob.currentStage === "superseded";
-    await finalizeJobPayment(
-      db,
-      message.jobId,
-      "document_ingestion",
-      !superseded,
-    );
-    jobLogger.info("Skipping already-completed document job", {
-      currentStage: existingJob.currentStage,
-      superseded,
-    });
+  const claim = await claimDocumentJobForProcessing(
+    db,
+    message,
+    deliveryAttempts,
+    now,
+    jobLogger,
+  );
+  if (!claim.claimed) {
     return;
   }
-
-  if (existingJob?.status === "needs_manual_review") {
-    await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
-    jobLogger.info("Skipping document job already marked for manual review");
-    return;
-  }
-
-  if (existingJob?.status === "canceled") {
-    await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
-    jobLogger.info("Skipping canceled document job");
-    return;
-  }
-
-  await db
-    .update(documentProcessingJobs)
-    .set({
-      status: "processing",
-      currentStage: "content_ingestion",
-      startedAt: now,
-      updatedAt: now,
-      attempts: sql`${documentProcessingJobs.attempts} + 1`,
-    })
-    .where(eq(documentProcessingJobs.id, message.jobId));
 
   await writeLatestDocumentStatus(db, {
     documentId: message.documentId,
@@ -1232,12 +1264,6 @@ async function processDocumentMessage(
     status: "processing",
     now,
   });
-
-  const [job] = await db
-    .select({ attempts: documentProcessingJobs.attempts })
-    .from(documentProcessingJobs)
-    .where(eq(documentProcessingJobs.id, message.jobId))
-    .limit(1);
 
   try {
     const [document] = await db
@@ -1289,6 +1315,8 @@ async function processDocumentMessage(
     const shouldUpdateDocType =
       resolvedDocumentType &&
       shouldReplaceDocumentType(document.documentType, document.contentType);
+    const terminalDocumentType =
+      shouldUpdateDocType && resolvedDocumentType ? resolvedDocumentType : null;
 
     if (resolvedDocumentType) {
       ingestion = {
@@ -1303,16 +1331,6 @@ async function processDocumentMessage(
           documentTypeModel: ingestion.documentTypeModel ?? null,
         },
       };
-    }
-
-    if (shouldUpdateDocType && resolvedDocumentType) {
-      await db
-        .update(documents)
-        .set({
-          documentType: resolvedDocumentType,
-          updatedAt: new Date(),
-        })
-        .where(eq(documents.id, message.documentId));
     }
 
     let structured: StructuredExtractionResult | null = null;
@@ -1437,8 +1455,31 @@ async function processDocumentMessage(
         sizeBytes: message.sizeBytes,
         error: reasonDetail,
       });
-      await markJobNeedsManualReview(env, message, reasonDetail);
-      await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
+      const markedAsLatest = await markJobNeedsManualReview(
+        env,
+        message,
+        reasonDetail,
+      );
+      await finalizeJobPayment(
+        db,
+        message.jobId,
+        "document_ingestion",
+        markedAsLatest,
+      );
+      if (!markedAsLatest) {
+        await cleanupStaleDocumentJobArtifacts(env, message);
+        jobLogger.info("Skipping manual review for stale job", {
+          documentId: message.documentId,
+          jobId: message.jobId,
+        });
+        return;
+      }
+      await writeTerminalDocumentType(
+        db,
+        message,
+        terminalDocumentType,
+        jobLogger,
+      );
       jobLogger.warn("Document marked for manual review", {
         reason: reasonDetail,
         manualReviewReason: ingestion.manualReviewReason ?? null,
@@ -1485,9 +1526,16 @@ async function processDocumentMessage(
     const completedAsLatest = await completeJob(
       env,
       message,
-      job?.attempts ?? 1,
+      claim.attempts,
+      () => cleanupStaleDocumentJobArtifacts(env, message),
     );
     if (completedAsLatest) {
+      await writeTerminalDocumentType(
+        db,
+        message,
+        terminalDocumentType,
+        jobLogger,
+      );
       if (ingestion.chunkManifest.length > 0) {
         await enqueueAiFollowUp(
           env,
@@ -1578,13 +1626,20 @@ async function handleQueue(
       });
       try {
         if ("type" in payload && payload.type === "multipage_recovery") {
-          await processDocumentRecoveryMessage(env, payload, logger, metrics);
+          await processDocumentRecoveryMessage(
+            env,
+            payload,
+            logger,
+            metrics,
+            msg.attempts,
+          );
         } else {
           await processDocumentMessage(
             env,
             assertDocumentMessage(payload),
             logger,
             metrics,
+            msg.attempts,
           );
         }
         msg.ack();
@@ -1608,6 +1663,28 @@ async function handleQueue(
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
+        if (failure instanceof DocumentJobClaimDeferredError) {
+          msg.retry({ delaySeconds: 30 });
+          metrics.queueJob({
+            queue: "DOCUMENT_QUEUE",
+            jobType:
+              "type" in payload && payload.type === "multipage_recovery"
+                ? "document_recovery"
+                : "document_ingestion",
+            status: "failed",
+            durationMs: Date.now() - startedAt,
+            attempts: msg.attempts,
+            traceId: payload.traceId,
+            requestId: context.requestId,
+            error: failure.message,
+          });
+          logger.info("Retrying active document job delivery", {
+            jobId: payload.jobId,
+            status: failure.currentStatus,
+          });
+          return;
+        }
+
         const httpStatus = isHttpError(failure) ? failure.status : undefined;
         const deterministic =
           httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500;
@@ -1674,6 +1751,20 @@ async function handleQueue(
           );
           return;
         }
+
+        await db
+          .update(documentProcessingJobs)
+          .set({
+            status: "queued",
+            currentStage: "queued",
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(documentProcessingJobs.id, payload.jobId),
+              eq(documentProcessingJobs.status, "failed"),
+            ),
+          );
 
         msg.retry({ delaySeconds: 30 });
         metrics.queueJob({
