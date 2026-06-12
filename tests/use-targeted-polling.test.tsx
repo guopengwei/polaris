@@ -1,5 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 
 const fetcherLoad = vi.fn();
@@ -57,5 +64,33 @@ describe("useTargetedPolling", () => {
     expect(fetcherLoad).not.toHaveBeenCalled();
     expect(onData).not.toHaveBeenCalled();
     expect(screen.getByText("alive")).toBeTruthy();
+  });
+
+  it("can defer signature revalidation until a terminal polling state", () => {
+    const revalidate = vi.fn();
+    const { result } = renderHook(() =>
+      usePollingSignatureRevalidation({
+        isActive: true,
+        revalidate,
+      }),
+    );
+
+    act(() => {
+      result.current("processing-signature", {
+        revalidateOnlyWhen: () => false,
+      });
+    });
+    act(() => {
+      result.current("updated-processing-signature", {
+        revalidateOnlyWhen: () => false,
+      });
+    });
+    act(() => {
+      result.current("ready-signature", {
+        revalidateOnlyWhen: () => true,
+      });
+    });
+
+    expect(revalidate).toHaveBeenCalledTimes(1);
   });
 });

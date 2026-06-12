@@ -3,7 +3,10 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import type { DocumentStatus } from "~/lib/services/patient-dashboard.server";
-import { getPatientDocuments } from "~/lib/services/patient-dashboard.server";
+import {
+  getDocumentStatusSummary,
+  getPatientDocuments,
+} from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.documents";
 
@@ -42,16 +45,28 @@ export async function loader({
   const url = new URL(request.url);
   const statusParam = url.searchParams.get("status");
   const limitParam = url.searchParams.get("limit");
+  const includeSummary = url.searchParams.get("includeSummary") === "1";
   const limit = Number.parseInt(limitParam ?? "", 10);
 
   const status = ALLOWED_STATUSES.has(statusParam as DocumentStatus)
     ? (statusParam as DocumentStatus)
     : undefined;
 
-  const documents = await getPatientDocuments(patientId, {
+  const options = {
     status,
     limit: Number.isFinite(limit) ? limit : undefined,
-  });
+  };
+
+  if (includeSummary) {
+    const [documents, statusSummary] = await Promise.all([
+      getPatientDocuments(patientId, options),
+      getDocumentStatusSummary(patientId),
+    ]);
+
+    return data({ documents, statusSummary });
+  }
+
+  const documents = await getPatientDocuments(patientId, options);
 
   return data(documents);
 }

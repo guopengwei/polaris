@@ -7,6 +7,7 @@ type PollingSignatureRevalidationOptions = {
 
 type HandleSignatureOptions = {
   revalidateOnFirstSignature?: boolean;
+  revalidateOnlyWhen?: () => boolean;
 };
 
 export function usePollingSignatureRevalidation({
@@ -33,12 +34,18 @@ export function usePollingSignatureRevalidation({
 
       if (previousSignature === null) {
         if (options.revalidateOnFirstSignature ?? true) {
+          if (options.revalidateOnlyWhen && !options.revalidateOnlyWhen()) {
+            return;
+          }
           revalidate();
         }
         return;
       }
 
       if (previousSignature !== signature) {
+        if (options.revalidateOnlyWhen && !options.revalidateOnlyWhen()) {
+          return;
+        }
         revalidate();
       }
     },

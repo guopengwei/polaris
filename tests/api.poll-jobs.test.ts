@@ -50,6 +50,9 @@ vi.mock("~/lib/services/run-all-orchestrator.server", () => ({
 vi.mock("~/lib/database/db.server", () => ({
   db: {
     query: {
+      documents: {
+        findFirst: vi.fn(),
+      },
       guidelineJobs: {
         findFirst: vi.fn(),
       },
@@ -57,6 +60,7 @@ vi.mock("~/lib/database/db.server", () => ({
         findFirst: vi.fn(),
       },
     },
+    select: vi.fn(),
   },
 }));
 
@@ -87,6 +91,7 @@ import { getLatestRunAllPollingStatus } from "~/lib/services/run-all-orchestrato
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
+import { loader as documentPollLoader } from "~/routes/api/poll.document-jobs";
 import { loader as explorePollLoader } from "~/routes/api/poll.explore-jobs";
 import { loader as guidelinePollLoader } from "~/routes/api/poll.guideline-jobs";
 import { loader as reportPdfPollLoader } from "~/routes/api/poll.report-pdfs";
@@ -120,8 +125,83 @@ describe("poll job APIs", () => {
     vi.mocked(db.query.secondOpinionReports.findFirst).mockResolvedValue(
       null as never,
     );
+    vi.mocked(db.query.documents.findFirst).mockResolvedValue(null as never);
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          orderBy: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      }),
+    } as never);
     vi.mocked(resolveReportPdfRecord).mockResolvedValue(null as never);
     vi.mocked(buildReportPdfPollSignature).mockReturnValue("missing|signature");
+  });
+
+  it("returns document status and latest job state for document polling", async () => {
+    vi.mocked(db.query.documents.findFirst).mockResolvedValue({
+      id: "document-1",
+      patientId: "patient-1",
+      status: "processing",
+      updatedAt: new Date("2026-03-04T01:00:00.000Z"),
+    } as never);
+    vi.mocked(db.select).mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          orderBy: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([
+              {
+                id: "job-1",
+                status: "processing",
+                currentStage: "gemini_extraction",
+                updatedAt: new Date("2026-03-04T01:01:00.000Z"),
+                completedAt: null,
+                lastError: null,
+              },
+            ]),
+          }),
+        }),
+      }),
+    } as never);
+
+    const request = new Request(
+      "https://polaris.test/api/poll/document-jobs?documentId=document-1",
+    );
+    const response = (await documentPollLoader({ request } as never)) as {
+      data: {
+        documentStatus: string;
+        hasPendingJobs: boolean;
+        jobs: Array<{
+          id: string;
+          status: string;
+          currentStage: string | null;
+          updatedAt: string | null;
+          completedAt: string | null;
+          lastError: string | null;
+        }>;
+      };
+    };
+
+    expect(assertPatientAccess).toHaveBeenCalledWith(
+      "patient-1",
+      "patient",
+      "patient-1",
+    );
+    expect(response.data).toMatchObject({
+      documentStatus: "processing",
+      hasPendingJobs: true,
+      jobs: [
+        {
+          id: "job-1",
+          status: "processing",
+          currentStage: "gemini_extraction",
+          updatedAt: "2026-03-04T01:01:00.000Z",
+          completedAt: null,
+          lastError: null,
+        },
+      ],
+    });
   });
 
   it("uses session patient context for guideline polling by default", async () => {
