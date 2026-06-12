@@ -280,6 +280,25 @@ pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=
 
 ---
 
+### Document Insight Artifact Backfill
+
+Enumerates legacy `document_insights` rows that still have extracted text or
+markdown in D1 without R2 artifact keys.
+
+```bash
+node scripts/backfill-document-insight-artifacts.mjs --limit=25
+node scripts/backfill-document-insight-artifacts.mjs --remote --limit=25
+```
+
+**Purpose:** Safely identify rows that need extracted-text artifact migration.
+This first version is read-only and bounded by `--limit`; it does not write to
+D1 or R2. The maximum 500-row `--limit` is enforced by the script.
+
+Run production backfills in small batches. After each batch, verify document detail
+loading and molecular tumor board source loading before continuing.
+
+---
+
 ## Queue Processing Scripts
 
 ### `queue:process`
@@ -436,6 +455,7 @@ AUTH_BEARER_TOKEN=your-token pnpm loadtest
 ```
 scripts/
 ├── README.md                           # This file
+├── backfill-document-insight-artifacts.mjs # Enumerate legacy insight text rows
 ├── deploy-all-workers.mjs              # Multi-worker deployment orchestrator
 ├── process-queue-local.test.ts         # Queue processing utility (Vitest)
 ├── process-stuck-document.test.ts      # Stuck document recovery
