@@ -3,7 +3,6 @@ import { db } from "~/lib/database/db.server";
 import {
   documentAnnotations,
   documentAuditEntries,
-  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documentRecoveryBatches,
@@ -13,6 +12,7 @@ import type {
   DocumentJobStatus,
   DocumentStatus,
   DocumentsQueryOptions,
+  DocumentTextPayload,
   PatientDocumentSummary,
 } from "./types";
 import {
@@ -171,70 +171,61 @@ export async function getPatientDocumentDetail(
     return null;
   }
 
-  const [jobs, insightRows, auditTrail, entities, annotations] =
-    await Promise.all([
-      db
-        .select({
-          id: documentProcessingJobs.id,
-          status: documentProcessingJobs.status,
-          currentStage: documentProcessingJobs.currentStage,
-          jobType: documentProcessingJobs.jobType,
-          priority: documentProcessingJobs.priority,
-          queuedAt: documentProcessingJobs.queuedAt,
-          startedAt: documentProcessingJobs.startedAt,
-          completedAt: documentProcessingJobs.completedAt,
-          attempts: documentProcessingJobs.attempts,
-          lastError: documentProcessingJobs.lastError,
-        })
-        .from(documentProcessingJobs)
-        .where(
-          and(
-            eq(documentProcessingJobs.documentId, documentId),
-            eq(documentProcessingJobs.patientId, patientId),
-          ),
-        )
-        .orderBy(desc(documentProcessingJobs.queuedAt)),
-      db
-        .select({
-          documentId: documentInsights.documentId,
-          summary: documentInsights.summary,
-          clinicalImplications: documentInsights.clinicalImplications,
-          highlights: documentInsights.highlights,
-          tokenCount: documentInsights.tokenCount,
-          extractedText: documentInsights.extractedText,
-          markdown: documentInsights.markdown,
-          extractionMethod: documentInsights.extractionMethod,
-          extractionMetadata: documentInsights.extractionMetadata,
-          insightMetadata: documentInsights.insightMetadata,
-          reviewedAt: documentInsights.reviewedAt,
-          reviewedBy: documentInsights.reviewedBy,
-          createdAt: documentInsights.createdAt,
-          updatedAt: documentInsights.updatedAt,
-        })
-        .from(documentInsights)
-        .where(eq(documentInsights.documentId, documentId))
-        .orderBy(desc(documentInsights.updatedAt))
-        .limit(1),
-      db.query.documentAuditEntries.findMany({
-        where: eq(documentAuditEntries.documentId, documentId),
-        orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.createdAt)],
-      }),
-      db.query.documentEntities.findMany({
-        where: eq(documentEntities.documentId, documentId),
-      }),
-      db
-        .select({
-          id: documentAnnotations.id,
-          excerpt: documentAnnotations.excerpt,
-          body: documentAnnotations.body,
-          authorId: documentAnnotations.authorId,
-          createdAt: documentAnnotations.createdAt,
-          updatedAt: documentAnnotations.updatedAt,
-        })
-        .from(documentAnnotations)
-        .where(eq(documentAnnotations.documentId, documentId))
-        .orderBy(desc(documentAnnotations.createdAt)),
-    ]);
+  const [jobs, insightRows, annotations] = await Promise.all([
+    db
+      .select({
+        id: documentProcessingJobs.id,
+        status: documentProcessingJobs.status,
+        currentStage: documentProcessingJobs.currentStage,
+        jobType: documentProcessingJobs.jobType,
+        priority: documentProcessingJobs.priority,
+        queuedAt: documentProcessingJobs.queuedAt,
+        startedAt: documentProcessingJobs.startedAt,
+        completedAt: documentProcessingJobs.completedAt,
+        attempts: documentProcessingJobs.attempts,
+        lastError: documentProcessingJobs.lastError,
+      })
+      .from(documentProcessingJobs)
+      .where(
+        and(
+          eq(documentProcessingJobs.documentId, documentId),
+          eq(documentProcessingJobs.patientId, patientId),
+        ),
+      )
+      .orderBy(desc(documentProcessingJobs.queuedAt))
+      .limit(10),
+    db
+      .select({
+        documentId: documentInsights.documentId,
+        summary: documentInsights.summary,
+        clinicalImplications: documentInsights.clinicalImplications,
+        highlights: documentInsights.highlights,
+        tokenCount: documentInsights.tokenCount,
+        extractionMethod: documentInsights.extractionMethod,
+        extractionMetadata: documentInsights.extractionMetadata,
+        insightMetadata: documentInsights.insightMetadata,
+        reviewedAt: documentInsights.reviewedAt,
+        reviewedBy: documentInsights.reviewedBy,
+        createdAt: documentInsights.createdAt,
+        updatedAt: documentInsights.updatedAt,
+      })
+      .from(documentInsights)
+      .where(eq(documentInsights.documentId, documentId))
+      .orderBy(desc(documentInsights.updatedAt))
+      .limit(1),
+    db
+      .select({
+        id: documentAnnotations.id,
+        excerpt: documentAnnotations.excerpt,
+        body: documentAnnotations.body,
+        authorId: documentAnnotations.authorId,
+        createdAt: documentAnnotations.createdAt,
+        updatedAt: documentAnnotations.updatedAt,
+      })
+      .from(documentAnnotations)
+      .where(eq(documentAnnotations.documentId, documentId))
+      .orderBy(desc(documentAnnotations.createdAt)),
+  ]);
 
   const insight = insightRows.at(0);
   const insightHighlights = insight?.highlights
@@ -277,8 +268,6 @@ export async function getPatientDocumentDetail(
           summary: insight.summary,
           highlights: insightHighlights,
           tokenCount: insight.tokenCount,
-          extractedText: insight.extractedText,
-          markdown: insight.markdown,
           extractionMethod: insight.extractionMethod,
           extractionMetadata,
           insightMetadata,
@@ -289,15 +278,6 @@ export async function getPatientDocumentDetail(
           updatedAt: toIsoString(insight.updatedAt),
         }
       : null,
-    auditTrail: auditTrail.map((entry) => ({
-      ...entry,
-      createdAt: toIsoString(entry.createdAt),
-    })),
-    entities: entities.map((entity) => ({
-      ...entity,
-      createdAt: toIsoString(entity.createdAt),
-      updatedAt: toIsoString(entity.updatedAt),
-    })),
     annotations: annotations.map((annotation) => ({
       id: annotation.id,
       excerpt: annotation.excerpt,
@@ -307,6 +287,74 @@ export async function getPatientDocumentDetail(
       updatedAt: toIsoString(annotation.updatedAt) ?? new Date().toISOString(),
     })),
   };
+}
+
+export async function getPatientDocumentText(
+  patientId: string,
+  documentId: string,
+): Promise<DocumentTextPayload | null> {
+  const [row] = await db
+    .select({
+      documentId: documentInsights.documentId,
+      markdown: documentInsights.markdown,
+      extractedText: documentInsights.extractedText,
+      updatedAt: documentInsights.updatedAt,
+    })
+    .from(documentInsights)
+    .innerJoin(documents, eq(documents.id, documentInsights.documentId))
+    .where(
+      and(
+        eq(documentInsights.documentId, documentId),
+        eq(documentInsights.patientId, patientId),
+        eq(documents.patientId, patientId),
+      ),
+    )
+    .orderBy(desc(documentInsights.updatedAt))
+    .limit(1);
+
+  if (!row) return null;
+
+  return {
+    documentId: row.documentId,
+    markdown: row.markdown,
+    extractedText: row.extractedText,
+    updatedAt: toIsoString(row.updatedAt),
+  };
+}
+
+export async function getPatientDocumentAuditTrail(
+  patientId: string,
+  documentId: string,
+) {
+  const document = await db
+    .select({ id: documents.id })
+    .from(documents)
+    .where(
+      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    )
+    .limit(1);
+
+  if (document.length === 0) {
+    return null;
+  }
+
+  const rows = await db
+    .select({
+      id: documentAuditEntries.id,
+      documentId: documentAuditEntries.documentId,
+      action: documentAuditEntries.action,
+      actorId: documentAuditEntries.actorId,
+      notes: documentAuditEntries.notes,
+      createdAt: documentAuditEntries.createdAt,
+    })
+    .from(documentAuditEntries)
+    .where(eq(documentAuditEntries.documentId, documentId))
+    .orderBy(desc(documentAuditEntries.createdAt));
+
+  return rows.map((entry) => ({
+    ...entry,
+    createdAt: toIsoString(entry.createdAt),
+  }));
 }
 
 export async function getDocumentStatusSummary(patientId: string) {

@@ -3,7 +3,7 @@ import { data, type LoaderFunctionArgs } from "react-router";
 
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
+import { getPatientDocumentAuditTrail } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 export async function loader({
@@ -27,13 +27,13 @@ export async function loader({
     throw new Response(messages.unsupportedExportFormat, { status: 400 });
   }
 
-  const detail = await getPatientDocumentDetail(user.id, documentId);
-  if (!detail) {
+  const auditTrail = await getPatientDocumentAuditTrail(user.id, documentId);
+  if (!auditTrail) {
     throw new Response(messages.documentNotFound, { status: 404 });
   }
 
   const header = ["timestamp", "action", "notes"];
-  const rows = detail.auditTrail.map((entry) => [
+  const rows = auditTrail.map((entry) => [
     entry.createdAt ? formatISO(new Date(entry.createdAt)) : "",
     entry.action ?? "",
     entry.notes ?? "",
@@ -52,8 +52,17 @@ export async function loader({
 }
 
 function escapeCsvCell(value: string) {
-  if (value.includes('"') || value.includes(",") || value.includes("\n")) {
-    return `"${value.replace(/"/g, '""')}"`;
+  const safeValue = neutralizeSpreadsheetFormula(value);
+  if (
+    safeValue.includes('"') ||
+    safeValue.includes(",") ||
+    safeValue.includes("\n")
+  ) {
+    return `"${safeValue.replace(/"/g, '""')}"`;
   }
-  return value;
+  return safeValue;
+}
+
+function neutralizeSpreadsheetFormula(value: string) {
+  return /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
 }

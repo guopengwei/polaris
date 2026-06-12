@@ -999,7 +999,7 @@ describe("document worker binary ingest", () => {
 
   it("requeues retryable failures so retried deliveries can claim the job", async () => {
     const { env, db } = context;
-    const mutableEnv = env as Env & {
+    const mutableEnv = env as unknown as {
       DOC_STRUCTURED_ATTEMPTS?: string;
     };
     mutableEnv.DOC_STRUCTURED_ATTEMPTS = "1";

@@ -40,6 +40,10 @@ import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
+import {
+  getCurrentDocumentFullText,
+  shouldLoadDocumentText,
+} from "~/lib/documents/document-full-text";
 import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -55,7 +59,10 @@ import {
   DocumentAnnotationError,
   type DocumentAnnotationRecord as DocumentAnnotationModel,
 } from "~/lib/services/document-annotations.server";
-import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
+import {
+  type DocumentTextPayload,
+  getPatientDocumentDetail,
+} from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents.$documentId";
@@ -507,11 +514,11 @@ export default function DocumentDetailRoute({
       </div>
 
       <DocumentPreviewPanel
+        documentId={document.id}
         documentTitle={documentTitle}
         uploadedAt={uploadedAt}
-        markdown={insight?.markdown ?? null}
-        extractedText={insight?.extractedText ?? null}
         clinicalImplications={insight?.clinicalImplications ?? null}
+        insightUpdatedAt={insight?.updatedAt ?? null}
         sourceType={document.sourceType}
         annotations={annotationList}
         annotationFetcher={annotationFetcher}
@@ -519,6 +526,7 @@ export default function DocumentDetailRoute({
         currentUserId={document.patientId}
         documentUrl={documentInlineUrl}
         downloadUrl={documentDownloadUrl}
+        proxyPatientId={proxyPatientId}
       />
 
       <DocumentInfoPanel
@@ -531,11 +539,11 @@ export default function DocumentDetailRoute({
 }
 
 function DocumentPreviewPanel({
+  documentId,
   documentTitle,
   uploadedAt,
-  markdown,
-  extractedText,
   clinicalImplications,
+  insightUpdatedAt,
   sourceType,
   annotations,
   annotationFetcher,
@@ -543,12 +551,13 @@ function DocumentPreviewPanel({
   currentUserId,
   documentUrl,
   downloadUrl,
+  proxyPatientId,
 }: {
+  documentId: string;
   documentTitle: string;
   uploadedAt: string;
-  markdown: string | null;
-  extractedText: string | null;
   clinicalImplications: string | null;
+  insightUpdatedAt: string | null;
   sourceType: string;
   annotations: DocumentAnnotationModel[];
   annotationFetcher: DocumentActionFetcher;
@@ -556,14 +565,39 @@ function DocumentPreviewPanel({
   currentUserId: string;
   documentUrl?: string;
   downloadUrl: string;
+  proxyPatientId?: string;
 }) {
-  const { detail: t } = useTranslations().dashboard.documents;
+  const translations = useTranslations();
+  const { detail: t } = translations.dashboard.documents;
+  const common = translations.common;
   const formatRelativeTime = useRelativeTimeFormatter();
+  const fullTextFetcher = useFetcher<DocumentTextPayload>();
   const [tabValue, setTabValue] = useState("summary");
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [lastRequestedFullTextDocumentId, setLastRequestedFullTextDocumentId] =
+    useState<string | null>(null);
+  const [
+    lastRequestedFullTextInsightUpdatedAt,
+    setLastRequestedFullTextInsightUpdatedAt,
+  ] = useState<string | null>(null);
   const isSavingAnnotation = annotationFetcher.state !== "idle";
+  const fullTextUrl = useMemo(() => {
+    const path = `/api/documents/${documentId}/markdown`;
+    return proxyPatientId
+      ? `${path}?patientId=${encodeURIComponent(proxyPatientId)}`
+      : path;
+  }, [documentId, proxyPatientId]);
+  const shouldLoadFullText = shouldLoadDocumentText({
+    tabValue,
+    fetcherState: fullTextFetcher.state,
+    payload: fullTextFetcher.data,
+    documentId,
+    insightUpdatedAt,
+    lastRequestedDocumentId: lastRequestedFullTextDocumentId,
+    lastRequestedInsightUpdatedAt: lastRequestedFullTextInsightUpdatedAt,
+  });
 
   useEffect(() => {
     if (annotationFetcher.data?.status === "error") {
@@ -582,6 +616,20 @@ function DocumentPreviewPanel({
       setTabValue("summary");
     }
   }, [tabValue, documentUrl]);
+
+  useEffect(() => {
+    if (shouldLoadFullText) {
+      setLastRequestedFullTextDocumentId(documentId);
+      setLastRequestedFullTextInsightUpdatedAt(insightUpdatedAt);
+      fullTextFetcher.load(fullTextUrl);
+    }
+  }, [
+    documentId,
+    fullTextFetcher.load,
+    fullTextUrl,
+    insightUpdatedAt,
+    shouldLoadFullText,
+  ]);
 
   const handleUseSelection = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -622,6 +670,10 @@ function DocumentPreviewPanel({
       t.actionMessages.noteRequired,
     ],
   );
+  const fullText = getCurrentDocumentFullText(fullTextFetcher.data, documentId);
+  const isLoadingFullText =
+    tabValue === "full-text" &&
+    (fullTextFetcher.state !== "idle" || shouldLoadFullText);
 
   return (
     <Card className="overflow-hidden">
@@ -681,10 +733,12 @@ function DocumentPreviewPanel({
           </TabsContent>
           <TabsContent value="full-text">
             <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
-              {markdown || extractedText ? (
-                <Markdown className="text-foreground">
-                  {markdown ?? extractedText ?? ""}
-                </Markdown>
+              {fullText ? (
+                <Markdown className="text-foreground">{fullText}</Markdown>
+              ) : isLoadingFullText ? (
+                <p className="text-muted-foreground text-sm">
+                  {common.status.loading}
+                </p>
               ) : (
                 <p className="text-muted-foreground text-sm">
                   {t.structuredTextNotAvailable}

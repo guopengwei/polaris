@@ -407,6 +407,9 @@ describe("worker mesh integration", () => {
       status: "failed",
       statusVersion: 1,
     });
+    if (!dbDocument) {
+      throw new Error("Expected failed document row to exist");
+    }
 
     const [jobRecord] = await db
       .select({

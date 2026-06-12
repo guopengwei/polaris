@@ -1,4 +1,8 @@
-import { type ActionFunctionArgs, data } from "react-router";
+import {
+  type ActionFunctionArgs,
+  data,
+  type LoaderFunctionArgs,
+} from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -7,8 +11,35 @@ import {
   DocumentInsightError,
   updateDocumentMarkdown,
 } from "~/lib/services/document-insights.server";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { getPatientDocumentText } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request);
+
+  if (!params.documentId) {
+    return data({ error: "document_id_required" }, { status: 400 });
+  }
+
+  const url = new URL(request.url);
+  const patientIdParam = url.searchParams.get("patientId");
+  if (patientIdParam !== null && !patientIdParam.trim()) {
+    return data({ error: "patient_id_required" }, { status: 400 });
+  }
+  const patientId = patientIdParam?.trim() ?? user.id;
+
+  await assertPatientAccess(user.id, user.role, patientId);
+
+  const text = await getPatientDocumentText(patientId, params.documentId);
+  if (!text) {
+    return data({ error: "document_not_found" }, { status: 404 });
+  }
+
+  return data(text);
+}
+
 export async function action({ request, params }: ActionFunctionArgs) {
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);

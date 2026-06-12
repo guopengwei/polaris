@@ -53,6 +53,13 @@ export type PatientDocumentSummary = {
   };
 };
 
+export type DocumentTextPayload = {
+  documentId: string;
+  markdown: string | null;
+  extractedText: string | null;
+  updatedAt: string | null;
+};
+
 export type PatientTimelineEvent = {
   id: string;
   eventType: string;

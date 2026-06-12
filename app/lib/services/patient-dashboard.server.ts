@@ -1,7 +1,9 @@
 export {
   getDocumentStatusSummary,
+  getPatientDocumentAuditTrail,
   getPatientDocumentDetail,
   getPatientDocuments,
+  getPatientDocumentText,
 } from "./patient-dashboard/documents.server";
 export { getPatientGuidelineStatus } from "./patient-dashboard/guidelines.server";
 export {
@@ -36,6 +38,7 @@ export type {
   DocumentStatus,
   DocumentStatusSummary,
   DocumentsQueryOptions,
+  DocumentTextPayload,
   PatientBiomarkerReading,
   PatientDocumentSummary,
   PatientLabResultReading,
