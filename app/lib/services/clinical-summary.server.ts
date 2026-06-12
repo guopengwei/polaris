@@ -1,3 +1,8 @@
+import {
+  parsePatientSnapshotMetadata,
+  serializePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
+
 export const CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary" as const;
 export const CLINICAL_SUMMARY_PROMPT_VERSION = 2;
 
@@ -14,7 +19,7 @@ export function extractClinicalSummaryFromSnapshotMetadata(input: {
   snapshotHash: string;
   promptVersion: number;
 }): ClinicalSummaryMetadata | null {
-  const metadata = safeJsonObject(input.snapshotMetadata);
+  const metadata = parsePatientSnapshotMetadata(input.snapshotMetadata);
   const summary = parseClinicalSummaryMetadata(metadata?.clinicalSummary);
   if (!summary) return null;
   if (summary.contextHash !== input.snapshotHash) return null;
@@ -26,13 +31,13 @@ export function removeClinicalSummaryFromMetadata(
   snapshotMetadata: string | null,
 ): string | null {
   if (!snapshotMetadata) return null;
-  const metadata = safeJsonObject(snapshotMetadata);
+  const metadata = parsePatientSnapshotMetadata(snapshotMetadata);
   if (!metadata) return null;
   if (!("clinicalSummary" in metadata)) return snapshotMetadata;
   const nextMetadata = { ...metadata };
   delete nextMetadata.clinicalSummary;
   return Object.keys(nextMetadata).length > 0
-    ? JSON.stringify(nextMetadata)
+    ? serializePatientSnapshotMetadata(nextMetadata)
     : null;
 }
 
@@ -47,19 +52,6 @@ export function buildClinicalSummaryIdempotencyKey(input: {
     input.snapshotHash,
     `v${input.promptVersion}`,
   ].join(":");
-}
-
-function safeJsonObject(input: string | null): Record<string, unknown> | null {
-  if (!input) return null;
-  try {
-    const parsed = JSON.parse(input) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 function parseClinicalSummaryMetadata(

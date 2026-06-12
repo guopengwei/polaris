@@ -146,12 +146,14 @@ describe("document insights service", () => {
     const metadata = safeParseJson<Record<string, unknown>>(
       updated?.insightMetadata ?? "",
     );
+    expect(metadata?.schemaVersion).toBe(1);
     expect(metadata?.manualOverride).toBe(true);
     expect(metadata?.chunkCount).toBeGreaterThan(0);
 
     const extractionMetadata = safeParseJson<Record<string, unknown>>(
       updated?.extractionMetadata ?? "",
     );
+    expect(extractionMetadata?.schemaVersion).toBe(1);
     expect(extractionMetadata?.manualOverride).toBe(true);
     expect(extractionMetadata?.reviewerId).toBe(patientId);
     expect(extractionMetadata?.reviewedAt).toBeTruthy();
@@ -324,6 +326,12 @@ describe("document insights service", () => {
       .where(eq(patientContextSnapshots.patientId, patientId));
     expect(snapshots.length).toBeGreaterThan(0);
     expect(snapshots[0]?.summary).toContain("Clinical implications");
+    expect(
+      safeParseJson<Record<string, unknown>>(snapshots[0]?.metadata ?? ""),
+    ).toMatchObject({
+      schemaVersion: 1,
+      documentIds: [documentId],
+    });
   });
 
   it("throws when markdown is empty", async () => {

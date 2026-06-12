@@ -73,6 +73,45 @@ describe("patient dashboard documents service", () => {
     );
   });
 
+  it("parses document metadata in the detail payload", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight({
+      extractionMetadata: JSON.stringify({
+        schemaVersion: 1,
+        model: "gemini-3.5-flash",
+      }),
+      insightMetadata: JSON.stringify({
+        schemaVersion: 1,
+        ingestStrategy: "gemini_pdf",
+      }),
+    });
+    await context.db
+      .update(documents)
+      .set({
+        metadata: JSON.stringify({
+          schemaVersion: 1,
+          originalFileName: "scan.pdf",
+          uploadLinkId: "link-1",
+        }),
+      })
+      .where(eq(documents.id, documentId));
+
+    const detail = await getPatientDocumentDetail(patientId, documentId);
+
+    expect(detail?.document.metadata).toMatchObject({
+      schemaVersion: 1,
+      originalFileName: "scan.pdf",
+      uploadLinkId: "link-1",
+    });
+    expect(detail?.insight?.extractionMetadata).toMatchObject({
+      schemaVersion: 1,
+      model: "gemini-3.5-flash",
+    });
+    expect(detail?.insight?.insightMetadata).toMatchObject({
+      schemaVersion: 1,
+      ingestStrategy: "gemini_pdf",
+    });
+  });
+
   it("loads full text through the lazy document text selector", async () => {
     const { documentId, patientId } = await seedDocumentWithInsight({
       extractedText: "Plain text fallback",

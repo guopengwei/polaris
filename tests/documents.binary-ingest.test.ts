@@ -262,6 +262,7 @@ describe("document worker binary ingest", () => {
       ? (JSON.parse(insight.insightMetadata) as Record<string, unknown>)
       : {};
     expect(metadata).toMatchObject({
+      schemaVersion: 1,
       contentType: "application/pdf",
       textual: true,
       ingestStrategy: "gemini_pdf",
@@ -271,6 +272,7 @@ describe("document worker binary ingest", () => {
       ? (JSON.parse(insight.extractionMetadata) as Record<string, unknown>)
       : {};
     expect(extractionMetadata).toMatchObject({
+      schemaVersion: 1,
       model: "gemini-3.5-flash",
       latencyMs: 845,
       ingestStrategy: "gemini_pdf",
@@ -1719,6 +1721,7 @@ describe("document worker binary ingest", () => {
       ? (JSON.parse(insight.insightMetadata) as Record<string, unknown>)
       : {};
     expect(metadata).toMatchObject({
+      schemaVersion: 1,
       needsManualReview: true,
       manualReviewReason: "extraction_error",
       manualReviewDetail: "rate limited",
@@ -1729,6 +1732,7 @@ describe("document worker binary ingest", () => {
       ? (JSON.parse(insight.extractionMetadata) as Record<string, unknown>)
       : {};
     expect(extractionMetadata).toMatchObject({
+      schemaVersion: 1,
       error: "rate limited",
       ingestStrategy: "gemini_pdf",
     });

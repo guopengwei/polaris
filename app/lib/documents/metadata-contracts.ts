@@ -1,0 +1,129 @@
+import { z } from "zod";
+
+export const DOCUMENT_METADATA_SCHEMA_VERSION = 1;
+
+const schemaVersion = z.literal(DOCUMENT_METADATA_SCHEMA_VERSION).default(1);
+
+export const documentMetadataSchema = z
+  .object({
+    schemaVersion,
+    originalFileName: z.string().optional(),
+    sanitizedFileName: z.string().optional(),
+    warnings: z.array(z.string()).optional(),
+  })
+  .passthrough();
+
+export const extractionMetadataSchema = z
+  .object({
+    schemaVersion,
+    model: z.string().optional(),
+    latencyMs: z.number().optional(),
+    fallbackUsed: z.boolean().optional(),
+  })
+  .passthrough();
+
+export const insightMetadataSchema = z
+  .object({
+    schemaVersion,
+    checksum: z.string().optional(),
+    storageKey: z.string().optional(),
+    priority: z.string().optional(),
+    chunkCount: z.number().int().nonnegative().optional(),
+    chunkManifest: z.array(z.unknown()).optional(),
+    contentType: z.string().optional(),
+    textual: z.boolean().optional(),
+    ingestStrategy: z.string().optional(),
+    needsManualReview: z.boolean().optional(),
+    manualReviewReason: z.string().optional(),
+  })
+  .passthrough();
+
+export const patientSnapshotMetadataSchema = z
+  .object({
+    schemaVersion,
+    dataHash: z.string().optional(),
+    documentIds: z.array(z.string()).optional(),
+  })
+  .passthrough();
+
+export type DocumentMetadata = z.infer<typeof documentMetadataSchema>;
+export type ExtractionMetadata = z.infer<typeof extractionMetadataSchema>;
+export type InsightMetadata = z.infer<typeof insightMetadataSchema>;
+export type PatientSnapshotMetadata = z.infer<
+  typeof patientSnapshotMetadataSchema
+>;
+
+function parseMetadataJson<TSchema extends z.ZodTypeAny>(
+  schema: TSchema,
+  value: string | null | undefined,
+): z.infer<TSchema> | null {
+  if (!value) return null;
+  try {
+    return schema.parse(JSON.parse(value));
+  } catch {
+    return null;
+  }
+}
+
+function stampCurrentSchemaVersion(metadata: Record<string, unknown>) {
+  return {
+    ...metadata,
+    schemaVersion: DOCUMENT_METADATA_SCHEMA_VERSION,
+  };
+}
+
+export function parseDocumentMetadata(
+  value: string | null | undefined,
+): DocumentMetadata | null {
+  return parseMetadataJson(documentMetadataSchema, value);
+}
+
+export function parseExtractionMetadata(
+  value: string | null | undefined,
+): ExtractionMetadata | null {
+  return parseMetadataJson(extractionMetadataSchema, value);
+}
+
+export function parseInsightMetadata(
+  value: string | null | undefined,
+): InsightMetadata | null {
+  return parseMetadataJson(insightMetadataSchema, value);
+}
+
+export function parsePatientSnapshotMetadata(
+  value: string | null | undefined,
+): PatientSnapshotMetadata | null {
+  return parseMetadataJson(patientSnapshotMetadataSchema, value);
+}
+
+export function serializeDocumentMetadata(
+  metadata: Record<string, unknown>,
+): string {
+  return JSON.stringify(
+    documentMetadataSchema.parse(stampCurrentSchemaVersion(metadata)),
+  );
+}
+
+export function serializeExtractionMetadata(
+  metadata: Record<string, unknown>,
+): string {
+  return JSON.stringify(
+    extractionMetadataSchema.parse(stampCurrentSchemaVersion(metadata)),
+  );
+}
+
+export function serializeInsightMetadata(
+  metadata: Record<string, unknown>,
+): string {
+  return JSON.stringify(
+    insightMetadataSchema.parse(stampCurrentSchemaVersion(metadata)),
+  );
+}
+
+export function serializePatientSnapshotMetadata(
+  metadata: Record<string, unknown>,
+): string {
+  return JSON.stringify(
+    patientSnapshotMetadataSchema.parse(stampCurrentSchemaVersion(metadata)),
+  );
+}
