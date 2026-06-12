@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
+  type GuidelineAnalysisPayload,
+  type GuidelineRouteContext,
+  upsertAnalysisRun,
+} from "@workers/guideline/shared";
+import { createWorkerContext } from "@workers/shared/context";
+import {
   assertLlmJobQueueMessage,
   createGuidelineQueueMessage,
 } from "@workers/shared/queues";
@@ -14,6 +20,10 @@ import {
   vi,
 } from "vitest";
 import {
+  analysisLineage,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
   guidelineAnalysisRuns,
   guidelineJobs,
   llmJobs,
@@ -22,6 +32,10 @@ import {
   user,
 } from "~/lib/database/schema";
 
+import {
+  seedLineageDocumentWithInsights,
+  seedLineageSnapshot,
+} from "./utils/analysis-lineage-fixtures";
 import { createTestContext } from "./utils/test-env";
 
 vi.mock("@workers/shared/guideline-content", () => ({
@@ -66,6 +80,27 @@ function createScheduledEvent(nowMs: number): ScheduledEvent {
       // no-op in tests
     },
   } as ScheduledEvent;
+}
+
+function createGuidelineAnalysisPayload(): GuidelineAnalysisPayload {
+  return {
+    diagnosis: {
+      oneLineSummary: "Guideline lineage diagnosis.",
+    },
+    treatmentStrategy: {
+      summary: "Guideline lineage treatment strategy.",
+    },
+    toxicityManagement: {
+      summary: "Guideline lineage toxicity management.",
+    },
+    holisticCare: {
+      summary: "Guideline lineage holistic care.",
+    },
+    questionsForDoctor: [],
+    overallAssessment: "partially_compliant",
+    complianceScore: 72,
+    executiveSummary: "Guideline lineage summary.",
+  } as unknown as GuidelineAnalysisPayload;
 }
 
 function createMessageBatch(
@@ -119,6 +154,10 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
   });
 
   beforeEach(async () => {
+    await context.db.delete(analysisLineage).run();
+    await context.db.delete(documentInsights).run();
+    await context.db.delete(documentProcessingJobs).run();
+    await context.db.delete(documents).run();
     await context.db.delete(guidelineJobs).run();
     await context.db.delete(guidelineAnalysisRuns).run();
     await context.db.delete(patientContextSnapshots).run();
@@ -132,6 +171,20 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       }
     ).LLM_JOB_RUNTIME_V2_GUIDELINE = "false";
   });
+
+  function createRouteContext(): GuidelineRouteContext {
+    const execution = createExecutionContext();
+    const workerContext = createWorkerContext(
+      "guideline-worker",
+      new Request("https://guideline.internal/test"),
+      context.env,
+      execution,
+    );
+    return {
+      ...workerContext,
+      params: {},
+    };
+  }
 
   async function seedPatient(patientId: string) {
     const now = new Date();
@@ -163,20 +216,11 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     patientId: string;
     contextHash: string;
     at: Date;
+    documentIds?: string[];
   }) {
-    await context.db.insert(patientContextSnapshots).values({
-      id: input.snapshotId,
-      patientId: input.patientId,
-      snapshotLevel: "patient",
+    await seedLineageSnapshot(context.db, {
+      ...input,
       summary: "Patient summary with completed updated guideline analysis.",
-      documentIds: JSON.stringify([]),
-      documentCount: 1,
-      inputHash: input.contextHash,
-      metadata: null,
-      tokenCount: null,
-      generatedAt: input.at,
-      lastAccessedAt: input.at,
-      createdAt: input.at,
     });
   }
 
@@ -212,6 +256,74 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       updatedAt: input.at,
     });
   }
+
+  it("records document insight lineage when storing guideline analysis", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const documentId = randomUUID();
+    const olderInsightJobId = randomUUID();
+    const latestInsightJobId = randomUUID();
+    const contextHash = "ctx-guideline-lineage";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedLineageDocumentWithInsights(context.db, {
+      patientId,
+      documentId,
+      olderInsightJobId,
+      latestInsightJobId,
+      at: now,
+    });
+    await seedSnapshot({
+      snapshotId,
+      patientId,
+      contextHash,
+      at: now,
+      documentIds: [documentId],
+    });
+
+    const routeContext = createRouteContext();
+    const stored = await upsertAnalysisRun(
+      routeContext,
+      {
+        patientId,
+        guidelineId: "current-care-plan",
+        audience: "patient",
+        snapshot: {
+          id: snapshotId,
+          patientId,
+          snapshotLevel: "patient",
+          schemaVersion: 1,
+          summary: "Patient summary for guideline lineage.",
+          documentIds: JSON.stringify([documentId]),
+          documentCount: 1,
+          inputHash: contextHash,
+          metadata: null,
+          tokenCount: null,
+          generatedAt: now,
+          lastAccessedAt: now,
+          createdAt: now,
+        },
+        language: "en",
+        payload: createGuidelineAnalysisPayload(),
+        latencyMs: 123,
+      },
+      routeContext.logger,
+    );
+
+    const lineage = await context.db.select().from(analysisLineage);
+    expect(lineage).toEqual([
+      expect.objectContaining({
+        patientId,
+        analysisType: "guideline_analysis",
+        analysisRunId: stored.id,
+        contextHash,
+        documentId,
+        documentInsightId: latestInsightJobId,
+        sourceJobId: latestInsightJobId,
+      }),
+    ]);
+  });
 
   async function seedLegacyAndCanonicalJob(input: {
     jobId: string;

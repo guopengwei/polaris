@@ -1,5 +1,6 @@
 import type { GoogleGenAI, ToolListUnion } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
+import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { normaliseStringArray } from "@workers/shared/normalise";
@@ -255,6 +256,13 @@ export async function upsertSecondOpinion(
   if (!stored) {
     throw new Error("Failed to load second opinion after upsert");
   }
+  await recordAnalysisLineage({
+    db,
+    patientId: stored.patientId,
+    contextHash: stored.contextHash,
+    analysisType: "second_opinion",
+    analysisRunId: stored.id,
+  });
   return stored;
 }
 
