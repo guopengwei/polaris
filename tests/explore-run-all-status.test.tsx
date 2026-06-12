@@ -311,4 +311,78 @@ describe("Explore run-all status", () => {
     ).toBe(true);
     expect(screen.getAllByText("Queued").length).toBeGreaterThanOrEqual(3);
   });
+
+  it("shows completed statuses when the submitted run-all reuses cached results", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseActionData.mockReturnValue({
+      success: true,
+      intent: "run-all",
+      runAllRunId: "run-all-fast",
+      guidelineId: null,
+      recommendationJobId: null,
+      failedTools: [],
+      startedTools: ["guidelineRecommendation"],
+    });
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: {
+        run: {
+          id: "run-all-fast",
+          status: "completed",
+          recommendedGuidelineId: "Central Nervous System Cancers",
+          createdAt: "2026-06-12T11:56:44.000Z",
+          updatedAt: "2026-06-12T11:56:51.000Z",
+          completedAt: "2026-06-12T11:56:51.000Z",
+        },
+        children: [
+          {
+            id: "child-guideline-analysis",
+            tool: "guidelineAnalysis",
+            status: "skipped",
+            lastError: "cached_result_reused",
+            createdAt: "2026-06-12T11:56:44.000Z",
+            updatedAt: "2026-06-12T11:56:47.000Z",
+            completedAt: "2026-06-12T11:56:47.000Z",
+          },
+          {
+            id: "child-second-opinion",
+            tool: "secondOpinion",
+            status: "skipped",
+            lastError: "cached_result_reused",
+            createdAt: "2026-06-12T11:56:44.000Z",
+            updatedAt: "2026-06-12T11:56:48.000Z",
+            completedAt: "2026-06-12T11:56:48.000Z",
+          },
+          {
+            id: "child-trials",
+            tool: "trials",
+            status: "skipped",
+            lastError: "trial_matching_reused",
+            createdAt: "2026-06-12T11:56:44.000Z",
+            updatedAt: "2026-06-12T11:56:50.000Z",
+            completedAt: "2026-06-12T11:56:50.000Z",
+          },
+          {
+            id: "child-molecular-tumor-board",
+            tool: "molecularTumorBoard",
+            status: "skipped",
+            lastError: "molecular_tumor_board_cached",
+            createdAt: "2026-06-12T11:56:44.000Z",
+            updatedAt: "2026-06-12T11:56:50.000Z",
+            completedAt: "2026-06-12T11:56:50.000Z",
+          },
+        ],
+      },
+    });
+
+    render(<ExploreRoute />);
+
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Run all" })
+        .disabled,
+    ).toBe(false);
+    expect(screen.getAllByText("Completed").length).toBeGreaterThanOrEqual(4);
+  });
 });

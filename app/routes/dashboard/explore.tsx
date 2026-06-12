@@ -89,6 +89,15 @@ const ACTIVE_RUN_ALL_CHILD_STATUSES = new Set([
   "dispatching",
   "queued",
 ]);
+const COMPLETED_RUN_ALL_CHILD_REASONS = new Set([
+  "cached_result_reused",
+  "existing_job_reused",
+  "guideline_recommendation_cached",
+  "guideline_recommendation_reused",
+  "molecular_tumor_board_cached",
+  "molecular_tumor_board_reused",
+  "trial_matching_reused",
+]);
 
 type ToolStatus = {
   label: string;
@@ -163,6 +172,32 @@ type ExploreLoaderData = {
   patientEducationResult: string | null;
   latestRunAll: Awaited<ReturnType<typeof getLatestRunAllPollingSnapshot>>;
 };
+
+type RunAllPollingSnapshot = NonNullable<ExploreLoaderData["latestRunAll"]>;
+type RunAllPollingChild = RunAllPollingSnapshot["children"][number];
+
+function resolveRunAllTerminalChildStatus(
+  child: RunAllPollingChild,
+  runStatus: string | null | undefined,
+): Extract<StatusBadgeProps["status"], "completed" | "failed"> | null {
+  if (child.status === "completed") {
+    return "completed";
+  }
+
+  if (child.status === "skipped") {
+    const reason = child.lastError ?? "";
+    return runStatus === "completed" ||
+      COMPLETED_RUN_ALL_CHILD_REASONS.has(reason)
+      ? "completed"
+      : "failed";
+  }
+
+  if (child.status === "failed" || child.status === "canceled") {
+    return "failed";
+  }
+
+  return null;
+}
 
 export type RunAllToolId =
   | "guidelineRecommendation"
@@ -356,6 +391,12 @@ export default function ExploreRoute() {
     proxyPatientId &&
       latestRunAllRun?.status &&
       ACTIVE_RUN_ALL_STATUSES.has(latestRunAllRun.status),
+  );
+  const isSubmittedRunAllSnapshot = Boolean(
+    proxyPatientId &&
+      actionData?.intent === "run-all" &&
+      actionData.success &&
+      latestRunAllRun?.id === actionData.runAllRunId,
   );
   const runAllChildrenByTool = useMemo(() => {
     return new Map(
@@ -606,13 +647,40 @@ export default function ExploreRoute() {
     tool: RunAllToolId,
     fallback: ToolStatus,
   ): ToolStatus => {
-    if (!isRunAllActive) {
+    if (!isRunAllActive && !isSubmittedRunAllSnapshot) {
       return fallback;
     }
 
     const child = runAllChildrenByTool.get(tool);
-    if (!child || !ACTIVE_RUN_ALL_CHILD_STATUSES.has(child.status)) {
+    if (!child) {
       return fallback;
+    }
+
+    if (!ACTIVE_RUN_ALL_CHILD_STATUSES.has(child.status)) {
+      if (!isSubmittedRunAllSnapshot) {
+        return fallback;
+      }
+
+      const terminalStatus = resolveRunAllTerminalChildStatus(
+        child,
+        latestRunAllRun?.status,
+      );
+      if (!terminalStatus) {
+        return fallback;
+      }
+
+      return {
+        label:
+          terminalStatus === "completed"
+            ? analysisStages.completed.title
+            : analysisStages.failed.title,
+        status: terminalStatus,
+        updatedAt:
+          toIsoString(child.completedAt) ??
+          toIsoString(child.updatedAt) ??
+          fallback.updatedAt,
+        pulse: false,
+      };
     }
 
     const status = child.status === "dispatching" ? "processing" : "queued";
