@@ -7,13 +7,16 @@ import {
   type DocumentRecoveryQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import {
+  biomarkerResults,
+  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documentRecoveryBatches,
   documentRecoveryPages,
   documents,
+  timelineEvents,
 } from "~/lib/database/schema";
 import {
   type ChunkManifestEntry,
@@ -28,8 +31,13 @@ import {
   persistStructuredData,
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
+import { claimDocumentJobForProcessing } from "./job-claim";
 import { recoverMultipageReportMarkdown } from "./recovery-gemini";
-import { writeLatestDocumentStatus } from "./status";
+import {
+  getLatestDocumentJobId,
+  writeLatestDocumentStatus,
+  writeLatestDocumentType,
+} from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
   AI_QUEUE?: Queue;
@@ -57,6 +65,7 @@ export async function processDocumentRecoveryMessage(
   message: DocumentRecoveryQueueMessage,
   logger: QueueLogger,
   metrics: MetricsDispatcher,
+  deliveryAttempts: number,
 ): Promise<void> {
   const db = getWorkerDb(env);
   const now = new Date();
@@ -73,16 +82,16 @@ export async function processDocumentRecoveryMessage(
     priority: message.priority,
   });
 
-  await db
-    .update(documentProcessingJobs)
-    .set({
-      status: "processing",
-      currentStage: "content_ingestion",
-      startedAt: now,
-      updatedAt: now,
-      attempts: sql`${documentProcessingJobs.attempts} + 1`,
-    })
-    .where(eq(documentProcessingJobs.id, message.jobId));
+  const claim = await claimDocumentJobForProcessing(
+    db,
+    message,
+    deliveryAttempts,
+    now,
+    jobLogger,
+  );
+  if (!claim.claimed) {
+    return;
+  }
 
   await writeLatestDocumentStatus(db, {
     documentId: message.recoveredDocumentId,
@@ -95,12 +104,6 @@ export async function processDocumentRecoveryMessage(
     .update(documentRecoveryBatches)
     .set({ status: "processing", startedAt: now, updatedAt: now })
     .where(eq(documentRecoveryBatches.id, message.batchId));
-
-  const [job] = await db
-    .select({ attempts: documentProcessingJobs.attempts })
-    .from(documentProcessingJobs)
-    .where(eq(documentProcessingJobs.id, message.jobId))
-    .limit(1);
 
   try {
     const [batch, document] = await Promise.all([
@@ -217,31 +220,48 @@ export async function processDocumentRecoveryMessage(
       throw error;
     }
 
-    if (ingestion.documentType) {
-      await db
-        .update(documents)
-        .set({
-          documentType: ingestion.documentType,
-          updatedAt: new Date(),
-        })
-        .where(eq(documents.id, message.recoveredDocumentId));
-    }
-
     const completedAt = new Date();
     const needsManualReview = ingestion.warnings.length > 0;
-    await writeLatestDocumentStatus(db, {
+    const statusUpdated = await writeLatestDocumentStatus(db, {
       documentId: message.recoveredDocumentId,
       jobId: message.jobId,
       status: needsManualReview ? "manual_review" : "ready",
       now: completedAt,
     });
+    if (!statusUpdated) {
+      const latestJobId =
+        (await getLatestDocumentJobId(db, message.recoveredDocumentId)) ??
+        "unknown";
+      await cleanupStaleRecoveryArtifacts(env, message);
+      await markRecoverySuperseded(env, message, latestJobId, completedAt);
+      await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
+      metrics.record("doc.recovery", {
+        dims: {
+          status: "superseded",
+          priority: message.priority,
+        },
+        values: {
+          pageCount: message.pageCount,
+          chunkCount: ingestion.chunkManifest.length,
+        },
+        traceId: message.traceId,
+        requestId: message.jobId,
+      });
+      return;
+    }
+    await writeRecoveredDocumentType(
+      db,
+      message,
+      ingestion.documentType,
+      jobLogger,
+    );
 
     await db
       .update(documentProcessingJobs)
       .set({
         status: needsManualReview ? "needs_manual_review" : "completed",
         currentStage: "completed",
-        attempts: job?.attempts ?? 1,
+        attempts: claim.attempts,
         lastError: needsManualReview ? ingestion.warnings.join("; ") : null,
         completedAt,
         updatedAt: completedAt,
@@ -348,6 +368,14 @@ async function upsertRecoveredInsight(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
+  const latestJobId = await getLatestDocumentJobId(
+    db,
+    message.recoveredDocumentId,
+  );
+  if (latestJobId && latestJobId !== message.jobId) {
+    return;
+  }
+
   const insight = {
     jobId: message.jobId,
     documentId: message.recoveredDocumentId,
@@ -436,6 +464,80 @@ async function markRecoveryFailed(
       })
       .where(eq(documentRecoveryBatches.id, message.batchId)),
   ]);
+}
+
+async function cleanupStaleRecoveryArtifacts(
+  env: DocumentWorkerEnv,
+  message: DocumentRecoveryQueueMessage,
+) {
+  const db = getWorkerDb(env);
+
+  await db
+    .delete(documentInsights)
+    .where(eq(documentInsights.jobId, message.jobId));
+  await db
+    .delete(timelineEvents)
+    .where(eq(timelineEvents.sourceJobId, message.jobId));
+  await db
+    .delete(biomarkerResults)
+    .where(eq(biomarkerResults.sourceJobId, message.jobId));
+  await db
+    .delete(documentEntities)
+    .where(eq(documentEntities.jobId, message.jobId));
+}
+
+async function writeRecoveredDocumentType(
+  db: ReturnType<typeof getWorkerDb>,
+  message: DocumentRecoveryQueueMessage,
+  documentType: string | null,
+  logger: QueueLogger,
+) {
+  if (!documentType) {
+    return;
+  }
+
+  const typeUpdated = await writeLatestDocumentType(db, {
+    documentId: message.recoveredDocumentId,
+    jobId: message.jobId,
+    documentType,
+    now: new Date(),
+  });
+  if (!typeUpdated) {
+    logger.info("Skipping recovery document type update for stale job", {
+      documentType,
+    });
+  }
+}
+
+async function markRecoverySuperseded(
+  env: DocumentWorkerEnv,
+  message: DocumentRecoveryQueueMessage,
+  newerJobId: string,
+  now: Date,
+) {
+  const db = getWorkerDb(env);
+  const lastError = `Superseded by job ${newerJobId}`;
+
+  await db
+    .update(documentProcessingJobs)
+    .set({
+      status: "completed",
+      currentStage: "superseded",
+      lastError,
+      completedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(documentProcessingJobs.id, message.jobId));
+
+  await db
+    .update(documentRecoveryBatches)
+    .set({
+      status: "failed",
+      lastError,
+      completedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(documentRecoveryBatches.id, message.batchId));
 }
 
 function safeJsonObject(value: string): Record<string, unknown> {

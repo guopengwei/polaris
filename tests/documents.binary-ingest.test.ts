@@ -19,7 +19,9 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  jobPaymentRecords,
   llmJobs,
+  timelineEvents,
   user,
 } from "~/lib/database/schema";
 
@@ -62,6 +64,7 @@ describe("document worker binary ingest", () => {
     await context.db.delete(aiTasks).run();
     await context.db.delete(llmJobs).run();
     await context.db.delete(documentInsights).run();
+    await context.db.delete(jobPaymentRecords).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
     context.queues.ai.drain();
@@ -714,6 +717,836 @@ describe("document worker binary ingest", () => {
     expect(updatedDocument?.status).not.toBe("ready");
     expect(updatedOlderJob?.currentStage).toBe("superseded");
     expect(geminiMock).not.toHaveBeenCalled();
+  });
+
+  it("defers duplicate deliveries for jobs already claimed by another consumer", async () => {
+    const { env, db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const now = new Date();
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+
+    await env.R2.put(storageKey, payload);
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "Duplicate Delivery Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Duplicate delivery scan",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      language: "en",
+      status: "processing",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "processing",
+      currentStage: "content_ingestion",
+      priority: "standard",
+      attempts: 2,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: "application/pdf",
+        ingestStrategy: "gemini_pdf",
+      }),
+      queuedAt: now,
+      updatedAt: now,
+      startedAt: now,
+      completedAt: null,
+    });
+
+    const message = createDocumentQueueMessage({
+      jobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      ingestStrategy: "gemini_pdf",
+      priority: "standard",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await docWorker.queue(
+      {
+        queue: "documents",
+        messages: [
+          {
+            id: randomUUID(),
+            timestamp: new Date(),
+            attempts: 0,
+            body: message,
+            ack,
+            retry,
+          },
+        ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
+        ackAll() {},
+        retryAll() {},
+      },
+      env,
+      {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+      },
+    );
+
+    const [job] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, jobId))
+      .limit(1);
+    const insights = await db.select().from(documentInsights);
+
+    expect(geminiMock).not.toHaveBeenCalled();
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
+    expect(job?.status).toBe("processing");
+    expect(job?.attempts).toBe(2);
+    expect(insights).toHaveLength(0);
+  });
+
+  it("reclaims stale processing jobs on redelivery after a post-claim crash", async () => {
+    const { env, db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const now = new Date();
+    const staleStartedAt = new Date(now.getTime() - 31 * 60_000);
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+
+    await env.R2.put(storageKey, payload);
+
+    geminiMock.mockResolvedValueOnce({
+      markdown: "# Result\nRecovered after crash.",
+      summary: "Document recovered after stale processing claim.",
+      rawResponse: { id: "stale-processing-reclaim" },
+      model: "gemini-3.5-flash",
+      latencyMs: 120,
+    });
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "Stale Processing Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Stale processing scan",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      language: "en",
+      status: "processing",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "processing",
+      currentStage: "content_ingestion",
+      priority: "standard",
+      attempts: 2,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: "application/pdf",
+        ingestStrategy: "gemini_pdf",
+      }),
+      queuedAt: now,
+      updatedAt: staleStartedAt,
+      startedAt: staleStartedAt,
+      completedAt: null,
+    });
+
+    const message = createDocumentQueueMessage({
+      jobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      ingestStrategy: "gemini_pdf",
+      priority: "standard",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await docWorker.queue(
+      {
+        queue: "documents",
+        messages: [
+          {
+            id: randomUUID(),
+            timestamp: new Date(),
+            attempts: 1,
+            body: message,
+            ack,
+            retry,
+          },
+        ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
+        ackAll() {},
+        retryAll() {},
+      },
+      env,
+      {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+      },
+    );
+
+    const [updatedDocument] = await db
+      .select()
+      .from(documents)
+      .where(eq(documents.id, documentId))
+      .limit(1);
+    const [updatedJob] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, jobId))
+      .limit(1);
+
+    expect(geminiMock).toHaveBeenCalledTimes(1);
+    expect(ack).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(updatedDocument?.status).toBe("ready");
+    expect(updatedJob).toMatchObject({
+      status: "completed",
+      currentStage: "completed",
+      attempts: 3,
+    });
+  });
+
+  it("requeues retryable failures so retried deliveries can claim the job", async () => {
+    const { env, db } = context;
+    const mutableEnv = env as Env & {
+      DOC_STRUCTURED_ATTEMPTS?: string;
+    };
+    mutableEnv.DOC_STRUCTURED_ATTEMPTS = "1";
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const now = new Date();
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+
+    await env.R2.put(storageKey, payload);
+
+    geminiMock.mockResolvedValueOnce({
+      markdown: "# Result\nFindings noted.",
+      summary: "Document processed before retryable failure.",
+      rawResponse: { id: "retryable-failure" },
+      model: "gemini-3.5-flash",
+      latencyMs: 120,
+    });
+    structuredExtractionMock.mockRejectedValueOnce(
+      new Error("temporary structured failure"),
+    );
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "Retryable Failure Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Retryable failure scan",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      language: "en",
+      status: "pending",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: "standard",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: "application/pdf",
+        ingestStrategy: "gemini_pdf",
+      }),
+      queuedAt: now,
+      updatedAt: now,
+      startedAt: null,
+      completedAt: null,
+    });
+
+    const message = createDocumentQueueMessage({
+      jobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      ingestStrategy: "gemini_pdf",
+      priority: "standard",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    try {
+      await docWorker.queue(
+        {
+          queue: "documents",
+          messages: [
+            {
+              id: randomUUID(),
+              timestamp: new Date(),
+              attempts: 0,
+              body: message,
+              ack,
+              retry,
+            },
+          ],
+          metadata: {
+            metrics: {
+              backlogCount: 1,
+              backlogBytes: 0,
+            },
+          },
+          ackAll() {},
+          retryAll() {},
+        },
+        env,
+        {
+          waitUntil() {},
+          passThroughOnException() {},
+          props: {},
+        },
+      );
+    } finally {
+      delete mutableEnv.DOC_STRUCTURED_ATTEMPTS;
+    }
+
+    const [job] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, jobId))
+      .limit(1);
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
+    expect(job).toMatchObject({
+      status: "queued",
+      currentStage: "queued",
+      attempts: 1,
+      lastError: "Structured extraction failed",
+    });
+  });
+
+  it("marks stale jobs superseded and refunds reserved payment after mid-flight supersession", async () => {
+    const { env, db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const olderJobId = randomUUID();
+    const newerJobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const now = new Date();
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+
+    await env.R2.put(storageKey, payload);
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "Mid-flight Superseded Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Mid-flight superseded scan",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      language: "en",
+      status: "pending",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values({
+      id: olderJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: "standard",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: "application/pdf",
+        ingestStrategy: "gemini_pdf",
+      }),
+      queuedAt: now,
+      updatedAt: now,
+      startedAt: null,
+      completedAt: null,
+    });
+
+    await db.insert(jobPaymentRecords).values({
+      id: randomUUID(),
+      userId: patientId,
+      serviceType: "document_ingestion",
+      jobId: olderJobId,
+      paymentStatus: "reserved",
+      reservationTransactionId: null,
+      creditsCharged: 1,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    geminiMock.mockImplementationOnce(async () => {
+      await db.insert(documentProcessingJobs).values({
+        id: newerJobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: randomUUID(),
+        payload: JSON.stringify({
+          checksum,
+          contentType: "application/pdf",
+          ingestStrategy: "gemini_pdf",
+        }),
+        queuedAt: new Date(now.getTime() + 1_000),
+        updatedAt: new Date(now.getTime() + 1_000),
+        startedAt: null,
+        completedAt: null,
+      });
+      await db.insert(documentInsights).values({
+        jobId: olderJobId,
+        documentId,
+        patientId,
+        summary: "Stale insight should be cleaned up.",
+        clinicalImplications: null,
+        highlights: null,
+        extractedText: "stale",
+        markdown: "stale",
+        extractionMethod: "gemini_pdf",
+        extractionMetadata: null,
+        insightMetadata: null,
+        tokenCount: 1,
+        reviewedAt: null,
+        reviewedBy: null,
+        createdAt: new Date(now.getTime() + 1_000),
+        updatedAt: new Date(now.getTime() + 1_000),
+      });
+      await db.insert(timelineEvents).values({
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: olderJobId,
+        eventType: "test",
+        eventDate: "2026-06-01",
+        title: "Stale event",
+        description: "Should be cleaned up.",
+        metadata: null,
+        createdAt: new Date(now.getTime() + 1_000),
+        updatedAt: new Date(now.getTime() + 1_000),
+      });
+      return {
+        markdown: "# Result\nFindings noted.",
+        summary: "Older document processed after supersession.",
+        documentType: "Older superseded report",
+        documentTypeSource: "inline",
+        rawResponse: { id: "mid-flight-superseded" },
+        model: "gemini-3.5-flash",
+        latencyMs: 120,
+      };
+    });
+
+    const message = createDocumentQueueMessage({
+      jobId: olderJobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      ingestStrategy: "gemini_pdf",
+      priority: "standard",
+    });
+
+    await docWorker.queue(
+      {
+        queue: "documents",
+        messages: [
+          {
+            id: randomUUID(),
+            timestamp: new Date(),
+            attempts: 0,
+            body: message,
+            ack() {},
+            retry() {},
+          },
+        ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
+        ackAll() {},
+        retryAll() {},
+      },
+      env,
+      {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+      },
+    );
+
+    const [updatedOlderJob] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, olderJobId))
+      .limit(1);
+    const [updatedDocument] = await db
+      .select()
+      .from(documents)
+      .where(eq(documents.id, documentId))
+      .limit(1);
+    const [payment] = await db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.jobId, olderJobId))
+      .limit(1);
+    const staleInsights = await db
+      .select()
+      .from(documentInsights)
+      .where(eq(documentInsights.jobId, olderJobId));
+    const staleEvents = await db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.sourceJobId, olderJobId));
+
+    expect(updatedOlderJob).toMatchObject({
+      status: "completed",
+      currentStage: "superseded",
+    });
+    expect(updatedDocument?.documentType).toBe("application/pdf");
+    expect(payment?.paymentStatus).toBe("refunded");
+    expect(staleInsights).toHaveLength(0);
+    expect(staleEvents).toHaveLength(0);
+    expect(context.queues.ai.drain()).toHaveLength(0);
+  });
+
+  it("does not charge stale manual-review jobs after mid-flight supersession", async () => {
+    const { env, db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const olderJobId = randomUUID();
+    const newerJobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const now = new Date();
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+
+    await env.R2.put(storageKey, payload);
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "Manual Review Superseded Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Manual review superseded scan",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      language: "en",
+      status: "pending",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values({
+      id: olderJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: "standard",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: "application/pdf",
+        ingestStrategy: "gemini_pdf",
+      }),
+      queuedAt: now,
+      updatedAt: now,
+      startedAt: null,
+      completedAt: null,
+    });
+
+    await db.insert(jobPaymentRecords).values({
+      id: randomUUID(),
+      userId: patientId,
+      serviceType: "document_ingestion",
+      jobId: olderJobId,
+      paymentStatus: "reserved",
+      reservationTransactionId: null,
+      creditsCharged: 1,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    geminiMock.mockImplementationOnce(async () => {
+      await db.insert(documentProcessingJobs).values({
+        id: newerJobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: randomUUID(),
+        payload: JSON.stringify({
+          checksum,
+          contentType: "application/pdf",
+          ingestStrategy: "gemini_pdf",
+        }),
+        queuedAt: new Date(now.getTime() + 1_000),
+        updatedAt: new Date(now.getTime() + 1_000),
+        startedAt: null,
+        completedAt: null,
+      });
+      throw new MockGeminiError("rate limited after supersession");
+    });
+
+    const message = createDocumentQueueMessage({
+      jobId: olderJobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      checksumAlgorithm: "sha256",
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      ingestStrategy: "gemini_pdf",
+      priority: "standard",
+    });
+
+    await docWorker.queue(
+      {
+        queue: "documents",
+        messages: [
+          {
+            id: randomUUID(),
+            timestamp: new Date(),
+            attempts: 0,
+            body: message,
+            ack() {},
+            retry() {},
+          },
+        ],
+        metadata: {
+          metrics: {
+            backlogCount: 1,
+            backlogBytes: 0,
+          },
+        },
+        ackAll() {},
+        retryAll() {},
+      },
+      env,
+      {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+      },
+    );
+
+    const [updatedDocument] = await db
+      .select()
+      .from(documents)
+      .where(eq(documents.id, documentId))
+      .limit(1);
+    const [updatedOlderJob] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, olderJobId))
+      .limit(1);
+    const [payment] = await db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.jobId, olderJobId))
+      .limit(1);
+
+    expect(updatedDocument?.status).not.toBe("manual_review");
+    expect(updatedOlderJob).toMatchObject({
+      status: "completed",
+      currentStage: "superseded",
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
   });
 
   it("marks jobs for manual review when Gemini extraction fails", async () => {

@@ -4025,6 +4025,8 @@ export const fr: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Contenu {detectedMime} détecté alors que le fichier était déclaré comme {declaredMime}.",
           uploadFailed: "Échec de l'envoi. Veuillez réessayer.",
+          uploadQueuedForRetry:
+            "Document téléversé, mais le traitement n'a pas encore pu démarrer. Nous réessaierons automatiquement.",
           onlyPatientsCanUploadDocuments:
             "Seuls les patients peuvent téléverser des documents.",
           documentFileRequired: "Le fichier du document est requis.",

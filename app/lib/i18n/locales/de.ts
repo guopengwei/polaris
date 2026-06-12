@@ -4038,6 +4038,8 @@ export const de: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Es wurde Inhalt vom Typ {detectedMime} erkannt, obwohl die Datei als {declaredMime} angegeben war.",
           uploadFailed: "Upload fehlgeschlagen. Bitte versuchen Sie es erneut.",
+          uploadQueuedForRetry:
+            "Dokument hochgeladen, aber die Verarbeitung konnte noch nicht starten. Wir versuchen es automatisch erneut.",
           onlyPatientsCanUploadDocuments:
             "Nur Patienten können Dokumente hochladen.",
           documentFileRequired: "Dokumentdatei ist erforderlich.",

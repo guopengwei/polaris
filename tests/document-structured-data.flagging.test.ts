@@ -595,6 +595,58 @@ describe("biomarker is_flagged logic", () => {
     expect(rows).toHaveLength(3);
   });
 
+  it("skips structured persistence for older same-timestamp jobs", async () => {
+    const newerJobId = randomUUID();
+    await ctx.db.insert(documentProcessingJobs).values({
+      id: newerJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      queuedAt: now,
+      updatedAt: now,
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 1161,
+            unit: "U/mL",
+            referenceMax: 37,
+            observedAt: "2026-06-11",
+          },
+        ]),
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2026-06-11",
+            title: "Stale event",
+            description: "Should not be persisted",
+          },
+        ],
+      },
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    const events = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+
+    expect(biomarkers).toHaveLength(0);
+    expect(events).toHaveLength(0);
+  });
+
   it("does not backfill the patient profile from incidental lab diagnoses alone", async () => {
     await persistStructuredData({
       db: ctx.db,

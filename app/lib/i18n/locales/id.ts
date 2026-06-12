@@ -3917,6 +3917,8 @@ export const id: TranslationDictionaryOverride = {
           mimeMismatchWarningTemplate:
             "Terdeteksi konten {detectedMime} meskipun file dideklarasikan sebagai {declaredMime}.",
           uploadFailed: "Gagal mengunggah berkas. Silakan coba lagi.",
+          uploadQueuedForRetry:
+            "Dokumen telah diunggah, tetapi pemrosesan belum dapat dimulai. Kami akan mencoba lagi secara otomatis.",
           onlyPatientsCanUploadDocuments:
             "Hanya pasien yang dapat mengunggah dokumen.",
           documentFileRequired: "File dokumen wajib diisi.",

@@ -20,6 +20,7 @@ import {
   documentRecoveryBatches,
   documentRecoveryPages,
   documents,
+  jobPaymentRecords,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
@@ -60,6 +61,7 @@ describe("document recovery worker", () => {
     await context.db.delete(documentRecoveryPages).run();
     await context.db.delete(documentRecoveryBatches).run();
     await context.db.delete(documentProcessingJobs).run();
+    await context.db.delete(jobPaymentRecords).run();
     await context.db.delete(documents).run();
     recoverMock.mockReset();
     structuredExtractionMock.mockReset();
@@ -166,6 +168,172 @@ describe("document recovery worker", () => {
       manualReviewReason: "extraction_error",
       manualReviewDetail: "Page 2 is unreadable.",
     });
+  });
+
+  it("defers duplicate recovery deliveries for jobs already claimed by another consumer", async () => {
+    const seeded = await seedRecoveryBatch(context);
+    const now = new Date();
+    await context.db
+      .update(documents)
+      .set({ status: "processing", updatedAt: now })
+      .where(eq(documents.id, seeded.documentId));
+    await context.db
+      .update(documentProcessingJobs)
+      .set({
+        status: "processing",
+        currentStage: "content_ingestion",
+        attempts: 2,
+        startedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(documentProcessingJobs.id, seeded.jobId));
+    await context.db
+      .update(documentRecoveryBatches)
+      .set({ status: "processing", startedAt: now, updatedAt: now })
+      .where(eq(documentRecoveryBatches.id, seeded.batchId));
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await docWorker.queue(
+      createBatch(seeded.message, { ack, retry }),
+      context.env,
+      executionContext(),
+    );
+
+    const job = await context.db.query.documentProcessingJobs.findFirst({
+      where: eq(documentProcessingJobs.id, seeded.jobId),
+    });
+    const insights = await context.db.select().from(documentInsights);
+
+    expect(recoverMock).not.toHaveBeenCalled();
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
+    expect(job?.status).toBe("processing");
+    expect(job?.attempts).toBe(2);
+    expect(insights).toHaveLength(0);
+  });
+
+  it("marks stale recovery jobs superseded and refunds reserved payment after mid-flight supersession", async () => {
+    const seeded = await seedRecoveryBatch(context);
+    const newerJobId = randomUUID();
+    const now = new Date();
+
+    await context.db.insert(jobPaymentRecords).values({
+      id: randomUUID(),
+      userId: seeded.patientId,
+      serviceType: "document_ingestion",
+      jobId: seeded.jobId,
+      paymentStatus: "reserved",
+      reservationTransactionId: null,
+      creditsCharged: 1,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    recoverMock.mockImplementationOnce(async () => {
+      const supersededAt = new Date(Date.now() + 1_000);
+      await context.db.insert(documentProcessingJobs).values({
+        id: newerJobId,
+        documentId: seeded.documentId,
+        patientId: seeded.patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: randomUUID(),
+        payload: JSON.stringify({ supersedes: seeded.jobId }),
+        queuedAt: supersededAt,
+        startedAt: null,
+        completedAt: null,
+        updatedAt: supersededAt,
+      });
+      await context.db.insert(documentInsights).values({
+        jobId: seeded.jobId,
+        documentId: seeded.documentId,
+        patientId: seeded.patientId,
+        summary: "Stale recovery insight should be cleaned up.",
+        clinicalImplications: null,
+        highlights: null,
+        extractedText: "stale",
+        markdown: "stale",
+        extractionMethod: "gemini_image",
+        extractionMetadata: null,
+        insightMetadata: null,
+        tokenCount: 1,
+        reviewedAt: null,
+        reviewedBy: null,
+        createdAt: supersededAt,
+        updatedAt: supersededAt,
+      });
+      await context.db.insert(timelineEvents).values({
+        id: randomUUID(),
+        patientId: seeded.patientId,
+        documentId: seeded.documentId,
+        sourceJobId: seeded.jobId,
+        eventType: "test",
+        eventDate: "2026-06-01",
+        title: "Stale recovery event",
+        description: "Should be cleaned up.",
+        metadata: null,
+        createdAt: supersededAt,
+        updatedAt: supersededAt,
+      });
+
+      return {
+        markdown: "# Stale Recovery\nOlder recovery completed late.",
+        summary: "Older recovery result should not win.",
+        model: "gemini-3.5-flash",
+        latencyMs: 100,
+        documentType: "Older recovery type",
+        warnings: [],
+        rawResponse: { id: "stale-recovery-response" },
+      };
+    });
+
+    await docWorker.queue(
+      createBatch(seeded.message),
+      context.env,
+      executionContext(),
+    );
+
+    const document = await context.db.query.documents.findFirst({
+      where: eq(documents.id, seeded.documentId),
+    });
+    const job = await context.db.query.documentProcessingJobs.findFirst({
+      where: eq(documentProcessingJobs.id, seeded.jobId),
+    });
+    const batch = await context.db.query.documentRecoveryBatches.findFirst({
+      where: eq(documentRecoveryBatches.id, seeded.batchId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, seeded.jobId),
+    });
+    const insight = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, seeded.jobId),
+    });
+    const events = await context.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, seeded.documentId));
+
+    expect(document?.status).toBe("processing");
+    expect(document?.documentType).toBe("Recovered report");
+    expect(job).toMatchObject({
+      status: "completed",
+      currentStage: "superseded",
+      lastError: `Superseded by job ${newerJobId}`,
+    });
+    expect(batch).toMatchObject({
+      status: "failed",
+      lastError: `Superseded by job ${newerJobId}`,
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
+    expect(insight).toBeUndefined();
+    expect(events).toHaveLength(0);
   });
 });
 
@@ -288,17 +456,24 @@ async function seedRecoveryBatch(
   return { patientId, documentId, jobId, batchId, message };
 }
 
-function createBatch(message: DocumentRecoveryQueueMessage) {
+function createBatch(
+  message: DocumentRecoveryQueueMessage,
+  options: {
+    attempts?: number;
+    ack?: () => void;
+    retry?: (options?: { delaySeconds?: number }) => void;
+  } = {},
+) {
   return {
     queue: "documents",
     messages: [
       {
         id: randomUUID(),
         timestamp: new Date(),
-        attempts: 0,
+        attempts: options.attempts ?? 0,
         body: message,
-        ack() {},
-        retry() {},
+        ack: options.ack ?? (() => {}),
+        retry: options.retry ?? (() => {}),
       },
     ],
     metadata: {
