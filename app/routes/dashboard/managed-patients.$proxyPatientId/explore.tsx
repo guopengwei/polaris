@@ -152,7 +152,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       orderBy: (report, { desc: orderDesc }) => [orderDesc(report.generatedAt)],
     }),
     isProfessional
-      ? getLatestCompletedGuideline(proxyPatient.id)
+      ? getLatestCompletedGuideline(proxyPatient.id, "caregiver")
       : Promise.resolve(null),
     isProfessional
       ? getHisExportStatus(proxyPatient.id)
@@ -296,6 +296,7 @@ export async function action({
         userRole: user.role,
         language,
         guidelineJobId: guidelineJobId.trim(),
+        audience: "caregiver",
       });
 
       return data<ProxyExploreActionData>({
