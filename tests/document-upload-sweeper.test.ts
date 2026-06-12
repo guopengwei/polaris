@@ -188,5 +188,6 @@ function createExecutionContext(): ExecutionContext {
   return {
     waitUntil() {},
     passThroughOnException() {},
+    props: {},
   } as ExecutionContext;
 }

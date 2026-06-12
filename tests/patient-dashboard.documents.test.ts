@@ -1,0 +1,213 @@
+import { randomUUID } from "node:crypto";
+import type { Env } from "@workers/shared/bindings";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  documentAnnotations,
+  documentAuditEntries,
+  documentEntities,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  user,
+} from "~/lib/database/schema";
+import {
+  getPatientDocumentDetail,
+  getPatientDocumentText,
+} from "~/lib/services/patient-dashboard/documents.server";
+
+import { createTestContext } from "./utils/test-env";
+
+describe("patient dashboard documents service", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
+    ).__CLOUDFLARE_ENV__ = context.env;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env })
+      .__CLOUDFLARE_ENV__;
+    context.dispose();
+  });
+
+  beforeEach(async () => {
+    await context.db.delete(documentAnnotations).run();
+    await context.db.delete(documentAuditEntries).run();
+    await context.db.delete(documentEntities).run();
+    await context.db.delete(documentInsights).run();
+    await context.db.delete(documentProcessingJobs).run();
+    await context.db.delete(documents).run();
+    await context.db.delete(user).run();
+  });
+
+  it("keeps full extracted text out of the default detail payload", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight({
+      clinicalImplications: "Clinical note",
+      extractedText: "large extracted text ".repeat(6000),
+      highlights: JSON.stringify(["highlight"]),
+      markdown: "# Full markdown\n\nDetailed findings",
+      summary: "Short summary",
+      tokenCount: 25,
+    });
+    const largeExtractedText = "large extracted text ".repeat(6000);
+
+    const detail = await getPatientDocumentDetail(patientId, documentId);
+
+    expect(detail?.insight).toMatchObject({
+      documentId,
+      summary: "Short summary",
+      clinicalImplications: "Clinical note",
+      highlights: ["highlight"],
+      tokenCount: 25,
+    });
+    expect(detail?.insight).not.toHaveProperty("extractedText");
+    expect(detail?.insight).not.toHaveProperty("markdown");
+    expect(JSON.stringify(detail)).not.toContain("# Full markdown");
+    expect(JSON.stringify(detail)).not.toContain(
+      largeExtractedText.slice(0, 80),
+    );
+  });
+
+  it("loads full text through the lazy document text selector", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight({
+      extractedText: "Plain text fallback",
+      markdown: "# Full markdown",
+    });
+
+    const text = await getPatientDocumentText(patientId, documentId);
+
+    expect(text).toEqual({
+      documentId,
+      markdown: "# Full markdown",
+      extractedText: "Plain text fallback",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("returns only the latest ten processing jobs in detail", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight();
+
+    for (let index = 0; index < 12; index += 1) {
+      await context.db.insert(documentProcessingJobs).values({
+        id: `extra-job-${index}`,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        currentStage: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        traceId: null,
+        lastError: null,
+        payload: null,
+        result: null,
+        queuedAt: new Date(
+          `2026-01-01T00:${String(index).padStart(2, "0")}:00Z`,
+        ),
+        startedAt: null,
+        completedAt: null,
+        updatedAt: new Date(
+          `2026-01-01T00:${String(index).padStart(2, "0")}:00Z`,
+        ),
+      });
+    }
+
+    const detail = await getPatientDocumentDetail(patientId, documentId);
+
+    expect(detail?.jobs).toHaveLength(10);
+    expect(detail?.jobs[0]?.id).toBe("extra-job-11");
+    expect(detail?.jobs.at(-1)?.id).toBe("extra-job-2");
+  });
+
+  async function seedDocumentWithInsight(
+    insightOverrides: Partial<typeof documentInsights.$inferInsert> = {},
+  ) {
+    const now = new Date("2026-01-01T00:00:00Z");
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Report",
+      documentType: "pathology",
+      sourceType: "upload",
+      storageKey: `documents/${documentId}.pdf`,
+      checksum: randomUUID().replace(/-/g, ""),
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      language: "en",
+      status: "ready",
+      priority: "standard",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      currentStage: "completed",
+      priority: "standard",
+      attempts: 1,
+      maxAttempts: 5,
+      traceId: null,
+      lastError: null,
+      payload: null,
+      result: null,
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(documentInsights).values({
+      jobId,
+      documentId,
+      patientId,
+      summary: "Original summary",
+      clinicalImplications: null,
+      highlights: null,
+      extractedText: "Original extracted text",
+      markdown: "Original markdown",
+      extractionMethod: "gemini_pdf",
+      extractionMetadata: null,
+      insightMetadata: null,
+      tokenCount: 10,
+      reviewedAt: null,
+      reviewedBy: null,
+      createdAt: now,
+      updatedAt: now,
+      ...insightOverrides,
+    });
+
+    return { documentId, jobId, patientId };
+  }
+});
