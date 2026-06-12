@@ -11,6 +11,7 @@ type WorkerDb = DrizzleD1Database<typeof schema>;
 export type GuidelineContextSeed = {
   analysisRunId: string;
   guidelineId: string;
+  audience: "patient" | "caregiver";
   summary: string | null;
   analysis: string;
   generatedAt: Date;
@@ -21,16 +22,51 @@ export async function loadGuidelineContextSeed(input: {
   patientId: string;
   contextHash: string;
   language?: string | null;
+  audience?: "patient" | "caregiver" | null;
 }): Promise<GuidelineContextSeed | null> {
+  if (input.audience) {
+    return loadGuidelineSeedForAudience(input, input.audience);
+  }
+
+  return (
+    (await loadGuidelineSeedForAudience(input, "patient")) ??
+    (await loadLatestGuidelineSeed(input))
+  );
+}
+
+async function loadGuidelineSeedForAudience(
+  input: {
+    db: WorkerDb;
+    patientId: string;
+    contextHash: string;
+    language?: string | null;
+  },
+  audience: "patient" | "caregiver",
+): Promise<GuidelineContextSeed | null> {
+  return loadLatestGuidelineSeed(input, audience);
+}
+
+async function loadLatestGuidelineSeed(
+  input: {
+    db: WorkerDb;
+    patientId: string;
+    contextHash: string;
+    language?: string | null;
+  },
+  audience?: "patient" | "caregiver",
+): Promise<GuidelineContextSeed | null> {
   const filters = [
     eq(guidelineAnalysisRuns.patientId, input.patientId),
     eq(guidelineAnalysisRuns.contextHash, input.contextHash),
     eq(guidelineAnalysisRuns.status, "completed"),
-    eq(guidelineAnalysisRuns.audience, "patient"),
   ];
 
   if (input.language) {
     filters.push(eq(guidelineAnalysisRuns.language, input.language));
+  }
+
+  if (audience) {
+    filters.push(eq(guidelineAnalysisRuns.audience, audience));
   }
 
   const [row] = await input.db
@@ -45,6 +81,7 @@ export async function loadGuidelineContextSeed(input: {
   return {
     analysisRunId: row.id,
     guidelineId: row.guidelineId,
+    audience: row.audience,
     summary: row.summary,
     analysis: row.analysis,
     generatedAt: row.generatedAt,

@@ -5,6 +5,7 @@ export const DEFAULT_CONTEXT_HASH = "unknown";
 export const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
 export const MAX_CONTEXT_CHARS = 50_000;
 export const MAX_CRITERIA_CHARS = 25_000;
+export const TRIAL_GUIDELINE_SEED_MAX_CHARS = 6_000;
 export const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
 export const MAX_PAGINATED_PAGES = 5;
 export const CTGOV_BATCH_SIZE = 5;

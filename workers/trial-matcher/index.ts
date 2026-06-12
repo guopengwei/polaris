@@ -1,5 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
+import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import type { Env as WorkerEnv } from "@workers/shared/bindings";
+import { loadGuidelineContextSeed } from "@workers/shared/clinical-context-reuse";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -48,6 +50,7 @@ import {
 } from "~/lib/database/schema";
 
 import { deleteCheckpoint, loadCheckpoint, saveCheckpoint } from "./checkpoint";
+import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
 import { TrialMatcherEngine } from "./engine";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
@@ -707,6 +710,7 @@ function buildMatchTrialsInput(
   message: TrialMatchingQueueMessage,
   focusedSummary: string,
   language: string,
+  guidelineSeed?: string | null,
 ) {
   const searchOverrides =
     message.metadata && "searchOverrides" in message.metadata
@@ -722,6 +726,7 @@ function buildMatchTrialsInput(
     contextSummary: focusedSummary,
     contextHash: message.contextHash,
     language,
+    guidelineSeed,
     searchOverrides: searchOverrides
       ? {
           condition:
@@ -776,6 +781,52 @@ function buildMatchTrialsInput(
     strictLocation,
     assessmentLimit: message.assessmentLimit,
   };
+}
+
+async function loadGuidelineSeedText(input: {
+  db: DrizzleD1Database<typeof schema>;
+  patientId: string;
+  contextHash: string;
+  language: string;
+}): Promise<string | null> {
+  const seed = await loadGuidelineContextSeed(input);
+  if (!seed) return null;
+
+  const seedText = [seed.summary, seed.analysis]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .map((value) => value.trim())
+    .join("\n\n");
+
+  return boundGuidelineSeedText(seedText);
+}
+
+function boundGuidelineSeedText(seedText: string): string | null {
+  const trimmed = seedText.trim();
+  if (!trimmed) return null;
+  if (trimmed.length <= TRIAL_GUIDELINE_SEED_MAX_CHARS) {
+    return trimmed;
+  }
+  return trimmed.slice(0, TRIAL_GUIDELINE_SEED_MAX_CHARS);
+}
+
+async function recordTrialMatchingLineage(
+  db: DrizzleD1Database<typeof schema>,
+  message: TrialMatchingQueueMessage,
+  logger: WorkerLogger,
+) {
+  try {
+    await recordAnalysisLineage({
+      db,
+      patientId: message.patientId,
+      contextHash: message.contextHash,
+      analysisType: "trial_matching_job",
+      analysisRunId: message.jobId,
+    });
+  } catch (error) {
+    logger.warn("Failed to record trial matching lineage", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
 
 function createEngine(
@@ -928,7 +979,18 @@ async function processSearchPhase(
 
   const focusedSummary = applyTherapyFocus(snapshot.summary);
   const language = normalizeQueueLanguage(message.language);
-  const input = buildMatchTrialsInput(message, focusedSummary, language);
+  const guidelineSeed = await loadGuidelineSeedText({
+    db,
+    patientId: message.patientId,
+    contextHash: message.contextHash,
+    language,
+  });
+  const input = buildMatchTrialsInput(
+    message,
+    focusedSummary,
+    language,
+    guidelineSeed,
+  );
 
   const result = await engine.runSearchPhase(input);
 
@@ -960,6 +1022,8 @@ async function processSearchPhase(
       },
     });
 
+    await recordTrialMatchingLineage(db, message, logger);
+
     return;
   }
 
@@ -976,6 +1040,7 @@ async function processSearchPhase(
     contextSummary: focusedSummary,
     contextHash: message.contextHash,
     language,
+    guidelineSeed,
     patientId: message.patientId,
     searchOverrides: message.metadata?.searchOverrides as
       | Record<string, unknown>
@@ -1050,6 +1115,7 @@ async function processAssessPhase(
       checkpoint.contextSummary,
       checkpoint.searchTerms,
       checkpoint.language,
+      checkpoint.guidelineSeed,
     );
 
     // Merge results into checkpoint
@@ -1150,6 +1216,7 @@ async function processFinalizePhase(
     message,
     checkpoint.contextSummary,
     checkpoint.language,
+    checkpoint.guidelineSeed,
   );
 
   const matchCount = await engine.runFinalizePhase(
@@ -1188,6 +1255,8 @@ async function processFinalizePhase(
   });
 
   await deleteCheckpoint(kv, message.jobId);
+
+  await recordTrialMatchingLineage(db, message, logger);
 
   logger.info("Finalize phase complete", { matchCount });
 }
@@ -1228,7 +1297,18 @@ async function processTrialMatchingLegacy(
 
   const focusedSummary = applyTherapyFocus(snapshot.summary);
   const language = normalizeQueueLanguage(message.language);
-  const input = buildMatchTrialsInput(message, focusedSummary, language);
+  const guidelineSeed = await loadGuidelineSeedText({
+    db,
+    patientId: message.patientId,
+    contextHash: message.contextHash,
+    language,
+  });
+  const input = buildMatchTrialsInput(
+    message,
+    focusedSummary,
+    language,
+    guidelineSeed,
+  );
   const matchCount = await engine.matchTrials(input);
 
   const completedAt = new Date();
@@ -1258,6 +1338,8 @@ async function processTrialMatchingLegacy(
       matchCount,
     },
   });
+
+  await recordTrialMatchingLineage(db, message, logger);
 }
 
 async function processSingleTrialAssessment(
@@ -1294,12 +1376,19 @@ async function processSingleTrialAssessment(
   // Run assessment
   const focusedSummary = applyTherapyFocus(snapshot.summary);
   const language = normalizeQueueLanguage(message.language);
+  const guidelineSeed = await loadGuidelineSeedText({
+    db,
+    patientId: message.patientId,
+    contextHash: message.contextHash,
+    language,
+  });
   const result = await engine.assessSingleTrial({
     trialId: message.trialId,
     nctId: message.nctId,
     contextSummary: focusedSummary,
     contextHash: message.contextHash,
     language,
+    guidelineSeed,
   });
 
   // Update the trial match record

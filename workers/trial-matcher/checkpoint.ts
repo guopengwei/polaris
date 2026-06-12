@@ -18,6 +18,7 @@ export type TrialMatchCheckpoint = {
   contextSummary: string;
   contextHash: string;
   language: string;
+  guidelineSeed?: string | null;
   patientId: string;
   searchOverrides?: Record<string, unknown>;
   strictLocation?: boolean;
