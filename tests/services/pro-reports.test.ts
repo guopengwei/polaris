@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { guidelineJobs, llmJobs, user } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import {
+  getLatestCompletedGuideline,
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
@@ -186,6 +187,38 @@ describe("pro report scheduling", () => {
     expect(canonicalJob?.jobType).toBe("his_export");
   });
 
+  it("finds completed caregiver guidelines for managed-patient pro reports", async () => {
+    const patientId = await seedPatient(context);
+    const guidelineJobId = await seedGuidelineJob(context, patientId, {
+      audience: "caregiver",
+    });
+
+    const guideline = await getLatestCompletedGuideline(patientId, "caregiver");
+
+    expect(guideline?.id).toBe(guidelineJobId);
+  });
+
+  it("schedules HIS export for caregiver guideline analyses", async () => {
+    const caregiverId = await seedCaregiver(context, {
+      isProfessional: true,
+    });
+    const patientId = await seedPatient(context);
+    const guidelineJobId = await seedGuidelineJob(context, patientId, {
+      audience: "caregiver",
+    });
+
+    const jobId = await scheduleHisExportJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+      guidelineJobId,
+      audience: "caregiver",
+    });
+
+    expect(jobId).toBeTruthy();
+  });
+
   it("rejects patient education for non-professional caregivers", async () => {
     const caregiverId = await seedCaregiver(context, {
       isProfessional: false,
@@ -279,6 +312,7 @@ async function seedPatient(
 async function seedGuidelineJob(
   context: Awaited<ReturnType<typeof createTestContext>> | null,
   patientId: string,
+  options: { audience?: "patient" | "caregiver" } = {},
 ) {
   const guidelineJobId = randomUUID();
   const now = new Date();
@@ -288,6 +322,7 @@ async function seedGuidelineJob(
     type: "analysis",
     patientId,
     guidelineId: "nccn-nsclc",
+    audience: options.audience ?? "patient",
     contextHash: "ctx-guideline",
     questionHash: null,
     language: "en",

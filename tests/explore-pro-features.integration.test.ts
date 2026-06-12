@@ -459,6 +459,7 @@ async function seedCompletedGuidelineJob(
     type: "analysis",
     patientId,
     guidelineId: "nccn_nsclc_v1",
+    audience: "caregiver",
     contextHash: "ctx-guideline",
     questionHash: null,
     language: "en",

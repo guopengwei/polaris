@@ -23,6 +23,7 @@ type EnvWithProReportsQueue = Env & {
 };
 
 type ProReportJobType = "his_export" | "patient_education";
+type GuidelineAudience = "patient" | "caregiver";
 
 export type ProReportStatus = Pick<
   typeof llmJobs.$inferSelect,
@@ -60,6 +61,7 @@ type HisExportInput = {
   userRole: string;
   language: string;
   guidelineJobId: string;
+  audience?: GuidelineAudience;
 };
 
 type PatientEducationInput = {
@@ -81,7 +83,10 @@ type ScheduleProReportInput = {
   payload: Record<string, unknown>;
 };
 
-export async function getLatestCompletedGuideline(patientId: string) {
+export async function getLatestCompletedGuideline(
+  patientId: string,
+  audience: GuidelineAudience = "patient",
+) {
   const [guidelineJob] = await db
     .select({
       id: guidelineJobs.id,
@@ -96,7 +101,7 @@ export async function getLatestCompletedGuideline(patientId: string) {
       and(
         eq(guidelineJobs.patientId, patientId),
         eq(guidelineJobs.type, "analysis"),
-        eq(guidelineJobs.audience, "patient"),
+        eq(guidelineJobs.audience, audience),
         eq(guidelineJobs.status, "completed"),
       ),
     )
@@ -165,13 +170,14 @@ export async function scheduleHisExportJob(
   input: HisExportInput,
 ): Promise<string> {
   await requireProfessional(input.userId);
+  const audience = input.audience ?? "patient";
 
   const guidelineJob = await db.query.guidelineJobs.findFirst({
     where: and(
       eq(guidelineJobs.id, input.guidelineJobId),
       eq(guidelineJobs.patientId, input.patientId),
       eq(guidelineJobs.type, "analysis"),
-      eq(guidelineJobs.audience, "patient"),
+      eq(guidelineJobs.audience, audience),
       eq(guidelineJobs.status, "completed"),
     ),
   });
@@ -194,6 +200,7 @@ export async function scheduleHisExportJob(
       userId: input.userId,
       language: input.language,
       guidelineJobId: input.guidelineJobId,
+      audience,
     },
   });
 }

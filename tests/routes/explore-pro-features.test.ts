@@ -216,7 +216,10 @@ describe("proxy explore pro features", () => {
       "en",
       "caregiver",
     );
-    expect(mockGetLatestCompletedGuideline).toHaveBeenCalledWith("proxy-1");
+    expect(mockGetLatestCompletedGuideline).toHaveBeenCalledWith(
+      "proxy-1",
+      "caregiver",
+    );
     expect(mockGetHisExportStatus).toHaveBeenCalledWith("proxy-1");
     expect(mockGetPatientEducationStatus).toHaveBeenCalledWith("proxy-1");
     expect(mockGetLatestRunAllPollingSnapshot).toHaveBeenCalledWith("proxy-1");
@@ -325,6 +328,7 @@ describe("proxy explore pro features", () => {
         userRole: "caregiver_support",
         language: "en",
         guidelineJobId: "guideline-job-1",
+        audience: "caregiver",
       }),
     );
   });
