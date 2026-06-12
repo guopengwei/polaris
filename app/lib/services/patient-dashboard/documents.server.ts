@@ -10,6 +10,11 @@ import {
   documents,
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
+import {
+  parseDocumentMetadata,
+  parseExtractionMetadata,
+  parseInsightMetadata,
+} from "~/lib/documents/metadata-contracts";
 import type {
   DocumentJobStatus,
   DocumentStatus,
@@ -233,13 +238,10 @@ export async function getPatientDocumentDetail(
   const insightHighlights = insight?.highlights
     ? (safeParseJson<string[]>(insight.highlights) ?? [])
     : [];
-  const extractionMetadata = insight?.extractionMetadata
-    ? (safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ??
-      null)
-    : null;
-  const insightMetadata = insight?.insightMetadata
-    ? (safeParseJson<Record<string, unknown>>(insight.insightMetadata) ?? null)
-    : null;
+  const extractionMetadata = parseExtractionMetadata(
+    insight?.extractionMetadata,
+  );
+  const insightMetadata = parseInsightMetadata(insight?.insightMetadata);
   const clinicalImplications =
     normalizeClinicalImplications(insight?.clinicalImplications) ??
     normalizeClinicalImplications(
@@ -250,6 +252,7 @@ export async function getPatientDocumentDetail(
 
   const normalizedDocument = {
     ...document,
+    metadata: parseDocumentMetadata(document.metadata),
     uploadedAt: toIsoString(document.uploadedAt),
     archivedAt: toIsoString(document.archivedAt),
     createdAt: toIsoString(document.createdAt),

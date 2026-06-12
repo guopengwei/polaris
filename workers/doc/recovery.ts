@@ -29,6 +29,10 @@ import {
 } from "~/lib/documents/insight-artifacts";
 import { createManualReviewMetadata } from "~/lib/documents/manual-review";
 import {
+  serializeExtractionMetadata,
+  serializeInsightMetadata,
+} from "~/lib/documents/metadata-contracts";
+import {
   extractStructuredInsights,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
@@ -418,8 +422,10 @@ async function upsertRecoveredInsight(
     markdownStorageKey: artifactReferences.markdownStorageKey,
     artifactMetadata,
     extractionMethod: "gemini_image",
-    extractionMetadata: JSON.stringify(ingestion.extractionMetadata),
-    insightMetadata: JSON.stringify({
+    extractionMetadata: serializeExtractionMetadata(
+      ingestion.extractionMetadata,
+    ),
+    insightMetadata: serializeInsightMetadata({
       batchId: message.batchId,
       pageCount: message.pageCount,
       needsManualReview: ingestion.warnings.length > 0,

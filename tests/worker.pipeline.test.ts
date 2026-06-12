@@ -277,6 +277,10 @@ describe("worker mesh integration", () => {
       .from(documents)
       .where(eq(documents.id, body.documentId));
     expect(dbDocument?.status).toBe("ready");
+    expect(JSON.parse(dbDocument?.metadata ?? "{}")).toMatchObject({
+      schemaVersion: 1,
+      notes: "Initial upload",
+    });
 
     const [jobRecord] = await db
       .select()
@@ -315,7 +319,9 @@ describe("worker mesh integration", () => {
     const insightMeta = JSON.parse(insight?.insightMetadata ?? "{}") as {
       chunkManifest?: Array<{ id: string }>;
       chunkCount?: number;
+      schemaVersion?: number;
     };
+    expect(insightMeta.schemaVersion).toBe(1);
     expect(insightMeta.chunkCount).toBeGreaterThan(0);
     expect(insightMeta.chunkManifest?.length).toBeGreaterThan(0);
 
@@ -361,13 +367,29 @@ describe("worker mesh integration", () => {
     );
     expect(getResponse.status).toBe(200);
     const documentDetail = (await getResponse.json()) as {
-      document: { status: string };
-      insight: { summary: string };
+      document: { metadata: Record<string, unknown>; status: string };
+      insight: {
+        extractionMetadata: Record<string, unknown>;
+        insightMetadata: Record<string, unknown>;
+        summary: string;
+      };
     };
     expect(documentDetail.document.status).toBe("ready");
+    expect(documentDetail.document.metadata).toMatchObject({
+      schemaVersion: 1,
+      notes: "Initial upload",
+    });
     expect(documentDetail.insight.summary).toBe(
       "Assistant Quick Take: therapy stable, monitor labs.",
     );
+    expect(documentDetail.insight.insightMetadata).toMatchObject({
+      schemaVersion: 1,
+      ingestStrategy: "gemini_pdf",
+    });
+    expect(documentDetail.insight.extractionMetadata).toMatchObject({
+      schemaVersion: 1,
+      model: "gemini-3.5-flash",
+    });
   });
 
   it("versions API document failure status when enqueue fails", async () => {

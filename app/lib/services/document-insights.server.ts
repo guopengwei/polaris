@@ -17,6 +17,10 @@ import {
   deleteReplacedInsightTextArtifacts,
   writeInsightTextArtifacts,
 } from "~/lib/documents/insight-artifacts";
+import {
+  serializeExtractionMetadata,
+  serializeInsightMetadata,
+} from "~/lib/documents/metadata-contracts";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 import { env } from "~/lib/env.server";
@@ -169,8 +173,8 @@ export async function updateDocumentMarkdown({
             ? summary.trim()
             : insight.summary,
         tokenCount,
-        insightMetadata: JSON.stringify(updatedMetadata),
-        extractionMetadata: JSON.stringify(updatedExtraction),
+        insightMetadata: serializeInsightMetadata(updatedMetadata),
+        extractionMetadata: serializeExtractionMetadata(updatedExtraction),
         extractionMethod: structured
           ? "manual_review"
           : insight.extractionMethod,

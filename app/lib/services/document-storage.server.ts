@@ -23,6 +23,7 @@ import {
   resolveGeminiIngestStrategy,
   SUPPORTED_DOCUMENT_MIME_SET,
 } from "~/lib/documents/ingest-strategy";
+import { serializeDocumentMetadata } from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -330,7 +331,7 @@ export async function uploadPatientDocument({
         uploadedBy: actorId,
         uploadedAt: now,
         archivedAt: null,
-        metadata: JSON.stringify({
+        metadata: serializeDocumentMetadata({
           originalFileName: file.name,
           sanitizedFileName: sanitizedName,
           warnings: warnings.length ? warnings : undefined,

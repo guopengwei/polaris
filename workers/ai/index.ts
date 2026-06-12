@@ -37,6 +37,11 @@ import {
   documents,
   patientContextSnapshots,
 } from "~/lib/database/schema";
+import {
+  parseInsightMetadata,
+  parsePatientSnapshotMetadata,
+  serializePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
 
 import { GeminiAdapter } from "./adapters/gemini";
 import { isRetryableError } from "./errors";
@@ -234,24 +239,9 @@ async function loadDocumentContext(
           : insight?.updatedAt
             ? new Date(insight.updatedAt)
             : null,
-      metadata: parseMetadataRecord(insight?.insightMetadata ?? null),
+      metadata: parseInsightMetadata(insight?.insightMetadata ?? null),
     };
   });
-}
-
-function parseMetadataRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (parsed && typeof parsed === "object") {
-      return parsed as Record<string, unknown>;
-    }
-  } catch (error) {
-    console.warn("Failed to parse metadata JSON", error);
-  }
-  return null;
 }
 
 function buildSummaryPrompt(
@@ -372,7 +362,7 @@ function extractClinicalSummaryFromSnapshotMetadata(input: {
   snapshotHash: string;
   promptVersion: number;
 }): { text: string } | null {
-  const metadata = parseMetadataRecord(input.snapshotMetadata);
+  const metadata = parsePatientSnapshotMetadata(input.snapshotMetadata);
   const raw = metadata?.clinicalSummary;
   if (!raw || typeof raw !== "object") return null;
   const record = raw as Record<string, unknown>;
@@ -610,7 +600,7 @@ async function processAiMessage(
         outputModel = result.model;
 
         const priorMetadata =
-          parseMetadataRecord(snapshot.metadata ?? null) ?? {};
+          parsePatientSnapshotMetadata(snapshot.metadata ?? null) ?? {};
         const nextMetadata = {
           ...priorMetadata,
           clinicalSummary: {
@@ -624,7 +614,7 @@ async function processAiMessage(
 
         await db
           .update(patientContextSnapshots)
-          .set({ metadata: JSON.stringify(nextMetadata) })
+          .set({ metadata: serializePatientSnapshotMetadata(nextMetadata) })
           .where(eq(patientContextSnapshots.id, snapshot.id));
 
         const artifact: InsertAiTaskOutput = {

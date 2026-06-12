@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  documentMetadataSchema,
+  extractionMetadataSchema,
+  insightMetadataSchema,
+  parseInsightMetadata,
+  parsePatientSnapshotMetadata,
+  patientSnapshotMetadataSchema,
+  serializeDocumentMetadata,
+  serializePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
+
+describe("document metadata contracts", () => {
+  it("adds schemaVersion defaults and preserves document extension fields", () => {
+    expect(
+      documentMetadataSchema.parse({
+        originalFileName: "scan.pdf",
+        source: "upload-link",
+      }),
+    ).toMatchObject({
+      schemaVersion: 1,
+      originalFileName: "scan.pdf",
+      source: "upload-link",
+    });
+  });
+
+  it("serializes upload metadata through the document contract", () => {
+    expect(
+      JSON.parse(
+        serializeDocumentMetadata({
+          schemaVersion: 0,
+          originalFileName: "scan.pdf",
+          sanitizedFileName: "scan.pdf",
+          warnings: ["signature warning"],
+          uploadLinkId: "link-1",
+        }),
+      ),
+    ).toMatchObject({
+      schemaVersion: 1,
+      originalFileName: "scan.pdf",
+      sanitizedFileName: "scan.pdf",
+      warnings: ["signature warning"],
+      uploadLinkId: "link-1",
+    });
+  });
+
+  it("parses extraction metadata with schema defaults", () => {
+    expect(
+      extractionMetadataSchema.parse({
+        model: "gemini-3.5-flash",
+        latencyMs: 250,
+        fallbackUsed: false,
+      }),
+    ).toMatchObject({
+      schemaVersion: 1,
+      model: "gemini-3.5-flash",
+      latencyMs: 250,
+      fallbackUsed: false,
+    });
+  });
+
+  it("parses the current insight metadata shape", () => {
+    expect(
+      insightMetadataSchema.parse({
+        checksum: "abc",
+        chunkCount: 2,
+        needsManualReview: true,
+        manualReviewReason: "extraction_error",
+        structuredExtraction: { biomarkers: 1 },
+      }),
+    ).toMatchObject({
+      schemaVersion: 1,
+      checksum: "abc",
+      chunkCount: 2,
+      needsManualReview: true,
+      structuredExtraction: { biomarkers: 1 },
+    });
+  });
+
+  it("parses JSON insight metadata at consumer boundaries", () => {
+    expect(
+      parseInsightMetadata(
+        JSON.stringify({
+          checksum: "abc",
+          chunkManifest: [{ index: 0 }],
+        }),
+      ),
+    ).toMatchObject({
+      schemaVersion: 1,
+      checksum: "abc",
+      chunkManifest: [{ index: 0 }],
+    });
+    expect(parseInsightMetadata("not-json")).toBeNull();
+  });
+
+  it("accepts snapshot metadata document ids as structured arrays", () => {
+    expect(
+      patientSnapshotMetadataSchema.parse({
+        dataHash: "hash-1",
+        documentIds: ["doc-1", "doc-2"],
+      }),
+    ).toMatchObject({
+      schemaVersion: 1,
+      dataHash: "hash-1",
+      documentIds: ["doc-1", "doc-2"],
+    });
+  });
+
+  it("serializes and parses patient snapshot metadata with document ids", () => {
+    const serialized = serializePatientSnapshotMetadata({
+      dataHash: "hash-1",
+      documentIds: ["doc-1", "doc-2"],
+      source: "snapshot-builder",
+    });
+
+    expect(parsePatientSnapshotMetadata(serialized)).toMatchObject({
+      schemaVersion: 1,
+      dataHash: "hash-1",
+      documentIds: ["doc-1", "doc-2"],
+      source: "snapshot-builder",
+    });
+  });
+});

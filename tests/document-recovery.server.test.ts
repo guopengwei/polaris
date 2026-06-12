@@ -64,6 +64,11 @@ describe("document recovery upload service", () => {
     });
     expect(document?.sourceType).toBe("recovered_report");
     expect(document?.status).toBe("pending");
+    expect(JSON.parse(document?.metadata ?? "{}")).toMatchObject({
+      schemaVersion: 1,
+      recoveryBatchId: result.batchId,
+      pageCount: 3,
+    });
 
     const batch = await context.db.query.documentRecoveryBatches.findFirst({
       where: eq(documentRecoveryBatches.id, result.batchId),

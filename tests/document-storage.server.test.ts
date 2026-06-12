@@ -320,6 +320,7 @@ describe("document storage service", () => {
     });
     expect(document?.sourceType).toBe("patient_upload_link");
     expect(JSON.parse(document?.metadata ?? "{}")).toMatchObject({
+      schemaVersion: 1,
       originalFileName: "scan.pdf",
       uploadLinkId: "link-1",
       agreementVersion: "patient-upload-link-v1",

@@ -184,6 +184,7 @@ describe("document recovery worker", () => {
       ? (JSON.parse(insight.insightMetadata) as Record<string, unknown>)
       : {};
     expect(metadata).toMatchObject({
+      schemaVersion: 1,
       needsManualReview: true,
       manualReviewReason: "extraction_error",
       manualReviewDetail: "Page 2 is unreadable.",

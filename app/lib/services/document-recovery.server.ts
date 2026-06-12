@@ -12,6 +12,7 @@ import {
   documentRecoveryPages,
   documents,
 } from "~/lib/database/schema";
+import { serializeDocumentMetadata } from "~/lib/documents/metadata-contracts";
 import {
   assertRecoveredReportPageCount,
   isRecoveredReportImageMime,
@@ -184,7 +185,7 @@ export async function uploadRecoveredReport(
         uploadedBy: options.actorId,
         uploadedAt: now,
         archivedAt: null,
-        metadata: JSON.stringify({
+        metadata: serializeDocumentMetadata({
           recoveryBatchId: batchId,
           pageCount: preparedPages.length,
           sourceType,

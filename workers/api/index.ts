@@ -43,6 +43,12 @@ import {
   user,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import {
+  parseDocumentMetadata,
+  parseExtractionMetadata,
+  parseInsightMetadata,
+  serializeDocumentMetadata,
+} from "~/lib/documents/metadata-contracts";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
@@ -311,7 +317,9 @@ async function handleCreateDocument(context: ApiContext) {
     uploadedBy: payload.uploadedBy,
     uploadedAt: now,
     archivedAt: null,
-    metadata: payload.metadata ? JSON.stringify(payload.metadata) : null,
+    metadata: payload.metadata
+      ? serializeDocumentMetadata(payload.metadata)
+      : null,
     createdAt: now,
     updatedAt: now,
   };
@@ -445,26 +453,6 @@ async function handleCreateDocument(context: ApiContext) {
   });
 }
 
-function parseJsonRecord(
-  value: string | null,
-  logger?: import("@workers/shared/logger").WorkerLogger,
-  field?: string,
-): Record<string, unknown> | null {
-  if (!value) return null;
-  try {
-    return JSON.parse(value) as Record<string, unknown>;
-  } catch (error) {
-    if (logger) {
-      logger.warn("Failed to parse JSON field", {
-        field,
-        error: error instanceof Error ? error.message : String(error),
-        valueLength: value.length,
-      });
-    }
-    return null;
-  }
-}
-
 async function handleGetDocument(context: ApiRouteContext) {
   const documentId = context.params.id;
   if (!documentId) {
@@ -503,21 +491,18 @@ async function handleGetDocument(context: ApiRouteContext) {
   return jsonResponse({
     document: {
       ...document,
-      metadata: parseJsonRecord(
-        document.metadata,
-        context.logger,
-        "document.metadata",
-      ),
+      metadata: parseDocumentMetadata(document.metadata),
     },
     latestJob: latestJob ?? null,
     insight:
       insightRecord != null
         ? {
             ...insightRecord,
-            insightMetadata: parseJsonRecord(
+            extractionMetadata: parseExtractionMetadata(
+              insightRecord.extractionMetadata,
+            ),
+            insightMetadata: parseInsightMetadata(
               insightRecord.insightMetadata,
-              context.logger,
-              "insight.metadata",
             ),
           }
         : null,

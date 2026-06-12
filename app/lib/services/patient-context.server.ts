@@ -17,6 +17,10 @@ import {
   todo,
   user,
 } from "~/lib/database/schema";
+import {
+  parsePatientSnapshotMetadata,
+  serializePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -154,6 +158,7 @@ export async function updatePatientContextSnapshot(
     const nextMetadata = buildSnapshotMetadata(
       existingSnapshot.metadata ?? null,
       context.dataHash,
+      context.documentIds,
     );
     if (nextMetadata !== existingSnapshot.metadata) {
       await db
@@ -227,6 +232,7 @@ export async function ensureLatestSnapshot(
     const nextMetadata = buildSnapshotMetadata(
       existingSnapshot.metadata ?? null,
       context.dataHash,
+      context.documentIds,
     );
     const shouldUpdateMetadata = nextMetadata !== existingSnapshot.metadata;
     await db
@@ -251,7 +257,11 @@ export async function ensureLatestSnapshot(
   // Hash changed or no snapshot exists - create new one
   const now = new Date();
   const snapshotId = crypto.randomUUID();
-  const metadata = buildSnapshotMetadata(null, context.dataHash);
+  const metadata = buildSnapshotMetadata(
+    null,
+    context.dataHash,
+    context.documentIds,
+  );
 
   await db
     .insert(patientContextSnapshots)
@@ -259,6 +269,7 @@ export async function ensureLatestSnapshot(
       id: snapshotId,
       patientId,
       snapshotLevel: "patient",
+      schemaVersion: 1,
       summary: context.summary,
       documentIds: JSON.stringify(context.documentIds),
       documentCount: context.documentIds.length,
@@ -277,8 +288,10 @@ export async function ensureLatestSnapshot(
       ],
       set: {
         summary: context.summary,
+        schemaVersion: 1,
         documentIds: JSON.stringify(context.documentIds),
         documentCount: context.documentIds.length,
+        metadata,
         lastAccessedAt: now,
         generatedAt: now,
       },
@@ -750,13 +763,18 @@ async function upsertContextSnapshot(
   context: ContextSnapshot,
   timestamp: Date,
 ): Promise<void> {
-  const metadata = buildSnapshotMetadata(null, context.dataHash);
+  const metadata = buildSnapshotMetadata(
+    null,
+    context.dataHash,
+    context.documentIds,
+  );
   await db
     .insert(patientContextSnapshots)
     .values({
       id: crypto.randomUUID(),
       patientId,
       snapshotLevel: "patient",
+      schemaVersion: 1,
       summary: context.summary,
       documentIds: JSON.stringify(context.documentIds),
       documentCount: context.documentIds.length,
@@ -775,8 +793,10 @@ async function upsertContextSnapshot(
       ],
       set: {
         summary: context.summary,
+        schemaVersion: 1,
         documentIds: JSON.stringify(context.documentIds),
         documentCount: context.documentIds.length,
+        metadata,
         lastAccessedAt: timestamp,
         generatedAt: timestamp,
       },
@@ -786,16 +806,7 @@ async function upsertContextSnapshot(
 function parseSnapshotMetadata(
   metadata: string | null,
 ): SnapshotMetadataRecord | null {
-  if (!metadata) return null;
-  try {
-    const parsed = JSON.parse(metadata) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as SnapshotMetadataRecord;
-    }
-  } catch {
-    return null;
-  }
-  return null;
+  return parsePatientSnapshotMetadata(metadata);
 }
 
 export function getSnapshotDataHash(metadata: string | null): string | null {
@@ -807,12 +818,10 @@ export function getSnapshotDataHash(metadata: string | null): string | null {
 function buildSnapshotMetadata(
   metadata: string | null,
   dataHash: string,
+  documentIds: string[],
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
-  if (parsed.dataHash === dataHash) {
-    return metadata ?? JSON.stringify(parsed);
-  }
-  return JSON.stringify({ ...parsed, dataHash });
+  return serializePatientSnapshotMetadata({ ...parsed, dataHash, documentIds });
 }
 
 function describeBiomarkerValue(

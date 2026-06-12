@@ -68,6 +68,10 @@ import {
   type ManualReviewReason,
 } from "~/lib/documents/manual-review";
 import {
+  serializeExtractionMetadata,
+  serializeInsightMetadata,
+} from "~/lib/documents/metadata-contracts";
+import {
   extractStructuredInsights,
   type PatientExtractionContext,
   type StructuredExtractionResult,
@@ -809,9 +813,9 @@ async function upsertDocumentInsight(
       markdown: ingestion.markdown,
       extractionMethod: ingestion.extractionMethod,
       extractionMetadata: ingestion.extractionMetadata
-        ? JSON.stringify(ingestion.extractionMetadata)
+        ? serializeExtractionMetadata(ingestion.extractionMetadata)
         : null,
-      insightMetadata: JSON.stringify({ skipped: "stale_job" }),
+      insightMetadata: serializeInsightMetadata({ skipped: "stale_job" }),
       tokenCount: ingestion.tokenCount,
       reviewedAt: null,
       reviewedBy: null,
@@ -895,9 +899,9 @@ async function upsertDocumentInsight(
     artifactMetadata,
     extractionMethod: ingestion.extractionMethod,
     extractionMetadata: ingestion.extractionMetadata
-      ? JSON.stringify(ingestion.extractionMetadata)
+      ? serializeExtractionMetadata(ingestion.extractionMetadata)
       : null,
-    insightMetadata: JSON.stringify(insightMetadata),
+    insightMetadata: serializeInsightMetadata(insightMetadata),
     tokenCount: ingestion.tokenCount,
     createdAt: now,
     updatedAt: now,
