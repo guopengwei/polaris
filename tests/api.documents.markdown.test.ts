@@ -78,7 +78,10 @@ describe("document markdown API", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
     } as never);
     vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
-    vi.mocked(updateDocumentMarkdown).mockResolvedValue(undefined as never);
+    vi.mocked(updateDocumentMarkdown).mockResolvedValue({
+      impactedAnalyses: [],
+      impactedAnalysisCount: 0,
+    } as never);
   });
 
   it("returns lazy full text for patient document reads", async () => {
@@ -135,6 +138,19 @@ describe("document markdown API", () => {
   });
 
   it("keeps PATCH markdown editing on the same route", async () => {
+    vi.mocked(updateDocumentMarkdown).mockResolvedValueOnce({
+      impactedAnalyses: [
+        {
+          patientId: "patient-1",
+          contextHash: "snapshot-hash-1",
+          analysisType: "guideline_analysis",
+          analysisRunId: "guideline-run-1",
+          documentIds: ["document-1"],
+          documentInsightIds: ["insight-1"],
+        },
+      ],
+      impactedAnalysisCount: 1,
+    } as never);
     const request = new Request(
       "https://polaris.test/api/documents/document-1/markdown",
       {
@@ -151,7 +167,11 @@ describe("document markdown API", () => {
       request,
       params: { documentId: "document-1" },
     } as never)) as {
-      data: { status: "success" | "error"; documentId?: string };
+      data: {
+        status: "success" | "error";
+        documentId?: string;
+        impactedAnalysisCount?: number;
+      };
     };
 
     expect(updateDocumentMarkdown).toHaveBeenCalledWith({
@@ -165,6 +185,7 @@ describe("document markdown API", () => {
     expect(response.data).toMatchObject({
       status: "success",
       documentId: "document-1",
+      impactedAnalysisCount: 1,
     });
   });
 

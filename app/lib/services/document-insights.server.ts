@@ -1,5 +1,5 @@
 import { getR2Binding } from "@workers/shared/bindings";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -32,6 +32,11 @@ import {
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import {
+  type ImpactedAnalysisRunSummary,
+  listAnalysisRunsImpactedByInsights,
+  summarizeImpactedAnalysisRuns,
+} from "./analysis-lineage.server";
 
 export class DocumentInsightError extends Error {
   constructor(
@@ -50,6 +55,11 @@ type UpdateDocumentMarkdownOptions = {
   markdown: string;
   summary?: string;
   uiLanguage?: LanguageCode;
+};
+
+export type UpdateDocumentMarkdownResult = {
+  impactedAnalyses: ImpactedAnalysisRunSummary[];
+  impactedAnalysisCount: number;
 };
 
 export async function updateDocumentMarkdown({
@@ -79,13 +89,24 @@ export async function updateDocumentMarkdown({
   }
 
   const insight = await db.query.documentInsights.findFirst({
-    where: eq(documentInsights.documentId, documentId),
-    orderBy: (row, { desc: orderDesc }) => [orderDesc(row.updatedAt)],
+    where: and(
+      eq(documentInsights.documentId, documentId),
+      eq(documentInsights.patientId, patientId),
+    ),
+    orderBy: [
+      desc(documentInsights.updatedAt),
+      desc(documentInsights.createdAt),
+      desc(documentInsights.jobId),
+    ],
   });
 
   if (!insight) {
     throw new DocumentInsightError(messages.documentNotProcessedYet, 409);
   }
+
+  const impactedAnalyses = summarizeImpactedAnalysisRuns(
+    await listAnalysisRunsImpactedByInsights([insight.jobId]),
+  );
 
   const structured = await rebuildStructuredDataFromManualReview({
     documentId,
@@ -216,6 +237,11 @@ export async function updateDocumentMarkdown({
   } catch {
     // Non-critical; snapshot will be rebuilt on next access
   }
+
+  return {
+    impactedAnalyses,
+    impactedAnalysisCount: impactedAnalyses.length,
+  } satisfies UpdateDocumentMarkdownResult;
 }
 
 function safeParseJson<T>(value: string | null | undefined): T | null {

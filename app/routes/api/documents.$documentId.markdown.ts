@@ -82,7 +82,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   try {
-    await updateDocumentMarkdown({
+    const result = await updateDocumentMarkdown({
       documentId: params.documentId,
       patientId: user.id,
       actorId: user.id,
@@ -95,6 +95,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
       status: "success",
       message: messages.documentMarkdownUpdated,
       documentId: params.documentId,
+      impactedAnalyses: result.impactedAnalyses,
+      impactedAnalysisCount: result.impactedAnalysisCount,
     });
   } catch (error) {
     if (error instanceof DocumentInsightError) {

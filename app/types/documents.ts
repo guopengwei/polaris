@@ -9,4 +9,13 @@ export type DocumentMutationResponse = {
   warnings?: string[];
   traceId?: string;
   existingDocumentId?: string;
+  impactedAnalyses?: Array<{
+    patientId: string;
+    contextHash: string;
+    analysisType: string;
+    analysisRunId: string;
+    documentIds: string[];
+    documentInsightIds: string[];
+  }>;
+  impactedAnalysisCount?: number;
 };

@@ -12,6 +12,7 @@ import {
 } from "vitest";
 
 import {
+  analysisLineage,
   documentAuditEntries,
   documentInsights,
   documentProcessingJobs,
@@ -99,6 +100,7 @@ describe("document insights service", () => {
 
   beforeEach(async () => {
     mockedExtractStructuredInsights.mockClear();
+    await context.db.delete(analysisLineage).run();
     await context.db.delete(documentInsights).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
@@ -165,6 +167,179 @@ describe("document insights service", () => {
       where: eq(patientProfiles.patientId, patientId),
     });
     expect(profile?.primaryDiagnosis).toBe("Stage II lung cancer");
+  });
+
+  it("returns impacted analysis runs when manual review edits an insight used downstream", async () => {
+    const { documentId, patientId, jobId } = await seedDocument();
+    await context.db.insert(analysisLineage).values({
+      id: randomUUID(),
+      patientId,
+      analysisType: "guideline_analysis",
+      analysisRunId: "guideline-run-1",
+      contextHash: "snapshot-hash-1",
+      documentId,
+      documentInsightId: jobId,
+      sourceJobId: jobId,
+      createdAt: new Date(),
+    });
+
+    const result = await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "# Edited insight\nNew downstream-impacting content.",
+    });
+
+    expect(result.impactedAnalyses).toEqual([
+      expect.objectContaining({
+        analysisType: "guideline_analysis",
+        analysisRunId: "guideline-run-1",
+        contextHash: "snapshot-hash-1",
+        documentIds: [documentId],
+        documentInsightIds: [jobId],
+      }),
+    ]);
+    expect(result.impactedAnalysisCount).toBe(1);
+  });
+
+  it("uses the latest same-timestamp insight when reporting manual review impact", async () => {
+    const { documentId, patientId, jobId: latestJobId } = await seedDocument();
+    const updatedAt = new Date("2026-06-12T00:00:00.000Z");
+    const latestCreatedAt = new Date("2026-06-12T00:00:01.000Z");
+    const staleJobId = "aa-stale-same-timestamp-job";
+    await context.db
+      .update(documentProcessingJobs)
+      .set({
+        queuedAt: updatedAt,
+        startedAt: updatedAt,
+        completedAt: updatedAt,
+        updatedAt,
+      })
+      .where(eq(documentProcessingJobs.id, latestJobId));
+    await context.db
+      .update(documentInsights)
+      .set({
+        createdAt: latestCreatedAt,
+        updatedAt,
+      })
+      .where(eq(documentInsights.jobId, latestJobId));
+    await context.db.insert(documentProcessingJobs).values({
+      id: staleJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      currentStage: "completed",
+      priority: "standard",
+      attempts: 1,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum: randomUUID().replace(/-/g, ""),
+        contentType: "application/pdf",
+      }),
+      queuedAt: updatedAt,
+      startedAt: updatedAt,
+      completedAt: updatedAt,
+      updatedAt,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId: staleJobId,
+      documentId,
+      patientId,
+      summary: "Stale same-timestamp summary",
+      highlights: null,
+      extractedText: "Stale text",
+      markdown: "Stale text",
+      extractionMethod: "gemini_pdf",
+      extractionMetadata: JSON.stringify({ model: "gemini" }),
+      insightMetadata: JSON.stringify({
+        chunkCount: 1,
+        chunkManifest: [],
+        textual: true,
+      }),
+      tokenCount: 10,
+      createdAt: updatedAt,
+      updatedAt,
+    });
+    await context.db.insert(analysisLineage).values({
+      id: randomUUID(),
+      patientId,
+      analysisType: "second_opinion",
+      analysisRunId: "second-opinion-run-1",
+      contextHash: "snapshot-hash-2",
+      documentId,
+      documentInsightId: latestJobId,
+      sourceJobId: latestJobId,
+      createdAt: updatedAt,
+    });
+
+    const result = await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "# Edited latest insight\nSame timestamp tie-break content.",
+    });
+
+    expect(result.impactedAnalyses).toEqual([
+      expect.objectContaining({
+        analysisType: "second_opinion",
+        analysisRunId: "second-opinion-run-1",
+        documentIds: [documentId],
+        documentInsightIds: [latestJobId],
+      }),
+    ]);
+    const staleInsight = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, staleJobId),
+    });
+    expect(staleInsight?.reviewedAt).toBeNull();
+  });
+
+  it("does not report lineage created after manual review starts", async () => {
+    const { documentId, patientId, jobId } = await seedDocument();
+    mockedExtractStructuredInsights.mockImplementationOnce(async () => {
+      await context.db.insert(analysisLineage).values({
+        id: randomUUID(),
+        patientId,
+        analysisType: "deep_search_report",
+        analysisRunId: "deep-search-after-edit-start",
+        contextHash: "snapshot-after-edit-start",
+        documentId,
+        documentInsightId: jobId,
+        sourceJobId: jobId,
+        createdAt: new Date(),
+      });
+      return {
+        clinicalImplications: "Manual implications",
+        documentDate: "2024-01-01",
+        entities: {
+          diagnoses: ["Stage II lung cancer"],
+          treatments: [],
+          medications: [],
+        },
+        labResults: [],
+        biomarkers: [],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-01-01",
+            title: "Manual review event",
+            description: "Generated from manual review",
+          },
+        ],
+      };
+    });
+
+    const result = await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "# Edited insight\nContent used after review starts.",
+    });
+
+    expect(result.impactedAnalyses).toEqual([]);
+    expect(result.impactedAnalysisCount).toBe(0);
   });
 
   it("preserves committed artifacts when a manual review retry fails during R2 writes", async () => {
