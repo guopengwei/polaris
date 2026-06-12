@@ -628,6 +628,9 @@ export const documentInsights = sqliteTable(
     highlights: text("highlights"),
     extractedText: text("extracted_text"),
     markdown: text("markdown"),
+    extractedTextStorageKey: text("extracted_text_storage_key"),
+    markdownStorageKey: text("markdown_storage_key"),
+    artifactMetadata: text("artifact_metadata"),
     extractionMethod: text("extraction_method"),
     extractionMetadata: text("extraction_metadata"),
     insightMetadata: text("insight_metadata"),
@@ -1025,6 +1028,7 @@ export const patientContextSnapshots = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     snapshotLevel: text("snapshot_level").notNull(),
+    schemaVersion: integer("schema_version").notNull().default(1),
     inputHash: text("input_hash").notNull(),
     documentIds: text("document_ids"),
     documentCount: integer("document_count").notNull(),
