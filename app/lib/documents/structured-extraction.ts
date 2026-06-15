@@ -26,7 +26,7 @@ const PRIOR_DATE_CONTEXT_PATTERN =
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breferenced?\s+(?:prior\s+)?(?:report|scan|study|ct|mri|pet|exam|image|imaging)\b/u;
 const CURRENT_DATE_LABEL_PATTERN =
-  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
+  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
 const DATE_EVIDENCE_PATTERNS = [
   /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -71,6 +71,7 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
     labels: [
       "service date",
       "procedure date",
+      "exam",
       "exam date",
       "examination date",
       "scan date",
@@ -116,6 +117,11 @@ type DateProvenance = {
 
 type DateEvidenceCandidate = {
   value: string;
+  index: number;
+  length: number;
+};
+
+type LabelOccurrence = {
   index: number;
   length: number;
 };
@@ -823,7 +829,9 @@ function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
     }
   }
 
-  return candidates;
+  return candidates.sort(
+    (left, right) => left.index - right.index || left.length - right.length,
+  );
 }
 
 function hasPriorDateContext(
@@ -1067,7 +1075,7 @@ function inferDocumentDateFromText(
         lines[index + 2] ?? "",
       ]
         .filter(Boolean)
-        .join(" ");
+        .join("\n");
       const date = findDateNearLabels(snippet, config.labels);
       if (date) {
         return {
@@ -1085,27 +1093,80 @@ function findDateNearLabels(
   text: string,
   labels: readonly string[],
 ): string | null {
-  const lower = text.toLowerCase();
+  const labelOccurrences = labels
+    .flatMap((label) => findLabelOccurrences(text, label))
+    .sort(
+      (left, right) => left.index - right.index || right.length - left.length,
+    );
 
-  for (const label of labels) {
-    const start = lower.indexOf(label);
-    if (start === -1) {
+  for (const labelOccurrence of labelOccurrences) {
+    const labelEnd = labelOccurrence.index + labelOccurrence.length;
+    if (
+      hasPriorLabelContext(text, labelOccurrence.index, labelOccurrence.length)
+    ) {
       continue;
     }
 
-    const prefix = lower.slice(Math.max(0, start - 32), start);
-    if (PRIOR_DATE_CONTEXT_PATTERN.test(prefix)) {
-      continue;
-    }
-
-    const window = text.slice(start, start + DATE_SEARCH_WINDOW);
-    const [date] = extractDatesFromText(window);
-    if (date) {
-      return date;
+    const window = text.slice(labelEnd, labelEnd + DATE_SEARCH_WINDOW);
+    for (const candidate of extractDateEvidenceCandidates(window)) {
+      const candidateIndex = labelEnd + candidate.index;
+      if (
+        hasInterveningCurrentDateLabel(text.slice(labelEnd, candidateIndex))
+      ) {
+        continue;
+      }
+      if (hasPriorDateContext(text, candidateIndex, candidate.length)) {
+        continue;
+      }
+      return candidate.value;
     }
   }
 
   return null;
+}
+
+function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
+  const escapedLabel = label
+    .trim()
+    .split(/\s+/u)
+    .map(escapeRegExp)
+    .join("\\s+");
+  const pattern = new RegExp(`\\b${escapedLabel}\\b`, "giu");
+  const occurrences: LabelOccurrence[] = [];
+
+  for (const match of text.matchAll(pattern)) {
+    if (typeof match.index === "number") {
+      occurrences.push({
+        index: match.index,
+        length: match[0]?.length ?? 0,
+      });
+    }
+  }
+
+  return occurrences;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
+function hasPriorLabelContext(
+  text: string,
+  labelIndex: number,
+  labelLength: number,
+): boolean {
+  const lineStart = text.lastIndexOf("\n", labelIndex) + 1;
+  const labelContext = text
+    .slice(
+      Math.max(lineStart, labelIndex - DATE_CONTEXT_WINDOW),
+      labelIndex + labelLength,
+    )
+    .toLowerCase();
+  return hasPriorDateContextTerms(labelContext);
+}
+
+function hasInterveningCurrentDateLabel(context: string): boolean {
+  return CURRENT_DATE_LABEL_PATTERN.test(context.toLowerCase());
 }
 
 function normaliseStructuredPayloadForTests(
