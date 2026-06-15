@@ -122,7 +122,6 @@ describe("structured extraction normalization", () => {
   it("does not promote title-echoed model row dates without body evidence", () => {
     const result = __private__.normaliseStructuredPayload(
       {
-        documentDate: "2025-04-07",
         labResults: [
           {
             name: "Hemoglobin",
@@ -146,7 +145,6 @@ describe("structured extraction normalization", () => {
       "Hemoglobin 9.8 g/dL. CBC report impression.",
     );
 
-    expect(result.documentDate).toBe("2025-04-07");
     expect(result.labResults[0]).toMatchObject({
       observedAt: "2025-04-07",
       observedAtSource: "title_date",
@@ -205,10 +203,131 @@ describe("structured extraction normalization", () => {
     const documentDate = __private__.resolveDocumentDate(
       "2025-04-07",
       "Specimen Date: 2025-04-10\nHemoglobin 9.8 g/dL.",
-      { value: "2025-04-07", source: "title_date" },
     );
 
     expect(documentDate).toBe("2025-04-10");
+  });
+
+  it("does not return a title-only model documentDate without body support", () => {
+    const documentDate = __private__.resolveDocumentDate(
+      "2025-04-07",
+      "Hemoglobin 9.8 g/dL. CBC report impression.",
+    );
+
+    expect(documentDate).toBeNull();
+  });
+
+  it("falls back to upload date for row dates copied from multi-date titles", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report",
+            description: "CBC report with no explicit date in the body.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Hemoglobin 9.8 g/dL. CBC report impression.",
+      "CBC 2025-04-07 compared with 2025-03-01.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it("drops row dates copied from multi-date titles when no fallback exists", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report",
+            description: "CBC report with no explicit date in the body.",
+          },
+        ],
+      },
+      undefined,
+      "Hemoglobin 9.8 g/dL. CBC report impression.",
+      "CBC 2025-04-07 compared with 2025-03-01.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
+  it("does not treat prior comparison dates as body support for title echoes", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report",
+            description: "CBC report that references a prior comparison.",
+          },
+        ],
+      },
+      { value: "2025-04-07", source: "title_date" },
+      "Compared to prior CT from 2025-04-07. Hemoglobin 9.8 g/dL.",
+      "CBC Report 2025-04-07.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "title_date",
+      observedAtConfidence: "medium",
+      observedAtNote: expect.stringContaining("title"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "title_date",
+      eventDateConfidence: "medium",
+      eventDateNote: expect.stringContaining("title"),
+    });
   });
 
   it("prefers a clear title date over upload fallback metadata", () => {
