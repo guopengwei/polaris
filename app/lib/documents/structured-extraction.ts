@@ -20,8 +20,15 @@ import { getLanguageName } from "~/lib/i18n/language-names";
 const MODEL_NAME = "gemini-3.5-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
+const DATE_CONTEXT_WINDOW = 80;
 const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|reference|historical)\b/u;
+const DATE_EVIDENCE_PATTERNS = [
+  /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
+  /\b\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}\b/giu,
+  /\b[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}\b/giu,
+  /\b\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}\b/giu,
+] as const;
 
 const DOCUMENT_DATE_LABEL_PRIORITIES = [
   {
@@ -100,6 +107,11 @@ type DateProvenance = {
   source: DateSource;
   confidence: DateConfidence;
   note: string | null;
+};
+
+type DateEvidenceCandidate = {
+  value: string;
+  index: number;
 };
 
 export type StructuredEntitySet = {
@@ -267,12 +279,9 @@ export async function extractStructuredInsights(
     parsed,
     options.fallbackDate,
     text,
+    options.documentTitle,
   );
-  const documentDate = resolveDocumentDate(
-    parsed.documentDate,
-    text,
-    options.fallbackDate,
-  );
+  const documentDate = resolveDocumentDate(parsed.documentDate, text);
 
   if (documentDate === normalised.documentDate) {
     return normalised;
@@ -441,9 +450,14 @@ function normaliseStructuredPayload(
   payload: GeminiStructuredPayload,
   fallbackDate?: DateFallbackInput,
   documentText?: string | null,
+  documentTitle?: string | null,
 ): StructuredExtractionResult {
   const fallbackObserved = normaliseFallbackDate(fallbackDate);
   const bodyDateEvidence = collectBodyDateEvidence(documentText);
+  const titleDateEvidence = collectTitleDateEvidence(
+    documentTitle,
+    fallbackObserved,
+  );
   const clinicalImplications =
     typeof payload.clinicalImplications === "string" &&
     payload.clinicalImplications.trim().length > 0
@@ -470,6 +484,7 @@ function normaliseStructuredPayload(
         entry.date,
         fallbackObserved,
         bodyDateEvidence,
+        titleDateEvidence,
       );
       if (!observedAt) return null;
 
@@ -569,6 +584,7 @@ function normaliseStructuredPayload(
             event.eventDate,
             fallbackObserved,
             bodyDateEvidence,
+            titleDateEvidence,
           );
           if (!eventDate) {
             return null;
@@ -638,12 +654,18 @@ function resolveObservedDate(
   value: unknown,
   fallback?: DateProvenance | null,
   bodyDateEvidence?: ReadonlySet<string>,
+  titleDateEvidence?: ReadonlySet<string>,
 ): DateProvenance | null {
   // Try international date parser first
   if (typeof value === "string" && value.trim()) {
     const parsed = parseInternationalDate(value.trim());
     if (parsed) {
-      return resolveEntryDateProvenance(parsed, fallback, bodyDateEvidence);
+      return resolveEntryDateProvenance(
+        parsed,
+        fallback,
+        bodyDateEvidence,
+        titleDateEvidence,
+      );
     }
   }
 
@@ -653,6 +675,7 @@ function resolveObservedDate(
       formatIsoDate(safeParseDateOrDefault(value, new Date(String(value)))),
       fallback,
       bodyDateEvidence,
+      titleDateEvidence,
     );
   }
 
@@ -663,9 +686,10 @@ function resolveEntryDateProvenance(
   value: string,
   fallback?: DateProvenance | null,
   bodyDateEvidence?: ReadonlySet<string>,
-): DateProvenance {
-  if (isUnsupportedTitleEcho(value, fallback, bodyDateEvidence)) {
-    return fallback;
+  titleDateEvidence?: ReadonlySet<string>,
+): DateProvenance | null {
+  if (isUnsupportedTitleEcho(value, bodyDateEvidence, titleDateEvidence)) {
+    return fallback ?? null;
   }
 
   return {
@@ -731,18 +755,73 @@ function collectBodyDateEvidence(
   if (typeof documentText !== "string" || !documentText.trim()) {
     return new Set();
   }
-  return new Set(extractDatesFromText(documentText));
+
+  const dates = new Set<string>();
+  for (const candidate of extractDateEvidenceCandidates(documentText)) {
+    if (hasPriorDateContext(documentText, candidate.index)) {
+      continue;
+    }
+    dates.add(candidate.value);
+  }
+  return dates;
+}
+
+function collectTitleDateEvidence(
+  documentTitle?: string | null,
+  fallback?: DateProvenance | null,
+): ReadonlySet<string> {
+  const dates = new Set<string>();
+
+  if (typeof documentTitle === "string" && documentTitle.trim()) {
+    const title = documentTitle.trim();
+    const direct = parseInternationalDate(title);
+    if (direct) {
+      dates.add(direct);
+    }
+    for (const date of extractDatesFromText(title)) {
+      dates.add(date);
+    }
+  }
+
+  if (fallback?.source === "title_date") {
+    dates.add(fallback.value);
+  }
+
+  return dates;
+}
+
+function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
+  const candidates: DateEvidenceCandidate[] = [];
+
+  for (const pattern of DATE_EVIDENCE_PATTERNS) {
+    pattern.lastIndex = 0;
+    for (const match of text.matchAll(pattern)) {
+      const parsed = parseInternationalDate(match[0] ?? "");
+      if (parsed && typeof match.index === "number") {
+        candidates.push({ value: parsed, index: match.index });
+      }
+    }
+  }
+
+  return candidates;
+}
+
+function hasPriorDateContext(text: string, dateIndex: number): boolean {
+  const prefix = text.slice(
+    Math.max(0, dateIndex - DATE_CONTEXT_WINDOW),
+    dateIndex,
+  );
+  return PRIOR_DATE_CONTEXT_PATTERN.test(prefix.toLowerCase());
 }
 
 function isUnsupportedTitleEcho(
   value: string | null,
-  fallback?: DateProvenance | null,
   bodyDateEvidence?: ReadonlySet<string>,
-): fallback is DateProvenance & { source: "title_date" } {
+  titleDateEvidence?: ReadonlySet<string>,
+): boolean {
   return (
     typeof value === "string" &&
-    fallback?.source === "title_date" &&
-    fallback.value === value &&
+    Boolean(titleDateEvidence?.has(value)) &&
     !bodyDateEvidence?.has(value)
   );
 }
@@ -824,26 +903,24 @@ function normaliseDateOnly(value: unknown): string | null {
 function resolveDocumentDate(
   value: unknown,
   documentText?: string | null,
-  fallbackDate?: DateFallbackInput,
 ): string | null {
   const normalizedValue = normaliseDateOnly(value);
   const inferred = inferDocumentDateFromText(documentText);
-  const fallback = normaliseFallbackDate(fallbackDate);
   const bodyDateEvidence = collectBodyDateEvidence(documentText);
 
-  if (isUnsupportedTitleEcho(normalizedValue, fallback, bodyDateEvidence)) {
-    return inferred?.date ?? normalizedValue;
-  }
-
-  if (!inferred) {
-    return normalizedValue;
-  }
-
-  if (inferred.priority === 1) {
+  if (inferred?.priority === 1) {
     return inferred.date;
   }
 
-  return normalizedValue ?? inferred.date;
+  if (normalizedValue && bodyDateEvidence.has(normalizedValue)) {
+    return normalizedValue;
+  }
+
+  if (inferred) {
+    return inferred.date;
+  }
+
+  return null;
 }
 
 function inferDocumentDateFromText(
@@ -915,11 +992,13 @@ function normaliseStructuredPayloadForTests(
   payload: unknown,
   fallbackDate?: DateFallbackInput,
   documentText?: string | null,
+  documentTitle?: string | null,
 ): StructuredExtractionResult {
   return normaliseStructuredPayload(
     payload as GeminiStructuredPayload,
     fallbackDate,
     documentText,
+    documentTitle,
   );
 }
 
