@@ -113,6 +113,7 @@ type DateProvenance = {
 type DateEvidenceCandidate = {
   value: string;
   index: number;
+  length: number;
 };
 
 export type StructuredEntitySet = {
@@ -167,6 +168,9 @@ export type StructuredTimelineEvent = {
 export type StructuredExtractionResult = {
   clinicalImplications: string | null;
   documentDate: string | null;
+  documentDateSource: DateSource | null;
+  documentDateConfidence: DateConfidence | null;
+  documentDateNote?: string | null;
   entities: StructuredEntitySet;
   labResults: StructuredLabResult[];
   biomarkers: StructuredLabResult[];
@@ -282,16 +286,7 @@ export async function extractStructuredInsights(
     text,
     options.documentTitle,
   );
-  const documentDate = resolveDocumentDate(parsed.documentDate, text);
-
-  if (documentDate === normalised.documentDate) {
-    return normalised;
-  }
-
-  return {
-    ...normalised,
-    documentDate,
-  };
+  return normalised;
 }
 
 function buildContextHeader(context?: PatientExtractionContext | null): string {
@@ -467,7 +462,10 @@ function normaliseStructuredPayload(
     payload.clinicalImplications.trim().length > 0
       ? payload.clinicalImplications.trim()
       : null;
-  const documentDate = normaliseDateOnly(payload.documentDate);
+  const documentDateProvenance = resolveDocumentDate(
+    payload.documentDate,
+    documentText,
+  );
 
   const entities: StructuredEntitySet = {
     diagnoses: normaliseStringArray(payload.entities?.diagnoses),
@@ -608,7 +606,10 @@ function normaliseStructuredPayload(
 
   return {
     clinicalImplications,
-    documentDate,
+    documentDate: documentDateProvenance?.value ?? null,
+    documentDateSource: documentDateProvenance?.source ?? null,
+    documentDateConfidence: documentDateProvenance?.confidence ?? null,
+    documentDateNote: documentDateProvenance?.note ?? null,
     entities,
     labResults,
     biomarkers: labResults,
@@ -631,6 +632,9 @@ function emptyStructuredResult(): StructuredExtractionResult {
   return {
     clinicalImplications: null,
     documentDate: null,
+    documentDateSource: null,
+    documentDateConfidence: null,
+    documentDateNote: null,
     entities: { diagnoses: [], treatments: [], medications: [] },
     labResults: [],
     biomarkers: [],
@@ -766,7 +770,7 @@ function collectBodyDateEvidence(
 
   const dates = new Set<string>();
   for (const candidate of extractDateEvidenceCandidates(documentText)) {
-    if (hasPriorDateContext(documentText, candidate.index)) {
+    if (hasPriorDateContext(documentText, candidate.index, candidate.length)) {
       continue;
     }
     dates.add(candidate.value);
@@ -806,7 +810,11 @@ function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
     for (const match of text.matchAll(pattern)) {
       const parsed = parseInternationalDate(match[0] ?? "");
       if (parsed && typeof match.index === "number") {
-        candidates.push({ value: parsed, index: match.index });
+        candidates.push({
+          value: parsed,
+          index: match.index,
+          length: match[0]?.length ?? 0,
+        });
       }
     }
   }
@@ -814,12 +822,20 @@ function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
   return candidates;
 }
 
-function hasPriorDateContext(text: string, dateIndex: number): boolean {
+function hasPriorDateContext(
+  text: string,
+  dateIndex: number,
+  dateLength: number,
+): boolean {
   const prefix = text.slice(
     Math.max(0, dateIndex - DATE_CONTEXT_WINDOW),
     dateIndex,
   );
-  return PRIOR_DATE_CONTEXT_PATTERN.test(prefix.toLowerCase());
+  const suffix = text.slice(
+    dateIndex + dateLength,
+    dateIndex + dateLength + DATE_CONTEXT_WINDOW,
+  );
+  return PRIOR_DATE_CONTEXT_PATTERN.test(`${prefix}\n${suffix}`.toLowerCase());
 }
 
 function isUnsupportedTitleEcho(
@@ -911,24 +927,33 @@ function normaliseDateOnly(value: unknown): string | null {
 function resolveDocumentDate(
   value: unknown,
   documentText?: string | null,
-): string | null {
+): DateProvenance | null {
   const normalizedValue = normaliseDateOnly(value);
   const inferred = inferDocumentDateFromText(documentText);
   const bodyDateEvidence = collectBodyDateEvidence(documentText);
 
   if (inferred?.priority === 1) {
-    return inferred.date;
+    return createDocumentDateProvenance(inferred.date);
   }
 
   if (normalizedValue && bodyDateEvidence.has(normalizedValue)) {
-    return normalizedValue;
+    return createDocumentDateProvenance(normalizedValue);
   }
 
   if (inferred) {
-    return inferred.date;
+    return createDocumentDateProvenance(inferred.date);
   }
 
   return null;
+}
+
+function createDocumentDateProvenance(value: string): DateProvenance {
+  return {
+    value,
+    source: "document_date",
+    confidence: "high",
+    note: null,
+  };
 }
 
 function inferDocumentDateFromText(

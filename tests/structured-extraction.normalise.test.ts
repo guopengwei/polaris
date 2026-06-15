@@ -205,7 +205,12 @@ describe("structured extraction normalization", () => {
       "Specimen Date: 2025-04-10\nHemoglobin 9.8 g/dL.",
     );
 
-    expect(documentDate).toBe("2025-04-10");
+    expect(documentDate).toEqual({
+      value: "2025-04-10",
+      source: "document_date",
+      confidence: "high",
+      note: null,
+    });
   });
 
   it("does not return a title-only model documentDate without body support", () => {
@@ -215,6 +220,42 @@ describe("structured extraction normalization", () => {
     );
 
     expect(documentDate).toBeNull();
+  });
+
+  it("sets provenance for a body-supported document date", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: "2025-04-07",
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Report Date: 2025-04-07\nHemoglobin 9.8 g/dL.",
+      "CBC Report 2025-04-07.pdf",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
+  it("keeps title-only document dates null with null provenance", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: "2025-04-07",
+      },
+      { value: "2025-04-07", source: "title_date" },
+      "Hemoglobin 9.8 g/dL. CBC report impression.",
+      "CBC Report 2025-04-07.pdf",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+      documentDateNote: null,
+    });
   });
 
   it("falls back to upload date for row dates copied from multi-date titles", () => {
@@ -402,6 +443,86 @@ describe("structured extraction normalization", () => {
     expect(result.timelineEvents).toEqual([]);
   });
 
+  it.each([
+    "comparison",
+    "historical",
+    "prior",
+  ])("falls back to upload date for suffix %s row dates", (contextWord) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a comparison date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      `2024-12-01 ${contextWord}. Hemoglobin 9.8 g/dL.`,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each([
+    "comparison",
+    "historical",
+    "prior",
+  ])("drops suffix %s row dates without fallback", (contextWord) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a comparison date.",
+          },
+        ],
+      },
+      undefined,
+      `2024-12-01 ${contextWord}. Hemoglobin 9.8 g/dL.`,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
   it("uses Asian body dates as body evidence for rows and documentDate", () => {
     const bodyText = "報告日期: 2025年01月15日\nHemoglobin 9.8 g/dL.";
     const result = __private__.normaliseStructuredPayload(
@@ -434,6 +555,12 @@ describe("structured extraction normalization", () => {
       bodyText,
     );
 
+    expect(result).toMatchObject({
+      documentDate: "2025-01-15",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
     expect(result.labResults[0]).toMatchObject({
       observedAt: "2025-01-15",
       observedAtSource: "entry_date",
@@ -446,7 +573,12 @@ describe("structured extraction normalization", () => {
       eventDateConfidence: "high",
       eventDateNote: null,
     });
-    expect(documentDate).toBe("2025-01-15");
+    expect(documentDate).toEqual({
+      value: "2025-01-15",
+      source: "document_date",
+      confidence: "high",
+      note: null,
+    });
   });
 
   it("prefers a clear Asian title date over upload fallback metadata", () => {
@@ -523,20 +655,34 @@ describe("structured extraction normalization", () => {
   });
 
   it("normalizes valid documentDate values", () => {
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "2025-01-15",
-    });
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: "2025-01-15",
+      },
+      undefined,
+      "Report Date: 2025-01-15",
+    );
 
     expect(result.documentDate).toBe("2025-01-15");
+    expect(result.documentDateSource).toBe("document_date");
+    expect(result.documentDateConfidence).toBe("high");
+    expect(result.documentDateNote).toBeNull();
   });
 
   it("normalizes international date formats (DD-MM-YYYY)", () => {
     // The system now supports international formats
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "15-01-2025", // European format
-    });
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: "15-01-2025", // European format
+      },
+      undefined,
+      "Report Date: 15-01-2025",
+    );
 
     expect(result.documentDate).toBe("2025-01-15");
+    expect(result.documentDateSource).toBe("document_date");
+    expect(result.documentDateConfidence).toBe("high");
+    expect(result.documentDateNote).toBeNull();
   });
 
   it("keeps qualitative biomarker results when the model returns them in `value`", () => {

@@ -61,6 +61,9 @@ vi.mock("~/lib/documents/structured-extraction", async () => {
     extractStructuredInsights: vi.fn().mockResolvedValue({
       clinicalImplications: "Manual implications",
       documentDate: "2024-01-01",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
       entities: {
         diagnoses: ["Stage II lung cancer"],
         treatments: [],
@@ -316,6 +319,9 @@ describe("document insights service", () => {
       return {
         clinicalImplications: "Manual implications",
         documentDate: "2024-01-01",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
         entities: {
           diagnoses: ["Stage II lung cancer"],
           treatments: [],

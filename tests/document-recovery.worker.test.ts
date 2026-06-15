@@ -75,6 +75,9 @@ describe("document recovery worker", () => {
     structuredExtractionMock.mockResolvedValue({
       clinicalImplications: "Follow up with oncology.",
       documentDate: "2026-05-01",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
       labResults: [],
       biomarkers: [],

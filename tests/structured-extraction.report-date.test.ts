@@ -2,21 +2,44 @@ import { describe, expect, it } from "vitest";
 
 import { __private__ } from "~/lib/documents/structured-extraction";
 
+function normaliseDocumentDate(input: string | null, documentText?: string) {
+  return __private__.normaliseStructuredPayload(
+    {
+      documentDate: input,
+    },
+    undefined,
+    documentText ??
+      (typeof input === "string" ? `Report Date: ${input}` : undefined),
+  );
+}
+
+function expectDocumentDateProvenance(
+  result: ReturnType<typeof __private__.resolveDocumentDate>,
+  value: string,
+) {
+  expect(result).toEqual({
+    value,
+    source: "document_date",
+    confidence: "high",
+    note: null,
+  });
+}
+
 describe("structured extraction - report date priority", () => {
   it("prioritizes report date over specimen collection date", () => {
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "2025-01-15", // Report date
-      // In real scenario, the prompt would guide the model to choose report date
-      // over collection date (2025-01-10)
-    });
+    const result = normaliseDocumentDate(
+      "2025-01-15",
+      "Report Date: 2025-01-15\nSpecimen Date: 2025-01-10",
+    );
 
     expect(result.documentDate).toBe("2025-01-15");
   });
 
   it("uses specimen collection date when report date is unavailable", () => {
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "2025-01-10", // Collection date (no report date available)
-    });
+    const result = normaliseDocumentDate(
+      "2025-01-10",
+      "Specimen Date: 2025-01-10",
+    );
 
     expect(result.documentDate).toBe("2025-01-10");
   });
@@ -24,33 +47,31 @@ describe("structured extraction - report date priority", () => {
   it("rejects dates from referenced prior reports", () => {
     // The model should NOT extract dates from phrases like
     // "compared to prior CT from 2024-12-01"
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: null, // Correctly identified no current document date
-    });
+    const result = normaliseDocumentDate(null);
 
     expect(result.documentDate).toBeNull();
   });
 
   it("handles pathology reports with both report and collection dates", () => {
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "2025-02-20", // Report finalized date
-    });
+    const result = normaliseDocumentDate(
+      "2025-02-20",
+      "Report Finalized: 2025-02-20\nCollection Date: 2025-02-18",
+    );
 
     expect(result.documentDate).toBe("2025-02-20");
   });
 
   it("handles radiology reports with exam and report dates", () => {
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "2025-02-03", // Report date (exam was 2025-02-01)
-    });
+    const result = normaliseDocumentDate(
+      "2025-02-03",
+      "Report Date: 2025-02-03\nExam Date: 2025-02-01",
+    );
 
     expect(result.documentDate).toBe("2025-02-03");
   });
 
   it("returns null when no confident date can be determined", () => {
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: null,
-    });
+    const result = normaliseDocumentDate(null);
 
     expect(result.documentDate).toBeNull();
   });
@@ -65,17 +86,13 @@ describe("structured extraction - report date priority", () => {
     ];
 
     for (const format of validFormats) {
-      const result = __private__.normaliseStructuredPayload({
-        documentDate: format.input,
-      });
+      const result = normaliseDocumentDate(format.input);
 
       expect(result.documentDate).toBe(format.expected);
     }
 
     // Invalid formats should still be rejected
-    const result = __private__.normaliseStructuredPayload({
-      documentDate: "not a date",
-    });
+    const result = normaliseDocumentDate("not a date");
     expect(result.documentDate).toBeNull();
   });
 
@@ -86,7 +103,8 @@ describe("structured extraction - report date priority", () => {
       "Compared to prior CT from 11/04/2026.",
     ].join("\n");
 
-    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
       "2025-07-27",
     );
   });
@@ -97,7 +115,8 @@ describe("structured extraction - report date priority", () => {
       "Service Date: 27/07/2025",
     ].join("\n");
 
-    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
       "2025-07-20",
     );
   });
@@ -108,7 +127,8 @@ describe("structured extraction - report date priority", () => {
       "Date Reported: 27/07/2025",
     ].join("\n");
 
-    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
       "2025-07-27",
     );
   });
@@ -119,7 +139,8 @@ describe("structured extraction - report date priority", () => {
       "Date Reported: 27/07/2025",
     ].join("\n");
 
-    expect(__private__.resolveDocumentDate(null, documentText)).toBe(
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
       "2025-07-27",
     );
   });

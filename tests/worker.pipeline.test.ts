@@ -125,6 +125,9 @@ describe("worker mesh integration", () => {
     const structuredSample = {
       clinicalImplications: "Key findings summarised.",
       documentDate: "2025-01-10",
+      documentDateSource: "document_date" as const,
+      documentDateConfidence: "high" as const,
+      documentDateNote: null,
       entities: {
         diagnoses: ["Invasive ductal carcinoma"],
         treatments: ["Adjuvant chemotherapy"],
