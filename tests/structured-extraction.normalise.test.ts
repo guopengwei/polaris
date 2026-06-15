@@ -199,6 +199,86 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("keeps report date row evidence when comparison starts a later section", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Report Date: 2025-04-07\nComparison: prior CT reviewed.",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
+  it("keeps collected row evidence before a lab reference range", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "CBC collected",
+            description: "CBC collected for review.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Collected: 2025-04-07 Reference Range 12.0-16.0 g/dL.",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
   it("prefers a body-inferred document date over a title-echoed model documentDate", () => {
     const documentDate = __private__.resolveDocumentDate(
       "2025-04-07",
@@ -523,6 +603,51 @@ describe("structured extraction normalization", () => {
     expect(result.timelineEvents).toEqual([]);
   });
 
+  it.each([
+    "prior CT from 2024-12-01",
+    "historical scan 2024-12-01",
+    "2024-12-01 comparison",
+  ])("does not promote true prior context %s", (documentText) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a comparison date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
   it("uses Asian body dates as body evidence for rows and documentDate", () => {
     const bodyText = "報告日期: 2025年01月15日\nHemoglobin 9.8 g/dL.";
     const result = __private__.normaliseStructuredPayload(
@@ -593,6 +718,26 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("uses upload fallback for ambiguous single numeric title dates", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab 05/06/2025.pdf",
+      uploadDate: "2025-05-10",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-05-10",
+      source: "upload_date",
+    });
+  });
+
+  it("does not fallback when only an ambiguous numeric title date exists", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab 05/06/2025.pdf",
+    });
+
+    expect(fallback).toBeNull();
+  });
+
   it("prefers a clear title date over upload fallback metadata", () => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: "Lab Results 2025-04-07.pdf",
@@ -601,6 +746,42 @@ describe("structured extraction normalization", () => {
 
     expect(fallback).toEqual({
       value: "2025-04-07",
+      source: "title_date",
+    });
+  });
+
+  it("prefers a clear ISO title date over upload fallback metadata", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab 2025-05-06.pdf",
+      uploadDate: "2025-05-10",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-05-06",
+      source: "title_date",
+    });
+  });
+
+  it("prefers a clear Asian title date over upload fallback metadata", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "報告 2025年05月06日.pdf",
+      uploadDate: "2025-05-10",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-05-06",
+      source: "title_date",
+    });
+  });
+
+  it("prefers a clear month-name title date over upload fallback metadata", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab May 6, 2025.pdf",
+      uploadDate: "2025-05-10",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-05-06",
       source: "title_date",
     });
   });

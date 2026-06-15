@@ -20,9 +20,13 @@ import { getLanguageName } from "~/lib/i18n/language-names";
 const MODEL_NAME = "gemini-3.5-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
-const DATE_CONTEXT_WINDOW = 80;
+const DATE_CONTEXT_WINDOW = 48;
 const PRIOR_DATE_CONTEXT_PATTERN =
-  /\b(prior|previous|compare[ds]?|comparison|reference|historical)\b/u;
+  /\b(prior|previous|compare[ds]?|comparison|historical)\b/u;
+const PRIOR_REFERENCE_CONTEXT_PATTERN =
+  /\breferenced?\s+(?:prior\s+)?(?:report|scan|study|ct|mri|pet|exam|image|imaging)\b/u;
+const CURRENT_DATE_LABEL_PATTERN =
+  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
 const DATE_EVIDENCE_PATTERNS = [
   /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -827,15 +831,56 @@ function hasPriorDateContext(
   dateIndex: number,
   dateLength: number,
 ): boolean {
+  const lineStart = text.lastIndexOf("\n", dateIndex) + 1;
+  const nextLineBreak = text.indexOf("\n", dateIndex + dateLength);
+  const lineEnd = nextLineBreak === -1 ? text.length : nextLineBreak;
   const prefix = text.slice(
-    Math.max(0, dateIndex - DATE_CONTEXT_WINDOW),
+    Math.max(lineStart, dateIndex - DATE_CONTEXT_WINDOW),
     dateIndex,
   );
   const suffix = text.slice(
     dateIndex + dateLength,
-    dateIndex + dateLength + DATE_CONTEXT_WINDOW,
+    Math.min(lineEnd, dateIndex + dateLength + DATE_CONTEXT_WINDOW),
   );
-  return PRIOR_DATE_CONTEXT_PATTERN.test(`${prefix}\n${suffix}`.toLowerCase());
+  const normalizedPrefix = prefix.toLowerCase();
+
+  if (hasCurrentDateLabel(normalizedPrefix)) {
+    return false;
+  }
+
+  return (
+    hasPriorDateContextTerms(normalizedPrefix) ||
+    hasPriorDateContextTerms(suffix.toLowerCase())
+  );
+}
+
+function hasCurrentDateLabel(prefix: string): boolean {
+  const match = CURRENT_DATE_LABEL_PATTERN.exec(prefix);
+  if (!match) {
+    return false;
+  }
+
+  return !hasPriorDateContextTerms(extractCurrentLabelLeadIn(prefix, match));
+}
+
+function extractCurrentLabelLeadIn(
+  prefix: string,
+  match: RegExpExecArray,
+): string {
+  const beforeLabel = prefix.slice(0, match.index);
+  const boundaryIndex = Math.max(
+    beforeLabel.lastIndexOf("."),
+    beforeLabel.lastIndexOf(";"),
+    beforeLabel.lastIndexOf("|"),
+  );
+  return beforeLabel.slice(boundaryIndex + 1);
+}
+
+function hasPriorDateContextTerms(context: string): boolean {
+  return (
+    PRIOR_DATE_CONTEXT_PATTERN.test(context) ||
+    PRIOR_REFERENCE_CONTEXT_PATTERN.test(context)
+  );
 }
 
 function isUnsupportedTitleEcho(
@@ -861,16 +906,58 @@ function extractClearTitleDate(
     return null;
   }
 
-  const direct = parseInternationalDate(trimmed);
-  if (direct) {
-    return direct;
-  }
-
-  const dates = extractDatesFromText(trimmed);
+  const dates = extractClearTitleDateCandidates(trimmed);
   if (dates.length !== 1) {
     return null;
   }
   return dates[0] ?? null;
+}
+
+function extractClearTitleDateCandidates(title: string): string[] {
+  const dates = new Set<string>();
+  addDateMatches(dates, title, /\b\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}\b/gu);
+  addDateMatches(dates, title, /\d{4}年\d{1,2}月\d{1,2}日?/gu);
+  addDateMatches(dates, title, /\b\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}\b/giu);
+  addDateMatches(
+    dates,
+    title,
+    /\b[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}\b/giu,
+  );
+  addDateMatches(dates, title, /\b\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}\b/giu);
+  addDateMatches(
+    dates,
+    title,
+    /\b\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}\b/gu,
+    isUnambiguousTrailingYearNumericDate,
+  );
+  return [...dates];
+}
+
+function addDateMatches(
+  dates: Set<string>,
+  text: string,
+  pattern: RegExp,
+  isClear: (value: string) => boolean = () => true,
+): void {
+  pattern.lastIndex = 0;
+  for (const match of text.matchAll(pattern)) {
+    const raw = match[0] ?? "";
+    if (!isClear(raw)) {
+      continue;
+    }
+    const parsed = parseInternationalDate(raw);
+    if (parsed) {
+      dates.add(parsed);
+    }
+  }
+}
+
+function isUnambiguousTrailingYearNumericDate(value: string): boolean {
+  const match = /^(\d{1,2})[/\-.](\d{1,2})[/\-.]\d{4}$/.exec(value);
+  if (!match) {
+    return false;
+  }
+  return Number(match[1]) > 12 || Number(match[2]) > 12;
 }
 
 function isDateFallback(value: unknown): value is DateFallback {
