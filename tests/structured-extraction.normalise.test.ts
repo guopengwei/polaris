@@ -564,6 +564,84 @@ describe("structured extraction normalization", () => {
   });
 
   it.each([
+    "Comparison",
+    "Reference",
+  ])("falls back to upload date for row dates under a multiline %s section", (heading) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a prior section date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      [`${heading}:`, "CT chest 2024-12-01"].join("\n"),
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each([
+    "Comparison",
+    "Reference",
+  ])("drops row dates under a multiline %s section without fallback", (heading) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a prior section date.",
+          },
+        ],
+      },
+      undefined,
+      [`${heading}:`, "CT chest 2024-12-01"].join("\n"),
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
+  it.each([
     "comparison",
     "historical",
     "prior",

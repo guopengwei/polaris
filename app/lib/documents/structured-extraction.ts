@@ -21,12 +21,17 @@ const MODEL_NAME = "gemini-3.5-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;
+const PRIOR_SECTION_HEADING_CONTEXT_LINES = 2;
+const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 180;
 const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|historical)\b/u;
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breferenced?\s+(?:prior\s+)?(?:report|scan|study|ct|mri|pet|exam|image|imaging)\b/u;
+const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
+  /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const CURRENT_DATE_LABEL_PATTERN =
-  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
+  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
+const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
 const DATE_EVIDENCE_PATTERNS = [
   /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -852,6 +857,10 @@ function hasPriorDateContext(
   );
   const normalizedPrefix = prefix.toLowerCase();
 
+  if (hasPriorSectionHeadingContext(text, dateIndex)) {
+    return true;
+  }
+
   if (hasCurrentDateLabel(normalizedPrefix)) {
     return false;
   }
@@ -863,12 +872,52 @@ function hasPriorDateContext(
 }
 
 function hasCurrentDateLabel(prefix: string): boolean {
-  const match = CURRENT_DATE_LABEL_PATTERN.exec(prefix);
+  const match =
+    CURRENT_DATE_LABEL_PATTERN.exec(prefix) ??
+    STANDALONE_EXAM_LABEL_PATTERN.exec(prefix);
   if (!match) {
     return false;
   }
 
   return !hasPriorDateContextTerms(extractCurrentLabelLeadIn(prefix, match));
+}
+
+function hasPriorSectionHeadingContext(
+  text: string,
+  dateIndex: number,
+): boolean {
+  const context = text.slice(
+    Math.max(0, dateIndex - PRIOR_SECTION_HEADING_CONTEXT_WINDOW),
+    dateIndex,
+  );
+  const lines = context.split(/\r?\n/u);
+  lines.pop();
+
+  let inspectedLines = 0;
+  for (
+    let lineIndex = lines.length - 1;
+    lineIndex >= 0 && inspectedLines < PRIOR_SECTION_HEADING_CONTEXT_LINES;
+    lineIndex -= 1
+  ) {
+    const line = lines[lineIndex]?.trim().toLowerCase();
+    if (!line) {
+      continue;
+    }
+    inspectedLines += 1;
+
+    if (isPriorReferenceSectionHeading(line)) {
+      return true;
+    }
+    if (hasCurrentDateLabel(line)) {
+      return false;
+    }
+  }
+
+  return false;
+}
+
+function isPriorReferenceSectionHeading(line: string): boolean {
+  return PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line);
 }
 
 function extractCurrentLabelLeadIn(
@@ -1126,6 +1175,10 @@ function findDateNearLabels(
 }
 
 function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
+  if (label === "exam") {
+    return findStandaloneExamLabelOccurrences(text);
+  }
+
   const escapedLabel = label
     .trim()
     .split(/\s+/u)
@@ -1141,6 +1194,29 @@ function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
         length: match[0]?.length ?? 0,
       });
     }
+  }
+
+  return occurrences;
+}
+
+function findStandaloneExamLabelOccurrences(text: string): LabelOccurrence[] {
+  const pattern = /(^|[\n\r.;|])(\s*exam\s*:)/giu;
+  const occurrences: LabelOccurrence[] = [];
+
+  for (const match of text.matchAll(pattern)) {
+    if (typeof match.index !== "number") {
+      continue;
+    }
+
+    const boundaryLength = match[1]?.length ?? 0;
+    const rawLabel = match[2] ?? "";
+    const leadingWhitespaceLength =
+      rawLabel.length - rawLabel.trimStart().length;
+    const label = rawLabel.trimStart();
+    occurrences.push({
+      index: match.index + boundaryLength + leadingWhitespaceLength,
+      length: label.length,
+    });
   }
 
   return occurrences;
