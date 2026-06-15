@@ -119,6 +119,98 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("does not promote title-echoed model row dates without body evidence", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: "2025-04-07",
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report",
+            description: "CBC report with no explicit date in the body.",
+          },
+        ],
+      },
+      { value: "2025-04-07", source: "title_date" },
+      "Hemoglobin 9.8 g/dL. CBC report impression.",
+    );
+
+    expect(result.documentDate).toBe("2025-04-07");
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "title_date",
+      observedAtConfidence: "medium",
+      observedAtNote: expect.stringContaining("title"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "title_date",
+      eventDateConfidence: "medium",
+      eventDateNote: expect.stringContaining("title"),
+    });
+  });
+
+  it("keeps title-matching model row dates high confidence with body evidence", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      { value: "2025-04-07", source: "title_date" },
+      "Report Date: 2025-04-07\nHemoglobin 9.8 g/dL.",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
+  it("prefers a body-inferred document date over a title-echoed model documentDate", () => {
+    const documentDate = __private__.resolveDocumentDate(
+      "2025-04-07",
+      "Specimen Date: 2025-04-10\nHemoglobin 9.8 g/dL.",
+      { value: "2025-04-07", source: "title_date" },
+    );
+
+    expect(documentDate).toBe("2025-04-10");
+  });
+
   it("prefers a clear title date over upload fallback metadata", () => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: "Lab Results 2025-04-07.pdf",
