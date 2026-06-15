@@ -571,6 +571,47 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("uses fallback instead of Chinese DOB-only body evidence for row dates", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "1970-01-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "1970-01-01",
+            title: "CBC report",
+            description: "CBC report with patient demographics.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "出生日期: 1970年1月1日\nHemoglobin 9.8 g/dL.",
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
   it("does not treat prior comparison dates as body support for title echoes", () => {
     const result = __private__.normaliseStructuredPayload(
       {
@@ -685,8 +726,56 @@ describe("structured extraction normalization", () => {
   });
 
   it.each([
+    "既往检查日期: 2024年12月1日",
+    "既往檢查日期: 2024年12月1日",
+    "参考日期: 2024年12月1日",
+    "參考日期: 2024年12月1日",
+  ])("falls back to upload date for Chinese prior/reference row dates in %s", (documentText) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a prior date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each([
     "Referenced report date: 2024-12-01",
     "Reference: CT chest 2024-12-01",
+    "Reference: 2024-12-01",
+    "Reference date: 2024-12-01",
   ])("falls back to upload date for referenced row dates in %s", (documentText) => {
     const result = __private__.normaliseStructuredPayload(
       {
@@ -731,6 +820,8 @@ describe("structured extraction normalization", () => {
   it.each([
     "Referenced report date: 2024-12-01",
     "Reference: CT chest 2024-12-01",
+    "Reference: 2024-12-01",
+    "Reference date: 2024-12-01",
   ])("drops referenced row dates without fallback in %s", (documentText) => {
     const result = __private__.normaliseStructuredPayload(
       {
@@ -1061,6 +1152,8 @@ describe("structured extraction normalization", () => {
     "Referenced report 2024-12-01.pdf",
     "Referenced report date 2024-12-01.pdf",
     "Reference CT 2024-12-01.pdf",
+    "Reference 2024-12-01 CT.pdf",
+    "Reference date 2024-12-01.pdf",
   ])("uses upload fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1079,6 +1172,8 @@ describe("structured extraction normalization", () => {
     "Referenced report 2024-12-01.pdf",
     "Referenced report date 2024-12-01.pdf",
     "Reference CT 2024-12-01.pdf",
+    "Reference 2024-12-01 CT.pdf",
+    "Reference date 2024-12-01.pdf",
   ])("does not fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
