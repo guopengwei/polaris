@@ -217,6 +217,10 @@ describe("structured extraction - report date priority", () => {
 
   it.each([
     "Follow-up scheduled for 2025-06-01",
+    "Follow-up: 2025-06-01",
+    "Follow-up Date: 2025-06-01",
+    "Follow up: 2025-06-01",
+    "Follow up Date: 2025-06-01",
     "Scheduled: 2025-06-01",
     "Appointment: 2025-06-01",
     "Accession Date: 2025-06-01",
@@ -232,6 +236,10 @@ describe("structured extraction - report date priority", () => {
 
   it.each([
     "Follow-up scheduled for 2025-06-01",
+    "Follow-up: 2025-06-01",
+    "Follow-up Date: 2025-06-01",
+    "Follow up: 2025-06-01",
+    "Follow up Date: 2025-06-01",
     "Accession Date: 2025-06-01",
     "Scheduled: 2025-06-01",
     "Appointment: 2025-06-01",
@@ -256,6 +264,36 @@ describe("structured extraction - report date priority", () => {
       ),
       "2025-06-01",
     );
+  });
+
+  it("does not let a blank CJK report label steal a lower-priority CJK date", () => {
+    const documentText = [
+      "报告日期:",
+      "检查日期: 2025年04月07日",
+      "采集日期: 2025年04月05日",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-05",
+    );
+  });
+
+  it("uses CJK label priority over a model documentDate copied from the exam label", () => {
+    const documentText = [
+      "报告日期:",
+      "检查日期: 2025年04月07日",
+      "采集日期: 2025年04月05日",
+    ].join("\n");
+
+    const result = normaliseDocumentDate("2025-04-07", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-05",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
   });
 
   it.each([

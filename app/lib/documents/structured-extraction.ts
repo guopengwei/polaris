@@ -31,13 +31,14 @@ const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const PRIOR_DATE_SUFFIX_PATTERN =
   /^(?:compare[ds]?|comparison|historical|previous|prior|reference|referenced)\b(?!\s*:)/u;
-const LAB_REFERENCE_RANGE_PATTERN = /^reference\s+range\b/u;
+const LAB_REFERENCE_RANGE_PATTERN =
+  /^(?:reference\s+(?:range|interval|values?)|ref(?:erence)?\.?\s+range)\b/u;
 const BARE_REFERENCE_DATE_LABEL_PATTERN =
   /(?:^|[\n\r.;|])\s*reference(?:\s+date)?\s*[:：]?\s*$/iu;
 const BARE_REFERENCE_SECTION_HEADING_PATTERN =
   /^reference(?:\s+date)?\s*[:：]?\s*$/iu;
 const UNRELATED_DATE_CONTEXT_PATTERN =
-  /\b(?:follow[\s-]?up\s+(?:scheduled|appointment)|scheduled|appointment|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
+  /\b(?:follow[\s-]?up(?:\s+(?:date|scheduled|appointment))?|scheduled|appointment|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
   /(?:既往|以往|既往检查|既往檢查|既往影像|既往报告|既往報告|参考\s*[:：]|參考\s*[:：]|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
 const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
@@ -453,7 +454,7 @@ Rules:
 - Include explicitly stated negative/normal oncology-relevant molecular findings when clinically meaningful.
 - If the report contains a very large gene panel, do not output hundreds of individual negative genes. Summarize long negative lists in clinicalImplications and output only genes called out in the report interpretation/summary.
 - Standardize lab result names: use canonical analyte names without specimen/method qualifiers.
-- Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
+- Clinical implications should be a concise Markdown block that starts with "**Report Date:**" only when an explicit report/body date appears in the document body. If the only available date is from the title/filename, describe it as approximate metadata or omit the date line; never present title/filename-only fallback as the report date. Follow with 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
 
 DOCUMENT DATE EXTRACTION (CRITICAL):
 Extract the document/report date as "documentDate" in YYYY-MM-DD format using this strict priority order:
@@ -1071,7 +1072,10 @@ function hasPriorDateContextTerms(context: string): boolean {
 }
 
 function hasPriorDateSuffixContextTerms(context: string): boolean {
-  const lead = context.trimStart().replace(/^[,;.-]\s*/u, "");
+  const lead = context
+    .trimStart()
+    .replace(/^[,;.-]\s*/u, "")
+    .replace(/^[([（【]\s*/u, "");
   if (LAB_REFERENCE_RANGE_PATTERN.test(lead)) {
     return false;
   }
@@ -1223,12 +1227,12 @@ function resolveDocumentDate(
     return createDocumentDateProvenance(inferred.date);
   }
 
-  if (normalizedValue && bodyDateEvidence.has(normalizedValue)) {
-    return createDocumentDateProvenance(normalizedValue);
-  }
-
   if (inferred) {
     return createDocumentDateProvenance(inferred.date);
+  }
+
+  if (normalizedValue && bodyDateEvidence.has(normalizedValue)) {
+    return createDocumentDateProvenance(normalizedValue);
   }
 
   return null;
@@ -1401,6 +1405,7 @@ function hasInterveningDateLookaheadBoundary(context: string): boolean {
   const normalized = context.toLowerCase();
   return (
     CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
+    LOCAL_CURRENT_DATE_LABEL_PATTERN.test(context) ||
     BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
   );
 }

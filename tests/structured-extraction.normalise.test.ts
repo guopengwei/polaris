@@ -359,6 +359,96 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it.each([
+    "Reference Interval",
+    "Reference Values",
+    "Reference Value",
+    "Ref Range",
+  ])("keeps current lab row dates before lab %s wording", (referenceLabel) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "CBC collected",
+            description: "CBC collected for review.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      `Collected: 2025-04-07 ${referenceLabel} 12.0-16.0 g/dL.`,
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
+  it.each([
+    "Reference Interval",
+    "Reference Values",
+    "Reference Value",
+    "Ref Range",
+  ])("keeps unlabeled current lab row dates before lab %s wording", (referenceLabel) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "CBC reported",
+            description: "CBC row reported with lab reference wording.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      `2025-04-07 ${referenceLabel} 12.0-16.0 g/dL.`,
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
   it("keeps unlabeled current row dates before later comparison sections", () => {
     const result = __private__.normaliseStructuredPayload(
       {
@@ -619,6 +709,21 @@ describe("structured extraction normalization", () => {
       value: "2025-06-01",
     },
     {
+      label: "follow-up field",
+      documentText: "Follow-up: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow-up date field",
+      documentText: "Follow-up Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow up date field",
+      documentText: "Follow up Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
       label: "accession date label",
       documentText: "Accession Date: 2025-06-01",
       value: "2025-06-01",
@@ -688,6 +793,21 @@ describe("structured extraction normalization", () => {
     {
       label: "follow-up scheduled text",
       documentText: "Follow-up scheduled for 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow-up field",
+      documentText: "Follow-up: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow-up date field",
+      documentText: "Follow-up Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow up date field",
+      documentText: "Follow up Date: 2025-06-01",
       value: "2025-06-01",
     },
     {
@@ -1146,6 +1266,127 @@ describe("structured extraction normalization", () => {
   });
 
   it.each([
+    "2024-12-01 (prior CT)",
+    "2024-12-01 (comparison)",
+    "2024-12-01 [reference]",
+  ])("falls back for bracketed prior/reference suffix row dates in %s", (documentText) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a comparison date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      `${documentText}. Hemoglobin 9.8 g/dL.`,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each([
+    "2024-12-01 (prior CT)",
+    "2024-12-01 (comparison)",
+    "2024-12-01 [reference]",
+  ])("drops bracketed prior/reference suffix row dates without fallback in %s", (documentText) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a comparison date.",
+          },
+        ],
+      },
+      undefined,
+      `${documentText}. Hemoglobin 9.8 g/dL.`,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
+  it("keeps current row dates followed by benign parenthetical text", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "CBC collected",
+            description: "CBC collected for review.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Collected: 2025-04-07 (fasting sample). Hemoglobin 9.8 g/dL.",
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
+  it.each([
     "prior CT from 2024-12-01",
     "historical scan 2024-12-01",
     "2024-12-01 comparison",
@@ -1427,6 +1668,23 @@ describe("structured extraction normalization", () => {
     );
     expect(prompt).toContain("leave the row date fields absent");
     expect(prompt).toContain("Never use upload time");
+  });
+
+  it("uses Report Date in clinical implications only for explicit body dates", () => {
+    const prompt = __private__.buildStructuredPrompt(
+      "CBC Report 2025-04-07.pdf",
+      "Hemoglobin 9.8 g/dL",
+    );
+
+    expect(prompt).not.toContain(
+      'starts with "**Report Date:**" when a date is known',
+    );
+    expect(prompt).toContain(
+      'starts with "**Report Date:**" only when an explicit report/body date appears in the document body',
+    );
+    expect(prompt).toContain(
+      "If the only available date is from the title/filename, describe it as approximate metadata or omit the date line",
+    );
   });
 
   it("normalizes valid documentDate values", () => {
