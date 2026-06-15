@@ -75,6 +75,7 @@ import {
   type DateFallback,
   extractStructuredInsights,
   type PatientExtractionContext,
+  resolveStructuredDateFallback,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
 import {
@@ -294,22 +295,6 @@ function getErrorCauseMessage(error: unknown): string | undefined {
   if (typeof cause === "string") return cause;
   if (cause instanceof Error) return cause.message;
   return undefined;
-}
-
-function normaliseToIsoDate(value: unknown): string | null {
-  if (value == null) {
-    return null;
-  }
-  const date =
-    value instanceof Date
-      ? value
-      : typeof value === "number"
-        ? new Date(value)
-        : new Date(String(value));
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-  return date.toISOString().slice(0, 10);
 }
 
 /**
@@ -1421,12 +1406,10 @@ async function processDocumentMessage(
     if (!ingestion.needsManualReview) {
       const structuredInput =
         ingestion.markdown ?? ingestion.extractedText ?? "";
-      const fallbackObservedAt = normaliseToIsoDate(
-        document.uploadedAt ?? document.createdAt ?? null,
-      );
-      const fallbackDate: DateFallback | null = fallbackObservedAt
-        ? { value: fallbackObservedAt, source: "upload_date" }
-        : null;
+      const fallbackDate = resolveStructuredDateFallback({
+        documentTitle: document.title ?? null,
+        uploadDate: document.uploadedAt ?? document.createdAt ?? null,
+      });
       if (structuredInput.trim().length > 0) {
         // Stage: Gemini extraction for structured data
         await db

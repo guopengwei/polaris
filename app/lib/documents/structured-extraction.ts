@@ -211,6 +211,23 @@ type ExtractionOptions = {
   existingContext?: PatientExtractionContext | null;
 };
 
+export function resolveStructuredDateFallback(input: {
+  documentTitle?: string | null;
+  uploadDate?: string | Date | number | null;
+}): DateFallback | null {
+  const titleDate = extractClearTitleDate(input.documentTitle);
+  if (titleDate) {
+    return { value: titleDate, source: "title_date" };
+  }
+
+  const uploadDate = normaliseDateLike(input.uploadDate);
+  if (uploadDate) {
+    return { value: uploadDate, source: "upload_date" };
+  }
+
+  return null;
+}
+
 export async function extractStructuredInsights(
   options: ExtractionOptions,
 ): Promise<StructuredExtractionResult> {
@@ -318,8 +335,8 @@ ${text}
 Rules:
 - timelineEvents MUST contain one or more events. Always include a primary event summarising what this document represents (e.g., pathology report, infusion visit, scan). Additionally, include any other significant clinical events explicitly described in the document (e.g., new diagnoses, treatment decisions, procedures performed, medication changes). Do not fabricate events not explicitly stated in the document.
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
-- Use the document/report issue date for eventDate when available; otherwise fall back to the best explicit date mentioned.
-- If no date appears in the document body but a date clearly appears in the document title or filename metadata, use that title/filename date. Never use upload time or upload metadata as a clinical, report, lab, or event date. Do NOT fabricate or guess dates.
+- Use the document/report issue date for eventDate when it is explicit in the document body; otherwise fall back to the best explicit body date mentioned.
+- For labResults.date and timelineEvents.eventDate, use only dates explicit in the document body. If the body has no date but the title/filename clearly contains one, leave the row date fields absent; the system will apply title fallback. Never use upload time or upload metadata as a clinical, report, lab, or event date. Do NOT fabricate or guess dates.
 - Do NOT create timeline events or lab results for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
 - Lab results must include only findings that meet at least one relevance reason:
   1. outside_range: the report marks the row high, low, abnormal, positive, detected, critical, or the value is outside a stated reference range.
@@ -341,7 +358,7 @@ Priority 2: Specimen collection date (ONLY if no report date exists, e.g., "Coll
 Priority 3: Service/procedure date (ONLY if neither above exists, e.g., "Exam Date:", "Procedure Date:", "Service Date:")
 
 CRITICAL RULES:
-- Use ONLY dates from THIS document, never from referenced prior reports
+- Use ONLY dates explicit in THIS document body, never from the title/filename metadata or referenced prior reports
 - If a document says "compared to prior CT from Nov 2024", do NOT use Nov 2024
 - For pathology reports: prefer "Report Date" over "Collection Date"
 - For radiology reports: prefer "Report Date" over "Exam Date"
@@ -683,6 +700,29 @@ function normaliseDateLike(value: unknown): string | null {
   return null;
 }
 
+function extractClearTitleDate(
+  title: string | null | undefined,
+): string | null {
+  if (typeof title !== "string") {
+    return null;
+  }
+  const trimmed = title.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const direct = parseInternationalDate(trimmed);
+  if (direct) {
+    return direct;
+  }
+
+  const dates = extractDatesFromText(trimmed);
+  if (dates.length !== 1) {
+    return null;
+  }
+  return dates[0] ?? null;
+}
+
 function isDateFallback(value: unknown): value is DateFallback {
   if (value === null || typeof value !== "object" || value instanceof Date) {
     return false;
@@ -833,6 +873,7 @@ export const __private__ = {
   buildStructuredPrompt,
   buildContextHeader,
   normaliseStructuredPayload: normaliseStructuredPayloadForTests,
+  resolveStructuredDateFallback,
   resolveDocumentDate,
   isStrictNumericString,
 };
