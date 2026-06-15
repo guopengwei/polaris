@@ -1167,6 +1167,47 @@ describe("structured extraction normalization", () => {
     expect(result.timelineEvents).toEqual([]);
   });
 
+  it("falls back to upload date for row dates under nested referenced report sections", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a prior section date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      ["Referenced report:", "Findings:", "2024-12-01"].join("\n"),
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
   it.each([
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
@@ -1673,9 +1714,15 @@ describe("structured extraction normalization", () => {
     "Comparison_scan_2024-12-01.pdf",
     "Referenced_report_2024-12-01.pdf",
     "Reference_date_2024-12-01.pdf",
+    "Prior_CT_15_01_2025.pdf",
+    "Referenced_report_15_01_2025.pdf",
+    "Reference_date_15_01_2025.pdf",
     "CT_2024-12-01_prior.pdf",
     "CT_2024-12-01_reference.pdf",
     "CT_2024-12-01_history.pdf",
+    "CT_15_01_2025_prior.pdf",
+    "CT_15_01_2025_reference.pdf",
+    "CT_15_01_2025_history.pdf",
   ])("uses upload fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1700,9 +1747,15 @@ describe("structured extraction normalization", () => {
     "Comparison_scan_2024-12-01.pdf",
     "Referenced_report_2024-12-01.pdf",
     "Reference_date_2024-12-01.pdf",
+    "Prior_CT_15_01_2025.pdf",
+    "Referenced_report_15_01_2025.pdf",
+    "Reference_date_15_01_2025.pdf",
     "CT_2024-12-01_prior.pdf",
     "CT_2024-12-01_reference.pdf",
     "CT_2024-12-01_history.pdf",
+    "CT_15_01_2025_prior.pdf",
+    "CT_15_01_2025_reference.pdf",
+    "CT_15_01_2025_history.pdf",
   ])("does not fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1717,6 +1770,7 @@ describe("structured extraction normalization", () => {
     ["CBC_2025-04-07.pdf", "2025-04-07"],
     ["CBC_2025_04_07.pdf", "2025-04-07"],
     ["Lab_15-Jan-2025.pdf", "2025-01-15"],
+    ["Lab_15_01_2025.pdf", "2025-01-15"],
     ["Lab_May 6, 2025.pdf", "2025-05-06"],
     ["報告 2025年04月07日.pdf", "2025-04-07"],
   ])("preserves clear current title dates in %s", (title, expected) => {
@@ -1728,6 +1782,18 @@ describe("structured extraction normalization", () => {
     expect(fallback).toEqual({
       value: expected,
       source: "title_date",
+    });
+  });
+
+  it("rejects ambiguous trailing-year underscore title dates", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab_05_06_2025.pdf",
+      uploadDate: "2025-05-10",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-05-10",
+      source: "upload_date",
     });
   });
 
