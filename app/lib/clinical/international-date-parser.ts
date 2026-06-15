@@ -395,6 +395,15 @@ export function extractDatesFromText(text: string): string[] {
     }
   }
 
+  // Pattern for Asian date format (YYYY年MM月DD日)
+  const asianPattern = /\d{4}年\d{1,2}月\d{1,2}日?/g;
+  for (const match of text.matchAll(asianPattern)) {
+    const parsed = parseInternationalDate(match[0] ?? "");
+    if (parsed) {
+      dates.push(parsed);
+    }
+  }
+
   // Pattern for DD-Mon-YYYY format
   const ddMonYyyy = /\b(\d{1,2})-([A-Za-zäöüéèêàâôûç]+)-(\d{4})\b/g;
   for (const match of text.matchAll(ddMonYyyy)) {
