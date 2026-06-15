@@ -477,6 +477,9 @@ export const documents = sqliteTable(
     uploadedAt: integer("uploaded_at", { mode: "timestamp" }).notNull(),
     archivedAt: integer("archived_at", { mode: "timestamp" }),
     documentDate: text("document_date"),
+    documentDateSource: text("document_date_source"),
+    documentDateConfidence: text("document_date_confidence"),
+    documentDateNote: text("document_date_note"),
     metadata: text("metadata"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
@@ -499,6 +502,7 @@ export const documents = sqliteTable(
       table.patientId,
       table.uploadedAt,
     ),
+    index("documents_date_confidence_idx").on(table.documentDateConfidence),
   ],
 );
 
@@ -1327,6 +1331,13 @@ export const timelineEvents = sqliteTable(
     ),
     eventType: text("event_type").notNull(),
     eventDate: text("event_date").notNull(),
+    eventDateSource: text("event_date_source")
+      .notNull()
+      .default("legacy_unknown"),
+    eventDateConfidence: text("event_date_confidence")
+      .notNull()
+      .default("unknown"),
+    eventDateNote: text("event_date_note"),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
     metadata: text("metadata"),
@@ -1337,6 +1348,7 @@ export const timelineEvents = sqliteTable(
     index("timeline_events_patient_idx").on(table.patientId),
     index("timeline_events_type_idx").on(table.eventType),
     index("timeline_events_date_idx").on(table.eventDate),
+    index("timeline_events_date_confidence_idx").on(table.eventDateConfidence),
   ],
 );
 
@@ -1369,6 +1381,13 @@ export const biomarkerResults = sqliteTable(
     referenceMax: real("reference_max"),
     isFlagged: integer("is_flagged", { mode: "boolean" }).default(false),
     observedAt: text("observed_at").notNull(),
+    observedAtSource: text("observed_at_source")
+      .notNull()
+      .default("legacy_unknown"),
+    observedAtConfidence: text("observed_at_confidence")
+      .notNull()
+      .default("unknown"),
+    observedAtNote: text("observed_at_note"),
     category: text("category").notNull().default("other_relevant"),
     relevanceReasons: text("relevance_reasons").notNull().default("[]"),
     sourcePanel: text("source_panel"),
@@ -1380,6 +1399,9 @@ export const biomarkerResults = sqliteTable(
     index("biomarker_results_patient_idx").on(table.patientId),
     index("biomarker_results_name_idx").on(table.biomarker),
     index("biomarker_results_observed_idx").on(table.observedAt),
+    index("biomarker_results_observed_confidence_idx").on(
+      table.observedAtConfidence,
+    ),
     index("biomarker_results_type_idx").on(table.resultType),
     index("biomarker_results_category_idx").on(table.category),
   ],
