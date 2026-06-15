@@ -1208,9 +1208,56 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("falls back to upload date for row dates deep in nested referenced report sections", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "Referenced prior CT",
+            description: "Report references a prior section date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      [
+        "Referenced report:",
+        "Technique:",
+        "Findings:",
+        "Report Date: 2024-12-01",
+      ].join("\n"),
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
   it.each([
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
+    ["Medical History:", "CT chest 2024-12-01"].join("\n"),
     "2024-12-01 history",
   ])("falls back for history row dates in %s", (documentText) => {
     const result = __private__.normaliseStructuredPayload(
@@ -1256,6 +1303,7 @@ describe("structured extraction normalization", () => {
   it.each([
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
+    ["Medical History:", "CT chest 2024-12-01"].join("\n"),
     "2024-12-01 history",
   ])("drops history row dates without fallback in %s", (documentText) => {
     const result = __private__.normaliseStructuredPayload(
@@ -1707,12 +1755,15 @@ describe("structured extraction normalization", () => {
     "Comparison scan 2024-12-01.pdf",
     "Referenced report 2024-12-01.pdf",
     "Referenced report date 2024-12-01.pdf",
+    "History 2024-12-01.pdf",
+    "Clinical history CT 2024-12-01.pdf",
     "Reference CT 2024-12-01.pdf",
     "Reference 2024-12-01 CT.pdf",
     "Reference date 2024-12-01.pdf",
     "Prior_CT_2024-12-01.pdf",
     "Comparison_scan_2024-12-01.pdf",
     "Referenced_report_2024-12-01.pdf",
+    "History_CT_2024-12-01.pdf",
     "Reference_date_2024-12-01.pdf",
     "Prior_CT_15_01_2025.pdf",
     "Referenced_report_15_01_2025.pdf",
@@ -1740,12 +1791,15 @@ describe("structured extraction normalization", () => {
     "Comparison scan 2024-12-01.pdf",
     "Referenced report 2024-12-01.pdf",
     "Referenced report date 2024-12-01.pdf",
+    "History 2024-12-01.pdf",
+    "Clinical history CT 2024-12-01.pdf",
     "Reference CT 2024-12-01.pdf",
     "Reference 2024-12-01 CT.pdf",
     "Reference date 2024-12-01.pdf",
     "Prior_CT_2024-12-01.pdf",
     "Comparison_scan_2024-12-01.pdf",
     "Referenced_report_2024-12-01.pdf",
+    "History_CT_2024-12-01.pdf",
     "Reference_date_2024-12-01.pdf",
     "Prior_CT_15_01_2025.pdf",
     "Referenced_report_15_01_2025.pdf",

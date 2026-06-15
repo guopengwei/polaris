@@ -195,6 +195,8 @@ describe("structured extraction - report date priority", () => {
   it.each([
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
+    "History CT 2024-12-01",
+    ["Medical History:", "CT chest 2024-12-01"].join("\n"),
   ])("does not accept model document dates copied from history fields in %s", (documentText) => {
     const result = normaliseDocumentDate("2024-12-01", documentText);
 
@@ -358,6 +360,7 @@ describe("structured extraction - report date priority", () => {
   it.each([
     "History:",
     "Clinical History:",
+    "Medical History:",
   ])("does not infer document dates under English history heading %s", (heading) => {
     const result = normaliseDocumentDate(
       "2024-12-01",
@@ -483,6 +486,39 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("does not treat current-looking labels deep in referenced reports as current dates", () => {
+    const result = normaliseDocumentDate(
+      null,
+      [
+        "Referenced report:",
+        "Technique:",
+        "Findings:",
+        "Report Date: 2024-12-01",
+      ].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("rejects model dates copied from date-only nested referenced reports", () => {
+    const result = normaliseDocumentDate(
+      "2024-12-01",
+      ["Referenced report:", "Technique:", "Findings:", "2024-12-01"].join(
+        "\n",
+      ),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("does not infer dates under nested referenced report impressions", () => {
     const result = normaliseDocumentDate(
       "2024-12-01",
@@ -494,6 +530,20 @@ describe("structured extraction - report date priority", () => {
       documentDateSource: null,
       documentDateConfidence: null,
     });
+  });
+
+  it("keeps current report dates under ordinary technique and findings sections", () => {
+    const documentText = [
+      "Technique:",
+      "CT chest with contrast.",
+      "Findings:",
+      "Report Date: 2025-04-07",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-07",
+    );
   });
 
   it("does not treat report dates deep in short referenced report sections as current dates", () => {
