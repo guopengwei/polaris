@@ -145,4 +145,50 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });
+
+  it("adds document date provenance fields and patient review indexes", () => {
+    const migration = readFileSync(
+      "drizzle/0033_document_date_provenance.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain(
+      "ALTER TABLE documents ADD COLUMN document_date_source TEXT",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE documents ADD COLUMN document_date_confidence TEXT",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE documents ADD COLUMN document_date_note TEXT",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE timeline_events ADD COLUMN event_date_source TEXT NOT NULL DEFAULT 'legacy_unknown'",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE timeline_events ADD COLUMN event_date_confidence TEXT NOT NULL DEFAULT 'unknown'",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE timeline_events ADD COLUMN event_date_note TEXT",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE biomarker_results ADD COLUMN observed_at_source TEXT NOT NULL DEFAULT 'legacy_unknown'",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE biomarker_results ADD COLUMN observed_at_confidence TEXT NOT NULL DEFAULT 'unknown'",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE biomarker_results ADD COLUMN observed_at_note TEXT",
+    );
+    expect(migration).toContain(
+      "ON documents(patient_id, document_date_confidence)",
+    );
+    expect(migration).toContain(
+      "ON timeline_events(patient_id, event_date_confidence)",
+    );
+    expect(migration).toContain(
+      "ON biomarker_results(patient_id, observed_at_confidence)",
+    );
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });
