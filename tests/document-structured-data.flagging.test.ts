@@ -136,6 +136,9 @@ describe("biomarker is_flagged logic", () => {
     return {
       clinicalImplications: null,
       documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+      documentDateNote: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
       labResults: datedLabResults,
       biomarkers: datedLabResults,
@@ -433,6 +436,9 @@ describe("biomarker is_flagged logic", () => {
       structured: {
         ...makeStructured([]),
         documentDate: "2025-08-25",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
       },
     });
 
@@ -454,6 +460,9 @@ describe("biomarker is_flagged logic", () => {
       structured: {
         ...makeStructured([]),
         documentDate: "2025-10-15",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
       },
     });
 
@@ -480,6 +489,9 @@ describe("biomarker is_flagged logic", () => {
           },
         ]),
         documentDate: "2025-08-25",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
         timelineEvents: [
           makeTimelineEvent({
             eventType: "test",
@@ -526,6 +538,9 @@ describe("biomarker is_flagged logic", () => {
           },
         ]),
         documentDate: "2025-10-15",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
         timelineEvents: [
           makeTimelineEvent({
             eventType: "test",
