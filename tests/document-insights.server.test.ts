@@ -175,6 +175,31 @@ describe("document insights service", () => {
     expect(profile?.primaryDiagnosis).toBe("Stage II lung cancer");
   });
 
+  it("passes a clear title date fallback during manual review extraction", async () => {
+    const { documentId, patientId } = await seedDocument({
+      documentOverrides: {
+        title: "Lab Results 2025-04-07.pdf",
+      },
+    });
+
+    await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "# Reviewed labs\nHemoglobin 9.8 g/dL.",
+    });
+
+    expect(mockedExtractStructuredInsights).toHaveBeenCalledWith(
+      expect.objectContaining({
+        documentTitle: "Lab Results 2025-04-07.pdf",
+        fallbackDate: {
+          value: "2025-04-07",
+          source: "title_date",
+        },
+      }),
+    );
+  });
+
   it("returns impacted analysis runs when manual review edits an insight used downstream", async () => {
     const { documentId, patientId, jobId } = await seedDocument();
     await context.db.insert(analysisLineage).values({
@@ -594,9 +619,11 @@ describe("document insights service", () => {
 
   async function seedDocument({
     createInsight = true,
+    documentOverrides,
     insightOverrides,
   }: {
     createInsight?: boolean;
+    documentOverrides?: Partial<typeof documents.$inferInsert>;
     insightOverrides?: Partial<typeof documentInsights.$inferInsert>;
   } = {}) {
     const now = new Date();
@@ -638,6 +665,7 @@ describe("document insights service", () => {
       metadata: null,
       createdAt: now,
       updatedAt: now,
+      ...documentOverrides,
     });
 
     await context.db.insert(documentProcessingJobs).values({

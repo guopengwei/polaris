@@ -21,12 +21,12 @@ const MODEL_NAME = "gemini-3.5-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;
-const PRIOR_SECTION_HEADING_CONTEXT_LINES = 2;
-const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 180;
+const PRIOR_SECTION_HEADING_CONTEXT_LINES = 6;
+const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 360;
 const PRIOR_DATE_CONTEXT_PATTERN =
-  /\b(prior|previous|compare[ds]?|comparison|historical)\b/u;
+  /\b(prior|previous|compare[ds]?|comparison|historical|referenced)\b/u;
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
-  /\breferenced?\s+(?:prior\s+)?(?:report|scan|study|ct|mri|pet|exam|image|imaging)\b/u;
+  /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const CURRENT_DATE_LABEL_PATTERN =
@@ -1123,13 +1123,11 @@ function inferDocumentDateFromText(
 
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
     for (let index = 0; index < lines.length; index += 1) {
-      const snippet = [
-        lines[index - 1] ?? "",
-        lines[index],
-        lines[index + 1] ?? "",
-        lines[index + 2] ?? "",
-      ]
-        .filter(Boolean)
+      const snippet = lines
+        .slice(
+          Math.max(0, index - PRIOR_SECTION_HEADING_CONTEXT_LINES),
+          index + 3,
+        )
         .join("\n");
       const date = findDateNearLabels(snippet, config.labels);
       if (date) {

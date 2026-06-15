@@ -22,7 +22,10 @@ import {
   serializeInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
-import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
+import {
+  extractStructuredInsights,
+  resolveStructuredDateFallback,
+} from "~/lib/documents/structured-extraction";
 import { env } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -302,6 +305,10 @@ async function rebuildStructuredDataFromManualReview({
       documentTitle,
       documentText: markdown,
       language,
+      fallbackDate: resolveStructuredDateFallback({
+        documentTitle,
+        uploadDate: null,
+      }),
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));

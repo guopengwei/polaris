@@ -174,10 +174,55 @@ describe("structured extraction - report date priority", () => {
     ).toBeNull();
   });
 
+  it("rejects model document dates copied from referenced report date labels", () => {
+    const result = normaliseDocumentDate(
+      "2024-12-01",
+      "Referenced report date: 2024-12-01",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("does not treat report dates under referenced report sections as current dates", () => {
     const result = normaliseDocumentDate(
       null,
       ["Referenced report:", "Report Date: 2024-12-01"].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("does not treat report dates deep in short referenced report sections as current dates", () => {
+    const result = normaliseDocumentDate(
+      null,
+      [
+        "Referenced report:",
+        "Facility: Outside Hospital",
+        "Exam: CT chest",
+        "Status: final",
+        "Report Date: 2024-12-01",
+      ].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("does not infer document dates from same-line reference headings", () => {
+    const result = normaliseDocumentDate(
+      null,
+      "Reference: CT chest 2024-12-01",
     );
 
     expect(result).toMatchObject({
