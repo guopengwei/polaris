@@ -165,6 +165,33 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("does not accept model DOB under Chinese birth date labels", () => {
+    const result = normaliseDocumentDate(
+      "1970-01-01",
+      "出生日期: 1970年1月1日\nCollection Date: 2025-04-07",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
+  it.each([
+    "Reference: 2024-12-01",
+    "Reference date: 2024-12-01",
+  ])("does not accept model document dates copied from bare reference fields in %s", (documentText) => {
+    const result = normaliseDocumentDate("2024-12-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("does not treat physical exam prose as a document date label", () => {
     const result = normaliseDocumentDate(
       null,
@@ -172,6 +199,34 @@ describe("structured extraction - report date priority", () => {
     );
 
     expect(result.documentDate).toBeNull();
+  });
+
+  it.each([
+    "Follow-up scheduled for 2025-06-01",
+    "Accession Date: 2025-06-01",
+    "Scheduled: 2025-06-01",
+    "Appointment: 2025-06-01",
+  ])("does not let a blank report date label steal an unrelated next-line date from %s", (nextLine) => {
+    const result = normaliseDocumentDate(
+      null,
+      ["Report Date:", nextLine].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("keeps a valid bare next-line report date after a blank label", () => {
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(
+        null,
+        ["Report Date:", "2025-06-01"].join("\n"),
+      ),
+      "2025-06-01",
+    );
   });
 
   it("keeps explicit Exam labels as current document dates", () => {

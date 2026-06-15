@@ -32,6 +32,16 @@ const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
 const PRIOR_DATE_SUFFIX_PATTERN =
   /^(?:compare[ds]?|comparison|historical|previous|prior|reference|referenced)\b(?!\s*:)/u;
 const LAB_REFERENCE_RANGE_PATTERN = /^reference\s+range\b/u;
+const BARE_REFERENCE_DATE_LABEL_PATTERN =
+  /(?:^|[\n\r.;|])\s*reference(?:\s+date)?\s*[:：]?\s*$/iu;
+const BARE_REFERENCE_SECTION_HEADING_PATTERN =
+  /^reference(?:\s+date)?\s*[:：]?\s*$/iu;
+const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
+  /(?:既往|以往|既往检查|既往檢查|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
+const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
+  /^(?:既往(?:检查|檢查)?日期|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像)\s*[:：]?\s*$/u;
+const LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN =
+  /(?:出生日期|出生年月日|出生年月|出生日|生日)\s*[:：]?\s*$/u;
 const LOCAL_REPORT_DATE_LABELS = [
   "报告日期",
   "報告日期",
@@ -965,7 +975,10 @@ function hasDemographicDateContext(text: string, dateIndex: number): boolean {
   if (hasCurrentDateLabel(fieldPrefix.toLowerCase())) {
     return false;
   }
-  return DEMOGRAPHIC_DATE_FIELD_PATTERN.test(fieldPrefix);
+  return (
+    DEMOGRAPHIC_DATE_FIELD_PATTERN.test(fieldPrefix) ||
+    LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN.test(fieldPrefix)
+  );
 }
 
 function hasPriorSectionHeadingContext(
@@ -1003,7 +1016,11 @@ function hasPriorSectionHeadingContext(
 }
 
 function isPriorReferenceSectionHeading(line: string): boolean {
-  return PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line);
+  return (
+    PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line) ||
+    BARE_REFERENCE_SECTION_HEADING_PATTERN.test(line) ||
+    LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line)
+  );
 }
 
 function isCurrentSectionHeading(line: string): boolean {
@@ -1026,7 +1043,9 @@ function extractCurrentLabelLeadIn(
 function hasPriorDateContextTerms(context: string): boolean {
   return (
     PRIOR_DATE_CONTEXT_PATTERN.test(context) ||
-    PRIOR_REFERENCE_CONTEXT_PATTERN.test(context)
+    PRIOR_REFERENCE_CONTEXT_PATTERN.test(context) ||
+    BARE_REFERENCE_DATE_LABEL_PATTERN.test(context) ||
+    LOCAL_PRIOR_DATE_CONTEXT_PATTERN.test(context)
   );
 }
 
@@ -1265,6 +1284,9 @@ function findDateNearLabels(
       if (hasInterveningDateLookaheadBoundary(intervening)) {
         break;
       }
+      if (hasUnrelatedBlankLabelLookaheadContext(intervening)) {
+        break;
+      }
       if (hasPriorDateContext(text, candidateIndex, candidate.length)) {
         continue;
       }
@@ -1356,6 +1378,25 @@ function hasInterveningDateLookaheadBoundary(context: string): boolean {
     CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
     BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
   );
+}
+
+function hasUnrelatedBlankLabelLookaheadContext(context: string): boolean {
+  if (!/[\n\r]/u.test(context)) {
+    return false;
+  }
+
+  const lines = context.split(/\r?\n/u);
+  const firstLine = lines[0] ?? "";
+  const middleLines = lines.slice(1, -1);
+  const candidateLinePrefix = lines.at(-1) ?? "";
+
+  return [firstLine, ...middleLines, candidateLinePrefix].some(
+    (line) => line.trim().length > 0 && !isDateOnlyContinuationPrefix(line),
+  );
+}
+
+function isDateOnlyContinuationPrefix(value: string): boolean {
+  return /^[\s:：,;.\-()[\]]*$/u.test(value);
 }
 
 function normaliseStructuredPayloadForTests(
