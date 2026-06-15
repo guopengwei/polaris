@@ -219,10 +219,14 @@ describe("structured extraction - report date priority", () => {
     "Follow-up scheduled for 2025-06-01",
     "Follow-up: 2025-06-01",
     "Follow-up Date: 2025-06-01",
+    "Follow-up visit on 2025-06-01",
+    "follow-up clinic 2025-06-01",
     "Follow up: 2025-06-01",
     "Follow up Date: 2025-06-01",
     "Scheduled: 2025-06-01",
+    "Scheduled Date: 2025-06-01",
     "Appointment: 2025-06-01",
+    "Appointment Date: 2025-06-01",
     "Accession Date: 2025-06-01",
   ])("rejects model document dates copied from unrelated fields in %s", (documentText) => {
     const result = normaliseDocumentDate("2025-06-01", documentText);
@@ -238,11 +242,15 @@ describe("structured extraction - report date priority", () => {
     "Follow-up scheduled for 2025-06-01",
     "Follow-up: 2025-06-01",
     "Follow-up Date: 2025-06-01",
+    "Follow-up visit on 2025-06-01",
+    "follow-up clinic 2025-06-01",
     "Follow up: 2025-06-01",
     "Follow up Date: 2025-06-01",
     "Accession Date: 2025-06-01",
     "Scheduled: 2025-06-01",
+    "Scheduled Date: 2025-06-01",
     "Appointment: 2025-06-01",
+    "Appointment Date: 2025-06-01",
   ])("does not let a blank report date label steal an unrelated next-line date from %s", (nextLine) => {
     const result = normaliseDocumentDate(
       null,
@@ -332,6 +340,36 @@ describe("structured extraction - report date priority", () => {
       documentDateSource: null,
       documentDateConfidence: null,
     });
+  });
+
+  it.each([
+    "History:",
+    "Clinical History:",
+  ])("does not infer document dates under English history heading %s", (heading) => {
+    const result = normaliseDocumentDate(
+      "2024-12-01",
+      [heading, "CT chest 2024-12-01"].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("uses current labels after an English history section", () => {
+    const documentText = [
+      "Clinical History:",
+      "Prior CT chest 2024-12-01",
+      "Findings:",
+      "Report Date: 2025-04-07",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-07",
+    );
   });
 
   it("keeps explicit Exam labels as current document dates", () => {

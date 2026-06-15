@@ -719,8 +719,28 @@ describe("structured extraction normalization", () => {
       value: "2025-06-01",
     },
     {
+      label: "follow-up visit prose",
+      documentText: "Follow-up visit on 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow-up clinic prose",
+      documentText: "follow-up clinic 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
       label: "follow up date field",
       documentText: "Follow up Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "scheduled date label",
+      documentText: "Scheduled Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "appointment date label",
+      documentText: "Appointment Date: 2025-06-01",
       value: "2025-06-01",
     },
     {
@@ -746,6 +766,16 @@ describe("structured extraction normalization", () => {
     {
       label: "CJK reference heading",
       documentText: ["參考:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+    {
+      label: "English history heading",
+      documentText: ["History:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+    {
+      label: "English clinical history heading",
+      documentText: ["Clinical History:", "CT chest 2024-12-01"].join("\n"),
       value: "2024-12-01",
     },
   ])("uses fallback instead of $label-only body evidence for row dates", (testCase) => {
@@ -806,8 +836,28 @@ describe("structured extraction normalization", () => {
       value: "2025-06-01",
     },
     {
+      label: "follow-up visit prose",
+      documentText: "Follow-up visit on 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "follow-up clinic prose",
+      documentText: "follow-up clinic 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
       label: "follow up date field",
       documentText: "Follow up Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "scheduled date label",
+      documentText: "Scheduled Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "appointment date label",
+      documentText: "Appointment Date: 2025-06-01",
       value: "2025-06-01",
     },
     {
@@ -833,6 +883,16 @@ describe("structured extraction normalization", () => {
     {
       label: "CJK reference heading",
       documentText: ["參考:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+    {
+      label: "English history heading",
+      documentText: ["History:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+    {
+      label: "English clinical history heading",
+      documentText: ["Clinical History:", "CT chest 2024-12-01"].join("\n"),
       value: "2024-12-01",
     },
   ])("drops $label-only row dates without fallback", (testCase) => {
@@ -1529,6 +1589,10 @@ describe("structured extraction normalization", () => {
     "Reference CT 2024-12-01.pdf",
     "Reference 2024-12-01 CT.pdf",
     "Reference date 2024-12-01.pdf",
+    "Prior_CT_2024-12-01.pdf",
+    "Comparison_scan_2024-12-01.pdf",
+    "Referenced_report_2024-12-01.pdf",
+    "Reference_date_2024-12-01.pdf",
   ])("uses upload fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1549,6 +1613,10 @@ describe("structured extraction normalization", () => {
     "Reference CT 2024-12-01.pdf",
     "Reference 2024-12-01 CT.pdf",
     "Reference date 2024-12-01.pdf",
+    "Prior_CT_2024-12-01.pdf",
+    "Comparison_scan_2024-12-01.pdf",
+    "Referenced_report_2024-12-01.pdf",
+    "Reference_date_2024-12-01.pdf",
   ])("does not fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1560,6 +1628,9 @@ describe("structured extraction normalization", () => {
   it.each([
     ["CT scan 2025-04-07.pdf", "2025-04-07"],
     ["Lab Results 2025-04-07.pdf", "2025-04-07"],
+    ["CBC_2025-04-07.pdf", "2025-04-07"],
+    ["Lab_15-Jan-2025.pdf", "2025-01-15"],
+    ["Lab_May 6, 2025.pdf", "2025-05-06"],
     ["報告 2025年04月07日.pdf", "2025-04-07"],
   ])("preserves clear current title dates in %s", (title, expected) => {
     const fallback = resolveStructuredDateFallback({

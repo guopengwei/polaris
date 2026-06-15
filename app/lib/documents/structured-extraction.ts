@@ -25,10 +25,12 @@ const PRIOR_SECTION_HEADING_CONTEXT_LINES = 6;
 const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 360;
 const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|historical|referenced)\b/u;
+const HISTORY_DATE_CONTEXT_PATTERN =
+  /(?:^|[\n\r.;|])\s*(?:clinical\s+)?history\s*:/u;
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
-  /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
+  /^(?:#{1,6}\s*)?(?:clinical\s+history|history|comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const PRIOR_DATE_SUFFIX_PATTERN =
   /^(?:compare[ds]?|comparison|historical|previous|prior|reference|referenced)\b(?!\s*:)/u;
 const LAB_REFERENCE_RANGE_PATTERN =
@@ -38,7 +40,7 @@ const BARE_REFERENCE_DATE_LABEL_PATTERN =
 const BARE_REFERENCE_SECTION_HEADING_PATTERN =
   /^reference(?:\s+date)?\s*[:：]?\s*$/iu;
 const UNRELATED_DATE_CONTEXT_PATTERN =
-  /\b(?:follow[\s-]?up(?:\s+(?:date|scheduled|appointment))?|scheduled|appointment|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
+  /\b(?:follow[\s-]?up(?:\s+(?:date|scheduled|appointment|visit|clinic))?|scheduled(?:\s+date)?|appointment(?:\s+date)?|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
   /(?:既往|以往|既往检查|既往檢查|既往影像|既往报告|既往報告|参考\s*[:：]|參考\s*[:：]|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
 const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
@@ -1063,10 +1065,16 @@ function extractCurrentLabelLeadIn(
 }
 
 function hasPriorDateContextTerms(context: string): boolean {
+  const separatorNormalizedContext = context.replace(/[_-]+/gu, " ");
   return (
     PRIOR_DATE_CONTEXT_PATTERN.test(context) ||
+    PRIOR_DATE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
+    HISTORY_DATE_CONTEXT_PATTERN.test(context) ||
+    HISTORY_DATE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
     PRIOR_REFERENCE_CONTEXT_PATTERN.test(context) ||
+    PRIOR_REFERENCE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
     BARE_REFERENCE_DATE_LABEL_PATTERN.test(context) ||
+    BARE_REFERENCE_DATE_LABEL_PATTERN.test(separatorNormalizedContext) ||
     LOCAL_PRIOR_DATE_CONTEXT_PATTERN.test(context)
   );
 }
@@ -1114,19 +1122,31 @@ function extractClearTitleDate(
 
 function extractClearTitleDateCandidates(title: string): string[] {
   const dates = new Set<string>();
-  addDateMatches(dates, title, /\b\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}\b/gu);
-  addDateMatches(dates, title, /\d{4}年\d{1,2}月\d{1,2}日?/gu);
-  addDateMatches(dates, title, /\b\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}\b/giu);
   addDateMatches(
     dates,
     title,
-    /\b[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}\b/giu,
+    /(?<![A-Za-z0-9])\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}(?![A-Za-z0-9])/gu,
   );
-  addDateMatches(dates, title, /\b\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}\b/giu);
+  addDateMatches(dates, title, /\d{4}年\d{1,2}月\d{1,2}日?/gu);
   addDateMatches(
     dates,
     title,
-    /\b\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}\b/gu,
+    /(?<![A-Za-z0-9])\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}(?![A-Za-z0-9])/giu,
+  );
+  addDateMatches(
+    dates,
+    title,
+    /(?<![A-Za-z0-9])[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}(?![A-Za-z0-9])/giu,
+  );
+  addDateMatches(
+    dates,
+    title,
+    /(?<![A-Za-z0-9])\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}(?![A-Za-z0-9])/giu,
+  );
+  addDateMatches(
+    dates,
+    title,
+    /(?<![A-Za-z0-9])\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}(?![A-Za-z0-9])/gu,
     isUnambiguousTrailingYearNumericDate,
   );
   return [...dates];
