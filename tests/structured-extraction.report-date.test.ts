@@ -109,6 +109,36 @@ describe("structured extraction - report date priority", () => {
     );
   });
 
+  it("does not let a blank report date label steal a prior comparison date", () => {
+    const documentText = [
+      "Report Date:",
+      "Compared to prior CT from 2024-12-01",
+    ].join("\n");
+
+    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
+  });
+
+  it("selects the first textual date after a report date label", () => {
+    const documentText = [
+      "Report Date: May 1, 2025",
+      "Collection Date: 2025-04-30",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-05-01",
+    );
+  });
+
+  it("does not treat referenced report date labels as current report dates", () => {
+    expect(
+      __private__.resolveDocumentDate(
+        null,
+        "Referenced report date: 2024-12-01",
+      ),
+    ).toBeNull();
+  });
+
   it("uses collection date labels only when no report date label exists", () => {
     const documentText = [
       "Specimen Date: 20/07/2025",

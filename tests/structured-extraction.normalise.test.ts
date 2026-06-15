@@ -239,6 +239,46 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("keeps same-line exam row evidence before later comparison text", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "CBC exam",
+            description: "CBC exam documented.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Exam: 2025-04-07 Comparison: prior CT reviewed.",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
   it("keeps collected row evidence before a lab reference range", () => {
     const result = __private__.normaliseStructuredPayload(
       {
