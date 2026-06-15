@@ -1168,6 +1168,86 @@ describe("structured extraction normalization", () => {
   });
 
   it.each([
+    "History Date: 2024-12-01",
+    "Clinical history date: 2024-12-01",
+    "2024-12-01 history",
+  ])("falls back for history row dates in %s", (documentText) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "History date",
+            description: "Report references a history date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each([
+    "History Date: 2024-12-01",
+    "Clinical history date: 2024-12-01",
+    "2024-12-01 history",
+  ])("drops history row dates without fallback in %s", (documentText) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2024-12-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2024-12-01",
+            title: "History date",
+            description: "Report references a history date.",
+          },
+        ],
+      },
+      undefined,
+      documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
+  it.each([
     "Comparison",
     "Reference",
   ])("falls back to upload date for row dates under a multiline %s section", (heading) => {
@@ -1593,6 +1673,9 @@ describe("structured extraction normalization", () => {
     "Comparison_scan_2024-12-01.pdf",
     "Referenced_report_2024-12-01.pdf",
     "Reference_date_2024-12-01.pdf",
+    "CT_2024-12-01_prior.pdf",
+    "CT_2024-12-01_reference.pdf",
+    "CT_2024-12-01_history.pdf",
   ])("uses upload fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1617,6 +1700,9 @@ describe("structured extraction normalization", () => {
     "Comparison_scan_2024-12-01.pdf",
     "Referenced_report_2024-12-01.pdf",
     "Reference_date_2024-12-01.pdf",
+    "CT_2024-12-01_prior.pdf",
+    "CT_2024-12-01_reference.pdf",
+    "CT_2024-12-01_history.pdf",
   ])("does not fallback for prior-reference title dates in %s", (title) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
@@ -1629,6 +1715,7 @@ describe("structured extraction normalization", () => {
     ["CT scan 2025-04-07.pdf", "2025-04-07"],
     ["Lab Results 2025-04-07.pdf", "2025-04-07"],
     ["CBC_2025-04-07.pdf", "2025-04-07"],
+    ["CBC_2025_04_07.pdf", "2025-04-07"],
     ["Lab_15-Jan-2025.pdf", "2025-01-15"],
     ["Lab_May 6, 2025.pdf", "2025-05-06"],
     ["報告 2025年04月07日.pdf", "2025-04-07"],
