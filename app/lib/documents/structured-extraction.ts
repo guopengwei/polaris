@@ -26,13 +26,13 @@ const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 360;
 const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|historical|referenced)\b/u;
 const HISTORY_DATE_CONTEXT_PATTERN =
-  /(?:^|[\n\r.;|])\s*(?:clinical\s+)?history(?:\s+date)?\s*:/u;
+  /(?:^|[\n\r.;|])\s*(?:(?:clinical|medical)\s+)?history(?:\s+(?:date|ct|mri|pet|scan|study|exam|examination|image|images|imaging|report|reports))?\s*(?::|$)/u;
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
 const REFERENCED_REPORT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:referenced?\s+(?:prior\s+)?reports?|prior\s+reports?|previous\s+reports?)\s*:?\s*$/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
-  /^(?:#{1,6}\s*)?(?:clinical\s+history|history|comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
+  /^(?:#{1,6}\s*)?(?:(?:clinical|medical)\s+history|history|comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const PRIOR_DATE_SUFFIX_PATTERN =
   /^(?:compare[ds]?|comparison|historical|history|previous|prior|reference|referenced)\b(?!\s*:)/u;
 const LAB_REFERENCE_RANGE_PATTERN =
@@ -114,6 +114,8 @@ const DEMOGRAPHIC_DATE_FIELD_PATTERN =
 const CURRENT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:findings?|results?|report|current\s+(?:study|exam|examination|scan|imaging|report)|impression|conclusion|assessment|procedure|technique|study|exam(?:ination)?|test\s+results?)\s*:?\s*$/iu;
 const CURRENT_EXAM_DESCRIPTOR_PATTERN = /^(?:#{1,6}\s*)?exam\s*:\s*\S.+$/iu;
+const EXPLICIT_CURRENT_SECTION_HEADING_PATTERN =
+  /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:?\s*$/iu;
 const DATE_EVIDENCE_PATTERNS = [
   /(?<![A-Za-z0-9])\d{1,4}[/_.-]\d{1,2}[/_.-]\d{1,4}(?![A-Za-z0-9])/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -1093,7 +1095,10 @@ function hasReferencedReportSectionHeadingBefore(
     if (REFERENCED_REPORT_SECTION_HEADING_PATTERN.test(line)) {
       return true;
     }
-    if (isPriorReferenceSectionHeading(line) || isCurrentSectionHeading(line)) {
+    if (
+      isPriorReferenceSectionHeading(line) ||
+      EXPLICIT_CURRENT_SECTION_HEADING_PATTERN.test(line)
+    ) {
       return false;
     }
   }
