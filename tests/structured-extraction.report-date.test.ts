@@ -192,6 +192,19 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it.each([
+    "History Date: 2024-12-01",
+    "Clinical history date: 2024-12-01",
+  ])("does not accept model document dates copied from history fields in %s", (documentText) => {
+    const result = normaliseDocumentDate("2024-12-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("does not treat physical exam prose as a document date label", () => {
     const result = normaliseDocumentDate(
       null,
@@ -372,6 +385,20 @@ describe("structured extraction - report date priority", () => {
     );
   });
 
+  it("uses current Exam Date labels after an English history section", () => {
+    const documentText = [
+      "Clinical History:",
+      "Prior CT chest 2024-12-01",
+      "Exam: CT chest",
+      "Exam Date: 2025-04-07",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-07",
+    );
+  });
+
   it("keeps explicit Exam labels as current document dates", () => {
     expectDocumentDateProvenance(
       __private__.resolveDocumentDate(
@@ -509,5 +536,23 @@ describe("structured extraction - report date priority", () => {
       __private__.resolveDocumentDate(null, documentText),
       "2025-07-27",
     );
+  });
+
+  it.each([
+    "Finalized: 2025-04-07",
+    "Issued: 2025-04-07",
+    "Signed: 2025-04-07",
+  ])("infers lifecycle document dates from %s", (documentText) => {
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-07",
+    );
+  });
+
+  it.each([
+    "Report was issued 2025-04-07",
+    "Signed by radiologist on 2025-04-07",
+  ])("does not infer unlabeled lifecycle prose from %s", (documentText) => {
+    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
   });
 });

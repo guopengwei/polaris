@@ -26,13 +26,15 @@ const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 360;
 const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|historical|referenced)\b/u;
 const HISTORY_DATE_CONTEXT_PATTERN =
-  /(?:^|[\n\r.;|])\s*(?:clinical\s+)?history\s*:/u;
+  /(?:^|[\n\r.;|])\s*(?:clinical\s+)?history(?:\s+date)?\s*:/u;
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
+const REFERENCED_REPORT_SECTION_HEADING_PATTERN =
+  /^(?:#{1,6}\s*)?(?:referenced?\s+(?:prior\s+)?reports?|prior\s+reports?|previous\s+reports?)\s*:?\s*$/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:clinical\s+history|history|comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const PRIOR_DATE_SUFFIX_PATTERN =
-  /^(?:compare[ds]?|comparison|historical|previous|prior|reference|referenced)\b(?!\s*:)/u;
+  /^(?:compare[ds]?|comparison|historical|history|previous|prior|reference|referenced)\b(?!\s*:)/u;
 const LAB_REFERENCE_RANGE_PATTERN =
   /^(?:reference\s+(?:range|interval|values?)|ref(?:erence)?\.?\s+range)\b/u;
 const BARE_REFERENCE_DATE_LABEL_PATTERN =
@@ -102,6 +104,8 @@ const LOCAL_CURRENT_DATE_LABEL_PATTERN = new RegExp(
 );
 const CURRENT_DATE_LABEL_PATTERN =
   /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
+const PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN =
+  /\b(?:finalized|finalised|issued|signed)\s*[:：]\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
 const BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN =
   /(?:^|[\n\r])\s*(?:patient\s+)?(?:dob|date of birth|birth date|mrn|medical record(?:\s+(?:number|no\.?))?|patient\s*(?:id|identifier|number)|name|sex|gender|age)\b\s*:?/iu;
@@ -109,8 +113,9 @@ const DEMOGRAPHIC_DATE_FIELD_PATTERN =
   /\b(?:patient\s+)?(?:dob|d\.?o\.?b\.?|date\s+of\s+birth|birth\s*date|birthdate|born|mrn|medical\s+record(?:\s+(?:number|no\.?|#))?|patient\s*(?:id|identifier|number|no\.?|#)|name|sex|gender|age)\b\s*(?:[:#-]|$)/iu;
 const CURRENT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:findings?|results?|report|current\s+(?:study|exam|examination|scan|imaging|report)|impression|conclusion|assessment|procedure|technique|study|exam(?:ination)?|test\s+results?)\s*:?\s*$/iu;
+const CURRENT_EXAM_DESCRIPTOR_PATTERN = /^(?:#{1,6}\s*)?exam\s*:\s*\S.+$/iu;
 const DATE_EVIDENCE_PATTERNS = [
-  /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
+  /(?<![A-Za-z0-9])\d{1,4}[/_.-]\d{1,2}[/_.-]\d{1,4}(?![A-Za-z0-9])/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
   /\b\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}\b/giu,
   /\b[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}\b/giu,
@@ -135,6 +140,10 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
       "report finalised",
       "finalized date",
       "finalised date",
+      "finalized",
+      "finalised",
+      "issued",
+      "signed",
       ...LOCAL_REPORT_DATE_LABELS,
     ],
   },
@@ -907,7 +916,7 @@ function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
   for (const pattern of DATE_EVIDENCE_PATTERNS) {
     pattern.lastIndex = 0;
     for (const match of text.matchAll(pattern)) {
-      const parsed = parseInternationalDate(match[0] ?? "");
+      const parsed = parseDateEvidenceValue(match[0] ?? "");
       if (parsed && typeof match.index === "number") {
         candidates.push({
           value: parsed,
@@ -976,6 +985,7 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
 function hasCurrentDateLabel(prefix: string): boolean {
   const match =
     CURRENT_DATE_LABEL_PATTERN.exec(prefix) ??
+    PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.exec(prefix) ??
     LOCAL_CURRENT_DATE_LABEL_PATTERN.exec(prefix) ??
     STANDALONE_EXAM_LABEL_PATTERN.exec(prefix);
   if (!match) {
@@ -1031,7 +1041,10 @@ function hasPriorSectionHeadingContext(
     if (isPriorReferenceSectionHeading(line)) {
       return true;
     }
-    if (isCurrentSectionHeading(line) || hasCurrentDateLabel(line)) {
+    if (
+      isCurrentSectionTransition(lines, lineIndex) ||
+      hasCurrentDateLabel(line)
+    ) {
       return false;
     }
   }
@@ -1049,6 +1062,42 @@ function isPriorReferenceSectionHeading(line: string): boolean {
 
 function isCurrentSectionHeading(line: string): boolean {
   return CURRENT_SECTION_HEADING_PATTERN.test(line);
+}
+
+function isCurrentSectionTransition(
+  lines: readonly string[],
+  lineIndex: number,
+): boolean {
+  const line = lines[lineIndex]?.trim().toLowerCase();
+  if (!line) {
+    return false;
+  }
+  if (isCurrentSectionHeading(line)) {
+    return true;
+  }
+  return (
+    CURRENT_EXAM_DESCRIPTOR_PATTERN.test(line) &&
+    !hasReferencedReportSectionHeadingBefore(lines, lineIndex)
+  );
+}
+
+function hasReferencedReportSectionHeadingBefore(
+  lines: readonly string[],
+  lineIndex: number,
+): boolean {
+  for (let index = lineIndex - 1; index >= 0; index -= 1) {
+    const line = lines[index]?.trim().toLowerCase();
+    if (!line) {
+      continue;
+    }
+    if (REFERENCED_REPORT_SECTION_HEADING_PATTERN.test(line)) {
+      return true;
+    }
+    if (isPriorReferenceSectionHeading(line) || isCurrentSectionHeading(line)) {
+      return false;
+    }
+  }
+  return false;
 }
 
 function extractCurrentLabelLeadIn(
@@ -1084,10 +1133,19 @@ function hasPriorDateSuffixContextTerms(context: string): boolean {
     .trimStart()
     .replace(/^[,;.-]\s*/u, "")
     .replace(/^[([（【]\s*/u, "");
-  if (LAB_REFERENCE_RANGE_PATTERN.test(lead)) {
+  const separatorNormalizedLead = lead
+    .replace(/^[_-]+\s*/u, "")
+    .replace(/_/gu, " ");
+  if (
+    LAB_REFERENCE_RANGE_PATTERN.test(lead) ||
+    LAB_REFERENCE_RANGE_PATTERN.test(separatorNormalizedLead)
+  ) {
     return false;
   }
-  return PRIOR_DATE_SUFFIX_PATTERN.test(lead);
+  return (
+    PRIOR_DATE_SUFFIX_PATTERN.test(lead) ||
+    PRIOR_DATE_SUFFIX_PATTERN.test(separatorNormalizedLead)
+  );
 }
 
 function isUnsupportedTitleEcho(
@@ -1125,7 +1183,7 @@ function extractClearTitleDateCandidates(title: string): string[] {
   addDateMatches(
     dates,
     title,
-    /(?<![A-Za-z0-9])\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}(?![A-Za-z0-9])/gu,
+    /(?<![A-Za-z0-9])\d{4}[/_.-]\d{1,2}[/_.-]\d{1,2}(?![A-Za-z0-9])/gu,
   );
   addDateMatches(dates, title, /\d{4}年\d{1,2}月\d{1,2}日?/gu);
   addDateMatches(
@@ -1169,11 +1227,22 @@ function addDateMatches(
     ) {
       continue;
     }
-    const parsed = parseInternationalDate(raw);
+    const parsed = parseDateEvidenceValue(raw);
     if (parsed) {
       dates.add(parsed);
     }
   }
+}
+
+function parseDateEvidenceValue(value: string): string | null {
+  const parsed = parseInternationalDate(value);
+  if (parsed) {
+    return parsed;
+  }
+  if (!value.includes("_")) {
+    return null;
+  }
+  return parseInternationalDate(value.replace(/_/gu, "-"));
 }
 
 function isUnambiguousTrailingYearNumericDate(value: string): boolean {
@@ -1350,6 +1419,9 @@ function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
   if (label === "exam") {
     return findStandaloneExamLabelOccurrences(text);
   }
+  if (isPunctuatedReportDateLabel(label)) {
+    return findPunctuatedLabelOccurrences(text, label);
+  }
 
   const escapedLabel = label
     .trim()
@@ -1361,6 +1433,35 @@ function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
     hasAsciiWordBoundaries ? `\\b${escapedLabel}\\b` : escapedLabel,
     "giu",
   );
+  const occurrences: LabelOccurrence[] = [];
+
+  for (const match of text.matchAll(pattern)) {
+    if (typeof match.index === "number") {
+      occurrences.push({
+        index: match.index,
+        length: match[0]?.length ?? 0,
+      });
+    }
+  }
+
+  return occurrences;
+}
+
+function isPunctuatedReportDateLabel(label: string): boolean {
+  return (
+    label === "finalized" ||
+    label === "finalised" ||
+    label === "issued" ||
+    label === "signed"
+  );
+}
+
+function findPunctuatedLabelOccurrences(
+  text: string,
+  label: string,
+): LabelOccurrence[] {
+  const escapedLabel = escapeRegExp(label);
+  const pattern = new RegExp(`\\b${escapedLabel}\\b\\s*[:：]`, "giu");
   const occurrences: LabelOccurrence[] = [];
 
   for (const match of text.matchAll(pattern)) {
@@ -1425,6 +1526,7 @@ function hasInterveningDateLookaheadBoundary(context: string): boolean {
   const normalized = context.toLowerCase();
   return (
     CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
+    PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.test(normalized) ||
     LOCAL_CURRENT_DATE_LABEL_PATTERN.test(context) ||
     BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
   );
