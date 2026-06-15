@@ -3,6 +3,155 @@ import { describe, expect, it } from "vitest";
 import { __private__ } from "~/lib/documents/structured-extraction";
 
 describe("structured extraction normalization", () => {
+  it("marks explicit lab and timeline dates as high-confidence entry dates", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-01-15",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-01-16",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      { value: "2025-01-20", source: "upload_date" },
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-01-15",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-01-16",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
+  it("keeps rows with upload fallback dates as low-confidence upload dates", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            title: "Lab report uploaded",
+            description: "CBC report was uploaded without a report date.",
+          },
+        ],
+      },
+      { value: "2025-01-20", source: "upload_date" },
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-01-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-01-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it("keeps rows with title fallback dates as medium-confidence title dates", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            title: "Lab report",
+            description: "CBC report without an entry date.",
+          },
+        ],
+      },
+      { value: "2025-01-20", source: "title_date" },
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-01-20",
+      observedAtSource: "title_date",
+      observedAtConfidence: "medium",
+      observedAtNote: expect.stringContaining("title"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-01-20",
+      eventDateSource: "title_date",
+      eventDateConfidence: "medium",
+      eventDateNote: expect.stringContaining("title"),
+    });
+  });
+
+  it("drops undated lab and timeline rows when no fallback date is available", () => {
+    const result = __private__.normaliseStructuredPayload({
+      labResults: [
+        {
+          name: "Hemoglobin",
+          value: 9.8,
+          unit: "g/dL",
+          referenceMin: 12,
+          referenceMax: 16,
+        },
+      ],
+      timelineEvents: [
+        {
+          eventType: "test",
+          title: "Lab report",
+          description: "CBC report without an entry date.",
+        },
+      ],
+    });
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
+  it("does not tell the model to use upload metadata as a clinical date", () => {
+    const prompt = __private__.buildStructuredPrompt(
+      "CBC upload 2025-01-20",
+      "Hemoglobin 9.8 g/dL",
+    );
+
+    expect(prompt).not.toContain(
+      "use the fallback date from the document title or upload metadata",
+    );
+    expect(prompt).toContain("Never use upload time");
+  });
+
   it("normalizes valid documentDate values", () => {
     const result = __private__.normaliseStructuredPayload({
       documentDate: "2025-01-15",
@@ -40,6 +189,9 @@ describe("structured extraction normalization", () => {
         name: "KRAS",
         value: "No somatic mutation detected (wild-type)",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         category: "cancer_biomarker",
         relevanceReasons: ["oncology_relevant"],
         sourcePanel: null,
@@ -74,6 +226,9 @@ describe("structured extraction normalization", () => {
         name: "PD L1",
         value: "10%",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         category: "cancer_biomarker",
         relevanceReasons: ["oncology_relevant"],
         sourcePanel: null,
@@ -84,6 +239,9 @@ describe("structured extraction normalization", () => {
         name: "HER2",
         value: "2+",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         category: "cancer_biomarker",
         relevanceReasons: ["oncology_relevant"],
         sourcePanel: null,
@@ -115,6 +273,9 @@ describe("structured extraction normalization", () => {
         value: 45.2,
         unit: "U/mL",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         referenceMin: undefined,
         referenceMax: undefined,
         category: "cancer_biomarker",
@@ -154,6 +315,9 @@ describe("structured extraction normalization", () => {
         value: 88,
         unit: "U/L",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         referenceMin: 7,
         referenceMax: 56,
         category: "liver_nutrition",
@@ -185,6 +349,9 @@ describe("structured extraction normalization", () => {
         name: "KRAS",
         value: "No somatic mutation detected (wild-type)",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         category: "cancer_biomarker",
         relevanceReasons: ["oncology_relevant"],
         sourcePanel: null,
@@ -264,6 +431,9 @@ describe("structured extraction normalization", () => {
         name: "KRAS",
         value: "No somatic mutation detected (wild-type)",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
         category: "cancer_biomarker",
         relevanceReasons: ["oncology_relevant"],
         sourcePanel: null,

@@ -77,6 +77,31 @@ const ALLOWED_EVENT_TYPES = new Set([
   "medication",
 ]);
 
+export type DateSource =
+  | "document_date"
+  | "entry_date"
+  | "title_date"
+  | "upload_date"
+  | "model_reference"
+  | "manual"
+  | "legacy_unknown";
+
+export type DateConfidence = "high" | "medium" | "low" | "unknown";
+
+export type DateFallback = {
+  value: string;
+  source: Extract<DateSource, "title_date" | "upload_date">;
+};
+
+type DateFallbackInput = DateFallback | string | Date | number | null;
+
+type DateProvenance = {
+  value: string;
+  source: DateSource;
+  confidence: DateConfidence;
+  note: string | null;
+};
+
 export type StructuredEntitySet = {
   diagnoses: string[];
   treatments: string[];
@@ -86,6 +111,9 @@ export type StructuredEntitySet = {
 type StructuredLabResultBase = {
   name: string;
   observedAt: string;
+  observedAtSource: DateSource;
+  observedAtConfidence: DateConfidence;
+  observedAtNote?: string | null;
   category?: LabResultCategory;
   relevanceReasons?: LabResultRelevanceReason[];
   sourcePanel?: string | null;
@@ -116,6 +144,9 @@ export type StructuredBiomarker = StructuredLabResult;
 export type StructuredTimelineEvent = {
   eventType: string;
   eventDate: string;
+  eventDateSource: DateSource;
+  eventDateConfidence: DateConfidence;
+  eventDateNote?: string | null;
   title: string;
   description: string;
 };
@@ -176,7 +207,7 @@ type ExtractionOptions = {
   documentTitle: string | null;
   documentText: string;
   language?: string;
-  fallbackDate?: string | Date | number | null;
+  fallbackDate?: DateFallbackInput;
   existingContext?: PatientExtractionContext | null;
 };
 
@@ -288,7 +319,7 @@ Rules:
 - timelineEvents MUST contain one or more events. Always include a primary event summarising what this document represents (e.g., pathology report, infusion visit, scan). Additionally, include any other significant clinical events explicitly described in the document (e.g., new diagnoses, treatment decisions, procedures performed, medication changes). Do not fabricate events not explicitly stated in the document.
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
 - Use the document/report issue date for eventDate when available; otherwise fall back to the best explicit date mentioned.
-- If the document contains only images (scans, photos) without any textual dates, use the fallback date from the document title or upload metadata. Do NOT fabricate or guess dates.
+- If no date appears in the document body but a date clearly appears in the document title or filename metadata, use that title/filename date. Never use upload time or upload metadata as a clinical, report, lab, or event date. Do NOT fabricate or guess dates.
 - Do NOT create timeline events or lab results for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
 - Lab results must include only findings that meet at least one relevance reason:
   1. outside_range: the report marks the row high, low, abnormal, positive, detected, critical, or the value is outside a stated reference range.
@@ -383,7 +414,7 @@ Return ONLY JSON with this exact shape (no prose):
 
 function normaliseStructuredPayload(
   payload: GeminiStructuredPayload,
-  fallbackDate?: string | Date | number | null,
+  fallbackDate?: DateFallbackInput,
 ): StructuredExtractionResult {
   const fallbackObserved = normaliseFallbackDate(fallbackDate);
   const clinicalImplications =
@@ -434,7 +465,10 @@ function normaliseStructuredPayload(
           type: "qualitative",
           name: classification.name,
           value: rawQualitative,
-          observedAt,
+          observedAt: observedAt.value,
+          observedAtSource: observedAt.source,
+          observedAtConfidence: observedAt.confidence,
+          observedAtNote: observedAt.note,
           category: classification.category,
           relevanceReasons: classification.relevanceReasons,
           sourcePanel: normaliseNullableString(entry.sourcePanel),
@@ -476,7 +510,10 @@ function normaliseStructuredPayload(
         name: classification.name,
         value: numericValue,
         unit: (entry.unit ?? "").trim(),
-        observedAt,
+        observedAt: observedAt.value,
+        observedAtSource: observedAt.source,
+        observedAtConfidence: observedAt.confidence,
+        observedAtNote: observedAt.note,
         referenceMin,
         referenceMax,
         category: classification.category,
@@ -491,7 +528,7 @@ function normaliseStructuredPayload(
     payload.timelineEvents,
   )
     ? payload.timelineEvents
-        .map((event) => {
+        .map((event): StructuredTimelineEvent | null => {
           if (!event?.title) return null;
           const eventType = (event.eventType ?? "").toLowerCase();
           const normalizedType = ALLOWED_EVENT_TYPES.has(eventType)
@@ -506,7 +543,10 @@ function normaliseStructuredPayload(
           }
           return {
             eventType: normalizedType,
-            eventDate,
+            eventDate: eventDate.value,
+            eventDateSource: eventDate.source,
+            eventDateConfidence: eventDate.confidence,
+            eventDateNote: eventDate.note,
             title: event.title.trim() || "Medical Event",
             description: (event.description ?? "").trim(),
           };
@@ -564,31 +604,64 @@ function normaliseRelevanceReasons(value: unknown): LabResultRelevanceReason[] {
 
 function resolveObservedDate(
   value: unknown,
-  fallback?: string | null,
-): string | null {
+  fallback?: DateProvenance | null,
+): DateProvenance | null {
   // Try international date parser first
   if (typeof value === "string" && value.trim()) {
     const parsed = parseInternationalDate(value.trim());
     if (parsed) {
-      return parsed;
+      return {
+        value: parsed,
+        source: "entry_date",
+        confidence: "high",
+        note: null,
+      };
     }
   }
 
   // Fallback to legacy validation
   if (isValidDateString(value)) {
-    return formatIsoDate(
-      safeParseDateOrDefault(value, new Date(String(value))),
-    );
+    return {
+      value: formatIsoDate(
+        safeParseDateOrDefault(value, new Date(String(value))),
+      ),
+      source: "entry_date",
+      confidence: "high",
+      note: null,
+    };
   }
-  if (fallback && isValidDateString(fallback)) {
-    return formatIsoDate(safeParseDateOrDefault(fallback, new Date()));
-  }
-  return null;
+
+  return fallback ?? null;
 }
 
 function normaliseFallbackDate(
-  value: string | Date | number | null | undefined,
-): string | null {
+  value: DateFallbackInput | undefined,
+): DateProvenance | null {
+  if (isDateFallback(value)) {
+    const parsed = normaliseDateLike(value.value);
+    if (!parsed) return null;
+    return {
+      value: parsed,
+      source: value.source,
+      confidence: value.source === "title_date" ? "medium" : "low",
+      note:
+        value.source === "title_date"
+          ? "Date came from the document title or filename metadata."
+          : "Date is the upload date and may not be the clinical event date.",
+    };
+  }
+
+  const parsed = normaliseDateLike(value);
+  if (!parsed) return null;
+  return {
+    value: parsed,
+    source: "legacy_unknown",
+    confidence: "unknown",
+    note: "Date came from a legacy fallback without source provenance.",
+  };
+}
+
+function normaliseDateLike(value: unknown): string | null {
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null;
     return formatIsoDate(value);
@@ -598,10 +671,27 @@ function normaliseFallbackDate(
     if (Number.isNaN(date.getTime())) return null;
     return formatIsoDate(date);
   }
-  if (typeof value === "string" && isValidDateString(value)) {
-    return formatIsoDate(safeParseDateOrDefault(value, new Date(value)));
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const parsed = parseInternationalDate(trimmed);
+    if (parsed) return parsed;
+    if (isValidDateString(trimmed)) {
+      return formatIsoDate(safeParseDateOrDefault(trimmed, new Date(trimmed)));
+    }
   }
   return null;
+}
+
+function isDateFallback(value: unknown): value is DateFallback {
+  if (value === null || typeof value !== "object" || value instanceof Date) {
+    return false;
+  }
+  const candidate = value as Partial<DateFallback>;
+  return (
+    typeof candidate.value === "string" &&
+    (candidate.source === "title_date" || candidate.source === "upload_date")
+  );
 }
 
 function isStrictNumericString(value: string): boolean {
@@ -729,7 +819,7 @@ function findDateNearLabels(
 
 function normaliseStructuredPayloadForTests(
   payload: unknown,
-  fallbackDate?: string | Date | number | null,
+  fallbackDate?: DateFallbackInput,
 ): StructuredExtractionResult {
   return normaliseStructuredPayload(
     payload as GeminiStructuredPayload,

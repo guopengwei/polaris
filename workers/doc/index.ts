@@ -72,6 +72,7 @@ import {
   serializeInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
 import {
+  type DateFallback,
   extractStructuredInsights,
   type PatientExtractionContext,
   type StructuredExtractionResult,
@@ -452,7 +453,7 @@ async function extractStructuredInsightsWithRetry(
     documentTitle: string | null;
     documentText: string;
     language?: string;
-    fallbackDate?: string | null;
+    fallbackDate?: DateFallback | string | Date | number | null;
     existingContext?: PatientExtractionContext | null;
   },
   logger: QueueLogger,
@@ -1423,6 +1424,9 @@ async function processDocumentMessage(
       const fallbackObservedAt = normaliseToIsoDate(
         document.uploadedAt ?? document.createdAt ?? null,
       );
+      const fallbackDate: DateFallback | null = fallbackObservedAt
+        ? { value: fallbackObservedAt, source: "upload_date" }
+        : null;
       if (structuredInput.trim().length > 0) {
         // Stage: Gemini extraction for structured data
         await db
@@ -1471,7 +1475,7 @@ async function processDocumentMessage(
                 documentTitle: document.title ?? null,
                 documentText: structuredInput,
                 language: jobLanguage,
-                fallbackDate: fallbackObservedAt,
+                fallbackDate,
                 existingContext,
               },
               jobLogger,
