@@ -33,8 +33,8 @@ import {
   serializeInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
 import {
-  type DateFallback,
   extractStructuredInsights,
+  resolveStructuredDateFallback,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
 import {
@@ -69,15 +69,6 @@ type RecoveryIngestion = {
   documentType: string | null;
   warnings: string[];
 };
-
-function toUploadDateFallback(
-  value: Date | null | undefined,
-): DateFallback | null {
-  if (!value || Number.isNaN(value.getTime())) {
-    return null;
-  }
-  return { value: value.toISOString().slice(0, 10), source: "upload_date" };
-}
 
 export async function processDocumentRecoveryMessage(
   env: DocumentWorkerEnv,
@@ -207,7 +198,10 @@ export async function processDocumentRecoveryMessage(
       documentTitle: document.title ?? null,
       documentText: ingestion.markdown,
       language,
-      fallbackDate: toUploadDateFallback(document.uploadedAt),
+      fallbackDate: resolveStructuredDateFallback({
+        documentTitle: document.title ?? null,
+        uploadDate: document.uploadedAt,
+      }),
     });
 
     await upsertRecoveredInsight(env, message, ingestion, structured);

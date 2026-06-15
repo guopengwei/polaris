@@ -33,9 +33,16 @@ vi.mock("@workers/doc/recovery-gemini", () => ({
   recoverMultipageReportMarkdown: recoverMock,
 }));
 
-vi.mock("~/lib/documents/structured-extraction", () => ({
-  extractStructuredInsights: structuredExtractionMock,
-}));
+vi.mock("~/lib/documents/structured-extraction", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("~/lib/documents/structured-extraction")
+    >();
+  return {
+    ...actual,
+    extractStructuredInsights: structuredExtractionMock,
+  };
+});
 
 describe("document recovery worker", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -75,6 +82,9 @@ describe("document recovery worker", () => {
         {
           eventType: "test",
           eventDate: "2026-05-01",
+          eventDateSource: "entry_date",
+          eventDateConfidence: "high",
+          eventDateNote: null,
           title: "Recovered pathology report",
           description: "Recovered from page photos.",
         },
@@ -98,6 +108,15 @@ describe("document recovery worker", () => {
       createBatch(seeded.message),
       context.env,
       executionContext(),
+    );
+    expect(structuredExtractionMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        documentTitle: "Recovered report",
+        fallbackDate: {
+          value: seeded.uploadedAt,
+          source: "upload_date",
+        },
+      }),
     );
 
     expect(recoverMock).toHaveBeenCalledWith(
@@ -490,7 +509,14 @@ async function seedRecoveryBatch(
     traceId: randomUUID(),
   });
 
-  return { patientId, documentId, jobId, batchId, message };
+  return {
+    patientId,
+    documentId,
+    jobId,
+    batchId,
+    message,
+    uploadedAt: now.toISOString().slice(0, 10),
+  };
 }
 
 function createBatch(

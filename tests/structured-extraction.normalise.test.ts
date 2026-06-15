@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { __private__ } from "~/lib/documents/structured-extraction";
+import {
+  __private__,
+  resolveStructuredDateFallback,
+} from "~/lib/documents/structured-extraction";
 
 describe("structured extraction normalization", () => {
   it("marks explicit lab and timeline dates as high-confidence entry dates", () => {
@@ -116,6 +119,30 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("prefers a clear title date over upload fallback metadata", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab Results 2025-04-07.pdf",
+      uploadDate: new Date("2025-04-20T09:30:00Z"),
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-04-07",
+      source: "title_date",
+    });
+  });
+
+  it("uses upload fallback when the title has no clear date", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "Lab Results",
+      uploadDate: new Date("2025-04-20T09:30:00Z"),
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-04-20",
+      source: "upload_date",
+    });
+  });
+
   it("drops undated lab and timeline rows when no fallback date is available", () => {
     const result = __private__.normaliseStructuredPayload({
       labResults: [
@@ -149,6 +176,7 @@ describe("structured extraction normalization", () => {
     expect(prompt).not.toContain(
       "use the fallback date from the document title or upload metadata",
     );
+    expect(prompt).toContain("leave the row date fields absent");
     expect(prompt).toContain("Never use upload time");
   });
 

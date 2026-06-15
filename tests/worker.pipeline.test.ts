@@ -42,9 +42,16 @@ vi.mock("@workers/doc/gemini", () => ({
   generateGeminiMarkdown: pipelineGeminiMock,
   GeminiExtractionError: PipelineGeminiError,
 }));
-vi.mock("~/lib/documents/structured-extraction", () => ({
-  extractStructuredInsights: structuredExtractionMock,
-}));
+vi.mock("~/lib/documents/structured-extraction", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("~/lib/documents/structured-extraction")
+    >();
+  return {
+    ...actual,
+    extractStructuredInsights: structuredExtractionMock,
+  };
+});
 
 type ApiWorkerModule = typeof import("@workers/api");
 type DocWorkerModule = typeof import("@workers/doc");
@@ -106,6 +113,9 @@ describe("worker mesh integration", () => {
         value: 45.2,
         unit: "U/mL",
         observedAt: "2025-01-15",
+        observedAtSource: "entry_date" as const,
+        observedAtConfidence: "high" as const,
+        observedAtNote: null,
         category: "cancer_biomarker" as const,
         relevanceReasons: ["outside_range", "oncology_relevant"] as const,
         sourcePanel: "Tumor markers",
@@ -126,6 +136,9 @@ describe("worker mesh integration", () => {
         {
           eventType: "diagnosis",
           eventDate: "2025-01-10",
+          eventDateSource: "entry_date" as const,
+          eventDateConfidence: "high" as const,
+          eventDateNote: null,
           title: "Pathology confirmation",
           description: "Confirmed invasive ductal carcinoma of the breast.",
         },
@@ -197,7 +210,7 @@ describe("worker mesh integration", () => {
 
     const documentPayload = {
       patientId: "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
-      title: "Oncology Report",
+      title: "Oncology Report 2025-01-14.pdf",
       documentType: "clinical_report",
       storageKey: "documents/patient-1/report.pdf",
       checksum,
@@ -254,6 +267,12 @@ describe("worker mesh integration", () => {
       docBatch,
       env as unknown as DocumentWorkerEnv,
       createExecutionContext(),
+    );
+    expect(structuredExtractionMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        documentTitle: "Oncology Report 2025-01-14.pdf",
+        fallbackDate: { value: "2025-01-14", source: "title_date" },
+      }),
     );
 
     const aiMessages = queues.ai
