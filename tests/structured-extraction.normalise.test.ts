@@ -856,6 +856,50 @@ describe("structured extraction normalization", () => {
     expect(fallback).toBeNull();
   });
 
+  it.each([
+    "Prior CT 2024-12-01.pdf",
+    "Comparison scan 2024-12-01.pdf",
+    "Referenced report 2024-12-01.pdf",
+  ])("uses upload fallback for prior-reference title dates in %s", (title) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: title,
+      uploadDate: "2025-04-20",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-04-20",
+      source: "upload_date",
+    });
+  });
+
+  it.each([
+    "Prior CT 2024-12-01.pdf",
+    "Comparison scan 2024-12-01.pdf",
+    "Referenced report 2024-12-01.pdf",
+  ])("does not fallback for prior-reference title dates in %s", (title) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: title,
+    });
+
+    expect(fallback).toBeNull();
+  });
+
+  it.each([
+    ["CT scan 2025-04-07.pdf", "2025-04-07"],
+    ["Lab Results 2025-04-07.pdf", "2025-04-07"],
+    ["報告 2025年04月07日.pdf", "2025-04-07"],
+  ])("preserves clear current title dates in %s", (title, expected) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: title,
+      uploadDate: "2025-04-20",
+    });
+
+    expect(fallback).toEqual({
+      value: expected,
+      source: "title_date",
+    });
+  });
+
   it("prefers a clear title date over upload fallback metadata", () => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: "Lab Results 2025-04-07.pdf",
