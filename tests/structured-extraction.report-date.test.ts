@@ -470,6 +470,32 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("does not treat nested referenced report labels as current report dates", () => {
+    const result = normaliseDocumentDate(
+      null,
+      ["Referenced report:", "Findings:", "Report Date: 2024-12-01"].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("does not infer dates under nested referenced report impressions", () => {
+    const result = normaliseDocumentDate(
+      "2024-12-01",
+      ["Referenced report:", "Impression:", "2024-12-01"].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("does not treat report dates deep in short referenced report sections as current dates", () => {
     const result = normaliseDocumentDate(
       null,

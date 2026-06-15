@@ -1073,7 +1073,7 @@ function isCurrentSectionTransition(
     return false;
   }
   if (isCurrentSectionHeading(line)) {
-    return true;
+    return !hasReferencedReportSectionHeadingBefore(lines, lineIndex);
   }
   return (
     CURRENT_EXAM_DESCRIPTOR_PATTERN.test(line) &&
@@ -1204,7 +1204,7 @@ function extractClearTitleDateCandidates(title: string): string[] {
   addDateMatches(
     dates,
     title,
-    /(?<![A-Za-z0-9])\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}(?![A-Za-z0-9])/gu,
+    /(?<![A-Za-z0-9])\d{1,2}[/_.-]\d{1,2}[/_.-]\d{4}(?![A-Za-z0-9])/gu,
     isUnambiguousTrailingYearNumericDate,
   );
   return [...dates];
@@ -1246,7 +1246,7 @@ function parseDateEvidenceValue(value: string): string | null {
 }
 
 function isUnambiguousTrailingYearNumericDate(value: string): boolean {
-  const match = /^(\d{1,2})[/\-.](\d{1,2})[/\-.]\d{4}$/.exec(value);
+  const match = /^(\d{1,2})[/_.-](\d{1,2})[/_.-]\d{4}$/.exec(value);
   if (!match) {
     return false;
   }
