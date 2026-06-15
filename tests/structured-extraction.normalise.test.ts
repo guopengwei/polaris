@@ -612,6 +612,140 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it.each([
+    {
+      label: "follow-up scheduled text",
+      documentText: "Follow-up scheduled for 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "accession date label",
+      documentText: "Accession Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "Japanese birth date label",
+      documentText: "生年月日: 1970年1月1日",
+      value: "1970-01-01",
+    },
+    {
+      label: "Korean birth date label",
+      documentText: "생년월일: 1970-01-01",
+      value: "1970-01-01",
+    },
+    {
+      label: "CJK prior heading",
+      documentText: ["既往检查:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+    {
+      label: "CJK reference heading",
+      documentText: ["參考:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+  ])("uses fallback instead of $label-only body evidence for row dates", (testCase) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "CBC report",
+            description: "CBC report with unrelated date evidence.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      testCase.documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each([
+    {
+      label: "follow-up scheduled text",
+      documentText: "Follow-up scheduled for 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "accession date label",
+      documentText: "Accession Date: 2025-06-01",
+      value: "2025-06-01",
+    },
+    {
+      label: "Japanese birth date label",
+      documentText: "生年月日: 1970年1月1日",
+      value: "1970-01-01",
+    },
+    {
+      label: "Korean birth date label",
+      documentText: "생년월일: 1970-01-01",
+      value: "1970-01-01",
+    },
+    {
+      label: "CJK prior heading",
+      documentText: ["既往检查:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+    {
+      label: "CJK reference heading",
+      documentText: ["參考:", "CT chest 2024-12-01"].join("\n"),
+      value: "2024-12-01",
+    },
+  ])("drops $label-only row dates without fallback", (testCase) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "CBC report",
+            description: "CBC report with unrelated date evidence.",
+          },
+        ],
+      },
+      undefined,
+      testCase.documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
   it("does not treat prior comparison dates as body support for title echoes", () => {
     const result = __private__.normaliseStructuredPayload(
       {

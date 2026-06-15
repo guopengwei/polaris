@@ -36,12 +36,14 @@ const BARE_REFERENCE_DATE_LABEL_PATTERN =
   /(?:^|[\n\r.;|])\s*reference(?:\s+date)?\s*[:：]?\s*$/iu;
 const BARE_REFERENCE_SECTION_HEADING_PATTERN =
   /^reference(?:\s+date)?\s*[:：]?\s*$/iu;
+const UNRELATED_DATE_CONTEXT_PATTERN =
+  /\b(?:follow[\s-]?up\s+(?:scheduled|appointment)|scheduled|appointment|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
-  /(?:既往|以往|既往检查|既往檢查|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
+  /(?:既往|以往|既往检查|既往檢查|既往影像|既往报告|既往報告|参考\s*[:：]|參考\s*[:：]|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
 const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
-  /^(?:既往(?:检查|檢查)?日期|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像)\s*[:：]?\s*$/u;
+  /^(?:既往|以往|既往(?:检查|檢查|影像|报告|報告)?(?:日期)?|以往(?:检查|檢查|影像|报告|報告)?(?:日期)?|参考|參考|参考(?:日期|报告|報告|检查|檢查|影像)|參考(?:日期|报告|報告|检查|檢查|影像))\s*[:：]?\s*$/u;
 const LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN =
-  /(?:出生日期|出生年月日|出生年月|出生日|生日)\s*[:：]?\s*$/u;
+  /(?:出生日期|出生年月日|出生年月|出生日|生日|生年月日|生年月|생년월일|생년월)\s*[:：]?\s*$/u;
 const LOCAL_REPORT_DATE_LABELS = [
   "报告日期",
   "報告日期",
@@ -862,6 +864,7 @@ function collectBodyDateEvidence(
   for (const candidate of extractDateEvidenceCandidates(documentText)) {
     if (
       hasPriorDateContext(documentText, candidate.index, candidate.length) ||
+      hasUnrelatedDateContext(documentText, candidate.index) ||
       hasDemographicDateContext(documentText, candidate.index)
     ) {
       continue;
@@ -947,6 +950,24 @@ function hasPriorDateContext(
     hasPriorDateContextTerms(normalizedPrefix) ||
     hasPriorDateSuffixContextTerms(suffix.toLowerCase())
   );
+}
+
+function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
+  const lineStart = text.lastIndexOf("\n", dateIndex) + 1;
+  const prefix = text.slice(lineStart, dateIndex);
+  const segmentStart = Math.max(
+    prefix.lastIndexOf("."),
+    prefix.lastIndexOf(";"),
+    prefix.lastIndexOf("|"),
+  );
+  const fieldPrefix = prefix.slice(segmentStart + 1).trim();
+  if (!fieldPrefix) {
+    return false;
+  }
+  if (hasCurrentDateLabel(fieldPrefix.toLowerCase())) {
+    return false;
+  }
+  return UNRELATED_DATE_CONTEXT_PATTERN.test(fieldPrefix);
 }
 
 function hasCurrentDateLabel(prefix: string): boolean {
@@ -1287,7 +1308,11 @@ function findDateNearLabels(
       if (hasUnrelatedBlankLabelLookaheadContext(intervening)) {
         break;
       }
-      if (hasPriorDateContext(text, candidateIndex, candidate.length)) {
+      if (
+        hasPriorDateContext(text, candidateIndex, candidate.length) ||
+        hasUnrelatedDateContext(text, candidateIndex) ||
+        hasDemographicDateContext(text, candidateIndex)
+      ) {
         continue;
       }
       return candidate.value;
