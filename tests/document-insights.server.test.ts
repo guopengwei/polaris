@@ -72,6 +72,9 @@ vi.mock("~/lib/documents/structured-extraction", async () => {
         {
           eventType: "test",
           eventDate: "2024-01-01",
+          eventDateSource: "entry_date",
+          eventDateConfidence: "high",
+          eventDateNote: null,
           title: "Manual review event",
           description: "Generated from manual review",
         },
@@ -324,6 +327,9 @@ describe("document insights service", () => {
           {
             eventType: "test",
             eventDate: "2024-01-01",
+            eventDateSource: "entry_date",
+            eventDateConfidence: "high",
+            eventDateNote: null,
             title: "Manual review event",
             description: "Generated from manual review",
           },

@@ -46,6 +46,22 @@ import { persistStructuredData } from "~/lib/services/document-structured-data.s
 import { createTestContext } from "./utils/test-env";
 
 describe("biomarker is_flagged logic", () => {
+  type LabResultFixture =
+    StructuredExtractionResult["labResults"][number] extends infer Result
+      ? Result extends StructuredExtractionResult["labResults"][number]
+        ? Omit<
+            Result,
+            "observedAtSource" | "observedAtConfidence" | "observedAtNote"
+          > &
+            Partial<
+              Pick<
+                Result,
+                "observedAtSource" | "observedAtConfidence" | "observedAtNote"
+              >
+            >
+        : never
+      : never;
+
   let ctx: Awaited<ReturnType<typeof createTestContext>>;
   const patientId = randomUUID();
   const documentId = randomUUID();
@@ -105,15 +121,45 @@ describe("biomarker is_flagged logic", () => {
   });
 
   function makeStructured(
-    labResults: StructuredExtractionResult["labResults"],
+    labResults: LabResultFixture[],
   ): StructuredExtractionResult {
+    const datedLabResults = labResults.map(
+      (result) =>
+        ({
+          observedAtSource: "entry_date",
+          observedAtConfidence: "high",
+          observedAtNote: null,
+          ...result,
+        }) as StructuredExtractionResult["labResults"][number],
+    );
+
     return {
       clinicalImplications: null,
       documentDate: null,
       entities: { diagnoses: [], treatments: [], medications: [] },
-      labResults,
-      biomarkers: labResults,
+      labResults: datedLabResults,
+      biomarkers: datedLabResults,
       timelineEvents: [],
+    };
+  }
+
+  function makeTimelineEvent(
+    event: Omit<
+      StructuredExtractionResult["timelineEvents"][number],
+      "eventDateSource" | "eventDateConfidence" | "eventDateNote"
+    > &
+      Partial<
+        Pick<
+          StructuredExtractionResult["timelineEvents"][number],
+          "eventDateSource" | "eventDateConfidence" | "eventDateNote"
+        >
+      >,
+  ): StructuredExtractionResult["timelineEvents"][number] {
+    return {
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+      ...event,
     };
   }
 
@@ -435,12 +481,12 @@ describe("biomarker is_flagged logic", () => {
         ]),
         documentDate: "2025-08-25",
         timelineEvents: [
-          {
+          makeTimelineEvent({
             eventType: "test",
             eventDate: "2025-08-24",
             title: "Lab panel",
             description: "Baseline biomarkers",
-          },
+          }),
         ],
       },
     });
@@ -481,12 +527,12 @@ describe("biomarker is_flagged logic", () => {
         ]),
         documentDate: "2025-10-15",
         timelineEvents: [
-          {
+          makeTimelineEvent({
             eventType: "test",
             eventDate: "2025-10-10",
             title: "Lab panel",
             description: "Follow-up biomarkers",
-          },
+          }),
         ],
       },
     });
@@ -507,12 +553,14 @@ describe("biomarker is_flagged logic", () => {
   });
 
   it("persists timeline batches that would exceed D1's parameter limit in one insert", async () => {
-    const events = Array.from({ length: 12 }, (_, index) => ({
-      eventType: "treatment",
-      eventDate: "2025-08-25",
-      title: `Treatment milestone ${index + 1}`,
-      description: "Extracted from the treatment record.",
-    }));
+    const events = Array.from({ length: 12 }, (_, index) =>
+      makeTimelineEvent({
+        eventType: "treatment",
+        eventDate: "2025-08-25",
+        title: `Treatment milestone ${index + 1}`,
+        description: "Extracted from the treatment record.",
+      }),
+    );
 
     await persistStructuredData({
       db: ctx.db,
@@ -624,12 +672,12 @@ describe("biomarker is_flagged logic", () => {
           },
         ]),
         timelineEvents: [
-          {
+          makeTimelineEvent({
             eventType: "test",
             eventDate: "2026-06-11",
             title: "Stale event",
             description: "Should not be persisted",
-          },
+          }),
         ],
       },
     });
