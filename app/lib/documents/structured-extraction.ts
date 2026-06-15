@@ -32,11 +32,68 @@ const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
 const PRIOR_DATE_SUFFIX_PATTERN =
   /^(?:compare[ds]?|comparison|historical|previous|prior|reference|referenced)\b(?!\s*:)/u;
 const LAB_REFERENCE_RANGE_PATTERN = /^reference\s+range\b/u;
+const LOCAL_REPORT_DATE_LABELS = [
+  "报告日期",
+  "報告日期",
+  "报告时间",
+  "報告時間",
+  "报告日",
+  "報告日",
+  "发出日期",
+  "發出日期",
+  "签发日期",
+  "簽發日期",
+] as const;
+const LOCAL_COLLECTION_DATE_LABELS = [
+  "采集日期",
+  "採集日期",
+  "收集日期",
+  "采样日期",
+  "採樣日期",
+  "标本日期",
+  "標本日期",
+  "标本采集日期",
+  "標本採集日期",
+  "样本日期",
+  "樣本日期",
+  "样本采集日期",
+  "樣本採集日期",
+  "取样日期",
+  "取樣日期",
+] as const;
+const LOCAL_EXAM_DATE_LABELS = [
+  "检查日期",
+  "檢查日期",
+  "检查时间",
+  "檢查時間",
+  "检查日",
+  "檢查日",
+  "检验日期",
+  "檢驗日期",
+  "检测日期",
+  "檢測日期",
+  "就诊日期",
+  "就診日期",
+] as const;
+const LOCAL_CURRENT_DATE_LABEL_PATTERN = new RegExp(
+  `(?:${[
+    ...LOCAL_REPORT_DATE_LABELS,
+    ...LOCAL_COLLECTION_DATE_LABELS,
+    ...LOCAL_EXAM_DATE_LABELS,
+  ]
+    .map(escapeRegExp)
+    .join("|")})\\s*[:：]?\\s*$`,
+  "u",
+);
 const CURRENT_DATE_LABEL_PATTERN =
-  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
+  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
 const BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN =
   /(?:^|[\n\r])\s*(?:patient\s+)?(?:dob|date of birth|birth date|mrn|medical record(?:\s+(?:number|no\.?))?|patient\s*(?:id|identifier|number)|name|sex|gender|age)\b\s*:?/iu;
+const DEMOGRAPHIC_DATE_FIELD_PATTERN =
+  /\b(?:patient\s+)?(?:dob|d\.?o\.?b\.?|date\s+of\s+birth|birth\s*date|birthdate|born|mrn|medical\s+record(?:\s+(?:number|no\.?|#))?|patient\s*(?:id|identifier|number|no\.?|#)|name|sex|gender|age)\b\s*(?:[:#-]|$)/iu;
+const CURRENT_SECTION_HEADING_PATTERN =
+  /^(?:#{1,6}\s*)?(?:findings?|results?|report|current\s+(?:study|exam|examination|scan|imaging|report)|impression|conclusion|assessment|procedure|technique|study|exam(?:ination)?|test\s+results?)\s*:?\s*$/iu;
 const DATE_EVIDENCE_PATTERNS = [
   /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -63,6 +120,7 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
       "report finalised",
       "finalized date",
       "finalised date",
+      ...LOCAL_REPORT_DATE_LABELS,
     ],
   },
   {
@@ -74,6 +132,7 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
       "specimen collected",
       "specimen collection date",
       "collected on",
+      ...LOCAL_COLLECTION_DATE_LABELS,
     ],
   },
   {
@@ -86,6 +145,7 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
       "examination date",
       "scan date",
       "visit date",
+      ...LOCAL_EXAM_DATE_LABELS,
     ],
   },
 ] as const;
@@ -790,7 +850,10 @@ function collectBodyDateEvidence(
 
   const dates = new Set<string>();
   for (const candidate of extractDateEvidenceCandidates(documentText)) {
-    if (hasPriorDateContext(documentText, candidate.index, candidate.length)) {
+    if (
+      hasPriorDateContext(documentText, candidate.index, candidate.length) ||
+      hasDemographicDateContext(documentText, candidate.index)
+    ) {
       continue;
     }
     dates.add(candidate.value);
@@ -879,12 +942,30 @@ function hasPriorDateContext(
 function hasCurrentDateLabel(prefix: string): boolean {
   const match =
     CURRENT_DATE_LABEL_PATTERN.exec(prefix) ??
+    LOCAL_CURRENT_DATE_LABEL_PATTERN.exec(prefix) ??
     STANDALONE_EXAM_LABEL_PATTERN.exec(prefix);
   if (!match) {
     return false;
   }
 
   return !hasPriorDateContextTerms(extractCurrentLabelLeadIn(prefix, match));
+}
+
+function hasDemographicDateContext(text: string, dateIndex: number): boolean {
+  const lineStart = text.lastIndexOf("\n", dateIndex) + 1;
+  const prefix = text.slice(lineStart, dateIndex);
+  const segmentStart = Math.max(
+    prefix.lastIndexOf(";"),
+    prefix.lastIndexOf("|"),
+  );
+  const fieldPrefix = prefix.slice(segmentStart + 1).trim();
+  if (!fieldPrefix) {
+    return false;
+  }
+  if (hasCurrentDateLabel(fieldPrefix.toLowerCase())) {
+    return false;
+  }
+  return DEMOGRAPHIC_DATE_FIELD_PATTERN.test(fieldPrefix);
 }
 
 function hasPriorSectionHeadingContext(
@@ -913,7 +994,7 @@ function hasPriorSectionHeadingContext(
     if (isPriorReferenceSectionHeading(line)) {
       return true;
     }
-    if (hasCurrentDateLabel(line)) {
+    if (isCurrentSectionHeading(line) || hasCurrentDateLabel(line)) {
       return false;
     }
   }
@@ -923,6 +1004,10 @@ function hasPriorSectionHeadingContext(
 
 function isPriorReferenceSectionHeading(line: string): boolean {
   return PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line);
+}
+
+function isCurrentSectionHeading(line: string): boolean {
+  return CURRENT_SECTION_HEADING_PATTERN.test(line);
 }
 
 function extractCurrentLabelLeadIn(
@@ -1200,7 +1285,11 @@ function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
     .split(/\s+/u)
     .map(escapeRegExp)
     .join("\\s+");
-  const pattern = new RegExp(`\\b${escapedLabel}\\b`, "giu");
+  const hasAsciiWordBoundaries = isAsciiLabel(label);
+  const pattern = new RegExp(
+    hasAsciiWordBoundaries ? `\\b${escapedLabel}\\b` : escapedLabel,
+    "giu",
+  );
   const occurrences: LabelOccurrence[] = [];
 
   for (const match of text.matchAll(pattern)) {
@@ -1213,6 +1302,10 @@ function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
   }
 
   return occurrences;
+}
+
+function isAsciiLabel(label: string): boolean {
+  return [...label].every((character) => character.charCodeAt(0) <= 0x7f);
 }
 
 function findStandaloneExamLabelOccurrences(text: string): LabelOccurrence[] {

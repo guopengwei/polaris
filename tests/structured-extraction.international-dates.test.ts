@@ -87,6 +87,20 @@ describe("structured extraction - international date formats", () => {
 
       expect(result.documentDate).toBe("2025-01-15");
     });
+
+    it("infers traditional Chinese report date labels without model output", () => {
+      const result = __private__.resolveDocumentDate(
+        null,
+        "報告日期: 2025年01月15日",
+      );
+
+      expect(result).toEqual({
+        value: "2025-01-15",
+        source: "document_date",
+        confidence: "high",
+        note: null,
+      });
+    });
   });
 
   describe("Text-based formats", () => {
