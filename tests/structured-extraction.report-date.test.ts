@@ -118,6 +118,41 @@ describe("structured extraction - report date priority", () => {
     expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
   });
 
+  it("does not let a blank report date label steal a multiline comparison date", () => {
+    const documentText = [
+      "Report Date:",
+      "Comparison:",
+      "CT chest 2024-12-01",
+    ].join("\n");
+
+    const result = normaliseDocumentDate(null, documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("does not treat physical exam prose as a document date label", () => {
+    const result = normaliseDocumentDate(
+      null,
+      "Physical exam was unremarkable. Follow-up scheduled for 2025-06-01.",
+    );
+
+    expect(result.documentDate).toBeNull();
+  });
+
+  it("keeps explicit Exam labels as current document dates", () => {
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(
+        null,
+        "Exam: 2025-04-07 Comparison: prior CT reviewed.",
+      ),
+      "2025-04-07",
+    );
+  });
+
   it("selects the first textual date after a report date label", () => {
     const documentText = [
       "Report Date: May 1, 2025",
