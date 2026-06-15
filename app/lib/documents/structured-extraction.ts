@@ -25,6 +25,7 @@ const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|reference|historical)\b/u;
 const DATE_EVIDENCE_PATTERNS = [
   /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
+  /\d{4}年\d{1,2}月\d{1,2}日?/gu,
   /\b\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}\b/giu,
   /\b[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}\b/giu,
   /\b\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}\b/giu,
@@ -453,7 +454,10 @@ function normaliseStructuredPayload(
   documentTitle?: string | null,
 ): StructuredExtractionResult {
   const fallbackObserved = normaliseFallbackDate(fallbackDate);
-  const bodyDateEvidence = collectBodyDateEvidence(documentText);
+  const bodyDateEvidence =
+    typeof documentText === "string" && documentText.trim()
+      ? collectBodyDateEvidence(documentText)
+      : undefined;
   const titleDateEvidence = collectTitleDateEvidence(
     documentTitle,
     fallbackObserved,
@@ -688,6 +692,10 @@ function resolveEntryDateProvenance(
   bodyDateEvidence?: ReadonlySet<string>,
   titleDateEvidence?: ReadonlySet<string>,
 ): DateProvenance | null {
+  if (bodyDateEvidence && !bodyDateEvidence.has(value)) {
+    return fallback ?? null;
+  }
+
   if (isUnsupportedTitleEcho(value, bodyDateEvidence, titleDateEvidence)) {
     return fallback ?? null;
   }

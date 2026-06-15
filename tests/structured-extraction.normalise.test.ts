@@ -330,6 +330,137 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("falls back to upload date for prior-reference row dates without title evidence", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Referenced prior CT",
+            description: "Report references a prior comparison date.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Compared to prior CT from 2025-04-07. Hemoglobin 9.8 g/dL.",
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it("drops prior-reference row dates without title evidence or fallback", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Referenced prior CT",
+            description: "Report references a prior comparison date.",
+          },
+        ],
+      },
+      undefined,
+      "Compared to prior CT from 2025-04-07. Hemoglobin 9.8 g/dL.",
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
+  it("uses Asian body dates as body evidence for rows and documentDate", () => {
+    const bodyText = "報告日期: 2025年01月15日\nHemoglobin 9.8 g/dL.";
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: "2025-01-15",
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-01-15",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-01-15",
+            title: "CBC report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      { value: "2025-01-20", source: "upload_date" },
+      bodyText,
+    );
+    const documentDate = __private__.resolveDocumentDate(
+      "2025-01-15",
+      bodyText,
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-01-15",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-01-15",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+    expect(documentDate).toBe("2025-01-15");
+  });
+
+  it("prefers a clear Asian title date over upload fallback metadata", () => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: "報告 2025年01月15日.pdf",
+      uploadDate: new Date("2025-04-20T09:30:00Z"),
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-01-15",
+      source: "title_date",
+    });
+  });
+
   it("prefers a clear title date over upload fallback metadata", () => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: "Lab Results 2025-04-07.pdf",
