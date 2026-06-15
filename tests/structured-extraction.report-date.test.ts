@@ -151,6 +151,20 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("does not accept model DOB as the document date when collection evidence exists", () => {
+    const result = normaliseDocumentDate(
+      "1970-01-01",
+      "Patient DOB: 1970-01-01\nCollection Date: 2025-04-07",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
   it("does not treat physical exam prose as a document date label", () => {
     const result = normaliseDocumentDate(
       null,
@@ -166,6 +180,20 @@ describe("structured extraction - report date priority", () => {
         null,
         "Exam: 2025-04-07 Comparison: prior CT reviewed.",
       ),
+      "2025-04-07",
+    );
+  });
+
+  it("keeps current section dates after prior reference sections", () => {
+    const documentText = [
+      "Reference:",
+      "CT chest 2024-12-01",
+      "Findings:",
+      "Exam Date: 2025-04-07",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
       "2025-04-07",
     );
   });

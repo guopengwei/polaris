@@ -530,6 +530,47 @@ describe("structured extraction normalization", () => {
     expect(result.timelineEvents).toEqual([]);
   });
 
+  it("uses fallback instead of DOB-only body evidence for row dates", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "1970-01-01",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "1970-01-01",
+            title: "CBC report",
+            description: "CBC report with patient demographics.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Patient DOB: 1970-01-01\nHemoglobin 9.8 g/dL.",
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
   it("does not treat prior comparison dates as body support for title echoes", () => {
     const result = __private__.normaliseStructuredPayload(
       {
