@@ -11,8 +11,8 @@ ALTER TABLE biomarker_results ADD COLUMN observed_at_confidence TEXT NOT NULL DE
 ALTER TABLE biomarker_results ADD COLUMN observed_at_note TEXT;
 
 CREATE INDEX IF NOT EXISTS timeline_events_date_confidence_idx
-  ON timeline_events(event_date_confidence);
+  ON timeline_events(patient_id, event_date_confidence);
 CREATE INDEX IF NOT EXISTS biomarker_results_observed_confidence_idx
-  ON biomarker_results(observed_at_confidence);
+  ON biomarker_results(patient_id, observed_at_confidence);
 CREATE INDEX IF NOT EXISTS documents_date_confidence_idx
-  ON documents(document_date_confidence);
+  ON documents(patient_id, document_date_confidence);

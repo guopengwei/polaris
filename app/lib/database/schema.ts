@@ -502,7 +502,10 @@ export const documents = sqliteTable(
       table.patientId,
       table.uploadedAt,
     ),
-    index("documents_date_confidence_idx").on(table.documentDateConfidence),
+    index("documents_date_confidence_idx").on(
+      table.patientId,
+      table.documentDateConfidence,
+    ),
   ],
 );
 
@@ -1348,7 +1351,10 @@ export const timelineEvents = sqliteTable(
     index("timeline_events_patient_idx").on(table.patientId),
     index("timeline_events_type_idx").on(table.eventType),
     index("timeline_events_date_idx").on(table.eventDate),
-    index("timeline_events_date_confidence_idx").on(table.eventDateConfidence),
+    index("timeline_events_date_confidence_idx").on(
+      table.patientId,
+      table.eventDateConfidence,
+    ),
   ],
 );
 
@@ -1400,6 +1406,7 @@ export const biomarkerResults = sqliteTable(
     index("biomarker_results_name_idx").on(table.biomarker),
     index("biomarker_results_observed_idx").on(table.observedAt),
     index("biomarker_results_observed_confidence_idx").on(
+      table.patientId,
       table.observedAtConfidence,
     ),
     index("biomarker_results_type_idx").on(table.resultType),

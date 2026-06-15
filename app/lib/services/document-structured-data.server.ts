@@ -19,6 +19,7 @@ import type { StructuredExtractionResult } from "~/lib/documents/structured-extr
 import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
+const TIMELINE_EVENT_BATCH_SIZE = 7;
 
 type PersistLogger = {
   info?: (message: string, meta?: Record<string, unknown>) => void;
@@ -352,13 +353,15 @@ export async function persistStructuredData({
       .where(eq(timelineEvents.documentId, documentId));
 
     if (dedupedTimelineRows.length > 0) {
-      const BATCH_SIZE = 8;
       for (
         let offset = 0;
         offset < dedupedTimelineRows.length;
-        offset += BATCH_SIZE
+        offset += TIMELINE_EVENT_BATCH_SIZE
       ) {
-        const chunk = dedupedTimelineRows.slice(offset, offset + BATCH_SIZE);
+        const chunk = dedupedTimelineRows.slice(
+          offset,
+          offset + TIMELINE_EVENT_BATCH_SIZE,
+        );
         await client.insert(timelineEvents).values(chunk);
       }
     }
@@ -704,7 +707,17 @@ async function restoreExistingRows(
     .where(eq(documentEntities.documentId, documentId));
 
   if (snapshot.timeline.length > 0) {
-    await db.insert(timelineEvents).values(snapshot.timeline);
+    for (
+      let offset = 0;
+      offset < snapshot.timeline.length;
+      offset += TIMELINE_EVENT_BATCH_SIZE
+    ) {
+      const chunk = snapshot.timeline.slice(
+        offset,
+        offset + TIMELINE_EVENT_BATCH_SIZE,
+      );
+      await db.insert(timelineEvents).values(chunk);
+    }
   }
 
   if (snapshot.biomarkers.length > 0) {
