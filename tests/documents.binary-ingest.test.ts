@@ -36,9 +36,16 @@ vi.mock("@workers/doc/gemini", () => ({
   GeminiExtractionError: MockGeminiError,
 }));
 
-vi.mock("~/lib/documents/structured-extraction", () => ({
-  extractStructuredInsights: structuredExtractionMock,
-}));
+vi.mock("~/lib/documents/structured-extraction", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("~/lib/documents/structured-extraction")
+    >();
+  return {
+    ...actual,
+    extractStructuredInsights: structuredExtractionMock,
+  };
+});
 
 describe("document worker binary ingest", () => {
   const binaryHeader = "%PDF-1.4\n%âãÏÓ\n";
@@ -277,6 +284,14 @@ describe("document worker binary ingest", () => {
       latencyMs: 845,
       ingestStrategy: "gemini_pdf",
     });
+    expect(structuredExtractionMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fallbackDate: expect.objectContaining({
+          source: "upload_date",
+          value: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+        }),
+      }),
+    );
 
     expect(geminiMock).toHaveBeenCalledWith(
       expect.objectContaining({

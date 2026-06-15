@@ -263,8 +263,16 @@ export async function extractStructuredInsights(
     return emptyStructuredResult();
   }
 
-  const normalised = normaliseStructuredPayload(parsed, options.fallbackDate);
-  const documentDate = resolveDocumentDate(parsed.documentDate, text);
+  const normalised = normaliseStructuredPayload(
+    parsed,
+    options.fallbackDate,
+    text,
+  );
+  const documentDate = resolveDocumentDate(
+    parsed.documentDate,
+    text,
+    options.fallbackDate,
+  );
 
   if (documentDate === normalised.documentDate) {
     return normalised;
@@ -432,8 +440,10 @@ Return ONLY JSON with this exact shape (no prose):
 function normaliseStructuredPayload(
   payload: GeminiStructuredPayload,
   fallbackDate?: DateFallbackInput,
+  documentText?: string | null,
 ): StructuredExtractionResult {
   const fallbackObserved = normaliseFallbackDate(fallbackDate);
+  const bodyDateEvidence = collectBodyDateEvidence(documentText);
   const clinicalImplications =
     typeof payload.clinicalImplications === "string" &&
     payload.clinicalImplications.trim().length > 0
@@ -456,7 +466,11 @@ function normaliseStructuredPayload(
   const labResults: StructuredLabResult[] = rawLabResults
     .map((entry): StructuredLabResult | null => {
       if (!entry?.name) return null;
-      const observedAt = resolveObservedDate(entry.date, fallbackObserved);
+      const observedAt = resolveObservedDate(
+        entry.date,
+        fallbackObserved,
+        bodyDateEvidence,
+      );
       if (!observedAt) return null;
 
       const rawQualitative =
@@ -554,6 +568,7 @@ function normaliseStructuredPayload(
           const eventDate = resolveObservedDate(
             event.eventDate,
             fallbackObserved,
+            bodyDateEvidence,
           );
           if (!eventDate) {
             return null;
@@ -622,33 +637,43 @@ function normaliseRelevanceReasons(value: unknown): LabResultRelevanceReason[] {
 function resolveObservedDate(
   value: unknown,
   fallback?: DateProvenance | null,
+  bodyDateEvidence?: ReadonlySet<string>,
 ): DateProvenance | null {
   // Try international date parser first
   if (typeof value === "string" && value.trim()) {
     const parsed = parseInternationalDate(value.trim());
     if (parsed) {
-      return {
-        value: parsed,
-        source: "entry_date",
-        confidence: "high",
-        note: null,
-      };
+      return resolveEntryDateProvenance(parsed, fallback, bodyDateEvidence);
     }
   }
 
   // Fallback to legacy validation
   if (isValidDateString(value)) {
-    return {
-      value: formatIsoDate(
-        safeParseDateOrDefault(value, new Date(String(value))),
-      ),
-      source: "entry_date",
-      confidence: "high",
-      note: null,
-    };
+    return resolveEntryDateProvenance(
+      formatIsoDate(safeParseDateOrDefault(value, new Date(String(value)))),
+      fallback,
+      bodyDateEvidence,
+    );
   }
 
   return fallback ?? null;
+}
+
+function resolveEntryDateProvenance(
+  value: string,
+  fallback?: DateProvenance | null,
+  bodyDateEvidence?: ReadonlySet<string>,
+): DateProvenance {
+  if (isUnsupportedTitleEcho(value, fallback, bodyDateEvidence)) {
+    return fallback;
+  }
+
+  return {
+    value,
+    source: "entry_date",
+    confidence: "high",
+    note: null,
+  };
 }
 
 function normaliseFallbackDate(
@@ -698,6 +723,28 @@ function normaliseDateLike(value: unknown): string | null {
     }
   }
   return null;
+}
+
+function collectBodyDateEvidence(
+  documentText?: string | null,
+): ReadonlySet<string> {
+  if (typeof documentText !== "string" || !documentText.trim()) {
+    return new Set();
+  }
+  return new Set(extractDatesFromText(documentText));
+}
+
+function isUnsupportedTitleEcho(
+  value: string | null,
+  fallback?: DateProvenance | null,
+  bodyDateEvidence?: ReadonlySet<string>,
+): fallback is DateProvenance & { source: "title_date" } {
+  return (
+    typeof value === "string" &&
+    fallback?.source === "title_date" &&
+    fallback.value === value &&
+    !bodyDateEvidence?.has(value)
+  );
 }
 
 function extractClearTitleDate(
@@ -777,9 +824,16 @@ function normaliseDateOnly(value: unknown): string | null {
 function resolveDocumentDate(
   value: unknown,
   documentText?: string | null,
+  fallbackDate?: DateFallbackInput,
 ): string | null {
   const normalizedValue = normaliseDateOnly(value);
   const inferred = inferDocumentDateFromText(documentText);
+  const fallback = normaliseFallbackDate(fallbackDate);
+  const bodyDateEvidence = collectBodyDateEvidence(documentText);
+
+  if (isUnsupportedTitleEcho(normalizedValue, fallback, bodyDateEvidence)) {
+    return inferred?.date ?? normalizedValue;
+  }
 
   if (!inferred) {
     return normalizedValue;
@@ -860,10 +914,12 @@ function findDateNearLabels(
 function normaliseStructuredPayloadForTests(
   payload: unknown,
   fallbackDate?: DateFallbackInput,
+  documentText?: string | null,
 ): StructuredExtractionResult {
   return normaliseStructuredPayload(
     payload as GeminiStructuredPayload,
     fallbackDate,
+    documentText,
   );
 }
 
