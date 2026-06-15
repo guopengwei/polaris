@@ -28,7 +28,7 @@ const PRIOR_DATE_CONTEXT_PATTERN =
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breferenced?\s+(?:prior\s+)?(?:report|scan|study|ct|mri|pet|exam|image|imaging)\b/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
-  /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
+  /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const CURRENT_DATE_LABEL_PATTERN =
   /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
@@ -999,7 +999,12 @@ function addDateMatches(
   pattern.lastIndex = 0;
   for (const match of text.matchAll(pattern)) {
     const raw = match[0] ?? "";
-    if (!isClear(raw)) {
+    const matchIndex = match.index;
+    if (
+      typeof matchIndex !== "number" ||
+      !isClear(raw) ||
+      hasPriorDateContext(text, matchIndex, raw.length)
+    ) {
       continue;
     }
     const parsed = parseInternationalDate(raw);
@@ -1119,6 +1124,7 @@ function inferDocumentDateFromText(
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
     for (let index = 0; index < lines.length; index += 1) {
       const snippet = [
+        lines[index - 1] ?? "",
         lines[index],
         lines[index + 1] ?? "",
         lines[index + 2] ?? "",

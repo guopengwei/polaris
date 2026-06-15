@@ -174,6 +174,19 @@ describe("structured extraction - report date priority", () => {
     ).toBeNull();
   });
 
+  it("does not treat report dates under referenced report sections as current dates", () => {
+    const result = normaliseDocumentDate(
+      null,
+      ["Referenced report:", "Report Date: 2024-12-01"].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("uses collection date labels only when no report date label exists", () => {
     const documentText = [
       "Specimen Date: 20/07/2025",
