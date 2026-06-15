@@ -117,6 +117,7 @@ export async function updateDocumentMarkdown({
     jobId: insight.jobId,
     markdown: trimmedMarkdown,
     documentTitle: document.title ?? null,
+    uploadDate: document.uploadedAt ?? document.createdAt ?? null,
     language: document.language ?? "en",
     structuredDataUpdateFailedMessage: messages.structuredDataUpdateFailed,
   });
@@ -275,6 +276,7 @@ async function rebuildStructuredDataFromManualReview({
   jobId,
   markdown,
   documentTitle,
+  uploadDate,
   language,
   structuredDataUpdateFailedMessage,
 }: {
@@ -283,6 +285,7 @@ async function rebuildStructuredDataFromManualReview({
   jobId: string;
   markdown: string;
   documentTitle: string | null;
+  uploadDate: string | Date | number | null;
   language: string;
   structuredDataUpdateFailedMessage: string;
 }) {
@@ -307,7 +310,7 @@ async function rebuildStructuredDataFromManualReview({
       language,
       fallbackDate: resolveStructuredDateFallback({
         documentTitle,
-        uploadDate: null,
+        uploadDate,
       }),
     });
   } catch (error) {

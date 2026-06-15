@@ -29,9 +29,14 @@ const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
+const PRIOR_DATE_SUFFIX_PATTERN =
+  /^(?:compare[ds]?|comparison|historical|previous|prior|reference|referenced)\b(?!\s*:)/u;
+const LAB_REFERENCE_RANGE_PATTERN = /^reference\s+range\b/u;
 const CURRENT_DATE_LABEL_PATTERN =
   /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*:?\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
+const BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN =
+  /(?:^|[\n\r])\s*(?:patient\s+)?(?:dob|date of birth|birth date|mrn|medical record(?:\s+(?:number|no\.?))?|patient\s*(?:id|identifier|number)|name|sex|gender|age)\b\s*:?/iu;
 const DATE_EVIDENCE_PATTERNS = [
   /\b\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}\b/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -867,7 +872,7 @@ function hasPriorDateContext(
 
   return (
     hasPriorDateContextTerms(normalizedPrefix) ||
-    hasPriorDateContextTerms(suffix.toLowerCase())
+    hasPriorDateSuffixContextTerms(suffix.toLowerCase())
   );
 }
 
@@ -938,6 +943,14 @@ function hasPriorDateContextTerms(context: string): boolean {
     PRIOR_DATE_CONTEXT_PATTERN.test(context) ||
     PRIOR_REFERENCE_CONTEXT_PATTERN.test(context)
   );
+}
+
+function hasPriorDateSuffixContextTerms(context: string): boolean {
+  const lead = context.trimStart().replace(/^[,;.-]\s*/u, "");
+  if (LAB_REFERENCE_RANGE_PATTERN.test(lead)) {
+    return false;
+  }
+  return PRIOR_DATE_SUFFIX_PATTERN.test(lead);
 }
 
 function isUnsupportedTitleEcho(
@@ -1163,10 +1176,9 @@ function findDateNearLabels(
     const window = text.slice(labelEnd, labelEnd + DATE_SEARCH_WINDOW);
     for (const candidate of extractDateEvidenceCandidates(window)) {
       const candidateIndex = labelEnd + candidate.index;
-      if (
-        hasInterveningCurrentDateLabel(text.slice(labelEnd, candidateIndex))
-      ) {
-        continue;
+      const intervening = text.slice(labelEnd, candidateIndex);
+      if (hasInterveningDateLookaheadBoundary(intervening)) {
+        break;
       }
       if (hasPriorDateContext(text, candidateIndex, candidate.length)) {
         continue;
@@ -1245,8 +1257,12 @@ function hasPriorLabelContext(
   return hasPriorDateContextTerms(labelContext);
 }
 
-function hasInterveningCurrentDateLabel(context: string): boolean {
-  return CURRENT_DATE_LABEL_PATTERN.test(context.toLowerCase());
+function hasInterveningDateLookaheadBoundary(context: string): boolean {
+  const normalized = context.toLowerCase();
+  return (
+    CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
+    BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
+  );
 }
 
 function normaliseStructuredPayloadForTests(
