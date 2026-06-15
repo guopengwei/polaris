@@ -134,6 +134,23 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("does not let a blank report date label steal patient demographics dates", () => {
+    const documentText = [
+      "Report Date:",
+      "Patient DOB: 1970-01-01",
+      "Collection Date: 2025-04-07",
+    ].join("\n");
+
+    const result = normaliseDocumentDate(null, documentText);
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
   it("does not treat physical exam prose as a document date label", () => {
     const result = normaliseDocumentDate(
       null,

@@ -176,9 +176,11 @@ describe("document insights service", () => {
   });
 
   it("passes a clear title date fallback during manual review extraction", async () => {
+    const uploadedAt = new Date("2025-04-20T09:30:00.000Z");
     const { documentId, patientId } = await seedDocument({
       documentOverrides: {
         title: "Lab Results 2025-04-07.pdf",
+        uploadedAt,
       },
     });
 
@@ -195,6 +197,33 @@ describe("document insights service", () => {
         fallbackDate: {
           value: "2025-04-07",
           source: "title_date",
+        },
+      }),
+    );
+  });
+
+  it("passes upload date fallback during manual review extraction when title has no clear date", async () => {
+    const uploadedAt = new Date("2025-04-20T09:30:00.000Z");
+    const { documentId, patientId } = await seedDocument({
+      documentOverrides: {
+        title: "Lab Results.pdf",
+        uploadedAt,
+      },
+    });
+
+    await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "# Reviewed labs\nHemoglobin 9.8 g/dL.",
+    });
+
+    expect(mockedExtractStructuredInsights).toHaveBeenCalledWith(
+      expect.objectContaining({
+        documentTitle: "Lab Results.pdf",
+        fallbackDate: {
+          value: "2025-04-20",
+          source: "upload_date",
         },
       }),
     );
