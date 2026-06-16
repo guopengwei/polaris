@@ -894,11 +894,13 @@ function normaliseDateLike(value: unknown): string | null {
 
 function collectBodyDateEvidence(
   documentText?: string | null,
+  options?: { includeAmbiguousNumeric?: boolean },
 ): ReadonlySet<string> {
   if (typeof documentText !== "string" || !documentText.trim()) {
     return new Set();
   }
 
+  const includeAmbiguousNumeric = options?.includeAmbiguousNumeric ?? true;
   const dates = new Set<string>();
   for (const candidate of extractDateEvidenceCandidates(documentText)) {
     if (
@@ -906,6 +908,9 @@ function collectBodyDateEvidence(
       hasUnrelatedDateContext(documentText, candidate.index) ||
       hasDemographicDateContext(documentText, candidate.index)
     ) {
+      continue;
+    }
+    if (candidate.ambiguousNumeric && !includeAmbiguousNumeric) {
       continue;
     }
     for (const value of candidate.values) {
@@ -1525,8 +1530,10 @@ function resolveDocumentDate(
   documentText?: string | null,
 ): DateProvenance | null {
   const normalizedValue = normaliseDateOnly(value);
-  const inferred = inferDocumentDateFromText(documentText, normalizedValue);
-  const bodyDateEvidence = collectBodyDateEvidence(documentText);
+  const inferred = inferDocumentDateFromText(documentText);
+  const bodyDateEvidence = collectBodyDateEvidence(documentText, {
+    includeAmbiguousNumeric: false,
+  });
 
   if (inferred?.priority === 1) {
     return createDocumentDateProvenance(inferred.date);
@@ -1554,7 +1561,6 @@ function createDocumentDateProvenance(value: string): DateProvenance {
 
 function inferDocumentDateFromText(
   documentText?: string | null,
-  preferredValue?: string | null,
 ): { date: string; priority: number } | null {
   if (typeof documentText !== "string") {
     return null;
@@ -1570,11 +1576,7 @@ function inferDocumentDateFromText(
   }
 
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
-    const date = findDateNearLabels(
-      documentText,
-      config.labels,
-      preferredValue,
-    );
+    const date = findDateNearLabels(documentText, config.labels);
     if (date) {
       return {
         date,
@@ -1589,7 +1591,6 @@ function inferDocumentDateFromText(
 function findDateNearLabels(
   text: string,
   labels: readonly string[],
-  preferredValue?: string | null,
 ): string | null {
   const labelOccurrences = labels
     .flatMap((label) => findLabelOccurrences(text, label))
@@ -1623,9 +1624,6 @@ function findDateNearLabels(
         continue;
       }
       if (candidate.ambiguousNumeric) {
-        if (preferredValue && candidate.values.includes(preferredValue)) {
-          return preferredValue;
-        }
         continue;
       }
       return candidate.value;
