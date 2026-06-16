@@ -49,6 +49,8 @@ const UNRELATED_DATE_CONTEXT_PATTERN =
   /\b(?:follow[\s-]?up(?:\s+(?:date|scheduled|appointment|visit|clinic))?|scheduled(?:\s+date)?|appointment(?:\s+date)?|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const SCHEDULING_CURRENT_DATE_FIELD_PATTERN =
   /\b(?:follow[\s-]?up|next|scheduled|upcoming|return)\s+(?:visit|scan|procedure|exam|examination|study|appointment)\s+date\s*[:：]?\s*$/iu;
+const ADMINISTRATIVE_DATE_FIELD_PATTERN =
+  /\b(?:order\s+date|date\s+ordered|release\s+date|date\s+released|released\s+date|specimen\s+date|specimen\s+collection\s+date|specimen\s+collected)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
   /(?:既往|以往|既往检查|既往檢查|既往影像|既往报告|既往報告|参考\s*[:：]|參考\s*[:：]|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
 const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
@@ -109,7 +111,7 @@ const LOCAL_CURRENT_DATE_LABEL_PATTERN = new RegExp(
   "u",
 );
 const CURRENT_DATE_LABEL_PATTERN =
-  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|specimen date|specimen collected|specimen collection date|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
+  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
 const PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN =
   /\b(?:finalized|finalised|issued|signed)\s*[:：]\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
@@ -162,9 +164,6 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
     labels: [
       "collection date",
       "date collected",
-      "specimen date",
-      "specimen collected",
-      "specimen collection date",
       "collected on",
       ...LOCAL_COLLECTION_DATE_LABELS,
     ],
@@ -292,6 +291,11 @@ export type StructuredTimelineEvent = {
   description: string;
 };
 
+export type StructuredDateReview = {
+  omittedLabResultsMissingDate: number;
+  omittedTimelineEventsMissingDate: number;
+};
+
 export type StructuredExtractionResult = {
   clinicalImplications: string | null;
   documentDate: string | null;
@@ -302,6 +306,7 @@ export type StructuredExtractionResult = {
   labResults: StructuredLabResult[];
   biomarkers: StructuredLabResult[];
   timelineEvents: StructuredTimelineEvent[];
+  dateReview: StructuredDateReview;
 };
 
 type GeminiStructuredLabResultEntry = {
@@ -494,7 +499,7 @@ DOCUMENT DATE EXTRACTION (CRITICAL):
 Extract the document/report date as "documentDate" in YYYY-MM-DD format using this strict priority order:
 
 Priority 1: Report finalized/issued/signed/reported date (e.g., "Report Date:", "Date Reported:", "Date Issued:", "Finalized:", "Date Signed:")
-Priority 2: Specimen collection date (ONLY if no report date exists, e.g., "Collection Date:", "Specimen Date:")
+Priority 2: Collection date (ONLY if no report date exists, e.g., "Collection Date:", "Date Collected:"; do not use specimen-specific, order, or release dates)
 Priority 3: Service/procedure date (ONLY if neither above exists, e.g., "Exam Date:", "Procedure Date:", "Service Date:")
 
 CRITICAL RULES:
@@ -606,130 +611,143 @@ function normaliseStructuredPayload(
       ? payload.biomarkers
       : [];
 
-  const labResults: StructuredLabResult[] = rawLabResults
-    .map((entry): StructuredLabResult | null => {
-      if (!entry?.name) return null;
+  const dateReview: StructuredDateReview = createEmptyDateReview();
+  const labResults: StructuredLabResult[] = [];
+  for (const entry of rawLabResults) {
+    if (!entry?.name) continue;
+
+    const rawQualitative =
+      typeof entry.qualitativeValue === "string" &&
+      entry.qualitativeValue.trim().length > 0
+        ? entry.qualitativeValue.trim()
+        : typeof entry.value === "string" &&
+            entry.value.trim().length > 0 &&
+            !isStrictNumericString(entry.value.trim())
+          ? entry.value.trim()
+          : null;
+
+    if (rawQualitative) {
+      const classification = classifyLabResult({
+        name: entry.name,
+        resultType: "qualitative",
+        stringValue: rawQualitative,
+        abnormalFlag: entry.abnormalFlag,
+        relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
+      });
+      if (!classification.eligible) continue;
       const observedAt = resolveObservedDate(
         entry.date,
         fallbackObserved,
         bodyDateEvidence,
         titleDateEvidence,
       );
-      if (!observedAt) return null;
-
-      const rawQualitative =
-        typeof entry.qualitativeValue === "string" &&
-        entry.qualitativeValue.trim().length > 0
-          ? entry.qualitativeValue.trim()
-          : typeof entry.value === "string" &&
-              entry.value.trim().length > 0 &&
-              !isStrictNumericString(entry.value.trim())
-            ? entry.value.trim()
-            : null;
-
-      if (rawQualitative) {
-        const classification = classifyLabResult({
-          name: entry.name,
-          resultType: "qualitative",
-          stringValue: rawQualitative,
-          abnormalFlag: entry.abnormalFlag,
-          relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
-        });
-        if (!classification.eligible) return null;
-        return {
-          type: "qualitative",
-          name: classification.name,
-          value: rawQualitative,
-          observedAt: observedAt.value,
-          observedAtSource: observedAt.source,
-          observedAtConfidence: observedAt.confidence,
-          observedAtNote: observedAt.note,
-          category: classification.category,
-          relevanceReasons: classification.relevanceReasons,
-          sourcePanel: normaliseNullableString(entry.sourcePanel),
-          clinicalNote: normaliseNullableString(entry.clinicalNote),
-        };
+      if (!observedAt) {
+        dateReview.omittedLabResultsMissingDate += 1;
+        continue;
       }
-
-      const numericValue =
-        typeof entry.value === "number"
-          ? entry.value
-          : Number.parseFloat(String(entry.value ?? ""));
-      if (!Number.isFinite(numericValue)) return null;
-
-      const referenceMin =
-        typeof entry.referenceMin === "number" &&
-        Number.isFinite(entry.referenceMin)
-          ? entry.referenceMin
-          : undefined;
-      const referenceMax =
-        typeof entry.referenceMax === "number" &&
-        Number.isFinite(entry.referenceMax)
-          ? entry.referenceMax
-          : undefined;
-
-      const classification = classifyLabResult({
-        name: entry.name,
-        resultType: "numeric",
-        value: numericValue,
-        unit: (entry.unit ?? "").trim(),
-        referenceMin,
-        referenceMax,
-        abnormalFlag: entry.abnormalFlag,
-        relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
-      });
-      if (!classification.eligible) return null;
-
-      return {
-        type: "numeric",
+      labResults.push({
+        type: "qualitative",
         name: classification.name,
-        value: numericValue,
-        unit: (entry.unit ?? "").trim(),
+        value: rawQualitative,
         observedAt: observedAt.value,
         observedAtSource: observedAt.source,
         observedAtConfidence: observedAt.confidence,
         observedAtNote: observedAt.note,
-        referenceMin,
-        referenceMax,
         category: classification.category,
         relevanceReasons: classification.relevanceReasons,
         sourcePanel: normaliseNullableString(entry.sourcePanel),
         clinicalNote: normaliseNullableString(entry.clinicalNote),
-      };
-    })
-    .filter((entry): entry is StructuredLabResult => Boolean(entry));
+      });
+      continue;
+    }
 
-  const timelineEvents: StructuredTimelineEvent[] = Array.isArray(
-    payload.timelineEvents,
-  )
-    ? payload.timelineEvents
-        .map((event): StructuredTimelineEvent | null => {
-          if (!event?.title) return null;
-          const eventType = (event.eventType ?? "").toLowerCase();
-          const normalizedType = ALLOWED_EVENT_TYPES.has(eventType)
-            ? eventType
-            : "consultation";
-          const eventDate = resolveObservedDate(
-            event.eventDate,
-            fallbackObserved,
-            bodyDateEvidence,
-            titleDateEvidence,
-          );
-          if (!eventDate) {
-            return null;
-          }
-          return {
-            eventType: normalizedType,
-            eventDate: eventDate.value,
-            eventDateSource: eventDate.source,
-            eventDateConfidence: eventDate.confidence,
-            eventDateNote: eventDate.note,
-            title: event.title.trim() || "Medical Event",
-            description: (event.description ?? "").trim(),
-          };
-        })
-        .filter((event): event is StructuredTimelineEvent => Boolean(event))
-    : [];
+    const numericValue =
+      typeof entry.value === "number"
+        ? entry.value
+        : Number.parseFloat(String(entry.value ?? ""));
+    if (!Number.isFinite(numericValue)) continue;
+
+    const referenceMin =
+      typeof entry.referenceMin === "number" &&
+      Number.isFinite(entry.referenceMin)
+        ? entry.referenceMin
+        : undefined;
+    const referenceMax =
+      typeof entry.referenceMax === "number" &&
+      Number.isFinite(entry.referenceMax)
+        ? entry.referenceMax
+        : undefined;
+
+    const classification = classifyLabResult({
+      name: entry.name,
+      resultType: "numeric",
+      value: numericValue,
+      unit: (entry.unit ?? "").trim(),
+      referenceMin,
+      referenceMax,
+      abnormalFlag: entry.abnormalFlag,
+      relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
+    });
+    if (!classification.eligible) continue;
+
+    const observedAt = resolveObservedDate(
+      entry.date,
+      fallbackObserved,
+      bodyDateEvidence,
+      titleDateEvidence,
+    );
+    if (!observedAt) {
+      dateReview.omittedLabResultsMissingDate += 1;
+      continue;
+    }
+
+    labResults.push({
+      type: "numeric",
+      name: classification.name,
+      value: numericValue,
+      unit: (entry.unit ?? "").trim(),
+      observedAt: observedAt.value,
+      observedAtSource: observedAt.source,
+      observedAtConfidence: observedAt.confidence,
+      observedAtNote: observedAt.note,
+      referenceMin,
+      referenceMax,
+      category: classification.category,
+      relevanceReasons: classification.relevanceReasons,
+      sourcePanel: normaliseNullableString(entry.sourcePanel),
+      clinicalNote: normaliseNullableString(entry.clinicalNote),
+    });
+  }
+
+  const timelineEvents: StructuredTimelineEvent[] = [];
+  if (Array.isArray(payload.timelineEvents)) {
+    for (const event of payload.timelineEvents) {
+      if (!event?.title) continue;
+      const eventType = (event.eventType ?? "").toLowerCase();
+      const normalizedType = ALLOWED_EVENT_TYPES.has(eventType)
+        ? eventType
+        : "consultation";
+      const eventDate = resolveObservedDate(
+        event.eventDate,
+        fallbackObserved,
+        bodyDateEvidence,
+        titleDateEvidence,
+      );
+      if (!eventDate) {
+        dateReview.omittedTimelineEventsMissingDate += 1;
+        continue;
+      }
+      timelineEvents.push({
+        eventType: normalizedType,
+        eventDate: eventDate.value,
+        eventDateSource: eventDate.source,
+        eventDateConfidence: eventDate.confidence,
+        eventDateNote: eventDate.note,
+        title: event.title.trim() || "Medical Event",
+        description: (event.description ?? "").trim(),
+      });
+    }
+  }
 
   return {
     clinicalImplications,
@@ -741,6 +759,7 @@ function normaliseStructuredPayload(
     labResults,
     biomarkers: labResults,
     timelineEvents,
+    dateReview,
   };
 }
 
@@ -755,6 +774,13 @@ function normaliseStringArray(value: unknown): string[] {
     .filter((entry) => entry.length > 0);
 }
 
+function createEmptyDateReview(): StructuredDateReview {
+  return {
+    omittedLabResultsMissingDate: 0,
+    omittedTimelineEventsMissingDate: 0,
+  };
+}
+
 function emptyStructuredResult(): StructuredExtractionResult {
   return {
     clinicalImplications: null,
@@ -766,6 +792,7 @@ function emptyStructuredResult(): StructuredExtractionResult {
     labResults: [],
     biomarkers: [],
     timelineEvents: [],
+    dateReview: createEmptyDateReview(),
   };
 }
 
@@ -1023,6 +1050,9 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
   }
   const normalizedFieldPrefix = fieldPrefix.toLowerCase();
   if (SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
+    return true;
+  }
+  if (ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
     return true;
   }
   if (hasCurrentDateLabel(normalizedFieldPrefix)) {
@@ -1754,6 +1784,7 @@ function hasInterveningDateLookaheadBoundary(context: string): boolean {
     CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
     PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.test(normalized) ||
     LOCAL_CURRENT_DATE_LABEL_PATTERN.test(context) ||
+    ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalized) ||
     BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
   );
 }

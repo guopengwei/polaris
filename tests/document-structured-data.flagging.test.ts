@@ -143,6 +143,10 @@ describe("biomarker is_flagged logic", () => {
       labResults: datedLabResults,
       biomarkers: datedLabResults,
       timelineEvents: [],
+      dateReview: {
+        omittedLabResultsMissingDate: 0,
+        omittedTimelineEventsMissingDate: 0,
+      },
     };
   }
 

@@ -43,13 +43,30 @@ describe("structured extraction - report date priority", () => {
     expect(result.documentDate).toBe("2025-01-15");
   });
 
-  it("uses specimen collection date when report date is unavailable", () => {
+  it("does not use specimen date when report date is unavailable", () => {
     const result = normaliseDocumentDate(
       "2025-01-10",
       "Specimen Date: 2025-01-10",
     );
 
-    expect(result.documentDate).toBe("2025-01-10");
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("does not use specimen collection date when report date is unavailable", () => {
+    const result = normaliseDocumentDate(
+      "2025-01-10",
+      "Specimen Collection Date: 2025-01-10",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
   });
 
   it("rejects dates from referenced prior reports", () => {
@@ -806,7 +823,7 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
-  it("uses collection date labels only when no report date label exists", () => {
+  it("ignores specimen labels and uses service dates when no report date exists", () => {
     const documentText = [
       "Specimen Date: 20/07/2025",
       "Service Date: 27/07/2025",
@@ -814,7 +831,7 @@ describe("structured extraction - report date priority", () => {
 
     expectDocumentDateProvenance(
       __private__.resolveDocumentDate(null, documentText),
-      "2025-07-20",
+      "2025-07-27",
     );
   });
 
