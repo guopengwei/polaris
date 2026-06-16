@@ -33,6 +33,13 @@ const SCHEDULING_CURRENT_LABEL_TEXTS = [
   "Return Appointment Date: 2025-07-01",
 ] as const;
 
+const LOCALIZED_SPECIMEN_SAMPLE_DATE_TEXTS = [
+  ["simplified specimen date", "标本日期: 2025年6月1日"],
+  ["simplified sampling date", "采样日期: 2025年6月1日"],
+  ["traditional sample collection date", "樣本採集日期: 2025年6月1日"],
+  ["traditional sampling date", "取樣日期: 2025年6月1日"],
+] as const;
+
 describe("structured extraction - report date priority", () => {
   it("prioritizes report date over specimen collection date", () => {
     const result = normaliseDocumentDate(
@@ -373,6 +380,19 @@ describe("structured extraction - report date priority", () => {
       documentDateConfidence: "high",
       documentDateNote: null,
     });
+  });
+
+  it.each(
+    LOCALIZED_SPECIMEN_SAMPLE_DATE_TEXTS,
+  )("does not use localized specimen/sample labels as document dates for %s", (_label, documentText) => {
+    const result = normaliseDocumentDate("2025-06-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
   });
 
   it.each([

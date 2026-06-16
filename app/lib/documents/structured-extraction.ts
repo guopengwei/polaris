@@ -73,8 +73,12 @@ const LOCAL_COLLECTION_DATE_LABELS = [
   "采集日期",
   "採集日期",
   "收集日期",
+] as const;
+const LOCAL_SPECIMEN_SAMPLE_DATE_LABELS = [
   "采样日期",
   "採樣日期",
+  "取样日期",
+  "取樣日期",
   "标本日期",
   "標本日期",
   "标本采集日期",
@@ -83,9 +87,13 @@ const LOCAL_COLLECTION_DATE_LABELS = [
   "樣本日期",
   "样本采集日期",
   "樣本採集日期",
-  "取样日期",
-  "取樣日期",
 ] as const;
+const LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN = new RegExp(
+  `(?:${LOCAL_SPECIMEN_SAMPLE_DATE_LABELS.map(escapeRegExp).join(
+    "|",
+  )})\\s*(?:[:：#-]|$)`,
+  "u",
+);
 const LOCAL_EXAM_DATE_LABELS = [
   "检查日期",
   "檢查日期",
@@ -1055,6 +1063,9 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
   if (ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
     return true;
   }
+  if (LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(fieldPrefix)) {
+    return true;
+  }
   if (hasCurrentDateLabel(normalizedFieldPrefix)) {
     return false;
   }
@@ -1785,6 +1796,7 @@ function hasInterveningDateLookaheadBoundary(context: string): boolean {
     PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.test(normalized) ||
     LOCAL_CURRENT_DATE_LABEL_PATTERN.test(context) ||
     ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalized) ||
+    LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(context) ||
     BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
   );
 }
