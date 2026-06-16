@@ -358,17 +358,29 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
-  it("keeps model-normalized document dates for ambiguous numeric body labels", () => {
+  it.each([
+    ["report label", "2025-03-04", "Report Date: 03/04/2025"],
+    ["generic date label", "2025-04-03", "Date: 04/03/2025"],
+  ])("rejects model-normalized document dates for ambiguous numeric body evidence in %s", (_label, modelDate, documentText) => {
+    const result = normaliseDocumentDate(modelDate, documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("rejects model-normalized document dates for ambiguous numeric body labels", () => {
     const result = normaliseDocumentDate(
       "2025-04-07",
       "Report Date: 04/07/2025",
     );
 
     expect(result).toMatchObject({
-      documentDate: "2025-04-07",
-      documentDateSource: "document_date",
-      documentDateConfidence: "high",
-      documentDateNote: null,
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
     });
   });
 
@@ -385,14 +397,14 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
-  it("keeps model-normalized ambiguous report dates over lower-priority labels", () => {
+  it("uses lower-priority unambiguous labels instead of model-normalized ambiguous report dates", () => {
     const result = normaliseDocumentDate(
       "2025-04-07",
       ["Report Date: 04/07/2025", "Collection Date: 2025-04-05"].join("\n"),
     );
 
     expect(result).toMatchObject({
-      documentDate: "2025-04-07",
+      documentDate: "2025-04-05",
       documentDateSource: "document_date",
       documentDateConfidence: "high",
       documentDateNote: null,
