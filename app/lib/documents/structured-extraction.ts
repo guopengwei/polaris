@@ -591,7 +591,9 @@ function normaliseStructuredPayload(
   const fallbackObserved = normaliseFallbackDate(fallbackDate);
   const bodyDateEvidence =
     typeof documentText === "string" && documentText.trim()
-      ? collectBodyDateEvidence(documentText)
+      ? collectBodyDateEvidence(documentText, {
+          includeAmbiguousNumeric: false,
+        })
       : undefined;
   const titleDateEvidence = collectTitleDateEvidence(
     documentTitle,
@@ -1454,7 +1456,7 @@ function normaliseDateEvidenceSeparators(value: string): string {
 }
 
 function parseAmbiguousTrailingYearNumericDate(value: string): string[] | null {
-  const match = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(value);
+  const match = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(value);
   if (!match) {
     return null;
   }

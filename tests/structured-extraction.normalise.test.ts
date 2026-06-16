@@ -611,7 +611,7 @@ describe("structured extraction normalization", () => {
     });
   });
 
-  it("keeps model-normalized lab row dates matching ambiguous numeric body evidence", () => {
+  it("falls back for model-normalized lab row dates backed only by ambiguous numeric body evidence", () => {
     const result = __private__.normaliseStructuredPayload(
       {
         labResults: [
@@ -630,14 +630,14 @@ describe("structured extraction normalization", () => {
     );
 
     expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-07",
-      observedAtSource: "entry_date",
-      observedAtConfidence: "high",
-      observedAtNote: null,
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
     });
   });
 
-  it("keeps model-normalized timeline row dates matching ambiguous numeric body evidence", () => {
+  it("falls back for model-normalized timeline row dates backed only by ambiguous numeric body evidence", () => {
     const result = __private__.normaliseStructuredPayload(
       {
         timelineEvents: [
@@ -654,10 +654,44 @@ describe("structured extraction normalization", () => {
     );
 
     expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-07",
-      eventDateSource: "entry_date",
-      eventDateConfidence: "high",
-      eventDateNote: null,
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it("drops model-normalized lab and timeline row dates backed only by ambiguous numeric body evidence without fallback", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      undefined,
+      "Report Date: 04/07/2025\nHemoglobin 9.8 g/dL.",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+    expect(result.dateReview).toEqual({
+      omittedLabResultsMissingDate: 1,
+      omittedTimelineEventsMissingDate: 1,
     });
   });
 
