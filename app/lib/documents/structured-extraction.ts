@@ -33,6 +33,8 @@ const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
 const REFERENCED_REPORT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:referenced?\s+(?:prior\s+)?reports?|prior\s+reports?|previous\s+reports?)\s*:?\s*$/u;
+const ENGLISH_HISTORY_SECTION_HEADING_PATTERN =
+  /^(?:#{1,6}\s*)?(?:(?:clinical|medical)\s+history|history)\s*:?\s*$/u;
 const PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?(?:(?:clinical|medical)\s+history|history|comparison|comparisons|reference|references|referenced?(?:\s+(?:prior\s+)?(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|prior(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?|previous(?:\s+(?:exam|examination|study|studies|scan|scans|image|images|imaging|ct|mri|pet|report|reports))?)\s*:?\s*$/u;
 const PRIOR_DATE_SUFFIX_PATTERN =
@@ -235,7 +237,11 @@ type LabelOccurrence = {
   length: number;
 };
 
-type PriorReferenceSectionState = "none" | "prior" | "referencedReport";
+type PriorReferenceSectionState =
+  | "none"
+  | "history"
+  | "prior"
+  | "referencedReport";
 
 export type StructuredEntitySet = {
   diagnoses: string[];
@@ -974,16 +980,21 @@ function hasPriorDateContext(
     Math.min(lineEnd, dateIndex + dateLength + DATE_CONTEXT_WINDOW),
   );
   const normalizedPrefix = prefix.toLowerCase();
+  const hasCurrentLabel = hasCurrentDateLabel(normalizedPrefix);
+  const sectionState = getPriorReferenceSectionStateAt(text, dateIndex);
 
-  if (isInsidePriorReferenceSection(text, dateIndex)) {
+  if (sectionState !== "none") {
+    if (sectionState === "history" && hasCurrentLabel) {
+      return false;
+    }
     return true;
   }
 
-  if (hasPriorSectionHeadingContext(text, dateIndex)) {
+  if (hasPriorSectionHeadingContext(text, dateIndex, hasCurrentLabel)) {
     return true;
   }
 
-  if (hasCurrentDateLabel(normalizedPrefix)) {
+  if (hasCurrentLabel) {
     return false;
   }
 
@@ -1051,6 +1062,7 @@ function hasDemographicDateContext(text: string, dateIndex: number): boolean {
 function hasPriorSectionHeadingContext(
   text: string,
   dateIndex: number,
+  allowHistoryHeading = false,
 ): boolean {
   const context = text.slice(
     Math.max(0, dateIndex - PRIOR_SECTION_HEADING_CONTEXT_WINDOW),
@@ -1072,6 +1084,12 @@ function hasPriorSectionHeadingContext(
     inspectedLines += 1;
 
     if (isPriorReferenceSectionHeading(line)) {
+      if (
+        allowHistoryHeading &&
+        ENGLISH_HISTORY_SECTION_HEADING_PATTERN.test(line)
+      ) {
+        return false;
+      }
       return true;
     }
     if (
@@ -1085,10 +1103,10 @@ function hasPriorSectionHeadingContext(
   return false;
 }
 
-function isInsidePriorReferenceSection(
+function getPriorReferenceSectionStateAt(
   text: string,
   targetIndex: number,
-): boolean {
+): PriorReferenceSectionState {
   let state: PriorReferenceSectionState = "none";
   let lineStart = 0;
 
@@ -1100,14 +1118,14 @@ function isInsidePriorReferenceSection(
     if (line.length > 0) {
       const sectionState = getPriorReferenceSectionState(line);
       if (sectionState !== "none") {
-        state = sectionState;
+        state = state === "referencedReport" ? state : sectionState;
       } else if (isCurrentSectionTransitionForState(line, state)) {
         state = "none";
       }
     }
 
     if (targetIndex <= lineEnd) {
-      return state !== "none";
+      return state;
     }
 
     if (nextLineBreak === -1) {
@@ -1116,7 +1134,7 @@ function isInsidePriorReferenceSection(
     lineStart = lineEnd + 1;
   }
 
-  return false;
+  return state;
 }
 
 function getPriorReferenceSectionState(
@@ -1127,6 +1145,9 @@ function getPriorReferenceSectionState(
   }
   if (REFERENCED_REPORT_SECTION_HEADING_PATTERN.test(line)) {
     return "referencedReport";
+  }
+  if (ENGLISH_HISTORY_SECTION_HEADING_PATTERN.test(line)) {
+    return "history";
   }
   return "prior";
 }
@@ -1144,9 +1165,20 @@ function isCurrentSectionTransitionForState(
   if (state === "referencedReport") {
     return false;
   }
+  if (state === "history" && hasCurrentDateLabelInLine(line)) {
+    return true;
+  }
   return (
     isCurrentSectionHeading(line) || CURRENT_EXAM_DESCRIPTOR_PATTERN.test(line)
   );
+}
+
+function hasCurrentDateLabelInLine(line: string): boolean {
+  const [candidate] = extractDateEvidenceCandidates(line);
+  if (!candidate) {
+    return hasCurrentDateLabel(line);
+  }
+  return hasCurrentDateLabel(line.slice(0, candidate.index).toLowerCase());
 }
 
 function isPriorReferenceSectionHeading(line: string): boolean {
@@ -1335,7 +1367,8 @@ function addDateMatches(
     if (
       typeof matchIndex !== "number" ||
       !isClear(raw) ||
-      hasPriorDateContext(text, matchIndex, raw.length)
+      hasPriorDateContext(text, matchIndex, raw.length) ||
+      hasUnrelatedDateContext(text, matchIndex)
     ) {
       continue;
     }
@@ -1699,6 +1732,14 @@ function hasPriorLabelContext(
   labelIndex: number,
   labelLength: number,
 ): boolean {
+  const label = text.slice(labelIndex, labelIndex + labelLength).toLowerCase();
+  if (
+    hasCurrentDateLabel(label) &&
+    getPriorReferenceSectionStateAt(text, labelIndex) === "history"
+  ) {
+    return false;
+  }
+
   const lineStart = text.lastIndexOf("\n", labelIndex) + 1;
   const labelContext = text
     .slice(

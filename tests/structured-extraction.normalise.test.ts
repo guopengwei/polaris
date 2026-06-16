@@ -46,6 +46,33 @@ const PLAIN_ENCOUNTER_ROW_DATE_CASES = [
   },
 ] as const;
 
+const HISTORY_CURRENT_LABEL_ROW_DATE_CASES = [
+  {
+    label: "Clinical History followed by Report Date",
+    documentText: [
+      "Clinical History:",
+      "Lung cancer.",
+      "Report Date: 2025-04-07",
+    ].join("\n"),
+    value: "2025-04-07",
+  },
+  {
+    label: "History followed by Exam Date",
+    documentText: ["History:", "Lung cancer.", "Exam Date: 2025-04-07"].join(
+      "\n",
+    ),
+    value: "2025-04-07",
+  },
+] as const;
+
+const SCHEDULING_TITLE_DATE_CASES = [
+  "Follow-up Visit Date 2025-07-01.pdf",
+  "Next Scan Date 2025-07-01.pdf",
+  "Scheduled Procedure Date 2025-07-01.pdf",
+  "Upcoming Visit Date 2025-07-01.pdf",
+  "Return Appointment Date 2025-07-01.pdf",
+] as const;
+
 describe("structured extraction normalization", () => {
   it("marks explicit lab and timeline dates as high-confidence entry dates", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -125,6 +152,64 @@ describe("structured extraction normalization", () => {
       eventDateSource: "entry_date",
       eventDateConfidence: "high",
       eventDateNote: null,
+    });
+  });
+
+  it.each(
+    HISTORY_CURRENT_LABEL_ROW_DATE_CASES,
+  )("keeps body dates after history current labels as high-confidence row dates for $label", (testCase) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        documentDate: null,
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "Current report",
+            description:
+              "Current report date is explicit in the document body.",
+          },
+        ],
+      },
+      { value: "2025-07-05", source: "upload_date" },
+      testCase.documentText,
+    );
+
+    expect(result).toMatchObject({
+      documentDate: testCase.value,
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: testCase.value,
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: testCase.value,
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+    expect(
+      __private__.resolveDocumentDate(null, testCase.documentText),
+    ).toEqual({
+      value: testCase.value,
+      source: "document_date",
+      confidence: "high",
+      note: null,
     });
   });
 
@@ -1959,6 +2044,30 @@ describe("structured extraction normalization", () => {
     expect(fallback).toBeNull();
   });
 
+  it.each(
+    SCHEDULING_TITLE_DATE_CASES,
+  )("uses upload fallback for scheduling title dates in %s", (title) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: title,
+      uploadDate: "2025-07-05",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-07-05",
+      source: "upload_date",
+    });
+  });
+
+  it.each(
+    SCHEDULING_TITLE_DATE_CASES,
+  )("does not fallback for scheduling title dates without upload fallback in %s", (title) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: title,
+    });
+
+    expect(fallback).toBeNull();
+  });
+
   it.each([
     "Prior CT 2024-12-01.pdf",
     "Comparison scan 2024-12-01.pdf",
@@ -2036,6 +2145,8 @@ describe("structured extraction normalization", () => {
     ["Lab_15_01_2025.pdf", "2025-01-15"],
     ["Lab_May 6, 2025.pdf", "2025-05-06"],
     ["報告 2025年04月07日.pdf", "2025-04-07"],
+    ["Visit Date 2025-07-01.pdf", "2025-07-01"],
+    ["Procedure Date 2025-07-01.pdf", "2025-07-01"],
   ])("preserves clear current title dates in %s", (title, expected) => {
     const fallback = resolveStructuredDateFallback({
       documentTitle: title,
