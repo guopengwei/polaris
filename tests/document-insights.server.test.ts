@@ -394,6 +394,10 @@ describe("document insights service", () => {
             description: "Generated from manual review",
           },
         ],
+        dateReview: {
+          omittedLabResultsMissingDate: 0,
+          omittedTimelineEventsMissingDate: 0,
+        },
       };
     });
 
