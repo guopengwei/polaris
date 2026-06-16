@@ -565,6 +565,78 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("does not infer current document dates from long referenced report sections", () => {
+    const documentText = [
+      "Referenced report:",
+      "Facility: Outside Hospital Main Campus Radiology Department archived report",
+      "Accession: A1",
+      "Modality: CT",
+      "Body part: chest",
+      "Contrast: yes",
+      "Status: final",
+      "Radiologist: Example",
+      "Technique: CT chest with intravenous contrast from the prior institution",
+      "Findings: Prior outside report excerpt carried forward for comparison",
+      "Report Date: 2024-12-01",
+    ].join("\n");
+
+    const result = normaliseDocumentDate(null, documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
+  });
+
+  it("rejects model document dates copied from long referenced report sections", () => {
+    const documentText = [
+      "Referenced report:",
+      "Facility: Outside Hospital Main Campus Radiology Department archived report",
+      "Accession: A1",
+      "Modality: CT",
+      "Body part: chest",
+      "Contrast: yes",
+      "Status: final",
+      "Radiologist: Example",
+      "Technique: CT chest with intravenous contrast from the prior institution",
+      "Findings: Prior outside report excerpt carried forward for comparison",
+      "Report Date: 2024-12-01",
+    ].join("\n");
+
+    const result = normaliseDocumentDate("2024-12-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it("uses current report dates after an explicit current section boundary", () => {
+    const documentText = [
+      "Referenced report:",
+      "Facility: Outside Hospital Main Campus Radiology Department archived report",
+      "Accession: A1",
+      "Modality: CT",
+      "Body part: chest",
+      "Contrast: yes",
+      "Status: final",
+      "Radiologist: Example",
+      "Technique: CT chest with intravenous contrast from the prior institution",
+      "Findings: Prior outside report excerpt carried forward for comparison",
+      "Report Date: 2024-12-01",
+      "Current report:",
+      "Report Date: 2025-04-07",
+    ].join("\n");
+
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-07",
+    );
+  });
+
   it("does not infer document dates from same-line reference headings", () => {
     const result = normaliseDocumentDate(
       null,
