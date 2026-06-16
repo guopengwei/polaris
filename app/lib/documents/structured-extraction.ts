@@ -45,6 +45,8 @@ const BARE_REFERENCE_SECTION_HEADING_PATTERN =
   /^reference(?:\s+date)?\s*[:：]?\s*$/iu;
 const UNRELATED_DATE_CONTEXT_PATTERN =
   /\b(?:follow[\s-]?up(?:\s+(?:date|scheduled|appointment|visit|clinic))?|scheduled(?:\s+date)?|appointment(?:\s+date)?|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
+const SCHEDULING_CURRENT_DATE_FIELD_PATTERN =
+  /\b(?:follow[\s-]?up|next|scheduled|upcoming|return)\s+(?:visit|scan|procedure|exam|examination|study|appointment)\s+date\s*[:：]?\s*$/iu;
 const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
   /(?:既往|以往|既往检查|既往檢查|既往影像|既往报告|既往報告|参考\s*[:：]|參考\s*[:：]|参考日期|參考日期|参考报告|參考報告|参考检查|參考檢查|参考影像|參考影像|对比|對比|比较|比較|历史|歷史)/u;
 const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
@@ -1003,7 +1005,11 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
   if (!fieldPrefix) {
     return false;
   }
-  if (hasCurrentDateLabel(fieldPrefix.toLowerCase())) {
+  const normalizedFieldPrefix = fieldPrefix.toLowerCase();
+  if (SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
+    return true;
+  }
+  if (hasCurrentDateLabel(normalizedFieldPrefix)) {
     return false;
   }
   return UNRELATED_DATE_CONTEXT_PATTERN.test(fieldPrefix);
