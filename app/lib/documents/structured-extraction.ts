@@ -27,6 +27,8 @@ const PRIOR_DATE_CONTEXT_PATTERN =
   /\b(prior|previous|compare[ds]?|comparison|historical|referenced)\b/u;
 const HISTORY_DATE_CONTEXT_PATTERN =
   /(?:^|[\n\r.;|])\s*(?:(?:clinical|medical)\s+)?history(?:\s+(?:date|ct|mri|pet|scan|study|exam|examination|image|images|imaging|report|reports))?\s*(?::|$)/u;
+const HISTORY_PROSE_DATE_CONTEXT_PATTERN =
+  /\bhistory\s+of\s+(?:(?:prior|previous)\s+)?(?:ct|mri|pet|scans?|stud(?:y|ies)|exams?|examination|images?|imaging|reports?)(?:\s+(?:on|from))?\s*$/u;
 const PRIOR_REFERENCE_CONTEXT_PATTERN =
   /\breference(?:d|s)?\s*:?\s+(?:prior\s+)?(?:report|reports|scan|scans|study|studies|ct|mri|pet|exam|examination|image|images|imaging)\b/u;
 const REFERENCED_REPORT_SECTION_HEADING_PATTERN =
@@ -783,7 +785,11 @@ function resolveObservedDate(
 ): DateProvenance | null {
   // Try international date parser first
   if (typeof value === "string" && value.trim()) {
-    const parsed = parseInternationalDate(value.trim());
+    const trimmed = value.trim();
+    if (isAmbiguousSlashOrDashTrailingYearNumericDate(trimmed)) {
+      return fallback ?? null;
+    }
+    const parsed = parseInternationalDate(trimmed);
     if (parsed) {
       return resolveEntryDateProvenance(
         parsed,
@@ -1218,6 +1224,8 @@ function hasPriorDateContextTerms(context: string): boolean {
     PRIOR_DATE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
     HISTORY_DATE_CONTEXT_PATTERN.test(context) ||
     HISTORY_DATE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
+    HISTORY_PROSE_DATE_CONTEXT_PATTERN.test(context) ||
+    HISTORY_PROSE_DATE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
     PRIOR_REFERENCE_CONTEXT_PATTERN.test(context) ||
     PRIOR_REFERENCE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
     BARE_REFERENCE_DATE_LABEL_PATTERN.test(context) ||
@@ -1410,6 +1418,14 @@ function isUnambiguousTrailingYearNumericDate(value: string): boolean {
   return Number(match[1]) > 12 || Number(match[2]) > 12;
 }
 
+function isAmbiguousSlashOrDashTrailingYearNumericDate(value: string): boolean {
+  const match = /^(\d{1,2})[/-](\d{1,2})[/-]\d{4}$/.exec(value);
+  if (!match) {
+    return false;
+  }
+  return Number(match[1]) <= 12 && Number(match[2]) <= 12;
+}
+
 function isDateFallback(value: unknown): value is DateFallback {
   if (value === null || typeof value !== "object" || value instanceof Date) {
     return false;
@@ -1433,6 +1449,10 @@ function normaliseDateOnly(value: unknown): string | null {
   }
   const trimmed = value.trim();
   if (!trimmed) {
+    return null;
+  }
+
+  if (isAmbiguousSlashOrDashTrailingYearNumericDate(trimmed)) {
     return null;
   }
 
