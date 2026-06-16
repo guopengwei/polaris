@@ -506,6 +506,32 @@ describe("structured extraction - report date priority", () => {
     );
   });
 
+  it.each([
+    [
+      "Clinical History followed by Report Date",
+      ["Clinical History:", "Lung cancer.", "Report Date: 2025-04-07"].join(
+        "\n",
+      ),
+    ],
+    [
+      "History followed by Exam Date",
+      ["History:", "Lung cancer.", "Exam Date: 2025-04-07"].join("\n"),
+    ],
+  ])("keeps explicit current labels after %s", (_label, documentText) => {
+    const result = normaliseDocumentDate(null, documentText);
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-04-07",
+    );
+  });
+
   it("uses current Exam Date labels after an English history section", () => {
     const documentText = [
       "Clinical History:",
