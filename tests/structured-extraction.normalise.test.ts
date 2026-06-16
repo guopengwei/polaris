@@ -5,6 +5,47 @@ import {
   resolveStructuredDateFallback,
 } from "~/lib/documents/structured-extraction";
 
+const SCHEDULING_CURRENT_LABEL_ROW_DATE_CASES = [
+  {
+    label: "follow-up visit date label",
+    documentText: "Follow-up Visit Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+  {
+    label: "next scan date label",
+    documentText: "Next Scan Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+  {
+    label: "scheduled procedure date label",
+    documentText: "Scheduled Procedure Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+  {
+    label: "upcoming visit date label",
+    documentText: "Upcoming Visit Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+  {
+    label: "return appointment date label",
+    documentText: "Return Appointment Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+] as const;
+
+const PLAIN_ENCOUNTER_ROW_DATE_CASES = [
+  {
+    label: "visit date label",
+    documentText: "Visit Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+  {
+    label: "procedure date label",
+    documentText: "Procedure Date: 2025-07-01",
+    value: "2025-07-01",
+  },
+] as const;
+
 describe("structured extraction normalization", () => {
   it("marks explicit lab and timeline dates as high-confidence entry dates", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -39,6 +80,48 @@ describe("structured extraction normalization", () => {
     });
     expect(result.timelineEvents[0]).toMatchObject({
       eventDate: "2025-01-16",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
+  it.each(
+    PLAIN_ENCOUNTER_ROW_DATE_CASES,
+  )("keeps plain encounter body dates as high-confidence row dates for $label", (testCase) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "Clinical encounter",
+            description: "Encounter date is explicit in the document body.",
+          },
+        ],
+      },
+      { value: "2025-07-05", source: "upload_date" },
+      testCase.documentText,
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: testCase.value,
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: testCase.value,
       eventDateSource: "entry_date",
       eventDateConfidence: "high",
       eventDateNote: null,
@@ -868,6 +951,7 @@ describe("structured extraction normalization", () => {
       documentText: "Accession Date: 2025-06-01",
       value: "2025-06-01",
     },
+    ...SCHEDULING_CURRENT_LABEL_ROW_DATE_CASES,
     {
       label: "Japanese birth date label",
       documentText: "生年月日: 1970年1月1日",
@@ -985,6 +1069,7 @@ describe("structured extraction normalization", () => {
       documentText: "Accession Date: 2025-06-01",
       value: "2025-06-01",
     },
+    ...SCHEDULING_CURRENT_LABEL_ROW_DATE_CASES,
     {
       label: "Japanese birth date label",
       documentText: "生年月日: 1970年1月1日",

@@ -25,6 +25,14 @@ function expectDocumentDateProvenance(
   });
 }
 
+const SCHEDULING_CURRENT_LABEL_TEXTS = [
+  "Follow-up Visit Date: 2025-07-01",
+  "Next Scan Date: 2025-07-01",
+  "Scheduled Procedure Date: 2025-07-01",
+  "Upcoming Visit Date: 2025-07-01",
+  "Return Appointment Date: 2025-07-01",
+] as const;
+
 describe("structured extraction - report date priority", () => {
   it("prioritizes report date over specimen collection date", () => {
     const result = normaliseDocumentDate(
@@ -251,6 +259,37 @@ describe("structured extraction - report date priority", () => {
       documentDateSource: null,
       documentDateConfidence: null,
     });
+  });
+
+  it.each(
+    SCHEDULING_CURRENT_LABEL_TEXTS,
+  )("rejects scheduling labels that end in current date labels in %s", (documentText) => {
+    const result = normaliseDocumentDate("2025-07-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
+  });
+
+  it.each([
+    "Visit Date: 2025-07-01",
+    "Procedure Date: 2025-07-01",
+  ])("keeps plain encounter labels as current document dates in %s", (documentText) => {
+    const result = normaliseDocumentDate("2025-07-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: "2025-07-01",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-07-01",
+    );
   });
 
   it.each([
