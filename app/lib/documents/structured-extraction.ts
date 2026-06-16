@@ -116,6 +116,8 @@ const CURRENT_SECTION_HEADING_PATTERN =
 const CURRENT_EXAM_DESCRIPTOR_PATTERN = /^(?:#{1,6}\s*)?exam\s*:\s*\S.+$/iu;
 const EXPLICIT_CURRENT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:?\s*$/iu;
+const EXPLICIT_CURRENT_SECTION_PREFIX_PATTERN =
+  /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:/iu;
 const DATE_EVIDENCE_PATTERNS = [
   /(?<![A-Za-z0-9])\d{1,4}[/_.-]\d{1,2}[/_.-]\d{1,4}(?![A-Za-z0-9])/gu,
   /\d{4}年\d{1,2}月\d{1,2}日?/gu,
@@ -221,6 +223,8 @@ type LabelOccurrence = {
   index: number;
   length: number;
 };
+
+type PriorReferenceSectionState = "none" | "prior" | "referencedReport";
 
 export type StructuredEntitySet = {
   diagnoses: string[];
@@ -952,6 +956,10 @@ function hasPriorDateContext(
   );
   const normalizedPrefix = prefix.toLowerCase();
 
+  if (isInsidePriorReferenceSection(text, dateIndex)) {
+    return true;
+  }
+
   if (hasPriorSectionHeadingContext(text, dateIndex)) {
     return true;
   }
@@ -1054,6 +1062,70 @@ function hasPriorSectionHeadingContext(
   return false;
 }
 
+function isInsidePriorReferenceSection(
+  text: string,
+  targetIndex: number,
+): boolean {
+  let state: PriorReferenceSectionState = "none";
+  let lineStart = 0;
+
+  while (lineStart <= targetIndex && lineStart <= text.length) {
+    const nextLineBreak = text.indexOf("\n", lineStart);
+    const lineEnd = nextLineBreak === -1 ? text.length : nextLineBreak;
+    const line = text.slice(lineStart, lineEnd).trim().toLowerCase();
+
+    if (line.length > 0) {
+      const sectionState = getPriorReferenceSectionState(line);
+      if (sectionState !== "none") {
+        state = sectionState;
+      } else if (isCurrentSectionTransitionForState(line, state)) {
+        state = "none";
+      }
+    }
+
+    if (targetIndex <= lineEnd) {
+      return state !== "none";
+    }
+
+    if (nextLineBreak === -1) {
+      break;
+    }
+    lineStart = lineEnd + 1;
+  }
+
+  return false;
+}
+
+function getPriorReferenceSectionState(
+  line: string,
+): PriorReferenceSectionState {
+  if (!isPriorReferenceSectionHeading(line)) {
+    return "none";
+  }
+  if (REFERENCED_REPORT_SECTION_HEADING_PATTERN.test(line)) {
+    return "referencedReport";
+  }
+  return "prior";
+}
+
+function isCurrentSectionTransitionForState(
+  line: string,
+  state: PriorReferenceSectionState,
+): boolean {
+  if (state === "none") {
+    return false;
+  }
+  if (isExplicitCurrentSectionBoundary(line)) {
+    return true;
+  }
+  if (state === "referencedReport") {
+    return false;
+  }
+  return (
+    isCurrentSectionHeading(line) || CURRENT_EXAM_DESCRIPTOR_PATTERN.test(line)
+  );
+}
+
 function isPriorReferenceSectionHeading(line: string): boolean {
   return (
     PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line) ||
@@ -1066,6 +1138,13 @@ function isCurrentSectionHeading(line: string): boolean {
   return CURRENT_SECTION_HEADING_PATTERN.test(line);
 }
 
+function isExplicitCurrentSectionBoundary(line: string): boolean {
+  return (
+    EXPLICIT_CURRENT_SECTION_HEADING_PATTERN.test(line) ||
+    EXPLICIT_CURRENT_SECTION_PREFIX_PATTERN.test(line)
+  );
+}
+
 function isCurrentSectionTransition(
   lines: readonly string[],
   lineIndex: number,
@@ -1073,6 +1152,9 @@ function isCurrentSectionTransition(
   const line = lines[lineIndex]?.trim().toLowerCase();
   if (!line) {
     return false;
+  }
+  if (isExplicitCurrentSectionBoundary(line)) {
+    return true;
   }
   if (isCurrentSectionHeading(line)) {
     return !hasReferencedReportSectionHeadingBefore(lines, lineIndex);
@@ -1358,20 +1440,12 @@ function inferDocumentDateFromText(
   }
 
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
-    for (let index = 0; index < lines.length; index += 1) {
-      const snippet = lines
-        .slice(
-          Math.max(0, index - PRIOR_SECTION_HEADING_CONTEXT_LINES),
-          index + 3,
-        )
-        .join("\n");
-      const date = findDateNearLabels(snippet, config.labels);
-      if (date) {
-        return {
-          date,
-          priority: config.priority,
-        };
-      }
+    const date = findDateNearLabels(documentText, config.labels);
+    if (date) {
+      return {
+        date,
+        priority: config.priority,
+      };
     }
   }
 
