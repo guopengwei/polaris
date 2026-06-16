@@ -93,6 +93,20 @@ describe("structured extraction - report date priority", () => {
     expect(result.documentDate).toBe("2025-02-20");
   });
 
+  it("keeps a model-recognized report completion prose date over lower-priority collection labels", () => {
+    const result = normaliseDocumentDate(
+      "2025-04-07",
+      "Report completed on 2025-04-07\nCollection Date: 2025-04-05",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
   it("handles radiology reports with exam and report dates", () => {
     const result = normaliseDocumentDate(
       "2025-02-03",
@@ -370,6 +384,23 @@ describe("structured extraction - report date priority", () => {
       "报告日期:",
       "检查日期: 2025年04月07日",
       "采集日期: 2025年04月05日",
+    ].join("\n");
+
+    const result = normaliseDocumentDate("2025-04-07", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-05",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
+  it("keeps collection priority over model dates copied from later repeated exam labels", () => {
+    const documentText = [
+      "Collection Date: 2025-04-05",
+      "Exam Date: 2025-04-06",
+      "Exam Date: 2025-04-07",
     ].join("\n");
 
     const result = normaliseDocumentDate("2025-04-07", documentText);

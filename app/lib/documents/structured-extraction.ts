@@ -393,9 +393,10 @@ export async function extractStructuredInsights(
     return emptyStructuredResult();
   }
 
+  const extractionText = text.slice(0, MAX_CONTEXT_LENGTH);
   const prompt = buildStructuredPrompt(
     options.documentTitle,
-    text.slice(0, MAX_CONTEXT_LENGTH),
+    extractionText,
     options.language,
     options.existingContext,
   );
@@ -423,7 +424,7 @@ export async function extractStructuredInsights(
   const normalised = normaliseStructuredPayload(
     parsed,
     options.fallbackDate,
-    text,
+    extractionText,
     options.documentTitle,
   );
   return normalised;
@@ -607,6 +608,7 @@ function normaliseStructuredPayload(
   const documentDateProvenance = resolveDocumentDate(
     payload.documentDate,
     documentText,
+    bodyDateEvidence,
   );
 
   const entities: StructuredEntitySet = {
@@ -1572,23 +1574,70 @@ function normaliseDateOnly(value: unknown): string | null {
 function resolveDocumentDate(
   value: unknown,
   documentText?: string | null,
+  bodyDateEvidence?: ReadonlySet<string>,
 ): DateProvenance | null {
   const normalizedValue = normaliseDateOnly(value);
   const inferred = inferDocumentDateFromText(documentText);
-  const bodyDateEvidence = collectBodyDateEvidence(documentText, {
-    includeAmbiguousNumeric: false,
-  });
+  const nonAmbiguousBodyDateEvidence =
+    bodyDateEvidence ??
+    collectBodyDateEvidence(documentText, {
+      includeAmbiguousNumeric: false,
+    });
 
   if (inferred?.priority === 1) {
     return createDocumentDateProvenance(inferred.date);
+  }
+
+  if (
+    shouldAcceptModelDocumentDateBeforeInferred(
+      normalizedValue,
+      inferred,
+      documentText,
+      nonAmbiguousBodyDateEvidence,
+    )
+  ) {
+    return createDocumentDateProvenance(normalizedValue);
   }
 
   if (inferred) {
     return createDocumentDateProvenance(inferred.date);
   }
 
-  if (normalizedValue && bodyDateEvidence.has(normalizedValue)) {
-    return createDocumentDateProvenance(normalizedValue);
+  return null;
+}
+
+function shouldAcceptModelDocumentDateBeforeInferred(
+  normalizedValue: string | null,
+  inferred: { date: string; priority: number } | null,
+  documentText: string | null | undefined,
+  bodyDateEvidence: ReadonlySet<string>,
+): normalizedValue is string {
+  if (!normalizedValue || !bodyDateEvidence.has(normalizedValue)) {
+    return false;
+  }
+  if (!inferred) {
+    return true;
+  }
+
+  const modelLabelPriority = inferDocumentDateLabelPriorityForValue(
+    normalizedValue,
+    documentText,
+  );
+  return modelLabelPriority === null || modelLabelPriority <= inferred.priority;
+}
+
+function inferDocumentDateLabelPriorityForValue(
+  value: string,
+  documentText?: string | null,
+): number | null {
+  if (typeof documentText !== "string") {
+    return null;
+  }
+
+  for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
+    if (hasDateNearLabelsValue(documentText, config.labels, value)) {
+      return config.priority;
+    }
   }
 
   return null;
@@ -1636,6 +1685,22 @@ function findDateNearLabels(
   text: string,
   labels: readonly string[],
 ): string | null {
+  return findDateNearLabelsMatching(text, labels);
+}
+
+function hasDateNearLabelsValue(
+  text: string,
+  labels: readonly string[],
+  expectedValue: string,
+): boolean {
+  return findDateNearLabelsMatching(text, labels, expectedValue) !== null;
+}
+
+function findDateNearLabelsMatching(
+  text: string,
+  labels: readonly string[],
+  expectedValue?: string,
+): string | null {
   const labelOccurrences = labels
     .flatMap((label) => findLabelOccurrences(text, label))
     .sort(
@@ -1668,6 +1733,9 @@ function findDateNearLabels(
         continue;
       }
       if (candidate.ambiguousNumeric) {
+        continue;
+      }
+      if (expectedValue !== undefined && candidate.value !== expectedValue) {
         continue;
       }
       return candidate.value;
