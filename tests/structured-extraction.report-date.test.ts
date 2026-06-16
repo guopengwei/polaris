@@ -319,6 +319,56 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("keeps model-normalized document dates for ambiguous numeric body labels", () => {
+    const result = normaliseDocumentDate(
+      "2025-04-07",
+      "Report Date: 04/07/2025",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
+  it("keeps model-normalized ambiguous report dates over lower-priority labels", () => {
+    const result = normaliseDocumentDate(
+      "2025-04-07",
+      ["Report Date: 04/07/2025", "Collection Date: 2025-04-05"].join("\n"),
+    );
+
+    expect(result).toMatchObject({
+      documentDate: "2025-04-07",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: null,
+    });
+  });
+
+  it("does not infer a document date from ambiguous numeric body labels", () => {
+    const documentText = "Report Date: 04/07/2025";
+
+    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
+
+    expect(normaliseDocumentDate(null, documentText)).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
+  it.each([
+    ["DD/MM", "Report Date: 13/07/2025"],
+    ["MM/DD", "Report Date: 07/13/2025"],
+  ])("infers unambiguous numeric %s body labels", (_label, documentText) => {
+    expectDocumentDateProvenance(
+      __private__.resolveDocumentDate(null, documentText),
+      "2025-07-13",
+    );
+  });
+
   it.each([
     ["Japanese birth date", "生年月日: 1970年1月1日", "1970-01-01"],
     ["Japanese birth month", "生年月: 1970年1月1日", "1970-01-01"],

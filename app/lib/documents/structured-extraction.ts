@@ -215,8 +215,15 @@ type DateProvenance = {
 
 type DateEvidenceCandidate = {
   value: string;
+  values: readonly string[];
+  ambiguousNumeric: boolean;
   index: number;
   length: number;
+};
+
+type ParsedDateEvidence = {
+  values: readonly string[];
+  ambiguousNumeric: boolean;
 };
 
 type LabelOccurrence = {
@@ -887,7 +894,9 @@ function collectBodyDateEvidence(
     ) {
       continue;
     }
-    dates.add(candidate.value);
+    for (const value of candidate.values) {
+      dates.add(value);
+    }
   }
   return dates;
 }
@@ -922,10 +931,12 @@ function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
   for (const pattern of DATE_EVIDENCE_PATTERNS) {
     pattern.lastIndex = 0;
     for (const match of text.matchAll(pattern)) {
-      const parsed = parseDateEvidenceValue(match[0] ?? "");
+      const parsed = parseDateEvidenceValues(match[0] ?? "");
       if (parsed && typeof match.index === "number") {
         candidates.push({
-          value: parsed,
+          value: parsed.values[0] ?? "",
+          values: parsed.values,
+          ambiguousNumeric: parsed.ambiguousNumeric,
           index: match.index,
           length: match[0]?.length ?? 0,
         });
@@ -1322,14 +1333,73 @@ function addDateMatches(
 }
 
 function parseDateEvidenceValue(value: string): string | null {
-  const parsed = parseInternationalDate(value);
-  if (parsed) {
-    return parsed;
+  return parseDateEvidenceValues(value)?.values[0] ?? null;
+}
+
+function parseDateEvidenceValues(value: string): ParsedDateEvidence | null {
+  const normalized = normaliseDateEvidenceSeparators(value);
+  const ambiguousNumeric = parseAmbiguousTrailingYearNumericDate(normalized);
+  if (ambiguousNumeric) {
+    return {
+      values: ambiguousNumeric,
+      ambiguousNumeric: ambiguousNumeric.length > 1,
+    };
   }
-  if (!value.includes("_")) {
+
+  const parsed = parseInternationalDate(normalized);
+  if (!parsed) {
     return null;
   }
-  return parseInternationalDate(value.replace(/_/gu, "-"));
+  return {
+    values: [parsed],
+    ambiguousNumeric: false,
+  };
+}
+
+function normaliseDateEvidenceSeparators(value: string): string {
+  return value.includes("_") ? value.replace(/_/gu, "-") : value;
+}
+
+function parseAmbiguousTrailingYearNumericDate(value: string): string[] | null {
+  const match = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+
+  const first = Number(match[1]);
+  const second = Number(match[2]);
+  const year = Number(match[3]);
+  if (first > 12 || second > 12) {
+    return null;
+  }
+
+  const values = [
+    formatNumericDateParts(year, second, first),
+    formatNumericDateParts(year, first, second),
+  ].filter((date, index, dates): date is string => {
+    return date !== null && dates.indexOf(date) === index;
+  });
+
+  return values.length > 0 ? values : null;
+}
+
+function formatNumericDateParts(
+  year: number,
+  month: number,
+  day: number,
+): string | null {
+  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1) {
+    return null;
+  }
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return formatIsoDate(date);
 }
 
 function isUnambiguousTrailingYearNumericDate(value: string): boolean {
@@ -1396,7 +1466,7 @@ function resolveDocumentDate(
   documentText?: string | null,
 ): DateProvenance | null {
   const normalizedValue = normaliseDateOnly(value);
-  const inferred = inferDocumentDateFromText(documentText);
+  const inferred = inferDocumentDateFromText(documentText, normalizedValue);
   const bodyDateEvidence = collectBodyDateEvidence(documentText);
 
   if (inferred?.priority === 1) {
@@ -1425,6 +1495,7 @@ function createDocumentDateProvenance(value: string): DateProvenance {
 
 function inferDocumentDateFromText(
   documentText?: string | null,
+  preferredValue?: string | null,
 ): { date: string; priority: number } | null {
   if (typeof documentText !== "string") {
     return null;
@@ -1440,7 +1511,11 @@ function inferDocumentDateFromText(
   }
 
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
-    const date = findDateNearLabels(documentText, config.labels);
+    const date = findDateNearLabels(
+      documentText,
+      config.labels,
+      preferredValue,
+    );
     if (date) {
       return {
         date,
@@ -1455,6 +1530,7 @@ function inferDocumentDateFromText(
 function findDateNearLabels(
   text: string,
   labels: readonly string[],
+  preferredValue?: string | null,
 ): string | null {
   const labelOccurrences = labels
     .flatMap((label) => findLabelOccurrences(text, label))
@@ -1485,6 +1561,12 @@ function findDateNearLabels(
         hasUnrelatedDateContext(text, candidateIndex) ||
         hasDemographicDateContext(text, candidateIndex)
       ) {
+        continue;
+      }
+      if (candidate.ambiguousNumeric) {
+        if (preferredValue && candidate.values.includes(preferredValue)) {
+          return preferredValue;
+        }
         continue;
       }
       return candidate.value;

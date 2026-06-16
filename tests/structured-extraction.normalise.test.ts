@@ -239,6 +239,56 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("keeps model-normalized lab row dates matching ambiguous numeric body evidence", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "2025-04-07",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Report Date: 04/07/2025\nHemoglobin 9.8 g/dL.",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-07",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+  });
+
+  it("keeps model-normalized timeline row dates matching ambiguous numeric body evidence", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "2025-04-07",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Report Date: 04/07/2025\nHemoglobin 9.8 g/dL.",
+    );
+
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-07",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+  });
+
   it("keeps same-line exam row evidence before later comparison text", () => {
     const result = __private__.normaliseStructuredPayload(
       {
