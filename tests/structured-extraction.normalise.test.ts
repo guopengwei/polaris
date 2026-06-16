@@ -73,6 +73,45 @@ const SCHEDULING_TITLE_DATE_CASES = [
   "Return Appointment Date 2025-07-01.pdf",
 ] as const;
 
+const DEMOGRAPHIC_TITLE_DATE_CASES = [
+  {
+    title: "Patient DOB 1970-01-01.pdf",
+    value: "1970-01-01",
+  },
+  {
+    title: "MRN 2025-07-01.pdf",
+    value: "2025-07-01",
+  },
+  {
+    title: "Patient ID 2025-07-01.pdf",
+    value: "2025-07-01",
+  },
+] as const;
+
+const SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES = [
+  {
+    title: "Next Scan 2025-07-01.pdf",
+    value: "2025-07-01",
+  },
+  {
+    title: "Upcoming Visit 2025-07-01.pdf",
+    value: "2025-07-01",
+  },
+  {
+    title: "Scheduled Procedure 2025-07-01.pdf",
+    value: "2025-07-01",
+  },
+  {
+    title: "Follow-up CT 2025-07-01.pdf",
+    value: "2025-07-01",
+  },
+] as const;
+
+const BLOCKED_TITLE_DATE_FALLBACK_CASES = [
+  ...DEMOGRAPHIC_TITLE_DATE_CASES,
+  ...SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES,
+] as const;
+
 const ADMINISTRATIVE_ROW_DATE_CASES = [
   {
     label: "order date label",
@@ -2304,6 +2343,146 @@ describe("structured extraction normalization", () => {
     });
 
     expect(fallback).toBeNull();
+  });
+
+  it.each(
+    DEMOGRAPHIC_TITLE_DATE_CASES,
+  )("uses upload fallback for demographic title dates in $title", (testCase) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: testCase.title,
+      uploadDate: "2025-07-05",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-07-05",
+      source: "upload_date",
+    });
+  });
+
+  it.each(
+    DEMOGRAPHIC_TITLE_DATE_CASES,
+  )("does not fallback for demographic title dates without upload fallback in $title", (testCase) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: testCase.title,
+    });
+
+    expect(fallback).toBeNull();
+  });
+
+  it.each(
+    SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES,
+  )("uses upload fallback for scheduling title dates without Date in $title", (testCase) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: testCase.title,
+      uploadDate: "2025-07-05",
+    });
+
+    expect(fallback).toEqual({
+      value: "2025-07-05",
+      source: "upload_date",
+    });
+  });
+
+  it.each(
+    SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES,
+  )("does not fallback for scheduling title dates without Date or upload fallback in $title", (testCase) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: testCase.title,
+    });
+
+    expect(fallback).toBeNull();
+  });
+
+  it.each(
+    BLOCKED_TITLE_DATE_FALLBACK_CASES,
+  )("uses upload fallback for rows that copied blocked title dates in $title", (testCase) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: testCase.title,
+      uploadDate: "2025-07-05",
+    });
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "Blocked title row",
+            description: "Model copied a non-clinical title date.",
+          },
+        ],
+      },
+      fallback,
+      "Hemoglobin 9.8 g/dL.",
+      testCase.title,
+    );
+
+    expect(fallback).toEqual({
+      value: "2025-07-05",
+      source: "upload_date",
+    });
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-07-05",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-07-05",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each(
+    BLOCKED_TITLE_DATE_FALLBACK_CASES,
+  )("omits rows that copied blocked title dates without upload fallback in $title", (testCase) => {
+    const fallback = resolveStructuredDateFallback({
+      documentTitle: testCase.title,
+    });
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "Blocked title row",
+            description: "Model copied a non-clinical title date.",
+          },
+        ],
+      },
+      fallback,
+      "Hemoglobin 9.8 g/dL.",
+      testCase.title,
+    );
+
+    expect(fallback).toBeNull();
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+    expect(result.dateReview).toEqual({
+      omittedLabResultsMissingDate: 1,
+      omittedTimelineEventsMissingDate: 1,
+    });
   });
 
   it.each(
