@@ -94,6 +94,29 @@ const ADMINISTRATIVE_ROW_DATE_CASES = [
   },
 ] as const;
 
+const LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES = [
+  {
+    label: "simplified specimen date label",
+    documentText: "标本日期: 2025年6月1日",
+    value: "2025-06-01",
+  },
+  {
+    label: "simplified sampling date label",
+    documentText: "采样日期: 2025年6月1日",
+    value: "2025-06-01",
+  },
+  {
+    label: "traditional sample collection date label",
+    documentText: "樣本採集日期: 2025年6月1日",
+    value: "2025-06-01",
+  },
+  {
+    label: "traditional sampling date label",
+    documentText: "取樣日期: 2025年6月1日",
+    value: "2025-06-01",
+  },
+] as const;
+
 describe("structured extraction normalization", () => {
   it("marks explicit lab and timeline dates as high-confidence entry dates", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -432,6 +455,49 @@ describe("structured extraction normalization", () => {
   });
 
   it.each(
+    LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES,
+  )("uses upload fallback instead of $label body evidence for row dates", (testCase) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "Localized administrative date row",
+            description: "Model copied a localized specimen/sample date label.",
+          },
+        ],
+      },
+      { value: "2025-06-08", source: "upload_date" },
+      testCase.documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-06-08",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-06-08",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it.each(
     ADMINISTRATIVE_ROW_DATE_CASES,
   )("drops row dates supported only by $label body evidence without fallback", (testCase) => {
     const result = __private__.normaliseStructuredPayload(
@@ -452,6 +518,43 @@ describe("structured extraction normalization", () => {
             eventDate: testCase.value,
             title: "Administrative date row",
             description: "Model copied an administrative date label.",
+          },
+        ],
+      },
+      undefined,
+      testCase.documentText,
+      "CBC Report.pdf",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+    expect(result.dateReview).toEqual({
+      omittedLabResultsMissingDate: 1,
+      omittedTimelineEventsMissingDate: 1,
+    });
+  });
+
+  it.each(
+    LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES,
+  )("drops row dates supported only by $label body evidence without fallback", (testCase) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: testCase.value,
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: testCase.value,
+            title: "Localized administrative date row",
+            description: "Model copied a localized specimen/sample date label.",
           },
         ],
       },
