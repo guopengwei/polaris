@@ -48,7 +48,7 @@ const BARE_REFERENCE_SECTION_HEADING_PATTERN =
 const UNRELATED_DATE_CONTEXT_PATTERN =
   /\b(?:follow[\s-]?up(?:\s+(?:date|scheduled|appointment|visit|clinic))?|scheduled(?:\s+date)?|appointment(?:\s+date)?|appt\.?|accession(?:\s+(?:date|number|no\.?|#))?)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const SCHEDULING_CURRENT_DATE_FIELD_PATTERN =
-  /\b(?:follow[\s-]?up|next|scheduled|upcoming|return)\s+(?:visit|scan|procedure|exam|examination|study|appointment)\s+date\s*[:：]?\s*$/iu;
+  /\b(?:follow[\s-]?up|next|scheduled|upcoming|return)\s+(?:visit|scan|procedure|exam|examination|study|appointment|ct|mri|pet)(?:\s+date)?\s*[:：]?\s*$/iu;
 const ADMINISTRATIVE_DATE_FIELD_PATTERN =
   /\b(?:order\s+date|date\s+ordered|release\s+date|date\s+released|released\s+date|specimen\s+date|specimen\s+collection\s+date|specimen\s+collected)\b\s*(?:[:：#-]|\b(?:for|on)\b|$)/iu;
 const LOCAL_PRIOR_DATE_CONTEXT_PATTERN =
@@ -1416,7 +1416,8 @@ function addDateMatches(
       typeof matchIndex !== "number" ||
       !isClear(raw) ||
       hasPriorDateContext(text, matchIndex, raw.length) ||
-      hasUnrelatedDateContext(text, matchIndex)
+      hasUnrelatedDateContext(text, matchIndex) ||
+      hasDemographicDateContext(text, matchIndex)
     ) {
       continue;
     }
