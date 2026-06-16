@@ -333,6 +333,19 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
+  it("rejects raw ambiguous numeric model document dates even when body text matches", () => {
+    const result = normaliseDocumentDate(
+      "04/07/2025",
+      "Report Date: 04/07/2025",
+    );
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+  });
+
   it("keeps model-normalized ambiguous report dates over lower-priority labels", () => {
     const result = normaliseDocumentDate(
       "2025-04-07",
@@ -422,6 +435,22 @@ describe("structured extraction - report date priority", () => {
       documentDateSource: null,
       documentDateConfidence: null,
     });
+  });
+
+  it.each([
+    "history of CT on 2024-12-01",
+    "history of MRI from 2024-12-01",
+  ])("does not infer document dates from English history prose %s", (documentText) => {
+    const result = normaliseDocumentDate("2024-12-01", documentText);
+
+    expect(result).toMatchObject({
+      documentDate: null,
+      documentDateSource: null,
+      documentDateConfidence: null,
+    });
+    expect(
+      __private__.resolveDocumentDate("2024-12-01", documentText),
+    ).toBeNull();
   });
 
   it("uses current labels after an English history section", () => {

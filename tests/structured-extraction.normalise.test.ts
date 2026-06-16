@@ -289,6 +289,76 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("falls back for raw ambiguous numeric lab and timeline row dates", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "04/07/2025",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "04/07/2025",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      { value: "2025-04-20", source: "upload_date" },
+      "Report Date: 04/07/2025\nHemoglobin 9.8 g/dL.",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      observedAt: "2025-04-20",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: expect.stringContaining("upload date"),
+    });
+    expect(result.timelineEvents[0]).toMatchObject({
+      eventDate: "2025-04-20",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: expect.stringContaining("upload date"),
+    });
+  });
+
+  it("drops raw ambiguous numeric lab and timeline row dates without fallback", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: 9.8,
+            unit: "g/dL",
+            referenceMin: 12,
+            referenceMax: 16,
+            date: "04/07/2025",
+          },
+        ],
+        timelineEvents: [
+          {
+            eventType: "test",
+            eventDate: "04/07/2025",
+            title: "Lab report finalized",
+            description: "CBC report finalized.",
+          },
+        ],
+      },
+      undefined,
+      "Report Date: 04/07/2025\nHemoglobin 9.8 g/dL.",
+    );
+
+    expect(result.labResults).toEqual([]);
+    expect(result.timelineEvents).toEqual([]);
+  });
+
   it("keeps same-line exam row evidence before later comparison text", () => {
     const result = __private__.normaliseStructuredPayload(
       {
@@ -1308,6 +1378,8 @@ describe("structured extraction normalization", () => {
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
     ["Medical History:", "CT chest 2024-12-01"].join("\n"),
+    "history of CT on 2024-12-01",
+    "history of MRI from 2024-12-01",
     "2024-12-01 history",
   ])("falls back for history row dates in %s", (documentText) => {
     const result = __private__.normaliseStructuredPayload(
@@ -1354,6 +1426,8 @@ describe("structured extraction normalization", () => {
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
     ["Medical History:", "CT chest 2024-12-01"].join("\n"),
+    "history of CT on 2024-12-01",
+    "history of MRI from 2024-12-01",
     "2024-12-01 history",
   ])("drops history row dates without fallback in %s", (documentText) => {
     const result = __private__.normaliseStructuredPayload(
