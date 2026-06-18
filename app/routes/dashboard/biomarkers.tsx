@@ -285,13 +285,26 @@ function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
     [readings],
   );
 
+  const assistantSummaryCopy = useMemo(
+    () => ({
+      ...td.biomarkers.assistantSummary,
+      dateUnknown: td.biomarkers.dateUnknown,
+      uploadedDateDetailTemplate: td.biomarkers.uploadedDateDetailTemplate,
+    }),
+    [
+      td.biomarkers.assistantSummary,
+      td.biomarkers.dateUnknown,
+      td.biomarkers.uploadedDateDetailTemplate,
+    ],
+  );
+
   const summary = useMemo(
     () =>
       composeLabResultSummary(normalizedReadings, {
-        copy: td.biomarkers.assistantSummary,
+        copy: assistantSummaryCopy,
         language,
       }),
-    [language, normalizedReadings, td.biomarkers.assistantSummary],
+    [assistantSummaryCopy, language, normalizedReadings],
   );
 
   const meta = useMemo(() => {

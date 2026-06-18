@@ -243,6 +243,9 @@ export function TimelineVisualization({
  const endTimestamp = now.getTime();
 
  filtered = filtered.filter((event) => {
+ if (event.dateDisplayText) {
+ return false;
+ }
  const eventDate = parseEventDate(event.date);
  if (!eventDate) {
  return false;

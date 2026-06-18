@@ -674,6 +674,103 @@ describe("biomarker is_flagged logic", () => {
     });
   });
 
+  it("does not promote upload fallback document dates to high-confidence child provenance", async () => {
+    await seedInsight({
+      schemaVersion: 1,
+      chunkCount: 3,
+      structuredExtraction: {
+        model: "existing-model",
+      },
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 1161,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "No body date; using upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        documentDate: "2026-03-09",
+        documentDateSource: "upload_date",
+        documentDateConfidence: "low",
+        documentDateNote: "No body date; using upload date.",
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "No body date; using upload date.",
+            title: "Uploaded lab report",
+            description: "Fallback-dated lab report.",
+          }),
+        ],
+      },
+    });
+
+    const document = await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(document).toMatchObject({
+      documentDate: "2026-03-09",
+      documentDateSource: "upload_date",
+      documentDateConfidence: "low",
+      documentDateNote: "No body date; using upload date.",
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventDate: "2026-03-09",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "No body date; using upload date.",
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      observedAt: "2026-03-09",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "No body date; using upload date.",
+    });
+
+    const insight = await ctx.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, jobId),
+    });
+    const metadata = JSON.parse(insight?.insightMetadata ?? "{}") as {
+      structuredExtraction?: {
+        dateReview?: Record<string, unknown>;
+      };
+    };
+    expect(metadata.structuredExtraction?.dateReview).toEqual({
+      required: true,
+      lowConfidenceTimelineEvents: 1,
+      lowConfidenceLabResults: 1,
+      omittedLabResultsMissingDate: 0,
+      omittedTimelineEventsMissingDate: 0,
+    });
+  });
+
   it("backfills document date provenance and applies authoritative provenance to child rows", async () => {
     await persistStructuredData({
       db: ctx.db,

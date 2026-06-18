@@ -180,6 +180,58 @@ describe("patient insights summaries", () => {
       expect(summary.summary).not.toContain("March 9th, 2026");
       expect(summary.updatedAt).toBeNull();
     });
+
+    it("uses localized low-confidence upload fallback copy in non-English summaries", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "lab-low-localized",
+          biomarker: "HEMOGLOBIN",
+          resultType: "numeric",
+          value: 92,
+          unit: "g/L",
+          referenceMin: 130,
+          referenceMax: 170,
+          isFlagged: true,
+          observedAt: "2026-03-09",
+          dateSource: "upload_date",
+          dateConfidence: "low",
+          dateLabel: "Date unknown",
+          dateDetail: "Uploaded 2026-03-09",
+          stringValue: null,
+          documentId: null,
+          category: "blood_counts",
+          relevanceReasons: ["outside_range", "cancer_care_monitoring"],
+          sourcePanel: "CBC",
+          clinicalNote: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings, {
+        copy: {
+          emptyNoNumeric:
+            "No hay tendencias numericas de biomarcadores para mostrar.",
+          emptyNoReadings: "Aun no hay lecturas de biomarcadores.",
+          dateLabelTemplate: " el {date}",
+          flaggedOneTemplate:
+            "Polaris marco 1 biomarcador. {biomarker} se midio en {value}{unit}{dateLabel}.",
+          flaggedManyTemplate:
+            "Polaris marco {count} biomarcadores. {biomarker} se midio en {value}{unit}{dateLabel}.",
+          inRangeOneTemplate:
+            "Este biomarcador esta dentro del rango. Ultimo registro: {biomarker} {value}{unit}{dateLabel}.",
+          inRangeManyTemplate:
+            "Los {count} biomarcadores numericos estan dentro del rango. Ultimo registro: {biomarker} {value}{unit}{dateLabel}.",
+          dateUnknown: "Fecha desconocida",
+          uploadedDateDetailTemplate: "Subido el {date}",
+        },
+        language: "es",
+      });
+
+      expect(summary.summary).toContain("Fecha desconocida");
+      expect(summary.summary).toContain("Subido el 2026-03-09");
+      expect(summary.summary).not.toContain("Date unknown");
+      expect(summary.summary).not.toContain("Uploaded 2026-03-09");
+      expect(summary.updatedAt).toBeNull();
+    });
   });
 
   describe("composeSelfReportSummary", () => {

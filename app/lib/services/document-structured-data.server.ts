@@ -62,6 +62,13 @@ type DateReviewMetadata = {
   omittedTimelineEventsMissingDate: number;
 };
 
+function isLowConfidenceUploadFallbackDate(
+  source: string | null | undefined,
+  confidence: string | null | undefined,
+) {
+  return source === "upload_date" && confidence === "low";
+}
+
 export async function persistStructuredData({
   db,
   documentId,
@@ -84,6 +91,8 @@ export async function persistStructuredData({
   const [documentRecord] = await db
     .select({
       documentDate: documents.documentDate,
+      documentDateSource: documents.documentDateSource,
+      documentDateConfidence: documents.documentDateConfidence,
     })
     .from(documents)
     .where(
@@ -119,9 +128,23 @@ export async function persistStructuredData({
   const extractedDocumentDateNote = structured.documentDateNote ?? null;
   const shouldBackfillDocumentDate =
     currentDocumentDate === null && extractedDocumentDate.length > 0;
-  const authoritativeDocumentDate =
-    currentDocumentDate ??
-    (shouldBackfillDocumentDate ? extractedDocumentDate : null);
+  const currentDocumentDateIsAuthoritative =
+    currentDocumentDate !== null &&
+    !isLowConfidenceUploadFallbackDate(
+      documentRecord.documentDateSource,
+      documentRecord.documentDateConfidence,
+    );
+  const extractedDocumentDateIsAuthoritative =
+    extractedDocumentDate.length > 0 &&
+    !isLowConfidenceUploadFallbackDate(
+      extractedDocumentDateSource,
+      extractedDocumentDateConfidence,
+    );
+  const authoritativeDocumentDate = currentDocumentDateIsAuthoritative
+    ? currentDocumentDate
+    : shouldBackfillDocumentDate && extractedDocumentDateIsAuthoritative
+      ? extractedDocumentDate
+      : null;
 
   const timelineRows =
     structured.timelineEvents.length > 0

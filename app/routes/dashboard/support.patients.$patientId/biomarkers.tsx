@@ -60,7 +60,7 @@ import {
   isTrendableBiomarker,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -268,7 +268,8 @@ export default function SupportPatientBiomarkersRoute() {
 }
 
 function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
-  const { supportWorkspace } = useTranslations();
+  const { language } = useI18n();
+  const { dashboard, supportWorkspace } = useTranslations();
   const t = supportWorkspace.biomarkers;
   const normalizedReadings = useMemo(
     () =>
@@ -279,9 +280,27 @@ function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
     [readings],
   );
 
+  const assistantSummaryCopy = useMemo(
+    () => ({
+      ...dashboard.biomarkers.assistantSummary,
+      dateUnknown: dashboard.biomarkers.dateUnknown,
+      uploadedDateDetailTemplate:
+        dashboard.biomarkers.uploadedDateDetailTemplate,
+    }),
+    [
+      dashboard.biomarkers.assistantSummary,
+      dashboard.biomarkers.dateUnknown,
+      dashboard.biomarkers.uploadedDateDetailTemplate,
+    ],
+  );
+
   const summary = useMemo(
-    () => composeLabResultSummary(normalizedReadings),
-    [normalizedReadings],
+    () =>
+      composeLabResultSummary(normalizedReadings, {
+        copy: assistantSummaryCopy,
+        language,
+      }),
+    [assistantSummaryCopy, language, normalizedReadings],
   );
 
   const meta = useMemo(() => {
