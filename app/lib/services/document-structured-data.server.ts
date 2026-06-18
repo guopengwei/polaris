@@ -15,6 +15,10 @@ import {
   patientProfiles,
   timelineEvents,
 } from "~/lib/database/schema";
+import {
+  parseInsightMetadata,
+  serializeInsightMetadata,
+} from "~/lib/documents/metadata-contracts";
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
 import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 
@@ -48,6 +52,14 @@ type PersistStructuredDataOptions = {
   jobId: string;
   structured: StructuredExtractionResult;
   logger?: PersistLogger;
+};
+
+type DateReviewMetadata = {
+  required: boolean;
+  lowConfidenceTimelineEvents: number;
+  lowConfidenceLabResults: number;
+  omittedLabResultsMissingDate: number;
+  omittedTimelineEventsMissingDate: number;
 };
 
 export async function persistStructuredData({
@@ -100,6 +112,11 @@ export async function persistStructuredData({
     typeof structured.documentDate === "string"
       ? structured.documentDate.trim()
       : "";
+  const extractedDocumentDateSource =
+    structured.documentDateSource ?? "document_date";
+  const extractedDocumentDateConfidence =
+    structured.documentDateConfidence ?? "high";
+  const extractedDocumentDateNote = structured.documentDateNote ?? null;
   const shouldBackfillDocumentDate =
     currentDocumentDate === null && extractedDocumentDate.length > 0;
   const authoritativeDocumentDate =
@@ -115,6 +132,15 @@ export async function persistStructuredData({
           sourceJobId: jobId,
           eventType: event.eventType,
           eventDate: authoritativeDocumentDate ?? event.eventDate,
+          eventDateSource: authoritativeDocumentDate
+            ? "document_date"
+            : event.eventDateSource,
+          eventDateConfidence: authoritativeDocumentDate
+            ? "high"
+            : event.eventDateConfidence,
+          eventDateNote: authoritativeDocumentDate
+            ? null
+            : (event.eventDateNote ?? null),
           title: event.title,
           description: event.description ?? "",
           metadata,
@@ -176,6 +202,15 @@ export async function persistStructuredData({
                 referenceMax: null,
                 isFlagged,
                 observedAt: authoritativeDocumentDate ?? labResult.observedAt,
+                observedAtSource: authoritativeDocumentDate
+                  ? "document_date"
+                  : labResult.observedAtSource,
+                observedAtConfidence: authoritativeDocumentDate
+                  ? "high"
+                  : labResult.observedAtConfidence,
+                observedAtNote: authoritativeDocumentDate
+                  ? null
+                  : (labResult.observedAtNote ?? null),
                 category: classification.category,
                 relevanceReasons: JSON.stringify(
                   classification.relevanceReasons,
@@ -215,6 +250,15 @@ export async function persistStructuredData({
               referenceMax: standardized.referenceMax,
               isFlagged,
               observedAt: authoritativeDocumentDate ?? labResult.observedAt,
+              observedAtSource: authoritativeDocumentDate
+                ? "document_date"
+                : labResult.observedAtSource,
+              observedAtConfidence: authoritativeDocumentDate
+                ? "high"
+                : labResult.observedAtConfidence,
+              observedAtNote: authoritativeDocumentDate
+                ? null
+                : (labResult.observedAtNote ?? null),
               category: classification.category,
               relevanceReasons: JSON.stringify(classification.relevanceReasons),
               sourcePanel: labResult.sourcePanel ?? null,
@@ -332,6 +376,19 @@ export async function persistStructuredData({
       ),
   );
 
+  const dateReviewMetadata = buildDateReviewMetadata({
+    lowConfidenceTimelineEvents: dedupedTimelineRows.filter(
+      (row) => row.eventDateConfidence === "low",
+    ).length,
+    lowConfidenceLabResults: dedupedLabResultRows.filter(
+      (row) => row.observedAtConfidence === "low",
+    ).length,
+    omittedLabResultsMissingDate:
+      structured.dateReview?.omittedLabResultsMissingDate ?? 0,
+    omittedTimelineEventsMissingDate:
+      structured.dateReview?.omittedTimelineEventsMissingDate ?? 0,
+  });
+
   if (
     dedupedLabResultRows.length < labResultRows.length ||
     dedupedTimelineRows.length < timelineRows.length
@@ -444,10 +501,28 @@ export async function persistStructuredData({
       }
     }
 
+    const [insightRecord] = await client
+      .select({
+        insightMetadata: documentInsights.insightMetadata,
+      })
+      .from(documentInsights)
+      .where(
+        and(
+          eq(documentInsights.jobId, jobId),
+          eq(documentInsights.documentId, documentId),
+          eq(documentInsights.patientId, patientId),
+        ),
+      )
+      .limit(1);
+
     await client
       .update(documentInsights)
       .set({
         clinicalImplications,
+        insightMetadata: mergeStructuredExtractionDateReview(
+          insightRecord?.insightMetadata,
+          dateReviewMetadata,
+        ),
         updatedAt: now,
       })
       .where(
@@ -470,6 +545,9 @@ export async function persistStructuredData({
         .update(documents)
         .set({
           documentDate: extractedDocumentDate,
+          documentDateSource: extractedDocumentDateSource,
+          documentDateConfidence: extractedDocumentDateConfidence,
+          documentDateNote: extractedDocumentDateNote,
           updatedAt: now,
         })
         .where(
@@ -640,6 +718,67 @@ function normalizeClinicalImplications(
     return null;
   }
   return normalized.slice(0, 10_000);
+}
+
+function buildDateReviewMetadata({
+  lowConfidenceTimelineEvents,
+  lowConfidenceLabResults,
+  omittedLabResultsMissingDate,
+  omittedTimelineEventsMissingDate,
+}: Omit<DateReviewMetadata, "required">): DateReviewMetadata {
+  const normalizedLowConfidenceTimelineEvents = normalizeCount(
+    lowConfidenceTimelineEvents,
+  );
+  const normalizedLowConfidenceLabResults = normalizeCount(
+    lowConfidenceLabResults,
+  );
+  const normalizedOmittedLabResultsMissingDate = normalizeCount(
+    omittedLabResultsMissingDate,
+  );
+  const normalizedOmittedTimelineEventsMissingDate = normalizeCount(
+    omittedTimelineEventsMissingDate,
+  );
+
+  return {
+    required:
+      normalizedLowConfidenceTimelineEvents > 0 ||
+      normalizedLowConfidenceLabResults > 0 ||
+      normalizedOmittedLabResultsMissingDate > 0 ||
+      normalizedOmittedTimelineEventsMissingDate > 0,
+    lowConfidenceTimelineEvents: normalizedLowConfidenceTimelineEvents,
+    lowConfidenceLabResults: normalizedLowConfidenceLabResults,
+    omittedLabResultsMissingDate: normalizedOmittedLabResultsMissingDate,
+    omittedTimelineEventsMissingDate:
+      normalizedOmittedTimelineEventsMissingDate,
+  };
+}
+
+function mergeStructuredExtractionDateReview(
+  existingMetadata: string | null | undefined,
+  dateReview: DateReviewMetadata,
+): string {
+  const metadata: Record<string, unknown> =
+    parseInsightMetadata(existingMetadata) ?? {};
+  const structuredExtraction = metadata.structuredExtraction;
+
+  return serializeInsightMetadata({
+    ...metadata,
+    structuredExtraction: {
+      ...(isRecord(structuredExtraction) ? structuredExtraction : {}),
+      dateReview,
+    },
+  });
+}
+
+function normalizeCount(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) {
+    return 0;
+  }
+  return Math.floor(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 async function isLatestJobForDocument(
