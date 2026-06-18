@@ -15,6 +15,7 @@ import {
 
 const DEFAULT_DATABASE = "DB";
 const DEFAULT_CONFIG = "wrangler.jsonc";
+const APPLY_BATCH_SIZE = 100;
 const MAX_SQL_PREVIEW = 20;
 
 function parseFlagValue(argv, flagName) {
@@ -350,7 +351,8 @@ export function summarizeBackfillPlan(rows) {
         sql,
       };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort(compareBackfillItems);
 
   return {
     byConfidence: countBy(items, "confidence"),
@@ -360,6 +362,16 @@ export function summarizeBackfillPlan(rows) {
     scanned: rows.length,
     total: items.length,
   };
+}
+
+function compareBackfillItems(left, right) {
+  return (
+    rowKindApplyPriority(left.rowKind) - rowKindApplyPriority(right.rowKind)
+  );
+}
+
+function rowKindApplyPriority(rowKind) {
+  return rowKind === "document" ? 1 : 0;
 }
 
 function classifyCandidateRow(row) {
@@ -471,6 +483,45 @@ function assertExpectedUpdateCount(item, changedRows) {
   }
 }
 
+function assertExpectedBatchUpdateCount(batch, changedRows) {
+  if (batch.length === 1) {
+    assertExpectedUpdateCount(batch[0], changedRows);
+    return;
+  }
+
+  if (changedRows == null) {
+    throw new Error(
+      [
+        "Unable to verify D1 changed row count for",
+        `${batch.length} backfill rows.`,
+        "Wrangler response did not include meta.changes.",
+      ].join(" "),
+    );
+  }
+
+  if (changedRows !== batch.length) {
+    throw new Error(
+      [
+        `Expected ${batch.length} D1 rows changed for backfill batch,`,
+        `got ${changedRows} D1 rows.`,
+        "At least one guarded update may be stale.",
+      ].join(" "),
+    );
+  }
+}
+
+function buildBatchSql(batch) {
+  return batch.map((item) => item.sql.trim()).join("\n\n");
+}
+
+function chunkItems(items, size) {
+  const chunks = [];
+  for (let index = 0; index < items.length; index += size) {
+    chunks.push(items.slice(index, index + size));
+  }
+  return chunks;
+}
+
 export async function runBackfill(
   options,
   {
@@ -492,10 +543,10 @@ export async function runBackfill(
   }
 
   let applied = 0;
-  for (const item of plan.items) {
-    const payload = await execute(options, item.sql);
+  for (const batch of chunkItems(plan.items, APPLY_BATCH_SIZE)) {
+    const payload = await execute(options, buildBatchSql(batch));
     const changedRows = extractD1ChangedRows(payload);
-    assertExpectedUpdateCount(item, changedRows);
+    assertExpectedBatchUpdateCount(batch, changedRows);
     applied += changedRows;
   }
 
