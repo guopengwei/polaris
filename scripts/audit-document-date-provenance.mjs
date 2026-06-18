@@ -83,6 +83,8 @@ export function buildAccountPatientsCte(emails) {
 export function classifyDerivedDate(input) {
   const {
     documentDate,
+    documentDateSource,
+    documentDateConfidence,
     rowDate,
     uploadDate,
     currentSource,
@@ -95,6 +97,15 @@ export function classifyDerivedDate(input) {
   const normalizedCurrentSource = normalizeProvenanceValue(currentSource);
   const normalizedCurrentConfidence =
     normalizeProvenanceValue(currentConfidence);
+  const normalizedDocumentDateSource =
+    normalizeProvenanceValue(documentDateSource);
+  const normalizedDocumentDateConfidence = normalizeProvenanceValue(
+    documentDateConfidence,
+  );
+  const hasAuthoritativeDocumentDate = isAuthoritativeDocumentDate({
+    confidence: normalizedDocumentDateConfidence,
+    source: normalizedDocumentDateSource,
+  });
 
   if (
     isExplicitProvenance(
@@ -105,6 +116,7 @@ export function classifyDerivedDate(input) {
       currentConfidence: normalizedCurrentConfidence,
       currentSource: normalizedCurrentSource,
       documentDate: normalizedDocumentDate,
+      hasAuthoritativeDocumentDate,
       rowDate: normalizedRowDate,
     })
   ) {
@@ -115,7 +127,7 @@ export function classifyDerivedDate(input) {
   }
 
   if (
-    !normalizedDocumentDate &&
+    !hasAuthoritativeDocumentDate &&
     normalizedRowDate &&
     normalizedUploadDate &&
     normalizedRowDate === normalizedUploadDate
@@ -124,6 +136,7 @@ export function classifyDerivedDate(input) {
   }
 
   if (
+    hasAuthoritativeDocumentDate &&
     normalizedDocumentDate &&
     normalizedRowDate &&
     normalizedRowDate === normalizedDocumentDate
@@ -157,13 +170,25 @@ function isCorrectableUploadFallback({
   currentConfidence,
   currentSource,
   documentDate,
+  hasAuthoritativeDocumentDate,
   rowDate,
 }) {
   return (
     currentSource === "upload_date" &&
     currentConfidence === "low" &&
+    hasAuthoritativeDocumentDate &&
     documentDate != null &&
     rowDate === documentDate
+  );
+}
+
+function isAuthoritativeDocumentDate({ source, confidence }) {
+  return (
+    source != null &&
+    source !== "legacy_unknown" &&
+    source !== "unknown" &&
+    source !== "upload_date" &&
+    confidence === "high"
   );
 }
 
