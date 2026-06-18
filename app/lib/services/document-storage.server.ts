@@ -3,7 +3,7 @@ import {
   createDocumentQueueMessage,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, like, notInArray } from "drizzle-orm";
 import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
@@ -591,6 +591,15 @@ export async function updatePatientDocumentMetadata({
           }
         : null),
       ...(dateChanged ? { documentDate: normalizedDate } : null),
+      ...(dateChanged
+        ? {
+            documentDateSource: normalizedDate ? "manual" : null,
+            documentDateConfidence: normalizedDate ? "high" : null,
+            documentDateNote: normalizedDate
+              ? "User-confirmed document date"
+              : null,
+          }
+        : null),
       updatedAt: now,
     })
     .where(
@@ -615,8 +624,9 @@ export async function updatePatientDocumentMetadata({
     createdAt: now,
   });
 
-  const updatedRows =
-    dateChanged && typeof normalizedDate === "string"
+  const preservedRowDateSources = ["entry_date", "title_date"];
+  const updatedRows = dateChanged
+    ? typeof normalizedDate === "string"
       ? (
           await db.batch([
             documentUpdateQuery,
@@ -624,6 +634,9 @@ export async function updatePatientDocumentMetadata({
               .update(timelineEvents)
               .set({
                 eventDate: normalizedDate,
+                eventDateSource: "manual",
+                eventDateConfidence: "high",
+                eventDateNote: null,
                 updatedAt: now,
               })
               .where(eq(timelineEvents.documentId, documentId)),
@@ -631,20 +644,63 @@ export async function updatePatientDocumentMetadata({
               .update(biomarkerResults)
               .set({
                 observedAt: normalizedDate,
+                observedAtSource: "manual",
+                observedAtConfidence: "high",
+                observedAtNote: null,
                 updatedAt: now,
               })
               .where(eq(biomarkerResults.documentId, documentId)),
             auditInsertQuery,
           ] as const)
         )[0]
-      : (await db.batch([documentUpdateQuery, auditInsertQuery] as const))[0];
+      : (
+          await db.batch([
+            documentUpdateQuery,
+            db
+              .update(timelineEvents)
+              .set({
+                eventDateSource: "legacy_unknown",
+                eventDateConfidence: "unknown",
+                eventDateNote: null,
+                updatedAt: now,
+              })
+              .where(
+                and(
+                  eq(timelineEvents.documentId, documentId),
+                  notInArray(
+                    timelineEvents.eventDateSource,
+                    preservedRowDateSources,
+                  ),
+                ),
+              ),
+            db
+              .update(biomarkerResults)
+              .set({
+                observedAtSource: "legacy_unknown",
+                observedAtConfidence: "unknown",
+                observedAtNote: null,
+                updatedAt: now,
+              })
+              .where(
+                and(
+                  eq(biomarkerResults.documentId, documentId),
+                  notInArray(
+                    biomarkerResults.observedAtSource,
+                    preservedRowDateSources,
+                  ),
+                ),
+              ),
+            auditInsertQuery,
+          ] as const)
+        )[0]
+    : (await db.batch([documentUpdateQuery, auditInsertQuery] as const))[0];
 
   const updatedRecord = updatedRows.at(0);
   if (!updatedRecord) {
     throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
-  if (dateChanged && typeof normalizedDate === "string") {
+  if (dateChanged) {
     try {
       await updatePatientContextSnapshot(db, patientId);
     } catch (error) {

@@ -425,18 +425,235 @@ describe("document storage service", () => {
       where: (fields, { eq }) => eq(fields.id, documentId),
     });
     expect(updatedDocument?.documentDate).toBe("2025-02-14");
+    expect(updatedDocument?.documentDateSource).toBe("manual");
+    expect(updatedDocument?.documentDateConfidence).toBe("high");
+    expect(updatedDocument?.documentDateNote).toBe(
+      "User-confirmed document date",
+    );
 
     const timeline = await db
       .select()
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
     expect(timeline[0]?.eventDate).toBe("2025-02-14");
+    expect(timeline[0]?.eventDateSource).toBe("manual");
+    expect(timeline[0]?.eventDateConfidence).toBe("high");
+    expect(timeline[0]?.eventDateNote).toBeNull();
 
     const biomarkers = await db
       .select()
       .from(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
     expect(biomarkers[0]?.observedAt).toBe("2025-02-14");
+    expect(biomarkers[0]?.observedAtSource).toBe("manual");
+    expect(biomarkers[0]?.observedAtConfidence).toBe("high");
+    expect(biomarkers[0]?.observedAtNote).toBeNull();
+  });
+
+  it("clears document date provenance and downgrades dependent child rows", async () => {
+    const { env, db } = context;
+    const patientId = await seedPatient();
+    const { documentId } = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file: createPdfFile("clear-date.pdf"),
+    });
+
+    const now = new Date();
+    await db
+      .update(documents)
+      .set({
+        documentDate: "2025-02-14",
+        documentDateSource: "manual",
+        documentDateConfidence: "high",
+        documentDateNote: "User-confirmed document date",
+        updatedAt: now,
+      })
+      .where(eq(documents.id, documentId));
+
+    await db.insert(timelineEvents).values([
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: null,
+        eventType: "manual-dependent",
+        eventDate: "2025-02-14",
+        eventDateSource: "document_date",
+        eventDateConfidence: "high",
+        eventDateNote: "Document-level date",
+        title: "Document date timeline",
+        description: "",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: null,
+        eventType: "upload-dependent",
+        eventDate: "2025-02-15",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: "Upload fallback",
+        title: "Upload date timeline",
+        description: "",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: null,
+        eventType: "entry-preserved",
+        eventDate: "2025-02-16",
+        eventDateSource: "entry_date",
+        eventDateConfidence: "high",
+        eventDateNote: "Explicit entry date",
+        title: "Entry date timeline",
+        description: "",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    await db.insert(biomarkerResults).values([
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: null,
+        biomarker: "CA 19-9",
+        resultType: "numeric",
+        value: 20,
+        stringValue: null,
+        unit: "U/mL",
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: "2025-02-14",
+        observedAtSource: "manual",
+        observedAtConfidence: "high",
+        observedAtNote: "Manual document date",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: null,
+        biomarker: "CEA",
+        resultType: "numeric",
+        value: 8,
+        stringValue: null,
+        unit: "ng/mL",
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: "2025-02-15",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: "Upload fallback",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId,
+        sourceJobId: null,
+        biomarker: "AFP",
+        resultType: "numeric",
+        value: 4,
+        stringValue: null,
+        unit: "ng/mL",
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: "2025-02-16",
+        observedAtSource: "title_date",
+        observedAtConfidence: "medium",
+        observedAtNote: "Title date",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    await updatePatientDocumentMetadata({
+      patientId,
+      documentId,
+      actorId: patientId,
+      documentDate: null,
+    });
+
+    const updatedDocument = await db.query.documents.findFirst({
+      where: (fields, { eq }) => eq(fields.id, documentId),
+    });
+    expect(updatedDocument?.documentDate).toBeNull();
+    expect(updatedDocument?.documentDateSource).toBeNull();
+    expect(updatedDocument?.documentDateConfidence).toBeNull();
+    expect(updatedDocument?.documentDateNote).toBeNull();
+
+    const updatedTimeline = await db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    const timelineByTitle = new Map(
+      updatedTimeline.map((event) => [event.title, event]),
+    );
+
+    expect(timelineByTitle.get("Document date timeline")).toMatchObject({
+      eventDate: "2025-02-14",
+      eventDateSource: "legacy_unknown",
+      eventDateConfidence: "unknown",
+      eventDateNote: null,
+    });
+    expect(timelineByTitle.get("Upload date timeline")).toMatchObject({
+      eventDate: "2025-02-15",
+      eventDateSource: "legacy_unknown",
+      eventDateConfidence: "unknown",
+      eventDateNote: null,
+    });
+    expect(timelineByTitle.get("Entry date timeline")).toMatchObject({
+      eventDate: "2025-02-16",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: "Explicit entry date",
+    });
+
+    const updatedBiomarkers = await db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    const biomarkerByName = new Map(
+      updatedBiomarkers.map((result) => [result.biomarker, result]),
+    );
+
+    expect(biomarkerByName.get("CA 19-9")).toMatchObject({
+      observedAt: "2025-02-14",
+      observedAtSource: "legacy_unknown",
+      observedAtConfidence: "unknown",
+      observedAtNote: null,
+    });
+    expect(biomarkerByName.get("CEA")).toMatchObject({
+      observedAt: "2025-02-15",
+      observedAtSource: "legacy_unknown",
+      observedAtConfidence: "unknown",
+      observedAtNote: null,
+    });
+    expect(biomarkerByName.get("AFP")).toMatchObject({
+      observedAt: "2025-02-16",
+      observedAtSource: "title_date",
+      observedAtConfidence: "medium",
+      observedAtNote: "Title date",
+    });
   });
 
   it("rejects invalid document date format", async () => {
