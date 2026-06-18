@@ -165,6 +165,53 @@ describe("patient dashboard date provenance", () => {
     });
   });
 
+  it("does not let a recent low-confidence upload fallback displace a known timeline row before limiting", async () => {
+    await context.db.insert(timelineEvents).values([
+      {
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        sourceJobId: null,
+        eventType: "test",
+        eventDate: "2026-03-09",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: "No body date; using upload date.",
+        title: "Fallback-dated upload",
+        description: "Uploaded report had no observed date.",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        sourceJobId: null,
+        eventType: "scan",
+        eventDate: "2025-01-15",
+        eventDateSource: "entry_date",
+        eventDateConfidence: "high",
+        eventDateNote: null,
+        title: "Confirmed clinical scan",
+        description: "Known clinical date from report body.",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const rows = await getPatientTimeline(patientId, { limit: 1 });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      title: "Confirmed clinical scan",
+      eventDate: "2025-01-15",
+      dateSource: "entry_date",
+      dateConfidence: "high",
+    });
+  });
+
   it("returns low-confidence lab dates with honest display metadata", async () => {
     await context.db.insert(biomarkerResults).values({
       id: randomUUID(),
@@ -200,6 +247,69 @@ describe("patient dashboard date provenance", () => {
       dateLabel: "Date unknown",
       dateDetail: "Uploaded 2026-03-09",
       observedAt: "2026-03-09",
+    });
+  });
+
+  it("does not let a recent low-confidence upload fallback displace a known lab row before limiting", async () => {
+    await context.db.insert(biomarkerResults).values([
+      {
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        sourceJobId: null,
+        biomarker: "HEMOGLOBIN",
+        resultType: "numeric",
+        value: 12.4,
+        stringValue: null,
+        unit: "g/dL",
+        referenceMin: 12,
+        referenceMax: 16,
+        isFlagged: false,
+        observedAt: "2026-03-09",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: "No body date; using upload date.",
+        category: "blood_counts",
+        relevanceReasons: JSON.stringify(["cancer_care_monitoring"]),
+        sourcePanel: "CBC",
+        clinicalNote: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        sourceJobId: null,
+        biomarker: "CA 19-9",
+        resultType: "numeric",
+        value: 45.2,
+        stringValue: null,
+        unit: "U/mL",
+        referenceMin: null,
+        referenceMax: 37,
+        isFlagged: true,
+        observedAt: "2025-01-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
+        category: "cancer_biomarker",
+        relevanceReasons: JSON.stringify(["oncology_relevant"]),
+        sourcePanel: "Tumor markers",
+        clinicalNote: "Above range",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const rows = await getPatientLabResults(patientId, { limit: 1 });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      biomarker: "CA 19-9",
+      observedAt: "2025-01-15",
+      dateSource: "entry_date",
+      dateConfidence: "high",
     });
   });
 
@@ -253,5 +363,52 @@ describe("patient dashboard date provenance", () => {
       "Date unknown (stored under upload date 2026-03-09 for review)",
     );
     expect(snapshot?.summary).not.toContain("| 2026-03-09 |");
+  });
+
+  it("keeps known timeline rows in patient context snapshots when low-confidence fallbacks would fill the limit", async () => {
+    await context.db.insert(timelineEvents).values([
+      ...Array.from({ length: 25 }, (_, index) => ({
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        sourceJobId: null,
+        eventType: "test",
+        eventDate: "2026-03-09",
+        eventDateSource: "upload_date" as const,
+        eventDateConfidence: "low" as const,
+        eventDateNote: "No body date; using upload date.",
+        title: `Fallback upload ${String(index + 1).padStart(2, "0")}`,
+        description: "Uploaded report had no observed date.",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      })),
+      {
+        id: randomUUID(),
+        patientId,
+        documentId: null,
+        sourceJobId: null,
+        eventType: "scan",
+        eventDate: "2025-01-15",
+        eventDateSource: "entry_date",
+        eventDateConfidence: "high",
+        eventDateNote: null,
+        title: "Confirmed clinical scan",
+        description: "Known clinical date from report body.",
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const snapshot = await ensureLatestSnapshot(context.db, patientId, {
+      language: "en",
+    });
+    const summary = snapshot?.summary ?? "";
+
+    expect(summary).toContain("Confirmed clinical scan");
+    expect(summary.indexOf("Confirmed clinical scan")).toBeLessThan(
+      summary.indexOf("Fallback upload"),
+    );
   });
 });

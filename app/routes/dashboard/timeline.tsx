@@ -35,6 +35,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getClinicalChronologyPriority } from "~/lib/services/patient-dashboard/chronology";
 import {
   formatPatientDateDisplayText,
   getPatientDateGroupLabel,
@@ -514,7 +515,10 @@ function groupTimelineEvents(
       fallbackLabel: unscheduledLabel,
       unknownLabel,
     });
-    const sortKey = parsed ? parsed.getTime() : Number.MIN_SAFE_INTEGER;
+    const sortKey =
+      getClinicalChronologyPriority(event) === 0 && parsed
+        ? parsed.getTime()
+        : Number.MIN_SAFE_INTEGER;
     if (!buckets.has(label)) {
       buckets.set(label, { events: [event], sortKey });
     } else {

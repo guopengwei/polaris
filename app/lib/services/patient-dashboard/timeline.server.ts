@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { timelineEvents } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
@@ -11,7 +11,15 @@ export async function getPatientTimeline(
 ): Promise<PatientTimelineEvent[]> {
   const rows = await db.query.timelineEvents.findMany({
     where: eq(timelineEvents.patientId, patientId),
-    orderBy: (event, { desc: orderDesc }) => [
+    orderBy: (event, { asc: orderAsc, desc: orderDesc }) => [
+      orderAsc(sql<number>`
+        CASE
+          WHEN ${event.eventDateSource} = 'upload_date'
+            AND ${event.eventDateConfidence} = 'low'
+          THEN 1
+          ELSE 0
+        END
+      `),
       orderDesc(event.eventDate),
       orderDesc(event.createdAt),
     ],

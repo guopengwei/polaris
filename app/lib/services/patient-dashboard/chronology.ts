@@ -3,6 +3,11 @@ import {
   type PatientBiomarkerReading,
 } from "./types";
 
+type DateProvenanceValue = {
+  dateSource?: string | null;
+  dateConfidence?: string | null;
+};
+
 function compareObservedAtAsc(
   left: { observedAt: string },
   right: { observedAt: string },
@@ -10,6 +15,14 @@ function compareObservedAtAsc(
   if (left.observedAt < right.observedAt) return -1;
   if (left.observedAt > right.observedAt) return 1;
   return 0;
+}
+
+export function getClinicalChronologyPriority(
+  value: DateProvenanceValue,
+): number {
+  return value.dateSource === "upload_date" && value.dateConfidence === "low"
+    ? 1
+    : 0;
 }
 
 export function selectClinicalBiomarkerTrendReadings<

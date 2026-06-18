@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import {
   classifyLabResult,
   type LabResultCategory,
@@ -102,7 +102,15 @@ export async function getPatientLabResults(
 ): Promise<PatientLabResultReading[]> {
   const rows = await db.query.biomarkerResults.findMany({
     where: eq(biomarkerResults.patientId, patientId),
-    orderBy: (result, { desc: orderDesc }) => [
+    orderBy: (result, { asc: orderAsc, desc: orderDesc }) => [
+      orderAsc(sql<number>`
+        CASE
+          WHEN ${result.observedAtSource} = 'upload_date'
+            AND ${result.observedAtConfidence} = 'low'
+          THEN 1
+          ELSE 0
+        END
+      `),
       orderDesc(result.observedAt),
       orderDesc(result.createdAt),
     ],
