@@ -450,6 +450,102 @@ describe("document storage service", () => {
     expect(biomarkers[0]?.observedAtNote).toBeNull();
   });
 
+  it("promotes matching upload-date fallback to manual provenance", async () => {
+    const { env, db } = context;
+    const patientId = await seedPatient();
+    const { documentId } = await uploadPatientDocument({
+      patientId,
+      actorId: patientId,
+      env,
+      file: createPdfFile("fallback-date.pdf"),
+    });
+
+    const now = new Date();
+    await db
+      .update(documents)
+      .set({
+        documentDate: "2026-03-09",
+        documentDateSource: "upload_date",
+        documentDateConfidence: "low",
+        documentDateNote: "Upload fallback date",
+        updatedAt: now,
+      })
+      .where(eq(documents.id, documentId));
+
+    await db.insert(timelineEvents).values({
+      id: randomUUID(),
+      patientId,
+      documentId,
+      sourceJobId: null,
+      eventType: "fallback",
+      eventDate: "2026-03-09",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "Upload fallback date",
+      title: "Upload fallback timeline",
+      description: "",
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(biomarkerResults).values({
+      id: randomUUID(),
+      patientId,
+      documentId,
+      sourceJobId: null,
+      biomarker: "CEA",
+      resultType: "numeric",
+      value: 8,
+      stringValue: null,
+      unit: "ng/mL",
+      referenceMin: null,
+      referenceMax: null,
+      isFlagged: false,
+      observedAt: "2026-03-09",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "Upload fallback date",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await updatePatientDocumentMetadata({
+      patientId,
+      documentId,
+      actorId: patientId,
+      documentDate: "2026-03-09",
+    });
+
+    const updatedDocument = await db.query.documents.findFirst({
+      where: (fields, { eq }) => eq(fields.id, documentId),
+    });
+    expect(updatedDocument?.documentDate).toBe("2026-03-09");
+    expect(updatedDocument?.documentDateSource).toBe("manual");
+    expect(updatedDocument?.documentDateConfidence).toBe("high");
+    expect(updatedDocument?.documentDateNote).toBe(
+      "User-confirmed document date",
+    );
+
+    const timeline = await db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline[0]?.eventDate).toBe("2026-03-09");
+    expect(timeline[0]?.eventDateSource).toBe("manual");
+    expect(timeline[0]?.eventDateConfidence).toBe("high");
+    expect(timeline[0]?.eventDateNote).toBeNull();
+
+    const biomarkers = await db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers[0]?.observedAt).toBe("2026-03-09");
+    expect(biomarkers[0]?.observedAtSource).toBe("manual");
+    expect(biomarkers[0]?.observedAtConfidence).toBe("high");
+    expect(biomarkers[0]?.observedAtNote).toBeNull();
+  });
+
   it("clears document date provenance and downgrades dependent child rows", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();
