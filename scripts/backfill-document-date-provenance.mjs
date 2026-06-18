@@ -1,0 +1,331 @@
+#!/usr/bin/env node
+
+import { pathToFileURL } from "node:url";
+
+import {
+  assertEmailScope,
+  buildAccountPatientsCte,
+  buildWranglerD1Args,
+  classifyDerivedDate,
+  escapeSqlString,
+  extractD1Results,
+  parseEmailList,
+  runD1Command,
+} from "./audit-document-date-provenance.mjs";
+
+const DEFAULT_DATABASE = "DB";
+const DEFAULT_CONFIG = "wrangler.jsonc";
+const MAX_SQL_PREVIEW = 20;
+
+function parseFlagValue(argv, flagName) {
+  const inline = argv.find((arg) => arg.startsWith(`--${flagName}=`));
+  if (inline) {
+    return inline.split("=").slice(1).join("=");
+  }
+
+  const flagIndex = argv.indexOf(`--${flagName}`);
+  if (flagIndex >= 0 && argv[flagIndex + 1]?.startsWith("--") === false) {
+    return argv[flagIndex + 1];
+  }
+
+  return undefined;
+}
+
+export function resolveBackfillOptions(argv = process.argv.slice(2)) {
+  const remote = argv.includes("--remote");
+  const local = argv.includes("--local");
+  const apply = argv.includes("--apply");
+  const dryRun = argv.includes("--dry-run") || !apply;
+
+  if (remote && local) {
+    throw new Error("Choose either --remote or --local, not both.");
+  }
+  if (apply && argv.includes("--dry-run")) {
+    throw new Error("Choose either --apply or --dry-run, not both.");
+  }
+
+  return {
+    apply,
+    config: parseFlagValue(argv, "config") ?? DEFAULT_CONFIG,
+    database: parseFlagValue(argv, "database") ?? DEFAULT_DATABASE,
+    dryRun,
+    emails: parseEmailList(parseFlagValue(argv, "emails")),
+    local: !remote,
+    remote,
+  };
+}
+
+const uploadDateExpression = `
+CASE
+  WHEN d.uploaded_at >= 100000000000 THEN date(d.uploaded_at / 1000, 'unixepoch')
+  ELSE date(d.uploaded_at, 'unixepoch')
+END`;
+
+const manualAuditExpression = `
+EXISTS (
+  SELECT 1
+  FROM document_audit_entries dae
+  WHERE dae.document_id = d.id
+    AND (
+      (dae.action = 'metadata_update' AND dae.notes LIKE '%documentDate ->%')
+      OR dae.action = 'manual_review_completed'
+    )
+)`;
+
+export function buildCandidateSql(emails) {
+  return `
+WITH ${buildAccountPatientsCte(emails)}
+SELECT
+  ap.owner_email,
+  ap.patient_id,
+  ap.patient_name,
+  d.id AS document_id,
+  d.title AS document_title,
+  d.document_date,
+  ${uploadDateExpression} AS upload_date,
+  'timeline' AS row_kind,
+  t.id AS row_id,
+  t.event_date AS row_date,
+  t.event_date_source AS current_source,
+  t.event_date_confidence AS current_confidence,
+  ${manualAuditExpression} AS has_manual_audit
+FROM timeline_events t
+INNER JOIN documents d ON d.id = t.document_id
+INNER JOIN account_patients ap ON ap.patient_id = t.patient_id
+
+UNION ALL
+
+SELECT
+  ap.owner_email,
+  ap.patient_id,
+  ap.patient_name,
+  d.id AS document_id,
+  d.title AS document_title,
+  d.document_date,
+  ${uploadDateExpression} AS upload_date,
+  'biomarker' AS row_kind,
+  b.id AS row_id,
+  b.observed_at AS row_date,
+  b.observed_at_source AS current_source,
+  b.observed_at_confidence AS current_confidence,
+  ${manualAuditExpression} AS has_manual_audit
+FROM biomarker_results b
+INNER JOIN documents d ON d.id = b.document_id
+INNER JOIN account_patients ap ON ap.patient_id = b.patient_id
+ORDER BY owner_email, patient_name, document_title, row_kind, row_date, row_id;
+`;
+}
+
+export function buildTimelineUpdateSql({ id, source, confidence }) {
+  return `
+UPDATE timeline_events
+SET
+  event_date_source = ${escapeSqlString(source)},
+  event_date_confidence = ${escapeSqlString(confidence)},
+  event_date_note = NULL,
+  updated_at = CAST(strftime('%s', 'now') AS INTEGER)
+WHERE id = ${escapeSqlString(id)}
+  AND (
+    event_date_source IS NOT ${escapeSqlString(source)}
+    OR event_date_confidence IS NOT ${escapeSqlString(confidence)}
+  );
+`;
+}
+
+export function buildBiomarkerUpdateSql({ id, source, confidence }) {
+  return `
+UPDATE biomarker_results
+SET
+  observed_at_source = ${escapeSqlString(source)},
+  observed_at_confidence = ${escapeSqlString(confidence)},
+  observed_at_note = NULL,
+  updated_at = CAST(strftime('%s', 'now') AS INTEGER)
+WHERE id = ${escapeSqlString(id)}
+  AND (
+    observed_at_source IS NOT ${escapeSqlString(source)}
+    OR observed_at_confidence IS NOT ${escapeSqlString(confidence)}
+  );
+`;
+}
+
+export { buildWranglerD1Args };
+
+export function summarizeBackfillPlan(rows) {
+  const items = rows
+    .map((row) => {
+      const classification = classifyCandidateRow(row);
+      const currentSource = row.current_source ?? "legacy_unknown";
+      const currentConfidence = row.current_confidence ?? "unknown";
+
+      if (
+        currentSource === classification.source &&
+        currentConfidence === classification.confidence
+      ) {
+        return null;
+      }
+
+      const sql =
+        row.row_kind === "timeline"
+          ? buildTimelineUpdateSql({
+              id: row.row_id,
+              ...classification,
+            })
+          : buildBiomarkerUpdateSql({
+              id: row.row_id,
+              ...classification,
+            });
+
+      return {
+        confidence: classification.confidence,
+        currentConfidence,
+        currentSource,
+        documentId: row.document_id,
+        documentTitle: row.document_title,
+        ownerEmail: row.owner_email,
+        patientId: row.patient_id,
+        patientName: row.patient_name,
+        rowId: row.row_id,
+        rowKind: row.row_kind,
+        rowDate: row.row_date,
+        source: classification.source,
+        sql,
+      };
+    })
+    .filter(Boolean);
+
+  return {
+    byConfidence: countBy(items, "confidence"),
+    byRowKind: countBy(items, "rowKind"),
+    bySource: countBy(items, "source"),
+    items,
+    scanned: rows.length,
+    total: items.length,
+  };
+}
+
+function classifyCandidateRow(row) {
+  return classifyDerivedDate({
+    currentConfidence: row.current_confidence,
+    currentSource: row.current_source,
+    documentDate: row.document_date,
+    hasManualAudit: row.has_manual_audit === 1 || row.has_manual_audit === true,
+    rowDate: row.row_date,
+    uploadDate: row.upload_date,
+  });
+}
+
+function countBy(items, key) {
+  return items.reduce((counts, item) => {
+    const value = item[key] ?? "unknown";
+    counts[value] = (counts[value] ?? 0) + 1;
+    return counts;
+  }, {});
+}
+
+async function loadCandidates(options) {
+  const payload = runD1Command(options, buildCandidateSql(options.emails));
+  return extractD1Results(payload);
+}
+
+async function executeUpdate(options, sql) {
+  return runD1Command(options, sql);
+}
+
+export async function runBackfill(
+  options,
+  {
+    execute = executeUpdate,
+    loadCandidates: loadCandidateRows = loadCandidates,
+  } = {},
+) {
+  assertEmailScope(options.emails);
+  const rows = await loadCandidateRows(options);
+  const plan = summarizeBackfillPlan(rows);
+
+  if (options.dryRun) {
+    printBackfillPlan(options, plan);
+    return plan;
+  }
+
+  if (!options.apply) {
+    throw new Error("Refusing to update rows without explicit --apply.");
+  }
+
+  for (const item of plan.items) {
+    await execute(options, item.sql);
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        applied: plan.total,
+        byConfidence: plan.byConfidence,
+        byRowKind: plan.byRowKind,
+        bySource: plan.bySource,
+        database: options.database,
+        target: options.remote ? "remote" : "local",
+      },
+      null,
+      2,
+    ),
+  );
+
+  return plan;
+}
+
+function printBackfillPlan(options, plan) {
+  console.log(
+    JSON.stringify(
+      {
+        byConfidence: plan.byConfidence,
+        byRowKind: plan.byRowKind,
+        bySource: plan.bySource,
+        database: options.database,
+        dryRun: true,
+        emails: options.emails,
+        preview: plan.items.slice(0, MAX_SQL_PREVIEW).map((item) => ({
+          currentConfidence: item.currentConfidence,
+          currentSource: item.currentSource,
+          documentId: item.documentId,
+          patientId: item.patientId,
+          rowId: item.rowId,
+          rowKind: item.rowKind,
+          sql: item.sql.trim(),
+          targetConfidence: item.confidence,
+          targetSource: item.source,
+        })),
+        previewLimit: MAX_SQL_PREVIEW,
+        scanned: plan.scanned,
+        target: options.remote ? "remote" : "local",
+        total: plan.total,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function printBackfillUsage() {
+  console.error(
+    [
+      "Usage:",
+      "  node scripts/backfill-document-date-provenance.mjs",
+      "    --emails owner@example.com[,other@example.com]",
+      "    [--dry-run|--apply] [--remote|--local]",
+      "    [--database DB] [--config wrangler.jsonc]",
+    ].join(" "),
+  );
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  try {
+    await runBackfill(resolveBackfillOptions());
+  } catch (error) {
+    printBackfillUsage();
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}

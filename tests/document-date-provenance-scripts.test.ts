@@ -1,0 +1,184 @@
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  buildAuditSql,
+  buildWranglerD1Args as buildAuditWranglerD1Args,
+  classifyDerivedDate,
+  escapeSqlString,
+  parseEmailList,
+  resolveAuditOptions,
+} from "../scripts/audit-document-date-provenance.mjs";
+import {
+  buildWranglerD1Args as buildBackfillWranglerD1Args,
+  buildBiomarkerUpdateSql,
+  buildCandidateSql,
+  buildTimelineUpdateSql,
+  resolveBackfillOptions,
+  runBackfill,
+  summarizeBackfillPlan,
+} from "../scripts/backfill-document-date-provenance.mjs";
+
+describe("document date provenance scripts", () => {
+  it("classifies upload-date fallback rows as low confidence", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: null,
+        rowDate: "2026-03-09",
+        uploadDate: "2026-03-09",
+      }),
+    ).toEqual({ source: "upload_date", confidence: "low" });
+  });
+
+  it("classifies rows matching the document date as high confidence", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        rowDate: "2025-02-17",
+        uploadDate: "2026-03-18",
+      }),
+    ).toEqual({ source: "document_date", confidence: "high" });
+  });
+
+  it("preserves manual high-confidence rows", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        rowDate: "2026-03-18",
+        uploadDate: "2026-03-18",
+        currentSource: "manual",
+        currentConfidence: "high",
+      }),
+    ).toEqual({ source: "manual", confidence: "high" });
+  });
+
+  it("classifies ambiguous rows as legacy unknown", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        rowDate: "2026-03-18",
+        uploadDate: "2026-03-19",
+      }),
+    ).toEqual({ source: "legacy_unknown", confidence: "unknown" });
+  });
+
+  it("escapes SQL string values and parses email lists", () => {
+    expect(parseEmailList(" tp53info@yahoo.com,Teran3@Yahoo.com ,,")).toEqual([
+      "tp53info@yahoo.com",
+      "teran3@yahoo.com",
+    ]);
+    expect(escapeSqlString("owner'o@example.com")).toBe(
+      "'owner''o@example.com'",
+    );
+  });
+
+  it("builds read-only account-scoped audit SQL", () => {
+    const sql = buildAuditSql(["owner'o@example.com", "teran3@yahoo.com"]);
+
+    expect(sql).toContain("WITH account_patients AS");
+    expect(sql).toContain("proxy_owner_id");
+    expect(sql).toContain("lower(p.email)");
+    expect(sql).toContain("lower(owner.email)");
+    expect(sql).toContain("'owner''o@example.com'");
+    expect(sql).toContain("GROUP BY owner_email, patient_id");
+    expect(sql).toContain("source");
+    expect(sql).toContain("confidence");
+    expect(sql).not.toMatch(/\bUPDATE\b|\bINSERT\b|\bDELETE\b|\bDROP\b/i);
+  });
+
+  it("builds candidate SQL and idempotent row updates", () => {
+    const candidateSql = buildCandidateSql(["tp53info@yahoo.com"]);
+    const timelineSql = buildTimelineUpdateSql({
+      id: "timeline'1",
+      source: "upload_date",
+      confidence: "low",
+    });
+    const biomarkerSql = buildBiomarkerUpdateSql({
+      id: "bio'1",
+      source: "document_date",
+      confidence: "high",
+    });
+
+    expect(candidateSql).toContain("timeline_events");
+    expect(candidateSql).toContain("biomarker_results");
+    expect(candidateSql).toContain("date(d.uploaded_at, 'unixepoch')");
+    expect(candidateSql).not.toMatch(/\bUPDATE\b/i);
+    expect(timelineSql).toContain("UPDATE timeline_events");
+    expect(timelineSql).toContain("WHERE id = 'timeline''1'");
+    expect(timelineSql).toContain("event_date_source IS NOT 'upload_date'");
+    expect(biomarkerSql).toContain("UPDATE biomarker_results");
+    expect(biomarkerSql).toContain("WHERE id = 'bio''1'");
+    expect(biomarkerSql).toContain("observed_at_confidence IS NOT 'high'");
+  });
+
+  it("builds Wrangler D1 args with config, database, json, and target", () => {
+    const auditOptions = resolveAuditOptions([
+      "--emails",
+      "tp53info@yahoo.com",
+      "--remote",
+      "--database",
+      "PROD_DB",
+      "--config",
+      "wrangler.prod.jsonc",
+    ]);
+    const backfillOptions = resolveBackfillOptions([
+      "--emails=tp53info@yahoo.com",
+      "--local",
+      "--dry-run",
+    ]);
+
+    expect(buildAuditWranglerD1Args(auditOptions, "SELECT 1;")).toEqual([
+      "exec",
+      "wrangler",
+      "d1",
+      "execute",
+      "PROD_DB",
+      "--json",
+      "--command",
+      "SELECT 1;",
+      "--config",
+      "wrangler.prod.jsonc",
+      "--remote",
+    ]);
+    expect(buildBackfillWranglerD1Args(backfillOptions, "SELECT 1;")).toEqual([
+      "exec",
+      "wrangler",
+      "d1",
+      "execute",
+      "DB",
+      "--json",
+      "--command",
+      "SELECT 1;",
+      "--config",
+      "wrangler.jsonc",
+      "--local",
+    ]);
+  });
+
+  it("summarizes a dry-run plan without executing update calls", async () => {
+    const options = resolveBackfillOptions([
+      "--emails=tp53info@yahoo.com",
+      "--dry-run",
+    ]);
+    const execute = vi.fn().mockResolvedValue([]);
+    const plan = summarizeBackfillPlan([
+      {
+        row_kind: "timeline",
+        row_id: "timeline-1",
+        document_date: null,
+        row_date: "2026-03-09",
+        upload_date: "2026-03-09",
+        current_source: "legacy_unknown",
+        current_confidence: "unknown",
+      },
+    ]);
+
+    await runBackfill(options, { execute, loadCandidates: async () => [] });
+
+    expect(plan).toMatchObject({
+      total: 1,
+      bySource: { upload_date: 1 },
+      byConfidence: { low: 1 },
+    });
+    expect(execute).not.toHaveBeenCalled();
+  });
+});
