@@ -114,6 +114,72 @@ describe("patient insights summaries", () => {
       expect(summary.flaggedCount).toBe(1);
       expect(summary.summary).toContain("HEMOGLOBIN");
     });
+
+    it("does not present low-confidence upload fallback dates as clinical dates for flagged readings", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "lab-low-flagged",
+          biomarker: "HEMOGLOBIN",
+          resultType: "numeric",
+          value: 92,
+          unit: "g/L",
+          referenceMin: 130,
+          referenceMax: 170,
+          isFlagged: true,
+          observedAt: "2026-03-09",
+          dateSource: "upload_date",
+          dateConfidence: "low",
+          dateLabel: "Date unknown",
+          dateDetail: "Uploaded 2026-03-09",
+          stringValue: null,
+          documentId: null,
+          category: "blood_counts",
+          relevanceReasons: ["outside_range", "cancer_care_monitoring"],
+          sourcePanel: "CBC",
+          clinicalNote: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings);
+
+      expect(summary.summary).toContain("Date unknown");
+      expect(summary.summary).toContain("Uploaded 2026-03-09");
+      expect(summary.summary).not.toContain("March 9th, 2026");
+      expect(summary.updatedAt).toBeNull();
+    });
+
+    it("does not present low-confidence upload fallback dates as clinical dates for latest in-range readings", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "lab-low-latest",
+          biomarker: "CEA",
+          resultType: "numeric",
+          value: 1.6,
+          unit: "ng/mL",
+          referenceMin: 0,
+          referenceMax: 3,
+          isFlagged: false,
+          observedAt: "2026-03-09",
+          dateSource: "upload_date",
+          dateConfidence: "low",
+          dateLabel: "Date unknown",
+          dateDetail: "Uploaded 2026-03-09",
+          stringValue: null,
+          documentId: null,
+          category: "cancer_biomarker",
+          relevanceReasons: ["oncology_relevant"],
+          sourcePanel: null,
+          clinicalNote: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings);
+
+      expect(summary.summary).toContain("Date unknown");
+      expect(summary.summary).toContain("Uploaded 2026-03-09");
+      expect(summary.summary).not.toContain("March 9th, 2026");
+      expect(summary.updatedAt).toBeNull();
+    });
   });
 
   describe("composeSelfReportSummary", () => {

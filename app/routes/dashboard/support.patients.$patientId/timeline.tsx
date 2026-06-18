@@ -31,6 +31,11 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
+  formatPatientDateDisplayText,
+  getPatientDateGroupLabel,
+  isLowConfidenceUploadDate,
+} from "~/lib/services/patient-dashboard/types";
+import {
   getPatientTimeline,
   type PatientTimelineEvent,
 } from "~/lib/services/patient-dashboard.server";
@@ -140,6 +145,12 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
   return {
     id: event.id,
     date: event.eventDate,
+    dateDisplayText: isLowConfidenceUploadDate(event)
+      ? formatPatientDateDisplayText(event, {
+          storedDate: event.eventDate,
+          formattedDate: event.eventDate,
+        })
+      : undefined,
     title: event.title,
     description: event.description,
     type: resolveTimelineEventType(event.eventType),
@@ -339,7 +350,10 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
                           {event.title}
                         </CardTitle>
                         <time className="text-muted-foreground text-xs">
-                          {formatEventDate(event.eventDate)}
+                          {formatPatientDateDisplayText(event, {
+                            storedDate: event.eventDate,
+                            formattedDate: formatEventDate(event.eventDate),
+                          })}
                         </time>
                       </div>
                       {event.description && (
@@ -389,9 +403,11 @@ function groupTimelineEvents(
 
   for (const event of events) {
     const parsed = parseTimelineDate(event.eventDate);
-    const period = parsed
-      ? monthYearFormatter.format(parsed)
-      : unscheduledLabel;
+    const period = getPatientDateGroupLabel(event, {
+      storedDate: event.eventDate,
+      formattedDate: parsed ? monthYearFormatter.format(parsed) : null,
+      fallbackLabel: unscheduledLabel,
+    });
     const existing = groupedMap.get(period) || [];
     existing.push(event);
     groupedMap.set(period, existing);
@@ -457,7 +473,10 @@ function buildTimelineCsv(
     headers.description,
   ];
   const rows = events.map((event) => [
-    event.eventDate,
+    formatPatientDateDisplayText(event, {
+      storedDate: event.eventDate,
+      formattedDate: event.eventDate,
+    }),
     event.eventType,
     event.title,
     event.description || "",

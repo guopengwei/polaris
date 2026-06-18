@@ -36,6 +36,11 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
+  formatPatientDateDisplayText,
+  getPatientDateGroupLabel,
+  isLowConfidenceUploadDate,
+} from "~/lib/services/patient-dashboard/types";
+import {
   getPatientTimeline,
   type PatientTimelineEvent,
 } from "~/lib/services/patient-dashboard.server";
@@ -144,6 +149,12 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
   return {
     id: event.id,
     date: event.eventDate,
+    dateDisplayText: isLowConfidenceUploadDate(event)
+      ? formatPatientDateDisplayText(event, {
+          storedDate: event.eventDate,
+          formattedDate: event.eventDate,
+        })
+      : undefined,
     title: event.title,
     description: event.description,
     type: resolveTimelineEventType(event.eventType),
@@ -434,8 +445,8 @@ function TimelineEventItem({
             <ClockIcon className="size-3" aria-hidden />
             {isLowConfidenceUploadDate ? (
               <DateConfidenceBadge
-                label={t.dateUnknown}
-                detail={lowConfidenceDateDetail}
+                label={event.dateLabel ?? t.dateUnknown}
+                detail={event.dateDetail ?? lowConfidenceDateDetail}
               />
             ) : (
               formattedDate
@@ -473,7 +484,11 @@ function groupTimelineEvents(
 
   for (const event of events) {
     const parsed = parseTimelineDate(event.eventDate);
-    const label = parsed ? monthYearFormatter.format(parsed) : unscheduledLabel;
+    const label = getPatientDateGroupLabel(event, {
+      storedDate: event.eventDate,
+      formattedDate: parsed ? monthYearFormatter.format(parsed) : null,
+      fallbackLabel: unscheduledLabel,
+    });
     const sortKey = parsed ? parsed.getTime() : Number.MIN_SAFE_INTEGER;
     if (!buckets.has(label)) {
       buckets.set(label, { events: [event], sortKey });
@@ -515,14 +530,10 @@ function buildTimelineCsv(
   ];
   const rows = events.map((event) => {
     const parsed = parseTimelineDate(event.eventDate);
-    const dateValue =
-      event.dateConfidence === "low" && event.dateSource === "upload_date"
-        ? `${event.dateLabel ?? "Date unknown"}${
-            event.dateDetail ? ` (${event.dateDetail})` : ""
-          }`
-        : parsed
-          ? formatIsoCalendarDate(parsed)
-          : event.eventDate;
+    const dateValue = formatPatientDateDisplayText(event, {
+      storedDate: event.eventDate,
+      formattedDate: parsed ? formatIsoCalendarDate(parsed) : event.eventDate,
+    });
     const typeLabel =
       eventTypeLabels?.[event.eventType ?? ""] ??
       formatEventType(event.eventType);

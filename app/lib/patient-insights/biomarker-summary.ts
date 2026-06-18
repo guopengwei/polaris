@@ -1,4 +1,8 @@
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import {
+  formatPatientDateDisplayText,
+  isLowConfidenceUploadDate,
+} from "~/lib/services/patient-dashboard/types";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 import { formatBiomarkerDate } from "./date-format";
@@ -38,6 +42,24 @@ const defaultBiomarkerSummaryCopy: BiomarkerSummaryCopy = {
   inRangeManyTemplate:
     "All {count} numeric biomarkers are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
 };
+
+function formatSummaryReadingDate(
+  reading: PatientBiomarkerReading,
+  language?: string,
+) {
+  return formatPatientDateDisplayText(reading, {
+    storedDate: reading.observedAt,
+    formattedDate: formatBiomarkerDate(reading.observedAt, { language }),
+  });
+}
+
+function resolveSummaryUpdatedAt(reading: PatientBiomarkerReading) {
+  if (isLowConfidenceUploadDate(reading)) {
+    return null;
+  }
+
+  return `${reading.observedAt}T00:00:00Z`;
+}
 
 export function composeBiomarkerSummary(
   readings: PatientBiomarkerReading[],
@@ -85,12 +107,10 @@ export function composeBiomarkerSummary(
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1))[0];
 
-  const latestDate = formatBiomarkerDate(latest.observedAt, { language });
+  const latestDate = formatSummaryReadingDate(latest, language);
 
   if (flagged.length > 0 && latestFlagged) {
-    const flaggedDate = formatBiomarkerDate(latestFlagged.observedAt, {
-      language,
-    });
+    const flaggedDate = formatSummaryReadingDate(latestFlagged, language);
     const unit = latestFlagged.unit ? ` ${latestFlagged.unit}` : "";
     const dateLabel = flaggedDate
       ? copy.dateLabelTemplate.replace("{date}", flaggedDate)
@@ -106,7 +126,7 @@ export function composeBiomarkerSummary(
     return {
       summary,
       tone: "critical",
-      updatedAt: `${latest.observedAt}T00:00:00Z`,
+      updatedAt: resolveSummaryUpdatedAt(latest),
       flaggedCount: flagged.length,
       trackedCount,
     };
@@ -130,7 +150,7 @@ export function composeBiomarkerSummary(
   return {
     summary,
     tone: "info",
-    updatedAt: `${latest.observedAt}T00:00:00Z`,
+    updatedAt: resolveSummaryUpdatedAt(latest),
     flaggedCount: flagged.length,
     trackedCount,
   };

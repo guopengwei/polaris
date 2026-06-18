@@ -69,6 +69,7 @@ function differenceInCalendarDays(left: Date, right: Date) {
 export interface TimelineEvent {
  id: string;
  date: string;
+ dateDisplayText?: string;
  title: string;
  description?: string;
  type:
@@ -277,7 +278,7 @@ export function TimelineVisualization({
  const csvContent = [
  headers,
  ...filteredEvents.map((event) => [
- formatEventDateForCsv(event.date),
+ event.dateDisplayText ?? formatEventDateForCsv(event.date),
  event.type,
  event.title,
  event.description || "",
@@ -403,12 +404,14 @@ export function TimelineVisualization({
  const eventConfig = getEventStyle(event.type);
  const Icon = eventConfig.icon;
  const eventDate = parseEventDate(event.date);
- const daysAgo = eventDate
+ const daysAgo = event.dateDisplayText
+ ? null
+ : eventDate
  ? differenceInCalendarDays(new Date(), eventDate)
  : null;
- const dateLabel = eventDate
+ const dateLabel = event.dateDisplayText ?? (eventDate
  ? dateShortFormatter.format(eventDate)
- : event.date;
+ : event.date);
 
  return (
  <div
@@ -576,9 +579,9 @@ export function CompactTimeline({
  const eventConfig = getEventStyle(event.type);
  const Icon = eventConfig.icon;
  const eventDate = parseEventDate(event.date);
- const formattedDate = eventDate
+ const formattedDate = event.dateDisplayText ?? (eventDate
  ? dateFormatter.format(eventDate)
- : event.date;
+ : event.date);
 
  return (
  <div key={event.id} className="flex items-start gap-3">
