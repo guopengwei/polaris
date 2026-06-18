@@ -51,6 +51,38 @@ describe("document date provenance scripts", () => {
     ).toEqual({ source: "manual", confidence: "high" });
   });
 
+  it("does not promote ambiguous rows with generic manual audit evidence", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        rowDate: "2026-03-18",
+        uploadDate: "2026-03-19",
+        currentSource: "legacy_unknown",
+        currentConfidence: "unknown",
+        hasManualAudit: true,
+      }),
+    ).toEqual({ source: "legacy_unknown", confidence: "unknown" });
+
+    expect(
+      summarizeBackfillPlan([
+        {
+          row_kind: "timeline",
+          row_id: "timeline-legacy",
+          document_date: "2025-02-17",
+          row_date: "2026-03-18",
+          upload_date: "2026-03-19",
+          current_source: "legacy_unknown",
+          current_confidence: "unknown",
+          has_manual_audit: 1,
+        },
+      ]),
+    ).toMatchObject({
+      total: 0,
+      bySource: {},
+      byConfidence: {},
+    });
+  });
+
   it("classifies ambiguous rows as legacy unknown", () => {
     expect(
       classifyDerivedDate({

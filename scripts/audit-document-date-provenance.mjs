@@ -87,13 +87,9 @@ export function classifyDerivedDate(input) {
     uploadDate,
     currentSource,
     currentConfidence,
-    hasManualAudit = false,
   } = input;
 
-  if (
-    hasManualAudit ||
-    (currentSource === "manual" && currentConfidence === "high")
-  ) {
+  if (currentSource === "manual" && currentConfidence === "high") {
     return { source: "manual", confidence: "high" };
   }
 
