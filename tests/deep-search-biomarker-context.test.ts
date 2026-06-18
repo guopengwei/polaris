@@ -10,6 +10,7 @@ import {
 import { createTestContext } from "./utils/test-env";
 
 type PatientContextSnapshot = typeof patientContextSnapshots.$inferSelect;
+type BiomarkerResultInsert = typeof biomarkerResults.$inferInsert;
 
 describe("deep-search biomarker context date provenance", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -17,6 +18,60 @@ describe("deep-search biomarker context date provenance", () => {
 
   const patientId = randomUUID();
   const now = new Date("2026-03-09T12:00:00.000Z");
+
+  function buildSnapshot(id = randomUUID()): PatientContextSnapshot {
+    return {
+      id,
+      patientId,
+      snapshotLevel: "patient",
+      schemaVersion: 1,
+      inputHash: `${id}-hash`,
+      documentIds: "[]",
+      documentCount: 0,
+      summary: "Patient context summary.",
+      metadata: null,
+      tokenCount: null,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    };
+  }
+
+  function makeBiomarkerResult({
+    biomarker,
+    observedAt,
+    ...overrides
+  }: Partial<BiomarkerResultInsert> &
+    Pick<
+      BiomarkerResultInsert,
+      "biomarker" | "observedAt"
+    >): BiomarkerResultInsert {
+    return {
+      id: randomUUID(),
+      patientId,
+      documentId: null,
+      sourceJobId: null,
+      biomarker,
+      resultType: "qualitative",
+      value: null,
+      stringValue: "Detected",
+      unit: "",
+      referenceMin: null,
+      referenceMax: null,
+      isFlagged: false,
+      observedAt,
+      observedAtSource: "document_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+      category: "cancer_biomarker",
+      relevanceReasons: JSON.stringify(["oncology_relevant"]),
+      sourcePanel: "NGS",
+      clinicalNote: null,
+      createdAt: now,
+      updatedAt: now,
+      ...overrides,
+    };
+  }
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
@@ -138,5 +193,95 @@ describe("deep-search biomarker context date provenance", () => {
     expect(deepSearchContext.biomarkerContext).not.toContain(
       "KRAS: G12D (Observed 2026-03-09)",
     );
+  });
+
+  it("filters cancer biomarkers before applying the context limit", async () => {
+    await context.db.insert(biomarkerResults).values([
+      makeBiomarkerResult({
+        biomarker: "ALT",
+        stringValue: "56",
+        observedAt: "2026-03-12",
+        category: "other_relevant",
+        relevanceReasons: JSON.stringify(["commonly_monitored"]),
+        sourcePanel: "CMP",
+      }),
+      makeBiomarkerResult({
+        biomarker: "Hemoglobin",
+        stringValue: "10.2",
+        observedAt: "2026-03-11",
+        category: "other_relevant",
+        relevanceReasons: JSON.stringify(["outside_range"]),
+        sourcePanel: "CBC",
+      }),
+      makeBiomarkerResult({
+        biomarker: "EGFR",
+        stringValue: "L858R",
+        observedAt: "2026-02-20",
+      }),
+    ]);
+
+    const deepSearchContext = await buildDeepSearchContext(patientId, {
+      biomarkerLimit: 1,
+      snapshot: buildSnapshot(),
+      uiLanguage: "en",
+    });
+
+    expect(deepSearchContext.biomarkerContext).toContain(
+      "EGFR: L858R (Observed 2026-02-20)",
+    );
+    expect(deepSearchContext.biomarkerContext).not.toContain("ALT");
+    expect(deepSearchContext.biomarkerContext).not.toContain("Hemoglobin");
+  });
+
+  it("prioritizes known clinical biomarker dates before upload fallbacks when limited", async () => {
+    await context.db.insert(biomarkerResults).values([
+      makeBiomarkerResult({
+        biomarker: "KRAS",
+        stringValue: "G12D-1",
+        observedAt: "2026-03-12",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: "No body date; using upload date.",
+      }),
+      makeBiomarkerResult({
+        biomarker: "NRAS",
+        stringValue: "Q61K",
+        observedAt: "2026-03-11",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: "No body date; using upload date.",
+      }),
+      makeBiomarkerResult({
+        biomarker: "BRAF",
+        stringValue: "V600E",
+        observedAt: "2026-03-10",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: "No body date; using upload date.",
+      }),
+      makeBiomarkerResult({
+        biomarker: "EGFR",
+        stringValue: "exon 19 deletion",
+        observedAt: "2026-02-15",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+      }),
+    ]);
+
+    const deepSearchContext = await buildDeepSearchContext(patientId, {
+      biomarkerLimit: 2,
+      snapshot: buildSnapshot(),
+      uiLanguage: "en",
+    });
+
+    expect(deepSearchContext.biomarkerContext).toContain(
+      "EGFR: exon 19 deletion (Observed 2026-02-15)",
+    );
+    expect(deepSearchContext.biomarkerContext.split("\n")).toHaveLength(2);
+    expect(deepSearchContext.biomarkerContext).toContain(
+      "KRAS: G12D-1 (Observed Date unknown (Uploaded 2026-03-12))",
+    );
+    expect(deepSearchContext.biomarkerContext).not.toContain("NRAS");
+    expect(deepSearchContext.biomarkerContext).not.toContain("BRAF");
   });
 });
