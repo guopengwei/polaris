@@ -89,13 +89,30 @@ export function classifyDerivedDate(input) {
     currentConfidence,
   } = input;
 
-  if (currentSource === "manual" && currentConfidence === "high") {
-    return { source: "manual", confidence: "high" };
-  }
-
   const normalizedDocumentDate = normalizeDate(documentDate);
   const normalizedRowDate = normalizeDate(rowDate);
   const normalizedUploadDate = normalizeDate(uploadDate);
+  const normalizedCurrentSource = normalizeProvenanceValue(currentSource);
+  const normalizedCurrentConfidence =
+    normalizeProvenanceValue(currentConfidence);
+
+  if (
+    isExplicitProvenance(
+      normalizedCurrentSource,
+      normalizedCurrentConfidence,
+    ) &&
+    !isCorrectableUploadFallback({
+      currentConfidence: normalizedCurrentConfidence,
+      currentSource: normalizedCurrentSource,
+      documentDate: normalizedDocumentDate,
+      rowDate: normalizedRowDate,
+    })
+  ) {
+    return {
+      source: normalizedCurrentSource,
+      confidence: normalizedCurrentConfidence,
+    };
+  }
 
   if (
     !normalizedDocumentDate &&
@@ -115,6 +132,39 @@ export function classifyDerivedDate(input) {
   }
 
   return { source: "legacy_unknown", confidence: "unknown" };
+}
+
+function normalizeProvenanceValue(value) {
+  if (value == null) {
+    return null;
+  }
+
+  const normalized = String(value).trim();
+  return normalized || null;
+}
+
+function isExplicitProvenance(source, confidence) {
+  return (
+    source != null &&
+    confidence != null &&
+    source !== "legacy_unknown" &&
+    source !== "unknown" &&
+    confidence !== "unknown"
+  );
+}
+
+function isCorrectableUploadFallback({
+  currentConfidence,
+  currentSource,
+  documentDate,
+  rowDate,
+}) {
+  return (
+    currentSource === "upload_date" &&
+    currentConfidence === "low" &&
+    documentDate != null &&
+    rowDate === documentDate
+  );
 }
 
 function normalizeDate(value) {

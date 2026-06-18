@@ -51,6 +51,66 @@ describe("document date provenance scripts", () => {
     ).toEqual({ source: "manual", confidence: "high" });
   });
 
+  it("preserves explicit entry-date provenance", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        rowDate: "2026-03-18",
+        uploadDate: "2026-03-18",
+        currentSource: "entry_date",
+        currentConfidence: "high",
+      }),
+    ).toEqual({ source: "entry_date", confidence: "high" });
+
+    expect(
+      summarizeBackfillPlan([
+        {
+          row_kind: "timeline",
+          row_id: "timeline-entry-date",
+          document_date: "2025-02-17",
+          row_date: "2026-03-18",
+          upload_date: "2026-03-18",
+          current_source: "entry_date",
+          current_confidence: "high",
+        },
+      ]),
+    ).toMatchObject({
+      total: 0,
+      bySource: {},
+      byConfidence: {},
+    });
+  });
+
+  it("preserves explicit title-date provenance", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        rowDate: "2026-03-18",
+        uploadDate: "2026-03-18",
+        currentSource: "title_date",
+        currentConfidence: "medium",
+      }),
+    ).toEqual({ source: "title_date", confidence: "medium" });
+
+    expect(
+      summarizeBackfillPlan([
+        {
+          row_kind: "biomarker",
+          row_id: "biomarker-title-date",
+          document_date: "2025-02-17",
+          row_date: "2026-03-18",
+          upload_date: "2026-03-18",
+          current_source: "title_date",
+          current_confidence: "medium",
+        },
+      ]),
+    ).toMatchObject({
+      total: 0,
+      bySource: {},
+      byConfidence: {},
+    });
+  });
+
   it("does not promote ambiguous rows with generic manual audit evidence", () => {
     expect(
       classifyDerivedDate({
@@ -121,24 +181,50 @@ describe("document date provenance scripts", () => {
     const candidateSql = buildCandidateSql(["tp53info@yahoo.com"]);
     const timelineSql = buildTimelineUpdateSql({
       id: "timeline'1",
+      patientId: "patient'1",
+      documentId: "doc'1",
+      rowDate: "2026-03-09",
+      currentSource: "legacy_unknown",
+      currentConfidence: "unknown",
       source: "upload_date",
       confidence: "low",
     });
     const biomarkerSql = buildBiomarkerUpdateSql({
       id: "bio'1",
+      patientId: "patient'2",
+      documentId: "doc'2",
+      rowDate: "2025-02-17",
+      currentSource: "upload_date",
+      currentConfidence: "low",
       source: "document_date",
       confidence: "high",
     });
 
     expect(candidateSql).toContain("timeline_events");
     expect(candidateSql).toContain("biomarker_results");
+    expect(candidateSql).toContain(
+      "INNER JOIN documents d ON d.id = t.document_id AND d.patient_id = t.patient_id",
+    );
+    expect(candidateSql).toContain(
+      "INNER JOIN documents d ON d.id = b.document_id AND d.patient_id = b.patient_id",
+    );
     expect(candidateSql).toContain("date(d.uploaded_at, 'unixepoch')");
     expect(candidateSql).not.toMatch(/\bUPDATE\b/i);
     expect(timelineSql).toContain("UPDATE timeline_events");
     expect(timelineSql).toContain("WHERE id = 'timeline''1'");
+    expect(timelineSql).toContain("AND patient_id = 'patient''1'");
+    expect(timelineSql).toContain("AND document_id = 'doc''1'");
+    expect(timelineSql).toContain("AND event_date IS '2026-03-09'");
+    expect(timelineSql).toContain("AND event_date_source IS 'legacy_unknown'");
+    expect(timelineSql).toContain("AND event_date_confidence IS 'unknown'");
     expect(timelineSql).toContain("event_date_source IS NOT 'upload_date'");
     expect(biomarkerSql).toContain("UPDATE biomarker_results");
     expect(biomarkerSql).toContain("WHERE id = 'bio''1'");
+    expect(biomarkerSql).toContain("AND patient_id = 'patient''2'");
+    expect(biomarkerSql).toContain("AND document_id = 'doc''2'");
+    expect(biomarkerSql).toContain("AND observed_at IS '2025-02-17'");
+    expect(biomarkerSql).toContain("AND observed_at_source IS 'upload_date'");
+    expect(biomarkerSql).toContain("AND observed_at_confidence IS 'low'");
     expect(biomarkerSql).toContain("observed_at_confidence IS NOT 'high'");
   });
 

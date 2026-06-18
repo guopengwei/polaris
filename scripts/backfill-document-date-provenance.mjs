@@ -78,7 +78,7 @@ SELECT
   t.event_date_source AS current_source,
   t.event_date_confidence AS current_confidence
 FROM timeline_events t
-INNER JOIN documents d ON d.id = t.document_id
+INNER JOIN documents d ON d.id = t.document_id AND d.patient_id = t.patient_id
 INNER JOIN account_patients ap ON ap.patient_id = t.patient_id
 
 UNION ALL
@@ -97,13 +97,22 @@ SELECT
   b.observed_at_source AS current_source,
   b.observed_at_confidence AS current_confidence
 FROM biomarker_results b
-INNER JOIN documents d ON d.id = b.document_id
+INNER JOIN documents d ON d.id = b.document_id AND d.patient_id = b.patient_id
 INNER JOIN account_patients ap ON ap.patient_id = b.patient_id
 ORDER BY owner_email, patient_name, document_title, row_kind, row_date, row_id;
 `;
 }
 
-export function buildTimelineUpdateSql({ id, source, confidence }) {
+export function buildTimelineUpdateSql({
+  id,
+  patientId,
+  documentId,
+  rowDate,
+  currentSource,
+  currentConfidence,
+  source,
+  confidence,
+}) {
   return `
 UPDATE timeline_events
 SET
@@ -112,6 +121,11 @@ SET
   event_date_note = NULL,
   updated_at = CAST(strftime('%s', 'now') AS INTEGER)
 WHERE id = ${escapeSqlString(id)}
+  ${buildUpdateGuard("patient_id", patientId, "=")}
+  ${buildUpdateGuard("document_id", documentId, "=")}
+  ${buildUpdateGuard("event_date", rowDate)}
+  ${buildUpdateGuard("event_date_source", currentSource)}
+  ${buildUpdateGuard("event_date_confidence", currentConfidence)}
   AND (
     event_date_source IS NOT ${escapeSqlString(source)}
     OR event_date_confidence IS NOT ${escapeSqlString(confidence)}
@@ -119,7 +133,16 @@ WHERE id = ${escapeSqlString(id)}
 `;
 }
 
-export function buildBiomarkerUpdateSql({ id, source, confidence }) {
+export function buildBiomarkerUpdateSql({
+  id,
+  patientId,
+  documentId,
+  rowDate,
+  currentSource,
+  currentConfidence,
+  source,
+  confidence,
+}) {
   return `
 UPDATE biomarker_results
 SET
@@ -128,11 +151,28 @@ SET
   observed_at_note = NULL,
   updated_at = CAST(strftime('%s', 'now') AS INTEGER)
 WHERE id = ${escapeSqlString(id)}
+  ${buildUpdateGuard("patient_id", patientId, "=")}
+  ${buildUpdateGuard("document_id", documentId, "=")}
+  ${buildUpdateGuard("observed_at", rowDate)}
+  ${buildUpdateGuard("observed_at_source", currentSource)}
+  ${buildUpdateGuard("observed_at_confidence", currentConfidence)}
   AND (
     observed_at_source IS NOT ${escapeSqlString(source)}
     OR observed_at_confidence IS NOT ${escapeSqlString(confidence)}
   );
 `;
+}
+
+function buildUpdateGuard(column, value, operator = "IS") {
+  if (value === undefined) {
+    return "";
+  }
+
+  return `AND ${column} ${operator} ${sqlValue(value)}`;
+}
+
+function sqlValue(value) {
+  return value == null ? "NULL" : escapeSqlString(value);
 }
 
 export { buildWranglerD1Args };
@@ -155,10 +195,20 @@ export function summarizeBackfillPlan(rows) {
         row.row_kind === "timeline"
           ? buildTimelineUpdateSql({
               id: row.row_id,
+              currentConfidence: row.current_confidence,
+              currentSource: row.current_source,
+              documentId: row.document_id,
+              patientId: row.patient_id,
+              rowDate: row.row_date,
               ...classification,
             })
           : buildBiomarkerUpdateSql({
               id: row.row_id,
+              currentConfidence: row.current_confidence,
+              currentSource: row.current_source,
+              documentId: row.document_id,
+              patientId: row.patient_id,
+              rowDate: row.row_date,
               ...classification,
             });
 
