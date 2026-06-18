@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
   classifyLabResult,
@@ -126,23 +126,29 @@ export async function persistStructuredData({
   const extractedDocumentDateConfidence =
     structured.documentDateConfidence ?? "high";
   const extractedDocumentDateNote = structured.documentDateNote ?? null;
-  const shouldBackfillDocumentDate =
-    currentDocumentDate === null && extractedDocumentDate.length > 0;
-  const currentDocumentDateIsAuthoritative =
+  const currentDocumentDateIsLowConfidenceUploadFallback =
     currentDocumentDate !== null &&
-    !isLowConfidenceUploadFallbackDate(
+    isLowConfidenceUploadFallbackDate(
       documentRecord.documentDateSource,
       documentRecord.documentDateConfidence,
     );
+  const currentDocumentDateIsAuthoritative =
+    currentDocumentDate !== null &&
+    !currentDocumentDateIsLowConfidenceUploadFallback;
   const extractedDocumentDateIsAuthoritative =
     extractedDocumentDate.length > 0 &&
     !isLowConfidenceUploadFallbackDate(
       extractedDocumentDateSource,
       extractedDocumentDateConfidence,
     );
+  const shouldPersistDocumentDate =
+    extractedDocumentDate.length > 0 &&
+    (currentDocumentDate === null ||
+      (currentDocumentDateIsLowConfidenceUploadFallback &&
+        extractedDocumentDateIsAuthoritative));
   const authoritativeDocumentDate = currentDocumentDateIsAuthoritative
     ? currentDocumentDate
-    : shouldBackfillDocumentDate && extractedDocumentDateIsAuthoritative
+    : shouldPersistDocumentDate && extractedDocumentDateIsAuthoritative
       ? extractedDocumentDate
       : null;
 
@@ -563,7 +569,7 @@ export async function persistStructuredData({
       now,
     });
 
-    if (shouldBackfillDocumentDate) {
+    if (shouldPersistDocumentDate) {
       await client
         .update(documents)
         .set({
@@ -577,7 +583,13 @@ export async function persistStructuredData({
           and(
             eq(documents.id, documentId),
             eq(documents.patientId, patientId),
-            isNull(documents.documentDate),
+            or(
+              isNull(documents.documentDate),
+              and(
+                eq(documents.documentDateSource, "upload_date"),
+                eq(documents.documentDateConfidence, "low"),
+              ),
+            ),
           ),
         );
     }
@@ -616,7 +628,7 @@ export async function persistStructuredData({
     labResults: structuredLabResults.length,
     entities: entityRows.length,
     hasClinicalImplications: Boolean(clinicalImplications),
-    documentDatePersisted: shouldBackfillDocumentDate,
+    documentDatePersisted: shouldPersistDocumentDate,
     authoritativeDocumentDate,
   });
 }

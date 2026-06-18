@@ -771,6 +771,127 @@ describe("biomarker is_flagged logic", () => {
     });
   });
 
+  it("upgrades upload fallback document dates on later high-confidence extraction", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 1161,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "No body date; using upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        documentDate: "2026-03-09",
+        documentDateSource: "upload_date",
+        documentDateConfidence: "low",
+        documentDateNote: "No body date; using upload date.",
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "No body date; using upload date.",
+            title: "Uploaded lab report",
+            description: "Fallback-dated lab report.",
+          }),
+        ],
+      },
+    });
+
+    const reprocessJobId = randomUUID();
+    await ctx.db.insert(documentProcessingJobs).values({
+      id: reprocessJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      queuedAt: new Date(now.getTime() + 1000),
+      updatedAt: new Date(now.getTime() + 1000),
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId: reprocessJobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 450,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "Fallback from upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        documentDate: "2026-03-10",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: "Report Date field.",
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "Fallback from upload date.",
+            title: "CA 19-9 panel",
+            description: "Tumor marker panel.",
+          }),
+        ],
+      },
+    });
+
+    const document = await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(document).toMatchObject({
+      documentDate: "2026-03-10",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: "Report Date field.",
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventDate: "2026-03-10",
+      eventDateSource: "document_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      observedAt: "2026-03-10",
+      observedAtSource: "document_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+  });
+
   it("backfills document date provenance and applies authoritative provenance to child rows", async () => {
     await persistStructuredData({
       db: ctx.db,
