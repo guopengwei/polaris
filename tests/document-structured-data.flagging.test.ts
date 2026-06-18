@@ -186,6 +186,23 @@ describe("biomarker is_flagged logic", () => {
     });
   }
 
+  async function seedOtherDocument() {
+    const otherDocumentId = randomUUID();
+    await ctx.db.insert(documents).values({
+      id: otherDocumentId,
+      patientId,
+      storageKey: `test/${otherDocumentId}`,
+      checksum: `checksum-${otherDocumentId}`,
+      contentType: "application/pdf",
+      sizeBytes: 1000,
+      status: "ready",
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return otherDocumentId;
+  }
+
   it("flags numeric biomarker above referenceMax when referenceMin is null", async () => {
     await persistStructuredData({
       db: ctx.db,
@@ -691,6 +708,122 @@ describe("biomarker is_flagged logic", () => {
       lowConfidenceLabResults: 1,
       omittedLabResultsMissingDate: 0,
       omittedTimelineEventsMissingDate: 0,
+    });
+  });
+
+  it("keeps a high-confidence biomarker when only a cross-document upload fallback duplicate exists", async () => {
+    const otherDocumentId = await seedOtherDocument();
+    await ctx.db.insert(biomarkerResults).values({
+      id: randomUUID(),
+      patientId,
+      documentId: otherDocumentId,
+      sourceJobId: null,
+      biomarker: "CA 19-9",
+      resultType: "numeric",
+      value: 1161,
+      stringValue: null,
+      unit: "U/mL",
+      referenceMin: null,
+      referenceMax: 37,
+      isFlagged: true,
+      observedAt: "2026-03-09",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "No body date; using upload date.",
+      category: "cancer_biomarker",
+      relevanceReasons: JSON.stringify(["oncology_relevant"]),
+      sourcePanel: null,
+      clinicalNote: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "CA 19-9",
+          value: 1180,
+          unit: "U/mL",
+          observedAt: "2026-03-09",
+          observedAtSource: "entry_date",
+          observedAtConfidence: "high",
+          observedAtNote: null,
+          referenceMax: 37,
+        },
+      ]),
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      biomarker: "CA 19-9",
+      observedAt: "2026-03-09",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+    });
+  });
+
+  it("keeps a high-confidence timeline event when only a cross-document upload fallback duplicate exists", async () => {
+    const otherDocumentId = await seedOtherDocument();
+    await ctx.db.insert(timelineEvents).values({
+      id: randomUUID(),
+      patientId,
+      documentId: otherDocumentId,
+      sourceJobId: null,
+      eventType: "test",
+      eventDate: "2026-03-09",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "No body date; using upload date.",
+      title: "CA 19-9 panel",
+      description: "Fallback-dated lab report.",
+      metadata: JSON.stringify({ source: "test" }),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "entry_date",
+            eventDateConfidence: "high",
+            eventDateNote: null,
+            title: "CA 19-9 panel",
+            description: "Tumor marker panel.",
+          }),
+        ],
+      },
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventType: "test",
+      eventDate: "2026-03-09",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      title: "CA 19-9 panel",
     });
   });
 

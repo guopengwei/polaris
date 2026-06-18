@@ -69,6 +69,30 @@ function isLowConfidenceUploadFallbackDate(
   return source === "upload_date" && confidence === "low";
 }
 
+function isHighConfidenceClinicalDate(
+  source: string | null | undefined,
+  confidence: string | null | undefined,
+) {
+  return confidence === "high" && source !== "upload_date";
+}
+
+function shouldExistingDateDeduplicateIncomingDate({
+  existingSource,
+  existingConfidence,
+  incomingSource,
+  incomingConfidence,
+}: {
+  existingSource: string | null | undefined;
+  existingConfidence: string | null | undefined;
+  incomingSource: string | null | undefined;
+  incomingConfidence: string | null | undefined;
+}) {
+  return !(
+    isLowConfidenceUploadFallbackDate(existingSource, existingConfidence) &&
+    isHighConfidenceClinicalDate(incomingSource, incomingConfidence)
+  );
+}
+
 function isAuthoritativeDocumentDateProvenance(
   source: string | null | undefined,
   confidence: string | null | undefined,
@@ -417,6 +441,8 @@ export async function persistStructuredData({
       .select({
         biomarker: biomarkerResults.biomarker,
         observedAt: biomarkerResults.observedAt,
+        observedAtSource: biomarkerResults.observedAtSource,
+        observedAtConfidence: biomarkerResults.observedAtConfidence,
       })
       .from(biomarkerResults)
       .where(
@@ -429,6 +455,8 @@ export async function persistStructuredData({
       .select({
         eventType: timelineEvents.eventType,
         eventDate: timelineEvents.eventDate,
+        eventDateSource: timelineEvents.eventDateSource,
+        eventDateConfidence: timelineEvents.eventDateConfidence,
         title: timelineEvents.title,
       })
       .from(timelineEvents)
@@ -440,25 +468,58 @@ export async function persistStructuredData({
       ),
   ]);
 
-  const existingBioKeys = new Set(
-    existingBioSigs.map((b) => `${b.biomarker.toUpperCase()}::${b.observedAt}`),
-  );
-  const existingTimelineKeys = new Set(
-    existingTimelineSigs.map(
-      (t) => `${t.eventType}::${t.eventDate}::${t.title.toUpperCase()}`,
-    ),
-  );
+  const existingBioKeys = new Map<
+    string,
+    { source: string | null; confidence: string | null }[]
+  >();
+  for (const bio of existingBioSigs) {
+    const key = `${bio.biomarker.toUpperCase()}::${bio.observedAt}`;
+    const signatures = existingBioKeys.get(key) ?? [];
+    signatures.push({
+      source: bio.observedAtSource,
+      confidence: bio.observedAtConfidence,
+    });
+    existingBioKeys.set(key, signatures);
+  }
 
-  const dedupedLabResultRows = labResultRows.filter(
-    (row) =>
-      !existingBioKeys.has(`${row.biomarker.toUpperCase()}::${row.observedAt}`),
-  );
-  const dedupedTimelineRows = timelineRows.filter(
-    (row) =>
-      !existingTimelineKeys.has(
-        `${row.eventType}::${row.eventDate}::${row.title.toUpperCase()}`,
-      ),
-  );
+  const existingTimelineKeys = new Map<
+    string,
+    { source: string | null; confidence: string | null }[]
+  >();
+  for (const timeline of existingTimelineSigs) {
+    const key = `${timeline.eventType}::${timeline.eventDate}::${timeline.title.toUpperCase()}`;
+    const signatures = existingTimelineKeys.get(key) ?? [];
+    signatures.push({
+      source: timeline.eventDateSource,
+      confidence: timeline.eventDateConfidence,
+    });
+    existingTimelineKeys.set(key, signatures);
+  }
+
+  const dedupedLabResultRows = labResultRows.filter((row) => {
+    const key = `${row.biomarker.toUpperCase()}::${row.observedAt}`;
+    const existingSignatures = existingBioKeys.get(key) ?? [];
+    return !existingSignatures.some((existing) =>
+      shouldExistingDateDeduplicateIncomingDate({
+        existingSource: existing.source,
+        existingConfidence: existing.confidence,
+        incomingSource: row.observedAtSource,
+        incomingConfidence: row.observedAtConfidence,
+      }),
+    );
+  });
+  const dedupedTimelineRows = timelineRows.filter((row) => {
+    const key = `${row.eventType}::${row.eventDate}::${row.title.toUpperCase()}`;
+    const existingSignatures = existingTimelineKeys.get(key) ?? [];
+    return !existingSignatures.some((existing) =>
+      shouldExistingDateDeduplicateIncomingDate({
+        existingSource: existing.source,
+        existingConfidence: existing.confidence,
+        incomingSource: row.eventDateSource,
+        incomingConfidence: row.eventDateConfidence,
+      }),
+    );
+  });
 
   const dateReviewMetadata = buildDateReviewMetadata({
     lowConfidenceTimelineEvents: dedupedTimelineRows.filter(
