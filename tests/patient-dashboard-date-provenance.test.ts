@@ -7,6 +7,11 @@ import {
   timelineEvents,
   user,
 } from "~/lib/database/schema";
+import {
+  buildPatientDateDisplay,
+  formatPatientDateDisplayText,
+  getPatientDateGroupLabel,
+} from "~/lib/services/patient-dashboard/types";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -59,6 +64,39 @@ describe("patient dashboard date provenance", () => {
       createdAt: now,
       updatedAt: now,
     });
+  });
+
+  it("formats low-confidence upload fallback dates as unknown for dashboard consumers", () => {
+    const display = buildPatientDateDisplay({
+      storedDate: "2026-03-09",
+      source: "upload_date",
+      confidence: "low",
+      note: "No body date; using upload date.",
+    });
+
+    expect(
+      formatPatientDateDisplayText(display, {
+        storedDate: "2026-03-09",
+        formattedDate: "Mar 9, 2026",
+      }),
+    ).toBe("Date unknown (Uploaded 2026-03-09)");
+  });
+
+  it("keeps low-confidence upload fallback dates out of clinical month groups", () => {
+    const display = buildPatientDateDisplay({
+      storedDate: "2026-03-09",
+      source: "upload_date",
+      confidence: "low",
+      note: "No body date; using upload date.",
+    });
+
+    expect(
+      getPatientDateGroupLabel(display, {
+        storedDate: "2026-03-09",
+        formattedDate: "March 2026",
+        fallbackLabel: "Unscheduled",
+      }),
+    ).toBe("Date unknown");
   });
 
   it("returns low-confidence timeline dates with honest display metadata", async () => {

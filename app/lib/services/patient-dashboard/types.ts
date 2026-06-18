@@ -36,6 +36,57 @@ export type PatientDateDisplay = {
   dateDetail?: string | null;
 };
 
+export function isLowConfidenceUploadDate(value: PatientDateDisplay): boolean {
+  return value.dateSource === "upload_date" && value.dateConfidence === "low";
+}
+
+export function formatPatientDateDisplayText(
+  value: PatientDateDisplay,
+  options: {
+    storedDate: string;
+    formattedDate?: string | null;
+    unknownLabel?: string;
+    unknownDetail?: string | null;
+    includeDetail?: boolean;
+  },
+): string {
+  if (isLowConfidenceUploadDate(value)) {
+    const label = value.dateLabel ?? options.unknownLabel ?? "Date unknown";
+    const detail =
+      value.dateDetail ??
+      options.unknownDetail ??
+      (options.storedDate ? `Uploaded ${options.storedDate}` : null);
+
+    if (options.includeDetail === false || !detail) {
+      return label;
+    }
+
+    return `${label} (${detail})`;
+  }
+
+  return options.formattedDate ?? value.dateLabel ?? options.storedDate;
+}
+
+export function getPatientDateGroupLabel(
+  value: PatientDateDisplay,
+  options: {
+    storedDate: string;
+    formattedDate?: string | null;
+    fallbackLabel: string;
+    unknownLabel?: string;
+  },
+): string {
+  if (isLowConfidenceUploadDate(value)) {
+    return formatPatientDateDisplayText(value, {
+      storedDate: options.storedDate,
+      unknownLabel: options.unknownLabel,
+      includeDetail: false,
+    });
+  }
+
+  return options.formattedDate ?? options.fallbackLabel;
+}
+
 export function normalizePatientDateSource(
   value: string | null | undefined,
 ): DateSource {

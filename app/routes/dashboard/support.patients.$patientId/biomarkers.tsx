@@ -65,6 +65,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
 import {
   createBiomarkerReading,
   getPatientLabResults,
@@ -380,7 +381,10 @@ function BiomarkerReadingsTable({
                     : t.referenceRangeNa}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
-                  {formatRelativeTime(reading.observedAt)}
+                  {formatPatientDateDisplayText(reading, {
+                    storedDate: reading.observedAt,
+                    formattedDate: formatRelativeTime(reading.observedAt),
+                  })}
                 </TableCell>
                 <TableCell>
                   {isFlagged ? (

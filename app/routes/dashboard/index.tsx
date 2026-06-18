@@ -57,6 +57,7 @@ import {
   formatSelfReportRecordedDate,
 } from "~/lib/patient-insights/date-format";
 import { patientRoutes } from "~/lib/routes";
+import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
 import {
   getPatientDashboardOverview,
   type PatientOverviewData,
@@ -487,9 +488,12 @@ function TimelinePanel({
             <ul className="space-y-3">
               {(shouldCollapse ? events.slice(0, 2) : events).map((event) => {
                 const timestamp = Date.parse(`${event.eventDate}T00:00:00Z`);
-                const dateLabel = Number.isNaN(timestamp)
-                  ? event.eventDate
-                  : dateFormatter.format(new Date(timestamp));
+                const dateLabel = formatPatientDateDisplayText(event, {
+                  storedDate: event.eventDate,
+                  formattedDate: Number.isNaN(timestamp)
+                    ? event.eventDate
+                    : dateFormatter.format(new Date(timestamp)),
+                });
 
                 return (
                   <li
@@ -514,9 +518,12 @@ function TimelinePanel({
                       const timestamp = Date.parse(
                         `${event.eventDate}T00:00:00Z`,
                       );
-                      const dateLabel = Number.isNaN(timestamp)
-                        ? event.eventDate
-                        : dateFormatter.format(new Date(timestamp));
+                      const dateLabel = formatPatientDateDisplayText(event, {
+                        storedDate: event.eventDate,
+                        formattedDate: Number.isNaN(timestamp)
+                          ? event.eventDate
+                          : dateFormatter.format(new Date(timestamp)),
+                      });
 
                       return (
                         <li
@@ -723,7 +730,13 @@ function BiomarkerPanel({
 
                       <p className="truncate text-muted-foreground text-xs">
                         {t.observed}{" "}
-                        {formatBiomarkerDate(marker.observedAt, { language })}
+                        {formatPatientDateDisplayText(marker, {
+                          storedDate: marker.observedAt,
+                          formattedDate: formatBiomarkerDate(
+                            marker.observedAt,
+                            { language },
+                          ),
+                        })}
                       </p>
                     </div>
 
@@ -764,8 +777,14 @@ function BiomarkerPanel({
 
                           <p className="truncate text-muted-foreground text-xs">
                             {t.observed}{" "}
-                            {formatBiomarkerDate(marker.observedAt, {
-                              language,
+                            {formatPatientDateDisplayText(marker, {
+                              storedDate: marker.observedAt,
+                              formattedDate: formatBiomarkerDate(
+                                marker.observedAt,
+                                {
+                                  language,
+                                },
+                              ),
                             })}
                           </p>
                         </div>

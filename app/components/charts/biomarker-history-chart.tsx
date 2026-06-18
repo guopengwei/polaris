@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
+import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 interface BiomarkerHistoryChartProps {
@@ -85,6 +86,7 @@ export function BiomarkerHistoryChart({
           PatientBiomarkerReading & {
             date: number;
             displayDate: string;
+            axisDateLabel: string;
             isAbnormal: boolean;
           }
         >,
@@ -152,12 +154,22 @@ export function BiomarkerHistoryChart({
               reading.value > effectiveReferenceMax)));
 
       const parsedDate = parseObservedAt(reading.observedAt);
+      const displayDate = formatPatientDateDisplayText(reading, {
+        storedDate: reading.observedAt,
+        formattedDate: dateFormatter.format(parsedDate),
+      });
+      const axisDateLabel = formatPatientDateDisplayText(reading, {
+        storedDate: reading.observedAt,
+        formattedDate: axisDateFormatter.format(parsedDate),
+        includeDetail: false,
+      });
       return {
         ...reading,
         referenceMin: effectiveReferenceMin,
         referenceMax: effectiveReferenceMax,
         date: parsedDate.getTime(),
-        displayDate: dateFormatter.format(parsedDate),
+        displayDate,
+        axisDateLabel,
         isAbnormal,
       };
     });
@@ -183,7 +195,7 @@ export function BiomarkerHistoryChart({
       domainMax,
       padding,
     };
-  }, [data, dateFormatter, referenceMin, referenceMax]);
+  }, [axisDateFormatter, data, dateFormatter, referenceMin, referenceMax]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -234,6 +246,12 @@ export function BiomarkerHistoryChart({
 
   const xMin = computed.chartData[0]?.date ?? 0;
   const xMax = computed.chartData[computed.chartData.length - 1]?.date ?? xMin;
+  const xMinLabel =
+    computed.chartData[0]?.axisDateLabel ??
+    axisDateFormatter.format(new Date(xMin));
+  const xMaxLabel =
+    computed.chartData[computed.chartData.length - 1]?.axisDateLabel ??
+    axisDateFormatter.format(new Date(xMax));
   const xRange = xMax - xMin || 1;
 
   const yMin = computed.domainMin - computed.padding;
@@ -370,7 +388,7 @@ export function BiomarkerHistoryChart({
               textAnchor="start"
               className="fill-muted-foreground text-xs"
             >
-              {axisDateFormatter.format(new Date(xMin))}
+              {xMinLabel}
             </text>
             <text
               x={paddingLeft + plotWidth}
@@ -378,7 +396,7 @@ export function BiomarkerHistoryChart({
               textAnchor="end"
               className="fill-muted-foreground text-xs"
             >
-              {axisDateFormatter.format(new Date(xMax))}
+              {xMaxLabel}
             </text>
             <text
               x={8}
