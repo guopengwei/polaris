@@ -223,8 +223,67 @@ describe("worker mesh integration", () => {
       uploadedBy: adminDefaults.id,
       metadata: { notes: "Initial upload" },
     };
+    const contextDocumentId = randomUUID();
+    const contextNow = new Date("2026-03-09T12:00:00Z");
 
     await env.R2.put(documentPayload.storageKey, sampleDocumentBody);
+    await db.insert(documents).values({
+      id: contextDocumentId,
+      patientId: documentPayload.patientId,
+      title: "Prior uploaded lab report",
+      documentType: "clinical_report",
+      storageKey: `documents/${documentPayload.patientId}/${contextDocumentId}.pdf`,
+      checksum: createHash("sha256")
+        .update(`context-${contextDocumentId}`)
+        .digest("hex"),
+      contentType: "application/pdf",
+      sizeBytes: 128,
+      status: "ready",
+      uploadedBy: adminDefaults.id,
+      uploadedAt: contextNow,
+      createdAt: contextNow,
+      updatedAt: contextNow,
+    });
+    await db.insert(timelineEvents).values({
+      id: randomUUID(),
+      patientId: documentPayload.patientId,
+      documentId: contextDocumentId,
+      sourceJobId: null,
+      eventType: "test",
+      eventDate: "2026-03-09",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "No body date; using upload date.",
+      title: "Uploaded lab report",
+      description: "Prior low-confidence upload fallback.",
+      metadata: null,
+      createdAt: contextNow,
+      updatedAt: contextNow,
+    });
+    await db.insert(biomarkerResults).values({
+      id: randomUUID(),
+      patientId: documentPayload.patientId,
+      documentId: contextDocumentId,
+      sourceJobId: null,
+      biomarker: "CA 19-9",
+      resultType: "numeric",
+      value: 45.2,
+      stringValue: null,
+      unit: "U/mL",
+      referenceMin: null,
+      referenceMax: 37,
+      isFlagged: true,
+      observedAt: "2026-03-09",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "No body date; using upload date.",
+      category: "cancer_biomarker",
+      relevanceReasons: JSON.stringify(["oncology_relevant"]),
+      sourcePanel: "Tumor markers",
+      clinicalNote: null,
+      createdAt: contextNow,
+      updatedAt: contextNow,
+    });
     pipelineGeminiMock.mockResolvedValueOnce({
       markdown: "# Oncology Report\nStable therapy plan.",
       summary: "Assistant Quick Take: therapy stable, monitor labs.",
@@ -270,12 +329,6 @@ describe("worker mesh integration", () => {
       docBatch,
       env as unknown as DocumentWorkerEnv,
       createExecutionContext(),
-    );
-    expect(structuredExtractionMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        documentTitle: "Oncology Report 2025-01-14.pdf",
-        fallbackDate: { value: "2025-01-14", source: "title_date" },
-      }),
     );
 
     const aiMessages = queues.ai
@@ -412,6 +465,31 @@ describe("worker mesh integration", () => {
       schemaVersion: 1,
       model: "gemini-3.5-flash",
     });
+    expect(structuredExtractionMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        documentTitle: "Oncology Report 2025-01-14.pdf",
+        fallbackDate: { value: "2025-01-14", source: "title_date" },
+        existingContext: expect.objectContaining({
+          biomarkerSignatures: expect.arrayContaining([
+            expect.objectContaining({
+              name: "CA 19-9",
+              date: "2026-03-09",
+              dateSource: "upload_date",
+              dateConfidence: "low",
+            }),
+          ]),
+          timelineSignatures: expect.arrayContaining([
+            expect.objectContaining({
+              type: "test",
+              date: "2026-03-09",
+              dateSource: "upload_date",
+              dateConfidence: "low",
+              title: "Uploaded lab report",
+            }),
+          ]),
+        }),
+      }),
+    );
   });
 
   it("versions API document failure status when enqueue fails", async () => {
