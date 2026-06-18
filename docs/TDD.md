@@ -997,7 +997,7 @@ Direct patient logs covering longitudinal symptom self-reports, structured bioma
   * `referenceMin` (real/float, nullable) - Minimum standard value
   * `referenceMax` (real/float, nullable) - Maximum standard value
   * `isFlagged` (integer/boolean, default `false`) - Checked true if value lands outside standard reference ranges
-  * `observedAt` (text, not null) - Standard ISO date
+  * `observedAt` (text, not null) - Standard ISO date, derived from document date provenance or explicit extraction
   * `createdAt` (integer/timestamp, not null)
   * `updatedAt` (integer/timestamp, not null)
 * **Indexes**:

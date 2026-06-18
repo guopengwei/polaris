@@ -103,6 +103,8 @@ The document-pipeline optimization work currently uses these migrations:
   for extracted text/markdown and `patient_context_snapshots.schema_version`.
 - `0032_analysis_lineage.sql`: `analysis_lineage` for analysis run input
   lineage.
+- `0033_document_date_provenance.sql`: `documentDate` field mapping for clinical
+  timeline chronologies.
 
 Apply these before deploying workers that write the new columns. For production
 rollouts, deploy in the usual sequence: migration first, then the document

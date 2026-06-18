@@ -48,7 +48,7 @@ For detailed operational procedures, refer to the runbooks:
   components, hooks, and styles
 - `workers/`: Cloudflare Worker entrypoints and shared runtime utilities
 - `tests/`: Vitest coverage for routes, services, workers, UI, and scripts
-- `scripts/`: deployment, env, queue, i18n, perf, and admin helpers
+- `scripts/`: deployment, env, queue, i18n, perf, admin helpers, and document date provenance audit/backfill tools
 - `docs/`: product, technical, and operational documentation (PRD, TDD, Runbooks)
 - `config/`: environment manifest plus bundled NCCN guideline content
 - `drizzle/`: D1 migration files
@@ -161,4 +161,6 @@ Useful follow-ups:
 
 Start with [`AGENTS.md`](./AGENTS.md) for repo-specific contributor guidance.
 Keep changes scoped, add or update tests for behavior changes, and prefer
+existing file naming and route conventions over introducing new patterns.
+ehavior changes, and prefer
 existing file naming and route conventions over introducing new patterns.
