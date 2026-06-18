@@ -360,6 +360,8 @@ export const lo: TranslationDictionaryOverride = {
         recent: "ຫຼ້າສຸດ",
         sourceChat: "ຜູ້ຊ່ວຍ AI",
         sourceDeepSearch: "ການຄົ້ນຫາແບບເລິກເຊິ່ງ",
+        lowConfidenceUploadDateTemplate:
+          "ບໍ່ຮູ້ວັນທີ (ຖືກເກັບໄວ້ພາຍໃຕ້ວັນທີອັບໂຫຼດ {date} ເພື່ອກວດທານ)",
       },
       profile: {
         primaryDiagnosis: "ການວິນິດໄສຂັ້ນຕົ້ນ",
@@ -4855,6 +4857,8 @@ export const lo: TranslationDictionaryOverride = {
         print: "ພິມເສັ້ນເວລາ",
         exportCsv: "ສົ່ງອອກ CSV",
       },
+      dateUnknown: "ບໍ່ຮູ້ວັນທີ",
+      uploadedDateDetailTemplate: "ອັບໂຫຼດ {date}",
       empty:
         "ບໍ່ມີນັດໝາຍທີ່ກົງກັບຕົວກອງນີ້. Polaris ສືບຕໍ່ເພີ່ມລາຍການໃນຂະນະທີ່ເອກະສານໃໝ່ສຳເລັດການປະມວນຜົນ.",
       group: {
@@ -7038,6 +7042,8 @@ export const lo: TranslationDictionaryOverride = {
         date: "ວັນທີ",
         status: "ສະຖານະ",
       },
+      dateUnknown: "ບໍ່ຮູ້ວັນທີ",
+      uploadedDateDetailTemplate: "ອັບໂຫຼດ {date}",
       assistantSummary: {
         emptyNoNumeric:
           "ບໍ່ມີແນວໂນ້ມ biomarker ຕົວເລກທີ່ຈະສະແດງ. ເພີ່ມຄ່າຫ້ອງທົດລອງດ້ວຍຕົວເລກເພື່ອເບິ່ງແນວໂນ້ມ.",

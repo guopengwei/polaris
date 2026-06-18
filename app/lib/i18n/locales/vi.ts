@@ -363,6 +363,8 @@ export const vi: TranslationDictionaryOverride = {
         recent: "gần đây",
         sourceChat: "trò chuyện trợ lý",
         sourceDeepSearch: "tìm kiếm chuyên sâu",
+        lowConfidenceUploadDateTemplate:
+          "Không rõ ngày (được lưu theo ngày tải lên {date} để xem xét)",
       },
       documentSummaryUnavailableTemplate: "Chưa có tóm tắt cho tài liệu {id}",
       updatedTemplate: " _(cập nhật {date})_",
@@ -4684,6 +4686,8 @@ export const vi: TranslationDictionaryOverride = {
         print: "In Dòng thời gian",
         exportCsv: "Xuất dữ liệu (CSV)",
       },
+      dateUnknown: "Không rõ ngày",
+      uploadedDateDetailTemplate: "Đã tải lên {date}",
       empty:
         "Chưa có sự kiện nào. Dòng thời gian sẽ tự động kể câu chuyện sức khỏe của bạn khi bạn thêm tài liệu và cập nhật thông tin.",
       group: {
@@ -6579,6 +6583,8 @@ export const vi: TranslationDictionaryOverride = {
         date: "Ngày đo",
         status: "Trạng thái",
       },
+      dateUnknown: "Không rõ ngày",
+      uploadedDateDetailTemplate: "Đã tải lên {date}",
       assistantSummary: {
         emptyNoNumeric:
           "Không có xu hướng chỉ số sinh học dạng số để hiển thị. Hãy thêm kết quả xét nghiệm có giá trị số để xem xu hướng.",

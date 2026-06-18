@@ -365,6 +365,8 @@ export const my: TranslationDictionaryOverride = {
         recent: "လတ်တလော",
         sourceChat: "AI လက်ထောက်",
         sourceDeepSearch: "နက်ရှိုင်းစွာ ရှာဖွေမှု",
+        lowConfidenceUploadDateTemplate:
+          "ရက်စွဲမသိရပါ (စစ်ဆေးရန် အပ်လုဒ်ရက်စွဲ {date} အဖြစ် သိမ်းထားသည်)",
       },
       profile: {
         primaryDiagnosis: "မူလရောဂါအမည်တပ်ခြင်း",
@@ -4920,6 +4922,8 @@ export const my: TranslationDictionaryOverride = {
         print: "အချိန်ဇယားကို ပုံနှိပ်ပါ။",
         exportCsv: "CSV ကို ထုတ်ယူပါ။",
       },
+      dateUnknown: "ရက်စွဲမသိရပါ",
+      uploadedDateDetailTemplate: "အပ်လုဒ် {date}",
       empty:
         "ဤစစ်ထုတ်မှုနှင့် ကိုက်ညီသည့် အစီအစဉ်များ မရှိပါ။ Polaris သည် စာရွက်စာတမ်းအသစ်များကို စီမံဆောင်ရွက်ပြီးသည့်အခိုက်တွင် ထည့်သွင်းမှုများကို ဆက်လက်ထည့်သွင်းပါသည်။",
       group: {
@@ -7145,6 +7149,8 @@ export const my: TranslationDictionaryOverride = {
         date: "ရက်စွဲ",
         status: "အဆင့်အတန်း",
       },
+      dateUnknown: "ရက်စွဲမသိရပါ",
+      uploadedDateDetailTemplate: "အပ်လုဒ် {date}",
       assistantSummary: {
         emptyNoNumeric:
           "ကိန်းဂဏာန်းများ ဖော်ပြရန် လမ်းကြောင်းများ မရှိပါ။ ခေတ်ရေစီးကြောင်းများကိုကြည့်ရန် နံပါတ်တစ်ခုဖြင့် ဓာတ်ခွဲခန်းတန်ဖိုးကို ထည့်ပါ။",

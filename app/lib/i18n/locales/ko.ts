@@ -360,6 +360,8 @@ export const ko: TranslationDictionaryOverride = {
         recent: "최근",
         sourceChat: "어시스턴트 채팅",
         sourceDeepSearch: "심층 검색",
+        lowConfidenceUploadDateTemplate:
+          "날짜 알 수 없음(검토를 위해 업로드 날짜 {date}로 저장됨)",
       },
       documentSummaryUnavailableTemplate:
         "문서 {id}의 요약을 아직 사용할 수 없습니다",
@@ -4547,6 +4549,8 @@ export const ko: TranslationDictionaryOverride = {
         print: "타임라인 인쇄",
         exportCsv: "CSV 내보내기",
       },
+      dateUnknown: "날짜 알 수 없음",
+      uploadedDateDetailTemplate: "업로드됨 {date}",
       empty:
         "조건에 맞는 이벤트가 없습니다. 문서나 건강 정보를 추가하면 타임라인이 자동으로 생성됩니다.",
       group: {
@@ -6588,6 +6592,8 @@ export const ko: TranslationDictionaryOverride = {
         date: "날짜",
         status: "상태",
       },
+      dateUnknown: "날짜 알 수 없음",
+      uploadedDateDetailTemplate: "업로드됨 {date}",
       assistantSummary: {
         emptyNoNumeric:
           "표시할 수 있는 숫자형 생체 지표 추세가 없습니다. 숫자 값이 있는 검사 결과를 추가해 주세요.",

@@ -363,6 +363,8 @@ export const ja: TranslationDictionaryOverride = {
         recent: "最近",
         sourceChat: "アシスタントチャット",
         sourceDeepSearch: "ディープサーチ",
+        lowConfidenceUploadDateTemplate:
+          "日付不明（確認用にアップロード日 {date} として保存）",
       },
       documentSummaryUnavailableTemplate:
         "文書 {id} の要約はまだ利用できません",
@@ -4594,6 +4596,8 @@ export const ja: TranslationDictionaryOverride = {
         print: "印刷",
         exportCsv: "CSV出力",
       },
+      dateUnknown: "日付不明",
+      uploadedDateDetailTemplate: "アップロード日 {date}",
       empty:
         "表示するイベントがありません。ドキュメントを追加すると、自動でタイムラインが作成されます。",
       group: {
@@ -6655,6 +6659,8 @@ export const ja: TranslationDictionaryOverride = {
         date: "日付",
         status: "ステータス",
       },
+      dateUnknown: "日付不明",
+      uploadedDateDetailTemplate: "アップロード日 {date}",
       assistantSummary: {
         emptyNoNumeric:
           "数値のバイオマーカー推移がありません。数値の検査結果を追加すると推移を確認できます。",

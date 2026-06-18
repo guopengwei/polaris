@@ -354,6 +354,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         recent: "最近",
         sourceChat: "助手聊天",
         sourceDeepSearch: "深度搜尋",
+        lowConfidenceUploadDateTemplate:
+          "日期未知（依上傳日期 {date} 暫存以供複核）",
       },
       documentSummaryUnavailableTemplate: "文件 {id} 的摘要尚不可用",
       updatedTemplate: " _(更新於 {date})_",
@@ -4421,6 +4423,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         print: "列印時間軸",
         exportCsv: "匯出 CSV",
       },
+      dateUnknown: "日期未知",
+      uploadedDateDetailTemplate: "上傳於 {date}",
       empty:
         "沒有事件符合此篩選條件。新增文件及其他健康資訊後，您的時間軸將自動生成。",
       group: {
@@ -6382,6 +6386,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         date: "日期",
         status: "狀態",
       },
+      dateUnknown: "日期未知",
+      uploadedDateDetailTemplate: "上傳於 {date}",
       assistantSummary: {
         emptyNoNumeric:
           "沒有可顯示的數值型生物標記趨勢。新增一筆含數字的檢驗值以查看趨勢。",

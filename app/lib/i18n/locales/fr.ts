@@ -371,6 +371,8 @@ export const fr: TranslationDictionaryOverride = {
         recent: "récent",
         sourceChat: "chat de l’assistant",
         sourceDeepSearch: "recherche approfondie",
+        lowConfidenceUploadDateTemplate:
+          "Date inconnue (enregistrée sous la date de téléversement {date} pour examen)",
       },
       profile: {
         primaryDiagnosis: "Diagnostic principal",
@@ -4747,6 +4749,8 @@ export const fr: TranslationDictionaryOverride = {
         print: "Imprimer",
         exportCsv: "Exporter en CSV",
       },
+      dateUnknown: "Date inconnue",
+      uploadedDateDetailTemplate: "Téléversé le {date}",
       empty:
         "Aucun événement trouvé. Polaris ajoutera automatiquement les prochains documents traités.",
       group: {
@@ -6842,6 +6846,8 @@ export const fr: TranslationDictionaryOverride = {
         date: "Date",
         status: "Statut",
       },
+      dateUnknown: "Date inconnue",
+      uploadedDateDetailTemplate: "Téléversé le {date}",
       assistantSummary: {
         emptyNoNumeric:
           "Aucune tendance numérique de biomarqueurs à afficher. Ajoutez une valeur de laboratoire chiffrée pour voir les tendances.",
