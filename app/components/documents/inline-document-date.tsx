@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
+import { Badge } from "~/components/ui/badge";
 import { Input } from "~/components/ui/input";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
@@ -23,6 +24,40 @@ type InlineDocumentDateProps = {
   className?: string;
   editable?: boolean;
 };
+
+type DateConfidenceBadgeProps = {
+  label: string;
+  detail?: string | null;
+  className?: string;
+};
+
+export function DateConfidenceBadge({
+  label,
+  detail,
+  className,
+}: DateConfidenceBadgeProps) {
+  return (
+    <span
+      className={cn(
+        "inline-flex min-w-0 flex-col items-start gap-0.5",
+        className,
+      )}
+    >
+      <Badge
+        variant="outline"
+        className="max-w-full border-amber-300/70 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100"
+      >
+        <CalendarIcon className="size-3" aria-hidden />
+        <span className="truncate">{label}</span>
+      </Badge>
+      {detail ? (
+        <span className="max-w-full truncate text-[11px] text-muted-foreground">
+          {detail}
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 export function InlineDocumentDate({
   documentId,

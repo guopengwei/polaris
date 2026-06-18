@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
 import { Await, data, href, Link, redirect, useParams } from "react-router";
+import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -31,6 +32,7 @@ import {
 } from "~/components/ui/timeline-visualization";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
@@ -401,6 +403,12 @@ function TimelineEventItem({
 }) {
   const t = useTimelineTranslations();
   const formattedDate = formatEventDate(event.eventDate);
+  const isLowConfidenceUploadDate =
+    event.dateConfidence === "low" && event.dateSource === "upload_date";
+  const lowConfidenceDateDetail = formatTranslation(
+    t.uploadedDateDetailTemplate,
+    { date: event.eventDate },
+  );
   const documentLink = event.documentId
     ? isProxyView
       ? `${documentsBasePath}/${event.documentId}`
@@ -424,7 +432,14 @@ function TimelineEventItem({
           </div>
           <time className="flex items-center gap-1 text-muted-foreground text-xs">
             <ClockIcon className="size-3" aria-hidden />
-            {formattedDate}
+            {isLowConfidenceUploadDate ? (
+              <DateConfidenceBadge
+                label={t.dateUnknown}
+                detail={lowConfidenceDateDetail}
+              />
+            ) : (
+              formattedDate
+            )}
           </time>
         </div>
         <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-muted-foreground text-sm leading-relaxed md:mt-3">
@@ -500,7 +515,14 @@ function buildTimelineCsv(
   ];
   const rows = events.map((event) => {
     const parsed = parseTimelineDate(event.eventDate);
-    const dateValue = parsed ? formatIsoCalendarDate(parsed) : event.eventDate;
+    const dateValue =
+      event.dateConfidence === "low" && event.dateSource === "upload_date"
+        ? `${event.dateLabel ?? "Date unknown"}${
+            event.dateDetail ? ` (${event.dateDetail})` : ""
+          }`
+        : parsed
+          ? formatIsoCalendarDate(parsed)
+          : event.eventDate;
     const typeLabel =
       eventTypeLabels?.[event.eventType ?? ""] ??
       formatEventType(event.eventType);

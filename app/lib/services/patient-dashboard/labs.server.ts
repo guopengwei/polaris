@@ -9,7 +9,11 @@ import { db } from "~/lib/database/db.server";
 import { biomarkerResults } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { logger } from "~/lib/utils/logger.server";
-import type { PatientBiomarkerReading, PatientLabResultReading } from "./types";
+import {
+  buildPatientDateDisplay,
+  type PatientBiomarkerReading,
+  type PatientLabResultReading,
+} from "./types";
 
 export function parseLabResultReasons(
   value: string | null,
@@ -43,6 +47,12 @@ export function mapLabResultRow(
     referenceMax: row.referenceMax,
     isFlagged: Boolean(row.isFlagged),
     observedAt: row.observedAt,
+    ...buildPatientDateDisplay({
+      storedDate: row.observedAt,
+      source: row.observedAtSource,
+      confidence: row.observedAtConfidence,
+      note: row.observedAtNote,
+    }),
     documentId: row.documentId,
     category: row.category as LabResultCategory,
     relevanceReasons: parseLabResultReasons(row.relevanceReasons),
@@ -251,6 +261,12 @@ export async function createBiomarkerReading(params: {
     referenceMax: finalReferenceMax,
     isFlagged,
     observedAt: observedAtKey,
+    ...buildPatientDateDisplay({
+      storedDate: observedAtKey,
+      source: "legacy_unknown",
+      confidence: "unknown",
+      note: null,
+    }),
     documentId: null,
     category: classification.category,
     relevanceReasons: classification.relevanceReasons,

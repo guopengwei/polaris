@@ -3,7 +3,7 @@ import { db } from "~/lib/database/db.server";
 import { timelineEvents } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { logger } from "~/lib/utils/logger.server";
-import type { PatientTimelineEvent } from "./types";
+import { buildPatientDateDisplay, type PatientTimelineEvent } from "./types";
 
 export async function getPatientTimeline(
   patientId: string,
@@ -22,6 +22,12 @@ export async function getPatientTimeline(
     id: row.id,
     eventType: row.eventType,
     eventDate: row.eventDate,
+    ...buildPatientDateDisplay({
+      storedDate: row.eventDate,
+      source: row.eventDateSource,
+      confidence: row.eventDateConfidence,
+      note: row.eventDateNote,
+    }),
     title: row.title,
     description: row.description,
     documentId: row.documentId,
@@ -72,6 +78,12 @@ export async function createTimelineEvent(params: {
     id: entryId,
     eventType,
     eventDate: eventDateKey,
+    ...buildPatientDateDisplay({
+      storedDate: eventDateKey,
+      source: "legacy_unknown",
+      confidence: "unknown",
+      note: null,
+    }),
     title,
     description,
     documentId: null,
