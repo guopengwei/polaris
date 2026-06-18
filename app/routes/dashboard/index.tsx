@@ -443,6 +443,7 @@ function TimelinePanel({
   const translations = useTranslations();
   const t = translations.dashboard.overview;
   const actions = translations.common.actions;
+  const timelineDateCopy = translations.dashboard.timeline;
   const isMobile = useIsMobile();
   const [isExpanded, setIsExpanded] = useState(false);
   const { language } = useI18n();
@@ -458,6 +459,23 @@ function TimelinePanel({
   }, [localeTag]);
 
   const shouldCollapse = isMobile && events.length > 2;
+  const formatTimelineEventDate = (
+    event: PatientOverviewData["recentTimeline"][number],
+  ) => {
+    const timestamp = Date.parse(`${event.eventDate}T00:00:00Z`);
+    return formatPatientDateDisplayText(event, {
+      storedDate: event.eventDate,
+      formattedDate: Number.isNaN(timestamp)
+        ? event.eventDate
+        : dateFormatter.format(new Date(timestamp)),
+      unknownLabel: timelineDateCopy.dateUnknown,
+      unknownDetail: formatTranslation(
+        timelineDateCopy.uploadedDateDetailTemplate,
+        { date: event.eventDate },
+      ),
+    });
+  };
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -487,13 +505,7 @@ function TimelinePanel({
           <div className="space-y-3">
             <ul className="space-y-3">
               {(shouldCollapse ? events.slice(0, 2) : events).map((event) => {
-                const timestamp = Date.parse(`${event.eventDate}T00:00:00Z`);
-                const dateLabel = formatPatientDateDisplayText(event, {
-                  storedDate: event.eventDate,
-                  formattedDate: Number.isNaN(timestamp)
-                    ? event.eventDate
-                    : dateFormatter.format(new Date(timestamp)),
-                });
+                const dateLabel = formatTimelineEventDate(event);
 
                 return (
                   <li
@@ -515,15 +527,7 @@ function TimelinePanel({
                 <CollapsibleContent className="data-[state=closed]:hidden">
                   <ul className="space-y-3 pt-3">
                     {events.slice(2).map((event) => {
-                      const timestamp = Date.parse(
-                        `${event.eventDate}T00:00:00Z`,
-                      );
-                      const dateLabel = formatPatientDateDisplayText(event, {
-                        storedDate: event.eventDate,
-                        formattedDate: Number.isNaN(timestamp)
-                          ? event.eventDate
-                          : dateFormatter.format(new Date(timestamp)),
-                      });
+                      const dateLabel = formatTimelineEventDate(event);
 
                       return (
                         <li
@@ -683,11 +687,24 @@ function BiomarkerPanel({
 }) {
   const translations = useTranslations();
   const t = translations.dashboard.overview;
+  const biomarkerDateCopy = translations.dashboard.biomarkers;
   const actions = translations.common.actions;
   const isMobile = useIsMobile();
   const [isExpanded, setIsExpanded] = useState(false);
   const { language } = useI18n();
   const shouldCollapse = isMobile && biomarkers.length > 2;
+  const formatBiomarkerObservedDate = (
+    marker: PatientOverviewData["biomarkerHighlights"][number],
+  ) =>
+    formatPatientDateDisplayText(marker, {
+      storedDate: marker.observedAt,
+      formattedDate: formatBiomarkerDate(marker.observedAt, { language }),
+      unknownLabel: biomarkerDateCopy.dateUnknown,
+      unknownDetail: formatTranslation(
+        biomarkerDateCopy.uploadedDateDetailTemplate,
+        { date: marker.observedAt },
+      ),
+    });
 
   return (
     <Card className="h-full">
@@ -729,14 +746,7 @@ function BiomarkerPanel({
                       </p>
 
                       <p className="truncate text-muted-foreground text-xs">
-                        {t.observed}{" "}
-                        {formatPatientDateDisplayText(marker, {
-                          storedDate: marker.observedAt,
-                          formattedDate: formatBiomarkerDate(
-                            marker.observedAt,
-                            { language },
-                          ),
-                        })}
+                        {t.observed} {formatBiomarkerObservedDate(marker)}
                       </p>
                     </div>
 
@@ -776,16 +786,7 @@ function BiomarkerPanel({
                           </p>
 
                           <p className="truncate text-muted-foreground text-xs">
-                            {t.observed}{" "}
-                            {formatPatientDateDisplayText(marker, {
-                              storedDate: marker.observedAt,
-                              formattedDate: formatBiomarkerDate(
-                                marker.observedAt,
-                                {
-                                  language,
-                                },
-                              ),
-                            })}
+                            {t.observed} {formatBiomarkerObservedDate(marker)}
                           </p>
                         </div>
 

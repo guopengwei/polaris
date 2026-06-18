@@ -4,18 +4,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BiomarkerHistoryChart } from "~/components/charts/biomarker-history-chart";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
+const i18nState = vi.hoisted(() => ({
+  language: "en",
+  dateUnknown: "Date unknown",
+  uploadedDateDetailTemplate: "Uploaded {date}",
+}));
+
 vi.mock("~/lib/i18n/context", () => ({
-  useI18n: () => ({ language: "en" }),
+  useI18n: () => ({ language: i18nState.language }),
   useTranslations: () => ({
     dashboard: {
       biomarkers: {
         assistantSummary: {
           emptyNoNumeric: "No numeric biomarker trends to display.",
         },
+        dateUnknown: i18nState.dateUnknown,
         pageTitle: "Biomarkers",
         table: {
           referenceRange: "Reference range",
         },
+        uploadedDateDetailTemplate: i18nState.uploadedDateDetailTemplate,
       },
     },
   }),
@@ -75,6 +83,9 @@ function lowConfidenceReading(): PatientBiomarkerReading {
 
 describe("BiomarkerHistoryChart", () => {
   beforeEach(() => {
+    i18nState.language = "en";
+    i18nState.dateUnknown = "Date unknown";
+    i18nState.uploadedDateDetailTemplate = "Uploaded {date}";
     globalThis.ResizeObserver =
       TestResizeObserver as unknown as typeof ResizeObserver;
   });
@@ -92,5 +103,20 @@ describe("BiomarkerHistoryChart", () => {
       }),
     ).toBeDefined();
     expect(screen.queryByText("Mar 9")).toBeNull();
+  });
+
+  it("localizes low-confidence upload fallback labels from biomarker copy", async () => {
+    i18nState.language = "es";
+    i18nState.dateUnknown = "Fecha desconocida";
+    i18nState.uploadedDateDetailTemplate = "Subido el {date}";
+
+    render(<BiomarkerHistoryChart data={[lowConfidenceReading()]} />);
+
+    expect(
+      await screen.findByRole("button", {
+        name: /Fecha desconocida \(Subido el 2026-03-09\): 12\.4 g\/dL/,
+      }),
+    ).toBeDefined();
+    expect(screen.queryByText(/Date unknown/)).toBeNull();
   });
 });

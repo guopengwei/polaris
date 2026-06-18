@@ -82,6 +82,24 @@ describe("patient dashboard date provenance", () => {
     ).toBe("Date unknown (Uploaded 2026-03-09)");
   });
 
+  it("prefers localized low-confidence labels over English DTO defaults", () => {
+    const display = buildPatientDateDisplay({
+      storedDate: "2026-03-09",
+      source: "upload_date",
+      confidence: "low",
+      note: "No body date; using upload date.",
+    });
+
+    expect(
+      formatPatientDateDisplayText(display, {
+        storedDate: "2026-03-09",
+        formattedDate: "9 mar 2026",
+        unknownLabel: "Fecha desconocida",
+        unknownDetail: "Subido el 2026-03-09",
+      }),
+    ).toBe("Fecha desconocida (Subido el 2026-03-09)");
+  });
+
   it("keeps low-confidence upload fallback dates out of clinical month groups", () => {
     const display = buildPatientDateDisplay({
       storedDate: "2026-03-09",
@@ -97,6 +115,24 @@ describe("patient dashboard date provenance", () => {
         fallbackLabel: "Unscheduled",
       }),
     ).toBe("Date unknown");
+  });
+
+  it("prefers localized low-confidence group labels over English DTO defaults", () => {
+    const display = buildPatientDateDisplay({
+      storedDate: "2026-03-09",
+      source: "upload_date",
+      confidence: "low",
+      note: "No body date; using upload date.",
+    });
+
+    expect(
+      getPatientDateGroupLabel(display, {
+        storedDate: "2026-03-09",
+        formattedDate: "marzo de 2026",
+        fallbackLabel: "Sin programar",
+        unknownLabel: "Fecha desconocida",
+      }),
+    ).toBe("Fecha desconocida");
   });
 
   it("returns low-confidence timeline dates with honest display metadata", async () => {
