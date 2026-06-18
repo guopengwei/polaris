@@ -91,6 +91,19 @@ batch can be retried without relying on D1 transactions. Verify document detail
 full-text loading plus molecular tumor board source loading after production
 batches.
 
+### Document Date Provenance Backfill
+
+To ensure historical documents accurately reflect their clinical dates rather than upload timestamps, use the provenance scripts:
+
+```bash
+# Audit current document date provenance without writing
+node scripts/audit-document-date-provenance.mjs
+
+# Perform a bounded backfill of legacy document dates
+node scripts/backfill-document-date-provenance.mjs --limit=100
+```
+Run these scripts to align older documents and extracted biomarkers with the new chronological timelines.
+
 ### Replaying Dead Letters
 If guideline jobs fail completely, they end up in a dead letter queue.
 ```bash

@@ -106,7 +106,7 @@ seqDiagram
 ```
 
 * **Phase 1: Extract Semantic Search Terms**:
-  * The system processes the aggregated patient context using `gemini-3.5-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers, genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
+  * The system processes the aggregated patient context using `gemini-3.5-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers (prioritized by chronological date provenance), genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
   * When a completed guideline analysis exists for the same context hash, the trial matcher seeds search-term and eligibility prompts with that prior guideline summary instead of re-deriving the same treatment-path context from scratch.
   * Synthesizes focused search phrases (e.g., `"olaparib BRCA2 metastatic pancreatic cancer second-line"`).
 * **Phase 1: Heuristic Pre-Assessment**:
@@ -287,3 +287,4 @@ To bridge AI insights with human expertise, Polaris provides a dedicated workspa
 
 ### 7.3 Internationalization (i18n)
 * **Multi-language Support**: Supports full localization of UI and complex clinical reports (e.g., MTB, second opinions) while strictly preserving medical terminology.
+localization of UI and complex clinical reports (e.g., MTB, second opinions) while strictly preserving medical terminology.
