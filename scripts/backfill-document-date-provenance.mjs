@@ -71,6 +71,8 @@ SELECT
   d.id AS document_id,
   d.title AS document_title,
   d.document_date,
+  d.document_date_source AS document_date_source,
+  d.document_date_confidence AS document_date_confidence,
   ${uploadDateExpression} AS upload_date,
   'timeline' AS row_kind,
   t.id AS row_id,
@@ -90,6 +92,8 @@ SELECT
   d.id AS document_id,
   d.title AS document_title,
   d.document_date,
+  d.document_date_source AS document_date_source,
+  d.document_date_confidence AS document_date_confidence,
   ${uploadDateExpression} AS upload_date,
   'biomarker' AS row_kind,
   b.id AS row_id,
@@ -245,6 +249,8 @@ function classifyCandidateRow(row) {
     currentConfidence: row.current_confidence,
     currentSource: row.current_source,
     documentDate: row.document_date,
+    documentDateConfidence: row.document_date_confidence,
+    documentDateSource: row.document_date_source,
     rowDate: row.row_date,
     uploadDate: row.upload_date,
   });
@@ -267,6 +273,74 @@ async function executeUpdate(options, sql) {
   return runD1Command(options, sql);
 }
 
+function extractD1ChangedRows(payload) {
+  const entries = Array.isArray(payload) ? payload : [payload];
+  let total = 0;
+  let hasChangeMetadata = false;
+
+  for (const entry of entries) {
+    const changedRows = readD1ChangeCount(entry);
+    if (changedRows == null) {
+      continue;
+    }
+
+    hasChangeMetadata = true;
+    total += changedRows;
+  }
+
+  return hasChangeMetadata ? total : null;
+}
+
+function readD1ChangeCount(entry) {
+  if (!entry || typeof entry !== "object") {
+    return null;
+  }
+
+  const metadata = entry.meta;
+  if (metadata && typeof metadata === "object") {
+    const metaChanges = readFiniteNumber(metadata, "changes");
+    if (metaChanges != null) {
+      return metaChanges;
+    }
+
+    const rowsWritten = readFiniteNumber(metadata, "rows_written");
+    if (rowsWritten != null) {
+      return rowsWritten;
+    }
+  }
+
+  return readFiniteNumber(entry, "changes");
+}
+
+function readFiniteNumber(value, key) {
+  const numericValue = value?.[key];
+  return typeof numericValue === "number" && Number.isFinite(numericValue)
+    ? numericValue
+    : null;
+}
+
+function assertExpectedUpdateCount(item, changedRows) {
+  if (changedRows == null) {
+    throw new Error(
+      [
+        "Unable to verify D1 changed row count for",
+        `${item.rowKind} ${item.rowId}.`,
+        "Wrangler response did not include meta.changes.",
+      ].join(" "),
+    );
+  }
+
+  if (changedRows !== 1) {
+    throw new Error(
+      [
+        `Expected 1 D1 row changed for ${item.rowKind} ${item.rowId},`,
+        `got ${changedRows} D1 rows.`,
+        "The guarded update may be stale.",
+      ].join(" "),
+    );
+  }
+}
+
 export async function runBackfill(
   options,
   {
@@ -287,18 +361,28 @@ export async function runBackfill(
     throw new Error("Refusing to update rows without explicit --apply.");
   }
 
+  let applied = 0;
   for (const item of plan.items) {
-    await execute(options, item.sql);
+    const payload = await execute(options, item.sql);
+    const changedRows = extractD1ChangedRows(payload);
+    assertExpectedUpdateCount(item, changedRows);
+    applied += changedRows;
   }
+
+  const result = {
+    ...plan,
+    applied,
+  };
 
   console.log(
     JSON.stringify(
       {
-        applied: plan.total,
+        applied,
         byConfidence: plan.byConfidence,
         byRowKind: plan.byRowKind,
         bySource: plan.bySource,
         database: options.database,
+        planned: plan.total,
         target: options.remote ? "remote" : "local",
       },
       null,
@@ -306,7 +390,7 @@ export async function runBackfill(
     ),
   );
 
-  return plan;
+  return result;
 }
 
 function printBackfillPlan(options, plan) {

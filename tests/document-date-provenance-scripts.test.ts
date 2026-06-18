@@ -33,10 +33,50 @@ describe("document date provenance scripts", () => {
     expect(
       classifyDerivedDate({
         documentDate: "2025-02-17",
+        documentDateSource: "manual",
+        documentDateConfidence: "high",
         rowDate: "2025-02-17",
         uploadDate: "2026-03-18",
       }),
     ).toEqual({ source: "document_date", confidence: "high" });
+  });
+
+  it("keeps child rows low confidence when the document date came from upload date", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2026-03-09",
+        documentDateSource: "upload_date",
+        documentDateConfidence: "low",
+        rowDate: "2026-03-09",
+        uploadDate: "2026-03-09",
+      }),
+    ).toEqual({ source: "upload_date", confidence: "low" });
+
+    expect(
+      summarizeBackfillPlan([
+        {
+          row_kind: "timeline",
+          row_id: "timeline-upload-document-date",
+          document_date: "2026-03-09",
+          document_date_source: "upload_date",
+          document_date_confidence: "low",
+          row_date: "2026-03-09",
+          upload_date: "2026-03-09",
+          current_source: "legacy_unknown",
+          current_confidence: "unknown",
+        },
+      ]),
+    ).toMatchObject({
+      total: 1,
+      bySource: { upload_date: 1 },
+      byConfidence: { low: 1 },
+      items: [
+        {
+          source: "upload_date",
+          confidence: "low",
+        },
+      ],
+    });
   });
 
   it("preserves manual high-confidence rows", () => {
@@ -208,6 +248,8 @@ describe("document date provenance scripts", () => {
     expect(candidateSql).toContain(
       "INNER JOIN documents d ON d.id = b.document_id AND d.patient_id = b.patient_id",
     );
+    expect(candidateSql).toContain("d.document_date_source");
+    expect(candidateSql).toContain("d.document_date_confidence");
     expect(candidateSql).toContain("date(d.uploaded_at, 'unixepoch')");
     expect(candidateSql).not.toMatch(/\bUPDATE\b/i);
     expect(timelineSql).toContain("UPDATE timeline_events");
@@ -298,5 +340,94 @@ describe("document date provenance scripts", () => {
       byConfidence: { low: 1 },
     });
     expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("reports changed D1 rows when applying the backfill", async () => {
+    const options = resolveBackfillOptions([
+      "--emails=tp53info@yahoo.com",
+      "--apply",
+    ]);
+    const execute = vi.fn().mockResolvedValue([
+      {
+        success: true,
+        meta: {
+          changes: 1,
+        },
+        results: [],
+      },
+    ]);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      const result = await runBackfill(options, {
+        execute,
+        loadCandidates: async () => [
+          {
+            row_kind: "timeline",
+            row_id: "timeline-apply",
+            document_id: "doc-apply",
+            patient_id: "patient-apply",
+            document_date: null,
+            row_date: "2026-03-09",
+            upload_date: "2026-03-09",
+            current_source: "legacy_unknown",
+            current_confidence: "unknown",
+          },
+        ],
+      });
+
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({
+        total: 1,
+        applied: 1,
+      });
+      expect(JSON.parse(log.mock.calls.at(-1)?.[0] ?? "{}")).toMatchObject({
+        applied: 1,
+        planned: 1,
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("fails apply mode when a guarded update changes zero D1 rows", async () => {
+    const options = resolveBackfillOptions([
+      "--emails=tp53info@yahoo.com",
+      "--apply",
+    ]);
+    const execute = vi.fn().mockResolvedValue([
+      {
+        success: true,
+        meta: {
+          changes: 0,
+        },
+        results: [],
+      },
+    ]);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await expect(
+        runBackfill(options, {
+          execute,
+          loadCandidates: async () => [
+            {
+              row_kind: "biomarker",
+              row_id: "biomarker-stale",
+              document_id: "doc-stale",
+              patient_id: "patient-stale",
+              document_date: null,
+              row_date: "2026-03-09",
+              upload_date: "2026-03-09",
+              current_source: "legacy_unknown",
+              current_confidence: "unknown",
+            },
+          ],
+        }),
+      ).rejects.toThrow(/0 D1 rows/);
+      expect(execute).toHaveBeenCalledTimes(1);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
