@@ -14,6 +14,7 @@ import {
 } from "~/lib/database/schema";
 import {
   getPatientDocumentDetail,
+  getPatientDocuments,
   getPatientDocumentText,
 } from "~/lib/services/patient-dashboard/documents.server";
 
@@ -109,6 +110,34 @@ describe("patient dashboard documents service", () => {
     expect(detail?.insight?.insightMetadata).toMatchObject({
       schemaVersion: 1,
       ingestStrategy: "gemini_pdf",
+    });
+  });
+
+  it("returns document date provenance and display metadata in summary rows", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight();
+    await context.db
+      .update(documents)
+      .set({
+        documentDate: "2026-03-09",
+        documentDateSource: "upload_date",
+        documentDateConfidence: "low",
+        documentDateNote: "No body date; using upload date.",
+      })
+      .where(eq(documents.id, documentId));
+
+    const summaries = await getPatientDocuments(patientId);
+
+    expect(summaries[0]).toMatchObject({
+      id: documentId,
+      documentDate: "2026-03-09",
+      documentDateSource: "upload_date",
+      documentDateConfidence: "low",
+      documentDateNote: "No body date; using upload date.",
+      dateSource: "upload_date",
+      dateConfidence: "low",
+      dateNote: "No body date; using upload date.",
+      dateLabel: "Date unknown",
+      dateDetail: "Uploaded 2026-03-09",
     });
   });
 

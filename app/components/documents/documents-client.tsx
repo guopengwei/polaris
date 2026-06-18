@@ -335,6 +335,11 @@ function DocumentsTable({
           <InlineDocumentDate
             documentId={doc.id}
             documentDate={doc.documentDate}
+            dateSource={doc.dateSource}
+            dateConfidence={doc.dateConfidence}
+            dateNote={doc.dateNote}
+            dateLabel={doc.dateLabel}
+            dateDetail={doc.dateDetail}
             onUpdated={onDocumentsChanged}
             editable={canEditMetadata}
             className="w-full justify-start"
@@ -461,6 +466,11 @@ function DocumentsTable({
             <InlineDocumentDate
               documentId={doc.id}
               documentDate={doc.documentDate}
+              dateSource={doc.dateSource}
+              dateConfidence={doc.dateConfidence}
+              dateNote={doc.dateNote}
+              dateLabel={doc.dateLabel}
+              dateDetail={doc.dateDetail}
               onUpdated={onDocumentsChanged}
               editable={canEditMetadata}
               className="w-full justify-end"

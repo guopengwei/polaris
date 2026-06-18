@@ -14,6 +14,10 @@ import { Input } from "~/components/ui/input";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  isLowConfidenceUploadDate,
+  type PatientDateDisplay,
+} from "~/lib/services/patient-dashboard/types";
 import { cn } from "~/lib/utils";
 import type { DocumentMutationResponse } from "~/types/documents";
 
@@ -23,7 +27,7 @@ type InlineDocumentDateProps = {
   onUpdated?: () => void;
   className?: string;
   editable?: boolean;
-};
+} & PatientDateDisplay;
 
 type DateConfidenceBadgeProps = {
   label: string;
@@ -62,6 +66,11 @@ export function DateConfidenceBadge({
 export function InlineDocumentDate({
   documentId,
   documentDate,
+  dateSource,
+  dateConfidence,
+  dateNote,
+  dateLabel,
+  dateDetail,
   onUpdated,
   className,
   editable = true,
@@ -69,6 +78,7 @@ export function InlineDocumentDate({
   const translations = useTranslations();
   const { language } = useI18n();
   const tableStrings = translations.dashboard.documents.list.table;
+  const timelineStrings = translations.dashboard.timeline;
   const loadingIndicator = translations.common.status.loadingIndicator;
   const fetcher = useFetcher<DocumentMutationResponse>();
   const isSubmitting = fetcher.state !== "idle";
@@ -80,6 +90,43 @@ export function InlineDocumentDate({
   const formattedDate = useMemo(() => {
     return formatDocumentDate(documentDate, language);
   }, [documentDate, language]);
+  const lowConfidenceDisplay = useMemo(() => {
+    const display: PatientDateDisplay = {
+      dateSource,
+      dateConfidence,
+      dateNote,
+      dateLabel,
+      dateDetail,
+    };
+    const isLowConfidenceUploadFallback =
+      Boolean(documentDate) && isLowConfidenceUploadDate(display);
+    const detail = documentDate
+      ? timelineStrings.uploadedDateDetailTemplate.replace(
+          "{date}",
+          documentDate,
+        )
+      : (dateDetail ?? null);
+
+    return {
+      isLowConfidenceUploadFallback,
+      label: timelineStrings.dateUnknown || dateLabel || "Date unknown",
+      detail,
+    };
+  }, [
+    dateConfidence,
+    dateDetail,
+    dateLabel,
+    dateNote,
+    dateSource,
+    documentDate,
+    timelineStrings.dateUnknown,
+    timelineStrings.uploadedDateDetailTemplate,
+  ]);
+  const displayDateText = lowConfidenceDisplay.isLowConfidenceUploadFallback
+    ? lowConfidenceDisplay.detail
+      ? `${lowConfidenceDisplay.label} (${lowConfidenceDisplay.detail})`
+      : lowConfidenceDisplay.label
+    : formattedDate;
 
   useEffect(() => {
     if (!isEditing) {
@@ -146,11 +193,21 @@ export function InlineDocumentDate({
   };
 
   const buttonAriaLabel = documentDate
-    ? `${tableStrings.documentDate}: ${formattedDate}`
+    ? `${tableStrings.documentDate}: ${displayDateText}`
     : `${tableStrings.documentDate}: ${tableStrings.documentDateMissing}`;
 
   if (!editable) {
     if (documentDate) {
+      if (lowConfidenceDisplay.isLowConfidenceUploadFallback) {
+        return (
+          <DateConfidenceBadge
+            label={lowConfidenceDisplay.label}
+            detail={lowConfidenceDisplay.detail}
+            className={className}
+          />
+        );
+      }
+
       return (
         <span
           className={cn(
@@ -233,13 +290,20 @@ export function InlineDocumentDate({
           <span className="sr-only">{loadingIndicator}</span>
         </span>
       ) : documentDate ? (
-        <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-border/60 bg-muted/15 px-2 py-1 font-medium text-foreground transition-colors group-hover:border-border group-hover:bg-muted/35">
-          <CalendarIcon
-            className="size-3.5 text-muted-foreground"
-            aria-hidden
+        lowConfidenceDisplay.isLowConfidenceUploadFallback ? (
+          <DateConfidenceBadge
+            label={lowConfidenceDisplay.label}
+            detail={lowConfidenceDisplay.detail}
           />
-          <span className="truncate">{formattedDate}</span>
-        </span>
+        ) : (
+          <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-border/60 bg-muted/15 px-2 py-1 font-medium text-foreground transition-colors group-hover:border-border group-hover:bg-muted/35">
+            <CalendarIcon
+              className="size-3.5 text-muted-foreground"
+              aria-hidden
+            />
+            <span className="truncate">{formattedDate}</span>
+          </span>
+        )
       ) : (
         <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-destructive/40 border-dashed bg-destructive/5 px-2 py-1 font-medium text-destructive">
           <CalendarIcon className="size-3.5" aria-hidden />

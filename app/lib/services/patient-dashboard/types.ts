@@ -155,6 +155,9 @@ export type PatientDocumentSummary = {
   title: string | null;
   documentType: string | null;
   documentDate: string | null;
+  documentDateSource: DateSource | null;
+  documentDateConfidence: DateConfidence | null;
+  documentDateNote: string | null;
   sourceType: string;
   pageCount: number | null;
   status: DocumentStatus;
@@ -176,7 +179,7 @@ export type PatientDocumentSummary = {
     highlights: string[];
     tokenCount: number | null;
   };
-};
+} & PatientDateDisplay;
 
 export type DocumentTextPayload = {
   documentId: string;

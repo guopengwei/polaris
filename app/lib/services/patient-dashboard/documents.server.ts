@@ -23,6 +23,11 @@ import type {
   PatientDocumentSummary,
 } from "./types";
 import {
+  buildPatientDateDisplay,
+  normalizePatientDateConfidence,
+  normalizePatientDateSource,
+} from "./types";
+import {
   normalizeClinicalImplications,
   safeParseJson,
   toIsoString,
@@ -145,22 +150,42 @@ export async function getPatientDocuments(
     recoveryBatchRows.map((row) => [row.recoveredDocumentId, row]),
   );
 
-  return rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    documentType: row.documentType,
-    documentDate: row.documentDate ?? null,
-    sourceType: row.sourceType,
-    pageCount: recoveryBatchByDocumentId.get(row.id)?.pageCount ?? null,
-    status: row.status,
-    priority: row.priority,
-    uploadedAt:
-      toIsoString(row.uploadedAt) ?? new Date(row.createdAt).toISOString(),
-    storageKey: row.storageKey,
-    checksum: row.checksum,
-    latestJob: latestJobMap.get(row.id),
-    insight: insightMap.get(row.id),
-  }));
+  return rows.map((row) => {
+    const documentDate = row.documentDate ?? null;
+    const documentDateDisplay = documentDate
+      ? buildPatientDateDisplay({
+          storedDate: documentDate,
+          source: row.documentDateSource,
+          confidence: row.documentDateConfidence,
+          note: row.documentDateNote,
+        })
+      : {};
+
+    return {
+      id: row.id,
+      title: row.title,
+      documentType: row.documentType,
+      documentDate,
+      documentDateSource: row.documentDateSource
+        ? normalizePatientDateSource(row.documentDateSource)
+        : null,
+      documentDateConfidence: row.documentDateConfidence
+        ? normalizePatientDateConfidence(row.documentDateConfidence)
+        : null,
+      documentDateNote: row.documentDateNote ?? null,
+      ...documentDateDisplay,
+      sourceType: row.sourceType,
+      pageCount: recoveryBatchByDocumentId.get(row.id)?.pageCount ?? null,
+      status: row.status,
+      priority: row.priority,
+      uploadedAt:
+        toIsoString(row.uploadedAt) ?? new Date(row.createdAt).toISOString(),
+      storageKey: row.storageKey,
+      checksum: row.checksum,
+      latestJob: latestJobMap.get(row.id),
+      insight: insightMap.get(row.id),
+    };
+  });
 }
 
 export async function getPatientDocumentDetail(
