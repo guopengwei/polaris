@@ -2,7 +2,7 @@ import {
   createDeepSearchQueueMessage,
   enqueueDeepSearchMessage,
 } from "@workers/shared/queues";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -443,16 +443,25 @@ export async function buildDeepSearchContext(
       .limit(1)
       .then((rows) => rows[0] ?? null));
 
-  const biomarkers = (
-    await db.query.biomarkerResults.findMany({
-      where: eq(biomarkerResults.patientId, patientId),
-      orderBy: (table, { desc: orderDesc }) => [
-        orderDesc(table.observedAt),
-        orderDesc(table.createdAt),
-      ],
-      limit: biomarkerLimit,
-    })
-  ).filter((row) => row.category === "cancer_biomarker");
+  const biomarkers = await db.query.biomarkerResults.findMany({
+    where: and(
+      eq(biomarkerResults.patientId, patientId),
+      eq(biomarkerResults.category, "cancer_biomarker"),
+    ),
+    orderBy: (table, { asc: orderAsc, desc: orderDesc }) => [
+      orderAsc(sql<number>`
+          CASE
+            WHEN ${table.observedAtSource} = 'upload_date'
+              AND ${table.observedAtConfidence} = 'low'
+            THEN 1
+            ELSE 0
+          END
+        `),
+      orderDesc(table.observedAt),
+      orderDesc(table.createdAt),
+    ],
+    limit: biomarkerLimit,
+  });
 
   return {
     snapshotId: resolvedSnapshot?.id ?? null,
