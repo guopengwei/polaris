@@ -164,7 +164,12 @@ export function InlineDocumentDate({
 
     const normalizedNextDate = nextDate.trim();
     const currentDate = documentDate ?? "";
-    if (normalizedNextDate === currentDate) {
+    const currentDateIsManualHighConfidence =
+      dateSource === "manual" && dateConfidence === "high";
+    if (
+      normalizedNextDate === currentDate &&
+      (currentDate.length === 0 || currentDateIsManualHighConfidence)
+    ) {
       hasCommittedCurrentEditRef.current = false;
       setIsEditing(false);
       return;

@@ -187,4 +187,44 @@ describe("InlineDocumentDate", () => {
       },
     );
   });
+
+  it("submits the same stored date when provenance is not already manual high-confidence", async () => {
+    const user = userEvent.setup();
+    renderInlineDocumentDate({
+      documentDate: "2026-03-09",
+      dateSource: "upload_date",
+      dateConfidence: "low",
+    });
+
+    await user.click(screen.getByRole("button", { name: /Date:/ }));
+
+    const input = getDateInput();
+    expect(input.value).toBe("2026-03-09");
+    fireEvent.blur(input);
+
+    expect(submitMock).toHaveBeenCalledWith(
+      { documentDate: "2026-03-09" },
+      {
+        method: "PATCH",
+        action: "/api/documents/doc-1",
+      },
+    );
+  });
+
+  it("does not submit the same stored date when provenance is already manual high-confidence", async () => {
+    const user = userEvent.setup();
+    renderInlineDocumentDate({
+      documentDate: "2026-03-09",
+      dateSource: "manual",
+      dateConfidence: "high",
+    });
+
+    await user.click(screen.getByRole("button", { name: /Date:/ }));
+
+    const input = getDateInput();
+    expect(input.value).toBe("2026-03-09");
+    fireEvent.blur(input);
+
+    expect(submitMock).not.toHaveBeenCalled();
+  });
 });

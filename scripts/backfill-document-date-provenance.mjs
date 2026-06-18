@@ -55,15 +55,44 @@ export function resolveBackfillOptions(argv = process.argv.slice(2)) {
   };
 }
 
-const uploadDateExpression = `
+function buildUploadDateExpression(qualifier = "d") {
+  const uploadedAtColumn = qualifier
+    ? `${qualifier}.uploaded_at`
+    : "uploaded_at";
+  return `
 CASE
-  WHEN d.uploaded_at >= 100000000000 THEN date(d.uploaded_at / 1000, 'unixepoch')
-  ELSE date(d.uploaded_at, 'unixepoch')
+  WHEN ${uploadedAtColumn} >= 100000000000 THEN date(${uploadedAtColumn} / 1000, 'unixepoch')
+  ELSE date(${uploadedAtColumn}, 'unixepoch')
 END`;
+}
+
+const uploadDateExpression = buildUploadDateExpression("d");
+const documentUploadDateExpression = buildUploadDateExpression("");
 
 export function buildCandidateSql(emails) {
   return `
 WITH ${buildAccountPatientsCte(emails)}
+SELECT
+  ap.owner_email,
+  ap.patient_id,
+  ap.patient_name,
+  d.id AS document_id,
+  d.title AS document_title,
+  d.document_date,
+  d.document_date_source AS document_date_source,
+  d.document_date_confidence AS document_date_confidence,
+  ${uploadDateExpression} AS upload_date,
+  'document' AS row_kind,
+  d.id AS row_id,
+  d.document_date AS row_date,
+  d.document_date_source AS current_source,
+  d.document_date_confidence AS current_confidence
+FROM documents d
+INNER JOIN account_patients ap ON ap.patient_id = d.patient_id
+WHERE d.document_date IS NOT NULL
+
+UNION ALL
+
 SELECT
   ap.owner_email,
   ap.patient_id,
@@ -171,6 +200,38 @@ WHERE id = ${escapeSqlString(id)}
 `;
 }
 
+export function buildDocumentUpdateSql({
+  id,
+  patientId,
+  rowDate,
+  currentSource,
+  currentConfidence,
+  source,
+  confidence,
+  uploadDate,
+}) {
+  return `
+UPDATE documents
+SET
+  document_date_source = ${escapeSqlString(source)},
+  document_date_confidence = ${escapeSqlString(confidence)},
+  document_date_note = NULL,
+  updated_at = CAST(strftime('%s', 'now') AS INTEGER)
+WHERE id = ${escapeSqlString(id)}
+  ${buildUpdateGuard("patient_id", patientId, "=")}
+  ${buildUpdateGuard("document_date", rowDate)}
+  ${buildUpdateGuard("document_date_source", currentSource)}
+  ${buildUpdateGuard("document_date_confidence", currentConfidence)}
+  AND (
+${indentSql(documentUploadDateExpression, 4)}
+  ) IS ${sqlValue(uploadDate)}
+  AND (
+    document_date_source IS NOT ${escapeSqlString(source)}
+    OR document_date_confidence IS NOT ${escapeSqlString(confidence)}
+  );
+`;
+}
+
 function buildParentDocumentGuard({ documentId, parentDocument, patientId }) {
   if (!parentDocument || documentId === undefined || patientId === undefined) {
     return "";
@@ -220,7 +281,10 @@ export { buildWranglerD1Args };
 export function summarizeBackfillPlan(rows) {
   const items = rows
     .map((row) => {
-      const classification = classifyCandidateRow(row);
+      const classification =
+        row.row_kind === "document"
+          ? classifyDocumentRow(row)
+          : classifyCandidateRow(row);
       const currentSource = row.current_source ?? "legacy_unknown";
       const currentConfidence = row.current_confidence ?? "unknown";
       const parentDocument = {
@@ -238,27 +302,37 @@ export function summarizeBackfillPlan(rows) {
       }
 
       const sql =
-        row.row_kind === "timeline"
-          ? buildTimelineUpdateSql({
+        row.row_kind === "document"
+          ? buildDocumentUpdateSql({
               id: row.row_id,
               currentConfidence: row.current_confidence,
               currentSource: row.current_source,
-              documentId: row.document_id,
-              parentDocument,
               patientId: row.patient_id,
               rowDate: row.row_date,
+              uploadDate: row.upload_date,
               ...classification,
             })
-          : buildBiomarkerUpdateSql({
-              id: row.row_id,
-              currentConfidence: row.current_confidence,
-              currentSource: row.current_source,
-              documentId: row.document_id,
-              parentDocument,
-              patientId: row.patient_id,
-              rowDate: row.row_date,
-              ...classification,
-            });
+          : row.row_kind === "timeline"
+            ? buildTimelineUpdateSql({
+                id: row.row_id,
+                currentConfidence: row.current_confidence,
+                currentSource: row.current_source,
+                documentId: row.document_id,
+                parentDocument,
+                patientId: row.patient_id,
+                rowDate: row.row_date,
+                ...classification,
+              })
+            : buildBiomarkerUpdateSql({
+                id: row.row_id,
+                currentConfidence: row.current_confidence,
+                currentSource: row.current_source,
+                documentId: row.document_id,
+                parentDocument,
+                patientId: row.patient_id,
+                rowDate: row.row_date,
+                ...classification,
+              });
 
       return {
         confidence: classification.confidence,
@@ -298,6 +372,56 @@ function classifyCandidateRow(row) {
     rowDate: row.row_date,
     uploadDate: row.upload_date,
   });
+}
+
+function classifyDocumentRow(row) {
+  const documentDate = normalizeDate(row.document_date);
+  const uploadDate = normalizeDate(row.upload_date);
+  const currentSource = normalizeProvenanceValue(row.current_source);
+  const currentConfidence = normalizeProvenanceValue(row.current_confidence);
+  const sourceIsUnclassified = isUnclassifiedProvenanceValue(currentSource);
+  const confidenceIsUnclassified =
+    isUnclassifiedProvenanceValue(currentConfidence);
+
+  if (!(sourceIsUnclassified && confidenceIsUnclassified)) {
+    return {
+      source: currentSource ?? "legacy_unknown",
+      confidence: currentConfidence ?? "unknown",
+    };
+  }
+
+  if (documentDate && uploadDate && documentDate === uploadDate) {
+    return { source: "upload_date", confidence: "low" };
+  }
+
+  if (documentDate && uploadDate && documentDate !== uploadDate) {
+    return { source: "document_date", confidence: "high" };
+  }
+
+  return { source: "legacy_unknown", confidence: "unknown" };
+}
+
+function normalizeProvenanceValue(value) {
+  if (value == null) {
+    return null;
+  }
+
+  const normalized = String(value).trim();
+  return normalized || null;
+}
+
+function isUnclassifiedProvenanceValue(value) {
+  return value == null || value === "legacy_unknown" || value === "unknown";
+}
+
+function normalizeDate(value) {
+  if (value == null) {
+    return null;
+  }
+
+  const normalized = String(value).trim();
+  const dateMatch = normalized.match(/^\d{4}-\d{2}-\d{2}/);
+  return dateMatch?.[0] ?? null;
 }
 
 function countBy(items, key) {

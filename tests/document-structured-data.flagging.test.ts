@@ -771,6 +771,79 @@ describe("biomarker is_flagged logic", () => {
     });
   });
 
+  it("does not treat legacy document dates without authoritative provenance as child date authority", async () => {
+    await ctx.db
+      .update(documents)
+      .set({
+        documentDate: "2026-03-09",
+        documentDateSource: null,
+        documentDateConfidence: null,
+        documentDateNote: null,
+      })
+      .where(eq(documents.id, documentId));
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 1161,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "No body date; using upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+        documentDateNote: null,
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "No body date; using upload date.",
+            title: "Uploaded lab report",
+            description: "Fallback-dated lab report.",
+          }),
+        ],
+      },
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventDate: "2026-03-09",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "No body date; using upload date.",
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      observedAt: "2026-03-09",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "No body date; using upload date.",
+    });
+  });
+
   it("upgrades upload fallback document dates on later high-confidence extraction", async () => {
     await persistStructuredData({
       db: ctx.db,

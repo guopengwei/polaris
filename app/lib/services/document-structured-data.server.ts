@@ -69,6 +69,15 @@ function isLowConfidenceUploadFallbackDate(
   return source === "upload_date" && confidence === "low";
 }
 
+function isAuthoritativeDocumentDateProvenance(
+  source: string | null | undefined,
+  confidence: string | null | undefined,
+) {
+  return (
+    confidence === "high" && (source === "manual" || source === "document_date")
+  );
+}
+
 export async function persistStructuredData({
   db,
   documentId,
@@ -134,10 +143,13 @@ export async function persistStructuredData({
     );
   const currentDocumentDateIsAuthoritative =
     currentDocumentDate !== null &&
-    !currentDocumentDateIsLowConfidenceUploadFallback;
+    isAuthoritativeDocumentDateProvenance(
+      documentRecord.documentDateSource,
+      documentRecord.documentDateConfidence,
+    );
   const extractedDocumentDateIsAuthoritative =
     extractedDocumentDate.length > 0 &&
-    !isLowConfidenceUploadFallbackDate(
+    isAuthoritativeDocumentDateProvenance(
       extractedDocumentDateSource,
       extractedDocumentDateConfidence,
     );

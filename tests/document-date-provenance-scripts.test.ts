@@ -242,6 +242,8 @@ describe("document date provenance scripts", () => {
 
     expect(candidateSql).toContain("timeline_events");
     expect(candidateSql).toContain("biomarker_results");
+    expect(candidateSql).toContain("'document' AS row_kind");
+    expect(candidateSql).toContain("FROM documents d");
     expect(candidateSql).toContain(
       "INNER JOIN documents d ON d.id = t.document_id AND d.patient_id = t.patient_id",
     );
@@ -268,6 +270,61 @@ describe("document date provenance scripts", () => {
     expect(biomarkerSql).toContain("AND observed_at_source IS 'upload_date'");
     expect(biomarkerSql).toContain("AND observed_at_confidence IS 'low'");
     expect(biomarkerSql).toContain("observed_at_confidence IS NOT 'high'");
+  });
+
+  it("generates guarded document-level provenance updates", () => {
+    const plan = summarizeBackfillPlan([
+      {
+        row_kind: "document",
+        row_id: "doc'upload",
+        patient_id: "patient'upload",
+        document_id: "doc'upload",
+        document_title: "Uploaded report",
+        document_date: "2026-03-09",
+        document_date_source: null,
+        document_date_confidence: null,
+        upload_date: "2026-03-09",
+        row_date: "2026-03-09",
+        current_source: null,
+        current_confidence: null,
+      },
+      {
+        row_kind: "document",
+        row_id: "doc-manual",
+        patient_id: "patient-manual",
+        document_id: "doc-manual",
+        document_title: "Manual report",
+        document_date: "2025-02-17",
+        document_date_source: "manual",
+        document_date_confidence: "high",
+        upload_date: "2026-03-09",
+        row_date: "2025-02-17",
+        current_source: "manual",
+        current_confidence: "high",
+      },
+    ]);
+
+    expect(plan).toMatchObject({
+      total: 1,
+      byRowKind: { document: 1 },
+      bySource: { upload_date: 1 },
+      byConfidence: { low: 1 },
+    });
+
+    const sql = plan.items[0]?.sql ?? "";
+    expect(sql).toContain("UPDATE documents");
+    expect(sql).toContain("WHERE id = 'doc''upload'");
+    expect(sql).toContain("AND patient_id = 'patient''upload'");
+    expect(sql).toContain("AND document_date IS '2026-03-09'");
+    expect(sql).toContain("AND document_date_source IS NULL");
+    expect(sql).toContain("AND document_date_confidence IS NULL");
+    expect(sql).toMatch(
+      /CASE[\s\S]*date\(uploaded_at \/ 1000, 'unixepoch'\)[\s\S]*date\(uploaded_at, 'unixepoch'\)[\s\S]*END[\s\n]*\) IS '2026-03-09'/,
+    );
+    expect(sql).toContain("document_date_source IS NOT 'upload_date'");
+    expect(
+      plan.items.map((item: { documentId: string }) => item.documentId),
+    ).not.toContain("doc-manual");
   });
 
   it("guards update SQL with the parent document snapshot", () => {

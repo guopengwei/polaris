@@ -333,6 +333,54 @@ describe("structured extraction normalization", () => {
     });
   });
 
+  it("formats duplicate-extraction context upload fallback dates as review-needed", () => {
+    const context = {
+      biomarkerSignatures: [
+        {
+          name: "CA 19-9",
+          date: "2026-03-09",
+          dateSource: "upload_date",
+          dateConfidence: "low",
+        },
+        {
+          name: "CEA",
+          date: "2025-02-17",
+          dateSource: "entry_date",
+          dateConfidence: "high",
+        },
+      ],
+      timelineSignatures: [
+        {
+          type: "test",
+          date: "2026-03-09",
+          dateSource: "upload_date",
+          dateConfidence: "low",
+          title: "Uploaded lab report",
+        },
+        {
+          type: "scan",
+          date: "2025-02-17",
+          dateSource: "document_date",
+          dateConfidence: "high",
+          title: "CT chest",
+        },
+      ],
+    } as unknown as Parameters<typeof __private__.buildContextHeader>[0];
+
+    const header = __private__.buildContextHeader(context);
+
+    expect(header).toContain(
+      'test date unknown (stored under upload date 2026-03-09; review needed) "Uploaded lab report"',
+    );
+    expect(header).toContain(
+      "CA 19-9 @ date unknown (stored under upload date 2026-03-09; review needed)",
+    );
+    expect(header).toContain('scan 2025-02-17 "CT chest"');
+    expect(header).toContain("CEA @ 2025-02-17");
+    expect(header).not.toContain('test 2026-03-09 "Uploaded lab report"');
+    expect(header).not.toContain("CA 19-9 @ 2026-03-09");
+  });
+
   it("keeps rows with title fallback dates as medium-confidence title dates", () => {
     const result = __private__.normaliseStructuredPayload(
       {

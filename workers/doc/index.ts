@@ -402,6 +402,8 @@ async function fetchPatientExtractionContext(
       .select({
         biomarker: biomarkerResults.biomarker,
         observedAt: biomarkerResults.observedAt,
+        observedAtSource: biomarkerResults.observedAtSource,
+        observedAtConfidence: biomarkerResults.observedAtConfidence,
       })
       .from(biomarkerResults)
       .where(eq(biomarkerResults.patientId, patientId))
@@ -411,6 +413,8 @@ async function fetchPatientExtractionContext(
       .select({
         eventType: timelineEvents.eventType,
         eventDate: timelineEvents.eventDate,
+        eventDateSource: timelineEvents.eventDateSource,
+        eventDateConfidence: timelineEvents.eventDateConfidence,
         title: timelineEvents.title,
       })
       .from(timelineEvents)
@@ -423,10 +427,14 @@ async function fetchPatientExtractionContext(
     biomarkerSignatures: existingBiomarkers.map((b) => ({
       name: b.biomarker,
       date: b.observedAt,
+      dateSource: b.observedAtSource,
+      dateConfidence: b.observedAtConfidence,
     })),
     timelineSignatures: existingTimeline.map((t) => ({
       type: t.eventType,
       date: t.eventDate,
+      dateSource: t.eventDateSource,
+      dateConfidence: t.eventDateConfidence,
       title: t.title,
     })),
   };

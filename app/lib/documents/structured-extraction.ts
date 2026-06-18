@@ -350,13 +350,24 @@ type GeminiStructuredPayload = {
   }>;
 };
 
+type PatientExtractionContextDate = {
+  date: string;
+  dateSource?: string | null;
+  dateConfidence?: string | null;
+};
+
 type PatientExtractionContext = {
-  biomarkerSignatures: Array<{ name: string; date: string }>;
-  timelineSignatures: Array<{
-    type: string;
-    date: string;
-    title: string;
-  }>;
+  biomarkerSignatures: Array<
+    {
+      name: string;
+    } & PatientExtractionContextDate
+  >;
+  timelineSignatures: Array<
+    {
+      type: string;
+      title: string;
+    } & PatientExtractionContextDate
+  >;
 };
 
 type ExtractionOptions = {
@@ -444,14 +455,14 @@ function buildContextHeader(context?: PatientExtractionContext | null): string {
 
   if (timelineSignatures.length > 0) {
     const items = timelineSignatures
-      .map((s) => `${s.type} ${s.date} "${s.title}"`)
+      .map((s) => `${s.type} ${formatContextDate(s)} "${s.title}"`)
       .join(" | ");
     lines.push(`Timeline: ${items}`);
   }
 
   if (biomarkerSignatures.length > 0) {
     const items = biomarkerSignatures
-      .map((s) => `${s.name} @ ${s.date}`)
+      .map((s) => `${s.name} @ ${formatContextDate(s)}`)
       .join(" | ");
     lines.push(`Biomarkers: ${items}`);
   }
@@ -464,6 +475,17 @@ function buildContextHeader(context?: PatientExtractionContext | null): string {
   );
 
   return lines.join("\n");
+}
+
+function formatContextDate(signature: PatientExtractionContextDate): string {
+  if (
+    signature.dateSource === "upload_date" &&
+    signature.dateConfidence === "low"
+  ) {
+    return `date unknown (stored under upload date ${signature.date}; review needed)`;
+  }
+
+  return signature.date;
 }
 
 function buildStructuredPrompt(
