@@ -181,6 +181,60 @@ describe("patient insights summaries", () => {
       expect(summary.updatedAt).toBeNull();
     });
 
+    it("prefers dated readings over later low-confidence upload fallback readings for latest summaries", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "lab-known-older",
+          biomarker: "CEA",
+          resultType: "numeric",
+          value: 2.1,
+          unit: "ng/mL",
+          referenceMin: 0,
+          referenceMax: 3,
+          isFlagged: false,
+          observedAt: "2026-01-15",
+          dateSource: "entry_date",
+          dateConfidence: "high",
+          dateLabel: "2026-01-15",
+          dateDetail: null,
+          stringValue: null,
+          documentId: null,
+          category: "cancer_biomarker",
+          relevanceReasons: ["oncology_relevant"],
+          sourcePanel: null,
+          clinicalNote: null,
+        },
+        {
+          id: "lab-low-newer",
+          biomarker: "CEA",
+          resultType: "numeric",
+          value: 1.6,
+          unit: "ng/mL",
+          referenceMin: 0,
+          referenceMax: 3,
+          isFlagged: false,
+          observedAt: "2026-03-09",
+          dateSource: "upload_date",
+          dateConfidence: "low",
+          dateLabel: "Date unknown",
+          dateDetail: "Uploaded 2026-03-09",
+          stringValue: null,
+          documentId: null,
+          category: "cancer_biomarker",
+          relevanceReasons: ["oncology_relevant"],
+          sourcePanel: null,
+          clinicalNote: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings);
+
+      expect(summary.summary).toContain("2.1 ng/mL");
+      expect(summary.summary).toContain("January 15th, 2026");
+      expect(summary.summary).not.toContain("Date unknown");
+      expect(summary.updatedAt).toBe("2026-01-15T00:00:00Z");
+    });
+
     it("uses localized low-confidence upload fallback copy in non-English summaries", () => {
       const readings: PatientBiomarkerReading[] = [
         {

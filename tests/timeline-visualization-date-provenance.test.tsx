@@ -136,4 +136,38 @@ describe("TimelineVisualization date provenance", () => {
     expect(screen.queryByText("Fallback-dated CBC")).toBeNull();
     expect(screen.getByText("Confirmed scan")).toBeDefined();
   });
+
+  it("sorts unknown-date fallback events after known dated events", () => {
+    const events: TimelineEvent[] = [
+      {
+        id: "event-low",
+        date: "2026-03-09",
+        dateDisplayText: "Date unknown (Uploaded 2026-03-09)",
+        title: "Fallback-dated CBC",
+        type: "test",
+      },
+      {
+        id: "event-known",
+        date: "2025-01-15",
+        title: "Confirmed scan",
+        type: "scan",
+      },
+    ];
+
+    render(
+      <TimelineVisualization
+        events={events}
+        exportable={false}
+        showFilters={false}
+      />,
+    );
+
+    const knownTitle = screen.getByText("Confirmed scan");
+    const fallbackTitle = screen.getByText("Fallback-dated CBC");
+
+    expect(
+      knownTitle.compareDocumentPosition(fallbackTitle) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

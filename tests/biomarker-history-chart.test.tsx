@@ -81,6 +81,19 @@ function lowConfidenceReading(): PatientBiomarkerReading {
   };
 }
 
+function knownDateReading(): PatientBiomarkerReading {
+  return {
+    ...lowConfidenceReading(),
+    id: "bm-known",
+    value: 13.6,
+    observedAt: "2026-01-15",
+    dateSource: "entry_date",
+    dateConfidence: "high",
+    dateLabel: "2026-01-15",
+    dateDetail: null,
+  };
+}
+
 describe("BiomarkerHistoryChart", () => {
   beforeEach(() => {
     i18nState.language = "en";
@@ -118,5 +131,25 @@ describe("BiomarkerHistoryChart", () => {
       }),
     ).toBeDefined();
     expect(screen.queryByText(/Date unknown/)).toBeNull();
+  });
+
+  it("does not plot low-confidence upload fallback readings when dated readings exist", async () => {
+    render(
+      <BiomarkerHistoryChart
+        data={[knownDateReading(), lowConfidenceReading()]}
+      />,
+    );
+
+    expect(
+      await screen.findByRole("button", {
+        name: /Jan 15, 2026: 13\.6 g\/dL/,
+      }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", {
+        name: /Date unknown \(Uploaded 2026-03-09\): 12\.4 g\/dL/,
+      }),
+    ).toBeNull();
+    expect(screen.queryByText("Date unknown")).toBeNull();
   });
 });

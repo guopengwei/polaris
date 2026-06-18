@@ -70,6 +70,10 @@ import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
+  selectClinicalBiomarkerTrendReadings,
+  selectLatestClinicalBiomarkerReading,
+} from "~/lib/services/patient-dashboard/chronology";
+import {
   createBiomarkerReading,
   getPatientLabResults,
   type PatientLabResultReading,
@@ -555,10 +559,8 @@ function BiomarkerCardView({
   onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
-  const sorted = history
-    .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
-  const latest = sorted[sorted.length - 1];
+  const sorted = selectClinicalBiomarkerTrendReadings(history);
+  const latest = sorted.at(-1) ?? null;
   if (!latest) {
     return null;
   }
@@ -627,7 +629,7 @@ function BiomarkerCardView({
         ))}
       </div>
 
-      {isNumeric && history.length > 1 && (
+      {isNumeric && sorted.length > 1 && (
         <div className="mb-3 h-12">
           <button
             type="button"
@@ -713,10 +715,8 @@ function BiomarkerRow({
   onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
-  const sorted = history
-    .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
-  const latest = sorted[sorted.length - 1];
+  const sorted = selectClinicalBiomarkerTrendReadings(history);
+  const latest = sorted.at(-1) ?? null;
   if (!latest) {
     return null;
   }
@@ -784,7 +784,7 @@ function BiomarkerRow({
       </TableCell>
       <TableCell>
         <div className="h-10 min-w-[96px]">
-          {isNumeric && history.length > 1 && (
+          {isNumeric && sorted.length > 1 && (
             <button
               type="button"
               className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
@@ -1075,10 +1075,7 @@ function buildBiomarkerCategories(
 
   for (const [name, history] of Object.entries(grouped)) {
     if (!history || history.length === 0) continue;
-    const latest = history
-      .slice()
-      .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1))
-      .at(-1);
+    const latest = selectLatestClinicalBiomarkerReading(history);
     if (!latest) continue;
     const section = categorizeLabResultSection(latest);
     buckets[section].push(name);
@@ -1284,10 +1281,7 @@ function BiomarkerHistoryDialog({
 }) {
   const t = useBiomarkerTranslations();
   const historyCopy = t.historyDialog;
-  const sorted = history
-    .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
-  const latest = sorted[sorted.length - 1];
+  const latest = selectLatestClinicalBiomarkerReading(history);
   const count = history.length;
 
   return (

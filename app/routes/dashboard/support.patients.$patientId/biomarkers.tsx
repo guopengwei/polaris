@@ -66,6 +66,7 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import { selectClinicalBiomarkerTrendReadings } from "~/lib/services/patient-dashboard/chronology";
 import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
 import {
   createBiomarkerReading,
@@ -464,16 +465,12 @@ function BiomarkerTrendsGrid({
       readings: PatientLabResultReading[];
     }> = [];
     for (const [biomarker, biomarkerReadings] of grouped.entries()) {
-      if (isTrendableBiomarker(biomarker) && biomarkerReadings.length > 1) {
+      const trendReadings =
+        selectClinicalBiomarkerTrendReadings(biomarkerReadings);
+      if (isTrendableBiomarker(biomarker) && trendReadings.length > 1) {
         result.push({
           biomarker,
-          readings: biomarkerReadings
-            .slice()
-            .sort(
-              (a, b) =>
-                new Date(a.observedAt).getTime() -
-                new Date(b.observedAt).getTime(),
-            ),
+          readings: trendReadings,
         });
       }
     }
