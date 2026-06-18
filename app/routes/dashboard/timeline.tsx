@@ -144,8 +144,28 @@ function resolveTimelineEventType(
   return "document";
 }
 
+type LowConfidenceDateCopy = {
+  dateUnknown: string;
+  uploadedDateDetailTemplate: string;
+};
+
+function getLocalizedLowConfidenceDateOptions(
+  storedDate: string,
+  copy: LowConfidenceDateCopy,
+) {
+  return {
+    unknownLabel: copy.dateUnknown,
+    unknownDetail: formatTranslation(copy.uploadedDateDetailTemplate, {
+      date: storedDate,
+    }),
+  };
+}
+
 // Helper function to convert PatientTimelineEvent to TimelineEvent format
-function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
+function convertToTimelineEvent(
+  event: PatientTimelineEvent,
+  dateCopy: LowConfidenceDateCopy,
+): TimelineEvent {
   return {
     id: event.id,
     date: event.eventDate,
@@ -153,6 +173,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
       ? formatPatientDateDisplayText(event, {
           storedDate: event.eventDate,
           formattedDate: event.eventDate,
+          ...getLocalizedLowConfidenceDateOptions(event.eventDate, dateCopy),
         })
       : undefined,
     title: event.title,
@@ -224,8 +245,9 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
         filteredEvents,
         t.group.unscheduled,
         monthYearFormatter,
+        t.dateUnknown,
       ),
-    [filteredEvents, t.group.unscheduled, monthYearFormatter],
+    [filteredEvents, t.group.unscheduled, monthYearFormatter, t.dateUnknown],
   );
 
   const exportCsv = () => {
@@ -234,6 +256,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
       filteredEvents,
       t.csv.headers,
       t.eventTypes ?? {},
+      t,
     );
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -255,8 +278,8 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   // Convert events for enhanced view
   const enhancedEvents = useMemo(
-    () => filteredEvents.map(convertToTimelineEvent),
-    [filteredEvents],
+    () => filteredEvents.map((event) => convertToTimelineEvent(event, t)),
+    [filteredEvents, t],
   );
 
   return (
@@ -445,8 +468,8 @@ function TimelineEventItem({
             <ClockIcon className="size-3" aria-hidden />
             {isLowConfidenceUploadDate ? (
               <DateConfidenceBadge
-                label={event.dateLabel ?? t.dateUnknown}
-                detail={event.dateDetail ?? lowConfidenceDateDetail}
+                label={t.dateUnknown}
+                detail={lowConfidenceDateDetail}
               />
             ) : (
               formattedDate
@@ -476,6 +499,7 @@ function groupTimelineEvents(
   events: PatientTimelineEvent[],
   unscheduledLabel: string,
   monthYearFormatter: Intl.DateTimeFormat,
+  unknownLabel: string,
 ): TimelineGroup[] {
   const buckets = new Map<
     string,
@@ -488,6 +512,7 @@ function groupTimelineEvents(
       storedDate: event.eventDate,
       formattedDate: parsed ? monthYearFormatter.format(parsed) : null,
       fallbackLabel: unscheduledLabel,
+      unknownLabel,
     });
     const sortKey = parsed ? parsed.getTime() : Number.MIN_SAFE_INTEGER;
     if (!buckets.has(label)) {
@@ -519,6 +544,7 @@ function buildTimelineCsv(
     status: string;
   },
   eventTypeLabels?: Record<string, string>,
+  dateCopy?: LowConfidenceDateCopy,
 ) {
   const localizedHeader = [
     headers.date,
@@ -533,6 +559,9 @@ function buildTimelineCsv(
     const dateValue = formatPatientDateDisplayText(event, {
       storedDate: event.eventDate,
       formattedDate: parsed ? formatIsoCalendarDate(parsed) : event.eventDate,
+      ...(dateCopy
+        ? getLocalizedLowConfidenceDateOptions(event.eventDate, dateCopy)
+        : {}),
     });
     const typeLabel =
       eventTypeLabels?.[event.eventType ?? ""] ??

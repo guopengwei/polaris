@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
@@ -37,6 +38,8 @@ export function BiomarkerHistoryChart({
   const dictionary = useTranslations();
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
+  const { dateUnknown, uploadedDateDetailTemplate } =
+    dictionary.dashboard.biomarkers;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [containerSize, setContainerSize] = useState({
     width: 0,
@@ -154,13 +157,21 @@ export function BiomarkerHistoryChart({
               reading.value > effectiveReferenceMax)));
 
       const parsedDate = parseObservedAt(reading.observedAt);
+      const lowConfidenceDateDetail = formatTranslation(
+        uploadedDateDetailTemplate,
+        { date: reading.observedAt },
+      );
       const displayDate = formatPatientDateDisplayText(reading, {
         storedDate: reading.observedAt,
         formattedDate: dateFormatter.format(parsedDate),
+        unknownLabel: dateUnknown,
+        unknownDetail: lowConfidenceDateDetail,
       });
       const axisDateLabel = formatPatientDateDisplayText(reading, {
         storedDate: reading.observedAt,
         formattedDate: axisDateFormatter.format(parsedDate),
+        unknownLabel: dateUnknown,
+        unknownDetail: lowConfidenceDateDetail,
         includeDetail: false,
       });
       return {
@@ -195,7 +206,15 @@ export function BiomarkerHistoryChart({
       domainMax,
       padding,
     };
-  }, [axisDateFormatter, data, dateFormatter, referenceMin, referenceMax]);
+  }, [
+    axisDateFormatter,
+    data,
+    dateFormatter,
+    dateUnknown,
+    referenceMin,
+    referenceMax,
+    uploadedDateDetailTemplate,
+  ]);
 
   useEffect(() => {
     const element = containerRef.current;

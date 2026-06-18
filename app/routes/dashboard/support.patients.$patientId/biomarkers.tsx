@@ -62,6 +62,7 @@ import {
 } from "~/lib/clinical/biomarkers";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
@@ -335,8 +336,9 @@ function BiomarkerReadingsTable({
 }: {
   readings: PatientLabResultReading[];
 }) {
-  const { supportWorkspace } = useTranslations();
-  const t = supportWorkspace.biomarkers.table;
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.biomarkers.table;
+  const biomarkerDateCopy = translations.dashboard.biomarkers;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   if (readings.length === 0) {
     return <div className="text-muted-foreground">{t.empty}</div>;
@@ -384,6 +386,11 @@ function BiomarkerReadingsTable({
                   {formatPatientDateDisplayText(reading, {
                     storedDate: reading.observedAt,
                     formattedDate: formatRelativeTime(reading.observedAt),
+                    unknownLabel: biomarkerDateCopy.dateUnknown,
+                    unknownDetail: formatTranslation(
+                      biomarkerDateCopy.uploadedDateDetailTemplate,
+                      { date: reading.observedAt },
+                    ),
                   })}
                 </TableCell>
                 <TableCell>

@@ -28,6 +28,7 @@ import {
   TimelineVisualization,
 } from "~/components/ui/timeline-visualization";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
@@ -140,8 +141,28 @@ function resolveTimelineEventType(
   return "document";
 }
 
+type LowConfidenceDateCopy = {
+  dateUnknown: string;
+  uploadedDateDetailTemplate: string;
+};
+
+function getLocalizedLowConfidenceDateOptions(
+  storedDate: string,
+  copy: LowConfidenceDateCopy,
+) {
+  return {
+    unknownLabel: copy.dateUnknown,
+    unknownDetail: formatTranslation(copy.uploadedDateDetailTemplate, {
+      date: storedDate,
+    }),
+  };
+}
+
 // Helper function to convert PatientTimelineEvent to TimelineEvent format
-function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
+function convertToTimelineEvent(
+  event: PatientTimelineEvent,
+  dateCopy: LowConfidenceDateCopy,
+): TimelineEvent {
   return {
     id: event.id,
     date: event.eventDate,
@@ -149,6 +170,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
       ? formatPatientDateDisplayText(event, {
           storedDate: event.eventDate,
           formattedDate: event.eventDate,
+          ...getLocalizedLowConfidenceDateOptions(event.eventDate, dateCopy),
         })
       : undefined,
     title: event.title,
@@ -226,8 +248,14 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
         filteredEvents,
         timelineT.group.unscheduled ?? "",
         monthYearFormatter,
+        timelineT.dateUnknown,
       ),
-    [filteredEvents, timelineT.group.unscheduled, monthYearFormatter],
+    [
+      filteredEvents,
+      timelineT.group.unscheduled,
+      monthYearFormatter,
+      timelineT.dateUnknown,
+    ],
   );
 
   const eventTypeLabels = timelineT.eventTypes;
@@ -238,7 +266,11 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   const exportCsv = () => {
     if (typeof window === "undefined") return;
-    const csv = buildTimelineCsv(filteredEvents, timelineT.csv.headers);
+    const csv = buildTimelineCsv(
+      filteredEvents,
+      timelineT.csv.headers,
+      timelineT,
+    );
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -259,8 +291,9 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   // Convert events for enhanced view
   const enhancedEvents = useMemo(
-    () => filteredEvents.map(convertToTimelineEvent),
-    [filteredEvents],
+    () =>
+      filteredEvents.map((event) => convertToTimelineEvent(event, timelineT)),
+    [filteredEvents, timelineT],
   );
 
   return (
@@ -353,6 +386,10 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
                           {formatPatientDateDisplayText(event, {
                             storedDate: event.eventDate,
                             formattedDate: formatEventDate(event.eventDate),
+                            ...getLocalizedLowConfidenceDateOptions(
+                              event.eventDate,
+                              timelineT,
+                            ),
                           })}
                         </time>
                       </div>
@@ -398,6 +435,7 @@ function groupTimelineEvents(
   events: PatientTimelineEvent[],
   unscheduledLabel: string,
   monthYearFormatter: Intl.DateTimeFormat,
+  unknownLabel: string,
 ): GroupedTimelineEvent[] {
   const groupedMap = new Map<string, PatientTimelineEvent[]>();
 
@@ -407,6 +445,7 @@ function groupTimelineEvents(
       storedDate: event.eventDate,
       formattedDate: parsed ? monthYearFormatter.format(parsed) : null,
       fallbackLabel: unscheduledLabel,
+      unknownLabel,
     });
     const existing = groupedMap.get(period) || [];
     existing.push(event);
@@ -465,6 +504,7 @@ function buildTimelineCsv(
     title: string;
     description: string;
   },
+  dateCopy?: LowConfidenceDateCopy,
 ): string {
   const headerRow = [
     headers.date,
@@ -476,6 +516,9 @@ function buildTimelineCsv(
     formatPatientDateDisplayText(event, {
       storedDate: event.eventDate,
       formattedDate: event.eventDate,
+      ...(dateCopy
+        ? getLocalizedLowConfidenceDateOptions(event.eventDate, dateCopy)
+        : {}),
     }),
     event.eventType,
     event.title,

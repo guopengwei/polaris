@@ -51,11 +51,11 @@ export function formatPatientDateDisplayText(
   },
 ): string {
   if (isLowConfidenceUploadDate(value)) {
-    const label = value.dateLabel ?? options.unknownLabel ?? "Date unknown";
-    const detail =
-      value.dateDetail ??
-      options.unknownDetail ??
-      (options.storedDate ? `Uploaded ${options.storedDate}` : null);
+    const label = options.unknownLabel ?? value.dateLabel ?? "Date unknown";
+    const detail = Object.hasOwn(options, "unknownDetail")
+      ? options.unknownDetail
+      : (value.dateDetail ??
+        (options.storedDate ? `Uploaded ${options.storedDate}` : null));
 
     if (options.includeDetail === false || !detail) {
       return label;
