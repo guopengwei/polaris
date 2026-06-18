@@ -597,6 +597,124 @@ describe("document date provenance scripts", () => {
     }
   });
 
+  it("applies dependent rows before document rows to preserve parent guards", async () => {
+    const options = resolveBackfillOptions([
+      "--emails=tp53info@yahoo.com",
+      "--apply",
+    ]);
+    const execute = vi.fn().mockResolvedValue([
+      {
+        success: true,
+        meta: {
+          changes: 2,
+        },
+        results: [],
+      },
+    ]);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      await runBackfill(options, {
+        execute,
+        loadCandidates: async () => [
+          {
+            row_kind: "document",
+            row_id: "doc-parent",
+            document_id: "doc-parent",
+            patient_id: "patient-parent",
+            document_date: "2025-08-07",
+            document_date_source: null,
+            document_date_confidence: null,
+            upload_date: "2026-05-03",
+            row_date: "2025-08-07",
+            current_source: null,
+            current_confidence: null,
+          },
+          {
+            row_kind: "timeline",
+            row_id: "timeline-child",
+            document_id: "doc-parent",
+            patient_id: "patient-parent",
+            document_date: "2025-08-07",
+            document_date_source: null,
+            document_date_confidence: null,
+            upload_date: "2026-05-03",
+            row_date: "2025-08-07",
+            current_source: "legacy_unknown",
+            current_confidence: "unknown",
+          },
+        ],
+      });
+
+      const sql = execute.mock.calls[0]?.[1] ?? "";
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(sql.indexOf("UPDATE timeline_events")).toBeGreaterThanOrEqual(0);
+      expect(sql.indexOf("UPDATE documents")).toBeGreaterThanOrEqual(0);
+      expect(sql.indexOf("UPDATE timeline_events")).toBeLessThan(
+        sql.indexOf("UPDATE documents"),
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("batches apply statements into a single D1 execution", async () => {
+    const options = resolveBackfillOptions([
+      "--emails=tp53info@yahoo.com",
+      "--apply",
+    ]);
+    const execute = vi.fn().mockResolvedValue([
+      {
+        success: true,
+        meta: {
+          changes: 2,
+        },
+        results: [],
+      },
+    ]);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    try {
+      const result = await runBackfill(options, {
+        execute,
+        loadCandidates: async () => [
+          {
+            row_kind: "timeline",
+            row_id: "timeline-batch-1",
+            document_id: "doc-batch",
+            patient_id: "patient-batch",
+            document_date: null,
+            row_date: "2026-03-09",
+            upload_date: "2026-03-09",
+            current_source: "legacy_unknown",
+            current_confidence: "unknown",
+          },
+          {
+            row_kind: "biomarker",
+            row_id: "biomarker-batch-1",
+            document_id: "doc-batch",
+            patient_id: "patient-batch",
+            document_date: null,
+            row_date: "2026-03-09",
+            upload_date: "2026-03-09",
+            current_source: "legacy_unknown",
+            current_confidence: "unknown",
+          },
+        ],
+      });
+
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(execute.mock.calls[0]?.[1]).toContain("UPDATE timeline_events");
+      expect(execute.mock.calls[0]?.[1]).toContain("UPDATE biomarker_results");
+      expect(result).toMatchObject({
+        total: 2,
+        applied: 2,
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("fails apply mode when a guarded update changes zero D1 rows", async () => {
     const options = resolveBackfillOptions([
       "--emails=tp53info@yahoo.com",
