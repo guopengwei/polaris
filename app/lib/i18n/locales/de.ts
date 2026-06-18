@@ -368,6 +368,8 @@ export const de: TranslationDictionaryOverride = {
         recent: "kürzlich",
         sourceChat: "Assistent-Chat",
         sourceDeepSearch: "Tiefenrecherche",
+        lowConfidenceUploadDateTemplate:
+          "Datum unbekannt (unter Upload-Datum {date} zur Prüfung gespeichert)",
       },
       profile: {
         primaryDiagnosis: "Hauptdiagnose",
@@ -4765,6 +4767,8 @@ export const de: TranslationDictionaryOverride = {
         print: "Drucken",
         exportCsv: "Exportieren (CSV)",
       },
+      dateUnknown: "Datum unbekannt",
+      uploadedDateDetailTemplate: "Hochgeladen {date}",
       empty:
         "Keine Einträge für diesen Filter. Sobald Sie neue Dokumente hochladen, erscheinen sie automatisch hier.",
       group: {
@@ -6863,6 +6867,8 @@ export const de: TranslationDictionaryOverride = {
         date: "Datum",
         status: "Status",
       },
+      dateUnknown: "Datum unbekannt",
+      uploadedDateDetailTemplate: "Hochgeladen {date}",
       assistantSummary: {
         emptyNoNumeric:
           "Keine numerischen Biomarker-Trends verfügbar. Fügen Sie einen Laborwert mit Zahl hinzu, um Trends zu sehen.",

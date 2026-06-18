@@ -354,6 +354,8 @@ export const zh: TranslationDictionaryOverride = {
         recent: "最近",
         sourceChat: "助手聊天",
         sourceDeepSearch: "深度搜索",
+        lowConfidenceUploadDateTemplate:
+          "日期未知（按上传日期 {date} 暂存以供复核）",
       },
       documentSummaryUnavailableTemplate: "文档 {id} 的摘要尚不可用",
       updatedTemplate: " _(更新于 {date})_",
@@ -4421,6 +4423,8 @@ export const zh: TranslationDictionaryOverride = {
         print: "打印时间线",
         exportCsv: "导出 CSV",
       },
+      dateUnknown: "日期未知",
+      uploadedDateDetailTemplate: "上传于 {date}",
       empty: "没有匹配的事件。Polaris 会在处理新文档时自动添加条目。",
       group: {
         unscheduled: "未计划",
@@ -6386,6 +6390,8 @@ export const zh: TranslationDictionaryOverride = {
         date: "日期",
         status: "状态",
       },
+      dateUnknown: "日期未知",
+      uploadedDateDetailTemplate: "上传于 {date}",
       assistantSummary: {
         emptyNoNumeric:
           "暂无可显示的数值型生物标志物趋势。添加一个带数字的化验值即可查看趋势。",

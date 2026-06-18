@@ -363,6 +363,8 @@ export const id: TranslationDictionaryOverride = {
         recent: "baru-baru ini",
         sourceChat: "chat asisten",
         sourceDeepSearch: "pencarian mendalam",
+        lowConfidenceUploadDateTemplate:
+          "Tanggal tidak diketahui (disimpan dengan tanggal unggah {date} untuk ditinjau)",
       },
       documentSummaryUnavailableTemplate:
         "Ringkasan belum tersedia untuk dokumen {id}",
@@ -4639,6 +4641,8 @@ export const id: TranslationDictionaryOverride = {
         print: "Cetak Linimasa",
         exportCsv: "Ekspor CSV",
       },
+      dateUnknown: "Tanggal tidak diketahui",
+      uploadedDateDetailTemplate: "Diunggah {date}",
       empty:
         "Tidak ada peristiwa yang cocok dengan filter ini. Polaris akan terus menambahkan entri baru seiring dokumen diproses.",
       group: {
@@ -6741,6 +6745,8 @@ export const id: TranslationDictionaryOverride = {
         date: "Tanggal",
         status: "Status",
       },
+      dateUnknown: "Tanggal tidak diketahui",
+      uploadedDateDetailTemplate: "Diunggah {date}",
       assistantSummary: {
         emptyNoNumeric:
           "Tidak ada tren biomarker numerik untuk ditampilkan. Tambahkan nilai lab berupa angka untuk melihat tren.",

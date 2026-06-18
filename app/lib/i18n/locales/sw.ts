@@ -439,6 +439,8 @@ export const sw: TranslationDictionaryOverride = {
         recent: "hivi karibuni",
         sourceChat: "Mazungumzo ya msaidizi",
         sourceDeepSearch: "Utafutaji wa kina",
+        lowConfidenceUploadDateTemplate:
+          "Tarehe haijulikani (imehifadhiwa chini ya tarehe ya upakiaji {date} kwa ukaguzi)",
       },
       profile: {
         primaryDiagnosis: "Utambuzi mkuu",
@@ -2795,6 +2797,8 @@ export const sw: TranslationDictionaryOverride = {
         print: "Chapisha ratiba",
         exportCsv: "Hamisha CSV",
       },
+      dateUnknown: "Tarehe haijulikani",
+      uploadedDateDetailTemplate: "Imepakiwa {date}",
       empty:
         "Hakuna matukio yanayolingana na kichujio hiki. Polaris huongeza maingizo mara tu hati mpya zinapomaliza kuchakatwa.",
       group: {
@@ -3001,6 +3005,8 @@ export const sw: TranslationDictionaryOverride = {
         date: "Tarehe",
         status: "Hali",
       },
+      dateUnknown: "Tarehe haijulikani",
+      uploadedDateDetailTemplate: "Imepakiwa {date}",
       assistantSummary: {
         emptyNoNumeric:
           "Hakuna mwelekeo wa biomarker wa nambari wa kuonyesha. Ongeza thamani ya maabara yenye nambari ili kuona mwelekeo.",

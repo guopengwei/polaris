@@ -364,6 +364,8 @@ export const ms: TranslationDictionaryOverride = {
         recent: "baru-baru ini",
         sourceChat: "chat pembantu",
         sourceDeepSearch: "carian mendalam",
+        lowConfidenceUploadDateTemplate:
+          "Tarikh tidak diketahui (disimpan di bawah tarikh muat naik {date} untuk semakan)",
       },
       documentSummaryUnavailableTemplate:
         "Ringkasan belum tersedia untuk dokumen {id}",
@@ -4651,6 +4653,8 @@ export const ms: TranslationDictionaryOverride = {
         print: "Cetak garis masa",
         exportCsv: "Eksport CSV",
       },
+      dateUnknown: "Tarikh tidak diketahui",
+      uploadedDateDetailTemplate: "Dimuat naik {date}",
       empty:
         "Tiada peristiwa sepadan dengan penapis ini. Garis masa anda akan dibina secara automatik semasa anda menambah dokumen dan maklumat kesihatan lain.",
       group: {
@@ -6759,6 +6763,8 @@ export const ms: TranslationDictionaryOverride = {
         date: "Tarikh",
         status: "Status",
       },
+      dateUnknown: "Tarikh tidak diketahui",
+      uploadedDateDetailTemplate: "Dimuat naik {date}",
       assistantSummary: {
         emptyNoNumeric:
           "Tiada trend biomarker numerik untuk dipaparkan. Tambah nilai makmal berbentuk nombor untuk melihat trend.",

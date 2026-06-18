@@ -355,6 +355,8 @@ export const th: TranslationDictionaryOverride = {
         recent: "ล่าสุด",
         sourceChat: "แชทผู้ช่วย",
         sourceDeepSearch: "ค้นหาเชิงลึก",
+        lowConfidenceUploadDateTemplate:
+          "ไม่ทราบวันที่ (จัดเก็บภายใต้วันที่อัปโหลด {date} เพื่อให้ตรวจสอบ)",
       },
       documentSummaryUnavailableTemplate: "ยังไม่มีสรุปสำหรับเอกสาร {id}",
       updatedTemplate: " _(อัปเดต {date})_",
@@ -4462,6 +4464,8 @@ export const th: TranslationDictionaryOverride = {
         print: "พิมพ์ไทม์ไลน์",
         exportCsv: "ส่งออกเป็น CSV",
       },
+      dateUnknown: "ไม่ทราบวันที่",
+      uploadedDateDetailTemplate: "อัปโหลด {date}",
       empty:
         "ไม่พบเหตุการณ์ที่ตรงกับตัวกรองนี้ Polaris จะเพิ่มเหตุการณ์ใหม่ให้อัตโนมัติเมื่อมีเอกสารเข้าสู่ระบบ",
       group: {
@@ -6462,6 +6466,8 @@ export const th: TranslationDictionaryOverride = {
         date: "วันที่",
         status: "สถานะ",
       },
+      dateUnknown: "ไม่ทราบวันที่",
+      uploadedDateDetailTemplate: "อัปโหลด {date}",
       assistantSummary: {
         emptyNoNumeric:
           "ยังไม่มีแนวโน้มตัวชี้วัดแบบตัวเลขให้แสดง เพิ่มผลตรวจที่เป็นตัวเลขเพื่อดูแนวโน้ม",

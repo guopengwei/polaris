@@ -366,6 +366,8 @@ export const ar: TranslationDictionaryOverride = {
         recent: "مؤخرًا",
         sourceChat: "دردشة المساعد",
         sourceDeepSearch: "بحث عميق",
+        lowConfidenceUploadDateTemplate:
+          "تاريخ غير معروف (مخزن تحت تاريخ التحميل {date} للمراجعة)",
       },
       profile: {
         primaryDiagnosis: "التشخيص الأساسي",
@@ -4789,6 +4791,8 @@ export const ar: TranslationDictionaryOverride = {
         print: "طباعة التقرير",
         exportCsv: "تحميل ملف CSV",
       },
+      dateUnknown: "تاريخ غير معروف",
+      uploadedDateDetailTemplate: "تم التحميل {date}",
       empty:
         "لا توجد أحداث مطابقة لاختيارك. سنقوم بإضافة المزيد تلقائياً مع كل مستند جديد ترفعه.",
       group: {
@@ -6650,6 +6654,8 @@ export const ar: TranslationDictionaryOverride = {
         date: "التاريخ",
         status: "التصنيف",
       },
+      dateUnknown: "تاريخ غير معروف",
+      uploadedDateDetailTemplate: "تم التحميل {date}",
       assistantSummary: {
         emptyNoNumeric:
           "لا توجد اتجاهات رقمية للمؤشرات الحيوية لعرضها. أضف قيمة مخبرية رقمية لرؤية الاتجاهات.",

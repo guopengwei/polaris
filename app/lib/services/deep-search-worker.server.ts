@@ -17,11 +17,18 @@ import {
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
   ensureLatestSnapshot,
   getSnapshotDataHash,
 } from "./patient-context.server";
+import {
+  formatPatientDateDisplayText,
+  isLowConfidenceUploadDate,
+  normalizePatientDateConfidence,
+  normalizePatientDateSource,
+} from "./patient-dashboard/types";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -457,6 +464,9 @@ export async function buildDeepSearchContext(
         ? formatBiomarkerSummary(biomarkers, {
             notReported: uiCopy.common.tables.defaults.notReported,
             observedLabel: uiCopy.common.tables.biomarkers.headers.observed,
+            dateUnknown: uiCopy.dashboard.biomarkers.dateUnknown,
+            uploadedDateDetailTemplate:
+              uiCopy.dashboard.biomarkers.uploadedDateDetailTemplate,
           })
         : uiCopy.dashboard.deepSearch.reportViewer.patientContext
             .biomarkerEmpty,
@@ -465,7 +475,12 @@ export async function buildDeepSearchContext(
 
 function formatBiomarkerSummary(
   rows: (typeof biomarkerResults.$inferSelect)[],
-  copy: { notReported: string; observedLabel: string },
+  copy: {
+    notReported: string;
+    observedLabel: string;
+    dateUnknown: string;
+    uploadedDateDetailTemplate: string;
+  },
 ): string {
   return rows
     .map((row) => {
@@ -481,9 +496,39 @@ function formatBiomarkerSummary(
       } else {
         value = copy.notReported;
       }
-      return `${row.biomarker}: ${value}${flag} (${copy.observedLabel} ${row.observedAt})`;
+      const observedAt = formatBiomarkerObservedDate(row, copy);
+      return `${row.biomarker}: ${value}${flag} (${copy.observedLabel} ${observedAt})`;
     })
     .join("\n");
+}
+
+function formatBiomarkerObservedDate(
+  row: Pick<
+    typeof biomarkerResults.$inferSelect,
+    | "observedAt"
+    | "observedAtSource"
+    | "observedAtConfidence"
+    | "observedAtNote"
+  >,
+  copy: { dateUnknown: string; uploadedDateDetailTemplate: string },
+): string {
+  const display = {
+    dateSource: normalizePatientDateSource(row.observedAtSource),
+    dateConfidence: normalizePatientDateConfidence(row.observedAtConfidence),
+    dateNote: row.observedAtNote,
+  };
+  const uploadedDateDetail = isLowConfidenceUploadDate(display)
+    ? formatTranslation(copy.uploadedDateDetailTemplate, {
+        date: row.observedAt,
+      })
+    : null;
+
+  return formatPatientDateDisplayText(display, {
+    storedDate: row.observedAt,
+    formattedDate: row.observedAt,
+    unknownLabel: copy.dateUnknown,
+    unknownDetail: uploadedDateDetail,
+  });
 }
 
 function parseRoundArtifacts(serialised: string | null) {
