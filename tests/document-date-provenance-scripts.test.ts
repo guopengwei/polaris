@@ -327,6 +327,68 @@ describe("document date provenance scripts", () => {
     ).not.toContain("doc-manual");
   });
 
+  it("keeps unclassified document dates conservative when they differ from upload date", () => {
+    const plan = summarizeBackfillPlan([
+      {
+        row_kind: "document",
+        row_id: "doc-legacy-different",
+        patient_id: "patient-legacy-different",
+        document_id: "doc-legacy-different",
+        document_title: "Legacy report",
+        document_date: "2025-02-17",
+        document_date_source: null,
+        document_date_confidence: null,
+        upload_date: "2026-03-09",
+        row_date: "2025-02-17",
+        current_source: null,
+        current_confidence: null,
+      },
+      {
+        row_kind: "document",
+        row_id: "doc-legacy-equal-upload",
+        patient_id: "patient-legacy-equal-upload",
+        document_id: "doc-legacy-equal-upload",
+        document_title: "Uploaded report",
+        document_date: "2026-03-09",
+        document_date_source: "legacy_unknown",
+        document_date_confidence: "unknown",
+        upload_date: "2026-03-09",
+        row_date: "2026-03-09",
+        current_source: "legacy_unknown",
+        current_confidence: "unknown",
+      },
+      {
+        row_kind: "document",
+        row_id: "doc-manual-high",
+        patient_id: "patient-manual-high",
+        document_id: "doc-manual-high",
+        document_title: "Manual report",
+        document_date: "2025-02-17",
+        document_date_source: "manual",
+        document_date_confidence: "high",
+        upload_date: "2026-03-09",
+        row_date: "2025-02-17",
+        current_source: "manual",
+        current_confidence: "high",
+      },
+    ]);
+
+    expect(plan).toMatchObject({
+      total: 1,
+      byRowKind: { document: 1 },
+      bySource: { upload_date: 1 },
+      byConfidence: { low: 1 },
+    });
+    expect(plan.items).toHaveLength(1);
+    expect(plan.items[0]).toMatchObject({
+      documentId: "doc-legacy-equal-upload",
+      source: "upload_date",
+      confidence: "low",
+    });
+    expect(plan.items[0]?.sql).not.toContain("doc-legacy-different");
+    expect(plan.items[0]?.sql).not.toContain("doc-manual-high");
+  });
+
   it("guards update SQL with the parent document snapshot", () => {
     const plan = summarizeBackfillPlan([
       {

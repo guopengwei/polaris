@@ -78,6 +78,22 @@ function isAuthoritativeDocumentDateProvenance(
   );
 }
 
+function shouldApplyDocumentDateToRow(
+  source: string | null | undefined,
+  confidence: string | null | undefined,
+) {
+  const normalizedSource = source ?? "legacy_unknown";
+  const normalizedConfidence = confidence ?? "unknown";
+
+  return (
+    (normalizedSource === "upload_date" && normalizedConfidence === "low") ||
+    (normalizedSource === "legacy_unknown" &&
+      normalizedConfidence === "unknown") ||
+    (normalizedSource === "model_reference" &&
+      normalizedConfidence === "unknown")
+  );
+}
+
 export async function persistStructuredData({
   db,
   documentId,
@@ -166,28 +182,39 @@ export async function persistStructuredData({
 
   const timelineRows =
     structured.timelineEvents.length > 0
-      ? structured.timelineEvents.map((event) => ({
-          id: crypto.randomUUID(),
-          patientId,
-          documentId,
-          sourceJobId: jobId,
-          eventType: event.eventType,
-          eventDate: authoritativeDocumentDate ?? event.eventDate,
-          eventDateSource: authoritativeDocumentDate
-            ? "document_date"
-            : event.eventDateSource,
-          eventDateConfidence: authoritativeDocumentDate
-            ? "high"
-            : event.eventDateConfidence,
-          eventDateNote: authoritativeDocumentDate
-            ? null
-            : (event.eventDateNote ?? null),
-          title: event.title,
-          description: event.description ?? "",
-          metadata,
-          createdAt: now,
-          updatedAt: now,
-        }))
+      ? structured.timelineEvents.map((event) => {
+          const useDocumentDate =
+            authoritativeDocumentDate &&
+            shouldApplyDocumentDateToRow(
+              event.eventDateSource,
+              event.eventDateConfidence,
+            );
+
+          return {
+            id: crypto.randomUUID(),
+            patientId,
+            documentId,
+            sourceJobId: jobId,
+            eventType: event.eventType,
+            eventDate: useDocumentDate
+              ? authoritativeDocumentDate
+              : event.eventDate,
+            eventDateSource: useDocumentDate
+              ? "document_date"
+              : event.eventDateSource,
+            eventDateConfidence: useDocumentDate
+              ? "high"
+              : event.eventDateConfidence,
+            eventDateNote: useDocumentDate
+              ? null
+              : (event.eventDateNote ?? null),
+            title: event.title,
+            description: event.description ?? "",
+            metadata,
+            createdAt: now,
+            updatedAt: now,
+          };
+        })
       : [];
 
   const structuredLabResults =
@@ -221,6 +248,12 @@ export async function persistStructuredData({
             }
 
             if (labResult.type === "qualitative") {
+              const useDocumentDate =
+                authoritativeDocumentDate &&
+                shouldApplyDocumentDateToRow(
+                  labResult.observedAtSource,
+                  labResult.observedAtConfidence,
+                );
               const value = labResult.value.toLowerCase();
               const negativePhrase =
                 /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent|retained|intact)/i;
@@ -242,14 +275,16 @@ export async function persistStructuredData({
                 referenceMin: null,
                 referenceMax: null,
                 isFlagged,
-                observedAt: authoritativeDocumentDate ?? labResult.observedAt,
-                observedAtSource: authoritativeDocumentDate
+                observedAt: useDocumentDate
+                  ? authoritativeDocumentDate
+                  : labResult.observedAt,
+                observedAtSource: useDocumentDate
                   ? "document_date"
                   : labResult.observedAtSource,
-                observedAtConfidence: authoritativeDocumentDate
+                observedAtConfidence: useDocumentDate
                   ? "high"
                   : labResult.observedAtConfidence,
-                observedAtNote: authoritativeDocumentDate
+                observedAtNote: useDocumentDate
                   ? null
                   : (labResult.observedAtNote ?? null),
                 category: classification.category,
@@ -276,6 +311,12 @@ export async function persistStructuredData({
                 standardized.value < standardized.referenceMin) ||
               (standardized.referenceMax != null &&
                 standardized.value > standardized.referenceMax);
+            const useDocumentDate =
+              authoritativeDocumentDate &&
+              shouldApplyDocumentDateToRow(
+                labResult.observedAtSource,
+                labResult.observedAtConfidence,
+              );
 
             return {
               id: crypto.randomUUID(),
@@ -290,14 +331,16 @@ export async function persistStructuredData({
               referenceMin: standardized.referenceMin,
               referenceMax: standardized.referenceMax,
               isFlagged,
-              observedAt: authoritativeDocumentDate ?? labResult.observedAt,
-              observedAtSource: authoritativeDocumentDate
+              observedAt: useDocumentDate
+                ? authoritativeDocumentDate
+                : labResult.observedAt,
+              observedAtSource: useDocumentDate
                 ? "document_date"
                 : labResult.observedAtSource,
-              observedAtConfidence: authoritativeDocumentDate
+              observedAtConfidence: useDocumentDate
                 ? "high"
                 : labResult.observedAtConfidence,
-              observedAtNote: authoritativeDocumentDate
+              observedAtNote: useDocumentDate
                 ? null
                 : (labResult.observedAtNote ?? null),
               category: classification.category,

@@ -492,7 +492,7 @@ describe("biomarker is_flagged logic", () => {
     expect(afterSecondRun?.documentDate).toBe("2025-09-01");
   });
 
-  it("keeps timeline and biomarker dates aligned with stored document date", async () => {
+  it("preserves explicit row dates when document date is authoritative", async () => {
     await persistStructuredData({
       db: ctx.db,
       documentId,
@@ -528,14 +528,24 @@ describe("biomarker is_flagged logic", () => {
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
     expect(firstTimelineRows).toHaveLength(1);
-    expect(firstTimelineRows[0]?.eventDate).toBe("2025-08-25");
+    expect(firstTimelineRows[0]).toMatchObject({
+      eventDate: "2025-08-24",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
 
     const firstBiomarkerRows = await ctx.db
       .select()
       .from(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
     expect(firstBiomarkerRows).toHaveLength(1);
-    expect(firstBiomarkerRows[0]?.observedAt).toBe("2025-08-25");
+    expect(firstBiomarkerRows[0]).toMatchObject({
+      observedAt: "2025-08-24",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
 
     await ctx.db
       .update(documents)
@@ -577,14 +587,24 @@ describe("biomarker is_flagged logic", () => {
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
     expect(secondTimelineRows).toHaveLength(1);
-    expect(secondTimelineRows[0]?.eventDate).toBe("2025-09-01");
+    expect(secondTimelineRows[0]).toMatchObject({
+      eventDate: "2025-10-10",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
 
     const secondBiomarkerRows = await ctx.db
       .select()
       .from(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
     expect(secondBiomarkerRows).toHaveLength(1);
-    expect(secondBiomarkerRows[0]?.observedAt).toBe("2025-09-01");
+    expect(secondBiomarkerRows[0]).toMatchObject({
+      observedAt: "2025-10-10",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
   });
 
   it("persists upload fallback provenance and date review metadata when no authoritative document date exists", async () => {

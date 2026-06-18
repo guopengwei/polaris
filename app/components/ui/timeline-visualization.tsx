@@ -66,6 +66,25 @@ function differenceInCalendarDays(left: Date, right: Date) {
  return Math.round((leftDay - rightDay) / 86_400_000);
 }
 
+function compareEventsByClinicalDateDesc(
+ left: Pick<TimelineEvent, "date" | "dateDisplayText">,
+ right: Pick<TimelineEvent, "date" | "dateDisplayText">,
+) {
+ const leftDate = left.dateDisplayText ? null : parseEventDate(left.date);
+ const rightDate = right.dateDisplayText ? null : parseEventDate(right.date);
+
+ if (leftDate && rightDate) {
+ return rightDate.getTime() - leftDate.getTime();
+ }
+ if (leftDate) {
+ return -1;
+ }
+ if (rightDate) {
+ return 1;
+ }
+ return 0;
+}
+
 export interface TimelineEvent {
  id: string;
  date: string;
@@ -255,12 +274,8 @@ export function TimelineVisualization({
  });
  }
 
- // Sort by date (newest first) without mutating props
- return [...filtered].sort((a, b) => {
- const left = parseEventDate(a.date)?.getTime() ?? 0;
- const right = parseEventDate(b.date)?.getTime() ?? 0;
- return right - left;
- });
+ // Sort by clinical date (newest first); unknown display rows stay visible last.
+ return [...filtered].sort(compareEventsByClinicalDateDesc);
  }, [events, selectedTypes, dateRange]);
 
  // Get available event types from data
@@ -569,11 +584,7 @@ export function CompactTimeline({
  }, [localeTag]);
 
  const sortedEvents = [...events]
- .sort((a, b) => {
- const left = parseEventDate(a.date)?.getTime() ?? 0;
- const right = parseEventDate(b.date)?.getTime() ?? 0;
- return right - left;
- })
+ .sort(compareEventsByClinicalDateDesc)
  .slice(0, maxItems);
 
  return (

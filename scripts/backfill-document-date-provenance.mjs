@@ -394,10 +394,6 @@ function classifyDocumentRow(row) {
     return { source: "upload_date", confidence: "low" };
   }
 
-  if (documentDate && uploadDate && documentDate !== uploadDate) {
-    return { source: "document_date", confidence: "high" };
-  }
-
   return { source: "legacy_unknown", confidence: "unknown" };
 }
 

@@ -1,5 +1,6 @@
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
 import { formatTranslation } from "~/lib/i18n/format";
+import { selectLatestClinicalBiomarkerReading } from "~/lib/services/patient-dashboard/chronology";
 import {
   formatPatientDateDisplayText,
   isLowConfidenceUploadDate,
@@ -100,10 +101,7 @@ export function composeBiomarkerSummary(
     normalizedBiomarker: string;
   })[];
 
-  const sortedDesc = numericReadings
-    .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1));
-  const latest = sortedDesc[0];
+  const latest = selectLatestClinicalBiomarkerReading(numericReadings);
   const trackedCount = new Set(
     normalisedReadings.map((reading) => reading.normalizedBiomarker),
   ).size;
@@ -121,9 +119,7 @@ export function composeBiomarkerSummary(
   }
 
   const flagged = numericReadings.filter((reading) => reading.isFlagged);
-  const latestFlagged = flagged
-    .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1))[0];
+  const latestFlagged = selectLatestClinicalBiomarkerReading(flagged);
 
   const latestDate = formatSummaryReadingDate(latest, { copy, language });
 

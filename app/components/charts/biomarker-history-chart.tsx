@@ -3,7 +3,10 @@ import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
+import {
+  formatPatientDateDisplayText,
+  isLowConfidenceUploadDate,
+} from "~/lib/services/patient-dashboard/types";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 interface BiomarkerHistoryChartProps {
@@ -103,11 +106,17 @@ export function BiomarkerHistoryChart({
       };
     }
 
-    const sortedData = [...numericData].sort(
-      (a, b) =>
-        parseObservedAt(a.observedAt).getTime() -
-        parseObservedAt(b.observedAt).getTime(),
+    const knownDateData = numericData.filter(
+      (reading) => !isLowConfidenceUploadDate(reading),
     );
+    const plotsClinicalDates = knownDateData.length > 0;
+    const sortedData = plotsClinicalDates
+      ? [...knownDateData].sort(
+          (a, b) =>
+            parseObservedAt(a.observedAt).getTime() -
+            parseObservedAt(b.observedAt).getTime(),
+        )
+      : [...numericData];
 
     const resolvedReferenceRange = (() => {
       if (referenceMin != null || referenceMax != null) {
@@ -142,7 +151,7 @@ export function BiomarkerHistoryChart({
       return null;
     })();
 
-    const chartData = sortedData.map((reading) => {
+    const chartData = sortedData.map((reading, index) => {
       const effectiveReferenceMin =
         reading.referenceMin ?? resolvedReferenceRange?.min ?? null;
       const effectiveReferenceMax =
@@ -178,7 +187,7 @@ export function BiomarkerHistoryChart({
         ...reading,
         referenceMin: effectiveReferenceMin,
         referenceMax: effectiveReferenceMax,
-        date: parsedDate.getTime(),
+        date: plotsClinicalDates ? parsedDate.getTime() : index,
         displayDate,
         axisDateLabel,
         isAbnormal,
