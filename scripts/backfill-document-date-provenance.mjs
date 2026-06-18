@@ -116,6 +116,7 @@ export function buildTimelineUpdateSql({
   currentConfidence,
   source,
   confidence,
+  parentDocument = undefined,
 }) {
   return `
 UPDATE timeline_events
@@ -130,6 +131,7 @@ WHERE id = ${escapeSqlString(id)}
   ${buildUpdateGuard("event_date", rowDate)}
   ${buildUpdateGuard("event_date_source", currentSource)}
   ${buildUpdateGuard("event_date_confidence", currentConfidence)}
+  ${buildParentDocumentGuard({ documentId, parentDocument, patientId })}
   AND (
     event_date_source IS NOT ${escapeSqlString(source)}
     OR event_date_confidence IS NOT ${escapeSqlString(confidence)}
@@ -146,6 +148,7 @@ export function buildBiomarkerUpdateSql({
   currentConfidence,
   source,
   confidence,
+  parentDocument = undefined,
 }) {
   return `
 UPDATE biomarker_results
@@ -160,11 +163,35 @@ WHERE id = ${escapeSqlString(id)}
   ${buildUpdateGuard("observed_at", rowDate)}
   ${buildUpdateGuard("observed_at_source", currentSource)}
   ${buildUpdateGuard("observed_at_confidence", currentConfidence)}
+  ${buildParentDocumentGuard({ documentId, parentDocument, patientId })}
   AND (
     observed_at_source IS NOT ${escapeSqlString(source)}
     OR observed_at_confidence IS NOT ${escapeSqlString(confidence)}
   );
 `;
+}
+
+function buildParentDocumentGuard({ documentId, parentDocument, patientId }) {
+  if (!parentDocument || documentId === undefined || patientId === undefined) {
+    return "";
+  }
+
+  return `AND EXISTS (
+    SELECT 1
+    FROM documents d
+    WHERE d.id = ${sqlValue(documentId)}
+      AND d.patient_id = ${sqlValue(patientId)}
+      AND d.document_date IS ${sqlValue(parentDocument.documentDate)}
+      AND d.document_date_source IS ${sqlValue(
+        parentDocument.documentDateSource,
+      )}
+      AND d.document_date_confidence IS ${sqlValue(
+        parentDocument.documentDateConfidence,
+      )}
+      AND (
+${indentSql(uploadDateExpression, 8)}
+      ) IS ${sqlValue(parentDocument.uploadDate)}
+  )`;
 }
 
 function buildUpdateGuard(column, value, operator = "IS") {
@@ -179,6 +206,15 @@ function sqlValue(value) {
   return value == null ? "NULL" : escapeSqlString(value);
 }
 
+function indentSql(sql, spaces) {
+  const prefix = " ".repeat(spaces);
+  return sql
+    .trim()
+    .split("\n")
+    .map((line) => `${prefix}${line}`)
+    .join("\n");
+}
+
 export { buildWranglerD1Args };
 
 export function summarizeBackfillPlan(rows) {
@@ -187,6 +223,12 @@ export function summarizeBackfillPlan(rows) {
       const classification = classifyCandidateRow(row);
       const currentSource = row.current_source ?? "legacy_unknown";
       const currentConfidence = row.current_confidence ?? "unknown";
+      const parentDocument = {
+        documentDate: row.document_date,
+        documentDateConfidence: row.document_date_confidence,
+        documentDateSource: row.document_date_source,
+        uploadDate: row.upload_date,
+      };
 
       if (
         currentSource === classification.source &&
@@ -202,6 +244,7 @@ export function summarizeBackfillPlan(rows) {
               currentConfidence: row.current_confidence,
               currentSource: row.current_source,
               documentId: row.document_id,
+              parentDocument,
               patientId: row.patient_id,
               rowDate: row.row_date,
               ...classification,
@@ -211,6 +254,7 @@ export function summarizeBackfillPlan(rows) {
               currentConfidence: row.current_confidence,
               currentSource: row.current_source,
               documentId: row.document_id,
+              parentDocument,
               patientId: row.patient_id,
               rowDate: row.row_date,
               ...classification,
