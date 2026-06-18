@@ -106,6 +106,10 @@ export function classifyDerivedDate(input) {
     confidence: normalizedDocumentDateConfidence,
     source: normalizedDocumentDateSource,
   });
+  const hasUploadFallbackDocumentDate = isUploadFallbackDocumentDate({
+    confidence: normalizedDocumentDateConfidence,
+    source: normalizedDocumentDateSource,
+  });
 
   if (
     isExplicitProvenance(
@@ -127,7 +131,17 @@ export function classifyDerivedDate(input) {
   }
 
   if (
-    !hasAuthoritativeDocumentDate &&
+    normalizedDocumentDate &&
+    normalizedRowDate &&
+    normalizedRowDate === normalizedDocumentDate
+  ) {
+    return hasUploadFallbackDocumentDate
+      ? { source: "upload_date", confidence: "low" }
+      : { source: "document_date", confidence: "high" };
+  }
+
+  if (
+    !normalizedDocumentDate &&
     normalizedRowDate &&
     normalizedUploadDate &&
     normalizedRowDate === normalizedUploadDate
@@ -190,6 +204,10 @@ function isAuthoritativeDocumentDate({ source, confidence }) {
     source !== "upload_date" &&
     confidence === "high"
   );
+}
+
+function isUploadFallbackDocumentDate({ source, confidence }) {
+  return source === "upload_date" && confidence === "low";
 }
 
 function normalizeDate(value) {
