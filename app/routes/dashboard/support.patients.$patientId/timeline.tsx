@@ -31,6 +31,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import { getClinicalChronologyPriority } from "~/lib/services/patient-dashboard/chronology";
 import {
   formatPatientDateDisplayText,
   getPatientDateGroupLabel,
@@ -437,7 +438,10 @@ function groupTimelineEvents(
   monthYearFormatter: Intl.DateTimeFormat,
   unknownLabel: string,
 ): GroupedTimelineEvent[] {
-  const groupedMap = new Map<string, PatientTimelineEvent[]>();
+  const groupedMap = new Map<
+    string,
+    { events: PatientTimelineEvent[]; sortKey: number }
+  >();
 
   for (const event of events) {
     const parsed = parseTimelineDate(event.eventDate);
@@ -447,27 +451,34 @@ function groupTimelineEvents(
       fallbackLabel: unscheduledLabel,
       unknownLabel,
     });
-    const existing = groupedMap.get(period) || [];
-    existing.push(event);
-    groupedMap.set(period, existing);
+    const sortKey =
+      getClinicalChronologyPriority(event) === 0 && parsed
+        ? parsed.getTime()
+        : Number.MIN_SAFE_INTEGER;
+    const existing = groupedMap.get(period);
+    if (existing) {
+      existing.events.push(event);
+      if (sortKey > existing.sortKey) {
+        existing.sortKey = sortKey;
+      }
+    } else {
+      groupedMap.set(period, { events: [event], sortKey });
+    }
   }
 
   const grouped: GroupedTimelineEvent[] = [];
   for (const [period, periodEvents] of groupedMap.entries()) {
-    grouped.push({ period, events: periodEvents });
+    grouped.push({ period, events: periodEvents.events });
   }
 
   // Sort by most recent first (excluding unscheduled)
   grouped.sort((a, b) => {
     if (a.period === unscheduledLabel) return 1;
     if (b.period === unscheduledLabel) return -1;
-    const firstA = a.events[0];
-    const firstB = b.events[0];
-    if (!firstA || !firstB) return 0;
-    const dateA = parseTimelineDate(firstA.eventDate);
-    const dateB = parseTimelineDate(firstB.eventDate);
-    if (!dateA || !dateB) return 0;
-    return dateB.getTime() - dateA.getTime();
+    return (
+      (groupedMap.get(b.period)?.sortKey ?? Number.MIN_SAFE_INTEGER) -
+      (groupedMap.get(a.period)?.sortKey ?? Number.MIN_SAFE_INTEGER)
+    );
   });
 
   return grouped;

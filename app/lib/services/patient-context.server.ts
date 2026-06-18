@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
@@ -576,7 +576,15 @@ async function fetchPatientContextData(
       .limit(25),
     client.query.biomarkerResults.findMany({
       where: eq(biomarkerResults.patientId, patientId),
-      orderBy: (result, { desc: orderDesc }) => [
+      orderBy: (result, { asc: orderAsc, desc: orderDesc }) => [
+        orderAsc(sql<number>`
+          CASE
+            WHEN ${result.observedAtSource} = 'upload_date'
+              AND ${result.observedAtConfidence} = 'low'
+            THEN 1
+            ELSE 0
+          END
+        `),
         orderDesc(result.observedAt),
         orderDesc(result.createdAt),
       ],
@@ -594,7 +602,18 @@ async function fetchPatientContextData(
       })
       .from(timelineEvents)
       .where(eq(timelineEvents.patientId, patientId))
-      .orderBy(desc(timelineEvents.eventDate))
+      .orderBy(
+        asc(sql<number>`
+          CASE
+            WHEN ${timelineEvents.eventDateSource} = 'upload_date'
+              AND ${timelineEvents.eventDateConfidence} = 'low'
+            THEN 1
+            ELSE 0
+          END
+        `),
+        desc(timelineEvents.eventDate),
+        desc(timelineEvents.createdAt),
+      )
       .limit(25),
     client
       .select({

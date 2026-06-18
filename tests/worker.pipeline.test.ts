@@ -265,13 +265,13 @@ describe("worker mesh integration", () => {
       patientId: documentPayload.patientId,
       documentId: contextDocumentId,
       sourceJobId: null,
-      biomarker: "CA 19-9",
+      biomarker: "CEA",
       resultType: "numeric",
-      value: 45.2,
+      value: 6.1,
       stringValue: null,
-      unit: "U/mL",
+      unit: "ng/mL",
       referenceMin: null,
-      referenceMax: 37,
+      referenceMax: 5,
       isFlagged: true,
       observedAt: "2026-03-09",
       observedAtSource: "upload_date",
@@ -281,6 +281,46 @@ describe("worker mesh integration", () => {
       relevanceReasons: JSON.stringify(["oncology_relevant"]),
       sourcePanel: "Tumor markers",
       clinicalNote: null,
+      createdAt: contextNow,
+      updatedAt: contextNow,
+    });
+    await db.insert(timelineEvents).values({
+      id: randomUUID(),
+      patientId: documentPayload.patientId,
+      documentId: contextDocumentId,
+      sourceJobId: null,
+      eventType: "scan",
+      eventDate: "2025-01-15",
+      eventDateSource: "entry_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+      title: "Confirmed clinical scan",
+      description: "Known clinical date from report body.",
+      metadata: null,
+      createdAt: contextNow,
+      updatedAt: contextNow,
+    });
+    await db.insert(biomarkerResults).values({
+      id: randomUUID(),
+      patientId: documentPayload.patientId,
+      documentId: contextDocumentId,
+      sourceJobId: null,
+      biomarker: "CEA",
+      resultType: "numeric",
+      value: 6.1,
+      stringValue: null,
+      unit: "ng/mL",
+      referenceMin: null,
+      referenceMax: 5,
+      isFlagged: true,
+      observedAt: "2025-01-15",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+      category: "cancer_biomarker",
+      relevanceReasons: JSON.stringify(["oncology_relevant"]),
+      sourcePanel: "Tumor markers",
+      clinicalNote: "Above range",
       createdAt: contextNow,
       updatedAt: contextNow,
     });
@@ -472,7 +512,7 @@ describe("worker mesh integration", () => {
         existingContext: expect.objectContaining({
           biomarkerSignatures: expect.arrayContaining([
             expect.objectContaining({
-              name: "CA 19-9",
+              name: "CEA",
               date: "2026-03-09",
               dateSource: "upload_date",
               dateConfidence: "low",
@@ -490,6 +530,43 @@ describe("worker mesh integration", () => {
         }),
       }),
     );
+    const structuredInput = structuredExtractionMock.mock.calls[0]?.[0] as
+      | {
+          existingContext?: {
+            biomarkerSignatures: Array<{
+              name: string | null;
+              date: string | null;
+            }>;
+            timelineSignatures: Array<{
+              title: string | null;
+              date: string | null;
+            }>;
+          };
+        }
+      | undefined;
+    const existingContext = structuredInput?.existingContext;
+    if (!existingContext) {
+      throw new Error("Expected structured extraction context to be passed");
+    }
+    expect(
+      existingContext.biomarkerSignatures
+        .filter(
+          (signature) =>
+            signature.name === "CEA" &&
+            (signature.date === "2025-01-15" ||
+              signature.date === "2026-03-09"),
+        )
+        .map((signature) => signature.date),
+    ).toEqual(["2025-01-15", "2026-03-09"]);
+    expect(
+      existingContext.timelineSignatures
+        .filter(
+          (signature) =>
+            signature.title === "Confirmed clinical scan" ||
+            signature.title === "Uploaded lab report",
+        )
+        .map((signature) => signature.title),
+    ).toEqual(["Confirmed clinical scan", "Uploaded lab report"]);
   });
 
   it("versions API document failure status when enqueue fails", async () => {

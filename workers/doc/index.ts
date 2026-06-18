@@ -407,7 +407,18 @@ async function fetchPatientExtractionContext(
       })
       .from(biomarkerResults)
       .where(eq(biomarkerResults.patientId, patientId))
-      .orderBy(desc(biomarkerResults.observedAt))
+      .orderBy(
+        asc(sql<number>`
+          CASE
+            WHEN ${biomarkerResults.observedAtSource} = 'upload_date'
+              AND ${biomarkerResults.observedAtConfidence} = 'low'
+            THEN 1
+            ELSE 0
+          END
+        `),
+        desc(biomarkerResults.observedAt),
+        desc(biomarkerResults.createdAt),
+      )
       .limit(100),
     db
       .select({
@@ -419,7 +430,18 @@ async function fetchPatientExtractionContext(
       })
       .from(timelineEvents)
       .where(eq(timelineEvents.patientId, patientId))
-      .orderBy(desc(timelineEvents.eventDate))
+      .orderBy(
+        asc(sql<number>`
+          CASE
+            WHEN ${timelineEvents.eventDateSource} = 'upload_date'
+              AND ${timelineEvents.eventDateConfidence} = 'low'
+            THEN 1
+            ELSE 0
+          END
+        `),
+        desc(timelineEvents.eventDate),
+        desc(timelineEvents.createdAt),
+      )
       .limit(50),
   ]);
 
