@@ -13,6 +13,7 @@ import {
 import {
   biomarkerResults,
   documentEntities,
+  documentInsights,
   documentProcessingJobs,
   documents,
   patientProfiles,
@@ -82,6 +83,7 @@ describe("biomarker is_flagged logic", () => {
     await ctx.db.delete(biomarkerResults);
     await ctx.db.delete(timelineEvents);
     await ctx.db.delete(patientProfiles);
+    await ctx.db.delete(documentInsights);
     await ctx.db.delete(documentProcessingJobs);
     await ctx.db.delete(documents);
     await ctx.db.delete(user);
@@ -168,6 +170,20 @@ describe("biomarker is_flagged logic", () => {
       eventDateNote: null,
       ...event,
     };
+  }
+
+  async function seedInsight(insightMetadata?: Record<string, unknown>) {
+    await ctx.db.insert(documentInsights).values({
+      jobId,
+      documentId,
+      patientId,
+      summary: "Seeded insight",
+      insightMetadata: insightMetadata
+        ? JSON.stringify(insightMetadata)
+        : JSON.stringify({ schemaVersion: 1 }),
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
   it("flags numeric biomarker above referenceMax when referenceMin is null", async () => {
@@ -569,6 +585,288 @@ describe("biomarker is_flagged logic", () => {
       .where(eq(biomarkerResults.documentId, documentId));
     expect(secondBiomarkerRows).toHaveLength(1);
     expect(secondBiomarkerRows[0]?.observedAt).toBe("2025-09-01");
+  });
+
+  it("persists upload fallback provenance and date review metadata when no authoritative document date exists", async () => {
+    await seedInsight({
+      schemaVersion: 1,
+      chunkCount: 3,
+      structuredExtraction: {
+        model: "existing-model",
+      },
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 1161,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "No body date; using upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "No body date; using upload date.",
+            title: "Uploaded lab report",
+            description: "Fallback-dated lab report.",
+          }),
+        ],
+      },
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventDate: "2026-03-09",
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "No body date; using upload date.",
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      observedAt: "2026-03-09",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "No body date; using upload date.",
+    });
+
+    const insight = await ctx.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, jobId),
+    });
+    const metadata = JSON.parse(insight?.insightMetadata ?? "{}") as {
+      chunkCount?: number;
+      structuredExtraction?: {
+        model?: string;
+        dateReview?: Record<string, unknown>;
+      };
+    };
+    expect(metadata.chunkCount).toBe(3);
+    expect(metadata.structuredExtraction?.model).toBe("existing-model");
+    expect(metadata.structuredExtraction?.dateReview).toEqual({
+      required: true,
+      lowConfidenceTimelineEvents: 1,
+      lowConfidenceLabResults: 1,
+      omittedLabResultsMissingDate: 0,
+      omittedTimelineEventsMissingDate: 0,
+    });
+  });
+
+  it("backfills document date provenance and applies authoritative provenance to child rows", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 450,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "Fallback from upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        documentDate: "2026-03-10",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: "Report Date field.",
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "Fallback from upload date.",
+            title: "CA 19-9 panel",
+            description: "Tumor marker panel.",
+          }),
+        ],
+      },
+    });
+
+    const document = await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(document).toMatchObject({
+      documentDate: "2026-03-10",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+      documentDateNote: "Report Date field.",
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventDate: "2026-03-10",
+      eventDateSource: "document_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      observedAt: "2026-03-10",
+      observedAtSource: "document_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+  });
+
+  it("uses stored document date as authoritative without overwriting document provenance", async () => {
+    await ctx.db
+      .update(documents)
+      .set({
+        documentDate: "2026-03-08",
+        documentDateSource: "manual",
+        documentDateConfidence: "high",
+        documentDateNote: "Clinician-entered date.",
+      })
+      .where(eq(documents.id, documentId));
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([
+          {
+            type: "numeric",
+            name: "CA 19-9",
+            value: 480,
+            unit: "U/mL",
+            observedAt: "2026-03-09",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+            observedAtNote: "Fallback from upload date.",
+            referenceMax: 37,
+          },
+        ]),
+        documentDate: "2026-03-10",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: "Report Date field.",
+        timelineEvents: [
+          makeTimelineEvent({
+            eventType: "test",
+            eventDate: "2026-03-09",
+            eventDateSource: "upload_date",
+            eventDateConfidence: "low",
+            eventDateNote: "Fallback from upload date.",
+            title: "CA 19-9 panel",
+            description: "Tumor marker panel.",
+          }),
+        ],
+      },
+    });
+
+    const document = await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(document).toMatchObject({
+      documentDate: "2026-03-08",
+      documentDateSource: "manual",
+      documentDateConfidence: "high",
+      documentDateNote: "Clinician-entered date.",
+    });
+
+    const timeline = await ctx.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({
+      eventDate: "2026-03-08",
+      eventDateSource: "document_date",
+      eventDateConfidence: "high",
+      eventDateNote: null,
+    });
+
+    const biomarkers = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0]).toMatchObject({
+      observedAt: "2026-03-08",
+      observedAtSource: "document_date",
+      observedAtConfidence: "high",
+      observedAtNote: null,
+    });
+  });
+
+  it("requires date review when missing-date omissions are recorded without low-confidence rows", async () => {
+    await seedInsight({
+      schemaVersion: 1,
+      storageKey: "documents/example.pdf",
+    });
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: {
+        ...makeStructured([]),
+        dateReview: {
+          omittedLabResultsMissingDate: 2,
+          omittedTimelineEventsMissingDate: 1,
+        },
+      },
+    });
+
+    const insight = await ctx.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, jobId),
+    });
+    const metadata = JSON.parse(insight?.insightMetadata ?? "{}") as {
+      storageKey?: string;
+      structuredExtraction?: {
+        dateReview?: Record<string, unknown>;
+      };
+    };
+    expect(metadata.storageKey).toBe("documents/example.pdf");
+    expect(metadata.structuredExtraction?.dateReview).toEqual({
+      required: true,
+      lowConfidenceTimelineEvents: 0,
+      lowConfidenceLabResults: 0,
+      omittedLabResultsMissingDate: 2,
+      omittedTimelineEventsMissingDate: 1,
+    });
   });
 
   it("persists timeline batches that would exceed D1's parameter limit in one insert", async () => {
