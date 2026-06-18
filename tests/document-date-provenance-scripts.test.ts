@@ -41,6 +41,32 @@ describe("document date provenance scripts", () => {
     ).toEqual({ source: "document_date", confidence: "high" });
   });
 
+  it("classifies legacy null-provenance document-date matches as high confidence", () => {
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        documentDateSource: null,
+        documentDateConfidence: null,
+        rowDate: "2025-02-17",
+        uploadDate: "2026-03-18",
+        currentSource: null,
+        currentConfidence: null,
+      }),
+    ).toEqual({ source: "document_date", confidence: "high" });
+
+    expect(
+      classifyDerivedDate({
+        documentDate: "2025-02-17",
+        documentDateSource: "legacy_unknown",
+        documentDateConfidence: "unknown",
+        rowDate: "2025-02-17",
+        uploadDate: "2026-03-18",
+        currentSource: "legacy_unknown",
+        currentConfidence: "unknown",
+      }),
+    ).toEqual({ source: "document_date", confidence: "high" });
+  });
+
   it("keeps child rows low confidence when the document date came from upload date", () => {
     expect(
       classifyDerivedDate({
@@ -307,8 +333,8 @@ describe("document date provenance scripts", () => {
     expect(plan).toMatchObject({
       total: 1,
       byRowKind: { document: 1 },
-      bySource: { upload_date: 1 },
-      byConfidence: { low: 1 },
+      bySource: { document_date: 1 },
+      byConfidence: { high: 1 },
     });
 
     const sql = plan.items[0]?.sql ?? "";
@@ -321,13 +347,13 @@ describe("document date provenance scripts", () => {
     expect(sql).toMatch(
       /CASE[\s\S]*date\(uploaded_at \/ 1000, 'unixepoch'\)[\s\S]*date\(uploaded_at, 'unixepoch'\)[\s\S]*END[\s\n]*\) IS '2026-03-09'/,
     );
-    expect(sql).toContain("document_date_source IS NOT 'upload_date'");
+    expect(sql).toContain("document_date_source IS NOT 'document_date'");
     expect(
       plan.items.map((item: { documentId: string }) => item.documentId),
     ).not.toContain("doc-manual");
   });
 
-  it("keeps unclassified document dates conservative when they differ from upload date", () => {
+  it("classifies unclassified document rows with document dates as high confidence", () => {
     const plan = summarizeBackfillPlan([
       {
         row_kind: "document",
@@ -374,19 +400,31 @@ describe("document date provenance scripts", () => {
     ]);
 
     expect(plan).toMatchObject({
-      total: 1,
-      byRowKind: { document: 1 },
-      bySource: { upload_date: 1 },
-      byConfidence: { low: 1 },
+      total: 2,
+      byRowKind: { document: 2 },
+      bySource: { document_date: 2 },
+      byConfidence: { high: 2 },
     });
-    expect(plan.items).toHaveLength(1);
-    expect(plan.items[0]).toMatchObject({
-      documentId: "doc-legacy-equal-upload",
-      source: "upload_date",
-      confidence: "low",
-    });
-    expect(plan.items[0]?.sql).not.toContain("doc-legacy-different");
-    expect(plan.items[0]?.sql).not.toContain("doc-manual-high");
+    expect(plan.items).toHaveLength(2);
+    expect(plan.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          documentId: "doc-legacy-different",
+          source: "document_date",
+          confidence: "high",
+        }),
+        expect.objectContaining({
+          documentId: "doc-legacy-equal-upload",
+          source: "document_date",
+          confidence: "high",
+        }),
+      ]),
+    );
+    expect(
+      plan.items.some((item: { sql: string }) =>
+        item.sql.includes("doc-manual-high"),
+      ),
+    ).toBe(false);
   });
 
   it("guards update SQL with the parent document snapshot", () => {

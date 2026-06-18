@@ -375,49 +375,15 @@ function classifyCandidateRow(row) {
 }
 
 function classifyDocumentRow(row) {
-  const documentDate = normalizeDate(row.document_date);
-  const uploadDate = normalizeDate(row.upload_date);
-  const currentSource = normalizeProvenanceValue(row.current_source);
-  const currentConfidence = normalizeProvenanceValue(row.current_confidence);
-  const sourceIsUnclassified = isUnclassifiedProvenanceValue(currentSource);
-  const confidenceIsUnclassified =
-    isUnclassifiedProvenanceValue(currentConfidence);
-
-  if (!(sourceIsUnclassified && confidenceIsUnclassified)) {
-    return {
-      source: currentSource ?? "legacy_unknown",
-      confidence: currentConfidence ?? "unknown",
-    };
-  }
-
-  if (documentDate && uploadDate && documentDate === uploadDate) {
-    return { source: "upload_date", confidence: "low" };
-  }
-
-  return { source: "legacy_unknown", confidence: "unknown" };
-}
-
-function normalizeProvenanceValue(value) {
-  if (value == null) {
-    return null;
-  }
-
-  const normalized = String(value).trim();
-  return normalized || null;
-}
-
-function isUnclassifiedProvenanceValue(value) {
-  return value == null || value === "legacy_unknown" || value === "unknown";
-}
-
-function normalizeDate(value) {
-  if (value == null) {
-    return null;
-  }
-
-  const normalized = String(value).trim();
-  const dateMatch = normalized.match(/^\d{4}-\d{2}-\d{2}/);
-  return dateMatch?.[0] ?? null;
+  return classifyDerivedDate({
+    currentConfidence: row.current_confidence,
+    currentSource: row.current_source,
+    documentDate: row.document_date,
+    documentDateConfidence: row.document_date_confidence,
+    documentDateSource: row.document_date_source,
+    rowDate: row.row_date,
+    uploadDate: row.upload_date,
+  });
 }
 
 function countBy(items, key) {
