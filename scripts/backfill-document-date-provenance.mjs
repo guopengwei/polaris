@@ -61,17 +61,6 @@ CASE
   ELSE date(d.uploaded_at, 'unixepoch')
 END`;
 
-const manualAuditExpression = `
-EXISTS (
-  SELECT 1
-  FROM document_audit_entries dae
-  WHERE dae.document_id = d.id
-    AND (
-      (dae.action = 'metadata_update' AND dae.notes LIKE '%documentDate ->%')
-      OR dae.action = 'manual_review_completed'
-    )
-)`;
-
 export function buildCandidateSql(emails) {
   return `
 WITH ${buildAccountPatientsCte(emails)}
@@ -87,8 +76,7 @@ SELECT
   t.id AS row_id,
   t.event_date AS row_date,
   t.event_date_source AS current_source,
-  t.event_date_confidence AS current_confidence,
-  ${manualAuditExpression} AS has_manual_audit
+  t.event_date_confidence AS current_confidence
 FROM timeline_events t
 INNER JOIN documents d ON d.id = t.document_id
 INNER JOIN account_patients ap ON ap.patient_id = t.patient_id
@@ -107,8 +95,7 @@ SELECT
   b.id AS row_id,
   b.observed_at AS row_date,
   b.observed_at_source AS current_source,
-  b.observed_at_confidence AS current_confidence,
-  ${manualAuditExpression} AS has_manual_audit
+  b.observed_at_confidence AS current_confidence
 FROM biomarker_results b
 INNER JOIN documents d ON d.id = b.document_id
 INNER JOIN account_patients ap ON ap.patient_id = b.patient_id
@@ -208,7 +195,6 @@ function classifyCandidateRow(row) {
     currentConfidence: row.current_confidence,
     currentSource: row.current_source,
     documentDate: row.document_date,
-    hasManualAudit: row.has_manual_audit === 1 || row.has_manual_audit === true,
     rowDate: row.row_date,
     uploadDate: row.upload_date,
   });
