@@ -1,4 +1,5 @@
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import { formatTranslation } from "~/lib/i18n/format";
 import {
   formatPatientDateDisplayText,
   isLowConfidenceUploadDate,
@@ -25,6 +26,8 @@ export type BiomarkerSummaryCopy = {
   flaggedManyTemplate: string;
   inRangeOneTemplate: string;
   inRangeManyTemplate: string;
+  dateUnknown?: string;
+  uploadedDateDetailTemplate?: string;
 };
 
 const defaultBiomarkerSummaryCopy: BiomarkerSummaryCopy = {
@@ -41,15 +44,30 @@ const defaultBiomarkerSummaryCopy: BiomarkerSummaryCopy = {
     "This biomarker is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
   inRangeManyTemplate:
     "All {count} numeric biomarkers are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+  dateUnknown: "Date unknown",
+  uploadedDateDetailTemplate: "Uploaded {date}",
 };
 
 function formatSummaryReadingDate(
   reading: PatientBiomarkerReading,
-  language?: string,
+  options: {
+    copy: BiomarkerSummaryCopy;
+    language?: string;
+  },
 ) {
+  const unknownDetail = options.copy.uploadedDateDetailTemplate
+    ? formatTranslation(options.copy.uploadedDateDetailTemplate, {
+        date: reading.observedAt,
+      })
+    : undefined;
+
   return formatPatientDateDisplayText(reading, {
     storedDate: reading.observedAt,
-    formattedDate: formatBiomarkerDate(reading.observedAt, { language }),
+    formattedDate: formatBiomarkerDate(reading.observedAt, {
+      language: options.language,
+    }),
+    unknownLabel: options.copy.dateUnknown,
+    unknownDetail,
   });
 }
 
@@ -107,10 +125,13 @@ export function composeBiomarkerSummary(
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1))[0];
 
-  const latestDate = formatSummaryReadingDate(latest, language);
+  const latestDate = formatSummaryReadingDate(latest, { copy, language });
 
   if (flagged.length > 0 && latestFlagged) {
-    const flaggedDate = formatSummaryReadingDate(latestFlagged, language);
+    const flaggedDate = formatSummaryReadingDate(latestFlagged, {
+      copy,
+      language,
+    });
     const unit = latestFlagged.unit ? ` ${latestFlagged.unit}` : "";
     const dateLabel = flaggedDate
       ? copy.dateLabelTemplate.replace("{date}", flaggedDate)
