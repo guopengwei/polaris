@@ -18,6 +18,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { Sparkline } from "~/components/charts/sparkline";
+import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { PageHeader } from "~/components/layout/page-header";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
@@ -64,6 +65,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
@@ -551,6 +553,12 @@ function BiomarkerCardView({
   const observedAtIso = `${latest.observedAt}T00:00:00Z`;
   const observedDate = parseObservedAt(latest.observedAt);
   const relativeObserved = formatRelativeTime(observedAtIso);
+  const isLowConfidenceUploadDate =
+    latest.dateConfidence === "low" && latest.dateSource === "upload_date";
+  const lowConfidenceDateDetail = formatTranslation(
+    t.uploadedDateDetailTemplate,
+    { date: latest.observedAt },
+  );
   const status = resolveThresholdStatus(
     biomarker,
     latest.value,
@@ -652,10 +660,20 @@ function BiomarkerCardView({
         label={t.card.date}
         value={
           <div className="text-right">
-            <div>{dateFormatter.format(observedDate)}</div>
-            <div className="text-muted-foreground text-xs">
-              {relativeObserved}
-            </div>
+            {isLowConfidenceUploadDate ? (
+              <DateConfidenceBadge
+                label={t.dateUnknown}
+                detail={lowConfidenceDateDetail}
+                className="items-end"
+              />
+            ) : (
+              <>
+                <div>{dateFormatter.format(observedDate)}</div>
+                <div className="text-muted-foreground text-xs">
+                  {relativeObserved}
+                </div>
+              </>
+            )}
           </div>
         }
       />
@@ -693,6 +711,12 @@ function BiomarkerRow({
   const observedAtIso = `${latest.observedAt}T00:00:00Z`;
   const observedDate = parseObservedAt(latest.observedAt);
   const relativeObserved = formatRelativeTime(observedAtIso);
+  const isLowConfidenceUploadDate =
+    latest.dateConfidence === "low" && latest.dateSource === "upload_date";
+  const lowConfidenceDateDetail = formatTranslation(
+    t.uploadedDateDetailTemplate,
+    { date: latest.observedAt },
+  );
   const status = resolveThresholdStatus(
     biomarker,
     latest.value,
@@ -784,8 +808,19 @@ function BiomarkerRow({
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
         <div className="flex flex-col gap-0.5">
-          <span>{dateFormatter.format(observedDate)}</span>
-          <span className="text-muted-foreground/80">{relativeObserved}</span>
+          {isLowConfidenceUploadDate ? (
+            <DateConfidenceBadge
+              label={t.dateUnknown}
+              detail={lowConfidenceDateDetail}
+            />
+          ) : (
+            <>
+              <span>{dateFormatter.format(observedDate)}</span>
+              <span className="text-muted-foreground/80">
+                {relativeObserved}
+              </span>
+            </>
+          )}
         </div>
       </TableCell>
       <TableCell className="text-xs">

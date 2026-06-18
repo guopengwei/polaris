@@ -80,6 +80,9 @@ type PatientContextData = {
   events: Array<{
     eventType: string | null;
     eventDate: string | null;
+    eventDateSource: string | null;
+    eventDateConfidence: string | null;
+    eventDateNote: string | null;
     title: string | null;
     description: string | null;
   }>;
@@ -583,6 +586,9 @@ async function fetchPatientContextData(
       .select({
         eventType: timelineEvents.eventType,
         eventDate: timelineEvents.eventDate,
+        eventDateSource: timelineEvents.eventDateSource,
+        eventDateConfidence: timelineEvents.eventDateConfidence,
+        eventDateNote: timelineEvents.eventDateNote,
         title: timelineEvents.title,
         description: timelineEvents.description,
       })
@@ -855,6 +861,21 @@ function formatObservedDate(value: string | null, unknownDate: string): string {
   return new Date(parsed).toISOString().slice(0, 10);
 }
 
+function formatClinicalDateForContext(
+  value: string | null,
+  source: string | null | undefined,
+  confidence: string | null | undefined,
+  copy: PatientContextSnapshotCopy,
+): string {
+  const storedDate = formatObservedDate(value, copy.defaults.unknownDate);
+  if (source === "upload_date" && confidence === "low") {
+    return formatTranslation(copy.defaults.lowConfidenceUploadDateTemplate, {
+      date: storedDate,
+    });
+  }
+  return storedDate;
+}
+
 function dedupeInsightsByDocument(
   records: ContextDocumentInsight[],
   limit: number,
@@ -1107,7 +1128,12 @@ function buildLabResultSection(
     sanitizeMarkdownText(result.category ?? copy.defaults.other),
     sanitizeMarkdownText(parseLabResultReasons(result.relevanceReasons)),
     result.isFlagged ? copy.defaults.yes : copy.defaults.no,
-    formatObservedDate(result.observedAt, copy.defaults.unknownDate),
+    formatClinicalDateForContext(
+      result.observedAt,
+      result.observedAtSource,
+      result.observedAtConfidence,
+      copy,
+    ),
   ]);
   return [
     copy.headings.labResults ?? copy.headings.biomarkers,
@@ -1137,6 +1163,9 @@ function buildTimelineSection(
   events: Array<{
     eventType: string | null;
     eventDate: string | null;
+    eventDateSource: string | null;
+    eventDateConfidence: string | null;
+    eventDateNote: string | null;
     title: string | null;
     description: string | null;
   }>,
@@ -1146,7 +1175,12 @@ function buildTimelineSection(
     return null;
   }
   const rows = events.map((event) => [
-    formatSnapshotDate(event.eventDate) ?? copy.defaults.unknown,
+    formatClinicalDateForContext(
+      event.eventDate,
+      event.eventDateSource,
+      event.eventDateConfidence,
+      copy,
+    ),
     sanitizeMarkdownText(event.eventType ?? copy.defaults.eventType),
     sanitizeMarkdownText(event.title ?? copy.defaults.untitledEvent),
     truncateForSnapshot(sanitizeMarkdownText(event.description)),

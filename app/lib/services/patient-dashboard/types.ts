@@ -10,7 +10,81 @@ import type {
   guidelineAnalysisRuns,
   guidelineJobs,
 } from "~/lib/database/schema";
+import type {
+  DateConfidence,
+  DateSource,
+} from "~/lib/documents/structured-extraction";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
+
+const DATE_SOURCES = new Set<string>([
+  "document_date",
+  "entry_date",
+  "title_date",
+  "upload_date",
+  "model_reference",
+  "manual",
+  "legacy_unknown",
+]);
+
+const DATE_CONFIDENCES = new Set<string>(["high", "medium", "low", "unknown"]);
+
+export type PatientDateDisplay = {
+  dateSource?: DateSource;
+  dateConfidence?: DateConfidence;
+  dateNote?: string | null;
+  dateLabel?: string;
+  dateDetail?: string | null;
+};
+
+export function normalizePatientDateSource(
+  value: string | null | undefined,
+): DateSource {
+  return value && DATE_SOURCES.has(value)
+    ? (value as DateSource)
+    : "legacy_unknown";
+}
+
+export function normalizePatientDateConfidence(
+  value: string | null | undefined,
+): DateConfidence {
+  return value && DATE_CONFIDENCES.has(value)
+    ? (value as DateConfidence)
+    : "unknown";
+}
+
+export function buildPatientDateDisplay({
+  storedDate,
+  source,
+  confidence,
+  note,
+}: {
+  storedDate: string;
+  source: string | null | undefined;
+  confidence: string | null | undefined;
+  note: string | null | undefined;
+}): PatientDateDisplay {
+  const dateSource = normalizePatientDateSource(source);
+  const dateConfidence = normalizePatientDateConfidence(confidence);
+  const dateNote = note ?? null;
+
+  if (dateSource === "upload_date" && dateConfidence === "low") {
+    return {
+      dateSource,
+      dateConfidence,
+      dateNote,
+      dateLabel: "Date unknown",
+      dateDetail: `Uploaded ${storedDate}`,
+    };
+  }
+
+  return {
+    dateSource,
+    dateConfidence,
+    dateNote,
+    dateLabel: storedDate,
+    dateDetail: null,
+  };
+}
 
 export type DocumentJobStatus =
   (typeof documentProcessingJobs.$inferSelect)["status"];
@@ -67,7 +141,7 @@ export type PatientTimelineEvent = {
   title: string;
   description: string;
   documentId: string | null;
-};
+} & PatientDateDisplay;
 
 export type PatientLabResultReading = {
   id: string;
@@ -85,7 +159,7 @@ export type PatientLabResultReading = {
   relevanceReasons: LabResultRelevanceReason[];
   sourcePanel: string | null;
   clinicalNote: string | null;
-};
+} & PatientDateDisplay;
 
 export type PatientBiomarkerReading = PatientLabResultReading;
 

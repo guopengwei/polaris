@@ -375,6 +375,8 @@ export const en = {
         recent: "recent",
         sourceChat: "assistant-chat",
         sourceDeepSearch: "deep-search",
+        lowConfidenceUploadDateTemplate:
+          "Date unknown (stored under upload date {date} for review)",
       },
       profile: {
         primaryDiagnosis: "Primary Diagnosis",
@@ -4960,6 +4962,8 @@ export const en = {
       views: { enhanced: "Enhanced View", classic: "Classic View" },
       showingCount: "Showing {filtered} of {total} events.",
       actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+      dateUnknown: "Date unknown",
+      uploadedDateDetailTemplate: "Uploaded {date}",
       empty:
         "No events match this filter. Polaris continues to add entries the moment new documents finish processing.",
       group: { unscheduled: "Unscheduled" },
@@ -7197,6 +7201,8 @@ export const en = {
         date: "Date",
         status: "Status",
       },
+      dateUnknown: "Date unknown",
+      uploadedDateDetailTemplate: "Uploaded {date}",
       card: {
         readingsCount: "{count} readings",
         trendAria: "{biomarker} trend chart",
