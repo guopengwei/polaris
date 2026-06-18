@@ -270,6 +270,56 @@ describe("document date provenance scripts", () => {
     expect(biomarkerSql).toContain("observed_at_confidence IS NOT 'high'");
   });
 
+  it("guards update SQL with the parent document snapshot", () => {
+    const plan = summarizeBackfillPlan([
+      {
+        row_kind: "timeline",
+        row_id: "timeline-stale-parent",
+        patient_id: "patient'parent",
+        document_id: "document'parent",
+        document_date: "2025-02-17",
+        document_date_source: "manual",
+        document_date_confidence: "high",
+        upload_date: "2026-03-18",
+        row_date: "2025-02-17",
+        current_source: "legacy_unknown",
+        current_confidence: "unknown",
+      },
+      {
+        row_kind: "biomarker",
+        row_id: "biomarker-stale-parent",
+        patient_id: "patient-null",
+        document_id: "document-null",
+        document_date: null,
+        document_date_source: null,
+        document_date_confidence: null,
+        upload_date: "2026-03-09",
+        row_date: "2026-03-09",
+        current_source: "legacy_unknown",
+        current_confidence: "unknown",
+      },
+    ]);
+
+    const timelineSql = plan.items[0]?.sql;
+    const biomarkerSql = plan.items[1]?.sql;
+
+    expect(timelineSql).toContain("AND EXISTS (");
+    expect(timelineSql).toContain("FROM documents d");
+    expect(timelineSql).toContain("d.id = 'document''parent'");
+    expect(timelineSql).toContain("d.patient_id = 'patient''parent'");
+    expect(timelineSql).toContain("d.document_date IS '2025-02-17'");
+    expect(timelineSql).toContain("d.document_date_source IS 'manual'");
+    expect(timelineSql).toContain("d.document_date_confidence IS 'high'");
+    expect(timelineSql).toMatch(
+      /CASE[\s\S]*date\(d\.uploaded_at \/ 1000, 'unixepoch'\)[\s\S]*date\(d\.uploaded_at, 'unixepoch'\)[\s\S]*END[\s\n]*\) IS '2026-03-18'/,
+    );
+    expect(biomarkerSql).toContain("AND EXISTS (");
+    expect(biomarkerSql).toContain("d.document_date IS NULL");
+    expect(biomarkerSql).toContain("d.document_date_source IS NULL");
+    expect(biomarkerSql).toContain("d.document_date_confidence IS NULL");
+    expect(biomarkerSql).toMatch(/END[\s\n]*\) IS '2026-03-09'/);
+  });
+
   it("builds Wrangler D1 args with config, database, json, and target", () => {
     const auditOptions = resolveAuditOptions([
       "--emails",
