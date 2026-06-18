@@ -17,11 +17,13 @@ import { determineGuidelineStatus } from "./guidelines.server";
 import { getPatientLabResults } from "./labs.server";
 import { getPatientSelfReports } from "./self-reports.server";
 import { getPatientTimeline } from "./timeline.server";
-import type {
-  AssistantSession,
-  AssistantUsageRow,
-  PatientOverviewData,
-  PatientTodo,
+import {
+  type AssistantSession,
+  type AssistantUsageRow,
+  isLowConfidenceUploadDate,
+  type PatientDateDisplay,
+  type PatientOverviewData,
+  type PatientTodo,
 } from "./types";
 import { toIsoString } from "./utils";
 
@@ -36,9 +38,13 @@ function computeAssistantTotals(rows: AssistantUsageRow[]) {
   );
 }
 
-function countUpcomingEvents(rows: Array<{ eventDate: string }>) {
+export function countUpcomingEvents(
+  rows: Array<{ eventDate: string } & PatientDateDisplay>,
+) {
   const today = new Date().toISOString().slice(0, 10);
-  return rows.filter((event) => event.eventDate >= today).length;
+  return rows.filter(
+    (event) => event.eventDate >= today && !isLowConfidenceUploadDate(event),
+  ).length;
 }
 
 function uniqueBiomarkers(rows: Array<{ biomarker: string }>) {

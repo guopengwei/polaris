@@ -42,6 +42,11 @@ import { Markdown } from "~/components/ui/markdown";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
+  getDocumentDateInputState,
+  getInitialDocumentDateInputValue,
+  isLowConfidenceUploadFallbackDocumentDate,
+} from "~/lib/documents/document-date-input";
+import {
   getCurrentDocumentFullText,
   shouldLoadDocumentText,
 } from "~/lib/documents/document-full-text";
@@ -927,17 +932,24 @@ function DocumentInfoPanel({
   const isDeletingDocument = deleteFetcher.state !== "idle";
   const [titleValue, setTitleValue] = useState(document.title ?? "");
   const [typeValue, setTypeValue] = useState(document.documentType ?? "");
-  const [documentDateValue, setDocumentDateValue] = useState(
-    document.documentDate ?? "",
+  const [documentDateValue, setDocumentDateValue] = useState(() =>
+    getInitialDocumentDateInputValue(document),
   );
+  const [hasUserEditedDocumentDate, setHasUserEditedDocumentDate] =
+    useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const titleInputId = useId();
   const typeInputId = useId();
   const dateInputId = useId();
   const isLowConfidenceUploadFallback =
-    document.documentDateSource === "upload_date" &&
-    document.documentDateConfidence === "low" &&
-    Boolean(document.documentDate);
+    isLowConfidenceUploadFallbackDocumentDate(document);
+  const documentDateInputState = getDocumentDateInputState({
+    documentDate: document.documentDate,
+    documentDateSource: document.documentDateSource,
+    documentDateConfidence: document.documentDateConfidence,
+    currentValue: documentDateValue,
+    hasUserEditedDocumentDate,
+  });
   const lowConfidenceUploadDetail = document.documentDate
     ? timelineStrings.uploadedDateDetailTemplate.replace(
         "{date}",
@@ -948,8 +960,21 @@ function DocumentInfoPanel({
   useEffect(() => {
     setTitleValue(document.title ?? "");
     setTypeValue(document.documentType ?? "");
-    setDocumentDateValue(document.documentDate ?? "");
-  }, [document.documentDate, document.documentType, document.title]);
+    setDocumentDateValue(
+      getInitialDocumentDateInputValue({
+        documentDate: document.documentDate,
+        documentDateConfidence: document.documentDateConfidence,
+        documentDateSource: document.documentDateSource,
+      }),
+    );
+    setHasUserEditedDocumentDate(false);
+  }, [
+    document.documentDate,
+    document.documentDateConfidence,
+    document.documentDateSource,
+    document.documentType,
+    document.title,
+  ]);
 
   useEffect(() => {
     if (
@@ -1003,9 +1028,12 @@ function DocumentInfoPanel({
               <Input
                 id={dateInputId}
                 type="date"
-                name="documentDate"
-                value={documentDateValue}
-                onChange={(event) => setDocumentDateValue(event.target.value)}
+                name={documentDateInputState.name}
+                value={documentDateInputState.value}
+                onChange={(event) => {
+                  setHasUserEditedDocumentDate(true);
+                  setDocumentDateValue(event.target.value);
+                }}
                 className="h-11"
               />
               {isLowConfidenceUploadFallback ? (
