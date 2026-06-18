@@ -21,6 +21,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
+import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
 import { PageHeader } from "~/components/layout/page-header";
 import {
   AlertDialog,
@@ -919,7 +920,9 @@ function DocumentInfoPanel({
   metadataFetcher: FetcherWithComponents<DocumentMutationResponse>;
   deleteFetcher: FetcherWithComponents<DocumentMutationResponse>;
 }) {
-  const { detail: t, list } = useTranslations().dashboard.documents;
+  const translations = useTranslations();
+  const { detail: t, list } = translations.dashboard.documents;
+  const timelineStrings = translations.dashboard.timeline;
   const isSavingMetadata = metadataFetcher.state !== "idle";
   const isDeletingDocument = deleteFetcher.state !== "idle";
   const [titleValue, setTitleValue] = useState(document.title ?? "");
@@ -931,6 +934,16 @@ function DocumentInfoPanel({
   const titleInputId = useId();
   const typeInputId = useId();
   const dateInputId = useId();
+  const isLowConfidenceUploadFallback =
+    document.documentDateSource === "upload_date" &&
+    document.documentDateConfidence === "low" &&
+    Boolean(document.documentDate);
+  const lowConfidenceUploadDetail = document.documentDate
+    ? timelineStrings.uploadedDateDetailTemplate.replace(
+        "{date}",
+        document.documentDate,
+      )
+    : null;
 
   useEffect(() => {
     setTitleValue(document.title ?? "");
@@ -995,6 +1008,13 @@ function DocumentInfoPanel({
                 onChange={(event) => setDocumentDateValue(event.target.value)}
                 className="h-11"
               />
+              {isLowConfidenceUploadFallback ? (
+                <DateConfidenceBadge
+                  label={timelineStrings.dateUnknown}
+                  detail={lowConfidenceUploadDetail}
+                  className="pt-1"
+                />
+              ) : null}
             </div>
             <Button type="submit" size="sm" disabled={isSavingMetadata}>
               {isSavingMetadata ? t.saving : t.saveChanges}

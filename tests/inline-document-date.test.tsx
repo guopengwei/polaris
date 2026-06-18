@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const submitMock = vi.fn();
@@ -25,6 +26,10 @@ vi.mock("~/lib/i18n/context", () => ({
       },
     },
     dashboard: {
+      timeline: {
+        dateUnknown: "Date unknown",
+        uploadedDateDetailTemplate: "Uploaded {date}",
+      },
       documents: {
         list: {
           table: {
@@ -51,9 +56,11 @@ describe("InlineDocumentDate", () => {
     });
   });
 
-  function renderInlineDocumentDate(documentDate: string | null = null) {
+  function renderInlineDocumentDate(
+    props: Partial<ComponentProps<typeof InlineDocumentDate>> = {},
+  ) {
     render(
-      <InlineDocumentDate documentId="doc-1" documentDate={documentDate} />,
+      <InlineDocumentDate documentId="doc-1" documentDate={null} {...props} />,
     );
   }
 
@@ -69,6 +76,32 @@ describe("InlineDocumentDate", () => {
     renderInlineDocumentDate();
 
     expect(screen.getByText("Set date")).toBeDefined();
+  });
+
+  it("renders low-confidence upload fallback dates as unknown with upload detail", () => {
+    renderInlineDocumentDate({
+      documentDate: "2026-03-09",
+      dateSource: "upload_date",
+      dateConfidence: "low",
+      dateNote: "No body date; using upload date.",
+    });
+
+    expect(screen.getByText("Date unknown")).toBeDefined();
+    expect(screen.getByText("Uploaded 2026-03-09")).toBeDefined();
+    expect(screen.queryByText("Mar 9, 2026")).toBeNull();
+  });
+
+  it("renders low-confidence upload fallback dates honestly in read-only mode", () => {
+    renderInlineDocumentDate({
+      documentDate: "2026-03-09",
+      dateSource: "upload_date",
+      dateConfidence: "low",
+      editable: false,
+    });
+
+    expect(screen.getByText("Date unknown")).toBeDefined();
+    expect(screen.getByText("Uploaded 2026-03-09")).toBeDefined();
+    expect(screen.queryByText("Mar 9, 2026")).toBeNull();
   });
 
   it("submits selected date via PATCH on blur", async () => {
@@ -92,7 +125,7 @@ describe("InlineDocumentDate", () => {
 
   it("submits empty date to clear existing value", async () => {
     const user = userEvent.setup();
-    renderInlineDocumentDate("2025-02-14");
+    renderInlineDocumentDate({ documentDate: "2025-02-14" });
 
     await user.click(screen.getByRole("button", { name: /Date:/ }));
 
@@ -123,6 +156,31 @@ describe("InlineDocumentDate", () => {
     expect(submitMock).toHaveBeenCalledTimes(1);
     expect(submitMock).toHaveBeenCalledWith(
       { documentDate: "2025-02-14" },
+      {
+        method: "PATCH",
+        action: "/api/documents/doc-1",
+      },
+    );
+  });
+
+  it("opens low-confidence upload fallback dates with the stored value for correction", async () => {
+    const user = userEvent.setup();
+    renderInlineDocumentDate({
+      documentDate: "2026-03-09",
+      dateSource: "upload_date",
+      dateConfidence: "low",
+    });
+
+    await user.click(screen.getByRole("button", { name: /Date:/ }));
+
+    const input = getDateInput();
+    expect(input.value).toBe("2026-03-09");
+
+    fireEvent.change(input, { target: { value: "2026-03-10" } });
+    fireEvent.blur(input);
+
+    expect(submitMock).toHaveBeenCalledWith(
+      { documentDate: "2026-03-10" },
       {
         method: "PATCH",
         action: "/api/documents/doc-1",
