@@ -575,8 +575,14 @@ export async function updatePatientDocumentMetadata({
   const dateChanged =
     typeof normalizedDate !== "undefined" &&
     normalizedDate !== existingRecord.documentDate;
+  const dateProvenanceConfirmed =
+    typeof normalizedDate === "string" &&
+    normalizedDate === existingRecord.documentDate &&
+    (existingRecord.documentDateSource !== "manual" ||
+      existingRecord.documentDateConfidence !== "high");
+  const dateMetadataChanged = dateChanged || dateProvenanceConfirmed;
 
-  if (!titleChanged && !typeChanged && !dateChanged) {
+  if (!titleChanged && !typeChanged && !dateMetadataChanged) {
     throw new DocumentStorageError(messages.noMetadataChangesDetected, 400);
   }
 
@@ -591,7 +597,7 @@ export async function updatePatientDocumentMetadata({
           }
         : null),
       ...(dateChanged ? { documentDate: normalizedDate } : null),
-      ...(dateChanged
+      ...(dateMetadataChanged
         ? {
             documentDateSource: normalizedDate ? "manual" : null,
             documentDateConfidence: normalizedDate ? "high" : null,
@@ -611,6 +617,7 @@ export async function updatePatientDocumentMetadata({
     titleChanged ? `title -> ${normalizedTitle ?? "untitled"}` : null,
     typeChanged ? `type -> ${normalizedType ?? "unspecified"}` : null,
     dateChanged ? `documentDate -> ${normalizedDate ?? "unset"}` : null,
+    dateProvenanceConfirmed ? "documentDate provenance -> manual/high" : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -625,7 +632,7 @@ export async function updatePatientDocumentMetadata({
   });
 
   const preservedRowDateSources = ["entry_date", "title_date"];
-  const updatedRows = dateChanged
+  const updatedRows = dateMetadataChanged
     ? typeof normalizedDate === "string"
       ? (
           await db.batch([
@@ -700,7 +707,7 @@ export async function updatePatientDocumentMetadata({
     throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
-  if (dateChanged) {
+  if (dateMetadataChanged) {
     try {
       await updatePatientContextSnapshot(db, patientId);
     } catch (error) {
