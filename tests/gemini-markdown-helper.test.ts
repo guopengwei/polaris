@@ -45,7 +45,7 @@ function mockGeminiResponse(markdown: string) {
   return {
     text: () => markdown,
     response: {
-      modelVersion: "gemini-3.5-flash",
+      modelVersion: "gemini-3.6-flash",
       candidates: [
         {
           content: {
@@ -105,7 +105,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");
     expect(result.markdown).not.toContain("Assistant Quick Take");
-    expect(result.model).toBe("gemini-3.5-flash");
+    expect(result.model).toBe("gemini-3.6-flash");
   });
 
   it("adds language instructions to the prompt when requested", async () => {
@@ -228,7 +228,7 @@ describe("generateGeminiMarkdown helper", () => {
           },
         },
       ],
-      model: "gemini-3.5-flash",
+      model: "gemini-3.6-flash",
     });
 
     const result = await generateGeminiMarkdown({
@@ -275,7 +275,7 @@ describe("generateGeminiMarkdown helper", () => {
           },
         },
       ],
-      model: "gemini-3.5-flash",
+      model: "gemini-3.6-flash",
     });
 
     const result = await generateGeminiMarkdown({
@@ -288,7 +288,7 @@ describe("generateGeminiMarkdown helper", () => {
       openAi: {
         apiKey: "openai-key",
         baseUrl: "https://example.com/v1",
-        model: "gemini-3.5-flash",
+        model: "gemini-3.6-flash",
         client: {
           chat: {
             completions: {
@@ -302,7 +302,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toContain("Gemini fallback.");
     expect(result.markdown).toContain("Processed via compatible Gemini.");
     expect(createResponse.mock.calls[0]?.[0]).toEqual(
-      expect.objectContaining({ model: "gemini-3.5-flash" }),
+      expect.objectContaining({ model: "gemini-3.6-flash" }),
     );
   });
 });

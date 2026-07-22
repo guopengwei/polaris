@@ -1,0 +1,54 @@
+[
+  {
+    "results": [
+      {
+        "id": "234c2f13-e5e8-4816-8f47-2b6f99117dcc",
+        "title": "Screenshot from 2025-12-31 16-12-38.png",
+        "summary": "This analysis of the tumor parenchyma reveals an exceptionally high density of CD56+ natural killer cells (90.08%) but a total absence of panCK+ epithelial tumor markers. The immune infiltrate is dominated by classical NK cells (CD56+CD3-), while T-cell and cytotoxic T-cell populations remain very low.",
+        "markdown": "### Labs ([NAME])\n*   **CD56+ (NK cells):** Density of 4382.12/mm² (90.08% positive rate).\n*   **CD56+CD3- (Classical NK cells):** Density of 4329.87/mm² (89.01% positive rate).\n*   **CD3+ (T lymphocytes):** Density of 88.30/mm² (1.82% positive rate).\n*   **CD56+CD3+ (NKT cells):** Density of 52.25/mm² (1.07% positive rate).\n*   **GZB+ (Granzyme B+ cells):** Density of 28.00/mm² (0.58% positive rate).\n*   **CD8+ (Cytotoxic T cells):** Density of 25.27/mm² (0.52% positive rate).\n*   **CD56+GZB+ (GZB-secreting NK cells):** Density of 23.11/mm² (0.48% positive rate).\n*   **CD3+GZB+ (GZB-secreting T cells):** Density of 4.14/mm² (0.09% positive rate).\n*   **panCK+ (Epithelial tumor marker):** Density of 0.00/mm² (0.00% positive rate).\n\n### Diagnoses\n*   No definitive diagnosis is provided in the document. \n*   The profile shows a non-epithelial (panCK negative) tissue area heavily dominated by NK cells.\n\n### Follow-up Actions\n*   Correlate findings with H&E morphology to [IDENTIFIER] the primary cell population, as panCK is negative.\n*   Evaluate for potential NK-cell related lymphoproliferative disorders or other non-epithelial malignancies given the cell marker distribution.\n*   Clinical correlation is required to determine why the \"tumor parenchyma\" lacks epithelial markers in this specific sample.\n\n### Therapies, Medications, and Imaging\n*   None listed in the provided document."
+      },
+      {
+        "id": "1dd8ea7c-82ed-4c65-9c2b-17db1c67e99f",
+        "title": "Screenshot from 2025-12-31 16-12-47.png",
+        "summary": "This quantitative analysis of the tumor parenchyma highlights a significant infiltration of HLA-DR+ antigen-presenting cells and M1-polarized macrophages. Low regulatory T-cell density and the absence of panCK+ epithelial markers suggest a specific immune profile or sampling of a non-epithelial region.",
+        "markdown": "### Labs: [NAME] Analysis\n\n**[NAME] ([NAME])**\n*   **HLA-DR+ ([NAME]):** Highest density at 2103.00 cells/mm² (32.96% positivity).\n*   **CD68+ ([NAME]):** High density at 899.34 cells/mm² (14.1% positivity).\n    *   **CD68+HLA-DR+ (M1 Macrophages):** 550.51 cells/mm² (8.63% positivity).\n    *   **CD68+HLA-DR- (Non-M1 Macrophages):** 348.83 cells/mm² (5.47% positivity).\n*   **CD4+ (Helper T Cells):** Moderate density at 98.90 cells/mm² (1.55% positivity).\n*   **foxp3+ / CD4+foxp3+ (Regulatory T Cells):** Very low density at 2.67 cells/mm² (0.04% positivity).\n*   **panCK+ ([NAME]):** Not detected (0.00 cells/mm², 0.00% positivity).\n\n**[NAME]**\n*   No quantitative data provided for the stromal region in this report.\n\n### Diagnoses\n*   Specific clinical diagnosis not provided in the document.\n*   Results indicate a macrophage-rich, M1-dominant immune infiltrate.\n\n### Therapies and Medications\n*   None listed in the current document.\n\n### Imaging\n*   None listed in the current document.\n\n### Follow-up Actions\n*   Correlate the absence of panCK+ cells with the primary histological diagnosis to ensure sampling represents the intended tumor region.\n*   Evaluate the high M1/Non-M1 macrophage ratio in the context of planned immunotherapy or prognostic assessment."
+      },
+      {
+        "id": "5c18bf1f-bb4e-4dce-a24b-2fd3afba9c17",
+        "title": "20251231-183536.jpg",
+        "summary": "Pathological examination of a right forehead lesion confirms a high-grade glioma morphologically consistent with a CNS WHO Grade 4 glioblastoma, NOS, showing subarachnoid infiltration. The proliferative index (Ki-67) is elevated at 20-30%, and definitive classification is pending molecular pathology testing.",
+        "markdown": "### Diagnoses\n* High-grade glioma (right forehead).\n* Morphological features consistent with Glioblastoma (CNS WHO Grade 4), NOS ([NAME]).\n* Infiltration of the subarachnoid space.\n\n### Labs (Immunohistochemistry)\n* **GFAP:** Mostly positive (+).\n* **Olig-2:** Positive (+).\n* **[IDENTIFIER] R132H:** Negative (-).\n* **[IDENTIFIER] R172K:** Negative (-).\n* **ATRX:** Mostly positive (+).\n* **p53:** Weak-moderate staining in approximately 2-10% of cells.\n* **Ki-67:** Proliferation index of approximately 20-30%.\n* **Vimentin:** Positive (+).\n* **H3K27me3:** Positive (+).\n* **MTAP:** Positive (+).\n* **c-MET:** Negative (-).\n\n### Therapies\n* None mentioned.\n\n### Medications\n* None mentioned.\n\n### Imaging\n* None mentioned (Clinical diagnosis noted as intracranial space-occupying lesion).\n\n### Follow-up Actions\n* Molecular pathology testing is pending and necessary for refined classification."
+      },
+      {
+        "id": "1731eaad-5d29-4e61-9c85-a63cf0255f21",
+        "title": "20251231-183545.jpg",
+        "summary": "This genomic profile [IDENTIFIER] an [IDENTIFIER] molecular signature including TERT promoter mutation, EGFR and MET amplification, and characteristic +7/-10 chromosomal changes. The absence of MGMT promoter methylation suggests potential resistance to standard alkylating chemotherapy.",
+        "markdown": "### [NAME] Testing for [NAME]\n\n**Diagnoses and [NAME]**\n*   [IDENTIFIER] molecular signature ([IDENTIFIER]/2 negative).\n*   Glioblastoma-characteristic chromosomal alterations (+7/-10).\n*   WHO Grade 4 markers present (CDKN2A/B homozygous deletion, TERT mutation).\n\n**[NAME]**\n*   **[NAME]:** TERT promoter C250T mutation.\n*   **[NAME]:** EGFR amplification and MET amplification.\n*   **[NAME] Variations:** Gain of chromosome 7 (+7) and loss of chromosome 10 (-10).\n*   **[NAME]:** CDKN2A homozygous deletion and CDKN2B homozygous deletion.\n*   **Negative/[NAME]:**\n    *   [IDENTIFIER] R132 and [IDENTIFIER] R172: No mutations.\n    *   1p/19q: No codeletion.\n    *   BRAF V600E: No mutation.\n    *   H3 family (H3-3A, H3C2, H3C3, H3C14): No K27M or G34 mutations.\n    *   ATRX, TP53, PTEN, PIK3CA, NF1, NF2: No mutations.\n    *   [NAME]: No KIAA1549::BRAF, ZFTA::RELA, or other tested fusions detected.\n\n**Labs and Biomarkers**\n*   **MGMT [NAME]:** Unmethylated.\n\n**Therapies and Clinical Implications**\n*   **MGMT status:** Unmethylated status is associated with less benefit from temozolomide (TMZ) therapy.\n*   **Targetable alterations:** EGFR and MET amplifications are potential targets for clinical trials or targeted therapies.\n*   **Prognosis:** The combination of TERT mutation, EGFR amplification, and +7/-10 profile in an [IDENTIFIER] tumor is indicative of an aggressive clinical course.\n\n**Follow-up Actions**\n*   Correlate findings with histopathology to confirm the diagnosis of Glioblastoma, [IDENTIFIER], WHO grade 4.\n*   Consider clinical trials targeting EGFR or MET pathways."
+      },
+      {
+        "id": "ca1c0061-cb56-4def-a823-09649fe75e82",
+        "title": "S2500023598A-郭俊莉-B7-H3蛋白表达检测.pdf",
+        "summary": "This immunohistochemistry report for a 46-year-old female patient with glioma shows significant B7-H3 protein expression, with 50% of tumor cells showing 2+ intensity in the cytoplasm and 20% showing 2+ intensity on the cell membrane. These findings characterize the B7-H3 expression profile of the tumor, which may inform eligibility for targeted clinical trials or investigational therapies.",
+        "markdown": "### [NAME]\n*   **Name:** [NAME] (郭俊莉)\n*   **Gender:** Female\n*   **Age:** 46 years\n*   **Sample ID:** S2500023598A\n*   **Report Date:** 2025-12-25\n\n### Clinical Diagnosis\n*   **Diagnosis:** Glioma (脑胶质瘤)\n\n### [NAME]\n*   **[NAME]:** Tumor cells are arranged in diffuse sheets.\n*   **Stroma:** Presence of fibrovascular proliferation.\n*   **[NAME]:** \n    *   Cells are crowded with indistinct borders.\n    *   Nuclei are large and darkly stained (hyperchromatic).\n    *   Increased nuclear-to-cytoplasmic ratio.\n    *   Obvious cellular atypia.\n\n### Labs (Immunohistochemistry)\n*   **[NAME]:** 80%\n*   **B7-H3 Expression (Clone D9M2L):**\n    *   **Cytoplasmic (质):**\n        *   0: 0%\n        *   1+: 50%\n        *   2+: 50%\n        *   3+: 0%\n    *   **Membrane (膜):**\n        *   0: 70%\n        *   1+: 10%\n        *   2+: 20%\n        *   3+: 0%\n\n### Therapies and Medications\n*   None mentioned in this report. Results may guide future B7-H3 targeted therapeutic options.\n\n### Imaging\n*   None provided in this report.\n\n### Follow-up Actions\n*   Consult with the clinical team regarding the implications of B7-H3 expression levels for treatment planning.\n*   Contact the laboratory within 7 working days if there are any objections to the results."
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.3587
+      },
+      "duration": 0.3587,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 62730240,
+      "rows_read": 16,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

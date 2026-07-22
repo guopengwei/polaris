@@ -191,4 +191,21 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });
+
+  it("updates persisted Gemini values and the report default", () => {
+    const migration = readFileSync(
+      "drizzle/0034_update_gemini_models_to_gemini_3_6_flash.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain(
+      "`model` text DEFAULT 'gemini-3.6-flash' NOT NULL",
+    );
+    expect(migration).toContain("UPDATE `deep_search_reports`");
+    expect(migration).toContain("UPDATE `guideline_analysis_runs`");
+    expect(migration).toContain("UPDATE `second_opinion_reports`");
+    expect(migration).toContain("UPDATE `molecular_tumor_board_reports`");
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });

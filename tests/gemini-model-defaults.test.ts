@@ -3,8 +3,9 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
 const RETIRED_GEMINI_MODELS = [
+  ["gemini", "3.5", "flash"].join("-"),
   ["gemini", "3", "flash", "preview"].join("-"),
   ["gemini", "3.1", "pro", "preview"].join("-"),
   ["gemini", "2.5", "flash"].join("-"),
@@ -16,8 +17,8 @@ const SCAN_ROOTS = [
   "scripts",
   "docs",
   "tests",
-  "drizzle/0026_update_gemini_models_to_gemini_3_5_flash.sql",
-  "drizzle/meta/0026_snapshot.json",
+  "drizzle/0034_update_gemini_models_to_gemini_3_6_flash.sql",
+  "drizzle/meta/0034_snapshot.json",
   "wrangler.ai.jsonc",
   "wrangler.doc.jsonc",
   "wrangler.guideline.jsonc",
@@ -44,7 +45,7 @@ const EXCLUDED_DIRS = new Set([
 ]);
 
 describe("Gemini model defaults", () => {
-  it("uses Gemini 3.5 Flash across model-bearing code and config", () => {
+  it("uses Gemini 3.6 Flash across model-bearing code and config", () => {
     const matches = scanFiles().flatMap((file) => {
       const content = readFileSync(file, "utf8");
       return RETIRED_GEMINI_MODELS.filter((model) =>
@@ -55,7 +56,7 @@ describe("Gemini model defaults", () => {
     expect(matches).toEqual([]);
   });
 
-  it("keeps default Gemini model declarations pointed at Gemini 3.5 Flash", () => {
+  it("keeps default Gemini model declarations pointed at Gemini 3.6 Flash", () => {
     const requiredFiles = [
       "app/lib/env.server.ts",
       "workers/ai/adapters/gemini.ts",

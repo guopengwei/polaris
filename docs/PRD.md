@@ -106,7 +106,7 @@ seqDiagram
 ```
 
 * **Phase 1: Extract Semantic Search Terms**:
-  * The system processes the aggregated patient context using `gemini-3.5-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers (prioritized by chronological date provenance), genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
+  * The system processes the aggregated patient context using `gemini-3.6-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers (prioritized by chronological date provenance), genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
   * When a completed guideline analysis exists for the same context hash, the trial matcher seeds search-term and eligibility prompts with that prior guideline summary instead of re-deriving the same treatment-path context from scratch.
   * Synthesizes focused search phrases (e.g., `"olaparib BRCA2 metastatic pancreatic cancer second-line"`).
 * **Phase 1: Heuristic Pre-Assessment**:
@@ -116,7 +116,7 @@ seqDiagram
   * Checks basic eligibility parameters (sex, age boundaries) and recruitment status (`RECRUITING`, `ENROLLING_BY_INVITATION`, `NOT_YET_RECRUITING`).
 * **Phase 2: Batch LLM Eligibility Review**:
   * For trials passing the heuristic pre-assessment, the worker prepares structured batch prompts containing the trial's eligibility criteria and the patient's clinical summary.
-  * `gemini-3.5-flash` assesses eligibility, returning structured JSON containing a decision (`Likely Eligible`, `Potential Fit`, `More Information Needed`, `Likely Ineligible`) and clinical rationale.
+  * `gemini-3.6-flash` assesses eligibility, returning structured JSON containing a decision (`Likely Eligible`, `Potential Fit`, `More Information Needed`, `Likely Ineligible`) and clinical rationale.
 * **Phase 3: Final Heuristic Scoring & Ranking**:
   * Computes a final ranking score combining the LLM decision weight (`0.7` scaling factor) and heuristic fit factors (`0.3` scaling factor).
   * Heuristic weight variables:
