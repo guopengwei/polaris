@@ -30,7 +30,7 @@ vi.mock("~/lib/env.server", () => ({
     GOOGLE_CLIENT_ID: "client",
     GOOGLE_CLIENT_SECRET: "secret",
     GEMINI_API_KEY: "test-key",
-    GEMINI_MODEL: "gemini-3.5-flash",
+    GEMINI_MODEL: "gemini-3.6-flash",
     LLM_CACHE_ENCRYPTION_KEYS: "cache-key",
     LLM_CACHE_ACTIVE_KEY_VERSION: 1,
     LLM_CACHE_DEFAULT_TTL_SECONDS: 86400,

@@ -328,7 +328,7 @@ describe("worker mesh integration", () => {
       markdown: "# Oncology Report\nStable therapy plan.",
       summary: "Assistant Quick Take: therapy stable, monitor labs.",
       rawResponse: { id: "integration-test" },
-      model: "gemini-3.5-flash",
+      model: "gemini-3.6-flash",
       latencyMs: 1200,
       documentType: "Pathology report",
       documentTypeSource: "inline",
@@ -503,7 +503,7 @@ describe("worker mesh integration", () => {
     });
     expect(documentDetail.insight.extractionMetadata).toMatchObject({
       schemaVersion: 1,
-      model: "gemini-3.5-flash",
+      model: "gemini-3.6-flash",
     });
     expect(structuredExtractionMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -659,7 +659,7 @@ describe("worker mesh integration", () => {
       markdown: "# Runtime V2\nRecovered by sweeper.",
       summary: "Assistant Quick Take: recover runtime-v2 follow-up.",
       rawResponse: { id: "runtime-v2-recovery" },
-      model: "gemini-3.5-flash",
+      model: "gemini-3.6-flash",
       latencyMs: 800,
       documentType: "Clinical report",
       documentTypeSource: "inline",

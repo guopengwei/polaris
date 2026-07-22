@@ -331,7 +331,7 @@ describe("llm job polling status merges", () => {
       lastError: null,
       idempotencyKey: `mtb-${taskId}`,
       payload: JSON.stringify({
-        agent: "gemini-3.5-flash",
+        agent: "gemini-3.6-flash",
         sourceDocuments: {
           pathologyDocumentId: "pathology-document-id",
           genomicsDocumentId: "genomics-document-id",
@@ -352,7 +352,7 @@ describe("llm job polling status merges", () => {
       genomicsDocumentId: "genomics-document-id",
       inputHash: "ctx-mtb-runtime-v2-completed",
       status: "completed",
-      agent: "gemini-3.5-flash",
+      agent: "gemini-3.6-flash",
       language: "en",
       promptVersion: 1,
       reportMarkdown: "Completed MTB report",

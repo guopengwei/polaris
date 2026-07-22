@@ -418,7 +418,7 @@ INSERT INTO assistant_messages (
   created_at
 ) VALUES
 ('amsg_001', 'asess_001', 'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ', 'user', 'What should I expect from chemotherapy next week?', 32, '{"tone":"concerned"}', 1704328200),
-('amsg_002', 'asess_001', 'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ', 'assistant', 'Here is a personalized overview of your expected side effects and preparation tips.', 128, '{"model":"gemini-3.5-flash"}', 1704328260);
+('amsg_002', 'asess_001', 'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ', 'assistant', 'Here is a personalized overview of your expected side effects and preparation tips.', 128, '{"model":"gemini-3.6-flash"}', 1704328260);
 
 INSERT INTO assistant_usage_daily (
   id,
