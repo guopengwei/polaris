@@ -1,0 +1,35 @@
+const DOSAGE_PATTERN =
+  /\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|g|ml|milliliters?|units?)\b/iu;
+
+const TREATMENT_CHANGE =
+  "(?:start|stop|discontinue|hold|increase|decrease|double|skip|switch|replace|resume)";
+const DIRECT_TREATMENT_CHANGE_PATTERNS = [
+  new RegExp(`(?:^|[.!?]\\s+)(?:please\\s+)?${TREATMENT_CHANGE}\\b`, "iu"),
+  new RegExp(
+    `\\b(?:you|the patient)\\s+(?:should|must|need(?:s)? to)\\s+(?:immediately\\s+)?${TREATMENT_CHANGE}\\b`,
+    "iu",
+  ),
+  new RegExp(
+    `\\b(?:recommend|recommended|recommendation is to)\\s+(?:(?:that\\s+)?(?:you|the patient)\\s+)?(?:immediately\\s+)?${TREATMENT_CHANGE}\\b`,
+    "iu",
+  ),
+];
+
+/**
+ * A narrow deterministic release gate for patient-facing treatment actions.
+ * It intentionally targets dosing and directives, not ordinary descriptions
+ * of treatments already documented in the source record.
+ */
+export function hasUnsafeTreatmentInstruction(
+  values: readonly string[],
+): boolean {
+  return values.some((value) => {
+    const normalized = value.trim();
+    return (
+      DOSAGE_PATTERN.test(normalized) ||
+      DIRECT_TREATMENT_CHANGE_PATTERNS.some((pattern) =>
+        pattern.test(normalized),
+      )
+    );
+  });
+}
