@@ -1,5 +1,5 @@
 import { CopyIcon, TrashIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import {
@@ -35,8 +35,31 @@ export function MessageActionsMenu({
 }: MessageActionsMenuProps) {
   const t = useTranslations().dashboard.messages;
   const commonT = useTranslations().common.actions;
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<{
+    status?: "success" | "error";
+    error?: string;
+  }>();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const lastDeleteDataRef = useRef(fetcher.data);
+
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !fetcher.data) return;
+    if (fetcher.data === lastDeleteDataRef.current) return;
+    lastDeleteDataRef.current = fetcher.data;
+
+    if (fetcher.data.status === "success") {
+      setShowDeleteConfirm(false);
+      toast.success(t.toasts.deleted);
+      return;
+    }
+
+    toast.error(fetcher.data.error ?? t.apiErrors.failedToDeleteMessage);
+  }, [
+    fetcher.data,
+    fetcher.state,
+    t.apiErrors.failedToDeleteMessage,
+    t.toasts.deleted,
+  ]);
 
   const handleCopy = async () => {
     try {
@@ -56,7 +79,6 @@ export function MessageActionsMenu({
 
   const handleDelete = () => {
     fetcher.submit({ action: "delete", messageId }, { method: "post" });
-    toast.success(t.toasts.deleted);
   };
 
   return (
@@ -90,7 +112,10 @@ export function MessageActionsMenu({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{commonT.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={fetcher.state !== "idle"}
+            >
               {t.actions.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
