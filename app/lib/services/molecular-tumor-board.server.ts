@@ -17,7 +17,9 @@ import {
   documentProcessingJobs,
   documents,
   molecularTumorBoardReports,
+  user,
 } from "~/lib/database/schema";
+import { isClinicianVerifiedSourceFact } from "~/lib/documents/clinical-insight-trust";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { assertMolecularTumorBoardReleaseApproved } from "~/lib/services/molecular-tumor-board-release";
@@ -179,7 +181,6 @@ const GENOMICS_HINTS = [
   "sequencing",
   "ngs",
   "next generation",
-  "panel",
   "foundation",
   "guardant",
   "tempus",
@@ -229,6 +230,39 @@ async function loadLatestDocumentInsights(
   >
 > {
   if (documentIds.length === 0) return new Map();
+
+  // Determine recency before filtering by status or insight availability. This
+  // prevents an older verified extraction from being used while a newer job is
+  // queued, processing, failed, or awaiting clinical review.
+  const jobRows = await db
+    .select({
+      documentId: documentProcessingJobs.documentId,
+      jobId: documentProcessingJobs.id,
+      status: documentProcessingJobs.status,
+      queuedAt: documentProcessingJobs.queuedAt,
+      updatedAt: documentProcessingJobs.updatedAt,
+    })
+    .from(documentProcessingJobs)
+    .where(inArray(documentProcessingJobs.documentId, [...documentIds]))
+    .orderBy(
+      desc(documentProcessingJobs.queuedAt),
+      desc(documentProcessingJobs.updatedAt),
+      desc(documentProcessingJobs.id),
+    );
+
+  const latestJobByDocument = new Map<
+    string,
+    { jobId: string; status: string }
+  >();
+  for (const job of jobRows) {
+    if (!latestJobByDocument.has(job.documentId)) {
+      latestJobByDocument.set(job.documentId, {
+        jobId: job.jobId,
+        status: job.status,
+      });
+    }
+  }
+
   const rows = await db
     .select({
       documentId: documentInsights.documentId,
@@ -239,6 +273,11 @@ async function loadLatestDocumentInsights(
       extractedTextStorageKey: documentInsights.extractedTextStorageKey,
       markdownStorageKey: documentInsights.markdownStorageKey,
       updatedAt: documentInsights.updatedAt,
+      insightMetadata: documentInsights.insightMetadata,
+      reviewedAt: documentInsights.reviewedAt,
+      reviewedBy: documentInsights.reviewedBy,
+      reviewerRole: user.role,
+      reviewerIsProfessional: user.isProfessional,
     })
     .from(documentInsights)
     .innerJoin(
@@ -249,12 +288,8 @@ async function loadLatestDocumentInsights(
         eq(documentProcessingJobs.patientId, documentInsights.patientId),
       ),
     )
-    .where(
-      and(
-        inArray(documentInsights.documentId, [...documentIds]),
-        eq(documentProcessingJobs.status, "completed"),
-      ),
-    )
+    .leftJoin(user, eq(documentInsights.reviewedBy, user.id))
+    .where(inArray(documentInsights.documentId, [...documentIds]))
     .orderBy(
       desc(documentInsights.updatedAt),
       desc(documentInsights.createdAt),
@@ -263,6 +298,15 @@ async function loadLatestDocumentInsights(
 
   const latest = new Map<string, (typeof rows)[number]>();
   for (const row of rows) {
+    const latestJob = latestJobByDocument.get(row.documentId);
+    if (
+      !latestJob ||
+      latestJob.jobId !== row.documentInsightId ||
+      latestJob.status !== "completed" ||
+      !isClinicianVerifiedSourceFact(row)
+    ) {
+      continue;
+    }
     if (!latest.has(row.documentId)) {
       latest.set(row.documentId, row);
     }
@@ -409,6 +453,11 @@ async function loadVerifiedTumorBoardSource(input: {
       markdown: documentInsights.markdown,
       extractedTextStorageKey: documentInsights.extractedTextStorageKey,
       markdownStorageKey: documentInsights.markdownStorageKey,
+      insightMetadata: documentInsights.insightMetadata,
+      reviewedAt: documentInsights.reviewedAt,
+      reviewedBy: documentInsights.reviewedBy,
+      reviewerRole: user.role,
+      reviewerIsProfessional: user.isProfessional,
     })
     .from(documentInsights)
     .innerJoin(
@@ -426,6 +475,7 @@ async function loadVerifiedTumorBoardSource(input: {
         eq(documentProcessingJobs.patientId, documentInsights.patientId),
       ),
     )
+    .leftJoin(user, eq(documentInsights.reviewedBy, user.id))
     .where(and(...conditions))
     .orderBy(
       desc(documentInsights.updatedAt),
@@ -437,6 +487,41 @@ async function loadVerifiedTumorBoardSource(input: {
   if (!row) {
     throw new Error(
       `Selected ${input.role} source is no longer available as a completed insight`,
+    );
+  }
+
+  if (!isClinicianVerifiedSourceFact(row)) {
+    throw new Error(
+      `Selected ${input.role} source is awaiting fact-by-fact clinician verification`,
+    );
+  }
+
+  const [latestJob] = await db
+    .select({
+      id: documentProcessingJobs.id,
+      status: documentProcessingJobs.status,
+    })
+    .from(documentProcessingJobs)
+    .where(
+      and(
+        eq(documentProcessingJobs.documentId, input.source.documentId),
+        eq(documentProcessingJobs.patientId, input.patientId),
+      ),
+    )
+    .orderBy(
+      desc(documentProcessingJobs.queuedAt),
+      desc(documentProcessingJobs.updatedAt),
+      desc(documentProcessingJobs.id),
+    )
+    .limit(1);
+
+  if (
+    !latestJob ||
+    latestJob.id !== row.sourceJobId ||
+    latestJob.status !== "completed"
+  ) {
+    throw new Error(
+      `Selected ${input.role} source is stale because a newer processing job exists`,
     );
   }
 
