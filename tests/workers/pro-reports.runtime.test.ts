@@ -377,7 +377,7 @@ function createDelivery(jobId: string, traceId: string) {
     batch: {
       queue: "polaris-pro-reports-queue",
       messages: [message],
-    } as MessageBatch<unknown>,
+    } as unknown as MessageBatch<unknown>,
   };
 }
 
