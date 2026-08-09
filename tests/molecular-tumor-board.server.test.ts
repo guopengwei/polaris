@@ -293,6 +293,46 @@ describe("molecular tumor board service", () => {
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { action: string }).action).toBe("start");
+
+    const task = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.id, result.taskId),
+    });
+    const payload = JSON.parse(task?.payload ?? "{}") as {
+      sourceDocuments?: {
+        pathologySource?: {
+          documentId: string;
+          insightId: string;
+          sourceJobId: string;
+          documentVersion: number;
+          documentChecksum: string;
+          contentChecksum: string;
+        };
+        genomicsSource?: {
+          documentId: string;
+          insightId: string;
+          sourceJobId: string;
+          documentVersion: number;
+          documentChecksum: string;
+          contentChecksum: string;
+        };
+      };
+    };
+    const pathologySource = payload.sourceDocuments?.pathologySource;
+    const genomicsSource = payload.sourceDocuments?.genomicsSource;
+    expect(pathologySource).toMatchObject({
+      documentId: sources.pathologyReport.documentId,
+      documentVersion: 1,
+      documentChecksum: "checksum-1",
+    });
+    expect(genomicsSource).toMatchObject({
+      documentId: sources.genomicsReport.documentId,
+      documentVersion: 1,
+      documentChecksum: "checksum-2",
+    });
+    expect(pathologySource?.insightId).toBe(pathologySource?.sourceJobId);
+    expect(genomicsSource?.insightId).toBe(genomicsSource?.sourceJobId);
+    expect(pathologySource?.contentChecksum).toMatch(/^[a-f0-9]{64}$/u);
+    expect(genomicsSource?.contentChecksum).toMatch(/^[a-f0-9]{64}$/u);
   });
 
   it("fails closed before validation, payment, persistence, or queueing without exact approval", async () => {
