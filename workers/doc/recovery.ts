@@ -42,6 +42,10 @@ import {
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
 import { claimDocumentJobForProcessing } from "./job-claim";
+import {
+  isPhiAiProcessingApproved,
+  PHI_AI_PROCESSING_BLOCKED_DETAIL,
+} from "./phi-processing";
 import { recoverMultipageReportMarkdown } from "./recovery-gemini";
 import {
   getLatestDocumentJobId,
@@ -134,6 +138,54 @@ export async function processDocumentRecoveryMessage(
       throw new HttpError(404, "Recovered document not found", {
         code: "recovered_document_missing",
       });
+    }
+
+    if (!isPhiAiProcessingApproved(env)) {
+      const completedAt = new Date();
+      await writeLatestDocumentStatus(db, {
+        documentId: message.recoveredDocumentId,
+        jobId: message.jobId,
+        status: "manual_review",
+        now: completedAt,
+      });
+      await db
+        .update(documentProcessingJobs)
+        .set({
+          status: "needs_manual_review",
+          currentStage: "completed",
+          attempts: claim.attempts,
+          lastError: PHI_AI_PROCESSING_BLOCKED_DETAIL,
+          completedAt,
+          updatedAt: completedAt,
+        })
+        .where(eq(documentProcessingJobs.id, message.jobId));
+      await db
+        .update(documentRecoveryBatches)
+        .set({
+          status: "needs_manual_review",
+          lastError: PHI_AI_PROCESSING_BLOCKED_DETAIL,
+          recoveryMetadata: JSON.stringify({
+            capability: "external_phi_processing",
+            status: "not_approved",
+          }),
+          completedAt,
+          updatedAt: completedAt,
+        })
+        .where(eq(documentRecoveryBatches.id, message.batchId));
+      await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
+      metrics.record("doc.recovery", {
+        dims: {
+          status: "manual_review",
+          priority: message.priority,
+        },
+        values: { pageCount: message.pageCount },
+        traceId: message.traceId,
+        requestId: message.jobId,
+      });
+      jobLogger.warn(
+        "External PHI processing is not approved; manual review required",
+      );
+      return;
     }
 
     const pageRows = await db

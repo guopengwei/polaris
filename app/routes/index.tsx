@@ -7,7 +7,6 @@ import {
   FlaskConicalIcon,
   MicroscopeIcon,
   SearchIcon,
-  StarIcon,
   StethoscopeIcon,
 } from "lucide-react";
 import type React from "react";
@@ -544,29 +543,18 @@ function TestimonialsSection({
           {TESTIMONIALS.map((key) => {
             const copy = testimonials.list[key];
             return (
-              <div
+              <article
                 key={key}
                 className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
               >
-                <div className="flex gap-1">
-                  {[0, 1, 2, 3, 4].map((star) => (
-                    <StarIcon
-                      key={`star-${key}-${star}`}
-                      className="size-4 fill-primary text-primary"
-                      aria-hidden
-                    />
-                  ))}
-                </div>
-                <p className="text-foreground leading-relaxed">
-                  “{copy.quote}”
-                </p>
-                <div className="mt-auto border-border/60 border-t pt-4">
-                  <p className="font-semibold text-foreground text-sm">
-                    {copy.author}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="secondary">{copy.author}</Badge>
+                  <p className="font-medium text-muted-foreground text-sm">
+                    {copy.role}
                   </p>
-                  <p className="text-muted-foreground text-xs">{copy.role}</p>
                 </div>
-              </div>
+                <p className="text-foreground leading-relaxed">{copy.quote}</p>
+              </article>
             );
           })}
         </StaggerGrid>

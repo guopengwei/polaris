@@ -132,6 +132,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         },
         scheduleMessages: {
           queueNotConfigured: errorsT.internalServerError,
+          releaseNotApproved:
+            uiCopy.dashboard.marketplace.toasts.exports.releaseNotApproved,
           sectionRequired: uiCopy.common.messages.invalidRequest,
           startFailed: uiCopy.common.messages.pleaseTryAgain,
         },

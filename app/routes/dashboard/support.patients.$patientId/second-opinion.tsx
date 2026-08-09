@@ -1,3 +1,4 @@
+import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { BookOpenCheckIcon } from "lucide-react";
@@ -899,7 +900,7 @@ function extractSecondOpinionPayloadFromJobResult(
   // directly as the job result.
   if ("report" in result) {
     const report = (result as { report?: unknown }).report;
-    return isRecord(report) ? (report as SecondOpinionPayload) : null;
+    return normalizeSecondOpinionPayload(report);
   }
-  return result as SecondOpinionPayload;
+  return normalizeSecondOpinionPayload(result);
 }

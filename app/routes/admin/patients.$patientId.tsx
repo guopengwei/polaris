@@ -90,7 +90,7 @@ import {
 } from "~/lib/services/clinical-summary.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients.\$patientId";
 
@@ -406,8 +406,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   });
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const { user } = await requireUser(request);
+export async function action({ request, context }: Route.ActionArgs) {
+  const { user } = await ensureFreshSession(request);
   if (user.role !== "admin") {
     throw data({ error: "forbidden" }, { status: 403 });
   }
@@ -707,7 +707,7 @@ export async function action({ request }: Route.ActionArgs) {
         });
       }
       case "admin:patient:delete": {
-        await deleteAdminPatient(payload.patientId);
+        await deleteAdminPatient(payload.patientId, context.cloudflare.env);
         return data<AdminPatientActionResponse>({
           status: "success",
           submission: submission.reply(),

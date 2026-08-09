@@ -2,6 +2,7 @@ export const MANUAL_REVIEW_REASONS = [
   "extraction_error",
   "empty_structured_results_with_prior_data",
   "missing_extraction_api_key",
+  "phi_ai_processing_not_approved",
 ] as const;
 
 export type ManualReviewReason = (typeof MANUAL_REVIEW_REASONS)[number];

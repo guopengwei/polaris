@@ -58,8 +58,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
-  const trial = await getPatientTrialDetail(proxyPatientId, nctId);
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const trial = await getPatientTrialDetail(proxyPatient.id, nctId);
 
   if (!trial) {
     throw new Response(uiCopy.dashboard.trials.actions.trialNotFound, {

@@ -1,6 +1,7 @@
 import type { SubmissionResult } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
 import { data, href } from "react-router";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -40,16 +41,19 @@ export const handle = {
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireUser(request);
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw new Response("forbidden", { status: 403 });
+  }
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
     throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
   return data({
     proxyPatientId,
-    reportsPromise: getPatientSelfReports(proxyPatientId, { limit: 120 }),
+    reportsPromise: getPatientSelfReports(proxyPatient.id, { limit: 120 }),
   });
 }
 

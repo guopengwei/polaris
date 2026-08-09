@@ -20,10 +20,12 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  jobPaymentRecords,
   llmJobs,
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
+import { MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE } from "~/lib/services/molecular-tumor-board-release";
 import { createTestContext } from "./utils/test-env";
 
 type WorkerModule =
@@ -240,10 +242,12 @@ describe("molecular tumor board worker", () => {
     context.metrics.drain();
 
     const workerEnv = context.env as Env & {
+      MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED?: string;
       MTB_PROMPT_V5?: string;
       MTB_TWO_PASS_EXTRACTION?: string;
       LLM_JOB_RUNTIME_V2_MTB?: string;
     };
+    workerEnv.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = "true";
     workerEnv.MTB_PROMPT_V5 = "true";
     workerEnv.MTB_TWO_PASS_EXTRACTION = "false";
     workerEnv.LLM_JOB_RUNTIME_V2_MTB = "false";
@@ -393,6 +397,63 @@ describe("molecular tumor board worker", () => {
     });
     return jobId;
   }
+
+  it("fails and refunds a legacy queued task before R2 or model access when release is unapproved", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const paymentBefore = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, started.taskId),
+    });
+    expect(["free_trial", "reserved"]).toContain(paymentBefore?.paymentStatus);
+
+    context.env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = "false";
+    const r2GetSpy = vi.spyOn(context.env.R2, "get");
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      { attempts: 1, ack, retry },
+    );
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+    expect(r2GetSpy).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    const task = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.id, started.taskId),
+    });
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
+    const paymentAfter = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, started.taskId),
+    });
+
+    expect(task).toMatchObject({
+      status: "failed",
+      lastError: MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
+    });
+    expect(report).toMatchObject({
+      status: "failed",
+      lastError: MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
+    });
+    expect(paymentAfter?.paymentStatus).toBe("refunded");
+  });
 
   it("retries and clears startedAt/status on Gemini 429", async () => {
     const patientId = await seedPatient();

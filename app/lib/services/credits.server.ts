@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
@@ -73,16 +73,19 @@ export async function getCreditBalance(userId: string): Promise<CreditBalance> {
   if (!record) {
     // Create a new credit balance record
     const now = new Date();
-    await db.insert(creditBalances).values({
-      userId,
-      balance: 0,
-      reservedBalance: 0,
-      lifetimePurchased: 0,
-      lifetimeUsed: 0,
-      freeTrialUsed: 0,
-      createdAt: now,
-      updatedAt: now,
-    });
+    await db
+      .insert(creditBalances)
+      .values({
+        userId,
+        balance: 0,
+        reservedBalance: 0,
+        lifetimePurchased: 0,
+        lifetimeUsed: 0,
+        freeTrialUsed: 0,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
 
     record = await db.query.creditBalances.findFirst({
       where: eq(creditBalances.userId, userId),
@@ -138,6 +141,323 @@ export type ReservationResult = {
   type: "free_trial" | "paid_credit";
 };
 
+export type CreditReservationBatchPlan = {
+  statements: D1PreparedStatement[];
+  transactionId: string;
+  userId: string;
+  serviceType: ServiceType;
+  jobId: string | null;
+  amount: number;
+  freeTrialLimit: number;
+  ledgerResultIndex: number;
+  balanceResultIndex: number;
+};
+
+export type CreditReservationBatchResult =
+  | {
+      canProceed: true;
+      transactionId: string;
+      type: "free_trial" | "paid_credit";
+      balance: number;
+      reservedBalance: number;
+      freeTrialUsed: number;
+      freeTrialRemaining: number;
+    }
+  | {
+      canProceed: false;
+      balance: number;
+      freeTrialRemaining: number;
+    };
+
+export type CreditMutationOptions = {
+  transactionId?: string;
+  now?: Date;
+};
+
+type CreditReservationLedgerRow = {
+  id: string;
+  type: "free_trial" | "reservation";
+  balanceAfter: number;
+};
+
+type CreditReservationBalanceRow = {
+  balance: number;
+  reservedBalance: number;
+  freeTrialUsed: number;
+};
+
+function getCreditD1Client(): D1Database {
+  const client = (db as typeof db & { $client?: D1Database }).$client;
+  if (!client) {
+    throw new Error("credit_d1_client_unavailable");
+  }
+  return client;
+}
+
+function getD1BatchRows<T>(results: D1Result[], index: number): T[] {
+  return (results[index]?.results ?? []) as T[];
+}
+
+function toSqlTimestamp(date: Date): number {
+  return Math.floor(date.getTime() / 1000);
+}
+
+function assertPositiveCreditAmount(amount: number): void {
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new Error("invalid_credit_amount");
+  }
+}
+
+async function readCreditBalanceFromD1(
+  client: D1Database,
+  userId: string,
+): Promise<CreditReservationBalanceRow> {
+  const row = await client
+    .prepare(`
+      select
+        balance,
+        reserved_balance as reservedBalance,
+        free_trial_used as freeTrialUsed
+      from credit_balances
+      where user_id = ?
+    `)
+    .bind(userId)
+    .first<CreditReservationBalanceRow>();
+
+  return {
+    balance: Number(row?.balance ?? 0),
+    reservedBalance: Number(row?.reservedBalance ?? 0),
+    freeTrialUsed: Number(row?.freeTrialUsed ?? 0),
+  };
+}
+
+export function createCreditReservationBatchPlan(input: {
+  client: D1Database;
+  userId: string;
+  serviceType: ServiceType;
+  jobId: string | null;
+  amount?: number;
+  transactionId?: string;
+  now?: Date;
+}): CreditReservationBatchPlan {
+  const amount = input.amount ?? CREDITS_PER_ANALYSIS;
+  assertPositiveCreditAmount(amount);
+
+  const transactionId = input.transactionId ?? crypto.randomUUID();
+  const freeTrialLimit = getFreeTrialCreditsLimit();
+  const freeTrialThreshold = freeTrialLimit - amount;
+  const timestamp = toSqlTimestamp(input.now ?? new Date());
+  const freeTrialDescription = `Free trial credit used for ${input.serviceType}`;
+  const reservationDescription = `Credit reserved for ${input.serviceType}`;
+
+  // D1's native batch is the transaction boundary. The ledger entry is the
+  // claim, and the wallet update is conditional on that exact claim.
+  const statements = [
+    input.client
+      .prepare(`
+        insert into credit_balances (
+          user_id,
+          balance,
+          reserved_balance,
+          lifetime_purchased,
+          lifetime_used,
+          free_trial_used,
+          created_at,
+          updated_at
+        ) values (?, 0, 0, 0, 0, 0, ?, ?)
+        on conflict(user_id) do nothing
+      `)
+      .bind(input.userId, timestamp, timestamp),
+    input.client
+      .prepare(`
+        insert into credit_transactions (
+          id,
+          user_id,
+          type,
+          amount,
+          balance_after,
+          service_type,
+          job_id,
+          description,
+          created_at
+        )
+        select
+          ?,
+          balance.user_id,
+          case
+            when balance.free_trial_used <= ? then 'free_trial'
+            else 'reservation'
+          end,
+          ?,
+          case
+            when balance.free_trial_used <= ? then balance.balance
+            else balance.balance - ?
+          end,
+          ?,
+          ?,
+          case
+            when balance.free_trial_used <= ? then ?
+            else ?
+          end,
+          ?
+        from credit_balances as balance
+        where balance.user_id = ?
+          and (
+            balance.free_trial_used <= ?
+            or balance.balance >= ?
+          )
+        returning id, type, balance_after as balanceAfter
+      `)
+      .bind(
+        transactionId,
+        freeTrialThreshold,
+        -amount,
+        freeTrialThreshold,
+        amount,
+        input.serviceType,
+        input.jobId,
+        freeTrialThreshold,
+        freeTrialDescription,
+        reservationDescription,
+        timestamp,
+        input.userId,
+        freeTrialThreshold,
+        amount,
+      ),
+    input.client
+      .prepare(`
+        update credit_balances
+        set
+          free_trial_used = free_trial_used + case
+            when (
+              select type from credit_transactions where id = ?
+            ) = 'free_trial' then ?
+            else 0
+          end,
+          balance = balance - case
+            when (
+              select type from credit_transactions where id = ?
+            ) = 'reservation' then ?
+            else 0
+          end,
+          reserved_balance = reserved_balance + case
+            when (
+              select type from credit_transactions where id = ?
+            ) = 'reservation' then ?
+            else 0
+          end,
+          updated_at = ?
+        where user_id = ?
+          and exists (
+            select 1
+            from credit_transactions as reservation
+            where reservation.id = ?
+              and reservation.user_id = ?
+              and reservation.amount = ?
+              and reservation.service_type = ?
+              and reservation.job_id is ?
+              and (
+                (
+                  reservation.type = 'free_trial'
+                  and credit_balances.free_trial_used <= ?
+                )
+                or (
+                  reservation.type = 'reservation'
+                  and credit_balances.balance >= ?
+                )
+              )
+          )
+        returning
+          balance,
+          reserved_balance as reservedBalance,
+          free_trial_used as freeTrialUsed
+      `)
+      .bind(
+        transactionId,
+        amount,
+        transactionId,
+        amount,
+        transactionId,
+        amount,
+        timestamp,
+        input.userId,
+        transactionId,
+        input.userId,
+        -amount,
+        input.serviceType,
+        input.jobId,
+        freeTrialThreshold,
+        amount,
+      ),
+  ];
+
+  return {
+    statements,
+    transactionId,
+    userId: input.userId,
+    serviceType: input.serviceType,
+    jobId: input.jobId,
+    amount,
+    freeTrialLimit,
+    ledgerResultIndex: 1,
+    balanceResultIndex: 2,
+  };
+}
+
+export async function resolveCreditReservationBatchResult(input: {
+  client: D1Database;
+  plan: CreditReservationBatchPlan;
+  results: D1Result[];
+}): Promise<CreditReservationBatchResult> {
+  const ledgerRows = getD1BatchRows<CreditReservationLedgerRow>(
+    input.results,
+    input.plan.ledgerResultIndex,
+  );
+  const balanceRows = getD1BatchRows<CreditReservationBalanceRow>(
+    input.results,
+    input.plan.balanceResultIndex,
+  );
+
+  if (ledgerRows.length === 1 && balanceRows.length === 1) {
+    const ledger = ledgerRows[0];
+    const balance = balanceRows[0];
+    if (!ledger || !balance) {
+      throw new Error("credit_reservation_result_missing");
+    }
+    return {
+      canProceed: true,
+      transactionId: ledger.id,
+      type: ledger.type === "free_trial" ? "free_trial" : "paid_credit",
+      balance: Number(balance.balance),
+      reservedBalance: Number(balance.reservedBalance),
+      freeTrialUsed: Number(balance.freeTrialUsed),
+      freeTrialRemaining: Math.max(
+        0,
+        input.plan.freeTrialLimit - Number(balance.freeTrialUsed),
+      ),
+    };
+  }
+
+  if (ledgerRows.length !== 0 || balanceRows.length !== 0) {
+    throw new Error(
+      `credit_reservation_incomplete:${input.plan.transactionId}`,
+    );
+  }
+
+  const balance = await readCreditBalanceFromD1(
+    input.client,
+    input.plan.userId,
+  );
+  return {
+    canProceed: false,
+    balance: balance.balance,
+    freeTrialRemaining: Math.max(
+      0,
+      input.plan.freeTrialLimit - balance.freeTrialUsed,
+    ),
+  };
+}
+
 /**
  * Reserve credits for a pending job
  * Returns the transaction ID for the reservation
@@ -147,91 +467,54 @@ export async function reserveCredits(
   serviceType: ServiceType,
   jobId: string | null,
   amount = CREDITS_PER_ANALYSIS,
+  options: CreditMutationOptions = {},
 ): Promise<ReservationResult> {
-  const balance = await getCreditBalance(userId);
-  const freeTrialLimit = getFreeTrialCreditsLimit();
-
-  // Check free trial first
-  const useFreeTrialCredits = balance.freeTrialRemaining >= amount;
-
-  if (!useFreeTrialCredits && balance.balance < amount) {
-    throw new Error("insufficient_credits");
-  }
-
-  const now = new Date();
-  const transactionId = crypto.randomUUID();
-
-  if (useFreeTrialCredits) {
-    // Use free trial
-    const updatedFreeTrial = await db
-      .update(creditBalances)
-      .set({
-        freeTrialUsed: sql`${creditBalances.freeTrialUsed} + ${amount}`,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(creditBalances.userId, userId),
-          lte(creditBalances.freeTrialUsed, freeTrialLimit - amount),
-        ),
-      )
-      .returning({ freeTrialUsed: creditBalances.freeTrialUsed });
-
-    if (updatedFreeTrial.length === 0) {
-      throw new Error("insufficient_credits");
-    }
-
-    // Record the transaction
-    const updatedBalance = await getCreditBalance(userId);
-    await db.insert(creditTransactions).values({
-      id: transactionId,
-      userId,
-      type: "free_trial",
-      amount: -amount,
-      balanceAfter: updatedBalance.balance,
-      serviceType,
-      jobId,
-      description: `Free trial credit used for ${serviceType}`,
-      createdAt: now,
-    });
-
-    return { transactionId, type: "free_trial" };
-  }
-  // Reserve from purchased credits
-  const updatedPaid = await db
-    .update(creditBalances)
-    .set({
-      balance: sql`${creditBalances.balance} - ${amount}`,
-      reservedBalance: sql`${creditBalances.reservedBalance} + ${amount}`,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(creditBalances.userId, userId),
-        gte(creditBalances.balance, amount),
-      ),
-    )
-    .returning({ balance: creditBalances.balance });
-
-  if (updatedPaid.length === 0) {
-    throw new Error("insufficient_credits");
-  }
-
-  // Record the reservation transaction
-  const updatedBalance = await getCreditBalance(userId);
-  await db.insert(creditTransactions).values({
-    id: transactionId,
+  const client = getCreditD1Client();
+  const plan = createCreditReservationBatchPlan({
+    client,
     userId,
-    type: "reservation",
-    amount: -amount,
-    balanceAfter: updatedBalance.balance,
     serviceType,
     jobId,
-    description: `Credit reserved for ${serviceType}`,
-    createdAt: now,
+    amount,
+    transactionId: options.transactionId,
+    now: options.now,
   });
 
-  return { transactionId, type: "paid_credit" };
+  let results: D1Result[];
+  try {
+    results = await client.batch(plan.statements);
+  } catch (error) {
+    const existing = await db.query.creditTransactions.findFirst({
+      where: eq(creditTransactions.id, plan.transactionId),
+    });
+    if (
+      existing?.userId === userId &&
+      existing.amount === -amount &&
+      existing.serviceType === serviceType &&
+      existing.jobId === jobId &&
+      (existing.type === "free_trial" || existing.type === "reservation")
+    ) {
+      return {
+        transactionId: existing.id,
+        type: existing.type === "free_trial" ? "free_trial" : "paid_credit",
+      };
+    }
+    throw error;
+  }
+
+  const reservation = await resolveCreditReservationBatchResult({
+    client,
+    plan,
+    results,
+  });
+  if (!reservation.canProceed) {
+    throw new Error("insufficient_credits");
+  }
+
+  return {
+    transactionId: reservation.transactionId,
+    type: reservation.type,
+  };
 }
 
 /**
@@ -421,42 +704,121 @@ export async function adjustCredits(
   amount: number,
   reason: string,
   adminUserId: string,
+  options: CreditMutationOptions = {},
 ): Promise<void> {
-  const now = new Date();
-
-  // Ensure credit balance record exists
-  await getCreditBalance(userId);
-
-  const updateConditions = [eq(creditBalances.userId, userId)];
-  if (amount < 0) {
-    updateConditions.push(gte(creditBalances.balance, Math.abs(amount)));
+  if (!Number.isSafeInteger(amount) || amount === 0) {
+    throw new Error("invalid_credit_amount");
   }
 
-  const updatedRows = await db
-    .update(creditBalances)
-    .set({
-      balance: sql`${creditBalances.balance} + ${amount}`,
-      updatedAt: now,
-    })
-    .where(and(...updateConditions))
-    .returning({ balance: creditBalances.balance });
+  const client = getCreditD1Client();
+  const transactionId = options.transactionId ?? crypto.randomUUID();
+  const timestamp = toSqlTimestamp(options.now ?? new Date());
+  const metadata = JSON.stringify({ adjustedBy: adminUserId });
+  const statements = [
+    client
+      .prepare(`
+        insert into credit_balances (
+          user_id,
+          balance,
+          reserved_balance,
+          lifetime_purchased,
+          lifetime_used,
+          free_trial_used,
+          created_at,
+          updated_at
+        ) values (?, 0, 0, 0, 0, 0, ?, ?)
+        on conflict(user_id) do nothing
+      `)
+      .bind(userId, timestamp, timestamp),
+    client
+      .prepare(`
+        insert into credit_transactions (
+          id,
+          user_id,
+          type,
+          amount,
+          balance_after,
+          description,
+          metadata,
+          created_at
+        )
+        select
+          ?,
+          balance.user_id,
+          'adjustment',
+          ?,
+          balance.balance + ?,
+          ?,
+          ?,
+          ?
+        from credit_balances as balance
+        where balance.user_id = ?
+          and (? > 0 or balance.balance >= abs(?))
+        returning id, balance_after as balanceAfter
+      `)
+      .bind(
+        transactionId,
+        amount,
+        amount,
+        reason,
+        metadata,
+        timestamp,
+        userId,
+        amount,
+        amount,
+      ),
+    client
+      .prepare(`
+        update credit_balances
+        set
+          balance = balance + ?,
+          updated_at = ?
+        where user_id = ?
+          and exists (
+            select 1
+            from credit_transactions as adjustment
+            where adjustment.id = ?
+              and adjustment.user_id = ?
+              and adjustment.type = 'adjustment'
+              and adjustment.amount = ?
+              and adjustment.balance_after = credit_balances.balance + ?
+          )
+        returning balance
+      `)
+      .bind(amount, timestamp, userId, transactionId, userId, amount, amount),
+  ];
 
-  if (updatedRows.length === 0) {
-    throw new Error("insufficient_balance");
+  let results: D1Result[];
+  try {
+    results = await client.batch(statements);
+  } catch (error) {
+    const existing = await db.query.creditTransactions.findFirst({
+      where: eq(creditTransactions.id, transactionId),
+    });
+    if (
+      existing?.userId === userId &&
+      existing.type === "adjustment" &&
+      existing.amount === amount &&
+      existing.description === reason &&
+      existing.metadata === metadata
+    ) {
+      return;
+    }
+    throw error;
   }
 
-  // Record the adjustment
-  const updatedBalance = await getCreditBalance(userId);
-  await db.insert(creditTransactions).values({
-    id: crypto.randomUUID(),
-    userId,
-    type: "adjustment",
-    amount,
-    balanceAfter: updatedBalance.balance,
-    description: reason,
-    metadata: JSON.stringify({ adjustedBy: adminUserId }),
-    createdAt: now,
-  });
+  const ledgerRows = getD1BatchRows<{ id: string; balanceAfter: number }>(
+    results,
+    1,
+  );
+  const balanceRows = getD1BatchRows<{ balance: number }>(results, 2);
+  if (ledgerRows.length === 1 && balanceRows.length === 1) {
+    return;
+  }
+  if (ledgerRows.length !== 0 || balanceRows.length !== 0) {
+    throw new Error(`credit_adjustment_incomplete:${transactionId}`);
+  }
+  throw new Error("insufficient_balance");
 }
 
 export type TransactionHistoryEntry = {

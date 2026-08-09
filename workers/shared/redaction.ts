@@ -10,7 +10,15 @@ const STORAGE_PATH_REDACTION_PATTERN =
 const REDACTED_VALUE = "[redacted]";
 const SAFE_KEY_SUFFIXES = ["requestid", "traceid"];
 const SAFE_KEYS = new Set(["scope", "queue", "attempts"]);
-const DIRECT_SENSITIVE_KEYS = new Set(["email", "storagekey", "uploadedby"]);
+const DIRECT_SENSITIVE_KEYS = new Set([
+  "email",
+  "error",
+  "errormessage",
+  "lasterror",
+  "stack",
+  "storagekey",
+  "uploadedby",
+]);
 
 function normaliseKey(key: string): string {
   return key.replace(/[_-]/g, "").toLowerCase();

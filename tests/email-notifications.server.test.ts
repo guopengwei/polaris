@@ -186,4 +186,34 @@ describe("email notification recipient resolution", () => {
     expect(stored?.createdAt).toBeInstanceOf(Date);
     expect(rawStored?.created_at).toEqual(expect.any(Number));
   });
+
+  it("escapes HTML variables and rejects unsafe template URLs", async () => {
+    const sendMock = vi.fn().mockResolvedValue({ messageId: "email-safe" });
+    runtime.__CLOUDFLARE_ENV__ = {
+      ...context.env,
+      EMAIL: { send: sendMock } as SendEmailBinding,
+      EMAIL_SENDER_NAME: "Polaris Health",
+      EMAIL_SENDER_ADDRESS: "support@example.com",
+    } as Env;
+
+    const service = createEmailService(runtime.__CLOUDFLARE_ENV__);
+    await service.sendTemplatedEmail(
+      "patient@example.com",
+      "todo_created",
+      {
+        firstName: "Pat",
+        title: '<img src="https://tracker.example/pixel">',
+        notes: "<script>alert(1)</script>",
+        todosUrl: "javascript:alert(1)",
+      },
+      { language: "en" },
+    );
+
+    const sent = vi.mocked(sendMock).mock.calls[0]?.[0];
+    expect(sent?.html).toContain("&lt;img");
+    expect(sent?.html).toContain("&lt;script&gt;");
+    expect(sent?.html).not.toContain("<img");
+    expect(sent?.html).not.toContain("javascript:");
+    expect(sent?.html).toContain('href="#"');
+  });
 });

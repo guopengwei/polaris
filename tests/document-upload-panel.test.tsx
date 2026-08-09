@@ -12,8 +12,25 @@ vi.mock("sonner", () => ({
 
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
+    common: {
+      actions: {
+        cancel: "Cancel",
+      },
+      status: {
+        processing: "Processing",
+        pending: "Pending",
+        success: "Success",
+        failed: "Failed",
+        warning: "Warning",
+      },
+    },
     dashboard: {
       documents: {
+        list: {
+          error: {
+            retryLabel: "Try Again",
+          },
+        },
         upload: {
           dragDrop: "Drop files here or",
           browse: "browse",
@@ -50,6 +67,8 @@ vi.mock("~/lib/i18n/context", () => ({
             tooLargeTemplate: "{file} exceeds the {size}MB limit.",
             successTemplate: "{file} uploaded successfully.",
             unexpectedResponse: "Unexpected server response.",
+            signatureNotRecognised:
+              "File signature not recognised. Upload a PDF, JPEG, or PNG file.",
             uploadFailed: "Upload failed. Please try again.",
             paymentRequiredToast: "Add credits to upload documents.",
             unreachable: "Could not reach the server.",
@@ -100,6 +119,7 @@ class MockXMLHttpRequest {
   statusText = "";
   url = "";
   body: FormData | null = null;
+  private isInFlight = false;
 
   private readonly listeners = new MockEventTarget();
 
@@ -116,6 +136,7 @@ class MockXMLHttpRequest {
     this.body = body instanceof FormData ? body : null;
     MockXMLHttpRequest.instances.push(this);
     MockXMLHttpRequest.inFlight += 1;
+    this.isInFlight = true;
     MockXMLHttpRequest.maxInFlight = Math.max(
       MockXMLHttpRequest.maxInFlight,
       MockXMLHttpRequest.inFlight,
@@ -130,8 +151,27 @@ class MockXMLHttpRequest {
       documentId: `doc-${index}`,
       warnings: [],
     });
-    MockXMLHttpRequest.inFlight -= 1;
+    this.finishRequest();
     this.listeners.dispatch("load");
+  }
+
+  completeFailure(message = "Temporary upload failure") {
+    this.status = 503;
+    this.statusText = "Service Unavailable";
+    this.responseText = JSON.stringify({ status: "error", message });
+    this.finishRequest();
+    this.listeners.dispatch("load");
+  }
+
+  abort() {
+    this.finishRequest();
+    this.listeners.dispatch("abort");
+  }
+
+  private finishRequest() {
+    if (!this.isInFlight) return;
+    this.isInFlight = false;
+    MockXMLHttpRequest.inFlight = Math.max(0, MockXMLHttpRequest.inFlight - 1);
   }
 
   static reset() {
@@ -143,6 +183,10 @@ class MockXMLHttpRequest {
 
 describe("DocumentUploadPanel", () => {
   const originalXMLHttpRequest = globalThis.XMLHttpRequest;
+  const originalConnectionDescriptor = Object.getOwnPropertyDescriptor(
+    navigator,
+    "connection",
+  );
 
   beforeEach(() => {
     MockXMLHttpRequest.reset();
@@ -153,6 +197,17 @@ describe("DocumentUploadPanel", () => {
 
   afterEach(() => {
     globalThis.XMLHttpRequest = originalXMLHttpRequest;
+    if (originalConnectionDescriptor) {
+      Object.defineProperty(
+        navigator,
+        "connection",
+        originalConnectionDescriptor,
+      );
+    } else {
+      Reflect.deleteProperty(navigator, "connection");
+    }
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("bounds concurrent uploads when many files are selected together", async () => {
@@ -173,8 +228,8 @@ describe("DocumentUploadPanel", () => {
 
     fireEvent.change(input, { target: { files } });
 
-    expect(MockXMLHttpRequest.instances).toHaveLength(8);
-    expect(MockXMLHttpRequest.maxInFlight).toBe(8);
+    expect(MockXMLHttpRequest.instances).toHaveLength(3);
+    expect(MockXMLHttpRequest.maxInFlight).toBe(3);
 
     for (let index = 0; index < files.length; index += 1) {
       const request = MockXMLHttpRequest.instances[index];
@@ -182,12 +237,35 @@ describe("DocumentUploadPanel", () => {
       act(() => {
         request?.completeSuccess(index + 1);
       });
-      expect(MockXMLHttpRequest.maxInFlight).toBeLessThanOrEqual(8);
+      expect(MockXMLHttpRequest.maxInFlight).toBeLessThanOrEqual(3);
     }
 
     await waitFor(() => expect(onUploadComplete).toHaveBeenCalledTimes(10));
     expect(MockXMLHttpRequest.instances).toHaveLength(10);
     expect((toast.success as Mock).mock.calls).toHaveLength(10);
+  });
+
+  it("reduces concurrency to two on constrained connections", () => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { effectiveType: "3g", saveData: true },
+    });
+    const { container } = render(<DocumentUploadPanel />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    const files = Array.from(
+      { length: 5 },
+      (_, index) =>
+        new File(["%PDF-1.4\n"], `scan-${index + 1}.pdf`, {
+          type: "application/pdf",
+        }),
+    );
+
+    fireEvent.change(input, { target: { files } });
+
+    expect(MockXMLHttpRequest.instances).toHaveLength(2);
+    expect(MockXMLHttpRequest.maxInFlight).toBe(2);
   });
 
   it("posts to a custom endpoint with additional form fields", () => {
@@ -218,6 +296,176 @@ describe("DocumentUploadPanel", () => {
     expect(request?.body?.get("agreementAccepted")).toBe("true");
     expect(request?.body?.get("idempotencyKey")).toEqual(expect.any(String));
     expect(queryByText("Smart triage")).toBeNull();
+  });
+
+  it("uses valid label/dropzone markup and exposes HEIC selection", () => {
+    const { getByLabelText } = render(<DocumentUploadPanel />);
+
+    const input = getByLabelText(/Drop files here or/i, {
+      selector: 'input[type="file"]',
+    }) as HTMLInputElement;
+
+    expect(input.closest("button")).toBeNull();
+    expect(input.accept).toContain("image/heic");
+    expect(input.accept).toContain(".heif");
+  });
+
+  it("announces upload status and exposes determinate progress", () => {
+    const { container, getByRole, getByText } = render(<DocumentUploadPanel />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["%PDF-1.4\n"], "scan.pdf", {
+            type: "application/pdf",
+          }),
+        ],
+      },
+    });
+
+    const progressbar = getByRole("progressbar", { name: "scan.pdf" });
+    expect(progressbar.getAttribute("aria-valuemin")).toBe("0");
+    expect(progressbar.getAttribute("aria-valuemax")).toBe("100");
+    expect(progressbar.closest("[aria-busy='true']")).not.toBeNull();
+    expect(getByText("scan.pdf: Processing")).toBeDefined();
+
+    act(() => {
+      MockXMLHttpRequest.instances[0]?.upload.dispatch("progress", {
+        lengthComputable: true,
+        loaded: 25,
+        total: 100,
+      } as ProgressEvent);
+    });
+
+    expect(progressbar.getAttribute("aria-valuenow")).toBe("25");
+    expect(progressbar.getAttribute("aria-valuetext")).toBe("Processing: 25%");
+  });
+
+  it("retains failed rows and lets users retry or cancel", () => {
+    const { container, getByRole, getByText, queryByText } = render(
+      <DocumentUploadPanel />,
+    );
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["%PDF-1.4\n"], "scan.pdf", {
+            type: "application/pdf",
+          }),
+        ],
+      },
+    });
+    act(() => {
+      MockXMLHttpRequest.instances[0]?.completeFailure();
+    });
+
+    expect(getByText("Temporary upload failure")).toBeDefined();
+    fireEvent.click(getByRole("button", { name: "Try Again" }));
+    expect(MockXMLHttpRequest.instances).toHaveLength(2);
+
+    act(() => {
+      MockXMLHttpRequest.instances[1]?.completeFailure("Still unavailable");
+    });
+    expect(getByText("Still unavailable")).toBeDefined();
+    fireEvent.click(getByRole("button", { name: "Cancel" }));
+    expect(queryByText("scan.pdf")).toBeNull();
+  });
+
+  it("aborts an active request and advances the queue when cancelled", () => {
+    const { container, getAllByRole, queryByText } = render(
+      <DocumentUploadPanel />,
+    );
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    const files = Array.from(
+      { length: 4 },
+      (_, index) =>
+        new File(["%PDF-1.4\n"], `scan-${index + 1}.pdf`, {
+          type: "application/pdf",
+        }),
+    );
+
+    fireEvent.change(input, { target: { files } });
+    expect(MockXMLHttpRequest.instances).toHaveLength(3);
+
+    fireEvent.click(getAllByRole("button", { name: "Cancel" })[0] as Element);
+
+    expect(queryByText("scan-1.pdf")).toBeNull();
+    expect(MockXMLHttpRequest.instances).toHaveLength(4);
+    expect(MockXMLHttpRequest.inFlight).toBe(3);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("retains HEIC files with a clear fallback when local JPEG normalization fails", async () => {
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn().mockRejectedValue(new Error("Unsupported image codec")),
+    );
+    vi.spyOn(URL, "createObjectURL").mockImplementation(() => {
+      throw new Error("Unsupported image codec");
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { container, findByText, getByRole } = render(
+      <DocumentUploadPanel />,
+    );
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["heic"], "scan.heic", { type: "image/heic" })],
+      },
+    });
+
+    expect(
+      await findByText(/HEIC\/HEIF → JPEG.*Upload a PDF, JPEG, or PNG file/u),
+    ).toBeDefined();
+    expect(MockXMLHttpRequest.instances).toHaveLength(0);
+    expect(getByRole("button", { name: "Try Again" })).toBeDefined();
+    expect(getByRole("button", { name: "Cancel" })).toBeDefined();
+  });
+
+  it("normalizes HEIC to JPEG before sending it to the server", async () => {
+    const close = vi.fn();
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn().mockResolvedValue({ width: 10, height: 20, close }),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
+      (callback) => {
+        callback(new Blob(["jpeg"], { type: "image/jpeg" }));
+      },
+    );
+    const { container, findByText } = render(<DocumentUploadPanel />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["heic"], "scan.heic", { type: "image/heic" })],
+      },
+    });
+
+    expect(await findByText("scan.heic → scan.jpg")).toBeDefined();
+    await waitFor(() => expect(MockXMLHttpRequest.instances).toHaveLength(1));
+    const uploadedFile = MockXMLHttpRequest.instances[0]?.body?.get(
+      "file",
+    ) as File;
+    expect(uploadedFile.name).toBe("scan.jpg");
+    expect(uploadedFile.type).toBe("image/jpeg");
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it("blocks uploads when disabled", () => {
@@ -268,6 +516,34 @@ describe("DocumentUploadPanel", () => {
     const request = MockXMLHttpRequest.instances[0];
     expect(request?.url).toBe("/api/documents/recovered-reports");
     expect(request?.body?.getAll("pages")).toHaveLength(2);
+  });
+
+  it("retains and retries a failed recovered report with the same pages", () => {
+    const { getByRole, container } = render(
+      <DocumentUploadPanel recoveredReportEndpoint="/api/documents/recovered-reports" />,
+    );
+    fireEvent.click(getByRole("button", { name: "Multi-page report" }));
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["a"], "page-1.jpg", { type: "image/jpeg" }),
+          new File(["b"], "page-2.jpg", { type: "image/jpeg" }),
+        ],
+      },
+    });
+    fireEvent.click(getByRole("button", { name: "Upload recovered report" }));
+    act(() => {
+      MockXMLHttpRequest.instances[0]?.completeFailure();
+    });
+
+    fireEvent.click(getByRole("button", { name: "Try Again" }));
+
+    const retryRequest = MockXMLHttpRequest.instances[1];
+    expect(retryRequest?.url).toBe("/api/documents/recovered-reports");
+    expect(retryRequest?.body?.getAll("pages")).toHaveLength(2);
   });
 
   it("lets users reorder pages before recovered report upload", () => {

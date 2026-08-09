@@ -11,13 +11,13 @@ export function ReportMedicalNotice({ className }: { className?: string }) {
         className,
       )}
     >
-      <p className="font-semibold text-[11px] text-amber-900 uppercase tracking-wide dark:text-amber-200">
+      <p className="font-semibold text-amber-900 text-sm uppercase tracking-wide dark:text-amber-200">
         {t.medicalDisclaimer.label}
       </p>
-      <p className="mt-1 font-medium text-[11px] text-amber-900/95 dark:text-amber-200/90">
+      <p className="mt-1 font-medium text-amber-900/95 text-sm dark:text-amber-200/90">
         {t.tagline}
       </p>
-      <p className="mt-1 line-clamp-2 text-amber-950/90 text-xs leading-relaxed dark:text-amber-100/90">
+      <p className="mt-1 text-amber-950/90 text-sm leading-relaxed dark:text-amber-100/90">
         {t.medicalDisclaimer.text}
       </p>
     </section>

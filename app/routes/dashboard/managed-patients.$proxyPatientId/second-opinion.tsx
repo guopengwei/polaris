@@ -114,7 +114,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
   const languageResolution = await resolveEffectiveAiLanguageResolution({
     request,
     user,
@@ -128,21 +129,21 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     hasMismatchReports,
     hasMismatchJobs,
   ] = await Promise.all([
-    fetchSecondOpinionReports(proxyPatientId, {
+    fetchSecondOpinionReports(patientId, {
       language: aiLanguage,
       includeCandidAssessment: false,
     }),
-    fetchSecondOpinionJobs(proxyPatientId, {
+    fetchSecondOpinionJobs(patientId, {
       language: aiLanguage,
       includeCandidAssessment: false,
     }),
-    fetchSelectedGuidelineId(proxyPatientId),
+    fetchSelectedGuidelineId(patientId),
     db
       .select({ one: sql<number>`1` })
       .from(secondOpinionReports)
       .where(
         and(
-          eq(secondOpinionReports.patientId, proxyPatientId),
+          eq(secondOpinionReports.patientId, patientId),
           ne(
             sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
             aiLanguage,
@@ -157,7 +158,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       .where(
         and(
           eq(guidelineJobs.type, "second-opinion"),
-          eq(guidelineJobs.patientId, proxyPatientId),
+          eq(guidelineJobs.patientId, patientId),
           ne(
             sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
             aiLanguage,
@@ -188,7 +189,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
           .from(patientContextSnapshots)
           .where(
             and(
-              eq(patientContextSnapshots.patientId, proxyPatientId),
+              eq(patientContextSnapshots.patientId, patientId),
               inArray(patientContextSnapshots.inputHash, contextHashes),
             ),
           )
@@ -199,7 +200,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         metadata: patientContextSnapshots.metadata,
       })
       .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.patientId, proxyPatientId))
+      .where(eq(patientContextSnapshots.patientId, patientId))
       .orderBy(desc(patientContextSnapshots.generatedAt))
       .limit(1)
       .then((rows) => rows[0] ?? null),
@@ -222,7 +223,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const metaTitle =
     getMergedDictionary(language).dashboard.secondOpinionPage.metaTitle;
 
-  const proxyPatientName = await getProxyPatientName(proxyPatientId);
+  const proxyPatientName = await getProxyPatientName(patientId);
 
   return data<LoaderData>({
     patient: { name: proxyPatientName },

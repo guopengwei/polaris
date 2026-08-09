@@ -208,4 +208,50 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });
+
+  it("hardens public managed-patient upload links and records submissions", () => {
+    const migration = readFileSync(
+      "drizzle/0036_managed_patient_upload_link_hardening.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain(
+      "CREATE TABLE `patient_document_upload_submissions`",
+    );
+    expect(migration).toContain("`principal_type` text");
+    expect(migration).toContain("`billing_user_id` text");
+    expect(migration).toContain(
+      "ALTER TABLE `patient_document_upload_links` ADD `expires_at`",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE `patient_document_upload_links` ADD `max_uses`",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE `patient_document_upload_links` ADD `max_bytes`",
+    );
+    expect(migration).toContain("WHERE `status` = 'active'");
+  });
+
+  it("rebuilds Better Auth rate-limit state with one valid row per key", () => {
+    const migration = readFileSync(
+      "drizzle/0037_auth_rate_limit_atomicity.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("CREATE TABLE `__new_rateLimit`");
+    expect(migration).toContain("`key` text NOT NULL");
+    expect(migration).toContain("`count` integer NOT NULL");
+    expect(migration).toContain("`lastRequest` integer NOT NULL");
+    expect(migration).toContain("row_number() OVER");
+    expect(migration).toContain("PARTITION BY `key`");
+    expect(migration).toContain("typeof(`key`) = 'text'");
+    expect(migration).toContain("typeof(`count`) = 'integer'");
+    expect(migration).toContain("typeof(`lastRequest`) = 'integer'");
+    expect(migration).toContain(
+      "CREATE UNIQUE INDEX `rateLimit_key_unique` ON `rateLimit` (`key`)",
+    );
+    expect(migration).not.toContain("PRAGMA");
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });

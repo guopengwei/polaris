@@ -50,8 +50,10 @@ type GuidelineAnalysisPayload = {
     | "partially_compliant"
     | "non_compliant"
     | "needs_attention"
-    | "unable_to_assess";
-  complianceScore?: number;
+    | "unable_to_assess"
+    | "insufficient_evidence"
+    | "not_assessed";
+  complianceScore?: number | null;
   summary?: string;
   recommendations?: string[];
   gaps?: string[];

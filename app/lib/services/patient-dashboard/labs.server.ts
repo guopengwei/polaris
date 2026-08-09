@@ -1,6 +1,8 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import {
+  assessLabResult,
   classifyLabResult,
+  isOutsideRangeAssessment,
   type LabResultCategory,
   type LabResultRelevanceReason,
 } from "~/lib/clinical/lab-results";
@@ -193,12 +195,19 @@ export async function createBiomarkerReading(params: {
     // Qualitative biomarkers - no standardization
     finalStringValue = stringValue ?? null;
     finalUnit = unit?.trim() ?? "";
-  } else if (resultType === "numeric" && typeof value === "number") {
+  } else {
+    const numericUnit = unit?.trim() ?? "";
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError("Numeric lab results require a finite value");
+    }
+    if (!numericUnit) {
+      throw new TypeError("Numeric lab results require a unit");
+    }
     // Numeric biomarkers - apply unit standardization
     const standardized = standardizeBiomarker(
       biomarker,
       value,
-      unit?.trim() ?? "",
+      numericUnit,
       referenceMin ?? null,
       referenceMax ?? null,
     );
@@ -208,11 +217,14 @@ export async function createBiomarkerReading(params: {
     finalReferenceMin = standardized.referenceMin;
     finalReferenceMax = standardized.referenceMax;
 
-    // Check if flagged
-    isFlagged =
-      finalReferenceMin != null &&
-      finalReferenceMax != null &&
-      (finalValue < finalReferenceMin || finalValue > finalReferenceMax);
+    isFlagged = isOutsideRangeAssessment(
+      assessLabResult({
+        resultType,
+        value: finalValue,
+        referenceMin: finalReferenceMin,
+        referenceMax: finalReferenceMax,
+      }),
+    );
   }
 
   const classification = classifyLabResult({
@@ -321,11 +333,18 @@ export async function updateBiomarkerReading(params: {
   if (resultType === "qualitative") {
     finalStringValue = stringValue ?? null;
     finalUnit = unit?.trim() ?? "";
-  } else if (resultType === "numeric" && typeof value === "number") {
+  } else {
+    const numericUnit = unit?.trim() ?? "";
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError("Numeric lab results require a finite value");
+    }
+    if (!numericUnit) {
+      throw new TypeError("Numeric lab results require a unit");
+    }
     const standardized = standardizeBiomarker(
       biomarker,
       value,
-      unit?.trim() ?? "",
+      numericUnit,
       referenceMin ?? null,
       referenceMax ?? null,
     );
@@ -335,10 +354,14 @@ export async function updateBiomarkerReading(params: {
     finalReferenceMin = standardized.referenceMin;
     finalReferenceMax = standardized.referenceMax;
 
-    isFlagged =
-      finalReferenceMin != null &&
-      finalReferenceMax != null &&
-      (finalValue < finalReferenceMin || finalValue > finalReferenceMax);
+    isFlagged = isOutsideRangeAssessment(
+      assessLabResult({
+        resultType,
+        value: finalValue,
+        referenceMin: finalReferenceMin,
+        referenceMax: finalReferenceMax,
+      }),
+    );
   }
 
   const classification = classifyLabResult({

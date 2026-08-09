@@ -69,6 +69,14 @@ export function ExecutiveSummaryTab({
       variant: "destructive" as const,
       label: t.assessment.criticalGaps,
     },
+    insufficient_evidence: {
+      variant: "outline" as const,
+      label: common.messages.unknown,
+    },
+    not_assessed: {
+      variant: "outline" as const,
+      label: common.messages.unknown,
+    },
   };
 
   const assessmentConfig = assessmentVariants[report.overallAssessment] ?? {
@@ -96,27 +104,31 @@ export function ExecutiveSummaryTab({
                 {assessmentConfig.label}
               </Badge>
             </div>
-            <div className="text-right">
-              <p className="mb-2 break-words font-medium text-sm">
-                {t.overallAssessment.scoreLabel}
-              </p>
-              <p className="break-words font-bold text-3xl">
-                {report.complianceScore}%
-              </p>
-            </div>
+            {report.complianceScore !== null && (
+              <div className="text-right">
+                <p className="mb-2 break-words font-medium text-sm">
+                  {t.overallAssessment.scoreLabel}
+                </p>
+                <p className="break-words font-bold text-3xl">
+                  {report.complianceScore}%
+                </p>
+              </div>
+            )}
           </div>
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="break-words text-muted-foreground">
-                {t.overallAssessment.scoreVisualization}
-              </span>
-              <span className="break-words font-medium">
-                {report.complianceScore}%
-              </span>
+          {report.complianceScore !== null && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="break-words text-muted-foreground">
+                  {t.overallAssessment.scoreVisualization}
+                </span>
+                <span className="break-words font-medium">
+                  {report.complianceScore}%
+                </span>
+              </div>
+              <Progress value={report.complianceScore} className="h-3" />
             </div>
-            <Progress value={report.complianceScore} className="h-3" />
-          </div>
+          )}
         </CardContent>
       </Card>
 

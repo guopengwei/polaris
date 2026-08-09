@@ -10,24 +10,18 @@ export interface ErrorContext {
   [key: string]: unknown;
 }
 
-function formatErrorForMetrics(error: unknown): string {
+function safeErrorMessage(error: unknown): string {
   if (error instanceof Error) {
-    return error.stack ?? `${error.name}: ${error.message}`;
+    const message = /^[A-Za-z0-9_.:-]{1,100}$/.test(error.message)
+      ? error.message
+      : "[REDACTED]";
+    return `${error.name}:${message}`;
   }
 
-  if (typeof error === "string") {
+  if (typeof error === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(error)) {
     return error;
   }
-
-  if (typeof error === "object" && error !== null) {
-    try {
-      return JSON.stringify(error);
-    } catch {
-      return String(error);
-    }
-  }
-
-  return String(error);
+  return "[REDACTED]";
 }
 
 function resolveTelemetryEnvironment(): string {
@@ -105,7 +99,7 @@ function recordTelemetry(options: {
       error:
         options.error === undefined
           ? undefined
-          : formatErrorForMetrics(options.error),
+          : safeErrorMessage(options.error),
     });
   } catch {
     // Logging remains the fallback when runtime bindings are unavailable.
@@ -123,10 +117,9 @@ export function reportError(
       error instanceof Error
         ? {
             name: error.name,
-            message: error.message,
-            stack: error.stack,
+            message: safeErrorMessage(error),
           }
-        : String(error),
+        : safeErrorMessage(error),
     context: context ? redactForLogging(context) : undefined,
     timestamp: new Date().toISOString(),
   };

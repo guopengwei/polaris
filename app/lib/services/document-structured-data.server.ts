@@ -1,8 +1,10 @@
 import { and, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
+  assessLabResult,
   classifyLabResult,
   isEligibleLabResult,
+  isOutsideRangeAssessment,
 } from "~/lib/clinical/lab-results";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import type * as schema from "~/lib/database/schema";
@@ -12,7 +14,6 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
-  patientProfiles,
   timelineEvents,
 } from "~/lib/database/schema";
 import {
@@ -20,7 +21,6 @@ import {
   serializeInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
-import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 const TIMELINE_EVENT_BATCH_SIZE = 7;
@@ -265,6 +265,7 @@ export async function persistStructuredData({
                 labResult.type === "numeric"
                   ? (labResult.referenceMax ?? null)
                   : null,
+              abnormalFlag: labResult.abnormalFlag,
               relevanceReasons: labResult.relevanceReasons ?? [],
             });
             if (!isEligibleLabResult(classification)) {
@@ -284,7 +285,8 @@ export async function persistStructuredData({
               const positiveSignal =
                 /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
               const isFlagged =
-                !negativePhrase.test(value) && positiveSignal.test(value);
+                labResult.abnormalFlag === true ||
+                (!negativePhrase.test(value) && positiveSignal.test(value));
 
               return {
                 id: crypto.randomUUID(),
@@ -330,11 +332,15 @@ export async function persistStructuredData({
               labResult.referenceMax ?? null,
             );
 
-            const isFlagged =
-              (standardized.referenceMin != null &&
-                standardized.value < standardized.referenceMin) ||
-              (standardized.referenceMax != null &&
-                standardized.value > standardized.referenceMax);
+            const isFlagged = isOutsideRangeAssessment(
+              assessLabResult({
+                resultType: "numeric",
+                value: standardized.value,
+                referenceMin: standardized.referenceMin,
+                referenceMax: standardized.referenceMax,
+                isFlagged: labResult.abnormalFlag,
+              }),
+            );
             const useDocumentDate =
               authoritativeDocumentDate &&
               shouldApplyDocumentDateToRow(
@@ -678,13 +684,6 @@ export async function persistStructuredData({
         ),
       );
 
-    await syncPatientProfileFromStructuredData({
-      db: client,
-      patientId,
-      diagnoses: structured.entities.diagnoses,
-      now,
-    });
-
     if (shouldPersistDocumentDate) {
       await client
         .update(documents)
@@ -747,105 +746,6 @@ export async function persistStructuredData({
     documentDatePersisted: shouldPersistDocumentDate,
     authoritativeDocumentDate,
   });
-}
-
-async function syncPatientProfileFromStructuredData({
-  db,
-  patientId,
-  diagnoses,
-  now,
-}: {
-  db: Pick<PolarisDb, "insert" | "select" | "update">;
-  patientId: string;
-  diagnoses: string[];
-  now: Date;
-}) {
-  const primaryDiagnosis = selectPrimaryOncologyDiagnosis(diagnoses);
-  if (!primaryDiagnosis) {
-    return;
-  }
-
-  const [existing] = await db
-    .select({
-      primaryDiagnosis: patientProfiles.primaryDiagnosis,
-      diagnosisStage: patientProfiles.diagnosisStage,
-    })
-    .from(patientProfiles)
-    .where(eq(patientProfiles.patientId, patientId))
-    .limit(1);
-
-  if (!existing) {
-    await db.insert(patientProfiles).values({
-      patientId,
-      primaryDiagnosis,
-      diagnosisStage: extractDiagnosisStage(primaryDiagnosis),
-      createdAt: now,
-      updatedAt: now,
-    });
-    return;
-  }
-
-  const updates: Partial<typeof patientProfiles.$inferInsert> = {};
-
-  if (!existing.primaryDiagnosis) {
-    updates.primaryDiagnosis = primaryDiagnosis;
-  }
-
-  if (!existing.diagnosisStage) {
-    const stageFromExisting = existing.primaryDiagnosis
-      ? extractDiagnosisStage(existing.primaryDiagnosis)
-      : null;
-    updates.diagnosisStage =
-      stageFromExisting ?? extractDiagnosisStage(primaryDiagnosis);
-  }
-
-  if (Object.keys(updates).length === 0) {
-    return;
-  }
-
-  await db
-    .update(patientProfiles)
-    .set({
-      ...updates,
-      updatedAt: now,
-    })
-    .where(eq(patientProfiles.patientId, patientId));
-}
-
-function extractDiagnosisStage(value: string) {
-  const normalized = value.trim();
-  if (!normalized) return null;
-
-  const match = normalized.match(
-    /\b(?:stage|stg\.?)\s*([0-4]|iv|iii|ii|i)\s*([a-c])?\b/i,
-  );
-  if (!match) return null;
-
-  const rawStage = (match[1] ?? "").toUpperCase();
-  const suffix = (match[2] ?? "").toUpperCase();
-  const stage = rawStage.match(/^[0-4]$/)
-    ? mapStageNumberToRoman(rawStage)
-    : rawStage;
-
-  if (!stage) return null;
-  return `${stage}${suffix}`.slice(0, 190);
-}
-
-function mapStageNumberToRoman(value: string) {
-  switch (value) {
-    case "0":
-      return "0";
-    case "1":
-      return "I";
-    case "2":
-      return "II";
-    case "3":
-      return "III";
-    case "4":
-      return "IV";
-    default:
-      return "";
-  }
 }
 
 function describeCause(error: Error): string | undefined {

@@ -194,10 +194,15 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     questionHash,
     resolvedLanguage,
   );
-  if (existing?.status === "completed" && !force) {
+  const serializedExisting = existing ? serializeSecondOpinion(existing) : null;
+  if (
+    existing?.status === "completed" &&
+    !force &&
+    serializedExisting?.report
+  ) {
     return jsonResponse({
       cached: true as const,
-      report: serializeSecondOpinion(existing),
+      report: serializedExisting,
     });
   }
 
@@ -301,9 +306,17 @@ async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
 
+  const serialized = serializeSecondOpinion(record);
+  if (!serialized.report) {
+    throw new HttpError(500, "Second opinion report is invalid", {
+      code: "second_opinion_invalid",
+      expose: true,
+    });
+  }
+
   return jsonResponse({
     cached: true as const,
-    report: serializeSecondOpinion(record),
+    report: serialized,
   });
 }
 
@@ -931,8 +944,9 @@ async function recoverCompletedSecondOpinionJob(
     questionHash,
     language,
   );
+  const serializedReport = report ? serializeSecondOpinion(report) : null;
 
-  if (report?.status !== "completed") {
+  if (report?.status !== "completed" || !serializedReport?.report) {
     return null;
   }
 
@@ -951,7 +965,7 @@ async function recoverCompletedSecondOpinionJob(
 
   return markSecondOpinionJobCompleted(context, job, {
     resultId: report.id,
-    result: serializeSecondOpinion(report),
+    result: serializedReport,
   });
 }
 

@@ -1,9 +1,12 @@
 import { z } from "zod";
 
-import type { TranslationDictionary } from "~/lib/i18n/types";
+import { parseLocaleAwareFiniteNumber } from "~/lib/clinical/number-parser";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
+import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 function createOptionalNumericField(
   messages: TranslationDictionary["validation"]["patientInsights"],
+  locale: string,
 ) {
   return z
     .string()
@@ -13,27 +16,33 @@ function createOptionalNumericField(
       (value) =>
         value === undefined ||
         value === "" ||
-        !Number.isNaN(Number.parseFloat(value)),
+        parseLocaleAwareFiniteNumber(value, locale) !== null,
       { message: messages.numberInvalid },
     )
     .transform((value) => {
       if (!value) return null;
-      const parsed = Number.parseFloat(value);
-      return Number.isFinite(parsed) ? parsed : null;
+      return parseLocaleAwareFiniteNumber(value, locale);
     });
 }
 
-function _createRequiredNumericField(
+function createRequiredNumericField(
   messages: TranslationDictionary["validation"]["patientInsights"],
+  locale: string,
 ) {
   return z
     .string()
     .trim()
     .min(1, messages.valueRequired)
-    .refine((value) => !Number.isNaN(Number.parseFloat(value)), {
+    .refine((value) => parseLocaleAwareFiniteNumber(value, locale) !== null, {
       message: messages.numberInvalid,
     })
-    .transform((value) => Number.parseFloat(value));
+    .transform((value): number => {
+      const parsed = parseLocaleAwareFiniteNumber(value, locale);
+      if (parsed === null) {
+        throw new Error("Validated numeric input could not be parsed");
+      }
+      return parsed;
+    });
 }
 
 function createObservationDateField(
@@ -50,9 +59,14 @@ function createObservationDateField(
     );
 }
 
-export function createBiomarkerEntrySchema(dictionary: TranslationDictionary) {
+export function createBiomarkerEntrySchema(
+  dictionary: TranslationDictionary,
+  language: LanguageCode = "en",
+) {
   const messages = dictionary.validation.patientInsights;
-  const optionalNumericField = createOptionalNumericField(messages);
+  const locale = getIntlLocaleTag(language);
+  const optionalNumericField = createOptionalNumericField(messages, locale);
+  const requiredNumericField = createRequiredNumericField(messages, locale);
   const observationDateField = createObservationDateField(messages);
 
   const numericSchema = z
@@ -64,20 +78,12 @@ export function createBiomarkerEntrySchema(dictionary: TranslationDictionary) {
         .min(2, messages.biomarkerNameRequired)
         .max(120, messages.biomarkerNameTooLong),
       resultType: z.literal("numeric"),
-      value: z
-        .string()
-        .trim()
-        .min(1, messages.valueRequired)
-        .refine((value) => !Number.isNaN(Number.parseFloat(value)), {
-          message: messages.numberInvalid,
-        })
-        .transform((value) => Number.parseFloat(value)),
+      value: requiredNumericField,
       unit: z
         .string()
         .trim()
-        .max(24, messages.unitTooLong)
-        .optional()
-        .transform((value) => value ?? ""),
+        .min(1, messages.unitRequired)
+        .max(24, messages.unitTooLong),
       referenceMin: optionalNumericField,
       referenceMax: optionalNumericField,
       observedAt: observationDateField,
@@ -207,9 +213,14 @@ export type SelfReportDeleteSubmission = z.infer<
 >;
 
 // Update schemas
-export function createBiomarkerUpdateSchema(dictionary: TranslationDictionary) {
+export function createBiomarkerUpdateSchema(
+  dictionary: TranslationDictionary,
+  language: LanguageCode = "en",
+) {
   const messages = dictionary.validation.patientInsights;
-  const optionalNumericField = createOptionalNumericField(messages);
+  const locale = getIntlLocaleTag(language);
+  const optionalNumericField = createOptionalNumericField(messages, locale);
+  const requiredNumericField = createRequiredNumericField(messages, locale);
   const observationDateField = createObservationDateField(messages);
 
   const numericSchema = z
@@ -222,20 +233,12 @@ export function createBiomarkerUpdateSchema(dictionary: TranslationDictionary) {
         .min(2, messages.biomarkerNameRequired)
         .max(120, messages.biomarkerNameTooLong),
       resultType: z.literal("numeric"),
-      value: z
-        .string()
-        .trim()
-        .min(1, messages.valueRequired)
-        .refine((value) => !Number.isNaN(Number.parseFloat(value)), {
-          message: messages.numberInvalid,
-        })
-        .transform((value) => Number.parseFloat(value)),
+      value: requiredNumericField,
       unit: z
         .string()
         .trim()
-        .max(24, messages.unitTooLong)
-        .optional()
-        .transform((value) => value ?? ""),
+        .min(1, messages.unitRequired)
+        .max(24, messages.unitTooLong),
       referenceMin: optionalNumericField,
       referenceMax: optionalNumericField,
       observedAt: observationDateField,

@@ -52,7 +52,7 @@ import {
   purgeExpiredLlmCacheEntries,
   purgeLlmCacheNamespace,
 } from "~/lib/services/admin-cache.server";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 
 type CacheNamespace = {
   namespace: string;
@@ -121,7 +121,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-  const { user } = await requireUser(request);
+  const { user } = await ensureFreshSession(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const errorT = uiCopy.common.messages;

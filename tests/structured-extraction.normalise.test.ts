@@ -3045,12 +3045,87 @@ describe("structured extraction normalization", () => {
         referenceMin: undefined,
         referenceMax: undefined,
         category: "cancer_biomarker",
-        relevanceReasons: ["outside_range", "oncology_relevant"],
+        relevanceReasons: ["oncology_relevant"],
         sourcePanel: null,
         clinicalNote: null,
       },
     ]);
     expect(result.biomarkers).toEqual(result.labResults);
+  });
+
+  it("parses localized numeric values and source ranges strictly", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "Hemoglobin",
+            value: "14,2",
+            unit: "g/dL",
+            referenceMin: "12,0",
+            referenceMax: "16,0",
+            date: "2025-01-15",
+          },
+        ],
+      },
+      "2025-01-20",
+      null,
+      null,
+      "de",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      type: "numeric",
+      value: 14.2,
+      unit: "g/dL",
+      referenceMin: 12,
+      referenceMax: 16,
+    });
+  });
+
+  it("drops numeric values with partial parses or missing units", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "CA 19-9",
+            value: "45mg",
+            unit: "U/mL",
+            date: "2025-01-15",
+          },
+          {
+            name: "CA 125",
+            value: 45,
+            date: "2025-01-15",
+          },
+        ],
+      },
+      "2025-01-20",
+    );
+
+    expect(result.labResults).toEqual([]);
+  });
+
+  it("preserves an explicit source abnormal flag", () => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        labResults: [
+          {
+            name: "CA 19-9",
+            value: 20,
+            unit: "U/mL",
+            abnormalFlag: true,
+            date: "2025-01-15",
+          },
+        ],
+      },
+      "2025-01-20",
+    );
+
+    expect(result.labResults[0]).toMatchObject({
+      type: "numeric",
+      abnormalFlag: true,
+      relevanceReasons: ["outside_range", "oncology_relevant"],
+    });
   });
 
   it("normalizes labResults payloads with category and relevance reasons", () => {

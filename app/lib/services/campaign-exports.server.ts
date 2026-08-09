@@ -11,6 +11,7 @@ import { en } from "~/lib/i18n/locales/en";
 
 export type CampaignExportQueueEnv = {
   CAMPAIGN_EXPORT_QUEUE?: Queue;
+  RESEARCH_EXPORT_RELEASE_APPROVED?: string;
 };
 
 type ScheduleCampaignExportOptions = {
@@ -36,6 +37,7 @@ export class CampaignExportScheduleError extends Error {
 
 export type CampaignExportScheduleMessages = {
   queueNotConfigured: string;
+  releaseNotApproved: string;
   sectionRequired: string;
   startFailed: string;
 };
@@ -48,6 +50,10 @@ export async function scheduleCampaignExport(
   options: ScheduleCampaignExportOptions,
   messages: CampaignExportScheduleMessages = DEFAULT_SCHEDULE_MESSAGES,
 ) {
+  if (env.RESEARCH_EXPORT_RELEASE_APPROVED?.trim().toLowerCase() !== "true") {
+    throw new CampaignExportScheduleError(messages.releaseNotApproved, 503);
+  }
+
   if (!env.CAMPAIGN_EXPORT_QUEUE) {
     throw new CampaignExportScheduleError(messages.queueNotConfigured, 500);
   }

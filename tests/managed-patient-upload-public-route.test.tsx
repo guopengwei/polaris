@@ -25,9 +25,9 @@ describe("public managed patient upload route", () => {
       caregiverId: "caregiver-1",
       caregiverName: "Dr. Evelyn Carter",
       billingUserId: "caregiver-1",
-      agreementAccepted: true,
-      agreementVersion: "patient-upload-link-v1",
-      agreementAcceptedAt: new Date("2026-04-30T00:00:00.000Z"),
+      expiresAt: new Date("2026-05-01T00:00:00.000Z"),
+      remainingUses: 1,
+      remainingBytes: 20 * 1024 * 1024,
       language: "es",
     } as never);
 
@@ -59,6 +59,10 @@ describe("public managed patient upload route", () => {
       "Téléverser des dossiers médicaux",
     );
     expect(loaderData.caregiverName).toBe("Dr. Evelyn Carter");
+    expect(
+      (loaderData as typeof loaderData & { agreementAccepted: boolean })
+        .agreementAccepted,
+    ).toBe(false);
   });
 
   it("falls back to the managed patient's language when the browser language is unsupported", async () => {
@@ -68,9 +72,9 @@ describe("public managed patient upload route", () => {
       caregiverId: "caregiver-1",
       caregiverName: "Dr. Evelyn Carter",
       billingUserId: "caregiver-1",
-      agreementAccepted: true,
-      agreementVersion: "patient-upload-link-v1",
-      agreementAcceptedAt: new Date("2026-04-30T00:00:00.000Z"),
+      expiresAt: new Date("2026-05-01T00:00:00.000Z"),
+      remainingUses: 1,
+      remainingBytes: 20 * 1024 * 1024,
       language: "es",
     } as never);
 
@@ -98,9 +102,9 @@ describe("public managed patient upload route", () => {
       caregiverId: "caregiver-1",
       caregiverName: "Dr. Evelyn Carter",
       billingUserId: "caregiver-1",
-      agreementAccepted: true,
-      agreementVersion: "patient-upload-link-v1",
-      agreementAcceptedAt: new Date("2026-04-30T00:00:00.000Z"),
+      expiresAt: new Date("2026-05-01T00:00:00.000Z"),
+      remainingUses: 1,
+      remainingBytes: 20 * 1024 * 1024,
       language: "es",
     } as never);
     const cookie = (await serializeLanguage("en")).split(";")[0] ?? "";
@@ -177,10 +181,10 @@ describe("public managed patient upload route", () => {
     expect(screen.getByText("Upload health records")).toBeTruthy();
     expect(
       screen.getByText(
-        "Dr. Evelyn Carter invited you to upload records to your Polaris care workspace. You can use this link anytime you need to add more files.",
+        "Dr. Evelyn Carter invited you to upload records to your Polaris care workspace. This secure link expires within 24 hours and allows one submission.",
       ),
     ).toBeTruthy();
     expect(screen.getByText("Upload agreement")).toBeTruthy();
-    expect(screen.getByLabelText(/de-identified research/i)).toBeTruthy();
+    expect(screen.getByLabelText(/does not authorize research/i)).toBeTruthy();
   });
 });

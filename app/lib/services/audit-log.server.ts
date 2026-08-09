@@ -29,6 +29,9 @@ export const AUDIT_ACTIONS = {
   MARKED_MESSAGES_READ: "marked_messages_read",
   ARCHIVED_THREAD: "archived_thread",
 
+  // Clinical safety actions
+  ACUTE_RISK_DETECTED: "acute_risk_detected",
+
   // Task actions
   CREATED_TASK: "created_task",
   UPDATED_TASK: "updated_task",
@@ -74,6 +77,7 @@ export const AUDIT_RESOURCE_TYPES = {
   AUDIT_LOG: "audit_log",
   DATA_CAMPAIGN: "data_campaign",
   CREDITS: "credits",
+  SELF_REPORT: "self_report",
 } as const;
 
 export type AuditResourceType =

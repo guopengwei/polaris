@@ -1864,17 +1864,28 @@ export class TrialMatcherEngine {
       ...additionalWarnings,
     ]);
 
+    const matchedCriteria = Array.from(matches).filter(Boolean);
+    const missingInformation = Array.from(warnings).filter(Boolean);
+    const decision =
+      assessment.decision !== "Likely Ineligible" &&
+      (missingInformation.length > 0 || matchedCriteria.length === 0)
+        ? "More Information Needed"
+        : assessment.decision === "Likely Eligible"
+          ? "Potential Fit"
+          : assessment.decision;
+
     return {
       ...assessment,
-      matched_criteria: Array.from(matches).filter(Boolean),
-      missing_information: Array.from(warnings).filter(Boolean),
+      decision,
+      matched_criteria: matchedCriteria,
+      missing_information: missingInformation,
     };
   }
 
   private computeRankingScore(
     decision: keyof typeof DECISION_ORDER,
     fitScore?: number,
-    relevanceScore?: number,
+    _relevanceScore?: number,
     diseaseMatchFactor?: number,
   ): number {
     const diseaseFactor =
@@ -1882,15 +1893,6 @@ export class TrialMatcherEngine {
       Number.isFinite(diseaseMatchFactor)
         ? Math.min(Math.max(diseaseMatchFactor, 0), 1)
         : 1;
-
-    // If the LLM provides a specific relevance score (0-100), prefer that as the base signal.
-    if (typeof relevanceScore === "number" && Number.isFinite(relevanceScore)) {
-      // Still penalize "Likely Ineligible" heavily even if relevance score is high (unlikely, but safe).
-      if (decision === "Likely Ineligible") {
-        return Math.round(relevanceScore * 0.1 * diseaseFactor);
-      }
-      return Math.round(Math.round(relevanceScore) * diseaseFactor);
-    }
 
     const decisionScore = DECISION_ORDER[decision] ?? DECISION_ORDER.Unknown;
 
@@ -2794,7 +2796,7 @@ export class TrialMatcherEngine {
   ): keyof typeof DECISION_ORDER {
     if (!decision) return "Unknown";
     const normalized = decision.trim().toLowerCase();
-    if (normalized.includes("likely eligible")) return "Likely Eligible";
+    if (normalized.includes("likely eligible")) return "Potential Fit";
     if (normalized.includes("potential")) return "Potential Fit";
     if (normalized.includes("more information"))
       return "More Information Needed";

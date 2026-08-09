@@ -90,7 +90,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
 
   const url = new URL(request.url);
   const startNewSearch =
@@ -100,7 +101,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ? null
     : url.searchParams.get("reportId");
 
-  const reports = await listDeepSearchReports(proxyPatientId);
+  const reports = await listDeepSearchReports(patientId);
   const pendingReportId =
     reports.find((report) => isActiveOrPendingLlmJobStatus(report.status))
       ?.id ?? null;
@@ -122,13 +123,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const [activeReport, patientName] = await Promise.all([
     fallbackId
-      ? getDeepSearchReport(proxyPatientId, fallbackId, language)
+      ? getDeepSearchReport(patientId, fallbackId, language)
       : Promise.resolve(null),
-    getProxyPatientName(proxyPatientId),
+    getProxyPatientName(patientId),
   ]);
 
   return data<LoaderData>({
-    patientId: proxyPatientId,
+    patientId,
     reports,
     activeReport,
     startNewSearch,

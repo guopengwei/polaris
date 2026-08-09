@@ -136,7 +136,9 @@ export type GuidelineAnalysisPayload = {
     | "compliant"
     | "partially_compliant"
     | "needs_optimization"
-    | "critical_gaps";
-  complianceScore: number;
+    | "critical_gaps"
+    | "insufficient_evidence"
+    | "not_assessed";
+  complianceScore: number | null;
   executiveSummary: string;
 };

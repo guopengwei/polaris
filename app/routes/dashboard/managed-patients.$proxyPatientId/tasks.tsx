@@ -2,6 +2,7 @@ import { parseWithZod } from "@conform-to/zod";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { data } from "react-router";
 import { AppInfo } from "~/lib/config";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { type SelectTodo, todo } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -22,15 +23,19 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireUser(request);
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw new Response("forbidden", { status: 403 });
+  }
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
     throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
   const todos: DashboardTodo[] = await db.query.todo.findMany({
-    where: and(eq(todo.patientId, proxyPatientId), isNull(todo.deletedAt)),
+    where: and(eq(todo.patientId, patientId), isNull(todo.deletedAt)),
     orderBy: [desc(todo.createdAt)],
   });
 
@@ -38,7 +43,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   return data({
     todos,
-    currentUserId: proxyPatientId,
+    currentUserId: patientId,
     isPatient: true,
     patientOptions,
   });

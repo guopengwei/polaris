@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   buildRoleAwareWelcomeMessage,
   getMultilingualPrompts,
@@ -58,10 +58,50 @@ export type AssistantThreadTitleCopy = {
   sessionFromTemplate: string;
 };
 
+export type AssistantActorAccess = {
+  actorId: string;
+  actorRole: "patient" | "caregiver" | "admin";
+};
+
 const DEFAULT_THREAD_COPY: AssistantThreadTitleCopy = {
   threadFallbackTitle: en.dashboard.assistant.threadFallbackTitle,
   sessionFromTemplate: en.dashboard.assistant.sessionFromTemplate,
 };
+
+function resolveActorId(
+  patientId: string,
+  actorRole: "patient" | "caregiver",
+  actorId?: string,
+) {
+  if (actorRole === "patient") return actorId ?? patientId;
+  if (!actorId) {
+    throw new Error("caregiver_actor_id_required");
+  }
+  return actorId;
+}
+
+function buildSessionAccessCondition(access?: AssistantActorAccess) {
+  if (!access) return undefined;
+  if (access.actorRole === "patient") {
+    return and(
+      eq(assistantSessions.sessionType, "patient"),
+      or(
+        eq(assistantSessions.actorId, access.actorId),
+        isNull(assistantSessions.actorId),
+      ),
+    );
+  }
+  if (access.actorRole === "caregiver") {
+    return and(
+      eq(assistantSessions.sessionType, "careteam"),
+      eq(assistantSessions.actorId, access.actorId),
+    );
+  }
+  return and(
+    eq(assistantSessions.sessionType, "admin"),
+    eq(assistantSessions.actorId, access.actorId),
+  );
+}
 
 function fillTemplate(template: string, values: Record<string, string>) {
   let output = template;
@@ -73,12 +113,19 @@ function fillTemplate(template: string, values: Record<string, string>) {
 
 export async function listAssistantThreads(
   patientId: string,
-  options?: { language?: LanguageCode; copy?: AssistantThreadTitleCopy },
+  options?: {
+    language?: LanguageCode;
+    copy?: AssistantThreadTitleCopy;
+    access?: AssistantActorAccess;
+  },
 ): Promise<AssistantThreadSummary[]> {
   const copy = options?.copy ?? DEFAULT_THREAD_COPY;
   const language = options?.language;
   const sessions = await db.query.assistantSessions.findMany({
-    where: eq(assistantSessions.patientId, patientId),
+    where: and(
+      eq(assistantSessions.patientId, patientId),
+      buildSessionAccessCondition(options?.access),
+    ),
     orderBy: (session, { desc: orderDesc }) => [
       orderDesc(session.lastActiveAt),
     ],
@@ -159,8 +206,14 @@ export async function listAssistantThreads(
 export async function getAssistantThreadMessages(
   patientId: string,
   sessionId: string,
-  { limit = 250 }: { limit?: number } = {},
+  {
+    limit = 250,
+    access,
+  }: { limit?: number; access?: AssistantActorAccess } = {},
 ): Promise<AssistantChatMessage[]> {
+  if (access && !(await getAssistantSession(patientId, sessionId, access))) {
+    return [];
+  }
   const rows = await db
     .select()
     .from(assistantMessages)
@@ -170,10 +223,10 @@ export async function getAssistantThreadMessages(
         eq(assistantMessages.sessionId, sessionId),
       ),
     )
-    .orderBy(asc(assistantMessages.createdAt))
+    .orderBy(desc(assistantMessages.createdAt))
     .limit(limit);
 
-  return rows.map((row) => ({
+  return rows.reverse().map((row) => ({
     id: row.id,
     role: row.role,
     content: row.content,
@@ -191,6 +244,7 @@ export async function ensureAssistantSession(
   },
 ): Promise<AssistantSessionRecord> {
   const actorRole = options?.actorRole || "patient";
+  const actorId = resolveActorId(patientId, actorRole, options?.actorId);
   const sessionType = actorRole === "caregiver" ? "careteam" : "patient";
 
   const existing = await db.query.assistantSessions.findFirst({
@@ -198,6 +252,7 @@ export async function ensureAssistantSession(
       eq(assistantSessions.patientId, patientId),
       eq(assistantSessions.status, "active"),
       eq(assistantSessions.sessionType, sessionType),
+      eq(assistantSessions.actorId, actorId),
     ),
     orderBy: (session, { desc: orderDesc }) => [
       orderDesc(session.lastActiveAt),
@@ -225,12 +280,17 @@ export async function createAssistantSessionRecord(
 
   // Determine session type based on actor role
   const actorRole = options?.actorRole || "patient";
+  const actorId = resolveActorId(patientId, actorRole, options?.actorId);
   const sessionType = actorRole === "caregiver" ? "careteam" : "patient";
+  const audience = actorRole === "caregiver" ? "careteam" : "private";
   const language = options?.language ?? "en";
 
   await db.insert(assistantSessions).values({
     id: sessionId,
     patientId,
+    actorId,
+    actorRole,
+    audience,
     sessionType,
     status: "active",
     contextVersion: 1,
@@ -273,6 +333,9 @@ export async function createAssistantSessionRecord(
     id: crypto.randomUUID(),
     sessionId,
     patientId,
+    actorId: null,
+    actorRole: "assistant",
+    audience,
     role: "assistant",
     content: welcomeMessage,
     tokenCount: estimateTokenCount(welcomeMessage),
@@ -300,6 +363,7 @@ export async function createAssistantSessionRecord(
 export async function archiveAssistantSession(
   patientId: string,
   sessionId: string,
+  access?: AssistantActorAccess,
 ) {
   await db
     .update(assistantSessions)
@@ -311,6 +375,24 @@ export async function archiveAssistantSession(
       and(
         eq(assistantSessions.patientId, patientId),
         eq(assistantSessions.id, sessionId),
+        buildSessionAccessCondition(access),
+      ),
+    )
+    .run();
+}
+
+export async function deleteAssistantSession(
+  patientId: string,
+  sessionId: string,
+  access?: AssistantActorAccess,
+) {
+  await db
+    .delete(assistantSessions)
+    .where(
+      and(
+        eq(assistantSessions.patientId, patientId),
+        eq(assistantSessions.id, sessionId),
+        buildSessionAccessCondition(access),
       ),
     )
     .run();
@@ -319,6 +401,7 @@ export async function archiveAssistantSession(
 export async function touchAssistantSession(
   patientId: string,
   sessionId: string,
+  access?: AssistantActorAccess,
 ) {
   await db
     .update(assistantSessions)
@@ -330,6 +413,7 @@ export async function touchAssistantSession(
         eq(assistantSessions.patientId, patientId),
         eq(assistantSessions.id, sessionId),
         eq(assistantSessions.status, "active"),
+        buildSessionAccessCondition(access),
       ),
     )
     .run();
@@ -338,11 +422,13 @@ export async function touchAssistantSession(
 export async function getAssistantSession(
   patientId: string,
   sessionId: string,
+  access?: AssistantActorAccess,
 ) {
   return db.query.assistantSessions.findFirst({
     where: and(
       eq(assistantSessions.patientId, patientId),
       eq(assistantSessions.id, sessionId),
+      buildSessionAccessCondition(access),
     ),
   });
 }

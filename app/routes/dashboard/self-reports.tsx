@@ -10,6 +10,7 @@ import {
   NotebookPenIcon,
   PlusIcon,
   SquareIcon,
+  TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -60,6 +61,10 @@ import {
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useVoiceDictation } from "~/hooks/use-voice-dictation";
+import {
+  detectSelfReportAcuteRisk,
+  getAcuteRiskResponse,
+} from "~/lib/clinical/acute-risk";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -70,6 +75,11 @@ import {
   composeSelfReportSummary,
   formatSelfReportRecordedDate,
 } from "~/lib/patient-insights/self-report-summary";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_RESOURCE_TYPES,
+  createAuditEntry,
+} from "~/lib/services/audit-log.server";
 import {
   createSelfReportEntry,
   getPatientSelfReports,
@@ -95,8 +105,9 @@ function useSelfReportTranslations() {
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
 
 type SelfReportActionResponse = {
-  status: "success" | "error";
+  status: "success" | "error" | "urgent";
   message: string;
+  riskCategory?: string;
   submission?: SelfReportSubmissionResult;
 };
 
@@ -184,7 +195,13 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 
   try {
     const entry = submission.value;
-    await createSelfReportEntry({
+    const acuteRisk = detectSelfReportAcuteRisk({
+      category: entry.category,
+      symptom: entry.symptom,
+      severity: entry.severity,
+      notes: entry.notes,
+    });
+    const savedEntry = await createSelfReportEntry({
       patientId: user.id,
       category: entry.category,
       recordedAt: entry.recordedAt,
@@ -192,6 +209,35 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       severity: entry.severity,
       notes: entry.notes,
     });
+
+    if (acuteRisk) {
+      try {
+        await createAuditEntry({
+          actorId: user.id,
+          patientId: user.id,
+          action: AUDIT_ACTIONS.ACUTE_RISK_DETECTED,
+          resourceType: AUDIT_RESOURCE_TYPES.SELF_REPORT,
+          resourceId: savedEntry.id,
+          metadata: {
+            category: acuteRisk.category,
+            ruleId: acuteRisk.ruleId,
+            responseType: "fixed_emergency_escalation",
+          },
+        });
+      } catch (_error) {
+        console.error("Self report acute-risk audit failed");
+      }
+
+      return data<SelfReportActionResponse>(
+        {
+          status: "urgent",
+          message: getAcuteRiskResponse(language),
+          riskCategory: acuteRisk.category,
+          submission: submission.reply({ resetForm: true }),
+        },
+        { status: 200 },
+      );
+    }
 
     return data<SelfReportActionResponse>(
       {
@@ -236,6 +282,16 @@ export default function SelfReportsRoute({
           />
         }
       />
+      <div
+        role="note"
+        className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+      >
+        <TriangleAlertIcon
+          className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300"
+          aria-hidden
+        />
+        <p>{t.safetyNotice}</p>
+      </div>
       <Card>
         <CardContent>
           <Suspense fallback={<ReportsSkeleton />}>
@@ -423,11 +479,18 @@ export function SelfReportEntryDialog({
   const revalidator = useRevalidator();
   const [open, setOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
+  const [urgentResponse, setUrgentResponse] = useState<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
   const dictation = useVoiceDictation();
   const dictationCopy = t.dialog.dictation;
   const [isDraftingFromSpeech, setIsDraftingFromSpeech] = useState(false);
   const [dictationNotice, setDictationNotice] = useState<string | null>(null);
+  const [showDictationDisclosure, setShowDictationDisclosure] = useState(false);
+  const dictationIsActive =
+    dictation.status === "requesting-permission" ||
+    dictation.status === "connecting" ||
+    dictation.status === "listening" ||
+    dictation.status === "stopping";
   const categoryPresetLabel = t.dialog.form.categorySuggestionsLabel;
   const categoryPresetOptions = t.dialog.form.categorySuggestions;
 
@@ -581,6 +644,10 @@ export function SelfReportEntryDialog({
       setLiveMessage(fetcher.data.message || t.toasts.saved);
       setOpen(false);
       revalidator.revalidate();
+    } else if (fetcher.data.status === "urgent") {
+      setUrgentResponse(fetcher.data.message);
+      setLiveMessage(fetcher.data.message);
+      revalidator.revalidate();
     } else if (fetcher.data.status === "error") {
       toast.error(fetcher.data.message || t.toasts.saveError);
       setLiveMessage(fetcher.data.message || t.toasts.saveError);
@@ -601,6 +668,8 @@ export function SelfReportEntryDialog({
           if (!next) {
             dictation.cancel();
             setDictationNotice(null);
+            setShowDictationDisclosure(false);
+            setUrgentResponse(null);
           }
           setOpen(next);
         }
@@ -622,114 +691,144 @@ export function SelfReportEntryDialog({
             {t.dialog.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
-        <fetcher.Form
-          method="post"
-          className="space-y-4"
-          {...getFormProps(form)}
-        >
-          <input {...getInputProps(fields.intent, { type: "hidden" })} />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={fields.category.id}>
-                {t.dialog.form.categoryLabel}
-              </Label>
-              <Input
-                placeholder={t.dialog.form.categoryPlaceholder}
-                autoComplete="off"
-                {...getInputProps(fields.category, { type: "text" })}
+        {urgentResponse ? (
+          <div
+            role="alert"
+            className="space-y-4 rounded-lg border-2 border-destructive bg-destructive/10 p-4"
+          >
+            <div className="flex gap-3">
+              <TriangleAlertIcon
+                className="mt-0.5 size-6 shrink-0 text-destructive"
+                aria-hidden
               />
-              <ErrorList errors={fields.category.errors} />
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-xs">
-                  {categoryPresetLabel}
+              <div className="space-y-2">
+                <p className="font-semibold text-destructive">
+                  {t.dialog.urgent.title}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {SELF_REPORT_CATEGORY_PRESETS.map((preset) => {
-                    const label =
-                      categoryPresetOptions[preset] ?? capitalize(preset);
-                    return (
-                      <Button
-                        key={preset}
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="h-7 rounded-full px-3 text-xs"
-                        disabled={isSubmitting}
-                        onClick={() => handleCategoryPresetSelect(preset)}
-                      >
-                        {label}
-                      </Button>
-                    );
-                  })}
-                </div>
+                <p className="text-sm leading-relaxed">{urgentResponse}</p>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.recordedAt.id}>
-                {t.dialog.form.recordedLabel}
-              </Label>
-              <Input {...getInputProps(fields.recordedAt, { type: "date" })} />
-              <ErrorList errors={fields.recordedAt.errors} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor={fields.symptom.id}>
-              {t.dialog.form.symptomLabel}
-            </Label>
-            <Input
-              placeholder={t.dialog.form.symptomPlaceholder}
-              autoComplete="off"
-              {...getInputProps(fields.symptom, { type: "text" })}
-            />
-            <ErrorList errors={fields.symptom.errors} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor={fields.severity.id}>
-              {t.dialog.form.severityLabel}
-            </Label>
-            <select
-              className="h-11 w-full rounded-md border border-input bg-background px-4 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:h-10 md:px-3 md:text-sm"
-              {...getInputProps(fields.severity, { type: "text" })}
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setUrgentResponse(null);
+                setOpen(false);
+              }}
             >
-              <option value="">{t.dialog.form.severityPlaceholder}</option>
-              {SELF_REPORT_SEVERITY_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {t.dialog.form.severityOptions[
-                    option as keyof typeof t.dialog.form.severityOptions
-                  ] || capitalize(option)}
-                </option>
-              ))}
-            </select>
-            <ErrorList errors={fields.severity.errors} />
+              {t.dialog.urgent.acknowledge}
+            </Button>
           </div>
+        ) : (
+          <fetcher.Form
+            method="post"
+            className="space-y-4"
+            {...getFormProps(form)}
+          >
+            <input {...getInputProps(fields.intent, { type: "hidden" })} />
 
-          {voiceDictationEnabled ? (
-            <div className="rounded-md border border-border/60 bg-muted/20 p-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={dictation.start}
-                  disabled={
-                    isSubmitting ||
-                    dictation.isListening ||
-                    isDraftingFromSpeech
-                  }
-                  aria-label={dictationCopy.startAria}
-                >
-                  <MicIcon className="mr-2 size-4" aria-hidden />
-                  {dictationCopy.start}
-                </Button>
-                {dictation.isListening ? (
-                  <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor={fields.category.id}>
+                  {t.dialog.form.categoryLabel}
+                </Label>
+                <Input
+                  placeholder={t.dialog.form.categoryPlaceholder}
+                  autoComplete="off"
+                  {...getInputProps(fields.category, { type: "text" })}
+                />
+                <ErrorList errors={fields.category.errors} />
+                <div className="space-y-1">
+                  <p className="text-muted-foreground text-xs">
+                    {categoryPresetLabel}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {SELF_REPORT_CATEGORY_PRESETS.map((preset) => {
+                      const label =
+                        categoryPresetOptions[preset] ?? capitalize(preset);
+                      return (
+                        <Button
+                          key={preset}
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 rounded-full px-3 text-xs"
+                          disabled={isSubmitting}
+                          onClick={() => handleCategoryPresetSelect(preset)}
+                        >
+                          {label}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.recordedAt.id}>
+                  {t.dialog.form.recordedLabel}
+                </Label>
+                <Input
+                  {...getInputProps(fields.recordedAt, { type: "date" })}
+                />
+                <ErrorList errors={fields.recordedAt.errors} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor={fields.symptom.id}>
+                {t.dialog.form.symptomLabel}
+              </Label>
+              <Input
+                placeholder={t.dialog.form.symptomPlaceholder}
+                autoComplete="off"
+                {...getInputProps(fields.symptom, { type: "text" })}
+              />
+              <ErrorList errors={fields.symptom.errors} />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor={fields.severity.id}>
+                {t.dialog.form.severityLabel}
+              </Label>
+              <select
+                className="h-11 w-full rounded-md border border-input bg-background px-4 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:h-10 md:px-3 md:text-sm"
+                {...getInputProps(fields.severity, { type: "text" })}
+              >
+                <option value="">{t.dialog.form.severityPlaceholder}</option>
+                {SELF_REPORT_SEVERITY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {t.dialog.form.severityOptions[
+                      option as keyof typeof t.dialog.form.severityOptions
+                    ] || capitalize(option)}
+                  </option>
+                ))}
+              </select>
+              <ErrorList errors={fields.severity.errors} />
+            </div>
+
+            {voiceDictationEnabled ? (
+              <div className="rounded-md border border-border/60 bg-muted/20 p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowDictationDisclosure(true)}
+                    disabled={
+                      isSubmitting || dictationIsActive || isDraftingFromSpeech
+                    }
+                    aria-label={dictationCopy.startAria}
+                  >
+                    <MicIcon className="mr-2 size-4" aria-hidden />
+                    {dictationCopy.start}
+                  </Button>
+                  {dictation.isListening ? (
                     <Button type="button" size="sm" onClick={dictation.stop}>
                       <SquareIcon className="mr-2 size-4" aria-hidden />
                       {dictationCopy.stop}
                     </Button>
+                  ) : null}
+                  {dictationIsActive ? (
                     <Button
                       type="button"
                       variant="ghost"
@@ -739,64 +838,99 @@ export function SelfReportEntryDialog({
                       <XIcon className="mr-2 size-4" aria-hidden />
                       {dictationCopy.cancel}
                     </Button>
-                  </>
-                ) : null}
-                {dictation.status === "stopped" && dictation.transcript ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={isDraftingFromSpeech}
-                    onClick={applySpeechDraft}
+                  ) : null}
+                  {dictation.status === "stopped" && dictation.transcript ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={isDraftingFromSpeech}
+                      onClick={applySpeechDraft}
+                    >
+                      {isDraftingFromSpeech
+                        ? dictationCopy.drafting
+                        : dictationCopy.useTranscript}
+                    </Button>
+                  ) : null}
+                </div>
+                {showDictationDisclosure && !dictationIsActive ? (
+                  <div
+                    role="note"
+                    className="mt-3 space-y-2 rounded-md border border-primary/20 bg-background p-3"
                   >
-                    {isDraftingFromSpeech
-                      ? dictationCopy.drafting
-                      : dictationCopy.useTranscript}
-                  </Button>
+                    <p className="font-medium text-sm">
+                      {dictationCopy.disclosureTitle}
+                    </p>
+                    <p className="text-muted-foreground text-sm">
+                      {dictationCopy.disclosureDescription}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          setShowDictationDisclosure(false);
+                          void dictation.start();
+                        }}
+                      >
+                        {dictationCopy.disclosureContinue}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setShowDictationDisclosure(false)}
+                      >
+                        {dictationCopy.disclosureCancel}
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+                {dictation.status === "listening" ? (
+                  <p className="mt-2 text-muted-foreground text-sm">
+                    {dictationCopy.listening}
+                  </p>
+                ) : null}
+                {dictation.error ? (
+                  <p className="mt-2 text-destructive text-sm">
+                    {dictationCopy.errors[dictation.error]}
+                  </p>
+                ) : null}
+                {dictationNotice ? (
+                  <p className="mt-2 text-muted-foreground text-sm">
+                    {dictationNotice}
+                  </p>
                 ) : null}
               </div>
-              {dictation.status === "listening" ? (
-                <p className="mt-2 text-muted-foreground text-sm">
-                  {dictationCopy.listening}
-                </p>
-              ) : null}
-              {dictation.error ? (
-                <p className="mt-2 text-destructive text-sm">
-                  {dictationCopy.errors[dictation.error]}
-                </p>
-              ) : null}
-              {dictationNotice ? (
-                <p className="mt-2 text-muted-foreground text-sm">
-                  {dictationNotice}
-                </p>
-              ) : null}
+            ) : null}
+
+            <div className="space-y-2">
+              <Label htmlFor={fields.notes.id}>
+                {t.dialog.form.notesLabel}
+              </Label>
+              <textarea
+                className="min-h-[120px] w-full rounded-md border border-border/70 bg-background px-4 py-3 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:min-h-28 md:px-3 md:py-2 md:text-sm"
+                placeholder={t.dialog.form.notesPlaceholder}
+                maxLength={2000}
+                {...getInputProps(fields.notes, { type: "text" })}
+              />
+              <ErrorList errors={fields.notes.errors} />
             </div>
-          ) : null}
 
-          <div className="space-y-2">
-            <Label htmlFor={fields.notes.id}>{t.dialog.form.notesLabel}</Label>
-            <textarea
-              className="min-h-[120px] w-full rounded-md border border-border/70 bg-background px-4 py-3 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:min-h-28 md:px-3 md:py-2 md:text-sm"
-              placeholder={t.dialog.form.notesPlaceholder}
-              maxLength={2000}
-              {...getInputProps(fields.notes, { type: "text" })}
-            />
-            <ErrorList errors={fields.notes.errors} />
-          </div>
-
-          <ResponsiveDialogFooter className="flex items-center gap-2">
-            <ResponsiveDialogClose asChild>
-              <Button type="button" variant="outline" disabled={isSubmitting}>
-                {t.dialog.form.cancel}
-              </Button>
-            </ResponsiveDialogClose>
-            <LoadingButton
-              buttonText={t.dialog.form.saveButton}
-              loadingText={t.dialog.form.saving}
-              isPending={isSubmitting}
-            />
-          </ResponsiveDialogFooter>
-        </fetcher.Form>
+            <ResponsiveDialogFooter className="flex items-center gap-2">
+              <ResponsiveDialogClose asChild>
+                <Button type="button" variant="outline" disabled={isSubmitting}>
+                  {t.dialog.form.cancel}
+                </Button>
+              </ResponsiveDialogClose>
+              <LoadingButton
+                buttonText={t.dialog.form.saveButton}
+                loadingText={t.dialog.form.saving}
+                isPending={isSubmitting}
+              />
+            </ResponsiveDialogFooter>
+          </fetcher.Form>
+        )}
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

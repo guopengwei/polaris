@@ -86,21 +86,36 @@ function createGuidelineAnalysisPayload(): GuidelineAnalysisPayload {
   return {
     diagnosis: {
       oneLineSummary: "Guideline lineage diagnosis.",
+      tnmStaging: null,
+      molecularProfile: [],
+      criticalDataGaps: [],
     },
     treatmentStrategy: {
-      summary: "Guideline lineage treatment strategy.",
+      decisionTree: [],
+      visualTimeline: [],
+      clinicalTrialKeywords: [],
     },
     toxicityManagement: {
-      summary: "Guideline lineage toxicity management.",
+      sideEffectMatrix: [],
+      prehabilitationPlan: [],
     },
     holisticCare: {
-      summary: "Guideline lineage holistic care.",
+      nutritionalStrategy: {
+        dietaryApproach: "No nutritional strategy was supplied.",
+        specificRecommendations: [],
+        supplementInteractions: [],
+      },
+      psychosocial: {
+        heritableRiskAnalysis: "No heritable-risk analysis was supplied.",
+        familialPattern: "likely_sporadic",
+        caregiverGuidance: "Discuss support needs with the treating team.",
+      },
     },
     questionsForDoctor: [],
     overallAssessment: "partially_compliant",
     complianceScore: 72,
     executiveSummary: "Guideline lineage summary.",
-  } as unknown as GuidelineAnalysisPayload;
+  };
 }
 
 function createMessageBatch(
@@ -241,11 +256,11 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       contextHash: input.contextHash,
       language: "en",
       summary: "Updated analysis is already available.",
-      sections: JSON.stringify({ overallAssessment: "needs_attention" }),
-      analysis: JSON.stringify({
-        executiveSummary: "Updated analysis is already available.",
-        overallAssessment: "needs_attention",
+      sections: JSON.stringify({
+        overallAssessment: "partially_compliant",
+        complianceScore: 72,
       }),
+      analysis: JSON.stringify(createGuidelineAnalysisPayload()),
       model: "test-model",
       status: "completed",
       currentStage: "completed",
@@ -323,6 +338,44 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
         sourceJobId: latestInsightJobId,
       }),
     ]);
+  });
+
+  it("refuses to persist a partial guideline payload as completed", async () => {
+    const now = new Date();
+    const patientId = randomUUID();
+    const routeContext = createRouteContext();
+
+    await expect(
+      upsertAnalysisRun(
+        routeContext,
+        {
+          patientId,
+          guidelineId: "current-care-plan",
+          audience: "patient",
+          snapshot: {
+            id: randomUUID(),
+            patientId,
+            snapshotLevel: "patient",
+            schemaVersion: 1,
+            summary: "Partial summary",
+            documentIds: "[]",
+            documentCount: 0,
+            inputHash: "ctx-invalid-guideline",
+            metadata: null,
+            tokenCount: null,
+            generatedAt: now,
+            lastAccessedAt: now,
+            createdAt: now,
+          },
+          language: "en",
+          payload: { executiveSummary: "Partial" } as never,
+          latencyMs: 10,
+        },
+        routeContext.logger,
+      ),
+    ).rejects.toThrow("Refusing to persist an invalid guideline analysis");
+
+    expect(await context.db.select().from(guidelineAnalysisRuns)).toEqual([]);
   });
 
   async function seedLegacyAndCanonicalJob(input: {

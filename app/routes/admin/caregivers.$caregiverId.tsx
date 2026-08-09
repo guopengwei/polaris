@@ -74,7 +74,7 @@ import {
 } from "~/lib/services/admin-caregivers.server";
 import { formatDate } from "~/lib/utils";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
 
 type LoaderData = {
@@ -120,8 +120,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data<LoaderData>({ caregiver });
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = await requireUser(request);
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await ensureFreshSession(request);
   if (user.role !== "admin") {
     throw data({ error: "forbidden" }, { status: 403 });
   }
@@ -177,7 +177,7 @@ export async function action({ request }: ActionFunctionArgs) {
         });
       }
       case "admin:caregiver:delete": {
-        await deleteAdminCaregiver(payload.caregiverId);
+        await deleteAdminCaregiver(payload.caregiverId, context.cloudflare.env);
         return data<AdminCaregiverActionResponse>({
           status: "success",
           submission: submission.reply(),

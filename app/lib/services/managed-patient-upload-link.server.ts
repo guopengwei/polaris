@@ -1,9 +1,10 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, gte, lt, lte, or, sql } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   patientDocumentUploadLinks,
+  patientDocumentUploadSubmissions,
   patientProfiles,
   user,
 } from "~/lib/database/schema";
@@ -11,17 +12,36 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 export const UPLOAD_LINK_AGREEMENT_VERSION = "patient-upload-link-v1";
+export const MANAGED_PATIENT_UPLOAD_LINK_TTL_MS = 24 * 60 * 60 * 1000;
+export const MANAGED_PATIENT_UPLOAD_LINK_MAX_USES = 1;
+export const MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES = 20 * 1024 * 1024;
+export const MANAGED_PATIENT_UPLOAD_REQUEST_MAX_BYTES =
+  MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES + 2 * 1024 * 1024;
+
+const MAX_CONFIGURED_UPLOAD_LINK_USES = 10;
+const MIN_UPLOAD_LINK_TTL_MS = 5 * 60 * 1000;
+
+export type ManagedPatientUploadLinkStatus =
+  | "active"
+  | "revoked"
+  | "expired"
+  | "consumed";
 
 type UploadLinkRow = typeof patientDocumentUploadLinks.$inferSelect;
 
 export type CaregiverUploadLinkView = {
   id: string;
   patientId: string;
-  status: "active" | "revoked";
+  status: ManagedPatientUploadLinkStatus;
   url: string | null;
   tokenHint: string;
-  agreementAcceptedAt: Date | null;
+  expiresAt: Date;
+  maxUses: number;
+  useCount: number;
+  maxBytes: number;
+  usedBytes: number;
   lastUsedAt: Date | null;
+  consumedAt: Date | null;
   revokedAt: Date | null;
   createdAt: Date;
 };
@@ -32,18 +52,41 @@ export type ResolvedUploadLink = {
   caregiverId: string;
   caregiverName: string;
   billingUserId: string;
-  agreementAccepted: boolean;
-  agreementVersion: string | null;
-  agreementAcceptedAt: Date | null;
+  expiresAt: Date;
+  remainingUses: number;
+  remainingBytes: number;
   language: LanguageCode;
 };
+
+export type ClaimedManagedPatientUploadSubmission = {
+  id: string;
+  linkId: string;
+  byteCount: number;
+};
+
+export class ManagedPatientPublicUploadRequestError extends Error {
+  constructor(
+    message: string,
+    public readonly statusCode: 400 | 413,
+  ) {
+    super(message);
+    this.name = "ManagedPatientPublicUploadRequestError";
+  }
+}
 
 export async function createOrGetManagedPatientUploadLink(input: {
   caregiverId: string;
   patientId: string;
   env: Env;
   origin?: string;
+  expiresInMs?: number;
+  maxUses?: number;
+  maxBytes?: number;
 }): Promise<CaregiverUploadLinkView & { token: string }> {
+  await retireStaleManagedPatientUploadLinks({
+    caregiverId: input.caregiverId,
+    patientId: input.patientId,
+  });
   const active = await findLatestLink(input.caregiverId, input.patientId, true);
   if (active) {
     const token = await decryptToken(active.tokenCiphertext, input.env);
@@ -57,6 +100,7 @@ export async function createOrGetManagedPatientUploadLink(input: {
   const tokenHash = await hashToken(token);
   const tokenCiphertext = await encryptToken(token, input.env);
   const now = new Date();
+  const limits = resolveUploadLinkLimits(input);
   const [created] = await db
     .insert(patientDocumentUploadLinks)
     .values({
@@ -67,6 +111,12 @@ export async function createOrGetManagedPatientUploadLink(input: {
       tokenCiphertext,
       tokenHint: token.slice(-8),
       status: "active",
+      expiresAt: new Date(now.getTime() + limits.expiresInMs),
+      maxUses: limits.maxUses,
+      useCount: 0,
+      maxBytes: limits.maxBytes,
+      usedBytes: 0,
+      consumedAt: null,
       agreementVersion: null,
       agreementAcceptedAt: null,
       agreementAcceptedIp: null,
@@ -95,6 +145,10 @@ export async function getManagedPatientUploadLinkForCaregiver(input: {
   env: Env;
   origin?: string;
 }): Promise<CaregiverUploadLinkView | null> {
+  await retireStaleManagedPatientUploadLinks({
+    caregiverId: input.caregiverId,
+    patientId: input.patientId,
+  });
   const latest = await findLatestLink(input.caregiverId, input.patientId);
   if (!latest) {
     return null;
@@ -112,6 +166,8 @@ export async function resolveManagedPatientUploadLinkToken(
   token: string,
 ): Promise<ResolvedUploadLink | null> {
   const tokenHash = await hashToken(token);
+  await retireStaleManagedPatientUploadLinks({ tokenHash });
+  const now = new Date();
   const [row] = await db
     .select({
       link: patientDocumentUploadLinks,
@@ -128,6 +184,15 @@ export async function resolveManagedPatientUploadLinkToken(
       and(
         eq(patientDocumentUploadLinks.tokenHash, tokenHash),
         eq(patientDocumentUploadLinks.status, "active"),
+        gt(patientDocumentUploadLinks.expiresAt, now),
+        lt(
+          patientDocumentUploadLinks.useCount,
+          patientDocumentUploadLinks.maxUses,
+        ),
+        lt(
+          patientDocumentUploadLinks.usedBytes,
+          patientDocumentUploadLinks.maxBytes,
+        ),
       ),
     )
     .limit(1);
@@ -157,55 +222,305 @@ export async function resolveManagedPatientUploadLinkToken(
     caregiverId: row.link.caregiverId,
     caregiverName: caregiver.name,
     billingUserId: row.link.caregiverId,
-    agreementAccepted: row.link.agreementAcceptedAt != null,
-    agreementVersion: row.link.agreementVersion,
-    agreementAcceptedAt: row.link.agreementAcceptedAt,
+    expiresAt: row.link.expiresAt,
+    remainingUses: Math.max(0, row.link.maxUses - row.link.useCount),
+    remainingBytes: Math.max(0, row.link.maxBytes - row.link.usedBytes),
     language,
   };
 }
 
-export async function acceptManagedPatientUploadLinkAgreement(input: {
+export async function claimManagedPatientUploadLinkSubmission(input: {
   linkId: string;
+  patientId: string;
+  billingUserId: string;
+  byteCount: number;
   ipAddress?: string | null;
   userAgent?: string | null;
-}): Promise<void> {
-  const now = new Date();
-  await db
-    .update(patientDocumentUploadLinks)
-    .set({
-      agreementVersion: UPLOAD_LINK_AGREEMENT_VERSION,
-      agreementAcceptedAt: now,
-      agreementAcceptedIp: input.ipAddress ?? null,
-      agreementAcceptedUserAgent: input.userAgent ?? null,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(patientDocumentUploadLinks.id, input.linkId),
-        eq(patientDocumentUploadLinks.status, "active"),
-        isNull(patientDocumentUploadLinks.agreementAcceptedAt),
-      ),
-    )
-    .run();
-}
+  acceptedAt?: Date;
+}): Promise<ClaimedManagedPatientUploadSubmission | null> {
+  if (
+    !Number.isSafeInteger(input.byteCount) ||
+    input.byteCount <= 0 ||
+    input.byteCount > MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES
+  ) {
+    throw new RangeError("upload_link_submission_byte_count_invalid");
+  }
 
-export async function markManagedPatientUploadLinkUsed(
-  linkId: string,
-): Promise<void> {
   const now = new Date();
-  await db
+  const agreementAcceptedAt = input.acceptedAt ?? now;
+  const submissionId = crypto.randomUUID();
+  await db.insert(patientDocumentUploadSubmissions).values({
+    id: submissionId,
+    uploadLinkId: input.linkId,
+    patientId: input.patientId,
+    billingUserId: input.billingUserId,
+    principalType: "anonymous_upload_link",
+    agreementVersion: UPLOAD_LINK_AGREEMENT_VERSION,
+    agreementAcceptedAt,
+    agreementAcceptedIp: input.ipAddress ?? null,
+    agreementAcceptedUserAgent: input.userAgent ?? null,
+    byteCount: input.byteCount,
+    status: "pending",
+    documentId: null,
+    failureCode: null,
+    claimedAt: null,
+    completedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const reachesUseLimit = sql`${patientDocumentUploadLinks.useCount} + 1 >= ${patientDocumentUploadLinks.maxUses}`;
+  const reachesByteLimit = sql`${patientDocumentUploadLinks.usedBytes} + ${input.byteCount} >= ${patientDocumentUploadLinks.maxBytes}`;
+  const [claimed] = await db
     .update(patientDocumentUploadLinks)
     .set({
+      useCount: sql`${patientDocumentUploadLinks.useCount} + 1`,
+      usedBytes: sql`${patientDocumentUploadLinks.usedBytes} + ${input.byteCount}`,
+      status: sql`CASE WHEN ${reachesUseLimit} OR ${reachesByteLimit} THEN 'consumed' ELSE 'active' END`,
+      consumedAt: sql`CASE WHEN ${reachesUseLimit} OR ${reachesByteLimit} THEN unixepoch() ELSE ${patientDocumentUploadLinks.consumedAt} END`,
       lastUsedAt: now,
       updatedAt: now,
     })
     .where(
       and(
-        eq(patientDocumentUploadLinks.id, linkId),
+        eq(patientDocumentUploadLinks.id, input.linkId),
+        eq(patientDocumentUploadLinks.patientId, input.patientId),
+        eq(patientDocumentUploadLinks.caregiverId, input.billingUserId),
         eq(patientDocumentUploadLinks.status, "active"),
+        gt(patientDocumentUploadLinks.expiresAt, now),
+        lt(
+          patientDocumentUploadLinks.useCount,
+          patientDocumentUploadLinks.maxUses,
+        ),
+        lte(
+          sql`${patientDocumentUploadLinks.usedBytes} + ${input.byteCount}`,
+          patientDocumentUploadLinks.maxBytes,
+        ),
       ),
     )
-    .run();
+    .returning({ id: patientDocumentUploadLinks.id });
+
+  if (!claimed) {
+    await db
+      .update(patientDocumentUploadSubmissions)
+      .set({
+        status: "rejected",
+        failureCode: "upload_link_unavailable",
+        updatedAt: new Date(),
+      })
+      .where(eq(patientDocumentUploadSubmissions.id, submissionId));
+    await retireStaleManagedPatientUploadLinks({ linkId: input.linkId });
+    return null;
+  }
+
+  await db
+    .update(patientDocumentUploadSubmissions)
+    .set({ status: "claimed", claimedAt: now, updatedAt: now })
+    .where(eq(patientDocumentUploadSubmissions.id, submissionId));
+
+  return {
+    id: submissionId,
+    linkId: input.linkId,
+    byteCount: input.byteCount,
+  };
+}
+
+export async function completeManagedPatientUploadLinkSubmission(input: {
+  submissionId: string;
+  documentId: string;
+}): Promise<void> {
+  const now = new Date();
+  await db
+    .update(patientDocumentUploadSubmissions)
+    .set({
+      status: "completed",
+      documentId: input.documentId,
+      completedAt: now,
+      failureCode: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(patientDocumentUploadSubmissions.id, input.submissionId),
+        eq(patientDocumentUploadSubmissions.status, "claimed"),
+      ),
+    );
+}
+
+export async function failManagedPatientUploadLinkSubmission(input: {
+  submissionId: string;
+  failureCode: string;
+}): Promise<void> {
+  const now = new Date();
+  await db
+    .update(patientDocumentUploadSubmissions)
+    .set({
+      status: "failed",
+      failureCode: input.failureCode.slice(0, 120),
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(patientDocumentUploadSubmissions.id, input.submissionId),
+        eq(patientDocumentUploadSubmissions.status, "claimed"),
+      ),
+    );
+}
+
+export async function parseManagedPatientPublicUploadFormData(
+  request: Request,
+): Promise<FormData> {
+  const contentType = request.headers.get("content-type");
+  if (!contentType?.toLowerCase().startsWith("multipart/form-data")) {
+    throw new ManagedPatientPublicUploadRequestError(
+      "A multipart upload body is required.",
+      400,
+    );
+  }
+
+  const declaredLength = parseContentLength(
+    request.headers.get("content-length"),
+  );
+  if (declaredLength > MANAGED_PATIENT_UPLOAD_REQUEST_MAX_BYTES) {
+    throw new ManagedPatientPublicUploadRequestError(
+      "The public upload request is too large.",
+      413,
+    );
+  }
+  if (!request.body) {
+    throw new ManagedPatientPublicUploadRequestError(
+      "A multipart upload body is required.",
+      400,
+    );
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MANAGED_PATIENT_UPLOAD_REQUEST_MAX_BYTES) {
+        await reader.cancel("public_upload_request_too_large");
+        throw new ManagedPatientPublicUploadRequestError(
+          "The public upload request is too large.",
+          413,
+        );
+      }
+      const chunk = new Uint8Array(value.byteLength);
+      chunk.set(value);
+      chunks.push(chunk);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const replay = new Response(new Blob(chunks), {
+    headers: { "content-type": contentType },
+  });
+  try {
+    return await replay.formData();
+  } catch {
+    throw new ManagedPatientPublicUploadRequestError(
+      "The multipart upload body is malformed.",
+      400,
+    );
+  }
+}
+
+function parseContentLength(value: string | null): number {
+  if (value === null) return 0;
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 0) {
+    throw new ManagedPatientPublicUploadRequestError(
+      "The upload request length is invalid.",
+      400,
+    );
+  }
+  return parsed;
+}
+
+async function retireStaleManagedPatientUploadLinks(scope: {
+  caregiverId?: string;
+  patientId?: string;
+  tokenHash?: string;
+  linkId?: string;
+}): Promise<void> {
+  const now = new Date();
+  const predicates = [eq(patientDocumentUploadLinks.status, "active")];
+  if (scope.caregiverId) {
+    predicates.push(
+      eq(patientDocumentUploadLinks.caregiverId, scope.caregiverId),
+    );
+  }
+  if (scope.patientId) {
+    predicates.push(eq(patientDocumentUploadLinks.patientId, scope.patientId));
+  }
+  if (scope.tokenHash) {
+    predicates.push(eq(patientDocumentUploadLinks.tokenHash, scope.tokenHash));
+  }
+  if (scope.linkId) {
+    predicates.push(eq(patientDocumentUploadLinks.id, scope.linkId));
+  }
+
+  await db
+    .update(patientDocumentUploadLinks)
+    .set({ status: "expired", updatedAt: now })
+    .where(and(...predicates, lte(patientDocumentUploadLinks.expiresAt, now)));
+
+  await db
+    .update(patientDocumentUploadLinks)
+    .set({ status: "consumed", consumedAt: now, updatedAt: now })
+    .where(
+      and(
+        ...predicates,
+        or(
+          gte(
+            patientDocumentUploadLinks.useCount,
+            patientDocumentUploadLinks.maxUses,
+          ),
+          gte(
+            patientDocumentUploadLinks.usedBytes,
+            patientDocumentUploadLinks.maxBytes,
+          ),
+        ),
+      ),
+    );
+}
+
+function resolveUploadLinkLimits(input: {
+  expiresInMs?: number;
+  maxUses?: number;
+  maxBytes?: number;
+}) {
+  const expiresInMs = input.expiresInMs ?? MANAGED_PATIENT_UPLOAD_LINK_TTL_MS;
+  const maxUses = input.maxUses ?? MANAGED_PATIENT_UPLOAD_LINK_MAX_USES;
+  const maxBytes = input.maxBytes ?? MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES;
+
+  if (
+    !Number.isSafeInteger(expiresInMs) ||
+    expiresInMs < MIN_UPLOAD_LINK_TTL_MS ||
+    expiresInMs > MANAGED_PATIENT_UPLOAD_LINK_TTL_MS
+  ) {
+    throw new RangeError("upload_link_expiry_invalid");
+  }
+  if (
+    !Number.isSafeInteger(maxUses) ||
+    maxUses < 1 ||
+    maxUses > MAX_CONFIGURED_UPLOAD_LINK_USES
+  ) {
+    throw new RangeError("upload_link_max_uses_invalid");
+  }
+  if (
+    !Number.isSafeInteger(maxBytes) ||
+    maxBytes < 1 ||
+    maxBytes > MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES
+  ) {
+    throw new RangeError("upload_link_max_bytes_invalid");
+  }
+  return { expiresInMs, maxUses, maxBytes };
 }
 
 export async function revokeManagedPatientUploadLink(input: {
@@ -266,8 +581,13 @@ function toCaregiverView(
     status: link.status,
     url,
     tokenHint: link.tokenHint,
-    agreementAcceptedAt: link.agreementAcceptedAt,
+    expiresAt: link.expiresAt,
+    maxUses: link.maxUses,
+    useCount: link.useCount,
+    maxBytes: link.maxBytes,
+    usedBytes: link.usedBytes,
     lastUsedAt: link.lastUsedAt,
+    consumedAt: link.consumedAt,
     revokedAt: link.revokedAt,
     createdAt: link.createdAt,
   };

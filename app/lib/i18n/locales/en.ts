@@ -2,6 +2,9 @@ export const en = {
   languageName: "English",
   common: {
     home: "Home",
+    accessibility: {
+      skipToMainContent: "Skip to main content",
+    },
     labels: {
       patient: "Patient",
       you: "You",
@@ -606,22 +609,21 @@ export const en = {
     metaTitle: "Upload health records",
     title: "Upload health records",
     subtitle:
-      "{caregiverName} invited you to upload records to your Polaris care workspace. You can use this link anytime you need to add more files.",
-    acceptedNotice:
-      "The upload agreement has already been accepted for this link.",
+      "{caregiverName} invited you to upload records to your Polaris care workspace. This secure link expires within 24 hours and allows one submission.",
+    acceptedNotice: "The upload agreement applies only to this submission.",
     paymentRequired:
       "The caregiver needs to add credits before these records can be processed. Please contact them and try again later.",
     unavailable: {
       title: "This upload link is unavailable",
       message:
-        "The link may have been revoked or entered incorrectly. Please ask the caregiver for a new upload link.",
+        "The link may have expired, already been used, been revoked, or been entered incorrectly. Please ask the caregiver for a new upload link.",
     },
     agreement: {
       title: "Upload agreement",
       description:
         "Please review and accept before uploading documents through this link.",
       checkboxLabel:
-        "I confirm I am authorized to submit these documents. I agree that Polaris may store and analyze them for this patient's care workspace and may use de-identified information from them for de-identified research, analytics, safety, quality, and model-improvement purposes. This agreement applies to later uploads through this same link unless the caregiver revokes it.",
+        "I confirm I am authorized to submit these documents and agree that Polaris may store and analyze them only as needed for this patient's care workspace. This agreement applies only to this submission and does not authorize research or model-improvement use.",
       requiredMessage: "Accept the upload agreement before adding files.",
     },
   },
@@ -645,7 +647,7 @@ export const en = {
       trustBadges: [
         "Start free",
         "Free credits on signup",
-        "Privacy you can trust (HIPAA/GDPR/PDPA)",
+        "Privacy and security controls with transparent data-use choices",
         "Opt-in R&D contribution (compensation available)",
       ],
     },
@@ -729,41 +731,41 @@ export const en = {
       },
     },
     testimonials: {
-      heading: "Real stories of hope and empowerment",
+      heading: "Illustrative care-journey examples",
       description:
-        "Hear from patients and families who have found new paths with Polaris.",
+        "These fictional examples show intended workflows; they are not verified customer testimonials or clinical outcome claims.",
       list: {
         sarah: {
           quote:
-            "Polaris found a clinical trial I never would have discovered on my own. The AI helped me understand how it could help my specific situation, and my family was there to support my decision. It brought us so much hope.",
-          author: "Sarah M.",
-          role: "Patient",
+            "I used Polaris to organize trial questions and then asked my clinician and the trial site to verify the criteria.",
+          author: "Illustrative scenario",
+          role: "Patient workflow",
         },
         david: {
           quote:
-            "The AI analysis uncovered a new treatment approach that my mother's doctor hadn't considered. We brought the information to her next appointment, and it led to a positive change in her treatment plan.",
-          author: "David L.",
-          role: "Son and Supporter",
+            "I gathered source-linked questions from my mother's records so we could review uncertain points with her care team.",
+          author: "Illustrative scenario",
+          role: "Caregiver workflow",
         },
         jennifer: {
           quote:
-            "Every week, Polaris provides the latest research relevant to my father's condition. We feel so much more empowered knowing we're not missing potentially life-changing options. The home page keeps our whole family on the same page.",
-          author: "Jennifer K.",
-          role: "Daughter and Care Coordinator",
+            "Our family used one workspace to track records, open questions, and follow-up tasks before appointments.",
+          author: "Illustrative scenario",
+          role: "Care-coordination workflow",
         },
       },
     },
     cta: {
-      heading: "Start your journey toward better treatment options today.",
+      heading: "Start organizing your care journey today.",
       description:
-        "Join a community of patients finding new hope through AI-powered research and clinical trial discovery, all while surrounded by the love and support of family and friends.",
+        "Use Polaris to organize records, prepare questions, and explore clinical-trial information to verify with your care team and trial sites.",
       primaryCta: "Start Your Journey Free",
       secondaryCta: "Sign In to Your Account",
       footnote: "Free to start • No credit card required • You're in control",
     },
     footer: {
       description:
-        "Helping you and your loved ones navigate the path to better health with compassionate AI and community support.",
+        "Helping you and your loved ones organize health information, prepare questions, and coordinate follow-up with your care team.",
       product: {
         title: "Product",
         links: {
@@ -1055,9 +1057,9 @@ export const en = {
             "Stay connected with those who matter most in your healthcare journey.",
           items: [
             {
-              title: "Secure Messaging",
+              title: "Access-Controlled Messaging",
               description:
-                "HIPAA-compliant, threaded conversations with your care circle and professional caregivers.",
+                "Threaded portal conversations with your authorized care circle; email notifications do not include message content.",
             },
             {
               title: "Care Circle",
@@ -1101,26 +1103,26 @@ export const en = {
           "Your health data is sensitive, and we treat it with the highest standards of protection.",
         items: [
           {
-            title: "PHI Redaction",
+            title: "AI Processing Controls",
             description:
-              "Automated redaction of personal identifiers during AI processing to protect your privacy.",
+              "External document AI processing is disabled unless the deployment has explicitly approved its privacy and provider controls.",
           },
           {
             title: "Encryption",
             description:
-              "Industry-standard AES-GCM encryption for all stored data and secure transit protocols.",
+              "TLS protects network transport; storage protection depends on the configured infrastructure and must be validated for each deployment.",
           },
           {
-            title: "Full Audit Logs",
+            title: "Audit Logs",
             description:
-              "Transparent tracking of every access and modification to your health records.",
+              "Security-sensitive and supported clinical actions are logged; audit coverage should be verified for each deployed workflow.",
           },
         ],
       },
       cta: {
         title: "Ready to take control?",
         description:
-          "Join thousands of patients and caregivers using Polaris to navigate healthcare with confidence.",
+          "Use Polaris to organize records and prepare source-linked questions for your care team.",
         button: "Get Started Now",
       },
     },
@@ -1292,9 +1294,9 @@ export const en = {
     },
     templates: {
       message_received: {
-        subject: "New Message from {{senderName}}",
-        html: '<div><p>Hi {{firstName}},</p><p>You have a new message from {{senderName}}.</p><p><strong>Sent:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">View message</a></p><p>Best regards,<br/>The Polaris Team</p></div>',
-        text: "Hi {{firstName}},\nYou have a new message from {{senderName}} (sent {{sentTime}}):\n{{message}}\nView: {{messageUrl}}\n\nBest regards,\nThe Polaris Team",
+        subject: "New secure message in Polaris",
+        html: '<div><p>A new secure message is waiting in Polaris.</p><p><strong>Sent:</strong> {{sentTime}}</p><p>For privacy, message content is available only after you sign in.</p><p><a href="{{messageUrl}}">View secure message</a></p><p>Best regards,<br/>The Polaris Team</p></div>',
+        text: "A new secure message is waiting in Polaris (sent {{sentTime}}).\nFor privacy, message content is available only after you sign in.\nView secure message: {{messageUrl}}\n\nBest regards,\nThe Polaris Team",
       },
       caregiver_invitation_sent: {
         subject: "{{patientName}} invited you to join their caregivers",
@@ -1548,6 +1550,7 @@ export const en = {
     patientInsights: {
       numberInvalid: "Enter a valid number.",
       valueRequired: "Value is required.",
+      unitRequired: "Unit is required for numeric results.",
       valueTooLong: "Value is too long (max 500 characters).",
       observationDateRequired: "Observation date is required.",
       dateInvalid: "Enter a valid date.",
@@ -2871,6 +2874,8 @@ export const en = {
         status: {
           outOfRange: "Out of range",
           normal: "Normal",
+          notAssessed: "Not assessed",
+          qualitative: "Qualitative",
         },
         referenceRangeNa: "N/A",
       },
@@ -3368,7 +3373,7 @@ export const en = {
             to: "#journey",
           },
           reassurance:
-            "Patient-owned data • HIPAA-aligned • Built with oncologist guidance",
+            "Patient-controlled access • Source-linked workflows • Clinician review encouraged",
         },
         promises: [
           {
@@ -3617,6 +3622,8 @@ export const en = {
         "Generate structured clinical data and narrative notes for HIS/EMR systems.",
       hisExportRequiresGuideline:
         "Run guideline analysis first to enable this feature.",
+      hisExportUnavailable:
+        "Unavailable until source verification and licensed-clinician review controls are in place.",
       hisExportGuidelineDate: "Based on guideline analysis from {date}",
       patientEducation: "Patient Education Report",
       patientEducationDescription:
@@ -3922,19 +3929,19 @@ export const en = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -4244,7 +4251,7 @@ export const en = {
           storage: {
             title: "Secure storage",
             description:
-              "Files are encrypted at rest and never leave your Cloudflare region.",
+              "Files are stored in the configured Cloudflare bucket. Optional AI processing may use disclosed providers only when explicitly enabled.",
           },
         },
         messages: {
@@ -4566,6 +4573,15 @@ export const en = {
       input: {
         placeholder:
           "Ask the assistant for summaries, next steps, or follow-ups…",
+      },
+      reliability: {
+        inputLabel: "Message the AI health assistant",
+        retry: "Retry",
+        stop: "Stop",
+        incompleteResponse:
+          "The response was interrupted and may be incomplete. Review it carefully or retry.",
+        safetyNotice:
+          "Polaris is an AI assistant, not a clinician, and this chat is not monitored. It is not for emergencies. If this may be an emergency, contact local emergency services now.",
       },
       toasts: {
         sendFailed: "Failed to send message. Please try again.",
@@ -5041,6 +5057,8 @@ export const en = {
       pageTitle: "Symptom notes",
       pageDescription:
         "Daily symptoms, wellbeing updates, and patient-entered notes.",
+      safetyNotice:
+        "These notes are not continuously monitored by Polaris or your care team. Do not use them for emergencies. If symptoms may be urgent, contact local emergency services or your oncology on-call team now.",
       assistantSummary: {
         empty:
           "No self reports captured yet. Share a quick note so the assistant can surface patterns for your care team.",
@@ -5064,7 +5082,11 @@ export const en = {
         trigger: "Add note",
         title: "Add self report",
         description:
-          "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          "Save a private health note for your record. It is not continuously monitored by Polaris or your care team.",
+        urgent: {
+          title: "Get urgent help now",
+          acknowledge: "I understand",
+        },
         form: {
           categoryLabel: "Category",
           categoryPlaceholder: "e.g. symptom, mood",
@@ -5099,6 +5121,11 @@ export const en = {
         dictation: {
           start: "Use microphone",
           startAria: "Use microphone to dictate a self report",
+          disclosureTitle: "Before microphone access",
+          disclosureDescription:
+            "If you continue, microphone audio is streamed to Google Gemini for live transcription until you stop or leave this page. Polaris does not store the audio recording. Nothing is added to your health record until you review and save the self report.",
+          disclosureContinue: "Continue with microphone",
+          disclosureCancel: "Not now",
           stop: "Stop",
           cancel: "Cancel dictation",
           listening: "Listening... speak naturally, then stop to review.",
@@ -5131,11 +5158,11 @@ export const en = {
       breadcrumb: "Clinical trials",
       pageTitle: "Find clinical trials",
       mobileSummary: {
-        text: "Advanced matching of your diagnosis and history against current recruiting clinical trials.",
+        text: "Rank current clinical trials by heuristic relevance to your diagnosis and history.",
         nextStep: "Start matching",
       },
       pageDescriptionTemplate:
-        "Explore clinical trials that may fit your diagnosis and history. Use this to build a shortlist to discuss with your doctor.",
+        "Explore clinical trials ranked for relevance to your diagnosis and history. Use this to build a shortlist to discuss with your clinician.",
       printHeader: {
         title: "Polaris Clinical Trials Export",
         subtitle: "Selected trial shortlist",
@@ -5248,14 +5275,14 @@ export const en = {
       shareSummary: {
         titleTemplate: "Clinical trial shortlist for {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Score {score}/100",
+        scoreTemplate: "Heuristic relevance score {score}/100",
         statusTemplate: "Status: {status}.",
         locationTemplate: "Location: {location}.",
         sponsorTemplate: "Sponsor: {sponsor}.",
-        matchedTemplate: "Matched: {criteria}.",
-        missingTemplate: "Missing: {items}.",
+        matchedTemplate: "Profile details considered: {criteria}.",
+        missingTemplate: "Unknown or missing criteria: {items}.",
         footer:
-          "Prepared via Polaris trial wizard. Reach out if you need expanded eligibility details or next steps.",
+          "Polaris ranks studies using a heuristic; the score is not an eligibility probability. A trial site and your clinician must confirm eligibility against the full criteria.",
       },
       toasts: {
         assessmentStarted:
@@ -5280,9 +5307,9 @@ export const en = {
       },
       wizard: {
         eligibility: {
-          title: "Assess Eligibility",
+          title: "Review Relevance",
           description:
-            "Review your top matches and see how your profile aligns.",
+            "Review ranked studies and the profile details used to order them.",
         },
         filters: {
           title: "Filter & Shortlist",
@@ -5298,25 +5325,26 @@ export const en = {
       hero: {
         title: "Clinical Trial Discovery Wizard",
         descriptionTemplate:
-          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+          "{name}, these results blend Polaris recommendations with deep research. Review why studies ranked here, check unknown criteria, apply filters, and create a summary for your care team.",
       },
       eligibility: {
-        headerTitle: "Your Top Matches",
+        headerTitle: "Studies Ranked by Relevance",
         headerDescriptionTemplate:
-          "Polaris analyzed {total} clinical trials and highlighted these strong matches based on your unique health profile.",
+          "Polaris analyzed {total} clinical trials and ranked them using available details from your health profile.",
         continueToFilters: "Continue to filters",
         labels: {
           location: "Location",
-          score: "Score",
-          matchedCriteria: "Matched criteria",
-          noCriteria: "No criteria listed",
-          nextSteps: "Next Steps / Missing Info",
-          nothingOutstanding: "Nothing outstanding",
+          score: "Heuristic relevance score",
+          matchedCriteria: "Profile details considered",
+          noCriteria: "No profile details recorded",
+          nextSteps: "Unknown or missing criteria",
+          nothingOutstanding:
+            "No unknown criteria were recorded; full eligibility is still unconfirmed",
           matchedOn: "Matched {time}",
         },
-        infoTitle: "How Polaris Scores Your Matches",
+        infoTitle: "Polaris does not determine trial eligibility",
         infoDescription:
-          "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Clinical trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          "The relevance score is a heuristic used to rank studies from available profile details, not a probability of eligibility. Only the trial site, with your clinician, can confirm eligibility after reviewing every inclusion and exclusion criterion.",
         badge: {
           recommendation: "Polaris recommendation",
           research: "Deep research",
@@ -5328,9 +5356,9 @@ export const en = {
         title: "Title",
         phase: "Phase",
         location: "Location",
-        decision: "Decision",
+        decision: "Model-generated label",
         rationale: "Rationale",
-        score: "Score",
+        score: "Heuristic relevance score (/100)",
       },
       filterBar: {
         country: "Country",
@@ -5354,13 +5382,13 @@ export const en = {
       card: {
         selectAria: "Select {title}",
         nctPrefix: "NCT",
-        score: "Score {score}",
+        score: "Heuristic relevance {score}/100",
         recruiting: "Recruiting",
-        analysis: "Analysis",
+        analysis: "Why this study ranked here",
         assessNow: "Assess Now",
         assessing: "Assessing…",
-        matchedCriteria: "Matched Criteria",
-        missingInfo: "Missing Information",
+        matchedCriteria: "Profile details considered",
+        missingInfo: "Unknown or missing criteria",
         moreTemplate: "+{count} more",
       },
       filters: {
@@ -5391,7 +5419,7 @@ export const en = {
           statusUnknown: "Status unknown",
           phasePrefix: "Phase {phase}",
           remote: "Remote",
-          scoreLabel: "Score {score}",
+          scoreLabel: "Heuristic relevance {score}/100",
           lastAssessed: "Last assessed {time}",
           origin: "Source: {origin}",
           includeInSummary: "Include in summary",
@@ -5413,7 +5441,7 @@ export const en = {
         info: {
           title: "Why Share This Summary?",
           description:
-            "This summary bundles clinical trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris AI Assistant to get help with next steps.",
+            "This summary bundles clinical trial highlights, heuristic relevance scores, unknown criteria, and key details for care-team review. You can also give it to the Polaris AI Assistant for help preparing questions.",
           openAssistant: "Open AI assistant workspace",
         },
         selectedTrials: "Selected clinical trials",
@@ -5436,11 +5464,11 @@ export const en = {
         close: "Close",
         sections: {
           overview: "Overview",
-          eligibility: "Eligibility Assessment",
-          criteria: "Matched Criteria",
-          missingInfo: "Missing Information",
-          whyFit: "Why this may fit you",
-          doubleCheck: "What to double-check",
+          eligibility: "Relevance Review",
+          criteria: "Profile Details Considered",
+          missingInfo: "Unknown or Missing Criteria",
+          whyFit: "Why this study ranked here",
+          doubleCheck: "Eligibility criteria to confirm",
           participation: "Participation basics",
           nextSteps: "Next steps",
         },
@@ -5451,21 +5479,21 @@ export const en = {
           phase: "Phase",
           location: "Location",
           sponsor: "Sponsor",
-          decision: "Decision",
+          decision: "Model-generated label",
           rationale: "Rationale",
-          matchLevel: "Match Level",
-          score: "Score",
+          matchLevel: "Heuristic relevance",
+          score: "Heuristic relevance score",
           scoreValueTemplate: "{score}/100",
           matchedOn: "Matched on",
           source: "Source",
           origin: "Matched via",
           none: "None",
           notSpecified: "Not specified",
-          matchedCriteria: "Matched criteria",
+          matchedCriteria: "Profile details considered",
           therapyFocus: "Therapy focus",
           therapyFocusUnknown: "Therapy focus not identified",
-          needsClarification: "Needs clarification",
-          matchStrength: "Match strength",
+          needsClarification: "Unknown or missing criteria",
+          matchStrength: "Heuristic relevance score",
           matchedUnknown: "Match timing unavailable",
         },
         summary: {
@@ -5478,14 +5506,15 @@ export const en = {
         },
         notes: {
           safety:
-            "These details are informational. Confirm eligibility and logistics with your care team and the clinical trial coordinator.",
+            "Polaris does not determine eligibility. The relevance score is not an eligibility probability; the trial site and your clinician must confirm eligibility and logistics against the full criteria.",
           focus:
             "We focus on targeted therapy, immunotherapy, and cell therapy clinical trials first. Re-run matching if new records or biomarkers are available.",
         },
         fallbacks: {
-          rationale: "Eligibility summary will appear here once assessed.",
+          rationale:
+            "A relevance rationale will appear here after Polaris reviews the available profile details.",
           noMissing:
-            "No gaps flagged. Your care team can confirm final eligibility.",
+            "No unknown or missing criteria were recorded. This does not mean every criterion is met; the trial site and your clinician must review the full inclusion and exclusion criteria.",
         },
         therapyFocus: {
           targeted: "Targeted therapy focus",
@@ -6949,7 +6978,7 @@ export const en = {
         privacy: {
           title: "Privacy assurances",
           helper:
-            "You stay in control with opt-in consent, encrypted exports, and a permanent audit trail (HIPAA/GDPR/PDPA).",
+            "You stay in control with per-campaign opt-in consent, revocation controls, and export history. Release remains disabled until privacy validation is approved.",
           bullets: {
             encrypt: "Exports are encrypted with expiring download links.",
             audit:
@@ -7141,6 +7170,8 @@ export const en = {
             "Export job queued. Monitor below for completion.",
           failedTitle: "Failed to export data",
           queueNotConfigured: "Export queue is not configured.",
+          releaseNotApproved:
+            "Research export is paused until an independent de-identification validation and release review are complete.",
           sectionRequired: "Select at least one export section.",
           startFailed:
             "We couldn't start that export. Please try again shortly.",
@@ -7226,12 +7257,20 @@ export const en = {
           "This lab result is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
         inRangeManyTemplate:
           "All {count} numeric lab results are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+        notAssessedOneTemplate:
+          "A source reference range was not provided, so Polaris did not assess whether {biomarker} is in range. Latest value: {value}{unit}{dateLabel}.",
+        notAssessedManyTemplate:
+          "Source reference ranges were not provided for {count} results, so Polaris did not assess whether they are in range. Latest {biomarker}: {value}{unit}{dateLabel}.",
       },
       statusLegend:
-        "Status compares the latest value to the reference range. Red means outside range.",
+        "Status compares the latest value only with the reference range recorded by the source. Red means outside range or source-flagged.",
       status: {
         noRange: "No Range Set",
         noRangeHelper: "Reference range not provided",
+        notAssessed: "Not assessed",
+        notAssessedHelper: "A source reference range was not provided",
+        flagged: "Flagged by source",
+        flaggedHelper: "The source marked this result as abnormal",
         above: "Above range",
         aboveHelper: "Target ≤ {max}",
         below: "Below range",

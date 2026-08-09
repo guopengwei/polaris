@@ -20,7 +20,7 @@ import {
 } from "~/lib/services/audit-log.server";
 import { adjustCredits, getCreditBalance } from "~/lib/services/credits.server";
 import { createAdminUserSchemas } from "~/lib/validations/admin-users";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminUserCreditsActionResponse } from "~/types/admin-users";
 import type { Route } from "./+types/index";
 
@@ -102,7 +102,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const session = await requireUser(request);
+  const session = await ensureFreshSession(request);
   const { user } = session;
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);

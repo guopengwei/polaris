@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useVoiceDictation } from "~/hooks/use-voice-dictation";
@@ -108,6 +108,10 @@ describe("useVoiceDictation", () => {
         })),
       },
     });
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "visible",
+    });
     installAudioContextMock();
   });
 
@@ -199,5 +203,152 @@ describe("useVoiceDictation", () => {
 
     expect(result.current.status).toBe("error");
     expect(result.current.error).toBe("microphone-unavailable");
+  });
+
+  it("closes every microphone resource when the hook unmounts", async () => {
+    const { result, unmount } = renderHook(() => useVoiceDictation());
+
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(result.current.status).toBe("listening");
+
+    unmount();
+
+    expect(audioProcess).toBeNull();
+    expect(stopTrack).toHaveBeenCalledOnce();
+    expect(closeSession).toHaveBeenCalledOnce();
+    expect(closeAudioContext).toHaveBeenCalledOnce();
+  });
+
+  it("stops streaming when the page becomes hidden", async () => {
+    const { result } = renderHook(() => useVoiceDictation());
+
+    await act(async () => {
+      await result.current.start();
+    });
+    const staleAudioProcess = audioProcess;
+    sendRealtimeInput.mockClear();
+
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "hidden",
+    });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(result.current.status).toBe("stopped");
+    expect(stopTrack).toHaveBeenCalledOnce();
+    expect(closeSession).toHaveBeenCalledOnce();
+    expect(sendRealtimeInput).toHaveBeenCalledWith({ audioStreamEnd: true });
+
+    act(() => {
+      staleAudioProcess?.({
+        inputBuffer: {
+          getChannelData: () => new Float32Array([0.25]),
+        },
+      });
+    });
+    expect(sendRealtimeInput).not.toHaveBeenCalledWith({
+      audio: expect.anything(),
+    });
+  });
+
+  it("stops streaming on pagehide", async () => {
+    const { result } = renderHook(() => useVoiceDictation());
+
+    await act(async () => {
+      await result.current.start();
+    });
+    act(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+
+    expect(result.current.status).toBe("stopped");
+    expect(stopTrack).toHaveBeenCalledOnce();
+    expect(closeSession).toHaveBeenCalledOnce();
+  });
+
+  it("stops a late microphone stream resolved after unmount", async () => {
+    let resolveStream: ((stream: MediaStream) => void) | undefined;
+    const pendingStream = new Promise<MediaStream>((resolve) => {
+      resolveStream = resolve;
+    });
+    const getUserMedia = vi.fn(() => pendingStream);
+    Object.defineProperty(globalThis.navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia },
+    });
+    const lateStopTrack = vi.fn();
+    const { result, unmount } = renderHook(() => useVoiceDictation());
+
+    let startPromise: Promise<void> | undefined;
+    act(() => {
+      startPromise = result.current.start();
+    });
+    expect(result.current.status).toBe("requesting-permission");
+
+    unmount();
+    resolveStream?.({
+      getTracks: () => [{ stop: lateStopTrack }],
+    } as unknown as MediaStream);
+    await startPromise;
+
+    expect(lateStopTrack).toHaveBeenCalledOnce();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not let a stale start clean up a newer listening session", async () => {
+    let resolveFirstToken: ((response: Response) => void) | undefined;
+    const firstTokenResponse = new Promise<Response>((resolve) => {
+      resolveFirstToken = resolve;
+    });
+    const tokenPayload = {
+      status: "success",
+      token: "ephemeral-token",
+      model: "gemini-3.1-flash-live-preview",
+      language: "en",
+      expiresAt: "2026-06-01T00:30:00.000Z",
+    };
+    globalThis.fetch = vi
+      .fn()
+      .mockImplementationOnce(() => firstTokenResponse)
+      .mockResolvedValueOnce(Response.json(tokenPayload)) as typeof fetch;
+    const firstTrackStop = vi.fn();
+    const secondTrackStop = vi.fn();
+    const getUserMedia = vi
+      .fn()
+      .mockResolvedValueOnce({
+        getTracks: () => [{ stop: firstTrackStop }],
+      })
+      .mockResolvedValueOnce({
+        getTracks: () => [{ stop: secondTrackStop }],
+      });
+    Object.defineProperty(globalThis.navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia },
+    });
+    const { result } = renderHook(() => useVoiceDictation());
+
+    let firstStart: Promise<void> | undefined;
+    act(() => {
+      firstStart = result.current.start();
+    });
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(result.current.status).toBe("listening");
+    expect(firstTrackStop).toHaveBeenCalledOnce();
+    expect(secondTrackStop).not.toHaveBeenCalled();
+
+    resolveFirstToken?.(Response.json(tokenPayload));
+    await firstStart;
+
+    expect(result.current.status).toBe("listening");
+    expect(secondTrackStop).not.toHaveBeenCalled();
+    expect(closeSession).not.toHaveBeenCalled();
   });
 });

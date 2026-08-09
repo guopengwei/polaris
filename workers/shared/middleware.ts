@@ -1,4 +1,5 @@
 import type { WorkerContext } from "./context";
+import { isHttpError } from "./errors";
 import { problemResponse } from "./http";
 import {
   createMetricsDispatcher,
@@ -90,7 +91,7 @@ export function createRequestMetricsMiddleware<
       write().httpRequest({
         method: context.request.method,
         path,
-        status: 500,
+        status: isHttpError(error) ? error.status : 500,
         durationMs,
         requestId: context.requestId,
         traceId: context.traceId,

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  type DeepSearchRoundResult,
   generateDeepSearchReport,
   runDeepSearchRound,
 } from "../workers/deep-search/gemini-grounding";
@@ -7,99 +8,301 @@ import {
   buildCitationDirectory,
   buildRoundScopedSourceId,
   resolveRoundSequence,
+  validateDeepSearchReportCitations,
 } from "../workers/deep-search/index";
+
+function groundedRound(input: {
+  roundNumber: number;
+  intent: DeepSearchRoundResult["intent"];
+  title: string;
+  url: string;
+  providerChunkIndex?: number;
+}): DeepSearchRoundResult {
+  return {
+    roundNumber: input.roundNumber,
+    intent: input.intent,
+    queryUsed: `q${input.roundNumber}`,
+    summary: `round ${input.roundNumber} summary`,
+    summarySourceIds: [],
+    assessmentStatus: "assessed",
+    keyFindings: [],
+    recommendations: [],
+    sources: [
+      {
+        id: "g1",
+        title: input.title,
+        url: input.url,
+        provenance: "provider_grounding",
+        providerChunkIndex: input.providerChunkIndex ?? 0,
+      },
+    ],
+    rawResponse: null,
+  };
+}
 
 describe("deep search citations", () => {
   it("scopes source IDs per round to avoid cross-round citation mismatches", () => {
     const directory = buildCitationDirectory([
-      {
+      groundedRound({
         roundNumber: 1,
         intent: "broad",
-        queryUsed: "q1",
-        summary: "round 1 summary",
-        keyFindings: [],
-        recommendations: [],
-        sources: [
-          {
-            id: "s1",
-            title: "Source A",
-            url: "https://example.com/a",
-          },
-        ],
-        rawResponse: null,
-      },
-      {
+        title: "Source A",
+        url: "https://provider.example/a",
+      }),
+      groundedRound({
         roundNumber: 2,
         intent: "deep_dive",
-        queryUsed: "q2",
-        summary: "round 2 summary",
-        keyFindings: [],
-        recommendations: [],
-        sources: [
-          {
-            id: "s1",
-            title: "Source B",
-            url: "https://example.com/b",
-          },
-        ],
-        rawResponse: null,
-      },
+        title: "Source B",
+        url: "https://provider.example/b",
+      }),
     ]);
 
-    expect(directory.sourceIdToKey.get(buildRoundScopedSourceId(1, "s1"))).toBe(
+    expect(directory.sourceIdToKey.get(buildRoundScopedSourceId(1, "g1"))).toBe(
       "[1]",
     );
-    expect(directory.sourceIdToKey.get(buildRoundScopedSourceId(2, "s1"))).toBe(
+    expect(directory.sourceIdToKey.get(buildRoundScopedSourceId(2, "g1"))).toBe(
       "[2]",
     );
   });
 
   it("deduplicates identical sources across rounds while keeping round-scoped source keys", () => {
     const directory = buildCitationDirectory([
-      {
+      groundedRound({
         roundNumber: 1,
         intent: "broad",
-        queryUsed: "q1",
-        summary: "round 1 summary",
-        keyFindings: [],
-        recommendations: [],
-        sources: [
-          {
-            id: "s1",
-            title: "Same Source",
-            url: "https://example.com/same",
-          },
-        ],
-        rawResponse: null,
-      },
-      {
+        title: "Same Source",
+        url: "https://provider.example/same",
+      }),
+      groundedRound({
         roundNumber: 2,
         intent: "deep_dive",
-        queryUsed: "q2",
-        summary: "round 2 summary",
-        keyFindings: [],
-        recommendations: [],
-        sources: [
-          {
-            id: "s1",
-            title: "Same Source (duplicate title)",
-            url: "https://example.com/same",
-          },
-        ],
-        rawResponse: null,
-      },
+        title: "Same Source (duplicate title)",
+        url: "https://provider.example/same",
+      }),
     ]);
 
     const round1Key = directory.sourceIdToKey.get(
-      buildRoundScopedSourceId(1, "s1"),
+      buildRoundScopedSourceId(1, "g1"),
     );
     const round2Key = directory.sourceIdToKey.get(
-      buildRoundScopedSourceId(2, "s1"),
+      buildRoundScopedSourceId(2, "g1"),
     );
 
     expect(round1Key).toBe("[1]");
     expect(round2Key).toBe("[1]");
     expect(directory.citations).toHaveLength(1);
+  });
+
+  it("derives citations from provider metadata and ignores model-authored URLs", async () => {
+    const summary = "A grounded search found one potentially relevant study.";
+    const statement =
+      "The study reported an outcome in a biomarker-defined population.";
+    const unsupportedAction =
+      "Start the study regimen immediately at a model-authored dose.";
+    const generateContent = vi.fn().mockResolvedValue({
+      text: JSON.stringify({
+        queryUsed: "biomarker study outcome",
+        roundSummary: summary,
+        keyFindings: [{ statement, sourceIds: ["s1"] }],
+        recommendations: [{ action: unsupportedAction, sourceIds: ["s1"] }],
+        sources: [
+          {
+            id: "s1",
+            title: "Fabricated model source",
+            url: "https://attacker.example/fabricated",
+          },
+        ],
+      }),
+      candidates: [
+        {
+          groundingMetadata: {
+            groundingChunks: [
+              {
+                web: {
+                  title: "Provider source",
+                  uri: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                },
+              },
+            ],
+            groundingSupports: [
+              {
+                segment: { text: summary },
+                groundingChunkIndices: [0],
+              },
+              {
+                segment: { text: statement },
+                groundingChunkIndices: [0],
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    const result = await runDeepSearchRound(
+      {
+        google: { models: { generateContent } } as never,
+      },
+      {
+        roundNumber: 1,
+        intent: "broad",
+        userQuery: "What evidence exists?",
+      },
+    );
+
+    expect(result.sources).toEqual([
+      expect.objectContaining({
+        id: "g1",
+        title: "Provider source",
+        url: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+        provenance: "provider_grounding",
+        providerChunkIndex: 0,
+      }),
+    ]);
+    expect(result.sources.map((source) => source.url)).not.toContain(
+      "https://attacker.example/fabricated",
+    );
+    expect(result.keyFindings[0]).toMatchObject({
+      sourceIds: ["g1"],
+      assessmentStatus: "assessed",
+    });
+    expect(result.recommendations[0]).toMatchObject({
+      sourceIds: [],
+      assessmentStatus: "insufficient_evidence",
+    });
+    expect(result.summarySourceIds).toEqual(["g1"]);
+    expect(result.assessmentStatus).toBe("assessed");
+  });
+
+  it("marks model claims insufficient when provider grounding metadata is absent", async () => {
+    const generateContent = vi.fn().mockResolvedValue({
+      text: JSON.stringify({
+        queryUsed: "unverified model answer",
+        roundSummary: "The model claims a result.",
+        keyFindings: [
+          {
+            statement: "An unsupported clinical claim.",
+            sourceIds: ["s1"],
+          },
+        ],
+        recommendations: [
+          { action: "An unsupported treatment directive.", sourceIds: ["s1"] },
+        ],
+        sources: [
+          {
+            id: "s1",
+            title: "Model-only source",
+            url: "https://example.com/model-only",
+          },
+        ],
+      }),
+    });
+
+    const result = await runDeepSearchRound(
+      {
+        google: { models: { generateContent } } as never,
+      },
+      { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+    );
+
+    expect(result.sources).toEqual([]);
+    expect(result.summary).toContain("Not assessed");
+    expect(result.assessmentStatus).toBe("insufficient_evidence");
+    expect(result.keyFindings[0]?.assessmentStatus).toBe(
+      "insufficient_evidence",
+    );
+    expect(result.keyFindings[0]?.statement).toContain("Not assessed");
+    expect(result.recommendations[0]?.assessmentStatus).toBe(
+      "insufficient_evidence",
+    );
+    expect(result.recommendations[0]?.action).toContain("Not assessed");
+  });
+
+  it("rejects sources without trusted provider provenance at persistence boundary", () => {
+    const forged = groundedRound({
+      roundNumber: 1,
+      intent: "broad",
+      title: "Model source",
+      url: "https://example.com/model-source",
+    });
+    forged.sources = [
+      {
+        id: "s1",
+        title: "Model source",
+        url: "https://example.com/model-source",
+      } as never,
+    ];
+
+    const directory = buildCitationDirectory([forged]);
+
+    expect(directory.citations).toEqual([]);
+    expect(directory.sourceIdToKey.size).toBe(0);
+  });
+
+  it("fails final reports closed on unknown citations, uncited claims, and URLs", () => {
+    const evidenceByCitationKey = new Map([
+      [
+        "[1]",
+        [
+          "A supported summary",
+          "A supported finding",
+          "A supported trial",
+          "Ask the treating team about the cited evidence",
+        ],
+      ],
+    ]);
+    const validReport = [
+      "## Executive Summary",
+      "A supported summary [1]",
+      "## Treatment Options",
+      "Not assessed — insufficient verified evidence.",
+      "## Clinical Evidence",
+      "A supported finding [1]",
+      "## Case Studies & Trials",
+      "A supported trial [1]",
+      "## Recommendations",
+      "Ask the treating team about the cited evidence [1]",
+    ].join("\n");
+
+    expect(
+      validateDeepSearchReportCitations(validReport, evidenceByCitationKey),
+    ).toBe(true);
+    expect(
+      validateDeepSearchReportCitations(
+        validReport.replace("evidence [1]", "evidence [2]"),
+        evidenceByCitationKey,
+      ),
+    ).toBe(false);
+    expect(
+      validateDeepSearchReportCitations(
+        validReport.replace("A supported finding [1]", "An uncited claim"),
+        evidenceByCitationKey,
+      ),
+    ).toBe(false);
+    expect(
+      validateDeepSearchReportCitations(
+        validReport.replace(
+          "A supported finding [1]",
+          "A hallucinated claim [1]",
+        ),
+        evidenceByCitationKey,
+      ),
+    ).toBe(false);
+    expect(
+      validateDeepSearchReportCitations(
+        `${validReport}\nhttps://attacker.example/source`,
+        evidenceByCitationKey,
+      ),
+    ).toBe(false);
+    expect(
+      validateDeepSearchReportCitations(
+        validReport.replaceAll(
+          /^(?!## ).+$/gm,
+          "Not assessed — insufficient verified evidence.",
+        ),
+        evidenceByCitationKey,
+      ),
+    ).toBe(false);
   });
 
   it("includes guideline context in grounded round prompts", async () => {

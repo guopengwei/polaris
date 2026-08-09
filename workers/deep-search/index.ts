@@ -52,6 +52,10 @@ const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 120;
 const DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS = 6_000;
+const INSUFFICIENT_EVIDENCE_MARKER =
+  "Not assessed — insufficient verified evidence.";
+const REPORT_DISCLOSURE =
+  "This output is informational and requires source verification and review by the licensed treating care team before any care decision.";
 const DEFAULT_ROUND_SEQUENCE: readonly RoundIntent[] = [
   "broad",
   "deep_dive",
@@ -502,7 +506,9 @@ async function processDeepSearchTask(
             roundNumber,
             intent,
             queryUsed: FALLBACK_QUERY_USED,
-            summary: DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
+            summary: INSUFFICIENT_EVIDENCE_MARKER,
+            summarySourceIds: [],
+            assessmentStatus: "not_assessed",
             keyFindings: [],
             recommendations: [],
             sources: [],
@@ -529,7 +535,7 @@ async function processDeepSearchTask(
       });
 
       if (summaryUsedFallback) {
-        logger.warn("Round summary missing from Gemini response", {
+        logger.warn("Round summary is missing or insufficiently grounded", {
           roundNumber,
           rawResponseChars: result.rawResponse?.length ?? 0,
         });
@@ -591,66 +597,103 @@ async function processDeepSearchTask(
       roundCount: roundResults.length,
       citationCount: citationDirectory.citations.length,
     });
-    let finalReport = await generateDeepSearchReport(
-      client,
-      {
-        userQuery: message.userQuery,
-        patientContext,
-        biomarkerContext: message.biomarkerContext,
-        guidelineSeed: guidelineSeedText,
-        language: jobLanguage,
-        rounds: roundResults.map((round) => {
-          const objective = getRoundObjective(round.intent);
-          return {
-            roundNumber: round.roundNumber,
-            goalLabel: objective.label,
-            summary: round.summary,
-            keyFindings: round.keyFindings.map((finding) => ({
-              statement: finding.statement,
-              citationKeys: finding.sourceIds
-                .map((id) =>
-                  citationDirectory.sourceIdToKey.get(
-                    buildRoundScopedSourceId(round.roundNumber, id),
-                  ),
-                )
-                .filter((key): key is string => Boolean(key)),
-            })),
-            recommendations: round.recommendations.map((rec) => ({
-              action: rec.action,
-              citationKeys: rec.sourceIds
-                .map((id) =>
-                  citationDirectory.sourceIdToKey.get(
-                    buildRoundScopedSourceId(round.roundNumber, id),
-                  ),
-                )
-                .filter((key): key is string => Boolean(key)),
-            })),
-          };
-        }),
-        citations: citationDirectory.citations.map((citation) => ({
-          citationKey: citation.citationKey,
-          title: citation.title,
-          url: citation.url ?? undefined,
-          summary: citation.summary ?? undefined,
-          publicationDate: citation.publicationDate ?? undefined,
-          authors: citation.authors ?? undefined,
-        })),
-      },
-      { model: finalReportModel },
-    );
-    finalReport = await applyFinalReportLanguageGuardrail(
-      client,
-      {
-        traceId: message.traceId,
-        expectedLanguage: jobLanguage,
-      },
-      finalReport,
-      finalReportModel,
-      logger,
-      metrics,
-      context.requestId,
-    );
-    finalReport = stripDeepSearchFinalReportPreamble(finalReport);
+    const finalReportInput = {
+      userQuery: message.userQuery,
+      patientContext,
+      biomarkerContext: message.biomarkerContext,
+      guidelineSeed: guidelineSeedText,
+      language: jobLanguage,
+      rounds: roundResults.map((round) => {
+        const objective = getRoundObjective(round.intent);
+        return {
+          roundNumber: round.roundNumber,
+          goalLabel: objective.label,
+          summary: round.summary,
+          summaryCitationKeys: round.summarySourceIds
+            .map((id) =>
+              citationDirectory.sourceIdToKey.get(
+                buildRoundScopedSourceId(round.roundNumber, id),
+              ),
+            )
+            .filter((key): key is string => Boolean(key)),
+          assessmentStatus: round.assessmentStatus,
+          keyFindings: round.keyFindings.map((finding) => ({
+            statement: finding.statement,
+            assessmentStatus: finding.assessmentStatus,
+            citationKeys: finding.sourceIds
+              .map((id) =>
+                citationDirectory.sourceIdToKey.get(
+                  buildRoundScopedSourceId(round.roundNumber, id),
+                ),
+              )
+              .filter((key): key is string => Boolean(key)),
+          })),
+          recommendations: round.recommendations.map((rec) => ({
+            action: rec.action,
+            assessmentStatus: rec.assessmentStatus,
+            citationKeys: rec.sourceIds
+              .map((id) =>
+                citationDirectory.sourceIdToKey.get(
+                  buildRoundScopedSourceId(round.roundNumber, id),
+                ),
+              )
+              .filter((key): key is string => Boolean(key)),
+          })),
+        };
+      }),
+      citations: citationDirectory.citations.map((citation) => ({
+        citationKey: citation.citationKey,
+        title: citation.title,
+        url: citation.url ?? undefined,
+        summary: citation.summary ?? undefined,
+        publicationDate: citation.publicationDate ?? undefined,
+        authors: citation.authors ?? undefined,
+      })),
+    } satisfies Parameters<typeof generateDeepSearchReport>[1];
+    const reportEvidenceByCitationKey =
+      buildReportEvidenceByCitationKey(finalReportInput);
+    let finalReportAssessmentStatus: "assessed" | "insufficient_evidence" =
+      "insufficient_evidence";
+    let finalReport = buildInsufficientEvidenceReport();
+
+    if (reportEvidenceByCitationKey.size > 0) {
+      const generatedReport = await generateDeepSearchReport(
+        client,
+        finalReportInput,
+        { model: finalReportModel },
+      );
+      const translatedReport = await applyFinalReportLanguageGuardrail(
+        client,
+        {
+          traceId: message.traceId,
+          expectedLanguage: jobLanguage,
+        },
+        generatedReport,
+        finalReportModel,
+        logger,
+        metrics,
+        context.requestId,
+      );
+      const candidateReport =
+        stripDeepSearchFinalReportPreamble(translatedReport);
+      if (
+        validateDeepSearchReportCitations(
+          candidateReport,
+          reportEvidenceByCitationKey,
+        )
+      ) {
+        finalReport = candidateReport;
+        finalReportAssessmentStatus = "assessed";
+      } else {
+        logger.error(
+          "Deep search final report failed citation validation; using insufficient-evidence report",
+          {
+            reportId: message.reportId,
+            allowedCitationCount: reportEvidenceByCitationKey.size,
+          },
+        );
+      }
+    }
 
     const completedAt = new Date();
     await db
@@ -665,6 +708,7 @@ async function processDeepSearchTask(
         metadata: JSON.stringify({
           ...metadataBase,
           completedAt: completedAt.toISOString(),
+          assessmentStatus: finalReportAssessmentStatus,
           lastRoundCount: roundResults.length,
           lastCompletedTraceId: message.traceId,
         }),
@@ -979,15 +1023,19 @@ export function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
 
   for (const round of rounds) {
     for (const source of round.sources) {
-      const identity = normaliseCitationIdentity(source);
+      const trustedUrl = normaliseTrustedProviderSourceUrl(source);
+      if (!trustedUrl) {
+        continue;
+      }
+      const identity = trustedUrl.toLowerCase();
       let citationKey = identity ? identityMap.get(identity) : undefined;
       if (!citationKey) {
         citationKey = `[${citations.length + 1}]`;
         citations.push({
           id: crypto.randomUUID(),
           citationKey,
-          title: source.title,
-          url: source.url ?? null,
+          title: source.title.trim() || new URL(trustedUrl).hostname,
+          url: trustedUrl,
           summary: source.snippet ?? null,
           publicationDate: source.publicationDate ?? null,
           accessedAt: parseDate(source.accessedAt),
@@ -1009,19 +1057,30 @@ export function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
   return { citations, sourceIdToKey };
 }
 
-function normaliseCitationIdentity(
+function normaliseTrustedProviderSourceUrl(
   source: DeepSearchRoundResult["sources"][0],
-) {
-  if (source.url) {
-    try {
-      const url = new URL(source.url.trim());
-      url.hash = "";
-      return url.toString().toLowerCase();
-    } catch {
-      return source.url.trim().toLowerCase();
-    }
+): string | null {
+  if (
+    source.provenance !== "provider_grounding" ||
+    !Number.isInteger(source.providerChunkIndex) ||
+    source.providerChunkIndex < 0
+  ) {
+    return null;
   }
-  return `${source.title.toLowerCase()}::${source.publicationDate ?? ""}`;
+  try {
+    const url = new URL(source.url.trim());
+    if (
+      (url.protocol !== "https:" && url.protocol !== "http:") ||
+      url.username ||
+      url.password
+    ) {
+      return null;
+    }
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 async function persistRoundSummary(
@@ -1033,30 +1092,50 @@ async function persistRoundSummary(
   const now = new Date();
   const keyFindings = round.keyFindings.map((finding) => ({
     statement: finding.statement,
-    rationale: finding.rationale ?? undefined,
+    rationale:
+      finding.assessmentStatus === "assessed" ? finding.rationale : undefined,
     focus: finding.focus ?? undefined,
-    citationKeys: finding.sourceIds
-      .map((id) =>
-        sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
-      )
-      .filter((key): key is string => Boolean(key)),
+    assessmentStatus: finding.assessmentStatus,
+    citationKeys:
+      finding.assessmentStatus === "assessed"
+        ? finding.sourceIds
+            .map((id) =>
+              sourceIdToKey.get(
+                buildRoundScopedSourceId(round.roundNumber, id),
+              ),
+            )
+            .filter((key): key is string => Boolean(key))
+        : [],
   }));
   const recommendations = round.recommendations.map((rec) => ({
     action: rec.action,
-    citationKeys: rec.sourceIds
-      .map((id) =>
-        sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
-      )
-      .filter((key): key is string => Boolean(key)),
+    assessmentStatus: rec.assessmentStatus,
+    citationKeys:
+      rec.assessmentStatus === "assessed"
+        ? rec.sourceIds
+            .map((id) =>
+              sourceIdToKey.get(
+                buildRoundScopedSourceId(round.roundNumber, id),
+              ),
+            )
+            .filter((key): key is string => Boolean(key))
+        : [],
   }));
-  const sourceKeys = new Set([
-    ...keyFindings.flatMap((finding) => finding.citationKeys),
-    ...recommendations.flatMap((rec) => rec.citationKeys),
-  ]);
+  const summaryCitationKeys = round.summarySourceIds
+    .map((id) =>
+      sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
+    )
+    .filter((key): key is string => Boolean(key));
+  const summaryAssessmentStatus =
+    summaryCitationKeys.length > 0
+      ? "assessed"
+      : round.assessmentStatus === "not_assessed"
+        ? "not_assessed"
+        : "insufficient_evidence";
   const summaryWithCitations =
-    sourceKeys.size > 0
-      ? `${round.summary.trim()} Sources: ${[...sourceKeys].join("")}`
-      : round.summary.trim();
+    summaryCitationKeys.length > 0
+      ? `${round.summary.trim()} Sources: ${summaryCitationKeys.join("")}`
+      : INSUFFICIENT_EVIDENCE_MARKER;
 
   const row = {
     id: crypto.randomUUID(),
@@ -1064,7 +1143,13 @@ async function persistRoundSummary(
     roundNumber: round.roundNumber,
     queryUsed: round.queryUsed,
     findingsSummary: summaryWithCitations,
-    searchResults: JSON.stringify({ keyFindings, recommendations }),
+    searchResults: JSON.stringify({
+      assessmentStatus: round.assessmentStatus,
+      summaryAssessmentStatus,
+      summaryCitationKeys,
+      keyFindings,
+      recommendations,
+    }),
     rawResponse: round.rawResponse,
     sourceCount: round.sources.length,
     completedAt: now,
@@ -1177,11 +1262,163 @@ function stripDeepSearchFinalReportPreamble(report: string): string {
   return trimmed;
 }
 
+function buildReportEvidenceByCitationKey(
+  input: Parameters<typeof generateDeepSearchReport>[1],
+): Map<string, string[]> {
+  const evidenceByCitationKey = new Map<string, string[]>();
+  const addEvidence = (text: string, citationKeys: string[]) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    for (const citationKey of citationKeys) {
+      const evidence = evidenceByCitationKey.get(citationKey) ?? [];
+      if (!evidence.includes(trimmed)) {
+        evidence.push(trimmed);
+      }
+      evidenceByCitationKey.set(citationKey, evidence);
+    }
+  };
+
+  for (const round of input.rounds) {
+    if (round.assessmentStatus === "assessed") {
+      addEvidence(round.summary, round.summaryCitationKeys);
+    }
+    for (const finding of round.keyFindings) {
+      if (finding.assessmentStatus === "assessed") {
+        addEvidence(finding.statement, finding.citationKeys);
+      }
+    }
+    for (const recommendation of round.recommendations) {
+      if (recommendation.assessmentStatus === "assessed") {
+        addEvidence(recommendation.action, recommendation.citationKeys);
+      }
+    }
+  }
+
+  return evidenceByCitationKey;
+}
+
+export function validateDeepSearchReportCitations(
+  report: string,
+  evidenceByCitationKey: ReadonlyMap<string, readonly string[]>,
+): boolean {
+  const allowed = new Set(evidenceByCitationKey.keys());
+  if (allowed.size === 0 || /https?:\/\//i.test(report)) {
+    return false;
+  }
+
+  const requiredHeadings = [
+    "## Executive Summary",
+    "## Treatment Options",
+    "## Clinical Evidence",
+    "## Case Studies & Trials",
+    "## Recommendations",
+  ];
+  const actualHeadings = report.match(/^## .+$/gm) ?? [];
+  if (
+    actualHeadings.length !== requiredHeadings.length ||
+    actualHeadings.some((heading, index) => heading !== requiredHeadings[index])
+  ) {
+    return false;
+  }
+
+  const numericReferences = report.match(/\[\d+\]/g) ?? [];
+  if (numericReferences.some((reference) => !allowed.has(reference))) {
+    return false;
+  }
+
+  let currentSection: string | null = null;
+  let groundedEvidenceLineCount = 0;
+  const contentCountBySection = new Map<string, number>();
+  for (const rawLine of report.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (requiredHeadings.includes(line)) {
+      currentSection = line;
+      contentCountBySection.set(line, 0);
+      continue;
+    }
+    if (!currentSection || line.startsWith("#")) {
+      return false;
+    }
+
+    const normalisedLine = normaliseReportEvidenceText(line);
+    const isAssessmentMarker =
+      normalisedLine ===
+      normaliseReportEvidenceText(INSUFFICIENT_EVIDENCE_MARKER);
+    const isDisclosure =
+      normalisedLine === normaliseReportEvidenceText(REPORT_DISCLOSURE);
+    const isLabel = /^\*{0,2}key takeaways:?\*{0,2}$/i.test(line);
+    const lineCitationKeys = [...allowed].filter((key) => line.includes(key));
+    const matchesGroundedEvidence = lineCitationKeys.some((citationKey) =>
+      (evidenceByCitationKey.get(citationKey) ?? []).some(
+        (evidence) => normaliseReportEvidenceText(evidence) === normalisedLine,
+      ),
+    );
+    if (
+      !isAssessmentMarker &&
+      !isDisclosure &&
+      !isLabel &&
+      !matchesGroundedEvidence
+    ) {
+      return false;
+    }
+    if (matchesGroundedEvidence) {
+      groundedEvidenceLineCount += 1;
+    }
+    contentCountBySection.set(
+      currentSection,
+      (contentCountBySection.get(currentSection) ?? 0) + 1,
+    );
+  }
+
+  return (
+    groundedEvidenceLineCount > 0 &&
+    requiredHeadings.every(
+      (heading) => (contentCountBySection.get(heading) ?? 0) > 0,
+    )
+  );
+}
+
+function normaliseReportEvidenceText(value: string): string {
+  return value
+    .replace(/\[\d+\]/g, "")
+    .replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/, "")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+function buildInsufficientEvidenceReport(): string {
+  return [
+    "## Executive Summary",
+    INSUFFICIENT_EVIDENCE_MARKER,
+    "",
+    "## Treatment Options",
+    INSUFFICIENT_EVIDENCE_MARKER,
+    "",
+    "## Clinical Evidence",
+    INSUFFICIENT_EVIDENCE_MARKER,
+    "",
+    "## Case Studies & Trials",
+    INSUFFICIENT_EVIDENCE_MARKER,
+    "",
+    "## Recommendations",
+    INSUFFICIENT_EVIDENCE_MARKER,
+    "",
+    REPORT_DISCLOSURE,
+  ].join("\n");
+}
+
 function isFallbackRoundSummary(summary: string | null | undefined) {
   if (!summary) {
     return true;
   }
-  return summary.trim() === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY;
+  const trimmed = summary.trim();
+  return (
+    trimmed === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY ||
+    trimmed === INSUFFICIENT_EVIDENCE_MARKER
+  );
 }
 
 function parseDate(input: string | undefined | null): Date | null {

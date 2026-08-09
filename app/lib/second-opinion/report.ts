@@ -1,3 +1,4 @@
+import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type {
   Confidence,
   NCCNCategory,
@@ -20,11 +21,14 @@ export function normalizeSecondOpinionReport(
   fallbackCopy: SecondOpinionFallbackCopy,
 ): SecondOpinionPayload {
   const fallback = createFallbackSecondOpinionReport(fallbackCopy);
-  if (!report) {
+  const validated = normalizeSecondOpinionPayload(report);
+  if (!validated) {
     return fallback;
   }
+  report = validated;
 
   return {
+    assessmentStatus: report.assessmentStatus,
     executiveSummary: report.executiveSummary ?? fallback.executiveSummary,
     overallConfidence: normaliseConfidence(
       report.overallConfidence,
@@ -139,10 +143,11 @@ export function createFallbackSecondOpinionReport(
   copy: SecondOpinionFallbackCopy,
 ): SecondOpinionPayload {
   return {
+    assessmentStatus: "not_assessed",
     executiveSummary: copy.executiveSummary,
     overallConfidence: "moderate",
     diagnosticCertainty: {
-      assessment: "needs_verification",
+      assessment: "not_assessed",
       confidence: "moderate",
       explanation: copy.diagnosticCertaintyExplanation,
       differentialDiagnoses: [],
@@ -196,6 +201,7 @@ function normaliseDiagnosticCertaintyAssessment(
   const normalized = normaliseEnumInput(value);
   if (normalized === "high") return "high";
   if (normalized === "moderate" || normalized === "medium") return "moderate";
+  if (normalized === "not_assessed") return "not_assessed";
   if (
     normalized === "needs_verification" ||
     normalized.includes("verify") ||

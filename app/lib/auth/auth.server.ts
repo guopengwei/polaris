@@ -2,7 +2,6 @@ import { env as runtimeEnv } from "cloudflare:workers";
 import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { createFieldAttribute } from "better-auth/db";
 import { cache } from "react";
 import { PENDING_USER_ROLE, userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -10,6 +9,7 @@ import { env as appEnv, isProduction } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 
 // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects its internal ZodType interface.
@@ -29,15 +29,15 @@ const options = {
     user: {
       create: {
         async before(user) {
-          if (!user.role) {
-            return {
-              data: {
-                ...user,
-                role: PENDING_USER_ROLE,
-              },
-            };
-          }
-          return { data: user };
+          return {
+            data: {
+              ...user,
+              role: PENDING_USER_ROLE,
+              isProfessional: false,
+              isProxy: false,
+              proxyOwnerId: null,
+            },
+          };
         },
       },
     },
@@ -143,38 +143,54 @@ const options = {
   account: {
     accountLinking: {
       enabled: true,
-      allowDifferentEmails: true,
+      allowDifferentEmails: false,
       trustedProviders: ["google"],
     },
   },
   user: {
     additionalFields: {
-      role: createFieldAttribute("string", {
+      role: {
+        type: "string",
         required: true,
+        input: false,
+        defaultValue: PENDING_USER_ROLE,
         validator: {
           input: roleValidator,
           output: roleValidator,
         },
-      }),
-      preferredLanguage: createFieldAttribute("string", {
+      },
+      preferredLanguage: {
+        type: "string",
         required: false,
         validator: {
           input: preferredLanguageValidator,
           output: preferredLanguageValidator,
         },
-      }),
-      isProfessional: createFieldAttribute("boolean", {
+      },
+      isProfessional: {
+        type: "boolean",
         required: false,
-      }),
-      isProxy: createFieldAttribute("boolean", {
+        input: false,
+      },
+      isProxy: {
+        type: "boolean",
         required: false,
-      }),
-      proxyOwnerId: createFieldAttribute("string", {
+        input: false,
+      },
+      proxyOwnerId: {
+        type: "string",
         required: false,
-      }),
+        input: false,
+      },
     },
     deleteUser: {
       enabled: true,
+      beforeDelete: async (user) => {
+        await deleteAccountR2Artifacts({
+          accountId: user.id,
+          env: runtimeEnv as Env,
+        });
+      },
       afterDelete: async (user) => {
         if (user.image) {
           await deleteUserImageFromR2(user.image);
@@ -184,7 +200,10 @@ const options = {
   },
   rateLimit: {
     enabled: true,
-    storage: "secondary-storage",
+    // Better Auth's database storage uses a conditional atomic increment.
+    // Cloudflare KV has no atomic consume primitive, so the previous
+    // secondary-storage path could be bypassed by concurrent requests.
+    storage: "database",
     window: 60, // time window in seconds
     max: 10, // max requests in the window
   },
@@ -206,7 +225,10 @@ const options = {
     updateAge: appEnv.SESSION_UPDATE_AGE_SECONDS,
     freshAge: appEnv.SESSION_FRESH_AGE_SECONDS,
     cookieCache: {
-      enabled: appEnv.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS > 0,
+      // PHI and privileged-role changes must observe revocation immediately.
+      // A signed cookie cache can otherwise outlive a server-side role/session
+      // change for its full max-age window.
+      enabled: false,
       maxAge: appEnv.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS,
     },
     storeSessionInDatabase: true,

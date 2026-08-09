@@ -43,6 +43,7 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
+    "INTERNAL_API_HTTP_ENABLED": "false",
     "BETTER_AUTH_URL": "https://polaris.dpath.ai",
     "ALLOWED_ORIGINS": "https://polaris.dpath.ai",
     "SESSION_MAX_AGE_SECONDS": "1209600",
@@ -54,6 +55,7 @@
     "staging": {
       "vars": {
         "ENVIRONMENT": "staging",
+        "INTERNAL_API_HTTP_ENABLED": "false",
         "BETTER_AUTH_URL": "https://polaris.dpath.ai",
         "ALLOWED_ORIGINS": "https://polaris.dpath.ai",
         "SESSION_MAX_AGE_SECONDS": "1209600",
@@ -65,6 +67,7 @@
     "development": {
       "vars": {
         "ENVIRONMENT": "development",
+        "INTERNAL_API_HTTP_ENABLED": "false",
         "BETTER_AUTH_URL": "https://polaris.dpath.ai",
         "ALLOWED_ORIGINS": "https://polaris.dpath.ai",
         "SESSION_MAX_AGE_SECONDS": "1209600",

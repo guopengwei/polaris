@@ -793,6 +793,12 @@ describe("messaging service", () => {
     expect(notifications).toHaveLength(1);
     expect(notifications[0]?.to).toBe(`${proxyOwnerId}@example.com`);
     expect(notifications[0]?.to).not.toContain("@proxy.polaris.internal");
+    expect(notifications[0]?.subject).toBe("New secure message in Polaris");
+    expect(notifications[0]?.data).not.toContain(
+      "Proxy patient message notification check.",
+    );
+    expect(notifications[0]?.data).not.toContain("senderName");
+    expect(notifications[0]?.data).not.toContain("firstName");
   });
 });
 const DEFAULT_CAREGIVER_ROLE = CAREGIVER_ROLE_VALUES[0];

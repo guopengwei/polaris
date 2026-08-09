@@ -3,14 +3,54 @@ type UnknownRecord = Record<string, unknown>;
 const SAFE_ID_KEYS = new Set(["traceid", "jobid", "messagetraceid"]);
 const URL_KEYS = new Set(["url", "requesturl", "referer"]);
 
-function stripUrlQuery(value: string) {
+const UUID_PATH_SEGMENT =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const LONG_HEX_PATH_SEGMENT = /^[0-9a-f]{24,}$/i;
+
+function shouldRedactPathSegment(segment: string, previousSegments: string[]) {
+  const previous = previousSegments.at(-1);
+  const beforePrevious = previousSegments.at(-2);
+  if (
+    (beforePrevious === "upload" && previous === "managed-patient") ||
+    previous === "managed-patient-upload-links"
+  ) {
+    return true;
+  }
+  if (UUID_PATH_SEGMENT.test(segment) || LONG_HEX_PATH_SEGMENT.test(segment)) {
+    return true;
+  }
+  return (
+    segment.length >= 24 &&
+    /[a-z]/.test(segment) &&
+    (/[A-Z]/.test(segment) || /\d/.test(segment))
+  );
+}
+
+function sanitizePathname(pathname: string) {
+  const safeSegments: string[] = [];
+  for (const encodedSegment of pathname.split("/")) {
+    let segment = encodedSegment;
+    try {
+      segment = decodeURIComponent(encodedSegment);
+    } catch {
+      // Preserve the encoded form and apply the generic checks below.
+    }
+    safeSegments.push(
+      shouldRedactPathSegment(segment, safeSegments)
+        ? "[REDACTED]"
+        : encodedSegment,
+    );
+  }
+  return safeSegments.join("/");
+}
+
+export function sanitizeUrlForLogging(value: string) {
   try {
     const url = new URL(value);
-    url.search = "";
-    url.hash = "";
-    return url.toString();
+    return `${url.origin}${sanitizePathname(url.pathname)}`;
   } catch {
-    return value.split("?")[0]?.split("#")[0] ?? value;
+    const pathname = value.split("?")[0]?.split("#")[0] ?? value;
+    return sanitizePathname(pathname);
   }
 }
 
@@ -81,7 +121,7 @@ function redactValue(
   }
 
   if (key && URL_KEYS.has(key.toLowerCase()) && typeof value === "string") {
-    return stripUrlQuery(value);
+    return sanitizeUrlForLogging(value);
   }
 
   if (typeof value === "string" && looksLikeEmail(value)) {

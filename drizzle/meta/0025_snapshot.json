@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "26e1e77c-7566-4aca-a020-242a0354f936",
-  "prevId": "d5eacc0e-3d6d-4139-9fd8-db9a5d6e8852",
+  "prevId": "5b82d1de-8118-45cf-914f-f076afdd05ba",
   "tables": {
     "account": {
       "name": "account",

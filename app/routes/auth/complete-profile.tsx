@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
+import { and, eq } from "drizzle-orm";
 import { useMemo, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -15,13 +16,17 @@ import { LegalModal } from "~/components/legal/legal-modal";
 import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { serverAuth } from "~/lib/auth/auth.server";
+import { resolvePostProfileRedirectTarget } from "~/lib/auth/redirects";
 import {
   isSignUpRole,
   isValidUserRole,
+  PENDING_USER_ROLE,
   SIGN_UP_ROLE_VALUES,
   type SignUpRole,
   signUpRoleSchema,
 } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { user } from "~/lib/database/schema";
 import { isLanguageCode, SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -69,7 +74,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!session?.user) {
     throw redirect("/auth/sign-in");
   }
-
   if (isValidUserRole(session.user.role)) {
     throw redirect("/dashboard");
   }
@@ -92,6 +96,9 @@ export async function action({ request }: ActionFunctionArgs) {
   if (!session?.user) {
     throw redirect("/auth/sign-in");
   }
+  if (isValidUserRole(session.user.role)) {
+    throw redirect("/dashboard");
+  }
 
   const { language } = await resolveRequestLanguage(request);
   const dictionary = getMergedDictionary(language);
@@ -109,10 +116,26 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   let updatedSessionHeaders: Headers | null = null;
+  let roleTransitioned = false;
   try {
+    const [updatedRole] = await db
+      .update(user)
+      .set({
+        role: submission.value.role,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(eq(user.id, session.user.id), eq(user.role, PENDING_USER_ROLE)),
+      )
+      .returning({ id: user.id });
+
+    if (!updatedRole) {
+      throw new Error("pending_role_transition_rejected");
+    }
+    roleTransitioned = true;
+
     const updateResult = await serverAuth.api.updateUser({
       body: {
-        role: submission.value.role,
         preferredLanguage: submission.value.preferredLanguage,
       },
       headers: request.headers,
@@ -121,6 +144,17 @@ export async function action({ request }: ActionFunctionArgs) {
     });
     updatedSessionHeaders = updateResult.headers;
   } catch (error) {
+    if (roleTransitioned) {
+      await db
+        .update(user)
+        .set({ role: PENDING_USER_ROLE, updatedAt: new Date() })
+        .where(
+          and(
+            eq(user.id, session.user.id),
+            eq(user.role, submission.value.role),
+          ),
+        );
+    }
     console.error("Failed to update role", error);
     return data(
       submission.reply({
@@ -132,7 +166,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   const url = new URL(request.url);
   const next = url.searchParams.get("next");
-  const safeRedirect = next?.startsWith("/") ? next : "/dashboard";
+  const safeRedirect = resolvePostProfileRedirectTarget(next);
 
   const response = redirect(safeRedirect);
   if (updatedSessionHeaders) {

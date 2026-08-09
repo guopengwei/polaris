@@ -114,13 +114,48 @@ describe("normalizeGuidelineAnalysisPayload", () => {
     expect(normalizeGuidelineAnalysisPayload("nope")).toBeNull();
     expect(normalizeGuidelineAnalysisPayload([])).toBeNull();
   });
+
+  it("preserves explicit insufficient-evidence status without a numeric score", () => {
+    const payload = {
+      diagnosis: {
+        oneLineSummary: "Key source records are missing.",
+        tnmStaging: null,
+        molecularProfile: [],
+        criticalDataGaps: [],
+      },
+      treatmentStrategy: {
+        decisionTree: [],
+        visualTimeline: [],
+        clinicalTrialKeywords: [],
+      },
+      toxicityManagement: { sideEffectMatrix: [], prehabilitationPlan: [] },
+      holisticCare: {
+        nutritionalStrategy: {
+          dietaryApproach: "Not assessed from the supplied evidence.",
+          specificRecommendations: [],
+          supplementInteractions: [],
+        },
+        psychosocial: {
+          heritableRiskAnalysis: "Not assessed from the supplied evidence.",
+          familialPattern: "likely_sporadic",
+          caregiverGuidance: "Ask the treating team to review source records.",
+        },
+      },
+      questionsForDoctor: [],
+      overallAssessment: "insufficient_evidence",
+      complianceScore: null,
+      executiveSummary: "The supplied evidence is insufficient to assess care.",
+    };
+
+    expect(normalizeGuidelineAnalysisPayload(payload)).toEqual(payload);
+  });
 });
 
 describe("coerceGuidelineAnalysisPayload", () => {
   it("returns a safe fallback payload when normalization fails", () => {
     const coerced = coerceGuidelineAnalysisPayload("invalid");
-    expect(coerced.overallAssessment).toBe("critical_gaps");
-    expect(coerced.complianceScore).toBe(0);
+    expect(coerced.overallAssessment).toBe("not_assessed");
+    expect(coerced.complianceScore).toBeNull();
     expect(coerced.executiveSummary).toBe("");
     expect(coerced.diagnosis.molecularProfile).toEqual([]);
   });

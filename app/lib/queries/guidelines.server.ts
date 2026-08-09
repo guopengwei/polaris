@@ -5,14 +5,14 @@ import type {
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
-import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 // Legacy format (for backward compatibility)
 export type GuidelineSections = {
   overallAssessment?: string;
-  complianceScore?: number;
+  complianceScore?: number | null;
   recommendations?: string[];
   gaps?: string[];
   education?: string[];
@@ -93,9 +93,13 @@ export async function fetchGuidelineAnalyses(
     .orderBy(desc(guidelineAnalysisRuns.generatedAt));
 
   return rows.map((run) => {
-    const comprehensiveReport = normalizeGuidelineAnalysisPayload(
+    const comprehensiveReport = validateGuidelineAnalysisPayload(
       safeParseJson(run.analysis),
     );
+    const status =
+      run.status === "completed" && !comprehensiveReport
+        ? "failed"
+        : run.status;
 
     return {
       id: run.id,
@@ -108,7 +112,7 @@ export async function fetchGuidelineAnalyses(
       executiveSummary: comprehensiveReport?.executiveSummary ?? null,
       overallAssessment: comprehensiveReport?.overallAssessment ?? null,
       complianceScore: comprehensiveReport?.complianceScore ?? null,
-      status: run.status,
+      status,
       currentStage: run.currentStage,
       generatedAt: toIsoString(run.generatedAt),
     };
@@ -144,6 +148,7 @@ export async function fetchGuidelineJobs(
       analysisStatus: guidelineAnalysisRuns.status,
       analysisGeneratedAt: guidelineAnalysisRuns.generatedAt,
       analysisUpdatedAt: guidelineAnalysisRuns.updatedAt,
+      analysis: guidelineAnalysisRuns.analysis,
     })
     .from(guidelineJobs)
     .leftJoin(
@@ -165,15 +170,28 @@ export async function fetchGuidelineJobs(
 
   return rows.map((row) => {
     const jobStatus = row.job.status as GuidelineJobView["status"];
+    const analysis = validateGuidelineAnalysisPayload(
+      safeParseJson(row.analysis),
+    );
+    const result = safeParseJson(row.job.result);
+    const resultAnalysis = extractAnalysisPayload(result);
     const analysisCompletedAt =
       row.analysisGeneratedAt ?? row.analysisUpdatedAt ?? null;
     const analysisCompletedAfterJob =
       row.job.type === "analysis" &&
       (jobStatus === "queued" || jobStatus === "processing") &&
       row.analysisStatus === "completed" &&
+      analysis !== null &&
       analysisCompletedAt !== null &&
       analysisCompletedAt.getTime() >= row.job.queuedAt.getTime();
-    const status = analysisCompletedAfterJob ? "completed" : jobStatus;
+    const status = analysisCompletedAfterJob
+      ? "completed"
+      : row.job.type === "analysis" &&
+          jobStatus === "completed" &&
+          !analysis &&
+          !resultAnalysis
+        ? "failed"
+        : jobStatus;
     const completedAt = analysisCompletedAfterJob
       ? (row.job.completedAt ?? analysisCompletedAt)
       : row.job.completedAt;
@@ -189,17 +207,32 @@ export async function fetchGuidelineJobs(
       status,
       currentStage: (analysisCompletedAfterJob
         ? "completed"
-        : row.analysisStage) as GuidelineJobView["currentStage"],
+        : analysis
+          ? row.analysisStage
+          : null) as GuidelineJobView["currentStage"],
       attempts: row.job.attempts ?? 0,
       maxAttempts: row.job.maxAttempts ?? 5,
       lastError: row.job.lastError,
       payload: safeParseJson<Record<string, unknown>>(row.job.payload),
-      result: safeParseJson(row.job.result),
+      result,
       queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
       startedAt: toIsoString(row.job.startedAt),
       completedAt: toIsoString(completedAt),
     };
   });
+}
+
+function extractAnalysisPayload(
+  result: unknown,
+): GuidelineAnalysisPayload | null {
+  if (!isRecord(result)) return null;
+  return validateGuidelineAnalysisPayload(
+    "analysis" in result ? result.analysis : result,
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

@@ -123,7 +123,8 @@ export async function loader({
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
 
   let env = context.cloudflare?.env as Env | undefined;
   if (!env) {
@@ -140,9 +141,9 @@ export async function loader({
   );
 
   const [sources, tasks, patientName] = await Promise.all([
-    getTumorBoardSources(proxyPatientId),
-    listMolecularTumorBoardTasks(proxyPatientId),
-    getProxyPatientName(proxyPatientId),
+    getTumorBoardSources(patientId),
+    listMolecularTumorBoardTasks(patientId),
+    getProxyPatientName(patientId),
   ]);
 
   return data<LoaderData>({

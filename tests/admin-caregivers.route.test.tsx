@@ -8,6 +8,7 @@ const mockUpdateAdminCaregiver = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
+  ensureFreshSession: mockRequireUser,
 }));
 
 vi.mock("~/lib/i18n/server", () => ({
