@@ -68,8 +68,18 @@ export class PhiAnonymizer {
   }
 
   private removeNames(text: string): string {
+    // Redact explicitly labelled names before broad title-case matching. Clinical
+    // exports commonly use uppercase and "SURNAME, GIVEN" formats.
     let output = text.replace(
-      /\b(Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.|Rev\.)\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)*/g,
+      /\b(patient|name|client)\s*:\s*(?:[A-Z][A-Z'’-]{1,}(?:\s+[A-Z][A-Z'’-]{1,}){0,3},\s*[A-Z][A-Z'’-]{1,}(?:\s+[A-Z][A-Z'’-]{1,}){0,3}|[A-Z][A-Za-z'’-]{1,}(?:\s+[A-Z][A-Za-z'’-]{1,}){1,4})\b/giu,
+      "$1: [NAME]",
+    );
+    output = output.replace(
+      /\b(?:Mr\.?|Mrs\.?|Ms\.?|Dr\.?|Prof\.?|Rev\.?)\s+(?:[A-Z][A-Za-z'’-]{1,})(?:\s+[A-Z][A-Za-z'’-]{1,}){0,4}\b/gu,
+      "[NAME]",
+    );
+    output = output.replace(
+      /\b[A-Z][A-Z'’-]{1,},\s*[A-Z][A-Z'’-]{1,}(?:\s+[A-Z][A-Z'’-]{1,}){0,3}\b/gu,
       "[NAME]",
     );
     output = output.replace(
@@ -80,10 +90,6 @@ export class PhiAnonymizer {
         }
         return "[NAME]";
       },
-    );
-    output = output.replace(
-      /(patient|name|client):\s*[A-Z][a-z]+\s+[A-Z][a-z]+/gi,
-      "$1: [NAME]",
     );
     return output;
   }
@@ -105,6 +111,10 @@ export class PhiAnonymizer {
       output = output.replace(/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/g, "[DATE]");
       output = output.replace(
         /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\b/gi,
+        "[DATE]",
+      );
+      output = output.replace(
+        /\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}\b/gi,
         "[DATE]",
       );
       output = output.replace(/\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/g, "[DATE]");
@@ -163,7 +173,7 @@ export class PhiAnonymizer {
   }
 
   private removeMedicalRecordNumbers(text: string): string {
-    return text.replace(/\bMRN[:\s]*\d+\b/gi, "MRN: [REDACTED]");
+    return text.replace(/\bMRN\s*[:#]?\s*[A-Z0-9][A-Z0-9-]{2,}\b/gi, "MRN: [REDACTED]");
   }
 
   private removeHealthPlanNumbers(text: string): string {
