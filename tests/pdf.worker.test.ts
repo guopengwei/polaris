@@ -220,7 +220,7 @@ describe("pdf worker", () => {
     expect(await r2Object?.arrayBuffer()).toBeTruthy();
   });
 
-  it("writes a patient education PDF to R2 and persists pdf_key", async () => {
+  it("blocks legacy patient education artifacts from PDF release", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
     const now = new Date();
@@ -301,9 +301,12 @@ describe("pdf worker", () => {
       .from(llmJobs)
       .where(eq(llmJobs.id, jobId));
 
-    expect(updatedJob?.pdfKey).toBe(
-      `reports/${patientId}/patient-education/${jobId}.pdf`,
-    );
+    expect(updatedJob?.pdfKey).toBe("failed");
+    expect(
+      await context.env.R2.get(
+        `reports/${patientId}/patient-education/${jobId}.pdf`,
+      ),
+    ).toBeNull();
   });
 
   it("marks deep-search report as failed when report body is missing", async () => {
