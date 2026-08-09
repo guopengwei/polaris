@@ -2,7 +2,6 @@ import {
   getGuidelineAliasSearchPhrases,
   normalizeGuidelineIdentifier,
   resolveCanonicalGuidelineId,
-  tokenizeGuidelineIdentifier,
 } from "~/lib/guidelines/nccn-aliases";
 
 export type GuidelineRecommendation = {
@@ -12,6 +11,7 @@ export type GuidelineRecommendation = {
 };
 
 const MAX_GUIDELINE_RECOMMENDATIONS = 5;
+export const MIN_SELECTABLE_GUIDELINE_CONFIDENCE = 0.5;
 const RECOMMENDATION_CONTAINER_KEYS = [
   "recommendations",
   "guidelines",
@@ -49,6 +49,10 @@ export function extractGuidelineRecommendations(
     .filter(
       (candidate): candidate is RankedRecommendation => candidate !== null,
     )
+    .filter(
+      (candidate) =>
+        candidate.confidence >= MIN_SELECTABLE_GUIDELINE_CONFIDENCE,
+    )
     .sort((left, right) => {
       if (right.confidence !== left.confidence) {
         return right.confidence - left.confidence;
@@ -76,84 +80,6 @@ export function extractGuidelineRecommendations(
   return deduped;
 }
 
-export function buildGuidelineRecommendationFallback(
-  summary: string,
-  guidelineNames: readonly string[],
-  limit: number,
-  excludedGuidelineIds: ReadonlySet<string> = new Set<string>(),
-): GuidelineRecommendation[] {
-  const boundedLimit = clampLimit(limit);
-  const summaryTokens = new Set(tokenizeGuidelineIdentifier(summary));
-
-  return guidelineNames
-    .filter((guidelineId) => !excludedGuidelineIds.has(guidelineId))
-    .map((guidelineId, index) => {
-      const score = scoreGuidelineAgainstSummary(guidelineId, summaryTokens);
-      return {
-        guidelineId,
-        score,
-        index,
-      };
-    })
-    .sort((left, right) => {
-      if (right.score !== left.score) {
-        return right.score - left.score;
-      }
-      return left.index - right.index;
-    })
-    .slice(0, boundedLimit)
-    .map(({ guidelineId, score }) => ({
-      guidelineId,
-      rationale:
-        score > 0
-          ? "Fallback recommendation based on patient summary keyword overlap."
-          : "Unable to determine relevance from patient summary.",
-      confidence: score > 0 ? 0.2 : 0,
-    }));
-}
-
-export function mergeGuidelineRecommendations(
-  primary: readonly GuidelineRecommendation[],
-  fallback: readonly GuidelineRecommendation[],
-  limit: number,
-): GuidelineRecommendation[] {
-  const boundedLimit = clampLimit(limit);
-  const merged: GuidelineRecommendation[] = [];
-  const seen = new Set<string>();
-
-  for (const recommendation of primary) {
-    if (seen.has(recommendation.guidelineId)) {
-      continue;
-    }
-    seen.add(recommendation.guidelineId);
-    merged.push({
-      guidelineId: recommendation.guidelineId,
-      rationale: recommendation.rationale,
-      confidence: clampConfidence(recommendation.confidence),
-    });
-    if (merged.length >= boundedLimit) {
-      return merged;
-    }
-  }
-
-  for (const recommendation of fallback) {
-    if (seen.has(recommendation.guidelineId)) {
-      continue;
-    }
-    seen.add(recommendation.guidelineId);
-    merged.push({
-      guidelineId: recommendation.guidelineId,
-      rationale: recommendation.rationale,
-      confidence: clampConfidence(recommendation.confidence),
-    });
-    if (merged.length >= boundedLimit) {
-      break;
-    }
-  }
-
-  return merged;
-}
-
 function normalizeRecommendation(
   candidate: unknown,
   order: number,
@@ -177,12 +103,16 @@ function normalizeRecommendation(
   const rationale =
     typeof record.rationale === "string" && record.rationale.trim().length > 0
       ? record.rationale.trim()
-      : "Matched based on patient summary";
+      : null;
+  const confidence = normalizeConfidence(record.confidence);
+  if (!rationale || confidence === null) {
+    return null;
+  }
 
   return {
     guidelineId,
     rationale,
-    confidence: normalizeConfidence(record.confidence),
+    confidence,
     order,
   };
 }
@@ -200,17 +130,16 @@ function readGuidelineIdentifier(
   return null;
 }
 
-function normalizeConfidence(value: unknown): number {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return clampConfidence(value);
+function normalizeConfidence(value: unknown): number | null {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < 0 ||
+    value > 1
+  ) {
+    return null;
   }
-  if (typeof value === "string") {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) {
-      return clampConfidence(parsed);
-    }
-  }
-  return 0.5;
+  return clampConfidence(value);
 }
 
 function clampConfidence(value: number): number {
@@ -321,30 +250,4 @@ function resolveGuidelineId(
     return null;
   }
   return normalizedMatch;
-}
-
-function scoreGuidelineAgainstSummary(
-  guidelineId: string,
-  summaryTokens: ReadonlySet<string>,
-): number {
-  const tokens = [
-    ...tokenizeGuidelineIdentifier(guidelineId),
-    ...getGuidelineAliasSearchPhrases(guidelineId).flatMap((alias) =>
-      tokenizeGuidelineIdentifier(alias),
-    ),
-  ];
-  let score = 0;
-  const seen = new Set<string>();
-
-  for (const token of tokens) {
-    if (seen.has(token)) {
-      continue;
-    }
-    seen.add(token);
-    if (summaryTokens.has(token)) {
-      score += token.length;
-    }
-  }
-
-  return score;
 }
