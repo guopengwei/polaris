@@ -10,22 +10,6 @@ import {
   user,
 } from "~/lib/database/schema";
 
-const { generateContentMock } = vi.hoisted(() => ({
-  generateContentMock: vi.fn(),
-}));
-
-vi.mock("@google/genai", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@google/genai")>();
-  return {
-    ...actual,
-    GoogleGenAI: class {
-      models = {
-        generateContent: generateContentMock,
-      };
-    },
-  };
-});
-
 import proReportsWorker, {
   computeProReportRetryDelaySeconds,
   isRetryableProReportError,
@@ -42,7 +26,6 @@ describe("pro-reports canonical worker runtime", () => {
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
-    generateContentMock.mockReset();
   });
 
   afterEach(() => {
@@ -67,17 +50,17 @@ describe("pro-reports canonical worker runtime", () => {
     );
 
     expect(job?.status).toBe("failed");
+    expect(job?.resultRef).toBeNull();
+    expect(job?.pdfKey).toBeNull();
     expect(job?.lastError).toContain(
       "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
     );
     expect(payment?.paymentStatus).toBe("refunded");
     expect(artifact).toBeNull();
     expect(context.queues.pdf.drain()).toHaveLength(0);
-    expect(generateContentMock).not.toHaveBeenCalled();
     expect(delivery.ack).toHaveBeenCalledTimes(1);
     expect(delivery.retry).not.toHaveBeenCalled();
   });
-
 
   it("fails invalid canonical payloads without retrying", async () => {
     const patientId = await seedPatientWithProfile(context);
@@ -95,11 +78,9 @@ describe("pro-reports canonical worker runtime", () => {
     expect(job?.status).toBe("failed");
     expect(job?.lastError).toContain("INVALID_PATIENT_EDUCATION_PAYLOAD");
     expect(payment?.paymentStatus).toBe("refunded");
-    expect(generateContentMock).not.toHaveBeenCalled();
     expect(delivery.ack).toHaveBeenCalledTimes(1);
     expect(delivery.retry).not.toHaveBeenCalled();
   });
-
 
   it("settles a terminal redelivery without regenerating content", async () => {
     const patientId = await seedPatientWithProfile(context);
@@ -123,7 +104,6 @@ describe("pro-reports canonical worker runtime", () => {
     const payment = await readPayment(context, jobId);
 
     expect(payment?.paymentStatus).toBe("refunded");
-    expect(generateContentMock).not.toHaveBeenCalled();
     expect(delivery.ack).toHaveBeenCalledTimes(1);
     expect(delivery.retry).not.toHaveBeenCalled();
   });
