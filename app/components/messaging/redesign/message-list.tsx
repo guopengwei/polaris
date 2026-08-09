@@ -1,6 +1,8 @@
 import { Loader2Icon } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Button } from "~/components/ui/button";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Message } from "~/lib/services/messaging.server";
 import {
   isDifferentDay,
@@ -18,6 +20,7 @@ interface MessageListProps {
   onLoadMore: () => void;
   optimisticMessage?: Message | null;
   unreadCount: number;
+  loadError?: string | null;
 }
 
 export function MessageList({
@@ -29,8 +32,10 @@ export function MessageList({
   onLoadMore,
   optimisticMessage,
   unreadCount,
+  loadError,
 }: MessageListProps) {
   const prefersReducedMotion = useReducedMotion();
+  const commonT = useTranslations().common;
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -41,8 +46,39 @@ export function MessageList({
     firstId: null,
     lastId: null,
   });
+  const previousScrollHeightRef = useRef(0);
+  const wasNearBottomRef = useRef(true);
 
-  // Auto-scroll when new messages arrive
+  const updateNearBottom = () => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    wasNearBottomRef.current = distanceFromBottom <= 120;
+  };
+
+  // Preserve the reading anchor when history is prepended.
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const nextFirstId = messages[0]?.id ?? null;
+    const nextLastId = messages[messages.length - 1]?.id ?? null;
+    const previous = previousBoundsRef.current;
+    const prepended =
+      previous.firstId !== null &&
+      nextFirstId !== previous.firstId &&
+      nextLastId === previous.lastId;
+
+    if (prepended && previousScrollHeightRef.current > 0) {
+      container.scrollTop +=
+        container.scrollHeight - previousScrollHeightRef.current;
+    }
+
+    previousScrollHeightRef.current = container.scrollHeight;
+  }, [messages]);
+
+  // Auto-scroll only when the reader is already following the latest message.
   useEffect(() => {
     if (messages.length === 0 && !optimisticMessage) return;
 
@@ -56,10 +92,16 @@ export function MessageList({
       nextLastId === previous.lastId;
     const initialRender = previous.firstId === null && previous.lastId === null;
 
-    if ((initialRender || appended || optimisticMessage) && !prepended) {
+    if (
+      (initialRender ||
+        optimisticMessage ||
+        (appended && wasNearBottomRef.current)) &&
+      !prepended
+    ) {
       messagesEndRef.current?.scrollIntoView({
         behavior: prefersReducedMotion ? "auto" : "smooth",
       });
+      wasNearBottomRef.current = true;
     }
 
     previousBoundsRef.current = {
@@ -122,14 +164,43 @@ export function MessageList({
   );
 
   return (
-    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-4 py-4">
+    <div
+      ref={scrollContainerRef}
+      className="flex-1 overflow-y-auto px-4 py-4"
+      onScroll={updateNearBottom}
+    >
       {hasMore && (
         <div ref={sentinelRef} className="flex justify-center py-4">
           {isLoadingMore && (
-            <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
+            <output
+              aria-label={commonT.status.loading}
+              className="flex items-center justify-center"
+            >
+              <Loader2Icon
+                className="size-5 animate-spin text-muted-foreground"
+                aria-hidden="true"
+              />
+            </output>
           )}
         </div>
       )}
+
+      {loadError ? (
+        <div
+          className="mb-3 flex flex-col items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-center"
+          role="alert"
+        >
+          <p className="text-destructive text-sm">{loadError}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onLoadMore}
+          >
+            {commonT.actions.reloadPage}
+          </Button>
+        </div>
+      ) : null}
 
       {messages.map((message, index) => {
         const metadata = metadataByIndex[index];
