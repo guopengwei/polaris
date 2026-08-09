@@ -5,14 +5,17 @@ import {
 } from "~/lib/assistant/release";
 
 const mocks = vi.hoisted(() => ({
+  claimTurn: vi.fn(),
   createAssistantMessage: vi.fn(),
   createGoogle: vi.fn(),
   ensureLatestSnapshot: vi.fn(),
   enforceRateLimit: vi.fn(),
+  generateText: vi.fn(),
   getMessages: vi.fn(),
   getSession: vi.fn(),
+  getTurnState: vi.fn(),
+  markTurn: vi.fn(),
   requireUser: vi.fn(),
-  streamText: vi.fn(),
   touchSession: vi.fn(),
   updateUsage: vi.fn(),
 }));
@@ -62,7 +65,7 @@ vi.mock("@ai-sdk/google", () => ({
 
 vi.mock("ai", () => ({
   convertToModelMessages: (messages: unknown) => messages,
-  streamText: mocks.streamText,
+  generateText: mocks.generateText,
 }));
 
 vi.mock("~/lib/services/assistant-context.server", () => ({
@@ -79,9 +82,12 @@ vi.mock("~/lib/services/assistant-rate-limit.server", () => ({
 }));
 
 vi.mock("~/lib/services/assistant-workspace.server", () => ({
+  claimAssistantUserTurn: mocks.claimTurn,
   createAssistantMessage: mocks.createAssistantMessage,
   getAssistantSession: mocks.getSession,
   getAssistantThreadMessages: mocks.getMessages,
+  getAssistantTurnState: mocks.getTurnState,
+  markAssistantUserTurnStatus: mocks.markTurn,
   touchAssistantSession: mocks.touchSession,
   updateUsageCounters: mocks.updateUsage,
 }));
@@ -113,7 +119,13 @@ describe("patient Assistant AI release boundary", () => {
       id: "session-1",
       status: "active",
     });
+    mocks.claimTurn.mockResolvedValue({
+      status: "created",
+      attemptId: "attempt-1",
+    });
     mocks.getMessages.mockResolvedValue([]);
+    mocks.getTurnState.mockResolvedValue(null);
+    mocks.markTurn.mockResolvedValue(true);
   });
 
   it("requires the exact literal true", () => {
@@ -149,7 +161,7 @@ describe("patient Assistant AI release boundary", () => {
     expect(mocks.createAssistantMessage).not.toHaveBeenCalled();
     expect(mocks.ensureLatestSnapshot).not.toHaveBeenCalled();
     expect(mocks.createGoogle).not.toHaveBeenCalled();
-    expect(mocks.streamText).not.toHaveBeenCalled();
+    expect(mocks.generateText).not.toHaveBeenCalled();
   });
 
   it("keeps deterministic acute escalation available without model egress", async () => {
@@ -162,10 +174,10 @@ describe("patient Assistant AI release boundary", () => {
     expect(result.status).toBe(200);
     expect(result.headers.get("X-Polaris-Safety-Status")).toBe("escalated");
     expect(await result.text()).toContain("emergency");
-    expect(mocks.createAssistantMessage).toHaveBeenCalledTimes(2);
+    expect(mocks.createAssistantMessage).toHaveBeenCalledTimes(1);
     expect(mocks.enforceRateLimit).not.toHaveBeenCalled();
     expect(mocks.ensureLatestSnapshot).not.toHaveBeenCalled();
     expect(mocks.createGoogle).not.toHaveBeenCalled();
-    expect(mocks.streamText).not.toHaveBeenCalled();
+    expect(mocks.generateText).not.toHaveBeenCalled();
   });
 });
