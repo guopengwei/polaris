@@ -674,21 +674,26 @@ export async function getAssistantTurnState(input: {
   const replyMetadata = parseAssistantMetadata(
     assistantMessage?.metadata ?? null,
   );
-  const safetyStatus = replyMetadata?.safetyStatus;
+  const safetyStatus =
+    replyMetadata?.safetyStatus === "output-validated" ||
+    replyMetadata?.safetyStatus === "escalated"
+      ? replyMetadata.safetyStatus
+      : null;
   const hasReleasedLinkedReply =
     assistantMessage &&
     replyMetadata?.parentUserMessageId === input.userMessageId &&
-    (safetyStatus === "output-validated" || safetyStatus === "escalated");
+    safetyStatus;
 
   return {
     userContent: userMessage.content,
     turnStatus: readAssistantTurnStatus(userMetadata),
-    reply: hasReleasedLinkedReply
-      ? {
-          content: assistantMessage.content,
-          safetyStatus,
-        }
-      : null,
+    reply:
+      hasReleasedLinkedReply && assistantMessage
+        ? {
+            content: assistantMessage.content,
+            safetyStatus,
+          }
+        : null,
   };
 }
 
