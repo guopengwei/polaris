@@ -54,7 +54,9 @@ export function TodoForm({
     navigation.state !== "idle" &&
     navigation.formData?.get("intent") === "create";
 
-  const [timezoneOffsetMinutes, setTimezoneOffsetMinutes] = useState(0);
+  const [timezoneOffsetMinutes, setTimezoneOffsetMinutes] = useState<
+    number | ""
+  >("");
   const [timeZone, setTimeZone] = useState("");
   useEffect(() => {
     setTimezoneOffsetMinutes(new Date().getTimezoneOffset());
