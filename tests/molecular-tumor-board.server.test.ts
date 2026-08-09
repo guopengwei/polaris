@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
+import { CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE } from "~/lib/clinical/report-release-safety";
 import {
   aiTasks,
   documentInsights,
@@ -13,6 +13,7 @@ import {
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
+import { buildAssistantSupplementalContext } from "~/lib/services/assistant-context.server";
 import {
   isMolecularTumorBoardReleaseApproved,
   MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_CODE,
@@ -27,8 +28,10 @@ describe("molecular tumor board service", () => {
   let getTumorBoardSourceCandidates: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSourceCandidates;
   let getTumorBoardSourceSummaries: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSourceSummaries;
   let getTumorBoardSources: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSources;
+  let listMolecularTumorBoardTasks: typeof import("~/lib/services/molecular-tumor-board.server").listMolecularTumorBoardTasks;
   let parseTumorBoardSourceSelection: typeof import("~/lib/services/molecular-tumor-board.server").parseTumorBoardSourceSelection;
   let resolveTumorBoardSourcesForSelection: typeof import("~/lib/services/molecular-tumor-board.server").resolveTumorBoardSourcesForSelection;
+  let refreshMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").refreshMolecularTumorBoardTask;
   let startMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").startMolecularTumorBoardTask;
 
   beforeAll(async () => {
@@ -42,9 +45,11 @@ describe("molecular tumor board service", () => {
     getTumorBoardSourceCandidates = module.getTumorBoardSourceCandidates;
     getTumorBoardSourceSummaries = module.getTumorBoardSourceSummaries;
     getTumorBoardSources = module.getTumorBoardSources;
+    listMolecularTumorBoardTasks = module.listMolecularTumorBoardTasks;
     parseTumorBoardSourceSelection = module.parseTumorBoardSourceSelection;
     resolveTumorBoardSourcesForSelection =
       module.resolveTumorBoardSourcesForSelection;
+    refreshMolecularTumorBoardTask = module.refreshMolecularTumorBoardTask;
     startMolecularTumorBoardTask = module.startMolecularTumorBoardTask;
   });
 
@@ -373,6 +378,59 @@ describe("molecular tumor board service", () => {
     expect(genomicsSource?.insightId).toBe(genomicsSource?.sourceJobId);
     expect(pathologySource?.contentChecksum).toMatch(/^[a-f0-9]{64}$/u);
     expect(genomicsSource?.contentChecksum).toMatch(/^[a-f0-9]{64}$/u);
+  });
+
+  it("withholds legacy task Markdown that requires clinical review", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    context.queues.molecularTumorBoard.drain();
+    const now = new Date();
+    const unsafeMarkdown =
+      "## Suggested Next Steps\n- Increase pembrolizumab to 200 mg now.";
+    await context.db
+      .update(aiTasks)
+      .set({ status: "completed", completedAt: now, updatedAt: now })
+      .where(eq(aiTasks.id, started.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "completed",
+        reportMarkdown: unsafeMarkdown,
+        pdfKey: `reports/${started.taskId}.pdf`,
+        completedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+    const [task] = await listMolecularTumorBoardTasks(patientId);
+    expect(task).toMatchObject({
+      taskId: started.taskId,
+      status: "failed",
+      pdfKey: null,
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+      reportMarkdown: null,
+    });
+    await expect(
+      refreshMolecularTumorBoardTask(context.env, {
+        patientId,
+        taskId: started.taskId,
+      }),
+    ).resolves.toEqual({
+      status: "failed",
+      reportMarkdown: null,
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+    });
+    const assistantContext = await buildAssistantSupplementalContext(
+      context.db,
+      patientId,
+    );
+    expect(assistantContext).not.toContain("Increase pembrolizumab");
   });
 
   it("fails closed before validation, payment, persistence, or queueing without exact approval", async () => {

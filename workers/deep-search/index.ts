@@ -23,6 +23,10 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import {
+  assertClinicalReportReleaseSafe,
+  reportRequiresClinicalReview,
+} from "~/lib/clinical/report-release-safety";
+import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -535,6 +539,17 @@ async function processDeepSearchTask(
           throw error;
         }
       }
+
+      assertClinicalReportReleaseSafe({
+        summary: result.summary,
+        keyFindings: result.keyFindings.map((finding) => ({
+          statement: finding.statement,
+          rationale: finding.rationale,
+        })),
+        recommendations: result.recommendations.map((recommendation) => ({
+          action: recommendation.action,
+        })),
+      });
       roundResults.push(result);
 
       const summaryUsedFallback = isFallbackRoundSummary(result.summary);
@@ -693,6 +708,7 @@ async function processDeepSearchTask(
       );
       const candidateReport =
         stripDeepSearchFinalReportPreamble(translatedReport);
+      assertClinicalReportReleaseSafe(candidateReport);
       if (
         validateDeepSearchReportCitations(
           candidateReport,
@@ -711,6 +727,8 @@ async function processDeepSearchTask(
         );
       }
     }
+
+    assertClinicalReportReleaseSafe(finalReport);
 
     const completedAt = new Date();
     await db
@@ -1307,7 +1325,11 @@ export function validateDeepSearchReportCitations(
   evidenceByCitationKey: ReadonlyMap<string, readonly string[]>,
 ): boolean {
   const allowed = new Set(evidenceByCitationKey.keys());
-  if (allowed.size === 0 || /https?:\/\//i.test(report)) {
+  if (
+    allowed.size === 0 ||
+    /https?:\/\//i.test(report) ||
+    reportRequiresClinicalReview(report)
+  ) {
     return false;
   }
 

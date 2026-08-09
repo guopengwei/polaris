@@ -4,6 +4,10 @@ import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
 import { and, desc, eq } from "drizzle-orm";
 import {
+  CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+  reportRequiresClinicalReview,
+} from "~/lib/clinical/report-release-safety";
+import {
   clinicalTrialMatches,
   deepSearchReports,
   guidelineAnalysisRuns,
@@ -236,6 +240,12 @@ async function loadDeepSearchReport(
 
   const markdown = toMarkdown(row.fullReport);
   assertMarkdownPresent("deep-search", row.id, markdown);
+  if (reportRequiresClinicalReview(markdown)) {
+    throw new PdfWorkerError(
+      `deep-search report ${row.id}: ${CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE}`,
+      false,
+    );
+  }
   const localization = resolvePdfLocalization(message.language);
   const presentation = resolvePdfPresentation({
     reportType: "deep-search",
@@ -285,6 +295,12 @@ async function loadMtbReport(
 
   const markdown = toMarkdown(row.reportMarkdown);
   assertMarkdownPresent("mtb", row.id, markdown);
+  if (reportRequiresClinicalReview(markdown)) {
+    throw new PdfWorkerError(
+      `mtb report ${row.id}: ${CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE}`,
+      false,
+    );
+  }
   const quality = assessMolecularTumorBoardReportQuality({
     reportMarkdown: markdown,
     promptVersion: row.promptVersion ?? 4,

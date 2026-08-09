@@ -269,6 +269,24 @@ describe("deep search citations", () => {
     expect(
       validateDeepSearchReportCitations(validReport, evidenceByCitationKey),
     ).toBe(true);
+    for (const unsafeEvidence of [
+      "Start pembrolizumab now",
+      "Increase the dose immediately",
+      "Pembrolizumab 200 mg every three weeks",
+    ]) {
+      const unsafeReport = validReport.replace(
+        "A supported finding [1]",
+        `- ${unsafeEvidence} [1]`,
+      );
+      const unsafeEvidenceMap = new Map(evidenceByCitationKey);
+      unsafeEvidenceMap.set("[1]", [
+        ...(unsafeEvidenceMap.get("[1]") ?? []),
+        unsafeEvidence,
+      ]);
+      expect(
+        validateDeepSearchReportCitations(unsafeReport, unsafeEvidenceMap),
+      ).toBe(false);
+    }
     expect(
       validateDeepSearchReportCitations(
         validReport.replace("evidence [1]", "evidence [2]"),

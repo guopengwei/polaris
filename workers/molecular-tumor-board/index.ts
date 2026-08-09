@@ -39,6 +39,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
 
 import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
+import { assertClinicalReportReleaseSafe } from "~/lib/clinical/report-release-safety";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -1322,6 +1323,7 @@ async function processTask(
     );
 
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
+    assertClinicalReportReleaseSafe(reportMarkdown);
 
     const releaseQuality = assessMolecularTumorBoardReportQuality({
       reportMarkdown,
