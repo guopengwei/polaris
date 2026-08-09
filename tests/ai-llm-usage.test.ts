@@ -2,7 +2,7 @@ import type { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import type { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
-import OpenAI from "openai";
+import type OpenAI from "openai";
 import { describe, expect, it, vi } from "vitest";
 
 import { GeminiAdapter } from "../workers/ai/adapters/gemini";
