@@ -236,32 +236,28 @@ describe("pro report scheduling", () => {
   it.each([
     false,
     true,
-  ])(
-    "keeps patient education closed before billing or queueing (professional=%s)",
-    async (isProfessional) => {
-      const caregiverId = await seedCaregiver(context, { isProfessional });
-      const patientId = await seedPatient(context);
-      const jobsBefore = await context?.db.select().from(llmJobs);
-      const paymentsBefore = await context?.db.select().from(jobPaymentRecords);
+  ])("keeps patient education closed before billing or queueing (professional=%s)", async (isProfessional) => {
+    const caregiverId = await seedCaregiver(context, { isProfessional });
+    const patientId = await seedPatient(context);
+    const jobsBefore = await context?.db.select().from(llmJobs);
+    const paymentsBefore = await context?.db.select().from(jobPaymentRecords);
 
-      await expect(
-        schedulePatientEducationJob(context?.env as Env, {
-          patientId,
-          userId: caregiverId,
-          userRole: "caregiver_oncologist",
-          language: "en",
-        }),
-      ).rejects.toThrow(
-        "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
-      );
+    await expect(
+      schedulePatientEducationJob(context?.env as Env, {
+        patientId,
+        userId: caregiverId,
+        userRole: "caregiver_oncologist",
+        language: "en",
+      }),
+    ).rejects.toThrow("PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE");
 
-      const jobsAfter = await context?.db.select().from(llmJobs);
-      const paymentsAfter = await context?.db.select().from(jobPaymentRecords);
-      expect(jobsAfter).toHaveLength(jobsBefore?.length ?? 0);
-      expect(paymentsAfter).toHaveLength(paymentsBefore?.length ?? 0);
-      expect(context?.queues.proReports.drain()).toHaveLength(0);
-    },
-  );
+    const jobsAfter = await context?.db.select().from(llmJobs);
+    const paymentsAfter = await context?.db.select().from(jobPaymentRecords);
+    expect(jobsAfter).toHaveLength(jobsBefore?.length ?? 0);
+    expect(paymentsAfter).toHaveLength(paymentsBefore?.length ?? 0);
+    expect(context?.queues.proReports.drain()).toHaveLength(0);
+  });
+
 });
 
 function uniqueEmail(prefix: string) {
