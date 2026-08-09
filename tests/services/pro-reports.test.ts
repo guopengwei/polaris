@@ -10,6 +10,7 @@ import {
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import {
   getLatestCompletedGuideline,
+  getPatientEducationResult,
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
@@ -220,7 +221,22 @@ describe("pro report scheduling", () => {
     ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
   });
 
-  it.each([false, true])(
+  it("withholds legacy patient education artifacts", async () => {
+    const resultRef = `pro-reports/patient-education/${randomUUID()}.md`;
+    await (context?.env as Env).R2.put(
+      resultRef,
+      "# Legacy unreviewed patient education",
+    );
+
+    await expect(
+      getPatientEducationResult(resultRef, context?.env as Env),
+    ).resolves.toBeNull();
+  });
+
+  it.each([
+    false,
+    true,
+  ])(
     "keeps patient education closed before billing or queueing (professional=%s)",
     async (isProfessional) => {
       const caregiverId = await seedCaregiver(context, { isProfessional });
@@ -246,7 +262,6 @@ describe("pro report scheduling", () => {
       expect(context?.queues.proReports.drain()).toHaveLength(0);
     },
   );
-
 });
 
 function uniqueEmail(prefix: string) {
