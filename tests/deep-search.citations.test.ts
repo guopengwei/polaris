@@ -34,6 +34,8 @@ function groundedRound(input: {
         url: input.url,
         provenance: "provider_grounding",
         providerChunkIndex: input.providerChunkIndex ?? 0,
+        authorityTier: "tier_1_authoritative",
+        authorityPolicyVersion: "2026-08-09",
       },
     ],
     rawResponse: null,
