@@ -23,8 +23,6 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { HisExportCard } from "~/components/explore/his-export-card";
-import { PatientEducationCard } from "~/components/explore/patient-education-card";
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
 import { Badge } from "~/components/ui/badge";
@@ -121,30 +119,6 @@ type ToolCard = {
   stats?: ToolStat[];
 };
 
-type ProReportJob = {
-  id: string;
-  status: string;
-  resultRef: string | null;
-  pdfKey: string | null;
-  lastError: string | null;
-  queuedAt: string | Date | null;
-  claimedAt: string | Date | null;
-  completedAt: string | Date | null;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-};
-
-type LatestGuidelineSummary = {
-  id: string;
-  guidelineId: string | null;
-  language: string | null;
-  completedAt: string | Date | null;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-};
-
-import type { HisExportResult } from "~/lib/services/pro-reports.server";
-
 type ExploreLoaderData = {
   guidelineStatus: Awaited<ReturnType<typeof getPatientGuidelineStatus>>;
   deepSearch: {
@@ -164,12 +138,6 @@ type ExploreLoaderData = {
   };
   secondOpinion: ReturnType<typeof resolveSecondOpinionStatus>;
   language: string;
-  isProfessional: boolean;
-  latestGuideline: LatestGuidelineSummary | null;
-  hisExportJob: ProReportJob | null;
-  hisExportResult: HisExportResult | null;
-  patientEducationJob: ProReportJob | null;
-  patientEducationResult: string | null;
   latestRunAll: Awaited<ReturnType<typeof getLatestRunAllPollingSnapshot>>;
 };
 
@@ -341,14 +309,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     },
     secondOpinion,
     language: aiLanguage,
-    // Pro tools are only available on proxy patient routes (caregiver context).
-    // Self-serve patients never see professional features.
-    isProfessional: false,
-    latestGuideline: null,
-    hisExportJob: null,
-    hisExportResult: null,
-    patientEducationJob: null,
-    patientEducationResult: null,
     latestRunAll: null,
   });
 }
@@ -366,12 +326,6 @@ export default function ExploreRoute() {
     trials,
     molecularTumorBoard,
     secondOpinion,
-    isProfessional,
-    latestGuideline,
-    hisExportJob,
-    hisExportResult,
-    patientEducationJob,
-    patientEducationResult,
     latestRunAll,
   } = useLoaderData<typeof loader>() as ExploreLoaderData;
   const actionData = useActionData<ExploreActionData>();
@@ -446,39 +400,14 @@ export default function ExploreRoute() {
     if (IN_PROGRESS_STATUSES.has(secondOpinion.state)) {
       items.push({ queuedAt: secondOpinion.updatedAt });
     }
-    if (hisExportJob && IN_PROGRESS_STATUSES.has(hisExportJob.status)) {
-      items.push({
-        queuedAt: resolveUpdatedAt(
-          hisExportJob.queuedAt,
-          hisExportJob.claimedAt,
-          hisExportJob.updatedAt,
-          hisExportJob.createdAt,
-        ),
-      });
-    }
-    if (
-      patientEducationJob &&
-      IN_PROGRESS_STATUSES.has(patientEducationJob.status)
-    ) {
-      items.push({
-        queuedAt: resolveUpdatedAt(
-          patientEducationJob.queuedAt,
-          patientEducationJob.claimedAt,
-          patientEducationJob.updatedAt,
-          patientEducationJob.createdAt,
-        ),
-      });
-    }
     return items;
   }, [
     deepSearch.latestReport,
     guidelineStatus.state,
     guidelineStatus.updatedAt,
-    hisExportJob,
     isRunAllActive,
     latestRunAllRun,
     molecularTumorBoard.latestTask,
-    patientEducationJob,
     secondOpinion.state,
     secondOpinion.updatedAt,
     trials.job,
@@ -956,20 +885,6 @@ export default function ExploreRoute() {
           </Card>
         ))}
       </div>
-
-      {proxyPatientId && isProfessional ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <HisExportCard
-            latestGuideline={latestGuideline}
-            job={hisExportJob}
-            result={hisExportResult}
-          />
-          <PatientEducationCard
-            job={patientEducationJob}
-            result={patientEducationResult}
-          />
-        </div>
-      ) : null}
 
       <PageFeedback page="dashboard_explore" />
     </div>
