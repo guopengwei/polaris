@@ -69,6 +69,8 @@ export type MolecularTumorBoardPayload = {
   sourceDocuments: {
     pathologyDocumentId: string;
     genomicsDocumentId: string;
+    pathologySource?: MolecularTumorBoardSourceReference;
+    genomicsSource?: MolecularTumorBoardSourceReference;
   };
   inputMetrics: {
     pathologyChars: number;
@@ -77,10 +79,28 @@ export type MolecularTumorBoardPayload = {
   };
 };
 
+/**
+ * Immutable source identity captured before a task is queued. The worker must
+ * read this exact insight instead of silently switching to a newer extraction.
+ * Optionality on the payload is retained only so already-queued legacy tasks
+ * can fail with an explicit migration error rather than failing JSON parsing.
+ */
+export type MolecularTumorBoardSourceReference = {
+  documentId: string;
+  insightId: string;
+  sourceJobId: string;
+  documentVersion: number;
+  documentChecksum: string;
+  contentChecksum: string;
+};
+
 export type TumorBoardSourceDocument = {
   documentId: string;
   documentInsightId: string;
   sourceJobId: string;
+  documentVersion: number;
+  documentChecksum: string;
+  contentChecksum: string;
   title: string | null;
   documentType: string | null;
   uploadedAt: string | null;
