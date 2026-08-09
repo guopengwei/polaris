@@ -11,6 +11,18 @@ import {
   validateDeepSearchReportCitations,
 } from "../workers/deep-search/index";
 
+function createMetricSpy() {
+  const record = vi.fn();
+  return {
+    record,
+    metrics: {
+      httpRequest: vi.fn(),
+      queueJob: vi.fn(),
+      record,
+    } as never,
+  };
+}
+
 function groundedRound(input: {
   roundNumber: number;
   intent: DeepSearchRoundResult["intent"];
@@ -96,6 +108,7 @@ describe("deep search citations", () => {
   });
 
   it("derives citations from provider metadata and ignores model-authored URLs", async () => {
+    const { metrics, record } = createMetricSpy();
     const summary = "A grounded search found one potentially relevant study.";
     const statement =
       "The study reported an outcome in a biomarker-defined population.";
@@ -115,6 +128,11 @@ describe("deep search citations", () => {
           },
         ],
       }),
+      usageMetadata: {
+        promptTokenCount: 11,
+        candidatesTokenCount: 7,
+        totalTokenCount: 18,
+      },
       candidates: [
         {
           groundingMetadata: {
@@ -150,6 +168,32 @@ describe("deep search citations", () => {
         intent: "broad",
         userQuery: "What evidence exists?",
       },
+      metrics,
+    );
+
+    expect(record).toHaveBeenCalledOnce();
+    expect(record).toHaveBeenCalledWith(
+      "llm.usage",
+      expect.objectContaining({
+        dims: expect.objectContaining({
+          provider: "google",
+          feature: "deep-search-round",
+          status: "succeeded",
+        }),
+        values: expect.objectContaining({
+          requestTokens: 11,
+          responseTokens: 7,
+          totalTokens: 18,
+          callCount: 1,
+        }),
+      }),
+    );
+    const usage = record.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(usage).not.toHaveProperty("requestId");
+    expect(usage).not.toHaveProperty("traceId");
+    expect(usage).not.toHaveProperty("error");
+    expect(JSON.stringify(record.mock.calls)).not.toContain(
+      "What evidence exists?",
     );
 
     expect(result.sources).toEqual([
@@ -205,6 +249,7 @@ describe("deep search citations", () => {
         google: { models: { generateContent } } as never,
       },
       { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+      createMetricSpy().metrics,
     );
 
     expect(result.sources).toEqual([]);
@@ -331,6 +376,7 @@ describe("deep search citations", () => {
         patientContext: "EGFR-mutated NSCLC after osimertinib.",
         guidelineSeed: "guideline-supported treatment path",
       },
+      createMetricSpy().metrics,
     );
 
     const prompt = generateContent.mock.calls[0]?.[0]?.contents as string;
@@ -339,8 +385,14 @@ describe("deep search citations", () => {
   });
 
   it("includes guideline context in final report prompts", async () => {
+    const { metrics, record } = createMetricSpy();
     const generateContent = vi.fn().mockResolvedValue({
       text: "## Executive Summary\nGuideline-seeded report.",
+      usageMetadata: {
+        promptTokenCount: 19,
+        candidatesTokenCount: 5,
+        totalTokenCount: 24,
+      },
     });
 
     await generateDeepSearchReport(
@@ -356,6 +408,25 @@ describe("deep search citations", () => {
         rounds: [],
         citations: [],
       },
+      metrics,
+    );
+
+    expect(record).toHaveBeenCalledOnce();
+    expect(record).toHaveBeenCalledWith(
+      "llm.usage",
+      expect.objectContaining({
+        dims: expect.objectContaining({
+          provider: "google",
+          feature: "deep-search-report",
+          status: "succeeded",
+        }),
+        values: expect.objectContaining({
+          requestTokens: 19,
+          responseTokens: 5,
+          totalTokens: 24,
+          callCount: 1,
+        }),
+      }),
     );
 
     const prompt = generateContent.mock.calls[0]?.[0]?.contents?.[0]?.parts?.[0]
