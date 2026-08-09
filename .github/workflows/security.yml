@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
       security-events: write
 
@@ -37,6 +38,7 @@ jobs:
         uses: github/codeql-action/analyze@5595ccaf912efad79be6eef63a5619ff05969be3 # v4.37.6
         with:
           category: /language:javascript-typescript
+          upload: ${{ github.event_name == 'pull_request' && 'never' || 'always' }}
 
   supply-chain:
     name: Dependency audit and SBOM
@@ -79,6 +81,7 @@ jobs:
           --out polaris.cdx.json
 
       - name: Upload SBOM
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: polaris-cyclonedx-sbom
