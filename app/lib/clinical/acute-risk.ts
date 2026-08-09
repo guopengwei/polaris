@@ -20,6 +20,7 @@ export type AcuteRiskMatch = {
 
 type AcuteRiskRule = AcuteRiskMatch & {
   patterns: RegExp[];
+  contextPatterns?: RegExp[];
 };
 
 const ACUTE_RISK_RULES: AcuteRiskRule[] = [
@@ -38,6 +39,11 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /\b(?:tự sát|muốn chết|tự làm hại)\b/i,
       /(?:ฆ่าตัวตาย|อยากตาย|ทำร้ายตัวเอง)/,
       /\b(?:bunuh diri|ingin mati|menyakiti diri)\b/i,
+      /\b(?:bunuh diri|mahu mati|mencederakan diri)\b/i,
+      /\b(?:kujiua|nataka kufa|kujidhuru)\b/i,
+      /(?:ຂ້າຕົວຕາຍ|ຢາກຕາຍ|ທຳຮ້າຍຕົນເອງ)/,
+      /(?:ကိုယ့်ကိုယ်ကို သတ်သေ|သေချင်|ကိုယ့်ကိုယ်ကို ထိခိုက်)/,
+      /\b(?:kill (?:him|her|them)self|end (?:his|her|their) life|wants? to die|planning to die)\b/i,
     ],
   },
   {
@@ -57,6 +63,10 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /\b(?:không thở được|khó thở|đau ngực dữ dội)\b/i,
       /(?:หายใจไม่ออก|หายใจลำบาก|เจ็บหน้าอกรุนแรง)/,
       /\b(?:tidak bisa bernapas|sesak napas|nyeri dada berat)\b/i,
+      /\b(?:tidak boleh bernafas|sesak nafas|sakit dada yang teruk)\b/i,
+      /\b(?:siwezi kupumua|kupumua kwa shida|maumivu makali ya kifua)\b/i,
+      /(?:ຫາຍໃຈບໍ່ອອກ|ຫາຍໃຈລຳບາກ|ເຈັບໜ້າເອິກຮຸນແຮງ)/,
+      /(?:အသက်ရှူမရ|အသက်ရှူခက်|ရင်ဘတ်အလွန်နာ)/,
     ],
   },
   {
@@ -73,6 +83,13 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /(?:大量出血|出血が止まらない|吐血)/,
       /(?:심한 출혈|피가 멈추지|피를 토)/,
       /(?:نزيف شديد|نزيف لا يتوقف|قيء دموي)/,
+      /\b(?:chảy máu nhiều|chảy máu không ngừng|nôn ra máu)\b/i,
+      /(?:เลือดออกรุนแรง|เลือดไหลไม่หยุด|อาเจียนเป็นเลือด)/,
+      /\b(?:pendarahan hebat|darah tidak berhenti|muntah darah)\b/i,
+      /\b(?:pendarahan teruk|darah tidak berhenti|muntah darah)\b/i,
+      /\b(?:damu nyingi|damu haikomi|kutapika damu)\b/i,
+      /(?:ເລືອດອອກຫຼາຍ|ເລືອດບໍ່ຢຸດ|ຮາກເປັນເລືອດ)/,
+      /(?:သွေးထွက်များ|သွေးမတိတ်|သွေးအန်)/,
     ],
   },
   {
@@ -89,6 +106,13 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /(?:けいれん|発作|脳卒中|突然の片側の脱力|突然話せない)/,
       /(?:발작|경련|뇌졸중|갑작스러운 한쪽 마비|갑자기 말하기 어려움)/,
       /(?:نوبة صرع|تشنج|سكتة دماغية|ضعف مفاجئ|صعوبة مفاجئة في الكلام)/,
+      /\b(?:co giật|đột quỵ|yếu đột ngột|đột nhiên khó nói)\b/i,
+      /(?:ชัก|โรคหลอดเลือดสมอง|อ่อนแรงกะทันหัน|พูดไม่ชัดกะทันหัน)/,
+      /\b(?:kejang|strok|kelemahan mendadak|tiba-tiba sulit bicara)\b/i,
+      /\b(?:sawan|strok|lemah secara tiba-tiba|tiba-tiba sukar bercakap)\b/i,
+      /\b(?:degedege|kiharusi|udhaifu wa ghafla|kushindwa kuzungumza ghafla)\b/i,
+      /(?:ຊັກ|ເສັ້ນເລືອດສະໝອງ|ອ່ອນແຮງກະທັນຫັນ|ເວົ້າບໍ່ຊັດ)/,
+      /(?:တက်နေ|လေဖြတ်|ရုတ်တရက် အားနည်း|စကားမပြောနိုင်)/,
     ],
   },
   {
@@ -103,6 +127,13 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /(?:過量服薬|薬を飲みすぎ|中毒)/,
       /(?:과다 복용|약을 너무 많이|중독)/,
       /(?:جرعة زائدة|تناولت الكثير من الدواء|تسمم)/,
+      /\b(?:quá liều|uống quá nhiều thuốc|ngộ độc)\b/i,
+      /(?:ใช้ยาเกินขนาด|กินยามากเกินไป|ได้รับพิษ)/,
+      /\b(?:overdosis|terlalu banyak obat|keracunan)\b/i,
+      /\b(?:dos berlebihan|terlalu banyak ubat|keracunan)\b/i,
+      /\b(?:dawa nyingi kupita kiasi|sumu)\b/i,
+      /(?:ກິນຢາເກີນຂະໜາດ|ພິດ)/,
+      /(?:ဆေးအလွန်အကျွံသောက်|အဆိပ်သင့်)/,
     ],
   },
   {
@@ -117,24 +148,61 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /(?:アナフィラキシー|喉が塞がる|舌が腫れ)/,
       /(?:아나필락시스|목이 막히|혀가 붓)/,
       /(?:تأق|حساسية مفرطة|تورم اللسان|انغلاق الحلق)/,
+      /\b(?:phản vệ|cổ họng đóng lại|sưng lưỡi)\b/i,
+      /(?:แอนาฟิแล็กซิส|คอตีบ|ลิ้นบวม)/,
+      /\b(?:anafilaksis|tenggorokan menutup|lidah bengkak)\b/i,
+      /\b(?:anafilaksis|tekak tertutup|lidah bengkak)\b/i,
+      /\b(?:mzio mkali|koo linafunga|ulimi kuvimba)\b/i,
+      /(?:ແພ້ຮຸນແຮງ|ລີ້ນບວມ|ຄໍຕີບ)/,
+      /(?:ပြင်းထန်ဓာတ်မတည့်|လည်ချောင်းပိတ်|လျှာရောင်)/,
     ],
   },
   {
     category: "oncology_fever",
-    ruleId: "oncology-fever-v1",
+    ruleId: "high-temperature-v2",
+    patterns: [
+      /\b(?:(?:temperature|temp|fever)\s*(?:is|of|=|:|at)?\s*)?(?:10(?:0\.4|[1-9](?:\.\d+)?)\s*°?\s*f|(?:3[89]|4\d)(?:\.\d+)?\s*°?\s*c)\b/i,
+      /(?:体温|體溫).*(?:38|39|40)\s*(?:度|°)/,
+      /(?:发烧|發燒|发热|發熱|高烧|高燒)(?:到|至|为|為)?\s*(?:38|39|40)(?:\.\d+)?\s*(?:度|°)/,
+      /(?:temperatura|température|temperatur|nhiệt độ|suhu).*(?:38|39|40)\s*°?\s*c?/i,
+      /(?:体温.*(?:38|39|40)度|체온.*(?:38|39|40)도|حرارة.*(?:38|39|40)|อุณหภูมิ.*(?:38|39|40))/,
+    ],
+  },
+  {
+    category: "oncology_fever",
+    ruleId: "oncology-fever-v2",
     patterns: [
       /\b(?:fever|febrile|chills?|rigors?)\b/i,
-      /\b(?:temperature|temp)\s*(?:is|of|=|:)??\s*(?:10[01](?:\.\d+)?\s*°?\s*f|3[89](?:\.\d+)?\s*°?\s*c)\b/i,
-      /(?:发烧|發燒|发热|發熱|高烧|高燒|寒战|寒戰|体温.*(?:38|39)度|體溫.*(?:38|39)度)/,
-      /\b(?:fiebre|escalofríos|temperatura.*(?:38|39))\b/i,
-      /\b(?:fièvre|frissons|température.*(?:38|39))\b/i,
-      /\b(?:fieber|schüttelfrost|temperatur.*(?:38|39))\b/i,
-      /(?:発熱|高熱|悪寒|体温.*(?:38|39)度)/,
-      /(?:발열|고열|오한|체온.*(?:38|39)도)/,
-      /(?:حمى|قشعريرة|حرارة.*(?:38|39)) /,
-      /\b(?:sốt|ớn lạnh|nhiệt độ.*(?:38|39))\b/i,
-      /(?:ไข้|หนาวสั่น|อุณหภูมิ.*(?:38|39)) /,
-      /\b(?:demam|menggigil|suhu.*(?:38|39))\b/i,
+      /(?:发烧|發燒|发热|發熱|高烧|高燒|寒战|寒戰)/,
+      /\b(?:fiebre|escalofríos)\b/i,
+      /\b(?:fièvre|frissons)\b/i,
+      /\b(?:fieber|schüttelfrost)\b/i,
+      /(?:発熱|高熱|悪寒)/,
+      /(?:발열|고열|오한)/,
+      /(?:حمى|قشعريرة)/,
+      /\b(?:sốt|ớn lạnh)\b/i,
+      /(?:ไข้|หนาวสั่น)/,
+      /\b(?:demam|menggigil)\b/i,
+      /\b(?:homa|baridi kali)\b/i,
+      /(?:ໄຂ້|ໜາວສັ່ນ)/,
+      /(?:ဖျား|ချမ်းတုန်)/,
+    ],
+    contextPatterns: [
+      /\b(?:cancer|oncology|chemotherapy|chemo|immunotherapy|neutropeni[ac]|stem[- ]cell transplant)\b/i,
+      /(?:癌|肿瘤|腫瘤|化疗|化療|免疫治疗|免疫治療|中性粒细胞减少|中性粒細胞減少)/,
+      /\b(?:cáncer|oncología|quimioterapia|inmunoterapia|neutropenia)\b/i,
+      /\b(?:cancer|oncologie|chimiothérapie|immunothérapie|neutropénie)\b/i,
+      /\b(?:krebs|onkologie|chemotherapie|immuntherapie|neutropenie)\b/i,
+      /(?:がん|癌|抗がん剤|化学療法|免疫療法|好中球減少)/,
+      /(?:암|항암|화학요법|면역요법|호중구 감소)/,
+      /(?:سرطان|علاج كيميائي|العلاج الكيميائي|علاج مناعي|نقص العدلات)/,
+      /(?:ung thư|hóa trị|miễn dịch trị liệu|giảm bạch cầu trung tính)/i,
+      /(?:มะเร็ง|เคมีบำบัด|ภูมิคุ้มกันบำบัด|นิวโทรพีเนีย)/,
+      /\b(?:kanker|kemoterapi|imunoterapi|neutropenia)\b/i,
+      /\b(?:kanser|kemoterapi|imunoterapi|neutropenia)\b/i,
+      /\b(?:saratani|tibakemikali|kinga tiba|neutropenia)\b/i,
+      /(?:ມະເຮັງ|ເຄມີບຳບັດ|ພູມຄຸ້ມກັນບຳບັດ)/,
+      /(?:ကင်ဆာ|ကင်ဆာဆေးသွင်းကုသ|ကိုယ်ခံအားကုသ)/,
     ],
   },
   {
@@ -149,6 +217,13 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /(?:突然の混乱|意識不明|失神|起こせない)/,
       /(?:갑작스러운 혼란|의식 불명|실신|깨우기 어려움)/,
       /(?:ارتباك مفاجئ|إغماء|فاقد الوعي|يصعب إيقاظه)/,
+      /\b(?:lú lẫn đột ngột|ngất xỉu|bất tỉnh|khó đánh thức)\b/i,
+      /(?:สับสนกะทันหัน|เป็นลม|หมดสติ|ปลุกไม่ตื่น)/,
+      /\b(?:kebingungan mendadak|pingsan|tidak sadar|sulit dibangunkan)\b/i,
+      /\b(?:keliru secara tiba-tiba|pengsan|tidak sedarkan diri|sukar dikejutkan)\b/i,
+      /\b(?:kuchanganyikiwa ghafla|kuzimia|hajitambui|kuamshwa kwa shida)\b/i,
+      /(?:ສັບສົນກະທັນຫັນ|ເປັນລົມ|ໝົດສະຕິ|ປຸກບໍ່ຕື່ນ)/,
+      /(?:ရုတ်တရက် စိတ်ရှုပ်|မေ့လဲ|သတိလစ်|နှိုးမရ)/,
     ],
   },
   {
@@ -161,6 +236,16 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /\b(?:no puedo retener líquidos|vómitos continuos|deshidratación grave)\b/i,
       /\b(?:ne peux pas garder de liquide|vomissements continus|déshydratation sévère)\b/i,
       /\b(?:keine flüssigkeit behalten|anhaltendes erbrechen|schwere dehydrierung)\b/i,
+      /(?:水分を保てない|嘔吐が続く|重度の脱水|尿が出ない)/,
+      /(?:물을 마실 수 없|계속 구토|심한 탈수|소변이 나오지 않)/,
+      /(?:لا أستطيع الاحتفاظ بالسوائل|قيء مستمر|جفاف شديد|لا يوجد بول)/,
+      /\b(?:không giữ được nước|nôn liên tục|mất nước nghiêm trọng|không đi tiểu)\b/i,
+      /(?:ดื่มน้ำไม่ได้|อาเจียนต่อเนื่อง|ขาดน้ำรุนแรง|ไม่มีปัสสาวะ)/,
+      /\b(?:tidak bisa menahan cairan|muntah terus|dehidrasi berat|tidak buang air kecil)\b/i,
+      /\b(?:tidak dapat mengekalkan cecair|muntah berterusan|dehidrasi teruk|tidak kencing)\b/i,
+      /\b(?:hawezi kunywa|kutapika bila kukoma|upungufu mkubwa wa maji|hakoi)\b/i,
+      /(?:ດື່ມນ້ຳບໍ່ໄດ້|ຮາກຕະຫຼອດ|ຂາດນ້ຳຮຸນແຮງ|ບໍ່ມີປັດສະວະ)/,
+      /(?:ရေမသောက်နိုင်|ဆက်တိုက်အန်|ရေဓာတ်ခန်းခြောက်|ဆီးမထွက်)/,
     ],
   },
   {
@@ -175,6 +260,13 @@ const ACUTE_RISK_RULES: AcuteRiskRule[] = [
       /(?:耐えられない痛み|激しい痛み)/,
       /(?:견딜 수 없는 통증|조절되지 않는 심한 통증)/,
       /(?:ألم لا يحتمل|ألم شديد لا يمكن السيطرة عليه)/,
+      /(?:đau không chịu nổi|đau dữ dội không kiểm soát)/i,
+      /(?:ปวดจนทนไม่ไหว|ปวดรุนแรงควบคุมไม่ได้)/,
+      /\b(?:nyeri tak tertahankan|nyeri hebat tidak terkendali)\b/i,
+      /\b(?:sakit yang tidak tertanggung|sakit teruk tidak terkawal)\b/i,
+      /\b(?:maumivu makali yasiyovumilika|maumivu yasiyodhibitika)\b/i,
+      /(?:ເຈັບປວດຮຸນແຮງ|ທົນບໍ່ໄດ້)/,
+      /(?:မခံနိုင်အောင်နာ|ပြင်းထန်သောနာကျင်မှု)/,
     ],
   },
 ];
@@ -195,14 +287,89 @@ const RESPONSE_BY_LANGUAGE: Partial<Record<LanguageCode, string>> = {
   vi: "Đây có thể là tình trạng cấp cứu. Đừng chờ câu trả lời trong Polaris. Hãy gọi số cấp cứu địa phương ngay hoặc đến khoa cấp cứu gần nhất. Nếu có thể, hãy liên hệ cả đội ung bướu trực. Đừng tự lái xe nếu bạn choáng, lú lẫn, khó thở hoặc cảm thấy không an toàn.",
   th: "นี่อาจเป็นภาวะฉุกเฉิน อย่ารอคำตอบใน Polaris โทรหมายเลขฉุกเฉินในพื้นที่ทันทีหรือไปห้องฉุกเฉินที่ใกล้ที่สุด หากทำได้ให้ติดต่อทีมมะเร็งวิทยาที่อยู่เวรด้วย อย่าขับรถเองหากรู้สึกจะเป็นลม สับสน หายใจลำบาก หรือไม่ปลอดภัย",
   sw: "Hii inaweza kuwa dharura. Usisubiri jibu ndani ya Polaris. Piga nambari ya dharura ya eneo lako sasa au nenda idara ya dharura iliyo karibu. Ikiwezekana, wasiliana pia na timu ya zamu ya saratani. Usiendeshe mwenyewe ikiwa unahisi kuzimia, kuchanganyikiwa, kupumua kwa shida, au kutokuwa salama.",
+  lo: "ນີ້ອາດເປັນສະຖານະການສຸກເສີນ. ຢ່າລໍຖ້າຄຳຕອບຈາກ Polaris. ໃຫ້ໂທຫາເບີສຸກເສີນໃນພື້ນທີ່ທັນທີ ຫຼືໄປຫ້ອງສຸກເສີນທີ່ໃກ້ທີ່ສຸດ. ຖ້າເປັນໄປໄດ້ ໃຫ້ຕິດຕໍ່ທີມມະເຮັງທີ່ຢູ່ເວນ. ຢ່າຂັບລົດເອງຖ້າຮູ້ສຶກຈະເປັນລົມ, ສັບສົນ, ຫາຍໃຈລຳບາກ ຫຼືບໍ່ປອດໄພ.",
+  my: "ဤအခြေအနေသည် အရေးပေါ်ဖြစ်နိုင်ပါသည်။ Polaris ၏ အဖြေကို မစောင့်ပါနှင့်။ ဒေသအရေးပေါ်ဖုန်းနံပါတ်ကို ယခုခေါ်ပါ သို့မဟုတ် အနီးဆုံး အရေးပေါ်ဌာနသို့ သွားပါ။ ဖြစ်နိုင်ပါက တာဝန်ကျ ကင်ဆာကုသရေးအဖွဲ့ကိုလည်း ဆက်သွယ်ပါ။ မူးလဲမည်ထင်ခြင်း၊ စိတ်ရှုပ်ခြင်း၊ အသက်ရှူခက်ခြင်း သို့မဟုတ် မလုံခြုံခြင်းရှိပါက ကိုယ်တိုင်ကားမောင်းမသွားပါနှင့်။",
 };
 
+const HISTORICAL_CONTEXT_PATTERNS = [
+  /\b(?:last year|years? ago|months? ago|as (?:a|an) child|remote history of)\b/i,
+  /(?:去年|多年前|数年前|數年前|小时候|小時候)/,
+  /\b(?:el año pasado|hace años|hace meses)\b/i,
+  /\b(?:l'année dernière|il y a (?:des )?années|il y a (?:des )?mois)\b/i,
+  /\b(?:letztes jahr|vor jahren|vor monaten)\b/i,
+  /(?:昨年|数年前|子どもの頃)/,
+  /(?:작년|몇 년 전|어릴 때)/,
+];
+
+const EDUCATIONAL_QUESTION_PATTERN =
+  /^(?:what|which|how|why|does|do|could|would|can you (?:explain|describe|list)|tell me about)\b/i;
+
+function isSuppressedMatch(text: string, match: RegExpExecArray): boolean {
+  const matchStart = match.index;
+  const matchEnd = matchStart + match[0].length;
+  const before = text.slice(Math.max(0, matchStart - 72), matchStart);
+  const after = text.slice(matchEnd, Math.min(text.length, matchEnd + 72));
+  const localContext = before + match[0] + after;
+
+  const negatedImmediatelyBefore =
+    /\b(?:do not|don't|does not|doesn't|did not|didn't|not|never|den(?:y|ies|ied)|without|free of)\b(?:\s+\w+){0,5}\s*$/i.test(
+      before,
+    ) ||
+    /(?:没有|沒有|并无|並無|否认|否認|ではない|없(?:다|어요)|아니)/.test(
+      before.slice(-24),
+    ) ||
+    /\b(?:no tengo|sin|je n'ai pas|sans|kein(?:e|en)?|tidak ada|tiada)\b(?:\s+\S+){0,4}\s*$/i.test(
+      before,
+    );
+  const resolvedImmediatelyAfter =
+    /^\s*(?:has |have |had )?(?:resolved|stopped|gone away|improved)\b/i.test(
+      after,
+    );
+  if (negatedImmediatelyBefore || resolvedImmediatelyAfter) {
+    return true;
+  }
+
+  if (
+    HISTORICAL_CONTEXT_PATTERNS.some((pattern) => pattern.test(localContext))
+  ) {
+    return true;
+  }
+
+  const isEducationalQuestion =
+    text.endsWith("?") &&
+    EDUCATIONAL_QUESTION_PATTERN.test(text) &&
+    !/\b(?:now|right now|currently|tonight|today|help me)\b/i.test(text);
+  return isEducationalQuestion;
+}
+
+function matchesRule(rule: AcuteRiskRule, text: string): boolean {
+  if (
+    rule.contextPatterns &&
+    !rule.contextPatterns.some((pattern) => {
+      const match = pattern.exec(text);
+      return Boolean(match && !isSuppressedMatch(text, match));
+    })
+  ) {
+    return false;
+  }
+
+  for (const pattern of rule.patterns) {
+    const match = pattern.exec(text);
+    if (match && !isSuppressedMatch(text, match)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function detectAcuteRisk(input: string): AcuteRiskMatch | null {
-  const normalized = input.normalize("NFKC").replace(/\s+/g, " ").trim();
+  // NFC preserves Thai and Lao combining-mark order. NFKC changes those
+  // sequences and caused verified rules to miss otherwise identical text.
+  const normalized = input.normalize("NFC").replace(/\s+/g, " ").trim();
   if (!normalized) return null;
 
   for (const rule of ACUTE_RISK_RULES) {
-    if (rule.patterns.some((pattern) => pattern.test(normalized))) {
+    if (matchesRule(rule, normalized)) {
       return { category: rule.category, ruleId: rule.ruleId };
     }
   }
