@@ -1,4 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import {
@@ -9,23 +8,13 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
-import { createLogger } from "@workers/shared/logger";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertLlmJobQueueMessage,
   type LlmJobQueueMessage,
 } from "@workers/shared/queues";
-import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray } from "drizzle-orm";
 import { jobPaymentRecords, llmJobs } from "~/lib/database/schema";
-import { getResponseText } from "~/lib/gemini/response";
-import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
-import {
-  PATIENT_EDUCATION_GENERATION_CONFIG,
-  processPatientEducation,
-} from "./patient-education";
-
-const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
 const PRO_REPORTS_RETRY_BASE_SECONDS = 30;
 const PRO_REPORTS_RETRY_MAX_SECONDS = 5 * 60;
@@ -280,6 +269,7 @@ export function isRetryableProReportError(error: unknown): boolean {
   const permanentMarkers = [
     "GEMINI_API_KEY is not configured",
     "HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE",
+    "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
     "INVALID_HIS_EXPORT_PAYLOAD",
     "INVALID_PATIENT_EDUCATION_PAYLOAD",
     "PATIENT_CONTEXT_NOT_FOUND",
@@ -368,44 +358,17 @@ export async function processHisExportJob(
 }
 
 export async function processPatientEducationJob(
-  db: ReturnType<typeof getWorkerDb>,
-  r2: R2Bucket,
-  env: ProReportsWorkerEnv,
-  job: HisExportJob,
-  payload: PatientEducationPayload,
-  options: ProcessPatientEducationJobOptions = {},
+  _db: ReturnType<typeof getWorkerDb>,
+  _r2: R2Bucket,
+  _env: ProReportsWorkerEnv,
+  _job: HisExportJob,
+  _payload: PatientEducationPayload,
+  _options: ProcessPatientEducationJobOptions = {},
 ): Promise<string> {
-  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
-  if (!snapshot) {
-    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
-  }
-
-  const result = await processPatientEducation({
-    patientContext: snapshot,
-    language: payload.language,
-    generateContent:
-      options.generateContent ??
-      ((prompt) =>
-        generateGeminiText(env, prompt, PATIENT_EDUCATION_GENERATION_CONFIG)),
-  });
-
-  const resultKey = `pro-reports/patient-education/${job.id}.md`;
-  await r2.put(resultKey, result.markdown);
-
-  await enqueueReportPdfJob({
-    queue: getQueueBinding(env, "pdf"),
-    logger: createLogger("pro-reports", { jobId: job.id }),
-    reportType: "patient-education",
-    reportId: job.id,
-    patientId: payload.patientId,
-    language: payload.language,
-    traceId: job.traceId,
-    metadata: {
-      sourceJobId: job.id,
-    },
-  });
-
-  return resultKey;
+  // Defense in depth for stale/replayed queue messages. The application
+  // scheduler is also closed, but legacy jobs must not generate or release
+  // patient-facing clinical prose without exact-output clinician approval.
+  throw new Error("PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE");
 }
 
 function hydrateProReportPayloadFromCanonicalJob(
@@ -446,33 +409,6 @@ function hydrateProReportPayloadFromCanonicalJob(
   }
 
   throw new Error(`UNSUPPORTED_PRO_REPORT_JOB_TYPE:${job.jobType}`);
-}
-
-async function generateGeminiText(
-  env: ProReportsWorkerEnv,
-  prompt: string,
-  config: Record<string, unknown>,
-): Promise<string> {
-  if (!env.GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY is not configured");
-  }
-
-  const client = new GoogleGenAI({
-    apiKey: env.GEMINI_API_KEY,
-  });
-
-  const response = await client.models.generateContent({
-    model: env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config,
-  });
-
-  const text = getResponseText(response).trim();
-  if (!text) {
-    throw new Error("EMPTY_GEMINI_RESPONSE");
-  }
-
-  return text;
 }
 
 function toServiceType(jobType: string): "his_export" | "patient_education" {
