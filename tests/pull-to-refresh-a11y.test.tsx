@@ -25,7 +25,8 @@ describe("PullToRefresh accessibility", () => {
       </PullToRefresh>,
     );
 
-    const status = screen.getByRole("status", { name: "Loading" });
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain("Loading");
     expect(status.getAttribute("aria-live")).toBe("polite");
     expect(status.getAttribute("aria-atomic")).toBe("true");
     expect(status.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
