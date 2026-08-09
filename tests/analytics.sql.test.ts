@@ -27,9 +27,7 @@ describe("analytics monitor SQL contracts", () => {
   it("uses canonical total tokens without legacy event overlap", () => {
     const sql = normaliseSql(renderCostSql(24).gemini);
 
-    expect(sql).toContain(
-      "SUM(_sample_interval * double3) AS total_tokens",
-    );
+    expect(sql).toContain("SUM(_sample_interval * double3) AS total_tokens");
     expect(sql).toContain("endsWith(index1, ':llm.usage')");
     expect(sql).not.toContain(":gemini_call");
     expect(sql).not.toContain(":gemini.call");
