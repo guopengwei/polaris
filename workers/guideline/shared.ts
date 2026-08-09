@@ -489,8 +489,12 @@ Return ONLY the JSON object, no additional text.`;
     logger.warn("Guideline analysis returned empty/invalid JSON", {
       reason: "parse_failure",
       summaryLength: patientSummary.length,
-      rawResponse: raw ?? null,
-      promptFeedback: response.promptFeedback ?? null,
+      // Never log model output or provider feedback payloads: malformed
+      // responses can echo identifiable patient context. These bounded
+      // diagnostics are sufficient for monitoring without retaining PHI.
+      rawResponsePresent: Boolean(raw),
+      rawResponseLength: raw?.length ?? 0,
+      providerPromptFeedbackPresent: Boolean(response.promptFeedback),
     });
 
     throw new Error(
