@@ -16,7 +16,10 @@ import type {
   TreatmentStrategySection,
 } from "@workers/guideline/types";
 
-import { hasUnsafeTreatmentInstruction } from "~/lib/clinical/report-release-safety";
+import {
+  collectReportStrings,
+  hasUnsafeTreatmentInstruction,
+} from "~/lib/clinical/report-release-safety";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -618,17 +621,7 @@ export function validateGuidelineAnalysisPayload(
     return null;
   }
 
-  const treatmentInstructions = [
-    ...normalized.treatmentStrategy.decisionTree.flatMap((path) => [
-      ...path.protocol,
-      ...path.contraindicationWarnings,
-    ]),
-    ...normalized.toxicityManagement.prehabilitationPlan.map(
-      (item) => item.action,
-    ),
-    ...normalized.holisticCare.nutritionalStrategy.specificRecommendations,
-  ];
-  if (hasUnsafeTreatmentInstruction(treatmentInstructions)) {
+  if (hasUnsafeTreatmentInstruction(collectReportStrings(normalized))) {
     return null;
   }
 
