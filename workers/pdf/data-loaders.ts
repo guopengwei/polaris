@@ -1,6 +1,5 @@
 import { assessMolecularTumorBoardReportQuality } from "@workers/molecular-tumor-board/quality";
 import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
-import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
 import { and, desc, eq } from "drizzle-orm";
