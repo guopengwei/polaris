@@ -1,116 +1,120 @@
 # Polaris Database Management Runbook
 
-This runbook covers routine operations for the Cloudflare D1 (SQLite) database and Drizzle ORM used by Polaris.
+This runbook covers Cloudflare D1 and Drizzle ORM operations for Polaris.
 
 ## Prerequisites
-- Node.js and `pnpm` installed.
-- Cloudflare `wrangler` authenticated.
 
-## D1 Write Model
+- Node.js and `pnpm`.
+- Wrangler authenticated to the intended Cloudflare account.
+- A reviewed, committed migration and an approved recovery point for remote
+  changes.
 
-Do not use manual `BEGIN`/`COMMIT` wrappers in application, worker, migration,
-or recovery scripts for Polaris D1 workflows. Treat multi-step operations as
-non-transactional and design them so execution can stop after any single D1
-statement.
+## D1 write model
 
-Preferred patterns:
+Do not use manual `BEGIN`/`COMMIT` wrappers in application, Worker,
+migration, or recovery scripts. Treat multi-step D1 operations as
+non-transactional and safe to stop after any statement.
 
-- patient-scoped idempotency keys for retryable uploads and queue requests
-- guarded single-row updates for status changes
-- unique indexes for duplicate suppression
-- scheduled sweepers for persisted jobs that were not enqueued
-- small, bounded maintenance scripts for backfills
+Prefer:
 
-`db.batch()` may reduce round trips, but it must not be used as a correctness
-boundary.
+- patient-scoped idempotency keys;
+- guarded single-row status updates;
+- unique indexes for duplicate suppression;
+- scheduled recovery for persisted but unqueued jobs; and
+- small, bounded backfills.
 
-## 1. Generating & Applying Migrations
+`db.batch()` may reduce round trips but is not a correctness boundary.
 
-When schema changes are made in `app/lib/database/schema.ts`, you must generate and apply a migration.
+## Generate and apply migrations
 
-### Local Development
+After editing `app/lib/database/schema.ts`:
+
 ```bash
-# Generate the SQL migration file
 pnpm db:generate
-
-# Apply the migration to the local D1 database
 pnpm db:apply
 ```
 
-### Production / Remote
+Review the generated SQL and commit it with the matching
+`drizzle/meta/_journal.json` change. The journal is the only authoritative
+migration sequence. Report its current tip dynamically:
+
 ```bash
-# Generate the SQL migration file locally (if not already done)
-pnpm db:generate
+pnpm db:migrations:latest
+```
 
-# Commit the migration file to version control before deploying!
+Never copy a static "current migration" list into a runbook.
 
-# Apply the migration to the production D1 database
+## Remote status and apply
+
+Check the exact target before deploying Workers:
+
+```bash
+pnpm db:migrations:status:staging
+pnpm db:migrations:status:production
+```
+
+The staging command builds a source-root config from the isolated resource
+manifest. This keeps `migrations_dir: "drizzle"` relative to the repository,
+not `build/server`.
+
+If pending migrations are reported:
+
+1. Confirm the D1 database name and ID belong to the intended target.
+2. Review each pending SQL file and its backward compatibility.
+3. Confirm the target recovery point.
+4. Apply and immediately re-list migrations:
+
+```bash
+pnpm db:migrations:apply:staging
 pnpm db:apply-prod
 ```
 
-## 2. Seeding the Database
+The wrapper fails if any migration remains pending after apply.
 
-Seeding populates the database with initial required data (e.g., standard guideline definitions, testing data).
+## Rollout and recovery
 
-### Local Development
+Apply additive schema changes before deploying readers or writers that need
+them. Keep old and new code compatible through the multi-Worker rollout.
+
+D1 migrations are not rolled back by the deployment orchestrator. If a remote
+migration causes an incident:
+
+- stop the Worker rollout;
+- use the approved D1 recovery process when data restoration is required; or
+- deploy a reviewed forward corrective migration.
+
+Do not edit the Drizzle journal to make a failed migration appear applied.
+
+## Seeding
+
 ```bash
 pnpm db:seed
-```
-
-### Production / Remote
-```bash
 pnpm db:seed-prod
 ```
 
-## 3. Administrator Account Creation
+Production seeding must be reviewed separately from schema deployment.
 
-You can create or reset the default administrator account. By default, values are loaded from `app/lib/auth/admin-defaults.json`.
+## Administrator account creation
 
-### Local Setup
 ```bash
 pnpm db:create-admin
-
-# Or with custom credentials:
-pnpm db:create-admin --email=admin@polaris.dpath.ai --password=NewPassword123
-```
-
-### Production Setup
-To create an admin in the remote production database:
-```bash
 pnpm db:create-admin:production
-
-# Or with custom credentials:
-pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=NewPassword123
 ```
 
-## 4. Emergency Operations
+Use target-specific credentials and verify the selected D1 configuration before
+creating or resetting an administrator.
 
-### Dropping the Database (LOCAL ONLY)
-**DO NOT RUN THIS IN PRODUCTION.** This is for resetting your local environment.
-```bash
-pnpm db:drop
-```
+## Emergency operations
 
-## 5. Document Pipeline Migrations
-
-The document-pipeline optimization work currently uses these migrations:
-
-- `0029_document_pipeline_foundation_indexes.sql`: latest-insight read index
-  and `document_entities` de-duplication/uniqueness.
-- `0030_document_status_upload_reliability.sql`: `documents.status_version`,
-  upload idempotency ledger, and document enqueue recovery columns.
-- `0031_document_artifact_storage_metadata.sql`: R2 artifact reference columns
-  for extracted text/markdown and `patient_context_snapshots.schema_version`.
-- `0032_analysis_lineage.sql`: `analysis_lineage` for analysis run input
-  lineage.
-- `0033_document_date_provenance.sql`: `documentDate` field mapping for clinical
-  timeline chronologies.
-
-Apply these before deploying workers that write the new columns. For production
-rollouts, deploy in the usual sequence: migration first, then the document
-worker and app/AI workers that read or write the migrated schema.
+`pnpm db:drop` is local-only. Never run destructive database commands against
+a remote target without an independently reviewed recovery plan.
 
 ## Troubleshooting
 
-- **Migration Conflicts:** If a migration fails because of existing tables, you may need to use `wrangler d1 migrations` manually or drop your local database and start over.
-- **D1 Remote Connection Issues:** Ensure your `wrangler.jsonc` has the correct `database_id` and that you are authenticated with an account that has access to the Cloudflare zone.
+- If a migration fails because an object already exists, inspect the remote
+  migration list and schema. Do not mark it applied manually.
+- If the remote connection fails, verify Wrangler authentication and the
+  target-specific D1 ID in the deployment resource manifest.
+- If deployment preflight reports pending migrations unexpectedly, rerun the
+  status wrapper with the same manifest and confirm the source-root config was
+  generated and removed.
